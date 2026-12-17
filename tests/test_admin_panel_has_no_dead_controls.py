@@ -228,7 +228,7 @@ class AdsSettingsModalTests(unittest.TestCase):
         self.assertIn('aria-labelledby="adRulesTitle"', ADMIN)
         self.assertIn('class="ad-rules-dialog-body"', ADMIN)
         self.assertIn('class="ad-rules-dialog-footer"', ADMIN)
-        self.assertEqual(1, ADMIN.count('data-adplacesave>'))
+        self.assertNotIn('data-adplacesave', ADMIN)
         self.assertIn('function openAdRulesModal()', ADMIN)
         self.assertIn('function closeAdRulesModal()', ADMIN)
 
@@ -245,16 +245,19 @@ class AdsSettingsModalTests(unittest.TestCase):
         self.assertIn('gear.hidden=state.adHub!=="kurs"', ADMIN)
         self.assertIn('if(state.adHub!=="kurs") closeAdRulesModal()', ADMIN)
 
-    def test_cancel_discards_uncommitted_toggle_values(self):
+    def test_reopening_shows_the_canonical_saved_rules_without_local_toggles(self):
         self.assertIn('if(state.management){', ADMIN)
         self.assertIn('renderAdPlacements(state.management)', ADMIN)
-        self.assertIn('caPlaceWarnUI(); // Bekor qilingan', ADMIN)
-        self.assertIn('if(!custom&&adRulesInitiallyCustom&&!confirm(', ADMIN)
+        self.assertIn('caPlaceWarnUI(); // Ogohlantirishlar faqat server', ADMIN)
+        self.assertNotIn('adRulesInitiallyCustom', ADMIN)
+        self.assertNotIn('adRulesModeUI', ADMIN)
 
-    def test_save_refreshes_and_closes_only_on_success(self):
-        self.assertIn('.then(async()=>{closeAdRulesModal();await afterModule(', ADMIN)
-        self.assertIn('data-adplacesave', ADMIN)
-        self.assertIn('/api/admin-miniapp/ad-placements/save', ADMIN)
+    def test_legacy_modal_has_no_save_path_and_compatibility_api_is_retained(self):
+        self.assertNotIn('data-adplacesave', ADMIN)
+        self.assertNotIn('/api/admin-miniapp/ad-placements/save', ADMIN)
+        self.assertIn('Фақат кўриш. Созлаш: Admin PWA → Маркетинг.', ADMIN)
+        legacy_api = Path("app/api/admin_entitlements.py").read_text(encoding="utf-8")
+        self.assertIn('@router.post("/api/admin-miniapp/ad-placements/save")', legacy_api)
 
 
 class TheUploadFormOnlyAsksWhatTheTypeNeedsTests(unittest.TestCase):
@@ -333,12 +336,8 @@ class TheAdVideoDoesNotOwnTimingOrLimitsTests(unittest.TestCase):
         self.assertIn("used >= rule.daily_cap", self.PLACEMENTS)
 
 
-class SimplifiedPlacementControlsTests(unittest.TestCase):
-    """Rolik uchun joy tanlash va umumiy ko'rsatish qoidasi alohida.
-
-    Ikkala joyga bir xil auditoriya, kunlik limit va yopish vaqtini
-    BITTA formadan saqlaymiz, lekin har biri faol/o'chiq bo'lishi mumkin.
-    """
+class ReadOnlyPlacementControlsTests(unittest.TestCase):
+    """O2: the legacy screen shows real saved rules; the creative form still works."""
 
     def test_each_ad_chooses_from_exactly_two_placements(self):
         self.assertIn('data-ca-place="${esc(key)}"', ADMIN)
@@ -346,46 +345,31 @@ class SimplifiedPlacementControlsTests(unittest.TestCase):
         self.assertIn('["lesson_end"', ADMIN)
         self.assertIn('["screen_center"', ADMIN)
 
-    def test_global_rules_have_one_control_for_each_setting(self):
-        self.assertEqual(1, ADMIN.count('id="adAudience"'))
-        self.assertEqual(1, ADMIN.count('id="adDailyCap"'))
-        self.assertEqual(1, ADMIN.count('id="adSkipAfter"'))
-        self.assertNotIn('id="adCap_${id}"', ADMIN)
-        self.assertNotIn('id="adSkip_${id}"', ADMIN)
-        self.assertIn('AD_PLACEMENTS.forEach(([key])=>', ADMIN)
-        self.assertIn('skip_after_seconds:skip,', ADMIN)
-        self.assertIn('daily_cap:cap,', ADMIN)
+    def test_legacy_projection_contains_each_rule_and_no_editable_fields(self):
+        projection = ADMIN.split("function renderAdPlacements(d){", 1)[1].split(
+            "function salesExperimentStartedText", 1)[0]
+        for field in ("rule.enabled", "rule.audience", "rule.daily_cap", "rule.skip_after_seconds", "rule.clients"):
+            self.assertIn(field, projection)
+        for removed in ("<input", "<select", "<textarea", "apiPost", "AD_DEFAULT_RULES"):
+            self.assertNotIn(removed, projection)
+        self.assertIn("data-read-only-placement", projection)
+        self.assertIn("const rule=cfg[key];", projection)
+        self.assertIn("adViewStatsHtml(d.ad_view_stats)", projection)
+        self.assertNotIn("иккала жойга бир хил аудитория", ADMIN.lower())
 
-    def test_each_place_can_still_be_switched_off(self):
-        self.assertIn('id="adOn_${k}"', ADMIN)
+    def test_disabled_placement_warning_comes_only_from_saved_rules(self):
         self.assertIn('data-ca-place-warn="${esc(key)}"', ADMIN)
         self.assertIn('caPlaceRules=((d.ad_placements||{}).placements)||{}', ADMIN)
+        self.assertIn('const isEnabled=!(caPlaceRules[k]&&caPlaceRules[k].enabled===false);', ADMIN)
+        self.assertNotIn('$("adOn_"+k)', ADMIN)
 
-    def test_legacy_differences_are_disclosed(self):
-        self.assertIn('const different=fields.some', ADMIN)
-        self.assertIn("иккала жойга бир хил аудитория", ADMIN.lower())
-        self.assertIn("Бу видео давомийлигидан БОШҚА созлама.", ADMIN)
-
-    def test_standard_mode_hides_unneeded_settings(self):
-        self.assertIn('id="adCustomMode"', ADMIN)
-        self.assertIn('role="switch"', ADMIN)
-        self.assertIn('id="adPresetSummary"', ADMIN)
-        self.assertIn('id="adCustomSettings"', ADMIN)
-        self.assertIn('if(advanced) advanced.hidden=!custom', ADMIN)
-        self.assertIn('if(standard) standard.hidden=custom', ADMIN)
-        self.assertIn('adRulesModeUI()', ADMIN)
-
-    def test_custom_mode_is_detected_from_saved_backend_rules(self):
-        self.assertIn('function adRulesAreCustom(cfg)', ADMIN)
-        self.assertIn('adRulesInitiallyCustom=adRulesAreCustom(cfg)', ADMIN)
-        self.assertIn('if(!custom&&adRulesInitiallyCustom&&!confirm(', ADMIN)
-
-    def test_preset_matches_conservative_backend_limits(self):
-        self.assertIn('daily_cap:1,', ADMIN)
-        self.assertIn('skip_after_seconds:5,', ADMIN)
-        self.assertIn('audience:"free_only"', ADMIN)
-        self.assertIn('enabled:custom?', ADMIN)
-        self.assertIn('clients:custom?', ADMIN)
+    def test_old_default_presets_are_not_silently_constructed(self):
+        for obsolete in ("adCustomMode", "adPresetSummary", "adCustomSettings", "AD_DEFAULT_RULES",
+                         'id="adAudience"', 'id="adDailyCap"', 'id="adSkipAfter"'):
+            self.assertNotIn(obsolete, ADMIN)
+        self.assertIn('rule.daily_cap===0?"Чексиз"', ADMIN)
+        self.assertIn('Маълумот йўқ.', ADMIN)
+        self.assertIn('Кўришлар маълумоти йўқ.', ADMIN)
 
     def test_selection_survives_refresh(self):
         self.assertIn('const caPlaceChosen={lesson_end:true,screen_center:false}', ADMIN)

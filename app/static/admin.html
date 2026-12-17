@@ -246,12 +246,6 @@
     .ncnote{color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:2px}
     .ncph{color:#93c5fd;font-size:11px;font-weight:800;margin-top:2px;word-break:break-word}
     /* Tavsiya rejimini custom rejimdan ajratuvchi bitta tумбler. */
-    .ad-rule-mode{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;padding:2px 0}
-    .ad-rule-mode input{appearance:none;-webkit-appearance:none;flex:0 0 48px;width:48px;height:28px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);position:relative;cursor:pointer;transition:background .18s,border-color .18s}
-    .ad-rule-mode input::before{content:"";position:absolute;width:20px;height:20px;top:3px;left:3px;border-radius:50%;background:var(--muted);transition:transform .18s,background .18s}
-    .ad-rule-mode input:checked{background:var(--accent);border-color:var(--accent)}
-    .ad-rule-mode input:checked::before{transform:translateX(20px);background:#fff}
-    .ad-rule-mode input:focus-visible{outline:2px solid #fff;outline-offset:3px}
     .ncsw{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
     .nclang label{font-size:11px;font-weight:800;color:var(--muted);display:block;margin-bottom:4px}
     .nclang textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:9px 11px;font:inherit;font-size:13px;line-height:1.4;resize:vertical;outline:none}
@@ -737,8 +731,8 @@
           <div class="sec-head ad-hub-heading">
             <div><div class="sec-title">📣 Реклама</div></div>
             <button type="button" class="ad-settings-trigger" id="adRulesGear" data-ad-rules-open
-              aria-label="Курс рекламасининг умумий созламаларини очиш"
-              aria-haspopup="dialog" aria-controls="adRulesModal" title="Умумий реклама созламалари">⚙️</button>
+              aria-label="Курс рекламаси қоидаларини кўриш"
+              aria-haspopup="dialog" aria-controls="adRulesModal" title="Реклама қоидаларини кўриш">ℹ️</button>
           </div>
           <div class="chips" id="adHubTabs" style="margin-bottom:9px">
             <button class="chip active" data-adhub="kurs">🎬 Курс рекламаси</button>
@@ -792,19 +786,18 @@
       aria-labelledby="adRulesTitle" aria-describedby="adRulesDescription" tabindex="-1">
       <div class="ad-rules-dialog-header">
         <div class="ad-rules-dialog-heading">
-          <div class="ad-rules-dialog-icon" aria-hidden="true">⚙️</div>
-          <div><h2 id="adRulesTitle">Реклама созламалари</h2>
-            <p id="adRulesDescription">Курс рекламаларини кўрсатиш қоидалари</p></div>
+          <div class="ad-rules-dialog-icon" aria-hidden="true">ℹ️</div>
+          <div><h2 id="adRulesTitle">Реклама қоидалари</h2>
+            <p id="adRulesDescription">Фақат кўриш. Созлаш: Admin PWA → Маркетинг.</p></div>
         </div>
         <button class="ad-rules-dismiss" type="button" data-ad-rules-close
-          aria-label="Созламаларни ёпиш">✕</button>
+          aria-label="Қоидаларни ёпиш">✕</button>
       </div>
       <div class="ad-rules-dialog-body">
         <div id="adPlacementsBox"><p class="empty">Юкланмоқда…</p></div>
       </div>
       <div class="ad-rules-dialog-footer">
-        <button class="btn sec" type="button" data-ad-rules-close>Бекор қилиш</button>
-        <button class="btn" type="button" data-adplacesave>💾 Сақлаш</button>
+        <button class="btn sec" type="button" data-ad-rules-close>Ёпиш</button>
       </div>
     </section>
   </div>
@@ -2084,8 +2077,8 @@
       loadTrialRiskReport();
     }
     /* Reklama qaysi joyda chiqishi — har bir YANGI rolikning tanlovi.
-       Ko'rsatish qoidalari esa pastda BITTA formadan har ikkala joyga
-       qo'llanadi. Backendning ikkita placement kaliti saqlanadi. */
+       Umumiy qoidalar eski panelda faqat ko'rinadi, Admin PWA'da sozlanadi.
+       Backendning ikkita placement kaliti saqlanadi. */
     const AD_PLACEMENTS=[
       ["lesson_end","🎓 Дарс якуни","Дарс тугагач"],
       ["screen_center","🎯 Экран маркази","Мини-илова очилганда ёки мос вақтда"]
@@ -2098,15 +2091,6 @@
         <span data-ca-place-warn="${esc(key)}"${(chosen&&rule&&rule.enabled===false)?"":" hidden"} title="Бу жой ҳозир ўчирилган" style="font-size:12px;color:#e9aa39">⚠️ Жой ўчиқ</span>
       </label>`;
     }
-    /* Tavsiya etilgan sozlama bir joyda. Backenddagi DEFAULT_SETTINGS
-       bilan bir xil: yangi loyihalarda hech nima to'ldirish kerak emas.
-       Eski saqlangan custom qoidalar avtomatik o'zgartirilmaydi. */
-    const AD_DEFAULT_RULES={
-      audience:"free_only",
-      daily_cap:1,
-      skip_after_seconds:5,
-      clients:["miniapp","pwa","android","desktop"]
-    };
     /* NXT-019: platformalar alohida yoqiladi va alohida sanaladi.
        Kunlik chegara esa akkaunt bo'yicha umumiy qoladi. */
     const AD_CLIENTS=[
@@ -2116,7 +2100,8 @@
       ["desktop","Desktop"]
     ];
     function adViewStatsHtml(stats){
-      const places=(stats&&stats.placements)||{};
+      if(!stats?.placements)return '<p class="ncnote">Кўришлар маълумоти йўқ.</p>';
+      const places=stats.placements;
       const rows=[...AD_CLIENTS,["unknown","Номаълум (эски ёзувлар)"]].map(([k,l])=>{
         let views=0,done=0;
         AD_PLACEMENTS.forEach(([p])=>{const c=(places[p]||{})[k]||{};views+=Number(c.views)||0;done+=Number(c.completed)||0;});
@@ -2129,23 +2114,6 @@
         </table>
         <div class="hint">Кунлик чеклов ҳар бир ўқувчи учун барча платформаларда умумий ҳисобланади.</div></div>`;
     }
-    let adRulesInitiallyCustom=false;
-    function adRulesAreCustom(cfg){
-      return AD_PLACEMENTS.some(([key])=>{
-        const rule=cfg[key]||{};
-        return rule.enabled===false
-          ||rule.audience!==AD_DEFAULT_RULES.audience
-          ||Number(rule.daily_cap)!==AD_DEFAULT_RULES.daily_cap
-          ||Number(rule.skip_after_seconds)!==AD_DEFAULT_RULES.skip_after_seconds
-          ||JSON.stringify([...(rule.clients||[])].sort())!==JSON.stringify([...AD_DEFAULT_RULES.clients].sort());
-      });
-    }
-    function adRulesModeUI(){
-      const custom=!!($("adCustomMode")&&$("adCustomMode").checked);
-      const advanced=$("adCustomSettings"), standard=$("adPresetSummary");
-      if(advanced) advanced.hidden=!custom;
-      if(standard) standard.hidden=custom;
-    }
     let adRulesFocusReturn=null;
     function openAdRulesModal(){
       const modal=$("adRulesModal");
@@ -2155,8 +2123,7 @@
       document.body.classList.add("ads-dialog-open");
       const close=modal.querySelector("[data-ad-rules-close]");
       if(close) close.focus();
-      // Qayta ochilganda eski, saqlanmagan qiymatlar qolmasin.
-      // Sahifada allaqachon yuklangan server qoidalarini qayta ko'rsatamiz.
+      // Sahifadagi serverdan olingan qoidalar faqat ko'rsatiladi.
       if(state.management){
         panelTarget="adPlacementsBox";
         try{renderAdPlacements(state.management);}
@@ -2172,59 +2139,29 @@
       if(adRulesFocusReturn&&adRulesFocusReturn.isConnected&&typeof adRulesFocusReturn.focus==="function")
         adRulesFocusReturn.focus();
       adRulesFocusReturn=null;
-      caPlaceWarnUI(); // Bekor qilingan, saqlanmagan kalit holatlari ta'sir qilmasin
+      caPlaceWarnUI(); // Ogohlantirishlar faqat server qoidalariga tayangan.
     }
     function renderAdPlacements(d){
       const cfg=(d.ad_placements||{}).placements||{};
       const choice=$("caPlacementBox");
       if(choice) choice.innerHTML=AD_PLACEMENTS.map(([k,l,n])=>adPlacementCard(k,l,n,cfg[k])).join("");
-      const lesson=cfg.lesson_end||{}, center=cfg.screen_center||{};
-      const fields=["enabled","audience","daily_cap","skip_after_seconds"];
-      const different=fields.some(k=>String(lesson[k]??"")!==String(center[k]??""))
-        ||JSON.stringify([...(lesson.clients||[])].sort())!==JSON.stringify([...(center.clients||[])].sort());
-      adRulesInitiallyCustom=adRulesAreCustom(cfg);
-      const current=adRulesInitiallyCustom?lesson:AD_DEFAULT_RULES;
-      const audience=current.audience==="everyone"?"everyone":"free_only";
-      const cap=Math.max(0,Number(current.daily_cap)||0);
-      const skip=Math.max(0,Number(current.skip_after_seconds)||0);
-      const summary=different
-        ? `<div class="hint" style="margin-top:10px">⚠️ Ҳозир икки жойнинг қоидалари фарқ қилади. Қўлда созламаларни сақласангиз, иккала жойга бир хил аудитория, кунлик чегара ва ёпиш вақти ўрнатилади. Стандартни танласангиз, ҳар бир жой кунига 1 мартадан кўрсатилади.</div>`
-        : "";
-      const enabled=AD_PLACEMENTS.map(([k,l])=>`<label style="display:flex;align-items:center;gap:9px;padding:7px 0"><input type="checkbox" id="adOn_${k}"${cfg[k]&&cfg[k].enabled===false?"":" checked"}> <span>${esc(l)} фаол</span></label>`).join("");
-      const currentClients=Array.isArray(current.clients)?current.clients:AD_DEFAULT_RULES.clients;
-      const clientBoxes=AD_CLIENTS.map(([k,l])=>`<label style="display:flex;align-items:center;gap:9px;padding:7px 0"><input type="checkbox" id="adClient_${k}"${currentClients.includes(k)?" checked":""}> <span>${esc(l)}</span></label>`).join("");
-      showPanel("⚙️ Реклама созламалари",
-        "Стандарт созлама тайёр. Фақат ўзгартирмоқчи бўлсангиз, қўлда созлашни ёқинг.",`<div class="panel">
-        <div class="mcard">
-          <label class="ad-rule-mode" for="adCustomMode">
-            <span style="min-width:0"><b style="font-size:13px">⚙️ Қўлда созлаш</b>
-              <span class="ncnote" style="display:block;margin-top:4px">Ўчирилган бўлса, стандарт созламалар ишлайди</span>
-            </span>
-            <input id="adCustomMode" type="checkbox" role="switch" aria-controls="adCustomSettings" ${adRulesInitiallyCustom?"checked":""}>
-          </label>
-          <div id="adPresetSummary" ${adRulesInitiallyCustom?"hidden":""}>
-            <p class="ncnote" style="line-height:1.65">✅ <b>Стандарт:</b> фақат бепул фойдаланувчилар; дарс якунида кунига 1 марта, экран марказида кунига 1 марта; ёпиш тугмаси 5 сониядан кейин. Иккала жой ҳам фаол.</p>
-          </div>
-          <div id="adCustomSettings" ${adRulesInitiallyCustom?"":"hidden"}>
-            <p class="ncnote" style="margin-bottom:11px">Қуйидаги қийматлар иккала жойдаги барча рекламаларга тааллуқли. Жойларни алоҳида ёқиш ёки ўчириш мумкин.</p>
-            <div style="margin-bottom:14px">${enabled}</div>
-            <div class="frow"><label>Қайси платформаларда кўрсатилсин?</label>${clientBoxes}</div>
-            <div class="frow"><label>Кимларга кўрсатилсин?</label><select id="adAudience" class="select">
-              <option value="free_only"${audience==="free_only"?" selected":""}>Фақат бепул фойдаланувчиларга</option>
-              <option value="everyone"${audience==="everyone"?" selected":""}>Ҳаммага</option>
-            </select></div>
-            <div class="frow"><label>Кунига ҳар бир жойда энг кўпи (0 = чексиз)</label>
-              <input id="adDailyCap" class="input" type="number" min="0" max="50" value="${cap}"></div>
-            <div class="frow"><label>Ёпиш (×) тугмаси неча сониядан кейин чиқсин?</label>
-              <input id="adSkipAfter" class="input" type="number" min="0" max="60" value="${skip}">
-              <div class="hint">0 = дарҳол ёпиш мумкин. Масалан, 5 = фойдаланувчи 5 сониядан кейин ёпиши мумкин. Бу видео давомийлигидан БОШҚА созлама.</div>
-            </div>
-            ${summary}
-          </div>
-        </div>
-        ${adViewStatsHtml(d.ad_view_stats)}
-      </div>`);
-      adRulesModeUI();
+      const clientLabels=Object.fromEntries(AD_CLIENTS);
+      const rules=AD_PLACEMENTS.map(([key,label])=>{
+        const rule=cfg[key];
+        if(!rule)return `<div class="mcard" data-read-only-placement="${esc(key)}"><h3>${esc(label)}</h3><p class="ncnote">Маълумот йўқ.</p></div>`;
+        const status=rule.enabled===true?"Фаол":rule.enabled===false?"Ўчиқ":"—";
+        const audience=rule.audience==="everyone"?"Барча":rule.audience==="free_only"?"Фақат бепул тариф":"—";
+        const daily=Number.isInteger(rule.daily_cap)?rule.daily_cap===0?"Чексиз":String(rule.daily_cap):"—";
+        const skip=Number.isInteger(rule.skip_after_seconds)?String(rule.skip_after_seconds)+" с":"—";
+        const clients=Array.isArray(rule.clients)?rule.clients.map(client=>Object.hasOwn(clientLabels,client)?clientLabels[client]:"Номаълум").join(", ")||"—":"—";
+        return `<div class="mcard" data-read-only-placement="${esc(key)}">
+          <h3>${esc(label)} · ${esc(status)}</h3>
+          <p class="ncnote">Аудитория: ${esc(audience)}</p>
+          <p class="ncnote">Кунлик чегара: ${esc(daily)} · Ёпишгача: ${esc(skip)}</p>
+          <p class="ncnote">Платформалар: ${esc(clients)}</p>
+        </div>`;
+      }).join("");
+      showPanel("Реклама қоидалари", "Фақат кўриш. Созлаш: Admin PWA → Маркетинг.",`<div class="panel">${rules}${adViewStatsHtml(d.ad_view_stats)}</div>`);
     }
     function salesExperimentStartedText(value){
       if(!value) return "ҳали бошланмаган";
@@ -2992,8 +2929,7 @@
         const chosen=!!caPlaceChosen[k];
         if(chosen) anyChosen=true;
         const warn=document.querySelector('[data-ca-place-warn="'+k+'"]');
-        const enabledControl=$("adRulesModal")&&!$("adRulesModal").hidden?$("adOn_"+k):null;
-        const isEnabled=enabledControl?enabledControl.checked:!(caPlaceRules[k]&&caPlaceRules[k].enabled===false);
+        const isEnabled=!(caPlaceRules[k]&&caPlaceRules[k].enabled===false);
         if(warn) warn.hidden=!(chosen&&!isEnabled);
       });
       const none=$("caPlaceNone"); if(none) none.hidden=anyChosen;
@@ -3311,32 +3247,6 @@
       if((el=T("[data-psave]"))){ const r=el.closest("[data-prow]"); el.disabled=true; return apiPost("/api/admin-miniapp/prices/save",{method:r.dataset.method,plan:r.dataset.plan,amount:Number(r.querySelector("[data-pamount]").value||0)}).then(()=>afterModule("Нарх сақланди")).catch(x=>{toast(apiErr(x,"Нарх сақланмади"));el.disabled=false;}); }
       if((el=T("[data-pdsave]"))){ const bank=el.dataset.bank||""; el.disabled=true; return apiPost("/api/admin-miniapp/payment-details/save",{payment_details:$(bank==="alif"?"payDetailsAlif":"payDetails").value,bank}).then(()=>afterModule("Реквизит сақланди")).catch(x=>{toast(apiErr(x,"Реквизит сақланмади"));el.disabled=false;}); }
       if((el=T("[data-aimodelsave]"))){ const sel=$("aiModelSel"); el.disabled=true; return apiPost("/api/admin-miniapp/ai-model/save",{gemini_model:sel?sel.value:""}).then(()=>loadManagement(true)).then(()=>{renderAiModel();toast("сунъий интеллект модели сақланди");}).catch(x=>{toast(apiErr(x,"сунъий интеллект модели сақланмади"));el.disabled=false;}); }
-      if((el=T("[data-adplacesave]"))){
-        const custom=!!($("adCustomMode")&&$("adCustomMode").checked);
-        const audience=custom?($("adAudience")?.value||"free_only"):AD_DEFAULT_RULES.audience;
-        const cap=custom?Number($("adDailyCap")?.value):AD_DEFAULT_RULES.daily_cap;
-        const skip=custom?Number($("adSkipAfter")?.value):AD_DEFAULT_RULES.skip_after_seconds;
-        if(!Number.isInteger(cap)||cap<0||cap>50||!Number.isInteger(skip)||skip<0||skip>60){
-          toast("Кунлик сон 0–50, ёпиш вақти 0–60 оралиғида бўлиши керак"); return;
-        }
-        const chosenClients=AD_CLIENTS.map(([k])=>k).filter(k=>$("adClient_"+k)&&$("adClient_"+k).checked);
-        if(custom&&!chosenClients.length){ toast("Камида битта платформани танланг"); return; }
-        if(!custom&&adRulesInitiallyCustom&&!confirm("Эски махсус созламалар ўрнига стандарт созламалар ўрнатилади. Давом этасизми?")) return;
-        const placements={};
-        AD_PLACEMENTS.forEach(([key])=>{
-          placements[key]={
-            enabled:custom?!!($("adOn_"+key)&&$("adOn_"+key).checked):true,
-            audience,
-            daily_cap:cap,
-            skip_after_seconds:skip,
-            clients:custom?chosenClients:AD_DEFAULT_RULES.clients
-          };
-        });
-        el.disabled=true;
-        return apiPost("/api/admin-miniapp/ad-placements/save",{version:2,placements})
-          .then(async()=>{closeAdRulesModal();await afterModule(custom?"Махсус реклама созламалари сақланди":"Стандарт реклама созламалари ўрнатилди");})
-          .catch(x=>{toast(apiErr(x,"Сақланмади"));el.disabled=false;});
-      }
       if((el=T("[data-trial-risk-refresh]"))){
         el.disabled=true;
         return loadTrialRiskReport().finally(()=>{if(el.isConnected)el.disabled=false;});
@@ -3409,13 +3319,10 @@
     $("search").addEventListener("input",(e)=>{ state.search=e.target.value; clearTimeout(window.st); window.st=setTimeout(()=>remoteSearch(state.search),260); renderUsers(); });
     $("caFile").addEventListener("change",submitCourseAd);
     $("caLang").addEventListener("change",caTypeUI);
-    /* Reklama uchun joy tanlash ham, joyni yoqish/o'chirish ham
-       formaning qayta chizilishidan keyin ishlasin. */
+    /* Yangi rolikning joy tanlovi forma qayta chizilganda ham ishlasin. */
     document.addEventListener("change",(e)=>{
       const el=e.target&&e.target.closest?e.target.closest("[data-ca-place]"):null;
-      if(el) caPlaceChosen[el.dataset.caPlace]=el.checked;
-      if(e.target&&e.target.id==="adCustomMode") adRulesModeUI();
-      if(el||(e.target&&e.target.id&&e.target.id.startsWith("adOn_"))) caPlaceWarnUI();
+      if(el){caPlaceChosen[el.dataset.caPlace]=el.checked;caPlaceWarnUI();}
     });
     if($("caType")) $("caType").addEventListener("change",caTypeUI);
     openAdHub("kurs");
