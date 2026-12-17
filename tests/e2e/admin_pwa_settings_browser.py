@@ -68,6 +68,7 @@ from app.repositories.bot_setting_repo import BotSettingRepository
 from app.services.subscription_miniapp_service import PAYMENT_DETAILS_KEY
 from app.services.desktop_app_promo_settings_service import get_desktop_app_promo_settings
 from app.services.subscription_price_service import SubscriptionPriceService
+from app.services.subscription_currency_service import SubscriptionCurrencyService
 from app.services import course_ad_service
 from app.services.support_contact_service import ADMIN_CONTACT_KEY
 from app.services.android_update_policy_service import ANDROID_UPDATE_ALLOWED_VERSIONS_KEY
@@ -95,7 +96,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -108,6 +109,15 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
     course_media_root_patch=patch.object(pwa_marketing_api,'COURSE_AD_MEDIA_ROOT',course_media_directory.name)
     course_service_media_root_patch=patch.object(course_ad_service,'COURSE_AD_MEDIA_ROOT',course_media_directory.name)
     media_root_patch.start();media_path_patch.start();course_media_root_patch.start();course_service_media_root_patch.start()
+    fx_samples=[]
+    fx_market={"available":True}
+    async def test_fx_market(service):
+        assert not service.setting_repo.session.in_transaction()
+        fx_samples.append("observed")
+        return ({"tjs":Decimal("9.4200"),"uzs":Decimal("12500"),"rub":Decimal("78.12"),"cny":Decimal("6.80")},
+                frozenset(("cny",))) if fx_market["available"] else None
+    fx_market_patch=patch.object(SubscriptionCurrencyService,"observe_live_usd_rates",test_fx_market)
+    fx_market_patch.start()
     fixture = PaymentFixtures()
     fixture.engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
     async with fixture.engine.begin() as connection:
@@ -148,13 +158,14 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
     calls, errors = [], []
     drop_save = False
     fail_trial_read = False
+    fail_fx_read = False
 
     async def audit_count():
         async with fixture.sessions() as db:
             return await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))
 
     async def serve(route):
-        nonlocal drop_save, fail_trial_read
+        nonlocal drop_save, fail_trial_read, fail_fx_read
         request = route.request
         assert request.url.startswith(ORIGIN + "/"), request.url
         path = request.url.removeprefix(ORIGIN)
@@ -167,6 +178,10 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
         if path == "/api/admin/v1/limits/read" and (body or {}).get("kind") == "trial_risk" and fail_trial_read:
             fail_trial_read = False
             await route.fulfill(status=503, json={"ok": False, "error": "synthetic_unavailable"})
+            return
+        if path=="/api/admin/v1/subscription-prices/read" and (body or {}).get("kind")=="fx" and fail_fx_read:
+            fail_fx_read=False
+            await route.fulfill(status=503,json={"ok":False,"error":"synthetic_unavailable"})
             return
         if path == "/api/admin/v1/statistics":
             await route.fulfill(status=200, json={"ok": True, "available": False})
@@ -505,10 +520,104 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
                     print("Partner rates: existing header and one seven-field signed drawer at 390/1280; true dirty state, precision/positive bounds, lazy read and legacy stale reload verified.",flush=True)
 
+                async def verify_fx():
+                    nonlocal fail_fx_read
+                    observed=lambda:[body for path,body in calls if path=="/api/admin/v1/subscription-prices/read"
+                                      and (body or {}).get("kind")=="fx"]
+                    paths=("/api/admin/v1/auth/step-up/options","/api/admin/v1/subscription-prices/save")
+                    before_calls=len(observed())
+                    before_audit=await audit_count()
+                    sample_count=len(fx_samples)
+                    save=page.locator('#drawerFoot [data-action="managementPrepare"]')
+                    fx=page.locator('[data-action="subscriptionFx"]')
+                    await page.set_viewport_size({"width":1280,"height":844})
+                    await navigate('payments',1280)
+                    await expect(fx).to_have_count(0)
+                    await page.locator('[data-finance-tab="prices"]').click()
+                    await expect(page.locator('[data-price-target]')).to_have_count(9)
+                    assert len(observed())==before_calls
+                    fail_fx_read=True
+                    await fx.click()
+                    await expect(page.locator('#drawerFoot [data-action="subscriptionFx"]')).to_be_visible()
+                    await page.locator('#drawerFoot [data-action="subscriptionFx"]').click()
+                    await expect(page.locator('#drawerTitle')).to_have_text('Валюта курси')
+                    await expect(page.locator('#fxRate')).to_have_value('9.2464')
+                    await expect(page.locator('#fxSourceNow')).to_have_text('Захира курс')
+                    assert len(observed())==before_calls+2 and len(fx_samples)==sample_count
+                    await expect(save).to_be_disabled()
+                    await page.locator('#fxCode').select_option('cny')
+                    await expect(page.locator('#fxRate')).to_have_value('6.8000')
+                    await expect(save).to_be_disabled()
+                    await page.locator('#fxRate').fill('6,8')
+                    await expect(save).to_be_disabled()
+                    await page.locator('#fxRate').fill('0')
+                    await expect(save).to_be_disabled()
+                    await expect(page.locator('#fxRateValidation')).to_be_visible()
+                    await page.locator('#fxRate').fill('6,8012')
+                    await expect(save).to_be_enabled()
+                    await expect(page.locator('#fxAuto')).to_be_disabled()
+                    await page.screenshot(path=str(output/'fx-editor-1280.png'))
+                    offset=len(calls)
+                    await prepare_and_save('uz')
+                    await expect(page.locator('#overlay')).to_have_count(0)
+                    sent=[body for path,body in calls[offset:] if path==paths[0]]
+                    assert len(sent)==1 and sent[0]["target"]=="fx-rate-cny"
+                    assert sent[0]["payload"]["rate"]=="6.8012"
+                    assert sum(path==paths[1] for path,_ in calls[offset:])==1
+
+                    await page.set_viewport_size({"width":390,"height":844})
+                    await fx.click()
+                    await expect(page.locator('#fxRate')).to_have_value('9.2464')
+                    await page.locator('#fxCode').select_option('cny')
+                    await expect(page.locator('#fxSourceNow')).to_have_text('Қўлда')
+                    await expect(page.locator('#fxRate')).to_have_value('6.8012')
+                    await page.locator('#fxAuto').check()
+                    await expect(page.locator('#fxRate')).to_be_disabled()
+                    await expect(save).to_be_enabled()
+                    await page.screenshot(path=str(output/'fx-editor-390.png'))
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    offset=len(calls)
+                    await prepare_and_save('uz')
+                    await expect(page.locator('#overlay')).to_have_count(0)
+                    sent=[body for path,body in calls[offset:] if path==paths[0]]
+                    assert len(sent)==1 and sent[0]["target"]=="fx-auto" and sent[0]["payload"]["enabled"] is True
+                    assert sum(path==paths[1] for path,_ in calls[offset:])==1
+                    assert len(fx_samples)==sample_count
+                    await fx.click()
+                    await expect(page.locator('#fxSourceNow')).to_have_text('Автоматик')
+                    await expect(page.locator('#fxValueNow')).to_have_text('1 USD = 9.4200 TJS')
+                    await page.locator('#fxCode').select_option('cny')
+                    await expect(page.locator('#fxSourceNow')).to_have_text('Захира курс')
+                    await expect(page.locator('#fxValueNow')).to_have_text('1 USD = 6.8000 CNY')
+                    await expect(page.locator('#fxRate')).to_have_value('6.8012')
+                    assert len(fx_samples)==sample_count+1
+                    await page.set_viewport_size({"width":320,"height":700})
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    await page.set_viewport_size({"width":390,"height":844})
+                    await close_or_wait()
+                    fx_market["available"]=False
+                    try:
+                        await fx.click()
+                        await expect(page.locator('#fxSourceNow')).to_have_text('Захира курс')
+                        await page.locator('#fxCode').select_option('cny')
+                        await expect(page.locator('#fxValueNow')).to_have_text('1 USD = 6.8012 CNY')
+                        assert len(fx_samples)==sample_count+2
+                        await close_or_wait()
+                    finally:
+                        fx_market["available"]=True
+                    assert observed()[before_calls:]==[{"kind":"fx","observe":True}]*5
+                    assert await audit_count()==before_audit+2
+                    assert not errors,errors
+                    print("FX: one Prices drawer, 1280/390/320; signed exact mode and rate, real SQL, lazy/fallback and retry, no provider call on auto off.",flush=True)
+
                 await page.goto(ORIGIN + "/admin/")
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if fx_only:
+                    assert not any(path=="/api/admin/v1/subscription-prices/read" for path,_ in calls)
+                    await verify_fx()
+                    return
                 if partner_rates_only:
                     assert not any(path=="/api/admin/v1/partners/read" for path,_ in calls)
                     await verify_partner_rates()
@@ -1292,6 +1401,11 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await expect(page.locator('#noticeEnabled')).to_have_value('false')
                 await close_or_wait()
                 await verify_partner_rates()
+                async with fixture.sessions() as db:
+                    await db.execute(update(AdminPwaStepUp).values(
+                        created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
+                    await db.commit()
+                await verify_fx()
                 await page.set_viewport_size({'width':1440,'height':1000})
                 await navigate('marketing',1440)
                 async with fixture.sessions() as db:
@@ -1385,7 +1499,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
     finally:
         await fixture.engine.dispose()
         course_service_media_root_patch.stop();course_media_root_patch.stop()
-        media_path_patch.stop();media_root_patch.stop();course_media_directory.cleanup();media_directory.cleanup()
+        fx_market_patch.stop();media_path_patch.stop();media_root_patch.stop();course_media_directory.cleanup();media_directory.cleanup()
     print("Management: real SQL + WebAuthn; Uzbek Cyrillic 390/1440; settings/prices/marketing/course-ad state+delete/account state+delete; cancel/CAS/lost-response/revoke passed")
 
 
@@ -1396,8 +1510,9 @@ if __name__ == "__main__":
     parser.add_argument("--placement-only", action="store_true", help="Check only the two ad placement editors")
     parser.add_argument("--trial-risk-only", action="store_true", help="Check only the Course Trial signed risk actions")
     parser.add_argument("--partner-rates-only", action="store_true", help="Check only the signed Partner Rates editor")
+    parser.add_argument('--fx-only',action='store_true',help='Check only the FX drawer')
     args = parser.parse_args()
-    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only))>1:
+    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only))>1:
         parser.error("choose only one focused suite")
     asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only,
-                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only))
+                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only))

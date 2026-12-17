@@ -464,6 +464,9 @@
 .management-row-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:9px;color:var(--link);background:var(--accent-soft)}
 .management-row-icon svg{width:18px;height:18px}
 .drawer-top .partner-rates-open{margin-inline-start:auto;margin-inline-end:8px;min-height:44px}
+.fx-drawer .switchline{min-height:44px}
+.fx-observation{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.fx-observation>span:first-child{color:var(--muted)}
 .partner-rates-form>.form-field:first-child{margin-top:0}
 .partner-rates-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
 .partner-rates-grid .form-field{min-width:0;margin:12px 0 0}

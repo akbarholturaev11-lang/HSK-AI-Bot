@@ -168,6 +168,52 @@ class AdminPwaSubscriptionPriceTests(fixtures.PaymentFixtures, unittest.Isolated
         self.assertEqual((await self.fx_http("prepare",{"kind":"fx_auto","enabled":True})).status_code,409)
         self.assertEqual((await self.fx_http("prepare",{"kind":"fx_rate","code":"tjs","rate":"9.2464"})).status_code,409)
 
+    async def test_fx_source_polls_only_when_explicit_and_active_and_marks_cny_default(self):
+        observation={"kind":"fx","observe":True}
+        await self.fx_http("read",{"kind":"fx"})  # no current source request
+        with patch.object(SubscriptionCurrencyService, "observe_live_usd_rates", new=AsyncMock()) as fetch:
+            disabled=await self.fx_http("read",observation)
+            self.assertEqual(disabled.status_code,200,disabled.text)
+            self.assertEqual(disabled.json()["fx"]["observed"]["tjs"],{"rate":"9.2464","source":"fallback"})
+            invalid=await self.fx_http("read",{"observe":True})
+            self.assertEqual(invalid.status_code,400,invalid.text)
+            fetch.assert_not_awaited()
+        async with self.sessions() as db:
+            service=SubscriptionCurrencyService(db)
+            await service.set_auto_rate_enabled(True)
+            await service.set_rate("cny",Decimal("6.9876"))
+            await db.commit()
+
+        calls=[]
+        real_client = httpx.AsyncClient
+        def market_feed(request):
+            calls.append(str(request.url))
+            return httpx.Response(200, json={"rates":{"TJS":9.42,"UZS":12500,"RUB":78.12}})
+        # Synthetic transport only for the shared service's existing public feed.
+        def fake_market_client(*args, **kwargs):
+            if "transport" not in kwargs:
+                kwargs["transport"]=httpx.MockTransport(market_feed)
+            return real_client(*args, **kwargs)
+        with patch("app.services.subscription_currency_service.httpx.AsyncClient", side_effect=fake_market_client):
+            baseline=await self.fx_http("read",{"kind":"fx"})
+            self.assertNotIn("observed",baseline.json()["fx"])
+            sampled=await self.fx_http("read",observation)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(sampled.status_code,200,sampled.text)
+        state=sampled.json()["fx"]
+        self.assertEqual(state["saved_rates"]["cny"],"6.9876")
+        self.assertEqual(state["observed"]["tjs"],{"rate":"9.4200","source":"auto"})
+        self.assertEqual(state["observed"]["cny"],{"rate":"6.8000","source":"fallback"})
+
+        async def timed_out(currency_service):
+            self.assertFalse(currency_service.setting_repo.session.in_transaction())
+            raise TimeoutError()
+        with patch.object(SubscriptionCurrencyService,"observe_live_usd_rates",timed_out):
+            fallback=await self.fx_http("read",observation)
+        self.assertEqual(fallback.status_code,200,fallback.text)
+        self.assertEqual(fallback.json()["fx"]["observed"]["cny"],{"rate":"6.9876","source":"fallback"})
+        self.assertEqual(fallback.json()["fx"]["revision_hash"],state["revision_hash"])
+
     async def test_fx_shape_and_bounds_are_strict_and_cannot_change_prices(self):
         options = {"kind":"fx_rate","code":"tjs","rate":"6.8"}
         for value in ("NaN","Infinity","0","0.00001","1000000000.0001","1e3","1,02","-2",7,True,"99999999999"):

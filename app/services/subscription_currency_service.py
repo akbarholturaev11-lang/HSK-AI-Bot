@@ -291,6 +291,11 @@ class SubscriptionCurrencyService:
         return f"1 TJS = {cls._format_amount(value, decimals)} {cls.rate_label(currency_code)}"
 
     async def _fetch_live_usd_rates(self) -> dict[str, Decimal] | None:
+        observed = await self.observe_live_usd_rates()
+        return observed[0] if observed is not None else None
+
+    async def observe_live_usd_rates(self) -> tuple[dict[str, Decimal], frozenset[str]] | None:
+        """One existing feed sample, retaining which currency used the existing default."""
         try:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 response = await client.get("https://open.er-api.com/v6/latest/USD")
@@ -310,10 +315,12 @@ class SubscriptionCurrencyService:
             }
         except (KeyError, InvalidOperation):
             return None
+        fallback = frozenset()
         try:
-            result["cny"] = Decimal(str(rates.get("CNY", DEFAULT_USD_CNY_RATE)))
-        except InvalidOperation:
+            result["cny"] = Decimal(str(rates["CNY"]))
+        except (KeyError, InvalidOperation):
             result["cny"] = DEFAULT_USD_CNY_RATE
+            fallback = frozenset(("cny",))
         if not all(value.is_finite() and value > 0 for value in result.values()):
             return None
-        return result
+        return result, fallback

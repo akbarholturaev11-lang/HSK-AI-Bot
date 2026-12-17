@@ -3,6 +3,7 @@
 Canonical currency/default/normalization and writes remain owned by the shared
 subscription service. No billing, access, payment or external MCP mutation.
 """
+import asyncio
 import hashlib
 import json
 import logging
@@ -13,7 +14,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import Field, TypeAdapter, ValidationError, field_validator
+from pydantic import Field, TypeAdapter, ValidationError, field_validator, model_validator
 from sqlalchemy import or_, select, text
 
 from app.admin_api.pwa_access_grants import CommandError, StepId
@@ -54,6 +55,13 @@ _Revision = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 class PriceReadRequest(StrictModel):
     kind: Literal["fx"] | None = None
+    observe: bool = False
+
+    @model_validator(mode="after")
+    def observation_is_opt_in(self):
+        if self.observe and self.kind != "fx":
+            raise ValueError("Only the FX drawer can observe the rate source")
+        return self
 
 
 class PrepareSubscriptionPrice(StrictModel):
@@ -199,6 +207,29 @@ def _fx_changed(command, state):
     return command.rate != state["saved_rates"][command.code]
 
 
+async def _fx_observation(db, fx):
+    values = {code: {"rate": value, "source": fx["saved_rate_sources"][code]}
+              for code, value in fx["saved_rates"].items()}
+    if not fx["auto_enabled"]:
+        return values
+    # Outside the private repeatable-read transaction. One explicit drawer
+    # read uses the existing checkout feed, never a per-currency fetch/poll.
+    try:
+        async with asyncio.timeout(5.5):
+            observed = await SubscriptionCurrencyService(db).observe_live_usd_rates()
+    except TimeoutError:
+        observed = None
+    if observed is None:
+        return {code: item | {"source": "fallback"} for code, item in values.items()}
+    rates, defaulted = observed
+    for code, rate in rates.items():
+        # Do not manufacture a valid four-decimal rate from an anomalous feed
+        # value. This diagnostics label does not change checkout conversion.
+        values[code] = ({"rate": f"{rate:.4f}", "source": "fallback" if code in defaulted else "auto"}
+                        if _FX_UNIT <= rate <= _FX_MAX else {"rate": None, "source": "unavailable"})
+    return values
+
+
 async def read_subscription_prices(db, *, session_cookie, settings_obj, request=None):
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
@@ -206,6 +237,8 @@ async def read_subscription_prices(db, *, session_cookie, settings_obj, request=
         async with read_transaction(db):
             await _authenticate(db, session_cookie, settings_obj)
             fx = await _fx_state(db)
+        if request.observe:
+            fx["observed"] = await _fx_observation(db, fx)
         return {"fx": fx}
     async with db.begin():
         await _authenticate(db, session_cookie, settings_obj)

@@ -1041,7 +1041,7 @@ function financeView(){
         ['10_days','1_month','3_months'].map(plan=>
           '<div class="finance-tile">'+managementRow(title+' · '+t(plan),
             'data-price-target="'+method+'-'+plan+'"','wallet')+'</div>'
-        )).join('')+'</div>';
+        )).join('')+'</div><div class="finance-secondary">'+tile('fxTitle','data-action="subscriptionFx"','wallet')+'</div>';
   }else if(selected==='methods'){
     // One tariff is ONE parent. Both QR scopes are direct child actions;
     // the 20% scope must never appear as a separate tariff/category card.
@@ -1278,6 +1278,7 @@ function editorValue(){
   if($('lavaMode'))return JSON.stringify(lavaSettingsRequest());
   const d=managementDraft;
   if(d?.type==='partner_settings')return JSON.stringify(partnerRatesInput());
+  if(d?.type==='fx')return JSON.stringify(fxDraft());
   if(d?.type==='campaign'&&d.kind==='discount_state'){
     return JSON.stringify({active:$('campaignActive')?.value===String(d.current?.is_active)?'unchanged':$('campaignActive')?.value});
   }
@@ -1320,7 +1321,8 @@ function updateEditorSaveEnabled(){
   const placementInvalid=managementDraft?.kind==='ad_placements'&&!adPlacementRule(managementDraft);
   if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=adPlacementScope().length>0;
   const ratesInvalid=managementDraft?.type==='partner_settings'&&!partnerRatesInput(true);
-  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid;
+  const fxInvalid=managementDraft?.type==='fx'&&!fxDraft(true);
+  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid||fxInvalid;
 }
 function showSavedAndDismiss(key='changesSaved'){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
@@ -1332,6 +1334,11 @@ function showSavedAndDismiss(key='changesSaved'){
   savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
+  if(d.type==='fx'){
+    const operation=result.operation,command=operation?.payload,target=payload.kind==='fx_auto'?'fx-auto':'fx-rate-'+payload.code;
+    return !result.execute_payload&&operation?.target===target&&command?.expected_hash===d.revisionHash&&
+      Object.entries(payload).every(([key,value])=>command[key]===value);
+  }
   if(d.type==='partner_settings'){
     const operation=result.operation,command=operation?.payload;
     return !result.execute_payload&&operation?.target==='settings'&&command?.kind==='settings'&&
@@ -1478,9 +1485,9 @@ const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktop
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -2156,6 +2163,7 @@ function managementReread(draft){
   if(draft.type==='delivery')return `<button class="btn" data-delivery-id="${esc(draft.deliveryId)}">${esc(t('readCurrent'))}</button>`;
   if(['payout','payout_completion'].includes(draft.type))return `<button class="btn" data-payout-id="${draft.payoutId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='partner_settings')return btn('readCurrent','partnerRates');
+  if(draft.type==='fx')return btn('readCurrent','subscriptionFx');
   if(draft.type==='partner')return `<button class="btn" data-partner-id="${draft.partnerId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='notice')return `<button class="btn" data-notice-key="${esc(draft.noticeKey)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='portfolio')return btn('readCurrent','portfolioHistory');
@@ -2283,6 +2291,72 @@ function updatePriceFields(){
   if(['alipay','wechat'].includes(row.method))void refreshPriceQrStatus();
   updateEditorSaveEnabled();
 }
+
+const FX_CODES=['tjs','uzs','rub','cny'];
+const fxSourceLabels={manual:'fxManualSource',auto:'fxAutoSource',fallback:'fxFallbackSource',unavailable:'fxUnknownSource'};
+function normalizedFxRate(raw){
+  if(typeof raw!=='string')return null;
+  const text=raw.trim().replace(',','.').replace(/^\./,'0.');
+  const match=/^([0-9]{1,10})(?:\.([0-9]{1,4}))?$/.exec(text);
+  if(!match)return null;
+  const whole=Number(match[1]),fraction=(match[2]||'').padEnd(4,'0'),units=whole*10000+Number(fraction);
+  return units>0&&units<=10000000000000?whole+'.'+fraction:null;
+}
+function fxDraft(sync=false){
+  const d=managementDraft,toggle=$('fxAuto'),input=$('fxRate'),selector=$('fxCode');
+  if(d?.type!=='fx'||!toggle||!input||!selector||!FX_CODES.includes(selector.value))return null;
+  const code=selector.value,rate=normalizedFxRate(input.value);
+  const modeChanged=toggle.checked!==d.current.auto_enabled;
+  const rateChanged=rate!==d.current.saved_rates[code];
+  if(sync){
+    const busy=managementPreparing||!!signing;
+    input.disabled=modeChanged||busy;selector.disabled=modeChanged||busy;
+    toggle.disabled=rateChanged||busy;
+    input.setAttribute('aria-invalid',String(!modeChanged&&rate===null));
+    $('fxRateValidation').hidden=modeChanged||rate!==null;
+  }
+  if(modeChanged&&!rateChanged)return {kind:'fx_auto',enabled:toggle.checked};
+  if(!modeChanged&&rateChanged&&rate)return {kind:'fx_rate',code,rate};
+  return null;
+}
+function updateFxCurrency(){
+  const d=managementDraft,code=$('fxCode')?.value;
+  if(d?.type!=='fx'||!FX_CODES.includes(code))return;
+  const active=d.current.observed[code];
+  $('fxRate').value=d.current.saved_rates[code];
+  $('fxRateCurrency').textContent=code.toUpperCase();
+  $('fxValueNow').textContent=active.rate===null?'—':`1 USD = ${active.rate} ${code.toUpperCase()}`;
+  $('fxSourceNow').textContent=t(fxSourceLabels[active.source]);
+  updateEditorSaveEnabled();
+}
+async function subscriptionFxEditor(){
+  if(!state.actor)return;
+  closeDrawer();const current=drawerId,at=epoch;
+  drawer('fxTitle',statePanel('loading'));
+  try{
+    const data=await api('subscription-prices/read',{kind:'fx',observe:true}),fx=data.fx;
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(typeof fx?.auto_enabled!=='boolean'||!/^[0-9a-f]{64}$/.test(fx.revision_hash||'')||
+      FX_CODES.some(code=>typeof fx.saved_rates?.[code]!=='string'||normalizedFxRate(fx.saved_rates[code])!==fx.saved_rates[code]||
+        !Object.hasOwn(fxSourceLabels,fx.observed?.[code]?.source)||
+        (fx.observed[code].rate!==null&&normalizedFxRate(fx.observed[code].rate)!==fx.observed[code].rate))){
+      throw Error('invalid_fx_result');
+    }
+    managementDraft={type:'fx',current:fx,revisionHash:fx.revision_hash};
+    const codes=FX_CODES.map(code=>`<option value="${code}">${code.toUpperCase()}</option>`).join('');
+    drawer('fxTitle',`<form id="managementForm" class="fx-editor">
+      <label class="switchline"><span>${esc(t('fxAutoMode'))}</span><input id="fxAuto" type="checkbox" class="switch" ${fx.auto_enabled?'checked':''}></label>
+      <div class="form-field"><label for="fxCode">${esc(t('fxCurrency'))}</label><select class="input" id="fxCode">${codes}</select></div>
+      <div class="form-field"><label for="fxRate">${esc(t('fxManualRate'))} · 1 USD = <span id="fxRateCurrency"></span></label>
+      <input class="input" id="fxRate" inputmode="decimal" autocomplete="off" maxlength="15" aria-describedby="fxRateValidation">
+      <p id="fxRateValidation" class="source-note error-text" role="status" hidden>${esc(t('fxInvalidRate'))}</p></div>
+      <div class="fx-observation" aria-live="polite"><span>${esc(t('fxObserved'))}</span><strong id="fxValueNow"></strong><span class="pill gray" id="fxSourceNow"></span></div>
+      <p class="source-note">${esc(t('fxHint'))}</p></form>`,btn('saveChanges','managementPrepare','primary'),'fx-drawer');
+    updateFxCurrency();
+  }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('fxTitle',statePanel(errorKey(error)),
+    btn('retry','subscriptionFx','primary'),'fx-drawer');}
+}
+
 async function priceSettings(method='visa',plan='10_days'){
   if(!['visa','alipay','wechat'].includes(method)||!['10_days','1_month','3_months'].includes(plan))return;
   closeDrawer();const current=drawerId,at=epoch;
@@ -2471,6 +2545,8 @@ async function prepareManagementCommand(current,at){
     const reason=trialRiskReasonValue();
     if(!reason)return;
     payload={kind:'trial_revoke',user_id:draft.userId,reason};
+  }else if(draft.type==='fx'){
+    payload=fxDraft();if(!payload)return;
   }else if(draft.type==='price'){
     const amount=Number($('priceAmount').value);
     if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return;
@@ -2631,6 +2707,13 @@ async function executeManagement(){
       ?await api('marketing/media/save',null,{rawBody:review.mediaFile,extraHeaders:{'X-Admin-PWA-Command':encode(new TextEncoder().encode(JSON.stringify(command))),'X-Admin-PWA-Command-Encoding':'base64url'},timeoutMs:review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video'?150000:15000})
       :await api(managementEndpoint(review.type,'save'),command);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(review.type==='fx'){
+      const command=review.executePayload,fx=result.fx;
+      const confirmed=command.kind==='fx_auto'?fx?.auto_enabled===command.enabled:fx?.saved_rates?.[command.code]===command.rate;
+      if(!result.command_id||!confirmed||!/^[0-9a-f]{64}$/.test(fx.revision_hash||''))throw Error('invalid_fx_save');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();return;
+    }
     if(review.type==='partner_settings'){
       if(!result.command_id||!/^[0-9a-f]{64}$/.test(result.revision_hash||'')||
         !samePartnerRates(result.settings,review.executePayload.settings))throw Error('invalid_partner_settings_result');
@@ -3858,6 +3941,7 @@ async function action(name) {
   if(name==='trialPrepare'){await prepareCourseLimits(true);return;}
   if(name==='trialRiskRefresh'){closeDrawer();await loadTrialRisk();return;}
   if(name==='priceSettings'){await priceSettings();return;}
+  if(name==='subscriptionFx'){await subscriptionFxEditor();return;}
   if(name==='priceQrSettings'||name==='priceQrDiscountSettings'){
     const method=$('priceMethod')?.value,plan=$('pricePlan')?.value;
     const amount=Number($('priceAmount')?.value);
@@ -4138,6 +4222,7 @@ document.addEventListener('input',event=>{
   if(event.target.matches('[data-course-limit],#courseTrialDays,#courseTrialReason'))keepCourseEdits();
 });
 document.addEventListener('change',event=>{
+  if(event.target.id==='fxCode'){updateFxCurrency();return;}
   if(event.target.id==='discountOperation'){if($('discountStateFields'))$('discountStateFields').hidden=event.target.value==='send';updateManagementAction();return;}
   if(event.target.id==='campaignMediaFile'){void stageCampaignMedia(event.target.files?.[0]);return;}
   if(['campaignButtonAction','campaignButtonCustom'].includes(event.target.id))updateCampaignButtonFields();
