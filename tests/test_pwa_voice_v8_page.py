@@ -43,15 +43,31 @@ class PwaVoiceV8PageTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(endpoint, self.html)
         self.assertIn("'X-HSK-PWA-CSRF':csrf", self.html)
         self.assertIn("r.headers.get('X-HSK-PWA-User-ID')!==String(a.user_id)", self.html)
-        self.assertIn("liveCandidate.connect(sessionId,'',actor.csrf)", self.html)
+        self.assertIn("liveCandidate.connect(sessionId,IS_TG?TG_WEBAPP.initData:'',actor.csrf)", self.html)
         self.assertIn("resource.acceptPracticeActor(window,a.user_id)", self.html)
-        for forbidden in ("initData", "telegram-web-app.js", "/api/voice-practice/", "unsplash.com",
+        # NXT-019 package 4: Telegram's own signed routes, only inside the Telegram
+        # course's practice layer, with the course's Telegram WebApp (no SDK here).
+        for endpoint in ("/api/voice-practice/me", "/api/voice-practice/session/start",
+                         "/api/voice-practice/session/mode", "/api/voice-practice/message",
+                         "/api/voice-practice/session/end"):
+            self.assertIn(endpoint, self.html)
+        self.assertIn("location.pathname!=='/course_v3_ai_voice.html'", self.html)
+        self.assertIn("p.RESOURCE&&p.RESOURCE.isPracticeFrame(window)", self.html)
+        self.assertIn("const w=p.Telegram&&p.Telegram.WebApp;return w&&w.initData?w:null", self.html)
+        for forbidden in ("telegram-web-app.js", "unsplash.com",
                           "maximum-scale", "user-scalable", "base64,"):
             self.assertNotIn(forbidden, self.html)
         self.assertIn('<script defer src="/voice-live.js?v=', self.html)
         self.assertEqual(self.html.count("</body>"), 1)
         roles = dict(re.findall(r"(\w+):'(friend|roommate|seller|classmate|manager_wang|teacher_li)'", self.html))
         self.assertEqual(set(roles), set(TOPICS))
+
+    async def test_telegram_course_route_serves_the_same_page(self):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="https://hsk.test") as client:
+            response = await client.get("/course_v3_ai_voice.html?lang=ru&embedded=1")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.text, self.html)
+        self.assertNotIn("x-frame-options", response.headers)
 
     async def test_topic_photos_are_fixed_public_jpegs(self):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="https://hsk.test") as client:

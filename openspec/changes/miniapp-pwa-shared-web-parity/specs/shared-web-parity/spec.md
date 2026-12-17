@@ -16,6 +16,10 @@ Inline Pro, the exit discount, Shake Report, XP/Streak detail sheets, the learni
 - **WHEN** a Telegram learner without Pro taps Pro on Profile or the paywall
 - **THEN** an unused trial is offered first in the shared trial scenes, otherwise Telegram's own subscription page opens in the course's in-page checkout layer with its own signed transport, and the bot's direct subscription page is unchanged.
 
+#### Scenario: Telegram practice and AI Voice
+- **WHEN** a Telegram learner opens Recognition, Pronunciation, Test, Mistakes or AI Voice from the course
+- **THEN** the same page as on the PWA opens in the course's practice layer with Telegram's signed transport, the hubs open under their skeleton, an exercise or a session start shows the panda from 300 ms, and a limit opens the shared Pro sheet.
+
 ### Requirement: Server-owned reward chest
 Every host SHALL open the reward chest through the server; a host SHALL NOT show XP that the server did not award.
 

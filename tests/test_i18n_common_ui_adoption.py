@@ -446,7 +446,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         "testCenter": 3,
         "testSub": 1,
         "voiceStart": 1,
-        "voiceSub": 1,
+        "voiceSub": 0,  # NXT-019 package 4: the shared AI Voice home shows the V8 topic line on both hosts
         "voiceTitle": 1
 }
         for key, count in expected_sites.items():
