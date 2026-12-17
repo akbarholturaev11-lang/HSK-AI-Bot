@@ -811,6 +811,12 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .course-panel .v6-buttons .btn:disabled{display:none}
 .course-panel .profile-kv{display:grid;grid-template-columns:1fr auto;gap:15px}
 .course-panel .profile-kv>*{font-size:12px;margin:0}
+.trial-risk-list{margin-top:12px}
+.trial-risk-list .management-row{gap:10px;padding-inline:12px}
+.trial-risk-row-main{display:grid;gap:4px;flex:1;min-width:0}
+.trial-risk-row-main small{font-size:11px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.trial-risk-list .pill{flex:none;white-space:normal;text-align:center;max-width:40%}
+.trial-risk-status{min-height:28px}
 @media(max-width:950px){.course-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
  .course-dashboard{gap:14px}

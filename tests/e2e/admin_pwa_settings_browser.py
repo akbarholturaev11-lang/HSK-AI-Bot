@@ -57,6 +57,7 @@ from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview,AdminPw
 from app.db.models.partner import Partner, PartnerPayout
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob
 from app.db.models.user import User
+from app.db.models.trial_risk_event import TrialRiskEvent
 from app.bot.utils.i18n import t
 from app.db.models.course_ad import CourseAdCreative, CourseAdView
 from app.db.models.payment_qr_code import PaymentQrCode
@@ -92,7 +93,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False, placement_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -144,13 +145,14 @@ async def browser_checks(output, *, media_only=False, placement_only=False):
     ))
     calls, errors = [], []
     drop_save = False
+    fail_trial_read = False
 
     async def audit_count():
         async with fixture.sessions() as db:
             return await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))
 
     async def serve(route):
-        nonlocal drop_save
+        nonlocal drop_save, fail_trial_read
         request = route.request
         assert request.url.startswith(ORIGIN + "/"), request.url
         path = request.url.removeprefix(ORIGIN)
@@ -160,6 +162,10 @@ async def browser_checks(output, *, media_only=False, placement_only=False):
         try:body = request.post_data_json if request.method == "POST" else None
         except Exception:body = None
         calls.append((path, body))
+        if path == "/api/admin/v1/limits/read" and (body or {}).get("kind") == "trial_risk" and fail_trial_read:
+            fail_trial_read = False
+            await route.fulfill(status=503, json={"ok": False, "error": "synthetic_unavailable"})
+            return
         if path == "/api/admin/v1/statistics":
             await route.fulfill(status=200, json={"ok": True, "available": False})
             return
@@ -261,10 +267,154 @@ async def browser_checks(output, *, media_only=False, placement_only=False):
                     assert await audit_count() == before + 1
                     await close_or_wait()
 
+                async def verify_trial_risk():
+                    nonlocal fail_trial_read
+                    options_path="/api/admin/v1/auth/step-up/options"
+                    bound_read={"kind":"trial_risk","days":7,"limit":20}
+                    risk_reads=lambda:[body for path,body in calls
+                        if path=="/api/admin/v1/limits/read" and (body or {}).get("kind")=="trial_risk"]
+                    baseline_audits=await audit_count()
+                    await page.set_viewport_size({"width":1280,"height":844})
+                    if not await page.locator(".course-dashboard").count():
+                        await navigate("course",1280)
+                    await page.locator('[data-course-tab="tracks"]').click()
+                    reads_before=len(risk_reads())
+                    await page.locator('[data-course-tab="access"]').click()
+                    await expect(page.locator('#courseLimitPlan')).to_be_visible()
+                    assert len(risk_reads())==reads_before
+                    fail_trial_read=True
+                    await page.locator('[data-course-tab="trial"]').click()
+                    await expect(page.locator('#courseTrialRisk')).to_contain_text("Синовлар рўйхатини юклаб бўлмади.")
+                    assert len(risk_reads())==reads_before+1
+                    await page.locator('#courseTrialRisk [data-action="trialRiskRefresh"]').click()
+                    await expect(page.locator('#courseTrialRisk')).to_contain_text("Хавф белгиси қайд этилмаган.")
+                    assert len(risk_reads())==reads_before+2
+
+                    now=datetime.now(timezone.utc)
+                    first,second,inactive,stale=6101,6102,6103,6104
+                    async with fixture.sessions() as db:
+                        db.add_all(User(id=user_id,telegram_id=None,trial_used=True,language="uz",
+                            pro_trial_started_at=now-timedelta(days=2),
+                            pro_trial_ends_at=now+timedelta(days=-1 if user_id==inactive else 5),
+                            status="active" if user_id==first else "free",
+                            payment_status="approved" if user_id==first else None,
+                            start_date=now-timedelta(days=2) if user_id==first else None,
+                            end_date=now+timedelta(days=20) if user_id==first else None)
+                            for user_id in (first,second,inactive,stale))
+                        await db.flush()
+                        db.add_all(TrialRiskEvent(user_id=user_id,telegram_id=9898760000+user_id,
+                            client="pwa" if offset!=1 else "android",source="local_only",
+                            account_age_minutes=9+offset,prior_device_trial_users=2 if offset==0 else 0,
+                            prior_ip_trial_users_24h=2 if offset==1 else 0,ip_hash="b"*64,
+                            installation_key_hash="a"*64 if offset==0 else None,
+                            created_at=now-timedelta(minutes=offset))
+                            for offset,user_id in enumerate((first,second,inactive,stale)))
+                        await db.commit()
+
+                    # The risk request updates only its section, never clears an
+                    # unsaved global duration or sends a global limits change.
+                    await page.locator('#courseTrialDays').fill("11")
+                    await page.locator('[data-course-tab="access"]').click()
+                    await page.locator('[data-course-tab="trial"]').click()
+                    panel=page.locator('#courseTrialRisk')
+                    await expect(panel.locator('[data-trial-risk-row]')).to_have_count(4)
+                    await expect(page.locator('#courseTrialDays')).to_have_value("11")
+                    assert len(risk_reads())==reads_before+3
+                    row=lambda user_id:panel.locator('[data-trial-risk-row]').filter(has_text=f"#{user_id}")
+                    await expect(row(first)).to_contain_text("Аккаунт ёши: 9 дақиқа")
+                    await expect(row(first)).to_contain_text("Қурилмада аввал синаган аккаунтлар: 2")
+                    await expect(row(first)).to_contain_text("Бир қурилмада такрорий синов")
+                    await expect(row(second)).to_contain_text("24 соатда бир тармоқдан бир нечта синов")
+                    await expect(row(inactive)).to_contain_text("Қурилмада аввал синаган аккаунтлар: Номаълум")
+                    panel_text=await panel.inner_text()
+                    assert "a"*64 not in panel_text and "b"*64 not in panel_text and "989876" not in panel_text
+
+                    await row(inactive).click()
+                    await expect(page.locator('#drawerTitle')).to_have_text("Синов тафсилотлари")
+                    await expect(page.locator('#drawerContent')).to_contain_text("Фаол синов йўқ")
+                    await expect(page.locator('#drawerFoot [data-action="managementPrepare"]')).to_have_count(0)
+                    await close_or_wait()
+
+                    for width,user_id in ((1280,first),(390,second)):
+                        await page.set_viewport_size({"width":width,"height":844})
+                        await row(user_id).scroll_into_view_if_needed()
+                        await page.screenshot(path=str(output/f"trial-risk-list-{width}.png"))
+                        await row(user_id).click()
+                        await expect(page.locator('#overlay .drawer')).to_have_count(1)
+                        await expect(page.locator('#drawerContent')).to_contain_text(f"#{user_id}")
+                        button=page.locator('#drawerFoot [data-action="managementPrepare"]')
+                        await expect(button).to_have_text("Синовни ёпиш")
+                        await expect(button).to_have_class("btn danger")
+                        await expect(button).to_be_disabled()
+                        before_calls=len(calls)
+                        before_reads=len(risk_reads())
+                        before_audits=await audit_count()
+                        reason=page.locator("#trialRiskReason")
+                        await expect(reason).to_have_attribute("maxlength","200")
+                        await reason.fill("    ")
+                        await expect(button).to_be_disabled()
+                        assert not [path for path,_ in calls[before_calls:] if path in (
+                            options_path,"/api/admin/v1/limits/prepare","/api/admin/v1/limits/save")]
+                        await reason.fill("  Қайд этилган белгилар текширилди.  ")
+                        await expect(button).to_be_enabled()
+                        assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                        await page.screenshot(path=str(output/f"trial-risk-editor-{width}.png"))
+                        async with fixture.sessions() as db:
+                            await db.execute(update(AdminPwaStepUp).values(created_at=now-timedelta(minutes=11)))
+                            await db.commit()
+                        await begin_management()
+                        await expect(page.locator("#overlay .drawer")).to_have_count(1)
+                        assert await audit_count()==before_audits
+                        signed=[body for path,body in calls[before_calls:] if path==options_path]
+                        assert len(signed)==1
+                        assert signed[0]["action"]=="limits.update" and signed[0]["target"]==f"trial-user-{user_id}"
+                        assert signed[0]["payload"]["user_id"]==user_id
+                        assert signed[0]["payload"]["reason"]=="Қайд этилган белгилар текширилди."
+                        assert not [path for path,_ in calls[before_calls:] if path=="/api/admin/v1/limits/save"]
+                        await finish_step_up(page)
+                        await expect(page.locator("#drawerTitle")).to_have_text("Синов ёпилди")
+                        await expect(page.locator("#overlay")).to_have_count(0,timeout=6500)
+                        await expect(row(user_id)).to_contain_text("Фаол синов йўқ")
+                        await expect(page.locator("#courseTrialDays")).to_have_value("11")
+                        assert await audit_count()==before_audits+1 and len(risk_reads())==before_reads+1
+                        assert len([path for path,_ in calls[before_calls:] if path=="/api/admin/v1/limits/save"])==1
+                        async with fixture.sessions() as db:
+                            target=await db.get(User,user_id)
+                            paid=await db.get(User,first)
+                            untouched=await db.get(User,stale)
+                            assert target.pro_trial_revoked_at is not None and target.trial_used is True
+                            assert paid.status=="active" and paid.payment_status=="approved"
+                            assert paid.end_date.replace(tzinfo=timezone.utc)==now+timedelta(days=20)
+                            assert untouched.pro_trial_revoked_at is None
+
+                    # A reread after the selected trial expires never opens
+                    # another modal or sends a second revoke automatically.
+                    await row(stale).click()
+                    await page.locator("#trialRiskReason").fill("Синовни қайта текшириш")
+                    async with fixture.sessions() as db:
+                        (await db.get(User,stale)).pro_trial_ends_at=now-timedelta(hours=1)
+                        await db.commit()
+                    cursor=len(calls)
+                    await page.locator('#drawerFoot [data-action="managementPrepare"]').click()
+                    await expect(page.locator("#drawerContent")).to_contain_text("Фаол синов йўқ")
+                    assert not any(path==options_path or path=="/api/admin/v1/limits/save" for path,_ in calls[cursor:])
+                    before_reads=len(risk_reads())
+                    await page.locator('#drawerFoot [data-action="trialRiskRefresh"]').click()
+                    await expect(row(stale)).to_contain_text("Фаол синов йўқ")
+                    assert len(risk_reads())==before_reads+1
+                    assert risk_reads()[reads_before:]==[bound_read]*6
+                    assert await audit_count()==baseline_audits+2
+                    assert not errors,errors
+                    print("Trial risk: one on-demand panel and one signed drawer at 390/1280; age, reasons, device evidence, retry, stale, no global or paid-entitlement change.",flush=True)
+
                 await page.goto(ORIGIN + "/admin/")
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if trial_risk_only:
+                    assert not any(path=="/api/admin/v1/limits/read" for path,_ in calls)
+                    await verify_trial_risk()
+                    return
                 if not media_only:
                     baseline=default_settings().public_payload()
                     baseline["placements"]["screen_center"]["clients"]=["pwa"]
@@ -423,6 +573,8 @@ async def browser_checks(output, *, media_only=False, placement_only=False):
                     policy=await LimitConfigService(db).get_payload()
                     assert policy["trial"]["days"]==8
                 assert await audit_count()==before_policy+4
+                await verify_trial_risk()
+                await page.set_viewport_size({"width":1440,"height":1000})
                 await navigate("system", 1440)
                 assert configuration_reads() == initial
                 for width in (1440, 390):
@@ -1138,7 +1290,9 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path("/tmp/hsk-admin-pwa-settings"))
     parser.add_argument("--media-only", action="store_true", help="Stop after the first-party course-ad image/video and payment QR upload scenarios")
     parser.add_argument("--placement-only", action="store_true", help="Check only the two ad placement editors")
+    parser.add_argument("--trial-risk-only", action="store_true", help="Check only the Course Trial signed risk actions")
     args = parser.parse_args()
-    if args.media_only and args.placement_only:
+    if sum((args.media_only,args.placement_only,args.trial_risk_only))>1:
         parser.error("choose only one focused suite")
-    asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only))
+    asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only,
+                              trial_risk_only=args.trial_risk_only))

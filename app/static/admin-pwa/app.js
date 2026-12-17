@@ -64,6 +64,7 @@ let courseData=null,courseLimitDraft=null,courseTrialDraft=null,courseLimitPlan=
 let courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};
 let courseAnalytics=null,courseAnalyticsDays=30,courseAnalyticsLoading=false,courseAnalyticsToken=0;
 let courseSalesMetrics=null,courseSalesLoading=false,courseSalesError=false,courseSalesToken=0;
+let trialRiskRows=[],trialRiskPhase='idle',trialRiskRequest=null;
 let managementMediaPreviewUrl=null, campaignMediaUpload=null;
 let financePortfolio=null,financePortfolioLoading=false,financePortfolioRequest=0;
 let feedbackLoadId=0;
@@ -74,7 +75,7 @@ function clearPrivate(phase) {
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
   epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
-  courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();
+  resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
 async function api(path, body, {publicAuth=false, method='POST',rawBody=null,extraHeaders={},timeoutMs=15000,requestSignal=null}={}) {
@@ -780,6 +781,89 @@ async function loadCourseSalesStats(){
     }
   }
 }
+const trialRiskReasons={
+  device_reuse:'trialRiskDeviceReuse',ip_24h_10_plus:'trialRiskNetworkDay',ip_24h_5_plus:'trialRiskNetworkDay',
+  ip_24h_3_plus:'trialRiskNetworkDay',ip_7d_10_plus:'trialRiskNetworkWeek',
+  account_under_1h:'trialRiskYoungHour',account_under_24h:'trialRiskYoungDay'
+};
+function trialRiskReasonText(row){
+  const keys=new Set((Array.isArray(row.reasons)?row.reasons:[]).filter(key=>Object.hasOwn(trialRiskReasons,key)).map(key=>trialRiskReasons[key]));
+  if(row.prior_ip_trial_users_24h>0)keys.add('trialRiskNetworkDay');
+  else if(row.prior_ip_trial_users_7d>0)keys.add('trialRiskNetworkWeek');
+  return [...keys].map(t).join(' · ')||t('trialRiskUnknown');
+}
+function trialRiskAccountAge(minutes){
+  if(!Number.isInteger(minutes)||minutes<0)return t('trialRiskUnknown');
+  if(minutes<60)return number(minutes)+' '+t('trialRiskMinute');
+  if(minutes<1440)return number(Math.floor(minutes/60))+' '+t('trialRiskHour');
+  return number(Math.floor(minutes/1440))+' '+t('directoryAgeDay');
+}
+function trialRiskDeviceCount(row){
+  return row.device_identifier_present===true&&Number.isInteger(row.prior_device_trial_users)
+    ?number(row.prior_device_trial_users):t('trialRiskUnknown');
+}
+function trialRiskUserId(row){
+  return Number.isSafeInteger(row?.user_id)&&row.user_id>0&&row.user_id<=2147483647?row.user_id:null;
+}
+function trialRiskStatus(row){
+  return !trialRiskUserId(row)?'trialRiskUnknown':row.trial_active===true?'trialRiskActive':'trialRiskInactive';
+}
+function trialRiskClient(row){
+  const labels={pwa:'PWA',telegram:'Telegram',android:'Android',desktop:'Desktop'};
+  return Object.hasOwn(labels,row.client)?labels[row.client]:t('trialRiskUnknown');
+}
+function trialRiskContent(){
+  if(trialRiskPhase==='loading'||trialRiskPhase==='idle')return `<p class="source-note trial-risk-status" role="status">${esc(t('loading'))}</p>`;
+  if(trialRiskPhase==='error')return `<p class="source-note trial-risk-status" role="status">${esc(t('trialRiskError'))}</p>${btn('retry','trialRiskRefresh')}`;
+  if(!trialRiskRows.length)return `<p class="source-note trial-risk-status" role="status">${esc(t('trialRiskEmpty'))}</p>`;
+  return `<div class="management-list trial-risk-list">${trialRiskRows.map((row,index)=>`<button type="button" class="management-row" data-trial-risk-row="${index}">
+    <span class="trial-risk-row-main"><strong>${esc(t('account'))} · ${trialRiskUserId(row)===null?esc(t('trialRiskUnknown')):'#'+trialRiskUserId(row)}</strong>
+      <small>${esc(trialRiskReasonText(row))}</small><small>${esc(t('trialRiskAgeShort'))}: ${esc(trialRiskAccountAge(row.account_age_minutes))} · ${esc(t('trialRiskDeviceShort'))}: ${esc(trialRiskDeviceCount(row))}</small></span>
+      <span class="pill ${trialRiskStatus(row)==='trialRiskActive'?'amber':'gray'}">${esc(t(trialRiskStatus(row)))}</span>${icon('chevron')}</button>`).join('')}</div>`;
+}
+function resetTrialRisk(){
+  trialRiskRequest?.abort();trialRiskRequest=null;trialRiskRows=[];trialRiskPhase='idle';
+}
+function trialRiskVisible(){
+  return !!state.actor&&state.phase==='ready'&&state.route==='course'&&state.courseTab==='trial'&&!!$('courseTrialRisk');
+}
+async function loadTrialRisk(){
+  if(!trialRiskVisible()||trialRiskRequest)return;
+  const current=epoch,control=new AbortController(),panel=$('courseTrialRisk');
+  trialRiskRequest=control;trialRiskRows=[];trialRiskPhase='loading';panel.innerHTML=trialRiskContent();
+  try{
+    const data=await api('limits/read',{kind:'trial_risk',days:7,limit:20},{requestSignal:control.signal});
+    if(trialRiskRequest!==control||current!==epoch||!trialRiskVisible())return;
+    if(!Array.isArray(data.risk?.examples)||data.risk.examples.length>20||data.risk.examples.some(row=>!row||typeof row!=='object'))throw Error('invalid_trial_risk_report');
+    trialRiskRows=data.risk.examples;trialRiskPhase='ready';
+  }catch(error){
+    if(trialRiskRequest===control&&current===epoch&&trialRiskVisible())trialRiskPhase='error';
+  }finally{
+    if(trialRiskRequest===control){
+      trialRiskRequest=null;
+      if(current===epoch&&trialRiskVisible())$('courseTrialRisk').innerHTML=trialRiskContent();
+    }
+  }
+}
+function trialRiskReasonValue(){
+  const reason=$('trialRiskReason')?.value.trim()||'';
+  return reason.length<=200&&!/[\u0000-\u001f\u007f]/.test(reason)?reason:'';
+}
+function openTrialRisk(index){
+  if(!trialRiskVisible()||trialRiskPhase!=='ready'||!Number.isSafeInteger(index))return;
+  const row=trialRiskRows[index];
+  if(!row)return;
+  const userId=trialRiskUserId(row),active=!!userId&&row.trial_active===true;
+  const fields=profileFields([['account',userId?('#'+userId):t('trialRiskUnknown')],['status',t(trialRiskStatus(row))],
+    ['platform',trialRiskClient(row)],['trialRiskAccountAge',trialRiskAccountAge(row.account_age_minutes)],
+    ['trialRiskDeviceAccounts',trialRiskDeviceCount(row)],['trialRiskSignals',trialRiskReasonText(row)]]);
+  closeDrawer();
+  if(!active){drawer('trialRiskDetails',fields,'','trial-risk-drawer');$('drawerFoot').hidden=true;return;}
+  managementDraft={type:'trial_revoke',userId};
+  drawer('trialRiskDetails',`<form id="managementForm">${fields}<div class="form-field"><label for="trialRiskReason">${esc(t('trialRiskCloseReason'))}</label>
+    <input class="input" id="trialRiskReason" required maxlength="200" autocomplete="off"></div></form>`,
+    btn('trialRiskClose','managementPrepare','danger'),'trial-risk-drawer');
+}
 function renderCourseView(){
   const tabs=[['tracks','tracks'],['access','access'],['trial','trial'],['experiment','experiment']];
   const tabBar=`<div class="subtabs course-subtabs" role="tablist" aria-label="${esc(t('course'))}">${tabs.map(([id,key])=>`<button type="button" role="tab" aria-selected="${state.courseTab===id}" class="subtab ${state.courseTab===id?'active':''}" data-course-tab="${id}">${esc(cx(key))}</button>`).join('')}</div>`;
@@ -804,7 +888,9 @@ function renderCourseView(){
     const draft=courseTrialDraft||limits.trial;
     body=`<div class="v6-two">
     ${courseCard(cx('trial'),`<div class="switchline"><div><strong>${esc(cx('trialState'))}</strong></div><input id="courseTrialEnabled" type="checkbox" class="switch" aria-label="${esc(cx('trialState'))}" ${draft.enabled?'checked':''}></div><div class="form-field"><label class="form-label" for="courseTrialDays">${esc(cx('trialDays'))}</label><input id="courseTrialDays" class="input" type="number" min="1" max="90" step="1" required value="${esc(draft.days)}"></div><div class="form-field"><label class="form-label" for="courseTrialReason">${esc(cx('trialReason'))}</label><input id="courseTrialReason" class="input" maxlength="200" value="${esc(draft.disabled_reason||'')}"></div><div class="v6-buttons"><button type="button" id="courseTrialSave" data-action="trialPrepare" class="btn primary" ${courseTrialDirty()?'':'disabled'}>${esc(cx('save'))}</button></div>`)}
-    ${courseCard(cx('trialState'),`<p class="secondary-note">${esc(cx('trialNote'))}</p><div class="profile-kv"><span class="kv-key">AI бюджети</span><strong class="kv-value">${esc(limits.trial.ai_budget_usd)} АҚШ доллари</strong><span class="kv-key">Min. account age</span><strong class="kv-value">${esc(limits.trial.min_account_age_hours)} h</strong></div>`)}</div>`;
+    ${courseCard(cx('trialState'),`<p class="secondary-note">${esc(cx('trialNote'))}</p><div class="profile-kv"><span class="kv-key">AI бюджети</span><strong class="kv-value">${esc(limits.trial.ai_budget_usd)} АҚШ доллари</strong><span class="kv-key">${esc(t('trialMinAccountAge'))}</span><strong class="kv-value">${esc(limits.trial.min_account_age_hours)} ${esc(t('trialRiskHour'))}</strong></div>`)}</div>
+    <div class="course-spacer"></div><section class="panel course-panel"><div class="panel-title"><h2 id="trialRiskHeading" tabindex="-1">${esc(t('trialRiskTitle'))}</h2></div>
+    <p class="source-note">${esc(t('trialRiskHint'))}</p><div id="courseTrialRisk">${trialRiskContent()}</div></section>`;
   } else {
     body=`<div class="v6-two">${courseCard(cx('experiment'),`<p class="secondary-note">${esc(cx('experimentNote'))}</p><button type="button" class="btn primary" data-marketing-kind="sales_experiment">${esc(cx('browse'))}</button>`)}
     ${courseCard(courseSalesCopy.title,courseSalesStats())}</div>`;
@@ -845,7 +931,7 @@ function keepCourseEdits(){
 }
 async function loadCourseData(){
   const current=++view,at=epoch;
-  courseSalesToken++;courseSalesLoading=false;courseSalesError=false;courseSalesMetrics=null;
+  resetTrialRisk();courseSalesToken++;courseSalesLoading=false;courseSalesError=false;courseSalesMetrics=null;
   state.phase='loading';state.error=null;render();
   try {
     const [hsk,access,limit]=await Promise.all([
@@ -862,6 +948,7 @@ async function loadCourseData(){
     state.phase='ready';render();
     if(state.courseTab==='tracks')void loadCourseAnalytics();
     if(state.courseTab==='experiment')void loadCourseSalesStats();
+    if(state.courseTab==='trial')void loadTrialRisk();
   }catch(error){
     if(current!==view||at!==epoch||state.route!=='course'||!state.actor)return;
     state.phase='ready';state.error='error';render();
@@ -1012,6 +1099,7 @@ async function load() {
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;feedbackStats.loading=false;feedbackStats.data=null;
   if(!state.actor) return;const current=++view, authEpoch=epoch;state.phase='loading';state.error=null;render();
   if(state.route==='course'){await loadCourseData();return;}
+  resetTrialRisk();
    if(['system','marketing'].includes(state.route)||(state.route==='payments'&&state.financeTab!=='payments')){state.phase='ready';render();return;}
   try {
     const data=await api(['home','stats'].includes(state.route)?'analytics':state.route==='users'?'users/search':'payments/list',
@@ -1177,6 +1265,7 @@ function updateManagementAction(){
   else if(d.type==='partner')label={approve:'acceptPartner',reject:'rejectPartner',block:'partnerBlock',unblock:'partnerUnblock'}[$('partnerOperation')?.value]||'saveChanges';
   else if(d.type==='delivery')label='recordResult';
   else if(d.type==='portfolio')label='addLedgerEntry';
+  else if(d.type==='trial_revoke'){label='trialRiskClose';danger=true;}
   else if(d.type==='payment_qr')label='replaceMedia';
   else if(d.type==='channel'){label=d.kind==='add'?'addItem':$('channelOperation')?.value==='delete'?'deleteItem':'saveChanges';danger=label==='deleteItem';}
   else if(d.type==='marketing'){label=d.kind==='campaign_draft'?'createCampaign':d.kind==='course_ad_create'?'createItem':d.kind==='course_ad'?({delete:'deleteItem',replace_image:'replaceMedia',replace_video:'replaceMedia'}[$('adOperation')?.value]||'saveChanges'):'saveChanges';danger=label==='deleteItem';}
@@ -1229,7 +1318,7 @@ function updateEditorSaveEnabled(){
     editorValue()!=='{"amount":"unchanged"}'&&!priceQrIsReady();
   const placementInvalid=managementDraft?.kind==='ad_placements'&&!adPlacementRule(managementDraft);
   if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=adPlacementScope().length>0;
-  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid;
+  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue());
 }
 function showSavedAndDismiss(key='changesSaved'){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
@@ -1241,6 +1330,12 @@ function showSavedAndDismiss(key='changesSaved'){
   savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
+  if(d.type==='trial_revoke'){
+    const operation=result.operation,command=operation?.payload;
+    return !result.execute_payload&&operation?.target==='trial-user-'+d.userId&&
+      command?.kind==='trial_revoke'&&command.user_id===d.userId&&command.reason===payload.reason&&
+      result.current?.user_id===d.userId&&result.current.trial_active===true;
+  }
   let before=d.current;
   if(['payout','payout_completion'].includes(d.type))return result.operation.payload.expected_hash===d.payoutRevision;
   if(d.type==='price')before=d.prices.find(row=>row.method===payload.method&&row.plan===payload.plan);
@@ -1375,9 +1470,9 @@ const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktop
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':type==='partner'?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':type==='partner'?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':type==='partner'?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':type==='partner'?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -1981,6 +2076,7 @@ function qrRereadButton(method,plan,scope='subscription',campaignId=null,amount=
   return `<button type="button" class="btn" data-payment-qr-target="${esc(method+'-'+plan)}" data-qr-scope="${esc(scope)}" ${campaignId?`data-qr-campaign="${Number(campaignId)}"`:''} ${amount?`data-qr-amount="${Number(amount)}"`:''}>${esc(t('readCurrent'))}</button>`;
 }
 function managementReread(draft){
+  if(draft.type==='trial_revoke')return btn('readCurrent','trialRiskRefresh');
   if(draft.type==='message')return btn('readCurrent','messageList');
   if(draft.type==='message_control')return `<button class="btn" data-message-job="${esc(draft.jobId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='delivery')return `<button class="btn" data-delivery-id="${esc(draft.deliveryId)}">${esc(t('readCurrent'))}</button>`;
@@ -2292,6 +2388,10 @@ async function prepareManagementCommand(current,at){
     payload={change};
   }else if(draft.type==='user'){
     payload={user_id:draft.userId,operation:draft.userOperation,confirm_user_id:draft.userOperation==='delete'?Number($('manageConfirm').value):null};
+  }else if(draft.type==='trial_revoke'){
+    const reason=trialRiskReasonValue();
+    if(!reason)return;
+    payload={kind:'trial_revoke',user_id:draft.userId,reason};
   }else if(draft.type==='price'){
     const amount=Number($('priceAmount').value);
     if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return;
@@ -2426,7 +2526,7 @@ async function prepareManagementCommand(current,at){
       }else if(draft.type==='payment_qr'&&[400,413].includes(error.status)&&$('paymentQrMediaValidation')){
         $('paymentQrMediaValidation').textContent=t(error.status===413||error.message==='admin_pwa_media_too_large'?'paymentQrTooLarge':'paymentQrValidation');$('paymentQrMediaValidation').hidden=false;
         $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);
-      }else drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.status===409?'configChanged':errorKey(error)),btn('close','close')+managementReread(draft));
+      }else drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='no_active_trial'?'trialRiskInactive':error.status===409?'configChanged':errorKey(error)),btn('close','close')+managementReread(draft));
     }
   }
 }
@@ -2452,6 +2552,12 @@ async function executeManagement(){
       ?await api('marketing/media/save',null,{rawBody:review.mediaFile,extraHeaders:{'X-Admin-PWA-Command':encode(new TextEncoder().encode(JSON.stringify(command))),'X-Admin-PWA-Command-Encoding':'base64url'},timeoutMs:review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video'?150000:15000})
       :await api(managementEndpoint(review.type,'save'),command);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(review.type==='trial_revoke'){
+      if(result.trial?.user_id!==review.userId||result.trial.trial_active!==false||!result.command_id)throw Error('invalid_trial_revoke_result');
+      managementReview=null;managementDraft=null;returnFocus=$('trialRiskHeading');
+      showSavedAndDismiss('trialRiskRevoked');
+      void loadTrialRisk();return;
+    }
     managementReview=null;managementDraft=null;
     if(['message','message_control'].includes(review.type)||review.type==='campaign'&&result.job_id){
       showSavedAndDismiss();return;
@@ -2470,7 +2576,7 @@ async function executeManagement(){
     releaseManagementMediaPreview();
     const rejected=[400,403,404,409,413,422,429].includes(error.status)||['course_ad_video_unavailable','course_ad_video_busy'].includes(error.message);
     const adMediaKind=review.type==='marketing'&&['course_ad','course_ad_create'].includes(review.kind),adVideo=review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video';
-    const failureKey=review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===413
+    const failureKey=error.message==='no_active_trial'?'trialRiskInactive':review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===413
       ?'promoMediaTooLarge':review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===400
         ?'promoMediaValidation':adMediaKind&&error.status===413
           ?(adVideo?'courseAdVideoTooLarge':'courseAdMediaTooLarge'):adMediaKind&&error.status===422
@@ -3656,7 +3762,7 @@ async function action(name) {
     }catch(error){if(error.message!=='stale'){state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}}
     finally{busy=false;render();}return;
   }
-  if(name==='close'){closeDrawer();if(state.route==='course'&&courseData)render();return;}
+  if(name==='close'){const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
   if(name==='boot'){await lockAndRequirePasskey();return;}
   if(name==='reload'){await load();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}
@@ -3665,6 +3771,7 @@ async function action(name) {
   if(name==='courseSettings'){await courseSettings();return;}
   if(name==='limitsPrepare'){await prepareCourseLimits();return;}
   if(name==='trialPrepare'){await prepareCourseLimits(true);return;}
+  if(name==='trialRiskRefresh'){closeDrawer();await loadTrialRisk();return;}
   if(name==='priceSettings'){await priceSettings();return;}
   if(name==='priceQrSettings'||name==='priceQrDiscountSettings'){
     const method=$('priceMethod')?.value,plan=$('pricePlan')?.value;
@@ -3887,7 +3994,14 @@ document.addEventListener('click',event=>{
     else if(button.dataset.partnerNext){await partnerEditor(null,Number(button.dataset.partnerNext));}
     else if(button.dataset.noticeKey){await noticeEditor(button.dataset.noticeKey);}
     else if(button.dataset.portfolioNext){await portfolioHistory(Number(button.dataset.portfolioNext));}
-    else if(button.dataset.courseTab){keepCourseEdits();state.courseTab=button.dataset.courseTab;render();if(state.courseTab==='tracks'&&!courseAnalytics&&!courseAnalyticsLoading)void loadCourseAnalytics();if(state.courseTab==='experiment'&&!courseSalesMetrics&&!courseSalesLoading)void loadCourseSalesStats();}
+    else if(button.dataset.courseTab){
+      if(state.route!=='course'||state.courseTab===button.dataset.courseTab)return;
+      keepCourseEdits();resetTrialRisk();state.courseTab=button.dataset.courseTab;render();
+      if(state.courseTab==='tracks'&&!courseAnalytics&&!courseAnalyticsLoading)void loadCourseAnalytics();
+      if(state.courseTab==='experiment'&&!courseSalesMetrics&&!courseSalesLoading)void loadCourseSalesStats();
+      if(state.courseTab==='trial')void loadTrialRisk();
+    }
+    else if(button.hasAttribute('data-trial-risk-row')){openTrialRisk(Number(button.dataset.trialRiskRow));}
     else if(button.dataset.courseDays){courseAnalyticsDays=Number(button.dataset.courseDays);void loadCourseAnalytics();}
     else if(button.dataset.statsTab){
       const next=button.dataset.statsTab;

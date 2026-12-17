@@ -119,6 +119,9 @@ class PwaLimitsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCase)
         self.assertEqual(risk["clients"], {"pwa": 2})
         self.assertEqual([(item["user_id"], item["trial_active"]) for item in risk["examples"]],
                          [(180, True), (181, False)])
+        self.assertEqual(risk["examples"][0]["reasons"], ["device_reuse", "account_under_1h"])
+        self.assertTrue(risk["examples"][0]["device_identifier_present"])
+        self.assertEqual(risk["examples"][0]["prior_ip_trial_users_7d"], 0)
         self.assertNotIn("telegram_id", response.text)
         for forbidden in ("installation_key_hash", '"ip_hash"', "a"*64, "b"*64, "9000181"):
             self.assertNotIn(forbidden, response.text)
@@ -126,6 +129,8 @@ class PwaLimitsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCase)
             old_report = await TrialRiskService(db).report(days=7, limit=1)
         self.assertEqual(old_report["examples"][0]["telegram_id"], 9000181)
         self.assertNotIn("user_id", old_report["examples"][0])
+        self.assertNotIn("reasons", old_report["examples"][0])
+        self.assertNotIn("device_identifier_present", old_report["examples"][0])
 
     async def test_revoke_requires_exact_signed_canonical_target_and_preserves_paid_access(self):
         await self.seed_trial(182, paid=True)

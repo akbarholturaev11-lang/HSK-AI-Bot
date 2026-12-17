@@ -336,8 +336,15 @@ class TrialRiskService:
                 mode=row.mode or MODE_ENFORCED,
             )
             decision = self.evaluate(row_snapshot)
-            target = ({"user_id": int(row.user_id) if row.user_id else None} if canonical_targets else
-                      {"telegram_id": int(row.telegram_id) if row.telegram_id else None})
+            if canonical_targets:
+                target = {
+                    "user_id": int(row.user_id) if row.user_id else None,
+                    "reasons": list(decision.reasons),
+                    "device_identifier_present": bool(row.installation_key_hash),
+                    "prior_ip_trial_users_7d": row_snapshot.prior_ip_trial_users_7d,
+                }
+            else:
+                target = {"telegram_id": int(row.telegram_id) if row.telegram_id else None}
             examples.append(
                 {
                     **target,
