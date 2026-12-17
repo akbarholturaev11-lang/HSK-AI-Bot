@@ -95,8 +95,8 @@
     },
     "app/static/admin.html": {
       "baseline_sha1": "67ca1e578f701ad523344d8599556d790e36a6cb",
-      "reviewed_sha1": "3431e25aecf2781cfdefac53668284c89ceb9530",
-      "reason": "2026-12-13 (NXT-019): on top of main blob 4cde89f1, the ad placement editor adds per-platform checkboxes (Telegram, PWA, Android, Desktop) under the existing Cyrillic admin heading and a per-platform view table; saves {version:2}; admin-only Cyrillic copy like the rest of the panel; no learner text, payment, entitlement or auth change."
+      "reviewed_sha1": "363c042bf4e6e8d27bedb87251562f016a92fcc6",
+      "reason": "2026-12-13 (NXT-019): on top of main blob 4cde89f1, the ad placement editor adds per-platform checkboxes (Telegram, PWA, Android, Desktop) under the existing Cyrillic admin heading and a per-platform view table; saves {version:2}; admin-only Cyrillic copy like the rest of the panel; no learner text, payment, entitlement or auth change. 2026-12-17: Independent review verified the exact legacy Admin-only diff: each ad placement now shows its saved rules and historical known/unknown view counts read-only. Per-creative selection and management, legacy save API, Telegram alerts, learner text, payment, entitlement and auth are unchanged. Unavailable rule data does not display as a saved default."
     },
     "app/static/character-lab.html": {
       "baseline_sha1": "a6e493bc53772ca5b813f824e63c94b9c651e280",
