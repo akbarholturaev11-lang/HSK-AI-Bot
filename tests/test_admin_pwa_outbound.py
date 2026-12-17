@@ -15,6 +15,7 @@ from sqlalchemy import event,func,select
 
 from app.admin_api import pwa_outbound as api
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_outbound import (AdminPwaOutboundJob as Job,AdminPwaOutboundRecipient as Recipient,
     AdminPwaOutboundEvent)
@@ -50,6 +51,33 @@ class OutboundTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTestCase):
     async def dispatch(self,job,emitter,**extra):
         return await api.dispatch_message_batch(job_id=job,session_factory=self.sessions,settings_obj=self.settings,
             emit=emitter,**extra)
+
+    async def test_existing_job_uses_canonical_owner_and_preserves_actual_recipient_transport(self):
+        job_ids = []
+        for _ in range(2):
+            command = await self.prepare()
+            result = await self.execute(command, await self.proof(command))
+            job_ids.append(result['job']['job_id'])
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            (await db.get(User, 101)).telegram_id = None
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        emitter = AsyncMock()
+        self.assertTrue(await self.dispatch(job_ids[0], emitter))
+        emitter.assert_awaited_once()
+        message = emitter.await_args.args[0]
+        self.assertEqual((message.user_id, message.telegram_id), (2, 2002))
+        async with self.sessions.begin() as db:
+            (await db.get(AdminPwaAuthority, 101)).revoked_at = datetime.now(timezone.utc)
+        self.assertFalse(await self.dispatch(job_ids[1], emitter))
+        emitter.assert_awaited_once()
+        async with self.sessions() as db:
+            job = await db.get(Job, job_ids[1])
+            recipient = await db.get(Recipient, (job.id, 2))
+            self.assertEqual((job.status, job.started_at, recipient.status), ('ready', None, 'pending'))
 
     async def test_signed_job_commits_before_single_attempt_and_never_copies_message_into_audit(self):
         command=await self.prepare();proof=await self.proof(command,signed=True);saved=await self.execute(command,proof)
@@ -242,6 +270,39 @@ class OutboundPostgresTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTes
     proof=OutboundTests.proof
     execute=OutboundTests.execute
     dispatch=OutboundTests.dispatch
+
+    async def test_dispatch_waits_for_principal_before_locking_the_job(self):
+        command = await self.prepare()
+        job_id = (await self.execute(command, await self.proof(command)))['job']['job_id']
+        fixture_emitter = AsyncMock()
+        attempted_owner_lock = asyncio.Event()
+
+        def observe(connection, cursor, statement, parameters, context, executemany):
+            if 'FROM users' in statement and 'FOR UPDATE' in statement and tuple(parameters) == (101,):
+                attempted_owner_lock.set()
+
+        event.listen(self.engine.sync_engine, 'before_cursor_execute', observe)
+        worker = None
+        try:
+            async with self.sessions() as operator:
+                async with operator.begin():
+                    await operator.scalar(select(User).where(User.id == 101).with_for_update())
+                    attempted_owner_lock.clear()
+                    worker = asyncio.create_task(self.dispatch(job_id, fixture_emitter))
+                    await asyncio.wait_for(attempted_owner_lock.wait(), timeout=5)
+                    self.assertFalse(worker.done())
+                    # While the worker waits, an interactive owner already
+                    # holding User can still take Job without reciprocal waits.
+                    job = await operator.scalar(select(Job).where(Job.id == job_id).with_for_update(nowait=True))
+                    self.assertEqual(job.status, 'ready')
+                    job.status = 'closed'
+            self.assertFalse(await asyncio.wait_for(worker, timeout=10))
+            fixture_emitter.assert_not_awaited()
+        finally:
+            event.remove(self.engine.sync_engine, 'before_cursor_execute', observe)
+            if worker is not None and not worker.done():
+                worker.cancel()
+                await asyncio.gather(worker, return_exceptions=True)
 
     async def test_workers_share_one_durable_provider_claim(self):
         command=await self.prepare();job=(await self.execute(command,await self.proof(command)))['job']['job_id']

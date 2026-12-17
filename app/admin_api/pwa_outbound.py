@@ -6,7 +6,6 @@ import hashlib
 import json
 import logging
 from typing import Annotated, Literal
-from types import SimpleNamespace
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Request
@@ -21,7 +20,7 @@ from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
 from app.admin_api.pwa_partners import _authenticate
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin, _authorized_pwa_owner
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, _locked_session, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.db.models.admin_pwa import AdminPwaSession
@@ -396,37 +395,70 @@ class OutboundMessage:
     notice_destinations:tuple|None=None
 
 
+async def _lock_dispatch_principal(db, job_id, expected_status, settings_obj):
+    # The hint is not a claim. Match interactive lock order: session and
+    # canonical User/authority before Job/Recipient, then recheck the hint.
+    hint = (await db.execute(select(Job.actor_user_id, Job.session_id).where(
+        Job.id == job_id, Job.status == expected_status,
+    ))).one_or_none()
+    if hint is None:
+        return None
+    session = await db.scalar(select(AdminPwaSession).where(AdminPwaSession.id == hint.session_id)
+        .options(load_only(AdminPwaSession.id, AdminPwaSession.user_id, AdminPwaSession.auth_method,
+                           AdminPwaSession.revoked_at, AdminPwaSession.expires_at))
+        .with_for_update().execution_options(populate_existing=True))
+    if (session is None or session.user_id != hint.actor_user_id
+            or session.auth_method != 'webauthn' or session.revoked_at is not None):
+        return None
+    user = await db.scalar(select(User).where(User.id == hint.actor_user_id)
+        .options(load_only(User.id, User.telegram_id, User.status))
+        .with_for_update().execution_options(populate_existing=True))
+    if not await _authorized_pwa_owner(db, user, settings_obj, now=datetime.now(timezone.utc), lock=True):
+        return None
+    return session
+
+
+def _dispatch_principal_allowed(principal, job, settings_obj, now):
+    return (
+        _enabled(settings_obj) and principal is not None
+        and job.session_id == principal.id and job.actor_user_id == principal.user_id
+        and min(_utc(principal.expires_at), _utc(job.expires_at)) > now
+    )
+
+
 async def dispatch_message_batch(*,job_id,session_factory,settings_obj,emit,limit=10):
     """No database connection spans IO; attempting is never automatically retried."""
     if not _enabled(settings_obj) or emit is None:return False
     async with session_factory() as db:
         async with db.begin():
-            job=await db.scalar(select(Job).where(Job.id==job_id).with_for_update())
-            if job is None or job.status!='ready' or _utc(job.expires_at)<=datetime.now(timezone.utc):return False
-            if job.not_before is not None and _utc(job.not_before)>datetime.now(timezone.utc):return False
-            run_token=str(uuid4());job.status='running';job.run_token=run_token;job.started_at=datetime.now(timezone.utc)
+            principal = await _lock_dispatch_principal(db, job_id, 'ready', settings_obj)
+            job = await db.scalar(select(Job).where(Job.id == job_id).with_for_update()
+                                  .execution_options(populate_existing=True))
+            now = datetime.now(timezone.utc)
+            if (job is None or job.status != 'ready'
+                    or not _dispatch_principal_allowed(principal, job, settings_obj, now)):
+                return False
+            if job.not_before is not None and _utc(job.not_before) > now:
+                return False
+            run_token=str(uuid4());job.status='running';job.run_token=run_token;job.started_at=now
             body=json.loads(job.body_json);copies=body['texts'];photo_file_id=body.get('photo_file_id')
             campaign=body.get('campaign');video_file_id=body.get('video_file_id');scoped=bool(body.get('scoped'))
     for _ in range(min(max(limit,1),10)):
         scoped_destinations=()
         async with session_factory() as db:
             async with db.begin():
-                state=(await db.execute(select(Job.status.label('job_status'),Job.run_token,Job.kind,Job.expires_at,
-                    Job.actor_user_id,User.status.label('actor_status'),User.telegram_id.label('actor_telegram_id'),
-                    AdminPwaSession.user_id.label('session_user_id'),AdminPwaSession.revoked_at,
-                    AdminPwaSession.expires_at.label('session_expires'),AdminPwaSession.auth_method)
-                    .join(User,User.id==Job.actor_user_id).join(AdminPwaSession,AdminPwaSession.id==Job.session_id)
-                    .where(Job.id==job_id).with_for_update(of=Job))).one_or_none()
+                principal = await _lock_dispatch_principal(db, job_id, 'running', settings_obj)
+                state = (await db.execute(select(
+                    Job.status.label('job_status'), Job.run_token, Job.kind, Job.expires_at,
+                    Job.actor_user_id, Job.session_id,
+                ).where(Job.id == job_id).with_for_update(of=Job))).one_or_none()
                 if state is None or state.job_status!='running' or state.run_token!=run_token:
                     if state is not None and state.job_status=='closed' and campaign and campaign['kind']=='discount':
                         from app.admin_api.pwa_campaigns import finish_campaign_job
                         await finish_campaign_job(db,campaign,closed=True)
                     return False
                 now=datetime.now(timezone.utc)
-                if (not _enabled(settings_obj) or not _authorized_admin(SimpleNamespace(
-                        status=state.actor_status,telegram_id=state.actor_telegram_id),settings_obj)
-                        or state.session_user_id!=state.actor_user_id or state.auth_method!='webauthn'
-                        or state.revoked_at is not None or min(_utc(state.session_expires),_utc(state.expires_at))<=now):
+                if not _dispatch_principal_allowed(principal, state, settings_obj, now):
                     await db.execute(update(Job).where(Job.id==job_id,Job.run_token==run_token).values(status='ready',run_token=None))
                     return False
                 selected=(await db.execute(select(Recipient,User).join(User,User.id==Recipient.user_id).where(
