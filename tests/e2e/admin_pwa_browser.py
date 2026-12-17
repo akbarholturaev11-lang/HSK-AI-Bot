@@ -40,6 +40,7 @@ from app.db.models.payment import Payment
 from app.db.models.release_feedback import ReleaseFeedbackCampaign, ReleaseFeedbackResponse
 from app.db.models.user import User
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
 from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriage, AdminPwaInboxTriageAudit
 from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview
@@ -118,6 +119,85 @@ async def authenticate_fresh_launch(page):
         await expect(page.locator('[data-action=signin]')).to_be_visible(timeout=10000)
         await page.locator('[data-action=signin]').click()
         await expect(page.locator('.app')).to_be_visible(timeout=20000)
+
+
+async def owner_login_browser_checks(output):
+    """Real isolated passkey assertions; Telegram deliberately not configured."""
+    fixture = Fixture()
+    engine = create_async_engine('sqlite+aiosqlite:///:memory:', poolclass=StaticPool)
+    try:
+        fixture.sessions = async_sessionmaker(engine, expire_on_commit=False)
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        await fixture.seed_payment()
+        settings = fixture.settings
+        settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        settings.admin_id_list = []
+        settings.BOT_USERNAME = ""
+        async with fixture.sessions.begin() as db:
+            (await db.get(User, 101)).telegram_id = None
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        app = FastAPI()
+        for factory in (create_admin_pwa_bootstrap_router, create_admin_pwa_google_router,
+                        create_admin_pwa_passkey_login_router, create_admin_pwa_read_router):
+            app.include_router(factory(settings_obj=settings, session_factory=fixture.sessions))
+        calls = []
+        async def serve(route):
+            request = route.request
+            assert request.url.startswith(ORIGIN + '/'), 'Unexpected external browser request'
+            path = request.url.removeprefix(ORIGIN)
+            calls.append(path)
+            async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
+                response = await client.request(request.method, path, headers=await request.all_headers(),
+                                                content=request.post_data_buffer)
+            headers = dict(response.headers)
+            headers.pop('content-length', None)
+            cookies = response.headers.get_list('set-cookie')
+            if cookies:
+                headers['set-cookie'] = '\n'.join(cookies)
+            await route.fulfill(status=response.status_code, headers=headers, body=response.content)
+
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch()
+            context = await browser.new_context(service_workers='block')
+            await context.route('**/*', serve)
+            page = await context.new_page()
+            await setup_fresh_login(context, page, fixture)
+            # Simulate the browser needing a tap for its first request;
+            # the next call uses the real virtual assertion and server.
+            await page.add_init_script("""(() => {
+                const nativeGet = navigator.credentials.get.bind(navigator.credentials);
+                let requiresTap = true;
+                navigator.credentials.get = function(options) {
+                    if (requiresTap && options.publicKey) {
+                        requiresTap = false;
+                        return Promise.reject(new DOMException('Requires gesture', 'NotAllowedError'));
+                    }
+                    return nativeGet(options);
+                };
+            })();""")
+            for width, height in ((390, 844), (1280, 800)):
+                await page.set_viewport_size({'width': width, 'height': height})
+                calls.clear()
+                await page.goto(ORIGIN + '/admin/')
+                button = page.locator('[data-action=signin]')
+                await expect(button).to_be_visible()
+                labels = await page.evaluate('window.HSKAI_ADMIN_I18N.uz')
+                await expect(page.locator('.auth-telegram-status')).to_have_text(labels['telegramUnavailable'])
+                await expect(page.locator('.auth-panel button:visible')).to_have_count(1)
+                await expect(page.locator('[data-action=google]')).to_have_count(0)
+                assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                await page.screenshot(path=str(output / f'owner-login-no-telegram-{width}.png'))
+                await button.click()
+                await expect(page.locator('.app')).to_be_visible(timeout=15000)
+                assert any(path.endswith('/auth/passkey/login/verify') for path in calls)
+                assert not any('/auth/telegram/' in path or '/auth/google/' in path for path in calls), calls
+            await browser.close()
+    finally:
+        await engine.dispose()
+    print('Owner login: mobile/desktop Passkey fallback without Telegram, real isolated assertions', flush=True)
 
 
 async def complete_telegram_lesson_through_route(sessions):
@@ -2448,6 +2528,8 @@ async def main():
         if args.passkey_privacy_only:
             await passkey_privacy_browser_checks()
             return
+        if not args.receipt_only:
+            await owner_login_browser_checks(output)
         await browser_checks(output,receipt_only=args.receipt_only)
         if args.receipt_only:return
         await passkey_privacy_browser_checks()

@@ -71,10 +71,16 @@ def _gate(request: Request, settings_obj: Any) -> JSONResponse | None:
     return None
 
 
+def _approval_bot_username(settings_obj: Any) -> str | None:
+    """Local link configuration only, not a Telegram availability probe."""
+    username = str(getattr(settings_obj, "BOT_USERNAME", "") or "").strip().lstrip("@")
+    return username if _BOT_USERNAME.fullmatch(username) else None
+
+
 def _approval_bot_url(settings_obj: Any, request_id: str) -> str | None:
     """Use only the configured Bot identity and the existing non-secret request UUID."""
-    username = str(getattr(settings_obj, "BOT_USERNAME", "") or "").strip().lstrip("@")
-    if not _BOT_USERNAME.fullmatch(username):
+    username = _approval_bot_username(settings_obj)
+    if username is None:
         return None
     return f"https://t.me/{username}?start=admin_pwa_{request_id}"
 

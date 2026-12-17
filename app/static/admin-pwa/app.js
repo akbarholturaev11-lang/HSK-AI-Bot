@@ -44,7 +44,7 @@ const adminCopy = window.HSKAI_ADMIN_I18N?.uz ?? {};
 const t = key => adminCopy[key] ?? '—';
 const btn = (label, action, variant='', disabled=false) => `<button class="btn ${variant}" data-action="${action}" ${disabled?'disabled':''}>${esc(t(label))}</button>`;
 const state = {actor:null, phase:'loading', route:'home', statsTab:'overview', courseTab:'tracks', financeTab:'payments', period:'weekly', platform:'overall', rows:[], stats:null,
-  query:'', segment:'all', platforms:[], platformCriterion:'presence', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
+  query:'', segment:'all', platforms:[], platformCriterion:'presence', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, telegramRecoveryUnavailable:false, enrollment:false, enrollmentOptions:null};
 let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewChoice=null, receiptLoaded=false, reviewId=null, signing=null, busy=false;
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
@@ -115,7 +115,7 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
@@ -148,7 +148,12 @@ async function api(path, body, {publicAuth=false, method='POST',rawBody=null,ext
     if(!data||typeof data!=='object'||Array.isArray(data))data={};
     if (!response.ok || data.ok!==true) {
       if(response.status===401 && !publicAuth) { clearPrivate('signin');state.error='authExpired';render(); }
-      throw new ApiError(typeof data.error==='string'&&data.error?data.error:'error',response.status);
+      const failure=new ApiError(typeof data.error==='string'&&data.error?data.error:'error',response.status);
+      if(path==='me'&&response.status===401){
+        failure.approvalHandoff=data.approval_handoff_present===true;
+        failure.telegramRecoveryUnavailable=data.telegram_recovery_link_configured===false;
+      }
+      throw failure;
     }
     const {ok,...result}=data;return result;
   } catch(error) {
@@ -219,7 +224,12 @@ function auth() {
     content=`<h1>${esc(t('approval'))}</h1><p>${esc(t('approvalHint'))}</p><p class="pairing-code">${esc(state.approval?.pairing_code)}</p><div class="approval-actions">${link}${btn('checkApproval','approval','',busy)}</div>`;
   }
   else if(state.phase==='enroll') content=`<h1>${esc(t('enroll'))}</h1><p>${esc(t('enrollHint'))}</p>${btn('enroll','enroll','primary',busy)}${state.error?btn('googleStart','google','',busy):''}`;
-  else content=`<h1>${esc(t('signInTitle'))}</h1><p>${esc(t('passkeyHint'))}</p>${btn('signIn','signin','primary',busy)}<details><summary>${esc(t('google'))}</summary><p>${esc(t('googleHint'))}</p>${btn('googleStart','google','',busy)}</details>`;
+  else {
+    const recovery=state.telegramRecoveryUnavailable
+      ?`<p class="source-note auth-telegram-status" role="status">${esc(t('telegramUnavailable'))}</p>`
+      :`<details><summary>${esc(t('google'))}</summary><p>${esc(t('googleHint'))}</p>${btn('googleStart','google','',busy)}</details>`;
+    content=`<h1>${esc(t('signInTitle'))}</h1><p>${esc(t('passkeyHint'))}</p>${btn('signIn','signin','primary',busy)}${recovery}`;
+  }
   return `<main class="auth-wrap"><section class="auth-panel"><div class="brand-logo"><img src="/admin/assets/icon.png" alt="HSK AI"></div>${state.error?`<p class="alert" role="alert">${esc(t(state.error))}</p>`:''}${content}</section></main>`;
 }
 let shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};
@@ -1405,8 +1415,15 @@ async function boot() {
   catch(error) {
     if(current!==epoch)return;
     if(error.status!==401){state.phase='error';render();return;}
-    try {await checkApproval();} catch(_) {state.phase='signin';render();}
-    if(state.phase==='signin')await tryAutomaticPasskeyLogin();
+    state.telegramRecoveryUnavailable=error.telegramRecoveryUnavailable===true;
+    // Ordinary sign-in only needs a Passkey. Read private pairing status
+    // first only after a browser already holds the two handoff cookies.
+    if(error.approvalHandoff){
+      try {await checkApproval();} catch(_) {}
+      if(current!==epoch||['approval','enroll'].includes(state.phase))return;
+    }
+    state.phase='signin';render();
+    await tryAutomaticPasskeyLogin();
   }
 }
 async function lockAndRequirePasskey() {

@@ -13,9 +13,11 @@ from app.admin_api.pwa_bootstrap import (
 
 
 class AdminPwaBootstrapTests(unittest.IsolatedAsyncioTestCase):
-    async def fetch(self, settings, url, headers=None):
+    async def fetch(self, settings, url, headers=None, *, session_factory=None):
         app = FastAPI()
-        app.include_router(create_admin_pwa_bootstrap_router(settings_obj=settings))
+        app.include_router(create_admin_pwa_bootstrap_router(
+            settings_obj=settings, session_factory=session_factory,
+        ))
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="https://hskai.app"
         ) as client:
@@ -50,6 +52,37 @@ class AdminPwaBootstrapTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.json()["error"], "admin_pwa_auth_not_ready")
                 self.assertEqual(response.headers["cache-control"], "no-store")
                 self.assertNotIn("set-cookie", response.headers)
+
+    async def test_signed_out_hints_do_not_validate_cookies_or_read_any_account(self):
+        def no_db():
+            raise AssertionError("a signed-out presentation hint must not query the database")
+
+        settings = SimpleNamespace(
+            ADMIN_PWA_ENABLED=True, ADMIN_PWA_PUBLIC_ORIGIN="https://hskai.app",
+            BOT_USERNAME="",
+        )
+        path = "/api/admin/v1/me"
+        plain = await self.fetch(settings, path, session_factory=no_db)
+        self.assertEqual(plain.status_code, 401)
+        self.assertEqual(plain.json(), {
+            "ok": False, "error": "admin_pwa_unauthorized",
+            "approval_handoff_present": False, "telegram_recovery_link_configured": False,
+        })
+        self.assertEqual(plain.headers["cache-control"], "no-store")
+        self.assertNotIn("set-cookie", plain.headers)
+
+        settings.BOT_USERNAME = "syntheticQaBot"
+        approval = "__Host-hskai_admin_approval=synthetic-browser-handoff"
+        request = "__Host-hskai_admin_request=92594e16-cb6a-4a42-a7e3-aab0cef8bc35"
+        for cookie, handoff in ((approval, False), (request, False), (approval + "; " + request, True)):
+            with self.subTest(handoff=handoff):
+                reply = await self.fetch(settings, path, {"cookie": cookie}, session_factory=no_db)
+                self.assertEqual(reply.status_code, 401)
+                self.assertTrue(reply.json()["telegram_recovery_link_configured"])
+                self.assertIs(reply.json()["approval_handoff_present"], handoff)
+                for private in ("synthetic", "92594e16", "user_id"):
+                    self.assertNotIn(private, reply.text)
+                self.assertNotIn("set-cookie", reply.headers)
 
     def test_origin_parser(self):
         self.assertTrue(_valid_pwa_origin("https://hskai.app"))

@@ -135,6 +135,22 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
             "X-Content-Type-Options": "nosniff",
         })
 
+    def unauthenticated(request: Request) -> JSONResponse:
+        # Presentation hints only. An existing private browser handoff can
+        # resume the exact current pairing flow; only its own guarded endpoint
+        # verifies either cookie. No flags, identifiers or credential contents
+        # from an individual account are returned by this 401 response.
+        from app.admin_api.pwa_google_transport import (
+            _APPROVAL_COOKIE, _REQUEST_COOKIE, _approval_bot_username,
+        )
+        return JSONResponse(status_code=401, content={
+            "ok": False, "error": "admin_pwa_unauthorized",
+            "approval_handoff_present": bool(
+                request.cookies.get(_APPROVAL_COOKIE) and request.cookies.get(_REQUEST_COOKIE)
+            ),
+            "telegram_recovery_link_configured": _approval_bot_username(settings_obj) is not None,
+        }, headers=_PRIVATE_HEADERS)
+
     @router.get("/api/admin/v1/me")
     async def admin_pwa_me(request: Request):
         error = gate(request)
@@ -146,7 +162,7 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         # completion flow. Never read a user_id or initData header as proof.
         token = request.cookies.get(ADMIN_PWA_COOKIE_NAME, "")
         if not token:
-            return response(401, "admin_pwa_unauthorized")
+            return unauthenticated(request)
         try:
             async with session_factory() as db:
                 actor = await authenticate_admin_pwa_session(db, token, settings_obj)
@@ -154,7 +170,7 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
             logger.exception("Admin PWA cookie verification unavailable")
             return response(503, "admin_pwa_auth_unavailable")
         if actor is None:
-            return response(401, "admin_pwa_unauthorized")
+            return unauthenticated(request)
         # Local import avoids the existing bootstrap -> Google transport -> read cycle.
         from app.admin_api.pwa_mcp_oauth import _registered_client
         from app.admin_api.pwa_mcp_resource import _REQUIRED_RESOURCE, _ANALYTICS_SCOPE
