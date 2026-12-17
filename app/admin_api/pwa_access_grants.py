@@ -13,7 +13,7 @@ from sqlalchemy import select, text
 from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin, authenticate_admin_pwa_session
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner, authenticate_admin_pwa_session
 from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.db.models.admin_pwa import AdminPwaSession
@@ -111,7 +111,7 @@ async def execute_access_grant(db, *, session_cookie, request, settings_obj):
         user = await _target(db, command.user_id)
         session = await db.get(AdminPwaSession, step.session_id)
         now = datetime.now(timezone.utc)
-        if (not _enabled(settings_obj) or not _authorized_admin(await db.get(User, step.user_id), settings_obj)
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, await db.get(User, step.user_id), settings_obj, now=now, lock=True)
                 or min(_utc(step.expires_at), _utc(session.expires_at)) <= now):
             raise CommandError("admin_pwa_step_up_denied", 403)
         if access_snapshot(user) != command.expected:
