@@ -1832,18 +1832,9 @@ async def _admin_referral_meta(session, user) -> dict:
 
 async def _admin_course_streaks(session, user_ids, *, now: datetime) -> dict[int, int]:
     """ALR-06: the course streak each learner sees, read-only (no profile is created)."""
-    ids = [int(value) for value in user_ids if value]
-    if not ids:
-        return {}
-    profiles = (
-        await session.execute(
-            select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id.in_(ids))
-        )
-    ).scalars().all()
-    return {
-        int(profile.user_id): CourseGamificationService.visible_streak_now(profile, now)
-        for profile in profiles
-    }
+    return await CourseGamificationService.visible_streaks_for_users(
+        session, user_ids, now=now,
+    )
 
 
 async def _admin_user_payload(session, user) -> dict:
