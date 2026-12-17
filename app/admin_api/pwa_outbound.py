@@ -21,7 +21,7 @@ from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
 from app.admin_api.pwa_partners import _authenticate
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, _locked_session, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.db.models.admin_pwa import AdminPwaSession
@@ -325,7 +325,7 @@ async def execute_message(db,*,session_cookie,request,settings_obj):
         from app.admin_api.pwa_sessions import AdminPwaActor
         user=await db.get(User,step.user_id);actor=AdminPwaActor(user.id,user.telegram_id,'webauthn')
         snapshots,digest=await _audience(db,command,actor,settings_obj,lock=True)
-        if (not _enabled(settings_obj) or not _authorized_admin(user,settings_obj) or session.revoked_at is not None
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, user, settings_obj, now=datetime.now(timezone.utc), lock=True) or session.revoked_at is not None
                 or min(_utc(step.expires_at),_utc(session.expires_at))<=datetime.now(timezone.utc)):
             raise CommandError('admin_pwa_step_up_denied',403)
         if digest!=command.audience_hash or len(snapshots)!=command.audience_count:
@@ -554,7 +554,7 @@ async def stop_message(db,*,session_cookie,request,settings_obj):
         from app.admin_api.pwa_sessions import AdminPwaActor
         session,user=pair;actor=AdminPwaActor(user.id,user.telegram_id,'webauthn')
         job=await _owned_job(db,request.job_id,actor,lock=True)
-        if (not _enabled(settings_obj) or not _authorized_admin(user,settings_obj) or session.revoked_at is not None
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, user, settings_obj, now=datetime.now(timezone.utc), lock=True) or session.revoked_at is not None
                 or _utc(session.expires_at)<=datetime.now(timezone.utc)):
             raise CommandError('admin_pwa_unauthorized',401)
         if job.status in ('ready','running'):
@@ -611,7 +611,7 @@ async def execute_message_control(db,*,session_cookie,request,settings_obj):
         from app.admin_api.pwa_sessions import AdminPwaActor
         user=await db.get(User,step.user_id);actor=AdminPwaActor(user.id,user.telegram_id,'webauthn')
         job=await _owned_job(db,command.job_id,actor,lock=True);current,revision=await _control_state(db,job)
-        if (not _enabled(settings_obj) or not _authorized_admin(user,settings_obj) or session.revoked_at is not None
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, user, settings_obj, now=datetime.now(timezone.utc), lock=True) or session.revoked_at is not None
                 or min(_utc(step.expires_at),_utc(session.expires_at))<=datetime.now(timezone.utc)):
             raise CommandError('admin_pwa_step_up_denied',403)
         if revision!=command.expected_hash or not current['can_control'] or not (current['counts'].get('pending',0)
