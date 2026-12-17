@@ -4,10 +4,11 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import logging
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.admin_api.pwa_access_grants import CommandError
 from app.admin_api.pwa_approval import _utc
+from app.admin_api.pwa_sessions import _current_pwa_owner_filter
 from app.admin_api.pwa_step_up import _enabled
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob as Job
@@ -71,7 +72,7 @@ def create_due_campaign_poller(*, settings_obj, session_factory, drainer):
                         Job.not_before.is_not(None), Job.not_before <= now, Job.expires_at > now,
                         AdminPwaSession.user_id == Job.actor_user_id, AdminPwaSession.revoked_at.is_(None),
                         AdminPwaSession.expires_at > now, AdminPwaSession.auth_method == 'webauthn',
-                        User.telegram_id.in_(settings_obj.admin_id_list), func.lower(func.trim(User.status)) != 'blocked')
+                        _current_pwa_owner_filter(settings_obj, now=now))
                     if active:
                         query = query.where(Job.id.not_in(list(active)))
                     ids = (await db.scalars(query.order_by(Job.not_before, Job.id).limit(capacity))).all()

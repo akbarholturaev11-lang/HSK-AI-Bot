@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, false, func, or_, select
 
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_authority import AdminPwaAuthority
@@ -59,6 +59,46 @@ def linked_admin_telegram_id(user: Any) -> int | None:
     return raw if type(raw) is int and raw > 0 else None
 
 
+def _legacy_owner_ids(settings_obj: Any, *, canonical_mode: bool) -> tuple[int, ...]:
+    if getattr(settings_obj, "ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED", True) is not True:
+        return ()
+    try:
+        configured = tuple(getattr(settings_obj, "admin_id_list", ()))
+    except (TypeError, ValueError):
+        return ()
+    verified = tuple(value for value in configured if type(value) is int and 0 < value <= (1 << 63) - 1)
+    if canonical_mode and (len(verified) != len(configured) or len(set(verified)) != 1):
+        return ()
+    return verified
+
+
+def _current_pwa_owner_filter(settings_obj: Any, *, now: datetime):
+    """SQL projection of the same policy, for bounded worker pre-selection.
+
+    An advisory candidate is not a claim. Hold the principal and recheck
+    current access in the actual worker transaction before applying effects.
+    """
+    mode = getattr(settings_obj, "ADMIN_PWA_CANONICAL_OWNER_ENABLED", False) is True
+    legacy_ids = _legacy_owner_ids(settings_obj, canonical_mode=mode)
+    legacy = User.telegram_id.in_(legacy_ids) if legacy_ids else false()
+    authority_history = select(AdminPwaAuthority.user_id).correlate(None).exists()
+    active_authority = select(AdminPwaAuthority.user_id).where(
+        AdminPwaAuthority.user_id == User.id,
+        AdminPwaAuthority.role == "owner",
+        AdminPwaAuthority.revoked_at.is_(None),
+        AdminPwaAuthority.granted_at <= _utc(now),
+    ).correlate(User).exists()
+    eligible = (
+        or_(active_authority, and_(legacy, ~authority_history))
+        if mode else and_(legacy, or_(active_authority, ~authority_history))
+    )
+    return and_(
+        User.id > 0,
+        func.lower(func.trim(func.coalesce(User.status, ""), " \t\n\r\v\f")) != "blocked",
+        eligible,
+    )
+
+
 async def _current_pwa_owner_access(
     db: Any, user: Any, settings_obj: Any, *, now: datetime, lock: bool = False,
     allow_legacy: bool = True,
@@ -80,9 +120,10 @@ async def _current_pwa_owner_access(
     if lock:
         query = query.with_for_update()
     authority = (await db.execute(query.execution_options(populate_existing=True))).scalar_one_or_none()
-    legacy_allowed = (allow_legacy
-                      and getattr(settings_obj, "ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED", True) is True
-                      and _authorized_admin(user, settings_obj))
+    real_telegram_id = linked_admin_telegram_id(user)
+    legacy_allowed = allow_legacy and real_telegram_id in _legacy_owner_ids(
+        settings_obj, canonical_mode=canonical_mode,
+    )
     if authority is not None:
         active = (authority.role == "owner" and authority.revoked_at is None
                   and _utc(authority.granted_at) <= _utc(now))
@@ -94,14 +135,6 @@ async def _current_pwa_owner_access(
 
     if not legacy_allowed:
         return None
-    if canonical_mode:
-        legacy_id = linked_admin_telegram_id(user)
-        try:
-            configured = tuple(getattr(settings_obj, "admin_id_list", ()))
-        except (ValueError, TypeError):
-            return None
-        if legacy_id is None or not configured or any(type(tid) is not int or tid != legacy_id for tid in configured):
-            return None
     existing = (await db.execute(select(AdminPwaAuthority.user_id).limit(1))).scalar_one_or_none()
     if existing is not None:
         return None
