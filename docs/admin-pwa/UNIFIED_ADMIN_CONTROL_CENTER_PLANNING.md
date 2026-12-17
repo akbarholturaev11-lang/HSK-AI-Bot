@@ -1470,3 +1470,120 @@ writing it. The later §3.1/§5.3 structural proposals are not authorized here.
 **Verification boundary:** runtime parity, each task's specified tests,
 mandatory CI and owner release checks stay required. This ledger does not
 close any Slice A row or the deferred staging baseline.
+
+### 16.8.1 W0 1.5.2 — structural proposals for owner decision
+
+Design only, 2026-12-17. Canonical tasks §3.1 and §5.3 at `fe40518e1`;
+source rechecked on main `7a54c604f`. These two candidates are **outside
+Slice A**. No migration number, DDL, seed, runtime change or activation is
+authorized by this note. The deferred staging baseline remains open.
+
+#### A. Owner authority (C01/C02, §3.1)
+
+**Why a separate record.** `app/admin_api/pwa_sessions.py:36–72` still makes a valid
+session depend on the Telegram allowlist; `AdminPwaSession` and
+`AdminPwaCredential` already bind to `users.id`, but represent a session
+and a credential, not durable owner permission. `AdminPwaEnrollmentGrant`
+expires, and `AdminPwaMcpAuthorization` grants scoped read access only.
+Using any of them as the grant conflates authentication, enrollment or read
+scope with owner authorization. A generic `bot_settings` value would lack
+typed ownership/provenance. Adding role flags to learner accounts entangles
+their access and lifecycle. Prefer one typed authority row; reuse existing
+users, sessions, passkeys, enrollment, command audit and signed checks.
+
+| Proposed `admin_pwa_authorities` column | Type / constraint |
+|---|---|
+| `user_id` | Integer, primary key and FK to `users.id`, deletion restricted; exactly one authority row per canonical account. |
+| `role` | varchar(16) with initial allowlist/check `owner` only. Future Shop-only roles need their own reviewed scope change; never imply HSK AI rights. |
+| `granted_at` | Required UTC timestamp with time zone. |
+| `granted_by_user_id` | Required Integer FK to canonical `users.id`, deletion restricted; initial owner-operated verified seed records its real actor, without printing identifiers publicly. |
+| `revoked_at` | Nullable UTC timestamp with time zone; null means active, otherwise must not precede the grant. |
+| `revoke_reason` | Nullable bounded varchar(200), present only on revocation; use a reviewed non-sensitive reason, not a learner note. |
+
+**Lifecycle and rollback.** §3.1.1 up creates this empty table, its named
+constraints and primary key only; no learner rewrite, automatic seed,
+credential change or extra index at owner scale. §3.1.2 is a separate
+owner-operated dry-run/readback then explicit seed for the verified owner in
+§16.6. The existing fallback is transitional for that verified owner only;
+it must not override revocation or grant a second owner. Keep O3's separately
+approved recovery and MCP read-only. Bind signed operations to the current
+authority state; recheck it under the existing locked mutation/worker
+boundary. Last-owner and last-passkey protection remain required.
+
+**Retention:** keep active grants and revoked deny records through their
+approved authority/audit lifecycle, with no new expiry/purge job. Revocation
+does not remove provenance or allow a legacy regrant. Account removal for a
+referenced owner must first resolve last-owner protections and an explicitly
+approved archive path; ordinary learner deletion is not changed. Preserve
+existing signed audit records; do not synthesize an audit proof for seeding.
+**Down:** use a compatible fail-closed runtime first; refuse a populated
+authority table, following the existing nonempty downgrade guard pattern.
+After separately authorized preservation/clearance, drop only the new table.
+Do not delete an owner, credential, session or audit row as part of down.
+
+#### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
+
+**Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)
+stores one private body per job and one status per `(job_id,user_id)`. A
+receiver's Android and PWA outcomes can differ. A JSON map could encode that,
+but replacing the single recipient state with per-channel JSON would add
+new locking and validation to the original contract without row-level
+destination keys. A job per platform would duplicate the audience/body and alter
+caps, audit and consent. `LearnerPwaPushOutbox` uses per-subscription retry
+(`learner_pwa_push.py:39–72` model); `AccountNoticeDelivery` can fall back
+to Telegram. Neither is the authority for signed no-replay destination
+choices. Prefer **one child claim table** under the existing recipient/job,
+reusing their ownership, body, step-up, queue, adapters and retention.
+
+| Proposed `admin_pwa_outbound_destination_claims` column | Type / constraint |
+|---|---|
+| `job_id`, `user_id`, `destination` | varchar(36), Integer, varchar(16) respectively. Composite primary key on all three; composite FK `(job_id,user_id)` to the existing recipient with ON DELETE CASCADE. Destination check: `pwa`, `android` (Play/Direct together), `telegram` (Bot chat). |
+| `target_hash` | Required 64-char digest of the server-verified target and exact destination commitment. No address, credentials, provider token or message body in the child. |
+| `status` | Required varchar(16), initial `pending`; existing vocabulary `pending`, `attempting`, `attempted`, `uncertain`, `skipped`. `attempted` is not proof of a view or user receipt. |
+| `attempted_at`, `finished_at` | Nullable UTC timestamps with time zone for the one claim and terminal outcome. Initial nulls; only claimed work has `attempted_at`. |
+
+Use one pending-selection index `(job_id,status,user_id,destination)`. Sign
+the exact eligible recipient/destination set and mode using the existing
+command and audience digest; create child rows atomically with that job,
+recipient and audit. O6 `once` records the most recent **eligible selected**
+destination, and `all_selected` records only selected eligible destinations.
+A claim must be pending, current, scoped, session-authorized and still
+eligible. Lock and commit the claim before provider IO, then record the
+outcome without replaying unknown/attempting work or switching destinations.
+Keep existing 1,000-account cap, one-hour job TTL, 30-minute scheduling
+window and two worker slots; maximum three destination rows per account.
+Counts of accounts and destination attempts stay distinct. A scoped notice
+is not exposed to old clients; §5.3.2 must gate its actual Inbox/claim/ack
+readers before activation. Do not retrofit Smart Reminder or transactional
+fallback/retry behavior into this contract.
+
+**Up:** add the empty child table, checks/FK and one index only. No backfill
+from legacy provider outcomes or new worker. Later scoped jobs are marked in
+the existing signed job data and may be admitted only after all dispatch
+readers support scope; legacy jobs keep their established behavior. Mixed
+old workers must not see active scoped jobs. **Retention:** child metadata
+follows the owner-only parent read and one-hour job expiry. Do not dispatch
+from a revoked/expired session; a fresh signed resume may bind only still-pending
+claims under the same scope. Parent purge/user deletion cascades from recipients.
+The bounded `purge_expired_message_jobs` path
+(`app/admin_api/pwa_outbound.py:498–509`) removes expired private jobs; do not
+start a new purge schedule or extend TTL. Keep content-free audit under the
+existing policy. **Down:** stop new scoped jobs and keep legacy dispatch
+from claiming them; stop/expire and reconcile existing scoped state without
+retrying uncertain work, then verify it empty. Refuse nonempty downgrade;
+drop only the new child table and its index. Do not change the legacy
+recipient key or delete or replay a legacy job.
+
+**Verification required later:** run up/down and refusal cases on disposable
+PostgreSQL; last-owner/credential, revoked-before-save/claim and invalid
+scope cases; separate PWA/Android outcomes under a claim race; late/unknown
+provider outcomes, pending-only resume and no fallback to excluded clients;
+child deletion with parent expiry, plus unchanged legacy auth/notices.
+Existing source/test checks in this PR are not migration or real-delivery proof.
+
+**Owner decision pending:** recommend A and B as separate, additive future
+migrations, in their planned slices. A-only leaves selected multi-platform
+delivery on hold. Keeping the current schema for both retains Telegram-based
+owner authority and cannot promise independent per-destination outcomes.
+Approval is for the design boundary, not production rollout, extra services
+or proceeding past separate release and staging gates.
