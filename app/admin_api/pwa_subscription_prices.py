@@ -23,7 +23,7 @@ from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
 from app.admin_api.pwa_payment_review import StrictModel
 from app.admin_api.pwa_read import read_transaction
 from app.admin_api.pwa_sessions import (
-    ADMIN_PWA_COOKIE_NAME, _authorized_admin, authenticate_admin_pwa_session,
+    ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner, authenticate_admin_pwa_session,
 )
 from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
@@ -289,7 +289,7 @@ async def _execute_fx(db, *, session_cookie, request, settings_obj):
         step = await db.get(AdminPwaStepUp, request.step_up_id)
         session = await db.get(AdminPwaSession, step.session_id, populate_existing=True)
         actor = await db.get(User, step.user_id, populate_existing=True)
-        if (not _enabled(settings_obj) or actor is None or not _authorized_admin(actor, settings_obj)
+        if (not _enabled(settings_obj) or actor is None or not await _authorized_pwa_owner(db, actor, settings_obj, now=datetime.now(timezone.utc), lock=True)
                 or session is None or session.revoked_at is not None
                 or min(_utc(step.expires_at), _utc(session.expires_at)) <= datetime.now(timezone.utc)):
             raise CommandError("admin_pwa_step_up_denied", 403)
@@ -331,7 +331,7 @@ async def execute_subscription_price(db, *, session_cookie, request, settings_ob
         actor = await db.get(User, step.user_id)
         row = await _row(db, command.method, command.plan, lock=True)
         now = datetime.now(timezone.utc)
-        if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, actor, settings_obj, now=now, lock=True)
                 or min(_utc(step.expires_at), _utc(session.expires_at)) <= now):
             raise CommandError("admin_pwa_step_up_denied", 403)
         if _revision(row) != command.expected_hash:
