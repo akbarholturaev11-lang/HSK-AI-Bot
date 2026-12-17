@@ -41,6 +41,24 @@ async def db():
     yield object()
 
 
+async def assert_dark_consent_chrome(page):
+    computed = await page.evaluate('''() => {
+      const color = (selector, property) =>
+        getComputedStyle(document.querySelector(selector))[property];
+      return [
+        color('body', 'backgroundColor'),
+        color('.consent-card', 'backgroundColor'),
+        color('.consent-card', 'color'),
+        color('.btn-primary', 'backgroundColor'),
+        color('.btn-primary', 'color'),
+      ];
+    }''')
+    assert computed == [
+        'rgb(11, 20, 36)', 'rgb(17, 28, 48)', 'rgb(232, 238, 248)',
+        'rgb(47, 107, 232)', 'rgb(255, 255, 255)',
+    ]
+
+
 async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--output",default="/tmp/admin-pwa-browser")
@@ -131,6 +149,7 @@ async def main():
                 assert await page.locator('input[name="csrf"]').count()==1
                 assert await page.locator('input[name="request_id"]').count()==1
                 assert await page.locator('form[action="/oauth/authorize"]').count()==1
+                await assert_dark_consent_chrome(page)
                 await page.screenshot(path=str(output/filename),full_page=True)
                 await context.clear_cookies()
                 await page.goto(ORIGIN+"/oauth/authorize?"+urlencode(QUERY))
@@ -140,6 +159,7 @@ async def main():
                 assert await page.locator('input[name="csrf"]').count()==0
                 await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
                 await expect(page.locator("#mcp-locale, .locale-select")).to_have_count(0)
+                await assert_dark_consent_chrome(page)
                 await page.screenshot(path=str(output/("mcp-signin-"+str(width)+".png")),full_page=True)
                 await context.add_cookies([{
                     "name":"__Host-hskai_admin","value":COOKIE,"domain":"hskai.app",
@@ -153,6 +173,7 @@ async def main():
                 await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
                 await expect(page.locator("#mcp-locale, .locale-select")).to_have_count(0)
                 assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                await assert_dark_consent_chrome(page)
                 await page.screenshot(path=str(output/("mcp-expired-"+str(width)+".png")),full_page=True)
                 assert not errors,errors
                 await context.close()
