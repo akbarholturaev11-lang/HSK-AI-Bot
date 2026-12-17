@@ -11,6 +11,8 @@
     "adminPwa.invalid": "Запрос не найден, истёк или уже обработан. Начните вход заново в браузере.",
     "adminPwa.openBrowser": "↩️ Вернуться в Admin PWA",
     "adminPwa.privateOnly": "Подтверждение возможно только в личном Telegram-чате администратора.",
+    "adminPwa.recover": "Восстановить доступ (ключ утерян)",
+    "adminPwa.recoveryApproved": "Восстановление доступа подтверждено. Вернитесь в браузер: на создание нового ключа будет 15 минут.",
     "adminPwa.unavailable": "Сервис подтверждения Admin PWA временно недоступен.",
     "course.course_all_levels_completed": "🏆 Вы завершили все доступные курсы HSK.",
     "course.course_back_to_qa_button": "↩️ Обычный режим",

@@ -87,6 +87,61 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             await conn.execute(text(f"DROP SCHEMA {self.schema} CASCADE"))
         await self.admin_engine.dispose()
 
+    async def test_postgres_canonical_recovery_has_one_grant_when_browsers_overlap(self):
+        from app.admin_api.pwa_approval import start_pwa_approval, approve_pwa_approval
+        from app.admin_api.pwa_enrollment import finalize_google_admin_enrollment
+        from app.admin_api.pwa_enrollment_grants import verify_passkey_enrollment_grant
+        from app.db.models.admin_pwa_approval import AdminPwaApproval
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from app.db.models.admin_pwa_enrollment_grant import AdminPwaEnrollmentGrant
+        from app.db.models.user_identity import UserIdentity
+
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.GOOGLE_DESKTOP_CLIENT_ID = "disposable-admin-recovery"
+        stamp = datetime.now(timezone.utc)
+        async with self.sessions() as db:
+            db.add(User(id=81, telegram_id=9001, status="active"))
+            await db.flush()
+            db.add(AdminPwaAuthority(user_id=81, role="owner", granted_at=stamp, granted_by_user_id=81))
+            db.add(UserIdentity(id=str(uuid4()), user_id=81, provider="google", subject_hash="a" * 64))
+            await db.commit()
+            started = await start_pwa_approval(
+                db, verified_google_subject_hash="a" * 64,
+                verified_google_audience=self.settings.GOOGLE_DESKTOP_CLIENT_ID, now=stamp,
+            )
+            self.assertTrue(await approve_pwa_approval(
+                db, request_id=started.request_id, verified_bot_telegram_id=9001,
+                settings_obj=self.settings, recovery=True, now=stamp,
+            ))
+
+        async def exchange():
+            async with self.sessions() as db:
+                return await finalize_google_admin_enrollment(
+                    db, request_id=started.request_id, browser_proof=started.browser_proof,
+                    settings_obj=self.settings, issue_passkey_grant=True, now=stamp,
+                )
+
+        results = await asyncio.wait_for(asyncio.gather(exchange(), exchange()), timeout=25)
+        grants = [item.grant for item in results if item is not None]
+        self.assertEqual(len(grants), 1)
+        self.assertEqual(grants[0].expires_at, stamp + timedelta(minutes=15))
+        async with self.sessions() as db:
+            stored = (await db.execute(select(AdminPwaEnrollmentGrant))).scalar_one()
+            approved = await db.get(AdminPwaApproval, started.request_id)
+            self.assertEqual((approved.status, stored.user_id, stored.approval_id),
+                             ("recovery_grant", 81, started.request_id))
+            self.assertIsNone((await db.execute(select(AdminPwaSession))).scalar_one_or_none())
+            owner = await verify_passkey_enrollment_grant(
+                db, token=grants[0].token, browser_proof=started.browser_proof,
+                settings_obj=self.settings, now=stamp + timedelta(minutes=11),
+            )
+            self.assertEqual(owner.user_id, 81)
+            self.assertIsNone(await verify_passkey_enrollment_grant(
+                db, token=grants[0].token, browser_proof=started.browser_proof,
+                settings_obj=self.settings, now=stamp + timedelta(minutes=15),
+            ))
+
     async def _new_login_challenge(self):
         async with self.sessions() as db:
             return await begin_passkey_login(db, settings_obj=self.settings)

@@ -94,12 +94,12 @@ def create_admin_pwa_completion_router(
             "next": "passkey_enrollment",
             "expires_at": completed.grant.expires_at.isoformat(),
         }, headers=_PRIVATE_HEADERS)
-        _set_secret_cookie(response, _ENROLL_COOKIE, completed.grant.token, 180)
+        _set_secret_cookie(response, _ENROLL_COOKIE, completed.grant.token, completed.grant.max_age)
         # Refresh the *same* browser-bound approval proof for the enrollment
         # window. Otherwise a Bot approval at T+4:59 leaves the fresh grant
         # unable to satisfy its mandatory second-cookie proof at T+5:00.
         # No additional proof is generated or made JS-readable.
-        _set_secret_cookie(response, _APPROVAL_COOKIE, proof, 180)
+        _set_secret_cookie(response, _APPROVAL_COOKIE, proof, completed.grant.max_age)
         return response
 
     return router

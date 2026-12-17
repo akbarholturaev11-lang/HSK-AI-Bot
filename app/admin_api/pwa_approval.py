@@ -17,13 +17,19 @@ from uuid import uuid4
 
 from sqlalchemy import select, update
 
+from app.admin_api.pwa_sessions import _authorized_pwa_owner
 from app.db.models.admin_pwa_approval import AdminPwaApproval
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
+from app.services import google_auth
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _PROOF = re.compile(r"^[A-Za-z0-9_-]{40,192}$")
 _TTL = timedelta(minutes=5)
+# Persist recovery purpose in the original approval's evidence row. These
+# statuses cannot be selected by a web request or interpreted as a login.
+_RECOVERY_APPROVED = "recovery_ok"
+_RECOVERY_ISSUED = "recovery_grant"
 
 
 def _utc(value: datetime) -> datetime:
@@ -79,9 +85,29 @@ async def start_pwa_approval(db, *, verified_google_subject_hash: str,
     return PendingPwaApproval(record.id, secret, record.expires_at)
 
 
+async def _verified_recovery_owner(db, *, user: User, record: AdminPwaApproval,
+                                   settings_obj: Any, now: datetime, lock: bool = False) -> bool:
+    """Recovery needs present authority and the already-linked verified Google subject."""
+    if not await _authorized_pwa_owner(
+        db, user, settings_obj, now=now, lock=lock, allow_legacy=False,
+    ):
+        return False
+    audience = google_auth.desktop_client_id(settings_obj)
+    if not audience or record.google_audience != audience:
+        return False
+    query = select(UserIdentity.id).where(
+        UserIdentity.user_id == user.id,
+        UserIdentity.provider == "google",
+        UserIdentity.subject_hash == record.google_subject_hash,
+    )
+    if lock:
+        query = query.with_for_update()
+    return (await db.execute(query)).scalar_one_or_none() is not None
+
+
 async def approve_pwa_approval(db, *, request_id: str,
                                verified_bot_telegram_id: int,
-                               settings_obj: Any,
+                               settings_obj: Any, recovery: bool = False,
                                now: datetime | None = None) -> bool:
     """Atomic approval from verified Telegram Bot update only."""
     if not _allowed(verified_bot_telegram_id, settings_obj):
@@ -103,13 +129,17 @@ async def approve_pwa_approval(db, *, request_id: str,
     ))).scalar_one_or_none()
     if existing is not None and int(existing) != int(user.id):
         return False
+    if recovery and not await _verified_recovery_owner(
+        db, user=user, record=record, settings_obj=settings_obj, now=timestamp,
+    ):
+        return False
     result = await db.execute(
         update(AdminPwaApproval).where(
             AdminPwaApproval.id == request_id,
             AdminPwaApproval.status == "pending",
             AdminPwaApproval.expires_at > timestamp,
         ).values(
-            status="approved",
+            status=_RECOVERY_APPROVED if recovery else "approved",
             approved_user_id=user.id,
             approved_telegram_id=verified_bot_telegram_id,
             approved_at=timestamp,

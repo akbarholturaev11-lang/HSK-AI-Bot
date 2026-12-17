@@ -12,6 +12,7 @@ from app.admin_api.pwa_approval import start_pwa_approval, approve_pwa_approval
 from app.admin_api.pwa_enrollment import finalize_google_admin_enrollment
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_approval import AdminPwaApproval
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 from app.services.identity_link_service import IdentityLinkService
@@ -52,7 +53,8 @@ class AsyncAdapter:
 class AdminEnrollmentTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
-        for table in (User.__table__, UserIdentity.__table__, AdminPwaSession.__table__, AdminPwaApproval.__table__):
+        for table in (User.__table__, UserIdentity.__table__, AdminPwaSession.__table__,
+                      AdminPwaApproval.__table__, AdminPwaAuthority.__table__):
             table.create(self.engine)
         self.session = Session(self.engine)
         self.db = AsyncAdapter(self.session)

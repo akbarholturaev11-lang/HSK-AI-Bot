@@ -8,6 +8,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import uuid4
+from uuid import uuid4
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -19,6 +20,7 @@ from app.admin_api.pwa_bot_approval import (
     read_browser_pwa_approval,
 )
 from app.db.models.admin_pwa_approval import AdminPwaApproval
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 
@@ -43,7 +45,7 @@ class AsyncAdapter:
 class BotApprovalTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
-        for model in (User, UserIdentity, AdminPwaApproval):
+        for model in (User, UserIdentity, AdminPwaApproval, AdminPwaAuthority):
             model.__table__.create(self.engine)
         self.session = Session(self.engine)
         self.db = AsyncAdapter(self.session)
@@ -60,6 +62,39 @@ class BotApprovalTests(unittest.IsolatedAsyncioTestCase):
     def tearDown(self):
         self.session.close()
         self.engine.dispose()
+
+    async def test_recovery_requires_current_canonical_owner_and_prelinked_google(self):
+        self.settings.GOOGLE_DESKTOP_CLIENT_ID = "test-web-client"
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = [9001, 9002]
+        started = await self.started()
+        # The legacy allowlist alone never authorizes extended recovery.
+        self.assertFalse((await self.preview(started)).recovery_available)
+        self.assertFalse(await self.decide(started, recovery=True))
+        self.session.add(AdminPwaAuthority(
+            user_id=1001, role="owner", granted_at=NOW, granted_by_user_id=1001,
+        ))
+        self.session.commit()
+        self.assertFalse((await self.preview(started)).recovery_available)
+        self.assertFalse(await self.decide(started, recovery=True))
+        self.session.add(UserIdentity(
+            id=str(uuid4()), user_id=1001, provider="google", subject_hash=SUBJECT,
+        ))
+        self.session.commit()
+        self.assertIsNone(await self.preview(started, event=self.event(9002)))
+        self.assertFalse(await self.decide(started, event=self.event(9002), recovery=True))
+        self.assertTrue((await self.preview(started)).recovery_available)
+        self.assertTrue(await self.decide(started, recovery=True))
+        approval = self.session.get(AdminPwaApproval, started.request_id)
+        self.assertEqual((approval.status, approval.approved_user_id), ("recovery_ok", 1001))
+        self.assertIsNotNone(approval.approved_at)
+        status = await read_browser_pwa_approval(
+            self.db, request_id=started.request_id, browser_proof=started.browser_proof,
+            settings_obj=self.settings, now=NOW,
+        )
+        self.assertEqual(status.status, "approved")
+        self.assertFalse(await self.decide(started, recovery=True))
 
     async def started(self):
         return await start_pwa_approval(
@@ -89,7 +124,7 @@ class BotApprovalTests(unittest.IsolatedAsyncioTestCase):
         return await decide_admin_pwa_bot_request(
             self.db, bot_event=kwargs.get("event", self.event()),
             request_id=kwargs.get("request_id", started.request_id),
-            approve=approve, settings_obj=self.settings,
+            approve=approve, settings_obj=self.settings, recovery=kwargs.get("recovery", False),
             now=kwargs.get("now", NOW),
         )
 

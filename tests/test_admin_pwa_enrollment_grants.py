@@ -8,6 +8,7 @@ import unittest
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from uuid import uuid4
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.exc import IntegrityError
@@ -20,6 +21,7 @@ from app.admin_api.pwa_enrollment import (
 from app.admin_api.pwa_enrollment_grants import verify_passkey_enrollment_grant
 from app.db.models.admin_pwa_enrollment_grant import AdminPwaEnrollmentGrant
 from app.db.models.admin_pwa_approval import AdminPwaApproval
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.user_identity import UserIdentity
 from app.db.models.user import User
@@ -64,7 +66,7 @@ class AdminPwaPasskeyGrantTests(unittest.IsolatedAsyncioTestCase):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
         for model in (
             User, UserIdentity, AdminPwaApproval, AdminPwaSession,
-            AdminPwaEnrollmentGrant,
+            AdminPwaEnrollmentGrant, AdminPwaAuthority,
         ):
             model.__table__.create(self.engine)
         self.session = Session(self.engine)
@@ -81,7 +83,7 @@ class AdminPwaPasskeyGrantTests(unittest.IsolatedAsyncioTestCase):
         self.session.close()
         self.engine.dispose()
 
-    async def approved(self):
+    async def approved(self, *, recovery=False):
         subject_hash = IdentityLinkService(
             self.db, self.settings
         ).subject_hash("google", "real-google-sub")
@@ -91,7 +93,7 @@ class AdminPwaPasskeyGrantTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(await approve_pwa_approval(
             self.db, request_id=pending.request_id,
-            verified_bot_telegram_id=9001, settings_obj=self.settings, now=NOW,
+            verified_bot_telegram_id=9001, settings_obj=self.settings, now=NOW, recovery=recovery,
         ))
         return pending
 
@@ -113,6 +115,75 @@ class AdminPwaPasskeyGrantTests(unittest.IsolatedAsyncioTestCase):
             browser_proof=pending.browser_proof if proof is None else proof,
             settings_obj=self.settings, now=NOW if now is None else now,
         )
+
+    def enable_fixture_owner(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        subject_hash = IdentityLinkService(
+            self.db, self.settings,
+        ).subject_hash("google", "real-google-sub")
+        self.session.add_all([
+            AdminPwaAuthority(user_id=1001, role="owner", granted_at=NOW, granted_by_user_id=1001),
+            UserIdentity(id=str(uuid4()), user_id=1001, provider="google", subject_hash=subject_hash),
+        ])
+        self.session.commit()
+
+    async def test_recovery_has_own_audited_single_issue_and_exact_fifteen_minute_bound(self):
+        self.enable_fixture_owner()
+        pending = await self.approved(recovery=True)
+        self.assertIsNone(await self.finalize(pending, issue=False))
+        self.assertIsNone(await self.finalize(pending, proof="X" * 64))
+        result = await self.finalize(pending)
+        self.assertTrue(result.grant.recovery)
+        self.assertEqual(result.grant.max_age, 900)
+        self.assertEqual(result.grant.expires_at, NOW + timedelta(minutes=15))
+        self.assertIsNone(await self.finalize(pending))
+        approval = self.session.get(AdminPwaApproval, pending.request_id)
+        grant = self.session.execute(select(AdminPwaEnrollmentGrant)).scalar_one()
+        self.assertEqual((approval.status, approval.approved_user_id, grant.user_id),
+                         ("recovery_grant", 1001, 1001))
+        self.assertIsNotNone(approval.approved_at)
+        self.assertIsNotNone(approval.consumed_at)
+        self.assertEqual(self.session.execute(select(AdminPwaSession)).scalars().all(), [])
+        self.assertIsNone(await self.verify(result, pending, proof="X" * 64))
+        self.assertIsNotNone(await self.verify(result, pending, now=NOW + timedelta(minutes=14, seconds=59)))
+        self.assertIsNone(await self.verify(result, pending, now=NOW + timedelta(minutes=15)))
+        # Same owner must still get exactly the normal three-minute window.
+        pending_normal = await self.approved()
+        normal = await self.finalize(pending_normal)
+        self.assertFalse(normal.grant.recovery)
+        self.assertEqual(normal.grant.expires_at, NOW + timedelta(minutes=3))
+
+    async def test_recovery_refuses_owner_mismatch_or_revocation_even_with_legacy_fallback(self):
+        self.enable_fixture_owner()
+        pending = await self.approved(recovery=True)
+        result = await self.finalize(pending)
+        self.assertIsNotNone(await self.verify(result, pending))
+        self.session.add(User(id=1002, telegram_id=9002, status="active"))
+        self.session.commit()
+        approval = self.session.get(AdminPwaApproval, pending.request_id)
+        approval.approved_user_id = 1002
+        self.session.commit()
+        self.assertIsNone(await self.verify(result, pending))
+        approval.approved_user_id = 1001
+        self.session.commit()
+        authority = self.session.get(AdminPwaAuthority, 1001)
+        authority.revoked_at = NOW
+        self.session.commit()
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = True
+        self.assertIsNone(await self.verify(result, pending))
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = False
+        self.assertIsNone(await self.verify(result, pending))
+
+    async def test_revocation_before_exchange_never_issues_recovery_grant(self):
+        self.enable_fixture_owner()
+        pending = await self.approved(recovery=True)
+        authority = self.session.get(AdminPwaAuthority, 1001)
+        authority.revoked_at = NOW
+        self.session.commit()
+        self.assertIsNone(await self.finalize(pending))
+        self.assertEqual(self.session.execute(select(AdminPwaEnrollmentGrant)).scalars().all(), [])
+        self.assertEqual(self.session.get(AdminPwaApproval, pending.request_id).status, "recovery_ok")
 
     async def test_grant_and_identity_atomic_no_admin_session(self):
         pending = await self.approved()

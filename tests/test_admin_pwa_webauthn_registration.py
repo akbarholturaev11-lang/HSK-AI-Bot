@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
+from uuid import uuid4
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -21,6 +22,7 @@ from app.admin_api.pwa_webauthn_registration import (
 )
 from app.db.models.admin_pwa_enrollment_grant import AdminPwaEnrollmentGrant
 from app.db.models.admin_pwa_approval import AdminPwaApproval
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_webauthn import (
     AdminPwaCredential, AdminPwaRegistrationChallenge,
@@ -67,7 +69,7 @@ class WebAuthnRegistrationTests(unittest.IsolatedAsyncioTestCase):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
         for model in (
             User, UserIdentity, AdminPwaApproval, AdminPwaEnrollmentGrant,
-            AdminPwaRegistrationChallenge, AdminPwaCredential, AdminPwaSession,
+            AdminPwaRegistrationChallenge, AdminPwaCredential, AdminPwaSession, AdminPwaAuthority,
         ):
             model.__table__.create(self.engine)
         self.session = Session(self.engine)
@@ -123,17 +125,25 @@ class WebAuthnRegistrationTests(unittest.IsolatedAsyncioTestCase):
         if self.session.in_transaction():
             self.session.commit()
 
-    async def granted(self):
+    async def granted(self, *, recovery=False):
         subject_hash = IdentityLinkService(self.db, self.settings).subject_hash(
             "google", "verified-sub",
         )
+        if recovery:
+            self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+            self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+            self.session.add_all([
+                AdminPwaAuthority(user_id=1001, role="owner", granted_at=NOW, granted_by_user_id=1001),
+                UserIdentity(id=str(uuid4()), user_id=1001, provider="google", subject_hash=subject_hash),
+            ])
+            self.session.commit()
         approval = await start_pwa_approval(
             self.db, verified_google_subject_hash=subject_hash,
             verified_google_audience=AUDIENCE, now=NOW,
         )
         self.assertTrue(await approve_pwa_approval(
             self.db, request_id=approval.request_id,
-            verified_bot_telegram_id=9001, settings_obj=self.settings, now=NOW,
+            verified_bot_telegram_id=9001, settings_obj=self.settings, now=NOW, recovery=recovery,
         ))
         self.fresh()
         result = await finalize_google_admin_enrollment(
@@ -159,6 +169,33 @@ class WebAuthnRegistrationTests(unittest.IsolatedAsyncioTestCase):
             credential=kwargs.get("credential", CREATED),
             settings_obj=self.settings, now=kwargs.get("now", NOW),
         )
+
+    async def test_recovery_retains_audit_and_consumes_only_after_verified_registration(self):
+        approval, granted = await self.granted(recovery=True)
+        later = NOW + timedelta(minutes=12)
+        self.assertIsNotNone(await self.begin(approval, granted, now=later))
+        self.assertTrue(await self.finish(approval, granted, now=later))
+        self.assertFalse(await self.finish(approval, granted, now=later))
+        self.mock_verifier.assert_called_once()
+        self.assertTrue(self.mock_verifier.call_args.kwargs["require_user_verification"])
+        audit = self.session.get(AdminPwaApproval, approval.request_id)
+        used = self.session.execute(select(AdminPwaEnrollmentGrant)).scalar_one()
+        self.assertEqual((audit.status, audit.approved_user_id, used.approval_id, used.status),
+                         ("recovery_grant", 1001, approval.request_id, "consumed"))
+        self.assertIsNotNone(used.consumed_at)
+        self.assertEqual(self.session.execute(select(AdminPwaCredential)).scalar_one().user_id, 1001)
+        self.assertEqual(self.session.execute(select(AdminPwaSession)).scalars().all(), [])
+
+    async def test_recovery_rechecks_owner_when_finishing_the_ceremony(self):
+        approval, granted = await self.granted(recovery=True)
+        self.assertIsNotNone(await self.begin(approval, granted))
+        authority = self.session.get(AdminPwaAuthority, 1001)
+        authority.revoked_at = NOW
+        self.session.commit()
+        self.assertFalse(await self.finish(approval, granted))
+        self.mock_verifier.assert_not_called()
+        self.assertEqual(self.session.execute(select(AdminPwaCredential)).scalars().all(), [])
+        self.assertEqual(self.session.execute(select(AdminPwaEnrollmentGrant)).scalar_one().status, "pending")
 
     async def test_verified_registration_consumes_grant_atomically_without_session(self):
         approval, granted = await self.granted()

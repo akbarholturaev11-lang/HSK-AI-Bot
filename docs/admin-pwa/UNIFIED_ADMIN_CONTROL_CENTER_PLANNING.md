@@ -1601,6 +1601,18 @@ and the recovery/last-passkey procedures still require §§3.1.4–3.3 and
 independent release review. Local examples are synthetic; no flags, actual
 sessions, access, legacy role or production behavior were activated.
 
+**Local §3.1.4 O3 recovery:** an explicit choice in the existing private
+Bot confirmation for an already-linked Google identity and the current
+canonical owner only. It uses the same browser-bound approval and one-use
+enrollment grant. The Bot decision and exchange are identifiable in the
+existing approval row (canonical owner and approval/exchange times);
+successful verified enrollment consumes its linked grant in the credential
+transaction. Recovery extends only this pair of enrollment cookies to
+15 minutes; ordinary enrollment remains 3 minutes. Neither branch bypasses
+current authorization, verified WebAuthn or the existing browser proof,
+and neither issues a login session. No new table, provider or endpoints.
+No real Bot messages, owner recovery, iPhone enrollment or release occurred.
+
 #### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
 
 **Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)

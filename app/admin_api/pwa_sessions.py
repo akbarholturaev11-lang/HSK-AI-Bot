@@ -53,6 +53,7 @@ def linked_admin_telegram_id(user: Any) -> int | None:
 
 async def _authorized_pwa_owner(
     db: Any, user: Any, settings_obj: Any, *, now: datetime, lock: bool = False,
+    allow_legacy: bool = True,
 ) -> bool:
     """Check present, server-owned authority for the canonical Admin PWA account.
 
@@ -64,12 +65,15 @@ async def _authorized_pwa_owner(
     if (type(user_id) is not int or user_id <= 0
             or str(getattr(user, "status", "")).strip().lower() == "blocked"):
         return False
+    canonical_mode = getattr(settings_obj, "ADMIN_PWA_CANONICAL_OWNER_ENABLED", False) is True
+    if not canonical_mode and not allow_legacy:
+        return False
     query = select(AdminPwaAuthority).where(AdminPwaAuthority.user_id == user_id)
     if lock:
         query = query.with_for_update()
     authority = (await db.execute(query.execution_options(populate_existing=True))).scalar_one_or_none()
-    canonical_mode = getattr(settings_obj, "ADMIN_PWA_CANONICAL_OWNER_ENABLED", False) is True
-    legacy_allowed = (getattr(settings_obj, "ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED", True) is True
+    legacy_allowed = (allow_legacy
+                      and getattr(settings_obj, "ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED", True) is True
                       and _authorized_admin(user, settings_obj))
     if authority is not None:
         active = (authority.role == "owner" and authority.revoked_at is None
