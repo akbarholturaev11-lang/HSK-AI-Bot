@@ -1475,8 +1475,8 @@ close any Slice A row or the deferred staging baseline.
 
 Design only, 2026-12-17. Canonical tasks §3.1 and §5.3 at `fe40518e1`;
 source rechecked on main `7a54c604f`. These two candidates are **outside
-Slice A**. No migration number, DDL, seed, runtime change or activation is
-authorized by this note. The deferred staging baseline remains open.
+Slice A**. No migration number, DDL, seed or runtime change is included here. The
+owner decision below sets the limits; the deferred baseline remains open.
 
 #### A. Owner authority (C01/C02, §3.1)
 
@@ -1581,9 +1581,14 @@ provider outcomes, pending-only resume and no fallback to excluded clients;
 child deletion with parent expiry, plus unchanged legacy auth/notices.
 Existing source/test checks in this PR are not migration or real-delivery proof.
 
-**Owner decision pending:** recommend A and B as separate, additive future
-migrations, in their planned slices. A-only leaves selected multi-platform
-delivery on hold. Keeping the current schema for both retains Telegram-based
-owner authority and cannot promise independent per-destination outcomes.
-Approval is for the design boundary, not production rollout, extra services
-or proceeding past separate release and staging gates.
+**Owner decision (2026-12-17, 18:04 Asia/Shanghai):** approved A and B as
+separate code changes with Mac-local testing only, in canonical order at
+§3.1.1 and §5.3.1 after their prerequisites. Each needs its own PR; this PR
+records the design and approval only. No staging or production database
+runs, deployment, activation or paid provisioning was authorized.
+
+**Production release blocked for both migrations.** Keep both implementation
+PRs unmerged; `main` can auto-deploy and apply migrations.
+Separate explicit production authorization and verified release gates,
+including independent review, mandatory CI and the required staging
+evidence, are required first. The deferred baseline stays open.
