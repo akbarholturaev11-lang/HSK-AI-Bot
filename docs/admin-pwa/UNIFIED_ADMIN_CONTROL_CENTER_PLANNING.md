@@ -1640,6 +1640,9 @@ same random WebAuthn nonce and exact operation audit hash. When a stored
 authority or enabled singleton fallback applies, the browser challenge and
 receipt commit to that authorization version and linked actor provenance.
 The ordinary empty-table/OFF path keeps its existing receipt format.
+It checks current legacy membership but does not bind the receipt to an
+exact Telegram-link version if both old and new IDs remain allowlisted;
+the durable-owner binding does not apply to that deliberate pre-seed fallback.
 Consumption rechecks under the existing credential/session/User/authority
 locks in the same write transaction; loss of authority, version change,
 or changed operation cannot consume the proof. The synthetic PostgreSQL

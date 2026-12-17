@@ -428,23 +428,30 @@ async def execute_lava_action(db, *, session_cookie, request, settings_obj, runt
     if runtime is None:
         raise CommandError("lava_not_configured", 409)
     contract_id = None
+    row = None
     async with db.begin():
         step, session, actor = await _proof_boundary(db, session_cookie=session_cookie, request=request,
                                                      settings_obj=settings_obj, operation=operation)
         await _recheck_actor(db, step, session, actor, settings_obj)
         if command.invoice_id is not None:
             row = (await db.execute(select(LavaInvoice).where(LavaInvoice.id == command.invoice_id)
-                                    .with_for_update())).scalar_one_or_none()
+                                    .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
             if row is None:
                 raise CommandError("not_found", 404)
             contract_id = row.contract_id
-            if command.kind == "link":
-                if row.status != "unmatched" or await db.get(User, command.user_id) is None:
-                    raise CommandError("confirmation_changed", 409)
-                row.user_id, row.plan_type, row.status = command.user_id, command.plan_type, "created"
-                row.review_reason = None
+            if command.kind == "link" and (
+                row.status != "unmatched" or await db.get(User, command.user_id) is None
+            ):
+                raise CommandError("confirmation_changed", 409)
             if command.kind == "chargeback" and row.status != "chargeback_open":
                 raise CommandError("confirmation_changed", 409)
+        # An invoice row lock can outlive an otherwise valid receipt. Do not
+        # persist a link/audit that would authorize post-commit provider work
+        # until both owner and receipt are rechecked after waiting.
+        await _recheck_actor(db, step, session, actor, settings_obj)
+        if row is not None and command.kind == "link":
+            row.user_id, row.plan_type, row.status = command.user_id, command.plan_type, "created"
+            row.review_reason = None
         audit_id = _audit(db, step=step, actor=actor, operation=operation,
                           result={"requested": command.kind},
                           target_user_id=command.user_id)

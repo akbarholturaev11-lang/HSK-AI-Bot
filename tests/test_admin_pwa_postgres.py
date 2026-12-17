@@ -415,6 +415,73 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             for model in (AdminPwaPaymentReview, AdminPwaPaymentOutbox, AIUsageBudget, PortfolioTransaction):
                 self.assertEqual(await db.scalar(select(func.count()).select_from(model)), 1)
 
+    async def test_lava_proof_expiring_while_waiting_for_invoice_lock_cannot_link_or_call_provider(self):
+        from sqlalchemy import event
+        from app.admin_api import pwa_lava as api
+        from app.db.models.admin_pwa_command import AdminPwaCommandAudit
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from app.db.models.lava import LavaInvoice
+
+        await self.seed_payment()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        now = datetime.now(timezone.utc)
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101, granted_at=now))
+            invoice = LavaInvoice(
+                contract_id=str(uuid4()), kind="external", currency="USD", source="admin_link",
+                status="unmatched", created_at=now, updated_at=now,
+            )
+            db.add(invoice)
+            await db.flush()
+            invoice_id = invoice.id
+        command = api.LavaActionCommand(kind="link", invoice_id=invoice_id, user_id=2, plan_type="3_months")
+        receipt = await self.receipt(command, signed=True)
+        ready = asyncio.Event()
+
+        def observe(conn, cursor, statement, parameters, context, many):
+            if "FROM lava_invoices" in statement and "FOR UPDATE" in statement:
+                ready.set()
+
+        event.listen(self.engine.sync_engine, "before_cursor_execute", observe)
+        task = None
+
+        async def link_invoice():
+            async with self.sessions() as db:
+                return await api.execute_lava_action(
+                    db, session_cookie=COOKIE, settings_obj=self.settings,
+                    request=api.ExecuteLavaAction(**command.model_dump(), step_up_id=receipt),
+                    runtime_getter=lambda: SimpleNamespace(),
+                )
+
+        try:
+            with patch.object(api.events, "verify_and_apply", new_callable=AsyncMock) as provider:
+                async with self.sessions() as blocker:
+                    async with blocker.begin():
+                        await blocker.scalar(select(LavaInvoice).where(LavaInvoice.id == invoice_id).with_for_update())
+                        ready.clear()
+                        task = asyncio.create_task(link_invoice())
+                        await asyncio.wait_for(ready.wait(), timeout=5)
+                        self.assertFalse(task.done())
+                        with patch.object(api, "datetime", wraps=datetime) as clock:
+                            clock.now.return_value = datetime.now(timezone.utc) + timedelta(seconds=75)
+                            await blocker.commit()
+                            with self.assertRaisesRegex(api.CommandError, "admin_pwa_step_up_denied") as denied:
+                                await asyncio.wait_for(task, timeout=10)
+                            self.assertEqual(denied.exception.status, 403)
+                provider.assert_not_awaited()
+        finally:
+            event.remove(self.engine.sync_engine, "before_cursor_execute", observe)
+            if task is not None and not task.done():
+                task.cancel()
+        async with self.sessions() as db:
+            invoice = await db.get(LavaInvoice, invoice_id)
+            stored_proof = await db.get(AdminPwaStepUp, receipt)
+            self.assertEqual((invoice.status, invoice.user_id, invoice.plan_type), ("unmatched", None, None))
+            self.assertEqual((stored_proof.status, stored_proof.consumed_at), ("verified", None))
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit.id)))
+            self.assertIsNone((await db.get(User, 2)).end_date)
+
     async def test_receipt_expiring_during_lock_wait_is_denied_at_write_boundary(self):
         await self.seed_payment()
         command = await self.command()
