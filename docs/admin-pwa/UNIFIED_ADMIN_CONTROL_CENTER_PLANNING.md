@@ -1592,3 +1592,497 @@ PRs unmerged; `main` can auto-deploy and apply migrations.
 Separate explicit production authorization and verified release gates,
 including independent review, mandatory CI and the required staging
 evidence, are required first. The deferred baseline stays open.
+
+## 17. Screen inventory and Penpot mockup plan
+
+### 17.4 Native Penpot frame → task inventory (W0 1.6)
+
+Read-only evidence from the Mac-local **Admin PWA** Penpot file, saved native
+revision **254**, 2026-12-17. The 10 pages below index all **387 top-level
+design artboards**, including named overlays and archives. The zero-ID
+page roots and nested layout/component frames are not separate screen designs.
+Sizes reflect native canvas geometry (rounded to at most two decimal places),
+not browser viewport assumptions; duplicate names have distinct object suffixes.
+No shape, link, component or data was edited. The saved revision is newer than
+the previously accepted rev253 reference; the index does **not** extend that
+approval or equate the separate private Finance demo to native coverage.
+
+The required cases below follow canonical §17.2 at `fe40518e1`. “Present”
+means an actual design reference exists; it is not a claim that every state,
+interaction, language string or platform is approved or implemented. Existing
+reference screens do not open extra work. Archives are not acceptance sources.
+
+| Required design | Linked implementation tasks | Native evidence or gap |
+|---|---|---|
+| P0 shared foundation | 2.10.4, 2.11.2–2.11.8 | **Partial.** Shell, bottom sheet, confirmation and success patterns appear across pages. **Missing** standalone foundation/state matrix; use the written P0 rules, not invented boards. |
+| A1 placement policy | 2.2.2 | **Present:** six named Marketing A1 overview/placement boards, plus P0 save states. |
+| A2 trial risk/revoke | 2.3.2 | **Present:** Course `Синов хавфлари` and `Синовни текшириш` pairs. **Missing** dedicated risk passkey state; retain the approved shared pattern. |
+| A3 partner rates | 2.4.2 | **Present:** `Ҳамкор ставкалари` at both widths. |
+| A3b Creator/rates extension | 2.4.3 | **Missing/gated.** Existing partner applications are not a Creator-tier design; NXT-015 stays separately authorized. |
+| A4 FX editor | 2.5.2 | **Present:** Payments `Валюта курси` at both widths. |
+| A5 manual ledger | 2.6.3 | **Present:** ledger/add/correction/reversal and provider-read-only pairs. Reversal is not provider deletion. |
+| A6 profile header | 2.7.3–2.7.4 | **Present:** account-profile/context pairs; the profile message action maps to D4, not a new inbox. |
+| B1 passkey login | 3.4.1 | **Present:** security re-entry/browser-key references at both widths with Telegram-status copy on the fallback boards. Not a live login check. |
+| B2 security/passkeys | 3.4.2 | **Present:** one-key/two-key safety states at both widths. |
+| B3 recovery | 3.4.3 | **Present:** no keys, approved and invalid-link boards at both widths. No recovery was run. |
+| C1 finance review | 4.2, 4.5 | **Present:** receipt review/detail and unavailable states. Existing passkey rules, delivery status and finance authority stay separate. |
+| C2 QR/payout proof | 4.5 | **Partial.** QR selection, preview, upload and failure states are present for Alipay/WeChat. One editor with states, not separate mandatory steps. **Missing** dedicated payout-proof progress/error/replace states; payout completion boards are context only. |
+| D1 message jobs list | 5.6.1 | **Present:** Marketing `Хабарлар · рўйхат` pair. |
+| D2 scoped outbound editor | 5.6.2 | **Present:** one-editor Marketing pair and audience/destination context pair. Does not prove any transport supports delivery. |
+| D3 targeted editor failure states | 5.6.3 | **Missing** the dedicated full editor-state set (zero eligible, above cap, missing language, stale preview, offline and unknown submit). A generic settings failure or mixed delivery is not that state. |
+| D4 direct from profile | 5.6.4 | **Present:** profile-message entry/editor and unreachable contact state; archive confirmation frames are reference only. |
+| D5 per-destination job detail | 5.6.4 | **Present:** mixed and queued outcome pairs; do not infer real stop/resume. |
+| D6 recent deliveries | 5.6.4 | **Present:** `Хабарлар тарихи` pair; expiry and retention stay as planned. |
+| E1 creative scope | 6.4 | **Present:** new Course creative and selected-platform-off reference. |
+| E2 default/override/effective | 6.4 | **Partial.** Help/contact and scope examples exist. **Missing** a dedicated default/override/effective settings comparison board. |
+| E3 discount surfaces | 6.4 | **Present:** discount settings pair includes destination/platform references and Play policy cue; policy checks remain required. |
+| F1 directory platform filtering | 7.1, 7.3 | **Present:** desktop filters and mobile sheets, platform/Pro selection, empty and selected states. |
+| F2 statistics platform union | 7.2, 7.3 | **Present:** overview, platform breakdown and horizontal tab variation; platform boards have unknown and overlap cues. No live metrics or aggregate math verified here. |
+| G1 command search | 8.1 | **Present:** Home search overlays and dedicated action-search boards at both widths. |
+| G2 draft/error/conflict | 8.2 | **Present:** saved-draft/uncertain states and stale Help/contact edit pair; implementation must retain back and conflict rules. |
+| H1 business economics | 9.4 | **Missing/gated** full native ROI/CAC/LTV/break-even/actual-versus-unknown screen. The native baseline Finance page and separate demo do not authorize §9. |
+| I1 checkout-abandon aggregates | 10.2 | **Missing/gated.** Generic report/export boards are not checkout-abandon follow-up. |
+| J1 Shop context switch | 11.1 | **Missing/gated.** Do not borrow a screen from the Shop file or add a placeholder. |
+| J2 Shop recommendations | 11.2 | **Missing/gated.** No verified policy board here; separate bridge approval still required. |
+
+Where a required dedicated frame is missing, do not draw or implement a
+new screen merely from this index. Follow the canonical written constraints
+and record/resolve the discrepancy before that UI slice. This inventory
+does not waive any earlier approval, staging, mandatory CI or deployment gate.
+
+#### Бош саҳифа (14)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Бошқарув маркази · 1280 · 30 кун | 1280×800 | `723a76028` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Android | 1280×800 | `7289c0490` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Бошқа амаллар | 1280×800 | `709b2247a` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Давр танлаш | 1280×800 | `72cb120ff` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Платформа танлаш | 1280×800 | `72d5b6ba8` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Филтрлар | 1280×800 | `648c12871` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · 30 кун | 390×844 | `6e13f9053` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Android | 390×844 | `6edc328b9` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Бошқа амаллар | 390×844 | `6ce137e6f` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Давр танлаш | 390×844 | `6f9f1ddca` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Платформа танлаш | 390×844 | `6ff00b4b3` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Филтрлар | 390×844 | `65c599e01` | P0 shell · 2.10.4, 2.11.3 |
+| Бўлимни топиш · 1280 | 438×432 | `a9f4d86a9` | G1 · 8.1 |
+| Бўлимни топиш · 390 | 358×432 | `a8ba5d440` | G1 · 8.1 |
+
+#### Таҳлиллар (17)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Воронка · 1280 | 1280×770 | `4968a5de9` | F2 · 7.2–7.3, statistics reference |
+| Воронка · 390 | 390×844 | `4988704c4` | F2 · 7.2–7.3, statistics reference |
+| Кенгайтирилган таҳлил · 1280 | 1280×770 | `4cc3f6196` | F2 · 7.2–7.3, statistics reference |
+| Кенгайтирилган таҳлил · 390 | 390×844 | `4d0e97806` | F2 · 7.2–7.3, statistics reference |
+| Курс ва фаоллик · 1280 | 1280×770 | `49300bf47` | F2 · 7.2–7.3, statistics reference |
+| Курс ва фаоллик · 390 | 390×844 | `494fc6a45` | F2 · 7.2–7.3, statistics reference |
+| Манбалар · 1280 | 1280×770 | `4ba462bcf` | F2 · 7.2–7.3, statistics reference |
+| Манбалар · 390 | 390×844 | `4bda65941` | F2 · 7.2–7.3, statistics reference |
+| Молия · 1280 | 1280×770 | `4b4e17947` | F2 base · 7.2; not gated H1 |
+| Молия · 390 | 390×844 | `4b784d7f3` | F2 base · 7.2; not gated H1 |
+| Таҳлиллар · Ёнлама тасма · 390 | 390×844 | `3124c89b4` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Платформалар · 1280 | 1280×770 | `c4da78526` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Платформалар · 390 | 390×844 | `c6ffca5ef` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Умумий · 1280 | 1280×770 | `bbb5f0795` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Умумий · 390 | 390×844 | `bf6342ee7` | F2 · 7.2–7.3, statistics reference |
+| Ҳисобот ва экспорт · 1280 | 1280×770 | `4c1cb115f` | F2 base · 7.2; not gated I1 |
+| Ҳисобот ва экспорт · 390 | 390×844 | `4c66a41eb` | F2 base · 7.2; not gated I1 |
+
+#### Маркетинг (48)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| A1 · Дарс якуни · 1280 | 1280×888 | `7971cb445` | A1 · 2.2.2 |
+| A1 · Дарс якуни · 390 | 390×844 | `76720b089` | A1 · 2.2.2 |
+| A1 · Реклама жойлари · 1280 | 1280×888 | `78eed5ebf` | A1 · 2.2.2 |
+| A1 · Реклама жойлари · 390 | 390×844 | `750181105` | A1 · 2.2.2 |
+| A1 · Экран маркази · 1280 | 1280×888 | `799f80b18` | A1 · 2.2.2 |
+| A1 · Экран маркази · 390 | 390×844 | `777a7217b` | A1 · 2.2.2 |
+| Desktop тарғиботи · 1280 | 1280×888 | `66afb9b14` | Existing C12 only · 2.9.1 reference |
+| Desktop тарғиботи · 390 | 390×844 | `66c9fc2c9` | Existing C12 only · 2.9.1 reference |
+| P0 · Сақланди · Дарс якуни · 1280 | 1280×888 | `7bb8d01d6` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| P0 · Сақланди · Дарс якуни · 390 | 390×844 | `7bcc05b70` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| P0 · Сақланди · Экран маркази · 1280 | 1280×888 | `7bc2f5d05` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| P0 · Сақланди · Экран маркази · 390 | 390×844 | `7bd282233` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| Архив · P0 · Калит · Дарс якуни · 1280 | 1280×888 | `7bb6cbcc4` | Archive/reference only; not a task acceptance |
+| Архив · P0 · Калит · Дарс якуни · 390 | 390×844 | `7bcb490cf` | Archive/reference only; not a task acceptance |
+| Архив · P0 · Калит · Экран маркази · 1280 | 1280×888 | `7bc09a1cd` | Archive/reference only; not a task acceptance |
+| Архив · P0 · Калит · Экран маркази · 390 | 390×844 | `7bd1fb1d1` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Дарс якуни · 1280 | 390×80 | `4bc2092e8` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Дарс якуни · 390 | 354×80 | `4e787f011` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Экран маркази · 1280 | 390×80 | `4a08169d0` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Экран маркази · 390 | 354×80 | `4cb42fdfe` | Archive/reference only; not a task acceptance |
+| Кампания · бир марта юбориш · 1280 | 1280×888 | `661af9c6f` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Кампания · бир марта юбориш · 390 | 390×844 | `664b1ece8` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Курс рекламаси · янги · 1280 | 1280×888 | `670dee749` | E1 · 6.4 |
+| Курс рекламаси · янги · 390 | 390×844 | `6732bda74` | E1 · 6.4 |
+| Маркетинг · бошқарув · 1280 | 1280×888 | `62176923e` | P0 entry shell · 2.11.5 |
+| Маркетинг · бошқарув · 390 | 390×844 | `623bae576` | P0 entry shell · 2.11.5 |
+| Реклама · қоралама яратиш · 1280 | 1280×888 | `629d83f2a` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Реклама · қоралама яратиш · 390 | 390×844 | `62b85348d` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Хабар натижаси · аралаш · 1280 | 1280×888 | `593c1e2e0` | D5 · 5.6.4 |
+| Хабар натижаси · аралаш · 390 | 390×844 | `552860123` | D5 · 5.6.4 |
+| Хабар натижаси · навбатда · 1280 | 1280×888 | `591db440e` | D5 · 5.6.4 |
+| Хабар натижаси · навбатда · 390 | 390×844 | `539a97ee0` | D5 · 5.6.4 |
+| Хабар юбориш · битта ойна · 1280 | 1280×888 | `625a7b6b2` | D2 · 5.6.2 |
+| Хабар юбориш · битта ойна · 390 | 390×844 | `6277e9e20` | D2 · 5.6.2 |
+| Хабарлар · рўйхат · 1280 | 1280×888 | `37d67bafc` | D1 · 5.6.1 |
+| Хабарлар · рўйхат · 390 | 390×844 | `349a15141` | D1 · 5.6.1 |
+| Чегирма · созламалар · 1280 | 1280×888 | `667402322` | E3 · 6.4 |
+| Чегирма · созламалар · 390 | 390×844 | `668ebd5bf` | E3 · 6.4 |
+| Янгиланиш фикри · яратиш · 1280 | 1280×888 | `62d92b4ea` | Existing C15 · 5.5 reference |
+| Янгиланиш фикри · яратиш · 390 | 390×844 | `62f94a286` | Existing C15 · 5.5 reference |
+| Ҳамкор аризаси · 1280 | 1280×888 | `676103aa0` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+| Ҳамкор аризаси · 390 | 390×844 | `682874a7e` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+| Ҳамкор ставкалари · 1280 | 1280×888 | `58e6fbac9` | A3 · 2.4.2 |
+| Ҳамкор ставкалари · 390 | 390×844 | `518967ddb` | A3 · 2.4.2 |
+| Ҳамкорга тўлов · якунлаш · 1280 | 1280×888 | `689f5b256` | C2 payout context · 4.5 partial |
+| Ҳамкорга тўлов · якунлаш · 390 | 390×844 | `68c17d238` | C2 payout context · 4.5 partial |
+| Ҳамкорлар · 1280 | 1280×888 | `58c228beb` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+| Ҳамкорлар · 390 | 390×844 | `5052bc58a` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+
+#### Фойдаланувчилар (48)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Pro бериш · умумий ҳуқуқ · 1280 | 1280×800 | `c1f0e1866` | Existing C06 · 4.2 reference |
+| Pro бериш · умумий ҳуқуқ · 390 | 390×844 | `c31239af0` | Existing C06 · 4.2 reference |
+| Аккаунт амаллари · 1280 | 1280×800 | `ee3ce776e` | Existing C05 · 2.9.1 reference |
+| Аккаунт амаллари · 390 | 390×844 | `dc97da5fb` | Existing C05 · 2.9.1 reference |
+| Аккаунт профили · 1280 | 1280×800 | `bdb1416da` | A6 · 2.7.3–2.7.4 |
+| Аккаунт профили · 390 | 390×844 | `d4e13d1f0` | A6 · 2.7.3–2.7.4 |
+| Аккаунт тафсилотлари · 1280 | 1280×800 | `ebfacae1d` | A6 · 2.7.3–2.7.4 |
+| Аккаунт тафсилотлари · 390 | 390×844 | `dc1f64ccc` | A6 · 2.7.3–2.7.4 |
+| Аккаунтни ўчириш · ID талаби · 1280 | 1280×800 | `c69611b25` | Existing C05 · 2.9.1 reference |
+| Аккаунтни ўчириш · ID талаби · 390 | 390×844 | `c7a7e5ed2` | Existing C05 · 2.9.1 reference |
+| Алоқа канали йўқ · 1280 | 1280×800 | `e97eec6e5` | D4 · 5.6.4 |
+| Алоқа канали йўқ · 390 | 390×844 | `db38875ff` | D4 · 5.6.4 |
+| Архив · Хабар · Passkey · 1280 | 1280×800 | `c4b340fbc` | Archive/reference only; not a task acceptance |
+| Архив · Хабар · Passkey · 390 | 390×844 | `d6422ee8c` | Archive/reference only; not a task acceptance |
+| Архив · Хабарни кўриб чиқиш · 1280 | 1280×800 | `c1cfde801` | Archive/reference only; not a task acceptance |
+| Архив · Хабарни кўриб чиқиш · 390 | 390×844 | `d5e7a829b` | Archive/reference only; not a task acceptance |
+| Мос аккаунт йўқ · 1280 | 1280×800 | `e4b7e992f` | F1 · 7.1, 7.3 |
+| Мос аккаунт йўқ · 390 | 390×844 | `dac2607d1` | F1 · 7.1, 7.3 |
+| Пастки варақ · 2 платформа · 390 | 390×514 | `1bfe91e31` | F1 · 7.1, 7.3 |
+| Пастки варақ · 2 платформа ва Pro · 390 | 390×514 | `133a36014` | F1 · 7.1, 7.3 |
+| Пастки варақ · Платформа мезони · 390 | 390×401 | `d88a01587` | F1 · 7.1, 7.3 |
+| Пастки варақ · Платформалар · 390 | 390×514 | `d48eddb57` | F1 · 7.1, 7.3 |
+| Пастки варақ · Платформалар · Pro · 390 | 390×514 | `1306a2a01` | F1 · 7.1, 7.3 |
+| Пастки варақ · Фаол Pro · 390 | 390×472 | `29b36fb22` | F1 · 7.1, 7.3 |
+| Пастки варақ · Фаол Pro ва платформалар · 390 | 390×472 | `2b7caaf66` | F1 · 7.1, 7.3 |
+| Пастки варақ · Ҳолат · танланган доира · 390 | 390×472 | `25d11f928` | F1 · 7.1, 7.3 |
+| Пастки варақ · Ҳолат фильтри · 390 | 390×472 | `da0c81089` | F1 · 7.1, 7.3 |
+| Платформа мезони · 1280 | 1280×800 | `dcf92dd5d` | F1 · 7.1, 7.3 |
+| Профиль · Азиза · рўйхат жойида · 1280 | 1280×800 | `a6be3274b` | A6 · 2.7.3–2.7.4 |
+| Профиль · Азиза · рўйхат жойида · 390 | 390×844 | `a605d71d3` | A6 · 2.7.3–2.7.4 |
+| Режа · профилдан хабар · 1280 | 1280×800 | `bdae30887` | D4 · 5.6.4 |
+| Режа · профилдан хабар · 390 | 390×844 | `bf53d7867` | D4 · 5.6.4 |
+| Режа · ягона аккаунт профили · 1280 | 1280×800 | `b80d18c4e` | A6 · 2.7.3–2.7.4 |
+| Режа · ягона аккаунт профили · 390 | 390×844 | `ba82ce5b2` | A6 · 2.7.3–2.7.4 |
+| Рўйхат · 1280 | 1280×800 | `bcdb9f8d2` | F1 · 7.1, 7.3 |
+| Рўйхат · 2 платформа ва Pro · 390 | 390×844 | `27459a324` | F1 · 7.1, 7.3 |
+| Рўйхат · 390 | 390×844 | `d3932df74` | F1 · 7.1, 7.3 |
+| Рўйхат · Pro · 390 | 390×844 | `273a0cb57` | F1 · 7.1, 7.3 |
+| Танланган платформалар · 1280 | 1280×800 | `de4a3cb28` | F1 · 7.1, 7.3 |
+| Танланган платформалар · 390 | 390×844 | `d91718b01` | F1 · 7.1, 7.3 |
+| Фильтрлар · 1280 | 1280×800 | `bd338909a` | F1 · 7.1, 7.3 |
+| Хабар ёзиш · 1280 | 1280×800 | `c00001547` | D4 · 5.6.4 |
+| Хабар ёзиш · 390 | 390×844 | `d5a745eb2` | D4 · 5.6.4 |
+| Хабарлар тарихи · 1280 | 1280×800 | `bece3374b` | D6 · 5.6.4 |
+| Хабарлар тарихи · 390 | 390×844 | `d56a71c97` | D6 · 5.6.4 |
+| Қидирув натижаси · Азиза · 1280 | 1280×800 | `a684aed85` | F1 · 7.1, 7.3 |
+| Қидирув натижаси · Азиза · 390 | 390×844 | `a5c18facc` | F1 · 7.1, 7.3 |
+| Қўшимча ҳолат танланган · 1280 | 1280×800 | `e00cbed79` | F1 · 7.1, 7.3 |
+
+#### Тўловлар (172)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Alif · Alif · 1280 | 562×317 | `c702ce2ac` | Existing C28 · 2.9.1 reference |
+| Alif · Alif · 390 | 390×317 | `c6024635c` | Existing C28 · 2.9.1 reference |
+| Alipay · 1 ой · Alipay / 1 · 1280 | 562×349 | `2c1769e78` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 1 ой · Alipay / 1 · 390 | 390×349 | `293bfc377` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 10 кун · Alipay / 0 · 1280 | 562×349 | `2baf729aa` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 10 кун · Alipay / 0 · 390 | 390×349 | `28cefdbb5` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 3 ой · Alipay / 2 · 1280 | 562×349 | `2c91ea840` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 3 ой · Alipay / 2 · 390 | 390×349 | `29ae7835d` | Existing price context · 2.5.2 / 2.9.1 |
+| DC City · DC City · 1280 | 562×317 | `c7247ea02` | Existing C28 · 2.9.1 reference |
+| DC City · DC City · 390 | 390×317 | `c62401264` | Existing C28 · 2.9.1 reference |
+| Lava.top · 1280 | 562×331 | `c742ac69b` | 4.3 · existing provider read-only surface |
+| Lava.top · 390 | 390×331 | `c64c9ce4e` | 4.3 · existing provider read-only surface |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9ba1aaddc` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9b95b5c44` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9ba979de9` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9b9a3c852` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `7cac3a2d7` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Танлаш | 390×374 | `798782dd4` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `7e68db95d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `7aea8b7f5` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `88a1b49c9` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Танлаш | 530×374 | `875e6cfeb` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `8a5ba603f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `87a1d49a6` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `6fc7ac5a4` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Танлаш | 390×374 | `6f7ad341c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `705429bf0` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Юкланиш | 390×844 | `6f9e5a5c9` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9b85cdb92` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Танлаш | 530×374 | `9b774088c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9b8c87589` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9b7de6155` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `75c3dce6a` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Танлаш | 390×374 | `7369bfb5c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `77d218d22` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Юкланиш | 390×844 | `744ea7d05` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9b60fa7b8` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Танлаш | 530×374 | `9b4c6bb64` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9b6ace493` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Юкланиш | 1280×800 | `9b5768b6b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `7248c0f30` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Танлаш | 390×374 | `7206fdc71` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `727f47412` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Юкланиш | 390×844 | `7229a3be5` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9be03b04d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9bd627e97` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9be5e1801` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9bdacb399` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `82cfad697` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Танлаш | 390×374 | `82575aa6b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `831038f97` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `828f439d6` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9bc67f9f3` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Танлаш | 530×374 | `9bb49bf11` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9bcd83913` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `9bbdbdcc8` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `81e6fa80d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Танлаш | 390×374 | `7f4a65342` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `82281a406` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Юкланиш | 390×844 | `81455cce0` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9c5c8188c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9c5083999` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9c62b468f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9c5649886` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `9568eb41d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Танлаш | 390×374 | `94d1f24cf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `95b7c9844` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `951212376` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9c4350e41` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Танлаш | 530×374 | `9c37a0e87` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9c4932db3` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `9c3d13bdf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `940d84c3f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Танлаш | 390×374 | `939ead98d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `945b54ed2` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Юкланиш | 390×844 | `93c54e86a` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9c23a6786` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Танлаш | 530×374 | `9c122ed06` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9c2cdde90` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9c1a202de` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `92e1716e1` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Танлаш | 390×374 | `9246f90b2` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `9360c9cbf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Юкланиш | 390×844 | `92827b541` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9bff0cc6b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Танлаш | 530×374 | `9bee97b14` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9c08e128a` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Юкланиш | 1280×800 | `9bf5298aa` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `915b20bfc` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Танлаш | 390×374 | `9093de115` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `91e0d84c7` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Юкланиш | 390×844 | `90ef74b1c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9c8ecd1cf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9c82a1e29` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9c9533b0d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9c888926b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `97c45338f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Танлаш | 390×374 | `9745f5706` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `97d083271` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `9788ad151` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9c755a6e1` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Танлаш | 530×374 | `9c6a1f902` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9c7b67542` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `9c6f89511` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `96a4c474d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Танлаш | 390×374 | `960ee2293` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `96ffa9d5b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Юкланиш | 390×844 | `964e59d59` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / disc · 1280 | 562×294 | `e8b995770` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / disc · 390 | 390×294 | `d8c641f63` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / std · 1280 | 562×294 | `e8156346d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / std · 390 | 390×294 | `cfc09752f` | C2 QR variants · 4.5; one editor, not extra steps |
+| Visa · 10 кун · Visa / 0 · 1280 | 562×349 | `2b02cc7e2` | Existing price context · 2.5.2 / 2.9.1 |
+| Visa · 10 кун · Visa / 0 · 390 | 390×349 | `27fce8daf` | Existing price context · 2.5.2 / 2.9.1 |
+| Visa · 3 ой · Visa / 2 · 1280 | 562×349 | `2b417bbe1` | Existing price context · 2.5.2 / 2.9.1 |
+| Visa · 3 ой · Visa / 2 · 390 | 390×349 | `288b7373c` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 1 ой · WeChat / 1 · 1280 | 562×349 | `2d74672b1` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 1 ой · WeChat / 1 · 390 | 390×349 | `2a87f8a93` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 10 кун · WeChat / 0 · 1280 | 562×349 | `2cf805229` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 10 кун · WeChat / 0 · 390 | 390×349 | `2a0f14881` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 3 ой · WeChat / 2 · 1280 | 562×349 | `2e43e24ae` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 3 ой · WeChat / 2 · 390 | 390×349 | `2ac14c49d` | Existing price context · 2.5.2 / 2.9.1 |
+| Ёзувни бекор қилиш · 1280 | 562×337 | `1cbd345cf` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ёзувни бекор қилиш · 390 | 390×337 | `16221dcef` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ёзувни бекор қилиш · Харажат · 1280 | 562×337 | `c3f10ebd3` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ёзувни бекор қилиш · Харажат · 390 | 390×337 | `c004a4421` | A5 · 2.6.3; reversal reference, not provider edits |
+| Валюта курси · 1280 | 562×421 | `eaa7a69a7` | A4 · 2.5.2 |
+| Валюта курси · 390 | 390×421 | `e558650eb` | A4 · 2.5.2 |
+| Кутилмоқда · 1280 | 1280×800 | `461aa4acb` | C1 · 4.2 / 4.5 |
+| Кутилмоқда · 390 | 390×844 | `430411d3c` | C1 · 4.2 / 4.5 |
+| Нарх таҳрири · 1280 | 562×349 | `0be634e09` | Existing price context · 2.5.2 / 2.9.1 |
+| Нарх таҳрири · 390 | 390×349 | `05f78063e` | Existing price context · 2.5.2 / 2.9.1 |
+| Обуна нархлари · 1280 | 1280×800 | `dc7c57da5` | Existing price context · 2.5.2 / 2.9.1 |
+| Обуна нархлари · 390 | 390×844 | `dc4b805df` | Existing price context · 2.5.2 / 2.9.1 |
+| Провайдер ёзуви · 1280 | 562×255 | `1f27c00c5` | A5 · 2.6.3; reversal reference, not provider edits |
+| Провайдер ёзуви · 390 | 390×255 | `16a55af53` | A5 · 2.6.3; reversal reference, not provider edits |
+| Рад этилган · 1280 | 1280×800 | `da7535011` | C1 · 4.2 / 4.5 |
+| Рад этилган · 390 | 390×844 | `d6baf4e5b` | C1 · 4.2 / 4.5 |
+| Реквизитлар · 1280 | 1280×800 | `df26fd578` | Existing C28 · 2.9.1 reference |
+| Реквизитлар · 390 | 390×844 | `dec7043f1` | Existing C28 · 2.9.1 reference |
+| Тасдиқланган · 1280 | 1280×800 | `d880da3b5` | C1 · 4.2 / 4.5 |
+| Тасдиқланган · 390 | 390×844 | `d5a83e89c` | C1 · 4.2 / 4.5 |
+| Тузатиш ёзуви · 1280 | 562×386 | `1aa1a1489` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тузатиш ёзуви · 390 | 390×386 | `15fbbfb65` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тузатиш ёзуви · Харажат · 1280 | 562×386 | `c3ef4d319` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тузатиш ёзуви · Харажат · 390 | 390×386 | `c00199ba9` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тўлов QR коди · Alipay / 1 / disc · 1280 | 562×382 | `cbe26e612` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов QR коди · Alipay / 1 / disc · 390 | 390×382 | `c6c6eb721` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов QR коди · Alipay / 1 / std · 1280 | 562×382 | `cb2782527` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов QR коди · Alipay / 1 / std · 390 | 390×382 | `c698685e4` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов тафсилотлари · 1280 | 562×342 | `e82c7f679` | C1 · 4.2 / 4.5 |
+| Тўлов тафсилотлари · 1280 | 562×340 | `ea586d9a6` | C1 · 4.2 / 4.5 |
+| Тўлов тафсилотлари · 390 | 390×342 | `e4c18e1f2` | C1 · 4.2 / 4.5 |
+| Тўлов тафсилотлари · 390 | 390×340 | `e503b4220` | C1 · 4.2 / 4.5 |
+| Чек мавжуд эмас · 1280 | 562×448 | `7b4e03cfb` | C1 · 4.2 / 4.5 |
+| Чек мавжуд эмас · 390 | 390×448 | `7ad2fcf5d` | C1 · 4.2 / 4.5 |
+| Чекни текшириш · 1280 | 562×572 | `5f686cf51` | C1 · 4.2 / 4.5 |
+| Чекни текшириш · 390 | 390×572 | `5f34fe16e` | C1 · 4.2 / 4.5 |
+| Янги QR · кўриб чиқиш · Alipay / 1 / disc · 1280 | 562×373 | `e8eab28a5` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR · кўриб чиқиш · Alipay / 1 / disc · 390 | 390×373 | `d9c0ce8e8` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR · кўриб чиқиш · Alipay / 1 / std · 1280 | 562×373 | `e846defba` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR · кўриб чиқиш · Alipay / 1 / std · 390 | 390×373 | `d2d742767` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / disc · 1280 | 562×294 | `e8931b346` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / disc · 390 | 390×294 | `d698bfb0b` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / std · 1280 | 562×294 | `e6fc19f18` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / std · 390 | 390×294 | `cdd1d60a5` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги ёзув · 1280 | 562×386 | `1889319d1` | A5 · 2.6.3; reversal reference, not provider edits |
+| Янги ёзув · 390 | 390×386 | `15bf38ea6` | A5 · 2.6.3; reversal reference, not provider edits |
+| Янги ёзув · Харажат · 1280 | 562×386 | `c3ec18a3c` | A5 · 2.6.3; reversal reference, not provider edits |
+| Янги ёзув · Харажат · 390 | 390×386 | `bfce1a576` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ҳисоб дафтари · 1280 | 1280×800 | `e238a3d69` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ҳисоб дафтари · 390 | 390×844 | `e21261bff` | A5 · 2.6.3; reversal reference, not provider edits |
+
+#### Курс (18)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| HSK 2.0 / 3.0 · 1280 | 1280×800 | `f6b251585` | Existing Course scope · 2.9.1 reference |
+| HSK 2.0 / 3.0 · 390 | 390×844 | `f68ed0c7b` | Existing Course scope · 2.9.1 reference |
+| HSK 3.0 · Созламалар · 1280 | 562×408 | `fd493f61f` | Existing Course scope · 2.9.1 reference |
+| HSK 3.0 · Созламалар · 390 | 390×408 | `fd4679c29` | Existing Course scope · 2.9.1 reference |
+| Pro синови · 1280 | 1280×800 | `f9cc24093` | A2 · 2.3.2 |
+| Pro синови · 390 | 390×844 | `f99b89fa2` | A2 · 2.3.2 |
+| Кириш ва лимитлар · 1280 | 1280×800 | `f9aa4a570` | Existing Course scope · 2.9.1 reference |
+| Кириш ва лимитлар · 390 | 390×844 | `f976270b0` | Existing Course scope · 2.9.1 reference |
+| Курсга кириш режими · 1280 | 562×326 | `005b1bd71` | Existing Course scope · 2.9.1 reference |
+| Курсга кириш режими · 390 | 390×326 | `00362d8d9` | Existing Course scope · 2.9.1 reference |
+| Синов хавфлари · 1280 | 562×324 | `0067570dc` | A2 · 2.3.2 |
+| Синов хавфлари · 390 | 390×324 | `00424db69` | A2 · 2.3.2 |
+| Синовни текшириш · 1280 | 562×382 | `01ef13447` | A2 · 2.3.2 |
+| Синовни текшириш · 390 | 390×382 | `01ca22dfd` | A2 · 2.3.2 |
+| Сотув A / B · 1280 | 1280×800 | `fd473b47a` | Existing Course scope · 2.9.1 reference |
+| Сотув A / B · 390 | 390×844 | `fd43a957c` | Existing Course scope · 2.9.1 reference |
+| Сотув A / B · Созламалар · 1280 | 562×344 | `02052e7c9` | Existing Course scope · 2.9.1 reference |
+| Сотув A / B · Созламалар · 390 | 390×344 | `01df819e4` | Existing Course scope · 2.9.1 reference |
+
+#### Созламалар (30)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| AI модели · 1280 | 1280×800 | `5d2d72788` | Existing settings · 2.10.4 / 2.11.6 reference |
+| AI модели · 390 | 390×844 | `5d3e6933b` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Ёрдам ва алоқа · алоқа йўқ · 1280 | 1280×800 | `2d6b0eb2a` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · алоқа йўқ · 390 | 390×844 | `2d59b2db3` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · янги қиймат бор · 1280 | 1280×800 | `2d6c15e74` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · янги қиймат бор · 390 | 390×844 | `2d5aca883` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгарган · 1280 | 1280×800 | `59057ab00` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгарган · 390 | 390×844 | `590ac92bb` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгаришсиз · 1280 | 1280×800 | `58f5ec771` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгаришсиз · 390 | 390×844 | `58fc2f760` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам видеолари · 1280 | 1280×800 | `5d4a52173` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Ёрдам видеолари · 390 | 390×844 | `5d56fcba3` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Канал қўшиш · 1280 | 1280×800 | `591c010d4` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Канал қўшиш · 390 | 390×844 | `5922dc05d` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Мажбурий каналлар · 1280 | 1280×800 | `59130dfb8` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Мажбурий каналлар · 390 | 390×844 | `59168113f` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Натижа номаълум · 1280 | 1280×800 | `5d747e817` | G2 · 8.2 |
+| Натижа номаълум · 390 | 390×844 | `5d7ac4d5a` | G2 · 8.2 |
+| Сақланди · 2.5 сония · 1280 | 1280×800 | `5d667b914` | P0 confirmed-save pattern · 2.11.6 |
+| Сақланди · 2.5 сония · 390 | 390×844 | `5d6aedbe0` | P0 confirmed-save pattern · 2.11.6 |
+| Созламалар · 1280 | 1280×800 | `50d92792b` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Созламалар · 390 | 390×844 | `50ffee6e8` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Созламалар · қоралама сақланган · 1280 | 1280×800 | `2d686c460` | G2 · 8.2 |
+| Созламалар · қоралама сақланган · 390 | 390×844 | `2d538b493` | G2 · 8.2 |
+| Текширилди · натижа номаълум · 1280 | 1280×800 | `3a17033e3` | G2 · 8.2 |
+| Текширилди · натижа номаълум · 390 | 390×844 | `39ffe3959` | G2 · 8.2 |
+| Эслатма шаблонлари · 1280 | 1280×800 | `592c4c51b` | Existing notices · 5.5 reference, policy preserved |
+| Эслатма шаблонлари · 390 | 390×844 | `5937e526b` | Existing notices · 5.5 reference, policy preserved |
+| Эслатмани таҳрирлаш · 1280 | 1280×800 | `59497af83` | Existing notices · 5.5 reference, policy preserved |
+| Эслатмани таҳрирлаш · 390 | 390×844 | `59535dc01` | Existing notices · 5.5 reference, policy preserved |
+
+#### Кирувчи хабарлар (14)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Bot фикри · икки жавоб · 1280 | 1280×800 | `61feeede5` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Bot фикри · икки жавоб · 390 | 390×844 | `6207a0950` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Ўқилмаган хабарлар · 1280 | 1280×800 | `5d88bf61d` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Ўқилмаган хабарлар · 390 | 390×844 | `5da010ca4` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Расм · юкланмади · 1280 | 1280×800 | `7a81c8d61` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Расм · юкланмади · 390 | 390×844 | `7adc3793e` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Техник диагностика · 1280 | 1280×800 | `79a75fb15` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Техник диагностика · 390 | 390×844 | `7a02f02e7` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар тафсилотлари · 1280 | 1280×800 | `5db6c482d` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар тафсилотлари · 390 | 390×844 | `5dbb0506a` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар фильтрлари · 1280 | 1280×800 | `61e6443ea` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар фильтрлари · 390 | 390×844 | `61f2a7ec0` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хатолик · тузатилган · 1280 | 1280×800 | `78a38a177` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хатолик · тузатилган · 390 | 390×844 | `7907bca71` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+
+#### Кириш ва хавфсизлик (16)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Киришни тиклаш · калитлар йўқ · 1280 | 1280×800 | `72910c130` | B3 · 3.4.3 |
+| Киришни тиклаш · калитлар йўқ · 390 | 390×844 | `72ac3ecc6` | B3 · 3.4.3 |
+| Рухсат йўқ · 1280 | 1280×800 | `72c8a8fe0` | B1 · 3.4.1 |
+| Рухсат йўқ · 390 | 390×844 | `72dc0f068` | B1 · 3.4.1 |
+| Тиклаш · тасдиқ берилган · 1280 | 1280×800 | `2af3bb265` | B3 · 3.4.3 |
+| Тиклаш · тасдиқ берилган · 390 | 390×844 | `2ae35ba61` | B3 · 3.4.3 |
+| Тиклаш · ҳавола яроқсиз · 1280 | 1280×800 | `2af37501c` | B3 · 3.4.3 |
+| Тиклаш · ҳавола яроқсиз · 390 | 390×844 | `2ae2b2f21` | B3 · 3.4.3 |
+| Хавфсизлик · бир калит · 1280 | 1280×800 | `71ffe09c7` | B2 · 3.4.2 |
+| Хавфсизлик · бир калит · 390 | 390×844 | `721d0014d` | B2 · 3.4.2 |
+| Хавфсизлик · икки калит · 1280 | 1280×800 | `7242b1b83` | B2 · 3.4.2 |
+| Хавфсизлик · икки калит · 390 | 390×844 | `725d25e7c` | B2 · 3.4.2 |
+| Қайта кириш · автоматик · 1280 | 1280×800 | `717412df9` | B1 · 3.4.1 |
+| Қайта кириш · автоматик · 390 | 390×844 | `719954f28` | B1 · 3.4.1 |
+| Қайта кириш · браузер тугмаси · 1280 | 1280×800 | `71bebd8f4` | B1 · 3.4.1 |
+| Қайта кириш · браузер тугмаси · 390 | 390×844 | `71d7ebb37` | B1 · 3.4.1 |
+
+#### Режа · Платформалар (10)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Амаллар қидируви · 1280 | 1280×800 | `ae7503e93` | G1 · 8.1 |
+| Амаллар қидируви · 390 | 390×844 | `af68aadea` | G1 · 8.1 |
+| Кўриш · бир нечта платформа · 1280 | 1280×800 | `ab2d8617c` | F2 · 7.2–7.3 |
+| Кўриш · бир нечта платформа · 390 | 390×844 | `ab4dae444` | F2 · 7.2–7.3 |
+| Реклама · танланган платформада ўчирилган · 1280 | 1280×800 | `ab6cf34a4` | E1 · 6.4 |
+| Реклама · танланган платформада ўчирилган · 390 | 390×844 | `ab95f8e7e` | E1 · 6.4 |
+| Фильтрлар · қўшимча шартлар · 1280 | 1280×800 | `ac7fcaa3e` | F1 · 7.1, 7.3 |
+| Фильтрлар · қўшимча шартлар · 390 | 390×844 | `acb92250e` | F1 · 7.1, 7.3 |
+| Хабар · аудитория ва манзил · 1280 | 1280×800 | `accd00a74` | D2 · 5.6.2 |
+| Хабар · аудитория ва манзил · 390 | 390×844 | `ad39ff1e7` | D2 · 5.6.2 |
