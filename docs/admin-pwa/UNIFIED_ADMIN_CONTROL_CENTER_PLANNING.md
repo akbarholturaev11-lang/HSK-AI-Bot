@@ -1332,7 +1332,7 @@ implement a new release console, broaden rollout, or remove these paths here.
 ## 16.6 Owner authority design
 
 W0 1.3.1 · 2026-12-17 · O3/O4 in the execution plan `fe40518e1`.
-Source verified on main `cb182ac12`. Design only; owner review pending.
+Source verified on main `cb182ac12`. Owner approved the design; not implemented.
 
 **Canonical owner account (read only).** Privately verify which existing
 Telegram identity belongs to the owner and require it in server-parsed
@@ -1361,7 +1361,8 @@ user verification and locked consumption; audit the recovery outcome.
 Wrong owner, denied/expired/used grant or unavailable Telegram fails closed;
 no bypass or weakening of the existing Google+Telegram enrollment.
 
-**1.3.2 owner gate — unanswered.** Confirm the second passkey device,
-proposed 15-minute single-use **recovery** grant (current ordinary enrollment
-is 3 minutes), and O4: HSK AI owner-only, MCP read-only; reserve Shop for
-future separately authorized roles, with no HSK AI rights. No runtime changes.
+**1.3.2 owner confirmation (2026-12-17, 17:36 Asia/Shanghai).** Backup
+iPhone is the second passkey device; it has not been enrolled here. Recovery
+grant: 15 minutes and one use. Ordinary enrollment remains 3 minutes.
+O4: HSK AI owner-only; MCP read-only; future Shop-only roles grant no HSK AI
+rights. This records the decision only; no runtime change or activation.
