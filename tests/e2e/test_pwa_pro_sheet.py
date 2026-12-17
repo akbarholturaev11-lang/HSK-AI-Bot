@@ -266,10 +266,10 @@ def test_course_prefetches_only_at_a_preview_lesson_start_and_on_profile():
             '&&HSKPwaInlinePro.prefetch)HSKPwaInlinePro.prefetch({source:"v3_locked_lesson"});') in source
     # Owner decision (2026-11-30): Profile fetches the checkout's prices for a
     # learner without Pro, at most once in two minutes (test_pwa_checkout_prefetch).
-    # NXT-019 8.3: on both web hosts; Telegram loads the shared sheet first
+    # NXT-019 8.3: on both web hosts (PWA: the server-injected sheet; Telegram loads it first)
     # (tests/e2e/test_miniapp_pro_checkout_layer.py).
     assert ('if(checkoutOwner()&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0)'
-            'setTimeout(function(){if(SCREEN!=="profile")return;loadTelegramInlinePro().then(function(pro){'
+            'setTimeout(function(){if(SCREEN!=="profile")return;CHECKOUT_LAYER_HOST.sheet().then(function(pro){'
             'if(SCREEN==="profile"&&pro&&pro.prefetch)pro.prefetch({source:"profile_subscription",maxAge:120000})})'
             '.catch(function(){})},800);') in source
     # The half opens the sheet with the same source.

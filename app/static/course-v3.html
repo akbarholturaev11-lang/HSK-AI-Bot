@@ -3085,6 +3085,9 @@ var CHECKOUT_LAYER_HOST=PWA_COURSE_HOST?{
   owner:function(){return PWA_COURSE_USER_ID||null},
   verify:function(){return pwaCourseActor()},
   trialStatus:function(signal){return _apiGet("/api/v3/trial/status",{signal:signal})},
+  // The server injects the Pro sheet with the course; the trial offer is part of it.
+  sheet:function(){return window.HSKPwaInlinePro?Promise.resolve(window.HSKPwaInlinePro):Promise.reject(Error("inline_pro_unavailable"))},
+  offersTrial:function(){return !!window.HSKPwaInlinePro},
   // An unreadable trial status is read again on the next Profile visit.
   unreadTrialLoaded:false,
   actorChanged:function(){location.replace("/iphone-pwa")}
@@ -3094,6 +3097,9 @@ var CHECKOUT_LAYER_HOST=PWA_COURSE_HOST?{
   verify:function(){return Promise.resolve()},
   trialStatus:function(signal){return fetch("/api/v3/trial/status",{method:"POST",signal:signal,
     headers:{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA},body:"{}"})},
+  // Telegram loads the shared Pro sheet when it is first needed.
+  sheet:function(){return loadTelegramInlinePro()},
+  offersTrial:function(){return true},
   // An unreadable status counts as loaded (no trial button): the paywall never waits on it twice.
   unreadTrialLoaded:true,
   actorChanged:function(){}
@@ -3186,8 +3192,8 @@ var App={
     if(s==="profile"){
       renderProfile();
       if(previous==="settings")$("#s-profile .profile-settings").focus({preventScroll:true});
-      loadProfileDetail();/* Both web hosts (NXT-019 8.3): the checkout's prices, fetched quietly (no analytics) once Profile settles, so its Pro button opens on them (owner, 2026-11-30); Telegram loads the shared sheet first. */if(checkoutOwner()&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0)setTimeout(function(){if(SCREEN!=="profile")return;loadTelegramInlinePro().then(function(pro){if(SCREEN==="profile"&&pro&&pro.prefetch)pro.prefetch({source:"profile_subscription",maxAge:120000})}).catch(function(){})},800);
-      if(!TRIAL_LOADED)trialFetchStatus().then(function(){if(SCREEN==="profile")renderProfile()});
+      loadProfileDetail();/* Both web hosts (NXT-019 8.3): the checkout's prices, fetched quietly (no analytics) once Profile settles, so its Pro button opens on them (owner, 2026-11-30); Telegram loads the shared sheet first. */if(checkoutOwner()&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0)setTimeout(function(){if(SCREEN!=="profile")return;CHECKOUT_LAYER_HOST.sheet().then(function(pro){if(SCREEN==="profile"&&pro&&pro.prefetch)pro.prefetch({source:"profile_subscription",maxAge:120000})}).catch(function(){})},800);
+      if(!TRIAL_LOADED)trialFetchStatus().then(function(state){if(state&&SCREEN==="profile")renderProfile()}); /* an unread status changes nothing on Profile */
     }
     /* Kirish usullari faqat profil ochilganda va bir marta so'raladi.
        Sozlanmagan deployda ro'yxat bo'sh qaytadi va bo'lim chizilmaydi. */
@@ -3251,7 +3257,7 @@ var App={
     var source=src||PAY_SOURCE||"v3_paywall";
     if(LIMIT_PRO_SOURCES[source]&&openLimitPro(source))return;
     /* NXT-019 8.2: a purchase (never a server-confirmed limit) first offers an unused trial. */
-    if(!LIMIT_PRO_SOURCES[source]&&MAP&&checkoutOwner()){beforePurchase(src||PAY_SOURCE,function(){openProCheckout(source)});return}
+    if(!LIMIT_PRO_SOURCES[source]&&MAP&&checkoutOwner()&&CHECKOUT_LAYER_HOST.offersTrial()){beforePurchase(src||PAY_SOURCE,function(){openProCheckout(source)});return}
     openProCheckout(source);
   },
   requestExitFlow:function(){
@@ -4123,7 +4129,7 @@ var trialOffer=null,trialInstalledShown={},trialStatusEdge=null;
 function trialSameOwner(owner,map){return checkoutOwner()===owner&&MAP===map}
 function trialFetchStatus(force){
   var owner=checkoutOwner(),map=MAP;
-  if(!owner||!map){if(CHECKOUT_LAYER_HOST.unreadTrialLoaded)TRIAL_LOADED=true;return Promise.resolve(null)}
+  if(!owner||!map||!CHECKOUT_LAYER_HOST.offersTrial()){if(CHECKOUT_LAYER_HOST.unreadTrialLoaded)TRIAL_LOADED=true;return Promise.resolve(null)}
   if(TRIAL_PROMISE&&trialReadOwner===owner)return TRIAL_PROMISE;
   if(!force&&TRIAL_LOADED&&trialReadOwner===owner&&Date.now()-trialReadAt<30000)return Promise.resolve(TRIAL_STATE);
   var epoch=++trialEpoch,controller=new AbortController();
@@ -4174,7 +4180,7 @@ function showTrialOffer(source,entry,done){
   query.set("offer","trial");query.set("lang",LANG);
   trialOffer={source:source||"profile_subscription",entry:entry||"profile",owner:checkoutOwner(),map:MAP,done:done};
   /* Li borrows the shared sheet's canonical Pro panda (Telegram loads the sheet here); it keeps its own if not ready. */
-  loadTelegramInlinePro().catch(function(){});
+  CHECKOUT_LAYER_HOST.sheet().catch(function(){});
   App.openPwaCheckout(query);
   // WebKit pointer activation need not focus its button. Restore the
   // existing Profile Pro control rather than the document body on exit.
@@ -4294,7 +4300,7 @@ window.HskPwaTrialOffer={
   }
 };
 /* Trialni boshlaydi: ikkala xostda Li trial sahnalari (server tasdiqlaydi). */
-function trialStart(source){return window.HskPwaTrialOffer.open(source)}
+function trialStart(source){return CHECKOUT_LAYER_HOST.offersTrial()?window.HskPwaTrialOffer.open(source):Promise.resolve(false)}
 /* ---------- Dars yakuni reklamasi ----------
    Bepul foydalanuvchi darsni tugatib, bayram/streak/reyting ekranlarini yopgach
    BITTA reklama bloki ko'rsatiladi; oxirida obuna knopkasi (botdagi obuna yo'li)
@@ -11068,7 +11074,7 @@ window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App
       /* Onboardingdan keyin Pro/trial taklifi chiqmaydi. Limit birinchi marta
          haqiqatan tugagach mavjud limit oqimi taklifni ko'rsatadi. Bu yerda
          trial holati faqat profil kartasini to'g'ri chizish uchun olinadi. */
-      trialFetchStatus().then(function(){if(SCREEN==="profile")try{renderProfile()}catch(e){}});
+      trialFetchStatus().then(function(state){if(state&&SCREEN==="profile")try{renderProfile()}catch(e){}});
     }
     /* Avvalgi kunlarda dars qilgan, lekin savolga hali javob bermagan
        o'quvchi (masalan boshqa qurilmada tugatgan) — xarita chizilgach

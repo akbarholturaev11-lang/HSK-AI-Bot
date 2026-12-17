@@ -30,7 +30,7 @@ class MiniAppLessonFetchIntentTests(unittest.TestCase):
         # Re-anchored 2026-12-17: main (ALR-29) and NXT-019 8.2, which moved the trial offer and checkout layer into the course.
         self.assertEqual(
             [row["line"] for row in report["calls"]],
-            [2951, 4089, 5432],
+            [2951, 4095, 5438],
         )
         self.assertIn('fetch("/api/v3/lesson/sales-preview"', self.source)
         self.assertIn('fetch("/api/v3/lesson/foundation"', self.source)
