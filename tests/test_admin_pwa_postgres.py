@@ -765,6 +765,36 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
                 with self.assertRaises(asyncio.CancelledError):
                     await task
 
+    async def test_owner_seed_read_only_and_one_initial_commit_on_postgres(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from scripts.admin_authority_seed import seed_owner_authority
+
+        await self.seed_payment()
+
+        async def seed(*, apply=False):
+            async with self.sessions() as db:
+                return await seed_owner_authority(
+                    db, user_id=101, admin_ids=(9001,), apply=apply,
+                    verified_telegram_id=9001 if apply else None,
+                )
+
+        def credential_state():
+            return select(AdminPwaCredential.id, AdminPwaCredential.sign_count, AdminPwaCredential.revoked_at)
+
+        self.assertEqual(await seed(), "would_seed")
+        async with self.sessions() as db:
+            self.assertEqual((await db.scalars(select(AdminPwaAuthority))).all(), [])
+            count_before = await db.scalar(select(func.count()).select_from(AdminPwaSession))
+            credentials_before = (await db.execute(credential_state())).all()
+            self.assertEqual(len(credentials_before), 1, "seed_payment pre-enrolls one synthetic credential")
+        results = await asyncio.wait_for(asyncio.gather(seed(apply=True), seed(apply=True)), timeout=10)
+        self.assertCountEqual(results, ["seeded", "already_active"])
+        async with self.sessions() as db:
+            grant = (await db.scalars(select(AdminPwaAuthority))).one()
+            self.assertEqual((grant.user_id, grant.granted_by_user_id, grant.role), (101, 101, "owner"))
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaSession)), count_before)
+            self.assertEqual((await db.execute(credential_state())).all(), credentials_before)
+
     async def test_actual_0126_migration_preserves_nonempty_command_audit(self):
         import importlib.util
         from pathlib import Path

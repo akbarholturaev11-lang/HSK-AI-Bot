@@ -1577,6 +1577,16 @@ local Creator candidate is not part of this chain; revision order must be
 reconciled before any future combined release. No seed, actual owner record,
 credential, API access, learner client, event, KPI or monitoring route changed.
 
+**Local §3.1.2 tool:** `python -m scripts.admin_authority_seed --user-id <id>`
+checks only, using an explicitly configured database and a sole, verified
+legacy Admin identity. It never guesses from the first of multiple entries.
+A future owner-only application requires a real terminal, explicit apply,
+independent identity confirmation and separate release permission; it cannot
+replace a different or revoked grant. No identity values are printed. A
+Mac disposable PostgreSQL dry run left zero authority rows; synthetic
+concurrent applications wrote exactly one and kept preexisting credentials
+and sessions unchanged. Neither an actual owner seed nor enrollment ran.
+
 #### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
 
 **Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)
