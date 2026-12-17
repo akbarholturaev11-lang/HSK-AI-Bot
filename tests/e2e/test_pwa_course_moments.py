@@ -127,7 +127,7 @@ def test_pwa_lesson_completion_shows_the_daily_streak_moment(lang, tmp_path):
             # Reduced motion: everything is in place at once.
             expect(page.locator(".mo-count i")).to_have_text(["5", "6"])
             expect(page.locator(".mo-label")).to_have_text(label)
-            expect(page.locator(".mo-bubble")).to_have_text(line)
+            expect(page.locator(".mo-line")).to_have_text(line)
             expect(page.locator(".mo-dot.on")).to_have_count(4)
             expect(page.locator("#lu-cta")).to_have_text(button)
             page.screenshot(path=str(tmp_path / f"pwa_daily_{lang}.png"))

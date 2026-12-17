@@ -98,7 +98,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261215-cc5a39a30518\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261215-3bc551a0f23f\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261216-8fbb0bfe2e97\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -745,6 +745,32 @@ def _checkout_attempt(value: str | None) -> str | None:
     if 1 <= len(attempt) <= 80 and set(attempt) <= _CHECKOUT_ATTEMPT_CHARS:
         return attempt
     return None
+
+
+async def _record_pwa_receipt_submitted(data, result: dict, user_id: int, telegram_id: int | None) -> None:
+    """The payment funnel's receipt step for a PWA manual payment, as the
+    Telegram route writes it. Analytics only: it runs after the payment is
+    stored, writes in its own session and never changes the response."""
+    from app.services.conversion_funnel_service import ConversionFunnelService
+
+    try:
+        payment_id = int(result.get("payment_id") or 0)
+        await ConversionFunnelService().record(
+            event_name="payment_screenshot_submitted",
+            user_id=user_id,
+            telegram_id=telegram_id,
+            source=(data.source or "iphone_pwa")[:80],
+            payment_id=payment_id if payment_id > 0 else None,
+            payload={
+                "attempt_id": _checkout_attempt(data.attempt_id) or "",
+                "plan_type": data.plan_type[:32],
+                "payment_method": data.payment_method[:32],
+                "mode": (data.mode or "")[:32],
+                "transport": "iphone_pwa",
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).exception("PWA receipt funnel analytics failed")
 
 
 def _error(exc: PwaAuthError) -> JSONResponse:
@@ -2290,6 +2316,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     or not data.screenshot_data_url.startswith("data:image/")
                     or len(data.screenshot_data_url) > 11_500_000):
                     raise PwaAuthError("pwa_request_invalid", status_code=422)
+                # Read before submit commits: the receipt analytics below must
+                # not reload the account after the payment transaction.
+                actor_id, actor_telegram_id = actor.id, actor.telegram_id
                 try:
                     result = await SubscriptionMiniAppService(db).submit(
                         telegram_id=actor,
@@ -2306,6 +2335,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 except Exception:
                     await db.rollback()
                     raise PwaAuthError("payment_submit_failed", status_code=503)
+            if result.get("ok") and result.get("payment_id") and not result.get("already_pending"):
+                await _record_pwa_receipt_submitted(data, result, actor_id, actor_telegram_id)
             return JSONResponse(
                 result, status_code=200 if result.get("ok") else 400,
                 headers=_NO_STORE,

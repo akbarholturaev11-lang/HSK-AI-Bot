@@ -511,7 +511,7 @@ def test_confirmed_learning_result_renders_verified_topic_and_review(lang, width
             result = page.locator('#levelup.on')
             action = result.locator('#lu-cta')
             # Step 1 (owner, 2026-12-07): heading and reward tiles; the topic and review wait for step 2.
-            result.locator('.lu-emb').wait_for()
+            result.locator('#lu-stage .mo-hy').wait_for()
             page.wait_for_function('PROGRESS_REFRESH === null')
             assert result.locator('h2').inner_text() == course_copy['levelUp.lessonH']
             assert '50%' in result.locator('.lu-rewards').inner_text()
@@ -601,7 +601,7 @@ def test_learning_result_falls_back_without_current_confirmed_review(variant):
             fixture.lesson_completions[-1].fulfill(json=response)
             result = page.locator('#levelup.on')
             result.wait_for()
-            result.locator('.lu-emb').wait_for()
+            result.locator('#lu-stage .mo-hy').wait_for()
             assert result.locator('.lu-learning-review').count() == 0
             if variant == 'no_review':
                 assert result.locator('.lu-learning-topic').count() == 0

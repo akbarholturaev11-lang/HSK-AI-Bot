@@ -219,6 +219,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         db.add(CourseMiniAppEvent(user_id=1,telegram_id=1001,event_name='android_lesson_started',source='android_course',
                                   level='hsk1',lesson_order=1,dedupe_key='android-lesson-start:qa',
                                   payload_json='{"client":"android"}',created_at=datetime.now(timezone.utc)-timedelta(hours=1)))
+        db.add(CourseMiniAppEvent(user_id=1,telegram_id=1001,event_name='onboarding_completed',source='course_onboarding',
+                                  payload_json='{"activation_variant":"direct_start_v1","client":"android"}',
+                                  created_at=datetime.now(timezone.utc)-timedelta(hours=1,minutes=1)))
         # R2 UI half: PWA rows as the PWA onboarding, event and handoff routes
         # write them; tests/test_analytics_platform_chain.py proves the routes.
         for name,hours,payload in (('test_completed',30,'{"score":1,"client":"iphone_pwa"}'),
@@ -837,8 +840,8 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                     elif section=='course':
                         # Course open: Android not_applicable, Telegram not_instrumented, PWA not
                         # audited: listed below, not drawn. R4: D1/D7 return is attributed on
-                        # every platform. Telegram and PWA add Starter 0; R2: PWA adds activation.
-                        await expect(page.locator('.stats-category-metrics .metric')).to_have_count({'android':2,'telegram':4,'iphone_pwa':5}[platform])
+                        # every platform. Telegram and PWA add Starter 0; PWA and Android add activation.
+                        await expect(page.locator('.stats-category-metrics .metric')).to_have_count({'android':3,'telegram':4,'iphone_pwa':5}[platform])
                         reasons={'android':{'not_instrumented':1,'attribution_not_audited':1,'not_applicable':1},
                             'telegram':{'not_instrumented':1},'iphone_pwa':{'not_instrumented':1,'attribution_not_audited':1}}[platform]
                         for reason in ('not_instrumented','attribution_not_audited','not_applicable'):
@@ -855,11 +858,13 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(handoff).to_have_count(1 if platform=='iphone_pwa' else 0)
                         await expect(page.locator('.analytics-since',has_text=labels['analyticsPlatformReturnNote']+' · ')).to_have_count(1)
                         for key in ('analyticsActivation','analyticsHandoffActivation'):
-                            await expect(page.locator('.analytics-since',has_text=labels[key]+' · ')).to_have_count(1 if platform=='iphone_pwa' else 0)
-                        if platform=='iphone_pwa':
-                            await expect(handoff.locator('td')).to_have_text([labels['analyticsHandoffActivation'],'1','1'])
+                            shown=platform=='iphone_pwa' or (platform=='android' and key=='analyticsActivation')
+                            await expect(page.locator('.analytics-since',has_text=labels[key]+' · ')).to_have_count(1 if shown else 0)
+                        if platform in ('android','iphone_pwa'):
                             activation=page.locator('.analytics-panel tr',has_text=labels['analyticsActivation'])
                             await expect(activation.locator('td')).to_have_text([labels['analyticsActivation'],'1','1'])
+                        if platform=='iphone_pwa':
+                            await expect(handoff.locator('td')).to_have_text([labels['analyticsHandoffActivation'],'1','1'])
                     elif section=='funnel':
                         # Registration conversion has no platform cohort: no card grid at all.
                         await expect(page.locator('.stats-category-metrics')).to_have_count(0)

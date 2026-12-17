@@ -7,7 +7,7 @@
   "coverage_note": "Current PWA implementation source only: all LANG ==/=== 'uz'|'ru'|'tj' predicates are classified; added PWA unavailable-practice error fallback is canonical; lesson/grade/Pro/auth unaffected. All other localized source expressions, dynamic content and rendered UI require separate QA. 2026-12-15: Verified all 60 original LANG lines are byte-identical after re-anchoring for Panda presentation hooks.",
   "classifications": [
     {
-      "line": 1891,
+      "line": 1888,
       "anchor": "syncDocumentLanguage()",
       "category": "locale_adapter",
       "reason": "Preserve tj -> tg document tag; not translatable copy",
@@ -15,7 +15,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 3142,
+      "line": 3139,
       "anchor": "aria-label",
       "category": "accessibility_copy",
       "reason": "Dialog and close accessibility labels; main also hardens focus/inert handling, preserve the entire dialog behavior Central local-first overlay added for exact UZ/RU/TJ accessibility/lesson settings strings; original per-locale inline copy retained as offline fallback. Conditional predicate count is intentionally unchanged.",
@@ -23,7 +23,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 3233,
+      "line": 3230,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Writer iframe loading status",
@@ -31,7 +31,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 3309,
+      "line": 3308,
       "anchor": "nextLabel",
       "category": "navigation_copy",
       "reason": "Lesson transition CTA",
@@ -39,7 +39,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 3341,
+      "line": 3340,
       "anchor": "n%10===1",
       "category": "locale_grammar",
       "reason": "Russian plural selection is logic, not a text literal",
@@ -47,7 +47,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 3352,
+      "line": 3351,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Repeated next-lesson CTA in follow-up checkpoint state",
@@ -55,7 +55,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 3391,
+      "line": 3390,
       "anchor": "rankSummary",
       "category": "formatted_copy",
       "reason": "Rank numbers and arrow must be placeholders, not concatenated fragments",
@@ -63,7 +63,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 3778,
+      "line": 3789,
       "anchor": "Настройки урока",
       "category": "navigation_copy",
       "reason": "New localized lesson settings and exit action sheet; keep exit confirmation/access guards unchanged Central local-first overlay added for exact UZ/RU/TJ accessibility/lesson settings strings; original per-locale inline copy retained as offline fallback. Conditional predicate count is intentionally unchanged.",
@@ -71,7 +71,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 4230,
+      "line": 4241,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Exercise loading fallback; keep Panda loading behavior Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -79,7 +79,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4236,
+      "line": 4247,
       "anchor": "LANG===\"ru\"",
       "category": "access_copy",
       "reason": "Practice gate loading text; leave access checks unchanged Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -87,7 +87,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4535,
+      "line": 4546,
       "anchor": "LANG===\"ru\"",
       "category": "lesson_navigation_copy",
       "reason": "Checkpoint/lesson part name with numeric parts",
@@ -95,7 +95,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4536,
+      "line": 4547,
       "anchor": "LANG===\"ru\"",
       "category": "lesson_navigation_copy",
       "reason": "Localized part numbering: Russian and Tajik prefixes vs Uzbek suffix",
@@ -103,7 +103,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4542,
+      "line": 4553,
       "anchor": "LANG===\"ru\"",
       "category": "lesson_navigation_copy",
       "reason": "Lesson number label assembled with differing locale word order",
@@ -111,7 +111,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4864,
+      "line": 4875,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Foundation content missing/unavailable state Local-first UI lookup now provides the exact original UZ/RU/TJ literal as fallback; line anchor, retry behavior and escaping unchanged.",
@@ -119,7 +119,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4870,
+      "line": 4881,
       "anchor": "foundation-step",
       "category": "error_recovery_copy",
       "reason": "Foundation load/retry UI, HTML escaping required Local-first UI lookup now provides the exact original UZ/RU/TJ literal as fallback; line anchor, retry behavior and escaping unchanged.",
@@ -127,7 +127,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 4871,
+      "line": 4882,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Foundation retry action after loading failure Local-first UI lookup now provides the exact original UZ/RU/TJ literal as fallback; line anchor, retry behavior and escaping unchanged.",
@@ -135,7 +135,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4938,
+      "line": 4949,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Foundation save-in-progress label Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -143,7 +143,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4957,
+      "line": 4968,
       "anchor": "LANG===\"ru\"",
       "category": "result_error_copy",
       "reason": "Retry persisted result after failed save Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -151,7 +151,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 4959,
+      "line": 4970,
       "anchor": "Не удалось сохранить результат",
       "category": "result_error_copy",
       "reason": "Quiz progress persistence error Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -159,7 +159,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 5170,
+      "line": 5181,
       "anchor": "setAttribute(\"aria-label\"",
       "category": "accessibility_copy",
       "reason": "Lesson-settings gear label used by assistive technology; preserve button semantics Central local-first overlay added for exact UZ/RU/TJ accessibility/lesson settings strings; original per-locale inline copy retained as offline fallback. Conditional predicate count is intentionally unchanged.",
@@ -167,7 +167,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 5208,
+      "line": 5219,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Flow-completion retry action Local-first UI lookup now provides the exact original UZ/RU/TJ literal as fallback; line anchor, retry behavior and escaping unchanged.",
@@ -175,7 +175,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 5273,
+      "line": 5284,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Lesson unready/denied fallback toast; preserve access checks Local-first UI lookup now provides the exact original UZ/RU/TJ literal as fallback; line anchor, retry behavior and escaping unchanged.",
@@ -183,7 +183,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 5362,
+      "line": 5373,
       "anchor": "exit_ticket",
       "category": "assessment_ui_copy",
       "reason": "Assessment card title only; preserve grading IDs",
@@ -191,7 +191,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 5998,
+      "line": 6009,
       "anchor": "LANG===\"ru\"",
       "category": "assessment_ui_copy",
       "reason": "Two repair-step teaching prompts selected by grading state",
@@ -199,7 +199,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 6064,
+      "line": 6075,
       "anchor": "Что означает?",
       "category": "assessment_ui_copy",
       "reason": "Quiz prompt; preserve correct option calculation",
@@ -207,7 +207,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 6069,
+      "line": 6080,
       "anchor": "LANG===\"ru\"",
       "category": "assessment_ui_copy",
       "reason": "Hanzi multiple-choice prompt only; preserve computed correct option",
@@ -215,7 +215,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 6156,
+      "line": 6167,
       "anchor": "LANG===\"ru\"",
       "category": "assessment_ui_copy",
       "reason": "Repeated verification step label",
@@ -223,7 +223,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 6157,
+      "line": 6168,
       "anchor": "LANG===\"ru\"",
       "category": "assessment_ui_copy",
       "reason": "Foundation baseline step label Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -231,7 +231,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 6248,
+      "line": 6259,
       "anchor": "LANG===\"ru\"",
       "category": "lesson_example_translation",
       "reason": "Written/natural pronunciation captions use local-first foundation keys with exact original UZ/RU/TJ fallback; Chinese and pinyin remain unchanged.",
@@ -239,7 +239,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 7329,
+      "line": 7340,
       "anchor": "var pref=LANG",
       "category": "tts_language_adapter",
       "reason": "Voice-language selection logic, not static translated message",
@@ -247,7 +247,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 7717,
+      "line": 7728,
       "anchor": "LANG===\"ru\"",
       "category": "quota_ui_copy",
       "reason": "AI Voice remaining quota display; billing unchanged",
@@ -255,7 +255,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 7719,
+      "line": 7730,
       "anchor": "LANG===\"tj\"",
       "category": "quota_ui_copy",
       "reason": "Continuation of AI Voice unlimited versus remaining quota ternary",
@@ -263,7 +263,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8040,
+      "line": 7955,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Rating retry-loading CTA Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -271,7 +271,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8045,
+      "line": 7960,
       "anchor": "LANG===\"ru\"",
       "category": "time_formatting_copy",
       "reason": "Countdown abbreviations require locale-aware formatter",
@@ -279,7 +279,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8046,
+      "line": 7961,
       "anchor": "LANG===\"ru\"",
       "category": "time_formatting_copy",
       "reason": "Hours/minutes countdown format keeps its locale-specific hour abbreviation",
@@ -287,7 +287,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8222,
+      "line": 8137,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Rating page heading if friends tab not selected",
@@ -295,7 +295,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8241,
+      "line": 8156,
       "anchor": "LANG===\"ru\"",
       "category": "referral_copy",
       "reason": "Joined and active user counts; preserve referral count calculation",
@@ -303,7 +303,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 8259,
+      "line": 8174,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Weekly podium Top-5 heading preserves the exact canonical UZ/RU/TJ catalog/fallbacks; both web hosts (NXT-019, 2026-12-16) retain the heading for 0-4 users including the genuine neutral empty region (no fabricated users) with matching initial slot heights.",
@@ -311,7 +311,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8274,
+      "line": 8189,
       "anchor": "LANG===\"ru\"",
       "category": "feedback_copy",
       "reason": "Copy-success toast Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -319,7 +319,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8296,
+      "line": 8211,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Telegram username missing warning Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -327,7 +327,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8308,
+      "line": 8223,
       "anchor": "LANG===\"ru\"",
       "category": "cooldown_copy",
       "reason": "Challenge-rate-limit message uses minutes variable",
@@ -335,7 +335,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8309,
+      "line": 8224,
       "anchor": "LANG===\"tj\"",
       "category": "cooldown_copy",
       "reason": "Tajik branch of duel cooldown with interpolated minutes",
@@ -343,7 +343,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8316,
+      "line": 8231,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel recipient not eligible warning Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -351,7 +351,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8327,
+      "line": 8242,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel invitation submission failure Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -359,7 +359,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8328,
+      "line": 8243,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel request network failure fallback Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -367,7 +367,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8376,
+      "line": 8291,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel rejection state label Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -375,7 +375,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8482,
+      "line": 8397,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Copy preset invitation text action",
@@ -383,7 +383,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8484,
+      "line": 8399,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Write a message action",
@@ -391,7 +391,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8494,
+      "line": 8409,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Send invitation message action",
@@ -399,7 +399,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8495,
+      "line": 8410,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Invite friend modal title",
@@ -407,7 +407,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8496,
+      "line": 8411,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Share via Telegram instruction body",
@@ -415,7 +415,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8497,
+      "line": 8412,
       "anchor": "LANG===\"ru\"",
       "category": "referral_copy",
       "reason": "Active/joined invite counters; preserve numeric business rules",
@@ -423,7 +423,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 8504,
+      "line": 8419,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Referral URL loading state",
@@ -431,7 +431,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8510,
+      "line": 8425,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Failed invite-link retrieval fallback",
@@ -439,7 +439,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8525,
+      "line": 8440,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Learner level label on friend profile",
@@ -447,7 +447,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8539,
+      "line": 8454,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Weekly leaderboard rival comparison heading Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -455,7 +455,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8987,
+      "line": 8902,
       "anchor": "profile-title",
       "category": "profile_copy",
       "reason": "Profile heading",
@@ -463,7 +463,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 9262,
+      "line": 9177,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Dictionary/Phrases layer cover screen-reader loading text (NXT-019: the same cover on both web hosts) keeps the local catalog lookup with the exact RU/TJ/UZ inline fallback that the former Telegram status text had.",
@@ -471,7 +471,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 9385,
+      "line": 9300,
       "anchor": "courseLoadError.title",
       "category": "error_recovery_copy",
       "reason": "PWA-only blocked unported practice route displays the existing canonical course loading error, preserving exact UZ/RU/TJ fallback. Does not open an unsigned Telegram page; source classification only, not runtime QA.",
@@ -479,7 +479,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 10098,
+      "line": 10013,
       "anchor": "LANG===\"ru\"",
       "category": "access_copy",
       "reason": "Test entitlement/limit progress label",

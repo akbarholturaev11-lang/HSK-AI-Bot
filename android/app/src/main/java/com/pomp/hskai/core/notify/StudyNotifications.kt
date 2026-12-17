@@ -104,8 +104,9 @@ object StudyNotifications {
      */
     private fun panda(context: Context, reminder: Reminder): Bitmap? {
         val art = when (reminder) {
-            Reminder.STREAK_AT_RISK -> R.drawable.widget_panda_worried
-            Reminder.DAILY_GOAL -> R.drawable.widget_panda_cheer
+            // ALR-28: the one canonical Panda (generated from the web character pack).
+            Reminder.STREAK_AT_RISK -> R.drawable.panda_pose_worried
+            Reminder.DAILY_GOAL -> R.drawable.panda_pose_cheer
             Reminder.NONE -> return null
         }
         // A missing or unrenderable asset must not cost the learner the

@@ -1,0 +1,6 @@
+# Browser analytics sessions require writer provenance
+
+- **Cause:** `test_started`, `training_started` and `mistake_review_started` are client-allowed names with server writers too. Those services generate feature-attempt IDs (`practice:`, `hsk-exam:`, `mistake-review:`). Accepting the name alone inflated browser-session counts; filtering after a bounded read let unrelated server rows exhaust the detail limit.
+- **Fix:** exclude the existing server ID namespaces from anchors. V10 first joins distinct canonical-account/session anchors, then applies its unchanged sentinel; completion rows extend only their owner's anchored session. Legacy reports share the same namespace exclusion.
+- **Risk:** missing browser anchors remain unmeasured. This is elapsed browser-event time, not proof of foreground or active study. Native session IDs, voice sessions and lesson completion IDs cannot substitute for browser sessions.
+- **Prevention:** preserve the account+session join and genuine overflow refusal. When changing the event inventory, inspect every writer of an anchor name. Regressions: `test_sessions_are_only_the_ids_the_mini_app_sent`, `test_server_session_ids_do_not_exhaust_the_client_session_detail_limit` in the admin retention/analytics suites.

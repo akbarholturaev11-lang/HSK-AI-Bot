@@ -4,7 +4,10 @@ import com.pomp.hskai.R
 import org.junit.Assert.*
 import org.junit.Test
 
-/** The 28 drawings: all present, all reachable, none drawn twice. */
+/**
+ * The 28 looks: all present, all reachable. ALR-28: every look is a pose of
+ * the one canonical Panda (`panda_pose_*`), never repeated within a state.
+ */
 class WidgetArtTest {
     @Test fun `the catalog holds twenty eight assets`() {
         assertEquals(28, WidgetArt.catalog().size)
@@ -27,14 +30,30 @@ class WidgetArtTest {
         assertEquals(5, WidgetVisualState.COMPLETED.variants)
     }
 
-    @Test fun `no drawing and no line is used twice`() {
+    @Test fun `no line is used twice and no pose twice within a state`() {
         val catalog = WidgetArt.catalog()
-        assertEquals(28, catalog.map { it.image }.toSet().size)
         assertEquals(28, catalog.map { it.text }.toSet().size)
+        WidgetVisualState.entries.forEach { state ->
+            val poses = WidgetArt.variants(state).map { it.image }
+            assertEquals(state.name, poses.size, poses.toSet().size)
+        }
         catalog.forEach {
             assertNotEquals(0, it.image)
             assertNotEquals(0, it.text)
         }
+    }
+
+    @Test fun `every look is a pose of the one canonical Panda`() {
+        val canonical = setOf(
+            R.drawable.panda_pose_idle, R.drawable.panda_pose_complete, R.drawable.panda_pose_trophy,
+            R.drawable.panda_pose_gift, R.drawable.panda_pose_fist, R.drawable.panda_pose_surprise,
+            R.drawable.panda_pose_laugh, R.drawable.panda_pose_worried, R.drawable.panda_pose_wave,
+            R.drawable.panda_pose_point, R.drawable.panda_pose_read, R.drawable.panda_pose_write,
+            R.drawable.panda_pose_think, R.drawable.panda_pose_cheer, R.drawable.panda_pose_hug,
+        )
+        WidgetArt.catalog().forEach { assertTrue(it.image in canonical) }
+        WidgetPandaArt.POSE_ART.forEach { assertTrue(it in canonical) }
+        assertEquals(36, WidgetPandaArt.POSE_ART.size)
     }
 
     @Test fun `the drawing is the static art until an animation exists`() {
@@ -46,31 +65,31 @@ class WidgetArtTest {
 
     @Test fun `each state maps onto its own artwork family`() {
         assertEquals(
-            listOf(R.drawable.widget_panda_m01, R.drawable.widget_panda_m02, R.drawable.widget_panda_m03),
+            listOf(R.drawable.panda_pose_wave, R.drawable.panda_pose_read, R.drawable.panda_pose_write),
             WidgetArt.variants(WidgetVisualState.MORNING).map { it.image },
         )
         assertEquals(
-            listOf(R.drawable.widget_panda_d01, R.drawable.widget_panda_d02, R.drawable.widget_panda_d03),
+            listOf(R.drawable.panda_pose_point, R.drawable.panda_pose_write, R.drawable.panda_pose_laugh),
             WidgetArt.variants(WidgetVisualState.DAY).map { it.image },
         )
         assertEquals(
-            listOf(R.drawable.widget_panda_w01, R.drawable.widget_panda_w02, R.drawable.widget_panda_w03, R.drawable.widget_panda_w04),
+            listOf(R.drawable.panda_pose_think, R.drawable.panda_pose_idle, R.drawable.panda_pose_read, R.drawable.panda_pose_surprise),
             WidgetArt.variants(WidgetVisualState.WAITING).map { it.image },
         )
         assertEquals(
-            listOf(R.drawable.widget_panda_e01, R.drawable.widget_panda_e02, R.drawable.widget_panda_e03, R.drawable.widget_panda_e04),
+            listOf(R.drawable.panda_pose_hug, R.drawable.panda_pose_think, R.drawable.panda_pose_read, R.drawable.panda_pose_wave),
             WidgetArt.variants(WidgetVisualState.EVENING).map { it.image },
         )
         assertEquals(
-            listOf(R.drawable.widget_panda_l01, R.drawable.widget_panda_l02, R.drawable.widget_panda_l03, R.drawable.widget_panda_l04),
+            listOf(R.drawable.panda_pose_surprise, R.drawable.panda_pose_point, R.drawable.panda_pose_think, R.drawable.panda_pose_worried),
             WidgetArt.variants(WidgetVisualState.LATE).map { it.image },
         )
         assertEquals(
-            listOf(R.drawable.widget_panda_c01, R.drawable.widget_panda_c02, R.drawable.widget_panda_c03, R.drawable.widget_panda_c04, R.drawable.widget_panda_c05),
+            listOf(R.drawable.panda_pose_worried, R.drawable.panda_pose_surprise, R.drawable.panda_pose_point, R.drawable.panda_pose_think, R.drawable.panda_pose_fist),
             WidgetArt.variants(WidgetVisualState.CRITICAL).map { it.image },
         )
         assertEquals(
-            listOf(R.drawable.widget_panda_ok01, R.drawable.widget_panda_ok02, R.drawable.widget_panda_ok03, R.drawable.widget_panda_ok04, R.drawable.widget_panda_ok05),
+            listOf(R.drawable.panda_pose_complete, R.drawable.panda_pose_trophy, R.drawable.panda_pose_cheer, R.drawable.panda_pose_fist, R.drawable.panda_pose_gift),
             WidgetArt.variants(WidgetVisualState.COMPLETED).map { it.image },
         )
     }
@@ -106,24 +125,24 @@ class WidgetArtTest {
     @Test fun `an active widget draws what the resolver chose`() {
         val visual = WidgetVisual(WidgetVisualState.WAITING, 2)
         val asset = WidgetArt.assetFor(WidgetAccess.ACTIVE, visual)
-        assertEquals(R.drawable.widget_panda_w03, asset.image)
+        assertEquals(R.drawable.panda_pose_read, asset.image)
         assertEquals(R.string.widget_waiting_03, asset.text)
     }
 
     @Test fun `a milestone keeps the celebrating face and says what was reached`() {
         val visual = WidgetVisual(WidgetVisualState.COMPLETED, 1, WidgetSpecialState(WidgetSpecialKind.MILESTONE, 30))
         val asset = WidgetArt.assetFor(WidgetAccess.ACTIVE, visual)
-        assertEquals(R.drawable.widget_panda_ok02, asset.image)
+        assertEquals(R.drawable.panda_pose_trophy, asset.image)
         assertEquals(R.string.widget_duo_milestone, asset.text)
     }
 
     @Test fun `an out of range variant cannot crash a home screen`() {
         assertEquals(
-            R.drawable.widget_panda_m01,
+            R.drawable.panda_pose_wave,
             WidgetArt.assetFor(WidgetAccess.ACTIVE, WidgetVisual(WidgetVisualState.MORNING, -1)).image,
         )
         assertEquals(
-            R.drawable.widget_panda_m03,
+            R.drawable.panda_pose_write,
             WidgetArt.assetFor(WidgetAccess.ACTIVE, WidgetVisual(WidgetVisualState.MORNING, 9)).image,
         )
     }
