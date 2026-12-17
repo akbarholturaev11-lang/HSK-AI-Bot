@@ -33,6 +33,8 @@ _KEY_TYPES = {
     COSEAlgorithmIdentifier.RSASSA_PKCS1_v1_5_SHA_256: RSAPublicKey,
 }
 _MAX_WEBAUTHN_SIGN_COUNT = (1 << 32) - 1
+# RFC 8812 §2 (WebAuthn COSE RS256): constructor success alone is not enough.
+_MIN_RS256_BITS = 2048
 
 
 async def lock_owner_security_change(db: Any) -> None:
@@ -74,6 +76,8 @@ def _usable_public_key(raw: bytes) -> bool:
             return False
         if isinstance(key, EllipticCurvePublicKey):
             return isinstance(key.curve, SECP256R1)
+        if isinstance(key, RSAPublicKey):
+            return key.key_size >= _MIN_RS256_BITS
         return True
     except (WebAuthnException, UnsupportedAlgorithm, IndexError, KeyError,
             TypeError, ValueError, OverflowError, RecursionError):

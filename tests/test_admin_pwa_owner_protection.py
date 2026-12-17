@@ -13,7 +13,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.admin_api.pwa_access_grants import CommandError
-from app.admin_api.pwa_owner_protection import require_owner_recovery_after_revocation
+from app.admin_api.pwa_owner_protection import (
+    _PG_OWNER_SECURITY_KEY, require_owner_recovery_after_revocation,
+)
 from app.db.base import Base
 from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
@@ -153,6 +155,19 @@ class LastOwnerProtectionTests(OwnerProtectionFixtures, unittest.IsolatedAsyncio
                 (await db.get(AdminPwaCredential, backup)).public_key = public_key
             await self.guard(1, target)
 
+    async def test_rsa_constructor_acceptance_does_not_waive_the_rs256_minimum(self):
+        target, backup = await self.seed(1, credentials=2)
+        for bits in (256, 1024):
+            with self.subTest(bits=bits):
+                n = (1 << (bits - 1)) + 19
+                self.assertEqual(rsa.RSAPublicNumbers(65537, n).public_key().key_size, bits)
+                async with self.sessions.begin() as db:
+                    row = await db.get(AdminPwaCredential, backup)
+                    row.public_key = cbor2.dumps({
+                        1: 3, 3: -257, -1: n.to_bytes(bits // 8, "big"), -2: (65537).to_bytes(3, "big"),
+                    })
+                await self.assert_conflict("admin_pwa_last_passkey", user_id=1, credential_id=target)
+
     async def test_requires_a_caller_owned_transaction(self):
         await self.seed(1)
         async with self.sessions() as db:
@@ -212,6 +227,49 @@ class LastOwnerPostgresTests(OwnerProtectionFixtures, unittest.IsolatedAsyncioTe
                 AdminPwaAuthority.revoked_at.is_(None),
             ))
             self.assertEqual(remaining, 1)
+
+    async def test_owner_removal_and_another_owners_key_removal_serialize_together(self):
+        await self.seed(1)
+        other_key, = await self.seed(2)
+        # Either removal is safe alone. Together they would leave no usable key.
+        locked, release = asyncio.Event(), asyncio.Event()
+
+        async def hold_owner_removal():
+            async with self.sessions.begin() as db:
+                await require_owner_recovery_after_revocation(db, user_id=1, now=NOW)
+                (await db.get(AdminPwaAuthority, 1)).revoked_at = NOW
+                await db.flush()
+                locked.set()
+                await release.wait()
+            return 200
+
+        tasks = [asyncio.create_task(hold_owner_removal())]
+        try:
+            await asyncio.wait_for(locked.wait(), timeout=4)
+            tasks.append(asyncio.create_task(self.apply_fixture_change(user_id=2, credential_id=other_key)))
+            # Observe the other transaction waiting on the actual same PG lock,
+            # rather than letting scheduling accidentally test two serial calls.
+            async with self.sessions() as observer:
+                waiting = False
+                for _ in range(100):
+                    waiting = await observer.scalar(text(
+                        "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' "
+                        "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
+                        "AND classid = 0 AND objid = :key AND NOT granted)"
+                    ), {"key": _PG_OWNER_SECURITY_KEY})
+                    if waiting:
+                        break
+                    await asyncio.sleep(0.02)
+                self.assertTrue(waiting, "mixed key removal did not contend on the owner-security lock")
+        finally:
+            release.set()
+            results = await asyncio.wait_for(asyncio.gather(*tasks), timeout=12)
+        self.assertEqual(results, [200, 409])
+        async with self.sessions() as db:
+            active_keys = await db.scalar(select(func.count()).select_from(AdminPwaCredential)
+                .join(AdminPwaAuthority, AdminPwaAuthority.user_id == AdminPwaCredential.user_id)
+                .where(AdminPwaAuthority.revoked_at.is_(None), AdminPwaCredential.revoked_at.is_(None)))
+            self.assertEqual(active_keys, 1)
 
     async def test_corrupted_backup_does_not_allow_removing_the_last_valid_passkey(self):
         key, extra = await self.seed(1, credentials=2)

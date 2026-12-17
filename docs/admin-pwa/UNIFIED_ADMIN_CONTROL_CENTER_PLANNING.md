@@ -1619,6 +1619,13 @@ Blocked accounts, ungranted/revoked authority and revoked keys do not count.
 An unrevoked key counts only when its stored ID, handle and counter are
 usable and the existing WebAuthn COSE parser accepts a supported public key.
 Malformed or unsupported stored keys are not evidence of a fallback.
+[WebAuthn/COSE RS256, RFC 8812 §2](https://www.rfc-editor.org/rfc/rfc8812.html#section-2)
+requires a modulus of at least 2048 bits; the pinned verifier's public-key
+constructor can parse smaller moduli and does not itself enforce that floor.
+Only this removal guard excludes such a key as a fallback: existing rows,
+login behavior, and conforming credentials are unchanged. No live key inventory
+or physical possession was checked. A mixed owner-versus-key race also
+preserved one usable key on an active owner.
 The shared PostgreSQL lock serializes overlapping removals in
 the same transaction as the future signed command. The guard has no route,
 does not mutate records and grants nobody access. SQLite tested denials and
