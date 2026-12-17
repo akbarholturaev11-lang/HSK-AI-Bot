@@ -31,7 +31,7 @@ from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
 from app.admin_api.pwa_payment_review import StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, authenticate_admin_pwa_session, _authorized_admin
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, authenticate_admin_pwa_session, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.db.models.admin_pwa import AdminPwaSession
@@ -348,11 +348,11 @@ async def _proof_boundary(db, *, session_cookie, request, settings_obj, operatio
     return step, session, actor
 
 
-def _recheck_actor(step, session, actor, settings_obj):
+async def _recheck_actor(db, step, session, actor, settings_obj):
     stamp = datetime.now(timezone.utc)
-    if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
-            or session.revoked_at is not None
-            or min(_utc(step.expires_at), _utc(session.expires_at)) <= stamp):
+    if (not _enabled(settings_obj) or session.revoked_at is not None
+            or min(_utc(step.expires_at), _utc(session.expires_at)) <= stamp
+            or not await _authorized_pwa_owner(db, actor, settings_obj, now=stamp, lock=True)):
         raise CommandError("admin_pwa_step_up_denied", 403)
 
 
@@ -381,7 +381,7 @@ async def execute_lava_settings(db, *, session_cookie, request, settings_obj, ru
         step, session, actor = await _proof_boundary(db, session_cookie=session_cookie, request=request,
                                                      settings_obj=settings_obj, operation=operation)
         current_hash, _ = await _config_hash(db, lock=True)
-        _recheck_actor(step, session, actor, settings_obj)
+        await _recheck_actor(db, step, session, actor, settings_obj)
         if current_hash != command.expected_hash:
             raise CommandError("confirmation_changed", 409)
         await BotSettingRepository(db).set(LAVA_CONFIG_KEY, json.dumps(
@@ -431,7 +431,7 @@ async def execute_lava_action(db, *, session_cookie, request, settings_obj, runt
     async with db.begin():
         step, session, actor = await _proof_boundary(db, session_cookie=session_cookie, request=request,
                                                      settings_obj=settings_obj, operation=operation)
-        _recheck_actor(step, session, actor, settings_obj)
+        await _recheck_actor(db, step, session, actor, settings_obj)
         if command.invoice_id is not None:
             row = (await db.execute(select(LavaInvoice).where(LavaInvoice.id == command.invoice_id)
                                     .with_for_update())).scalar_one_or_none()
