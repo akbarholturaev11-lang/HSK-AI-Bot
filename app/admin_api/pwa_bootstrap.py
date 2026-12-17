@@ -109,7 +109,7 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         return JSONResponse({"id": "/admin/", "name": "HSK AI · Бошқарув", "short_name": "HSK AI",
                              "lang": "uz-Cyrl",
                              "start_url": "/admin/", "scope": "/admin/", "display": "standalone",
-                             "background_color": "#f5f7f7", "theme_color": "#172731",
+                             "background_color": "#0B1424", "theme_color": "#070E1B",
                              "icons": [{"src": "/admin/assets/icon.png", "sizes": "256x256",
                                         "type": "image/png", "purpose": "any"},
                                        {"src": "/admin/assets/icon-large.png", "sizes": "1024x1024",

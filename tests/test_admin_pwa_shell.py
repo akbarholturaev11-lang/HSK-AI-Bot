@@ -31,6 +31,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('unsafe-inline',shell.headers['content-security-policy'])
         self.assertNotIn('set-cookie',shell.headers)
         self.assertIn('src="/admin/assets/app.js"',shell.text)
+        self.assertIn('<meta name="theme-color" content="#070E1B">',shell.text)
         self.assertNotIn('v6Demo',shell.text)
         self.assertNotIn('user_id',shell.text)
 
@@ -256,6 +257,8 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
     async def test_worker_scope_version_and_public_cache_allowlist(self):
         manifest=(await self.get('/admin/manifest.webmanifest')).json()
         self.assertEqual(manifest['name'],'HSK AI · Бошқарув')
+        self.assertEqual(manifest['background_color'],'#0B1424')
+        self.assertEqual(manifest['theme_color'],'#070E1B')
         self.assertEqual(manifest['lang'],'uz-Cyrl')
         self.assertEqual(manifest['scope'],'/admin/')
         self.assertEqual(manifest['start_url'],'/admin/')
