@@ -43,16 +43,37 @@ async def browser_checks(output):
                     create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router):
         app.include_router(factory(**common))
     app.include_router(create_admin_pwa_outbound_router(**common,emit=emit,drain_batches=1))
-    calls=[];errors=[]
+    calls=[];errors=[];dropped_jobs=[]
+    interrupted_request=None;save_fault=None;prepare_fault=None
     async def serve(route):
+        nonlocal interrupted_request,save_fault,prepare_fault
         request=route.request;assert request.url.startswith(ORIGIN+'/')
         path=request.url.removeprefix(ORIGIN)
         if path=='/admin/sw.js':await route.abort();return
         calls.append((path,request.post_data_json if request.method=='POST' else None))
+        if path==interrupted_request:
+            interrupted_request=None
+            await route.abort();return
+        if path.endswith('/messages/prepare') and prepare_fault is not None:
+            code,error_code=prepare_fault
+            prepare_fault=None
+            if error_code:
+                await route.fulfill(status=code,json={'ok':False,'error':error_code})
+            else:
+                await route.fulfill(status=code,content_type='text/plain',body='not JSON' if code==403 else '')
+            return
+        if path.endswith('/messages/save') and save_fault=='conflict':
+            save_fault=None
+            await route.fulfill(status=409,json={'ok':False,'error':'confirmation_changed'});return
         if path=='/api/admin/v1/statistics':
             await route.fulfill(status=200,json={'ok':True,'available':False});return
         async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
             response=await client.request(request.method,path,headers=await request.all_headers(),content=request.post_data_buffer)
+        if path.endswith('/messages/save') and save_fault=='lost_response':
+            save_fault=None
+            assert response.status_code==200,response.text
+            dropped_jobs.append(response.json()['job']['job_id'])
+            await route.abort();return
         headers=dict(response.headers);headers.pop('content-length',None)
         cookies=response.headers.get_list('set-cookie')
         if cookies:headers['set-cookie']='\n'.join(cookies)
@@ -160,6 +181,73 @@ async def browser_checks(output):
                 assert len(sent)-baseline==12
                 assert len({row[0] for row in sent[baseline:]})==12
                 await expect(page.locator('[data-message-run]')).to_have_count(0)
+                await page.locator('.drawer-close').click();await marketing()
+                await page.locator('[data-action=messageEditor]').click()
+                await page.locator('#messageKind').select_option('test');await fill_three()
+                send_count=sum(path.endswith('/messages/save') for path,_ in calls)
+                for phase in ('/messages/prepare','/auth/step-up/options'):
+                    interrupted_request='/api/admin/v1'+phase
+                    await page.locator('[data-action=managementPrepare]').click()
+                    await expect(page.locator('#managementDraftStatus')).to_have_text(
+                        'Амал юборилмади. Ўзгаришлар шу ойнада қолди.')
+                    await expect(page.locator('#messageKind')).to_have_value('test')
+                    await expect(page.locator('#messageLanguage')).to_have_value('tj')
+                    await expect(page.locator('#messageText')).to_have_value('QA tj <b>你好</b>')
+                    await expect(page.locator('[data-action=managementPrepare]')).to_be_enabled()
+                    assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count
+                    assert not await page.evaluate(
+                        "JSON.stringify(localStorage).includes('QA tj')||JSON.stringify(sessionStorage).includes('QA tj')")
+                before_effect=len(sent)
+                save_fault='conflict'
+                await page.locator('[data-action=managementPrepare]').click()
+                await wait_step_up(page);await finish_step_up(page)
+                await expect(page.locator('#drawerContent')).to_contain_text('Маълумот ўзгарган.')
+                await expect(page.locator('.saved-animation')).to_have_count(0)
+                await expect(page.locator('#drawerFoot [data-action=managementPrepare]')).to_have_count(0)
+                assert len(sent)==before_effect
+                await page.locator('#drawerFoot [data-action=messageList]').click()
+                await page.locator('[data-action=messageEditor]').click()
+                await page.locator('#messageKind').select_option('test');await fill_three()
+                save_fault='lost_response'
+                await page.locator('[data-action=managementPrepare]').click()
+                await wait_step_up(page);await finish_step_up(page)
+                await expect(page.locator('#drawerContent')).to_contain_text('Натижа олинмади.')
+                await expect(page.locator('.saved-animation')).to_have_count(0)
+                await expect(page.locator('#drawerFoot [data-action=managementPrepare]')).to_have_count(0)
+                dropped,=dropped_jobs
+                await page.locator('#drawerFoot [data-action=messageList]').click()
+                await expect(page.locator(f'[data-message-job="{dropped}"] .pill')).to_have_text('Уринишлар тугаган')
+                assert len(sent)==before_effect+1
+                assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count+2
+                before_status_errors=len(sent)
+                proof_before=sum(path.endswith('/step-up/options') for path,_ in calls)
+                for code, wire_code, expected in (
+                    (403,None,'Рад этилган'),
+                    (409,None,'Маълумот ўзгарган.'),
+                    (409,'confirmation_changed','Маълумот ўзгарган.'),
+                ):
+                    await page.locator('[data-action=messageEditor]').click()
+                    await page.locator('#messageKind').select_option('test');await fill_three()
+                    prepare_fault=(code,wire_code)
+                    await page.locator('[data-action=managementPrepare]').click()
+                    await expect(page.locator('#drawerContent')).to_contain_text(expected)
+                    await expect(page.locator('#managementDraftStatus,.saved-animation')).to_have_count(0)
+                    await expect(page.locator('[data-action=managementPrepare]')).to_have_count(0)
+                    await page.locator('#drawerFoot [data-action=messageList]').click()
+                await page.locator('[data-action=messageEditor]').click()
+                await page.locator('#messageKind').select_option('test');await fill_three()
+                prepare_fault=(503,None)
+                await page.locator('[data-action=managementPrepare]').click()
+                await expect(page.locator('#managementDraftStatus')).to_have_text(
+                    'Амал юборилмади. Ўзгаришлар шу ойнада қолди.')
+                await expect(page.locator('#messageText')).to_have_value('QA tj <b>你好</b>')
+                prepare_fault=(401,None)
+                await page.locator('[data-action=managementPrepare]').click()
+                await expect(page.locator('.auth-wrap')).to_contain_text('Сессия тугади. Қайта киринг.')
+                await expect(page.locator('#managementForm,.saved-animation,[data-action=sectionSearch]')).to_have_count(0)
+                assert sum(path.endswith('/step-up/options') for path,_ in calls)==proof_before
+                assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count+2
+                assert len(sent)==before_status_errors
                 assert not errors,errors
                 assert not await page.evaluate('cspFailures')
             finally:await browser.close()

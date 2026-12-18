@@ -79,7 +79,9 @@ async def browser_checks(output):
     app.include_router(create_admin_pwa_campaign_assets_router(**common,upload=upload))
     app.include_router(create_admin_pwa_campaigns_router(**common, drainer=drainer))
     app.include_router(create_admin_pwa_outbound_router(**common, emit=emit, drainer=drainer))
+    prepare_conflict=False
     async def serve(route):
+        nonlocal prepare_conflict
         request = route.request
         assert request.url.startswith(ORIGIN + '/')
         path = request.url.removeprefix(ORIGIN)
@@ -87,6 +89,10 @@ async def browser_checks(output):
             await route.abort()
             return
         calls.append(path)
+        if prepare_conflict and path == '/api/admin/v1/campaigns/prepare':
+            prepare_conflict=False
+            await route.fulfill(status=409,json={'ok':False,'error':'confirmation_changed'})
+            return
         if path == '/api/admin/v1/statistics':
             await route.fulfill(status=200, json={'ok': True, 'available': False})
             return
@@ -144,6 +150,20 @@ async def browser_checks(output):
                     await page.locator('[data-action=managementPrepare]').click()
                     await wait_step_up(page)
                     assert calls.count('/api/admin/v1/auth/step-up/options') == before + 1
+                await create('release')
+                await fill('release')
+                prepare_conflict=True
+                before=calls.count('/api/admin/v1/auth/step-up/options')
+                await page.locator('[data-action=managementPrepare]').click()
+                await expect(page.locator('#drawerContent')).to_contain_text('Маълумот ўзгарган.')
+                await expect(page.locator('#drawerFoot [data-campaign-list=release]')).to_be_visible()
+                await expect(page.locator('#managementDraftStatus,[data-action=managementPrepare],.saved-animation')).to_have_count(0)
+                assert calls.count('/api/admin/v1/auth/step-up/options')==before
+                assert calls.count('/api/admin/v1/campaigns/save')==0 and not sent
+                await page.locator('#drawerFoot [data-campaign-list=release]').click()
+                await expect(page.locator('#drawerFoot [data-campaign-create=release]')).to_be_visible()
+                await page.locator('.drawer-close').click()
+                await expect(page.locator('#overlay')).to_have_count(0)
                 for language in ('uz', 'ru', 'tj'):
                     for kind in ('release', 'discount'):
                         await create(kind)

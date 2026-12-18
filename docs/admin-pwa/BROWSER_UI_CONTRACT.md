@@ -191,6 +191,19 @@ open editor is not replaced, and closing restores focus to its entry.
   alter playback, data, or other learner audio features to enforce this
   exclusion; the freeze itself removes nothing.
 
+## Management-editor connection failure
+
+While the authenticated editor remains open, transport failure during
+prepare or step-up keeps the unsent form and safe staged references in
+memory. A response keeps its HTTP status even if its body is unusable;
+a denial or conflict is not an interrupted connection. No reviewed
+proof is reused; the next attempt is an explicit action with fresh
+prepare and proof. Logout, session clearing and the
+browser's offline privacy lock still clear protected state. A 409 is a
+conflict, not a success. When the final response is lost, use the
+existing read-current entry, never a blind automatic resubmit; a
+generic list alone is not proof of a particular operation's outcome.
+
 ## Exact payment confirmation
 
 1. Prepare the server-owned snapshot, show canonical account/payment IDs,

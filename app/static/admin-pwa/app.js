@@ -78,19 +78,33 @@ function clearPrivate(phase) {
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
+const apiTransportErrors=new WeakSet();
 async function api(path, body, {publicAuth=false, method='POST',rawBody=null,extraHeaders={},timeoutMs=15000,requestSignal=null}={}) {
   const current=epoch, control=new AbortController(), timer=setTimeout(()=>control.abort(),timeoutMs);
   const abortExternal=()=>control.abort();
   if(requestSignal?.aborted)control.abort();else requestSignal?.addEventListener('abort',abortExternal,{once:true});
   try {
     const headers=method==='POST'?{'Content-Type':rawBody?rawBody.type:'application/json',...extraHeaders}:extraHeaders;
-    const response=await fetch('/api/admin/v1/'+path,{method, credentials:'same-origin',cache:'no-store',redirect:'error',
-      headers,body:method==='POST'?(rawBody||JSON.stringify(body)):undefined,signal:control.signal});
-    const data=await response.json();
+    const request={method,credentials:'same-origin',cache:'no-store',redirect:'error',
+      headers,body:method==='POST'?(rawBody||JSON.stringify(body)):undefined,signal:control.signal};
+    let response,data;
+    try{response=await fetch('/api/admin/v1/'+path,request);}
+    catch(error){if(error&&typeof error==='object')apiTransportErrors.add(error);throw error;}
+    try{data=await response.json();}
+    catch(error){
+      if(response.ok){
+        if(control.signal.aborted&&error.name==='AbortError')apiTransportErrors.add(error);
+        throw error;
+      }
+      // A server response keeps its HTTP status even when the body is empty
+      // or not JSON. It is not the same as a rejected network request.
+      data={};
+    }
     if (epoch!==current) throw new ApiError('stale',0);
+    if(!data||typeof data!=='object'||Array.isArray(data))data={};
     if (!response.ok || data.ok!==true) {
       if(response.status===401 && !publicAuth) { clearPrivate('signin');state.error='authExpired';render(); }
-      throw new ApiError(data.error || 'error',response.status);
+      throw new ApiError(typeof data.error==='string'&&data.error?data.error:'error',response.status);
     }
     const {ok,...result}=data;return result;
   } catch(error) {
@@ -2619,6 +2633,20 @@ async function editSetting(kind,bank=null){
     if(current===drawerId&&at===epoch&&state.actor)drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
   }
 }
+// The existing editor is the only draft store. A failed request before
+// the business command must not replace it or leave a reusable proof.
+function keepManagementDraftOnTransportFailure(error){
+  const form=$('managementForm');
+  const unavailable=error instanceof ApiError&&error.status>=500&&error.status<=599;
+  if(!form||!managementDraft||!state.actor||(!unavailable&&!apiTransportErrors.has(error)))return false;
+  let notice=$('managementDraftStatus');
+  if(!notice){
+    notice=document.createElement('p');notice.id='managementDraftStatus';
+    notice.className='alert';notice.setAttribute('role','status');form.append(notice);
+  }
+  notice.textContent=t('configDraftKept');
+  return true;
+}
 async function prepareManagement(){
   if(managementPreparing||!state.actor||signing||!managementDraft||managementDraft.assetUploading)return;
   const form=$('managementForm');
@@ -2629,6 +2657,7 @@ async function prepareManagement(){
   updateEditorSaveEnabled();
   if(document.querySelector('[data-action="managementPrepare"]')?.disabled)return;
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
+  $('managementDraftStatus')?.remove();
   const current=drawerId,at=epoch;
   await singleEditorAction(()=>prepareManagementCommand(current,at));
 }
@@ -2784,6 +2813,11 @@ async function prepareManagementCommand(current,at){
   }catch(error){
     managementReview=null;
     if(current===drawerId&&at===epoch&&state.actor){
+      if(keepManagementDraftOnTransportFailure(error))return;
+      if(error.status===409&&['message','campaign'].includes(draft.type)&&['confirmation_changed','error'].includes(error.message)){
+        managementDraft=null;releaseManagementMediaPreview();
+        drawer('operationResult',statePanel('configChanged'),btn('close','close')+managementReread(draft));return;
+      }
       if(['campaign_draft','release_create'].includes(draft.kind)&&error.message.startsWith('admin_pwa_campaign_asset')&&$('campaignMediaValidation')){
         draft.assetId=null;draft.assetHash=null;$('campaignMediaFile').value='';$('campaignMediaStatus').textContent='';$('campaignMediaValidation').textContent=t('campaignMediaInvalid');$('campaignMediaValidation').hidden=false;
       }else if(draft.type==='campaign'&&[400,409].includes(error.status)&&$('campaignCommandValidation')){
@@ -2813,7 +2847,10 @@ async function prepareManagementCommand(current,at){
       }else if(draft.type==='payment_qr'&&[400,413].includes(error.status)&&$('paymentQrMediaValidation')){
         $('paymentQrMediaValidation').textContent=t(error.status===413||error.message==='admin_pwa_media_too_large'?'paymentQrTooLarge':'paymentQrValidation');$('paymentQrMediaValidation').hidden=false;
         $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);
-      }else drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='no_active_trial'?'trialRiskInactive':error.status===409?'configChanged':errorKey(error)),btn('close','close')+managementReread(draft));
+      }else{
+        managementDraft=null;releaseManagementMediaPreview();
+        drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='no_active_trial'?'trialRiskInactive':error.status===409?'configChanged':error.status===403?'rejected':errorKey(error)),btn('close','close')+managementReread(draft));
+      }
     }
   }
 }
@@ -2822,12 +2859,14 @@ async function executeManagement(){
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
   const review=managementReview,operation=structuredClone(review.operation),current=drawerId,at=epoch,control=new AbortController();
   if(operation.action!==managementAction(review.type,review.userOperation))return;
-  signing=control;let submitted=false;
+  signing=control;let submitted=false,nativePasskeyPending=false;
   $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=true);
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    nativePasskeyPending=true;
     const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    nativePasskeyPending=false;
     if(current!==drawerId||at!==epoch||!state.actor)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2876,9 +2915,10 @@ async function executeManagement(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     managementReview=null;
-    if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){
+    if(!submitted&&nativePasskeyPending&&['NotAllowedError','AbortError'].includes(error.name)){
       $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);showNotice('passkeyCancelled');return;
     }
+    if(!submitted&&keepManagementDraftOnTransportFailure(error))return;
     managementDraft=null;
     releaseManagementMediaPreview();
     const rejected=[400,403,404,409,413,422,429].includes(error.status)||['course_ad_video_unavailable','course_ad_video_busy'].includes(error.message);
@@ -2893,7 +2933,7 @@ async function executeManagement(){
           ?(adVideo?'courseAdVideoValidation':'courseAdMediaValidation'):review.type==='payment_qr'&&error.status===413
             ?'paymentQrTooLarge':review.type==='payment_qr'&&error.status===400
               ?'paymentQrValidation':review.type==='payment_qr'&&error.status===502
-                ?'paymentQrUploadFailed':error.status===409?'configChanged':submitted&&!rejected?'configUncertain':errorKey(error);
+                ?'paymentQrUploadFailed':error.status===409?'configChanged':error.status===403?'rejected':submitted&&!rejected?'configUncertain':errorKey(error);
     drawer('operationResult',statePanel(failureKey),btn('close','close')+managementReread(review));
   }finally{if(signing===control)signing=null;}
 }

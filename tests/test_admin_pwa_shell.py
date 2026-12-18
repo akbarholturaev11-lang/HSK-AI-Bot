@@ -38,7 +38,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('user_id',shell.text)
 
 
-    async def test_section_search_labels_are_served_only_in_the_uzbek_admin_catalog(self):
+    async def test_admin_search_and_unsent_draft_labels_stay_in_the_uzbek_admin_catalog(self):
         result=await self.get('/admin/assets/catalog.js')
         self.assertEqual(result.status_code,200)
         expected=output_files()
@@ -46,7 +46,8 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.content,expected[admin_path])
         copy=json.loads(result.content.split(b"window.HSKAI_ADMIN_I18N=",1)[1].rstrip().removesuffix(b";"))
         self.assertEqual(set(copy),{"uz"})
-        for key,label in (("sectionSearch","Бўлим қидириш"),("sectionSearchNoMatch","Бўлим топилмади.")):
+        for key,label in (("sectionSearch","Бўлим қидириш"),("sectionSearchNoMatch","Бўлим топилмади."),
+                          ("configDraftKept","Амал юборилмади. Ўзгаришлар шу ойнада қолди.")):
             with self.subTest(key=key):
                 self.assertEqual(copy["uz"][key],label)
                 for path,body in expected.items():

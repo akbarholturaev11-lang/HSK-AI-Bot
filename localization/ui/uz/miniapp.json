@@ -909,6 +909,7 @@
     "ui.admin_pwa.readCurrent": "Амалдаги ҳолатни кўриш",
     "ui.admin_pwa.configChanged": "Маълумот ўзгарган. Амалдаги ҳолатни очиб, қайта текширинг.",
     "ui.admin_pwa.configUncertain": "Натижа олинмади. Қайта сақламанг; амалдаги ҳолатни текширинг.",
+    "ui.admin_pwa.configDraftKept": "Амал юборилмади. Ўзгаришлар шу ойнада қолди.",
     "ui.admin_pwa.salesExperiment": "Сотув тажрибаси",
     "ui.admin_pwa.desktopPromo": "Иловалар тарғиботи",
     "ui.admin_pwa.promoMedia": "Тарғибот расми",
