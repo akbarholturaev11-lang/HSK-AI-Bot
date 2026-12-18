@@ -29,6 +29,12 @@ class ProgressPage(LearningPage):
             route.fulfill(content_type="text/html", body=pwa_document().replace(
                 '<html lang="ru">', f'<html lang="ru" data-hsk-theme="{self.theme}">', 1,
             ))
+        elif path == "/api/v3/pwa/profile":
+            # The protected profile response belongs to the same actor as the map.
+            route.fulfill(
+                headers={"X-HSK-PWA-User-ID": str(self.owner_id)},
+                json={"ok": True, "subscription": {"is_paid": self.paid}},
+            )
         elif path == "/api/v3/pwa/preferences":
             assert route.request.headers["x-hsk-pwa-csrf"] == "test-csrf"
             assert set(route.request.post_data_json) == {"streak_target_days"}
@@ -104,11 +110,24 @@ def test_progress_destinations_real_data_theme_calendar_and_return(browser, widt
         assert page.locator("#p45-progress").count() == 0
         assert not page.locator(".wrap").evaluate("el => el.inert")
         assert trigger.evaluate("el => el===document.activeElement")
-    page.locator('#nav [data-s="profile"]').click()
+    auth_documents = []
+
+    def record_auth_document(request):
+        if request.is_navigation_request() and urlsplit(request.url).path == "/iphone-pwa":
+            auth_documents.append(request.url)
+
+    page.on("request", record_auth_document)
+    with page.expect_response(lambda response: urlsplit(response.url).path == "/api/v3/pwa/profile"):
+        page.locator('#nav [data-s="profile"]').click()
     page.locator('#s-profile [data-progress="streak"]').click()
     page.evaluate("NavBack.goBack()")
     assert page.locator("#s-profile.on").count() == 1
     assert page.locator('#s-profile [data-progress="streak"]').evaluate("el => el===document.activeElement")
+    # Check after the owner fence handles the response; a rejected navigation
+    # can leave the address bar unchanged, so inspect document requests.
+    page.wait_for_function("PROFILE_DETAIL_SETTLED")
+    assert auth_documents == []
+    assert page.evaluate("PROFILE_DETAIL && PROFILE_DETAIL.ok") is True
     assert not fixture.preferences
     assert errors == []
 
