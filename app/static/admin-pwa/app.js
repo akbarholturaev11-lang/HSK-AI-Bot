@@ -93,7 +93,10 @@ async function api(path, body, {publicAuth=false, method='POST',rawBody=null,ext
     try{data=await response.json();}
     catch(error){
       if(response.ok){
-        if(control.signal.aborted&&error.name==='AbortError')apiTransportErrors.add(error);
+        // A fresh prepare response can fail in the body stream after its
+        // headers arrive. Invalid JSON (SyntaxError) is not a network retry.
+        if((path==='messages/prepare'&&error instanceof TypeError)||
+           (control.signal.aborted&&error.name==='AbortError'))apiTransportErrors.add(error);
         throw error;
       }
       // A server response keeps its HTTP status even when the body is empty

@@ -210,6 +210,9 @@ browser's offline privacy lock still clear protected state. A 409 is a
 conflict, not a success. When the final response is lost, use the
 existing read-current entry, never a blind automatic resubmit; a
 generic list alone is not proof of a particular operation's outcome.
+An interrupted body stream after a successful Messages prepare response
+also keeps the same open draft. A completed but invalid JSON response
+does not qualify, and an interrupted final signed Save remains uncertain.
 
 For Help/contact only, a known 409 before proof or at the settled Save
 keeps one safe public contact proposal in the current drawer's memory.

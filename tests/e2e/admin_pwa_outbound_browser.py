@@ -33,7 +33,8 @@ ROOT=Path(__file__).resolve().parents[2]
 from tests.e2e.admin_pwa_step_up_gate import install_step_up_gate, wait_step_up, finish_step_up
 
 
-async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_audience_only=False):
+async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_audience_only=False,
+                         prepare_body_only=False):
     output.mkdir(parents=True,exist_ok=True)
     fixture=PaymentFixtures();fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as connection:await connection.run_sync(Base.metadata.create_all)
@@ -435,7 +436,89 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                     assert not await page.evaluate('cspFailures')
                     print('Message detail: 390/1440 complete/closed/active/zero, late Read current and unchanged raw counts; zero proof, control or provider requests.',flush=True)
 
+                async def verify_prepare_body_recovery():
+                    # The real ASGI prepare completes and sends 200 headers.
+                    # Change only the delivered stream, not response.json() or app JS.
+                    await page.evaluate("""()=>{
+                        const fetch=window.fetch;
+                        window.qaRestorePrepareFetch=()=>{window.fetch=fetch;};
+                        window.fetch=async (...args)=>{
+                            const response=await fetch(...args);
+                            const fault=window.qaPrepareBodyFault;
+                            if(!fault||!response.url.endsWith('/api/admin/v1/messages/prepare')||!response.ok)return response;
+                            window.qaPrepareBodyFault=null;
+                            const reader=response.body.getReader();
+                            let partial=false;
+                            const body=new ReadableStream({async pull(controller){
+                                if(!partial){
+                                    partial=true;
+                                    const first=await reader.read();
+                                    controller.enqueue(first.value.slice(0,1));
+                                    return;
+                                }
+                                await reader.cancel();
+                                window.qaPrepareBodyOutcome=fault;
+                                if(fault==='interrupted')controller.error(new TypeError('Synthetic response stream interrupted'));
+                                else controller.close(); // successful transport, incomplete JSON protocol
+                            }});
+                            return new Response(body,{status:response.status,headers:response.headers});
+                        };
+                    }""")
+                    submit=page.locator('[data-action=managementPrepare]')
+                    endpoint=lambda r:r.url==ORIGIN+'/api/admin/v1/messages/prepare'
+                    text=page.locator('#messageText')
+                    phase_counts=lambda:tuple(sum(path==f'/api/admin/v1/{name}' for path,_ in calls)
+                        for name in ('messages/prepare','auth/step-up/options','auth/step-up/verify','messages/save'))
+                    async def durable_counts():
+                        async with fixture.sessions() as db:
+                            return tuple([await db.scalar(select(func.count()).select_from(model)) for model in
+                                (AdminPwaStepUp,AdminPwaCommandAudit,AdminPwaOutboundJob,AdminPwaOutboundRecipient)])
+                    proof_before=await durable_counts()
+                    send_before=len(sent)
+                    try:
+                        for width in (390,1440):
+                            await page.set_viewport_size({'width':1440,'height':1000})
+                            await marketing()
+                            await page.locator('[data-action=messageEditor]').click()
+                            await page.locator('#messageKind').select_option('test')
+                            await fill_three()
+                            await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                            before=phase_counts()
+                            for mode in ('interrupted','invalid_json'):
+                                await page.evaluate('mode=>{window.qaPrepareBodyFault=mode;window.qaPrepareBodyOutcome=null;}',mode)
+                                async with page.expect_response(endpoint) as prepared:
+                                    await submit.click()
+                                assert (await prepared.value).status==200
+                                await page.wait_for_function('mode=>window.qaPrepareBodyOutcome===mode',arg=mode)
+                                if mode=='interrupted':
+                                    await expect(page.locator('#managementDraftStatus')).to_have_text(
+                                        'Амал юборилмади. Ўзгаришлар шу ойнада қолди.')
+                                    await expect(page.locator('#messageKind')).to_have_value('test')
+                                    await expect(page.locator('#messageLanguage')).to_have_value('tj')
+                                    await expect(text).to_have_value('QA tj <b>你好</b>')
+                                    await expect(submit).to_be_enabled()
+                                    assert not await page.evaluate(
+                                        "JSON.stringify(localStorage).includes('QA tj')||JSON.stringify(sessionStorage).includes('QA tj')")
+                                    assert phase_counts()==(before[0]+1,*before[1:])
+                                else:
+                                    # One explicit retry; malformed complete JSON is not a transport retry.
+                                    await expect(page.locator('#drawerContent')).to_contain_text(
+                                        await page.evaluate('window.HSKAI_ADMIN_I18N.uz.error'))
+                                    await expect(page.locator('#managementDraftStatus,#messageText,.saved-animation')).to_have_count(0)
+                                    assert phase_counts()==(before[0]+2,*before[1:])
+                            await page.locator('.drawer-close').click()
+                    finally:
+                        await page.evaluate('window.qaRestorePrepareFetch()')
+                    assert await durable_counts()==proof_before
+                    assert len(sent)==send_before
+                    assert not errors,errors
+                    assert not await page.evaluate('cspFailures')
+                    print('Message prepare body: real ASGI 200, retained in-memory draft only on interrupted stream at 390/1440, no proofs/jobs/emits.',flush=True)
+
                 await page.goto(ORIGIN+'/admin/');await page.wait_for_load_state('networkidle');await login()
+                if prepare_body_only:
+                    await verify_prepare_body_recovery()
+                    return
                 if bounds_only:
                     await verify_preview_bounds()
                     return
@@ -445,6 +528,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                 await verify_stale_audience()
                 if stale_audience_only:
                     return
+                await verify_prepare_body_recovery()
                 for language in ('uz',):
                     await page.locator('.nav [data-route=users]').click()
                     await page.locator('[data-user-detail="2"]:visible').click()
@@ -565,6 +649,8 @@ if __name__=='__main__':
     mode.add_argument('--bounds-only',action='store_true',help='Test actual pre-Passkey message guard states without any outgoing job')
     mode.add_argument('--detail-only',action='store_true',help='Check outcome presentation and Read current without any dispatch')
     mode.add_argument('--stale-audience-only',action='store_true',help='Check the actual signed Save conflict after changed audience membership')
+    mode.add_argument('--prepare-body-only',action='store_true',
+                      help='Check a pre-send draft after interruption of the actual ASGI prepare response stream')
     args=parser.parse_args()
     asyncio.run(browser_checks(args.output,bounds_only=args.bounds_only,detail_only=args.detail_only,
-                               stale_audience_only=args.stale_audience_only))
+                               stale_audience_only=args.stale_audience_only,prepare_body_only=args.prepare_body_only))

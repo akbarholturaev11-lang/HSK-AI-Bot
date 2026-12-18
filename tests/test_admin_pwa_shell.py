@@ -55,6 +55,20 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
                         self.assertNotIn(json.dumps(key).encode(),body,path)
                         self.assertNotIn(json.dumps("ui.admin_pwa."+key).encode(),body,path)
 
+    async def test_message_prepare_body_transport_recovery_does_not_reopen_signed_save(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        api=script.split('async function api(',1)[1].split('let noticeTimer=',1)[0]
+        body_read=api.split('try{data=await response.json();}',1)[1].split('if (epoch!==current)',1)[0]
+        self.assertIn("if(response.ok){",body_read)
+        self.assertIn("path==='messages/prepare'&&error instanceof TypeError",body_read)
+        self.assertNotIn("error instanceof SyntaxError",body_read)
+        self.assertIn("if (epoch!==current) throw new ApiError('stale',0);",api)
+
+        submit=script.split('async function executeManagement(){',1)[1].split('async function ',1)[0]
+        self.assertLess(submit.index('submitted=true;'),submit.index("managementEndpoint(review.type,'save')"))
+        self.assertIn('!submitted&&keepManagementDraftOnTransportFailure(error)',submit)
+        self.assertIn("submitted&&!rejected?'configUncertain'",submit)
+
     async def test_help_contact_conflict_uses_authorized_reread_and_memory_only(self):
         script=(await self.get('/admin/assets/app.js')).text
         editor=script.split('async function editSetting(',1)[1].split('function showHelpContactConflict(',1)[0]
