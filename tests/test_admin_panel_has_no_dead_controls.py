@@ -438,3 +438,117 @@ class ReferralCopyMatchesCurrentBehaviorTests(unittest.TestCase):
                 self.assertIn(expected_copy, template)
                 # Protect the generated catalog actually consumed by Bot.
                 self.assertEqual(template, TEXTS[locale]["referral_invite_text"])
+
+
+class LegacyLedgerHistoryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_telegram_history_formats_offsets_and_offers_only_open_manual_edits(self):
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+
+        from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+        from app.bot.handlers import admin
+        from app.db.models.admin_pwa_command import AdminPwaCommandAudit
+        from app.db.models.portfolio import PortfolioTransaction
+        from app.services.portfolio_service import PortfolioService
+
+        day = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        try:
+            async with engine.begin() as connection:
+                for table in (PortfolioTransaction.__table__, AdminPwaCommandAudit.__table__):
+                    await connection.run_sync(table.create)
+            sessions = async_sessionmaker(engine, expire_on_commit=False)
+            async with sessions() as session:
+                def row(id_, category, usd, *, source=None, payment_id=None):
+                    return PortfolioTransaction(
+                        id=id_, transaction_type=category, source=source or f"manual_{category}",
+                        amount_usd=usd, original_amount=usd, original_currency="USD",
+                        payment_id=payment_id, created_at=day, note="Synthetic <ledger> history",
+                    )
+                session.add_all([
+                    row(1, "expense", 20), row(2, "expense", -20), row(3, "expense", 12),
+                    row(4, "profit", 50), row(5, "profit", -5),
+                    row(6, "profit", 30, source="subscription_profit", payment_id=44),
+                    row(7, "profit", 5),
+                    AdminPwaCommandAudit(
+                        id="qa-audit", step_up_id="qa-proof", actor_user_id=88, action="portfolio.add",
+                        target=PortfolioService.correction_target(1), payload_hash="a" * 64,
+                        result_json='{"kind":"correct","original_id":1,"reversal_id":2,"replacement_id":3}',
+                    ),
+                    AdminPwaCommandAudit(
+                        id="qa-audit-income", step_up_id="qa-proof-income", actor_user_id=88, action="portfolio.add",
+                        target=PortfolioService.correction_target(7), payload_hash="b" * 64,
+                        result_json='{"kind":"reverse","original_id":7,"reversal_id":5,"replacement_id":null}',
+                    ),
+                ])
+                await session.commit()  # Isolated synthetic fixture, not a finance action.
+                callback = SimpleNamespace(from_user=SimpleNamespace(id=88), answer=AsyncMock())
+                with patch.object(admin, "_is_admin", return_value=True), \
+                     patch.object(admin, "_edit_callback_message", new=AsyncMock()) as edit, \
+                     patch.object(PortfolioService, "sync_approved_payments", new=AsyncMock()):
+                    await admin.admin_portfolio_history_callback(callback, session)
+                text = edit.await_args.args[1]
+                entries = {int(match[1]): item for item in text.split("\n\n")[1:]
+                           if (match := re.search(r"<code>#(\d+)</code>", item))}
+                self.assertEqual(set(entries), {1, 2, 3, 4, 5, 6, 7})
+                self.assertIn("-$20.00", entries[1])
+                self.assertIn("+$20.00 · 20 USD", entries[2])
+                self.assertIn("-$12.00", entries[3])
+                self.assertIn("+$50.00", entries[4])
+                self.assertIn("-$5.00 · 5 USD", entries[5])
+                self.assertIn("+$30.00", entries[6])
+                self.assertEqual(text.count("Teskari yozuv"), 2)
+                self.assertIn("&lt;ledger&gt;", text)
+                keyboard = edit.await_args.kwargs["reply_markup"]
+                callbacks = {button.callback_data for line in keyboard.inline_keyboard for button in line}
+                editable = {i for i in entries if await PortfolioService(session).get_manual_transaction(i)}
+                self.assertIn(4, editable)
+                self.assertFalse(editable & {1, 2, 5, 6, 7})
+                # Any eventual signed-replacement floor must affect the
+                # offered control and the existing editor together.
+                self.assertEqual(callbacks, {"adm:portfolio"} | {f"adm:portfolio_edit:{i}" for i in editable})
+                menu = {button.callback_data for line in admin.portfolio_keyboard().inline_keyboard for button in line}
+                self.assertTrue({"adm:portfolio_profit_info", "adm:portfolio_expense_info", "adm:menu"} <= menu)
+        finally:
+            await engine.dispose()
+
+    def test_legacy_miniapp_history_uses_the_existing_canonical_reversal_label(self):
+        catalog = json.loads(Path("localization/ui/uz/miniapp.json").read_text(encoding="utf-8"))
+        self.assertIn(catalog["messages"]["ui.admin_pwa.ledgerReversalEntry"], ADMIN)
+        portfolio = ADMIN.split("function renderPortfolio(d){", 1)[1].split("const BC_LANGS", 1)[0]
+        self.assertIn(".map(renderPortfolioHistoryRow)", portfolio)
+        self.assertIn("data-pfsave", portfolio)
+        self.assertNotIn("data-pfedit", portfolio)
+        self.assertIn('data-admin-sub="${key}"', ADMIN)
+
+    def test_legacy_miniapp_renderer_preserves_the_cash_effect_of_both_reversal_types(self):
+        import shutil
+        import subprocess
+
+        if not shutil.which("node"):
+            self.skipTest("Node is required to evaluate the legacy HTML renderer")
+        esc = ADMIN[ADMIN.index("    function esc(v)"):ADMIN.index("    function tag(")]
+        row = ADMIN[ADMIN.index("    function renderPortfolioHistoryRow("):ADMIN.index("    function renderPortfolio(d)")]
+        amounts = [
+            ("expense", "manual_expense", "$20.00"),
+            ("expense", "manual_expense", "$-20.00"),
+            ("profit", "manual_profit", "$50.00"),
+            ("profit", "manual_profit", "$-5.00"),
+            ("profit", "subscription_profit", "$30.00"),
+        ]
+        fixtures = [dict(type=kind, source=source, amount_usd=amount, note="<i>synthetic</i>")
+                    for kind, source, amount in amounts]
+        rendered = subprocess.run(
+            ["node", "-e", esc + row + """
+             const data=JSON.parse(require('fs').readFileSync(0,'utf8'));
+             console.log(JSON.stringify(data.map(renderPortfolioHistoryRow)));
+             """],
+            input=json.dumps(fixtures), capture_output=True, text=True, check=True, timeout=10,
+        )
+        output = json.loads(rendered.stdout)
+        self.assertEqual([re.search(r"<h3>(.*?)</h3>", html)[1] for html in output],
+                         ["− $20.00", "+ $20.00", "+ $50.00", "− $5.00", "+ $30.00"])
+        self.assertEqual([i for i, html in enumerate(output) if "Тескари ёзув" in html], [1, 3])
+        self.assertTrue(all("&lt;i&gt;synthetic&lt;/i&gt;" in html for html in output))

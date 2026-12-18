@@ -180,10 +180,10 @@ def portfolio_keyboard() -> InlineKeyboardMarkup:
     ])
 
 
-def portfolio_history_keyboard(rows) -> InlineKeyboardMarkup:
+def portfolio_history_keyboard(rows, *, corrected_ids) -> InlineKeyboardMarkup:
     buttons = []
     for row in rows:
-        if row.source not in PortfolioService.MANUAL_SOURCES:
+        if not PortfolioService.open_manual_row(row) or row.id in corrected_ids:
             continue
         icon = _portfolio_type_icon(row.transaction_type)
         buttons.append([
@@ -1058,15 +1058,20 @@ def _portfolio_history_text(rows) -> str:
         if created and created.tzinfo:
             created = created.astimezone(timezone.utc)
         date_text = created.strftime("%d.%m %H:%M") if created else "-"
-        icon = "📈" if row.transaction_type == "profit" else "📉"
-        sign = "+" if row.transaction_type == "profit" else "-"
+        income = row.transaction_type == "profit"
+        reversal = row.source in PortfolioService.MANUAL_SOURCES and row.amount_usd < 0
+        icon = "↶" if reversal else "📈" if income else "📉"
+        amount = _signed_usd(row.amount_usd if income else -row.amount_usd)
         source = escape(row.source.replace("_", " "))
+        if reversal:
+            source += " · Teskari yozuv"
         note = escape(row.note or "")
         original = ""
         if row.original_amount is not None and row.original_currency:
-            original = f" · {row.original_amount:g} {escape(row.original_currency)}"
+            original_amount = abs(row.original_amount) if reversal else row.original_amount
+            original = f" · {original_amount:g} {escape(row.original_currency)}"
         lines.append(
-            f"{icon} <code>#{row.id}</code> · <code>{date_text}</code> {sign}{_usd(row.amount_usd)}"
+            f"{icon} <code>#{row.id}</code> · <code>{date_text}</code> {amount}"
             f"{original}\n"
             f"  <b>{source}</b>{f' — {note}' if note else ''}"
         )
@@ -1694,13 +1699,15 @@ async def admin_portfolio_history_callback(callback: CallbackQuery, session):
         await callback.answer()
         return
 
-    rows = await PortfolioService(session).list_history(limit=20)
+    portfolio = PortfolioService(session)
+    rows = await portfolio.list_history(limit=20)
+    corrected_ids = await portfolio.corrected_manual_ids(row.id for row in rows if portfolio.open_manual_row(row))
     await session.commit()
     await callback.answer()
     await _edit_callback_message(
         callback,
         _portfolio_history_text(rows),
-        reply_markup=portfolio_history_keyboard(rows),
+        reply_markup=portfolio_history_keyboard(rows, corrected_ids=corrected_ids),
         parse_mode="HTML",
     )
 
