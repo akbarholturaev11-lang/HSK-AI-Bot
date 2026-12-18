@@ -53,7 +53,7 @@ let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeC
 const sectionBackStack=[];
 let automaticLoginAttempted=false, automaticLoginInProgress=false;
 let editorBaseline=null, savedCloseTimer=null;
-let freshLoginInProgress=false, biometricPromptInProgress=false, resumeAuthenticationRequired=false, biometricAbort=null;
+let freshLoginInProgress=false, resumeAuthenticationRequired=false, nativePasskey=null, loginAbort=null;
 let approvalWatchTimer=null, approvalChecking=false;
 let statisticsDownload=null;
 let userFilterOpen=false;
@@ -75,7 +75,7 @@ function clearPrivate(phase) {
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
   epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
-  resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();
+  resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
 const apiTransportErrors=new WeakSet();
@@ -1035,7 +1035,7 @@ async function saveCourseLimits(){
   try {
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -1191,7 +1191,7 @@ async function lockAndRequirePasskey() {
     if(error.message!=='stale')clearPrivate(navigator.onLine?'error':'offline');
   }finally{
     freshLoginInProgress=false;
-    if(resumeAuthenticationRequired&&!document.hidden&&!biometricPromptInProgress){
+    if(resumeAuthenticationRequired&&!document.hidden&&!nativePasskeyPending()){
       lockAndRequirePasskey();
     }
   }
@@ -1225,21 +1225,45 @@ function serialize(credential) {
   return {id:credential.id,rawId:encode(credential.rawId),type:credential.type,response,clientExtensionResults:credential.getClientExtensionResults()};
 }
 function supportsPasskey() { return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext); }
+function nativePasskeyPending() {
+  return nativePasskey?.epoch===epoch&&!nativePasskey.control.signal.aborted;
+}
+function maskNativePasskeyView(hidden) {
+  for(const id of ['root','dialogs','notice']) $(id).hidden=hidden;
+}
+function requireForegroundAuthentication() {
+  resumeAuthenticationRequired=true;
+  loginAbort?.abort();
+  clearPrivate('loading');
+}
+async function requestNativePasskey(options,control) {
+  const key=publicKey(options);
+  if(document.hidden){requireForegroundAuthentication();throw new ApiError('stale',0);}
+  const prompt={epoch,control};
+  nativePasskey=prompt;
+  try{return await navigator.credentials.get({publicKey:key,signal:control.signal});}
+  finally{
+    if(nativePasskey===prompt){
+      nativePasskey=null;
+      // No server verification or command may begin from a hidden view.
+      // On a normal visible return, the same editor handles success/cancel.
+      if(document.hidden&&prompt.epoch===epoch)requireForegroundAuthentication();
+      else if(!document.hidden)maskNativePasskeyView(false);
+    }
+  }
+}
 async function login() {
   if(!supportsPasskey()){state.error='passkeyUnsupported';render();return;}
-  const options=await api('auth/passkey/login/options',{}, {publicAuth:true});
-  const loginEpoch=epoch, control=new AbortController();
-  biometricAbort=control;
-  biometricPromptInProgress=true;
-  let credential;
+  const loginEpoch=epoch,control=new AbortController();
+  loginAbort=control;
+  const transport={publicAuth:true,requestSignal:control.signal};
   try {
-    credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
-  }finally{
-    biometricPromptInProgress=false;
-    if(biometricAbort===control)biometricAbort=null;
-  }
-  if(loginEpoch!==epoch)throw new ApiError('stale',0);
-  await api('auth/passkey/login/verify',{credential:serialize(credential)},{publicAuth:true});await boot();
+    const options=await api('auth/passkey/login/options',{},transport);
+    const credential=await requestNativePasskey(options.publicKey,control);
+    if(loginEpoch!==epoch)throw new ApiError('stale',0);
+    await api('auth/passkey/login/verify',{credential:serialize(credential)},transport);
+    await boot();
+  }finally{if(loginAbort===control)loginAbort=null;}
 }
 async function checkApproval() {
   if(approvalChecking)return;
@@ -1526,7 +1550,7 @@ async function executeAccess(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2403,7 +2427,7 @@ async function uploadPriceQrInline(scope){
     if(operation?.action!=='subscription.qr_media'||!operation.payload)throw Error('invalid_operation');
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
@@ -2892,14 +2916,14 @@ async function executeManagement(){
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
   const review=managementReview,operation=structuredClone(review.operation),current=drawerId,at=epoch,control=new AbortController();
   if(operation.action!==managementAction(review.type,review.userOperation))return;
-  signing=control;let submitted=false,nativePasskeyPending=false;
+  signing=control;let submitted=false,awaitingNativePasskey=false;
   $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=true);
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    nativePasskeyPending=true;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
-    nativePasskeyPending=false;
+    awaitingNativePasskey=true;
+    const credential=await requestNativePasskey(options.publicKey,control);
+    awaitingNativePasskey=false;
     if(current!==drawerId||at!==epoch||!state.actor)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2948,7 +2972,7 @@ async function executeManagement(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     managementReview=null;
-    if(!submitted&&nativePasskeyPending&&['NotAllowedError','AbortError'].includes(error.name)){
+    if(!submitted&&awaitingNativePasskey&&['NotAllowedError','AbortError'].includes(error.name)){
       $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);showNotice('passkeyCancelled');return;
     }
     if(keepHelpContactConflict(error)||!submitted&&keepManagementDraftOnTransportFailure(error))return;
@@ -3034,7 +3058,7 @@ async function executeCoursePolicy(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -3116,7 +3140,7 @@ async function executeHsk30Settings(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -3294,7 +3318,7 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -3470,7 +3494,7 @@ async function execute() {
   try {
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||authEpoch!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||authEpoch!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||authEpoch!==epoch)return;
@@ -4622,9 +4646,8 @@ document.addEventListener('focusin',event=>{
 window.addEventListener('offline',()=>clearPrivate('offline'));
 window.addEventListener('online',()=>{if(!document.hidden)lockAndRequirePasskey();});
 window.addEventListener('pagehide',()=>{
-  resumeAuthenticationRequired=true;
-  biometricAbort?.abort();
-  clearPrivate('loading');
+  nativePasskey?.control.abort();
+  requireForegroundAuthentication();
 });
 window.addEventListener('pageshow',event=>{
   if(event.persisted){resumeAuthenticationRequired=true;lockAndRequirePasskey();}
@@ -4632,14 +4655,13 @@ window.addEventListener('pageshow',event=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     stopApprovalWatch();
-    // A native Face ID / Touch ID sheet can briefly hide a PWA. Do not cancel
-    // that same WebAuthn ceremony or accidentally start a second prompt.
-    if(biometricPromptInProgress||signing)return;
-    resumeAuthenticationRequired=true;
-    clearPrivate('loading');
+    // Only the actual native request can briefly obscure the PWA without
+    // restarting its ceremony. Keep private views out of the background snapshot.
+    if(nativePasskeyPending()){maskNativePasskeyView(true);return;}
+    requireForegroundAuthentication();
     return;
   }
-  if(biometricPromptInProgress||signing)return;
+  if(nativePasskeyPending())return;
   if(resumeAuthenticationRequired)lockAndRequirePasskey();
   else if(state.phase==='approval')checkApproval().catch(()=>{});
 });

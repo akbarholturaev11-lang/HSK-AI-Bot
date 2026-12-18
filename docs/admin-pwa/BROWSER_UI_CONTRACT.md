@@ -130,6 +130,13 @@ WebAuthn login. Never display admin data until the new assertion is verified.
 An iOS/macOS WebKit user-gesture limitation may require the existing manual
 passkey button as an unavoidable fallback. Do not restart an active WebAuthn
 ceremony when iOS temporarily obscures the PWA for the native biometric sheet.
+Mask the private surface while the actual browser credential request is
+pending in the background. Preparation, assertion verification and command
+network waits never receive that exception. If the credential request settles
+while still hidden, clear the private DOM and require a fresh foreground
+sign-in without submitting the old command. A visible cancellation keeps the
+existing editor cancellation behavior without adding another sign-in. Confirm native sheet and app-switcher timing on a real
+installed iPhone before release; virtual credentials do not verify OS behavior.
 After verification, dashboard data and unread count load concurrently. Public
 PWA shell, script, locale and service-worker caching are already loaded without
 blocking on biometrics; private API reads are deliberately not prefetched from a

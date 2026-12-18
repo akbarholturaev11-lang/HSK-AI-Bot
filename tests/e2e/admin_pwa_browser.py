@@ -13,6 +13,7 @@ import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import socket
 import uvicorn
 from types import SimpleNamespace
@@ -88,7 +89,7 @@ class Fixture(PaymentFixtures):
     pass
 
 
-async def setup_fresh_login(context, page, fixture):
+async def setup_fresh_login(context, page, fixture, *, with_authenticator=False):
     """Use actual WebAuthn registration fixture key, never inject a session cookie."""
     cdp=await context.new_cdp_session(page)
     await cdp.send('WebAuthn.enable')
@@ -104,7 +105,7 @@ async def setup_fresh_login(context, page, fixture):
         'privateKey':base64.b64encode(private_key).decode(),
         'userHandle':base64.b64encode(HANDLE).decode(),'signCount':0,
         'userName':'synthetic-admin','userDisplayName':'Synthetic QA'}})
-    return cdp
+    return (cdp,auth['authenticatorId']) if with_authenticator else cdp
 
 
 async def authenticate_fresh_launch(page):
@@ -1779,6 +1780,198 @@ async def access_grant_browser_checks(output):
     finally:await fixture.engine.dispose()
 
 
+async def passkey_privacy_browser_checks():
+    """Hold real ASGI requests and signed virtual browser assertions independently."""
+    for width in (390,1440):
+        fixture=Fixture();database=TemporaryDirectory(prefix='hsk-admin-passkey-privacy-')
+        fixture.engine=create_async_engine(f'sqlite+aiosqlite:///{Path(database.name) / "isolated.sqlite"}')
+        async with fixture.engine.begin() as conn:await conn.run_sync(Base.metadata.create_all)
+        fixture.sessions=async_sessionmaker(fixture.engine,expire_on_commit=False)
+        await fixture.seed_payment()
+        app=FastAPI();common={'settings_obj':fixture.settings,'session_factory':fixture.sessions}
+        for factory in (create_admin_pwa_bootstrap_router,create_admin_pwa_read_router,
+                        create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router,
+                        create_admin_pwa_payment_review_router):
+            app.include_router(factory(**common))
+
+        async def receipt(_):return png(),'image/png'
+        app.include_router(create_admin_pwa_receipt_router(**common,loader=receipt))
+        calls,held=[],{}
+        prefix='/api/admin/v1/'
+
+        def pause(path, *, after_response=False):
+            reached,release,served=asyncio.Event(),asyncio.Event(),asyncio.Event()
+            held[prefix+path]=(reached,release,served,after_response)
+            return reached,release,served
+
+        async def serve(route):
+            request=route.request
+            if not request.url.startswith(ORIGIN+'/'):raise AssertionError('unexpected external request')
+            path=request.url.removeprefix(ORIGIN)
+            calls.append(path)
+            gate=held.pop(path,None)
+            try:
+                if gate and not gate[3]:
+                    gate[0].set()
+                    await asyncio.wait_for(gate[1].wait(),10)
+                async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
+                    response=await client.request(request.method,path,headers=await request.all_headers(),content=request.post_data_buffer)
+                if gate and gate[3]:
+                    gate[0].set()
+                    await asyncio.wait_for(gate[1].wait(),10)
+                headers=dict(response.headers);headers.pop('content-length',None)
+                cookies=response.headers.get_list('set-cookie')
+                if cookies:headers['set-cookie']='\n'.join(cookies)
+                await route.fulfill(status=response.status_code,headers=headers,body=response.content)
+            finally:
+                if gate:gate[2].set()
+
+        try:
+            async with async_playwright() as pw:
+                browser=await pw.chromium.launch()
+                context=await browser.new_context(viewport={'width':width,'height':844},service_workers='block')
+                await context.route('**/*',serve)
+                page=await context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+                await page.add_init_script("""(()=>{
+                  let hidden=false;
+                  Object.defineProperty(document,'hidden',{get:()=>hidden});
+                  Object.defineProperty(document,'visibilityState',{get:()=>hidden?'hidden':'visible'});
+                  window.qaSetHidden=value=>{hidden=value;document.dispatchEvent(new Event('visibilitychange'));};
+                  const get=navigator.credentials.get.bind(navigator.credentials);
+                  window.qaStepPromises=0;
+                  navigator.credentials.get=async options=>{
+                    if(!options.publicKey?.allowCredentials?.length)return get(options);
+                    const cancel=new AbortController();
+                    window.qaCancelNative=()=>cancel.abort();
+                    const promise=get({...options,signal:AbortSignal.any([options.signal,cancel.signal])});
+                    window.qaStepPromises++;
+                    const credential=await promise;
+                    if(window.qaDelayNativeResult)
+                      await new Promise(resolve=>{window.qaReleaseNativeResult=resolve;});
+                    return credential;
+                  };
+                })()""")
+                cdp,auth_id=await setup_fresh_login(context,page,fixture,with_authenticator=True)
+                await page.goto(ORIGIN+'/admin/')
+                await authenticate_fresh_launch(page)
+
+                async def set_hidden(hidden):
+                    await page.evaluate('value=>window.qaSetHidden(value)',hidden)
+
+                async def open_receipt():
+                    await page.locator('[data-route=payments]:visible').first.click()
+                    await page.locator('[data-review]:visible').click()
+                    await expect(page.locator('[data-action=approve]')).to_be_enabled()
+
+                async def assert_cleared():
+                    await expect(page.locator('.app,#overlay')).to_have_count(0)
+                    await expect(page.locator('.admin-launch-screen')).to_be_visible()
+
+                async def recover():
+                    n=calls.count(prefix+'auth/logout')
+                    reached,release,served=pause('auth/passkey/login/verify')
+                    await set_hidden(False)
+                    try:
+                        await asyncio.wait_for(reached.wait(),10)
+                        await assert_cleared()
+                        assert calls.count(prefix+'auth/logout')==n+1
+                    finally:
+                        release.set()
+                        await asyncio.wait_for(served.wait(),10)
+                    await authenticate_fresh_launch(page)
+
+                for path in ('payments/prepare-review','auth/step-up/options','auth/step-up/verify'):
+                    await open_receipt()
+                    reached,release,served=pause(path)
+                    await page.locator('[data-action=approve]').click()
+                    try:
+                        await asyncio.wait_for(reached.wait(),10)
+                        await set_hidden(True)
+                        # Check DOM removal immediately, not merely rendered
+                        # invisibility, while the network remains held.
+                        assert await page.locator('.app,#overlay').count()==0, path
+                        await assert_cleared()
+                    finally:
+                        release.set()
+                        await asyncio.wait_for(served.wait(),10)
+                    await assert_cleared()
+                    assert prefix+'payments/review' not in calls
+                    await recover()
+
+                await open_receipt()
+                reason='Synthetic passkey cancellation'
+                await page.locator('#rejectReason').fill(reason)
+                reject=page.locator('[data-action=reject]')
+
+                async def hold_native():
+                    await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':False})
+                    started=await page.evaluate('window.qaStepPromises')
+                    await reject.click()
+                    await wait_js(page,f'() => window.qaStepPromises==={started+1}')
+                    await set_hidden(True)
+                    for selector in ('#root','#dialogs','#notice'):
+                        await expect(page.locator(selector)).to_be_hidden()
+                    assert await page.locator('.app,#overlay').count()==2
+
+                logout_before=calls.count(prefix+'auth/logout')
+                verify_before=calls.count(prefix+'auth/step-up/verify')
+                await hold_native()
+                await set_hidden(False) # same native promise remains pending
+                await expect(page.locator('#dialogs')).to_be_hidden()
+                await page.evaluate('window.qaCancelNative()') # abort an actual browser get()
+                await expect(page.locator('#rejectReason')).to_have_value(reason)
+                await expect(reject).to_be_enabled()
+                cancelled=await page.evaluate('window.HSKAI_ADMIN_I18N.uz.passkeyCancelled')
+                await expect(page.locator('#notice.show')).to_have_text(cancelled)
+                assert calls.count(prefix+'auth/logout')==logout_before
+                assert calls.count(prefix+'auth/step-up/verify')==verify_before
+                assert prefix+'payments/review' not in calls
+
+                # Browser-specific OS return order cannot be forced. Hold a
+                # genuine virtual browser signature at the JS promise boundary
+                # to exercise the application receiving it before foreground.
+                await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':True})
+                await page.evaluate('window.qaDelayNativeResult=true')
+                await reject.click()
+                await wait_js(page,'() => !!window.qaReleaseNativeResult')
+                await set_hidden(True)
+                await expect(page.locator('#dialogs')).to_be_hidden()
+                await page.evaluate('()=>{window.qaDelayNativeResult=false;window.qaReleaseNativeResult();}')
+                await assert_cleared()
+                assert calls.count(prefix+'auth/step-up/verify')==verify_before
+                assert prefix+'payments/review' not in calls
+                await recover()
+
+                # One explicit retry really commits. Hiding before the final
+                # response must clear the UI; it may not undo or repeat the write.
+                await open_receipt()
+                await page.locator('#rejectReason').fill(reason)
+                reached,release,served=pause('payments/review',after_response=True)
+                async with page.expect_response('**/payments/review') as saved:
+                    await reject.click()
+                    try:
+                        await asyncio.wait_for(reached.wait(),10)
+                        await set_hidden(True)
+                        assert await page.locator('.app,#overlay').count()==0
+                        await assert_cleared()
+                        async with fixture.sessions() as db:
+                            assert (await db.get(Payment,fixture.payment_id)).payment_status=='rejected'
+                            assert await db.scalar(select(func.count()).select_from(AdminPwaPaymentReview))==1
+                    finally:
+                        release.set()
+                        await asyncio.wait_for(served.wait(),10)
+                assert (await saved.value).status==200
+                await assert_cleared()
+                await recover()
+                assert calls.count(prefix+'payments/review')==1
+                assert not errors,errors
+                await browser.close()
+            print(f'Admin Passkey privacy {width}px: deferred prepare/verify/receipt clear; native return, cancel, hidden settlement and signed recovery passed')
+        finally:
+            await fixture.engine.dispose()
+            database.cleanup()
+
+
 @asynccontextmanager
 async def diagnostic_browser_sessions():
     if PG_URL:
@@ -2073,10 +2266,15 @@ async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',default='/tmp/admin-pwa-browser')
     parser.add_argument('--receipt-only',action='store_true',help='Check the receipt drawer with synthetic media at 390/1440')
+    parser.add_argument('--passkey-privacy-only',action='store_true',help='Check the foreground/signing boundary using a virtual authenticator')
     args=parser.parse_args();output=Path(args.output);output.mkdir(parents=True,exist_ok=True)
     with patch('app.services.ai_usage_budget_service.AIUsageBudgetService._live_or_manual_usd_rates',new=AsyncMock(return_value={'tjs':10,'cny':7})):
+        if args.passkey_privacy_only:
+            await passkey_privacy_browser_checks()
+            return
         await browser_checks(output,receipt_only=args.receipt_only)
         if args.receipt_only:return
+        await passkey_privacy_browser_checks()
         await browser_checks(output/'loop-final',learning_loop_final=True)
         await export_browser_checks(output)
         await access_grant_browser_checks(output)

@@ -234,8 +234,12 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("lockAndRequirePasskey();",script)
         self.assertIn("await api('auth/logout',{}, {publicAuth:true})",script)
         self.assertIn("resumeAuthenticationRequired=true",script)
-        self.assertIn("if(biometricPromptInProgress||signing)return;",script)
-        self.assertIn("credential=await navigator.credentials.get(",script)
+        visibility=script.split("document.addEventListener('visibilitychange',",1)[1].split("window.addEventListener('focus',",1)[0]
+        self.assertIn("if(nativePasskeyPending()){maskNativePasskeyView(true);return;}",visibility)
+        self.assertIn("requireForegroundAuthentication();",visibility)
+        self.assertNotIn("signing",visibility)
+        self.assertEqual(script.count("navigator.credentials.get("),1)
+        self.assertIn("try{return await navigator.credentials.get(",script)
         self.assertIn("await api('auth/passkey/login/verify'",script)
 
     async def test_iphone_full_width_swipe_is_single_step_and_input_safe(self):
