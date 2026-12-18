@@ -5,11 +5,11 @@ from datetime import datetime, timezone
 from math import isfinite
 from typing import Optional
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import JSON, String, and_, case, cast, delete, func, or_, select
 
+from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.payment import Payment
 from app.db.models.portfolio import PortfolioTransaction
-from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.services.ai_usage_budget_service import (
     USD_TO_SOMONI,
     USD_TO_YUAN,
@@ -30,6 +30,7 @@ class PortfolioSummary:
 
 class PortfolioService:
     MANUAL_SOURCES = {"manual_profit", "manual_expense"}
+    _CORRECTION_TARGET_PREFIX = "manual-correction-"
 
     def __init__(self, session):
         self.session = session
@@ -143,16 +144,21 @@ class PortfolioService:
         await self.session.flush()
         return transaction
 
-    @staticmethod
-    def correction_target(transaction_id: int) -> str:
-        return f"manual-correction-{transaction_id}"
+    @classmethod
+    def correction_target(cls, transaction_id: int) -> str:
+        return f"{cls._CORRECTION_TARGET_PREFIX}{transaction_id}"
 
     @classmethod
-    def open_manual_row(cls, row) -> bool:
-        return (row is not None and row.source in cls.MANUAL_SOURCES
-                and row.transaction_type in {"profit", "expense"}
-                and row.source == f"manual_{row.transaction_type}"
-                and row.payment_id is None and isfinite(row.amount_usd) and row.amount_usd > 0)
+    def open_manual_row(cls, row: PortfolioTransaction | None) -> bool:
+        return (
+            row is not None
+            and row.source in cls.MANUAL_SOURCES
+            and row.transaction_type in {"profit", "expense"}
+            and row.source == f"manual_{row.transaction_type}"
+            and row.payment_id is None
+            and isfinite(row.amount_usd)
+            and row.amount_usd > 0
+        )
 
     async def corrected_manual_ids(self, transaction_ids) -> set[int]:
         targets = {self.correction_target(i): i for i in transaction_ids}
@@ -164,9 +170,10 @@ class PortfolioService:
         ))).all()
         return {targets[target] for target in closed}
 
-    async def get_manual_transaction(self, transaction_id: int, *, lock=False) -> Optional[PortfolioTransaction]:
+    async def get_manual_transaction(self, transaction_id: int, *, lock: bool = False) -> Optional[PortfolioTransaction]:
         statement = select(PortfolioTransaction).where(PortfolioTransaction.id == transaction_id).execution_options(
-            populate_existing=True)
+            populate_existing=True,
+        )
         row = await self.session.scalar(statement.with_for_update() if lock else statement)
         if not self.open_manual_row(row) or await self.corrected_manual_ids((transaction_id,)):
             return None
@@ -201,6 +208,38 @@ class PortfolioService:
         await self.session.flush()
         return reversal, corrected
 
+    async def get_legacy_editable_transaction(
+        self, transaction_id: int, *, lock: bool = False,
+    ) -> Optional[PortfolioTransaction]:
+        row = await self.get_manual_transaction(transaction_id, lock=lock)
+        if row is None:
+            return None
+
+        # The signed command result identifies both appended rows. Check
+        # the reference even if an old writer already changed a reversal's sign.
+        # A replacement can still be corrected by the separate signed route.
+        audit = AdminPwaCommandAudit
+        correction = and_(
+            audit.action == "portfolio.add",
+            audit.target.startswith(self._CORRECTION_TARGET_PREFIX),
+        )
+        is_postgres = self.session.get_bind().dialect.name == "postgresql"
+
+        def recorded_id(key):
+            if is_postgres:
+                stored = func.json_extract_path_text(cast(audit.result_json, JSON), key)
+            else:
+                stored = cast(func.json_extract(audit.result_json, f"$.{key}"), String)
+            # Don't parse unrelated audit rows. Malformed correction JSON aborts
+            # the write rather than treating a potentially signed row as editable.
+            return case((correction, stored), else_=None)
+
+        ident = str(transaction_id)
+        signed = await self.session.scalar(select(audit.id).where(
+            correction, or_(recorded_id("replacement_id") == ident, recorded_id("reversal_id") == ident),
+        ).limit(1))
+        return None if signed is not None else row
+
     async def update_manual_transaction(
         self,
         *,
@@ -217,7 +256,9 @@ class PortfolioService:
         if amount_usd is None:
             return None
 
-        transaction = await self.get_manual_transaction(transaction_id, lock=True)
+        # Pin the source row until commit so signed corrections and older
+        # Telegram editor sessions cannot race the final eligibility check.
+        transaction = await self.get_legacy_editable_transaction(transaction_id, lock=True)
         if not transaction:
             return None
 

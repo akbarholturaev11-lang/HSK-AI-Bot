@@ -6,12 +6,14 @@ import os
 import unittest
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 from sqlalchemy import event, func, select
+from sqlalchemy.exc import DBAPIError
 
 from app.admin_api import pwa_portfolio as api
 from app.admin_api.pwa_analytics_finance import money_metrics
@@ -280,6 +282,97 @@ class PortfolioTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTestCase):
             self.settings.ADMIN_PWA_ENABLED=False
             self.assertEqual((await client.post('/api/admin/v1/portfolio/read',json={})).status_code,404)
 
+    async def test_legacy_editor_protects_signed_rows_and_keeps_plain_entries_editable(self):
+        async with self.sessions() as db:
+            db.add_all([
+                PortfolioTransaction(id=ident, transaction_type="expense", source="manual_expense",
+                                     amount_usd=amount, original_amount=amount, original_currency="USD",
+                                     note="synthetic expense", payment_id=payment_id)
+                for ident, amount, payment_id in [(501, 20, None), (502, -20, None), (503, 12, None),
+                                                   (5030, 5, None), (505, 10, self.payment_id),
+                                                   (506, 11, None), (507, 11, None)]
+            ])
+            db.add(AdminPwaCommandAudit(
+                id=str(uuid4()), step_up_id=str(uuid4()), actor_user_id=1, action="portfolio.add",
+                target="manual-correction-501", payload_hash="a" * 64,
+                result_json=json.dumps({"kind": "correct", "original_id": 501, "reversal_id": 502,
+                    "replacement_id": 503, "effective_at": "2026-11-28T15:30:00+00:00",
+                    "before_hash": "b" * 64, "reversal_hash": "c" * 64, "replacement_hash": "d" * 64},
+                    sort_keys=True),
+            ))
+            # Protect even a reversal whose sign an unguarded writer previously changed.
+            db.add(AdminPwaCommandAudit(
+                id=str(uuid4()), step_up_id=str(uuid4()), actor_user_id=1, action="portfolio.add",
+                target="manual-correction-506", payload_hash="f" * 64,
+                result_json=json.dumps({"kind": "reverse", "original_id": 506, "reversal_id": 507,
+                    "replacement_id": None, "effective_at": "2026-11-28T15:30:00+00:00",
+                    "before_hash": "b" * 64, "reversal_hash": "c" * 64, "replacement_hash": None},
+                    sort_keys=True),
+            ))
+            # Unrelated audit text is not a correction record and must not be parsed.
+            db.add(AdminPwaCommandAudit(
+                id=str(uuid4()), step_up_id=str(uuid4()), actor_user_id=1, action="portfolio.add",
+                target="manual", payload_hash="e" * 64, result_json="not JSON",
+            ))
+            await db.commit()
+
+        amount = dict(transaction_type="expense", amount=9, currency="USD", note="legacy edit")
+        async with self.sessions() as db:
+            ledger = portfolio_service.PortfolioService(db)
+            for ident in (501, 502, 503, 505, 506, 507):
+                with self.subTest(ident=ident):
+                    self.assertIsNone(await ledger.get_legacy_editable_transaction(ident))
+                    self.assertIsNone(await ledger.update_manual_transaction(transaction_id=ident, **amount))
+            self.assertIsNotNone(await ledger.get_manual_transaction(503))
+            self.assertEqual((await ledger.update_manual_transaction(transaction_id=5030, **amount)).amount_usd, 9)
+            await db.commit()
+        async with self.sessions() as db:
+            for ident, expected in [(501, 20), (502, -20), (503, 12), (5030, 9), (505, 10), (506, 11), (507, 11)]:
+                self.assertEqual((await db.get(PortfolioTransaction, ident)).amount_usd, expected)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 3)
+
+    async def test_denied_telegram_edit_ends_transaction_before_reply(self):
+        from app.bot.handlers import admin
+
+        async with self.sessions() as db:
+            db.add(PortfolioTransaction(id=501, transaction_type="expense", source="manual_expense",
+                                         amount_usd=-20, original_amount=-20, original_currency="USD"))
+            await db.commit()
+
+        state = AsyncMock()
+        state.get_data.return_value = {
+            "portfolio_edit_transaction_id": 501, "portfolio_transaction_type": "expense",
+            "portfolio_amount": 9, "portfolio_currency": "USD",
+        }
+        message = SimpleNamespace(from_user=SimpleNamespace(id=9001), text="synthetic edit note")
+        async with self.sessions() as db:
+            async def reply(**kwargs):
+                self.assertFalse(db.in_transaction())
+
+            with patch.object(admin, "_is_admin", return_value=True), \
+                 patch.object(admin, "delete_message_safely", new_callable=AsyncMock), \
+                 patch.object(admin, "_send_or_edit_portfolio_prompt", side_effect=reply) as prompt:
+                await admin.admin_portfolio_reason_handler(message, state, db)
+            prompt.assert_awaited_once()
+            state.clear.assert_awaited_once()
+            self.assertEqual((await db.get(PortfolioTransaction, 501)).amount_usd, -20)
+
+    async def test_invalid_correction_audit_never_allows_legacy_update(self):
+        async with self.sessions() as db:
+            db.add(PortfolioTransaction(id=501, transaction_type="expense", source="manual_expense",
+                                         amount_usd=12, original_amount=12, original_currency="USD", note="before"))
+            db.add(AdminPwaCommandAudit(
+                id=str(uuid4()), step_up_id=str(uuid4()), actor_user_id=1, action="portfolio.add",
+                target="manual-correction-500", payload_hash="a" * 64, result_json="not JSON",
+            ))
+            await db.commit()
+        async with self.sessions() as db:
+            with self.assertRaises(DBAPIError):
+                await portfolio_service.PortfolioService(db).update_manual_transaction(
+                    transaction_id=501, transaction_type="expense", amount=9, currency="USD", note="legacy edit")
+            await db.rollback()
+            self.assertEqual((await db.get(PortfolioTransaction, 501)).amount_usd, 12)
+
     async def test_legacy_subcent_values_are_not_displayed_as_zero(self):
         async with self.sessions() as db:
             db.add(PortfolioTransaction(transaction_type='expense',source='manual_expense',amount_usd=0.000000001,
@@ -364,6 +457,13 @@ class PortfolioPostgresTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTe
                 if not task.done():
                     task.cancel()
             await asyncio.gather(*pending,return_exceptions=True)
+
+    test_legacy_editor_protects_signed_rows_and_keeps_plain_entries_editable = (
+        PortfolioTests.test_legacy_editor_protects_signed_rows_and_keeps_plain_entries_editable
+    )
+    test_invalid_correction_audit_never_allows_legacy_update = (
+        PortfolioTests.test_invalid_correction_audit_never_allows_legacy_update
+    )
 
     async def test_two_workers_cannot_append_twice_with_one_proof(self):
         command=await self.prepare();proof=await self.proof(command)

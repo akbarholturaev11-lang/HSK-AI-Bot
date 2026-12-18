@@ -1724,7 +1724,7 @@ async def admin_portfolio_edit_callback(callback: CallbackQuery, state: FSMConte
         await callback.answer("Transaction noto'g'ri", show_alert=True)
         return
 
-    transaction = await PortfolioService(session).get_manual_transaction(transaction_id)
+    transaction = await PortfolioService(session).get_legacy_editable_transaction(transaction_id)
     if not transaction:
         await callback.answer("Faqat qo'lda qo'shilgan transaction edit qilinadi", show_alert=True)
         return
@@ -1766,7 +1766,7 @@ async def admin_portfolio_edit_type_callback(callback: CallbackQuery, state: FSM
         await callback.answer("Transaction turi noto'g'ri", show_alert=True)
         return
 
-    transaction = await PortfolioService(session).get_manual_transaction(transaction_id)
+    transaction = await PortfolioService(session).get_legacy_editable_transaction(transaction_id)
     if not transaction:
         await callback.answer("Transaction topilmadi", show_alert=True)
         return
@@ -1957,6 +1957,9 @@ async def admin_portfolio_reason_handler(message: Message, state: FSMContext, se
             note=note,
         )
     if not transaction:
+        if edit_transaction_id:
+            # A denied edit may already hold a ledger row lock.
+            await session.rollback()
         await _send_or_edit_portfolio_prompt(
             state=state,
             message=message,

@@ -34,17 +34,18 @@ class MomentPage(LearningPage):
         super().serve(route)
 
 
-@pytest.mark.parametrize("lang,title", [
-    ("uz", "Seriyangiz 30 barobar uzayadi!"),
-    ("ru", "Ваш ударный режим вырастет в 30 раз!"),
-    ("tj", "Силсилаи шумо 30 баробар дароз мешавад!"),
+@pytest.mark.parametrize("lang,title,width,height", [
+    ("uz", "Seriyangiz 30 barobar uzayadi!", 320, 568),
+    ("ru", "Ваш ударный режим вырастет в 30 раз!", 390, 640),
+    ("tj", "Силсилаи шумо 30 баробар дароз мешавад!", 430, 732),
 ])
-def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(lang, title, tmp_path):
+def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(lang, title, width, height, tmp_path):
     fixture = MomentPage(lang=lang)
     with sync_playwright() as pw:
         browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
         try:
-            page = fixture.open(browser)
+            page = fixture.open(browser, width)
+            page.set_viewport_size({"width": width, "height": height})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             expect(page.locator("#levelup")).to_have_class(re.compile(r"\bon\b"), timeout=7000)
@@ -55,10 +56,12 @@ def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(la
             expect(page.locator(".mo-bubble")).not_to_be_empty()
             expect(page.locator("#lu-cta")).to_be_visible()
             page.locator("#lu-cta").click()
+            expect(page.locator("#lu-cta")).to_be_in_viewport(ratio=1)
             expect(page.locator('.mo-opt[data-goal="7"]')).to_have_attribute("aria-checked", "true")
             page.locator('.mo-opt[data-goal="30"]').click()
             expect(page.locator(".mo-title")).to_have_text(title)
             expect(page.locator('.mo-opt[data-goal="30"]')).to_contain_text("+210 XP")
+            expect(page.locator("#lu-cta")).to_be_in_viewport(ratio=1)
             page.screenshot(path=str(tmp_path / f"pwa_goal_{lang}.png"))
             page.locator("#lu-cta").click()
             expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))

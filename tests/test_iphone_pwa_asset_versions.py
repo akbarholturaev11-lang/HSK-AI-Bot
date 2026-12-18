@@ -21,6 +21,8 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
                         if p.suffix in {".js", ".css"})
         assets += [STATIC / name for name in (
             "course_v3_data/hsk-diagnostics.js", "course_v3_data/li-onboarding-runtime.js", "voice-live.js",
+            # Shared lesson moments must also refresh in installed PWA caches.
+            "course_v3_data/course-moments.js",
             # Lazy Learning Loop scene art: the worker caches it by ?v= too.
             "assets/characters/hsk-scene-settings.js")]
         self.assertTrue(assets)

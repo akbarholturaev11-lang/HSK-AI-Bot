@@ -14,6 +14,8 @@ from test_miniapp_smoke import (
     mock_price_preview,
     mock_telegram_ready,
     page,
+    route_static_files,
+    sync_playwright,
 )
 
 KEY = "ignite:2026-12-15"
@@ -50,10 +52,10 @@ def settle(page):
     }""")
 
 
-def finish_lesson(page, given_moment, *, checkpoint=False):
+def finish_lesson(page, given_moment, *, checkpoint=False, language="uz"):
     mock_price_preview(page)
     mock_telegram_ready(page)
-    mock_course_map(page)
+    mock_course_map(page, language=language)
     mock_learning_audio(page)
     page.route("**/api/miniapp/event", lambda r: json_response(r, {"ok": True}))
     completed = []
@@ -72,7 +74,7 @@ def finish_lesson(page, given_moment, *, checkpoint=False):
 
     page.route("**/api/v3/lesson/complete", reply)
     page.add_init_script("localStorage.setItem('hsk_v3_onb','1');")
-    page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
+    page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&onboarded=1"), wait_until="networkidle")
     page.evaluate("""(index) => {
         Flow.lessonIdx = index; Flow.exitRequired = [];
         Flow.graded = 1; Flow.correct = 1; Flow.startedAt = Date.now() - 20000;
@@ -196,6 +198,51 @@ def test_a_failed_save_keeps_the_choice_and_offers_later(page):
     page.locator(".mo-later").click()
     expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
     assert [c["moment"]["action"] for c in calls] == ["shown", "goal", "close"]
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+@pytest.mark.parametrize("language,width,height", [
+    ("uz", 320, 568), ("ru", 390, 640), ("tj", 390, 715), ("tj", 430, 732),
+])
+def test_comeback_goal_keeps_continue_inside_the_mobile_viewport(engine, language, width, height, tmp_path):
+    """A short Telegram WebView must not clip the only way to save a goal.
+
+    Check geometry before clicking: Playwright's visibility/click checks alone
+    can pass for a button below an overflow-hidden parent.
+    """
+    with sync_playwright() as pw:
+        browser = getattr(pw, engine).launch()
+        try:
+            context = browser.new_context(viewport={"width": width, "height": height},
+                                          is_mobile=True, reduced_motion="reduce")
+            goal_page = context.new_page()
+            route_static_files(goal_page)
+            errors = []
+            goal_page.on("pageerror", lambda error: errors.append(str(error)))
+            calls = record_preferences(goal_page)
+            completed = finish_lesson(goal_page, moment(trigger="comeback", current=7), language=language)
+            goal_page.locator(".mo-hero").click()
+            cta = goal_page.locator("#lu-cta")
+            expect(cta).to_be_visible()
+            cta.click()
+            goal_page.screenshot(path=str(tmp_path / f"goal_{engine}_{language}_{width}.png"))
+            expect(cta).to_be_in_viewport(ratio=1)
+            for days in (7, 14, 30, 50):
+                option = goal_page.locator(f'.mo-opt[data-goal="{days}"]')
+                option.scroll_into_view_if_needed()
+                expect(cta).to_be_in_viewport(ratio=1)
+                option.click()
+                expect(option).to_have_attribute("aria-checked", "true")
+                expect(cta).to_be_in_viewport(ratio=1)
+                expect(cta).to_be_enabled()
+            cta.click()
+            expect(goal_page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
+            assert [c["moment"]["action"] for c in calls] == ["shown", "goal"]
+            assert calls[-1]["streak_target_days"] == 50
+            assert len(completed) == 1
+            assert not errors
+        finally:
+            browser.close()
 
 
 @pytest.mark.parametrize("lang,hint,tomorrow", [
