@@ -282,7 +282,6 @@ from app.services.payment_qr_code_service import (
     SUBSCRIPTION_QR_SCOPE,
 )
 from app.bot.keyboards.promo_button import encode_promo_button_config
-from app.services.help_settings_service import HELP_LANGS, HELP_VIDEO_FIELDS, normalize_help_url
 from app.services.support_contact_service import (
     ADMIN_CONTACT_KEY,
     admin_contact_url,
@@ -1354,17 +1353,6 @@ async def _admin_miniapp_management_payload(session) -> dict:
     ]
     audio_repo = CourseAudioRepository(session)
 
-    help_links = []
-    for field in HELP_VIDEO_FIELDS:
-        for lang in HELP_LANGS:
-            help_links.append({
-                "key": field.key,
-                "label": field.label,
-                "icon": field.icon,
-                "lang": lang,
-                "value": normalize_help_url(await setting_repo.get(field.setting_key(lang))),
-            })
-
     recent_ads = []
     for item in await ad_repo.list_recent(limit=8):
         recent_ads.append({
@@ -1567,7 +1555,7 @@ async def _admin_miniapp_management_payload(session) -> dict:
         },
         "help": {
             "admin_contact": admin_contact_url(await setting_repo.get(ADMIN_CONTACT_KEY)) or (await setting_repo.get(ADMIN_CONTACT_KEY) or ""),
-            "links": help_links,
+            "links": [],  # Compatibility with cached legacy UI; tutorials retired.
         },
         "portfolio": {
             "summary": {
@@ -5177,23 +5165,14 @@ async def admin_miniapp_help_save(request: Request):
     except ValueError:
         payload = {}
     target = str(payload.get("target") or "").strip()
+    if target != "admin_contact":
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_payload"})
     value = str(payload.get("value") or "").strip()
+    normalized = normalize_admin_contact(value)
+    if normalized and not admin_contact_url(normalized):
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_contact"})
     async with async_session_maker() as session:
-        if target == "admin_contact":
-            normalized = normalize_admin_contact(value)
-            if normalized and not admin_contact_url(normalized):
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_contact"})
-            await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, normalized)
-        else:
-            field_key = str(payload.get("key") or "").strip()
-            lang = str(payload.get("lang") or "").strip()
-            field = next((item for item in HELP_VIDEO_FIELDS if item.key == field_key), None)
-            normalized = normalize_help_url(value)
-            if not field or lang not in HELP_LANGS:
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_payload"})
-            if value and not normalized:
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_url"})
-            await BotSettingRepository(session).set(field.setting_key(lang), normalized)
+        await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, normalized)
         await session.commit()
     return JSONResponse(content={"ok": True})
 

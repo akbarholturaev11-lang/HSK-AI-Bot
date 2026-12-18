@@ -3,6 +3,7 @@ import json
 import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -28,7 +29,6 @@ from app.services.ad_placement_service import (
     AD_PLACEMENTS_KEY, MAX_DAILY_CAP, SETTINGS_VERSION, AdPlacementService, default_settings,
 )
 from app.services.ai_provider import ACTIVE_GEMINI_MODEL_KEY, GEMINI_MODEL_OPTIONS
-from app.services.help_settings_service import HELP_VIDEO_FIELD_BY_KEY
 from app.services.subscription_miniapp_service import PAYMENT_DETAILS_KEY, PAYMENT_DETAILS_ALIF_KEY
 from app.services.support_contact_service import ADMIN_CONTACT_KEY
 from app.services.android_update_policy_service import ANDROID_UPDATE_ALLOWED_VERSIONS_KEY
@@ -310,7 +310,8 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
         self.settings.PAYMENT_DETAILS = "Environment bank fallback"
         async with self.sessions() as db:
             db.add_all([BotSetting(key="provider_secret", value="DO_NOT_READ"),
-                        BotSetting(key=PAYMENT_DETAILS_KEY, value="   ")])
+                        BotSetting(key=PAYMENT_DETAILS_KEY, value="   "),
+                        BotSetting(key="help_video_course_hsk_uz", value="https://example.invalid/old-tutorial")])
             await db.commit()
         statements = []
         def collect(conn, cursor, statement, parameters, context, executemany):
@@ -324,7 +325,9 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
         self.assertEqual(response.status_code, 200, response.text)
         data = response.json()
         self.assertEqual(data["settings"]["payment_details"], {"dc_city": "Environment bank fallback", "alif": ""})
-        self.assertEqual(len(data["settings"]["help_videos"]), 12)
+        self.assertEqual(data["settings"]["help_videos"], [])
+        self.assertEqual(data["options"]["help_video_keys"], [])
+        self.assertNotIn("old-tutorial", response.text)
         self.assertEqual(data["options"]["ai_models"], GEMINI_MODEL_OPTIONS)
         self.assertEqual(data["options"]["android_update_allowed_versions"], [1, 2, 3, 4])
         self.assertEqual(data["settings"]["android_update"], {"allowed_versions": 4})
@@ -332,10 +335,32 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
         self.assertEqual(len(statements), 1, statements)
         self.assertTrue(statements[0][0].lstrip().startswith("select "))
         self.assertNotIn("provider_secret", str(statements))
+        self.assertNotIn("help_video", str(statements))
         self.assertEqual(set(statements[0][1][:-2]), set(api._ALL_KEYS))
         self.assertIn("no-store", response.headers["cache-control"])
         async with self.sessions() as db:
-            self.assertEqual(await db.scalar(select(func.count()).select_from(BotSetting)), 2)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(BotSetting)), 3)
+
+    async def test_retired_tutorial_cannot_prepare_or_save_even_with_old_verified_proof(self):
+        key = "help_video_course_hsk_uz"
+        original = "https://example.invalid/retained-tutorial"
+        change = {"kind": "help_video", "key": "course_hsk", "lang": "uz",
+                  "value": "https://example.invalid/new-tutorial"}
+        async with self.sessions() as db:
+            db.add(BotSetting(key=key, value=original))
+            await db.commit()
+            expected_hash = api._revision(await api._rows(db, (key,)), (key,))
+        command = {"change": change, "expected_hash": expected_hash}
+        proof = await self.proof(SimpleNamespace(operation=lambda: {
+            "action": "settings.update", "target": "help-video-course-hsk-uz",
+            "payload": command,
+        }), signed=True)
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        self.assertEqual((await self.post("save", {**command, "step_up_id": proof})).status_code, 400)
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(BotSetting, key)).value, original)
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit)))
 
     async def test_each_typed_kind_updates_only_its_setting_with_private_hash_audit(self):
         changes = [
@@ -345,10 +370,6 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             ({"kind": "help_contact", "value": " @private_support "}, ADMIN_CONTACT_KEY, "@private_support"),
             ({"kind": "android_update", "allowed_versions": 2}, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, "2"),
         ]
-        changes += [({"kind": "help_video", "key": "course_hsk", "lang": lang,
-                       "value": "t.me/private_course_"+lang},
-                      HELP_VIDEO_FIELD_BY_KEY["course_hsk"].setting_key(lang),
-                      "https://t.me/private_course_"+lang) for lang in ("uz", "ru", "tj")]
         async with self.sessions() as db:
             before_payments = await db.scalar(select(func.count()).select_from(Payment))
             learner = await db.get(User, 1)
@@ -369,7 +390,6 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
                 self.assertEqual(set(json.loads(audit.result_json)), {"kind", "previous_hash", "result_hash"})
                 self.assertNotIn("PRIVATE", audit.result_json)
                 self.assertNotIn("private_support", audit.result_json)
-                self.assertNotIn("private_course", audit.result_json)
             with self.assertRaises(api.CommandError):
                 await self.execute(command, step_id)
         async with self.sessions() as db:
@@ -507,11 +527,7 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             {"kind":"ai_model","model":"unreviewed-provider-model"},
             {"kind":"help_contact","value":"javascript:alert(1)"},
             {"kind":"help_contact","value":"https://example.invalid/\nsecret"},
-            {"kind":"help_video","key":"unknown","lang":"uz","value":""},
-            {"kind":"help_video","key":"course_hsk","lang":"tg","value":""},
-            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"file:///etc/passwd"},
-            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"https://user:pass@example.invalid"},
-            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"https://example.invalid/\x00secret"},
+            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"https://example.invalid/retired"},
             {"kind":"help_contact","value":"@support_qa","key":"api_secret"},
         ]
         for change in bad:

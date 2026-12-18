@@ -770,6 +770,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     async def start(width,value):
                         await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
                         await navigate('system',width)
+                        await expect(page.locator('[data-setting-kind="help_video"]')).to_have_count(0)
                         await page.locator('[data-setting-kind="help_contact"]').click()
                         await expect(save).to_be_disabled()
                         await field.fill(value)
@@ -893,7 +894,13 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
                 if contact_only:
+                    # An existing record must not reintroduce the retired editor.
+                    async with fixture.sessions() as db:
+                        await BotSettingRepository(db).set("help_video_course_hsk_uz", "https://example.invalid/old-tutorial")
+                        await db.commit()
                     await verify_help_contact_conflicts(isolate_lifecycle=True)
+                    async with fixture.sessions() as db:
+                        assert await BotSettingRepository(db).get("help_video_course_hsk_uz") == "https://example.invalid/old-tutorial"
                     return
                 if profile_only:
                     await verify_profile_header()
@@ -1213,12 +1220,10 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 assert not await page.locator('#drawerFoot [data-action=close]').count()
                 await page.locator("#settingValue").fill("@synthetic_support")
                 await prepare_and_save("uz")
-                await page.locator('[data-setting-kind="help_video"]').click()
-                await page.locator("#helpVideoKey").select_option("qa_mode")
-                await page.locator("#helpVideoLanguage").select_option("tj")
-                await page.locator("#settingValue").fill("https://example.invalid/qa.mp4")
-                await prepare_and_save("uz", "help-video-confirm.png")
                 await verify_help_contact_conflicts()
+                # That scenario ends on mobile and saves one independent contact edit.
+                await page.set_viewport_size({"width": 1440, "height": 1000})
+                before = await audit_count()
                 # A lost response AFTER the command commits exposes only a reread action.
                 await navigate("payments", 1440)
                 await page.locator('[data-finance-tab="prices"]').click()

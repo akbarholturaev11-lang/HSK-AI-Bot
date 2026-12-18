@@ -38,7 +38,7 @@ from app.services.ai_provider import (
     ACTIVE_GEMINI_MODEL_KEY, GEMINI_MODEL_OPTIONS, _default_gemini_model,
     set_active_gemini_model_cache,
 )
-from app.services.help_settings_service import HELP_LANGS, HELP_VIDEO_FIELDS, HELP_VIDEO_FIELD_BY_KEY, normalize_help_url
+from app.services.help_settings_service import HELP_LANGS
 from app.services.subscription_miniapp_service import PAYMENT_DETAILS_KEY, PAYMENT_DETAILS_ALIF_KEY
 from app.services.support_contact_service import ADMIN_CONTACT_KEY, normalize_admin_contact, admin_contact_url
 from app.services.android_update_policy_service import (
@@ -50,8 +50,7 @@ from app.services.course_learning_loop_service import CourseLearningLoopService,
 logger = logging.getLogger(__name__)
 _PAYMENT_KEYS = {"dc_city": PAYMENT_DETAILS_KEY, "alif": PAYMENT_DETAILS_ALIF_KEY}
 _ALL_KEYS = tuple(sorted((*_PAYMENT_KEYS.values(), ACTIVE_GEMINI_MODEL_KEY,
-    ADMIN_CONTACT_KEY, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, LEARNING_LOOP_KEY,
-    *(field.setting_key(lang) for field in HELP_VIDEO_FIELDS for lang in HELP_LANGS))))
+    ADMIN_CONTACT_KEY, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, LEARNING_LOOP_KEY)))
 
 
 class ReadSettings(StrictModel):
@@ -113,24 +112,6 @@ class HelpContactSetting(StrictModel):
         return value
 
 
-class HelpVideoSetting(StrictModel):
-    kind: Literal["help_video"]
-    key: Literal["course_hsk", "qa_mode", "voice_translator", "subscription"]
-    lang: Literal["uz", "ru", "tj"]
-    value: Annotated[str, Field(max_length=2048)]
-
-    @field_validator("value")
-    @classmethod
-    def valid_video(cls, value):
-        original = value.strip()
-        value = normalize_help_url(value)
-        if original and not value:
-            raise ValueError("Invalid help video URL")
-        if value:
-            _safe_help_link(value)
-        return value
-
-
 class AndroidUpdateSetting(StrictModel):
     kind: Literal["android_update"]
     allowed_versions: Annotated[int, Field(strict=True, ge=1, le=4)]
@@ -173,7 +154,7 @@ class AdPlacementsSetting(StrictModel):
 
 
 SettingChange = Annotated[PaymentDetailsSetting | AiModelSetting |
-                          HelpContactSetting | HelpVideoSetting | AndroidUpdateSetting |
+                          HelpContactSetting | AndroidUpdateSetting |
                           LearningLoopSetting | AdPlacementsSetting,
                           Field(discriminator="kind")]
 
@@ -190,8 +171,6 @@ class SettingsCommand(PrepareSettings):
         target = change.kind.replace("_", "-")
         if isinstance(change, PaymentDetailsSetting):
             target += "-" + change.bank.replace("_", "-")
-        elif isinstance(change, HelpVideoSetting):
-            target += "-" + change.key.replace("_", "-") + "-" + change.lang
         return {"action": "settings.update", "target": target, "payload": self.model_dump()}
 
 
@@ -212,7 +191,7 @@ def _keys(change):
         return (LEARNING_LOOP_KEY,)
     if isinstance(change, AdPlacementsSetting):
         return (AD_PLACEMENTS_KEY,)
-    return (HELP_VIDEO_FIELD_BY_KEY[change.key].setting_key(change.lang),)
+    raise CommandError("admin_pwa_invalid_payload", 400)
 
 
 async def _rows(db, keys, *, lock=False):
@@ -260,9 +239,8 @@ def _public_settings(rows, settings_obj):
         "help_contact": {"value": normalize_admin_contact(_get(rows, ADMIN_CONTACT_KEY))},
         "android_update": {"allowed_versions": normalize_allowed_versions(
             _get(rows, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY))},
-        "help_videos": [{"key": field.key, "lang": lang,
-            "value": normalize_help_url(_get(rows, field.setting_key(lang)))}
-            for field in HELP_VIDEO_FIELDS for lang in HELP_LANGS],
+        # Preserve the read shape for older clients without exposing stored tutorial URLs.
+        "help_videos": [],
     }
 
 
@@ -301,8 +279,6 @@ def _current(rows, change, settings_obj):
     public = _public_settings(rows, settings_obj)
     if isinstance(change, PaymentDetailsSetting):
         value = {"bank": change.bank, "value": public["payment_details"][change.bank]}
-    elif isinstance(change, HelpVideoSetting):
-        value = next(item for item in public["help_videos"] if item["key"] == change.key and item["lang"] == change.lang)
     else:
         value = public[change.kind]
     return {"kind": change.kind, **value}
@@ -328,7 +304,7 @@ async def read_settings(db, *, session_cookie, settings_obj, request=None):
         settings = _public_settings(await _rows(db, _ALL_KEYS), settings_obj)
     return {"settings": settings, "options": {
         "payment_banks": list(_PAYMENT_KEYS), "ai_models": list(GEMINI_MODEL_OPTIONS),
-        "help_video_keys": [field.key for field in HELP_VIDEO_FIELDS], "help_languages": list(HELP_LANGS),
+        "help_video_keys": [], "help_languages": list(HELP_LANGS),
         "android_update_allowed_versions": list(ANDROID_ALLOWED_VERSION_CHOICES),
     }}
 
@@ -369,7 +345,7 @@ async def _write(db, change, *, actor_telegram_id=None):
             change.placement_payload(), updated_by_telegram_id=actor_telegram_id,
         )
     else:
-        await repo.set(HELP_VIDEO_FIELD_BY_KEY[change.key].setting_key(change.lang), change.value)
+        raise CommandError("admin_pwa_invalid_payload", 400)
 
 
 async def execute_settings(db, *, session_cookie, request, settings_obj):

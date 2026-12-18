@@ -29,7 +29,7 @@ all Admin PWA edit drawers use top-right X or iPhone right-swipe instead of
 an additional bottom Cancel/Close button. Only the contextual mutation action
 remains in the footer. Save/edit policy buttons are disabled when the
 persisted form value is unchanged (including reversions); selection between
-price plans, help-video targets or notification languages alone does not
+price plans or notification languages alone does not
 count as an edit. Explicit action-only operations (blocked-account changes,
 partner decisions, payout commands, message controls) remain actionable
 because the initiating operation is already an explicit mutation intent.
@@ -223,6 +223,14 @@ reports the current value, not this particular Save's outcome.
 The command audit binds actor, target and signed proof server-side, but
 Settings has no operator route to find a prior result by that correlation.
 No lookup or retry capability is added here.
+
+Help now contains only contact settings. The owner retired dedicated Help
+tutorial videos, not the Help page or contact editor. Current and legacy Admin
+clients no longer offer tutorial editing, and Telegram Help no longer sends the
+links. Cached clients receive empty legacy lists; old tutorial saves are rejected.
+This does not recall previously sent Telegram messages or remove stored URLs or
+media. Learner web and Android support, installation guides, lessons and marketing
+are separate and unchanged.
 
 ## Exact payment confirmation
 

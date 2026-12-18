@@ -1134,7 +1134,7 @@ function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
   if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
-  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link')+managementRow(t('helpVideos'),'data-setting-kind="help_video"','book'))}</div>`;
+  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
 }
 function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
 async function load() {
@@ -1274,7 +1274,7 @@ function drawer(title,body,foot='',className='') {
     footer.querySelectorAll('[data-action="close"]').forEach(button=>button.remove());
   updateManagementAction();
   // Capture hydrated values after editors synchronously populate dependent
-  // inputs (price amount, media type, notification language, help video).
+  // inputs (price amount, media type, notification language).
   const panel=$('overlay');
   for(const button of panel.querySelectorAll('[data-action="managementPrepare"],[data-action="coursePrepare"],[data-action="hsk30Prepare"],[data-action="lavaPrepare"]'))button.disabled=true;
   queueMicrotask(()=>{
@@ -1316,7 +1316,7 @@ function updateManagementAction(){
   updateEditorSaveEnabled();
 }
 // All editors share one dirty-state rule; selector-only navigation (pricing
-// method/plan, notice/help-video language) is not a persisted change.
+// method/plan, notice language) is not a persisted change.
 function editorValue(){
   if($('lavaMode'))return JSON.stringify(lavaSettingsRequest());
   const d=managementDraft;
@@ -1329,10 +1329,6 @@ function editorValue(){
   if(d?.type==='price'){
     const row=d.prices?.find(r=>r.method===$('priceMethod')?.value&&r.plan===$('pricePlan')?.value);
     return JSON.stringify({amount:row?String(Number($('priceAmount')?.value))===String(Number(row.amount))?'unchanged':$('priceAmount')?.value:'unchanged'});
-  }
-  if(d?.type==='setting'&&d.kind==='help_video'){
-    const row=d.data.settings.help_videos.find(r=>r.key===$('helpVideoKey')?.value&&r.lang===$('helpVideoLanguage')?.value);
-    return JSON.stringify({value:$('settingValue')?.value===(row?.value||'')?'unchanged':$('settingValue')?.value});
   }
   if(d?.type==='notice'){
     return JSON.stringify({enabled:$('noticeEnabled')?.value===String(d.template.enabled)?'unchanged':$('noticeEnabled')?.value,
@@ -1416,9 +1412,9 @@ function managementCurrentUnchanged(d,result,payload){
   if(d.type==='notice')before=d.template;
   if(d.type==='channel')before=d.kind==='mode'?{enabled:d.data.enabled}:d.current;
   if(d.type==='setting'){
-    const s=d.data.settings,c=payload.change;
+    const s=d.data.settings;
     before=d.kind==='payment_details'?{kind:d.kind,bank:d.bank,value:s.payment_details[d.bank]}:
-      d.kind==='help_video'?{kind:d.kind,...s.help_videos.find(row=>row.key===c.key&&row.lang===c.lang)}:{kind:d.kind,...s[d.kind]};
+      {kind:d.kind,...s[d.kind]};
     if(d.kind==='learning_loop')delete before.effective_mode;
   }
   if(!before)return true;
@@ -1550,8 +1546,7 @@ async function executeAccess(){
   }finally{if(signing===control)signing=null;}
 }
 
-const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',help_video:'helpVideos',learning_loop:'learningLoopTitle'};
-const helpVideoLabels={course_hsk:'course',qa_mode:'questionAnswer',voice_translator:'voiceTranslator',subscription:'subscriptionHelp'};
+const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',learning_loop:'learningLoopTitle'};
 const userOperationLabels={block:'blockAccount',unblock:'unblockAccount',delete:'deleteAccount'};
 function userManagementEditor(userId,operation){
   if(!Number.isSafeInteger(userId)||userId<1||!Object.hasOwn(userOperationLabels,operation))return;
@@ -2302,7 +2297,6 @@ function managementFields(value,type){
   if(value.kind==='learning_loop')return profileFields([['learningLoopMode',t('learningLoopMode'+value.mode)],['learningLoopVeto',t(value.veto?'hsk30On':'hsk30Off')]]);
   if(value.kind==='android_update')return profileFields([['androidUpdatePolicy',t('androidVersion'+value.allowed_versions)]]);
   if(value.kind==='help_contact')return profileFields([['helpContact',value.value||t('notSet')]]);
-  if(value.kind==='help_video')return profileFields([['videoTopic',t(helpVideoLabels[value.key])],['language',value.lang.toUpperCase()],['videoLink',value.value||t('notSet')]]);
   throw Error('invalid_settings');
 }
 function qrRereadButton(method,plan,scope='subscription',campaignId=null,amount=null){
@@ -2547,12 +2541,6 @@ async function priceQrSettings(method=null,plan=null,options={}){
     if(current===drawerId&&at===epoch&&state.actor)drawer('paymentQrTitle',statePanel(errorKey(error)),btn('close','close')+qrRereadButton(method,plan,options.scope||'subscription',options.campaign_id,options.amount));
   }
 }
-function updateHelpVideoField(){
-  if(managementDraft?.kind!=='help_video')return;
-  const row=managementDraft.data.settings.help_videos.find(row=>row.key===$('helpVideoKey')?.value&&row.lang===$('helpVideoLanguage')?.value);
-  if($('settingValue'))$('settingValue').value=row?.value||'';
-  updateEditorSaveEnabled();
-}
 const adPlacementLabels={lesson_end:'courseAdLessonEnd',screen_center:'courseAdScreenCenter'};
 const adPlacementClients={miniapp:'adPlacementMiniApp',pwa:'adPlacementPwa',android:'analyticsAndroid',desktop:'adPlacementDesktop'};
 const adPlacementAudiences={free_only:'adPlacementFreeOnly',everyone:'adPlacementEveryone'};
@@ -2637,14 +2625,9 @@ async function editSetting(kind,bank=null){
         value=s.help_contact.value;
         if(conflict)body=statePanel('configChanged')+profileFields([['currentValue',value||t('notSet')]]);
       }
-      if(kind==='help_video'){
-        maximum=2048;
-        body=`<div class="management-form-pair"><div class="form-field"><label for="helpVideoKey">${esc(t('videoTopic'))}</label><select id="helpVideoKey" class="input">${o.help_video_keys.filter(key=>Object.hasOwn(helpVideoLabels,key)).map(key=>`<option value="${key}">${esc(t(helpVideoLabels[key]))}</option>`).join('')}</select></div><div class="form-field"><label for="helpVideoLanguage">${esc(t('language'))}</label><select id="helpVideoLanguage" class="input">${o.help_languages.filter(lang=>['uz','ru','tj'].includes(lang)).map(lang=>`<option value="${lang}" ${lang===defaultContentLanguage?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div></div>`;
-      }
-      body+=`<div class="form-field"><label for="settingValue">${esc(t(conflict?'proposedValue':kind==='help_video'?'videoLink':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
+      body+=`<div class="form-field"><label for="settingValue">${esc(t(conflict?'proposedValue':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
     }
     drawer(label,`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-    if(kind==='help_video')updateHelpVideoField();
     if(conflict){
       // drawer records its baseline in the preceding microtask. Compare
       // against the re-read value, not the carried text or an old revision.
@@ -2838,7 +2821,6 @@ async function prepareManagementCommand(current,at){
       Object.assign(change,{version:2,placements:{...draft.data.settings.ad_placements.placements,[draft.adPlacement]:rule}});
     }
     if(draft.kind==='help_contact')change.value=$('settingValue').value;
-    if(draft.kind==='help_video')Object.assign(change,{key:$('helpVideoKey').value,lang:$('helpVideoLanguage').value,value:$('settingValue').value});
     payload={change};
   }
   if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -4547,7 +4529,6 @@ document.addEventListener('change',event=>{
   if(event.target.id==='priceQrBaseFile'||event.target.id==='priceQrDiscountFile'){
     void uploadPriceQrInline(event.target.id==='priceQrBaseFile'?'subscription':'subscription_20');return;
   }
-  if(['helpVideoKey','helpVideoLanguage'].includes(event.target.id))updateHelpVideoField();
   if(['feedbackPeriod','feedbackSource'].includes(event.target.id)){
     const period=event.target.id==='feedbackPeriod',value=event.target.value;
     if(!(period?['weekly','monthly']:['all','bot','release','android']).includes(value))return;

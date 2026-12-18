@@ -2482,10 +2482,9 @@
     }
     function renderHelp(d){
       const h=d.help||{};
-      openDrawer("🆘 Ёрдам созламалари","Админ алоқа ва 3 тилдаги видео ҳаволалар",`<div class="panel">
+      openDrawer("🆘 Ёрдам созламалари","Админ алоқа",`<div class="panel">
         <div class="mcard"><h3>Админ алоқа</h3><input id="adminContact" class="input" value="${esc(h.admin_contact||"")}" placeholder="@username ёки т.ме/ҳавола"><button class="btn" data-hcontact>Сақлаш</button></div>
-        ${(h.links||[]).map(i=>`<div class="mcard" data-hrow data-key="${i.key}" data-lang="${i.lang}"><h3>${esc(i.icon)} ${esc(metricLabel(i.label))} · ${esc(adminLanguageLabel(i.lang))}</h3>
-          <input class="input" data-hvalue value="${esc(i.value||"")}" placeholder="https://..."><button class="btn" data-hsave>Сақлаш</button></div>`).join("")}</div>`);
+      </div>`);
     }
     function renderPortfolio(d){
       const p=d.portfolio||{}, s=p.summary||{};
@@ -3284,7 +3283,6 @@
       if((el=T("[data-chtoggle]"))) return saveChannel({action:"toggle",channel_id:Number(el.dataset.chtoggle),active:el.dataset.active==="1"},el);
       if((el=T("[data-chdel]"))){ if(confirm("Канал ўчирилсинми?")) return saveChannel({action:"delete",channel_id:Number(el.dataset.chdel)},el); return; }
       if((el=T("[data-hcontact]"))){ el.disabled=true; return apiPost("/api/admin-miniapp/help/save",{target:"admin_contact",value:$("adminContact").value}).then(()=>afterModule("Сақланди")).catch(x=>{toast(apiErr(x,"Сақланмади"));el.disabled=false;}); }
-      if((el=T("[data-hsave]"))){ const r=el.closest("[data-hrow]"); el.disabled=true; return apiPost("/api/admin-miniapp/help/save",{key:r.dataset.key,lang:r.dataset.lang,value:r.querySelector("[data-hvalue]").value}).then(()=>afterModule("Ёрдам ҳаволаси сақланди")).catch(x=>{toast(apiErr(x,"Сақланмади"));el.disabled=false;}); }
       if((el=T("[data-pfsave]"))){ el.disabled=true; return apiPost("/api/admin-miniapp/portfolio/transaction",{type:$("pfType").value,amount:$("pfAmount").value,currency:$("pfCurrency").value,note:$("pfNote").value}).then(()=>afterModule("Молиявий ҳисоб сақланди")).catch(x=>{toast(apiErr(x,"Молиявий ҳисоб сақланмади"));el.disabled=false;}); }
       if((el=T("[data-cmcreate]"))){ if(!confirm("Кампания режалаштирилади. Давом этасизми?")) return; el.disabled=true; return cmCreate(el.dataset.cmcreate).then(()=>afterModule("Кампания яратилди")).catch(x=>{toast(apiErr(x,"Яратилмади"));el.disabled=false;}); }
       if((el=T("[data-partner]"))){ const act=el.dataset.partner; if((act==="reject"||act==="block")&&!confirm("Давом этасизми?")) return; el.disabled=true; return apiPost("/api/admin-miniapp/partners/action",{partner_id:Number(el.dataset.pid||0),action:act}).then(()=>afterModule("Ҳамкор ҳолати янгиланди")).catch(x=>{toast(apiErr(x,"Бажарилмади"));el.disabled=false;}); }
