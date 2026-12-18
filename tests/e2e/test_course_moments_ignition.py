@@ -83,9 +83,20 @@ def finish_lesson(page, given_moment, *, checkpoint=False):
     return completed
 
 
-def swipe_up(page):
+def swipe_up(page, *, place_confetti_at_release=False):
     box = page.locator(".mo-hero").bounding_box()
     x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    if place_confetti_at_release:
+        # Keep a particle at the exact release point instead of relying on
+        # randomly falling confetti. Use the same class and parent as luRain.
+        page.locator("#levelup").evaluate("""(overlay, [x, y]) => {
+            const rect = overlay.getBoundingClientRect();
+            const confetti = document.createElement('span');
+            confetti.className = 'lu-conf fall';
+            confetti.style.left = (x - rect.left - 4) + 'px';
+            confetti.style.top = (y - rect.top - 6) + 'px';
+            overlay.appendChild(confetti);
+        }""", [x, y - 40])
     page.mouse.move(x, y + 40)
     page.mouse.down()
     page.mouse.move(x, y, steps=6)
@@ -145,6 +156,17 @@ def test_first_streak_ignites_by_swipe_then_saves_the_goal(page, tmp_path):
     assert [c["moment"]["action"] for c in calls] == ["shown", "goal"]
     assert len(completed) == 1
     assert not errors
+
+
+def test_swipe_ignites_when_confetti_covers_the_release_point(page):
+    record_preferences(page)
+    finish_lesson(page, moment(ask_goal=False, current=30))
+    stage = page.locator("#lu-stage .mo")
+    expect(stage).to_be_visible(timeout=7000)
+    expect(page.locator("#lu-cta")).to_be_hidden()
+    settle(page)
+    swipe_up(page, place_confetti_at_release=True)
+    expect(stage).to_have_class(re.compile(r"\blit\b"))
 
 
 def test_tap_fallback_and_no_goal_question_when_onboarding_set_it(page):
