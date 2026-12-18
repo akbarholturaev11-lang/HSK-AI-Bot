@@ -1,5 +1,6 @@
 """Bounded real-data browser projections; no management commands or demo data."""
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import logging
 from typing import Annotated, Literal
@@ -41,6 +42,70 @@ from app.services.entitlements.state import access_expires_at
 
 logger = logging.getLogger(__name__)
 Id = Annotated[int, Field(strict=True, ge=1, le=2_147_483_647)]
+
+
+# Read vocabulary, not the coarser ad/delivery capability or legacy analytics
+# arguments. These leaves by themselves assert nothing about stored evidence.
+READ_PLATFORM_LEAVES = ("pwa", "android_play", "android_direct", "telegram_miniapp", "telegram_bot")
+_READ_PLATFORM_PARENTS = {
+    "android": ("android_play", "android_direct"),
+    "telegram": ("telegram_miniapp", "telegram_bot"),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class ReadPlatformScope:
+    selected: tuple[str, ...]
+    leaves: tuple[str, ...]
+    unavailable: tuple[str, ...]
+    include_unknown: bool
+
+
+def resolve_read_platform_scope(
+    selection: list[str] | tuple[str, ...],
+    *,
+    supported: frozenset[str],
+    permitted: frozenset[str],
+    supports_unknown: bool = False,
+    permits_unknown: bool = False,
+) -> ReadPlatformScope:
+    """Resolve an explicit learner read selector without guessing evidence.
+
+    selected is the canonical request (including the distinct All sentinel).
+    leaves is one allowed OR predicate; the reader still decides evidence,
+    time grain and canonical-account deduplication. Never use these leaves for
+    a write or substitute a neutral filter when explicit scope is unavailable.
+    """
+    vocab = frozenset(READ_PLATFORM_LEAVES)
+    if (not isinstance(supported, frozenset) or not supported <= vocab
+            or not isinstance(permitted, frozenset) or not permitted <= vocab
+            or type(supports_unknown) is not bool or type(permits_unknown) is not bool):
+        raise ValueError("invalid_platform_read_capability")
+    if (not isinstance(selection, (list, tuple))
+            or len(selection) > len(READ_PLATFORM_LEAVES) + len(_READ_PLATFORM_PARENTS) + 1
+            or any(not isinstance(item, str) for item in selection)):
+        raise ValueError("invalid_read_platform_scope")
+
+    if "all" in selection:
+        if len(selection) != 1:
+            raise ValueError("invalid_read_platform_scope")
+        effective = supported & permitted
+        return ReadPlatformScope(("all",), tuple(p for p in READ_PLATFORM_LEAVES if p in effective),
+                                 (), supports_unknown and permits_unknown)
+
+    requested = set()
+    for item in selection:
+        if item in _READ_PLATFORM_PARENTS:
+            requested.update(_READ_PLATFORM_PARENTS[item])
+        elif item in vocab:
+            requested.add(item)
+        else:
+            raise ValueError("invalid_read_platform_scope")
+    if not requested <= permitted:
+        raise PermissionError("read_platform_scope_not_permitted")
+    selected = tuple(p for p in READ_PLATFORM_LEAVES if p in requested)
+    unavailable = tuple(p for p in selected if p not in supported)
+    return ReadPlatformScope(selected, () if unavailable else selected, unavailable, False)
 
 
 class ReadRequest(BaseModel):

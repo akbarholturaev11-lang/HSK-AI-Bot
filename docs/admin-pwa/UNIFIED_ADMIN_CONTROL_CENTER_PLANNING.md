@@ -1881,6 +1881,38 @@ unproved destination operational.
   needs a measured D19 budget and must be shared read-only across list,
   statistics and export. §7.3 must not offer non-working platform controls.
 
+**C04/C39 / §§7.1–7.2 D26: local selector contract only; wiring held.**
+The local projection based on `ef8374b8` carries only the pure normalizer
+and focused tests from archived `9d0a89f91`. The current Users reader
+has no platform input; Statistics and its export still use the existing
+single legacy platform. Keep the selector in the existing read owner
+(`pwa_read.py`), not a new service or registry. The §6.1 ad vocabulary
+is a different serving capability policy: it collapses Android and Telegram
+ad clients and cannot stand in for learner read membership.
+
+The selector orders and deduplicates selected leaves, expands Android and
+Telegram parents without counting them, and keeps explicit empty separate
+from All. A requested unsupported leaf makes the explicit selection
+unavailable as a whole; forbidden leaves are rejected before capability is
+reported. All intersects supported and permitted leaves and includes Unknown
+only when the metric and permission allow it. Reader-owned OR membership,
+canonical account deduplication before pagination/aggregation, time grain,
+metric-specific evidence and matching search/summary/export snapshots
+remain requirements, not implemented reads.
+
+The prior local provenance audit found linked Android devices and used
+Play/Direct acquisition paths, not attested installed distribution. Do not
+substitute versions, ad client values, APK requests or store links for that
+evidence. Telegram identity does not prove a Bot visit or Mini App activity;
+PWA sign-in/foreground is separate from the existing PWA handoff metric.
+Do not infer payment or event attribution from presence. The 32 leaf subsets
+in the pure tests are selector tests, not evidence that these leaves are
+currently reportable. No route, reader, query, cache, role, UI, storage or
+analytics event is added. D19 staging budget and per-reader provenance,
+authorization and snapshot verification still gate any wiring. This does
+not close §§7.1–7.3 or authorize a push or release. Local rollback: remove
+the unreferenced helper and tests; no data changes.
+
 **1.5 / C10 structural option (§6.2.3, not approved):**
 `CourseAdCreative` has placement, language, activity and legacy
 `platform_links` (retired CTA, not scope). Stop: do not reuse that field,
