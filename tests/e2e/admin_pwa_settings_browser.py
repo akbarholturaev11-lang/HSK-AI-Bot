@@ -10,6 +10,7 @@ import base64
 import json
 import hashlib
 import tempfile
+from collections import deque
 from io import BytesIO
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -20,11 +21,12 @@ from unittest.mock import patch
 from cryptography.hazmat.primitives import serialization
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from playwright.async_api import async_playwright, expect
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError, async_playwright, expect
 from tests.e2e.admin_pwa_browser import authenticate_fresh_launch
 from sqlalchemy import func, select, update
+from sqlalchemy.engine import URL
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from sqlalchemy.pool import StaticPool
 from PIL import Image
 
 from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
@@ -123,7 +125,12 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
     fx_market_patch=patch.object(SubscriptionCurrencyService,"observe_live_usd_rates",test_fx_market)
     fx_market_patch.start()
     fixture = PaymentFixtures()
-    fixture.engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
+    database_directory = tempfile.TemporaryDirectory(prefix="admin-pwa-settings-db-")
+    # QR readbacks and signed writes can overlap. A single in-memory SQLite
+    # connection lets one fixture session commit or roll back another session.
+    fixture.engine = create_async_engine(URL.create(
+        "sqlite+aiosqlite", database=str(Path(database_directory.name) / "settings.sqlite3"),
+    ))
     async with fixture.engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
     fixture.sessions = async_sessionmaker(fixture.engine, expire_on_commit=False)
@@ -160,6 +167,12 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
         **common, bot_client=qr_bot,
     ))
     calls, errors = [], []
+    qr_trace = deque(maxlen=12)
+    qr_trace_paths = {
+        "/api/admin/v1/payment-qr/read", "/api/admin/v1/payment-qr/prepare",
+        "/api/admin/v1/payment-qr/media/save", "/api/admin/v1/auth/step-up/options",
+        "/api/admin/v1/auth/step-up/verify",
+    }
     drop_save = False
     fail_trial_read = False
     fail_fx_read = False
@@ -198,6 +211,16 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
         async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
             response = await client.request(request.method, path, headers=await request.all_headers(),
                                             content=request.post_data_buffer)
+        if path in qr_trace_paths:
+            # The real response may explain a failed save even when the UI
+            # subsequently shows only the result of its authoritative read.
+            try:
+                payload = response.json()
+            except ValueError:
+                payload = {}
+            qr = payload.get("qr") or payload.get("current") or {}
+            qr_trace.append((path, response.status_code, payload.get("error"),
+                             qr.get("scope"), qr.get("amount"), qr.get("qr_set")))
         if drop_save and path.endswith("/save"):
             assert response.status_code == 200, response.text
             drop_save = False
@@ -1135,21 +1158,35 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     await page.locator('#priceAmount').fill('79')
                     price_save=page.locator('#drawerFoot [data-action="managementPrepare"]')
                     await expect(price_save).to_be_disabled()
-                    await page.locator('#priceQrBaseFile').set_input_files({
-                        'name':'price-standard.png','mimeType':'image/png','buffer':promo_image})
-                    await wait_step_up(page)
-                    await finish_step_up(page)
-                    await expect(page.locator('#priceQrBaseFileStatus')).to_contain_text(
-                        await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz.paymentQrSet'),timeout=20000)
+                    async def install_inline_qr(field, filename, scope, amount):
+                        qr_trace.clear()
+                        try:
+                            await page.locator(f'#{field}').set_input_files({
+                                'name': filename, 'mimeType': 'image/png', 'buffer': promo_image})
+                            await wait_step_up(page)
+                            await finish_step_up(page)
+                            await expect(page.locator(f'#{field}Status')).to_contain_text(
+                                await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz.paymentQrSet'),timeout=20000)
+                        except (AssertionError, PlaywrightTimeoutError) as exc:
+                            try:
+                                async with fixture.sessions() as db:
+                                    stored = await db.scalar(select(PaymentQrCode.id).where(
+                                        PaymentQrCode.scope == scope, PaymentQrCode.payment_method == 'alipay',
+                                        PaymentQrCode.plan_type == '1_month', PaymentQrCode.amount == amount,
+                                        PaymentQrCode.currency == '¥',
+                                    ))
+                                db_row = stored is not None
+                            except SQLAlchemyError:
+                                db_row = 'unavailable'
+                            raise AssertionError(
+                                f"Inline QR {scope}/{amount} ¥ did not confirm; DB row={db_row}; "
+                                f"route/status/error/scope/amount/qr_set: {list(qr_trace)}"
+                            ) from exc
+                    await install_inline_qr('priceQrBaseFile', 'price-standard.png', 'subscription', 79)
                     await expect(price_save).to_be_disabled()
                     assert await page.locator('#drawerTitle').inner_text() == (
                         await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz.subscriptionPrices'))
-                    await page.locator('#priceQrDiscountFile').set_input_files({
-                        'name':'price-discount-20.png','mimeType':'image/png','buffer':promo_image})
-                    await wait_step_up(page)
-                    await finish_step_up(page)
-                    await expect(page.locator('#priceQrDiscountFileStatus')).to_contain_text(
-                        await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz.paymentQrSet'),timeout=20000)
+                    await install_inline_qr('priceQrDiscountFile', 'price-discount-20.png', 'subscription_20', 63)
                     await expect(price_save).to_be_enabled()
                     await prepare_and_save('uz','price-inline-qr-confirm.png')
                     async with fixture.sessions() as db:
@@ -1774,6 +1811,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await browser.close()
     finally:
         await fixture.engine.dispose()
+        database_directory.cleanup()
         course_service_media_root_patch.stop();course_media_root_patch.stop()
         fx_market_patch.stop();media_path_patch.stop();media_root_patch.stop();course_media_directory.cleanup();media_directory.cleanup()
     print("Management: real SQL + WebAuthn; Uzbek Cyrillic 390/1440; settings/prices/marketing/course-ad state+delete/account state+delete; cancel/CAS/lost-response/revoke passed")
