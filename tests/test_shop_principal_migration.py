@@ -52,3 +52,14 @@ class PrincipalMigrationTests(unittest.TestCase):
         self.migration.downgrade()
         self.assertFalse(sa.inspect(self.connection).has_table("shared_principals"))
         self.assertTrue(sa.inspect(self.connection).has_table("users"))
+
+    def test_customer_auth_migration_twice_and_empty_rollback(self):
+        spec = importlib.util.spec_from_file_location("customer_migration", Path("alembic/versions/0173_shop_customer_auth.py"))
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration.op = self.migration.op
+        migration.upgrade()
+        migration.upgrade()
+        self.assertTrue(sa.inspect(self.connection).has_table("customer_authorization_codes"))
+        migration.downgrade()
+        self.assertTrue(sa.inspect(self.connection).has_table("shared_principals"))

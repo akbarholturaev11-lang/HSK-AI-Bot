@@ -20,3 +20,20 @@ Rollback: stop new issuance/exchanges and invalidate affected auth transactions.
 Keep provider reservations, tombstones and revocation history. Old learner
 reads continue. A populated schema downgrade is refused; empty downgrade is
 supported. Never restore stale auth sessions or erase a conflict to pick an owner.
+
+`SHOP_CUSTOMER_AUTH_ENABLED` defaults to false. A separate explicit local-only
+harness may set `SHOP_CUSTOMER_AUTH_LOCAL_DEV`; HTTP URLs additionally require
+an exact entry in `SHOP_CUSTOMER_LOCAL_URLS` and a loopback host. Configure the
+issuer, audience, client ID, exact callback list, dedicated confidential client
+credential and Ed25519 signing key/kid via the `SHOP_CUSTOMER_*` settings.
+No dynamic discovery, query-selected issuer/key or admin/P7 credential is used.
+`/oauth/authorize`, `/oauth/token`, `/oauth/google/callback` and
+`/.well-known/jwks.json` are customer endpoints. Account-only cookies cannot
+access learner PWA APIs. Code redemption requires client authentication, the
+original redirect/state and S256 verifier, and atomically consumes one code.
+Migration 0173 adds only isolated customer auth records.
+
+The checked-in v1 fixture is a byte-exact test artifact, with paired checkout
+verification via `SHOP_AUTH_CONTRACT_ROOT`. Its fourteen cases include the
+eight required identity scenarios. Runtime signature and concurrency tests
+are separate from the deterministic contract evaluator.

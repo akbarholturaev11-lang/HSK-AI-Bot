@@ -71,3 +71,31 @@ class PrincipalConcurrencyTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             self.assertEqual(await db.scalar(select(func.count(User.id))),1)
             self.assertEqual(await db.scalar(select(func.count(SharedPrincipal.id))),1)
+
+    async def test_two_concurrent_customer_code_exchanges_only_one_succeeds(self):
+        from urllib.parse import parse_qs,urlsplit
+        from app.services.pwa_auth_service import ShopCustomerIssuer,PwaAuthError
+        from tests.test_shop_customer_issuer import issuer_settings,authorization
+        settings = issuer_settings()
+        values = authorization(settings)
+        async with self.sessions() as db:
+            svc = ShopCustomerIssuer(db,settings)
+            principal = await svc.principals.resolve(_verified(),purpose=SHOP_PURPOSE)
+            account = await svc.mint_account_session(principal.id,method="google")
+            location = await svc.authorize(values,account)
+            code = parse_qs(urlsplit(location).query)["code"][0]
+            await db.commit()
+        body = dict(grant_type="authorization_code",client_id=settings.SHOP_CUSTOMER_CLIENT_ID,
+            redirect_uri=values["redirect_uri"],code=code,code_verifier="v"*43,state=values["state"])
+        barrier = asyncio.Barrier(2)
+        async def exchange():
+            async with self.sessions() as db:
+                await barrier.wait()
+                try:
+                    await ShopCustomerIssuer(db,settings).exchange(body,settings.SHOP_CUSTOMER_CLIENT_CREDENTIAL)
+                    await db.commit()
+                    return True
+                except PwaAuthError:
+                    return False
+        result = await asyncio.wait_for(asyncio.gather(exchange(),exchange()),timeout=20)
+        self.assertEqual(sum(result),1)

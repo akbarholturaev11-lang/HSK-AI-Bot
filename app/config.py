@@ -136,6 +136,17 @@ class Settings(BaseSettings):
     ADMIN_MINIAPP_AUTH_MAX_AGE_SECONDS: int = 86400
     # Separate browser Admin PWA stays disabled until Google/TG + passkey auth exists.
     ADMIN_PWA_ENABLED: bool = False
+    # Independent P3 customer issuer. No P7/admin/learner credential reuse.
+    SHOP_CUSTOMER_AUTH_ENABLED: bool = False
+    SHOP_CUSTOMER_AUTH_LOCAL_DEV: bool = False
+    SHOP_CUSTOMER_ISSUER: str = ""
+    SHOP_CUSTOMER_CLIENT_ID: str = ""
+    SHOP_CUSTOMER_AUDIENCE: str = ""
+    SHOP_CUSTOMER_REDIRECTS: list[str] = []
+    SHOP_CUSTOMER_LOCAL_URLS: list[str] = []
+    SHOP_CUSTOMER_CLIENT_CREDENTIAL: str = ""
+    SHOP_CUSTOMER_SIGNING_KEY: str = ""
+    SHOP_CUSTOMER_SIGNING_KID: str = ""
     # UIUX-007 personal review questions inside ordinary lessons. Off = every
     # client runs the original lesson (instant rollback, no client release).
     COURSE_ADAPTIVE_ENABLED: bool = False
