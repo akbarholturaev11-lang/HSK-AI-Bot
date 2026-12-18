@@ -86,7 +86,10 @@ def test_pwa_course_home_offers_moment_when_the_bundle_finishes_after_the_map():
             page.on("request", lambda request: paths.append(urlsplit(request.url).path))
             page.route("**/*", fixture.serve)
             bundle = "**/course_v3_data/course-moments.js?*"
-            page.route(bundle, held.append)
+            def hold_bundle(route):
+                held.append(route)
+
+            page.route(bundle, hold_bundle)
             with page.expect_request(bundle):
                 page.goto(ORIGIN + "/iphone-pwa/course?lang=uz&onboarded=1", wait_until="commit")
             # Force the real verified map to render before the optional script.
