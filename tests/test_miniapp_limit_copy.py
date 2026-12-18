@@ -62,10 +62,13 @@ class TheLimitSentenceComesFromTheServerTests(unittest.TestCase):
             with self.subTest(sheet=sheet):
                 self.assertIn(sheet, MINIAPP)
 
-    def test_the_ad_promo_sheet_is_given_the_same_sentence(self):
-        # Reklama moduli o'z `limitWhy` matnini saqlaydi, lekin `reason`
-        # berilsa o'shani ko'rsatadi — server gapi ustun turadi.
-        self.assertEqual(4, MINIAPP.count("reason:SECTION_LIMIT_TEXT"))
+    def test_limits_open_the_shared_pro_sheet_instead_of_the_ad_promo(self):
+        # NXT-019 8.1: a server-confirmed limit opens the shared inline Pro
+        # sheet on both web hosts; the ads.js limit promo, which repeated this
+        # sentence, is no longer called. Each module's own limit screen keeps
+        # the server sentence (checked below).
+        self.assertEqual(0, MINIAPP.count("reason:SECTION_LIMIT_TEXT"))
+        self.assertEqual(0, MINIAPP.count("CourseAds.showLimitPromo"))
 
     def test_the_section_text_does_not_leak_into_the_lesson_paywall(self):
         # Ikki xotira ATAYLAB alohida: mashq chegarasi dars paywallidagi

@@ -1,9 +1,9 @@
 """Build or check the learner PWA's Tabler icon subset (NXT-001 task 2.14).
 
 The PWA course and practice pages used to load the whole Tabler Icons 3.30.0
-stylesheet and its 870 KB font from cdnjs. On the PWA path,
-``app/api/pwa_auth.py`` swaps that stylesheet for
-``app/static/course_v3_data/hsk-pwa-icons.css``. The CSS keeps every Tabler
+stylesheet and its 870 KB font from cdnjs. Since NXT-019 both web hosts
+(Telegram Mini App and PWA) load ``app/static/course_v3_data/hsk-pwa-icons.css``
+directly from these pages. The CSS keeps every Tabler
 ``.ti-*`` rule, so an icon looks exactly as before. Its font holds only the
 glyphs that the learner pages use.
 

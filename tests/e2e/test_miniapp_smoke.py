@@ -37,6 +37,11 @@ def route_static_files(page):
 
     def handle_static(route):
         path = urlparse(route.request.url).path.lstrip("/") or "course-v3.html"
+        if path == "course_v3_data/hsk-pwa-icons.css":
+            # Like the stubbed cdnjs stylesheet: icon glyphs stay out of the
+            # accessible names these checks match (NXT-019 moved Telegram to the subset).
+            route.fulfill(status=200, content_type="text/css", body="")
+            return
         aliases = {"audio/words/index.js": "audio/words-index.js", "audio/words/client.js": "audio/words-client.js"}
         file_path = (STATIC_ROOT / aliases.get(path, path)).resolve()
         if not str(file_path).startswith(str(static_root)) or not file_path.exists():
@@ -399,13 +404,10 @@ def test_course_v3_opens_static_map_and_query_lesson_sheet(page):
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
 
-    splash = page.locator("#hsk-launch-splash")
-    expect(splash).to_be_visible()
+    # NXT-019 (owner, 2026-12-16): the launch logo plays for one second and
+    # never waits for the course; the lesson sheet is already open under it.
+    page.locator("#hsk-launch-splash").wait_for(state="detached", timeout=2500)
     expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
-    assert page.evaluate(
-        """() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)
-            ?.closest("#hsk-launch-splash") !== null"""
-    )
     expect(page.locator("#s-course")).to_contain_text("HSK 1")
     expect(page.locator("#s-course")).to_contain_text("你好")
     expect(page.locator("#sheet")).to_contain_text("你 · 好 · 您")
@@ -1499,13 +1501,15 @@ def test_course_v3_checkpoint_exit_ticket_mastery_and_paywall_boundary(page):
     assert page.evaluate("exitTicketMastered()") is True
 
     # The result stays first. The existing map marks part 4 as protected, so
-    # the explicit CTA routes through the shared course limit-promo surface.
+    # the explicit CTA opens the shared inline Pro sheet (NXT-019 package 3).
     page.evaluate("window._pendingLessonEndAd = 0")
     page.locator("#lu-cta").click()
-    limit_promo = page.locator(".caa-ov.limit")
-    expect(limit_promo).to_have_class(re.compile(r"\bon\b"))
-    expect(limit_promo).to_contain_text("Bugungi bepul darslaring tugadi")
-    page.locator(".caa-ls-close").click()
+    limit_sheet = page.locator("#hsk-inline-pro")
+    expect(limit_sheet).to_be_visible()
+    expect(limit_sheet).to_contain_text("Limit tugadi")
+    expect(page.locator(".caa-ov.limit")).to_have_count(0)
+    limit_sheet.locator(".hip-close").click()
+    expect(limit_sheet).to_be_hidden()
 
     # The client sequence map advances part 4 as current; the separate signed
     # start decision can mark it protected when the free allowance is denied.
@@ -1520,9 +1524,8 @@ def test_course_v3_checkpoint_exit_ticket_mastery_and_paywall_boundary(page):
           openLessonSheet(3);
         }"""
     )
-    expect(page.locator(".caa-ov.limit")).to_have_class(re.compile(r"\bon\b"))
-    expect(page.locator(".caa-ov.limit")).to_contain_text("Bugungi bepul darslaring tugadi")
-    expect(page.locator(".caa-ls-pay")).to_contain_text("HSK AI Pro")
+    expect(page.locator("#hsk-inline-pro")).to_be_visible()
+    expect(page.locator("#hsk-inline-pro")).to_contain_text("Limit tugadi")
 
 
 def test_course_v3_sales_bridge_preserves_server_denied_next_lesson(page):
@@ -1612,13 +1615,13 @@ def test_course_v3_sales_bridge_preserves_server_denied_next_lesson(page):
     # The existing backend strips preview_half and denies the next part
     # after the free allowance. A marketing bridge must not grant access.
     bridge.locator(".sales-secondary").click()
-    paywall = page.locator(".caa-ov.limit")
-    expect(paywall).to_have_class(re.compile(r"\bon\b"))
-    expect(paywall).to_contain_text("Bugungi bepul darslaring tugadi")
-    expect(paywall.locator(".caa-ls-pay")).to_contain_text("HSK AI Pro")
+    # NXT-019 (package 3): the denied next part opens the shared inline Pro sheet.
+    paywall = page.locator("#hsk-inline-pro")
+    expect(paywall).to_be_visible()
+    expect(paywall).to_contain_text("Limit tugadi")
     expect(page.locator("#flow")).not_to_have_class(re.compile(r"\bon\b"))
     assert not any(entry.get("lesson_id") == 4 for entry in lesson_starts)
-    page.locator(".caa-ls-close").click()
+    paywall.locator(".hip-close").click()
     page.wait_for_timeout(100)
 
     sales_events = [event for event in events if event["event"].startswith("sales_")]
@@ -1683,9 +1686,12 @@ def test_course_v3_sales_treatment_primary_opens_outcome_checkout(page):
     expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
     assert page.evaluate("document.getElementById('paywall').inert") is False
     page.locator("#paywall .sales-offer .scta").click()
-    expect(page).to_have_url(
-        re.compile(r"/subscription\.html\?.*source=v3_hsk1_checkpoint_outcome")
+    # NXT-019 8.2: Telegram opens its own subscription page in the course's
+    # in-page Pro layer, as the PWA does with its checkout.
+    expect(page.locator("#pwa-checkout-layer iframe")).to_have_attribute(
+        "src", re.compile(r"^/subscription\.html\?.*source=v3_hsk1_checkpoint_outcome")
     )
+    assert re.search(r"/course-v3\.html\?", page.url)
 
     cta = next(event for event in events if event.get("event") == "sales_bridge_cta")
     assert cta["action"] == "unlock_path"
@@ -1693,7 +1699,7 @@ def test_course_v3_sales_treatment_primary_opens_outcome_checkout(page):
 
 
 @pytest.mark.parametrize("language", ["uz", "ru", "tj"])
-def test_paywall_replaces_the_lesson_sheet_and_checkout_remains_clickable(page, language):
+def test_limit_replaces_the_lesson_sheet_and_checkout_remains_reachable(page, language):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/api/**", lambda route: json_response(route, {"ok": True}))
@@ -1701,26 +1707,16 @@ def test_paywall_replaces_the_lesson_sheet_and_checkout_remains_clickable(page, 
     mock_telegram_ready(page)
     mock_learning_audio(page)
     mock_course_map(page, language=language)
+    # NXT-019 (package 3): a limit opens the shared inline Pro sheet (covered
+    # below). If that sheet cannot load, checkout stays reachable through the
+    # subscription page, which is what this test checks.
+    page.route("**/course_v3_data/iphone-pwa-inline-pro.js*", lambda route: route.abort())
     page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
     sheet = page.locator("#sheet")
-    paywall = page.locator(".caa-ov")
     expect(sheet).to_have_class(re.compile(r"\bon\b"))
     page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
-    expect(paywall).to_have_class(re.compile(r"\bon\b"))
     expect(sheet).not_to_have_class(re.compile(r"\bon\b"))
-    expect(paywall).to_have_attribute("aria-modal", "true")
-    expect(paywall.locator(".caa-ls-pay")).to_be_focused()
-    paywall.locator(".caa-ls-close").click()
-    expect(paywall).not_to_have_class(re.compile(r"\bon\b"))
-    assert page.evaluate("document.getElementById('s-course').inert") is False
-    page.locator('#s-course .node[data-lesson-order="1"]').click()
-    expect(sheet).to_have_class(re.compile(r"\bon\b"))
-    page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
-    # NXT-019: v3_locked_lesson opens the shared inline Pro sheet on Telegram
-    # (covered below). If that sheet cannot load, checkout stays reachable
-    # through the subscription page, which is what this test checks.
-    page.route("**/course_v3_data/iphone-pwa-inline-pro.js*", lambda route: route.abort())
-    paywall.locator(".caa-ls-pay").click()
+    expect(page.locator(".caa-ov.limit")).to_have_count(0)
     expect(page).to_have_url(re.compile(r"/subscription\.html\?.*source=v3_locked_lesson"))
     assert parse_qs(urlparse(page.url).query)["lang"] == [language]
     assert not errors
@@ -1743,14 +1739,12 @@ def test_telegram_locked_lesson_checkout_opens_the_shared_inline_pro_sheet(page,
     mock_learning_audio(page)
     mock_course_map(page, language=language)
     page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
-    paywall = page.locator(".caa-ov")
+    # NXT-019 (package 3): the limit opens the sheet at once, like the PWA.
     page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
-    expect(paywall).to_have_class(re.compile(r"\bon\b"))
-    paywall.locator(".caa-ls-pay").click()
 
     sheet = page.locator("#hsk-inline-pro")
     expect(sheet).to_be_visible()
-    expect(paywall).not_to_have_class(re.compile(r"\bon\b"))
+    expect(page.locator(".caa-ov.limit")).to_have_count(0)
     assert re.search(r"/course-v3\.html\?", page.url)
     for _ in range(50):
         if opened:
@@ -4369,12 +4363,14 @@ def test_profile_settings_icon_and_paid_renewal_are_available_from_profile(page)
     expect(page.locator('#s-profile .row-card').filter(has_text="Sozlamalar")).to_have_count(0)
 
     settings.click()
-    expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
-    expect(page.locator("#sheet-body")).to_contain_text("Sozlamalar")
+    # NXT-019: the same full Settings screen as the PWA, not a bottom sheet.
+    expect(page.locator("#s-settings")).to_have_class(re.compile(r"\bon\b"))
+    expect(page.locator("#hsk-pwa-settings-title")).to_have_text("Sozlamalar")
+    expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
 
     page.evaluate(
         """() => {
-          App.closeSheet();
+          NavBack.goBack();
           MAP.user.plan = "pro";
           MAP.user.is_paid = true;
           MAP.user.access_ends_at = "2030-01-01T00:00:00Z";
@@ -5057,6 +5053,9 @@ def test_practice_tab_is_usable_during_unfinished_background_load(page):
     """A slow script or embedded resource may preload, but cannot gate Mashq."""
     mock_price_preview(page)
     mock_telegram_ready(page)
+    # NXT-019: like the PWA, a tab tapped before the course map shows its shell
+    # until the map arrives, so the map answers here.
+    mock_course_map(page)
     pending = []
     def hold_resource(route):
         pending.append(route)
@@ -5165,12 +5164,12 @@ def test_rating_pending_request_survives_render_all_without_duplicate_or_empty_r
     )
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
     page.locator('#nav button[data-s="rating"]').click()
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     page.wait_for_function("() => typeof ratingMeta !== 'undefined' && ratingMeta.loading === true")
     assert len(pending) == 1
 
     page.evaluate("App.setLang('ru')")
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     assert len(pending) == 1, "re-render must deduplicate a pending rating API call"
 
     json_response(pending.pop(), {
@@ -5184,6 +5183,40 @@ def test_rating_pending_request_survives_render_all_without_duplicate_or_empty_r
     assert page.evaluate("ratingMeta.loading") is None or page.evaluate("ratingMeta.loading") is False
 
 
+def test_rating_repeat_open_keeps_the_list_and_refreshes_in_place(page):
+    """NXT-019 (NXT-001 2.16 on Telegram): after progress changes, a repeat
+    open keeps the verified list on screen while one fresh read replaces it."""
+    mock_price_preview(page)
+    mock_telegram_ready(page)
+    mock_course_map(page)
+    pending = []
+    page.route("**/api/miniapp/gamification?*", lambda route: pending.append(route))
+    page.add_init_script(
+        "localStorage.setItem('hsk_v3_onb','1'); localStorage.setItem('hsk_v3_level','hsk1');"
+    )
+    page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
+
+    def board(name):
+        return {"ok": True, "league": "Bronze", "league_size": 1, "weekly_reset_seconds": 3600,
+                "weekly_xp": 35, "xp": 60, "streak": 1,
+                "leaderboard": [{"rank": 1, "name": name, "weekly_xp": 35, "xp": 60, "level": "hsk1", "me": True}]}
+
+    page.locator('#nav button[data-s="rating"]').click()
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
+    json_response(pending.pop(), board("First learner"))
+    expect(page.locator("#s-rating")).to_contain_text("First learner")
+
+    page.locator('#nav button[data-s="course"]').click()
+    page.evaluate("ratingLoaded = false")  # what a finished lesson or refresh does
+    page.locator('#nav button[data-s="rating"]').click()
+    expect(page.locator("#s-rating")).to_contain_text("First learner")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(0)
+    page.wait_for_function("() => ratingPending === true")
+    assert len(pending) == 1
+    json_response(pending.pop(), board("Fresh learner"))
+    expect(page.locator("#s-rating")).to_contain_text("Fresh learner")
+
+
 def test_friends_pending_request_keeps_its_own_loading_boundary(page):
     """A slow referrals API cannot hide its own skeleton on a second render."""
     mock_price_preview(page)
@@ -5195,12 +5228,12 @@ def test_friends_pending_request_keeps_its_own_loading_boundary(page):
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
     page.evaluate("App.show('rating','friends')")
     page.wait_for_function("() => typeof referralMeta !== 'undefined' && referralMeta.loading === true")
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     assert len(pending) == 1
     page.evaluate("App.setLang('ru')")
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     assert len(pending) == 1
     json_response(pending.pop(), {"ok": True, "joined_count": 0, "active_count": 0,
                                    "required": 2, "referrals": []})
     page.wait_for_function("() => typeof referralMeta !== 'undefined' && !referralMeta.loading")
-    expect(page.locator("#s-rating")).not_to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(0)

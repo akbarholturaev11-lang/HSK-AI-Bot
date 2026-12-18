@@ -886,45 +886,8 @@ internal fun HskConfettiRain(key: Any?, modifier: Modifier = Modifier) {
 }
 
 // --------------------------------------------------------------------------
-// Emblem and reveal
+// Reveal
 // --------------------------------------------------------------------------
-
-/** `.lu-emb`: the cinnabar tile with a gold rim that pops in at the top of the scene. */
-@Composable
-internal fun HskCelebrationEmblem(glyph: String, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val motionOff = remember(context) { hskMotionOff(context) }
-    val pop = remember(glyph, motionOff) { Animatable(if (motionOff) 1f else 0f) }
-    LaunchedEffect(glyph) {
-        if (motionOff) pop.snapTo(1f) else {
-            delay(60)
-            pop.animateTo(1f, tween(durationMillis = 500, easing = bezier(.2f, 1.5f, .4f, 1f)))
-        }
-    }
-    val shape = RoundedCornerShape(34.dp)
-    Box(
-        modifier = modifier
-            .size(138.dp)
-            .graphicsLayer {
-                scaleX = pop.value
-                scaleY = pop.value
-            }
-            .clip(shape)
-            .background(PompColors.LightCinnabar)
-            .border(3.dp, PompColors.LightGold, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = glyph,
-            style = PompTextStyles.hanziLarge.copy(
-                fontSize = 58.sp,
-                lineHeight = 64.sp,
-                fontWeight = FontWeight.Medium,
-            ),
-            color = PompColors.LightOnCinnabar,
-        )
-    }
-}
 
 /**
  * `luReveal`: a line of the scene rises 16 dp into place as it fades in.

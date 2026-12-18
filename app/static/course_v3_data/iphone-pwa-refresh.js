@@ -1,4 +1,5 @@
-/* iPhone PWA pull-to-refresh for the Course, Rating and Profile tabs.
+/* Pull-to-refresh for the Course, Rating and Profile tabs on both web hosts
+   (iPhone PWA and, under the swipe guard below, the Telegram Mini App).
    A standalone Home Screen app has no browser reload control. Pulling the
    page down from its top edge refreshes the tab in place (task 2.10, design
    decision 14): one exact distance arms it, an arc around the icon fills
@@ -19,7 +20,7 @@
   function activeTab() {
     var on = document.querySelector(".scr.on");
     var id = on && on.id ? on.id.replace(/^s-/, "") : "";
-    return TABS[id] && (isPwa || id === "course") ? id : "";
+    return TABS[id] ? id : "";
   }
   function blocked() {
     return !!document.querySelector(
@@ -138,9 +139,11 @@
   var telegram = null;
   if (!isPwa && root.INIT_DATA && root.Telegram && root.Telegram.WebApp) {
     telegram = root.Telegram.WebApp;
-    var course = document.getElementById("s-course"), owned = false;
+    var owned = false;
+    // NXT-019: the native swipe is off on every refreshable tab (as in the PWA)
+    // and back on everywhere else, so other screens still swipe to minimize.
     function syncNativeSwipe() {
-      var desired = activeTab() === "course";
+      var desired = !!activeTab();
       try {
         if (desired && !owned && typeof telegram.disableVerticalSwipes === "function" && telegram.isVerticalSwipesEnabled !== false) {
           telegram.disableVerticalSwipes(); owned = true;
@@ -149,7 +152,10 @@
         }
       } catch (_) {}
     }
-    if (course && root.MutationObserver) new MutationObserver(syncNativeSwipe).observe(course, {attributes:true,attributeFilter:["class"]});
+    if (root.MutationObserver) Object.keys(TABS).forEach(function (tab) {
+      var screen = document.getElementById("s-" + tab);
+      if (screen) new MutationObserver(syncNativeSwipe).observe(screen, {attributes:true,attributeFilter:["class"]});
+    });
     root.addEventListener("pageshow", syncNativeSwipe);
     root.addEventListener("pagehide", function () {
       if (owned && typeof telegram.enableVerticalSwipes === "function") { try { telegram.enableVerticalSwipes(); } catch (_) {} owned = false; }

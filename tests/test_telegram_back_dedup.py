@@ -49,7 +49,8 @@ class TelegramBackDedupTests(unittest.TestCase):
     def test_subscription_header_back_goes_to_course_not_wizard(self):
         subscription = (STATIC / "subscription.html").read_text(encoding="utf-8")
         self.assertIn('PARAMS.get("return_to")==="course"', subscription)
-        self.assertIn('if(!RETURN_TO_COURSE||!INIT_DATA)return;', subscription)
+        # Inside the course's Pro layer (NXT-019 8.2) the course owns BackButton.
+        self.assertIn('if(!RETURN_TO_COURSE||!INIT_DATA||TG_CHECKOUT_EMBEDDED)return;', subscription)
         self.assertIn('back.onClick(returnToCourseFromCheckout)', subscription)
         self.assertIn('back.show();', subscription)
         self.assertIn('window.location.replace(courseReturnUrl())', subscription)

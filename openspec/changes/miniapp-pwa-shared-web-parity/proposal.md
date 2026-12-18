@@ -11,6 +11,7 @@ Authorities: AGENTS.md (PWA + Android priority, the 11 platform exception areas)
 - The PWA opens the same server-owned reward chest as the Mini App and Android instead of a local demo "+15 XP" overlay.
 - Ads keep one engine and creative set; Admin switches each platform (Telegram, PWA, Android, Desktop) apart and sees views per platform. Settings saved before the split still serve the PWA.
 - Web: press feedback, tab indicator and verified XP/Streak count-up. Android: tab colour transition, answer press depth, centre tab press scale and verified XP/Streak count-up.
+- Owner extension (2026-12-15): close the remaining PWA-only gaps, including limit windows, the Pro/checkout UI flow and the PWA optimizations, in four packages (design.md, "Remaining gaps"); add the missing PWA placement test; guard future divergence with `tests/test_web_host_parity_guard.py`. Each package is its own PR. Checkout provider auth, return and receipt delivery stay per host, and payment, price and entitlement policy is unchanged.
 
 ## Capabilities
 

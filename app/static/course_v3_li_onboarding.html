@@ -7,11 +7,17 @@
 // Hide the ordinary first-paint skeleton for a recent same-tab provider
 // handoff. This marker never authenticates a person or grants access.
 (function(){try{
-  if(location.pathname.indexOf("/iphone-pwa/")!==0)return;
-  var offer=new URLSearchParams(location.search);
-  if(offer.getAll("offer").length===1&&offer.get("offer")==="trial"){
+  var pwa=location.pathname.indexOf("/iphone-pwa/")===0,offer=new URLSearchParams(location.search);
+  var trialOffer=offer.getAll("offer").length===1&&offer.get("offer")==="trial",telegramOffer=false;
+  // NXT-019 8.2: the Telegram course frames the same trial scenes in its Pro layer.
+  if(!pwa&&trialOffer&&offer.get("embedded")==="1"){
+    try{telegramOffer=parent!==window&&parent.location.origin===location.origin&&
+      /^\/course-v3(?:\.html)?$/.test(parent.location.pathname)&&!!parent.HskPwaTrialOffer}catch(_){}
+  }
+  if(trialOffer&&(pwa||telegramOffer)){
     document.documentElement.classList.add("li-trial-offer","li-trial-pending");
   }
+  if(!pwa)return;
   var v=JSON.parse(sessionStorage.getItem("hsk_li_auth_handoff_v1")||"null");
   if(v&&["google","telegram"].includes(v.provider)&&
      Date.now()>=Number(v.at)&&Date.now()-Number(v.at)<=900000){
@@ -727,6 +733,6 @@ if(T[LANG]&&window.HSKCharacters&&typeof window.HSKCharacters.render==="function
 </script>
 <script src="/course_v3_data/hsk-common-i18n.js"></script>
 <script src="/course_v3_data/li-onboarding-install.js?v=20261114-b32fe2d0770a"></script>
-<script src="/course_v3_data/li-onboarding-runtime.js?v=20261212-ce71f4b9b571" onerror="liCriticalAssetFailed()"></script>
+<script src="/course_v3_data/li-onboarding-runtime.js?v=20261217-01122c089998" onerror="liCriticalAssetFailed()"></script>
 </body>
 </html>

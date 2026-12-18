@@ -161,7 +161,7 @@ def pwa_document():
     # Task 2.9: production's own move of the four character scripts, run here
     # without importing the app.
     move = {"re": re, "logging": logging}
-    names = ("_PWA_CHARACTER", "_TABLER_CDN_CSS", "_PWA_ICONS_CSS")
+    names = ("_PWA_CHARACTER",)
     nodes = [node for node in tree.body
              if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id.startswith(names)
                                                        for t in node.targets))
@@ -169,10 +169,9 @@ def pwa_document():
     exec(compile(ast.Module(body=nodes, type_ignores=[]), "app/api/pwa_auth.py", "exec"), move)
     moved = move["_pwa_character_scripts_after_shell"](source.encode("utf-8")).decode("utf-8")
     assert moved != source, "the character scripts left <head>"
-    # Task 2.14: the app's icon subset instead of the cdnjs stylesheet.
-    cdn, icons = move["_TABLER_CDN_CSS"].decode(), move["_PWA_ICONS_CSS"].decode()
-    assert moved.count(cdn) == 1
-    return moved.replace(cdn, icons)
+    # Task 2.14 / NXT-019: the shared page already loads the app's icon subset.
+    assert "/course_v3_data/hsk-pwa-icons.css?v=" in moved and "tabler-icons.min.css" not in moved
+    return moved
 
 
 def test_course_goal_ring_opens_xp_sheet_without_remounting_profile():
@@ -297,9 +296,10 @@ def test_course_ready_while_rating_referrals_and_profile_stats_load_independentl
             assert page.locator("#s-course .hsk-pwa-boot-shell").count() == 0
             assert not page.locator("#nav").get_attribute("inert")
 
-            # This section-only response fixture omits the optional Pro
-            # bridge. Trial eligibility stays unknown; a completed read must
-            # still never mount hidden Profile content while Course is active.
+            # This section-only response fixture answers no trial status.
+            # Trial eligibility stays unknown; a completed read must still
+            # never mount hidden Profile content while Course is active, and
+            # an unread status never rebuilds Profile.
             assert page.evaluate("trialFetchStatus()") is None
             assert page.evaluate("TRIAL_LOADED") is False
             assert page.locator("#s-profile .profile-display-name").count() == 0

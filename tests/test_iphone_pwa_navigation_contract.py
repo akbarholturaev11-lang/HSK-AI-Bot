@@ -55,9 +55,11 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
     def test_checkout_returns_to_same_origin_course_without_forcing_reload(self):
         # Course keeps its document alive and mounts checkout as a same-origin
         # layer; the embedded checkout asks its parent to close that layer.
-        self.assertIn("App.openPwaCheckout(query);return}", COURSE)
-        self.assertIn('frame.src="/iphone-pwa/checkout?"+query.toString()', COURSE)
-        self.assertIn('if(query.get("offer")==="trial")frame.src="/iphone-pwa/onboarding/li?"+query.toString();else ', COURSE)
+        # NXT-019 8.2: both hosts; each frames its own canonical pages.
+        self.assertIn('query.set("mode","subscription");App.openPwaCheckout(query);', COURSE)
+        self.assertIn('trial:"/iphone-pwa/onboarding/li",pay:"/iphone-pwa/checkout"', COURSE)
+        self.assertIn('trial:"/course_v3_li_onboarding.html",pay:"/subscription.html"', COURSE)
+        self.assertIn('frame.src=CHECKOUT_LAYER_HOST[trial?"trial":"pay"]+"?"+query.toString();', COURSE)
         action = CHECKOUT.split("function returnToCourseFromCheckout()", 1)[1].split(
             "function initTelegramCourseReturn()", 1
         )[0]
@@ -65,7 +67,7 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         # A direct (non-embedded) checkout keeps the deterministic fallback.
         self.assertNotIn('window.history.back()', action)
         self.assertIn('window.location.replace(courseReturnUrl())', action)
-        self.assertIn('PWA_CHECKOUT_EMBEDDED', action)
+        self.assertIn('PWA_CHECKOUT_EMBEDDED||TG_CHECKOUT_EMBEDDED', action)
 
     def test_checkout_does_not_block_on_external_telegram_sdk(self):
         self.assertIn('/assets/telegram-web-app.js?v=20261019-1', CHECKOUT)
@@ -134,7 +136,9 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
 
     def test_pwa_does_not_render_hidden_profile_carousel_on_map_refresh(self):
         render = COURSE.split("function renderAll(){", 1)[1].split("navInit();", 1)[0]
-        self.assertIn('if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile()', render)
+        # NXT-019: both web hosts render Profile and Practice only when opened.
+        self.assertIn('if(SCREEN==="profile")renderProfile()', render)
+        self.assertNotIn("PWA_COURSE_HOST", render)
         # The Profile tab still owns and refreshes its complete UI on entry.
         show = COURSE.split('show:function(s,ratingSource){', 1)[1].split('openSheet:function', 1)[0]
         self.assertIn('if(s==="profile"){', show)
@@ -145,7 +149,8 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         open_course = COURSE.split('if(s==="course"){', 1)[1].split(
             'if(s==="course"&&previous!=="course")', 1
         )[0]
-        self.assertIn('if(PWA_COURSE_HOST&&typeof requestAnimationFrame==="function")', open_course)
+        self.assertIn('if(typeof requestAnimationFrame==="function")', open_course)
+        self.assertNotIn("PWA_COURSE_HOST", open_course)
         self.assertIn('if(SCREEN!=="course")return', open_course)
         self.assertIn('drawTrails();scrollToCurrentNode()', open_course)
 

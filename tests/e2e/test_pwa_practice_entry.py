@@ -12,8 +12,8 @@ and the practice pages served the way app/api/pwa_auth.py serves them.
   the Mistakes list loads under row placeholders, not a spinner.
 - One loader at a time: the course entry and the child's loader are never
   on screen together.
-- Lesson entry: the PWA passes 300/300 to the existing component; Telegram
-  keeps the panda at once and its 720 ms minimum.
+- Lesson entry: both web hosts pass 300/300 to the existing component
+  (NXT-019); the component's own default stays at once, 720 ms minimum.
 """
 import ast
 import json
@@ -346,6 +346,7 @@ PARTS = {
         "back": (".pc-top .pwa-practice-back", ".top .ix", (0, 1, 2, 3), 1),
         "title": (".pc-title", "h1", (0, 1, 3), 1),
         "sub": (".pc-text:not(.is-head)", "#t-sub", (0, 1, 2, 3), 1),
+        "place": (".pc-place", "#hub .place", (0, 1, 2, 3), 1),  # NXT-019 7.4
         "head": (".pc-text.is-head", "#ex-head", (0, 1, 2, 3), 1),
         "card": (".pc-card", "#ex-list .ex", (0, 1, 2), 1),
     },
@@ -592,14 +593,90 @@ def test_pwa_lesson_entry_shows_the_panda_at_300_ms_for_at_least_300_ms(entry_pa
     assert r["built"] >= 598, r  # 300 + 300 (Date.now() has 1 ms steps)
 
 
-def test_telegram_lesson_entry_shows_its_overlay_at_once_for_720_ms(entry_page):
+def test_component_default_lesson_entry_shows_its_overlay_at_once_for_720_ms(entry_page):
     r = entry_page.evaluate(ENTRY_JS, [{"lang": "uz", "character": "panda"}, 50])
     assert r["waiting"] is False and r["opacity"] == "1"
     assert r["shown"] is not None and r["shown"] < 100, r
     assert r["built"] >= 718, r
 
 
-def test_the_course_passes_the_rule_to_the_pwa_lesson_entry_only():
+def test_the_course_passes_the_rule_to_the_lesson_entry_on_both_hosts():
     source = (STATIC / "course-v3.html").read_text(encoding="utf-8")
-    assert source.count('beginLessonEntry(PWA_COURSE_HOST?{lang:LANG,character:"panda",showAfterMs:300,'
-                        'minVisibleMs:300}:{lang:LANG,character:"panda"})') == 1
+    assert source.count('beginLessonEntry({lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300})') == 1
+    assert source.count("beginLessonEntry(") == 1  # no host-specific second call
+
+
+# NXT-019 7.4 (reverse gap): the PWA Test centre offers the placement test, as
+# the Mini App does, through the verified-actor free-attempt gate.
+@pytest.mark.parametrize("language", ["uz", "ru", "tj"])
+def test_pwa_placement_test_opens_through_the_pwa_gate(browser, language):
+    fixture = PracticePage(language)
+    gates = []
+    answer = fixture.answer
+
+    def record(path, route):
+        if path == GATE:
+            gates.append((route.request.post_data_json, route.request.headers.get("x-hsk-pwa-csrf")))
+        answer(path, route)
+
+    fixture.answer = record
+    page, _, errors = open_practice(fixture, browser, "test")
+    frame = child(page, "test")
+    wait_revealed(page)
+    frame.wait_for_function(READY["test"])
+    copy = messages(language)
+    place = frame.locator("#hub .place")
+    assert place.is_visible()
+    assert frame.locator("#p-title").inner_text() == copy["testHub.pTitle"]
+    place.locator("button").click()
+    frame.wait_for_selector("#placement.on .opt")
+    assert len(gates) == 1
+    payload, csrf = gates[0]
+    assert payload["feature"] == "placement" and set(payload) == {"feature", "ref"}
+    assert csrf, "the PWA gate is CSRF-protected"
+    assert errors == []
+
+
+def test_pwa_placement_used_attempt_shows_the_limit_not_an_empty_state(browser):
+    fixture = PracticePage("uz")
+    answer = fixture.answer
+
+    def refuse(path, route):
+        if path == GATE:
+            route.fulfill(status=403, json={"ok": False, "error": "free_feature_limit_reached",
+                                            "limit_text": ""})
+        else:
+            answer(path, route)
+
+    fixture.answer = refuse
+    page, _, errors = open_practice(fixture, browser, "test")
+    frame = child(page, "test")
+    wait_revealed(page)
+    frame.wait_for_function(READY["test"])
+    frame.locator("#hub .place button").click()
+    page.wait_for_function("() => { const f = document.querySelector('#pwa-practice-layer iframe');"
+                           " const d = f && f.contentDocument; return !!d && (!!d.querySelector('#empty.on')"
+                           " || !!document.querySelector('#hsk-inline-pro:not([hidden])')"
+                           " || !!d.querySelector('#hsk-inline-pro:not([hidden])')); }")
+    assert frame.locator("#empty.on").count() == 0, "a used attempt is a limit, not a failure"
+    assert frame.locator("#placement.on").count() == 0
+    assert errors == []
+
+
+# NXT-019 (package 3): the real course sends its own limits to the inline Pro
+# sheet from the shared course code (openLimitPro), never to a second paywall.
+@pytest.mark.parametrize("invoke", ["App.openPaywall('lockedLesson')", "App.goPay('v3_recognition_limit')"])
+def test_real_course_limits_open_the_inline_pro_sheet(browser, invoke):
+    fixture = PracticePage("ru")
+    page = fixture.open(browser, 390)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.evaluate(invoke)
+    sheet = page.locator("#hsk-inline-pro")
+    sheet.wait_for(state="visible")
+    assert page.locator(".caa-ov.limit.on").count() == 0
+    assert page.locator("#paywall.on").count() == 0
+    assert page.locator("#pwa-checkout-layer").count() == 0, "a limit is not a checkout navigation"
+    sheet.locator(".hip-close").click()
+    sheet.wait_for(state="hidden")
+    assert errors == []

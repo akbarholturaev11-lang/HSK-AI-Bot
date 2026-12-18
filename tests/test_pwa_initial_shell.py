@@ -153,8 +153,8 @@ class PwaInitialShellTests(unittest.TestCase):
                 self.assertEqual(_pwa_character_scripts_after_shell(changed), changed)
                 self.assertIn("pwa_character_scripts_tag_changed", logs.output[0])
 
-    def test_pwa_pages_draw_icons_from_the_app_subset_and_telegram_keeps_cdnjs(self):
-        # Task 2.14: the course and the five practice pages, PWA response only.
+    def test_both_web_hosts_draw_icons_from_the_app_subset(self):
+        # Task 2.14, NXT-019: the course and the five practice pages, Telegram and PWA.
         cdn = b"https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css"
         subset = re.compile(rb"/course_v3_data/hsk-pwa-icons\.css\?v=\d{8}-([0-9a-f]{12})")
         css = Path("app/static/course_v3_data/hsk-pwa-icons.css").read_bytes()
@@ -163,7 +163,8 @@ class PwaInitialShellTests(unittest.TestCase):
                      "course_v3_pronunciation.html", "course_v3_recognition.html", "course_v3_mistakes.html"):
             with self.subTest(page=name):
                 shared = Path("app/static", name).read_bytes()
-                self.assertEqual(shared.count(cdn), 1, "Telegram keeps the cdnjs stylesheet")
+                self.assertNotIn(cdn, shared, "Telegram draws the same icon subset")
+                self.assertEqual([m.group(1).decode() for m in subset.finditer(shared)], [digest])
                 body = _pwa_inline_html(request(), "app/static/" + name, {}).body
                 self.assertNotIn(cdn, body)
                 self.assertEqual([m.group(1).decode() for m in subset.finditer(body)], [digest])
