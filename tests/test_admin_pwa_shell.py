@@ -70,6 +70,18 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(not_retained=not_retained):
                 self.assertNotIn(not_retained,capture)
 
+    async def test_terminal_message_unknown_count_is_local_to_read_only_detail(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        detail=script.split('async function messageJob(id){',1)[1].split('async function runMessage(',1)[0]
+        self.assertIn("await api('messages/read',{job_id:id})",detail)
+        self.assertEqual(detail.count("await api("),1)
+        self.assertIn("job.status==='complete'||job.status==='closed'",detail)
+        self.assertIn("counts:{...job.counts,attempting:0,uncertain:(job.counts.uncertain||0)+job.counts.attempting}",detail)
+        self.assertIn("managementFields(detail,'message')",detail)
+        self.assertIn('const pending=job.counts.pending>0;',detail)
+        self.assertIn('const stop=job.can_stop?',detail)
+        self.assertEqual(script.count("managementFields(detail,'message')"),1)
+
     async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):
         script=(await self.get('/admin/assets/app.js')).text
         catalog=(await self.get('/admin/assets/catalog.js')).text

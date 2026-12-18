@@ -1854,6 +1854,23 @@ unproved destination operational.
 | 5.6.3 | Existing zero/cap validation, exact proof, blocked/changed/uncertain checks have synthetic coverage. Additional Mac-local preview-only acceptance on draft `cf116122`: Chromium 390/1440 exercises actual missing-language and above-cap 400s and zero-target 409 with existing inline validation. The real 1,000-recipient preview returned after its editor closed and did not replace the new draft, request Passkey, create a job, or attempt delivery. No provider, signature, destination, policy or runtime change. New destination and mixed-language failure states remain open. Generic same-session failures belong to §8.2. |
 | 5.6.4 | The current single direct-message editor uses a locked canonical ID. The draft keeps its existing profile More entry; the held code's relocated entry is not transferred. Per-destination job detail still needs §5.3 claims. |
 
+**D25.4 / §5 local Messages detail only.** During a disposable worker test,
+an interrupted outcome write left a claimed recipient in attempting. Signed
+resume tried only the pending recipient, then left the job complete with the
+old claim still attempting; signed Close instead recorded it as uncertain.
+The existing Messages detail now presents terminal (complete/closed)
+attempting counts under the existing Unknown row, added to recorded uncertain
+counts. Active jobs still show actual attempting. Read current reflects a
+later recorded outcome; attempted never means delivered or read.
+
+The renderer uses a copy for display only. API counts, control availability,
+dedicated Campaigns and legacy counters, workers, timers, polls, sending and
+retry rules are unchanged. The shared Messages detail represents generic
+recipient states even when the job originated elsewhere. D25.4 remains open
+for signed-close availability, durable normalization, and late ACK policy.
+This local visual projection is not a provider, cross-platform or release
+acceptance result.
+
 #### 16.8.11 §6 and §7 — current independent evidence and limits
 
 - §6.1: the read-only vocabulary projection of Mac `951e65aa3` resolves explicit PWA, Android and Telegram

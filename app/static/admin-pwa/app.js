@@ -1585,7 +1585,13 @@ async function messageJob(id){
     const pending=job.counts.pending>0;
     const run=pending&&job.status==='ready'&&job.session_current&&job.can_run!==false?`<button class="btn primary" data-message-run="${esc(id)}">${esc(t('messageNextBatch'))}</button>`:pending&&job.can_control&&(!job.session_current||job.stale)?`<button class="btn primary" data-message-control="resume" data-job-id="${esc(id)}">${esc(t('messageResume'))}</button>`:'';
     const stop=job.can_stop?actionMenu('messageControlMenu',`<button role="menuitem" data-message-stop="${esc(id)}">${esc(t('messageStop'))}</button>`):'';
-    drawer('messages',`<p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(job,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}${stop}`,refresh+run);
+    // A terminal job can strand a claim without a recorded outcome.
+    // Present it as unknown in this detail view, not as fresh work or delivery.
+    const terminal=job.status==='complete'||job.status==='closed';
+    const detail=terminal&&job.counts.attempting>0
+      ?{...job,counts:{...job.counts,attempting:0,uncertain:(job.counts.uncertain||0)+job.counts.attempting}}
+      :job;
+    drawer('messages',`<p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(detail,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}${stop}`,refresh+run);
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
 }
 async function runMessage(id){

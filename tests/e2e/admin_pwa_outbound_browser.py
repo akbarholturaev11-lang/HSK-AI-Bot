@@ -1,8 +1,10 @@
 """Actual ASGI/passkey outbound commands; synthetic provider, no external IO."""
 import argparse
 import asyncio
+from datetime import datetime,timedelta,timezone
 import json
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi import FastAPI
 from httpx import ASGITransport,AsyncClient
@@ -31,7 +33,7 @@ ROOT=Path(__file__).resolve().parents[2]
 from tests.e2e.admin_pwa_step_up_gate import install_step_up_gate, wait_step_up, finish_step_up
 
 
-async def browser_checks(output, *, bounds_only=False):
+async def browser_checks(output, *, bounds_only=False, detail_only=False):
     output.mkdir(parents=True,exist_ok=True)
     fixture=PaymentFixtures();fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as connection:await connection.run_sync(Base.metadata.create_all)
@@ -239,9 +241,127 @@ async def browser_checks(output, *, bounds_only=False):
                     assert not await page.evaluate('cspFailures')
                     print('Outbound preview only: 390/1440 missing-language/zero/1,001 guards; actual 1,000-row late response discarded after close; zero proofs/jobs/recipients/audits/emissions.',flush=True)
 
+                async def verify_terminal_detail_counts():
+                    # Seed only durable read snapshots in the disposable fixture.
+                    # The browser must use the authenticated ASGI read, not a
+                    # fabricated response, when first opened and refreshed.
+                    cases={
+                        'complete-390':('complete',['attempting','attempted','uncertain','skipped'],False),
+                        'complete-1440':('complete',['attempting','attempted','uncertain','skipped'],False),
+                        'closed':('closed',['attempting','skipped'],True),
+                        'active':('running',['attempting','uncertain','pending'],False),
+                        'zero':('complete',['attempted'],False),
+                    }
+                    now=datetime.now(timezone.utc)
+                    ids={label:str(uuid4()) for label in cases}
+                    async with fixture.sessions() as db:
+                        for label,(status,states,campaign) in cases.items():
+                            job_id=ids[label]
+                            db.add(AdminPwaCommandAudit(id=job_id,step_up_id=str(uuid4()),actor_user_id=101,
+                                action='marketing.update' if campaign else 'broadcast.send',
+                                target='qa-campaign' if campaign else 'broadcast',payload_hash='a'*64,result_json='{}'))
+                            await db.flush()
+                            body={'texts':{lang:'Synthetic message '+lang for lang in ('uz','ru','tj')},'filters':{}}
+                            if campaign:body['campaign']={'kind':'ad','campaign_id':1,'job_id':job_id}
+                            db.add(AdminPwaOutboundJob(id=job_id,actor_user_id=101,session_id=fixture.session_id,
+                                kind='broadcast',status=status,body_json=json.dumps(body),audience_hash='b'*64,
+                                audience_count=len(states),created_at=now,expires_at=now+timedelta(hours=1),
+                                started_at=now))
+                            await db.flush()
+                            db.add_all(AdminPwaOutboundRecipient(job_id=job_id,user_id=i+2,language='ru',
+                                snapshot_hash='c'*64,status=state,attempted_at=None if state=='pending' else now,
+                                finished_at=now if state in ('attempted','uncertain','skipped') else None)
+                                for i,state in enumerate(states))
+                        await db.commit()
+
+                    summary=page.locator('#drawerContent .review-summary')
+                    read_path='/api/admin/v1/messages/read'
+                    keys={'pending':'Кутилаётган','attempting':'Натижаси кутилаётган уриниш',
+                          'attempted':'Юборишга уриниш тугаган','uncertain':'Натижаси номаълум',
+                          'skipped':'Ўтказиб юборилган'}
+                    async def count(key,value):
+                        field=summary.get_by_text(keys[key],exact=True).locator('xpath=following-sibling::dd[1]')
+                        await expect(field).to_have_text(str(value))
+
+                    async def read_job(job_id, *, refresh=False):
+                        if not refresh:await marketing()
+                        before=sum(path==read_path and body=={'job_id':job_id} for path,body in calls)
+                        scope='#drawerFoot' if refresh else '#drawerContent'
+                        button=page.locator(f'{scope} [data-message-job="{job_id}"]')
+                        async with page.expect_response(lambda r:r.url==ORIGIN+read_path
+                                and r.request.post_data_json=={'job_id':job_id}) as pending:
+                            await button.click()
+                        reply=await pending.value
+                        payload=await reply.json()
+                        assert reply.ok and reply.headers['cache-control']=='no-store'
+                        assert payload['job']['job_id']==job_id
+                        await expect(summary).to_be_visible()
+                        assert sum(path==read_path and body=={'job_id':job_id} for path,body in calls)==before+1
+                        assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                        return payload['job']
+
+                    async def bounded_display(attempting,unknown,attempted,skipped,*,pending=0):
+                        for key,n in (('pending',pending),('attempting',attempting),('attempted',attempted),
+                                      ('uncertain',unknown),('skipped',skipped)):
+                            await count(key,n)
+                        await expect(summary).not_to_contain_text('Етказилди')
+
+                    for width in (390,1440):
+                        job_id=ids[f'complete-{width}']
+                        await page.set_viewport_size({'width':1440,'height':1000})
+                        job=await read_job(job_id)
+                        await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                        assert job['status']=='complete' and job['counts']=={
+                            'attempting':1,'attempted':1,'uncertain':1,'skipped':1,'removed':0}
+                        await bounded_display(0,2,1,1)
+                        await expect(page.locator('[data-message-stop],[data-message-run],[data-message-control]')).to_have_count(0)
+                        await page.screenshot(path=str(output/f'messages-terminal-unknown-{width}.png'))
+                        # An updated durable status stands for an existing late
+                        # write. It must not be read until explicit Read current.
+                        async with fixture.sessions() as db:
+                            row=await db.get(AdminPwaOutboundRecipient,(job_id,2))
+                            row.status='attempted';row.finished_at=datetime.now(timezone.utc)
+                            await db.commit()
+                        await bounded_display(0,2,1,1)
+                        job=await read_job(job_id,refresh=True)
+                        assert job['counts']=={'attempted':2,'uncertain':1,'skipped':1,'removed':0}
+                        await bounded_display(0,1,2,1)
+                        await page.locator('.drawer-close').click()
+
+                        for label,shown in (('closed',(0,1,0,1)),('active',(1,1,0,0)),('zero',(0,0,1,0))):
+                            await page.set_viewport_size({'width':1440,'height':1000})
+                            job=await read_job(ids[label])
+                            await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                            assert job['status']==cases[label][0]
+                            if label=='closed':
+                                assert job['counts']=={'attempting':1,'skipped':1,'removed':0}
+                                assert 'campaign' not in job
+                            if label=='active':
+                                assert job['counts']=={'attempting':1,'uncertain':1,'pending':1,'removed':0}
+                                await expect(page.locator('[data-message-stop]')).to_have_count(1)
+                            if label=='zero':assert job['counts']=={'attempted':1,'removed':0}
+                            await bounded_display(*shown,pending=1 if label=='active' else 0)
+                            await page.locator('.drawer-close').click()
+
+                    assert not sent
+                    assert not any(path.endswith(('/step-up/options','/step-up/verify','/messages/save',
+                                                  '/messages/run','/messages/stop','/messages/control')) for path,_ in calls)
+                    async with fixture.sessions() as db:
+                        assert await db.scalar(select(func.count()).select_from(AdminPwaStepUp))==0
+                        assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))==len(cases)
+                        assert await db.scalar(select(func.count()).select_from(AdminPwaOutboundJob))==len(cases)
+                        assert await db.scalar(select(func.count()).select_from(AdminPwaOutboundRecipient))==sum(
+                            len(states) for _,states,_ in cases.values())
+                    assert not errors,errors
+                    assert not await page.evaluate('cspFailures')
+                    print('Message detail: 390/1440 complete/closed/active/zero, late Read current and unchanged raw counts; zero proof, control or provider requests.',flush=True)
+
                 await page.goto(ORIGIN+'/admin/');await page.wait_for_load_state('networkidle');await login()
                 if bounds_only:
                     await verify_preview_bounds()
+                    return
+                if detail_only:
+                    await verify_terminal_detail_counts()
                     return
                 for language in ('uz',):
                     await page.locator('.nav [data-route=users]').click()
@@ -369,6 +489,8 @@ async def browser_checks(output, *, bounds_only=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--bounds-only',action='store_true',help='Test actual pre-Passkey message guard states without any outgoing job')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--bounds-only',action='store_true',help='Test actual pre-Passkey message guard states without any outgoing job')
+    mode.add_argument('--detail-only',action='store_true',help='Check outcome presentation and Read current without any dispatch')
     args=parser.parse_args()
-    asyncio.run(browser_checks(args.output,bounds_only=args.bounds_only))
+    asyncio.run(browser_checks(args.output,bounds_only=args.bounds_only,detail_only=args.detail_only))
