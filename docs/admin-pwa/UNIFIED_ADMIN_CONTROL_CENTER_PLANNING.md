@@ -1890,6 +1890,12 @@ acceptance result.
   Desktop reporting is separate. Empty and unsupported leaves never imply
   new targets; existing saved/default settings are unchanged. Exact tests
   cover all subsets, order/parents, empty, Desktop and ambiguous platform.
+  In the existing signed C11 placement editor, Desktop membership is a
+  read-only historical indicator, not a selected target. Saving an edited
+  placement requires Mini App, PWA or Android, except a standalone ON → OFF
+  change that leaves every other field and client unchanged. This preserves
+  the placement-wide stop even on a legacy Desktop-only row. No legacy
+  normalization, ad serving/view, provider or per-creative rules change.
 - §§6.2.1–6.2.2: PWA POST already checks `next_ad` against the authenticated
   PWA account; Mini App and Android pass fixed server-owned clients to
   `record_view` without the same in-method scope check. Persisting a view

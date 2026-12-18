@@ -31,7 +31,7 @@ from app.db.models.bot_setting import BotSetting
 from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.services.ad_placement_service import (
-    AD_CLIENTS, AD_PLACEMENTS, AD_PLACEMENTS_KEY, CLIENT_DESKTOP, MAX_DAILY_CAP, MAX_SKIP_SECONDS,
+    AD_CLIENTS, AD_PLACEMENTS, AD_PLACEMENTS_KEY, AD_SCOPE_CLIENTS, CLIENT_DESKTOP, MAX_DAILY_CAP, MAX_SKIP_SECONDS,
     AdPlacementService, settings_from_payload,
 )
 from app.services.ai_provider import (
@@ -269,7 +269,14 @@ def _validate_placement_change(change, current):
         raise CommandError("admin_pwa_invalid_payload", 400)
     placement = changing[0]
     previous, candidate = current_rules[placement], proposed[placement]
-    if {**previous, "clients": set(previous["clients"])} == {**candidate, "clients": set(candidate["clients"])}:
+    previous_policy = {**previous, "clients": set(previous["clients"])}
+    candidate_policy = {**candidate, "clients": set(candidate["clients"])}
+    if previous_policy == candidate_policy:
+        raise CommandError("admin_pwa_invalid_payload", 400)
+    # Old Desktop membership is storage compatibility, not an active target.
+    # A global stop must remain possible even on a historical Desktop-only row.
+    global_off = previous["enabled"] and candidate_policy == {**previous_policy, "enabled": False}
+    if not global_off and not candidate_policy["clients"].intersection(AD_SCOPE_CLIENTS.values()):
         raise CommandError("admin_pwa_invalid_payload", 400)
 
 

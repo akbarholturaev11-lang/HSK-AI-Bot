@@ -1386,7 +1386,7 @@ function updateEditorSaveEnabled(){
   const priceQrPending=managementDraft?.type==='price'&&['alipay','wechat'].includes($('priceMethod')?.value)&&
     editorValue()!=='{"amount":"unchanged"}'&&!priceQrIsReady();
   const placementInvalid=managementDraft?.kind==='ad_placements'&&!adPlacementRule(managementDraft);
-  if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=adPlacementScope().length>0;
+  if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=!placementInvalid||adPlacementScope().length>0;
   const ratesInvalid=managementDraft?.type==='partner_settings'&&!partnerRatesInput(true);
   const fxInvalid=managementDraft?.type==='fx'&&!fxDraft(true);
   const ledgerInvalid=managementDraft?.type==='portfolio_adjustment'&&!ledgerAdjustment(true);
@@ -2579,14 +2579,20 @@ const adPlacementClients={miniapp:'adPlacementMiniApp',pwa:'adPlacementPwa',andr
 const adPlacementAudiences={free_only:'adPlacementFreeOnly',everyone:'adPlacementEveryone'};
 
 function adPlacementScope(){
-  return [...document.querySelectorAll('#managementForm [data-ad-placement-client]:checked')].map(el=>el.dataset.adPlacementClient);
+  // The editor temporarily disables inputs while preparing; only exclude the
+  // Desktop display row, not all disabled inputs.
+  return [...document.querySelectorAll('#managementForm [data-ad-placement-client]:checked')]
+    .map(el=>el.dataset.adPlacementClient).filter(client=>client!=='desktop');
 }
 function adPlacementRule(draft){
   const scope=adPlacementScope(),before=draft.data.settings.ad_placements.placements[draft.adPlacement];
   const daily=$('adPlacementDailyCap'),skip=$('adPlacementSkipAfter'),audience=$('adPlacementAudience')?.value;
-  if(!scope.length||!daily?.validity.valid||!skip?.validity.valid||!Object.hasOwn(adPlacementAudiences,audience))return null;
-  const clients=[...before.clients.filter(client=>scope.includes(client)),...scope.filter(client=>!before.clients.includes(client))];
-  return {enabled:$('adPlacementEnabled').checked,audience,daily_cap:Number(daily.value),skip_after_seconds:Number(skip.value),clients};
+  if(!daily?.validity.valid||!skip?.validity.valid||!Object.hasOwn(adPlacementAudiences,audience))return null;
+  const clients=[...before.clients.filter(client=>client==='desktop'||scope.includes(client)),...scope.filter(client=>!before.clients.includes(client))];
+  const rule={enabled:$('adPlacementEnabled').checked,audience,daily_cap:Number(daily.value),skip_after_seconds:Number(skip.value),clients};
+  const globalOff=before.enabled&&!rule.enabled&&clients.length===before.clients.length&&
+    rule.audience===before.audience&&rule.daily_cap===before.daily_cap&&rule.skip_after_seconds===before.skip_after_seconds;
+  return scope.length||globalOff?rule:null;
 }
 function adPlacementViews(stats){
   if(stats?.days!==7||!stats.placements)return '';

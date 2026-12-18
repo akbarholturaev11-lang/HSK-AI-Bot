@@ -986,6 +986,22 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                         if placement=="lesson_end":
                             await expect(desktop).to_be_checked()
                             cap=page.locator("#adPlacementDailyCap")
+                            writes=lambda:sum(path.endswith(("/settings/prepare","/step-up/options","/settings/save"))
+                                              for path,_ in calls)
+                            before=writes()
+                            for key in ("miniapp","pwa","android"):
+                                await page.locator(f'[data-ad-placement-client="{key}"]').uncheck()
+                            await expect(desktop).to_be_checked()
+                            await cap.fill("7")
+                            await expect(page.locator("#adPlacementScopeValidation")).to_be_visible()
+                            await expect(save).to_be_disabled()
+                            await toggle.uncheck()
+                            await expect(save).to_be_disabled()
+                            assert writes()==before
+                            await toggle.check()
+                            for key in ("miniapp","pwa","android"):
+                                await page.locator(f'[data-ad-placement-client="{key}"]').check()
+                            await expect(page.locator("#adPlacementScopeValidation")).to_be_hidden()
                             await cap.fill("2")
                             await expect(save).to_be_enabled()
                             await cap.fill("1")
@@ -1018,8 +1034,34 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert await audit_count()==initial_audits+2
                     assert not errors,errors
                     assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
-                    print("Ad placements: one drawer + virtual Passkey at 390/1280, known/unknown view counts, Desktop locked, invalid empty scope blocked.",flush=True)
+                    print("Ad placements: one drawer + virtual Passkey at 390/1280, known/unknown view counts, Desktop-only and empty scope blocked.",flush=True)
                     if placement_only:
+                        # A historical Desktop-only placement can still be explicitly stopped;
+                        # its membership, shared rule fields and other placement stay untouched.
+                        config["placements"]["lesson_end"]["clients"]=["desktop"]
+                        async with fixture.sessions() as db:
+                            await AdPlacementService(db).save_settings(config)
+                            await db.commit()
+                        await navigate("marketing",390)
+                        await page.locator('.management-list [data-ad-placement="lesson_end"]').click()
+                        await expect(page.locator('[data-ad-placement-client="desktop"]')).to_be_checked()
+                        await expect(page.locator("#adPlacementScopeValidation")).to_be_visible()
+                        await page.locator("#adPlacementEnabled").uncheck()
+                        await expect(page.locator("#adPlacementScopeValidation")).to_be_hidden()
+                        await expect(save).to_be_enabled()
+                        await cap.fill("7")
+                        await expect(save).to_be_disabled()
+                        await cap.fill("2")
+                        await expect(save).to_be_enabled()
+                        await prepare_and_save("uz","ad-placement-explicit-off-390.png")
+                        await expect(page.locator("#overlay")).to_have_count(0)
+                        async with fixture.sessions() as db:
+                            stopped=(await AdPlacementService(db).get_settings()).public_payload()["placements"]
+                        config["placements"]["lesson_end"]["enabled"]=False
+                        assert stopped==config["placements"]
+                        assert await audit_count()==initial_audits+3
+                        assert len([path for path,_ in calls if path.endswith("step-up/options")])==initial_options+3
+                        print("Historical Desktop-only global OFF: one exact signed flag change, no membership or rule edits.",flush=True)
                         return
                     await page.set_viewport_size({"width":1440,"height":1000})
 

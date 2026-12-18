@@ -166,6 +166,76 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
             self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
 
+    async def test_desktop_alone_cannot_authorize_a_signed_placement_change(self):
+        baseline = default_settings().public_payload()["placements"]
+        active = deepcopy(baseline)
+        active["lesson_end"]["daily_cap"] = 2
+        command = await self.prepare({"kind": "ad_placements", "version": 2, "placements": active})
+
+        cases = ({"clients": ["desktop"], "daily_cap": 7}, {"clients": ["desktop"], "enabled": False})
+        for sign_count, fields in enumerate(cases, start=1):
+            with self.subTest(fields=fields):
+                proposed = deepcopy(baseline)
+                proposed["lesson_end"].update(fields)
+                change = {"kind": "ad_placements", "version": 2, "placements": proposed}
+                self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+                # A correctly bound older proof still cannot authorize this payload.
+                invalid_command = api.SettingsCommand(change=api.AdPlacementsSetting.model_validate(change),
+                                                       expected_hash=command.expected_hash)
+                step_id = await self.proof(invalid_command, signed=True, sign_count=sign_count)
+                response = await self.post("save", {**invalid_command.model_dump(), "step_up_id": step_id})
+                self.assertEqual(response.status_code, 400)
+                async with self.sessions() as db:
+                    self.assertIsNone(await db.get(BotSetting, AD_PLACEMENTS_KEY))
+                    self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
+                    self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
+
+        step_id = await self.proof(command, signed=True, sign_count=3)
+        proposed["lesson_end"]["clients"] = []
+        empty = {"kind": "ad_placements", "version": 2, "placements": proposed}
+        self.assertEqual((await self.post("prepare", {"change": empty})).status_code, 400)
+        self.assertEqual((await self.post("save", {
+            "change": empty, "expected_hash": command.expected_hash, "step_up_id": step_id,
+        })).status_code, 400)
+        async with self.sessions() as db:
+            self.assertIsNone(await db.get(BotSetting, AD_PLACEMENTS_KEY))
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
+            self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
+
+    async def test_historical_desktop_membership_survives_global_off_and_active_save(self):
+        baseline = default_settings().public_payload()
+        for rule in baseline["placements"].values():
+            rule["clients"] = ["desktop"]
+        async with self.sessions() as db:
+            await AdPlacementService(db).save_settings(baseline)
+            await db.commit()
+
+        proposed = deepcopy(baseline["placements"])
+        proposed["lesson_end"]["daily_cap"] = 7
+        change = {"kind": "ad_placements", "version": 2, "placements": proposed}
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        proposed["lesson_end"]["enabled"] = False
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        proposed["lesson_end"]["daily_cap"] = baseline["placements"]["lesson_end"]["daily_cap"]
+        command = await self.prepare(change)
+        step = await self.proof(command, signed=True)
+        saved = await self.post("save", {**command.model_dump(), "step_up_id": step})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["setting"]["placements"], proposed)
+
+        proposed["lesson_end"]["enabled"] = True
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        proposed["lesson_end"]["clients"].append("pwa")
+        proposed["lesson_end"]["daily_cap"] = 2
+        command = await self.prepare(change)
+        step = await self.proof(command, signed=True, sign_count=2)
+        saved = await self.post("save", {**command.model_dump(), "step_up_id": step})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["setting"]["placements"], proposed)
+        self.assertEqual(proposed["screen_center"], baseline["placements"]["screen_center"])
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 2)
+
     async def test_after_legacy_ad_placement_save_the_same_signed_command_is_stale(self):
         baseline = default_settings().public_payload()["placements"]
         proposed = deepcopy(baseline)
@@ -267,7 +337,7 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
                 request=api.PrepareSettings.model_validate({"change": change}), settings_obj=self.settings)
         return api.SettingsCommand.model_validate(result["operation"]["payload"])
 
-    async def proof(self, command, *, signed=False):
+    async def proof(self, command, *, signed=False, sign_count=1):
         if signed:
             async with self.sessions() as db:
                 started = await begin_step_up(db, session_cookie=fixtures.COOKIE,
@@ -278,7 +348,7 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             async with self.sessions() as db:
                 self.assertTrue(await verify_step_up(db, session_cookie=fixtures.COOKIE,
                     step_up_id=started.step_up_id, settings_obj=self.settings,
-                    credential=make_assertion(self.key, challenge=challenge)))
+                    credential=make_assertion(self.key, challenge=challenge, sign_count=sign_count)))
             return started.step_up_id
         now, step_id = datetime.now(timezone.utc), str(uuid4())
         operation = command.operation()
