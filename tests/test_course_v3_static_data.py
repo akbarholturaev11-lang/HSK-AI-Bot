@@ -486,9 +486,11 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertEqual(
             code.count("NavBack.goBack()"), 4,
             "goBack faqat 4 kirish nuqtasidan: BackButton, popstate, swipe va "
-            "iPhone PWA Sozlamalar sarlavhasidagi orqaga tugmasi",
+            "web Sozlamalar sarlavhasidagi orqaga tugmasi",
         )
-        self.assertIn('class="pwa-settings-head"><button type="button" class="hsk-pwa-close" '
+        # NXT-019: Settings is a screen on both hosts; Telegram hides this
+        # duplicate once its own BackButton owns Back.
+        self.assertIn('class="pwa-settings-head"><button type="button" class="hsk-pwa-close hsk-native-back-duplicate" '
                       'onclick="NavBack.goBack()"', code)
 
         # Access/monetizatsiya gate'lari hech qachon swipe bilan yopilmasin.
@@ -534,11 +536,11 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertIn('onclick="closeUserProfile()"', html)
 
     def test_pwa_navigation_keeps_screen_history_and_enables_dictionary_back_controls(self):
-        """PWA-only gestures return to the previous view; Telegram remains unchanged."""
+        """Back returns to the previous screen on both hosts (NXT-019); gestures keep their host rules."""
         course = Path("app/static/course-v3.html").read_text(encoding="utf-8")
         dictionary = Path("app/static/hsk-lugat.html").read_text(encoding="utf-8")
-        self.assertIn('if(PWA_COURSE_HOST&&previous!==s&&!NAVBACK_SCREEN_CHANGE)', course)
-        self.assertIn('var destination=PWA_COURSE_HOST?(SCREEN_HISTORY.pop()||"course"):"course"', course)
+        self.assertIn('if(previous!==s&&!NAVBACK_SCREEN_CHANGE){', course)
+        self.assertIn('var destination=SCREEN_HISTORY.pop()||"course";', course)
         self.assertIn('if(!PWA_COURSE_HOST&&t.clientX>NavBack.EDGE)return', course)
         self.assertIn('PWA_COURSE_HOST?Math.min(56,Math.max(32,width-t.clientX-8)):NavBack.MIN', course)
         self.assertIn('dx<12||dx<Math.abs(dy)*1.25', course)
@@ -731,9 +733,12 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertNotIn("function lessonAdWhyText(l)", html)
         self.assertNotIn("function startLessonAdGate(", html)
         self.assertNotIn("v3_lesson_ad_offer", html)
-        # Current limit sheets show the server-owned reason and checkout CTA;
-        # trial remains an onboarding/profile action.
-        self.assertIn("CourseAds.showLimitPromo({feature:feature,reason:payWhyText(ctx)", html)
+        # NXT-019 (package 3): every course limit opens the shared inline Pro
+        # sheet on both hosts; the course no longer calls the ads.js window.
+        # Trial remains an onboarding/profile action.
+        self.assertNotIn("CourseAds.showLimitPromo(", html)
+        self.assertIn("function openLimitPro(source,onLeave){", html)
+        self.assertIn("if(openLimitPro(source))return;", html)
         self.assertIn("var cb=opts.onSubscribe||CFG.onSubscribe", limit_body)
         self.assertNotIn("trialStart(", limit_body)
         self.assertNotIn("opts.onTrial", limit_body)

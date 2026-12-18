@@ -41,7 +41,8 @@ class MiniAppRequestLoadTests(unittest.TestCase):
             "var TRIAL_STATE=null,TRIAL_PROMISE=null,TRIAL_LOADED=false",
             COURSE,
         )
-        self.assertIn("if(TRIAL_PROMISE)return TRIAL_PROMISE", COURSE)
+        # One read in flight per verified owner, on both web hosts (NXT-019 8.2).
+        self.assertIn("if(TRIAL_PROMISE&&trialReadOwner===owner)return TRIAL_PROMISE", COURSE)
         self.assertIn(
             "window.HskTrialState={get:trialFetchStatus,eligibility:trialEligibilityValue}",
             COURSE,

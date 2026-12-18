@@ -41,6 +41,11 @@ all three project languages, those are:
 Do not add new visible text in only a subset of a surface's supported languages
 unless the user explicitly approves it.
 
+The Telegram Mini App and the learner PWA are one web product (`AGENTS.md`,
+"Web parity by default"): a learner feature, limit/Pro/checkout flow or
+optimization ships on both hosts in the same task. Only the listed platform
+exceptions differ, and `tests/test_web_host_parity_guard.py` enforces it.
+
 Before changing Mini App UI, apply the risk-based audit in `AGENTS.md`.
 For navigation, lesson flow, paywall, authentication, or a substantial UX redesign,
 report impact, proposed patch, files and risk. For a small visual/copy-only fix

@@ -7,8 +7,8 @@
   <script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script>
   <meta name="theme-color" content="#FDF9F0">
   <script>
-  /* Load existing Chinese-audio cache client only in the PWA presentation. */
-  if (location.pathname === "/iphone-pwa/phrases") {
+  /* Chinese-audio cache client: the same on the Telegram Mini App and the PWA (NXT-019). */
+  (function () {
     ["/audio/words/index.js?v=20261014-offline-1",
      "/audio/words/client.js?v=20261014-persist-1"].forEach(function (src) {
       var el = document.createElement("script");
@@ -16,7 +16,7 @@
       el.async = false;
       document.head.appendChild(el);
     });
-  }
+  })();
 </script>
   <title>Tayyor gaplar · HSK AI</title>
   <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261005-section-title">
@@ -87,38 +87,38 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
 /* Recovered from pro45 5cdb0cbc; only this screen's prepared rules are included. */
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(button,input):focus-visible {
+html[data-hsk-design-screen="phrases"] :is(button,input):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(.phrase-toggle,.phrase-play,.save,.copy,.chip):active {
+html[data-hsk-design-screen="phrases"] :is(.phrase-toggle,.phrase-play,.save,.copy,.chip):active {
   background: var(--accent-soft);
 }
 /* Ready phrases: retain search, save, audio and real PWA route. */
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .page {
+html[data-hsk-design-screen="phrases"] .page {
   width: min(100%, 480px);
   padding-inline: 16px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase {
+html[data-hsk-design-screen="phrases"] .phrase {
   background: var(--hsk-card-surface);
   border-color: var(--hsk-divider);
   border-radius: var(--hsk-radius-medium, 12px);
   padding: 14px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .hanzi {
+html[data-hsk-design-screen="phrases"] .hanzi {
   font-size: 26px;
   line-height: 1.38;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .pinyin,
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .translation {
+html[data-hsk-design-screen="phrases"] .pinyin,
+html[data-hsk-design-screen="phrases"] .translation {
   line-height: 1.48;
   overflow-wrap: anywhere;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(.back,.save,.copy,.chip) {
+html[data-hsk-design-screen="phrases"] :is(.back,.save,.copy,.chip) {
   min-width: 44px;
   min-height: 44px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .count {
+html[data-hsk-design-screen="phrases"] .count {
   font-size: 12px;
   line-height: 1.45;
   letter-spacing: 0;
@@ -126,11 +126,11 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .count {
 }
 
 /* UIUX-004: actual phrase browse interaction; one disclosure, two micro-actions. */
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-top {
+html[data-hsk-design-screen="phrases"] .phrase-top {
   align-items: center;
   gap: 8px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-toggle {
+html[data-hsk-design-screen="phrases"] .phrase-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -145,13 +145,13 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-toggle {
   padding: 0;
   cursor: pointer;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-toggle .hanzi {
+html[data-hsk-design-screen="phrases"] .phrase-toggle .hanzi {
   display: block;
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-chevron {
+html[data-hsk-design-screen="phrases"] .phrase-chevron {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -159,36 +159,36 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-chevron {
   height: 20px;
   color: var(--hsk-ink-secondary);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-chevron svg {
+html[data-hsk-design-screen="phrases"] .phrase-chevron svg {
   width: 18px;
   height: 18px;
   transition: transform .18s ease;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-toggle[aria-expanded="true"] .phrase-chevron svg {
+html[data-hsk-design-screen="phrases"] .phrase-toggle[aria-expanded="true"] .phrase-chevron svg {
   transform: rotate(180deg);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .search-icon {
+html[data-hsk-design-screen="phrases"] .search-icon {
   display: grid;
   place-items: center;
   width: 18px;
   height: 18px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .search-icon svg,
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-details .copy) svg {
+html[data-hsk-design-screen="phrases"] .search-icon svg,
+html[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-details .copy) svg {
   width: 100%;
   height: 100%;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-details .copy) svg {
+html[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-details .copy) svg {
   width: 22px;
   height: 22px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-actions {
+html[data-hsk-design-screen="phrases"] .phrase-actions {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 2px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-actions .save) {
+html[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-actions .save) {
   display: grid;
   place-items: center;
   min-width: 44px;
@@ -203,39 +203,39 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] :is(.phrase-play,.phrase-
   font-size: 21px;
   color: var(--hsk-ink-secondary);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-play[aria-pressed="true"] {
+html[data-hsk-design-screen="phrases"] .phrase-play[aria-pressed="true"] {
   color: var(--hsk-cinnabar-ink);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-actions .save[aria-pressed="true"] {
+html[data-hsk-design-screen="phrases"] .phrase-actions .save[aria-pressed="true"] {
   color: var(--hsk-gold-ink);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-play[aria-busy="true"] {
+html[data-hsk-design-screen="phrases"] .phrase-play[aria-busy="true"] {
   opacity: .72;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details {
+html[data-hsk-design-screen="phrases"] .phrase-details {
   padding-top: 8px;
   border-top: 1px solid var(--hsk-divider);
   margin-top: 10px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details[hidden] {
+html[data-hsk-design-screen="phrases"] .phrase-details[hidden] {
   display: none !important;
 }
 /* The revealed pronunciation and meaning are teaching content, not tiny metadata. */
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details .pinyin {
+html[data-hsk-design-screen="phrases"] .phrase-details .pinyin {
   font-size: 16px;
   line-height: 1.5;
   font-weight: 600;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details .translation {
+html[data-hsk-design-screen="phrases"] .phrase-details .translation {
   font-size: 16px;
   line-height: 1.5;
   font-weight: 400;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details .category {
+html[data-hsk-design-screen="phrases"] .phrase-details .category {
   font-size: 12px;
 }
 /* UIUX-004/009: copy is an icon action (label stays in aria-label), no outline plate. */
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details .copy {
+html[data-hsk-design-screen="phrases"] .phrase-details .copy {
   display: grid;
   place-items: center;
   width: 44px;
@@ -247,26 +247,26 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-details .copy {
   background: transparent;
   color: var(--hsk-ink-secondary);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase.is-open {
+html[data-hsk-design-screen="phrases"] .phrase.is-open {
   border-color: var(--hsk-cinnabar);
 }
 /* Narrow phones keep the 44 CSS px target; only the gap tightens. */
 @media (max-width: 350px) {
-  html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-actions {
+  html[data-hsk-design-screen="phrases"] .phrase-actions {
     gap: 0;
   }
 }
 
 /* A first-viewport loading composition matches the closed phrase list anatomy.
    Four fixed rows, no random bar sizes, no simulated learner records. */
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton {
+html[data-hsk-design-screen="phrases"] .phrase-skeleton {
   min-height: 78px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton-text {
+html[data-hsk-design-screen="phrases"] .phrase-skeleton-text {
   display: block;
   flex: 1 1 auto;
   max-width: 55%;
@@ -274,7 +274,7 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton-text {
   border-radius: 8px;
   background: var(--hsk-divider);
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton-actions {
+html[data-hsk-design-screen="phrases"] .phrase-skeleton-actions {
   display: block;
   flex: 0 0 94px;
   height: 28px;
@@ -285,21 +285,20 @@ html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton-actions 
     var(--hsk-divider) 54%, var(--hsk-divider) 100%);
   opacity: .8;
 }
-html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton:nth-child(even) .phrase-skeleton-text {
+html[data-hsk-design-screen="phrases"] .phrase-skeleton:nth-child(even) .phrase-skeleton-text {
   max-width: 42%;
 }
 @media(prefers-reduced-motion:reduce) {
-  html.hsk-pwa-browser[data-hsk-design-screen="phrases"] .phrase-skeleton * {
+  html[data-hsk-design-screen="phrases"] .phrase-skeleton * {
     animation: none !important;
   }
 }
 
   </style>
 <script data-hsk-p45-recovered="phrases">
-if (location.pathname === "/iphone-pwa/phrases") {
-  document.documentElement.classList.add("hsk-pwa-browser");
-  document.documentElement.dataset.hskDesignScreen = "phrases";
-}
+/* NXT-019: one prepared phrases design on both web hosts; the class marks PWA chrome only. */
+if (location.pathname === "/iphone-pwa/phrases") document.documentElement.classList.add("hsk-pwa-browser");
+document.documentElement.dataset.hskDesignScreen = "phrases";
 </script>
 </head>
 <body>
@@ -375,9 +374,9 @@ if (location.pathname === "/iphone-pwa/phrases") {
       var phraseAudioToken = 0;
       var phraseAudioId = null, phraseAudioState = "idle", phraseSpeech = null, phraseAudioTimer = 0;
       var toastTimer = 0;
-      /* Same 24px line-icon vocabulary as the PWA dictionary (stroke, round
-         caps) instead of emoji/text glyphs; PWA path only. */
-      var PWA_PHRASES = location.pathname === "/iphone-pwa/phrases" && Object.values(phraseActions).every(Boolean);
+      /* Same 24px line-icon vocabulary as the dictionary (stroke, round caps)
+         instead of emoji/text glyphs, on both web hosts once the catalog labels load. */
+      var PREPARED_PHRASES = Object.values(phraseActions).every(Boolean);
       var LINE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
       var PHRASE_ICONS = {
         speaker: LINE_ICON + '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
@@ -385,7 +384,7 @@ if (location.pathname === "/iphone-pwa/phrases") {
         copy: LINE_ICON + '<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></svg>',
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.5 4.5"></path></svg>'
       };
-      if (PWA_PHRASES) {
+      if (PREPARED_PHRASES) {
         var searchIcon = document.querySelector(".search-icon");
         if (searchIcon) searchIcon.innerHTML = PHRASE_ICONS.search;
       }
@@ -610,7 +609,7 @@ if (location.pathname === "/iphone-pwa/phrases") {
 
       function createPhraseCard(phrase, category) {
         /* Mini App retains its exact original browse UI and interactions. */
-        if (!PWA_PHRASES) return createLegacyPhraseCard(phrase, category);
+        if (!PREPARED_PHRASES) return createLegacyPhraseCard(phrase, category);
         var card = document.createElement("article");
         card.className = "phrase";
         card.dataset.phraseId = phrase.id;
@@ -706,7 +705,7 @@ if (location.pathname === "/iphone-pwa/phrases") {
           var category = catalog.categories.find(function (entry) { return entry.id === item.phrase.category_id; });
           if (category) elements.list.appendChild(createPhraseCard(item.phrase, category));
         });
-        if (PWA_PHRASES) {
+        if (PREPARED_PHRASES) {
           var retained = Array.from(elements.list.querySelectorAll('.phrase')).some(function (card) { return card.dataset.phraseId === phraseAudioId; });
           if (phraseAudioId && !retained) stopPhraseAudio(); else syncPhraseAudioButtons();
         }
@@ -730,7 +729,7 @@ if (location.pathname === "/iphone-pwa/phrases") {
       }
 
       function goBack() {
-        if (PWA_PHRASES) stopPhraseAudio();
+        if (PREPARED_PHRASES) stopPhraseAudio();
         if (new URLSearchParams(location.search).get("embedded") === "1" && window.parent !== window && window.parent.RESOURCE) {
           window.parent.RESOURCE.close(); return;
         }
@@ -802,7 +801,7 @@ if (location.pathname === "/iphone-pwa/phrases") {
           if (webApp && webApp.BackButton) webApp.BackButton.show();
         } catch (_) {}
       });
-      if (PWA_PHRASES) {
+      if (PREPARED_PHRASES) {
         window.HSKResourcePause = stopPhraseAudio;
         window.addEventListener("pagehide", stopPhraseAudio);
         document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") stopPhraseAudio(); });
@@ -812,7 +811,7 @@ if (location.pathname === "/iphone-pwa/phrases") {
       });
 
       function showPwaPhraseSkeleton() {
-        if (!PWA_PHRASES) return;
+        if (!PREPARED_PHRASES) return;
         elements.list.replaceChildren();
         elements.count.textContent = "\u00a0";
         elements.filters.replaceChildren();

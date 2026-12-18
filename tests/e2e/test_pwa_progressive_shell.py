@@ -175,10 +175,12 @@ def test_profile_has_no_detail_bound_rings_after_the_redesign():
     assert "+loopWordsHtml()" in render and "PROFILE_DETAIL.stats" not in render
 
 
-def test_optional_prefetch_runs_after_map_first_paint_and_does_not_change_telegram():
+def test_optional_prefetch_runs_after_map_first_paint_on_both_hosts():
     # Scheduling nearby lesson fetches after first paint prevents a large
-    # course map from doing extra traversal before displaying the visible tab.
-    assert 'if(PWA_COURSE_HOST&&typeof requestAnimationFrame==="function")' in HTML
+    # course map from doing extra traversal before displaying the visible tab
+    # (NXT-019: the same scheduling on both web hosts).
+    assert ('if(typeof requestAnimationFrame==="function"){requestAnimationFrame(function(){setTimeout('
+            'function(){if(document.visibilityState!=="hidden"&&MAP)prefetchNearbyLessons()},0)})}') in HTML
     assert 'if(document.visibilityState!=="hidden"&&MAP)prefetchNearbyLessons()' in HTML
     assert 'else prefetchNearbyLessons();' in HTML
     assert 'App.show(tab);' in HTML
@@ -191,8 +193,9 @@ def test_rating_friends_section_stays_independent_of_leaderboard_network():
     rating = HTML.split("function renderRating(){", 1)[1].split(
         "function retryRating()", 1
     )[0]
+    # NXT-019: the same pending boundary on both web hosts.
     assert rating.index('if(ratingTabCur==="friends")') < rating.index(
-        'if(PWA_COURSE_HOST&&ratingPending)'
+        'if(ratingPending)'
     )
 
 

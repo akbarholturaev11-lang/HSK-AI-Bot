@@ -11,10 +11,23 @@ if(!global.T||!global.T[global.LANG]||!global.HSKCharacters||
    typeof global.HSKCharacters.render!=="function")return;
 var hostPwa=location.pathname.indexOf("/iphone-pwa/")===0;
 var offerQuery=new URLSearchParams(location.search);
-var offerMode=hostPwa&&offerQuery.getAll("offer").length===1&&offerQuery.get("offer")==="trial";
+var offerAsked=offerQuery.getAll("offer").length===1&&offerQuery.get("offer")==="trial";
+// NXT-019 8.2: the Telegram course frames the same trial scenes in its
+// in-page Pro layer; its signed initData and Telegram calls stay the parent's.
+var telegramOfferParent=null;
+if(!hostPwa&&offerAsked&&offerQuery.get("embedded")==="1"){
+  try{
+    var offerParent=global.parent;
+    if(offerParent!==global&&offerParent.location.origin===location.origin&&
+       /^\/course-v3(?:\.html)?$/.test(offerParent.location.pathname)&&offerParent.HskPwaTrialOffer)
+      telegramOfferParent=offerParent;
+  }catch(_){}
+}
+var offerMode=offerAsked&&(hostPwa||!!telegramOfferParent);
 var trialConfirmed=false,trialStartInFlight=false;
 var trialOfferSteps=["trialIntro","trial1","trial2","trial3","trialDone"];
-var tg=global.Telegram&&global.Telegram.WebApp;
+var tg=telegramOfferParent?telegramOfferParent.Telegram&&telegramOfferParent.Telegram.WebApp:
+  global.Telegram&&global.Telegram.WebApp;
 var initData=hostPwa?"":String(tg&&tg.initData||"");
 if(hostPwa){
   // The shared Mini App document must only advertise a Home Screen install
@@ -206,6 +219,11 @@ function session(){
     if(global.HskDiag)global.HskDiag.report("auth_session","restore_failed","session_restore",error&&(error.status||error)||0);
     throw error;
   });
+}
+// The verified learner the parent course offers the trial to.
+function offerOwner(){
+  if(hostPwa)return actor&&actor.user_id;
+  return tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
 }
 function userKey(){
   if(hostPwa)return actor?"pwa:"+actor.user_id:"";
@@ -558,7 +576,7 @@ function offerIfEligible(prefetched){
     // The old generic Pro offer repeats the first trial slide; enter the
     // panda + HSK AI PRO welcome directly, then goal-matched slides.
     progress(trialEligibility&&trialEligibility.eligible?"trialIntro":"end");
-    if(offerMode){var parentOffer=offerHost();if(parentOffer)parentOffer.presented(global,actor&&actor.user_id);}
+    if(offerMode){var parentOffer=offerHost();if(parentOffer)parentOffer.presented(global,offerOwner());}
   }).catch(function(error){
     console.warn("[li-onboarding] eligibility unavailable",String(error&&error.message||"unknown").slice(0,100));
     trialEligibility=null;
@@ -871,13 +889,13 @@ global.render=function(animate){
   }
   if(global.screen==="trialDone"){
     var heading=document.querySelector("#stage .trial h2");
-    if(heading)heading.textContent=hostPwa?word("trialOffer.activated"):word("trialOn");
-    if(hostPwa){
+    if(heading)heading.textContent=hostPwa||offerMode?word("trialOffer.activated"):word("trialOn");
+    if(hostPwa||offerMode){
       document.querySelector("#stage .trial p")?.remove();
       var begin=document.querySelector("#footer .cta");if(begin)begin.textContent=word("trialOffer.begin");
     }
   }
-  if(hostPwa&&trialOfferSteps.indexOf(global.screen)>=0){
+  if((hostPwa||offerMode)&&trialOfferSteps.indexOf(global.screen)>=0){
     var welcome=document.querySelector(".li-pro-welcome h1");
     if(welcome)welcome.remove();
     var brand=document.createElement("h1");brand.className="li-trial-brand";
@@ -1045,7 +1063,7 @@ async function bootstrap(){
     clearTelegramPending();
     if(offerMode){
       var parentOffer=offerHost();
-      if(parentOffer&&!parentOffer.acceptActor(global,actor&&actor.user_id))throw new Error("pwa_actor_changed");
+      if(parentOffer&&!parentOffer.acceptActor(global,offerOwner()))throw new Error("pwa_actor_changed");
     }
     // The two read-only endpoints are independent after session/CSRF verification.
     // Parallelize ONLY for the embedded trial; all other onboarding paths stay serial.

@@ -847,7 +847,7 @@ def test_result_composes_mission_goal_words_and_next_question(engine, host, lang
             result = page.locator("#levelup.on")
             cta = result.locator("#lu-cta")
             # Step 1 (owner, 2026-12-07): heading and reward tiles only; what was learned waits for step 2.
-            expect(result.locator(".lu-emb")).to_be_visible(timeout=7000)
+            expect(result.locator("#lu-stage .mo-hy")).to_be_visible(timeout=7000)
             rewards = result.locator(".lu-rewards").inner_text()
             assert "+6" in rewards and text["learningLoop.tileWords"].lower() in rewards.lower()
             assert result.locator(".lu-loop-mission").count() == 0

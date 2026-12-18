@@ -594,7 +594,7 @@ private fun pose(t: Float): Pose {
 }
 
 @Composable
-private fun StoryHero(
+internal fun StoryHero(
     pal: StoryPal,
     scene: PandaScene?,
     cue: String,

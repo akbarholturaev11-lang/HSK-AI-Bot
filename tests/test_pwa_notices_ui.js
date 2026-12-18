@@ -11,7 +11,8 @@ const css = fs.readFileSync("app/static/course_v3_data/iphone-pwa-glass.css", "u
 assert.match(shell, /src="\/course_v3_data\/iphone-pwa-notices\.js\?v=[^"]+"/);
 assert.match(shell, /href="\/course_v3_data\/iphone-pwa-glass\.css\?v=[^"]+"/);
 assert(shell.includes('PWA_COURSE_HOST?\'<button class="pwa-notices-button"'));
-assert(shell.includes('pwaPushSettingsRowHtml()'));
+// NXT-019: iPhone push is a switch in the shared Notifications sheet, only with the PWA push module.
+assert(shell.includes('+(window.HskPwaInbox?pwaSwitchRow("device-mobile",courseMessage("pwaPush.title","")'));
 assert(!shell.includes('class="pwa-feedback-button"'),"profile feedback shortcut is removed");
 assert(css.includes("#hsk-pwa-notice-root [hidden] {display:none!important}"));
 // NXT-019: the glass bottom bar and cards are shared by both course hosts.

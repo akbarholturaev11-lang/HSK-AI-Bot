@@ -127,8 +127,6 @@ def test_real_learner_documents_keep_named_country_and_visible_other_plans(lang,
 
 
 @pytest.mark.parametrize("pathname,invoke,original", [
-    ("/iphone-pwa/course","App.openPaywall('lockedLesson')",0),
-    ("/iphone-pwa/course","App.goPay('v3_recognition_limit')",0),
     ("/iphone-pwa/practice/voice","showPaywall()",0),
     ("/iphone-pwa/practice/recognition","showLimitNow()",0),
     ("/iphone-pwa/practice/memorize","showLimitNow()",0),
@@ -150,10 +148,7 @@ def test_inline_offer_is_entered_from_each_limit(pathname,invoke,original):
         assert page.locator("#hsk-inline-pro .hip-benefit").count()==3
         assert page.evaluate("oldCalls")==original
         page.locator("#hsk-inline-pro .hip-close").click()
-        if pathname == "/iphone-pwa/course":
-            page.locator("#hsk-inline-pro").wait_for(state="hidden")
-        else:
-            page.wait_for_url(ORIGIN + "/iphone-pwa/course?lang=ru")
+        page.wait_for_url(ORIGIN + "/iphone-pwa/course?lang=ru")
         assert not errors
         browser.close()
 
@@ -189,26 +184,9 @@ def test_inline_manual_skips_card_question_without_modifying_shared_checkout():
         browser.close()
 
 
-@pytest.mark.parametrize("legacy_html,selector", [
-    ("<div id='rc-body'><div class='rc-done'><button class='rc-prem'>Pro</button></div></div>",
-     "#rc-body .rc-done"),
-    ("<div id='mk-limit'><button class='go'>Pro</button></div>",
-     "#mk-limit:not([hidden])"),
-])
-def test_private_course_limit_shows_only_one_pwa_paywall(legacy_html,selector):
-    with playwright.sync_playwright() as pw:
-        browser = getattr(pw,os.getenv("PWA_E2E_ENGINE","chromium")).launch()
-        page = browser.new_context(**pw.devices["iPhone 13"]).new_page()
-        page.route("**/*",_serve)
-        page.goto(ORIGIN + "/iphone-pwa/course")
-        page.evaluate("(html) => document.getElementById('secov').innerHTML = html",legacy_html)
-        page.locator("#hsk-inline-pro button.hip-plan").first.wait_for()
-        # The MutationObserver removes (or hides) the legacy screen before
-        # opening the single PWA paywall, instead of stacking both layers.
-        assert page.locator(selector).count() == 0
-        assert page.locator("#hsk-inline-pro").is_visible()
-        assert page.get_by_role("heading", name="Лимит исчерпан").is_visible()
-        browser.close()
+# NXT-019 (package 3): the course's own limits open the sheet from the shared
+# course code; the former legacy-screen observer is gone (real course test in
+# test_pwa_practice_entry.py).
 
 
 def test_manual_flow_stays_in_same_pwa_modal():
@@ -217,7 +195,7 @@ def test_manual_flow_stays_in_same_pwa_modal():
         page = browser.new_context(**pw.devices["iPhone 13"]).new_page()
         page.route("**/*",_serve)
         page.goto(ORIGIN+"/iphone-pwa/course")
-        page.evaluate("App.openPaywall('lockedLesson')")
+        page.evaluate("HSKPwaInlinePro.open({source:'v3_locked_lesson',lang:'ru'})")  # as openLimitPro does
         page.locator('#hsk-inline-pro .hip-region').select_option('tj')
         assert page.get_by_role("button",name="Другие тарифы").is_visible()
         page.locator('#hsk-inline-pro .hip-primary').click()
@@ -288,7 +266,7 @@ def test_real_manual_checkout_fills_screen_with_stepwise_back_and_bottom_button(
         page.goto(ORIGIN + "/iphone-pwa/course")
         # Playwright has no notch: stand in for the measured iPhone insets.
         page.evaluate("HSKPwaInlinePro.safeArea=function(){return {top:47,bottom:34}}")
-        page.evaluate("App.openPaywall('lockedLesson')")
+        page.evaluate("HSKPwaInlinePro.open({source:'v3_locked_lesson',lang:'ru'})")  # as openLimitPro does
         page.locator('#hsk-inline-pro .hip-region').select_option(region)
         assert page.get_by_role("button", name="Другие тарифы").is_visible()
         if selected_plan == "3_months":
@@ -441,7 +419,7 @@ def test_limit_selected_lava_plan_goes_to_email_or_invoice_without_reopening_lim
         page.route('**/*', serve)
         page.add_init_script('window.open=()=>null')
         page.goto(ORIGIN + '/iphone-pwa/course')
-        page.evaluate("App.openPaywall('lockedLesson')")
+        page.evaluate("HSKPwaInlinePro.open({source:'v3_locked_lesson',lang:'ru'})")  # as openLimitPro does
         plan = '3_months' if from_more else '1_month'
         if from_more:
             page.get_by_role('button', name='Другие тарифы').click()

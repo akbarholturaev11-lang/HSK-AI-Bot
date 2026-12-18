@@ -164,3 +164,62 @@ def test_the_real_course_replaces_the_skeleton_without_a_jump(reduced):
             assert not errors
         finally:
             browser.close()
+
+
+# NXT-019 (package 2): the Telegram Mini App shows the same launch skeleton
+# under its one-second logo, and the real course replaces it in place there too.
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_telegram_launch_skeleton_has_the_real_course_parts_in_their_places(width):
+    from urllib.parse import urlsplit
+    from tests.e2e.test_pwa_layer_cover import TelegramLayerPage
+    from tests.e2e.test_pwa_learning_parity import ORIGIN
+
+    class HeldTelegramLaunch(TelegramLayerPage):
+        def __init__(self):
+            super().__init__()
+            self.map_held = []
+            self.hold_map = True
+
+        def serve(self, route):
+            if self.hold_map and urlsplit(route.request.url).path == "/api/v3/map":
+                self.map_held.append(route)
+            else:
+                super().serve(route)
+
+        def release_map(self):
+            self.hold_map = False
+            held, self.map_held = self.map_held, []
+            for route in held:
+                TelegramLayerPage.serve(self, route)
+
+    fixture = _with_plan(HeldTelegramLaunch())
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = browser.new_context(viewport={"width": width, "height": 844}, is_mobile=True).new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.route("**/*", fixture.serve)
+            page.goto(ORIGIN + "/course-v3.html?lang=uz&onboarded=1", wait_until="commit")
+            assert until(page, lambda: fixture.map_held), "the course map request never started"
+            page.locator("#s-course .pwa-initial-shell .pcs-node").first.wait_for(state="visible")
+            # The logo closes on its own while the map is still held; the shell stays.
+            page.locator("#hsk-launch-splash").wait_for(state="detached", timeout=2500)
+            assert page.locator("#s-course .pwa-initial-shell").is_visible()
+            loading = capture_geometry(page, SKELETON)
+            level_loading = capture_geometry(page, {"level": "#s-course .pcs-level"})["level"]
+            fixture.release_map()
+            page.locator("#s-course .tplan-c").wait_for(state="visible")
+            page.locator("#s-course .node[data-lesson-order]").first.wait_for(state="attached")
+            page.wait_for_timeout(400)
+            page.evaluate("scrollTo(0, 0)")
+            page.wait_for_timeout(100)
+            ready = capture_geometry(page, READY)
+            level_ready = capture_geometry(page, {"level": "#s-course .htop h1"})["level"]
+            assert_reserved_layout(loading, ready)
+            assert abs(level_loading["x"] - level_ready["x"]) <= 8
+            assert abs((level_loading["y"] + level_loading["height"] / 2)
+                       - (level_ready["y"] + level_ready["height"] / 2)) <= 8
+            assert not errors
+        finally:
+            browser.close()

@@ -260,15 +260,21 @@ def test_preview_lesson_prefetch_records_no_analytics_and_the_half_opens_at_once
 def test_course_prefetches_only_at_a_preview_lesson_start_and_on_profile():
     from pathlib import Path
     source = (Path(__file__).resolve().parents[2] / "app/static/course-v3.html").read_text(encoding="utf-8")
-    assert source.count("HSKPwaInlinePro.prefetch(") == 2
+    assert source.count("HSKPwaInlinePro.prefetch(") == 1
+    assert source.count(".prefetch({source:") == 2
     assert ('Flow.previewHalf=!!l.preview_half;if(Flow.previewHalf&&PWA_COURSE_HOST&&window.HSKPwaInlinePro'
             '&&HSKPwaInlinePro.prefetch)HSKPwaInlinePro.prefetch({source:"v3_locked_lesson"});') in source
     # Owner decision (2026-11-30): Profile fetches the checkout's prices for a
     # learner without Pro, at most once in two minutes (test_pwa_checkout_prefetch).
-    assert ('if(PWA_COURSE_HOST&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0'
-            '&&window.HSKPwaInlinePro&&HSKPwaInlinePro.prefetch)setTimeout(function(){if(SCREEN==="profile")'
-            'HSKPwaInlinePro.prefetch({source:"profile_subscription",maxAge:120000})},800);') in source
+    # NXT-019 8.3: on both web hosts (PWA: the server-injected sheet; Telegram loads it first)
+    # (tests/e2e/test_miniapp_pro_checkout_layer.py).
+    assert ('if(checkoutOwner()&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0)'
+            'setTimeout(function(){if(SCREEN!=="profile")return;CHECKOUT_LAYER_HOST.sheet().then(function(pro){'
+            'if(SCREEN==="profile"&&pro&&pro.prefetch)pro.prefetch({source:"profile_subscription",maxAge:120000})})'
+            '.catch(function(){})},800);') in source
     # The half opens the sheet with the same source.
     assert 'App.exitFlow();App.openPaywall("lockedLesson")' in source
-    bridge = (Path(__file__).resolve().parents[2] / "app/static/course_v3_data/iphone-pwa-inline-pro-bridge.js").read_text(encoding="utf-8")
-    assert 'var source = ctx === "pronLimit" ? "v3_pronunciation_limit" : "v3_locked_lesson";' in bridge
+    # NXT-019 (package 3): the shared course code sends that limit to the same
+    # sheet with the same source on both hosts (no longer the PWA bridge).
+    assert 'var source=ctx==="pronLimit"?"v3_pronunciation_limit":"v3_locked_lesson";' in source
+    assert "if(openLimitPro(source))return;" in source
