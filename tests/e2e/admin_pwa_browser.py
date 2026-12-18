@@ -165,7 +165,7 @@ async def complete_telegram_lesson_through_route(sessions):
     assert len(payloads)==1 and payloads[0].endswith('"client":"telegram"}'),payloads
 
 
-async def browser_checks(output, *, learning_loop_only=False, learning_loop_final=False):
+async def browser_checks(output, *, learning_loop_only=False, learning_loop_final=False, receipt_only=False):
     fixture=Fixture()
     fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as conn:
@@ -302,8 +302,17 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         app.include_router(factory(**common))
     from app.admin_api.pwa_settings import create_admin_pwa_settings_router
     app.include_router(create_admin_pwa_settings_router(**common))
-    app.include_router(create_admin_pwa_receipt_router(**common,loader=AsyncMock(return_value=(png(),'image/png'))))
-    calls=[];drop_review=False;fail_reads=False;fail_prepare=False;receipt_failure=False
+    receipt_failure=False
+    receipt_waiting, release_receipt=asyncio.Event(),asyncio.Event()
+    async def load_receipt(reference):
+        if receipt_failure:
+            receipt_waiting.set()
+            await asyncio.wait_for(release_receipt.wait(),10)
+            raise RuntimeError('synthetic receipt transport failure')
+        return png(),'image/png'
+
+    app.include_router(create_admin_pwa_receipt_router(**common,loader=load_receipt))
+    calls=[];drop_review=False;fail_reads=False;fail_prepare=False
     hold_boot_unread=False
     srm_display_fixture=None
     unread_paused,release_unread=asyncio.Event(),asyncio.Event()
@@ -320,8 +329,6 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             await route.fulfill(status=503,json={'ok':False,'error':'synthetic_failure'});return
         if fail_prepare and path=='/api/admin/v1/payments/prepare-review':
             await route.fulfill(status=503,json={'ok':False,'error':'synthetic_failure'});return
-        if receipt_failure and '/receipt?' in path:
-            await route.fulfill(status=503,json={'ok':False});return
         async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
             response=await client.request(request.method,path,headers=await request.all_headers(),content=request.post_data_buffer)
         if hold_boot_unread and path=='/api/admin/v1/inbox/unread-count':
@@ -345,6 +352,101 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                 await route.fulfill(status=200,headers=headers,json=payload);return
         if response.status_code>=400 and '/auth/step-up/' in path:print('Step-up failure',response.status_code,response.text,flush=True)
         await route.fulfill(status=response.status_code,headers=headers,body=response.content)
+    async def verify_receipt_presentation(page):
+        nonlocal receipt_failure
+        review=page.locator('[data-review]:visible')
+        status=page.locator('#receiptStatus')
+        image=page.locator('#receiptImage')
+        approve=page.locator('#drawerFoot [data-action=approve]')
+        reject=page.locator('#drawerFoot [data-action=reject]')
+        reason=page.locator('#rejectReason')
+        def protected_receipt(response):
+            return response.url.startswith(f'{ORIGIN}/api/admin/v1/payments/{fixture.payment_id}/receipt?receipt_sha256=')
+        def attempts():
+            return [path for path,_,_ in calls
+                    if path.endswith(('/prepare-review','/payments/review','/step-up/options'))]
+
+        before=attempts()
+        async with fixture.sessions() as db:
+            source_reference=(await db.get(Payment,fixture.payment_id)).screenshot_file_id
+            assert source_reference
+        try:
+            for width in (390,1440):
+                await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                await expect(review).to_have_count(1)
+                # Distinct signed references avoid reusing Chromium's decoded
+                # image from the other viewport's success case.
+                async with fixture.sessions() as db:
+                    (await db.get(Payment,fixture.payment_id)).screenshot_file_id=f'{source_reference}-{width}'
+                    await db.commit()
+                requests_before=sum('/receipt?' in path for path,_,_ in calls)
+                receipt_waiting.clear()
+                release_receipt.clear()
+                receipt_failure=True
+                try:
+                    async with page.expect_response(protected_receipt) as failure:
+                        await review.click()
+                        await asyncio.wait_for(receipt_waiting.wait(),10)
+                        try:
+                            await expect(status).to_have_attribute('role','status')
+                            await expect(status).to_have_text('Юкланмоқда…')
+                            await expect(image).to_be_hidden()
+                            await expect(approve).to_be_disabled()
+                            await expect(reject).to_be_disabled()
+                        finally:
+                            release_receipt.set()
+                    response=await failure.value
+                    assert response.status==503 and response.headers['cache-control']=='no-store'
+                    await expect(status).to_have_text('Чекни ҳозир очиб бўлмади.')
+                    await expect(image).to_be_hidden()
+                    await expect(approve).to_be_disabled()
+                    await expect(reject).to_be_disabled()
+                    assert sum('/receipt?' in path for path,_,_ in calls)==requests_before+1
+                    await page.screenshot(path=str(output/f'receipt-unavailable-{width}.png'))
+                    await page.locator('.drawer-close').click()
+                finally:
+                    receipt_failure=False
+                    release_receipt.set()
+
+                async with fixture.sessions() as db:
+                    payment=await db.get(Payment,fixture.payment_id)
+                    reference=payment.screenshot_file_id
+                    assert reference
+                    payment.screenshot_file_id=None
+                    await db.commit()
+                try:
+                    requests_before=sum('/receipt?' in path for path,_,_ in calls)
+                    await review.click()
+                    await expect(status).to_have_text('Чек бириктирилмаган.')
+                    await expect(image).to_have_count(0)
+                    await expect(approve).to_be_disabled()
+                    await expect(reject).to_be_disabled()
+                    assert sum('/receipt?' in path for path,_,_ in calls)==requests_before
+                    await page.locator('.drawer-close').click()
+                finally:
+                    async with fixture.sessions() as db:
+                        (await db.get(Payment,fixture.payment_id)).screenshot_file_id=reference
+                        await db.commit()
+
+                async with page.expect_response(protected_receipt) as loaded:
+                    await review.click()
+                response=await loaded.value
+                assert response.status==200 and response.headers['content-type']=='image/png'
+                await expect(image).to_be_visible()
+                assert await image.evaluate('(img) => img.naturalWidth')>0
+                await expect(status).to_be_hidden()
+                await expect(approve).to_be_enabled()
+                await expect(reject).to_be_enabled()
+                await reject.click()
+                await expect(reason).to_be_focused()
+                assert attempts()==before, 'Receipt states and blank rejection must not prepare, sign, or submit'
+                await page.locator('.drawer-close').click()
+        finally:
+            async with fixture.sessions() as db:
+                (await db.get(Payment,fixture.payment_id)).screenshot_file_id=source_reference
+                await db.commit()
+        print('Receipt presentation: protected 503 and 200, no request without a reference, both decision gates and existing reject field at 390/1440 passed',flush=True)
+
     async with async_playwright() as pw:
         browser=await pw.chromium.launch()
         context=await browser.new_context(viewport={'width':1440,'height':1000},service_workers='block')
@@ -369,6 +471,14 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await authenticate_fresh_launch(page)
         assert not any(path.endswith('step-up/options') for path,_,_ in calls)
         await expect(page.locator('.sidebar')).to_be_visible(timeout=20000)
+        if receipt_only:
+            await page.locator('.nav [data-route=payments]').click()
+            await verify_receipt_presentation(page)
+            assert not errors,errors
+            assert not await page.evaluate("window.cspFailures")
+            await browser.close()
+            await fixture.engine.dispose()
+            return
         if learning_loop_final:
             await page.locator('[data-route=stats]').first.click()
             await page.locator('[data-stats-tab=course]').click()
@@ -902,11 +1012,8 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.payment-cards .payment-card')).to_have_count(1)
         await expect(page.locator('.payment-table-wrap')).to_be_hidden()
         await expect(page.locator('[data-review]:visible')).to_have_count(1)
-        receipt_failure=True
-        await page.locator('[data-review]:visible').click()
-        await expect(page.locator('[data-action=approve]')).to_be_disabled()
-        await page.locator('.drawer-close').click()
-        receipt_failure=False
+        await verify_receipt_presentation(page)
+        await page.set_viewport_size({'width':390,'height':844})
         await page.locator('[data-review]:visible').click()
         await expect(page.locator('[data-action=approve]')).to_be_enabled()
         assert any(p.endswith('/payments/inspect-review') for p,_,_ in calls)
@@ -1965,9 +2072,11 @@ async def diagnostic_precision_chain(output, sessions):
 async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',default='/tmp/admin-pwa-browser')
+    parser.add_argument('--receipt-only',action='store_true',help='Check the receipt drawer with synthetic media at 390/1440')
     args=parser.parse_args();output=Path(args.output);output.mkdir(parents=True,exist_ok=True)
     with patch('app.services.ai_usage_budget_service.AIUsageBudgetService._live_or_manual_usd_rates',new=AsyncMock(return_value={'tjs':10,'cny':7})):
-        await browser_checks(output)
+        await browser_checks(output,receipt_only=args.receipt_only)
+        if args.receipt_only:return
         await browser_checks(output/'loop-final',learning_loop_final=True)
         await export_browser_checks(output)
         await access_grant_browser_checks(output)

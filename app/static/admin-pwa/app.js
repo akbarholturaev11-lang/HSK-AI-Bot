@@ -3417,10 +3417,19 @@ async function review(paymentId) {
     if(current!==drawerId||!state.actor)return;
     paymentPreview=Object.freeze(structuredClone(preview));confirmation=null;reviewChoice=null;receiptLoaded=false;
     const fingerprint=preview.expected.receipt_sha256;
-    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus">${esc(t('receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}">`:''}<div class="form-field"><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300"></textarea></div>`,btn('rejectPayment','reject','danger',true)+btn('acceptPayment','approve','primary',true));
+    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus" role="status">${esc(t(fingerprint?'loading':'receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}" hidden>`:''}<div class="form-field"><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300"></textarea></div>`,btn('rejectPayment','reject','danger',true)+btn('acceptPayment','approve','primary',true));
     if(fingerprint) {
-      const image=$('receiptImage');image.onload=()=>{if(current!==drawerId)return;receiptLoaded=true;$('receiptStatus').hidden=true;document.querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=false);};
-      image.onerror=()=>{if(current===drawerId)receiptLoaded=false;};
+      const image=$('receiptImage'),status=$('receiptStatus');
+      const settleReceipt=loaded=>{
+        if(current!==drawerId||!state.actor)return;
+        receiptLoaded=loaded;
+        image.hidden=!loaded;
+        status.hidden=loaded;
+        if(!loaded)status.textContent=t('receiptPreviewUnavailable');
+        $('drawerFoot').querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=!loaded);
+      };
+      image.onload=()=>settleReceipt(image.naturalWidth>0);
+      image.onerror=()=>settleReceipt(false);
       image.src=`/api/admin/v1/payments/${paymentId}/receipt?receipt_sha256=${encodeURIComponent(fingerprint)}`;
     }
   } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));}

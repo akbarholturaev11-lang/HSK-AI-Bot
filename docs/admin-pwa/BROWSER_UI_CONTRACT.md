@@ -245,8 +245,11 @@ are separate and unchanged.
    never a Telegram URL/token/file ID. The fingerprint binds the stored file
    reference, not the image's content bytes. Other file formats require a
    separate reviewed preview flow and cannot be confirmed in this UI.
-3. Approve/reject buttons remain disabled until the receipt image loads.
-   Reject requires a reason. Prepare again with the decision/reason and compare
+3. The same receipt drawer distinguishes a loading image, no stored receipt,
+   and a preview that could not be opened. It makes no image request without a
+   reference and does not retry automatically. Both decision buttons stay
+   disabled until the image has loaded and is shown. Reject still requires a
+   reason. Prepare again with the decision/reason and compare
    the exact server snapshot; any change requires viewing it again.
 4. From that same receipt editor, the contextual payment action requests step-up for exactly
    `{action,target,payload}`. HTTP envelope `ok` is stripped before signing.

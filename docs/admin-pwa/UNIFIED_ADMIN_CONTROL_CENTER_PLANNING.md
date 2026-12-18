@@ -1796,6 +1796,16 @@ receipts/QR/payout progress, replacement and private-store parity still need
 the storage decision under §4.1. No media rule, live proof or deployment changed;
 this is not full §4.5 completion and is not in #462.
 
+A separate Mac-local projection based on #462 head `8edd22cf` covers only
+this receipt drawer's presentation: loading, no stored reference,
+unavailable preview, or displayed image. It uses the current protected
+receipt endpoint unchanged; both decision gates, the existing reject
+editor, Passkey, finance, and delivery policy stay as they are. No private
+storage, QR/payout changes, migration, new query, telemetry, provider test,
+or staging/release is part of this projection. The integrated §4.5 work
+remains held; only the narrow visual projection is ready for independent
+review after exact 390/1440 synthetic acceptance.
+
 #### 16.8.9 §5.1.1 — current outbound Telegram dependency inventory
 
 Mac source at `63a9e2c41`; report only, not a new delivery route or a scope
