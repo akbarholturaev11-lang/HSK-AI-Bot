@@ -7,15 +7,19 @@ from pathlib import Path
 from fastapi import FastAPI
 from httpx import ASGITransport,AsyncClient
 from playwright.async_api import async_playwright,expect
+from sqlalchemy import func,select
 from sqlalchemy.ext.asyncio import async_sessionmaker,create_async_engine
 from sqlalchemy.pool import StaticPool
 
 from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
 from app.admin_api.pwa_read import create_admin_pwa_read_router
-from app.admin_api.pwa_outbound import create_admin_pwa_outbound_router
+from app.admin_api.pwa_outbound import MAX_AUDIENCE,create_admin_pwa_outbound_router
 from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
 from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
 from app.db.base import Base
+from app.db.models.admin_pwa_command import AdminPwaCommandAudit
+from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob,AdminPwaOutboundRecipient
+from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.user import User
 from tests.e2e.admin_pwa_browser import setup_fresh_login, authenticate_fresh_launch
 from tests.test_admin_pwa_payment_review import PaymentFixtures
@@ -27,7 +31,7 @@ ROOT=Path(__file__).resolve().parents[2]
 from tests.e2e.admin_pwa_step_up_gate import install_step_up_gate, wait_step_up, finish_step_up
 
 
-async def browser_checks(output):
+async def browser_checks(output, *, bounds_only=False):
     output.mkdir(parents=True,exist_ok=True)
     fixture=PaymentFixtures();fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as connection:await connection.run_sync(Base.metadata.create_all)
@@ -45,8 +49,9 @@ async def browser_checks(output):
     app.include_router(create_admin_pwa_outbound_router(**common,emit=emit,drain_batches=1))
     calls=[];errors=[];dropped_jobs=[]
     interrupted_request=None;save_fault=None;prepare_fault=None
+    hold_preview=False;preview_waiting,release_preview=asyncio.Event(),asyncio.Event()
     async def serve(route):
-        nonlocal interrupted_request,save_fault,prepare_fault
+        nonlocal interrupted_request,save_fault,prepare_fault,hold_preview
         request=route.request;assert request.url.startswith(ORIGIN+'/')
         path=request.url.removeprefix(ORIGIN)
         if path=='/admin/sw.js':await route.abort();return
@@ -69,6 +74,11 @@ async def browser_checks(output):
             await route.fulfill(status=200,json={'ok':True,'available':False});return
         async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
             response=await client.request(request.method,path,headers=await request.all_headers(),content=request.post_data_buffer)
+        if path.endswith('/messages/prepare') and hold_preview:
+            hold_preview=False
+            assert response.status_code==200,response.text
+            preview_waiting.set()
+            await asyncio.wait_for(release_preview.wait(),20)
         if path.endswith('/messages/save') and save_fault=='lost_response':
             save_fault=None
             assert response.status_code==200,response.text
@@ -130,7 +140,109 @@ async def browser_checks(output):
                     await page.locator('[data-action=managementPrepare]').click()
                     await wait_step_up(page)
                     return await finish_and_open_exact_job('messages/control' if control else 'messages/save')
+                async def verify_preview_bounds():
+                    nonlocal hold_preview
+                    submit=page.locator('[data-action=managementPrepare]')
+                    validation=page.locator('#messageValidation')
+                    message=page.locator('#messageText')
+                    history=page.locator('[data-action=messageList]')
+                    def preview_reply(response):
+                        return response.url==ORIGIN+'/api/admin/v1/messages/prepare'
+
+                    async def open_editor(width):
+                        # Find the existing route in its stable desktop menu,
+                        # then prove the same live drawer on both viewports.
+                        await page.set_viewport_size({'width':1440,'height':1000})
+                        await page.locator('.nav [data-route=marketing]').click()
+                        await history.click()
+                        await page.locator('[data-action=messageEditor]').click()
+                        await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+
+                    async def audience_language(lang):
+                        await page.locator('#messageFilters summary').click()
+                        await page.locator(f'[data-message-language={lang}]').check()
+
+                    async def rejected(status, code, label):
+                        async with page.expect_response(preview_reply) as caught:
+                            await submit.click()
+                        reply=await caught.value
+                        assert reply.status==status and 'no-store' in reply.headers['cache-control']
+                        assert (await reply.json())['error']==code
+                        await expect(validation).to_have_text(label)
+                        await expect(validation).to_have_attribute('role','alert')
+                        await expect(submit).to_be_enabled()
+                        await expect(page.locator('.saved-animation')).to_have_count(0)
+
+                    for width in (390,1440):
+                        await open_editor(width)
+                        await message.fill('Synthetic Uzbek copy only')
+                        await rejected(400,'admin_pwa_invalid_payload','Учала тилдаги матн ва филтрларни текширинг. Ҳар бир матн 2–3500 белгидан иборат бўлсин.')
+                        await expect(message).to_have_value('Synthetic Uzbek copy only')
+                        await fill_three()
+                        # Existing fixture learners are RU, not TJ. The default
+                        # admin account cannot enter the broadcast population.
+                        await audience_language('tj')
+                        await rejected(409,'admin_pwa_message_no_targets','Юбориш мумкин бўлган олувчи топилмади. Ҳисобнинг Telegram уланиши, блок ҳолати ёки филтрларни текширинг.')
+                        await expect(page.locator('[data-message-language=tj]')).to_be_checked()
+                        await expect(message).to_have_value('QA tj <b>你好</b>')
+                        await page.screenshot(path=str(output/f'outbound-zero-{width}.png'))
+                        await page.locator('.drawer-close').click()
+
+                    async with fixture.sessions() as db:
+                        db.add_all(User(telegram_id=610000+i,status='free',language='uz') for i in range(MAX_AUDIENCE))
+                        await db.commit()
+                    assert MAX_AUDIENCE==1000
+                    await open_editor(390)
+                    await fill_three()
+                    await audience_language('uz')
+                    hold_preview=True
+                    try:
+                        async with page.expect_response(preview_reply,timeout=20000) as accepted:
+                            await submit.click()
+                            await asyncio.wait_for(preview_waiting.wait(),10)
+                            await expect(submit).to_be_disabled()
+                            await page.locator('.drawer-close').click()
+                            await open_editor(390)
+                            await message.fill('Fresh synthetic unsent copy')
+                            release_preview.set()
+                        reply=await accepted.value
+                        data=await reply.json()
+                        assert reply.status==200 and data['proposed']['audience_count']==1000
+                        assert data['execute_payload']['audience_count']==1000
+                        # Allow the late response to finish in the browser,
+                        # not just the ASGI wrapper, before asserting no effect.
+                        await page.wait_for_load_state('networkidle')
+                        await expect(message).to_have_value('Fresh synthetic unsent copy')
+                        await expect(page.locator('#managementDraftStatus,.saved-animation')).to_have_count(0)
+                        await page.locator('.drawer-close').click()
+                    finally:
+                        release_preview.set()
+                    async with fixture.sessions() as db:
+                        db.add(User(telegram_id=611001,status='free',language='uz'))
+                        await db.commit()
+                    for width in (390,1440):
+                        await open_editor(width)
+                        await fill_three();await audience_language('uz')
+                        await rejected(400,'admin_pwa_message_too_many_targets','1000 дан ортиқ олувчи танланди. Филтрлар билан гуруҳни торайтиринг.')
+                        await expect(page.locator('[data-message-language=uz]')).to_be_checked()
+                        await expect(message).to_have_value('QA tj <b>你好</b>')
+                        await page.screenshot(path=str(output/f'outbound-cap-{width}.png'))
+                        await page.locator('.drawer-close').click()
+
+                    assert not sent
+                    assert not any(path.endswith(('/step-up/options','/step-up/verify','/messages/save','/messages/run'))
+                                   for path,_ in calls)
+                    async with fixture.sessions() as db:
+                        for model in (AdminPwaStepUp,AdminPwaOutboundJob,AdminPwaOutboundRecipient,AdminPwaCommandAudit):
+                            assert await db.scalar(select(func.count()).select_from(model))==0
+                    assert not errors,errors
+                    assert not await page.evaluate('cspFailures')
+                    print('Outbound preview only: 390/1440 missing-language/zero/1,001 guards; actual 1,000-row late response discarded after close; zero proofs/jobs/recipients/audits/emissions.',flush=True)
+
                 await page.goto(ORIGIN+'/admin/');await page.wait_for_load_state('networkidle');await login()
+                if bounds_only:
+                    await verify_preview_bounds()
+                    return
                 for language in ('uz',):
                     await page.locator('.nav [data-route=users]').click()
                     await page.locator('[data-user-detail="2"]:visible').click()
@@ -257,4 +369,6 @@ async def browser_checks(output):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,required=True)
-    asyncio.run(browser_checks(parser.parse_args().output))
+    parser.add_argument('--bounds-only',action='store_true',help='Test actual pre-Passkey message guard states without any outgoing job')
+    args=parser.parse_args()
+    asyncio.run(browser_checks(args.output,bounds_only=args.bounds_only))
