@@ -685,7 +685,11 @@
     "lava.user_chargeback_revoked": "To'lov bo'yicha bank orqali nizo (chargeback) ochildi.\n\nNizo hal bo'lguncha shu to'lov uchun berilgan HSK AI Pro kunlari to'xtatildi.",
     "lava.user_chargeback_restored": "To'lov bo'yicha nizo yopildi ✅\n\nHSK AI Pro {date} gacha qayta tiklandi.",
     "lava.return_title": "To'lov tekshirilmoqda",
-    "lava.return_body": "Rahmat! To'lov tasdiqlangach, HSK AI Pro avtomatik faollashadi. Ilovaga qayting — holat o'zi yangilanadi."
+    "lava.return_body": "Rahmat! To'lov tasdiqlangach, HSK AI Pro avtomatik faollashadi. Ilovaga qayting — holat o'zi yangilanadi.",
+    "shopCustomer.confirm": "HSK AI Shop kirishini faqat o‘zingiz boshlagan bo‘lsangiz tasdiqlang. Bu amal sizni kursga yozmaydi.",
+    "shopCustomer.approve": "Tasdiqlash",
+    "shopCustomer.return": "O‘sha brauzerga qaytish",
+    "shopCustomer.invalid": "So‘rov yaroqsiz yoki muddati tugagan. Do‘kondan qayta kirishni boshlang."
   },
   "namespace": "bot",
   "references": {

@@ -221,6 +221,21 @@ async def cmd_start(
     session,
     command: CommandObject,
 ):
+    start_payload = command.args.strip() if command and command.args else None
+    # Fail closed even for malformed Shop challenges; never fall through into
+    # referral/learning onboarding or messaging pairing.
+    if start_payload and start_payload.startswith("shop_"):
+        from app.bot.handlers.shop_auth import begin_shop_signin
+        if re.fullmatch(r"shop_signin_[A-Za-z0-9_-]{43}",start_payload):
+            await begin_shop_signin(message,state,session)
+        return
+    if not start_payload and await UserRepository(session).get_by_telegram_id(message.from_user.id) is None:
+        if str(message.chat.type) != "private" or message.chat.id != message.from_user.id:
+            return
+        onboarding_msg = await message.answer(t("choose_language","tj"),reply_markup=language_keyboard())
+        await state.update_data(onboarding_message_id=onboarding_msg.message_id)
+        await state.set_state(OnboardingStates.choosing_language)
+        return
     service = OnboardingService(session)
     first_name = message.from_user.first_name if message.from_user and message.from_user.first_name else "Friend"
 

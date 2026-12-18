@@ -809,3 +809,36 @@ class ShopCustomerIssuer:
         cookie = await self.mint_account_session(principal.id,method="google")
         destination = self.issuer+"/oauth/authorize?"+urlencode(json.loads(row.authorization_json))
         return destination, cookie
+
+    async def start_telegram(self, values):
+        import json
+        from app.db.models.shop_customer_auth import CustomerLoginAttempt
+        values = self.validate_authorization(values)
+        username = str(getattr(self.settings,"BOT_USERNAME","")).lstrip("@")
+        if not re.fullmatch(r"[A-Za-z0-9_]{5,32}",username):
+            raise PwaAuthError("shop_telegram_unavailable",status_code=503)
+        attempt_id,browser = secrets.token_urlsafe(32),secrets.token_urlsafe(32)
+        self.session.add(CustomerLoginAttempt(id=attempt_id,browser_hash=self.digest("browser",browser),
+            provider="telegram",authorization_json=json.dumps(values),expires_at=_now()+timedelta(seconds=300)))
+        return f"https://t.me/{username}?start=shop_signin_{attempt_id}",browser
+
+    async def finish_telegram(self,attempt_id,proof,browser,*,active_cookie=None):
+        import json
+        from app.services.oidc_verifier import VerifiedIdentity
+        self.require_enabled()
+        row = await self.login_attempt(attempt_id,browser,"telegram")
+        if not row.telegram_id or not row.return_hash or not isinstance(proof,str) or not hmac.compare_digest(
+            row.return_hash,self.digest("telegram-return",proof)):
+            raise PwaAuthError("browser_binding_mismatch",status_code=400)
+        verified = VerifiedIdentity(provider="telegram",subject=row.telegram_id,
+            email=None,email_verified=False,display_name=None,audience=self.client_id)
+        principal = await NativeOAuthService(self.session,self.settings).resolve_shop_signin(verified)
+        if row.expected_principal_id and row.expected_principal_id != principal.id:
+            raise PwaAuthError("owner_mismatch",status_code=409)
+        if active_cookie:
+            current,_ = await self.account_actor(active_cookie)
+            if current.id != principal.id:
+                raise PwaAuthError("owner_mismatch",status_code=409)
+        row.consumed_at = _now()
+        cookie = await self.mint_account_session(principal.id,method="telegram")
+        return self.issuer+"/oauth/authorize?"+urlencode(json.loads(row.authorization_json)),cookie

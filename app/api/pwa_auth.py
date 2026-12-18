@@ -3598,6 +3598,10 @@ def create_shop_customer_router(*, session_factory, settings_obj) -> APIRouter:
                     destination,browser = await svc.start_google(values)
                     response = RedirectResponse(destination,status_code=303,headers=_NO_STORE)
                     cookie(response,SHOP_LOGIN_COOKIE,browser,300)
+                elif values.get("method_hint") == "telegram":
+                    destination,browser = await svc.start_telegram(values)
+                    response = RedirectResponse(destination,status_code=303,headers=_NO_STORE)
+                    cookie(response,SHOP_LOGIN_COOKIE,browser,300)
                 else:
                     raise PwaAuthError("login_required")
                 await db.commit()
@@ -3621,6 +3625,47 @@ def create_shop_customer_router(*, session_factory, settings_obj) -> APIRouter:
                 return response
         except (PwaAuthError,PrincipalError,OidcVerificationError) as exc:
             return error(exc)
+
+    @router.get("/oauth/telegram/return")
+    async def shop_telegram_return_page():
+        # One-use proof travels only in the fragment, then in a same-origin
+        # POST with the HttpOnly initiator cookie. No URL/query proof login.
+        html = """<!doctype html><meta name="referrer" content="no-referrer"><script>
+const data=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+history.replaceState(null,'',location.pathname);
+fetch('/oauth/telegram/return',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+.then(r=>r.json()).then(v=>{if(v.destination)location.replace(v.destination);});
+</script>"""
+        from fastapi.responses import HTMLResponse
+        script = html.split("<script>",1)[1].split("</script>",1)[0]
+        script_hash = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        return HTMLResponse(html,headers={**_NO_STORE,"X-Frame-Options":"DENY",
+            "Content-Security-Policy":f"default-src 'none'; script-src 'sha256-{script_hash}'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"})
+
+    @router.post("/oauth/telegram/return")
+    async def shop_telegram_return(request: Request):
+        try:
+            if request.headers.get("origin") != str(settings_obj.SHOP_CUSTOMER_ISSUER).rstrip("/"):
+                raise PwaAuthError("browser_binding_mismatch",status_code=403)
+            raw = await request.body()
+            if len(raw)>1024:
+                raise PwaAuthError("invalid_request",status_code=400)
+            values = json.loads(raw)
+            if not isinstance(values,dict) or set(values)!={"attempt","proof"} or any(not isinstance(v,str) or len(v)>128 for v in values.values()):
+                raise PwaAuthError("invalid_request",status_code=400)
+            async with session_factory() as db:
+                destination,account = await ShopCustomerIssuer(db,settings_obj).finish_telegram(
+                    values["attempt"],values["proof"],request.cookies.get(SHOP_LOGIN_COOKIE),
+                    active_cookie=request.cookies.get(SHOP_ACCOUNT_COOKIE))
+                await db.commit()
+                response = JSONResponse({"destination":destination},headers=_NO_STORE)
+                cookie(response,SHOP_ACCOUNT_COOKIE,account,SHOP_ACCOUNT_TTL)
+                response.delete_cookie(SHOP_LOGIN_COOKIE,path="/",secure=True)
+                return response
+        except (PwaAuthError,PrincipalError) as exc:
+            return error(exc)
+        except (ValueError,TypeError):
+            return error(PwaAuthError("invalid_request",status_code=400))
 
     @router.post("/oauth/token")
     async def shop_token(request: Request):

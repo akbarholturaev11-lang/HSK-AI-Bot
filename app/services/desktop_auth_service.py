@@ -1451,3 +1451,32 @@ class DesktopAuthService:
                 "is_paid": UserAccessStateService.is_paid(context.user),
             },
         }
+
+    async def shop_telegram_challenge(self, *, attempt_id, telegram_id, chat_id, private, forwarded=False, approve=False):
+        """Shop purpose only. Bot approval never creates learners or a session."""
+        from app.db.models.shop_customer_auth import CustomerLoginAttempt
+        from app.services.pwa_auth_service import ShopCustomerIssuer,PwaAuthError,_aware
+        import json
+        from urllib.parse import urlencode
+        svc = ShopCustomerIssuer(self.session,self.settings)
+        svc.require_enabled()
+        if not private or forwarded or not telegram_id or telegram_id <= 0 or int(chat_id) != int(telegram_id):
+            raise PwaAuthError("browser_binding_mismatch",status_code=403)
+        row = await self.session.scalar(select(CustomerLoginAttempt).where(
+            CustomerLoginAttempt.id == attempt_id).with_for_update().execution_options(populate_existing=True))
+        if not row or row.provider != "telegram" or row.consumed_at or _aware(row.expires_at) <= _utcnow():
+            raise PwaAuthError("state_expired",status_code=400)
+        svc.validate_authorization(json.loads(row.authorization_json))
+        if row.telegram_id and row.telegram_id != str(telegram_id):
+            raise PwaAuthError("owner_mismatch",status_code=409)
+        if row.return_hash:
+            raise PwaAuthError("state_replayed",status_code=400)
+        if not approve:
+            return None
+        proof = secrets.token_urlsafe(32)
+        row.telegram_id = str(telegram_id)
+        row.return_hash = svc.digest("telegram-return",proof)
+        await self.session.flush()
+        # Fragment avoids logs and Referer. Only original browser cookie + this
+        # proof can redeem it. Polling and a bot Start alone grant nothing.
+        return svc.issuer+"/oauth/telegram/return#"+urlencode({"attempt":attempt_id,"proof":proof})
