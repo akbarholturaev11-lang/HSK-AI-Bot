@@ -842,3 +842,203 @@ class ShopCustomerIssuer:
         row.consumed_at = _now()
         cookie = await self.mint_account_session(principal.id,method="telegram")
         return self.issuer+"/oauth/authorize?"+urlencode(json.loads(row.authorization_json)),cookie
+
+    # H01.1 parent switch via verified continuity.
+    # Preserves PwaAuthService website handoff allowlist and native wake-up
+    # semantics unchanged; falls back to the standard browser route whenever
+    # native or browser continuity is unproven.
+    SHOP_SWITCH_HOSTS = frozenset({"android_direct", "android_play", "safari", "installed_pwa"})
+    _SHOP_PUBLIC_PATH = re.compile(
+        r"^/(?:(?:tj|ru)/)?(?:|catalog|cart|account|orders|(?:p|product|products)/[A-Za-z0-9_-]{1,80})/?$"
+    )
+    _SHOP_SAFE_QUERY = frozenset({"lang", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"})
+
+    def _shop_origins(self) -> tuple[str, ...]:
+        origins: list[str] = []
+        configured = str(getattr(self.settings, "SHOP_PUBLIC_ORIGIN", "") or "").strip().rstrip("/")
+        if configured and self.valid_url(configured):
+            parsed = urlsplit(configured)
+            origins.append(f"{parsed.scheme}://{parsed.netloc}")
+        for redirect in getattr(self.settings, "SHOP_CUSTOMER_REDIRECTS", ()):
+            if self.valid_url(redirect):
+                parsed = urlsplit(redirect)
+                origin = f"{parsed.scheme}://{parsed.netloc}"
+                if origin not in origins:
+                    origins.append(origin)
+        return tuple(origins)
+
+    def shop_destination(self, value: str | None) -> str:
+        origins = self._shop_origins()
+        if not origins:
+            raise PwaAuthError("shop_auth_unavailable", status_code=503)
+        raw = "/" if value is None or str(value).strip() == "" else str(value).strip()
+        if any(ord(char) < 32 or ord(char) == 127 for char in raw):
+            raise PwaAuthError("invalid_destination", status_code=422)
+        try:
+            parsed = urlsplit(raw)
+        except ValueError:
+            raise PwaAuthError("invalid_destination", status_code=422) from None
+        if parsed.username or parsed.password or parsed.fragment:
+            raise PwaAuthError("invalid_destination", status_code=422)
+        if parsed.scheme or parsed.netloc:
+            if not parsed.scheme:
+                raise PwaAuthError("invalid_destination", status_code=422)
+            if parsed.scheme not in {"https", "http"} or not parsed.netloc:
+                raise PwaAuthError("custom_uri_not_auth", status_code=400)
+            origin = f"{parsed.scheme}://{parsed.netloc}"
+            if origin not in origins:
+                raise PwaAuthError("invalid_destination", status_code=422)
+            path = parsed.path or "/"
+        else:
+            if not raw.startswith("/") or raw.startswith("//"):
+                raise PwaAuthError("invalid_destination", status_code=422)
+            origin = origins[0]
+            path = parsed.path or "/"
+        if ".." in path or "//" in path or not self._SHOP_PUBLIC_PATH.fullmatch(path):
+            raise PwaAuthError("invalid_destination", status_code=422)
+        safe_params: list[tuple[str, str]] = []
+        for key, param_val in parse_qsl(parsed.query, keep_blank_values=False):
+            if key not in self._SHOP_SAFE_QUERY:
+                continue
+            if key == "lang":
+                if param_val in {"tj", "ru"}:
+                    safe_params.append((key, param_val))
+            elif 0 < len(param_val) <= 100 and not any(ord(c) < 32 or ord(c) == 127 for c in param_val):
+                safe_params.append((key, param_val))
+        suffix = ("?" + urlencode(safe_params)) if safe_params else ""
+        return f"{origin}{path}{suffix}"
+
+    async def _resolve_switch_principal(
+        self, *, host: str, account_cookie: str | None = None,
+        pwa_cookie: str | None = None, access_token: str | None = None,
+    ):
+        if host in {"android_direct", "android_play"}:
+            if not isinstance(access_token, str) or not access_token.strip():
+                return None, None
+            try:
+                ctx = await self.desktop.authenticate(access_token.strip())
+            except DesktopAuthError:
+                return None, None
+            if (ctx.device.platform != "android"
+                    or UserAccessStateService.classify(ctx.user) == UserAccessState.BLOCKED):
+                return None, None
+            try:
+                principal = await self.principals.for_learner(ctx.user.id)
+                principal = await self.principals.require_active(principal.id)
+            except Exception:
+                return None, None
+            return principal, ctx.session.id
+        if account_cookie:
+            try:
+                principal, account_session = await self.account_actor(account_cookie)
+                return principal, account_session.token_hash
+            except PwaAuthError:
+                pass
+        if pwa_cookie:
+            try:
+                user, browser_session = await PwaAuthService(self.session, self.settings).actor(pwa_cookie)
+                principal = await self.principals.for_learner(user.id)
+                principal = await self.principals.require_active(principal.id)
+                return principal, browser_session.id
+            except Exception:
+                pass
+        return None, None
+
+    async def plan_parent_switch(
+        self, *, host: str, destination: str | None = None,
+        native_continuity_verified: bool = False,
+        account_cookie: str | None = None, pwa_cookie: str | None = None,
+        access_token: str | None = None, custom_uri: str | None = None,
+    ) -> dict:
+        import json
+        from app.db.models.shop_customer_auth import CustomerLoginAttempt
+        self.require_enabled()
+        if host not in self.SHOP_SWITCH_HOSTS:
+            raise PwaAuthError("invalid_host", status_code=400)
+        if custom_uri is not None:
+            raise PwaAuthError("custom_uri_not_auth", status_code=400)
+        target_url = self.shop_destination(destination)
+        # Native Android (Direct/Play) and isolated installed PWA require
+        # proven continuity; Safari requires an active verified session cookie.
+        continuity_allowed = (
+            bool(native_continuity_verified)
+            if host in {"android_direct", "android_play", "installed_pwa"}
+            else True
+        )
+        principal, source_session_id = (
+            await self._resolve_switch_principal(
+                host=host, account_cookie=account_cookie,
+                pwa_cookie=pwa_cookie, access_token=access_token,
+            )
+            if continuity_allowed else (None, None)
+        )
+        if principal is None:
+            return {
+                "ok": True,
+                "mode": "standard_browser",
+                "host": host,
+                "continuity_verified": False,
+                "url": target_url,
+            }
+        switch_id = secrets.token_urlsafe(32)
+        check_token = secrets.token_urlsafe(32)
+        self.session.add(CustomerLoginAttempt(
+            id=switch_id,
+            browser_hash=self.digest("browser", check_token),
+            provider="parent_switch",
+            authorization_json=json.dumps({
+                "host": host,
+                "destination": target_url,
+                "epoch": principal.revocation_epoch,
+                "source_session_id": source_session_id,
+            }),
+            expected_principal_id=principal.id,
+            expires_at=_now() + timedelta(seconds=300),
+        ))
+        await self.session.flush()
+        return {
+            "ok": True,
+            "mode": "verified_continuity",
+            "host": host,
+            "continuity_verified": True,
+            "url": target_url,
+            "switch_id": switch_id,
+            "check_token": check_token,
+        }
+
+    async def recheck_parent_switch_owner(
+        self, *, switch_id: str, check_token: str, host: str,
+        account_cookie: str | None = None, pwa_cookie: str | None = None,
+        access_token: str | None = None, custom_uri: str | None = None,
+    ) -> dict:
+        import json
+        self.require_enabled()
+        if host not in self.SHOP_SWITCH_HOSTS:
+            raise PwaAuthError("invalid_host", status_code=400)
+        if custom_uri is not None:
+            raise PwaAuthError("custom_uri_not_auth", status_code=400)
+        row = await self.login_attempt(switch_id, check_token, "parent_switch")
+        meta = json.loads(row.authorization_json)
+        if meta.get("host") != host:
+            raise PwaAuthError("host_mismatch", status_code=400)
+        principal, current_session_id = await self._resolve_switch_principal(
+            host=host, account_cookie=account_cookie,
+            pwa_cookie=pwa_cookie, access_token=access_token,
+        )
+        if principal is None:
+            raise PwaAuthError("login_required", status_code=401)
+        if row.expected_principal_id != principal.id:
+            raise PwaAuthError("owner_mismatch", status_code=409)
+        if meta.get("epoch") != principal.revocation_epoch:
+            raise PwaAuthError("revoked_epoch", status_code=401)
+        expected_source = meta.get("source_session_id")
+        if host in {"android_direct", "android_play"} and expected_source and current_session_id != expected_source:
+            raise PwaAuthError("session_changed", status_code=401)
+        row.consumed_at = _now()
+        await self.session.flush()
+        return {
+            "ok": True,
+            "host": host,
+            "owner_verified": True,
+            "destination": meta["destination"],
+        }

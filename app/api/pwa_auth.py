@@ -3700,4 +3700,66 @@ fetch('/oauth/telegram/return',{method:'POST',headers:{'Content-Type':'applicati
         except UnicodeError:
             return error(PwaAuthError("invalid_request",status_code=400))
 
+    @router.post("/oauth/parent-switch")
+    async def shop_parent_switch(request: Request):
+        try:
+            raw = await request.body()
+            if len(raw) > 2048:
+                raise PwaAuthError("invalid_request", status_code=413)
+            values = json.loads(raw)
+            if (not isinstance(values, dict)
+                    or set(values) - {"host", "destination", "native_continuity_verified", "custom_uri"}
+                    or not isinstance(values.get("host"), str)):
+                raise PwaAuthError("invalid_request", status_code=400)
+            auth_header = request.headers.get("authorization", "")
+            bearer = auth_header[7:].strip() if auth_header.startswith("Bearer ") else None
+            async with session_factory() as db:
+                result = await ShopCustomerIssuer(db, settings_obj).plan_parent_switch(
+                    host=values["host"],
+                    destination=values.get("destination"),
+                    native_continuity_verified=values.get("native_continuity_verified") is True,
+                    account_cookie=request.cookies.get(SHOP_ACCOUNT_COOKIE),
+                    pwa_cookie=request.cookies.get(PWA_SESSION_COOKIE),
+                    access_token=bearer,
+                    custom_uri=values.get("custom_uri"),
+                )
+                await db.commit()
+                return JSONResponse(result, headers=_NO_STORE)
+        except (PwaAuthError, PrincipalError) as exc:
+            return error(exc)
+        except (ValueError, TypeError):
+            return error(PwaAuthError("invalid_request", status_code=400))
+
+    @router.post("/oauth/parent-switch/return")
+    async def shop_parent_switch_return(request: Request):
+        try:
+            raw = await request.body()
+            if len(raw) > 2048:
+                raise PwaAuthError("invalid_request", status_code=413)
+            values = json.loads(raw)
+            if (not isinstance(values, dict)
+                    or set(values) - {"switch_id", "check_token", "host", "custom_uri"}
+                    or not isinstance(values.get("switch_id"), str)
+                    or not isinstance(values.get("check_token"), str)
+                    or not isinstance(values.get("host"), str)):
+                raise PwaAuthError("invalid_request", status_code=400)
+            auth_header = request.headers.get("authorization", "")
+            bearer = auth_header[7:].strip() if auth_header.startswith("Bearer ") else None
+            async with session_factory() as db:
+                result = await ShopCustomerIssuer(db, settings_obj).recheck_parent_switch_owner(
+                    switch_id=values["switch_id"],
+                    check_token=values["check_token"],
+                    host=values["host"],
+                    account_cookie=request.cookies.get(SHOP_ACCOUNT_COOKIE),
+                    pwa_cookie=request.cookies.get(PWA_SESSION_COOKIE),
+                    access_token=bearer,
+                    custom_uri=values.get("custom_uri"),
+                )
+                await db.commit()
+                return JSONResponse(result, headers=_NO_STORE)
+        except (PwaAuthError, PrincipalError) as exc:
+            return error(exc)
+        except (ValueError, TypeError):
+            return error(PwaAuthError("invalid_request", status_code=400))
+
     return router
