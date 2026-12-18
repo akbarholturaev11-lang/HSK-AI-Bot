@@ -7,6 +7,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.e2e.test_pwa_learning_parity import LearningPage
+from tests.e2e.test_pwa_progressive_sections import ORIGIN
 
 KEY = "ignite:2026-12-15"
 
@@ -66,6 +67,46 @@ def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(la
             # The PWA transport strips identity fields; only the learner's own choice is sent.
             assert all("initData" not in p for p in fixture.preferences)
             assert not errors
+        finally:
+            browser.close()
+
+
+def test_pwa_course_home_offers_moment_when_the_bundle_finishes_after_the_map():
+    fixture = MomentPage(lang="uz")
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
+                                    reduced_motion="reduce")
+            errors, paths, held = [], [], []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("request", lambda request: paths.append(urlsplit(request.url).path))
+            page.route("**/*", fixture.serve)
+            bundle = "**/course_v3_data/course-moments.js?*"
+            page.route(bundle, held.append)
+            with page.expect_request(bundle):
+                page.goto(ORIGIN + "/iphone-pwa/course?lang=uz&onboarded=1", wait_until="commit")
+            # Force the real verified map to render before the optional script.
+            page.wait_for_function("window.MAP?.authenticated && window.PWA_COURSE_USER_ID === 31 && !window.HSKMoments")
+            expect(page.locator("#s-course .htop")).to_be_visible()
+            overlay = page.locator("#levelup")
+            expect(overlay).not_to_have_class(re.compile(r"\bon\b"))
+            assert fixture.preferences == [] and len(held) == 1
+
+            # No synthetic render or manual navigation should be required on release.
+            fixture.serve(held.pop())
+            expect(overlay).to_have_class(re.compile(r"\bon\b"), timeout=7000)
+            page.locator(".mo-hero").click()
+            page.locator("#lu-cta").click()
+            page.locator('.mo-opt[data-goal="30"]').click()
+            with page.expect_response("**/api/v3/pwa/preferences"):
+                page.locator("#lu-cta").click()
+            expect(overlay).not_to_have_class(re.compile(r"\bon\b"))
+            assert fixture.preferences == [
+                {"moment": {"key": KEY, "action": "shown"}},
+                {"moment": {"key": KEY, "action": "goal"}, "streak_target_days": 30},
+            ]
+            assert paths.count("/api/v3/pwa/map") == 1 and errors == []
         finally:
             browser.close()
 
