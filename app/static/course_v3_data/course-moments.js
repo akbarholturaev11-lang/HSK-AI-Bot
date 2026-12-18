@@ -178,6 +178,8 @@
     ".levelup.mo-mode .lu-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #A8332C}",
     ".levelup.mo-mode .lu-cta:disabled{background:#37464F;color:#52656D;box-shadow:none;opacity:1}",
     ".levelup.mo-mode.mo-nocta .lu-cta{visibility:hidden}",
+    /* Keep the goal's footer in the WebView; only the choice body may scroll. */
+    ".levelup.mo-mode .lu-stage:has(.mo-goal){min-height:0}.levelup.mo-mode .lu-stage:has(.mo-goal)+.lu-cta{flex-shrink:0}",
     ".levelup.mo-mode.mo-share .lu-cta{margin-left:84px}",
     "#mo-share{position:absolute;left:16px;bottom:calc(16px + var(--safe-b,0px));width:56px;height:52px;border:2px solid #37464F;border-bottom-width:4px;border-radius:16px;background:transparent;color:#AFB8C1;display:flex;align-items:center;justify-content:center;z-index:3;animation:moUp .4s both}",
     ".mo{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;padding:18px 20px 0;color:#F1F7FB;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}",
@@ -225,7 +227,8 @@
     ".mo-dot{width:34px;height:34px;border-radius:50%;background:#37464F;display:flex;align-items:center;justify-content:center}",
     ".mo-dot.on{background:#FF9600}.mo-dot svg{opacity:0}.mo-dot.on svg{opacity:1}",
     ".mo-dot.pop{animation:moDot .5s cubic-bezier(.2,1.6,.4,1)}",
-    ".mo-goal{padding-top:10px;touch-action:pan-y;overflow-y:auto}",
+    ".mo-goal{min-height:0;padding-top:10px;touch-action:pan-y;overflow-y:auto}",
+    ".mo-goal>*{flex-shrink:0}",
     ".mo-title{position:relative;font-size:26px;line-height:1.22;font-weight:800;text-align:center;max-width:350px;min-height:96px;margin:0;display:flex;align-items:center;justify-content:center;color:#F1F7FB}",
     ".mo-title em{font-style:normal;color:#FF4B4B}",
     ".mo-fire{position:relative;width:300px;height:220px;margin:8px 0 18px}",
