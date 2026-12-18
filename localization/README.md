@@ -188,7 +188,7 @@ maps resolve through the separate local Mini App namespace; legacy dictionaries
 remain explicit compatibility fallbacks. The short active checkpoint is
 `RESUME_NEXT_CHAT.md`; do not repeat completed UI.
 
-The remaining **79 Python locale maps** are individually classified in
+The remaining **77 Python locale maps** are individually classified in
 `review/ui_map_exceptions.json`. `scripts/i18n_ui_adoption_audit.py` checks their
 content-free AST hashes and counts, rejecting new unclassified maps and stale
 exceptions. A new learner-facing fixed-copy map belongs in its canonical
