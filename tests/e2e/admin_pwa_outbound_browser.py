@@ -33,7 +33,7 @@ ROOT=Path(__file__).resolve().parents[2]
 from tests.e2e.admin_pwa_step_up_gate import install_step_up_gate, wait_step_up, finish_step_up
 
 
-async def browser_checks(output, *, bounds_only=False, detail_only=False):
+async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_audience_only=False):
     output.mkdir(parents=True,exist_ok=True)
     fixture=PaymentFixtures();fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as connection:await connection.run_sync(Base.metadata.create_all)
@@ -69,9 +69,6 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False):
             else:
                 await route.fulfill(status=code,content_type='text/plain',body='not JSON' if code==403 else '')
             return
-        if path.endswith('/messages/save') and save_fault=='conflict':
-            save_fault=None
-            await route.fulfill(status=409,json={'ok':False,'error':'confirmation_changed'});return
         if path=='/api/admin/v1/statistics':
             await route.fulfill(status=200,json={'ok':True,'available':False});return
         async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
@@ -241,6 +238,88 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False):
                     assert not await page.evaluate('cspFailures')
                     print('Outbound preview only: 390/1440 missing-language/zero/1,001 guards; actual 1,000-row late response discarded after close; zero proofs/jobs/recipients/audits/emissions.',flush=True)
 
+                async def verify_stale_audience():
+                    # Two eligible Telegram-linked fixture accounts exchange
+                    # language membership; the selected audience remains size 1.
+                    async with fixture.sessions() as db:
+                        db.add_all([User(id=201,telegram_id=3201,status='free',language='uz'),
+                                    User(id=202,telegram_id=3202,status='free',language='tj')])
+                        await db.commit()
+                    await marketing()
+
+                    def response_for(endpoint):
+                        return lambda response: response.url==ORIGIN+'/api/admin/v1/'+endpoint and response.request.method=='POST'
+
+                    async def open_and_prepare():
+                        await page.locator('#drawerFoot [data-action=messageEditor]').click()
+                        await fill_three()
+                        await page.locator('#messageFilters summary').click()
+                        await page.locator('[data-message-language=uz]').check()
+                        async with page.expect_response(response_for('messages/prepare')) as prepared:
+                            await page.locator('#drawerFoot [data-action=managementPrepare]').click()
+                        reply=await prepared.value
+                        assert reply.status==200 and reply.headers['cache-control']=='no-store'
+                        review=await reply.json()
+                        assert review['ok'] and review['proposed']['audience_count']==1
+                        assert review['execute_payload']['audience_count']==1
+                        await wait_step_up(page)
+                        return review
+
+                    for width,leave,enter in ((390,201,202),(1440,202,201)):
+                        await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                        start=len(calls)
+                        old=await open_and_prepare()
+                        async with fixture.sessions() as db:
+                            leaving,entering=await db.get(User,leave),await db.get(User,enter)
+                            assert (leaving.language,entering.language)==('uz','tj')
+                            leaving.language,entering.language='tj','uz'
+                            await db.commit()
+                        async with page.expect_response(response_for('messages/save')) as saved:
+                            await finish_step_up(page)
+                        reply=await saved.value
+                        assert reply.status==409 and reply.headers['cache-control']=='no-store'
+                        assert (await reply.json())=={'ok':False,'error':'confirmation_changed'}
+                        saves=[body for path,body in calls[start:] if path.endswith('/messages/save')]
+                        assert len(saves)==1
+                        step_id=saves[0]['step_up_id']
+                        assert saves[0]==old['execute_payload']|{'step_up_id':step_id}
+                        async with fixture.sessions() as db:
+                            step=await db.get(AdminPwaStepUp,step_id)
+                            assert step.status=='verified' and step.consumed_at is None
+                            for model in (AdminPwaOutboundJob,AdminPwaOutboundRecipient,AdminPwaCommandAudit):
+                                assert await db.scalar(select(func.count()).select_from(model))==0
+
+                        await expect(page.locator('#drawerContent')).to_contain_text(
+                            'Маълумот ўзгарган. Амалдаги ҳолатни очиб, қайта текширинг.')
+                        await expect(page.locator('#managementForm,.saved-animation,[data-action=managementPrepare]')).to_have_count(0)
+                        assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                        await page.screenshot(path=str(output/f'outbound-audience-conflict-{width}.png'))
+                        read_current=page.locator('#drawerFoot [data-action=messageList]')
+                        await expect(read_current).to_have_text('Амалдаги ҳолатни кўриш')
+                        async with page.expect_response(response_for('messages/read')) as read:
+                            await read_current.click()
+                        current=await read.value
+                        assert current.ok and (await current.json())['items']==[]
+                        fresh=await open_and_prepare()
+                        assert fresh['proposed']==old['proposed']
+                        assert fresh['operation']['payload']['audience_hash']!=old['operation']['payload']['audience_hash']
+                        await page.evaluate('window.cancelStepUp()')
+                        await expect(page.locator('#drawerFoot [data-action=managementPrepare]')).to_be_enabled()
+                        await page.locator('.drawer-close').click()
+                        await page.set_viewport_size({'width':1440,'height':1000})
+                        await marketing()
+                        requests=[path for path,_ in calls[start:]]
+                        assert sum(path.endswith('/messages/prepare') for path in requests)==2
+                        assert sum(path.endswith('/step-up/options') for path in requests)==2
+                        assert sum(path.endswith('/step-up/verify') for path in requests)==1
+                        assert sum(path.endswith('/messages/save') for path in requests)==1
+                        assert not any(path.endswith(('/messages/run','/messages/control')) for path in requests)
+                        assert not sent
+                    await page.locator('.drawer-close').click()
+                    assert not errors,errors
+                    assert not await page.evaluate('cspFailures')
+                    print('Outbound stale audience: 390/1440 actual signed 409 despite unchanged count, fresh digest only after explicit review, zero jobs/claims/audits/emissions.',flush=True)
+
                 async def verify_terminal_detail_counts():
                     # Seed only durable read snapshots in the disposable fixture.
                     # The browser must use the authenticated ASGI read, not a
@@ -363,6 +442,9 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False):
                 if detail_only:
                     await verify_terminal_detail_counts()
                     return
+                await verify_stale_audience()
+                if stale_audience_only:
+                    return
                 for language in ('uz',):
                     await page.locator('.nav [data-route=users]').click()
                     await page.locator('[data-user-detail="2"]:visible').click()
@@ -430,16 +512,6 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False):
                     assert not await page.evaluate(
                         "JSON.stringify(localStorage).includes('QA tj')||JSON.stringify(sessionStorage).includes('QA tj')")
                 before_effect=len(sent)
-                save_fault='conflict'
-                await page.locator('[data-action=managementPrepare]').click()
-                await wait_step_up(page);await finish_step_up(page)
-                await expect(page.locator('#drawerContent')).to_contain_text('Маълумот ўзгарган.')
-                await expect(page.locator('.saved-animation')).to_have_count(0)
-                await expect(page.locator('#drawerFoot [data-action=managementPrepare]')).to_have_count(0)
-                assert len(sent)==before_effect
-                await page.locator('#drawerFoot [data-action=messageList]').click()
-                await page.locator('[data-action=messageEditor]').click()
-                await page.locator('#messageKind').select_option('test');await fill_three()
                 save_fault='lost_response'
                 await page.locator('[data-action=managementPrepare]').click()
                 await wait_step_up(page);await finish_step_up(page)
@@ -450,7 +522,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False):
                 await page.locator('#drawerFoot [data-action=messageList]').click()
                 await expect(page.locator(f'[data-message-job="{dropped}"] .pill')).to_have_text('Уринишлар тугаган')
                 assert len(sent)==before_effect+1
-                assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count+2
+                assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count+1
                 before_status_errors=len(sent)
                 proof_before=sum(path.endswith('/step-up/options') for path,_ in calls)
                 for code, wire_code, expected in (
@@ -478,7 +550,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False):
                 await expect(page.locator('.auth-wrap')).to_contain_text('Сессия тугади. Қайта киринг.')
                 await expect(page.locator('#managementForm,.saved-animation,[data-action=sectionSearch]')).to_have_count(0)
                 assert sum(path.endswith('/step-up/options') for path,_ in calls)==proof_before
-                assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count+2
+                assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count+1
                 assert len(sent)==before_status_errors
                 assert not errors,errors
                 assert not await page.evaluate('cspFailures')
@@ -492,5 +564,7 @@ if __name__=='__main__':
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--bounds-only',action='store_true',help='Test actual pre-Passkey message guard states without any outgoing job')
     mode.add_argument('--detail-only',action='store_true',help='Check outcome presentation and Read current without any dispatch')
+    mode.add_argument('--stale-audience-only',action='store_true',help='Check the actual signed Save conflict after changed audience membership')
     args=parser.parse_args()
-    asyncio.run(browser_checks(args.output,bounds_only=args.bounds_only,detail_only=args.detail_only))
+    asyncio.run(browser_checks(args.output,bounds_only=args.bounds_only,detail_only=args.detail_only,
+                               stale_audience_only=args.stale_audience_only))

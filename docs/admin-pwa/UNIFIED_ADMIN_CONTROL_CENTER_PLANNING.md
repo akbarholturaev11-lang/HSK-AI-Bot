@@ -1854,6 +1854,18 @@ unproved destination operational.
 | 5.6.3 | Existing zero/cap validation, exact proof, blocked/changed/uncertain checks have synthetic coverage. Additional Mac-local preview-only acceptance on draft `cf116122`: Chromium 390/1440 exercises actual missing-language and above-cap 400s and zero-target 409 with existing inline validation. The real 1,000-recipient preview returned after its editor closed and did not replace the new draft, request Passkey, create a job, or attempt delivery. No provider, signature, destination, policy or runtime change. New destination and mixed-language failure states remain open. Generic same-session failures belong to §8.2. |
 | 5.6.4 | The current single direct-message editor uses a locked canonical ID. The draft keeps its existing profile More entry; the held code's relocated entry is not transferred. Per-destination job detail still needs §5.3 claims. |
 
+**§5.6.3 stale audience, existing Telegram path only.** The standard
+Chromium outbound test at 390/1440 now exercises real authenticated Prepare
+and signed Save instead of injecting the final 409. Two synthetic eligible
+accounts exchanged language membership after Prepare, keeping the count
+and copy unchanged; Save refused the changed digest. No job, recipient or
+command audit committed, the verified proof remained unconsumed, and no
+delivery was attempted. Read current loaded the empty history. A new
+explicit review obtained the changed audience digest; cancelling its passkey
+did not submit. This verifies rejection and no automatic replay, not
+draft retention or per-destination previews under D23/D25.2. No runtime
+or authority changed.
+
 **D25.4 / §5 local Messages detail only.** During a disposable worker test,
 an interrupted outcome write left a claimed recipient in attempting. Signed
 resume tried only the pending recipient, then left the job complete with the
