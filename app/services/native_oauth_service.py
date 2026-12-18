@@ -108,6 +108,11 @@ class NativeOAuthService:
         self.auth = DesktopAuthService(session, settings_obj)
         self.identities = IdentityLinkService(session, settings_obj)
 
+    async def resolve_shop_signin(self, verified: VerifiedIdentity):
+        # Only call after the purpose-specific provider callback verifies its
+        # nonce, browser and audience. Native link/status never handles this.
+        return await self.identities.resolve_shop_signin(verified)
+
     # --- derived per-request secrets -------------------------------------
     def _derive(self, purpose: str, link_request_id: str) -> str:
         return self.auth._hash(purpose, link_request_id)

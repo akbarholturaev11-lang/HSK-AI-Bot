@@ -142,22 +142,14 @@ class IdentityLinkService:
                 raise IdentityLinkError("oauth_telegram_account_required", status_code=409)
             if await self._device_owner(installation_key_hash) is not None:
                 raise IdentityLinkError("desktop_device_bound_to_other_user", status_code=409)
-            try:
-                # Roll back both inserts together if a concurrent signup or
-                # explicit link wins the unique provider-subject constraint.
-                async with self.session.begin_nested():
-                    user = await UserRepository(self.session).create_provider_account(
-                        full_name=verified.display_name, language=language)
-                    identity = await self.link_to_user(verified, user_id=user.id)
-                    if referral_code:
-                        from app.services.referral_service import ReferralService
-                        await ReferralService(self.session).attach_referral_if_needed(
-                            user, referral_code, commit=False,
-                        )
-            except IntegrityError:
-                identity = await self._by_subject(verified.provider, verified.subject, lock=True)
-                if identity is None:
-                    raise IdentityLinkError("oauth_signup_unavailable", status_code=409)
+            from app.services.shared_principal_service import SharedPrincipalService, LEARNER_PURPOSE
+            principals = SharedPrincipalService(self.session, self.settings)
+            principal = await principals.resolve(verified, purpose=LEARNER_PURPOSE)
+            user, _ = await principals.enroll(principal.id, purpose=LEARNER_PURPOSE,
+                verified=verified, language=language, referral_code=referral_code)
+            identity = await self._by_subject(verified.provider, verified.subject, lock=True)
+            if identity is None:
+                identity = await self.link_to_user(verified, user_id=user.id)
 
         user_id = int(identity.user_id)
         owner = await self._device_owner(installation_key_hash)
@@ -182,6 +174,12 @@ class IdentityLinkService:
             identity.display_name = verified.display_name
         await self.session.flush()
         return user_id
+
+    async def resolve_shop_signin(self, verified: VerifiedIdentity):
+        """Account-only lookup; linking/deletion and learner startup are separate."""
+        from app.services.shared_principal_service import SharedPrincipalService, SHOP_PURPOSE
+        return await SharedPrincipalService(self.session, self.settings).resolve(
+            verified, purpose=SHOP_PURPOSE)
 
     async def link_to_user(
         self,
