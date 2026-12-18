@@ -100,7 +100,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False, ledger_only=False, profile_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False, ledger_only=False, profile_only=False, contact_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -163,13 +163,14 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
     drop_save = False
     fail_trial_read = False
     fail_fx_read = False
+    fail_contact_read = False
 
     async def audit_count():
         async with fixture.sessions() as db:
             return await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))
 
     async def serve(route):
-        nonlocal drop_save, fail_trial_read, fail_fx_read
+        nonlocal drop_save, fail_trial_read, fail_fx_read, fail_contact_read
         request = route.request
         assert request.url.startswith(ORIGIN + "/"), request.url
         path = request.url.removeprefix(ORIGIN)
@@ -186,6 +187,10 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
         if path=="/api/admin/v1/subscription-prices/read" and (body or {}).get("kind")=="fx" and fail_fx_read:
             fail_fx_read=False
             await route.fulfill(status=503,json={"ok":False,"error":"synthetic_unavailable"})
+            return
+        if path == "/api/admin/v1/settings/read" and fail_contact_read:
+            fail_contact_read = False
+            await route.fulfill(status=503, json={"ok": False, "error": "synthetic_unavailable"})
             return
         if path == "/api/admin/v1/statistics":
             await route.fulfill(status=200, json={"ok": True, "available": False})
@@ -746,10 +751,150 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert not await page.evaluate("window.cspFailures")
                     print("Profile: 1280/390/320; verified lifecycle, local streak and platforms, one direct-editor entry, no delivery/audit.",flush=True)
 
+                async def verify_help_contact_conflicts(*, isolate_lifecycle=False):
+                    nonlocal drop_save,fail_contact_read
+                    save=page.locator('#drawerFoot [data-action="managementPrepare"]')
+                    field=page.locator('#settingValue')
+                    reset=page.locator('#drawerFoot [data-setting-kind="help_contact"]')
+                    comparison=page.locator('#managementForm .review-summary')
+                    options=lambda:sum(path.endswith('step-up/options') for path,_ in calls)
+                    writes=lambda:[body for path,body in calls if path=='/api/admin/v1/settings/save']
+                    reads=lambda:sum(path=='/api/admin/v1/settings/read' for path,_ in calls)
+                    async def stored():
+                        async with fixture.sessions() as db:
+                            return await BotSettingRepository(db).get(ADMIN_CONTACT_KEY)
+                    async def concurrent(value):
+                        async with fixture.sessions() as db:
+                            await BotSettingRepository(db).set(ADMIN_CONTACT_KEY,value)
+                            await db.commit()
+                    async def start(width,value):
+                        await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                        await navigate('system',width)
+                        await page.locator('[data-setting-kind="help_contact"]').click()
+                        await expect(save).to_be_disabled()
+                        await field.fill(value)
+                    async def retry_read(latest,proposed):
+                        before=options(),len(writes()),await audit_count(),reads()
+                        await reset.click()
+                        await expect(comparison).to_contain_text(latest)
+                        await expect(field).to_have_value(proposed)
+                        await expect(page.get_by_text('Янги қиймат',exact=True)).to_be_visible()
+                        assert (options(),len(writes()),await audit_count(),reads())==(*before[:3],before[3]+1)
+                        assert await stored()==latest
+                    async with fixture.sessions() as db:
+                        await db.execute(update(AdminPwaStepUp).values(
+                            created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
+                        await db.commit()
+                    await concurrent('@initial_contact')
+                    # The normal prepare detects that another editor changed
+                    # the field before any native Passkey is requested.
+                    await start(390,'@my_mobile_contact')
+                    await concurrent('@other_mobile_contact')
+                    baseline=options(),len(writes()),await audit_count()
+                    await save.click()
+                    await expect(page.locator('#drawerContent')).to_contain_text('@my_mobile_contact')
+                    await expect(save).to_have_count(0)
+                    assert (options(),len(writes()),await audit_count())==baseline
+                    fail_contact_read=True
+                    await reset.click()
+                    await expect(page.locator('#drawerContent')).to_contain_text('@my_mobile_contact')
+                    await expect(save).to_have_count(0)
+                    await retry_read('@other_mobile_contact','@my_mobile_contact')
+                    await expect(save).to_be_enabled()
+                    await page.screenshot(path=str(output/'help-contact-conflict-390.png'))
+                    assert not await page.evaluate("JSON.stringify(localStorage).includes('my_mobile_contact')||JSON.stringify(sessionStorage).includes('my_mobile_contact')")
+                    await close_or_wait()
+                    # Re-opening independently does not resurrect the closed
+                    # draft. A second operator may change it after signing.
+                    await start(1280,'@my_desktop_contact')
+                    await begin_management()
+                    await concurrent('@other_desktop_contact')
+                    await finish_step_up(page)
+                    await expect(page.locator('#drawerContent')).to_contain_text('@my_desktop_contact')
+                    await expect(page.locator('.saved-animation')).to_have_count(0)
+                    assert (options(),len(writes()),await audit_count())==(baseline[0]+1,baseline[1]+1,baseline[2])
+                    failed_id=writes()[-1]['step_up_id']
+                    async with fixture.sessions() as db:
+                        assert (await db.get(AdminPwaStepUp,failed_id)).status=='verified'
+                    await retry_read('@other_desktop_contact','@my_desktop_contact')
+                    await expect(save).to_be_enabled()
+                    await page.screenshot(path=str(output/'help-contact-conflict-1280.png'))
+                    await begin_management();await finish_step_up(page)
+                    await expect(page.locator('.saved-animation')).to_be_visible()
+                    assert await stored()=='@my_desktop_contact' and await audit_count()==baseline[2]+1
+                    assert options()==baseline[0]+2 and len(writes())==baseline[1]+2
+                    assert writes()[-1]['step_up_id']!=failed_id
+                    await close_or_wait()
+                    # Identical newly saved text does not prove our previous
+                    # operation succeeded and creates no fresh proof or write.
+                    await start(390,'@matching_contact')
+                    await concurrent('@matching_contact')
+                    before=options(),len(writes()),await audit_count()
+                    await save.click()
+                    await retry_read('@matching_contact','@matching_contact')
+                    await expect(save).to_be_disabled()
+                    await expect(page.locator('.saved-animation')).to_have_count(0)
+                    assert (options(),len(writes()),await audit_count())==before
+                    await close_or_wait()
+                    if not isolate_lifecycle:return
+                    # This URL contains a private-looking value and cannot be
+                    # carried by this allowlist, even though saving it is a
+                    # separate existing Settings capability.
+                    await start(390,'https://example.invalid/support?key=qa_unretained')
+                    await concurrent('@latest_public_contact')
+                    before=options(),len(writes()),await audit_count()
+                    await save.click()
+                    await expect(reset).to_be_visible()
+                    assert 'qa_unretained' not in await page.content()
+                    await reset.click()
+                    await expect(field).to_have_value('@latest_public_contact')
+                    await expect(comparison).to_have_count(0)
+                    assert (options(),len(writes()),await audit_count())==before
+                    await close_or_wait()
+                    # Actual committed Save with a dropped HTTP response:
+                    # no conflict recovery, no retry and no optimistic success.
+                    await start(1280,'@lost_response_contact')
+                    drop_save=True
+                    before=options(),len(writes()),await audit_count()
+                    await begin_management();await finish_step_up(page)
+                    await expect(page.locator('#drawerContent')).to_contain_text('Натижа олинмади.')
+                    await expect(page.locator('.saved-animation')).to_have_count(0)
+                    await expect(save).to_have_count(0)
+                    await reset.click()
+                    await expect(field).to_have_value('@lost_response_contact')
+                    await expect(comparison).to_have_count(0)
+                    await expect(save).to_be_disabled()
+                    assert (options(),len(writes()),await audit_count())==tuple(x+1 for x in before)
+                    await close_or_wait()
+                    # A 401 on explicit refresh purges the preserved contact
+                    # instead of displaying it under stale authority.
+                    await start(390,'@expire_my_contact')
+                    await concurrent('@current_public_contact')
+                    await save.click()
+                    await expect(page.locator('#drawerContent')).to_contain_text('@expire_my_contact')
+                    live_cookie=next(cookie['value'] for cookie in await context.cookies()
+                        if cookie['name']=='__Host-hskai_admin')
+                    async with fixture.sessions() as db:
+                        sess=await db.scalar(select(AdminPwaSession).where(
+                            AdminPwaSession.token_hash==hashlib.sha256(live_cookie.encode()).hexdigest()))
+                        assert sess is not None
+                        sess.revoked_at=datetime.now(timezone.utc)
+                        await db.commit()
+                    await reset.click()
+                    await expect(page.locator('.auth-wrap')).to_contain_text('Сессия тугади.')
+                    assert '@expire_my_contact' not in await page.content()
+                    await expect(page.locator('#managementForm,.saved-animation')).to_have_count(0)
+                    assert not errors,errors
+                    assert not await page.evaluate("window.cspFailures")
+                    print("Contact conflicts: actual prepare and signed CAS staleness (390/1280), failed refresh, fresh proof, same-value no-op, unsafe URL exclusion, lost ACK and 401 erase passed.",flush=True)
+
                 await page.goto(ORIGIN + "/admin/")
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if contact_only:
+                    await verify_help_contact_conflicts(isolate_lifecycle=True)
+                    return
                 if profile_only:
                     await verify_profile_header()
                     return
@@ -1073,30 +1218,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await page.locator("#helpVideoLanguage").select_option("tj")
                 await page.locator("#settingValue").fill("https://example.invalid/qa.mp4")
                 await prepare_and_save("uz", "help-video-confirm.png")
-                # A real concurrent config change invalidates the server snapshot.
-                before = await audit_count()
-                ceremonies=len([path for path,_ in calls if path.endswith('step-up/options')])
-                await page.locator('[data-setting-kind="help_contact"]').click()
-                await page.locator('#settingValue').fill('@stale_editor')
-                async with fixture.sessions() as db:
-                    await BotSettingRepository(db).set(ADMIN_CONTACT_KEY, '@changed_before_click')
-                    await db.commit()
-                await page.locator('[data-action="managementPrepare"]').click()
-                await expect(page.locator('#drawerFoot [data-setting-kind="help_contact"]')).to_be_visible()
-                assert len([path for path,_ in calls if path.endswith('step-up/options')])==ceremonies
-                assert await audit_count()==before
-                await close_or_wait()
-                await page.locator('[data-setting-kind="help_contact"]').click()
-                await page.locator("#settingValue").fill("@next_support")
-                await begin_management()
-                async with fixture.sessions() as db:
-                    await BotSettingRepository(db).set(ADMIN_CONTACT_KEY, "@changed_elsewhere")
-                    await db.commit()
-                await finish_step_up(page)
-                await expect(page.locator('[data-setting-kind="help_contact"]')).to_have_count(2)
-                assert await audit_count() == before
-                await expect(page.locator('[data-action="managementExecute"]')).to_have_count(0)
-                await close_or_wait()
+                await verify_help_contact_conflicts()
                 # A lost response AFTER the command commits exposes only a reread action.
                 await navigate("payments", 1440)
                 await page.locator('[data-finance-tab="prices"]').click()
@@ -1662,8 +1784,10 @@ if __name__ == "__main__":
     parser.add_argument('--fx-only',action='store_true',help='Check only the FX drawer')
     parser.add_argument('--ledger-only',action='store_true',help='Check only ledger correction and reversal')
     parser.add_argument('--profile-only',action='store_true',help='Check the first-party profile header and direct editor link')
+    parser.add_argument('--contact-conflict-only', dest='contact_only', action='store_true',
+                        help='Check Help/contact D25.2 conflict recovery')
     args = parser.parse_args()
-    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only,args.ledger_only,args.profile_only))>1:
+    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only,args.ledger_only,args.profile_only,args.contact_only))>1:
         parser.error("choose only one focused suite")
     asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only,
-                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only, ledger_only=args.ledger_only, profile_only=args.profile_only))
+                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only, ledger_only=args.ledger_only, profile_only=args.profile_only, contact_only=args.contact_only))

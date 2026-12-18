@@ -55,6 +55,21 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
                         self.assertNotIn(json.dumps(key).encode(),body,path)
                         self.assertNotIn(json.dumps("ui.admin_pwa."+key).encode(),body,path)
 
+    async def test_help_contact_conflict_uses_authorized_reread_and_memory_only(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        editor=script.split('async function editSetting(',1)[1].split('function showHelpContactConflict(',1)[0]
+        capture=script.split('function keepHelpContactConflict(',1)[1].split('function keepManagementDraftOnTransportFailure(',1)[0]
+        self.assertIn("kind==='help_contact'&&managementDraft?.type==='help_contact_conflict'",editor)
+        self.assertLess(editor.index("await api('me',null,{method:'GET'})"),
+                        editor.index("await api('settings/read',{})"))
+        self.assertIn("actor.user_id!==conflict.userId||actor.auth_method!=='webauthn'",editor)
+        self.assertIn("['currentValue',value||t('notSet')]",editor)
+        self.assertIn("conflict?'proposedValue'",editor)
+        self.assertIn("managementDraft={type:'help_contact_conflict',kind:'help_contact',value,userId:state.actor.user_id}",capture)
+        for not_retained in ('localStorage','sessionStorage','indexedDB','step_up_id','executePayload','mediaFile'):
+            with self.subTest(not_retained=not_retained):
+                self.assertNotIn(not_retained,capture)
+
     async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):
         script=(await self.get('/admin/assets/app.js')).text
         catalog=(await self.get('/admin/assets/catalog.js')).text

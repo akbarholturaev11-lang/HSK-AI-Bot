@@ -204,6 +204,26 @@ conflict, not a success. When the final response is lost, use the
 existing read-current entry, never a blind automatic resubmit; a
 generic list alone is not proof of a particular operation's outcome.
 
+For Help/contact only, a known 409 before proof or at the settled Save
+keeps one safe public contact proposal in the current drawer's memory.
+Read current must revalidate the same owner with WebAuthn and reload
+authorized Settings before showing the latest and proposed values in the
+editor. A new Save then runs a fresh prepare and Passkey. If the refreshed
+value already matches the proposal, Save stays disabled; matching text
+is not proof of the original operation's outcome. Dismissal, logout,
+a 401 and the browser privacy lock clear the proposal. This does not
+compare HttpOnly session IDs or restore drafts across tabs. Only an empty
+value, a public Telegram username or a bare or HTTPS t.me username link
+is retained, never arbitrary URLs, assets, credentials, reviewed commands,
+receipts, signed proofs, or stale revisions. Other 409 workflows stay
+unchanged; audience, financial and media conflicts need separate review.
+
+After a lost final response, Help/contact stays uncertain. Settings read
+reports the current value, not this particular Save's outcome.
+The command audit binds actor, target and signed proof server-side, but
+Settings has no operator route to find a prior result by that correlation.
+No lookup or retry capability is added here.
+
 ## Exact payment confirmation
 
 1. Prepare the server-owned snapshot, show canonical account/payment IDs,

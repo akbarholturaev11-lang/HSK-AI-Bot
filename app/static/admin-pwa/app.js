@@ -1403,6 +1403,12 @@ function managementCurrentUnchanged(d,result,payload){
       command?.kind==='trial_revoke'&&command.user_id===d.userId&&command.reason===payload.reason&&
       result.current?.user_id===d.userId&&result.current.trial_active===true;
   }
+  if(d.type==='setting'&&d.kind==='help_contact'){
+    const op=result.operation,current=result.current,change=op?.payload?.change;
+    return !result.execute_payload&&op?.target==='help-contact'&&/^[0-9a-f]{64}$/.test(op.payload?.expected_hash||'')&&
+      current?.kind==='help_contact'&&typeof current.value==='string'&&current.value===d.data.settings.help_contact.value&&
+      change?.kind==='help_contact'&&change.value===payload.change.value.trim();
+  }
   let before=d.current;
   if(['payout','payout_completion'].includes(d.type))return result.operation.payload.expected_hash===d.payoutRevision;
   if(d.type==='price')before=d.prices.find(row=>row.method===payload.method&&row.plan===payload.plan);
@@ -2603,12 +2609,19 @@ async function editAdPlacement(placement){
 
 async function editSetting(kind,bank=null){
   if(!Object.hasOwn(settingLabels,kind)||(kind==='payment_details'&&!['dc_city','alif'].includes(bank)))return;
-  closeDrawer();const current=drawerId,at=epoch,label=settingLabels[kind];
+  const conflict=kind==='help_contact'&&managementDraft?.type==='help_contact_conflict'?managementDraft:null;
+  if(!conflict)closeDrawer();
+  const current=drawerId,at=epoch,label=settingLabels[kind];
   drawer(label,statePanel('loading'));
   try{
+    if(conflict){
+      const actor=await api('me',null,{method:'GET'});
+      if(current!==drawerId||at!==epoch||!state.actor||managementDraft!==conflict)return;
+      if(actor.user_id!==conflict.userId||actor.auth_method!=='webauthn'){clearPrivate('signin');return;}
+    }
     const data=await api('settings/read',{});
-    if(current!==drawerId||at!==epoch||!state.actor)return;
-    if(!data.settings||!data.options)throw Error('invalid_settings');
+    if(current!==drawerId||at!==epoch||!state.actor||(conflict&&managementDraft!==conflict))return;
+    if(!data.settings||!data.options||(conflict&&typeof data.settings.help_contact?.value!=='string'))throw Error('invalid_settings');
     managementDraft={type:'setting',kind,bank,data};
     const s=data.settings,o=data.options;let body='';
     if(kind==='ai_model')body=`<div class="form-field"><label for="settingModel">${esc(t(label))}</label><select id="settingModel" class="input">${o.ai_models.map(model=>`<option value="${esc(model)}" ${s.ai_model.model===model?'selected':''}>${esc(model)}</option>`).join('')}</select></div>`;
@@ -2620,18 +2633,50 @@ async function editSetting(kind,bank=null){
     else{
       let value='',maximum=512;
       if(kind==='payment_details'){value=s.payment_details[bank];maximum=1500;body=`<p class="setting-target">${bank==='dc_city'?'DC City':'Alif'}</p>`;}
-      if(kind==='help_contact')value=s.help_contact.value;
+      if(kind==='help_contact'){
+        value=s.help_contact.value;
+        if(conflict)body=statePanel('configChanged')+profileFields([['currentValue',value||t('notSet')]]);
+      }
       if(kind==='help_video'){
         maximum=2048;
         body=`<div class="management-form-pair"><div class="form-field"><label for="helpVideoKey">${esc(t('videoTopic'))}</label><select id="helpVideoKey" class="input">${o.help_video_keys.filter(key=>Object.hasOwn(helpVideoLabels,key)).map(key=>`<option value="${key}">${esc(t(helpVideoLabels[key]))}</option>`).join('')}</select></div><div class="form-field"><label for="helpVideoLanguage">${esc(t('language'))}</label><select id="helpVideoLanguage" class="input">${o.help_languages.filter(lang=>['uz','ru','tj'].includes(lang)).map(lang=>`<option value="${lang}" ${lang===defaultContentLanguage?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div></div>`;
       }
-      body+=`<div class="form-field"><label for="settingValue">${esc(t(kind==='help_video'?'videoLink':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
+      body+=`<div class="form-field"><label for="settingValue">${esc(t(conflict?'proposedValue':kind==='help_video'?'videoLink':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
     }
     drawer(label,`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
     if(kind==='help_video')updateHelpVideoField();
+    if(conflict){
+      // drawer records its baseline in the preceding microtask. Compare
+      // against the re-read value, not the carried text or an old revision.
+      const panel=$('overlay'),fresh=managementDraft;
+      queueMicrotask(()=>{
+        if(panel!==$('overlay')||fresh!==managementDraft||at!==epoch||!state.actor)return;
+        $('settingValue').value=conflict.value;
+        updateEditorSaveEnabled();
+      });
+    }
   }catch(error){
-    if(current===drawerId&&at===epoch&&state.actor)drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
+    if(current===drawerId&&at===epoch&&state.actor){
+      if(conflict&&managementDraft===conflict)showHelpContactConflict(conflict,errorKey(error));
+      else drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
+    }
   }
+}
+function showHelpContactConflict(conflict,key='configChanged'){
+  drawer('operationResult',statePanel(key)+profileFields([['proposedValue',conflict.value||t('notSet')]]),
+    managementReread(conflict));
+}
+function keepHelpContactConflict(error){
+  if(!(error instanceof ApiError)||error.status!==409||!['confirmation_changed','error'].includes(error.message)||
+      managementDraft?.type!=='setting'||managementDraft.kind!=='help_contact')return false;
+  const value=$('settingValue')?.value?.trim();
+  // Only public Telegram contact values are eligible for conflict recovery.
+  // Never carry arbitrary URL parameters, credentials or other editor state.
+  if(value===undefined||value!==''&&!/^(?:@|(?:https:\/\/)?t\.me\/)?[a-z0-9_]{5,32}$/i.test(value))return false;
+  if(!Number.isSafeInteger(state.actor?.user_id))return false;
+  managementDraft={type:'help_contact_conflict',kind:'help_contact',value,userId:state.actor.user_id};
+  showHelpContactConflict(managementDraft);
+  return true;
 }
 // The existing editor is the only draft store. A failed request before
 // the business command must not replace it or leave a reusable proof.
@@ -2813,7 +2858,7 @@ async function prepareManagementCommand(current,at){
   }catch(error){
     managementReview=null;
     if(current===drawerId&&at===epoch&&state.actor){
-      if(keepManagementDraftOnTransportFailure(error))return;
+      if(keepHelpContactConflict(error)||keepManagementDraftOnTransportFailure(error))return;
       if(error.status===409&&['message','campaign'].includes(draft.type)&&['confirmation_changed','error'].includes(error.message)){
         managementDraft=null;releaseManagementMediaPreview();
         drawer('operationResult',statePanel('configChanged'),btn('close','close')+managementReread(draft));return;
@@ -2918,7 +2963,7 @@ async function executeManagement(){
     if(!submitted&&nativePasskeyPending&&['NotAllowedError','AbortError'].includes(error.name)){
       $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);showNotice('passkeyCancelled');return;
     }
-    if(!submitted&&keepManagementDraftOnTransportFailure(error))return;
+    if(keepHelpContactConflict(error)||!submitted&&keepManagementDraftOnTransportFailure(error))return;
     managementDraft=null;
     releaseManagementMediaPreview();
     const rejected=[400,403,404,409,413,422,429].includes(error.status)||['course_ad_video_unavailable','course_ad_video_busy'].includes(error.message);
