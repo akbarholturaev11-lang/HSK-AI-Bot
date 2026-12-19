@@ -258,17 +258,24 @@ are separate and unchanged.
 3. The same receipt drawer distinguishes a loading image, no stored receipt,
    and a preview that could not be opened. It makes no image request without a
    reference and does not retry automatically. Both decision buttons stay
-   disabled until the image has loaded and is shown. Reject still requires a
-   reason. Prepare again with the decision/reason and compare
-   the exact server snapshot; any change requires viewing it again.
+   disabled until the image has loaded and is shown. Only an explicit
+   rejection reveals and focuses its required reason in the same editor.
+   Approval never sends a reason. The server requires an existing receipt
+   reference for either manual decision and excludes Lava payments, which
+   retain their provider-authoritative flow. Prepare again with the exact
+   decision/reason and compare the snapshot; changes require a new view.
 4. From that same receipt editor, the contextual payment action requests step-up for exactly
    `{action,target,payload}`. HTTP envelope `ok` is stripped before signing.
    Only the dedicated financial command with that same payload and step-up ID
    is sent. Closing cancels the native prompt; duplicate clicks are suppressed.
 5. No automatic write retry. Lost response is explicitly uncertain; refresh
    the server list without resending. Only a successful committed response
-   displays saved status. The existing atomic financial/audit/outbox contract
-   and at-most-once delivery limitation remain unchanged.
+   displays saved status. A pending/unknown notification remains separate
+   from the confirmed financial outcome; an attempt is not delivery proof.
+   Return to the originating Inbox scope or the existing Payments filter.
+   The atomic financial/audit/outbox contract and at-most-once delivery
+   limitation remain unchanged. The existing manual Pro grant remains capped
+   at 365 days per signed operation; valid existing terms are not shortened.
 
 The receipt-loaded UI check is human-review assistance, not a new server-side
 receipt-view attestation. Security rests on server-owned snapshot validation,

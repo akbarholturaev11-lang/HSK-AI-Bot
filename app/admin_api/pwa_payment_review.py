@@ -16,6 +16,7 @@ from app.services.admin_payment_review_service import (
     PaymentReviewError, lock_pending_payment, review_locked_payment,
 )
 from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
+from app.services.lava.terms import LAVA_PAYMENT_METHOD
 from app.services.subscription_service import PLAN_DURATIONS
 
 PositiveId = Annotated[int, Field(strict=True, ge=1, le=2_147_483_647)]
@@ -105,6 +106,21 @@ def payment_snapshot(payment, user) -> PaymentSnapshot:
     )
 
 
+def _manual_payment_snapshot(payment, user) -> PaymentSnapshot:
+    # Provider invoices never enter the manual decision flow. The canonical
+    # Lava service still applies its own separately verified ledger results.
+    if payment.payment_method == LAVA_PAYMENT_METHOD:
+        raise PaymentReviewError("payment_provider_managed", 409)
+    return payment_snapshot(payment, user)
+
+
+def _require_receipt(expected: PaymentSnapshot) -> None:
+    # This proves the current stored reference exists, not that the operator
+    # saw the bytes. The existing protected preview remains the human gate.
+    if expected.receipt_sha256 is None:
+        raise PaymentReviewError("payment_receipt_required", 409)
+
+
 async def inspect_payment_review(db, *, session_cookie, request: InspectPaymentReview, settings_obj):
     """Only return the current pending receipt snapshot; never preselect approve."""
     if not _enabled(settings_obj):
@@ -114,7 +130,7 @@ async def inspect_payment_review(db, *, session_cookie, request: InspectPaymentR
         if actor is None or actor.auth_method != "webauthn":
             raise PaymentReviewError("admin_pwa_unauthorized", 401)
         payment, user = await lock_pending_payment(db, request.payment_id)
-        expected = payment_snapshot(payment, user).model_dump()
+        expected = _manual_payment_snapshot(payment, user).model_dump()
     return {"payment_id": request.payment_id, "expected": expected}
 
 
@@ -126,7 +142,9 @@ async def prepare_payment_review(db, *, session_cookie, request: PreparePaymentR
         if actor is None or actor.auth_method != "webauthn":
             raise PaymentReviewError("admin_pwa_unauthorized", 401)
         payment, user = await lock_pending_payment(db, request.payment_id)
-        command = PaymentReviewCommand(**request.model_dump(), expected=payment_snapshot(payment, user))
+        expected = _manual_payment_snapshot(payment, user)
+        _require_receipt(expected)
+        command = PaymentReviewCommand(**request.model_dump(), expected=expected)
     # This is the exact confirmation data the browser must display and sign.
     return command.operation()
 
@@ -149,8 +167,10 @@ async def execute_payment_review(db, *, session_cookie, request: ExecutePaymentR
             raise PaymentReviewError("admin_pwa_step_up_denied", 403)
         step = await db.get(AdminPwaStepUp, request.step_up_id)
         payment, user = await lock_pending_payment(db, command.payment_id)
-        if payment_snapshot(payment, user) != command.expected:
+        expected = _manual_payment_snapshot(payment, user)
+        if expected != command.expected:
             raise PaymentReviewError("payment_confirmation_changed", 409)
+        _require_receipt(expected)
         result = await review_locked_payment(
             db, payment=payment, user=user, decision=command.decision,
             comment=("approved by admin PWA" if command.decision == "approve"

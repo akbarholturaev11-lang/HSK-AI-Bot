@@ -736,9 +736,10 @@ function usersView(){
 }
 
 function paymentsView(){
-  const reviewButton=row=>row.status==='pending'?`<button type="button" class="btn small" data-review="${row.payment_id}">${esc(t('review'))}</button>`:'—';
+  const manualReview=row=>row.status==='pending'&&row.payment_method!=='lava';
+  const reviewButton=row=>manualReview(row)?`<button type="button" class="btn small" data-review="${row.payment_id}">${esc(t('review'))}</button>`:'—';
   const head=state.rows.map(row=>`<tr class="payment-row"><td><strong>${esc(row.name||'—')}</strong><small>${esc(t('account'))}: #${esc(row.user_id??'—')} · #${row.payment_id}</small></td><td>${esc(t(row.plan_type))}<small>${esc(row.payment_method||'—')}</small></td><td><strong>${esc(row.amount)} ${esc(row.currency)}</strong></td><td>${esc(row.source||'—')}</td><td><span class="pill">${esc(t(row.status))}</span></td><td>${esc(date(row.submitted_at))}</td><td>${reviewButton(row)}</td></tr>`).join('');
-  const cards=state.rows.map(row=>`<article class="payment-card"><div class="payment-card-top"><div><strong>${esc(row.name||'—')}</strong><small>#${row.payment_id} · ${esc(t('account'))}: #${esc(row.user_id??'—')}</small></div><span class="pill">${esc(t(row.status))}</span></div><div class="payment-card-amount">${esc(row.amount)} ${esc(row.currency)}</div><div class="user-card-details"><span class="u-mini-field"><small>${esc(t('plan'))}</small><b>${esc(t(row.plan_type))}</b></span><span class="u-mini-field"><small>${esc(t('method'))}</small><b>${esc(row.payment_method||'—')}</b></span><span class="u-mini-field"><small>${esc(t('source'))}</small><b>${esc(row.source||'—')}</b></span><span class="u-mini-field"><small>${esc(t('submitted'))}</small><b>${esc(date(row.submitted_at))}</b></span></div>${row.status==='pending'?`<button type="button" class="btn primary payment-card-review" data-review="${row.payment_id}">${esc(t('review'))}</button>`:''}</article>`).join('');
+  const cards=state.rows.map(row=>`<article class="payment-card"><div class="payment-card-top"><div><strong>${esc(row.name||'—')}</strong><small>#${row.payment_id} · ${esc(t('account'))}: #${esc(row.user_id??'—')}</small></div><span class="pill">${esc(t(row.status))}</span></div><div class="payment-card-amount">${esc(row.amount)} ${esc(row.currency)}</div><div class="user-card-details"><span class="u-mini-field"><small>${esc(t('plan'))}</small><b>${esc(t(row.plan_type))}</b></span><span class="u-mini-field"><small>${esc(t('method'))}</small><b>${esc(row.payment_method||'—')}</b></span><span class="u-mini-field"><small>${esc(t('source'))}</small><b>${esc(row.source||'—')}</b></span><span class="u-mini-field"><small>${esc(t('submitted'))}</small><b>${esc(date(row.submitted_at))}</b></span></div>${manualReview(row)?`<button type="button" class="btn primary payment-card-review" data-review="${row.payment_id}">${esc(t('review'))}</button>`:''}</article>`).join('');
   return `<div class="data-toolbar payment-status-filters">${['pending','approved','rejected'].map(status=>`<button class="btn ${state.status===status?'primary':''}" data-status="${status}">${esc(t(status))}</button>`).join('')}</div>${state.rows.length?`<div class="table-wrap payment-table-wrap"><table class="data-table payment-table directory-table"><thead><tr>${['name','plan','amount','source','status','submitted','review'].map(key=>`<th>${esc(t(key))}</th>`).join('')}</tr></thead><tbody>${head}</tbody></table></div><div class="payment-cards">${cards}</div>`:statePanel('empty')}${pager()}`;
 }
 function managementRow(label,attributes,glyph='settings',status=null){
@@ -1392,14 +1393,14 @@ function updateEditorSaveEnabled(){
   const ledgerInvalid=managementDraft?.type==='portfolio_adjustment'&&!ledgerAdjustment(true);
   b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid||fxInvalid||ledgerInvalid;
 }
-function showSavedAndDismiss(key='changesSaved'){
+function showSavedAndDismiss(key='changesSaved',dismiss=closeDrawer){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
   drawer(key,`<div class="saved-animation" role="status" aria-live="polite">${check}<strong>${esc(t(key))}</strong></div>`,'','save-success-drawer');
   const panel=$('overlay');
   $('drawerFoot').hidden=true;
   // Cancel if the user opens another screen before the timeout; never dismiss
   // an unrelated overlay on an old async completion.
-  savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
+  savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))void dismiss();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
   if(d.type==='portfolio_adjustment'){
@@ -1666,7 +1667,7 @@ function updateMessageLanguage(){
   if(draft?.type!=='message'||!['uz','ru','tj'].includes(next))return;
   draft.texts[draft.textLanguage]=$('messageText').value;draft.textLanguage=next;$('messageText').value=draft.texts[next];
 }
-const deliveryStatusLabels={pending:'pending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
+const deliveryStatusLabels={pending:'messagePending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
 const deliveryResolutionLabels={observed:'deliveryObserved',no_retry:'deliveryNoRetry'};
 async function deliveryEditor(id=null,before=null){
   closeDrawer();const current=drawerId,at=epoch;drawer('deliveryQueue',statePanel('loading'));
@@ -3449,14 +3450,25 @@ function summary(operation) {
   if(p.reason)fields.push(['reason',p.reason]);
   return `<dl class="review-summary">${fields.map(([key,value])=>`<dt>${esc(t(key))}</dt><dd ${key==='amount'?'class="amount-value"':''}>${esc(value??'—')}</dd>`).join('')}</dl>`;
 }
-async function review(paymentId) {
-  closeDrawer();const current=drawerId;reviewId=paymentId;drawer('review',statePanel('loading'));
+async function closePaymentReview(){
+  const previous=drawerBack;
+  if(previous){await previous();return;}
+  closeDrawer();
+}
+function paymentReviewError(error){
+  if(error.message==='payment_receipt_required')return 'receiptMissing';
+  if(error.message==='payment_provider_managed')return 'lavaPayments';
+  return errorKey(error);
+}
+async function review(paymentId,previous=null) {
+  closeDrawer();const current=drawerId;reviewId=paymentId;drawerBack=previous;drawer('review',statePanel('loading'));
   try {
     const preview=await api('payments/inspect-review',{payment_id:paymentId});
     if(current!==drawerId||!state.actor)return;
     paymentPreview=Object.freeze(structuredClone(preview));confirmation=null;reviewChoice=null;receiptLoaded=false;
     const fingerprint=preview.expected.receipt_sha256;
-    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus" role="status">${esc(t(fingerprint?'loading':'receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}" hidden>`:''}<div class="form-field"><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300"></textarea></div>`,btn('rejectPayment','reject','danger',true)+btn('acceptPayment','approve','primary',true));
+    const reject=`<button type="button" class="btn danger" data-action="reject" disabled aria-controls="paymentRejectField" aria-expanded="false">${esc(t('rejectPayment'))}</button>`;
+    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus" role="status">${esc(t(fingerprint?'loading':'receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}" hidden>`:''}<div class="form-field" id="paymentRejectField" hidden><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300" required></textarea></div>`,reject+btn('acceptPayment','approve','primary',true));
     if(fingerprint) {
       const image=$('receiptImage'),status=$('receiptStatus');
       const settleReceipt=loaded=>{
@@ -3471,10 +3483,15 @@ async function review(paymentId) {
       image.onerror=()=>settleReceipt(false);
       image.src=`/api/admin/v1/payments/${paymentId}/receipt?receipt_sha256=${encodeURIComponent(fingerprint)}`;
     }
-  } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));}
+  } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(paymentReviewError(error)));}
 }
 async function prepareDecision(decision){
-  if(decision==='reject'&&!$('rejectReason')?.value.trim()){$('rejectReason')?.focus();return;}
+  if(!receiptLoaded||!paymentPreview||!state.actor||managementPreparing||signing)return;
+  const field=$('paymentRejectField'),reason=$('rejectReason');
+  const rejecting=decision==='reject',wasHidden=field.hidden;
+  field.hidden=!rejecting;
+  $('drawerFoot').querySelector('[data-action="reject"]').setAttribute('aria-expanded',String(rejecting));
+  if(rejecting&&(wasHidden||!reason.value.trim())){reason.focus();return;}
   await singleEditorAction(()=>prepareDecisionCommand(decision));
 }
 async function prepareDecisionCommand(decision) {
@@ -3482,13 +3499,21 @@ async function prepareDecisionCommand(decision) {
   const previous=paymentPreview, paymentId=reviewId, current=drawerId;
   const reason=decision==='reject'?$('rejectReason').value.trim():null;
   if(decision==='reject'&&!reason){$('rejectReason').focus();return;}
-  document.querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=true);
   let actual;
   try {actual=await api('payments/prepare-review',{payment_id:paymentId,decision,reason});}
-  catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));return;}
+  catch(error){
+    if(current===drawerId&&state.actor){
+      if(error.status===409)drawer('review',statePanel(paymentReviewError(error)));
+      else showNotice(paymentReviewError(error));
+    }
+    return;
+  }
   if(current!==drawerId||!state.actor)return;
-  if(JSON.stringify(actual.payload.expected)!==JSON.stringify(previous.expected)){showNotice('changed');await review(paymentId);return;}
-  if(actual.payload.decision!==decision||actual.payload.payment_id!==paymentId){drawer('review',statePanel('uncertain'));return;}
+  if(actual.action!=='payments.review'||actual.target!==String(paymentId)||actual.payload?.decision!==decision||
+     actual.payload.payment_id!==paymentId||actual.payload.reason!==reason){drawer('review',statePanel('error'));return;}
+  if(JSON.stringify(actual.payload.expected)!==JSON.stringify(previous.expected)){
+    await review(paymentId,drawerBack);if(state.actor)showNotice('changed');return;
+  }
   confirmation=Object.freeze(structuredClone(actual));reviewChoice=decision;
   await execute();
 }
@@ -3516,16 +3541,22 @@ async function execute() {
       drawer('review',statePanel('uncertain'));await load();return;
     }
     confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;
-    if(['uncertain','attempting','unconfirmed'].includes(result.delivery_status))
-      drawer('decisionSaved',`<div class="state-panel"><h2>${esc(t(result.status))}</h2><p>#${esc(operation.payload.payment_id)}</p><p>${esc(t('deliveryUncertain'))}</p></div>`);
-    else showSavedAndDismiss('decisionSaved');
+    if(result.delivery_status==='attempted')showSavedAndDismiss('decisionSaved',closePaymentReview);
+    else{
+      const delivery=Object.hasOwn(deliveryStatusLabels,result.delivery_status)?deliveryStatusLabels[result.delivery_status]:'deliveryUncertain';
+      drawer('decisionSaved',`<div class="state-panel"><h2>${esc(t(result.status))}</h2><p>#${esc(operation.payload.payment_id)}</p><p>${esc(t('deliveryStatus'))}: ${esc(t(delivery))}</p></div>`);
+    }
     await load();
+    void refreshInboxUnread();
   } catch(error) {
     if(current!==drawerId||authEpoch!==epoch)return;
-    if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
-    confirmation=null;receiptLoaded=false;
-    drawer('review',statePanel(submitted?'uncertain':errorKey(error)));
-    if(submitted)await load();
+    confirmation=null;
+    if(!submitted){showNotice(paymentReviewError(error));return;}
+    receiptLoaded=false;
+    const denied=[400,403,404,409].includes(error.status);
+    drawer('review',statePanel(denied?paymentReviewError(error):'uncertain'));
+    await load();
+    void refreshInboxUnread();
   } finally {if(signing===control)signing=null;}
 }
 
@@ -3972,8 +4003,8 @@ async function openInbox(source,id) {
     if(current!==drawerId||at!==epoch||!state.actor)return;
     const originatingUser=feedbackUserId;
     if(source==='payment'){
-      await review(id);
-      if(state.actor&&$('overlay'))drawerBack=()=>inbox(null,originatingUser);
+      const originatingSource=inboxSource,scrollTop=inboxListScrollTop;
+      await review(id,()=>inbox(null,originatingUser,originatingSource,scrollTop));
       return;
     }
     let opened=row;
@@ -4019,15 +4050,15 @@ async function refreshInboxUnread(requestSignal=null) {
     bell.setAttribute('aria-label',t('feedback')+' · '+t('inboxUnread')+': '+(data.capped?'99+':data.unread_count));
   }catch(_){/* Never invent a zero badge on an unavailable private read. */}
 }
-async function inbox(before=null,userId=null,source='all') {
-  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=0;
+async function inbox(before=null,userId=null,source='all',scrollTop=0) {
+  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=scrollTop;
   const current=drawerId,at=epoch;
   drawer('feedback',statePanel('loading'),null,'inbox-drawer');
   try {
     const data=await inboxRequest(before,userId);
     if(current!==drawerId||at!==epoch||!state.actor)return;
     inboxNextCursor=data.next_before;currentInboxRows=data.items;
-    renderInboxList();
+    renderInboxList(scrollTop);
   }catch(error){
     if(current===drawerId&&at===epoch&&state.actor)drawer('feedback',statePanel('error'),null,'inbox-drawer');
   }
@@ -4213,7 +4244,7 @@ async function action(name) {
     }catch(error){if(error.message!=='stale'){state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}}
     finally{busy=false;render();}return;
   }
-  if(name==='close'){const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
+  if(name==='close'){if(reviewId!==null&&drawerBack){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
   if(name==='boot'){await lockAndRequirePasskey();return;}
   if(name==='reload'){await load();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}

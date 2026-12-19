@@ -1014,17 +1014,27 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.payment-table-wrap')).to_be_hidden()
         await expect(page.locator('[data-review]:visible')).to_have_count(1)
         await verify_receipt_presentation(page)
-        await page.set_viewport_size({'width':390,'height':844})
-        await page.locator('[data-review]:visible').click()
-        await expect(page.locator('[data-action=approve]')).to_be_enabled()
-        assert any(p.endswith('/payments/inspect-review') for p,_,_ in calls)
-        assert not any(p.endswith('/payments/prepare-review') for p,_,_ in calls), 'Opening a receipt must not pre-authorize approval'
-        await page.locator('[data-action=reject]').click()
-        await expect(page.locator('#rejectReason')).to_be_focused()
-        assert not any(path.endswith('step-up/options') for path,_,_ in calls)
+        for width in (1440,390):
+            await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
+            await page.locator('[data-review]:visible').click()
+            await expect(page.locator('[data-action=approve]')).to_be_enabled()
+            await expect(page.locator('#rejectReason')).to_be_hidden()
+            await expect(page.locator('[data-action=reject]')).to_have_attribute('aria-expanded','false')
+            assert any(p.endswith('/payments/inspect-review') for p,_,_ in calls)
+            assert not any(p.endswith('/payments/prepare-review') for p,_,_ in calls), 'Opening a receipt must not pre-authorize approval'
+            await page.locator('[data-action=reject]').click()
+            await expect(page.locator('#rejectReason')).to_be_focused()
+            await expect(page.locator('[data-action=reject]')).to_have_attribute('aria-expanded','true')
+            await expect(page.get_by_role('dialog')).to_have_count(1)
+            assert not any(path.endswith('step-up/options') for path,_,_ in calls)
+            if width==1440:
+                await page.screenshot(path=str(output/'desktop-payment-reason.png'),full_page=True)
+                await page.locator('.drawer-close').click()
         fail_prepare=True
         await page.locator('[data-action=approve]').click()
         await expect(page.locator('[data-action=execute]')).to_have_count(0)
+        await expect(page.locator('#rejectReason')).to_be_hidden()
+        await expect(page.locator('[data-action=approve]')).to_be_enabled()
         await page.locator('.drawer-close').click()
         fail_prepare=False
         await page.locator('[data-review]:visible').click()
@@ -1049,6 +1059,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         operations=[body for path,_,body in calls if path.endswith('step-up/options')]
         assert len(writes)==len(operations)==1
         assert {k:v for k,v in writes[0].items() if k!='step_up_id'}==operations[0]['payload']
+        assert writes[0]['reason'] is None
+        await expect(page.locator('#drawerContent .state-panel h2')).to_contain_text('Тасдиқланган')
+        await expect(page.locator('#drawerContent .state-panel p').last).to_have_text('Хабар юбориш ҳолати: Кутилаётган')
         if await page.locator('.save-success-drawer').count():
             await expect(page.locator('#overlay')).to_have_count(0,timeout=6500)
         elif await page.locator('#overlay').count():
@@ -1061,6 +1074,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('[data-review]:visible')).to_have_count(1)
         await page.locator('[data-review]:visible').click()
         await expect(page.locator('[data-action=reject]')).to_be_enabled()
+        await expect(page.locator('#rejectReason')).to_be_hidden()
+        await page.locator('[data-action=reject]').click()
+        await expect(page.locator('#rejectReason')).to_be_focused()
         await page.locator('#rejectReason').fill('Synthetic QA duplicate')
         await page.locator('[data-action=reject]').click()
         await wait_step_up(page)
@@ -1116,6 +1132,13 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         assert len([p for p,_,_ in calls if p.endswith('/payments/review')])==2
         await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':True})
         await page.locator('[data-action=feedback]').click()
+        # The existing review from Inbox returns to its originating list.
+        pending=page.locator('.inbox-minimal-row[data-inbox-open^="payment:"]').first
+        await expect(pending).to_be_visible()
+        await pending.click()
+        await expect(page.locator('[data-action=approve]')).to_be_enabled()
+        await page.locator('.drawer-close').click()
+        await expect(pending).to_be_visible()
         await expect(page.locator('.inbox-minimal-row')).not_to_have_count(0)
         assert not await page.locator('#inboxSource,#inboxPriority,#inboxSearchQuery').count()
         assert not await page.locator('.inbox-drawer .drawer-foot:visible').count()

@@ -192,6 +192,24 @@ class AdminPwaPaymentReviewTests(PaymentFixtures, unittest.IsolatedAsyncioTestCa
             await self.change(Payment, **{name: original})
             await self.assert_untouched(receipt)
 
+    async def test_review_stops_when_signed_manual_receipt_is_removed(self):
+        command = await self.command(decision="reject", reason="Receipt needs review")
+        proof = await self.receipt(command, signed=True)
+        await self.change(Payment, screenshot_file_id=None)
+        with self.assertRaisesRegex(PaymentReviewError, "payment_confirmation_changed") as denied:
+            await self.execute(command, proof)
+        self.assertEqual(denied.exception.status, 409)
+        await self.assert_untouched(proof)
+
+    async def test_review_stops_when_payment_is_now_provider_managed(self):
+        command = await self.command()
+        proof = await self.receipt(command, signed=True)
+        await self.change(Payment, payment_method="lava")
+        with self.assertRaisesRegex(PaymentReviewError, "payment_provider_managed") as denied:
+            await self.execute(command, proof)
+        self.assertEqual(denied.exception.status, 409)
+        await self.assert_untouched(proof)
+
     async def test_invalid_real_signatures_cannot_authorize_payment(self):
         command = await self.command()
         stranger = ec.generate_private_key(ec.SECP256R1())
