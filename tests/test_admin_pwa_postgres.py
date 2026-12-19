@@ -543,9 +543,10 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
 
     async def test_mcp_quota_first_use_is_atomic_across_connections(self):
         from app.admin_api.pwa_mcp_security import consume_mcp_quota
+        fixed_now = datetime(2026, 12, 19, 12, 0, 30, tzinfo=timezone.utc)
         async def attempt():
             async with self.sessions() as db, db.begin():
-                return await consume_mcp_quota(db, key="http:token", limit=1)
+                return await consume_mcp_quota(db, key="http:token", limit=1, now=fixed_now)
         results = await asyncio.wait_for(asyncio.gather(*(attempt() for _ in range(8))), 30)
         self.assertEqual(sum(allowed for allowed, _, _ in results), 1)
         self.assertEqual(sum(first for _, first, _ in results), 1)
