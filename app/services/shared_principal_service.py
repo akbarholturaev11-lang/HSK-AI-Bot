@@ -29,6 +29,12 @@ class SharedPrincipalService:
             key = int(self.auth._hash("shared-principal-lock", namespace)[:15], 16)
             await self.session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
 
+    async def lock_provider_subject(self, provider, subject_hash):
+        await self._lock(provider + ":" + subject_hash)
+
+    async def lock_learner(self, user_id):
+        await self._lock("learner:" + str(user_id))
+
     async def require_active(self, principal_id, *, lock=False):
         query = select(SharedPrincipal).where(SharedPrincipal.id == principal_id)
         if lock:
@@ -43,7 +49,7 @@ class SharedPrincipalService:
         return principal
 
     async def for_learner(self, user_id):
-        await self._lock("learner:" + str(user_id))
+        await self.lock_learner(user_id)
         principal = await self.session.scalar(select(SharedPrincipal).where(
             SharedPrincipal.legacy_user_id == user_id))
         if principal is None:
@@ -62,7 +68,7 @@ class SharedPrincipalService:
         if purpose == SHOP_PURPOSE and verified.provider == "apple":
             raise PrincipalError("invalid_purpose", 403)
         subject_hash = self.auth.identity_subject_hash(verified.provider, verified.subject)
-        await self._lock(verified.provider + ":" + subject_hash)
+        await self.lock_provider_subject(verified.provider, subject_hash)
         binding = await self.session.scalar(select(PrincipalProvider).where(
             PrincipalProvider.provider == verified.provider,
             PrincipalProvider.subject_hash == subject_hash).with_for_update())
@@ -102,6 +108,10 @@ class SharedPrincipalService:
     async def enroll(self, principal_id, *, purpose, verified=None, language=None, referral_code=None):
         if purpose != LEARNER_PURPOSE:
             raise PrincipalError("invalid_purpose", 403)
+        if verified:
+            await self.lock_provider_subject(
+                verified.provider, self.auth.identity_subject_hash(verified.provider, verified.subject)
+            )
         principal = await self.require_active(principal_id, lock=True)
         if principal.learner_user_id is not None:
             return await self.session.get(User, principal.learner_user_id), False

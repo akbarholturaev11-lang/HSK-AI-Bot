@@ -20,8 +20,9 @@ from app.db.models.shared_principal import SharedPrincipal
 from app.services.pwa_auth_service import PwaAuthError
 from app.services.shop_customer_auth_service import ShopCustomerIssuer, SHOP_ACCOUNT_COOKIE, SHOP_LOGIN_COOKIE
 from app.api.shop_customer_auth import create_shop_customer_router
+from app.services.identity_link_service import IdentityLinkError, IdentityLinkService
 from app.services.native_oauth_service import NativeOAuthService
-from tests.test_native_oauth_api import _settings, _verified
+from tests.test_native_oauth_api import _settings, _user, _verified
 
 
 def issuer_settings(**overrides):
@@ -77,6 +78,40 @@ class CustomerIssuerTests(unittest.IsolatedAsyncioTestCase):
         auth = base64.b64encode((self.settings.SHOP_CUSTOMER_CLIENT_ID+":"+(
             credential or self.settings.SHOP_CUSTOMER_CLIENT_CREDENTIAL)).encode()).decode()
         return await self.client.post("/oauth/token",data=values,headers={"Authorization":"Basic "+auth})
+
+    async def test_learner_unlink_revokes_issuer_session_even_after_explicit_relink(self):
+        proof = _verified(subject="shared-learner")
+        async with self.sessions() as db:
+            db.add_all([_user(1, 70001, "Owner"), _user(2, 70002, "Other learner")])
+            await db.flush()
+            service = IdentityLinkService(db, self.settings)
+            identity = await service.link_to_user(proof, user_id=1)
+            issuer = ShopCustomerIssuer(db, self.settings)
+            principal = await service.resolve_shop_signin(proof)
+            cookie = await issuer.mint_account_session(principal.id, method="google")
+            await db.commit()
+
+            await service.unlink(identity.id, user_id=1)
+            await db.commit()
+            with self.assertRaises(PwaAuthError) as revoked:
+                await issuer.account_actor(cookie)
+            self.assertEqual(revoked.exception.code, "revoked_epoch")
+
+            # Only an explicit, freshly verified link to the retained owner
+            # can reactivate this method. It cannot restore the old session.
+            with self.assertRaises(IdentityLinkError) as foreign:
+                await service.link_to_user(proof, user_id=2)
+            self.assertEqual(foreign.exception.code, "oauth_identity_bound_to_other_user")
+            await service.link_to_user(proof, user_id=1)
+            await db.commit()
+            self.assertEqual(await service.resolve_signin(
+                proof, installation_key_hash="fresh", allow_create=True,
+            ), 1)
+            restored = await service.resolve_shop_signin(proof)
+            self.assertEqual(restored.id, principal.id)
+            with self.assertRaises(PwaAuthError) as still_revoked:
+                await issuer.account_actor(cookie)
+            self.assertEqual(still_revoked.exception.code, "revoked_epoch")
 
     async def test_signed_code_exchange_once_and_account_only_cookie(self):
         values = await self.grant()

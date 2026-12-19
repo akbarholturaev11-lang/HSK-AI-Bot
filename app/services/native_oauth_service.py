@@ -306,6 +306,7 @@ class NativeOAuthService:
             # Wait for concurrent disconnect/revocation before accepting a
             # proof started under that native session. Mini App proof uses
             # fresh signed Telegram initData instead of a native session.
+            await self.identities.lock_verified_provider(verified)
             await self._link_owner(row)
             await self.identities.link_to_user(verified, user_id=user_id)
             row.status = LINKED_STATUS

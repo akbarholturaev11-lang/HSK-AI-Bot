@@ -232,6 +232,16 @@ jobs:
             tests.test_desktop_provider_accounts \
             tests.test_native_oauth_lifecycle \
             tests.test_identity_link_service
+      - name: Test parent Shop identity, issuer, migration and lifecycle
+        run: |
+          python -m unittest \
+            tests.test_shop_auth_closeout_717 \
+            tests.test_shop_account_revocation_716 \
+            tests.test_shop_customer_issuer \
+            tests.test_shop_parent_switch \
+            tests.test_shop_principal_migration \
+            tests.test_shop_principal_service \
+            tests.test_shop_telegram_auth
       - name: Test isolated iPhone PWA browser and Telegram sign-in
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"

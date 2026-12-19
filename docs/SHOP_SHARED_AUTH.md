@@ -33,6 +33,13 @@ access learner PWA APIs. Code redemption requires client authentication, the
 original redirect/state and S256 verifier, and atomically consumes one code.
 Migration 0173 adds only isolated customer auth records.
 
+The existing learner method-removal transaction also revokes the corresponding
+provider reservation and advances the principal epoch. It preserves the other
+sign-in methods and the caller's existing session rules. A removed method does
+not return on ordinary sign-in, even before Shop is active or backfill has run.
+An explicit link verified against the same learner may restore that method,
+but not sessions invalidated by the previous epoch.
+
 The checked-in v1 fixture is a byte-exact test artifact, with paired checkout
 verification via `SHOP_AUTH_CONTRACT_ROOT`. Its fourteen cases include the
 eight required identity scenarios. Runtime signature and concurrency tests
