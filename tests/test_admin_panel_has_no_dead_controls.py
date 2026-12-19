@@ -441,11 +441,28 @@ class ReferralCopyMatchesCurrentBehaviorTests(unittest.TestCase):
 
 
 class LegacyLedgerHistoryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_non_admin_history_does_not_read_ledger(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+        from app.bot.handlers import admin
+
+        callback = SimpleNamespace(from_user=SimpleNamespace(id=88), answer=AsyncMock())
+        session = AsyncMock()
+        with patch.object(admin, "_is_admin", return_value=False), \
+             patch.object(admin, "PortfolioService") as service, \
+             patch.object(admin, "_edit_callback_message", new=AsyncMock()) as edit:
+            await admin.admin_portfolio_history_callback(callback, session)
+        service.assert_not_called()
+        edit.assert_not_awaited()
+        callback.answer.assert_awaited_once()
+        self.assertEqual(session.mock_calls, [])
+
     async def test_telegram_history_formats_offsets_and_offers_only_open_manual_edits(self):
         from datetime import datetime, timezone
         from types import SimpleNamespace
         from unittest.mock import AsyncMock, patch
 
+        from sqlalchemy import event
         from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
         from app.bot.handlers import admin
@@ -472,6 +489,12 @@ class LegacyLedgerHistoryTests(unittest.IsolatedAsyncioTestCase):
                     row(4, "profit", 50), row(5, "profit", -5),
                     row(6, "profit", 30, source="subscription_profit", payment_id=44),
                     row(7, "profit", 5),
+                    row(8, "profit", 2), row(9, "profit", 2),
+                    AdminPwaCommandAudit(
+                        id="qa-unrelated", step_up_id="qa-unrelated-proof", actor_user_id=88,
+                        action="course.access_policy", target="global", payload_hash="d" * 64,
+                        result_json="unrelated non-JSON result",
+                    ),
                     AdminPwaCommandAudit(
                         id="qa-audit", step_up_id="qa-proof", actor_user_id=88, action="portfolio.add",
                         target=PortfolioService.correction_target(1), payload_hash="a" * 64,
@@ -482,17 +505,37 @@ class LegacyLedgerHistoryTests(unittest.IsolatedAsyncioTestCase):
                         target=PortfolioService.correction_target(7), payload_hash="b" * 64,
                         result_json='{"kind":"reverse","original_id":7,"reversal_id":5,"replacement_id":null}',
                     ),
+                    AdminPwaCommandAudit(
+                        id="qa-audit-old-sign", step_up_id="qa-proof-old-sign", actor_user_id=88, action="portfolio.add",
+                        target=PortfolioService.correction_target(8), payload_hash="c" * 64,
+                        result_json='{"kind":"reverse","original_id":8,"reversal_id":9,"replacement_id":null}',
+                    ),
                 ])
                 await session.commit()  # Isolated synthetic fixture, not a finance action.
-                callback = SimpleNamespace(from_user=SimpleNamespace(id=88), answer=AsyncMock())
-                with patch.object(admin, "_is_admin", return_value=True), \
-                     patch.object(admin, "_edit_callback_message", new=AsyncMock()) as edit, \
-                     patch.object(PortfolioService, "sync_approved_payments", new=AsyncMock()):
-                    await admin.admin_portfolio_history_callback(callback, session)
-                text = edit.await_args.args[1]
+                async def call_history():
+                    callback = SimpleNamespace(from_user=SimpleNamespace(id=88), answer=AsyncMock())
+                    with patch.object(admin, "_is_admin", return_value=True), \
+                         patch.object(admin, "_edit_callback_message", new=AsyncMock()) as edit, \
+                         patch.object(PortfolioService, "sync_approved_payments", new=AsyncMock()):
+                        await admin.admin_portfolio_history_callback(callback, session)
+                    self.assertFalse(session.in_transaction())
+                    keyboard = edit.await_args.kwargs["reply_markup"]
+                    callbacks = {button.callback_data for line in keyboard.inline_keyboard for button in line}
+                    return edit.await_args.args[1], callbacks
+
+                audit_reads = []
+                def record_sql(conn, cursor, statement, *unused):
+                    if "SELECT" in statement and "admin_pwa_command_audit" in statement:
+                        audit_reads.append(statement)
+
+                event.listen(engine.sync_engine, "before_cursor_execute", record_sql)
+                text, callbacks = await call_history()
+                self.assertEqual(callbacks, {"adm:portfolio", "adm:portfolio_edit:4"})
+                self.assertEqual(len(audit_reads), 2)
+                event.remove(engine.sync_engine, "before_cursor_execute", record_sql)
                 entries = {int(match[1]): item for item in text.split("\n\n")[1:]
                            if (match := re.search(r"<code>#(\d+)</code>", item))}
-                self.assertEqual(set(entries), {1, 2, 3, 4, 5, 6, 7})
+                self.assertEqual(set(entries), set(range(1, 10)))
                 self.assertIn("-$20.00", entries[1])
                 self.assertIn("+$20.00 · 20 USD", entries[2])
                 self.assertIn("-$12.00", entries[3])
@@ -501,16 +544,22 @@ class LegacyLedgerHistoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("+$30.00", entries[6])
                 self.assertEqual(text.count("Teskari yozuv"), 2)
                 self.assertIn("&lt;ledger&gt;", text)
-                keyboard = edit.await_args.kwargs["reply_markup"]
-                callbacks = {button.callback_data for line in keyboard.inline_keyboard for button in line}
-                editable = {i for i in entries if await PortfolioService(session).get_manual_transaction(i)}
-                self.assertIn(4, editable)
-                self.assertFalse(editable & {1, 2, 5, 6, 7})
-                # Any eventual signed-replacement floor must affect the
-                # offered control and the existing editor together.
-                self.assertEqual(callbacks, {"adm:portfolio"} | {f"adm:portfolio_edit:{i}" for i in editable})
+                ledger = PortfolioService(session)
+                editable = {i for i in entries if await ledger.get_legacy_editable_transaction(i)}
+                self.assertEqual(editable, {4})
+                self.assertIsNotNone(await ledger.get_manual_transaction(3))  # Still eligible for signed correction.
+                self.assertEqual(callbacks, {"adm:portfolio", "adm:portfolio_edit:4"})
                 menu = {button.callback_data for line in admin.portfolio_keyboard().inline_keyboard for button in line}
                 self.assertTrue({"adm:portfolio_profit_info", "adm:portfolio_expense_info", "adm:menu"} <= menu)
+
+                # Keep the snapshot and Back action, but offer no edits if
+                # the audit evidence cannot be read; do not expose its text.
+                audit = await session.get(AdminPwaCommandAudit, "qa-audit")
+                audit.result_json = "malformed private audit test"
+                await session.commit()
+                fallback_text, fallback_controls = await call_history()
+                self.assertEqual(fallback_text, text)
+                self.assertEqual(fallback_controls, {"adm:portfolio"})
         finally:
             await engine.dispose()
 

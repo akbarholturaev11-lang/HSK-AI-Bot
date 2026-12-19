@@ -5,6 +5,7 @@ from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from sqlalchemy import and_, or_, select, func
+from sqlalchemy.exc import DBAPIError
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from html import escape
@@ -180,10 +181,10 @@ def portfolio_keyboard() -> InlineKeyboardMarkup:
     ])
 
 
-def portfolio_history_keyboard(rows, *, corrected_ids) -> InlineKeyboardMarkup:
+def portfolio_history_keyboard(rows, *, editable_ids) -> InlineKeyboardMarkup:
     buttons = []
     for row in rows:
-        if not PortfolioService.open_manual_row(row) or row.id in corrected_ids:
+        if row.id not in editable_ids:
             continue
         icon = _portfolio_type_icon(row.transaction_type)
         buttons.append([
@@ -1701,13 +1702,22 @@ async def admin_portfolio_history_callback(callback: CallbackQuery, session):
 
     portfolio = PortfolioService(session)
     rows = await portfolio.list_history(limit=20)
-    corrected_ids = await portfolio.corrected_manual_ids(row.id for row in rows if portfolio.open_manual_row(row))
-    await session.commit()
+    history_text = _portfolio_history_text(rows)
+    try:
+        editable_ids = await portfolio.legacy_editable_manual_ids(rows)
+        keyboard = portfolio_history_keyboard(rows, editable_ids=editable_ids)
+    except DBAPIError:
+        # An unreadable correction audit must not advertise edits. Preserve
+        # the already rendered history and release the transaction before reply.
+        await session.rollback()
+        keyboard = portfolio_history_keyboard((), editable_ids=set())
+    else:
+        await session.commit()
     await callback.answer()
     await _edit_callback_message(
         callback,
-        _portfolio_history_text(rows),
-        reply_markup=portfolio_history_keyboard(rows, corrected_ids=corrected_ids),
+        history_text,
+        reply_markup=keyboard,
         parse_mode="HTML",
     )
 

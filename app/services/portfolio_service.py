@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from math import isfinite
 from typing import Optional
 
-from sqlalchemy import JSON, String, and_, case, cast, delete, func, or_, select
+from sqlalchemy import JSON, String, and_, case, cast, delete, func, or_, select, union
 
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.payment import Payment
@@ -208,13 +208,7 @@ class PortfolioService:
         await self.session.flush()
         return reversal, corrected
 
-    async def get_legacy_editable_transaction(
-        self, transaction_id: int, *, lock: bool = False,
-    ) -> Optional[PortfolioTransaction]:
-        row = await self.get_manual_transaction(transaction_id, lock=lock)
-        if row is None:
-            return None
-
+    def _legacy_signed_lineage(self):
         # The signed command result identifies both appended rows. Check
         # the reference even if an old writer already changed a reversal's sign.
         # A replacement can still be corrected by the separate signed route.
@@ -234,9 +228,32 @@ class PortfolioService:
             # the write rather than treating a potentially signed row as editable.
             return case((correction, stored), else_=None)
 
+        return correction, (recorded_id("reversal_id"), recorded_id("replacement_id"))
+
+    async def legacy_editable_manual_ids(self, rows) -> set[int]:
+        # History supplies at most one page. Read just the matching IDs, not
+        # historical audit bodies, and never issue a query for each row.
+        editable = {row.id for row in rows if self.open_manual_row(row)}
+        editable -= await self.corrected_manual_ids(editable)
+        if not editable:
+            return set()
+        ids = {str(ident): ident for ident in editable}
+        correction, refs = self._legacy_signed_lineage()
+        matches = (await self.session.scalars(union(*[
+            select(ref).where(correction, ref.in_(ids)) for ref in refs
+        ]))).all()
+        return editable - {ids[ident] for ident in matches}
+
+    async def get_legacy_editable_transaction(
+        self, transaction_id: int, *, lock: bool = False,
+    ) -> Optional[PortfolioTransaction]:
+        row = await self.get_manual_transaction(transaction_id, lock=lock)
+        if row is None:
+            return None
+        correction, refs = self._legacy_signed_lineage()
         ident = str(transaction_id)
-        signed = await self.session.scalar(select(audit.id).where(
-            correction, or_(recorded_id("replacement_id") == ident, recorded_id("reversal_id") == ident),
+        signed = await self.session.scalar(select(AdminPwaCommandAudit.id).where(
+            correction, or_(*(ref == ident for ref in refs)),
         ).limit(1))
         return None if signed is not None else row
 
