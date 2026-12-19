@@ -8,6 +8,7 @@ import uuid
 from sqlalchemy import delete, func, select, text
 
 from app.db.models.account_deletion import AccountDeletionRequest
+from app.db.models.shared_principal import PrincipalProvider, SharedPrincipal
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 from app.repositories.user_repo import UserRepository
@@ -259,6 +260,18 @@ class AccountDeletionService:
             receipt.user_id = receipt.active_user_id = None
             receipt.client_hash = self._hash("anonymous", receipt.id)
             receipt.status, receipt.completed_at = "completed", now()
+        # Step 7.16: Removing learning detaches learner_user_id and advances
+        # revocation_epoch monotonically while preserving SharedPrincipal and
+        # active PrincipalProvider bindings so retained commerce stays recoverable.
+        principal = await self.session.scalar(select(SharedPrincipal).where(
+            SharedPrincipal.learner_user_id == user.id).with_for_update())
+        retained_principal_id = None
+        retained_epoch = None
+        if principal is not None:
+            principal.learner_user_id = None
+            principal.revocation_epoch = int(principal.revocation_epoch or 0) + 1
+            retained_principal_id = principal.id
+            retained_epoch = principal.revocation_epoch
         await self.session.flush()
         if not await UserRepository(self.session).delete_by_user_id(user.id):
             raise AccountDeletionError("deletion_account_not_found", status_code=404)
@@ -266,7 +279,97 @@ class AccountDeletionService:
         if user.telegram_id:
             from app.services.blocked_user_guard import invalidate
             invalidate(user.telegram_id)
-        return self._result(row)
+        result = self._result(row)
+        if retained_principal_id is not None:
+            result["retained_commerce_recoverable"] = True
+            result["principal_id"] = retained_principal_id
+            result["revocation_epoch"] = retained_epoch
+        return result
+
+    async def _lock_principal(self, principal_id: str) -> SharedPrincipal:
+        principal = await self.session.scalar(select(SharedPrincipal).where(
+            SharedPrincipal.id == principal_id).with_for_update())
+        if principal is None:
+            raise AccountDeletionError("principal_not_found", status_code=404)
+        return principal
+
+    async def revoke_all_sessions(self, *, principal_id: str, reason: str = "global_logout") -> dict:
+        """Global logout: bump revocation_epoch monotonically without removing learner or PRO."""
+        principal = await self._lock_principal(principal_id)
+        principal.revocation_epoch = int(principal.revocation_epoch or 0) + 1
+        await self.session.commit()
+        return {
+            "ok": True,
+            "scope": "global_logout",
+            "principal_id": principal.id,
+            "revocation_epoch": principal.revocation_epoch,
+            "reason": reason,
+            "learner_untouched": True,
+            "parent_pro_untouched": True,
+        }
+
+    async def apply_monotonic_revocation(self, *, principal_id: str, min_epoch: int) -> dict:
+        """Apply a revocation epoch only if strictly greater than current epoch."""
+        principal = await self._lock_principal(principal_id)
+        current = int(principal.revocation_epoch or 0)
+        if min_epoch <= current:
+            return {
+                "ok": True,
+                "applied": False,
+                "stale_event": True,
+                "principal_id": principal.id,
+                "revocation_epoch": current,
+            }
+        principal.revocation_epoch = int(min_epoch)
+        await self.session.commit()
+        return {
+            "ok": True,
+            "applied": True,
+            "stale_event": False,
+            "principal_id": principal.id,
+            "revocation_epoch": principal.revocation_epoch,
+        }
+
+    async def unlink_provider(self, *, principal_id: str, provider: str, subject: str) -> dict:
+        """Unlink a secondary sign-in method while keeping the final sign-in method recoverable."""
+        principal = await self._lock_principal(principal_id)
+        target_hash = self.auth.identity_subject_hash(provider, subject)
+        active_rows = (await self.session.scalars(select(PrincipalProvider).where(
+            PrincipalProvider.principal_id == principal.id,
+            PrincipalProvider.status == "active",
+        ))).all()
+        match = next(
+            (r for r in active_rows if r.provider == provider and r.subject_hash == target_hash),
+            None,
+        )
+        if match is None:
+            raise AccountDeletionError("method_not_found", status_code=404)
+        if len(active_rows) <= 1:
+            raise AccountDeletionError("cannot_unlink_last_method", status_code=409)
+        match.status = "revoked"
+        principal.revocation_epoch = int(principal.revocation_epoch or 0) + 1
+        await self.session.commit()
+        return {
+            "ok": True,
+            "principal_id": principal.id,
+            "provider": provider,
+            "remaining_active_methods": len(active_rows) - 1,
+            "revocation_epoch": principal.revocation_epoch,
+        }
+
+    async def record_shop_membership_deleted(self, *, principal_id: str) -> dict:
+        """Record Shop membership deletion: advance revocation_epoch; leave learner and parent PRO intact."""
+        principal = await self._lock_principal(principal_id)
+        principal.revocation_epoch = int(principal.revocation_epoch or 0) + 1
+        await self.session.commit()
+        return {
+            "ok": True,
+            "scope": "shop_membership_deleted",
+            "principal_id": principal.id,
+            "revocation_epoch": principal.revocation_epoch,
+            "learner_untouched": True,
+            "parent_pro_untouched": True,
+        }
 
     async def cleanup(self):
         # Legacy admin deletion uses the same purge but not this service. Its
