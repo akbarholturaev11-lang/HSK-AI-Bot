@@ -41,7 +41,7 @@ from app.db.models.release_feedback import ReleaseFeedbackCampaign, ReleaseFeedb
 from app.db.models.user import User
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
-from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriageAudit
+from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriage, AdminPwaInboxTriageAudit
 from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.admin_api.pwa_approval import start_pwa_approval, approve_pwa_approval
@@ -89,7 +89,7 @@ class Fixture(PaymentFixtures):
     pass
 
 
-async def setup_fresh_login(context, page, fixture, *, with_authenticator=False):
+async def setup_fresh_login(context, page, fixture, *, with_authenticator=False, sign_count=0):
     """Use actual WebAuthn registration fixture key, never inject a session cookie."""
     cdp=await context.new_cdp_session(page)
     await cdp.send('WebAuthn.enable')
@@ -103,7 +103,7 @@ async def setup_fresh_login(context, page, fixture, *, with_authenticator=False)
         'credentialId':base64.b64encode(CRED_ID).decode(),
         'isResidentCredential':True,'rpId':'hskai.app',
         'privateKey':base64.b64encode(private_key).decode(),
-        'userHandle':base64.b64encode(HANDLE).decode(),'signCount':0,
+        'userHandle':base64.b64encode(HANDLE).decode(),'signCount':sign_count,
         'userName':'synthetic-admin','userDisplayName':'Synthetic QA'}})
     return (cdp,auth['authenticatorId']) if with_authenticator else cdp
 
@@ -1719,6 +1719,125 @@ async def export_browser_checks(output):
         await fixture.engine.dispose()
 
 
+async def paged_payment_inbox_browser_checks(output):
+    """Preserve a later-page scoped receipt anchor with a real query and review."""
+    fixture=Fixture()
+    fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
+    fixture.sessions=async_sessionmaker(fixture.engine,expire_on_commit=False)
+    try:
+        async with fixture.engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        await fixture.seed_payment()
+        stamp=datetime.now(timezone.utc)-timedelta(hours=1)
+        async with fixture.sessions.begin() as db:
+            def pending(user_id,index):
+                return Payment(user_id=user_id,amount=10,currency='USD',plan_type='10_days',
+                    payment_method='visa',payment_status='pending',screenshot_file_id='synthetic-receipt',
+                    submitted_at=stamp-timedelta(seconds=index))
+            rows=[pending(1,index) for index in range(64)]
+            other=pending(2,37)
+            db.add_all(rows+[other]);await db.flush()
+            ids=[row.id for row in rows];other_id=other.id
+            # Pagination uses real stable read/priority/timestamp/source keys.
+            db.add_all([AdminPwaInboxTriage(source='payment',source_id=id,status='read',priority='important',
+                revision=1,read_at=stamp,updated_at=stamp) for id in ids])
+        app=FastAPI();common={'settings_obj':fixture.settings,'session_factory':fixture.sessions}
+        for factory in (create_admin_pwa_bootstrap_router,create_admin_pwa_read_router,
+                        create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router,
+                        create_admin_pwa_payment_review_router,create_admin_pwa_inbox_triage_router):
+            app.include_router(factory(**common))
+        app.include_router(create_admin_pwa_receipt_router(**common,loader=AsyncMock(return_value=(png(),'image/png'))))
+        inbox_calls=[];review_calls=[]
+        async def serve(route):
+            request=route.request
+            assert request.url.startswith(ORIGIN+'/'), 'Unexpected external browser request'
+            path=request.url.removeprefix(ORIGIN)
+            if path=='/admin/sw.js':await route.abort();return
+            if path=='/api/admin/v1/inbox/list':inbox_calls.append(request.post_data_json)
+            if path=='/api/admin/v1/payments/review':review_calls.append(request.post_data_json)
+            async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
+                response=await client.request(request.method,path,headers=await request.all_headers(),
+                                              content=request.post_data_buffer)
+            headers=dict(response.headers);headers.pop('content-length',None)
+            cookies=response.headers.get_list('set-cookie')
+            if cookies:headers['set-cookie']='\n'.join(cookies)
+            await route.fulfill(status=response.status_code,headers=headers,body=response.content)
+
+        async with async_playwright() as pw:
+            browser=await pw.chromium.launch()
+            for width, mode in ((1440,'escape'),(390,'swipe')):
+                mobile=width==390
+                context=await browser.new_context(viewport={'width':width,'height':844},
+                    service_workers='block',has_touch=mobile,
+                    **({'user_agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'} if mobile else {}))
+                if mobile:await context.add_init_script("Object.defineProperty(navigator,'standalone',{value:true});")
+                await context.route('**/*',serve)
+                page=await context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+                async with fixture.sessions() as db:
+                    sign_count=await db.scalar(select(AdminPwaCredential.sign_count))
+                await setup_fresh_login(context,page,fixture,sign_count=sign_count)
+                await page.goto(ORIGIN+'/admin/');await authenticate_fresh_launch(page)
+                await page.locator('[data-route="users"]:visible').click()
+                await page.locator('[data-user-detail="1"]:visible').click()
+                before_scope=len(inbox_calls)
+                await page.locator('[data-user-feedback="1"]').click()
+                origin=page.locator(f'[data-inbox-open="payment:{ids[37]}"]')
+                neighbor=page.locator(f'[data-inbox-open="payment:{ids[38]}"]')
+                await expect(page.locator('.inbox-minimal-row')).to_have_count(30)
+                await expect(origin).to_have_count(0)
+                await page.locator('#drawerContent').evaluate('e=>e.scrollTop=e.scrollHeight')
+                await expect(origin).to_have_count(1)
+                await origin.evaluate("e=>e.scrollIntoView({block:'center'})")
+                offset_js="e=>e.getBoundingClientRect().top-document.querySelector('#drawerContent').getBoundingClientRect().top"
+                offset=await origin.evaluate(offset_js)
+                await origin.click()
+                await expect(page.locator('[data-action=approve]')).to_be_enabled()
+                expected_reads=len(inbox_calls)+1
+                if mobile:
+                    await page.locator('#drawerTitle').evaluate("""target=>{
+                      const send=(kind,x,ending)=>{const touch=new Touch({identifier:1,target,clientX:x,clientY:90});
+                        target.dispatchEvent(new TouchEvent(kind,{bubbles:true,touches:ending?[]:[touch],changedTouches:[touch]}));};
+                      send('touchstart',60,false);send('touchmove',185,false);send('touchend',205,true);
+                    }""")
+                else:await page.keyboard.press('Escape')
+                await expect(origin).to_be_focused()
+                assert abs(await origin.evaluate(offset_js)-offset)<=2
+                assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before'], inbox_calls
+                await expect(page.locator(f'[data-inbox-open="payment:{ids[0]}"]')).to_have_count(1)
+                await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
+                if mobile:
+                    # A finished swipe deliberately suppresses the generated tap
+                    # for 440 ms; the following tap is a separate user action.
+                    await page.wait_for_timeout(450)
+                    await origin.click()
+                    await expect(page.locator('[data-action=reject]')).to_be_enabled()
+                    await page.locator('[data-action=reject]').click()
+                    await page.locator('#rejectReason').fill('Synthetic later-page check')
+                    await page.locator('[data-action=reject]').click()
+                    await expect(page.locator('#drawerContent .state-panel h2')).to_have_text('Рад этилган')
+                    expected_reads=len(inbox_calls)+1
+                    await page.locator('.drawer-close').click()
+                    await expect(origin).to_have_count(0)
+                    await expect(neighbor).to_be_focused()
+                    assert abs(await neighbor.evaluate(offset_js)-offset)<=2
+                    assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before'], inbox_calls
+                    await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
+                assert all(call['user_id']==1 and call['source']=='all' and call['limit']==30
+                           for call in inbox_calls[before_scope:]), inbox_calls
+                assert not errors,errors
+                await page.screenshot(path=str(output/f'payment-inbox-return-{mode}.png'),full_page=True)
+                await context.close()
+            await browser.close()
+        async with fixture.sessions() as db:
+            assert (await db.get(Payment,ids[37])).payment_status=='rejected'
+            assert (await db.get(Payment,other_id)).payment_status=='pending'
+            assert await db.scalar(select(func.count()).select_from(AdminPwaPaymentReview))==1
+        assert len(review_calls)==1 and review_calls[0]['payment_id']==ids[37]
+        print('Scoped payment Inbox: paged authoritative return, desktop Escape/mobile swipe, X after rejection and nearest anchor passed')
+    finally:
+        await fixture.engine.dispose()
+
+
 async def access_grant_browser_checks(output):
     fixture=Fixture();fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as conn:await conn.run_sync(Base.metadata.create_all)
@@ -2301,6 +2420,7 @@ async def main():
         await browser_checks(output/'loop-final',learning_loop_final=True)
         await export_browser_checks(output)
         await access_grant_browser_checks(output)
+        await paged_payment_inbox_browser_checks(output)
         await attachment_browser_checks(output)
         await diagnostic_browser_checks(output)
         await diagnostic_precision_checks(output)

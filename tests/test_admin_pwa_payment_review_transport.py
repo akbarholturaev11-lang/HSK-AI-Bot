@@ -67,20 +67,21 @@ class AdminPwaPaymentHttpTests(PaymentFixtures, unittest.IsolatedAsyncioTestCase
             self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaPaymentReview)), 1)
 
     async def test_missing_receipt_can_be_inspected_but_has_no_manual_decision(self):
-        await self.change(Payment, screenshot_file_id=None)
         dispatch = AsyncMock()
         async with await self.client(dispatch=dispatch) as client:
-            preview = await client.post("/api/admin/v1/payments/inspect-review",
-                                        json={"payment_id": self.payment_id})
-            self.assertEqual(preview.status_code, 200, preview.text)
-            self.assertIsNone(preview.json()["expected"]["receipt_sha256"])
-            for decision, reason in (("approve", None), ("reject", "No receipt")):
-                with self.subTest(decision=decision):
-                    response = await client.post("/api/admin/v1/payments/prepare-review",
-                        json={"payment_id": self.payment_id, "decision": decision, "reason": reason})
-                    self.assertEqual(response.status_code, 409, response.text)
-                    self.assertEqual(response.json()["error"], "payment_receipt_required")
-                    self.assertNotIn("payload", response.json())
+            for reference in (None, "", "  \t"):
+                await self.change(Payment, screenshot_file_id=reference)
+                preview = await client.post("/api/admin/v1/payments/inspect-review",
+                                            json={"payment_id": self.payment_id})
+                self.assertEqual(preview.status_code, 200, preview.text)
+                self.assertIsNone(preview.json()["expected"]["receipt_sha256"])
+                for decision, reason in (("approve", None), ("reject", "No receipt")):
+                    with self.subTest(reference=reference, decision=decision):
+                        response = await client.post("/api/admin/v1/payments/prepare-review",
+                            json={"payment_id": self.payment_id, "decision": decision, "reason": reason})
+                        self.assertEqual(response.status_code, 409, response.text)
+                        self.assertEqual(response.json()["error"], "payment_receipt_required")
+                        self.assertNotIn("payload", response.json())
         dispatch.assert_not_awaited()
         async with self.sessions() as db:
             self.assertEqual((await db.get(Payment, self.payment_id)).payment_status, "pending")

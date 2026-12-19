@@ -232,7 +232,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('inboxHistoryNote',list_section)
         # V10 originally rebuilt the entire list and rendered a manual Next.
         # The newer inbox appends each server-owned cursor page on scroll.
-        self.assertIn('renderInboxList(scrollTop);',list_section)
+        self.assertIn('renderInboxList(inboxListScrollTop,origin);',list_section)
         self.assertIn('currentInboxRows.map(inboxEntry)',script)
         self.assertIn("scroller.addEventListener('scroll',maybeLoadInbox",script)
         self.assertIn("async function loadMoreInbox()",script)
@@ -241,7 +241,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("operation:'mark_read'",script)
         self.assertIn('data-inbox-open',script)
         self.assertIn("if(source==='payment'){",script)
-        self.assertIn("await review(id,()=>inbox(null,originatingUser,originatingSource,scrollTop));",script)
+        self.assertIn("await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));",script)
         self.assertIn("if(state.phase==='signin')await tryAutomaticPasskeyLogin();",script)
         self.assertIn("await api('me',null,{method:'GET',publicAuth:true})",script)
         self.assertIn("lockAndRequirePasskey();",script)
@@ -280,7 +280,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("const previous=drawerBack",gesture)
         self.assertIn("sectionBackStack.pop()",gesture)
         self.assertIn("if(source==='payment'){",script)
-        self.assertIn("await review(id,()=>inbox(null,originatingUser,originatingSource,scrollTop));",script)
+        self.assertIn("await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));",script)
         # Payment decisions stay in their original editor and keep the Inbox
         # return target; there is no extra confirmation layer to navigate back.
         self.assertNotIn("drawer('confirmPayment'",script)

@@ -91,6 +91,7 @@ def payment_snapshot(payment, user) -> PaymentSnapshot:
         raise PaymentReviewError("user_not_found", 404)
     if payment.plan_type not in {*PLAN_DURATIONS, HSK30_UNLOCK_PLAN_TYPE}:
         raise PaymentReviewError("unsupported_payment_plan", 409)
+    receipt_reference = payment.screenshot_file_id
     return PaymentSnapshot(
         user_id=user.id, payment_owner_id=payment.user_id,
         owner_telegram_id=user.telegram_id, payment_telegram_id=payment.user_telegram_id,
@@ -101,8 +102,8 @@ def payment_snapshot(payment, user) -> PaymentSnapshot:
         card_country=payment.card_country, local_amount=payment.local_amount,
         local_currency=payment.local_currency, exchange_rate=payment.exchange_rate,
         submitted_at=_utc(payment.submitted_at).isoformat(),
-        receipt_sha256=(hashlib.sha256(payment.screenshot_file_id.encode()).hexdigest()
-                        if payment.screenshot_file_id else None),
+        receipt_sha256=(hashlib.sha256(receipt_reference.encode()).hexdigest()
+                        if receipt_reference and receipt_reference.strip() else None),
     )
 
 

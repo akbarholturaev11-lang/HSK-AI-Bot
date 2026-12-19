@@ -3452,6 +3452,7 @@ function summary(operation) {
 }
 async function closePaymentReview(){
   const previous=drawerBack;
+  drawerBack=null;
   if(previous){await previous();return;}
   closeDrawer();
 }
@@ -3871,7 +3872,27 @@ function maybeLoadInbox(){
   if(!scroller||!scroller.querySelector('.inbox-minimal-list')||inboxLoadingMore||!inboxNextCursor)return;
   if(scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<280)void loadMoreInbox();
 }
-function renderInboxList(scrollTop=0){
+const inboxRowKey=row=>row.source+':'+row.source_id;
+function paymentInboxOrigin(row){
+  const scroller=$('drawerContent');
+  const index=currentInboxRows.indexOf(row),start=Math.max(0,index-12);
+  const prefix=currentInboxRows.slice(0,start);
+  const left=prefix.at(-1);
+  // Select one bounded window starting just above the existing viewport
+  // anchor, rather than refetching every cursor from the newest page.
+  const before=left?{created_at:left.created_at,source:left.source,source_id:left.source_id,
+    unread:left.triage_status==='new',important:left.triage_priority==='important'}:null;
+  const anchors=[inboxRowKey(row)];
+  for(let i=1;i<=12;i++){
+    if(currentInboxRows[index+i])anchors.push(inboxRowKey(currentInboxRows[index+i]));
+    if(currentInboxRows[index-i])anchors.push(inboxRowKey(currentInboxRows[index-i]));
+  }
+  const button=[...scroller.querySelectorAll('[data-inbox-open]')].find(item=>item.dataset.inboxOpen===anchors[0]);
+  return {epoch,userId:feedbackUserId,source:inboxSource,before,prefix,anchors,
+    offset:button?button.getBoundingClientRect().top-scroller.getBoundingClientRect().top:0,
+    scrollTop:scroller.scrollTop};
+}
+function renderInboxList(scrollTop=0,origin=null){
   const body='<div class="inbox-shell inbox-minimal">'+
     (feedbackUserId?'<p class="inbox-account">'+esc(t('account'))+' #'+esc(feedbackUserId)+'</p>':'')+
     (!feedbackUserId&&inboxUnread?.unread_count?
@@ -3882,9 +3903,24 @@ function renderInboxList(scrollTop=0){
   drawer(inboxSource==='diagnostic'?'inboxDiagnostic':'feedback',body,null,'inbox-drawer');
   const scroller=$('drawerContent');
   scroller.scrollTop=scrollTop;
-  scroller.addEventListener('scroll',maybeLoadInbox,{passive:true});
   drawerBack=null;
-  requestAnimationFrame(()=>{if(scroller.isConnected)maybeLoadInbox();});
+  if(origin){
+    const buttons=[...scroller.querySelectorAll('[data-inbox-open]')];
+    const byKey=new Map(buttons.map(button=>[button.dataset.inboxOpen,button]));
+    const anchor=origin.anchors.map(key=>byKey.get(key)).find(Boolean)||
+      buttons[Math.min(origin.prefix.length,buttons.length-1)];
+    if(anchor){
+      scroller.scrollTop+=anchor.getBoundingClientRect().top-scroller.getBoundingClientRect().top-origin.offset;
+      anchor.focus({preventScroll:true});
+    }
+    // Programmatic restoration must not crawl all remaining cursor pages.
+    // Continue with the normal near-bottom rule only on an actual scroll.
+    const restoredScroll=scroller.scrollTop;
+    scroller.addEventListener('scroll',()=>{if(scroller.scrollTop!==restoredScroll)maybeLoadInbox();},{passive:true});
+  }else{
+    scroller.addEventListener('scroll',maybeLoadInbox,{passive:true});
+    requestAnimationFrame(()=>{if(scroller.isConnected)maybeLoadInbox();});
+  }
 }
 async function loadMoreInbox(){
   if(inboxLoadingMore||!inboxNextCursor||!state.actor)return;
@@ -3989,6 +4025,7 @@ async function openInbox(source,id) {
   const row=currentInboxRows.find(item=>item.source===source&&item.source_id===id);
   if(!row)return;
   inboxListScrollTop=$('drawerContent')?.scrollTop||0;
+  const origin=source==='payment'?paymentInboxOrigin(row):null;
   inboxRequestNonce++;inboxLoadingMore=false;
   const current=drawerId,at=epoch;
   inboxUpdating=true;
@@ -4001,10 +4038,8 @@ async function openInbox(source,id) {
       await refreshInboxUnread();
     }
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const originatingUser=feedbackUserId;
     if(source==='payment'){
-      const originatingSource=inboxSource,scrollTop=inboxListScrollTop;
-      await review(id,()=>inbox(null,originatingUser,originatingSource,scrollTop));
+      await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));
       return;
     }
     let opened=row;
@@ -4050,15 +4085,23 @@ async function refreshInboxUnread(requestSignal=null) {
     bell.setAttribute('aria-label',t('feedback')+' · '+t('inboxUnread')+': '+(data.capped?'99+':data.unread_count));
   }catch(_){/* Never invent a zero badge on an unavailable private read. */}
 }
-async function inbox(before=null,userId=null,source='all',scrollTop=0) {
-  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=scrollTop;
+async function inbox(before=null,userId=null,source='all',origin=null) {
+  if(origin&&(origin.epoch!==epoch||!state.actor))return;
+  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=origin?.scrollTop||0;
   const current=drawerId,at=epoch;
   drawer('feedback',statePanel('loading'),null,'inbox-drawer');
   try {
     const data=await inboxRequest(before,userId);
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    inboxNextCursor=data.next_before;currentInboxRows=data.items;
-    renderInboxList(scrollTop);
+    inboxNextCursor=data.next_before;
+    if(origin){
+      // This earlier prefix was already fetched for this exact session/filter;
+      // replace the anchor window from the authoritative read, never merge it
+      // with stale rows after the same cursor (e.g. the just-decided receipt).
+      const fresh=new Set(data.items.map(inboxRowKey));
+      currentInboxRows=[...origin.prefix.filter(row=>!fresh.has(inboxRowKey(row))),...data.items];
+    }else currentInboxRows=data.items;
+    renderInboxList(inboxListScrollTop,origin);
   }catch(error){
     if(current===drawerId&&at===epoch&&state.actor)drawer('feedback',statePanel('error'),null,'inbox-drawer');
   }
@@ -4244,7 +4287,7 @@ async function action(name) {
     }catch(error){if(error.message!=='stale'){state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}}
     finally{busy=false;render();}return;
   }
-  if(name==='close'){if(reviewId!==null&&drawerBack){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
+  if(name==='close'){if(reviewId!==null){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
   if(name==='boot'){await lockAndRequirePasskey();return;}
   if(name==='reload'){await load();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}
@@ -4340,6 +4383,7 @@ async function oneStepBack() {
   try{
     await animateBack();
     if($('overlay')){
+      if(reviewId!==null){await closePaymentReview();return;}
       const previous=drawerBack;
       drawerBack=null;
       if(previous)await previous();
@@ -4661,6 +4705,7 @@ document.addEventListener('keydown',event=>{
   }
   if(event.key==='Escape'){
     if(closeActionMenus(true)){event.preventDefault();return;}
+    if(reviewId!==null){event.preventDefault();void closePaymentReview().catch(()=>showNotice('error'));return;}
     closeDrawer();for(const id of ['periodMenu','platformMenu'])if($(id)){$(id).hidden=true;document.querySelector(`[data-action="${id==='periodMenu'?'period':'platform'}"]`)?.setAttribute('aria-expanded','false');}
   }
   const trigger=event.target.closest('[data-menu-toggle]');
