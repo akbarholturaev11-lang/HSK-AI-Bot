@@ -2071,8 +2071,9 @@ async def passkey_privacy_browser_checks():
 
                 await open_receipt()
                 reason='Synthetic passkey cancellation'
-                await page.locator('#rejectReason').fill(reason)
                 reject=page.locator('[data-action=reject]')
+                await reject.click()
+                await page.locator('#rejectReason').fill(reason)
 
                 async def hold_native():
                     await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':False})
@@ -2116,6 +2117,7 @@ async def passkey_privacy_browser_checks():
                 # One explicit retry really commits. Hiding before the final
                 # response must clear the UI; it may not undo or repeat the write.
                 await open_receipt()
+                await page.locator('[data-action=reject]').click()
                 await page.locator('#rejectReason').fill(reason)
                 reached,release,served=pause('payments/review',after_response=True)
                 async with page.expect_response('**/payments/review') as saved:
