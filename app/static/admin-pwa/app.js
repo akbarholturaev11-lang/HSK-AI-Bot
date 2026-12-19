@@ -2095,6 +2095,23 @@ function marketingFields(value){
   return profileFields(fields);
 }
 function boolSelect(id,label,value){return `<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}"><option value="true" ${value?'selected':''}>${esc(t('hsk30On'))}</option><option value="false" ${!value?'selected':''}>${esc(t('hsk30Off'))}</option></select></div>`;}
+function courseAdTargetsText(targets){
+  if(targets===null||targets===undefined)return t('courseAdPlatformsInherit');
+  if(!Array.isArray(targets)||!targets.length)return t('courseAdPlatformsNone');
+  const labels={miniapp:t('adPlacementMiniApp'),pwa:t('adPlacementPwa'),android:'Android'};
+  return targets.map(key=>labels[key]||key).join(', ');
+}
+function courseAdTargetsPicker(modeId,checkAttr,targets){
+  const custom=Array.isArray(targets);
+  const selected=new Set(custom?targets:[]);
+  const boxes=[['miniapp',t('adPlacementMiniApp')],['pwa',t('adPlacementPwa')],['android','Android']]
+    .map(([key,label])=>`<label class="management-check"><input type="checkbox" ${checkAttr}="${key}" ${selected.has(key)?'checked':''}>${esc(label)}</label>`).join('');
+  return `<div class="form-field"><label for="${modeId}">${esc(t('courseAdPlatforms'))}</label><select id="${modeId}" class="input"><option value="inherit" ${!custom?'selected':''}>${esc(t('courseAdPlatformsInherit'))}</option><option value="custom" ${custom?'selected':''}>${esc(t('courseAdPlatformsCustom'))}</option></select></div><fieldset class="form-field" id="${modeId}Checks" ${custom?'':'hidden'}><legend>${esc(t('platform'))}</legend>${boxes}<p class="form-hint">${esc(t('courseAdPlatformsHint'))}</p></fieldset>`;
+}
+function readCourseAdTargets(modeId,checkAttr){
+  if($(modeId)?.value!=='custom')return null;
+  return [...document.querySelectorAll(`[${checkAttr}]:checked`)].map(input=>input.getAttribute(checkAttr));
+}
 function courseAdCreateEditor(){
   closeDrawer();managementDraft={type:'marketing',kind:'course_ad_create',mediaFile:null};
   const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select id="${id}" class="input">${options.map(([value,label])=>`<option value="${value}">${esc(['UZ','RU','TJ'].includes(label)?label:t(label))}</option>`).join('')}</select></div>`;
@@ -2102,6 +2119,7 @@ function courseAdCreateEditor(){
   const body=select('newAdLanguage','language',[['uz','UZ'],['ru','RU'],['tj','TJ'],['all','allLanguages']])+`<p class="form-hint">${esc(t('courseAdCopiesHint'))}</p>${copies}`
     +select('newAdType','courseAdKind',Object.entries(courseAdTypeLabels))
     +`<fieldset class="form-field"><legend>${esc(t('promoPlacements'))}</legend>${[['screen_center','courseAdScreenCenter'],['lesson_end','courseAdLessonEnd']].map(([value,label])=>`<label class="management-check"><input type="checkbox" data-course-ad-placement="${value}" ${value==='screen_center'?'checked':''}>${esc(t(label))}</label>`).join('')}</fieldset>`
+    +courseAdTargetsPicker('newAdTargetMode','data-course-ad-new-target',null)
     +`<div class="form-field"><label for="newAdDuration">${esc(t('durationSeconds'))}</label><input id="newAdDuration" type="number" class="input" min="5" max="120" step="1" value="7" required></div><div class="form-field"><label for="newAdLink">${esc(t('courseAdLink'))}</label><input id="newAdLink" type="text" class="input" maxlength="512" placeholder="https://…"></div>`
     +boolSelect('newAdActive','status',false)+select('newAdMediaType','courseAdMedia',[['photo','courseAdPhoto'],['video','courseAdVideo']])
     +`<div class="form-field"><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="courseAdCreateValidation" role="alert" hidden>${esc(t('courseAdCreateValidation'))}</p>`;
@@ -2340,7 +2358,7 @@ function editCourseAd(id){
   const ad=managementDraft?.data?.course_ads?.items?.find(row=>row.id===id);
   if(!ad||managementDraft.kind!=='course_ad')return;
   managementDraft={...managementDraft,ad};
-  const form=`<form id="managementForm">${profileFields([['courseAdId',ad.id],['courseAdTitle',ad.title],['language',ad.language],['courseAdMedia',t(ad.media_type==='photo'?'courseAdPhoto':'courseAdVideo')]])}<div class="form-field"><label for="adOperation">${esc(t('operation'))}</label><select id="adOperation" class="input"><option value="set_active">${esc(t('changeStatus'))}</option><option value="replace_image">${esc(t('courseAdReplaceImage'))}</option><option value="replace_video">${esc(t('courseAdReplaceVideo'))}</option><option value="delete">${esc(t('deleteItem'))}</option></select></div><div id="adActiveField">${boolSelect('adActive','status',ad.is_active)}</div><div class="form-field" id="adMediaField" hidden><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp" disabled><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="adDeleteHint" hidden>${esc(t('deleteAdHint'))}</p></form>`;
+  const form=`<form id="managementForm">${profileFields([['courseAdId',ad.id],['courseAdTitle',ad.title],['language',ad.language],['courseAdMedia',t(ad.media_type==='photo'?'courseAdPhoto':'courseAdVideo')],['courseAdPlatforms',courseAdTargetsText(ad.target_clients)]])}<div class="form-field"><label for="adOperation">${esc(t('operation'))}</label><select id="adOperation" class="input"><option value="set_active">${esc(t('changeStatus'))}</option><option value="set_target_clients">${esc(t('courseAdChangePlatforms'))}</option><option value="replace_image">${esc(t('courseAdReplaceImage'))}</option><option value="replace_video">${esc(t('courseAdReplaceVideo'))}</option><option value="delete">${esc(t('deleteItem'))}</option></select></div><div id="adActiveField">${boolSelect('adActive','status',ad.is_active)}</div><div id="adTargetClientsField" hidden>${courseAdTargetsPicker('adTargetMode','data-course-ad-target',ad.target_clients)}</div><div class="form-field" id="adMediaField" hidden><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp" disabled><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="adDeleteHint" hidden>${esc(t('deleteAdHint'))}</p></form>`;
   drawer('courseAds',form,btn('saveChanges','managementPrepare','primary'));
 }
 function managementFields(value,type){
@@ -2893,7 +2911,7 @@ async function prepareManagementCommand(current,at){
       if(!allowed.includes(file.type)||file.size<1||file.size>maxBytes){$('courseAdMediaValidation').textContent=t(file.size>maxBytes?(video?'courseAdVideoTooLarge':'courseAdMediaTooLarge'):(video?'courseAdVideoValidation':'courseAdMediaValidation'));$('courseAdMediaValidation').hidden=false;return;}
       const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
       Object.assign(change,{language,copies:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,language==='all'||language===lang?{title:$('newAdTitle-'+lang).value,button_text:$('newAdButton-'+lang).value}:null])),
-        ad_type:$('newAdType').value,placements,duration_seconds:Number($('newAdDuration').value),link_url:$('newAdLink').value||null,is_active:$('newAdActive').value==='true',media_type:mediaType,
+        ad_type:$('newAdType').value,placements,target_clients:readCourseAdTargets('newAdTargetMode','data-course-ad-new-target'),duration_seconds:Number($('newAdDuration').value),link_url:$('newAdLink').value||null,is_active:$('newAdActive').value==='true',media_type:mediaType,
         media_sha256:[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join(''),media_size:file.size});
     }
     if(draft.kind==='campaign_draft'){
@@ -2926,7 +2944,7 @@ async function prepareManagementCommand(current,at){
     }
     if(draft.kind==='course_ad'){
       const operation=$('adOperation').value;
-      Object.assign(change,{ad_id:draft.ad.id,operation,is_active:operation==='set_active'?$('adActive').value==='true':null});
+      Object.assign(change,{ad_id:draft.ad.id,operation,is_active:operation==='set_active'?$('adActive').value==='true':null,target_clients:operation==='set_target_clients'?readCourseAdTargets('adTargetMode','data-course-ad-target'):null});
       if(operation==='replace_image'||operation==='replace_video'){
         const file=draft.mediaFile;
         if(!file){const validation=$('courseAdMediaValidation');validation.textContent=t('courseAdMediaRequired');validation.hidden=false;return;}
@@ -4735,12 +4753,14 @@ document.addEventListener('change',event=>{
     }
   }
   if(event.target.id==='noticeLanguage')updateNoticeLanguage();
+  if(['adTargetMode','newAdTargetMode'].includes(event.target.id)){const checks=$(event.target.id+'Checks');if(checks)checks.hidden=event.target.value!=='custom';}
   if(event.target.id==='channelOperation'&&$('channelActiveField'))$('channelActiveField').hidden=event.target.value==='delete';
   if(event.target.id==='adOperation'){
     const deleting=event.target.value==='delete';
     const replacing=['replace_image','replace_video'].includes(event.target.value);
     const video=event.target.value==='replace_video';
     if($('adActiveField'))$('adActiveField').hidden=!['set_active'].includes(event.target.value);
+    if($('adTargetClientsField'))$('adTargetClientsField').hidden=event.target.value!=='set_target_clients';
     if($('adDeleteHint'))$('adDeleteHint').hidden=!deleting;
     const mediaField=$('adMediaField'),mediaInput=$('courseAdMediaFile');
     if(mediaField)mediaField.hidden=!replacing;

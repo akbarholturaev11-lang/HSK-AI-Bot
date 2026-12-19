@@ -46,7 +46,12 @@ from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.ad_campaign_repo import AdCampaignRepository
 from app.services.broadcast_translation_service import encode_localized_broadcast_text
 from app.services.course_ad_service import COURSE_AD_MEDIA_ROOT, CourseAdService
-from app.services.ad_placement_service import AD_PLACEMENTS
+from app.services.ad_placement_service import (
+    AD_PLACEMENTS,
+    CREATIVE_TARGET_CLIENTS,
+    creative_target_clients_of,
+    normalize_creative_target_clients,
+)
 from app.bot.keyboards.promo_button import (
     build_promo_button_markup, decode_promo_button_config, encode_promo_button_config,
 )
@@ -155,21 +160,33 @@ class DesktopPromoChange(StrictModel):
 class CourseAdChange(StrictModel):
     kind: Literal["course_ad"]
     ad_id: PositiveId
-    operation: Literal["set_active", "delete", "replace_image", "replace_video"]
+    operation: Literal["set_active", "set_target_clients", "delete", "replace_image", "replace_video"]
     is_active: bool | None = None
+    target_clients: Annotated[list[Literal["miniapp", "pwa", "android"]], Field(max_length=3)] | None = None
     media_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
     media_size: Annotated[int, Field(strict=True, ge=1, le=_PWA_COURSE_AD_VIDEO_MAX_BYTES)] | None = None
+
+    @field_validator("target_clients")
+    @classmethod
+    def canonical_target_clients(cls, value):
+        if value is None:
+            return None
+        if len(value) != len(set(value)):
+            raise ValueError("Select unique target platforms")
+        return [client for client in CREATIVE_TARGET_CLIENTS if client in value]
 
     @model_validator(mode="after")
     def exact_operation(self):
         has_digest = self.media_sha256 is not None
         has_size = self.media_size is not None
+        has_targets = self.target_clients is not None
         if has_digest != has_size:
             raise ValueError("Media digest and byte count must be supplied together")
-        if (self.operation == "set_active" and (self.is_active is None or has_digest)
-                or self.operation == "delete" and (self.is_active is not None or has_digest)
+        if (self.operation == "set_active" and (self.is_active is None or has_digest or has_targets)
+                or self.operation == "set_target_clients" and (self.is_active is not None or has_digest)
+                or self.operation == "delete" and (self.is_active is not None or has_digest or has_targets)
                 or self.operation in ("replace_image", "replace_video")
-                and (self.is_active is not None or not has_digest)
+                and (self.is_active is not None or not has_digest or has_targets)
                 or self.operation == "replace_image" and self.media_size is not None
                 and self.media_size > _PWA_COURSE_AD_IMAGE_MAX_BYTES):
             raise ValueError("Exact course-ad operation required")
@@ -206,7 +223,17 @@ class CourseAdCreateChange(StrictModel):
     copies: CourseAdCopies
     ad_type: Literal["odiy", "hamkorlik", "bot", "dars_yakuni"] = "odiy"
     placements: Annotated[list[Literal["lesson_end", "screen_center"]], Field(min_length=1, max_length=2)]
+    target_clients: Annotated[list[Literal["miniapp", "pwa", "android"]], Field(max_length=3)] | None = None
     duration_seconds: Annotated[int, Field(strict=True, ge=5, le=120)] = 7
+
+    @field_validator("target_clients")
+    @classmethod
+    def canonical_target_clients(cls, value):
+        if value is None:
+            return None
+        if len(value) != len(set(value)):
+            raise ValueError("Select unique target platforms")
+        return [client for client in CREATIVE_TARGET_CLIENTS if client in value]
     link_url: Annotated[str, Field(max_length=512)] | None = None
     is_active: bool = False
     media_type: Literal["photo", "video"]
@@ -452,15 +479,17 @@ def _setting_payload(kind, row):
 def _ad_revision(row):
     raw = {key: getattr(row, key) for key in (
         "id", "title", "media_path", "media_type", "media_checksum",
-        "language", "ad_type", "placements", "is_active")}
+        "language", "ad_type", "placements", "target_clients", "is_active")}
     raw["updated_at"] = _utc(row.updated_at).isoformat()
     return _hash(raw)
 
 
 def _ad_payload(row):
+    targets = creative_target_clients_of(row)
     return {"id": row.id, "title": row.title[:120], "language": CourseAdService.normalize_language(row.language),
             "ad_type": CourseAdService.normalize_ad_type(row.ad_type),
             "media_type": CourseAdService.normalize_media_type(row.media_type),
+            "target_clients": None if targets is None else list(targets),
             "is_active": bool(row.is_active), "created_at": _utc(row.created_at).isoformat(),
             "revision_hash": _ad_revision(row), "target": f"course_ad-{row.id}"}
 
@@ -772,6 +801,7 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                     media_blob=None, language=change.language, localized_copy=localized_copy,
                     duration_seconds=change.duration_seconds, link_url=change.link_url,
                     ad_type=change.ad_type, placements=",".join(change.placements),
+                    target_clients=normalize_creative_target_clients(change.target_clients),
                     created_by_telegram_id=actor.telegram_id,
                 )
                 created_course_ad_id = row.id
@@ -857,6 +887,10 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                 _, result = await _target(db, change)
             elif change.operation == "set_active":
                 await CourseAdService(db).set_active(change.ad_id, change.is_active)
+                _, result = await _target(db, change)
+            elif change.operation == "set_target_clients":
+                row.target_clients = normalize_creative_target_clients(change.target_clients)
+                await db.flush()
                 _, result = await _target(db, change)
             else:
                 # Files may be referenced by another old creative. Never remove

@@ -59,6 +59,71 @@ AD_SCOPE_CLIENTS = {
     "android": CLIENT_ANDROID,
 }
 AD_CLIENTS = (*AD_SCOPE_CLIENTS.values(), CLIENT_DESKTOP)
+CREATIVE_TARGET_CLIENTS = (CLIENT_MINIAPP, CLIENT_PWA, CLIENT_ANDROID)
+
+
+def normalize_creative_target_clients(value) -> str | None:
+    """Normalize an optional 3-leaf creative platform mask (§6.2.3 / C10).
+
+    - None -> None (inherit placement rule; preserves legacy baseline).
+    - "" or [] -> "" (explicit empty set; never serves or accepts views).
+    - Non-empty subset of (miniapp, pwa, android) -> canonical comma-separated
+      order. Rejects desktop, duplicates, and unknown/new platforms.
+    """
+    if value is None:
+        return None
+    if isinstance(value, str):
+        if value == "":
+            return ""
+        raw_items = [item.strip().lower() for item in value.split(",")]
+        if any(not item for item in raw_items):
+            raise ValueError("invalid_creative_target_clients")
+    elif isinstance(value, (list, tuple)):
+        if len(value) > len(CREATIVE_TARGET_CLIENTS):
+            raise ValueError("invalid_creative_target_clients")
+        raw_items = []
+        for item in value:
+            if not isinstance(item, str):
+                raise ValueError("invalid_creative_target_clients")
+            cleaned = item.strip().lower()
+            if not cleaned:
+                raise ValueError("invalid_creative_target_clients")
+            raw_items.append(cleaned)
+    else:
+        raise ValueError("invalid_creative_target_clients")
+
+    if len(raw_items) != len(set(raw_items)):
+        raise ValueError("invalid_creative_target_clients")
+    if any(item not in CREATIVE_TARGET_CLIENTS for item in raw_items):
+        raise ValueError("invalid_creative_target_clients")
+    return ",".join(client for client in CREATIVE_TARGET_CLIENTS if client in raw_items)
+
+
+def creative_target_clients_of(ad) -> tuple[str, ...] | None:
+    """Return the creative's explicit 3-leaf mask, or None to inherit placement."""
+    raw = getattr(ad, "target_clients", None)
+    if raw is None:
+        return None
+    if not isinstance(raw, str) or raw == "":
+        return ()
+    tokens = {item.strip().lower() for item in raw.split(",") if item.strip()}
+    return tuple(client for client in CREATIVE_TARGET_CLIENTS if client in tokens)
+
+
+def creative_allows_client(ad, client: str | None) -> bool:
+    """Common serve/view per-creative platform gate (§6.2.3 / C10).
+
+    NULL inherits placement eligibility. Explicit empty set ('') never serves.
+    Non-NULL masks allow only the selected leaves among miniapp/pwa/android
+    (never desktop, missing, or unknown/new platforms).
+    """
+    targets = creative_target_clients_of(ad)
+    if targets is None:
+        return True
+    if not targets:
+        return False
+    cleaned = str(client or "").strip().lower()
+    return cleaned in targets
 
 
 def ad_clients_for_scope(
@@ -373,7 +438,7 @@ class AdPlacementService:
     # --- tanlash ----------------------------------------------------------
 
     async def list_for_placement(
-        self, placement: str, *, language: str | None = None
+        self, placement: str, *, language: str | None = None, client: str | None = None
     ) -> list:
         """Shu joyda chiqishi mumkin bo'lgan faol reklamalar.
 
@@ -400,6 +465,8 @@ class AdPlacementService:
         ads = []
         for ad in result.scalars().all():
             if placement not in placements_of(ad):
+                continue
+            if client is not None and not creative_allows_client(ad, client):
                 continue
             if (await self.ads.ensure_media_available(ad))[0]:
                 ads.append(ad)
@@ -433,7 +500,7 @@ class AdPlacementService:
                 return None
 
         candidates = await self.list_for_placement(
-            placement, language=language or getattr(user, "language", None)
+            placement, language=language or getattr(user, "language", None), client=client
         )
         if not candidates:
             return None
@@ -488,7 +555,7 @@ class AdPlacementService:
         ad = result.scalar_one_or_none()
         if not ad:
             return {"ok": False, "error": "ad_not_found"}
-        if not ad.is_active:
+        if not ad.is_active or not creative_allows_client(ad, cleaned_client):
             return {"ok": False, "error": "ad_not_eligible"}
 
         required = CourseAdService.normalize_duration(ad.duration_seconds)

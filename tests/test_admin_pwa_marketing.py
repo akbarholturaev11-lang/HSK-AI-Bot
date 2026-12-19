@@ -827,3 +827,67 @@ class AdminPwaMarketingTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioT
             for route in ("read", "prepare", "save"):
                 self.assertEqual((await client.post("/api/admin/v1/marketing/" + route,
                     headers=headers, json={})).status_code, 404)
+
+    async def test_course_ad_target_clients_signed_cas_and_validation(self):
+        now = datetime.now(timezone.utc)
+        async with self.sessions() as db:
+            ad = CourseAdCreative(
+                title="Scope ad", media_path="scope-ad.mp4", media_type="video",
+                language="uz", ad_type="odiy", placements="screen_center",
+                duration_seconds=7, is_active=True, created_at=now, updated_at=now,
+            )
+            db.add(ad)
+            await db.commit()
+            ad_id = ad.id
+
+        # Invalid inputs rejected strictly
+        for bad in (
+            {"kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients", "target_clients": ["desktop"]},
+            {"kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients", "target_clients": ["pwa", "pwa"]},
+            {"kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients", "is_active": True, "target_clients": ["pwa"]},
+            {"kind": "course_ad", "ad_id": ad_id, "operation": "set_active", "is_active": False, "target_clients": ["pwa"]},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValidationError):
+                marketing.PrepareMarketing.model_validate({"change": bad})
+
+        # Set explicit 3-leaf subset (reordered to canonical order)
+        cmd1 = await self.prepare_marketing({
+            "kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients",
+            "target_clients": ["android", "pwa"],
+        })
+        proof1 = await self.proof_marketing(cmd1, signed=True)
+        res1 = await self.execute_marketing(cmd1, proof1)
+        self.assertEqual(res1["result"]["target_clients"], ["pwa", "android"])
+        self.assertNotEqual(res1["result"]["revision_hash"], cmd1.expected_hash)
+
+        # Stale revision rejected with 409
+        stale_cmd = marketing.MarketingCommand.model_validate({
+            "change": {"kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients", "target_clients": []},
+            "expected_hash": cmd1.expected_hash,
+        })
+        stale_proof = await self.proof_marketing(stale_cmd)
+        with self.assertRaisesRegex(marketing.CommandError, "confirmation_changed") as exc:
+            await self.execute_marketing(stale_cmd, stale_proof)
+        self.assertEqual(exc.exception.status, 409)
+
+        # Set explicit empty set [] -> stored as ""
+        cmd2 = await self.prepare_marketing({
+            "kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients",
+            "target_clients": [],
+        })
+        proof2 = await self.proof_marketing(cmd2)
+        res2 = await self.execute_marketing(cmd2, proof2)
+        self.assertEqual(res2["result"]["target_clients"], [])
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(CourseAdCreative, ad_id)).target_clients, "")
+
+        # Reset to None -> stored as NULL (inherit placement rule)
+        cmd3 = await self.prepare_marketing({
+            "kind": "course_ad", "ad_id": ad_id, "operation": "set_target_clients",
+            "target_clients": None,
+        })
+        proof3 = await self.proof_marketing(cmd3)
+        res3 = await self.execute_marketing(cmd3, proof3)
+        self.assertIsNone(res3["result"]["target_clients"])
+        async with self.sessions() as db:
+            self.assertIsNone((await db.get(CourseAdCreative, ad_id)).target_clients)

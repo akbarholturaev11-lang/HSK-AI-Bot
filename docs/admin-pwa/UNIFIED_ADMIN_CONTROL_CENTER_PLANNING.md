@@ -1948,18 +1948,16 @@ authorization and snapshot verification still gate any wiring. This does
 not close §§7.1–7.3 or authorize a push or release. Local rollback: remove
 the unreferenced helper and tests; no data changes.
 
-**1.5 / C10 structural option (§6.2.3, not approved):**
-`CourseAdCreative` has placement, language, activity and legacy
-`platform_links` (retired CTA, not scope). Stop: do not reuse that field,
-clone creative rows or use a new service. The smallest candidate to review
-is an optional checked three-leaf mask on the existing creative row
-(PWA/Android/Mini App), bound to the exact existing signed setting
-revision. NULL would retain explicitly reviewed historical effective placement behavior;
-an explicit empty set would not serve. Require evidence for the live
-legacy baseline, no unintended Desktop or new-platform eligibility,
-the common serve/view gate, and measured budget before choosing the
-design. No column, migration, backfill, policy activation or release is
-authorized by this note.
+**1.5 / C10 (§6.2.3 — implemented on draft PR #462, owner-approved sequential continuation):**
+`CourseAdCreative.target_clients` (`VARCHAR(32) NULL`, Alembic `0172_course_ad_creative_target_clients`
+with PostgreSQL CHECK constraint and zero backfill) stores an optional canonical
+3-leaf mask (`miniapp`, `pwa`, `android`) without touching retired `platform_links`.
+`NULL` retains historical effective placement behavior; `""` (explicit empty set)
+never serves or accepts views; non-NULL masks exclude `desktop` and unknown/new
+platforms. Enforced in the common `AdPlacementService` serve (`list_for_placement`
+/ `next_ad`) and view (`record_view`) gate with zero extra DB queries, and bound
+to the exact signed CAS revision hash in `pwa_marketing.py` (`set_target_clients`
+and `course_ad_create`) plus the Admin PWA creative editor.
 
 #### 16.8.12 §8 navigation and exact draft boundary
 

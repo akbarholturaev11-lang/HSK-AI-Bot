@@ -1693,7 +1693,13 @@
     "ui.admin_pwa.shopActive": "Фаол",
     "ui.admin_pwa.shopOverview": "Дўкон ҳолати",
     "ui.admin_pwa.shopRefresh": "Янгилаш",
-    "ui.admin_pwa.shopBridgeError": "Дўкон билан алоқа ўрнатилмади"
+    "ui.admin_pwa.shopBridgeError": "Дўкон билан алоқа ўрнатилмади",
+    "ui.admin_pwa.courseAdPlatforms": "Кўрсатиш платформалари",
+    "ui.admin_pwa.courseAdChangePlatforms": "Платформаларни ўзгартириш",
+    "ui.admin_pwa.courseAdPlatformsInherit": "Жой қоидаси бўйича",
+    "ui.admin_pwa.courseAdPlatformsCustom": "Танланган платформалар",
+    "ui.admin_pwa.courseAdPlatformsNone": "Ҳеч қайси (кўрсатилмайди)",
+    "ui.admin_pwa.courseAdPlatformsHint": "Жой қоидаси бўйича қолдирилса, эски хулқ сақланади. Танланган режимда ҳеч қайси платформа белгиланмаса, ролик кўрсатилмайди."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

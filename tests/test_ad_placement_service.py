@@ -23,6 +23,10 @@ from app.db.models.course_ad import CourseAdCreative, CourseAdView
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.user import User
 from app.services.ad_placement_service import (
+    CREATIVE_TARGET_CLIENTS,
+    creative_allows_client,
+    creative_target_clients_of,
+    normalize_creative_target_clients,
     AUDIENCE_EVERYONE,
     PLACEMENT_LESSON_END,
     PLACEMENT_SCREEN_CENTER,
@@ -62,7 +66,7 @@ def _user(**overrides) -> User:
     return User(**fields)
 
 
-def _creative(ad_id: int, *, placements: str, ad_type="odiy", language="all"):
+def _creative(ad_id: int, *, placements: str, ad_type="odiy", language="all", target_clients=None):
     now = datetime.now(timezone.utc)
     return CourseAdCreative(
         id=ad_id,
@@ -72,6 +76,7 @@ def _creative(ad_id: int, *, placements: str, ad_type="odiy", language="all"):
         language=language,
         ad_type=ad_type,
         placements=placements,
+        target_clients=target_clients,
         duration_seconds=7,
         is_active=True,
         created_at=now,
@@ -652,6 +657,63 @@ class AdPlacementServiceTests(unittest.IsolatedAsyncioTestCase):
             await session.commit()
 
         self.assertEqual([], await self._views())
+
+
+    async def test_creative_target_clients_normalization_and_common_serve_view_gate(self):
+        # All 8 subsets + None
+        self.assertIsNone(normalize_creative_target_clients(None))
+        self.assertEqual("", normalize_creative_target_clients(""))
+        self.assertEqual("", normalize_creative_target_clients([]))
+        self.assertEqual("miniapp,pwa,android", normalize_creative_target_clients(["android", "miniapp", "pwa"]))
+        self.assertEqual("pwa,android", normalize_creative_target_clients("android, pwa"))
+        for bad in ("desktop", ["desktop"], ["pwa", "pwa"], ["miniapp", "web"], "miniapp,,pwa", 123, [1]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                normalize_creative_target_clients(bad)
+
+        # Seed three creatives: NULL (legacy inherit), "" (explicit empty), "pwa,android" (3-leaf mask)
+        await self._seed(
+            _creative(10, placements=PLACEMENT_SCREEN_CENTER, target_clients=None),
+            _creative(11, placements=PLACEMENT_SCREEN_CENTER, target_clients=""),
+            _creative(12, placements=PLACEMENT_SCREEN_CENTER, target_clients="pwa,android"),
+        )
+
+        async with self.sessions() as session:
+            service = AdPlacementService(session)
+            user = await self._user_row(session)
+
+            # NULL retains legacy effective placement behavior (including desktop)
+            for client in ("miniapp", "pwa", "android", "desktop"):
+                candidates = await service.list_for_placement(PLACEMENT_SCREEN_CENTER, client=client)
+                ids = [ad.id for ad in candidates]
+                self.assertIn(10, ids)
+                self.assertNotIn(11, ids)
+                if client in ("pwa", "android"):
+                    self.assertIn(12, ids)
+                else:
+                    self.assertNotIn(12, ids)
+
+            # Common view gate: explicit empty "" refuses views everywhere
+            empty_view = await service.record_view(
+                user, placement=PLACEMENT_SCREEN_CENTER, ad_id=11, watched_seconds=7, client="pwa",
+            )
+            self.assertEqual({"ok": False, "error": "ad_not_eligible"}, empty_view)
+
+            # Masked creative refuses miniapp, desktop, and missing/unknown client; accepts pwa and android
+            for disallowed in ("miniapp", "desktop", None, ""):
+                res = await service.record_view(
+                    user, placement=PLACEMENT_SCREEN_CENTER, ad_id=12, watched_seconds=7, client=disallowed,
+                )
+                self.assertEqual({"ok": False, "error": "ad_not_eligible"}, res)
+
+            allowed = await service.record_view(
+                user, placement=PLACEMENT_SCREEN_CENTER, ad_id=12, watched_seconds=7, client="pwa",
+            )
+            self.assertTrue(allowed["ok"])
+            await session.commit()
+
+        views = await self._views()
+        self.assertEqual(1, len(views))
+        self.assertEqual((12, "pwa"), (views[0].ad_id, views[0].client))
 
 
 if __name__ == "__main__":
