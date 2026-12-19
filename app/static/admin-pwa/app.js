@@ -47,7 +47,7 @@ let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewC
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
 let inboxLoadingMore=false,inboxListScrollTop=0,inboxRequestNonce=0,inboxBulkReading=false;
-let inboxSource='all';
+let inboxSource='all',inboxWindowBefore=null;
 let inboxRefreshTimer=null,inboxRefreshControl=null;
 let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeClickUntil=0;
 const sectionBackStack=[];
@@ -74,7 +74,7 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
@@ -3847,12 +3847,12 @@ function startInboxRefresh(){
       const scroller=$('drawerContent'),list=scroller?.querySelector('.inbox-minimal-list');
       // Never replace an open detail/receipt/editor, a focused row or older
       // pages while the admin is reading them. The bell still stays current.
-      if(at!==epoch||!state.actor||!list||scroller.scrollTop>=40||inboxLoadingMore||
+      if(at!==epoch||!state.actor||!list||inboxWindowBefore||scroller.scrollTop>=40||inboxLoadingMore||
          inboxUpdating||inboxBulkReading||busy||signing||list.contains(document.activeElement))return;
       const nonce=inboxRequestNonce,userId=feedbackUserId;
       const data=await inboxRequest(null,userId,control.signal);
       if(at!==epoch||!state.actor||nonce!==inboxRequestNonce||!list.isConnected||
-         scroller.scrollTop>=40||inboxLoadingMore||inboxUpdating||inboxBulkReading||busy||signing||
+         inboxWindowBefore||scroller.scrollTop>=40||inboxLoadingMore||inboxUpdating||inboxBulkReading||busy||signing||
          list.contains(document.activeElement))return;
       const rows=Array.isArray(data.items)?data.items:[];
       if(JSON.stringify(currentInboxRows.slice(0,rows.length))===JSON.stringify(rows)&&
@@ -3873,22 +3873,27 @@ function maybeLoadInbox(){
   if(scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<280)void loadMoreInbox();
 }
 const inboxRowKey=row=>row.source+':'+row.source_id;
+const inboxRowCursor=row=>({created_at:row.created_at,source:row.source,source_id:row.source_id,
+  unread:row.triage_status==='new',important:row.triage_priority==='important'});
 function paymentInboxOrigin(row){
   const scroller=$('drawerContent');
-  const index=currentInboxRows.indexOf(row),start=Math.max(0,index-12);
-  const prefix=currentInboxRows.slice(0,start);
-  const left=prefix.at(-1);
-  // Select one bounded window starting just above the existing viewport
-  // anchor, rather than refetching every cursor from the newest page.
-  const before=left?{created_at:left.created_at,source:left.source,source_id:left.source_id,
-    unread:left.triage_status==='new',important:left.triage_priority==='important'}:null;
+  const index=currentInboxRows.indexOf(row),left=currentInboxRows[index-13];
+  // Take a fresh window around the previous viewport anchor, not the
+  // entire list from the newest page. Keep only cursor/position metadata.
+  const before=left?inboxRowCursor(left):inboxWindowBefore;
+  // Opening marks an unread receipt read. Its new sort position may be
+  // many pages below the old one. An inclusive read-group boundary finds
+  // that exact pending row without scanning all of the remaining unread.
+  const readBefore=row.triage_status==='new'?{...inboxRowCursor(row),unread:false,
+    ...(row.source_id<2147483647?{source_id:row.source_id+1}
+      :{created_at:new Date(Date.parse(row.created_at)+1).toISOString()})}:null;
   const anchors=[inboxRowKey(row)];
   for(let i=1;i<=12;i++){
     if(currentInboxRows[index+i])anchors.push(inboxRowKey(currentInboxRows[index+i]));
     if(currentInboxRows[index-i])anchors.push(inboxRowKey(currentInboxRows[index-i]));
   }
   const button=[...scroller.querySelectorAll('[data-inbox-open]')].find(item=>item.dataset.inboxOpen===anchors[0]);
-  return {epoch,userId:feedbackUserId,source:inboxSource,before,prefix,anchors,
+  return {epoch,userId:feedbackUserId,source:inboxSource,before,readBefore,anchors,
     offset:button?button.getBoundingClientRect().top-scroller.getBoundingClientRect().top:0,
     scrollTop:scroller.scrollTop};
 }
@@ -3907,8 +3912,7 @@ function renderInboxList(scrollTop=0,origin=null){
   if(origin){
     const buttons=[...scroller.querySelectorAll('[data-inbox-open]')];
     const byKey=new Map(buttons.map(button=>[button.dataset.inboxOpen,button]));
-    const anchor=origin.anchors.map(key=>byKey.get(key)).find(Boolean)||
-      buttons[Math.min(origin.prefix.length,buttons.length-1)];
+    const anchor=origin.anchors.map(key=>byKey.get(key)).find(Boolean)||buttons[0];
     if(anchor){
       scroller.scrollTop+=anchor.getBoundingClientRect().top-scroller.getBoundingClientRect().top-origin.offset;
       anchor.focus({preventScroll:true});
@@ -4087,20 +4091,24 @@ async function refreshInboxUnread(requestSignal=null) {
 }
 async function inbox(before=null,userId=null,source='all',origin=null) {
   if(origin&&(origin.epoch!==epoch||!state.actor))return;
-  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=origin?.scrollTop||0;
+  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxWindowBefore=before;
+  inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=origin?.scrollTop||0;
   const current=drawerId,at=epoch;
+  const stillOpen=()=>current===drawerId&&at===epoch&&!!state.actor;
   drawer('feedback',statePanel('loading'),null,'inbox-drawer');
   try {
-    const data=await inboxRequest(before,userId);
-    if(current!==drawerId||at!==epoch||!state.actor)return;
-    inboxNextCursor=data.next_before;
-    if(origin){
-      // This earlier prefix was already fetched for this exact session/filter;
-      // replace the anchor window from the authoritative read, never merge it
-      // with stale rows after the same cursor (e.g. the just-decided receipt).
-      const fresh=new Set(data.items.map(inboxRowKey));
-      currentInboxRows=[...origin.prefix.filter(row=>!fresh.has(inboxRowKey(row))),...data.items];
-    }else currentInboxRows=data.items;
+    let data=await inboxRequest(before,userId);
+    if(!stillOpen())return;
+    if(origin?.readBefore&&!data.items.some(row=>inboxRowKey(row)===origin.anchors[0])){
+      let moved=null;
+      try{moved=await inboxRequest(origin.readBefore,userId);}
+      catch(error){if([401,403,404].includes(error.status))throw error;}
+      if(!stillOpen())return;
+      if(moved?.items.some(row=>inboxRowKey(row)===origin.anchors[0])||(!data.items.length&&moved?.items.length)){
+        data=moved;inboxWindowBefore=origin.readBefore;
+      }
+    }
+    inboxNextCursor=data.next_before;currentInboxRows=data.items;
     renderInboxList(inboxListScrollTop,origin);
   }catch(error){
     if(current===drawerId&&at===epoch&&state.actor)drawer('feedback',statePanel('error'),null,'inbox-drawer');

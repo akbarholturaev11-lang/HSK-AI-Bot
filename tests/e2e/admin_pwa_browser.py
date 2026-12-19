@@ -1734,7 +1734,7 @@ async def paged_payment_inbox_browser_checks(output):
                 return Payment(user_id=user_id,amount=10,currency='USD',plan_type='10_days',
                     payment_method='visa',payment_status='pending',screenshot_file_id='synthetic-receipt',
                     submitted_at=stamp-timedelta(seconds=index))
-            rows=[pending(1,index) for index in range(64)]
+            rows=[pending(1,index) for index in range(112)]
             other=pending(2,37)
             db.add_all(rows+[other]);await db.flush()
             ids=[row.id for row in rows];other_id=other.id
@@ -1767,6 +1767,14 @@ async def paged_payment_inbox_browser_checks(output):
             browser=await pw.chromium.launch()
             for width, mode in ((1440,'escape'),(390,'swipe')):
                 mobile=width==390
+                anchor_index=41 if mobile else 37
+                if mobile:
+                    # A read receipt now moves beyond >30 still-unread rows.
+                    # All other receipt states and the selected user stay real SQL.
+                    async with fixture.sessions.begin() as db:
+                        await db.execute(update(AdminPwaInboxTriage).where(
+                            AdminPwaInboxTriage.source=='payment',
+                            AdminPwaInboxTriage.source_id.in_(ids)).values(status='new',read_at=None))
                 context=await browser.new_context(viewport={'width':width,'height':844},
                     service_workers='block',has_touch=mobile,
                     **({'user_agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'} if mobile else {}))
@@ -1781,10 +1789,12 @@ async def paged_payment_inbox_browser_checks(output):
                 await page.locator('[data-user-detail="1"]:visible').click()
                 before_scope=len(inbox_calls)
                 await page.locator('[data-user-feedback="1"]').click()
-                origin=page.locator(f'[data-inbox-open="payment:{ids[37]}"]')
-                neighbor=page.locator(f'[data-inbox-open="payment:{ids[38]}"]')
+                origin=page.locator(f'[data-inbox-open="payment:{ids[anchor_index]}"]')
+                neighbor=page.locator(f'[data-inbox-open="payment:{ids[anchor_index+1]}"]')
+                closed=page.locator(f'[data-inbox-open="payment:{ids[4]}"]')
                 await expect(page.locator('.inbox-minimal-row')).to_have_count(30)
                 await expect(origin).to_have_count(0)
+                await expect(closed).to_have_count(0 if mobile else 1)
                 await page.locator('#drawerContent').evaluate('e=>e.scrollTop=e.scrollHeight')
                 await expect(origin).to_have_count(1)
                 await origin.evaluate("e=>e.scrollIntoView({block:'center'})")
@@ -1792,7 +1802,13 @@ async def paged_payment_inbox_browser_checks(output):
                 offset=await origin.evaluate(offset_js)
                 await origin.click()
                 await expect(page.locator('[data-action=approve]')).to_be_enabled()
-                expected_reads=len(inbox_calls)+1
+                if not mobile:
+                    # Another legitimate decision closes a row seen on the
+                    # earlier page while the operator is reading this receipt.
+                    async with fixture.sessions.begin() as db:
+                        other_visible_payment=await db.get(Payment,ids[4])
+                        other_visible_payment.payment_status='rejected'
+                expected_reads=len(inbox_calls)+(2 if mobile else 1)
                 if mobile:
                     await page.locator('#drawerTitle').evaluate("""target=>{
                       const send=(kind,x,ending)=>{const touch=new Touch({identifier:1,target,clientX:x,clientY:90});
@@ -1801,14 +1817,25 @@ async def paged_payment_inbox_browser_checks(output):
                     }""")
                 else:await page.keyboard.press('Escape')
                 await expect(origin).to_be_focused()
-                assert abs(await origin.evaluate(offset_js)-offset)<=2
                 assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before'], inbox_calls
-                await expect(page.locator(f'[data-inbox-open="payment:{ids[0]}"]')).to_have_count(1)
+                await expect(closed).to_have_count(0)
                 await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
                 if mobile:
-                    # A finished swipe deliberately suppresses the generated tap
-                    # for 440 ms; the following tap is a separate user action.
+                    assert inbox_calls[-2]['before']['unread'] is True
+                    assert inbox_calls[-1]['before']['unread'] is False
+                    assert inbox_calls[-1]['before']['source_id']==ids[anchor_index]+1
+                    # The swipe's protective tap fence expires before this new
+                    # deliberate tap. Reopening this exact window keeps its
+                    # starting key rather than snapping to the newest page.
                     await page.wait_for_timeout(450)
+                    await origin.click()
+                    await expect(page.locator('[data-action=approve]')).to_be_enabled()
+                    expected_reads=len(inbox_calls)+1
+                    await page.locator('.drawer-close').click()
+                    await expect(origin).to_be_focused()
+                    assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before']['unread'] is False
+                else:
+                    assert abs(await origin.evaluate(offset_js)-offset)<=2
                     await origin.click()
                     await expect(page.locator('[data-action=reject]')).to_be_enabled()
                     await page.locator('[data-action=reject]').click()
@@ -1821,7 +1848,8 @@ async def paged_payment_inbox_browser_checks(output):
                     await expect(neighbor).to_be_focused()
                     assert abs(await neighbor.evaluate(offset_js)-offset)<=2
                     assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before'], inbox_calls
-                    await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
+                await expect(closed).to_have_count(0)
+                await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
                 assert all(call['user_id']==1 and call['source']=='all' and call['limit']==30
                            for call in inbox_calls[before_scope:]), inbox_calls
                 assert not errors,errors
@@ -1830,10 +1858,11 @@ async def paged_payment_inbox_browser_checks(output):
             await browser.close()
         async with fixture.sessions() as db:
             assert (await db.get(Payment,ids[37])).payment_status=='rejected'
+            assert (await db.get(Payment,ids[41])).payment_status=='pending'
             assert (await db.get(Payment,other_id)).payment_status=='pending'
             assert await db.scalar(select(func.count()).select_from(AdminPwaPaymentReview))==1
         assert len(review_calls)==1 and review_calls[0]['payment_id']==ids[37]
-        print('Scoped payment Inbox: paged authoritative return, desktop Escape/mobile swipe, X after rejection and nearest anchor passed')
+        print('Scoped payment Inbox: fresh later page, closed old row, unread reorder, Escape/swipe/X and exact/nearest anchor passed')
     finally:
         await fixture.engine.dispose()
 

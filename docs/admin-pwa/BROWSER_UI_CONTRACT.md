@@ -273,10 +273,13 @@ are separate and unchanged.
    displays saved status. A pending/unknown notification remains separate
    from the confirmed financial outcome; an attempt is not delivery proof.
    Return to the originating Inbox scope or the existing Payments filter.
-   Inbox X, desktop Escape and mobile Back use the same bounded, authorized
-   read from just before the origin; restore the exact row or nearest survivor
-   at that position, without paging from the start. Receipt references made
-   only of whitespace are missing; nonempty identifiers are not rewritten.
+   Inbox X, desktop Escape and mobile Back use the same fresh 30-row,
+   same-scope window around the prior anchor. If marking it read moved the
+   pending receipt out of the window, at most one extra read seeks its exact
+   read-group key. Restore the exact row or a fresh survivor and retain the
+   viewport offset where the window permits; earlier cached rows are never
+   reinserted. Receipt references made only of whitespace are missing;
+   nonempty identifiers are not rewritten.
    The atomic financial/audit/outbox contract and at-most-once delivery
    limitation remain unchanged. The existing manual Pro grant remains capped
    at 365 days per signed operation; valid existing terms are not shortened.
