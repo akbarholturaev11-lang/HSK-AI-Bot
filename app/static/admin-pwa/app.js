@@ -9,6 +9,7 @@ wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M7 3h1
 book:'<path d="M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM20 4h-3a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h3z"/>',
 mega:'<path d="M3 10v4h4l11 5V5L7 10zM7 14l2 6M21 9v6"/>',
 settings:'<circle cx="12" cy="12" r="3"/><path d="M9 3h6l.6 2.3 2 .9 2.1-1.2 3 5.2-1.7 1.7v2.2l1.7 1.7-3 5.2-2.1-1.2-2 .9L15 23H9l-.6-2.3-2-.9-2.1 1.2-3-5.2L3 14.1v-2.2l-1.7-1.7 3-5.2 2.1 1.2 2-.9z"/>',
+bag:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
 search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
 bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4"/>',
 check:'<path d="m5 12 5 5L20 7"/>',
@@ -29,16 +30,17 @@ chevron:'<path d="m9 5 7 7-7 7"/>',
 gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-10 0-8-8-4-6 2 1 4 6 4 6Zm0 0c10 0 8-8 4-6-2 1-4 6-4 6Z"/>',
 delete:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/>',
 device:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
-sliders:'<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="11" cy="19" r="2" fill="white"/>',
+sliders:'<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2" fill="var(--surface)"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="19" r="2" fill="var(--surface)"/>',
 link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>'
 };
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const telegramPreview = value => esc(value).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons.folder}</svg>`;
-let locale = 'uz';
-try { const saved = localStorage.getItem('hsk-admin-locale'); if (['uz','ru','tj'].includes(saved)) locale = saved; } catch (_) {}
-const t = key => window.HSKAI_ADMIN_I18N?.[locale]?.[key] ?? courseCopy?.[locale]?.[key] ?? '—';
+const adminUiLanguage = 'uz-Cyrl';
+const defaultContentLanguage = 'uz';
+const adminCopy = window.HSKAI_ADMIN_I18N?.uz ?? {};
+const t = key => adminCopy[key] ?? '—';
 const btn = (label, action, variant='', disabled=false) => `<button class="btn ${variant}" data-action="${action}" ${disabled?'disabled':''}>${esc(t(label))}</button>`;
 const state = {actor:null, phase:'loading', route:'home', statsTab:'overview', courseTab:'tracks', financeTab:'payments', period:'weekly', platform:'overall', rows:[], stats:null,
   query:'', segment:'all', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
@@ -46,13 +48,13 @@ let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewC
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
 let inboxLoadingMore=false,inboxListScrollTop=0,inboxRequestNonce=0,inboxBulkReading=false;
-let inboxSource='all';
+let inboxSource='all',inboxWindowBefore=null;
 let inboxRefreshTimer=null,inboxRefreshControl=null;
 let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeClickUntil=0;
 const sectionBackStack=[];
 let automaticLoginAttempted=false, automaticLoginInProgress=false;
 let editorBaseline=null, savedCloseTimer=null;
-let freshLoginInProgress=false, biometricPromptInProgress=false, resumeAuthenticationRequired=false, biometricAbort=null;
+let freshLoginInProgress=false, resumeAuthenticationRequired=false, nativePasskey=null, loginAbort=null;
 let approvalWatchTimer=null, approvalChecking=false;
 let statisticsDownload=null;
 let userFilterOpen=false;
@@ -63,6 +65,7 @@ let courseData=null,courseLimitDraft=null,courseTrialDraft=null,courseLimitPlan=
 let courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};
 let courseAnalytics=null,courseAnalyticsDays=30,courseAnalyticsLoading=false,courseAnalyticsToken=0;
 let courseSalesMetrics=null,courseSalesLoading=false,courseSalesError=false,courseSalesToken=0;
+let trialRiskRows=[],trialRiskPhase='idle',trialRiskRequest=null;
 let managementMediaPreviewUrl=null, campaignMediaUpload=null;
 let financePortfolio=null,financePortfolioLoading=false,financePortfolioRequest=0;
 let feedbackLoadId=0;
@@ -72,23 +75,40 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
-  courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
+  resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
+const apiTransportErrors=new WeakSet();
 async function api(path, body, {publicAuth=false, method='POST',rawBody=null,extraHeaders={},timeoutMs=15000,requestSignal=null}={}) {
   const current=epoch, control=new AbortController(), timer=setTimeout(()=>control.abort(),timeoutMs);
   const abortExternal=()=>control.abort();
   if(requestSignal?.aborted)control.abort();else requestSignal?.addEventListener('abort',abortExternal,{once:true});
   try {
     const headers=method==='POST'?{'Content-Type':rawBody?rawBody.type:'application/json',...extraHeaders}:extraHeaders;
-    const response=await fetch('/api/admin/v1/'+path,{method, credentials:'same-origin',cache:'no-store',redirect:'error',
-      headers,body:method==='POST'?(rawBody||JSON.stringify(body)):undefined,signal:control.signal});
-    const data=await response.json();
+    const request={method,credentials:'same-origin',cache:'no-store',redirect:'error',
+      headers,body:method==='POST'?(rawBody||JSON.stringify(body)):undefined,signal:control.signal};
+    let response,data;
+    try{response=await fetch('/api/admin/v1/'+path,request);}
+    catch(error){if(error&&typeof error==='object')apiTransportErrors.add(error);throw error;}
+    try{data=await response.json();}
+    catch(error){
+      if(response.ok){
+        // A fresh prepare response can fail in the body stream after its
+        // headers arrive. Invalid JSON (SyntaxError) is not a network retry.
+        if((path==='messages/prepare'&&error instanceof TypeError)||
+           (control.signal.aborted&&error.name==='AbortError'))apiTransportErrors.add(error);
+        throw error;
+      }
+      // A server response keeps its HTTP status even when the body is empty
+      // or not JSON. It is not the same as a rejected network request.
+      data={};
+    }
     if (epoch!==current) throw new ApiError('stale',0);
+    if(!data||typeof data!=='object'||Array.isArray(data))data={};
     if (!response.ok || data.ok!==true) {
       if(response.status===401 && !publicAuth) { clearPrivate('signin');state.error='authExpired';render(); }
-      throw new ApiError(data.error || 'error',response.status);
+      throw new ApiError(typeof data.error==='string'&&data.error?data.error:'error',response.status);
     }
     const {ok,...result}=data;return result;
   } catch(error) {
@@ -96,7 +116,6 @@ async function api(path, body, {publicAuth=false, method='POST',rawBody=null,ext
     throw error;
   } finally { clearTimeout(timer);requestSignal?.removeEventListener('abort',abortExternal); }
 }
-function languageSelect(id='locale') { return `<select class="locale-select" id="${id}" aria-label="${esc(t('language'))}">${[['uz','O‘zbekcha'],['ru','Русский'],['tj','Тоҷикӣ']].map(([id,name])=>`<option value="${id}" ${locale===id?'selected':''}>${name}</option>`).join('')}</select>`; }
 let noticeTimer=null;
 function clearNotice(){clearTimeout(noticeTimer);noticeTimer=null;$('notice')?.classList.remove('show');}
 function showNotice(key) { clearNotice();$('notice').textContent=t(key);$('notice').classList.add('show');noticeTimer=setTimeout(clearNotice,6000); }
@@ -133,8 +152,8 @@ function adminLaunchScreen(){
     '<div class="admin-launch-stage"><div class="admin-launch-halo" aria-hidden="true"></div>'+
     '<div class="admin-launch-seal" aria-hidden="true"><div class="admin-launch-knot"><div class="admin-launch-spin">'+
     '<svg class="admin-launch-logo" viewBox="0 0 108 108" aria-hidden="true">'+
-    '<defs><linearGradient id="admin-launch-casing" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#F0614C"/><stop offset="1" stop-color="#C02F32"/></linearGradient>'+
-    '<linearGradient id="admin-launch-gold" x1="0" y1="28" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#F7C948"/><stop offset="1" stop-color="#D9920F"/></linearGradient></defs>'+
+    '<defs><linearGradient id="admin-launch-casing" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="var(--seal-red-light)"/><stop offset="1" stop-color="var(--seal-red-dark)"/></linearGradient>'+
+    '<linearGradient id="admin-launch-gold" x1="0" y1="28" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="var(--seal-gold-light)"/><stop offset="1" stop-color="var(--seal-gold-dark)"/></linearGradient></defs>'+
     '<g class="admin-launch-piece admin-launch-flat">'+
     '<path d="M39.5 35h29a4.5 4.5 0 0 1 4.5 4.5v29a4.5 4.5 0 0 1-4.5 4.5h-29a4.5 4.5 0 0 1-4.5-4.5v-29a4.5 4.5 0 0 1 4.5-4.5Z" fill="none" stroke="url(#admin-launch-casing)" stroke-width="9.5" stroke-linejoin="round"/>'+
     '<path d="M39.5 35h29a4.5 4.5 0 0 1 4.5 4.5v29a4.5 4.5 0 0 1-4.5 4.5h-29a4.5 4.5 0 0 1-4.5-4.5v-29a4.5 4.5 0 0 1 4.5-4.5Z" fill="none" stroke="url(#admin-launch-gold)" stroke-width="6" stroke-linejoin="round"/></g>'+
@@ -161,9 +180,42 @@ function auth() {
   }
   else if(state.phase==='enroll') content=`<h1>${esc(t('enroll'))}</h1><p>${esc(t('enrollHint'))}</p>${btn('enroll','enroll','primary',busy)}${state.error?btn('googleStart','google','',busy):''}`;
   else content=`<h1>${esc(t('signInTitle'))}</h1><p>${esc(t('passkeyHint'))}</p>${btn('signIn','signin','primary',busy)}<details><summary>${esc(t('google'))}</summary><p>${esc(t('googleHint'))}</p>${btn('googleStart','google','',busy)}</details>`;
-  return `<main class="auth-wrap"><section class="auth-panel">${languageSelect()}<div class="brand-logo"><img src="/admin/assets/icon.png" alt="HSK AI"></div>${state.error?`<p class="alert" role="alert">${esc(t(state.error))}</p>`:''}${content}</section></main>`;
+  return `<main class="auth-wrap"><section class="auth-panel"><div class="brand-logo"><img src="/admin/assets/icon.png" alt="HSK AI"></div>${state.error?`<p class="alert" role="alert">${esc(t(state.error))}</p>`:''}${content}</section></main>`;
 }
+let shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};
 const routes=[['home','home'],['stats','chart'],['users','users'],['payments','wallet'],['course','book'],['marketing','mega'],['system','settings']];
+function shopBridgeAvailable(){return !!(state.actor?.shop_available&&typeof state.actor.shop_origin==='string'&&state.actor.shop_origin.startsWith('https://'));}
+function visibleRoutes(){return shopBridgeAvailable()?[...routes,['shop','bag']]:routes;}
+function filterSectionSearch(){
+  const input=$('sectionSearchInput'),results=$('sectionSearchResults'),empty=$('sectionSearchEmpty');
+  if(!state.actor||!input||!results||!empty)return;
+  const query=input.value.trim().toLocaleLowerCase(adminUiLanguage);
+  const matches=visibleRoutes().filter(([route])=>t(route).toLocaleLowerCase(adminUiLanguage).includes(query)||route.includes(query));
+  results.innerHTML=matches.map(([route,glyph])=>managementRow(t(route),`data-route="${route}"`,glyph)).join('');
+  results.hidden=!matches.length;
+  empty.textContent=matches.length?'':t('sectionSearchNoMatch');
+}
+function openSectionSearch(){
+  if(!state.actor)return;
+  if($('overlay')){$('sectionSearchInput')?.focus();return;}
+  drawer('sectionSearch',`<div class="form-field"><label for="sectionSearchInput">${esc(t('find'))}</label><input class="input" id="sectionSearchInput" type="search" maxlength="64" autocomplete="off" aria-controls="sectionSearchResults"></div><div id="sectionSearchResults" class="management-list"></div><p id="sectionSearchEmpty" class="source-note" role="status"></p>`);
+  $('drawerFoot').hidden=true;
+  filterSectionSearch();
+  $('sectionSearchInput').focus();
+}
+async function navigateSection(route){
+  if(!state.actor||!visibleRoutes().some(([key])=>key===route))return;
+  const fromSearch=!!$('sectionSearchInput');
+  if(fromSearch&&state.route===route){closeDrawer();return;}
+  if(state.route!==route)sectionBackStack.push(state.route);
+  cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
+  closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';userFilterOpen=false;
+  await load();
+  if(fromSearch&&state.actor&&state.route===route&&!$('overlay')){
+    const title=document.querySelector('.topbar .page-title');
+    if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+  }
+}
 function pushQuickButton(){
   if(!state.actor?.push_available||!pushReady||pushReady.epoch!==epoch||Notification.permission==='denied')return '';
   return `<button type="button" class="btn push-quick-enable" data-action="pushEnable" aria-label="${esc(t('pushEnable'))}" title="${esc(t('pushEnable'))}">${icon('bell')}<span>${esc(t('pushEnable'))}</span></button>`;
@@ -176,14 +228,15 @@ function updatePushQuickButton(){
   if(bell)bell.insertAdjacentHTML('beforebegin',pushQuickButton());
 }
 function render() {
-  document.documentElement.lang=locale==='tj'?'tg':locale;document.title=t('appTitle');
+  document.documentElement.lang=adminUiLanguage;document.title=t('appTitle');
   if(!state.actor) { $('root').innerHTML=auth();return; }
+  const currentRoutes=visibleRoutes();
   const navButton=([route,glyph])=>`<button data-route="${route}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}${esc(t(route))}</button>`;
-  const navigation=routes.map(navButton).join('');
-  const mobileNav=routes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
-    +`<button type="button" data-action="more" aria-label="${esc(t('more'))}" title="${esc(t('more'))}" class="${['course','marketing','system'].includes(state.route)?'active':''}" ${busy?'disabled':''}>${icon('more')}</button>`;
+  const navigation=currentRoutes.map(navButton).join('');
+  const mobileNav=currentRoutes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
+    +`<button type="button" data-action="more" aria-label="${esc(t('more'))}" title="${esc(t('more'))}" class="${['course','marketing','system','shop'].includes(state.route)?'active':''}" ${busy?'disabled':''}>${icon('more')}</button>`;
   const disabled='';
-  $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div><div class="brand-title">HSK AI</div><div class="brand-sub">ADMIN</div></div></div><p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${languageSelect()}${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
+  $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div><div class="brand-title">HSK AI</div><div class="brand-sub">БОШҚАРУ</div></div></div><p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button type="button" class="top-icon-btn" data-action="sectionSearch" aria-label="${esc(t('sectionSearch'))}" title="${esc(t('sectionSearch'))}" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button><button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
   $('root').inert=!!$('overlay');
 }
 function filters() {
@@ -314,9 +367,9 @@ function statsCategorySection(title,fields,note){
 function analyticPanel(title,body,note=''){
   return `<section class="panel analytics-panel"><div class="panel-title"><h2>${esc(t(title))}</h2></div>${body}${note?`<p class="source-note">${esc(t(note))}</p>`:''}</section>`;
 }
-const number=value=>typeof value==='number'&&Number.isFinite(value)?new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumFractionDigits:2}).format(value):'—';
+const number=value=>typeof value==='number'&&Number.isFinite(value)?new Intl.NumberFormat(adminUiLanguage,{maximumFractionDigits:2}).format(value):'—';
 const percent=value=>value===null||value===undefined?'—':number(value)+'%';
-const usd=(value,precise=false)=>value===null||value===undefined?'—':new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumFractionDigits:precise?8:2}).format(value)+' USD';
+const usd=(value,precise=false)=>value===null||value===undefined?'—':new Intl.NumberFormat(adminUiLanguage,{maximumFractionDigits:precise?8:2}).format(value)+' АҚШ доллари';
 const seconds=value=>{if(value===null||value===undefined)return '—';let remaining=Math.max(0,Math.round(value)),parts=[];for(const [unit,size] of [['analyticsDays',86400],['analyticsHours',3600],['analyticsMinutes',60],['analyticsSeconds',1]]){const amount=Math.floor(remaining/size);remaining%=size;if(amount||(size===1&&!parts.length))parts.push(number(amount)+' '+t(unit));if(parts.length===2)break;}return parts.join(' ');};
 function analyticCards(fields){const cards=fields.filter(([label,,,key])=>!scopedOut(key,label));return cards.length?`<div class="grid metrics stats-many stats-category-metrics">${cards.map(([label,value,glyph,key])=>metric(label,value,glyph,metricReason(key))).join('')}</div>`:'';}
 function analyticRows(fields){return fields.filter(([label,,key])=>!scopedOut(key,label)).map(([label,value,key])=>{const reason=metricReason(key);return `<div class="stat-info-row"${reason?` data-state="${esc(reason)}"`:''}><span>${esc(t(label))}</span>${reason?`<strong class="state-text">${esc(t(stateLabels[reason]))}</strong>`:`<strong>${esc(value??'—')}</strong>`}</div>`;}).join('');}
@@ -418,7 +471,7 @@ function advancedAnalyticsView(){
   const integrity=l?.allocation_integrity;
   const allocation=integrity?analyticTable(['analyticsArm','analyticsArmcontrol','analyticsArmtreatment','analyticsSrm','analyticsLoopIntegrityState'],
     [['all',integrity.overall],...['new','existing'].map(key=>['analyticsLoopCohort'+key,integrity.cohorts[key]])].map(([label,row],index)=>[
-      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumSignificantDigits:3}).format(row.p_value)):'—',
+      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':new Intl.NumberFormat(adminUiLanguage,{maximumSignificantDigits:3}).format(row.p_value)):'—',
       (integrity.invalid_assignments||row.mismatch||(index===0&&integrity.investigate))?t('analyticsLoopInvestigate'):row.checked?t('analyticsLoopUncalibrated'):'—'
     ])):statePanel('unavailable');
   const ownership=l?.purchase_conversion?.unresolved_owners;
@@ -527,9 +580,9 @@ function cancelStatisticsDownload(){
 }
 async function exportStatistics(format,dataset='statistics'){
   if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop'].includes(dataset)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
-  const current=view,at=epoch,language=locale,control=new AbortController();
+  const current=view,at=epoch,control=new AbortController();
   const download={control,url:null,timer:null};statisticsDownload=download;
-  const active=()=>statisticsDownload===download&&current===view&&at===epoch&&language===locale&&!!state.actor;
+  const active=()=>statisticsDownload===download&&current===view&&at===epoch&&!!state.actor;
   closeActionMenus(true);
   download.focusTarget=document.activeElement?.matches('.download-trigger')?document.activeElement:null;
   const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger')];
@@ -568,7 +621,7 @@ async function exportStatistics(format,dataset='statistics'){
     if(statisticsDownload===download&&!download.timer)cancelStatisticsDownload();
   }
 }
-function date(value) { if(!value) return '—';const d=new Date(value);return Number.isNaN(d.valueOf())?'—':d.toLocaleString(locale==='tj'?'tg':locale,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function date(value) { if(!value) return '—';const d=new Date(value);return Number.isNaN(d.valueOf())?'—':d.toLocaleString(adminUiLanguage,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
 function relativeLastActive(value, clock=Date.now()) {
   if(!value)return '—';
   const time=Date.parse(value);
@@ -613,11 +666,11 @@ function accountAge(value,clock=Date.now()){
 }
 function userTier(row){
   if(row.access_state==='PRO_ACTIVE')return 'Pro';
-  if(row.access_state==='TRIAL_ACTIVE')return 'Pro trial';
+  if(row.access_state==='TRIAL_ACTIVE')return t('userFilterTrial');
   if(row.access_state==='TEMP_ACCESS')return t('TEMP_ACCESS');
   if(row.access_state==='BLOCKED')return t('directoryStatusBlocked');
   // Expired paid access no longer counts as an active Pro subscription.
-  return 'Free';
+  return t('FREE');
 }
 function userAccessBadge(row){
   const type=row.access_state;
@@ -688,27 +741,23 @@ function usersView(){
 }
 
 function paymentsView(){
-  const reviewButton=row=>row.status==='pending'?`<button type="button" class="btn small" data-review="${row.payment_id}">${esc(t('review'))}</button>`:'—';
+  const manualReview=row=>row.status==='pending'&&row.payment_method!=='lava';
+  const reviewButton=row=>manualReview(row)?`<button type="button" class="btn small" data-review="${row.payment_id}">${esc(t('review'))}</button>`:'—';
   const head=state.rows.map(row=>`<tr class="payment-row"><td><strong>${esc(row.name||'—')}</strong><small>${esc(t('account'))}: #${esc(row.user_id??'—')} · #${row.payment_id}</small></td><td>${esc(t(row.plan_type))}<small>${esc(row.payment_method||'—')}</small></td><td><strong>${esc(row.amount)} ${esc(row.currency)}</strong></td><td>${esc(row.source||'—')}</td><td><span class="pill">${esc(t(row.status))}</span></td><td>${esc(date(row.submitted_at))}</td><td>${reviewButton(row)}</td></tr>`).join('');
-  const cards=state.rows.map(row=>`<article class="payment-card"><div class="payment-card-top"><div><strong>${esc(row.name||'—')}</strong><small>#${row.payment_id} · ${esc(t('account'))}: #${esc(row.user_id??'—')}</small></div><span class="pill">${esc(t(row.status))}</span></div><div class="payment-card-amount">${esc(row.amount)} ${esc(row.currency)}</div><div class="user-card-details"><span class="u-mini-field"><small>${esc(t('plan'))}</small><b>${esc(t(row.plan_type))}</b></span><span class="u-mini-field"><small>${esc(t('method'))}</small><b>${esc(row.payment_method||'—')}</b></span><span class="u-mini-field"><small>${esc(t('source'))}</small><b>${esc(row.source||'—')}</b></span><span class="u-mini-field"><small>${esc(t('submitted'))}</small><b>${esc(date(row.submitted_at))}</b></span></div>${row.status==='pending'?`<button type="button" class="btn primary payment-card-review" data-review="${row.payment_id}">${esc(t('review'))}</button>`:''}</article>`).join('');
+  const cards=state.rows.map(row=>`<article class="payment-card"><div class="payment-card-top"><div><strong>${esc(row.name||'—')}</strong><small>#${row.payment_id} · ${esc(t('account'))}: #${esc(row.user_id??'—')}</small></div><span class="pill">${esc(t(row.status))}</span></div><div class="payment-card-amount">${esc(row.amount)} ${esc(row.currency)}</div><div class="user-card-details"><span class="u-mini-field"><small>${esc(t('plan'))}</small><b>${esc(t(row.plan_type))}</b></span><span class="u-mini-field"><small>${esc(t('method'))}</small><b>${esc(row.payment_method||'—')}</b></span><span class="u-mini-field"><small>${esc(t('source'))}</small><b>${esc(row.source||'—')}</b></span><span class="u-mini-field"><small>${esc(t('submitted'))}</small><b>${esc(date(row.submitted_at))}</b></span></div>${manualReview(row)?`<button type="button" class="btn primary payment-card-review" data-review="${row.payment_id}">${esc(t('review'))}</button>`:''}</article>`).join('');
   return `<div class="data-toolbar payment-status-filters">${['pending','approved','rejected'].map(status=>`<button class="btn ${state.status===status?'primary':''}" data-status="${status}">${esc(t(status))}</button>`).join('')}</div>${state.rows.length?`<div class="table-wrap payment-table-wrap"><table class="data-table payment-table directory-table"><thead><tr>${['name','plan','amount','source','status','submitted','review'].map(key=>`<th>${esc(t(key))}</th>`).join('')}</tr></thead><tbody>${head}</tbody></table></div><div class="payment-cards">${cards}</div>`:statePanel('empty')}${pager()}`;
 }
-function managementRow(label,attributes,glyph='settings'){
-  return `<button class="management-row" ${attributes}><span class="management-row-icon">${icon(glyph)}</span><strong>${esc(label)}</strong>${icon('chevron')}</button>`;
+function managementRow(label,attributes,glyph='settings',status=null){
+  return `<button class="management-row" ${attributes}><span class="management-row-icon">${icon(glyph)}</span><strong>${esc(label)}</strong>${status?`<span class="pill">${esc(status)}</span>`:''}${icon('chevron')}</button>`;
 }
 
-const courseCopy={
-uz:{tracks:'HSK 2.0 / 3.0',access:'Кириш ва лимитлар',trial:'Pro синови',experiment:'Сотув A/B',trackTitle:'HSK 3.0 курс',unlock:'Бир марталик очиш тўлови',active:'Фаол',inactive:'Ўчирилган',yes:'Ёқилган',no:'Ўчирилган',enabled:'Курс ҳолати',levels:'Фаол даражалар',price:'Бир марталик нарх',paid:'Тўлов талаб қилинади',free:'Бепул очилади',edit:'Таҳрирлаш',courseAccess:'Курсга кириш режими',courseAccessMode:'Кириш шарти',subscription:'Pro обуна талаб қилинади',freeUntil:'Маълум муддат бепул',until:'Бепул муддат тугайди',limits:'Free ва Trial лимитлари',plan:'Режа',freePlan:'Бепул (FREE)',trialPlan:'Pro синови (TRIAL_ACTIVE)',limitValue:'Миқдор',limitWindow:'Давр',daily:'Кунлик',lifetime:'Бир умр',save:'Сақлаш',note:'0 = функция ёпиқ. 1–10000 = рухсат этилган миқдор. Фақат кунлик ёки бир умр режими.',trialDays:'Муддат (кун)',trialReason:'Ўчириш сабаби',trialState:'Синов ҳолати',experimentNote:'Сотув тажрибаси ҳозирги хавфсиз бошқарув орқали созланади.',trialNote:'Trial AI бюджети ва бошқа қоидалар ўзгартирилмайди.',browse:'Кўриш ва бошқариш',count:'Қоида',limitSaving:'Сақланаётган ўзгаришлар',trialSaving:'Синов созламаларини сақлаш',unchanged:'Ўзгариш киритилмаган',saved:'Сақланди'},
-ru:{tracks:'HSK 2.0 / 3.0',access:'Доступ и лимиты',trial:'Пробный Pro',experiment:'Продажи A/B',trackTitle:'Курс HSK 3.0',unlock:'Разовая разблокировка',active:'Активно',inactive:'Отключено',yes:'Включено',no:'Отключено',enabled:'Состояние курса',levels:'Открытые уровни',price:'Разовая цена',paid:'Платный доступ',free:'Бесплатный доступ',edit:'Изменить',courseAccess:'Режим доступа',courseAccessMode:'Условие доступа',subscription:'Требуется Pro',freeUntil:'Бесплатно до даты',until:'Действует до',limits:'Лимиты Free и Trial',plan:'Тариф',freePlan:'Бесплатный (FREE)',trialPlan:'Пробный Pro (TRIAL_ACTIVE)',limitValue:'Количество',limitWindow:'Период',daily:'В день',lifetime:'За всё время',save:'Сохранить',note:'0 = функция отключена. 1–10000 = разрешённое количество. Только дневной или пожизненный период.',trialDays:'Срок (дни)',trialReason:'Причина отключения',trialState:'Статус пробного периода',experimentNote:'Продажи A/B настраиваются через существующий защищённый редактор.',trialNote:'Бюджет AI и другие правила Trial не изменяются.',browse:'Открыть редактор',count:'Правило',limitSaving:'Сохраняемые изменения',trialSaving:'Сохранить Trial',unchanged:'Нет изменений',saved:'Сохранено'},
-tj:{tracks:'HSK 2.0 / 3.0',access:'Дастрасӣ ва маҳдудият',trial:'Санҷиши Pro',experiment:'Фурӯши A/B',trackTitle:'Курси HSK 3.0',unlock:'Кушодани якдафъаина',active:'Фаъол',inactive:'Хомӯш',yes:'Фаъол',no:'Хомӯш',enabled:'Ҳолати курс',levels:'Сатҳҳои фаъол',price:'Нархи якдафъаина',paid:'Бо пардохт',free:'Ройгон',edit:'Тағйир',courseAccess:'Реҷаи дастрасии курс',courseAccessMode:'Шарти дастрасӣ',subscription:'Обунаи Pro лозим',freeUntil:'То муҳлат ройгон',until:'То сана',limits:'Маҳдудияти Free ва Trial',plan:'Нақша',freePlan:'Ройгон (FREE)',trialPlan:'Санҷиши Pro (TRIAL_ACTIVE)',limitValue:'Миқдор',limitWindow:'Давра',daily:'Ҳар рӯз',lifetime:'Барои тамоми умр',save:'Сабт',note:'0 = ғайрифаъол. 1–10000 = миқдори иҷозат. Танҳо ҳаррӯз ё тамоми умр.',trialDays:'Муҳлат (рӯз)',trialReason:'Сабаби хомӯшкунӣ',trialState:'Ҳолати санҷиш',experimentNote:'Фурӯши A/B аз муҳаррири амн идора мешавад.',trialNote:'Буҷаи AI ва қоидаҳои дигари Trial тағйир намеёбанд.',browse:'Кушодани идоракунӣ',count:'Қоида',limitSaving:'Тағйироти сабтшаванда',trialSaving:'Сабти Trial',unchanged:'Тағйире нест',saved:'Сабт шуд'}
-};
-const cx=key=>courseCopy[locale]?.[key]||courseCopy.uz[key]||key;
-const courseLimitTitles={'lesson.start':'Дарс бошлаш','ai.text':'AI матн','ai.photo':'AI расм','ai.voice':'AI овоз','speaking.session':'Speaking','practice.*':'Машқлар','practice.placement':'Даража тести','study.quiz':'Тест','study.audio':'Аудио','study.flashcard_translate':'Карточкалар'};
+const courseCopy={tracks:'HSK 2.0 / 3.0',access:'Кириш ва лимитлар',trial:'Pro синови',experiment:'Сотув А/Б',trackTitle:'HSK 3.0 курс',unlock:'Бир марталик очиш тўлови',active:'Фаол',inactive:'Ўчирилган',yes:'Ёқилган',no:'Ўчирилган',enabled:'Курс ҳолати',levels:'Фаол даражалар',price:'Бир марталик нарх',paid:'Тўлов талаб қилинади',free:'Бепул очилади',edit:'Таҳрирлаш',courseAccess:'Курсга кириш режими',courseAccessMode:'Кириш шарти',subscription:'Pro обуна талаб қилинади',freeUntil:'Маълум муддат бепул',until:'Бепул муддат тугайди',limits:'Бепул ва синов лимитлари',plan:'Режа',freePlan:'Бепул',trialPlan:'Pro синови',limitValue:'Миқдор',limitWindow:'Давр',daily:'Кунлик',lifetime:'Бир умр',save:'Сақлаш',note:'0 = функция ёпиқ. 1–10000 = рухсат этилган миқдор. Фақат кунлик ёки бир умр режими.',trialDays:'Муддат (кун)',trialReason:'Ўчириш сабаби',trialState:'Синов ҳолати',experimentNote:'Сотув тажрибаси ҳозирги хавфсиз бошқарув орқали созланади.',trialNote:'Синовда AI бюджети ва бошқа қоидалар ўзгартирилмайди.',browse:'Кўриш ва бошқариш',count:'Қоида',limitSaving:'Сақланаётган ўзгаришлар',trialSaving:'Синов созламаларини сақлаш',unchanged:'Ўзгариш киритилмаган',saved:'Сақланди'};
+const cx=key=>courseCopy[key]||key;
+const courseLimitTitles={'lesson.start':'Дарс бошлаш','ai.text':'AI матн','ai.photo':'AI расм','ai.voice':'AI овоз','speaking.session':'Оғзаки машқ','practice.*':'Машқлар','practice.placement':'Даража тести','study.quiz':'Тест','study.audio':'Аудио','study.flashcard_translate':'Карточкалар'};
 const courseCard=(heading,body)=>`<section class="panel course-panel"><div class="panel-title"><h2>${esc(heading)}</h2></div>${body}</section>`;
 const courseMetric=(label,value,note)=>`<div class="metric"><div class="metric-top">${esc(label)}</div><div class="metric-value">${esc(value)}</div><div class="metric-note">${esc(note||'')}</div></div>`;
 function courseFunnelPanel(){
-  const labels={uz:{funnel:'HSK 3.0 очиш воронкаси',active:'HSK 3.0 трекда',selected:'Даража танлаган',approved:'Тўлов тасдиқланган',days7:'7 кун',days30:'30 кун',days90:'90 кун',all:'Бутун давр',stage:'Босқич',users:'Фойдаланувчи',unavailable:'Воронка маълумотлари мавжуд эмас'},ru:{funnel:'Воронка HSK 3.0',active:'На треке HSK 3.0',selected:'Выбрали уровень',approved:'Оплачено',days7:'7 дней',days30:'30 дней',days90:'90 дней',all:'За всё время',stage:'Этап',users:'Пользователи',unavailable:'Нет данных воронки'},tj:{funnel:'Воронкаи HSK 3.0',active:'Дар треки HSK 3.0',selected:'Сатҳро интихоб карданд',approved:'Пардохти тасдиқшуда',days7:'7 рӯз',days30:'30 рӯз',days90:'90 рӯз',all:'Ҳамаи давра',stage:'Марҳила',users:'Истифодабаранда',unavailable:'Маълумоти воронка дастрас нест'}};
-  const names=labels[locale]||labels.uz;
+  const names={funnel:'HSK 3.0 очиш воронкаси',active:'HSK 3.0 трекда',selected:'Даража танлаган',approved:'Тўлов тасдиқланган',days7:'7 кун',days30:'30 кун',days90:'90 кун',all:'Бутун давр',stage:'Босқич',users:'Фойдаланувчи',unavailable:'Воронка маълумотлари мавжуд эмас'};
   const a=courseAnalytics;
   const tabs=[7,30,90,0].map((n,i)=>`<button type="button" data-course-days="${n}" class="btn small ${courseAnalyticsDays===n?'primary':''}" ${courseAnalyticsLoading?'disabled':''}>${esc(names[['days7','days30','days90','all'][i]])}</button>`).join('');
   const funnel=Array.isArray(a?.course_funnel)?a.course_funnel:[];
@@ -733,13 +782,9 @@ async function loadCourseAnalytics(){
     }
   }
 }
-const courseSalesCopy={
-  uz:{title:'A/B сотув натижалари',period:'Охирги 30 кун',control:'A · Одатдаги усул',treatment:'B · Янги усул',assigned:'Тестга кирганлар',matured:'7 куни тўлганлар',paid:'Тасдиқланган тўлов қилганлар',rate:'Сотув конверсияси',revenue:'Тушум',empty:'Ҳали A/B тест маълумотлари йўқ.',loading:'Сотув статистикаси юкланмоқда…',error:'Сотув статистикасини юклаб бўлмади.',pending:'Натижа ҳали якуний эмас.',winner:'B вариантининг устунлиги тасдиқланган.',warning:'Тест тақсимоти ёки натижаларни текшириш керак.',basis:'Конверсия фақат 7 кунлик натижа муддати тўлган фойдаланувчилар ва тасдиқланган тўловлар асосида ҳисобланади.'},
-  ru:{title:'Результаты продаж A/B',period:'Последние 30 дней',control:'A · Обычный вариант',treatment:'B · Новый вариант',assigned:'Включено в тест',matured:'Прошло 7 дней',paid:'Пользователей с подтверждённой оплатой',rate:'Конверсия в оплату',revenue:'Выручка',empty:'Данных A/B-теста пока нет.',loading:'Загрузка статистики продаж…',error:'Не удалось загрузить статистику продаж.',pending:'Вывод пока не окончательный.',winner:'Преимущество варианта B подтверждено.',warning:'Требуется проверить распределение и результаты теста.',basis:'Конверсия рассчитана только по пользователям с завершённым 7-дневным окном и подтверждёнными платежами.'},
-  tj:{title:'Натиҷаҳои фурӯши A/B',period:'30 рӯзи охир',control:'A · Усули ҷорӣ',treatment:'B · Усули нав',assigned:'Ба санҷиш дохилшуда',matured:'7 рӯз гузаштааст',paid:'Корбарони пардохташон тасдиқшуда',rate:'Табдил ба пардохт',revenue:'Даромад',empty:'Ҳоло маълумоти санҷиши A/B нест.',loading:'Омори фурӯш бор мешавад…',error:'Бор кардани омори фурӯш муяссар нашуд.',pending:'Натиҷа ҳанӯз ниҳоӣ нест.',winner:'Бартарии варианти B тасдиқ шудааст.',warning:'Тақсимот ва натиҷаҳои санҷишро санҷидан лозим аст.',basis:'Табдил танҳо барои корбарони дорои давраи 7-рӯзаи анҷомшуда ва пардохтҳои тасдиқшуда ҳисоб шудааст.'}
-};
+const courseSalesCopy={title:'А/Б сотув натижалари',period:'Охирги 30 кун',control:'А · Одатдаги усул',treatment:'Б · Янги усул',assigned:'Тестга кирганлар',matured:'7 куни тўлганлар',paid:'Тасдиқланган тўлов қилганлар',rate:'Сотув конверсияси',revenue:'Тушум',empty:'Ҳали A/B тест маълумотлари йўқ.',loading:'Сотув статистикаси юкланмоқда…',error:'Сотув статистикасини юклаб бўлмади.',pending:'Натижа ҳали якуний эмас.',winner:'B вариантининг устунлиги тасдиқланган.',warning:'Тест тақсимоти ёки натижаларни текшириш керак.',basis:'Конверсия фақат 7 кунлик натижа муддати тўлган фойдаланувчилар ва тасдиқланган тўловлар асосида ҳисобланади.'};
 function courseSalesStats(){
-  const l=courseSalesCopy[locale]||courseSalesCopy.uz;
+  const l=courseSalesCopy;
   if(courseSalesLoading)return `<p class="secondary-note" role="status">${esc(l.loading)}</p>`;
   if(courseSalesError)return `<p class="secondary-note" role="status">${esc(l.error)}</p>`;
   const sales=courseSalesMetrics;
@@ -789,6 +834,89 @@ async function loadCourseSalesStats(){
     }
   }
 }
+const trialRiskReasons={
+  device_reuse:'trialRiskDeviceReuse',ip_24h_10_plus:'trialRiskNetworkDay',ip_24h_5_plus:'trialRiskNetworkDay',
+  ip_24h_3_plus:'trialRiskNetworkDay',ip_7d_10_plus:'trialRiskNetworkWeek',
+  account_under_1h:'trialRiskYoungHour',account_under_24h:'trialRiskYoungDay'
+};
+function trialRiskReasonText(row){
+  const keys=new Set((Array.isArray(row.reasons)?row.reasons:[]).filter(key=>Object.hasOwn(trialRiskReasons,key)).map(key=>trialRiskReasons[key]));
+  if(row.prior_ip_trial_users_24h>0)keys.add('trialRiskNetworkDay');
+  else if(row.prior_ip_trial_users_7d>0)keys.add('trialRiskNetworkWeek');
+  return [...keys].map(t).join(' · ')||t('trialRiskUnknown');
+}
+function trialRiskAccountAge(minutes){
+  if(!Number.isInteger(minutes)||minutes<0)return t('trialRiskUnknown');
+  if(minutes<60)return number(minutes)+' '+t('trialRiskMinute');
+  if(minutes<1440)return number(Math.floor(minutes/60))+' '+t('trialRiskHour');
+  return number(Math.floor(minutes/1440))+' '+t('directoryAgeDay');
+}
+function trialRiskDeviceCount(row){
+  return row.device_identifier_present===true&&Number.isInteger(row.prior_device_trial_users)
+    ?number(row.prior_device_trial_users):t('trialRiskUnknown');
+}
+function trialRiskUserId(row){
+  return Number.isSafeInteger(row?.user_id)&&row.user_id>0&&row.user_id<=2147483647?row.user_id:null;
+}
+function trialRiskStatus(row){
+  return !trialRiskUserId(row)?'trialRiskUnknown':row.trial_active===true?'trialRiskActive':'trialRiskInactive';
+}
+function trialRiskClient(row){
+  const labels={pwa:'PWA',telegram:'Telegram',android:'Android',desktop:'Desktop'};
+  return Object.hasOwn(labels,row.client)?labels[row.client]:t('trialRiskUnknown');
+}
+function trialRiskContent(){
+  if(trialRiskPhase==='loading'||trialRiskPhase==='idle')return `<p class="source-note trial-risk-status" role="status">${esc(t('loading'))}</p>`;
+  if(trialRiskPhase==='error')return `<p class="source-note trial-risk-status" role="status">${esc(t('trialRiskError'))}</p>${btn('retry','trialRiskRefresh')}`;
+  if(!trialRiskRows.length)return `<p class="source-note trial-risk-status" role="status">${esc(t('trialRiskEmpty'))}</p>`;
+  return `<div class="management-list trial-risk-list">${trialRiskRows.map((row,index)=>`<button type="button" class="management-row" data-trial-risk-row="${index}">
+    <span class="trial-risk-row-main"><strong>${esc(t('account'))} · ${trialRiskUserId(row)===null?esc(t('trialRiskUnknown')):'#'+trialRiskUserId(row)}</strong>
+      <small>${esc(trialRiskReasonText(row))}</small><small>${esc(t('trialRiskAgeShort'))}: ${esc(trialRiskAccountAge(row.account_age_minutes))} · ${esc(t('trialRiskDeviceShort'))}: ${esc(trialRiskDeviceCount(row))}</small></span>
+      <span class="pill ${trialRiskStatus(row)==='trialRiskActive'?'amber':'gray'}">${esc(t(trialRiskStatus(row)))}</span>${icon('chevron')}</button>`).join('')}</div>`;
+}
+function resetTrialRisk(){
+  trialRiskRequest?.abort();trialRiskRequest=null;trialRiskRows=[];trialRiskPhase='idle';
+}
+function trialRiskVisible(){
+  return !!state.actor&&state.phase==='ready'&&state.route==='course'&&state.courseTab==='trial'&&!!$('courseTrialRisk');
+}
+async function loadTrialRisk(){
+  if(!trialRiskVisible()||trialRiskRequest)return;
+  const current=epoch,control=new AbortController(),panel=$('courseTrialRisk');
+  trialRiskRequest=control;trialRiskRows=[];trialRiskPhase='loading';panel.innerHTML=trialRiskContent();
+  try{
+    const data=await api('limits/read',{kind:'trial_risk',days:7,limit:20},{requestSignal:control.signal});
+    if(trialRiskRequest!==control||current!==epoch||!trialRiskVisible())return;
+    if(!Array.isArray(data.risk?.examples)||data.risk.examples.length>20||data.risk.examples.some(row=>!row||typeof row!=='object'))throw Error('invalid_trial_risk_report');
+    trialRiskRows=data.risk.examples;trialRiskPhase='ready';
+  }catch(error){
+    if(trialRiskRequest===control&&current===epoch&&trialRiskVisible())trialRiskPhase='error';
+  }finally{
+    if(trialRiskRequest===control){
+      trialRiskRequest=null;
+      if(current===epoch&&trialRiskVisible())$('courseTrialRisk').innerHTML=trialRiskContent();
+    }
+  }
+}
+function trialRiskReasonValue(){
+  const reason=$('trialRiskReason')?.value.trim()||'';
+  return reason.length<=200&&!/[\u0000-\u001f\u007f]/.test(reason)?reason:'';
+}
+function openTrialRisk(index){
+  if(!trialRiskVisible()||trialRiskPhase!=='ready'||!Number.isSafeInteger(index))return;
+  const row=trialRiskRows[index];
+  if(!row)return;
+  const userId=trialRiskUserId(row),active=!!userId&&row.trial_active===true;
+  const fields=profileFields([['account',userId?('#'+userId):t('trialRiskUnknown')],['status',t(trialRiskStatus(row))],
+    ['platform',trialRiskClient(row)],['trialRiskAccountAge',trialRiskAccountAge(row.account_age_minutes)],
+    ['trialRiskDeviceAccounts',trialRiskDeviceCount(row)],['trialRiskSignals',trialRiskReasonText(row)]]);
+  closeDrawer();
+  if(!active){drawer('trialRiskDetails',fields,'','trial-risk-drawer');$('drawerFoot').hidden=true;return;}
+  managementDraft={type:'trial_revoke',userId};
+  drawer('trialRiskDetails',`<form id="managementForm">${fields}<div class="form-field"><label for="trialRiskReason">${esc(t('trialRiskCloseReason'))}</label>
+    <input class="input" id="trialRiskReason" required maxlength="200" autocomplete="off"></div></form>`,
+    btn('trialRiskClose','managementPrepare','danger'),'trial-risk-drawer');
+}
 function renderCourseView(){
   const tabs=[['tracks','tracks'],['access','access'],['trial','trial'],['experiment','experiment']];
   const tabBar=`<div class="subtabs course-subtabs" role="tablist" aria-label="${esc(t('course'))}">${tabs.map(([id,key])=>`<button type="button" role="tab" aria-selected="${state.courseTab===id}" class="subtab ${state.courseTab===id?'active':''}" data-course-tab="${id}">${esc(cx(key))}</button>`).join('')}</div>`;
@@ -797,7 +925,7 @@ function renderCourseView(){
   let body='';
   if(state.courseTab==='tracks'){
     const shown=(h.live_levels||[]).map(s=>s.toUpperCase()).join(' · ')||'—';
-    const analyticsLabels=({uz:['HSK 3.0 трекда','Даража танлаган','Тўлов тасдиқланган'],ru:['На треке HSK 3.0','Выбрали уровень','Оплачено'],tj:['Дар треки HSK 3.0','Сатҳ интихоб карданд','Пардохти тасдиқшуда']})[locale];
+    const analyticsLabels=['HSK 3.0 трекда','Даража танлаган','Тўлов тасдиқланган'];
     const kpis=[courseAnalytics?.track_activated_users,courseAnalytics?.selected_level_users,courseAnalytics?.payments?.approved];
     body=`<div class="grid stat-cards course-stats">${kpis.map((value,i)=>courseMetric(analyticsLabels[i],value==null?'—':String(value),courseAnalytics?shown:'—')).join('')}</div>
     <div class="v6-two">${courseCard(cx('trackTitle'),`<div class="switchline"><div><strong>${esc(cx('enabled'))}</strong><small>${esc(cx(h.enabled?'yes':'no'))}</small></div><span class="pill ${h.enabled?'green':'gray'}">${esc(cx(h.enabled?'active':'inactive'))}</span></div><div class="course-levels">${(h.available_levels||[]).map(l=>`<span class="v6-check ${h.live_levels.includes(l)?'chosen':''}">${esc(l.toUpperCase())}</span>`).join('')}</div><div class="v6-buttons"><button type="button" class="btn primary" data-action="hsk30Settings">${esc(cx('edit'))}</button></div>`)}
@@ -813,10 +941,12 @@ function renderCourseView(){
     const draft=courseTrialDraft||limits.trial;
     body=`<div class="v6-two">
     ${courseCard(cx('trial'),`<div class="switchline"><div><strong>${esc(cx('trialState'))}</strong></div><input id="courseTrialEnabled" type="checkbox" class="switch" aria-label="${esc(cx('trialState'))}" ${draft.enabled?'checked':''}></div><div class="form-field"><label class="form-label" for="courseTrialDays">${esc(cx('trialDays'))}</label><input id="courseTrialDays" class="input" type="number" min="1" max="90" step="1" required value="${esc(draft.days)}"></div><div class="form-field"><label class="form-label" for="courseTrialReason">${esc(cx('trialReason'))}</label><input id="courseTrialReason" class="input" maxlength="200" value="${esc(draft.disabled_reason||'')}"></div><div class="v6-buttons"><button type="button" id="courseTrialSave" data-action="trialPrepare" class="btn primary" ${courseTrialDirty()?'':'disabled'}>${esc(cx('save'))}</button></div>`)}
-    ${courseCard(cx('trialState'),`<p class="secondary-note">${esc(cx('trialNote'))}</p><div class="profile-kv"><span class="kv-key">AI budget</span><strong class="kv-value">${esc(limits.trial.ai_budget_usd)} USD</strong><span class="kv-key">Min. account age</span><strong class="kv-value">${esc(limits.trial.min_account_age_hours)} h</strong></div>`)}</div>`;
+    ${courseCard(cx('trialState'),`<p class="secondary-note">${esc(cx('trialNote'))}</p><div class="profile-kv"><span class="kv-key">AI бюджети</span><strong class="kv-value">${esc(limits.trial.ai_budget_usd)} АҚШ доллари</strong><span class="kv-key">${esc(t('trialMinAccountAge'))}</span><strong class="kv-value">${esc(limits.trial.min_account_age_hours)} ${esc(t('trialRiskHour'))}</strong></div>`)}</div>
+    <div class="course-spacer"></div><section class="panel course-panel"><div class="panel-title"><h2 id="trialRiskHeading" tabindex="-1">${esc(t('trialRiskTitle'))}</h2></div>
+    <p class="source-note">${esc(t('trialRiskHint'))}</p><div id="courseTrialRisk">${trialRiskContent()}</div></section>`;
   } else {
     body=`<div class="v6-two">${courseCard(cx('experiment'),`<p class="secondary-note">${esc(cx('experimentNote'))}</p><button type="button" class="btn primary" data-marketing-kind="sales_experiment">${esc(cx('browse'))}</button>`)}
-    ${courseCard(courseSalesCopy[locale]?.title||courseSalesCopy.uz.title,courseSalesStats())}</div>`;
+    ${courseCard(courseSalesCopy.title,courseSalesStats())}</div>`;
   }
   return `<div class="course-dashboard">${tabBar}<div class="course-content">${body}</div></div>`;
 }
@@ -854,7 +984,7 @@ function keepCourseEdits(){
 }
 async function loadCourseData(){
   const current=++view,at=epoch;
-  courseSalesToken++;courseSalesLoading=false;courseSalesError=false;courseSalesMetrics=null;
+  resetTrialRisk();courseSalesToken++;courseSalesLoading=false;courseSalesError=false;courseSalesMetrics=null;
   state.phase='loading';state.error=null;render();
   try {
     const [hsk,access,limit]=await Promise.all([
@@ -871,6 +1001,7 @@ async function loadCourseData(){
     state.phase='ready';render();
     if(state.courseTab==='tracks')void loadCourseAnalytics();
     if(state.courseTab==='experiment')void loadCourseSalesStats();
+    if(state.courseTab==='trial')void loadTrialRisk();
   }catch(error){
     if(current!==view||at!==epoch||state.route!=='course'||!state.actor)return;
     state.phase='ready';state.error='error';render();
@@ -913,7 +1044,7 @@ async function saveCourseLimits(){
   try {
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -963,7 +1094,7 @@ function financeView(){
         ['10_days','1_month','3_months'].map(plan=>
           '<div class="finance-tile">'+managementRow(title+' · '+t(plan),
             'data-price-target="'+method+'-'+plan+'"','wallet')+'</div>'
-        )).join('')+'</div>';
+        )).join('')+'</div><div class="finance-secondary">'+tile('fxTitle','data-action="subscriptionFx"','wallet')+'</div>';
   }else if(selected==='methods'){
     // One tariff is ONE parent. Both QR scopes are direct child actions;
     // the 20% scope must never appear as a separate tariff/category card.
@@ -983,11 +1114,9 @@ function financeView(){
       tile('lavaSettings','data-action="lavaSettings"','sliders')+tile('lavaPayments','data-action="lavaPayments"','wallet')+'</div></section>';
   }else{
     // No extra "Ledger" tile inside the already-selected Ledger tab.
-    const entries=(financePortfolio?.items||[]).map(row=>
-      '<article class="feedback-item"><strong>#'+Number(row.id)+' · '+esc(t({profit:'ledgerProfit',expense:'ledgerExpense'}[row.transaction_type]))+' · '+esc(row.amount??'—')+' '+esc(row.currency)+'</strong><p>'+esc(row.note)+(row.note_truncated?'…':'')+'</p><small>'+esc(t('ledgerUSD'))+': '+esc(row.amount_usd??'—')+' USD · '+esc(date(row.created_at))+'</small></article>'
-    ).join('');
+    const entries=(financePortfolio?.items||[]).map(ledgerRowButton).join('');
     body='<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
-      (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error'):entries||statePanel('empty'))+
+      (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error')+btn('retry','portfolioRefresh'):entries||statePanel('empty'))+
       (financePortfolio?.next_before_id?'<button class="btn" data-finance-portfolio-next="'+Number(financePortfolio.next_before_id)+'">'+esc(t('next'))+'</button>':'')+'</section>';
   }
   return '<div class="finance-page">'+tabBar+'<div id="finance-tabpanel" class="finance-content" role="tabpanel" aria-labelledby="finance-tab-'+selected+'">'+body+'</div></div>';
@@ -998,7 +1127,7 @@ async function loadFinancePortfolio(before=null){
   const ticket=++financePortfolioRequest,at=epoch;
   financePortfolioLoading=true;render();
   try{
-    const data=await api('portfolio/read',before?{before_id:before}:{});
+    const data=await api('portfolio/read',{include_read_only:true,...(before?{before_id:before}:{})});
     if(ticket!==financePortfolioRequest||at!==epoch||state.route!=='payments'||state.financeTab!=='portfolio')return;
     financePortfolio={items:Array.isArray(data.items)?data.items:[],next_before_id:data.next_before_id||null};
   }catch(error){
@@ -1013,14 +1142,103 @@ async function loadFinancePortfolio(before=null){
 function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
-  if(state.route==='marketing')return `<div class="management-page">${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
-  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link')+managementRow(t('helpVideos'),'data-setting-kind="help_video"','book'))}</div>`;
+  if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
+  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
 }
-function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
+async function ensureShopBearer(force=false){
+  if(!shopBridgeAvailable())throw new ApiError('shop_bridge_disabled',404);
+  const origin=state.actor.shop_origin,currentEpoch=epoch;
+  if(!force&&shopBridgeState.token&&shopBridgeState.origin===origin&&shopBridgeState.expiresAt>Date.now()+30000){
+    return shopBridgeState.token;
+  }
+  const signed=await api('shop/bridge/assertion',{});
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  const exchanged=await fetch(signed.shop_origin+'/api/v1/owner-bridge',{
+    method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({assertion:signed.assertion}),
+  });
+  const data=await exchanged.json().catch(()=>({}));
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  if(!exchanged.ok||typeof data.token!=='string')throw new ApiError(data.error||'shop_bridge_error',exchanged.status);
+  shopBridgeState.token=data.token;
+  shopBridgeState.origin=signed.shop_origin;
+  shopBridgeState.expiresAt=Date.parse(data.expires_at||'')||(Date.now()+14*60*1000);
+  return shopBridgeState.token;
+}
+async function shopBridgeApi(path,{method='GET',body=null,headers={}}={}){
+  const currentEpoch=epoch;
+  const run=async force=>{
+    const token=await ensureShopBearer(force);
+    const origin=shopBridgeState.origin;
+    const reqHeaders={Authorization:'Bearer '+token,...headers};
+    if(body!==null)reqHeaders['Content-Type']='application/json';
+    return fetch(origin+'/api/v1/owner'+path,{
+      method,mode:'cors',credentials:'omit',cache:'no-store',
+      headers:reqHeaders,body:body!==null?JSON.stringify(body):undefined,
+    });
+  };
+  let response=await run(false);
+  if(response.status===401){shopBridgeState.token=null;response=await run(true);}
+  const data=await response.json().catch(()=>({}));
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  if(!response.ok)throw new ApiError(data.error||'shop_bridge_error',response.status);
+  return data;
+}
+async function shopBridgeStepUp(action,payloadHash){
+  if(!shopBridgeAvailable())throw new ApiError('shop_bridge_disabled',404);
+  if(!supportsPasskey())throw new ApiError('passkeyUnsupported',0);
+  const currentEpoch=epoch,control=new AbortController();
+  const options=await api('auth/step-up/options',{
+    action:'shop.bridge_step_up',target:'shop',
+    payload:{shop_action:action,payload_hash:payloadHash},
+  });
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  const credential=await requestNativePasskey(options.publicKey,control);
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
+  const signed=await api('shop/bridge/step-up',{
+    step_up_id:options.step_up_id,action,payload_hash:payloadHash,
+  });
+  return shopBridgeApi('/step-up/bridge',{method:'POST',body:{assertion:signed.assertion}});
+}
+async function loadShopData(force=false){
+  if(!shopBridgeAvailable()){state.phase='ready';state.error='error';render();return;}
+  const current=++view,authEpoch=epoch;
+  state.phase='loading';state.error=null;shopBridgeState.error=false;render();
+  try{
+    if(force)shopBridgeState.token=null;
+    const [me,overview,pauses]=await Promise.all([
+      shopBridgeApi('/me'),
+      shopBridgeApi('/overview'),
+      shopBridgeApi('/pauses'),
+    ]);
+    if(current!==view||authEpoch!==epoch||!state.actor)return;
+    shopBridgeState.me=me;
+    shopBridgeState.overview=overview;
+    shopBridgeState.pauses=Array.isArray(pauses?.pauses)?pauses.pauses:[];
+    state.phase='ready';render();
+  }catch(error){
+    if(current!==view||authEpoch!==epoch||!state.actor)return;
+    shopBridgeState.error=true;state.phase='ready';render();
+  }
+}
+function shopView(){
+  if(!shopBridgeAvailable())return statePanel('error','',true);
+  if(shopBridgeState.error)return `<div class="management-page"><section class="management-section"><p class="alert" role="alert">${esc(t('shopBridgeError'))}</p>${btn('shopRefresh','shopRefresh','primary')}</section></div>`;
+  const me=shopBridgeState.me||{};
+  const pauses=Array.isArray(shopBridgeState.pauses)?shopBridgeState.pauses:[];
+  const pauseRows=pauses.length?pauses.map(item=>`<div class="management-row"><strong>${esc(item.scope)}</strong><span class="pill">${esc(t(item.active?'shopPaused':'shopActive'))}</span></div>`).join(''):`<p class="source-note">—</p>`;
+  const overview=shopBridgeState.overview&&typeof shopBridgeState.overview==='object'?Object.entries(shopBridgeState.overview).filter(([,v])=>typeof v==='number'||typeof v==='string').map(([k,v])=>`<div class="management-row"><strong>${esc(k)}</strong><span class="pill">${esc(String(v))}</span></div>`).join(''):'';
+  return `<div class="management-page"><section class="management-section"><h2>${esc(t('shopConnected'))}</h2><div class="management-list"><div class="management-row"><strong>${esc(t('shopOperator'))}</strong><span class="pill">${esc(me.display_name||'—')}</span></div><div class="management-row"><strong>${esc(t('shopSessionUntil'))}</strong><span class="pill">${esc(me.session_expires_at?date(me.session_expires_at):'—')}</span></div></div><div class="data-toolbar">${btn('shopRefresh','shopRefresh','primary')}</div></section>${overview?`<section class="management-section"><h2>${esc(t('shopOverview'))}</h2><div class="management-list">${overview}</div></section>`:''}<section class="management-section"><h2>${esc(t('shopPauses'))}</h2><div class="management-list">${pauseRows}</div></section></div>`;
+}
+function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');if(state.route==='shop')return shopView();return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
 async function load() {
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;feedbackStats.loading=false;feedbackStats.data=null;
   if(!state.actor) return;const current=++view, authEpoch=epoch;state.phase='loading';state.error=null;render();
+  if(state.route==='shop'){await loadShopData();return;}
   if(state.route==='course'){await loadCourseData();return;}
+  resetTrialRisk();
    if(['system','marketing'].includes(state.route)||(state.route==='payments'&&state.financeTab!=='payments')){state.phase='ready';render();return;}
   try {
     const data=await api(['home','stats'].includes(state.route)?'analytics':state.route==='users'?'users/search':'payments/list',
@@ -1070,7 +1288,7 @@ async function lockAndRequirePasskey() {
     if(error.message!=='stale')clearPrivate(navigator.onLine?'error':'offline');
   }finally{
     freshLoginInProgress=false;
-    if(resumeAuthenticationRequired&&!document.hidden&&!biometricPromptInProgress){
+    if(resumeAuthenticationRequired&&!document.hidden&&!nativePasskeyPending()){
       lockAndRequirePasskey();
     }
   }
@@ -1104,21 +1322,45 @@ function serialize(credential) {
   return {id:credential.id,rawId:encode(credential.rawId),type:credential.type,response,clientExtensionResults:credential.getClientExtensionResults()};
 }
 function supportsPasskey() { return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext); }
+function nativePasskeyPending() {
+  return nativePasskey?.epoch===epoch&&!nativePasskey.control.signal.aborted;
+}
+function maskNativePasskeyView(hidden) {
+  for(const id of ['root','dialogs','notice']) $(id).hidden=hidden;
+}
+function requireForegroundAuthentication() {
+  resumeAuthenticationRequired=true;
+  loginAbort?.abort();
+  clearPrivate('loading');
+}
+async function requestNativePasskey(options,control) {
+  const key=publicKey(options);
+  if(document.hidden){requireForegroundAuthentication();throw new ApiError('stale',0);}
+  const prompt={epoch,control};
+  nativePasskey=prompt;
+  try{return await navigator.credentials.get({publicKey:key,signal:control.signal});}
+  finally{
+    if(nativePasskey===prompt){
+      nativePasskey=null;
+      // No server verification or command may begin from a hidden view.
+      // On a normal visible return, the same editor handles success/cancel.
+      if(document.hidden&&prompt.epoch===epoch)requireForegroundAuthentication();
+      else if(!document.hidden)maskNativePasskeyView(false);
+    }
+  }
+}
 async function login() {
   if(!supportsPasskey()){state.error='passkeyUnsupported';render();return;}
-  const options=await api('auth/passkey/login/options',{}, {publicAuth:true});
-  const loginEpoch=epoch, control=new AbortController();
-  biometricAbort=control;
-  biometricPromptInProgress=true;
-  let credential;
+  const loginEpoch=epoch,control=new AbortController();
+  loginAbort=control;
+  const transport={publicAuth:true,requestSignal:control.signal};
   try {
-    credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
-  }finally{
-    biometricPromptInProgress=false;
-    if(biometricAbort===control)biometricAbort=null;
-  }
-  if(loginEpoch!==epoch)throw new ApiError('stale',0);
-  await api('auth/passkey/login/verify',{credential:serialize(credential)},{publicAuth:true});await boot();
+    const options=await api('auth/passkey/login/options',{},transport);
+    const credential=await requestNativePasskey(options.publicKey,control);
+    if(loginEpoch!==epoch)throw new ApiError('stale',0);
+    await api('auth/passkey/login/verify',{credential:serialize(credential)},transport);
+    await boot();
+  }finally{if(loginAbort===control)loginAbort=null;}
 }
 async function checkApproval() {
   if(approvalChecking)return;
@@ -1153,7 +1395,7 @@ function drawer(title,body,foot='',className='') {
     footer.querySelectorAll('[data-action="close"]').forEach(button=>button.remove());
   updateManagementAction();
   // Capture hydrated values after editors synchronously populate dependent
-  // inputs (price amount, media type, notification language, help video).
+  // inputs (price amount, media type, notification language).
   const panel=$('overlay');
   for(const button of panel.querySelectorAll('[data-action="managementPrepare"],[data-action="coursePrepare"],[data-action="hsk30Prepare"],[data-action="lavaPrepare"]'))button.disabled=true;
   queueMicrotask(()=>{
@@ -1186,6 +1428,8 @@ function updateManagementAction(){
   else if(d.type==='partner')label={approve:'acceptPartner',reject:'rejectPartner',block:'partnerBlock',unblock:'partnerUnblock'}[$('partnerOperation')?.value]||'saveChanges';
   else if(d.type==='delivery')label='recordResult';
   else if(d.type==='portfolio')label='addLedgerEntry';
+  else if(d.type==='portfolio_adjustment'&&$('ledgerOperation')?.value==='reverse'){label='ledgerReverse';danger=true;}
+  else if(d.type==='trial_revoke'){label='trialRiskClose';danger=true;}
   else if(d.type==='payment_qr')label='replaceMedia';
   else if(d.type==='channel'){label=d.kind==='add'?'addItem':$('channelOperation')?.value==='delete'?'deleteItem':'saveChanges';danger=label==='deleteItem';}
   else if(d.type==='marketing'){label=d.kind==='campaign_draft'?'createCampaign':d.kind==='course_ad_create'?'createItem':d.kind==='course_ad'?({delete:'deleteItem',replace_image:'replaceMedia',replace_video:'replaceMedia'}[$('adOperation')?.value]||'saveChanges'):'saveChanges';danger=label==='deleteItem';}
@@ -1193,20 +1437,19 @@ function updateManagementAction(){
   updateEditorSaveEnabled();
 }
 // All editors share one dirty-state rule; selector-only navigation (pricing
-// method/plan, notice/help-video language) is not a persisted change.
+// method/plan, notice language) is not a persisted change.
 function editorValue(){
   if($('lavaMode'))return JSON.stringify(lavaSettingsRequest());
   const d=managementDraft;
+  if(d?.type==='partner_settings')return JSON.stringify(partnerRatesInput());
+  if(d?.type==='fx')return JSON.stringify(fxDraft());
+  if(d?.type==='portfolio_adjustment')return JSON.stringify(ledgerAdjustment());
   if(d?.type==='campaign'&&d.kind==='discount_state'){
     return JSON.stringify({active:$('campaignActive')?.value===String(d.current?.is_active)?'unchanged':$('campaignActive')?.value});
   }
   if(d?.type==='price'){
     const row=d.prices?.find(r=>r.method===$('priceMethod')?.value&&r.plan===$('pricePlan')?.value);
     return JSON.stringify({amount:row?String(Number($('priceAmount')?.value))===String(Number(row.amount))?'unchanged':$('priceAmount')?.value:'unchanged'});
-  }
-  if(d?.type==='setting'&&d.kind==='help_video'){
-    const row=d.data.settings.help_videos.find(r=>r.key===$('helpVideoKey')?.value&&r.lang===$('helpVideoLanguage')?.value);
-    return JSON.stringify({value:$('settingValue')?.value===(row?.value||'')?'unchanged':$('settingValue')?.value});
   }
   if(d?.type==='notice'){
     return JSON.stringify({enabled:$('noticeEnabled')?.value===String(d.template.enabled)?'unchanged':$('noticeEnabled')?.value,
@@ -1236,18 +1479,53 @@ function updateEditorSaveEnabled(){
   const mediaPending=['campaign_draft','release_create'].includes(managementDraft?.kind)&&Boolean(managementDraft.assetUploading||managementDraft.campaignMediaFile&&!managementDraft.assetId);
   const priceQrPending=managementDraft?.type==='price'&&['alipay','wechat'].includes($('priceMethod')?.value)&&
     editorValue()!=='{"amount":"unchanged"}'&&!priceQrIsReady();
-  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing;
+  const placementInvalid=managementDraft?.kind==='ad_placements'&&!adPlacementRule(managementDraft);
+  if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=!placementInvalid||adPlacementScope().length>0;
+  const ratesInvalid=managementDraft?.type==='partner_settings'&&!partnerRatesInput(true);
+  const fxInvalid=managementDraft?.type==='fx'&&!fxDraft(true);
+  const ledgerInvalid=managementDraft?.type==='portfolio_adjustment'&&!ledgerAdjustment(true);
+  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid||fxInvalid||ledgerInvalid;
 }
-function showSavedAndDismiss(key='changesSaved'){
+function showSavedAndDismiss(key='changesSaved',dismiss=closeDrawer){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
   drawer(key,`<div class="saved-animation" role="status" aria-live="polite">${check}<strong>${esc(t(key))}</strong></div>`,'','save-success-drawer');
   const panel=$('overlay');
   $('drawerFoot').hidden=true;
   // Cancel if the user opens another screen before the timeout; never dismiss
   // an unrelated overlay on an old async completion.
-  savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
+  savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))void dismiss();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
+  if(d.type==='portfolio_adjustment'){
+    const operation=result.operation,command=operation?.payload;
+    if(result.execute_payload||operation?.target!=='manual-correction-'+d.ledgerId||
+        command?.expected_hash!==d.revisionHash||command.kind!==payload.kind||command.transaction_id!==d.ledgerId)return false;
+    return payload.replacement===null?command.replacement===null:!!command.replacement&&
+      Object.entries(payload.replacement).every(([key,value])=>value===command.replacement[key]);
+  }
+  if(d.type==='fx'){
+    const operation=result.operation,command=operation?.payload,target=payload.kind==='fx_auto'?'fx-auto':'fx-rate-'+payload.code;
+    return !result.execute_payload&&operation?.target===target&&command?.expected_hash===d.revisionHash&&
+      Object.entries(payload).every(([key,value])=>command[key]===value);
+  }
+  if(d.type==='partner_settings'){
+    const operation=result.operation,command=operation?.payload;
+    return !result.execute_payload&&operation?.target==='settings'&&command?.kind==='settings'&&
+      command.expected_hash===d.revisionHash&&samePartnerRates(result.current,d.original)&&
+      samePartnerRates(command.settings,payload.settings);
+  }
+  if(d.type==='trial_revoke'){
+    const operation=result.operation,command=operation?.payload;
+    return !result.execute_payload&&operation?.target==='trial-user-'+d.userId&&
+      command?.kind==='trial_revoke'&&command.user_id===d.userId&&command.reason===payload.reason&&
+      result.current?.user_id===d.userId&&result.current.trial_active===true;
+  }
+  if(d.type==='setting'&&d.kind==='help_contact'){
+    const op=result.operation,current=result.current,change=op?.payload?.change;
+    return !result.execute_payload&&op?.target==='help-contact'&&/^[0-9a-f]{64}$/.test(op.payload?.expected_hash||'')&&
+      current?.kind==='help_contact'&&typeof current.value==='string'&&current.value===d.data.settings.help_contact.value&&
+      change?.kind==='help_contact'&&change.value===payload.change.value.trim();
+  }
   let before=d.current;
   if(['payout','payout_completion'].includes(d.type))return result.operation.payload.expected_hash===d.payoutRevision;
   if(d.type==='price')before=d.prices.find(row=>row.method===payload.method&&row.plan===payload.plan);
@@ -1255,9 +1533,9 @@ function managementCurrentUnchanged(d,result,payload){
   if(d.type==='notice')before=d.template;
   if(d.type==='channel')before=d.kind==='mode'?{enabled:d.data.enabled}:d.current;
   if(d.type==='setting'){
-    const s=d.data.settings,c=payload.change;
+    const s=d.data.settings;
     before=d.kind==='payment_details'?{kind:d.kind,bank:d.bank,value:s.payment_details[d.bank]}:
-      d.kind==='help_video'?{kind:d.kind,...s.help_videos.find(row=>row.key===c.key&&row.lang===c.lang)}:{kind:d.kind,...s[d.kind]};
+      {kind:d.kind,...s[d.kind]};
     if(d.kind==='learning_loop')delete before.effective_mode;
   }
   if(!before)return true;
@@ -1269,6 +1547,27 @@ function profileFields(fields) {
 }
 function profilePayments(data,userId) {
   return `${data.items.map(row=>`<article class="feedback-item"><strong>#${row.payment_id} · ${esc(row.amount)} ${esc(row.currency)}</strong><p>${esc(displayPlan(row.plan_type))} · ${esc(t(row.status))} · ${esc(row.payment_method||'—')}</p><small>${esc(row.source)} · ${esc(date(row.reviewed_at||row.submitted_at))}</small></article>`).join('')||`<p class="source-note">${esc(t('empty'))}</p>`}${data.next_before_id?`<button class="btn" data-profile-payments="${userId}" data-before="${data.next_before_id}">${esc(t('next'))}</button>`:''}`;
+}
+const profileLifecycleLabels={
+  new:'profileLifecycleNew',current:'profileLifecycleCurrent',reactivated:'profileLifecycleReactivated',
+  at_risk:'profileLifecycleAtRisk',dormant:'profileLifecycleDormant',
+};
+const knownProfilePlatforms={android:'Android',macos:'macOS',windows:'Windows',telegram_miniapp:'Telegram Mini App'};
+function profileHeader(u,canOpenMessage) {
+  const stateKey=u.lifecycle_state;
+  const lifecycle=Object.hasOwn(profileLifecycleLabels,stateKey)?profileLifecycleLabels[stateKey]:'analyticsUnknown';
+  const known=(u.known_platforms??[]).filter(key=>Object.hasOwn(knownProfilePlatforms,key)).map(key=>knownProfilePlatforms[key]);
+  const streak=Number.isInteger(u.course_streak)?number(u.course_streak)+' '+t('relativeDay'):'—';
+  return `<div class="profile-heading profile-overview">
+    <div class="profile-overview-identity">
+      <h3>${esc(u.name||'—')}</h3><p>#${esc(u.user_id)}${u.username?' · '+esc(u.username):''}</p>
+      <div class="profile-overview-states"><span class="pill" data-profile-lifecycle title="${esc(t('analyticsLifecycleState'))}">${esc(t(lifecycle))}</span>
+      <span class="pill gray">${esc(t(u.access_state))}</span></div>
+    </div>
+    <div class="profile-overview-facts"><span data-profile-streak>${esc(t('profileStreak'))}: <strong>${esc(streak)}</strong></span>
+      <span data-profile-platforms>${esc(t('profileKnownPlatforms'))}: <strong>${esc(known.join(' · ')||t('analyticsUnknown'))}</strong></span></div>
+    ${canOpenMessage?`<button type="button" class="btn primary profile-message" data-message-user="${esc(u.user_id)}">${icon('send')}${esc(t('profileMessage'))}</button>`:''}
+  </div>`;
 }
 async function userProfile(userId) {
   closeDrawer();const current=drawerId;drawer('userProfile',statePanel('loading'));
@@ -1289,7 +1588,7 @@ async function userProfile(userId) {
       const preRegistration=row.before_registration?`<p class="source-note">⚠ ${esc(t('created'))}: ${esc(date(u.created_at))}</p>`:'';
       return `<article class="feedback-item"><strong>Telegram Mini App · ${esc(platform)}</strong>${profileFields([['lastActive',date(row.last_opened_at)]])}${preRegistration}</article>`;
     }).join('');
-    drawer('userProfile',`<div class="profile-heading"><h3>${esc(u.name||'—')}</h3><p>#${u.user_id} · ${esc(u.username||'—')}</p><span class="pill">${esc(t(u.access_state))}</span></div>`+
+    drawer('userProfile',profileHeader(u,userId!==state.actor.user_id)+
       profileFields([['language',u.language],['level',u.level],['created',date(u.created_at)],['lastActive',relativeLastActive(u.last_active_at)],['userSelectedPlan',displayPlan(u.selected_plan_type)],['userSelectedMethod',u.selected_payment_method||'—'],['accessUntil',date(u.access_expires_at)]])+
       section('course',courseRows||`<p class="source-note">${esc(t('empty'))}</p>`)+
       section('referrals',profileFields([['invitedTotal',r.invited_total],['invitedActive',r.invited_active],['discountQualified',r.discount_qualified]]))+
@@ -1306,7 +1605,6 @@ async function userProfile(userId) {
       </div>${userId===state.actor.user_id?'':`<button type="button" class="btn profile-block-action" data-user-management="${userId}" data-user-operation="${blocked?'unblock':'block'}">${icon('shield')}${esc(t(blocked?'unblockAccount':'blockAccount'))}</button>
       <details class="profile-more-actions"><summary>${esc(t('userMoreActions'))}</summary>
       <div class="profile-extra-buttons">
-        <button type="button" data-message-user="${userId}">${icon('send')}${esc(t('directMessage'))}</button>
         <button type="button" data-user-discount="${userId}">${icon('gift')}${esc(t('userDiscount'))}</button>
         <button type="button" class="profile-delete-action" data-user-management="${userId}" data-user-operation="delete">${icon('delete')}${esc(t('deleteAccount'))}</button>
       </div></details>`}`)+`<p class="source-note">${esc(t('updated'))}: ${esc(date(data.generated_at))}</p>`, 
@@ -1349,7 +1647,7 @@ async function executeAccess(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -1369,8 +1667,7 @@ async function executeAccess(){
   }finally{if(signing===control)signing=null;}
 }
 
-const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',help_video:'helpVideos',learning_loop:'learningLoopTitle'};
-const helpVideoLabels={course_hsk:'course',qa_mode:'questionAnswer',voice_translator:'voiceTranslator',subscription:'subscriptionHelp'};
+const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',learning_loop:'learningLoopTitle'};
 const userOperationLabels={block:'blockAccount',unblock:'unblockAccount',delete:'deleteAccount'};
 function userManagementEditor(userId,operation){
   if(!Number.isSafeInteger(userId)||userId<1||!Object.hasOwn(userOperationLabels,operation))return;
@@ -1382,9 +1679,9 @@ const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktop
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':type==='partner'?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':['portfolio','portfolio_adjustment'].includes(type)?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':type==='partner'?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':['portfolio','portfolio_adjustment'].includes(type)?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -1393,7 +1690,9 @@ async function messageList(before=null){
   try{
     const data=await api('messages/read',before?{before_id:before}:{});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const rows=data.items.map(row=>managementRow(t(messageKindLabels[row.kind])+' · '+row.audience_count+' · '+t(messageJobLabels[row.status]),`data-message-job="${esc(row.job_id)}"`,'mega')).join('');
+    const rows=data.items.map(row=>managementRow(
+      t(messageKindLabels[row.kind])+' · '+t('messageAudience')+': '+row.audience_count,
+      `data-message-job="${esc(row.job_id)}"`,'mega',t(messageJobLabels[row.status]||'unavailable'))).join('');
     drawer('messages',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-message-next="${esc(data.next_before_id)}">${esc(t('next'))}</button>`:''),btn('close','close')+btn('newMessage','messageEditor','primary'));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
 }
@@ -1407,7 +1706,13 @@ async function messageJob(id){
     const pending=job.counts.pending>0;
     const run=pending&&job.status==='ready'&&job.session_current&&job.can_run!==false?`<button class="btn primary" data-message-run="${esc(id)}">${esc(t('messageNextBatch'))}</button>`:pending&&job.can_control&&(!job.session_current||job.stale)?`<button class="btn primary" data-message-control="resume" data-job-id="${esc(id)}">${esc(t('messageResume'))}</button>`:'';
     const stop=job.can_stop?actionMenu('messageControlMenu',`<button role="menuitem" data-message-stop="${esc(id)}">${esc(t('messageStop'))}</button>`):'';
-    drawer('messages',`<p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(job,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}${stop}`,refresh+run);
+    // A terminal job can strand a claim without a recorded outcome.
+    // Present it as unknown in this detail view, not as fresh work or delivery.
+    const terminal=job.status==='complete'||job.status==='closed';
+    const detail=terminal&&job.counts.attempting>0
+      ?{...job,counts:{...job.counts,attempting:0,uncertain:(job.counts.uncertain||0)+job.counts.attempting}}
+      :job;
+    drawer('messages',`<p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(detail,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}${stop}`,refresh+run);
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
 }
 async function runMessage(id){
@@ -1439,7 +1744,7 @@ const messageFilterConfig={
   activity:['messageActivity',[['active_7d','messageActive7d'],['inactive_7d','messageInactive7d'],['new_7d','messageNew7d']]]
 };
 function messageEditor(userId=null){
-  closeDrawer();managementDraft={type:'message',userId,textLanguage:locale,texts:{uz:'',ru:'',tj:''}};
+  closeDrawer();managementDraft={type:'message',userId,textLanguage:defaultContentLanguage,texts:{uz:'',ru:'',tj:''}};
   const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}">${options.map(([value,text])=>`<option value="${value}">${esc(t(text))}</option>`).join('')}</select></div>`;
   let body=userId?profileFields([['account',userId]]):select('messageKind','operation',[['broadcast','broadcastMessage'],['test','testMessage']]);
   body+=`<p class="source-note">${esc(t(userId?'directMessageHint':'messageEditorHint'))}</p>`;
@@ -1448,14 +1753,14 @@ function messageEditor(userId=null){
   if(!userId)body+=`<details class="profile-section notice-languages" id="messageFilters"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('language'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-message-language="${lang}">${lang.toUpperCase()}</label>`).join('')}</fieldset>${Object.entries(messageFilterConfig).map(([key,[label,options]])=>select('messageFilter-'+key,label,[['','all'],...options])).join('')}</details>`;
   body+='<p id="messageValidation" class="alert" role="alert" hidden></p>';
   drawer(userId?'directMessage':'newMessage',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-  if(!userId)$('messageLanguage').value=locale;
+  if(!userId)$('messageLanguage').value=defaultContentLanguage;
 }
 function updateMessageLanguage(){
   const draft=managementDraft,next=$('messageLanguage')?.value;
   if(draft?.type!=='message'||!['uz','ru','tj'].includes(next))return;
   draft.texts[draft.textLanguage]=$('messageText').value;draft.textLanguage=next;$('messageText').value=draft.texts[next];
 }
-const deliveryStatusLabels={pending:'pending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
+const deliveryStatusLabels={pending:'messagePending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
 const deliveryResolutionLabels={observed:'deliveryObserved',no_retry:'deliveryNoRetry'};
 async function deliveryEditor(id=null,before=null){
   closeDrawer();const current=drawerId,at=epoch;drawer('deliveryQueue',statePanel('loading'));
@@ -1512,6 +1817,70 @@ async function stagePayoutProof(file){
     $('payoutProofPreview').replaceChildren(image,hint);
   }catch(error){if(current===drawerId&&at===epoch&&draft===managementDraft&&version===draft.uploadVersion){$('payoutProofPreview').textContent=t('payoutProofInvalid');$('payoutProofFile').value='';}}
 }
+const PARTNER_RATE_FIELDS={
+  commission_percent:{label:'partnerRatePercent',precision:2,max:100},
+  commission_fixed_usd:{label:'partnerRateFixed',precision:2,max:100000},
+  signup_bonus_usd:{label:'partnerRateBonus',precision:2,max:100000},
+  min_payout_usd:{label:'partnerRateMinimum',precision:2,max:100000,positive:true},
+  usd_tjs_rate:{label:'partnerRateTjs',precision:4,max:100000,positive:true},
+  usd_cny_rate:{label:'partnerRateCny',precision:4,max:100000,positive:true}
+};
+const PARTNER_RATE_KEYS=['commission_mode',...Object.keys(PARTNER_RATE_FIELDS)];
+function normalizedPartnerRate(raw,rule){
+  if(typeof raw!=='string')return null;
+  const match=/^([0-9]{1,6})(?:\.([0-9]{1,4}))?$/.exec(raw.trim().replace(',','.'));
+  if(!match||(match[2]?.length||0)>rule.precision)return null;
+  const whole=Number(match[1]),fraction=(match[2]||'').padEnd(rule.precision,'0');
+  const scale=10**rule.precision,units=whole*scale+Number(fraction);
+  if(units>rule.max*scale||rule.positive&&units===0)return null;
+  return whole+'.'+fraction;
+}
+function samePartnerRates(a,b){
+  return !!a&&!!b&&PARTNER_RATE_KEYS.every(key=>typeof a[key]==='string'&&a[key]===b[key]);
+}
+function partnerRatesInput(markInvalid=false){
+  const mode=$('partnerRate-commission_mode')?.value,values={commission_mode:mode};
+  let invalid=!['percent','fixed'].includes(mode),zero=false;
+  for(const [key,rule] of Object.entries(PARTNER_RATE_FIELDS)){
+    const input=$('partnerRate-'+key),raw=input?.value,normalized=normalizedPartnerRate(raw,rule);
+    if(normalized===null){
+      invalid=true;
+      if(rule.positive&&raw&&/^0+(?:[.,]0+)?$/.test(raw.trim()))zero=true;
+    }
+    if(markInvalid&&input)input.setAttribute('aria-invalid',String(normalized===null));
+    values[key]=normalized;
+  }
+  const hint=$('partnerRatesValidation');
+  if(markInvalid&&hint){hint.hidden=!invalid;if(invalid)hint.textContent=t(zero?'partnerRatesPositive':'partnerRatesInvalid');}
+  return invalid?null:values;
+}
+async function partnerRatesEditor(){
+  if(!state.actor)return;
+  closeDrawer();
+  const current=drawerId,at=epoch;
+  drawer('partnerRatesTitle',statePanel('loading'));
+  try{
+    const data=await api('partners/read',{kind:'settings'});
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    const settings=data.settings;
+    if(!settings||!['percent','fixed'].includes(settings.commission_mode)||!/^[0-9a-f]{64}$/.test(data.revision_hash||'')||
+      Object.entries(PARTNER_RATE_FIELDS).some(([key,rule])=>typeof settings[key]!=='string'||normalizedPartnerRate(settings[key],rule)!==settings[key])){
+      throw Error('invalid_partner_settings');
+    }
+    managementDraft={type:'partner_settings',original:structuredClone(settings),revisionHash:data.revision_hash};
+    const mode=`<div class="form-field"><label for="partnerRate-commission_mode">${esc(t('partnerRateMode'))}</label>
+      <select class="input" id="partnerRate-commission_mode">${['percent','fixed'].map(value=>`<option value="${value}" ${settings.commission_mode===value?'selected':''}>${esc(t(value==='percent'?'partnerRateModePercent':'partnerRateModeFixed'))}</option>`).join('')}</select></div>`;
+    const fields=Object.entries(PARTNER_RATE_FIELDS).map(([key,rule])=>`<div class="form-field"><label for="partnerRate-${key}">${esc(t(rule.label))}</label>
+      <input class="input" id="partnerRate-${key}" inputmode="decimal" autocomplete="off" maxlength="${7+rule.precision}" required value="${esc(settings[key])}"></div>`).join('');
+    drawer('partnerRatesTitle',`<form id="managementForm" class="partner-rates-form">${mode}<div class="partner-rates-grid">${fields}</div>
+      <p class="source-note">${esc(t('partnerRatesHint'))}</p><p id="partnerRatesValidation" class="source-note error-text" role="status" hidden></p></form>`,
+      btn('saveChanges','managementPrepare','primary'),'partner-rates-drawer');
+    drawerBack=()=>partnerEditor();
+  }catch(error){
+    if(current===drawerId&&at===epoch&&state.actor)drawer('partnerRatesTitle',statePanel(errorKey(error)),
+      btn('retry','partnerRates','primary'),'partner-rates-drawer');
+  }
+}
 const partnerStatusLabels={pending:'pending',active:'accountActive',blocked:'BLOCKED',rejected:'rejected'};
 const partnerOperationLabels={approve:'approve',reject:'reject',block:'partnerBlock',unblock:'partnerUnblock'};
 async function partnerEditor(id=null,before=null){
@@ -1521,7 +1890,9 @@ async function partnerEditor(id=null,before=null){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     if(!id){
       const rows=data.items.map(row=>managementRow(`#${row.id} · ${row.contact_username} · ${t(partnerStatusLabels[row.status])}`,`data-partner-id="${Number(row.id)}"`,'users')).join('');
-      drawer('partners',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-partner-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close'));return;
+      drawer('partners',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-partner-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close'));
+      $('drawerTitle').insertAdjacentHTML('afterend',btn('partnerRates','partnerRates','small partner-rates-open'));
+      return;
     }
     const row=data.partner,operations={pending:['approve','reject'],active:['block'],blocked:['unblock'],rejected:[]}[row.status]||[];
     managementDraft={type:'partner',partnerId:id,current:row};
@@ -1551,7 +1922,7 @@ async function noticeEditor(key=null){
       drawer('notices',`<div class="management-list">${rows}</div>`,btn('close','close'));return;
     }
     const template=data.template;
-    managementDraft={type:'notice',noticeKey:key,template,texts:{...template.custom_texts},textLanguage:locale};
+    managementDraft={type:'notice',noticeKey:key,template,texts:{...template.custom_texts},textLanguage:defaultContentLanguage};
     const smart=key==='smart_study',overview=smart&&data.smart;
     const onOff=value=>`<span class="pill ${value?'green':'gray'}">${esc(value==null?'—':t(value?'hsk30On':'hsk30Off'))}</span>`;
     let smartStatus='',smartFacts='';
@@ -1571,9 +1942,9 @@ async function noticeEditor(key=null){
         +`<div class="smart-results">${metric('smartStudyDays',overview.counts.study_day_after_attempt)}${metric('smartContactReturns',overview.counts.contact_study_24h)}${metric('smartStudyUnits',overview.counts.study_unit_24h)}</div>`
         +smartSituations(overview.situations);
     }
-    const body=smartStatus+boolSelect('noticeEnabled',smart?'smartPermission':'status',template.enabled)+(smart?`<p class="source-note">${esc(t('smartPermissionHint'))}</p>`:'')+smartFacts+`<p class="source-note">${esc(t(smart?'smartLibraryHint':'noticeDefaultHint'))}</p><p class="source-note">${esc(t('noticePlaceholders'))}: ${template.placeholders.map(esc).join(' ')}</p><div class="form-field"><label for="noticeLanguage">${esc(t('language'))}</label><select class="input" id="noticeLanguage">${['uz','ru','tj'].map(lang=>`<option value="${lang}" ${lang===locale?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div><div class="form-field"><label for="noticeText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="noticeText" maxlength="${template.text_max}">${esc(template.custom_texts[locale])}</textarea></div><p id="noticeValidation" class="alert" role="alert" hidden></p>`;
+    const body=smartStatus+boolSelect('noticeEnabled',smart?'smartPermission':'status',template.enabled)+(smart?`<p class="source-note">${esc(t('smartPermissionHint'))}</p>`:'')+smartFacts+`<p class="source-note">${esc(t(smart?'smartLibraryHint':'noticeDefaultHint'))}</p><p class="source-note">${esc(t('noticePlaceholders'))}: ${template.placeholders.map(esc).join(' ')}</p><div class="form-field"><label for="noticeLanguage">${esc(t('language'))}</label><select class="input" id="noticeLanguage">${['uz','ru','tj'].map(lang=>`<option value="${lang}" ${lang===defaultContentLanguage?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div><div class="form-field"><label for="noticeText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="noticeText" maxlength="${template.text_max}">${esc(template.custom_texts[defaultContentLanguage])}</textarea></div><p id="noticeValidation" class="alert" role="alert" hidden></p>`;
     drawer(noticeLabels[key],`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-    $('noticeText').placeholder=smart?'':template.defaults[locale];
+    $('noticeText').placeholder=smart?'':template.defaults[defaultContentLanguage];
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('notices',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','noticeList'));}
 }
 function updateNoticeLanguage(){
@@ -1582,18 +1953,90 @@ function updateNoticeLanguage(){
   draft.texts[draft.textLanguage]=$('noticeText').value;draft.textLanguage=next;
   $('noticeText').value=draft.texts[next];$('noticeText').placeholder=draft.noticeKey==='smart_study'?'':draft.template.defaults[next];updateEditorSaveEnabled();
 }
+
+const ledgerTypeLabels={profit:'ledgerProfit',expense:'ledgerExpense'};
+function ledgerStatus(row){
+  if(row.source==='subscription_profit')return 'ledgerProviderReadOnly';
+  if(row.corrected)return 'ledgerOriginalKept';
+  if(row.reversal)return 'ledgerReversalEntry';
+  return row.can_correct?'':'ledgerReadOnly';
+}
+function ledgerRowButton(row){
+  const status=ledgerStatus(row);
+  return `<button type="button" class="feedback-item ledger-entry" data-ledger-entry="${Number(row.id)}"><span class="ledger-entry-line"><strong>${esc(t(ledgerTypeLabels[row.transaction_type]))} · ${esc(row.amount??'—')} ${esc(row.currency||'')}</strong>${status?`<span class="pill gray">${esc(t(status))}</span>`:''}</span>
+    <span class="ledger-entry-note">${esc(row.note)}${row.note_truncated?'…':''}</span>
+    <small>${esc(date(row.created_at))}</small></button>`;
+}
+function ledgerAmountMinor(raw){
+  if(!/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/.test(raw||''))return null;
+  const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  return minor>=1&&minor<=100000000?minor:null;
+}
+function ledgerEditValues(){
+  const amount=ledgerAmountMinor($('portfolioAmount')?.value.trim()),currency=$('portfolioCurrency')?.value,
+    type=$('portfolioType')?.value,note=$('portfolioNote')?.value.trim();
+  if(amount===null||!['USD','TJS','CNY'].includes(currency)||!Object.hasOwn(ledgerTypeLabels,type)||!note||note.length<2||note.length>300)return null;
+  return {transaction_type:type,amount_minor:amount,currency,note};
+}
+function ledgerEditFields(row=null){
+  const currencies=['USD','TJS','CNY'],initial=String(row?.currency||'USD').toUpperCase();
+  const amount=String(row?.amount??'');
+  const canonical=ledgerAmountMinor(amount)!==null?amount:'';
+  const note=row?.note_truncated?'':row?.note||'';
+  return `<div class="form-field"><label for="portfolioType">${esc(t('ledgerType'))}</label><select class="input" id="portfolioType">${Object.entries(ledgerTypeLabels).map(([key,label])=>
+    `<option value="${key}" ${(row?.transaction_type||'profit')===key?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div>
+    <div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">
+      ${!currencies.includes(initial)?'<option value="" selected>—</option>':''}${currencies.map(code=>`<option ${initial===code?'selected':''}>${code}</option>`).join('')}</select></div>
+    <div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" value="${esc(canonical)}" required></div>
+    <div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required>${esc(note)}</textarea></div>`;
+}
+function ledgerAdjustment(sync=false){
+  const d=managementDraft,kind=$('ledgerOperation')?.value;
+  if(d?.type!=='portfolio_adjustment'||!['correct','reverse'].includes(kind))return null;
+  const reverse=kind==='reverse',fields=$('ledgerReplacement');
+  if(sync&&fields){fields.disabled=reverse;fields.hidden=reverse;$('ledgerReverseHint').hidden=!reverse;}
+  const replacement=reverse?null:ledgerEditValues();
+  if(!reverse&&!replacement)return null;
+  return {transaction_id:d.ledgerId,kind,replacement};
+}
+async function ledgerEntry(id){
+  if(!state.actor||!Number.isSafeInteger(id)||id<=0)return;
+  closeDrawer();const current=drawerId,at=epoch;
+  drawer('ledgerEntryTitle',statePanel('loading'));
+  try{
+    const data=await api('portfolio/read',{transaction_id:id});
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    const row=data.transaction;
+    if(row?.id!==id||typeof row.can_correct!=='boolean'||!/^[0-9a-f]{64}$/.test(row.revision_hash||''))throw Error('invalid_ledger_detail');
+    const summary=profileFields([['ledgerType',t(ledgerTypeLabels[row.transaction_type])],
+      ['amount',`${row.amount??'—'} ${row.currency||''}`],['ledgerUSD',`${row.amount_usd??'—'} USD`],
+      ['ledgerEffectiveDate',date(row.created_at)],['ledgerNote',(row.note||'—')+(row.note_truncated?'…':'')]]);
+    if(!row.can_correct){
+      drawer('ledgerEntryTitle',summary+`<p class="source-note" id="ledgerEntryState">${esc(t(ledgerStatus(row)||'ledgerReadOnly'))}</p>`);return;
+    }
+    managementDraft={type:'portfolio_adjustment',ledgerId:id,revisionHash:row.revision_hash,effectiveAt:row.created_at};
+    drawer('ledgerEntryTitle',summary+`<form id="managementForm" class="ledger-edit">
+      <div class="form-field"><label for="ledgerOperation">${esc(t('operation'))}</label><select class="input" id="ledgerOperation">
+        <option value="correct">${esc(t('ledgerCorrect'))}</option><option value="reverse">${esc(t('ledgerReverse'))}</option>
+      </select></div>
+      <fieldset id="ledgerReplacement">${ledgerEditFields(row)}<p class="source-note">${esc(t('ledgerKeepDateHint'))}</p></fieldset>
+      <p class="source-note" id="ledgerReverseHint" hidden>${esc(t('ledgerReverseHint'))}</p></form>`,btn('saveChanges','managementPrepare','primary'),'ledger-drawer');
+  }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('ledgerEntryTitle',statePanel(errorKey(error)),
+    `<button class="btn primary" data-ledger-entry="${id}">${esc(t('retry'))}</button>`);}
+}
+
 async function portfolioHistory(before=null){
   closeDrawer();const current=drawerId,at=epoch;drawer('ledger',statePanel('loading'));
   try{
-    const data=await api('portfolio/read',before?{before_id:before}:{});
+    const data=await api('portfolio/read',{include_read_only:true,...(before?{before_id:before}:{})});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const rows=data.items.map(row=>`<article class="feedback-item"><strong>#${Number(row.id)} · ${esc(t({profit:'ledgerProfit',expense:'ledgerExpense'}[row.transaction_type]))} · ${esc(row.amount??'—')} ${esc(row.currency)}</strong><p>${esc(row.note)}${row.note_truncated?'…':''}</p><small>${esc(t('ledgerUSD'))}: ${esc(row.amount_usd??'—')} USD · ${esc(date(row.created_at))}</small></article>`).join('');
+    const rows=data.items.map(ledgerRowButton).join('');
     drawer('ledger',`<p class="source-note">${esc(t('ledgerRateHint'))}</p>`+(rows||statePanel('empty'))+(data.next_before_id?`<button class="btn" data-portfolio-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close')+btn('newLedgerEntry','portfolioEditor','primary'));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('ledger',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','portfolioHistory'));}
 }
 function portfolioEditor(){
   closeDrawer();managementDraft={type:'portfolio'};
-  const body=`<p class="source-note">${esc(t('ledgerHint'))}</p><div class="form-field"><label for="portfolioType">${esc(t('ledgerType'))}</label><select class="input" id="portfolioType"><option value="profit">${esc(t('ledgerProfit'))}</option><option value="expense">${esc(t('ledgerExpense'))}</option></select></div><div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">${['USD','TJS','CNY'].map(code=>`<option>${code}</option>`).join('')}</select></div><div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" required></div><div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required></textarea></div>`;
+  const body=`<p class="source-note">${esc(t('ledgerHint'))}</p>${ledgerEditFields()}`;
   drawer('newLedgerEntry',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
 }
 async function channelEditor(kind,before=null){
@@ -1633,7 +2076,7 @@ function marketingFields(value){
     if(value.track)fields.push(['campaignTrack',value.track==='hsk20'?'HSK 2.0':'HSK 3.0']);
     if(value.duration_hours)fields.push(['campaignDurationHours',value.duration_hours]);
     if(value.include_active_subscribers!==undefined)fields.push(['includeActiveSubscribers',t(value.include_active_subscribers?'hsk30On':'hsk30Off')]);
-    if(value.texts)return profileFields(fields)+['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages" ${language===locale?'open':''}><summary>${language.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[language])}</p></details>`).join('');
+    if(value.texts)return profileFields(fields)+['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages" ${language===defaultContentLanguage?'open':''}><summary>${language.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[language])}</p></details>`).join('');
     return profileFields(fields);
   }
   if(value.kind==='sales_experiment')return profileFields([['salesMode',t(salesModes[value.mode])],['salesPercent',value.treatment_percent+'%']]);
@@ -1652,6 +2095,23 @@ function marketingFields(value){
   return profileFields(fields);
 }
 function boolSelect(id,label,value){return `<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}"><option value="true" ${value?'selected':''}>${esc(t('hsk30On'))}</option><option value="false" ${!value?'selected':''}>${esc(t('hsk30Off'))}</option></select></div>`;}
+function courseAdTargetsText(targets){
+  if(targets===null||targets===undefined)return t('courseAdPlatformsInherit');
+  if(!Array.isArray(targets)||!targets.length)return t('courseAdPlatformsNone');
+  const labels={miniapp:t('adPlacementMiniApp'),pwa:t('adPlacementPwa'),android:'Android'};
+  return targets.map(key=>labels[key]||key).join(', ');
+}
+function courseAdTargetsPicker(modeId,checkAttr,targets){
+  const custom=Array.isArray(targets);
+  const selected=new Set(custom?targets:[]);
+  const boxes=[['miniapp',t('adPlacementMiniApp')],['pwa',t('adPlacementPwa')],['android','Android']]
+    .map(([key,label])=>`<label class="management-check"><input type="checkbox" ${checkAttr}="${key}" ${selected.has(key)?'checked':''}>${esc(label)}</label>`).join('');
+  return `<div class="form-field"><label for="${modeId}">${esc(t('courseAdPlatforms'))}</label><select id="${modeId}" class="input"><option value="inherit" ${!custom?'selected':''}>${esc(t('courseAdPlatformsInherit'))}</option><option value="custom" ${custom?'selected':''}>${esc(t('courseAdPlatformsCustom'))}</option></select></div><fieldset class="form-field" id="${modeId}Checks" ${custom?'':'hidden'}><legend>${esc(t('platform'))}</legend>${boxes}<p class="form-hint">${esc(t('courseAdPlatformsHint'))}</p></fieldset>`;
+}
+function readCourseAdTargets(modeId,checkAttr){
+  if($(modeId)?.value!=='custom')return null;
+  return [...document.querySelectorAll(`[${checkAttr}]:checked`)].map(input=>input.getAttribute(checkAttr));
+}
 function courseAdCreateEditor(){
   closeDrawer();managementDraft={type:'marketing',kind:'course_ad_create',mediaFile:null};
   const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select id="${id}" class="input">${options.map(([value,label])=>`<option value="${value}">${esc(['UZ','RU','TJ'].includes(label)?label:t(label))}</option>`).join('')}</select></div>`;
@@ -1659,18 +2119,19 @@ function courseAdCreateEditor(){
   const body=select('newAdLanguage','language',[['uz','UZ'],['ru','RU'],['tj','TJ'],['all','allLanguages']])+`<p class="form-hint">${esc(t('courseAdCopiesHint'))}</p>${copies}`
     +select('newAdType','courseAdKind',Object.entries(courseAdTypeLabels))
     +`<fieldset class="form-field"><legend>${esc(t('promoPlacements'))}</legend>${[['screen_center','courseAdScreenCenter'],['lesson_end','courseAdLessonEnd']].map(([value,label])=>`<label class="management-check"><input type="checkbox" data-course-ad-placement="${value}" ${value==='screen_center'?'checked':''}>${esc(t(label))}</label>`).join('')}</fieldset>`
+    +courseAdTargetsPicker('newAdTargetMode','data-course-ad-new-target',null)
     +`<div class="form-field"><label for="newAdDuration">${esc(t('durationSeconds'))}</label><input id="newAdDuration" type="number" class="input" min="5" max="120" step="1" value="7" required></div><div class="form-field"><label for="newAdLink">${esc(t('courseAdLink'))}</label><input id="newAdLink" type="text" class="input" maxlength="512" placeholder="https://…"></div>`
     +boolSelect('newAdActive','status',false)+select('newAdMediaType','courseAdMedia',[['photo','courseAdPhoto'],['video','courseAdVideo']])
     +`<div class="form-field"><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="courseAdCreateValidation" role="alert" hidden>${esc(t('courseAdCreateValidation'))}</p>`;
   drawer('newCourseAd',`<form id="managementForm">${body}</form>`,btn('createItem','managementPrepare','primary'));
-  $('newAdLanguage').value=locale;updateCourseAdCreateLanguage();
+  $('newAdLanguage').value=defaultContentLanguage;updateCourseAdCreateLanguage();
 }
 function updateCourseAdCreateLanguage(){
   if(managementDraft?.kind!=='course_ad_create')return;
   const selected=$('newAdLanguage').value;
   for(const lang of ['uz','ru','tj']){
     const active=selected==='all'||selected===lang,section=$('newAdCopy-'+lang);
-    section.hidden=!active;section.open=selected!=='all'||lang===locale;
+    section.hidden=!active;section.open=selected!=='all'||lang===defaultContentLanguage;
     for(const input of section.querySelectorAll('input'))input.disabled=!active;
   }
 }
@@ -1768,7 +2229,7 @@ function campaignFields(row){
   if(row.quota_total)fields.push(['discountQuota',row.quota_total]);
   if(row.repeat_interval_days)fields.push(['discountRepeatDays',row.repeat_interval_days]);
   if(row.sent_count!==undefined)fields.push(['messageAttempted',row.sent_count],['messageUncertain',row.failed_count]);
-  const copies=row.texts?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(row.texts[lang])}</p>${campaignButtonPreview(row,lang)}</details>`).join(''):row.copies?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><strong>${esc(row.copies[lang].title)}</strong><p class="notice-preview">${esc(row.copies[lang].reason)}</p></details>`).join(''):'';
+  const copies=row.texts?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(row.texts[lang])}</p>${campaignButtonPreview(row,lang)}</details>`).join(''):row.copies?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><strong>${esc(row.copies[lang].title)}</strong><p class="notice-preview">${esc(row.copies[lang].reason)}</p></details>`).join(''):'';
   return profileFields(fields)+copies;
 }
 async function campaignList(kind,before=null){
@@ -1819,13 +2280,13 @@ function campaignCreate(kind,userId=null,options=null){
   let body='';
   if(kind==='release'){
     body=`<p class="source-note">${esc(t('releaseCampaignHint'))}</p>`+input('releaseTitle','campaignTitle',120,'required');
-    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><div class="form-field"><label for="releaseText-${lang}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="releaseText-${lang}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
+    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><div class="form-field"><label for="releaseText-${lang}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="releaseText-${lang}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
     body+=campaignMediaFields()+campaignScheduleFields();
     body+=campaignSelect('releaseFeature','releaseFeature',Object.entries(campaignFeatureLabels));
     body+=`<details class="profile-section"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('targetLanguages'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-release-language="${lang}" checked>${lang.toUpperCase()}</label>`).join('')}</fieldset><div class="management-form-pair">${Object.entries(messageFilterConfig).map(([key,[label,options]])=>campaignSelect('releaseFilter-'+key,label,[['','all'],...options])).join('')}</div></details>`;
   }else{
     body=`<p class="source-note">${esc(t('discountNoNotificationHint'))}</p>`;
-    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary>${input('discountTitle-'+lang,'campaignTitle',120,'required')}<div class="form-field"><label for="discountReason-${lang}">${esc(t('discountReason'))}</label><textarea class="input setting-value" id="discountReason-${lang}" maxlength="500" rows="3"></textarea></div></details>`).join('');
+    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary>${input('discountTitle-'+lang,'campaignTitle',120,'required')}<div class="form-field"><label for="discountReason-${lang}">${esc(t('discountReason'))}</label><textarea class="input setting-value" id="discountReason-${lang}" maxlength="500" rows="3"></textarea></div></details>`).join('');
     body+=`<div class="management-form-pair">${input('discountPercent','discountPercent',2,'type="number" min="1" max="90" step="1" value="20" required')}${input('discountHours','campaignDurationHours',3,'type="number" min="1" max="720" step="1" value="24" required')}</div>`;
     body+=input('discountTarget','discountTarget',12,'type="number" min="1" step="1"');
     body+=`<div class="management-form-pair" id="discountSegment">${campaignSelect('discountStatus','status',[['','all'],...messageFilterConfig.status[1]])}${campaignSelect('discountLanguage','language',[['','all'],['uz','UZ'],['ru','RU'],['tj','TJ']])}${campaignSelect('discountLevel','level',[['','all'],...messageFilterConfig.level[1]])}</div>`;
@@ -1863,7 +2324,7 @@ async function marketingEditor(kind,before=null){
   if(kind==='course_ad_create'){courseAdCreateEditor();return;}
   if(kind==='campaign_draft'){
     closeDrawer();managementDraft={type:'marketing',kind};
-    const copy=['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages campaign-locale-copy" ${language===locale?'open':''}><summary>${language.toUpperCase()}</summary><div class="form-field"><label for="campaignText-${language}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="campaignText-${language}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
+    const copy=['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages campaign-locale-copy" ${language===defaultContentLanguage?'open':''}><summary>${language.toUpperCase()}</summary><div class="form-field"><label for="campaignText-${language}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="campaignText-${language}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
     const languages=['uz','ru','tj'].map(language=>`<label class="management-check"><input type="checkbox" data-campaign-language="${language}">${language.toUpperCase()}</label>`).join('');
     const body=`<p class="source-note campaign-paused-note">${esc(t('campaignPausedHint'))}</p><div class="form-field"><label for="campaignTitle">${esc(t('campaignTitle'))}</label><input class="input" id="campaignTitle" maxlength="120" required></div>${copy}<fieldset class="form-field"><legend>${esc(t('targetLanguages'))}</legend><div class="v6-toggles">${languages}</div></fieldset><div class="management-form-pair"><div class="form-field"><label for="campaignTrack">${esc(t('campaignTrack'))}</label><select class="input" id="campaignTrack"><option value="">${esc(t('all'))}</option><option value="hsk20">HSK 2.0</option><option value="hsk30">HSK 3.0</option></select></div><div class="form-field"><label for="campaignDuration">${esc(t('campaignDurationHours'))}</label><input class="input" id="campaignDuration" type="number" min="1" max="720" step="1" value="24" required></div></div><label class="management-check"><input type="checkbox" id="campaignSubscribers">${esc(t('includeActiveSubscribers'))}</label>${campaignButtonFields()}${campaignMediaFields()}<p class="alert" id="campaignValidation" hidden>${esc(t('campaignValidation'))}</p>`;
     drawer('createCampaign',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
@@ -1897,7 +2358,7 @@ function editCourseAd(id){
   const ad=managementDraft?.data?.course_ads?.items?.find(row=>row.id===id);
   if(!ad||managementDraft.kind!=='course_ad')return;
   managementDraft={...managementDraft,ad};
-  const form=`<form id="managementForm">${profileFields([['courseAdId',ad.id],['courseAdTitle',ad.title],['language',ad.language],['courseAdMedia',t(ad.media_type==='photo'?'courseAdPhoto':'courseAdVideo')]])}<div class="form-field"><label for="adOperation">${esc(t('operation'))}</label><select id="adOperation" class="input"><option value="set_active">${esc(t('changeStatus'))}</option><option value="replace_image">${esc(t('courseAdReplaceImage'))}</option><option value="replace_video">${esc(t('courseAdReplaceVideo'))}</option><option value="delete">${esc(t('deleteItem'))}</option></select></div><div id="adActiveField">${boolSelect('adActive','status',ad.is_active)}</div><div class="form-field" id="adMediaField" hidden><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp" disabled><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="adDeleteHint" hidden>${esc(t('deleteAdHint'))}</p></form>`;
+  const form=`<form id="managementForm">${profileFields([['courseAdId',ad.id],['courseAdTitle',ad.title],['language',ad.language],['courseAdMedia',t(ad.media_type==='photo'?'courseAdPhoto':'courseAdVideo')],['courseAdPlatforms',courseAdTargetsText(ad.target_clients)]])}<div class="form-field"><label for="adOperation">${esc(t('operation'))}</label><select id="adOperation" class="input"><option value="set_active">${esc(t('changeStatus'))}</option><option value="set_target_clients">${esc(t('courseAdChangePlatforms'))}</option><option value="replace_image">${esc(t('courseAdReplaceImage'))}</option><option value="replace_video">${esc(t('courseAdReplaceVideo'))}</option><option value="delete">${esc(t('deleteItem'))}</option></select></div><div id="adActiveField">${boolSelect('adActive','status',ad.is_active)}</div><div id="adTargetClientsField" hidden>${courseAdTargetsPicker('adTargetMode','data-course-ad-target',ad.target_clients)}</div><div class="form-field" id="adMediaField" hidden><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp" disabled><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="adDeleteHint" hidden>${esc(t('deleteAdHint'))}</p></form>`;
   drawer('courseAds',form,btn('saveChanges','managementPrepare','primary'));
 }
 function managementFields(value,type){
@@ -1912,7 +2373,7 @@ function managementFields(value,type){
     if(value.operation)fields.push(['operation',t(value.operation==='resume'?'messageResume':'messageStop')]);
     if(value.expires_at)fields.push(['messageExpiry',date(value.expires_at)]);
     for(const [key,label] of Object.entries(messageCountLabels))if(value.counts)fields.push([label,value.counts[key]||0]);
-    return profileFields(fields)+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[lang])}</p></details>`).join('');
+    return profileFields(fields)+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[lang])}</p></details>`).join('');
   }
   if(type==='delivery'){
     const fields=[['paymentId',value.payment_id],['reviewDecision',t(value.decision==='approve'?'approved':'rejected')],['deliveryStatus',t(deliveryStatusLabels[value.delivery_status])]];
@@ -1944,10 +2405,10 @@ function managementFields(value,type){
     if(value.audience_size)fields.push(['partnerAudience',value.audience_size]);
     if(value.signup_bonus_usd!==undefined)fields.push(['partnerBonus',value.signup_bonus_usd+' USD']);
     if(value.notice_count!==undefined)fields.push(['messageAudience',value.notice_count]);
-    const notice=value.notice_texts?`<p class="source-note">${esc(t('messageAttemptHint'))}</p>`+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${telegramPreview(value.notice_texts[lang])}</p></details>`).join(''):'';
+    const notice=value.notice_texts?`<p class="source-note">${esc(t('messageAttemptHint'))}</p>`+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${telegramPreview(value.notice_texts[lang])}</p></details>`).join(''):'';
     return notice+profileFields(fields);
   }
-  if(type==='notice')return profileFields([['status',t(value.enabled?'hsk30On':'hsk30Off')]])+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.library_languages?.includes(lang)?t('smartLibraryPreview'):value.effective_texts[lang])}</p></details>`).join('');
+  if(type==='notice')return profileFields([['status',t(value.enabled?'hsk30On':'hsk30Off')]])+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.library_languages?.includes(lang)?t('smartLibraryPreview'):value.effective_texts[lang])}</p></details>`).join('');
   if(type==='portfolio')return profileFields([['ledgerType',t(value.transaction_type==='profit'?'ledgerProfit':'ledgerExpense')],['amount',(value.amount_minor/100).toFixed(2)+' '+value.currency],['ledgerUSD',(value.expected_usd||value.amount_usd)+' USD'],['ledgerNote',value.note]]);
   if(type==='channel'){
     if(Object.hasOwn(value,'enabled'))return profileFields([['channelMode',t(value.enabled?'hsk30On':'hsk30Off')]]);
@@ -1981,26 +2442,31 @@ function managementFields(value,type){
   if(value.kind==='learning_loop')return profileFields([['learningLoopMode',t('learningLoopMode'+value.mode)],['learningLoopVeto',t(value.veto?'hsk30On':'hsk30Off')]]);
   if(value.kind==='android_update')return profileFields([['androidUpdatePolicy',t('androidVersion'+value.allowed_versions)]]);
   if(value.kind==='help_contact')return profileFields([['helpContact',value.value||t('notSet')]]);
-  if(value.kind==='help_video')return profileFields([['videoTopic',t(helpVideoLabels[value.key])],['language',value.lang.toUpperCase()],['videoLink',value.value||t('notSet')]]);
   throw Error('invalid_settings');
 }
 function qrRereadButton(method,plan,scope='subscription',campaignId=null,amount=null){
   return `<button type="button" class="btn" data-payment-qr-target="${esc(method+'-'+plan)}" data-qr-scope="${esc(scope)}" ${campaignId?`data-qr-campaign="${Number(campaignId)}"`:''} ${amount?`data-qr-amount="${Number(amount)}"`:''}>${esc(t('readCurrent'))}</button>`;
 }
 function managementReread(draft){
+  if(draft.type==='trial_revoke')return btn('readCurrent','trialRiskRefresh');
   if(draft.type==='message')return btn('readCurrent','messageList');
   if(draft.type==='message_control')return `<button class="btn" data-message-job="${esc(draft.jobId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='delivery')return `<button class="btn" data-delivery-id="${esc(draft.deliveryId)}">${esc(t('readCurrent'))}</button>`;
   if(['payout','payout_completion'].includes(draft.type))return `<button class="btn" data-payout-id="${draft.payoutId}">${esc(t('readCurrent'))}</button>`;
+  if(draft.type==='partner_settings')return btn('readCurrent','partnerRates');
+  if(draft.type==='fx')return btn('readCurrent','subscriptionFx');
   if(draft.type==='partner')return `<button class="btn" data-partner-id="${draft.partnerId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='notice')return `<button class="btn" data-notice-key="${esc(draft.noticeKey)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='portfolio')return btn('readCurrent','portfolioHistory');
+  if(draft.type==='portfolio_adjustment')return `<button class="btn" data-ledger-entry="${Number(draft.ledgerId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='campaign')return `<button class="btn" data-campaign-list="${esc(draft.campaignKind||({ad_send:'ad',release_create:'release',discount_create:'discount',discount_state:'discount'}[draft.kind]))}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='channel')return `<button class="btn" data-channels-kind="${draft.kind==='mode'?'mode':'list'}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='user')return `<button class="btn" data-user-detail="${draft.userId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='marketing'&&draft.kind==='campaign_draft')return `<button class="btn" data-campaign-list="ad">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='marketing')return `<button class="btn" data-marketing-kind="${esc(draft.kind==='course_ad_create'?'course_ad':draft.kind)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='payment_qr')return qrRereadButton(draft.method,draft.plan,draft.scope,draft.campaignId,draft.targetAmount);
+  if(draft.kind==='ad_placements'&&Object.hasOwn(adPlacementLabels,draft.adPlacement))
+    return `<button class="btn" data-ad-placement="${draft.adPlacement}">${esc(t('readCurrent'))}</button>`;
   return draft.type==='price'?btn('readCurrent','priceSettings'):`<button class="btn" data-setting-kind="${draft.kind}" ${draft.bank?`data-bank="${draft.bank}"`:''}>${esc(t('readCurrent'))}</button>`;
 }
 
@@ -2076,7 +2542,7 @@ async function uploadPriceQrInline(scope){
     if(operation?.action!=='subscription.qr_media'||!operation.payload)throw Error('invalid_operation');
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
@@ -2117,6 +2583,72 @@ function updatePriceFields(){
   if(['alipay','wechat'].includes(row.method))void refreshPriceQrStatus();
   updateEditorSaveEnabled();
 }
+
+const FX_CODES=['tjs','uzs','rub','cny'];
+const fxSourceLabels={manual:'fxManualSource',auto:'fxAutoSource',fallback:'fxFallbackSource',unavailable:'fxUnknownSource'};
+function normalizedFxRate(raw){
+  if(typeof raw!=='string')return null;
+  const text=raw.trim().replace(',','.').replace(/^\./,'0.');
+  const match=/^([0-9]{1,10})(?:\.([0-9]{1,4}))?$/.exec(text);
+  if(!match)return null;
+  const whole=Number(match[1]),fraction=(match[2]||'').padEnd(4,'0'),units=whole*10000+Number(fraction);
+  return units>0&&units<=10000000000000?whole+'.'+fraction:null;
+}
+function fxDraft(sync=false){
+  const d=managementDraft,toggle=$('fxAuto'),input=$('fxRate'),selector=$('fxCode');
+  if(d?.type!=='fx'||!toggle||!input||!selector||!FX_CODES.includes(selector.value))return null;
+  const code=selector.value,rate=normalizedFxRate(input.value);
+  const modeChanged=toggle.checked!==d.current.auto_enabled;
+  const rateChanged=rate!==d.current.saved_rates[code];
+  if(sync){
+    const busy=managementPreparing||!!signing;
+    input.disabled=modeChanged||busy;selector.disabled=modeChanged||busy;
+    toggle.disabled=rateChanged||busy;
+    input.setAttribute('aria-invalid',String(!modeChanged&&rate===null));
+    $('fxRateValidation').hidden=modeChanged||rate!==null;
+  }
+  if(modeChanged&&!rateChanged)return {kind:'fx_auto',enabled:toggle.checked};
+  if(!modeChanged&&rateChanged&&rate)return {kind:'fx_rate',code,rate};
+  return null;
+}
+function updateFxCurrency(){
+  const d=managementDraft,code=$('fxCode')?.value;
+  if(d?.type!=='fx'||!FX_CODES.includes(code))return;
+  const active=d.current.observed[code];
+  $('fxRate').value=d.current.saved_rates[code];
+  $('fxRateCurrency').textContent=code.toUpperCase();
+  $('fxValueNow').textContent=active.rate===null?'—':`1 USD = ${active.rate} ${code.toUpperCase()}`;
+  $('fxSourceNow').textContent=t(fxSourceLabels[active.source]);
+  updateEditorSaveEnabled();
+}
+async function subscriptionFxEditor(){
+  if(!state.actor)return;
+  closeDrawer();const current=drawerId,at=epoch;
+  drawer('fxTitle',statePanel('loading'));
+  try{
+    const data=await api('subscription-prices/read',{kind:'fx',observe:true}),fx=data.fx;
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(typeof fx?.auto_enabled!=='boolean'||!/^[0-9a-f]{64}$/.test(fx.revision_hash||'')||
+      FX_CODES.some(code=>typeof fx.saved_rates?.[code]!=='string'||normalizedFxRate(fx.saved_rates[code])!==fx.saved_rates[code]||
+        !Object.hasOwn(fxSourceLabels,fx.observed?.[code]?.source)||
+        (fx.observed[code].rate!==null&&normalizedFxRate(fx.observed[code].rate)!==fx.observed[code].rate))){
+      throw Error('invalid_fx_result');
+    }
+    managementDraft={type:'fx',current:fx,revisionHash:fx.revision_hash};
+    const codes=FX_CODES.map(code=>`<option value="${code}">${code.toUpperCase()}</option>`).join('');
+    drawer('fxTitle',`<form id="managementForm" class="fx-editor">
+      <label class="switchline"><span>${esc(t('fxAutoMode'))}</span><input id="fxAuto" type="checkbox" class="switch" ${fx.auto_enabled?'checked':''}></label>
+      <div class="form-field"><label for="fxCode">${esc(t('fxCurrency'))}</label><select class="input" id="fxCode">${codes}</select></div>
+      <div class="form-field"><label for="fxRate">${esc(t('fxManualRate'))} · 1 USD = <span id="fxRateCurrency"></span></label>
+      <input class="input" id="fxRate" inputmode="decimal" autocomplete="off" maxlength="15" aria-describedby="fxRateValidation">
+      <p id="fxRateValidation" class="source-note error-text" role="status" hidden>${esc(t('fxInvalidRate'))}</p></div>
+      <div class="fx-observation" aria-live="polite"><span>${esc(t('fxObserved'))}</span><strong id="fxValueNow"></strong><span class="pill gray" id="fxSourceNow"></span></div>
+      <p class="source-note">${esc(t('fxHint'))}</p></form>`,btn('saveChanges','managementPrepare','primary'),'fx-drawer');
+    updateFxCurrency();
+  }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('fxTitle',statePanel(errorKey(error)),
+    btn('retry','subscriptionFx','primary'),'fx-drawer');}
+}
+
 async function priceSettings(method='visa',plan='10_days'){
   if(!['visa','alipay','wechat'].includes(method)||!['10_days','1_month','3_months'].includes(plan))return;
   closeDrawer();const current=drawerId,at=epoch;
@@ -2154,20 +2686,81 @@ async function priceQrSettings(method=null,plan=null,options={}){
     if(current===drawerId&&at===epoch&&state.actor)drawer('paymentQrTitle',statePanel(errorKey(error)),btn('close','close')+qrRereadButton(method,plan,options.scope||'subscription',options.campaign_id,options.amount));
   }
 }
-function updateHelpVideoField(){
-  if(managementDraft?.kind!=='help_video')return;
-  const row=managementDraft.data.settings.help_videos.find(row=>row.key===$('helpVideoKey')?.value&&row.lang===$('helpVideoLanguage')?.value);
-  if($('settingValue'))$('settingValue').value=row?.value||'';
-  updateEditorSaveEnabled();
+const adPlacementLabels={lesson_end:'courseAdLessonEnd',screen_center:'courseAdScreenCenter'};
+const adPlacementClients={miniapp:'adPlacementMiniApp',pwa:'adPlacementPwa',android:'analyticsAndroid',desktop:'adPlacementDesktop'};
+const adPlacementAudiences={free_only:'adPlacementFreeOnly',everyone:'adPlacementEveryone'};
+
+function adPlacementScope(){
+  // The editor temporarily disables inputs while preparing; only exclude the
+  // Desktop display row, not all disabled inputs.
+  return [...document.querySelectorAll('#managementForm [data-ad-placement-client]:checked')]
+    .map(el=>el.dataset.adPlacementClient).filter(client=>client!=='desktop');
 }
-async function editSetting(kind,bank=null){
-  if(!Object.hasOwn(settingLabels,kind)||(kind==='payment_details'&&!['dc_city','alif'].includes(bank)))return;
-  closeDrawer();const current=drawerId,at=epoch,label=settingLabels[kind];
+function adPlacementRule(draft){
+  const scope=adPlacementScope(),before=draft.data.settings.ad_placements.placements[draft.adPlacement];
+  const daily=$('adPlacementDailyCap'),skip=$('adPlacementSkipAfter'),audience=$('adPlacementAudience')?.value;
+  if(!daily?.validity.valid||!skip?.validity.valid||!Object.hasOwn(adPlacementAudiences,audience))return null;
+  const clients=[...before.clients.filter(client=>client==='desktop'||scope.includes(client)),...scope.filter(client=>!before.clients.includes(client))];
+  const rule={enabled:$('adPlacementEnabled').checked,audience,daily_cap:Number(daily.value),skip_after_seconds:Number(skip.value),clients};
+  const globalOff=before.enabled&&!rule.enabled&&clients.length===before.clients.length&&
+    rule.audience===before.audience&&rule.daily_cap===before.daily_cap&&rule.skip_after_seconds===before.skip_after_seconds;
+  return scope.length||globalOff?rule:null;
+}
+function adPlacementViews(stats){
+  if(stats?.days!==7||!stats.placements)return '';
+  const placementIds=Object.keys(adPlacementLabels);
+  const labels={...adPlacementClients,unknown:'analyticsUnknown'};
+  const view=(placement,client)=>{
+    const count=stats.placements[placement]?.[client]?.views;
+    return Number.isSafeInteger(count)&&count>=0?count.toLocaleString():'—';
+  };
+  return `<details class="profile-accordion"><summary>${esc(t('adPlacementViewsWeek'))}</summary><div class="acc-inner"><div class="table-wrap ad-placement-stats" tabindex="0" aria-label="${esc(t('adPlacementViewsWeek'))}"><table class="data-table"><thead><tr><th scope="col">${esc(t('platform'))}</th>${placementIds.map(id=>`<th scope="col">${esc(t(adPlacementLabels[id]))}</th>`).join('')}</tr></thead><tbody>${Object.entries(labels).map(([client,label])=>`<tr><th scope="row">${esc(t(label))}</th>${placementIds.map(id=>`<td>${esc(view(id,client))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details>`;
+}
+async function editAdPlacement(placement){
+  if(!Object.hasOwn(adPlacementLabels,placement))return;
+  closeDrawer();const current=drawerId,at=epoch,label=adPlacementLabels[placement];
   drawer(label,statePanel('loading'));
   try{
-    const data=await api('settings/read',{});
+    const data=await api('settings/read',{kind:'ad_placements'});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    if(!data.settings||!data.options)throw Error('invalid_settings');
+    const value=data.settings?.ad_placements;
+    if(value?.version!==2||!Object.keys(adPlacementLabels).every(id=>{
+      const rule=value.placements?.[id];
+      return Array.isArray(rule?.clients)&&rule.clients.length>0&&rule.clients.every(client=>Object.hasOwn(adPlacementClients,client))&&Object.hasOwn(adPlacementAudiences,rule.audience);
+    }))throw Error('invalid_settings');
+    managementDraft={type:'setting',kind:'ad_placements',adPlacement:placement,data};
+    const rule=value.placements[placement];
+    const field=(id,key,number,max,hint)=>`<div class="form-field"><label for="${id}">${esc(t(key))}</label><input class="input" id="${id}" type="number" min="0" max="${max}" step="1" value="${esc(number)}" aria-describedby="${id}Hint" required><p id="${id}Hint" class="form-hint">${esc(t(hint))}</p></div>`;
+    const clients=Object.entries(adPlacementClients).map(([id,key])=>`<label class="management-check"><input type="checkbox" data-ad-placement-client="${id}" ${rule.clients.includes(id)?'checked':''} ${id==='desktop'?'disabled aria-describedby="adPlacementDesktopHint"':''}>${esc(t(key))}</label>`).join('');
+    const fields=`<form id="managementForm">
+      <label class="switchline"><span>${esc(t('adPlacementEnabled'))}</span><input class="switch" id="adPlacementEnabled" type="checkbox" ${rule.enabled?'checked':''}></label>
+      <div class="form-field"><label for="adPlacementAudience">${esc(t('adPlacementAudience'))}</label><select class="input" id="adPlacementAudience">${Object.entries(adPlacementAudiences).map(([id,key])=>`<option value="${id}" ${rule.audience===id?'selected':''}>${esc(t(key))}</option>`).join('')}</select></div>
+      <fieldset class="form-field"><legend>${esc(t('statsTabPlatforms'))}</legend><div class="ad-placement-client-grid">${clients}</div><p class="form-hint" id="adPlacementDesktopHint">${esc(t('adPlacementDesktopFixed'))}</p><p class="alert" id="adPlacementScopeValidation" role="alert" hidden>${esc(t('adPlacementClientRequired'))}</p></fieldset>
+      <div class="management-form-pair">${field('adPlacementDailyCap','dailyLimit',rule.daily_cap,50,'adPlacementUnlimited')}${field('adPlacementSkipAfter','adPlacementSkip',rule.skip_after_seconds,60,'adPlacementImmediate')}</div>
+      <details class="profile-accordion"><summary>${esc(t('adPlacementTypes'))}</summary><div class="acc-inner"><p class="form-hint">${esc(t('adPlacementTypesHint'))}</p>${Object.values(courseAdTypeLabels).map(key=>`<span class="pill">${esc(t(key))}</span>`).join(' ')}</div></details>
+      ${adPlacementViews(data.stats)}
+    </form>`;
+    drawer(label,fields,btn('saveChanges','managementPrepare','primary'));
+  }catch(error){
+    if(current===drawerId&&at===epoch&&state.actor)drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind:'ad_placements',adPlacement:placement}));
+  }
+}
+
+async function editSetting(kind,bank=null){
+  if(!Object.hasOwn(settingLabels,kind)||(kind==='payment_details'&&!['dc_city','alif'].includes(bank)))return;
+  const conflict=kind==='help_contact'&&managementDraft?.type==='help_contact_conflict'?managementDraft:null;
+  if(!conflict)closeDrawer();
+  const current=drawerId,at=epoch,label=settingLabels[kind];
+  drawer(label,statePanel('loading'));
+  try{
+    if(conflict){
+      const actor=await api('me',null,{method:'GET'});
+      if(current!==drawerId||at!==epoch||!state.actor||managementDraft!==conflict)return;
+      if(actor.user_id!==conflict.userId||actor.auth_method!=='webauthn'){clearPrivate('signin');return;}
+    }
+    const data=await api('settings/read',{});
+    if(current!==drawerId||at!==epoch||!state.actor||(conflict&&managementDraft!==conflict))return;
+    if(!data.settings||!data.options||(conflict&&typeof data.settings.help_contact?.value!=='string'))throw Error('invalid_settings');
     managementDraft={type:'setting',kind,bank,data};
     const s=data.settings,o=data.options;let body='';
     if(kind==='ai_model')body=`<div class="form-field"><label for="settingModel">${esc(t(label))}</label><select id="settingModel" class="input">${o.ai_models.map(model=>`<option value="${esc(model)}" ${s.ai_model.model===model?'selected':''}>${esc(model)}</option>`).join('')}</select></div>`;
@@ -2179,18 +2772,59 @@ async function editSetting(kind,bank=null){
     else{
       let value='',maximum=512;
       if(kind==='payment_details'){value=s.payment_details[bank];maximum=1500;body=`<p class="setting-target">${bank==='dc_city'?'DC City':'Alif'}</p>`;}
-      if(kind==='help_contact')value=s.help_contact.value;
-      if(kind==='help_video'){
-        maximum=2048;
-        body=`<div class="management-form-pair"><div class="form-field"><label for="helpVideoKey">${esc(t('videoTopic'))}</label><select id="helpVideoKey" class="input">${o.help_video_keys.filter(key=>Object.hasOwn(helpVideoLabels,key)).map(key=>`<option value="${key}">${esc(t(helpVideoLabels[key]))}</option>`).join('')}</select></div><div class="form-field"><label for="helpVideoLanguage">${esc(t('language'))}</label><select id="helpVideoLanguage" class="input">${o.help_languages.filter(lang=>['uz','ru','tj'].includes(lang)).map(lang=>`<option value="${lang}" ${lang===locale?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div></div>`;
+      if(kind==='help_contact'){
+        value=s.help_contact.value;
+        if(conflict)body=statePanel('configChanged')+profileFields([['currentValue',value||t('notSet')]]);
       }
-      body+=`<div class="form-field"><label for="settingValue">${esc(t(kind==='help_video'?'videoLink':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
+      body+=`<div class="form-field"><label for="settingValue">${esc(t(conflict?'proposedValue':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
     }
     drawer(label,`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-    if(kind==='help_video')updateHelpVideoField();
+    if(conflict){
+      // drawer records its baseline in the preceding microtask. Compare
+      // against the re-read value, not the carried text or an old revision.
+      const panel=$('overlay'),fresh=managementDraft;
+      queueMicrotask(()=>{
+        if(panel!==$('overlay')||fresh!==managementDraft||at!==epoch||!state.actor)return;
+        $('settingValue').value=conflict.value;
+        updateEditorSaveEnabled();
+      });
+    }
   }catch(error){
-    if(current===drawerId&&at===epoch&&state.actor)drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
+    if(current===drawerId&&at===epoch&&state.actor){
+      if(conflict&&managementDraft===conflict)showHelpContactConflict(conflict,errorKey(error));
+      else drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
+    }
   }
+}
+function showHelpContactConflict(conflict,key='configChanged'){
+  drawer('operationResult',statePanel(key)+profileFields([['proposedValue',conflict.value||t('notSet')]]),
+    managementReread(conflict));
+}
+function keepHelpContactConflict(error){
+  if(!(error instanceof ApiError)||error.status!==409||!['confirmation_changed','error'].includes(error.message)||
+      managementDraft?.type!=='setting'||managementDraft.kind!=='help_contact')return false;
+  const value=$('settingValue')?.value?.trim();
+  // Only public Telegram contact values are eligible for conflict recovery.
+  // Never carry arbitrary URL parameters, credentials or other editor state.
+  if(value===undefined||value!==''&&!/^(?:@|(?:https:\/\/)?t\.me\/)?[a-z0-9_]{5,32}$/i.test(value))return false;
+  if(!Number.isSafeInteger(state.actor?.user_id))return false;
+  managementDraft={type:'help_contact_conflict',kind:'help_contact',value,userId:state.actor.user_id};
+  showHelpContactConflict(managementDraft);
+  return true;
+}
+// The existing editor is the only draft store. A failed request before
+// the business command must not replace it or leave a reusable proof.
+function keepManagementDraftOnTransportFailure(error){
+  const form=$('managementForm');
+  const unavailable=error instanceof ApiError&&error.status>=500&&error.status<=599;
+  if(!form||!managementDraft||!state.actor||(!unavailable&&!apiTransportErrors.has(error)))return false;
+  let notice=$('managementDraftStatus');
+  if(!notice){
+    notice=document.createElement('p');notice.id='managementDraftStatus';
+    notice.className='alert';notice.setAttribute('role','status');form.append(notice);
+  }
+  notice.textContent=t('configDraftKept');
+  return true;
 }
 async function prepareManagement(){
   if(managementPreparing||!state.actor||signing||!managementDraft||managementDraft.assetUploading)return;
@@ -2202,6 +2836,7 @@ async function prepareManagement(){
   updateEditorSaveEnabled();
   if(document.querySelector('[data-action="managementPrepare"]')?.disabled)return;
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
+  $('managementDraftStatus')?.remove();
   const current=drawerId,at=epoch;
   await singleEditorAction(()=>prepareManagementCommand(current,at));
 }
@@ -2227,14 +2862,17 @@ async function prepareManagementCommand(current,at){
     else payload={payout_id:draft.payoutId,operation:$('payoutOperation').value,days:$('payoutOperation').value==='deadline'?Number($('payoutDays').value):null};
   }else if(draft.type==='partner'){
     payload={partner_id:draft.partnerId,operation:$('partnerOperation').value};
+  }else if(draft.type==='partner_settings'){
+    const settings=partnerRatesInput();
+    if(!settings||samePartnerRates(settings,draft.original))return;
+    payload={kind:'settings',settings};
   }else if(draft.type==='notice'){
     draft.texts[draft.textLanguage]=$('noticeText').value;
     payload={key:draft.noticeKey,enabled:$('noticeEnabled').value==='true',...Object.fromEntries(['uz','ru','tj'].map(lang=>['text_'+lang,draft.texts[lang]]))};
   }else if(draft.type==='portfolio'){
-    const raw=$('portfolioAmount').value;
-    if(!/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/.test(raw))return;
-    const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
-    payload={transaction_type:$('portfolioType').value,amount_minor:minor,currency:$('portfolioCurrency').value,note:$('portfolioNote').value};
+    payload=ledgerEditValues();if(!payload)return;
+  }else if(draft.type==='portfolio_adjustment'){
+    payload=ledgerAdjustment();if(!payload)return;
   }else if(draft.type==='channel'){
     let change;
     if(draft.kind==='mode')change={kind:'mode',enabled:$('channelEnabled').value==='true'};
@@ -2243,6 +2881,12 @@ async function prepareManagementCommand(current,at){
     payload={change};
   }else if(draft.type==='user'){
     payload={user_id:draft.userId,operation:draft.userOperation,confirm_user_id:draft.userOperation==='delete'?Number($('manageConfirm').value):null};
+  }else if(draft.type==='trial_revoke'){
+    const reason=trialRiskReasonValue();
+    if(!reason)return;
+    payload={kind:'trial_revoke',user_id:draft.userId,reason};
+  }else if(draft.type==='fx'){
+    payload=fxDraft();if(!payload)return;
   }else if(draft.type==='price'){
     const amount=Number($('priceAmount').value);
     if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return;
@@ -2267,7 +2911,7 @@ async function prepareManagementCommand(current,at){
       if(!allowed.includes(file.type)||file.size<1||file.size>maxBytes){$('courseAdMediaValidation').textContent=t(file.size>maxBytes?(video?'courseAdVideoTooLarge':'courseAdMediaTooLarge'):(video?'courseAdVideoValidation':'courseAdMediaValidation'));$('courseAdMediaValidation').hidden=false;return;}
       const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
       Object.assign(change,{language,copies:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,language==='all'||language===lang?{title:$('newAdTitle-'+lang).value,button_text:$('newAdButton-'+lang).value}:null])),
-        ad_type:$('newAdType').value,placements,duration_seconds:Number($('newAdDuration').value),link_url:$('newAdLink').value||null,is_active:$('newAdActive').value==='true',media_type:mediaType,
+        ad_type:$('newAdType').value,placements,target_clients:readCourseAdTargets('newAdTargetMode','data-course-ad-new-target'),duration_seconds:Number($('newAdDuration').value),link_url:$('newAdLink').value||null,is_active:$('newAdActive').value==='true',media_type:mediaType,
         media_sha256:[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join(''),media_size:file.size});
     }
     if(draft.kind==='campaign_draft'){
@@ -2300,7 +2944,7 @@ async function prepareManagementCommand(current,at){
     }
     if(draft.kind==='course_ad'){
       const operation=$('adOperation').value;
-      Object.assign(change,{ad_id:draft.ad.id,operation,is_active:operation==='set_active'?$('adActive').value==='true':null});
+      Object.assign(change,{ad_id:draft.ad.id,operation,is_active:operation==='set_active'?$('adActive').value==='true':null,target_clients:operation==='set_target_clients'?readCourseAdTargets('adTargetMode','data-course-ad-target'):null});
       if(operation==='replace_image'||operation==='replace_video'){
         const file=draft.mediaFile;
         if(!file){const validation=$('courseAdMediaValidation');validation.textContent=t('courseAdMediaRequired');validation.hidden=false;return;}
@@ -2322,8 +2966,12 @@ async function prepareManagementCommand(current,at){
     if(draft.kind==='ai_model')change.model=$('settingModel').value;
     if(draft.kind==='android_update')change.allowed_versions=Number($('androidAllowedVersions').value);
     if(draft.kind==='learning_loop')Object.assign(change,{mode:$('learningLoopMode').value,veto:$('learningLoopVeto').value==='true'});
+    if(draft.kind==='ad_placements'){
+      const rule=adPlacementRule(draft);
+      if(!rule)return;
+      Object.assign(change,{version:2,placements:{...draft.data.settings.ad_placements.placements,[draft.adPlacement]:rule}});
+    }
     if(draft.kind==='help_contact')change.value=$('settingValue').value;
-    if(draft.kind==='help_video')Object.assign(change,{key:$('helpVideoKey').value,lang:$('helpVideoLanguage').value,value:$('settingValue').value});
     payload={change};
   }
   if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2337,12 +2985,17 @@ async function prepareManagementCommand(current,at){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     const operation=structuredClone(result.operation);
     if(operation?.action!==managementAction(draft.type,draft.userOperation)||!operation.target||!operation.payload)throw Error('invalid_operation');
-    managementReview=Object.freeze({type:draft.type,kind:draft.kind,bank:draft.bank,method:draft.method,plan:draft.plan,userId:draft.userId,userOperation:draft.userOperation,noticeKey:draft.noticeKey,partnerId:draft.partnerId,payoutId:draft.payoutId,deliveryId:draft.deliveryId,jobId:draft.jobId,mediaFile:draft.mediaFile||null,executePayload:structuredClone(result.execute_payload||operation.payload),operation:Object.freeze(operation)});
+    managementReview=Object.freeze({type:draft.type,kind:draft.kind,bank:draft.bank,adPlacement:draft.adPlacement,method:draft.method,plan:draft.plan,userId:draft.userId,userOperation:draft.userOperation,noticeKey:draft.noticeKey,partnerId:draft.partnerId,payoutId:draft.payoutId,deliveryId:draft.deliveryId,ledgerId:draft.ledgerId,effectiveAt:draft.effectiveAt,jobId:draft.jobId,mediaFile:draft.mediaFile||null,executePayload:structuredClone(result.execute_payload||operation.payload),operation:Object.freeze(operation)});
     if(!managementCurrentUnchanged(draft,result,payload))throw new ApiError('confirmation_changed',409);
     await executeManagement();
   }catch(error){
     managementReview=null;
     if(current===drawerId&&at===epoch&&state.actor){
+      if(keepHelpContactConflict(error)||keepManagementDraftOnTransportFailure(error))return;
+      if(error.status===409&&['message','campaign'].includes(draft.type)&&['confirmation_changed','error'].includes(error.message)){
+        managementDraft=null;releaseManagementMediaPreview();
+        drawer('operationResult',statePanel('configChanged'),btn('close','close')+managementReread(draft));return;
+      }
       if(['campaign_draft','release_create'].includes(draft.kind)&&error.message.startsWith('admin_pwa_campaign_asset')&&$('campaignMediaValidation')){
         draft.assetId=null;draft.assetHash=null;$('campaignMediaFile').value='';$('campaignMediaStatus').textContent='';$('campaignMediaValidation').textContent=t('campaignMediaInvalid');$('campaignMediaValidation').hidden=false;
       }else if(draft.type==='campaign'&&[400,409].includes(error.status)&&$('campaignCommandValidation')){
@@ -2372,7 +3025,10 @@ async function prepareManagementCommand(current,at){
       }else if(draft.type==='payment_qr'&&[400,413].includes(error.status)&&$('paymentQrMediaValidation')){
         $('paymentQrMediaValidation').textContent=t(error.status===413||error.message==='admin_pwa_media_too_large'?'paymentQrTooLarge':'paymentQrValidation');$('paymentQrMediaValidation').hidden=false;
         $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);
-      }else drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.status===409?'configChanged':errorKey(error)),btn('close','close')+managementReread(draft));
+      }else{
+        managementDraft=null;releaseManagementMediaPreview();
+        drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='no_active_trial'?'trialRiskInactive':error.status===409?'configChanged':error.status===403?'rejected':errorKey(error)),btn('close','close')+managementReread(draft));
+      }
     }
   }
 }
@@ -2381,12 +3037,14 @@ async function executeManagement(){
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
   const review=managementReview,operation=structuredClone(review.operation),current=drawerId,at=epoch,control=new AbortController();
   if(operation.action!==managementAction(review.type,review.userOperation))return;
-  signing=control;let submitted=false;
+  signing=control;let submitted=false,awaitingNativePasskey=false;
   $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=true);
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    awaitingNativePasskey=true;
+    const credential=await requestNativePasskey(options.publicKey,control);
+    awaitingNativePasskey=false;
     if(current!==drawerId||at!==epoch||!state.actor)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2398,6 +3056,32 @@ async function executeManagement(){
       ?await api('marketing/media/save',null,{rawBody:review.mediaFile,extraHeaders:{'X-Admin-PWA-Command':encode(new TextEncoder().encode(JSON.stringify(command))),'X-Admin-PWA-Command-Encoding':'base64url'},timeoutMs:review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video'?150000:15000})
       :await api(managementEndpoint(review.type,'save'),command);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(review.type==='portfolio_adjustment'){
+      const c=result.correction,command=review.executePayload;
+      if(!result.command_id||c?.original_id!==review.ledgerId||c.kind!==command.kind||c.effective_at!==review.effectiveAt||
+        !Number.isSafeInteger(c.reversal_id)||(command.kind==='reverse'?c.replacement_id!==null:!Number.isSafeInteger(c.replacement_id)))throw Error('invalid_ledger_correction');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();void loadFinancePortfolio();return;
+    }
+    if(review.type==='fx'){
+      const command=review.executePayload,fx=result.fx;
+      const confirmed=command.kind==='fx_auto'?fx?.auto_enabled===command.enabled:fx?.saved_rates?.[command.code]===command.rate;
+      if(!result.command_id||!confirmed||!/^[0-9a-f]{64}$/.test(fx.revision_hash||''))throw Error('invalid_fx_save');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();return;
+    }
+    if(review.type==='partner_settings'){
+      if(!result.command_id||!/^[0-9a-f]{64}$/.test(result.revision_hash||'')||
+        !samePartnerRates(result.settings,review.executePayload.settings))throw Error('invalid_partner_settings_result');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();return;
+    }
+    if(review.type==='trial_revoke'){
+      if(result.trial?.user_id!==review.userId||result.trial.trial_active!==false||!result.command_id)throw Error('invalid_trial_revoke_result');
+      managementReview=null;managementDraft=null;returnFocus=$('trialRiskHeading');
+      showSavedAndDismiss('trialRiskRevoked');
+      void loadTrialRisk();return;
+    }
     managementReview=null;managementDraft=null;
     if(['message','message_control'].includes(review.type)||review.type==='campaign'&&result.job_id){
       showSavedAndDismiss();return;
@@ -2409,14 +3093,15 @@ async function executeManagement(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     managementReview=null;
-    if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){
+    if(!submitted&&awaitingNativePasskey&&['NotAllowedError','AbortError'].includes(error.name)){
       $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);showNotice('passkeyCancelled');return;
     }
+    if(keepHelpContactConflict(error)||!submitted&&keepManagementDraftOnTransportFailure(error))return;
     managementDraft=null;
     releaseManagementMediaPreview();
     const rejected=[400,403,404,409,413,422,429].includes(error.status)||['course_ad_video_unavailable','course_ad_video_busy'].includes(error.message);
     const adMediaKind=review.type==='marketing'&&['course_ad','course_ad_create'].includes(review.kind),adVideo=review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video';
-    const failureKey=review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===413
+    const failureKey=error.message==='no_active_trial'?'trialRiskInactive':review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===413
       ?'promoMediaTooLarge':review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===400
         ?'promoMediaValidation':adMediaKind&&error.status===413
           ?(adVideo?'courseAdVideoTooLarge':'courseAdMediaTooLarge'):adMediaKind&&error.status===422
@@ -2426,7 +3111,7 @@ async function executeManagement(){
           ?(adVideo?'courseAdVideoValidation':'courseAdMediaValidation'):review.type==='payment_qr'&&error.status===413
             ?'paymentQrTooLarge':review.type==='payment_qr'&&error.status===400
               ?'paymentQrValidation':review.type==='payment_qr'&&error.status===502
-                ?'paymentQrUploadFailed':error.status===409?'configChanged':submitted&&!rejected?'configUncertain':errorKey(error);
+                ?'paymentQrUploadFailed':error.status===409?'configChanged':error.status===403?'rejected':submitted&&!rejected?'configUncertain':errorKey(error);
     drawer('operationResult',statePanel(failureKey),btn('close','close')+managementReread(review));
   }finally{if(signing===control)signing=null;}
 }
@@ -2494,7 +3179,7 @@ async function executeCoursePolicy(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2576,7 +3261,7 @@ async function executeHsk30Settings(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2604,13 +3289,13 @@ function lavaAdminPromoEntries(config){
 }
 function lavaErrorKey(error){
   const key='lavaErr_'+(error?.message||'');
-  return window.HSKAI_ADMIN_I18N?.[locale]?.[key]?key:errorKey(error);
+  return adminCopy[key]?key:errorKey(error);
 }
 function lavaCheckLabel(code){
   if(String(code).startsWith('offer_')){const term=LAVA_TERMS.find(([plan])=>'offer_'+plan===code);return t('lavaCheck_offer')+(term?' · '+t(term[1]):'');}
-  const key='lavaCheck_'+code;return window.HSKAI_ADMIN_I18N?.[locale]?.[key]?t(key):code;
+  const key='lavaCheck_'+code;return adminCopy[key]?t(key):code;
 }
-function lavaStatusLabel(status){const key='lavaStatus_'+status;return window.HSKAI_ADMIN_I18N?.[locale]?.[key]?t(key):status;}
+function lavaStatusLabel(status){const key='lavaStatus_'+status;return adminCopy[key]?t(key):status;}
 function lavaWebhookWarning(status){
   const failed=Date.parse(status?.last_auth_failure_at||''),accepted=Date.parse(status?.last_webhook_at||'');
   if(!Number.isFinite(failed)||(Number.isFinite(accepted)&&accepted>=failed))return '';
@@ -2639,6 +3324,27 @@ function lavaCurrencyPolicy(selection,legacyDefault){
   const enabled_currencies=selection==='both'?['USD','RUB']:[selection];
   const currency=selection==='both'?(['USD','RUB'].includes(legacyDefault)?legacyDefault:'USD'):selection;
   return {currency,enabled_currencies};
+}
+function lavaRegionalCatalog(config,preflight){
+  const available=(preflight?.checks||[]).some(check=>check.code==='api_access'&&check.ok===true);
+  const enabled=config.enabled_currencies||['USD','RUB'];
+  const rows=LAVA_TERMS.map(([plan,label,periodicity])=>{
+    const term=config.plans?.[plan];
+    const offer=available&&(preflight.offers||[]).find(row=>row.offer_id===term?.offer_id&&row.product_type==='SUBSCRIPTION');
+    const priceFor=currency=>{
+      if(!term?.enabled||!enabled.includes(currency))return t('lavaDisabled');
+      if(!available)return '—';
+      const price=(offer?.prices||[]).find(row=>row.currency===currency&&row.periodicity===periodicity&&row.amount!=null);
+      if(!price)return t('lavaCatalogPriceMissing');
+      return Number(price.amount)>0?price.amount:price.amount+' · '+t('lavaNotSellable');
+    };
+    return '<tr data-lava-catalog-plan="'+plan+'"><th scope="row">'+esc(t(label))+'</th>'+
+      ['USD','RUB'].map(code=>'<td>'+esc(priceFor(code))+'</td>').join('')+'</tr>';
+  });
+  return '<section class="lava-list" aria-labelledby="lavaRegionalCatalog"><h3 id="lavaRegionalCatalog">'+esc(t('lavaRegionalCatalog'))+'</h3>'+
+    (available?'':'<p>'+esc(t('unavailable'))+'</p>')+
+    '<div class="table-wrap"><table class="data-table lava-compact-table"><thead><tr><th scope="col">'+esc(t('lavaTerms'))+'</th>'+
+    '<th scope="col">USD</th><th scope="col">RUB</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></section>';
 }
 async function lavaSettings(){
   closeDrawer();const current=drawerId,at=epoch;
@@ -2677,7 +3383,8 @@ async function lavaSettings(){
       +'<div class="lava-term"><span class="lava-term-toggle">'+esc(t('lavaPromoFeedback'))+'</span>'+promoInput('lavaPromoFeedback',promos['feedback_price_offer:20'])+'</div>'
       +'<div class="lava-term"><span class="lava-term-toggle">PWA Exit Offer · 20%</span>'+promoInput('lavaPromoExit',promos['exit_offer:20'])+'</div>'
       +'<p class="source-note">'+esc(t('lavaPromoAdmin'))+'</p>'+adminRows+'</fieldset>';
-    const body=status+mode+currency+'<fieldset class="form-field"><legend>'+esc(t('lavaTerms'))+'</legend>'+terms+'</fieldset>'+promo;
+    const body=status+mode+currency+'<fieldset class="form-field"><legend>'+esc(t('lavaTerms'))+'</legend>'+terms+'</fieldset>'+
+      lavaRegionalCatalog(config,preflight)+promo;
     drawer('lavaSettings',body,btn('saveChanges','lavaPrepare','primary'));
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2732,7 +3439,7 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2752,13 +3459,20 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
 }
 function lavaInvoiceRow(row,actions){
   const who=row.user_id?'#'+row.user_id:(row.email||'—');
-  const money=row.amount?row.amount+' '+row.currency:row.currency;
+  const money=row.amount!=null?row.amount+' '+row.currency:'—';
+  const amountKeys={paid:'lavaPaidAmount',expected:'lavaExpectedAmount'};
+  const renewalKeys={active:'lavaEnabled',cancelled:'lavaDisabled',failed:'lavaStatus_failed'};
+  const amountLabel=Object.hasOwn(amountKeys,row.amount_basis)?amountKeys[row.amount_basis]:'amount';
+  const renewalKey=Object.hasOwn(renewalKeys,row.subscription_status)?renewalKeys[row.subscription_status]:null;
+  const renewal=row.kind!=='renewal'&&(renewalKey||row.status==='paid')
+    ?'<small>'+esc(t('lavaRenewalStatus'))+': '+esc(renewalKey?t(renewalKey):'—')+'</small>':'';
   const plan=LAVA_TERMS.find(([plan])=>plan===row.plan_type);
   const reasonKey='lavaReviewReason_'+row.review_reason;
-  const reason=row.review_reason?(window.HSKAI_ADMIN_I18N?.[locale]?.[reasonKey]?t(reasonKey):t('lavaTechnicalReview')):'';
-  return '<article class="lava-row"><div><strong>'+esc(lavaStatusLabel(row.status))+' · '+esc(money)+'</strong>'
+  const reason=row.review_reason?(adminCopy[reasonKey]?t(reasonKey):t('lavaTechnicalReview')):'';
+  return '<article class="lava-row" data-lava-invoice-state="'+esc(row.status)+'"><div><strong>'+esc(lavaStatusLabel(row.status))+'</strong>'
+    +'<small>'+esc(t(amountLabel))+': '+esc(money)+'</small>'
     +'<small>'+esc(who)+(plan?' · '+esc(t(plan[1])):'')+' · '+esc(date(row.paid_at||row.created_at))+'</small>'
-    +(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
+    +renewal+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
     +(actions?'<div class="lava-row-actions">'+actions+'</div>':'')+'</article>';
 }
 function lavaRowButton(label,kind,row,extra=''){
@@ -2770,8 +3484,8 @@ async function lavaPayments(){
   try{
     const data=await api('lava/read',{});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const lava=data.lava,c=lava.counts;
-    const metric=(label,value)=>'<div class="lava-metric"><span>'+esc(t(label))+'</span><strong>'+esc(String(value??0))+'</strong></div>';
+    const lava=data.lava,c=lava.counts||{};
+    const metric=(label,value)=>'<div class="lava-metric"><span>'+esc(t(label))+'</span><strong>'+esc(String(value??'—'))+'</strong></div>';
     const metrics='<div class="lava-metrics">'+metric('lavaActiveSubs',c.active_subscriptions)+metric('lavaPaid30',c.paid_30d)+metric('lavaAwaitingCount',c.awaiting_payment)+metric('lavaUnsuccessfulCount',c.unsuccessful_payments)+metric('lavaQueued',c.queued_events)+metric('lavaReviewEvents',c.review_events)+'</div>';
     const attention=(lava.attention||[]).map(row=>{
       let actions='';
@@ -2847,23 +3561,49 @@ function summary(operation) {
   if(p.reason)fields.push(['reason',p.reason]);
   return `<dl class="review-summary">${fields.map(([key,value])=>`<dt>${esc(t(key))}</dt><dd ${key==='amount'?'class="amount-value"':''}>${esc(value??'—')}</dd>`).join('')}</dl>`;
 }
-async function review(paymentId) {
-  closeDrawer();const current=drawerId;reviewId=paymentId;drawer('review',statePanel('loading'));
+async function closePaymentReview(){
+  const previous=drawerBack;
+  drawerBack=null;
+  if(previous){await previous();return;}
+  closeDrawer();
+}
+function paymentReviewError(error){
+  if(error.message==='payment_receipt_required')return 'receiptMissing';
+  if(error.message==='payment_provider_managed')return 'lavaPayments';
+  return errorKey(error);
+}
+async function review(paymentId,previous=null) {
+  closeDrawer();const current=drawerId;reviewId=paymentId;drawerBack=previous;drawer('review',statePanel('loading'));
   try {
     const preview=await api('payments/inspect-review',{payment_id:paymentId});
     if(current!==drawerId||!state.actor)return;
     paymentPreview=Object.freeze(structuredClone(preview));confirmation=null;reviewChoice=null;receiptLoaded=false;
     const fingerprint=preview.expected.receipt_sha256;
-    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus">${esc(t('receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}">`:''}<div class="form-field"><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300"></textarea></div>`,btn('rejectPayment','reject','danger',true)+btn('acceptPayment','approve','primary',true));
+    const reject=`<button type="button" class="btn danger" data-action="reject" disabled aria-controls="paymentRejectField" aria-expanded="false">${esc(t('rejectPayment'))}</button>`;
+    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus" role="status">${esc(t(fingerprint?'loading':'receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}" hidden>`:''}<div class="form-field" id="paymentRejectField" hidden><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300" required></textarea></div>`,reject+btn('acceptPayment','approve','primary',true));
     if(fingerprint) {
-      const image=$('receiptImage');image.onload=()=>{if(current!==drawerId)return;receiptLoaded=true;$('receiptStatus').hidden=true;document.querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=false);};
-      image.onerror=()=>{if(current===drawerId)receiptLoaded=false;};
+      const image=$('receiptImage'),status=$('receiptStatus');
+      const settleReceipt=loaded=>{
+        if(current!==drawerId||!state.actor)return;
+        receiptLoaded=loaded;
+        image.hidden=!loaded;
+        status.hidden=loaded;
+        if(!loaded)status.textContent=t('receiptPreviewUnavailable');
+        $('drawerFoot').querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=!loaded);
+      };
+      image.onload=()=>settleReceipt(image.naturalWidth>0);
+      image.onerror=()=>settleReceipt(false);
       image.src=`/api/admin/v1/payments/${paymentId}/receipt?receipt_sha256=${encodeURIComponent(fingerprint)}`;
     }
-  } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));}
+  } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(paymentReviewError(error)));}
 }
 async function prepareDecision(decision){
-  if(decision==='reject'&&!$('rejectReason')?.value.trim()){$('rejectReason')?.focus();return;}
+  if(!receiptLoaded||!paymentPreview||!state.actor||managementPreparing||signing)return;
+  const field=$('paymentRejectField'),reason=$('rejectReason');
+  const rejecting=decision==='reject',wasHidden=field.hidden;
+  field.hidden=!rejecting;
+  $('drawerFoot').querySelector('[data-action="reject"]').setAttribute('aria-expanded',String(rejecting));
+  if(rejecting&&(wasHidden||!reason.value.trim())){reason.focus();return;}
   await singleEditorAction(()=>prepareDecisionCommand(decision));
 }
 async function prepareDecisionCommand(decision) {
@@ -2871,13 +3611,21 @@ async function prepareDecisionCommand(decision) {
   const previous=paymentPreview, paymentId=reviewId, current=drawerId;
   const reason=decision==='reject'?$('rejectReason').value.trim():null;
   if(decision==='reject'&&!reason){$('rejectReason').focus();return;}
-  document.querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=true);
   let actual;
   try {actual=await api('payments/prepare-review',{payment_id:paymentId,decision,reason});}
-  catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));return;}
+  catch(error){
+    if(current===drawerId&&state.actor){
+      if(error.status===409)drawer('review',statePanel(paymentReviewError(error)));
+      else showNotice(paymentReviewError(error));
+    }
+    return;
+  }
   if(current!==drawerId||!state.actor)return;
-  if(JSON.stringify(actual.payload.expected)!==JSON.stringify(previous.expected)){showNotice('changed');await review(paymentId);return;}
-  if(actual.payload.decision!==decision||actual.payload.payment_id!==paymentId){drawer('review',statePanel('uncertain'));return;}
+  if(actual.action!=='payments.review'||actual.target!==String(paymentId)||actual.payload?.decision!==decision||
+     actual.payload.payment_id!==paymentId||actual.payload.reason!==reason){drawer('review',statePanel('error'));return;}
+  if(JSON.stringify(actual.payload.expected)!==JSON.stringify(previous.expected)){
+    await review(paymentId,drawerBack);if(state.actor)showNotice('changed');return;
+  }
   confirmation=Object.freeze(structuredClone(actual));reviewChoice=decision;
   await execute();
 }
@@ -2892,7 +3640,7 @@ async function execute() {
   try {
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||authEpoch!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||authEpoch!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||authEpoch!==epoch)return;
@@ -2905,16 +3653,22 @@ async function execute() {
       drawer('review',statePanel('uncertain'));await load();return;
     }
     confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;
-    if(['uncertain','attempting','unconfirmed'].includes(result.delivery_status))
-      drawer('decisionSaved',`<div class="state-panel"><h2>${esc(t(result.status))}</h2><p>#${esc(operation.payload.payment_id)}</p><p>${esc(t('deliveryUncertain'))}</p></div>`);
-    else showSavedAndDismiss('decisionSaved');
+    if(result.delivery_status==='attempted')showSavedAndDismiss('decisionSaved',closePaymentReview);
+    else{
+      const delivery=Object.hasOwn(deliveryStatusLabels,result.delivery_status)?deliveryStatusLabels[result.delivery_status]:'deliveryUncertain';
+      drawer('decisionSaved',`<div class="state-panel"><h2>${esc(t(result.status))}</h2><p>#${esc(operation.payload.payment_id)}</p><p>${esc(t('deliveryStatus'))}: ${esc(t(delivery))}</p></div>`);
+    }
     await load();
+    void refreshInboxUnread();
   } catch(error) {
     if(current!==drawerId||authEpoch!==epoch)return;
-    if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
-    confirmation=null;receiptLoaded=false;
-    drawer('review',statePanel(submitted?'uncertain':errorKey(error)));
-    if(submitted)await load();
+    confirmation=null;
+    if(!submitted){showNotice(paymentReviewError(error));return;}
+    receiptLoaded=false;
+    const denied=[400,403,404,409].includes(error.status);
+    drawer('review',statePanel(denied?paymentReviewError(error):'uncertain'));
+    await load();
+    void refreshInboxUnread();
   } finally {if(signing===control)signing=null;}
 }
 
@@ -3020,7 +3774,7 @@ function inboxPlatform(row){
   if(row.source==='bot'||row.source==='release'){
     if(row.platform==='android')return 'Android';
     if(row.platform==='iphone_pwa')return t('analyticsIphonePwa');
-    return 'Telegram Bot';
+    return 'Telegram бот';
   }
   return null;
 }
@@ -3174,12 +3928,8 @@ function inboxDetails(row) {
 }
 let currentInboxRows=[];
 let activeInboxDetail=null,inboxFixing=false;
-const fixLabels={
-  uz:{fixed:'Тузатилди ✅',apk:'Янги версияда тузатилди 📲',confirm:'Муаммо ҳақиқатан ҳал қилинганини тасдиқлайсизми? Фойдаланувчига хабар юборилади.',queued:'Хатолик тузатилди. Фойдаланувчига хабар навбатга қўйилди ✅'},
-  ru:{fixed:'Исправлено ✅',apk:'Исправлено в новой версии 📲',confirm:'Проблема действительно исправлена? Пользователь получит уведомление.',queued:'Исправлено. Уведомление пользователю поставлено в очередь ✅'},
-  tj:{fixed:'Ислоҳ шуд ✅',apk:'Дар версияи нав ислоҳ шуд 📲',confirm:'Мушкил воқеан ҳал шуд? Ба корбар огоҳинома фиристода мешавад.',queued:'Ислоҳ шуд. Огоҳинома барои корбар ба навбат гузошта шуд ✅'}
-};
-const fixText=key=>(fixLabels[locale]||fixLabels.uz)[key];
+const fixLabels={fixed:'Тузатилди ✅',apk:'Янги версияда тузатилди 📲',confirm:'Муаммо ҳақиқатан ҳал қилинганини тасдиқлайсизми? Фойдаланувчига хабар юборилади.',queued:'Хатолик тузатилди. Фойдаланувчига хабар навбатга қўйилди ✅'};
+const fixText=key=>fixLabels[key];
 function inboxRequest(before=null,userId=feedbackUserId,requestSignal=null) {
   return api('inbox/list',{source:inboxSource,priority:'all',status:'all',period:'all_time',
     search:null,user_id:userId,before,limit:30},{requestSignal});
@@ -3208,12 +3958,12 @@ function startInboxRefresh(){
       const scroller=$('drawerContent'),list=scroller?.querySelector('.inbox-minimal-list');
       // Never replace an open detail/receipt/editor, a focused row or older
       // pages while the admin is reading them. The bell still stays current.
-      if(at!==epoch||!state.actor||!list||scroller.scrollTop>=40||inboxLoadingMore||
+      if(at!==epoch||!state.actor||!list||inboxWindowBefore||scroller.scrollTop>=40||inboxLoadingMore||
          inboxUpdating||inboxBulkReading||busy||signing||list.contains(document.activeElement))return;
       const nonce=inboxRequestNonce,userId=feedbackUserId;
       const data=await inboxRequest(null,userId,control.signal);
       if(at!==epoch||!state.actor||nonce!==inboxRequestNonce||!list.isConnected||
-         scroller.scrollTop>=40||inboxLoadingMore||inboxUpdating||inboxBulkReading||busy||signing||
+         inboxWindowBefore||scroller.scrollTop>=40||inboxLoadingMore||inboxUpdating||inboxBulkReading||busy||signing||
          list.contains(document.activeElement))return;
       const rows=Array.isArray(data.items)?data.items:[];
       if(JSON.stringify(currentInboxRows.slice(0,rows.length))===JSON.stringify(rows)&&
@@ -3233,7 +3983,32 @@ function maybeLoadInbox(){
   if(!scroller||!scroller.querySelector('.inbox-minimal-list')||inboxLoadingMore||!inboxNextCursor)return;
   if(scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<280)void loadMoreInbox();
 }
-function renderInboxList(scrollTop=0){
+const inboxRowKey=row=>row.source+':'+row.source_id;
+const inboxRowCursor=row=>({created_at:row.created_at,source:row.source,source_id:row.source_id,
+  unread:row.triage_status==='new',important:row.triage_priority==='important'});
+function paymentInboxOrigin(row){
+  const scroller=$('drawerContent');
+  const index=currentInboxRows.indexOf(row),left=currentInboxRows[index-13];
+  // Take a fresh window around the previous viewport anchor, not the
+  // entire list from the newest page. Keep only cursor/position metadata.
+  const before=left?inboxRowCursor(left):inboxWindowBefore;
+  // Opening marks an unread receipt read. Its new sort position may be
+  // many pages below the old one. An inclusive read-group boundary finds
+  // that exact pending row without scanning all of the remaining unread.
+  const readBefore=row.triage_status==='new'?{...inboxRowCursor(row),unread:false,
+    ...(row.source_id<2147483647?{source_id:row.source_id+1}
+      :{created_at:new Date(Date.parse(row.created_at)+1).toISOString()})}:null;
+  const anchors=[inboxRowKey(row)];
+  for(let i=1;i<=12;i++){
+    if(currentInboxRows[index+i])anchors.push(inboxRowKey(currentInboxRows[index+i]));
+    if(currentInboxRows[index-i])anchors.push(inboxRowKey(currentInboxRows[index-i]));
+  }
+  const button=[...scroller.querySelectorAll('[data-inbox-open]')].find(item=>item.dataset.inboxOpen===anchors[0]);
+  return {epoch,userId:feedbackUserId,source:inboxSource,before,readBefore,anchors,
+    offset:button?button.getBoundingClientRect().top-scroller.getBoundingClientRect().top:0,
+    scrollTop:scroller.scrollTop};
+}
+function renderInboxList(scrollTop=0,origin=null){
   const body='<div class="inbox-shell inbox-minimal">'+
     (feedbackUserId?'<p class="inbox-account">'+esc(t('account'))+' #'+esc(feedbackUserId)+'</p>':'')+
     (!feedbackUserId&&inboxUnread?.unread_count?
@@ -3244,9 +4019,23 @@ function renderInboxList(scrollTop=0){
   drawer(inboxSource==='diagnostic'?'inboxDiagnostic':'feedback',body,null,'inbox-drawer');
   const scroller=$('drawerContent');
   scroller.scrollTop=scrollTop;
-  scroller.addEventListener('scroll',maybeLoadInbox,{passive:true});
   drawerBack=null;
-  requestAnimationFrame(()=>{if(scroller.isConnected)maybeLoadInbox();});
+  if(origin){
+    const buttons=[...scroller.querySelectorAll('[data-inbox-open]')];
+    const byKey=new Map(buttons.map(button=>[button.dataset.inboxOpen,button]));
+    const anchor=origin.anchors.map(key=>byKey.get(key)).find(Boolean)||buttons[0];
+    if(anchor){
+      scroller.scrollTop+=anchor.getBoundingClientRect().top-scroller.getBoundingClientRect().top-origin.offset;
+      anchor.focus({preventScroll:true});
+    }
+    // Programmatic restoration must not crawl all remaining cursor pages.
+    // Continue with the normal near-bottom rule only on an actual scroll.
+    const restoredScroll=scroller.scrollTop;
+    scroller.addEventListener('scroll',()=>{if(scroller.scrollTop!==restoredScroll)maybeLoadInbox();},{passive:true});
+  }else{
+    scroller.addEventListener('scroll',maybeLoadInbox,{passive:true});
+    requestAnimationFrame(()=>{if(scroller.isConnected)maybeLoadInbox();});
+  }
 }
 async function loadMoreInbox(){
   if(inboxLoadingMore||!inboxNextCursor||!state.actor)return;
@@ -3351,6 +4140,7 @@ async function openInbox(source,id) {
   const row=currentInboxRows.find(item=>item.source===source&&item.source_id===id);
   if(!row)return;
   inboxListScrollTop=$('drawerContent')?.scrollTop||0;
+  const origin=source==='payment'?paymentInboxOrigin(row):null;
   inboxRequestNonce++;inboxLoadingMore=false;
   const current=drawerId,at=epoch;
   inboxUpdating=true;
@@ -3363,10 +4153,8 @@ async function openInbox(source,id) {
       await refreshInboxUnread();
     }
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const originatingUser=feedbackUserId;
     if(source==='payment'){
-      await review(id);
-      if(state.actor&&$('overlay'))drawerBack=()=>inbox(null,originatingUser);
+      await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));
       return;
     }
     let opened=row;
@@ -3412,15 +4200,27 @@ async function refreshInboxUnread(requestSignal=null) {
     bell.setAttribute('aria-label',t('feedback')+' · '+t('inboxUnread')+': '+(data.capped?'99+':data.unread_count));
   }catch(_){/* Never invent a zero badge on an unavailable private read. */}
 }
-async function inbox(before=null,userId=null,source='all') {
-  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=0;
+async function inbox(before=null,userId=null,source='all',origin=null) {
+  if(origin&&(origin.epoch!==epoch||!state.actor))return;
+  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxWindowBefore=before;
+  inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=origin?.scrollTop||0;
   const current=drawerId,at=epoch;
+  const stillOpen=()=>current===drawerId&&at===epoch&&!!state.actor;
   drawer('feedback',statePanel('loading'),null,'inbox-drawer');
   try {
-    const data=await inboxRequest(before,userId);
-    if(current!==drawerId||at!==epoch||!state.actor)return;
+    let data=await inboxRequest(before,userId);
+    if(!stillOpen())return;
+    if(origin?.readBefore&&!data.items.some(row=>inboxRowKey(row)===origin.anchors[0])){
+      let moved=null;
+      try{moved=await inboxRequest(origin.readBefore,userId);}
+      catch(error){if([401,403,404].includes(error.status))throw error;}
+      if(!stillOpen())return;
+      if(moved?.items.some(row=>inboxRowKey(row)===origin.anchors[0])||(!data.items.length&&moved?.items.length)){
+        data=moved;inboxWindowBefore=origin.readBefore;
+      }
+    }
     inboxNextCursor=data.next_before;currentInboxRows=data.items;
-    renderInboxList();
+    renderInboxList(inboxListScrollTop,origin);
   }catch(error){
     if(current===drawerId&&at===epoch&&state.actor)drawer('feedback',statePanel('error'),null,'inbox-drawer');
   }
@@ -3606,7 +4406,7 @@ async function action(name) {
     }catch(error){if(error.message!=='stale'){state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}}
     finally{busy=false;render();}return;
   }
-  if(name==='close'){closeDrawer();if(state.route==='course'&&courseData)render();return;}
+  if(name==='close'){if(reviewId!==null){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
   if(name==='boot'){await lockAndRequirePasskey();return;}
   if(name==='reload'){await load();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}
@@ -3615,7 +4415,9 @@ async function action(name) {
   if(name==='courseSettings'){await courseSettings();return;}
   if(name==='limitsPrepare'){await prepareCourseLimits();return;}
   if(name==='trialPrepare'){await prepareCourseLimits(true);return;}
+  if(name==='trialRiskRefresh'){closeDrawer();await loadTrialRisk();return;}
   if(name==='priceSettings'){await priceSettings();return;}
+  if(name==='subscriptionFx'){await subscriptionFxEditor();return;}
   if(name==='priceQrSettings'||name==='priceQrDiscountSettings'){
     const method=$('priceMethod')?.value,plan=$('pricePlan')?.value;
     const amount=Number($('priceAmount')?.value);
@@ -3627,8 +4429,10 @@ async function action(name) {
   if(name==='deliveryList'){await deliveryEditor();return;}
   if(name==='payoutList'){await payoutEditor();return;}
   if(name==='partnerList'){await partnerEditor();return;}
+  if(name==='partnerRates'){await partnerRatesEditor();return;}
   if(name==='noticeList'){await noticeEditor();return;}
   if(name==='portfolioHistory'){await portfolioHistory();return;}
+  if(name==='portfolioRefresh'){await loadFinancePortfolio();return;}
   if(name==='portfolioEditor'){portfolioEditor();return;}
   if(name==='campaignMediaClear'){clearCampaignMedia();return;}
   if(name==='managementPrepare'){await prepareManagement();return;}
@@ -3641,12 +4445,15 @@ async function action(name) {
   if(name==='coursePrepare'){await prepareCoursePolicy();return;}
   if(name==='pushEnable'){await enablePush();return;}
   if(name==='mcpRevokeConfirm'){await revokeMcp();return;}
+  if(name==='sectionSearch'){openSectionSearch();return;}
   if(name==='feedback'){await inbox();return;}
   if(name==='approve'||name==='reject'){await prepareDecision(name);return;}
+  if(name==='shopRefresh'){await loadShopData(true);return;}
   if(name==='more'){
-    const sections=['course','marketing','system'].map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings'}[route])).join('');
+    const moreList=shopBridgeAvailable()?['course','marketing','system','shop']:['course','marketing','system'];
+    const sections=moreList.map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings',shop:'bag'}[route])).join('');
     const extras=(state.actor.mcp_available?btn('mcpConnections','mcpConnections'):'')+(state.actor.push_available?btn('pushTitle','pushSettings'):'');
-    drawer('more',`<div class="more-sheet-content"><div class="more-sheet-list">${sections}</div><div class="more-sheet-extras">${extras}${languageSelect('drawerLocale')}</div></div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
+    drawer('more',`<div class="more-sheet-content"><div class="more-sheet-list">${sections}</div>${extras?'<div class="more-sheet-extras">'+extras+'</div>':''}</div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
   }
 
   if(name==='install'){if(installPrompt){await installPrompt.prompt();installPrompt=null;}else showNotice('installHint');return;}
@@ -3697,6 +4504,7 @@ async function oneStepBack() {
   try{
     await animateBack();
     if($('overlay')){
+      if(reviewId!==null){await closePaymentReview();return;}
       const previous=drawerBack;
       drawerBack=null;
       if(previous)await previous();
@@ -3797,11 +4605,7 @@ document.addEventListener('click',event=>{
         else{state.phase='ready';state.error=null;render();if(next==='portfolio')void loadFinancePortfolio();}
       }
     }
-    else if(button.dataset.route){
-      if(state.route!==button.dataset.route)sectionBackStack.push(state.route);
-      cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
-      closeDrawer();state.route=button.dataset.route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';userFilterOpen=false;await load();
-    }
+    else if(button.dataset.route){await navigateSection(button.dataset.route);}
     else if(button.dataset.campaignList){await campaignList(button.dataset.campaignList,Number(button.dataset.before)||null);}
     else if(button.dataset.campaignDetail){await campaignDetail(button.dataset.campaignKind,Number(button.dataset.campaignDetail));}
     else if(button.dataset.campaignCreate){campaignCreate(button.dataset.campaignCreate);}
@@ -3812,6 +4616,7 @@ document.addEventListener('click',event=>{
     }
     else if(button.dataset.lavaAct){await lavaRowAction(button.dataset.lavaAct,Number(button.dataset.lavaInvoice)||null,Number(button.dataset.lavaUser)||null,button.dataset.lavaOutcome||null);}
     else if(button.dataset.financePortfolioNext){await loadFinancePortfolio(Number(button.dataset.financePortfolioNext));}
+    else if(button.dataset.ledgerEntry){await ledgerEntry(Number(button.dataset.ledgerEntry));}
     else if(button.dataset.paymentQrTarget){
       const match=/^(alipay|wechat)-(10_days|1_month|3_months)$/.exec(button.dataset.paymentQrTarget);
       if(match)await priceQrSettings(match[1],match[2],{scope:button.dataset.qrScope||'subscription',campaign_id:Number(button.dataset.qrCampaign)||null,amount:Number(button.dataset.qrAmount)||null});
@@ -3837,7 +4642,14 @@ document.addEventListener('click',event=>{
     else if(button.dataset.partnerNext){await partnerEditor(null,Number(button.dataset.partnerNext));}
     else if(button.dataset.noticeKey){await noticeEditor(button.dataset.noticeKey);}
     else if(button.dataset.portfolioNext){await portfolioHistory(Number(button.dataset.portfolioNext));}
-    else if(button.dataset.courseTab){keepCourseEdits();state.courseTab=button.dataset.courseTab;render();if(state.courseTab==='tracks'&&!courseAnalytics&&!courseAnalyticsLoading)void loadCourseAnalytics();if(state.courseTab==='experiment'&&!courseSalesMetrics&&!courseSalesLoading)void loadCourseSalesStats();}
+    else if(button.dataset.courseTab){
+      if(state.route!=='course'||state.courseTab===button.dataset.courseTab)return;
+      keepCourseEdits();resetTrialRisk();state.courseTab=button.dataset.courseTab;render();
+      if(state.courseTab==='tracks'&&!courseAnalytics&&!courseAnalyticsLoading)void loadCourseAnalytics();
+      if(state.courseTab==='experiment'&&!courseSalesMetrics&&!courseSalesLoading)void loadCourseSalesStats();
+      if(state.courseTab==='trial')void loadTrialRisk();
+    }
+    else if(button.hasAttribute('data-trial-risk-row')){openTrialRisk(Number(button.dataset.trialRiskRow));}
     else if(button.dataset.courseDays){courseAnalyticsDays=Number(button.dataset.courseDays);void loadCourseAnalytics();}
     else if(button.dataset.statsTab){
       const next=button.dataset.statsTab;
@@ -3862,6 +4674,7 @@ document.addEventListener('click',event=>{
     else if(button.dataset.review){await review(Number(button.dataset.review));}
     else if(button.dataset.userDetail){await userProfile(Number(button.dataset.userDetail));}
     else if(button.dataset.accessUser){accessGrantForm(Number(button.dataset.accessUser));}
+    else if(button.dataset.adPlacement){await editAdPlacement(button.dataset.adPlacement);}
     else if(button.dataset.settingKind){await editSetting(button.dataset.settingKind,button.dataset.bank||null);}
     else if(button.dataset.prepareAccess){await prepareAccess(Number(button.dataset.prepareAccess));}
     else if(button.dataset.profilePayments){await moreUserPayments(Number(button.dataset.profilePayments),Number(button.dataset.before),button);}
@@ -3879,6 +4692,7 @@ document.addEventListener('click',event=>{
   };run().catch(error=>{if(error.message!=='stale')showNotice(errorKey(error));});
 });
 document.addEventListener('input',event=>{
+  if(event.target.id==='sectionSearchInput'){filterSectionSearch();return;}
   if(event.target.id==='priceAmount')schedulePriceQrRefresh();
   if(event.target.closest?.('#drawerContent'))updateEditorSaveEnabled();
 });
@@ -3887,6 +4701,8 @@ document.addEventListener('input',event=>{
   if(event.target.matches('[data-course-limit],#courseTrialDays,#courseTrialReason'))keepCourseEdits();
 });
 document.addEventListener('change',event=>{
+  if(event.target.id==='fxCode'){updateFxCurrency();return;}
+  if(event.target.id==='ledgerOperation'){updateManagementAction();return;}
   if(event.target.id==='discountOperation'){if($('discountStateFields'))$('discountStateFields').hidden=event.target.value==='send';updateManagementAction();return;}
   if(event.target.id==='campaignMediaFile'){void stageCampaignMedia(event.target.files?.[0]);return;}
   if(['campaignButtonAction','campaignButtonCustom'].includes(event.target.id))updateCampaignButtonFields();
@@ -3937,12 +4753,14 @@ document.addEventListener('change',event=>{
     }
   }
   if(event.target.id==='noticeLanguage')updateNoticeLanguage();
+  if(['adTargetMode','newAdTargetMode'].includes(event.target.id)){const checks=$(event.target.id+'Checks');if(checks)checks.hidden=event.target.value!=='custom';}
   if(event.target.id==='channelOperation'&&$('channelActiveField'))$('channelActiveField').hidden=event.target.value==='delete';
   if(event.target.id==='adOperation'){
     const deleting=event.target.value==='delete';
     const replacing=['replace_image','replace_video'].includes(event.target.value);
     const video=event.target.value==='replace_video';
     if($('adActiveField'))$('adActiveField').hidden=!['set_active'].includes(event.target.value);
+    if($('adTargetClientsField'))$('adTargetClientsField').hidden=event.target.value!=='set_target_clients';
     if($('adDeleteHint'))$('adDeleteHint').hidden=!deleting;
     const mediaField=$('adMediaField'),mediaInput=$('courseAdMediaFile');
     if(mediaField)mediaField.hidden=!replacing;
@@ -3957,7 +4775,6 @@ document.addEventListener('change',event=>{
   if(event.target.id==='priceQrBaseFile'||event.target.id==='priceQrDiscountFile'){
     void uploadPriceQrInline(event.target.id==='priceQrBaseFile'?'subscription':'subscription_20');return;
   }
-  if(['helpVideoKey','helpVideoLanguage'].includes(event.target.id))updateHelpVideoField();
   if(['feedbackPeriod','feedbackSource'].includes(event.target.id)){
     const period=event.target.id==='feedbackPeriod',value=event.target.value;
     if(!(period?['weekly','monthly']:['all','bot','release','android']).includes(value))return;
@@ -3969,13 +4786,6 @@ document.addEventListener('change',event=>{
     const field=$('courseUntilField');
     if(field)field.hidden=event.target.value!=='free_until';
   }
-  if(['locale','drawerLocale'].includes(event.target.id)&&['uz','ru','tj'].includes(event.target.value)){
-    cancelStatisticsDownload();feedbackLoadId++;
-    feedbackStats.loading=false;feedbackStats.data=null;
-    locale=event.target.value;try{localStorage.setItem('hsk-admin-locale',locale);}catch(_){}
-    closeDrawer();render();
-    if(state.route==='stats'&&state.actor)loadFeedbackStats();
-  }
   if(event.target.closest?.('#drawerContent'))queueMicrotask(updateEditorSaveEnabled);
 });
 document.addEventListener('submit',event=>{
@@ -3984,6 +4794,24 @@ document.addEventListener('submit',event=>{
 
 });
 document.addEventListener('keydown',event=>{
+  if(state.actor&&!event.isComposing&&!event.altKey&&!event.shiftKey&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+    event.preventDefault();openSectionSearch();return;
+  }
+  const sectionInput=$('sectionSearchInput');
+  if(sectionInput&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+    const rows=[...$('sectionSearchResults').querySelectorAll('button[data-route]')],index=rows.indexOf(event.target);
+    if(event.target===sectionInput&&event.key==='ArrowDown'&&rows.length){
+      event.preventDefault();rows[0].focus();return;
+    }
+    if(event.target===sectionInput&&event.key==='Enter'&&sectionInput.value.trim()&&rows.length){
+      event.preventDefault();rows[0].click();return;
+    }
+    if(index>=0&&['ArrowDown','ArrowUp'].includes(event.key)){
+      event.preventDefault();
+      (event.key==='ArrowDown'?rows[Math.min(index+1,rows.length-1)]:(rows[index-1]||sectionInput)).focus();
+      return;
+    }
+  }
   const statsTab=event.target.closest?.('[data-stats-tab]');
   if(statsTab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
     const tabs=[...statsTab.closest('.stats-category-tabs').querySelectorAll('[data-stats-tab]')];
@@ -4000,6 +4828,7 @@ document.addEventListener('keydown',event=>{
   }
   if(event.key==='Escape'){
     if(closeActionMenus(true)){event.preventDefault();return;}
+    if(reviewId!==null){event.preventDefault();void closePaymentReview().catch(()=>showNotice('error'));return;}
     closeDrawer();for(const id of ['periodMenu','platformMenu'])if($(id)){$(id).hidden=true;document.querySelector(`[data-action="${id==='periodMenu'?'period':'platform'}"]`)?.setAttribute('aria-expanded','false');}
   }
   const trigger=event.target.closest('[data-menu-toggle]');
@@ -4025,9 +4854,8 @@ document.addEventListener('focusin',event=>{
 window.addEventListener('offline',()=>clearPrivate('offline'));
 window.addEventListener('online',()=>{if(!document.hidden)lockAndRequirePasskey();});
 window.addEventListener('pagehide',()=>{
-  resumeAuthenticationRequired=true;
-  biometricAbort?.abort();
-  clearPrivate('loading');
+  nativePasskey?.control.abort();
+  requireForegroundAuthentication();
 });
 window.addEventListener('pageshow',event=>{
   if(event.persisted){resumeAuthenticationRequired=true;lockAndRequirePasskey();}
@@ -4035,14 +4863,13 @@ window.addEventListener('pageshow',event=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     stopApprovalWatch();
-    // A native Face ID / Touch ID sheet can briefly hide a PWA. Do not cancel
-    // that same WebAuthn ceremony or accidentally start a second prompt.
-    if(biometricPromptInProgress||signing)return;
-    resumeAuthenticationRequired=true;
-    clearPrivate('loading');
+    // Only the actual native request can briefly obscure the PWA without
+    // restarting its ceremony. Keep private views out of the background snapshot.
+    if(nativePasskeyPending()){maskNativePasskeyView(true);return;}
+    requireForegroundAuthentication();
     return;
   }
-  if(biometricPromptInProgress||signing)return;
+  if(nativePasskeyPending())return;
   if(resumeAuthenticationRequired)lockAndRequirePasskey();
   else if(state.phase==='approval')checkApproval().catch(()=>{});
 });

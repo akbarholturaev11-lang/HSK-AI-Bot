@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from app.admin_api.pwa_lava import (
     CommandError, ExecuteLavaAction, ExecuteLavaSettings, LavaActionCommand, LavaActionInput,
     LavaSettingsCommand, LavaSettingsInput, execute_lava_action, execute_lava_settings,
-    prepare_lava_action, prepare_lava_settings, read_lava,
+    prepare_lava_action, prepare_lava_settings, read_lava, read_lava_catalog,
 )
 from app.admin_api.pwa_step_up import operation_digest
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
@@ -238,12 +238,64 @@ class AdminPwaLavaTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         self.assertEqual(result["counts"]["unsuccessful_payments"], 2)
         self.assertEqual(len(result["awaiting"]), 1)
         self.assertEqual(result["awaiting"][0]["amount"], "7.90")
+        self.assertEqual(result["awaiting"][0]["amount_basis"], "expected")
         self.assertEqual({row["status"] for row in result["unsuccessful"]},
                          {"failed", "expired"})
         self.assertEqual(len(result["attention"]), 1)
         self.assertEqual(result["attention"][0]["review_reason"], "create_rejected")
         self.assertEqual(result["status"]["last_auth_failure_reason"], "key_mismatch")
         self.assertNotIn("buyer@example.com", str(result))
+
+    async def test_lava_read_catalog_and_amount_basis_do_not_write(self):
+        before=datetime.now(timezone.utc)
+        async with self.sessions.begin() as db:
+            db.add_all([
+                LavaInvoice(contract_id=str(uuid4()), kind="first", user_id=2, source="pwa",
+                            status="paid", subscription_status="cancelled", plan_type="1_month",
+                            paid_amount=Decimal("950"), expected_amount=Decimal("1000"), currency="RUB",
+                            paid_at=before, buyer_email="synthetic-private@example.com"),
+                LavaInvoice(contract_id=str(uuid4()), kind="first", user_id=2, source="pwa",
+                            status="paid", subscription_status=None, plan_type="1_month",
+                            paid_amount=Decimal("10"), currency="USD", paid_at=before),
+                LavaInvoice(contract_id=str(uuid4()), kind="first", user_id=2, source="pwa",
+                            status="created", plan_type="3_months", currency="USD"),
+            ])
+        self.fake.rub_prices={"MONTHLY":"970.00"}
+        async with self.sessions() as db:
+            report=(await read_lava_catalog(db, session_cookie=fixtures.COOKIE,
+                settings_obj=self.settings,runtime_getter=lambda:self.runtime))["preflight"]
+        prices=[(price["currency"],price["amount"]) for price in report["offers"][0]["prices"]
+                if price["periodicity"]=="MONTHLY"]
+        self.assertEqual(prices,[("USD","10.00"),("RUB","970.00")])
+        self.assertEqual(self.fake.calls,[("GET","/api/v2/products")])
+        calls=len(self.fake.calls)
+        async with self.sessions() as db:
+            data=(await read_lava(db,session_cookie=fixtures.COOKIE,settings_obj=self.settings))["lava"]
+        self.assertEqual(len(self.fake.calls),calls)
+        # Preserve the legacy compatibility count; only the unknown paid
+        # first contract qualifies. It remains unknown, not recorded active.
+        self.assertEqual(data["counts"]["active_subscriptions"],1)
+        self.assertEqual({row["status"] for row in data["recent"]},{"paid"})
+        cancelled=next(row for row in data["recent"] if row["subscription_status"]=="cancelled")
+        unknown=next(row for row in data["recent"] if row["subscription_status"] is None)
+        self.assertEqual((cancelled["amount"],cancelled["amount_basis"],cancelled["currency"]),
+                         ("950.00","paid","RUB"))
+        self.assertEqual((unknown["amount"],unknown["amount_basis"],unknown["currency"]),
+                         ("10.00","paid","USD"))
+        self.assertEqual((data["awaiting"][0]["amount"],data["awaiting"][0]["amount_basis"]),(None,None))
+        self.assertNotIn("synthetic-private@example.com",str(data))
+        self.fake.unavailable=True
+        async with self.sessions() as db:
+            outage=(await read_lava_catalog(db,session_cookie=fixtures.COOKIE,
+                settings_obj=self.settings,runtime_getter=lambda:self.runtime))["preflight"]
+        self.assertFalse(next(check["ok"] for check in outage["checks"] if check["code"]=="api_access"))
+        self.assertEqual(outage["offers"],[])
+        self.assertTrue(all(method=="GET" for method,_ in self.fake.calls))
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Payment)),1)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(LavaInvoice)),3)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)),0)
+            self.assertIsNone((await db.get(User,2)).end_date)
 
     async def test_action_payload_must_match_kind(self):
         with self.assertRaises(CommandError):

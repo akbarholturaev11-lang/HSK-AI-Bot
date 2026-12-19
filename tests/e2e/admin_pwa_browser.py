@@ -13,6 +13,7 @@ import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import socket
 import uvicorn
 from types import SimpleNamespace
@@ -40,7 +41,7 @@ from app.db.models.release_feedback import ReleaseFeedbackCampaign, ReleaseFeedb
 from app.db.models.user import User
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
-from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriageAudit
+from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriage, AdminPwaInboxTriageAudit
 from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.admin_api.pwa_approval import start_pwa_approval, approve_pwa_approval
@@ -88,7 +89,7 @@ class Fixture(PaymentFixtures):
     pass
 
 
-async def setup_fresh_login(context, page, fixture):
+async def setup_fresh_login(context, page, fixture, *, with_authenticator=False, sign_count=0):
     """Use actual WebAuthn registration fixture key, never inject a session cookie."""
     cdp=await context.new_cdp_session(page)
     await cdp.send('WebAuthn.enable')
@@ -102,9 +103,9 @@ async def setup_fresh_login(context, page, fixture):
         'credentialId':base64.b64encode(CRED_ID).decode(),
         'isResidentCredential':True,'rpId':'hskai.app',
         'privateKey':base64.b64encode(private_key).decode(),
-        'userHandle':base64.b64encode(HANDLE).decode(),'signCount':0,
+        'userHandle':base64.b64encode(HANDLE).decode(),'signCount':sign_count,
         'userName':'synthetic-admin','userDisplayName':'Synthetic QA'}})
-    return cdp
+    return (cdp,auth['authenticatorId']) if with_authenticator else cdp
 
 
 async def authenticate_fresh_launch(page):
@@ -165,7 +166,7 @@ async def complete_telegram_lesson_through_route(sessions):
     assert len(payloads)==1 and payloads[0].endswith('"client":"telegram"}'),payloads
 
 
-async def browser_checks(output, *, learning_loop_only=False, learning_loop_final=False):
+async def browser_checks(output, *, learning_loop_only=False, learning_loop_final=False, receipt_only=False):
     fixture=Fixture()
     fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as conn:
@@ -302,8 +303,17 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         app.include_router(factory(**common))
     from app.admin_api.pwa_settings import create_admin_pwa_settings_router
     app.include_router(create_admin_pwa_settings_router(**common))
-    app.include_router(create_admin_pwa_receipt_router(**common,loader=AsyncMock(return_value=(png(),'image/png'))))
-    calls=[];drop_review=False;fail_reads=False;fail_prepare=False;receipt_failure=False
+    receipt_failure=False
+    receipt_waiting, release_receipt=asyncio.Event(),asyncio.Event()
+    async def load_receipt(reference):
+        if receipt_failure:
+            receipt_waiting.set()
+            await asyncio.wait_for(release_receipt.wait(),10)
+            raise RuntimeError('synthetic receipt transport failure')
+        return png(),'image/png'
+
+    app.include_router(create_admin_pwa_receipt_router(**common,loader=load_receipt))
+    calls=[];drop_review=False;fail_reads=False;fail_prepare=False
     hold_boot_unread=False
     srm_display_fixture=None
     unread_paused,release_unread=asyncio.Event(),asyncio.Event()
@@ -320,8 +330,6 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             await route.fulfill(status=503,json={'ok':False,'error':'synthetic_failure'});return
         if fail_prepare and path=='/api/admin/v1/payments/prepare-review':
             await route.fulfill(status=503,json={'ok':False,'error':'synthetic_failure'});return
-        if receipt_failure and '/receipt?' in path:
-            await route.fulfill(status=503,json={'ok':False});return
         async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
             response=await client.request(request.method,path,headers=await request.all_headers(),content=request.post_data_buffer)
         if hold_boot_unread and path=='/api/admin/v1/inbox/unread-count':
@@ -345,6 +353,101 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                 await route.fulfill(status=200,headers=headers,json=payload);return
         if response.status_code>=400 and '/auth/step-up/' in path:print('Step-up failure',response.status_code,response.text,flush=True)
         await route.fulfill(status=response.status_code,headers=headers,body=response.content)
+    async def verify_receipt_presentation(page):
+        nonlocal receipt_failure
+        review=page.locator('[data-review]:visible')
+        status=page.locator('#receiptStatus')
+        image=page.locator('#receiptImage')
+        approve=page.locator('#drawerFoot [data-action=approve]')
+        reject=page.locator('#drawerFoot [data-action=reject]')
+        reason=page.locator('#rejectReason')
+        def protected_receipt(response):
+            return response.url.startswith(f'{ORIGIN}/api/admin/v1/payments/{fixture.payment_id}/receipt?receipt_sha256=')
+        def attempts():
+            return [path for path,_,_ in calls
+                    if path.endswith(('/prepare-review','/payments/review','/step-up/options'))]
+
+        before=attempts()
+        async with fixture.sessions() as db:
+            source_reference=(await db.get(Payment,fixture.payment_id)).screenshot_file_id
+            assert source_reference
+        try:
+            for width in (390,1440):
+                await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
+                await expect(review).to_have_count(1)
+                # Distinct signed references avoid reusing Chromium's decoded
+                # image from the other viewport's success case.
+                async with fixture.sessions() as db:
+                    (await db.get(Payment,fixture.payment_id)).screenshot_file_id=f'{source_reference}-{width}'
+                    await db.commit()
+                requests_before=sum('/receipt?' in path for path,_,_ in calls)
+                receipt_waiting.clear()
+                release_receipt.clear()
+                receipt_failure=True
+                try:
+                    async with page.expect_response(protected_receipt) as failure:
+                        await review.click()
+                        await asyncio.wait_for(receipt_waiting.wait(),10)
+                        try:
+                            await expect(status).to_have_attribute('role','status')
+                            await expect(status).to_have_text('Юкланмоқда…')
+                            await expect(image).to_be_hidden()
+                            await expect(approve).to_be_disabled()
+                            await expect(reject).to_be_disabled()
+                        finally:
+                            release_receipt.set()
+                    response=await failure.value
+                    assert response.status==503 and response.headers['cache-control']=='no-store'
+                    await expect(status).to_have_text('Чекни ҳозир очиб бўлмади.')
+                    await expect(image).to_be_hidden()
+                    await expect(approve).to_be_disabled()
+                    await expect(reject).to_be_disabled()
+                    assert sum('/receipt?' in path for path,_,_ in calls)==requests_before+1
+                    await page.screenshot(path=str(output/f'receipt-unavailable-{width}.png'))
+                    await page.locator('.drawer-close').click()
+                finally:
+                    receipt_failure=False
+                    release_receipt.set()
+
+                async with fixture.sessions() as db:
+                    payment=await db.get(Payment,fixture.payment_id)
+                    reference=payment.screenshot_file_id
+                    assert reference
+                    payment.screenshot_file_id=None
+                    await db.commit()
+                try:
+                    requests_before=sum('/receipt?' in path for path,_,_ in calls)
+                    await review.click()
+                    await expect(status).to_have_text('Чек бириктирилмаган.')
+                    await expect(image).to_have_count(0)
+                    await expect(approve).to_be_disabled()
+                    await expect(reject).to_be_disabled()
+                    assert sum('/receipt?' in path for path,_,_ in calls)==requests_before
+                    await page.locator('.drawer-close').click()
+                finally:
+                    async with fixture.sessions() as db:
+                        (await db.get(Payment,fixture.payment_id)).screenshot_file_id=reference
+                        await db.commit()
+
+                async with page.expect_response(protected_receipt) as loaded:
+                    await review.click()
+                response=await loaded.value
+                assert response.status==200 and response.headers['content-type']=='image/png'
+                await expect(image).to_be_visible()
+                assert await image.evaluate('(img) => img.naturalWidth')>0
+                await expect(status).to_be_hidden()
+                await expect(approve).to_be_enabled()
+                await expect(reject).to_be_enabled()
+                await reject.click()
+                await expect(reason).to_be_focused()
+                assert attempts()==before, 'Receipt states and blank rejection must not prepare, sign, or submit'
+                await page.locator('.drawer-close').click()
+        finally:
+            async with fixture.sessions() as db:
+                (await db.get(Payment,fixture.payment_id)).screenshot_file_id=source_reference
+                await db.commit()
+        print('Receipt presentation: protected 503 and 200, no request without a reference, both decision gates and existing reject field at 390/1440 passed',flush=True)
+
     async with async_playwright() as pw:
         browser=await pw.chromium.launch()
         context=await browser.new_context(viewport={'width':1440,'height':1000},service_workers='block')
@@ -369,18 +472,23 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await authenticate_fresh_launch(page)
         assert not any(path.endswith('step-up/options') for path,_,_ in calls)
         await expect(page.locator('.sidebar')).to_be_visible(timeout=20000)
+        if receipt_only:
+            await page.locator('.nav [data-route=payments]').click()
+            await verify_receipt_presentation(page)
+            assert not errors,errors
+            assert not await page.evaluate("window.cspFailures")
+            await browser.close()
+            await fixture.engine.dispose()
+            return
         if learning_loop_final:
             await page.locator('[data-route=stats]').first.click()
             await page.locator('[data-stats-tab=course]').click()
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000})
-                for language in ('uz','ru','tj'):
-                    if width==390:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(language)
-                    else:
-                        await page.locator('#locale').select_option(language)
-                    await page.locator('[data-advanced-analytics] summary').click()
+                for language in ('uz',):
+                    advanced=page.locator('[data-advanced-analytics]')
+                    if not await advanced.evaluate('(details) => details.open'):
+                        await advanced.locator('summary').click()
                     labels=await page.evaluate(f'window.HSKAI_ADMIN_I18N.{language}')
                     final=page.locator('#advancedAnalyticsBody .analytics-panel').first
                     await expect(final.locator('h2')).to_have_text(labels['analyticsLoopEvaluation'])
@@ -420,7 +528,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                 assert saved.mode=='ab' and saved.veto and saved.for_time(datetime.now(timezone.utc)).mode=='off'
             assert not errors,errors
             await browser.close();await fixture.engine.dispose()
-            print('Learning Loop final: fixed SQL window/export, UZ/RU/TJ mobile/desktop, dirty/revert and real signed veto passed',flush=True)
+            print('Learning Loop final: fixed SQL window/export, Uzbek Cyrillic mobile/desktop, dirty/revert and real signed veto passed',flush=True)
             return
         if learning_loop_only:
             await expect(page.locator('.metric')).to_have_count(4)
@@ -433,13 +541,10 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             await expect(page.locator('.stats-category-metrics .metric')).to_have_count(11)
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000})
-                for language in ('uz','ru','tj'):
-                    if width==390:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(language)
-                    else:
-                        await page.locator('#locale').select_option(language)
-                    await page.locator('[data-advanced-analytics] summary').click()
+                for language in ('uz',):
+                    advanced=page.locator('[data-advanced-analytics]')
+                    if not await advanced.evaluate('(details) => details.open'):
+                        await advanced.locator('summary').click()
                     labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
                     loop=page.locator('#advancedAnalyticsBody .analytics-panel').nth(1)
                     await expect(loop.locator('h2')).to_have_text(labels['analyticsLearningLoop'])
@@ -548,11 +653,11 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.activity-bar')).to_have_count(7)
 
         await page.screenshot(path=str(output/'desktop-statistics.png'),full_page=True)
-        await page.locator('#locale').select_option('ru')
-        await expect(page.locator('html')).to_have_attribute('lang','ru')
-        await page.locator('#locale').select_option('tj')
-        await expect(page.locator('html')).to_have_attribute('lang','tg')
-        await page.locator('#locale').select_option('uz')
+        for width in (1280,390):
+            await page.set_viewport_size({'width':width,'height':1000})
+            await expect(page.locator('html')).to_have_attribute('lang','uz-Cyrl')
+            await expect(page.locator('.locale-select,#locale,#drawerLocale')).to_have_count(0)
+        await page.set_viewport_size({'width':1440,'height':1000})
         await page.locator('[data-action=platform]').click()
         await page.locator('[data-platform=iphone_pwa]').click()
         await expect(page.locator('#content .state-panel')).to_be_visible()
@@ -585,9 +690,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-duration')).not_to_have_text('—')
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-selected-duration')).to_have_text('1 ой')
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-payment-method')).to_have_text('Alipay')
-        await expect(page.locator('.user-table tr[data-user-row="1"] .user-status-pill')).to_have_text('Free')
+        await expect(page.locator('.user-table tr[data-user-row="1"] .user-status-pill')).to_have_text('Бепул')
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-status-pill')).to_have_class('pill user-status-pill gray')
-        await expect(page.locator('.user-table tr[data-user-row="2"] .user-status-pill')).to_have_text('Pro trial')
+        await expect(page.locator('.user-table tr[data-user-row="2"] .user-status-pill')).to_have_text('Pro синови')
         await expect(page.locator('.user-table tr[data-user-row="2"] .user-status-pill')).to_have_class('pill user-status-pill amber')
         await expect(page.locator('.user-table tr[data-user-row="101"] .user-status-pill')).to_have_text('Pro')
         await expect(page.locator('.user-table tr[data-user-row="101"] .user-status-pill')).to_have_class('pill user-status-pill blue')
@@ -619,7 +724,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('#searchForm button[type=submit]').click()
         await expect(page.locator('.data-table tbody tr')).to_have_count(1)
         await page.locator('.user-table [data-user-detail="1"]').click()
-        await expect(page.locator('#drawerTitle')).to_have_text('Foydalanuvchi profili')
+        await expect(page.locator('#drawerTitle')).to_have_text('Фойдаланувчи профили')
         await expect(page.locator('#drawerContent')).to_contain_text('<img src=x onerror=alert(1)> QA account')
         await expect(page.locator('#drawerContent img')).to_have_count(0)
         await expect(page.locator('#profilePayments article')).to_have_count(10)
@@ -683,8 +788,8 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.user-table-wrap')).to_be_hidden()
         await expect(page.locator('.user-cards .user-card')).not_to_have_count(0)
         await expect(page.locator('.user-cards [data-user-detail="1"]')).to_contain_text('1 ой · Alipay')
-        await expect(page.locator('.user-cards [data-user-detail="1"] .user-status-pill')).to_have_text('Free')
-        await expect(page.locator('.user-cards [data-user-detail="2"] .user-status-pill')).to_have_text('Pro trial')
+        await expect(page.locator('.user-cards [data-user-detail="1"] .user-status-pill')).to_have_text('Бепул')
+        await expect(page.locator('.user-cards [data-user-detail="2"] .user-status-pill')).to_have_text('Pro синови')
         await expect(page.locator('.user-cards [data-user-detail="101"] .user-status-pill')).to_have_text('Pro')
         await expect(page.locator('.user-cards [data-user-detail="1"]')).to_contain_text('HSK AI’да')
         await page.locator('.mobile-tabs [data-action=more]').click()
@@ -696,7 +801,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.course-dashboard')).to_be_visible()
         await expect(page.locator('.course-subtabs [role="tab"]')).to_have_count(4)
         await page.locator('[data-course-tab="experiment"]').click()
-        await expect(page.locator('.course-panel').last).to_contain_text('A/B сотув натижалари')
+        await expect(page.locator('.course-panel').last).to_contain_text('А/Б сотув натижалари')
         await expect(page.locator('[data-course-stats]')).to_have_count(0)
         await expect(page.locator('.course-panel').last).not_to_contain_text('Статистикани очиш')
         assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -705,17 +810,12 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('[data-course-tab="tracks"]').click()
         await page.locator('.mobile-tabs [data-route=users]').click()
         await page.screenshot(path=str(output/'mobile-users.png'),full_page=True)
-        for language in ('uz','ru','tj'):
-            if language!='uz':
-                await page.locator('[data-action=more]').click()
-                await page.locator('#drawerLocale').select_option(language)
+        for language in ('uz',):
             await page.locator('.user-cards [data-user-detail="1"]').click()
             await expect(page.locator('#profilePayments article')).to_have_count(10)
             await page.screenshot(path=str(output/f'mobile-user-profile-{language}.png'),full_page=True)
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             await page.locator('.drawer-close').click()
-        await page.locator('[data-action=more]').click()
-        await page.locator('#drawerLocale').select_option('uz')
         await page.locator('[data-route=stats]').last.click()
         await expect(page.locator('[data-stats-tab]')).to_have_count(7)
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(8)
@@ -745,7 +845,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(3)
         await page.locator('[data-stats-tab=money]').click()
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(8)
-        await expect(page.locator('.analytics-panel').last).to_contain_text(await page.evaluate("new Intl.NumberFormat('uz',{maximumFractionDigits:8}).format(0.025)+' USD'"))
+        await expect(page.locator('.analytics-panel').last).to_contain_text(await page.evaluate("new Intl.NumberFormat('uz-Cyrl',{maximumFractionDigits:8}).format(0.025)+' АҚШ доллари'"))
         await page.locator('[data-stats-tab=sources]').click()
         await expect(page.locator('.stats-category-content .analytics-panel')).to_have_count(3)
         await page.locator('[data-stats-tab=report]').click()
@@ -768,11 +868,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.screenshot(path=str(output/'mobile-statistics-details.png'),full_page=True)
         for width in (390,1440):
             await page.set_viewport_size({'width':width,'height':1000})
-            for language in ('uz','ru','tj'):
-                if width==390:
-                    await page.locator('[data-action=more]').click()
-                    await page.locator('#drawerLocale').select_option(language)
-                else:await page.locator('#locale').select_option(language)
+            for language in ('uz',):
                 for section in ('overview','course','platform','funnel','money','sources','report'):
                     await page.locator('[data-stats-tab='+section+']').click()
                     await expect(page.locator('.stats-category-content')).to_be_visible()
@@ -810,9 +906,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         # not-applicable metric shows a localized state, never a number or zero.
         await page.set_viewport_size({'width':390,'height':844})
         state_cells="[...document.querySelectorAll('#content [data-state] .metric-value,#content [data-state].stat-info-row strong,#content .analytics-state')].map(e=>e.textContent)"
-        for language in ('uz','ru','tj'):
-            await page.locator('[data-action=more]').click()
-            await page.locator('#drawerLocale').select_option(language)
+        for language in ('uz',):
             labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
             states={labels[key] for key in ('analyticsStateNoData','analyticsStateNotInstrumented','analyticsStateNotAudited','analyticsStateNotApplicable','analyticsStateDetailLimited')}
             # The loading panel is also a .state-panel: wait for each read to settle, or
@@ -913,29 +1007,34 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('[data-action=platform]').click()
         await page.locator('[data-platform=overall]').click()
         await page.set_viewport_size({'width':390,'height':844})
-        await page.locator('[data-action=more]').click()
-        await page.locator('#drawerLocale').select_option('uz')
 
         assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         await page.locator('[data-route=payments]').last.click()
         await expect(page.locator('.payment-cards .payment-card')).to_have_count(1)
         await expect(page.locator('.payment-table-wrap')).to_be_hidden()
         await expect(page.locator('[data-review]:visible')).to_have_count(1)
-        receipt_failure=True
-        await page.locator('[data-review]:visible').click()
-        await expect(page.locator('[data-action=approve]')).to_be_disabled()
-        await page.locator('.drawer-close').click()
-        receipt_failure=False
-        await page.locator('[data-review]:visible').click()
-        await expect(page.locator('[data-action=approve]')).to_be_enabled()
-        assert any(p.endswith('/payments/inspect-review') for p,_,_ in calls)
-        assert not any(p.endswith('/payments/prepare-review') for p,_,_ in calls), 'Opening a receipt must not pre-authorize approval'
-        await page.locator('[data-action=reject]').click()
-        await expect(page.locator('#rejectReason')).to_be_focused()
-        assert not any(path.endswith('step-up/options') for path,_,_ in calls)
+        await verify_receipt_presentation(page)
+        for width in (1440,390):
+            await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
+            await page.locator('[data-review]:visible').click()
+            await expect(page.locator('[data-action=approve]')).to_be_enabled()
+            await expect(page.locator('#rejectReason')).to_be_hidden()
+            await expect(page.locator('[data-action=reject]')).to_have_attribute('aria-expanded','false')
+            assert any(p.endswith('/payments/inspect-review') for p,_,_ in calls)
+            assert not any(p.endswith('/payments/prepare-review') for p,_,_ in calls), 'Opening a receipt must not pre-authorize approval'
+            await page.locator('[data-action=reject]').click()
+            await expect(page.locator('#rejectReason')).to_be_focused()
+            await expect(page.locator('[data-action=reject]')).to_have_attribute('aria-expanded','true')
+            await expect(page.get_by_role('dialog')).to_have_count(1)
+            assert not any(path.endswith('step-up/options') for path,_,_ in calls)
+            if width==1440:
+                await page.screenshot(path=str(output/'desktop-payment-reason.png'),full_page=True)
+                await page.locator('.drawer-close').click()
         fail_prepare=True
         await page.locator('[data-action=approve]').click()
         await expect(page.locator('[data-action=execute]')).to_have_count(0)
+        await expect(page.locator('#rejectReason')).to_be_hidden()
+        await expect(page.locator('[data-action=approve]')).to_be_enabled()
         await page.locator('.drawer-close').click()
         fail_prepare=False
         await page.locator('[data-review]:visible').click()
@@ -960,6 +1059,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         operations=[body for path,_,body in calls if path.endswith('step-up/options')]
         assert len(writes)==len(operations)==1
         assert {k:v for k,v in writes[0].items() if k!='step_up_id'}==operations[0]['payload']
+        assert writes[0]['reason'] is None
+        await expect(page.locator('#drawerContent .state-panel h2')).to_contain_text('Тасдиқланган')
+        await expect(page.locator('#drawerContent .state-panel p').last).to_have_text('Хабар юбориш ҳолати: Кутилаётган')
         if await page.locator('.save-success-drawer').count():
             await expect(page.locator('#overlay')).to_have_count(0,timeout=6500)
         elif await page.locator('#overlay').count():
@@ -972,6 +1074,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('[data-review]:visible')).to_have_count(1)
         await page.locator('[data-review]:visible').click()
         await expect(page.locator('[data-action=reject]')).to_be_enabled()
+        await expect(page.locator('#rejectReason')).to_be_hidden()
+        await page.locator('[data-action=reject]').click()
+        await expect(page.locator('#rejectReason')).to_be_focused()
         await page.locator('#rejectReason').fill('Synthetic QA duplicate')
         await page.locator('[data-action=reject]').click()
         await wait_step_up(page)
@@ -1027,6 +1132,13 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         assert len([p for p,_,_ in calls if p.endswith('/payments/review')])==2
         await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':True})
         await page.locator('[data-action=feedback]').click()
+        # The existing review from Inbox returns to its originating list.
+        pending=page.locator('.inbox-minimal-row[data-inbox-open^="payment:"]').first
+        await expect(pending).to_be_visible()
+        await pending.click()
+        await expect(page.locator('[data-action=approve]')).to_be_enabled()
+        await page.locator('.drawer-close').click()
+        await expect(pending).to_be_visible()
         await expect(page.locator('.inbox-minimal-row')).not_to_have_count(0)
         assert not await page.locator('#inboxSource,#inboxPriority,#inboxSearchQuery').count()
         assert not await page.locator('.inbox-drawer .drawer-foot:visible').count()
@@ -1085,29 +1197,21 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             else:
                 await page.locator('.sidebar [data-action=mcpConnections]').click()
             await expect(page.locator('[data-mcp-revoke]')).to_be_visible()
-        async def set_mcp_locale(locale,width):
-            if width<760:
-                await page.locator('[data-action=more]').click()
-                await page.locator('#drawerLocale').select_option(locale)
-            else:
-                await page.locator('#locale').select_option(locale)
         for width in (1440,390):
             await page.set_viewport_size({'width':width,'height':900})
-            for locale in ('uz','ru','tj'):
-                await set_mcp_locale(locale,width)
+            for locale in ('uz',):
                 await open_connections(width)
                 assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 await expect(page.locator('.mcp-client-name')).to_contain_text('synthetic-browser-client')
                 await page.screenshot(path=str(output/f'mcp-history-{width}-{locale}.png'),full_page=True)
                 await page.keyboard.press('Escape')
-        await set_mcp_locale('uz',390)
         await open_connections(390)
         async with fixture.sessions() as db:
             assert await verify_readonly_mcp_bearer(db,authorization='Bearer '+token.token,settings_obj=settings)
         await page.locator('[data-mcp-revoke]').click()
         await expect(page.locator('[data-action=mcpRevokeConfirm]')).to_have_count(0)
         await expect(page.locator('[data-mcp-revoke]')).to_have_count(0)
-        await expect(page.locator('.mcp-history')).to_contain_text('Ruxsat bekor qilingan')
+        await expect(page.locator('.mcp-history')).to_contain_text('Рухсат бекор қилинган')
         async with fixture.sessions() as db:
             assert await verify_readonly_mcp_bearer(db,authorization='Bearer '+token.token,settings_obj=settings) is None
         await page.keyboard.press('Escape')
@@ -1136,7 +1240,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         }""")
         await expect(page.locator('[data-action=signin]')).to_be_visible(timeout=15000)
         assert 'QA account' not in await page.locator('body').inner_text()
-        assert await page.evaluate('Object.keys(localStorage)')==['hsk-admin-locale']
+        assert await page.evaluate('Object.keys(localStorage)')==[]
         assert not await page.evaluate('window.cspFailures')
         assert not errors,errors
         # Synthetic approved OIDC/Bot proof is seeded by existing services;
@@ -1181,7 +1285,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         assert not errors,errors
         await browser.close()
     await fixture.engine.dispose()
-    print('Browser: real virtual WebAuthn registration/login + approval/rejection/cancellation, lost-response no-retry, receipt gating, locales, mobile/desktop, XSS, offline/revocation passed')
+    print('Browser: real virtual WebAuthn registration/login + approval/rejection/cancellation, lost-response no-retry, receipt gating, Uzbek Cyrillic, mobile/desktop, XSS, offline/revocation passed')
 
 
 async def worker_checks(output):
@@ -1372,9 +1476,8 @@ async def attachment_browser_checks(output):
                 await expect(page.locator(f'[data-inbox-attachment][data-attachment-source={source}]')).to_have_count(1)
             async def loaded():
                 await wait_js(page,"() => {const i=document.querySelector('.inbox-attachment-image');return i?.complete&&i.naturalWidth===320;}")
-            for locale in ('uz','ru','tj'):
+            for locale in ('uz',):
                 await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option(locale)
                 assert await page.locator('.inbox-attachment-image').count()==0
                 for source in ('bot','release','android'):
                     await view_source(source)
@@ -1404,14 +1507,14 @@ async def attachment_browser_checks(output):
                 assert await page.evaluate('qaURLs.length===qaRevoked.length')
                 await page.keyboard.press('Escape')
             assert [call.args[0] for call in telegram.get_file.await_args_list]==[
-                'private-file-never-returned','private-release-image']*3
+                'private-file-never-returned','private-release-image']
             # Server retention is rechecked after the list was loaded.
             await view_source('android')
             async with fixture.sessions() as db:
                 await db.execute(update(AdminPwaNativeReport).values(expires_at=now-timedelta(seconds=1)))
                 await db.commit()
             await native_button.click()
-            await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Ин маълумот ҳоло дастрас нест')
+            await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Бу маълумот ҳали мавжуд эмас')
             assert await page.locator('.inbox-attachment-image').count()==0
             async with fixture.sessions() as db:
                 await db.execute(update(AdminPwaNativeReport).values(expires_at=now+timedelta(days=1)))
@@ -1420,7 +1523,7 @@ async def attachment_browser_checks(output):
             for failure in ('unavailable','wrong_type'):
                 await native_button.click();mode=failure
                 await native_button.click()
-                await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Ин маълумот ҳоло дастрас нест')
+                await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Бу маълумот ҳали мавжуд эмас')
                 assert await page.locator('.inbox-attachment-image').count()==0
             await native_button.click();mode='delayed'
             await native_button.click();await asyncio.wait_for(started.wait(),10)
@@ -1445,11 +1548,11 @@ async def attachment_browser_checks(output):
             await expect(page.locator('.auth-panel')).to_be_visible()
             assert await page.locator('.inbox-attachment-image').count()==0
             assert await page.evaluate('qaURLs.length===qaRevoked.length')
-            assert await page.evaluate('Object.keys(localStorage)')==['hsk-admin-locale']
+            assert await page.evaluate('Object.keys(localStorage)')==[]
             assert not errors,errors
             assert not await page.evaluate('cspFailures')
             await browser.close()
-        print('Private Inbox images: Android JPEG + Bot WebP + Release PNG through actual decoder, UZ/RU/TJ 1440/390, failure/cancel/offline/pagehide cleanup passed')
+        print('Private Inbox images: Android JPEG + Bot WebP + Release PNG through actual decoder, Uzbek Cyrillic 1440/390, failure/cancel/offline/pagehide cleanup passed')
     finally:
         release.set()
         await fixture.engine.dispose()
@@ -1530,13 +1633,9 @@ async def export_browser_checks(output):
             original_time=None
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
-                for language in ('uz','ru','tj'):
-                    if width==1440:await page.locator('#locale').select_option(language)
-                    else:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(language)
+                for language in ('uz',):
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-                    # Locale change can asynchronously re-render the button:
+                    # A viewport update can asynchronously re-render the button:
                     # a one-shot evaluate may catch a detached node (height 0).
                     # Wait for a connected, visible 44px hit target instead of
                     # weakening the accessibility requirement.
@@ -1566,7 +1665,7 @@ async def export_browser_checks(output):
             assert rows and all(row['generated_at']==original_time for row in rows)
             assert 'denominator' in next(row['definition'] for row in rows if row['metric']=='registration_conversion.percent')
             await wait_js(page,'() => qaURLs.length===qaRevoked.length')
-            assert len(calls)==len(downloads)==7
+            assert len(calls)==len(downloads)==3  # Two viewport JSON exports and one CSV.
             assert all(headers['origin']==ORIGIN and headers['content-type']=='application/json' for _,headers in calls)
             baseline=len(downloads)
             for mode in ('failure','wrong_type','oversized'):
@@ -1575,7 +1674,7 @@ async def export_browser_checks(output):
                 await expect(page.locator('[data-export-format=json]')).to_be_enabled()
                 assert len(downloads)==baseline
             await page.set_viewport_size({'width':1440,'height':1000})
-            for cancel in ('route','locale','offline','pagehide'):
+            for cancel in ('route','offline','pagehide'):
                 mode='normal'
                 await page.reload();await authenticate_fresh_launch(page)
                 await page.locator('[data-route=stats]').first.click()
@@ -1587,7 +1686,6 @@ async def export_browser_checks(output):
                 await asyncio.wait_for(started.wait(),5)
                 await expect(page.locator('[data-export-format=json]')).to_be_disabled()
                 if cancel=='route':await page.locator('[data-route=users]').first.click()
-                elif cancel=='locale':await page.locator('#locale').select_option('uz' if await page.locator('#locale').input_value()!='uz' else 'ru')
                 else:await page.evaluate('(name) => window.dispatchEvent(new Event(name))',cancel)
                 release.set();await asyncio.wait_for(finished.wait(),5)
                 assert len(downloads)==baseline
@@ -1615,9 +1713,157 @@ async def export_browser_checks(output):
             await wait_js(page,'() => qaURLs.length===qaRevoked.length')
             assert not errors,errors
             await browser.close()
-        print('Statistics and feedback downloads: ASGI, WebAuthn, locales, PII limits and cancellation passed')
+        print('Statistics and feedback downloads: ASGI, WebAuthn, Uzbek Cyrillic, PII limits and cancellation passed')
     finally:
         release.set()
+        await fixture.engine.dispose()
+
+
+async def paged_payment_inbox_browser_checks(output):
+    """Preserve a later-page scoped receipt anchor with a real query and review."""
+    fixture=Fixture()
+    fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
+    fixture.sessions=async_sessionmaker(fixture.engine,expire_on_commit=False)
+    try:
+        async with fixture.engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        await fixture.seed_payment()
+        stamp=datetime.now(timezone.utc)-timedelta(hours=1)
+        async with fixture.sessions.begin() as db:
+            def pending(user_id,index):
+                return Payment(user_id=user_id,amount=10,currency='USD',plan_type='10_days',
+                    payment_method='visa',payment_status='pending',screenshot_file_id='synthetic-receipt',
+                    submitted_at=stamp-timedelta(seconds=index))
+            rows=[pending(1,index) for index in range(112)]
+            other=pending(2,37)
+            db.add_all(rows+[other]);await db.flush()
+            ids=[row.id for row in rows];other_id=other.id
+            # Pagination uses real stable read/priority/timestamp/source keys.
+            db.add_all([AdminPwaInboxTriage(source='payment',source_id=id,status='read',priority='important',
+                revision=1,read_at=stamp,updated_at=stamp) for id in ids])
+        app=FastAPI();common={'settings_obj':fixture.settings,'session_factory':fixture.sessions}
+        for factory in (create_admin_pwa_bootstrap_router,create_admin_pwa_read_router,
+                        create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router,
+                        create_admin_pwa_payment_review_router,create_admin_pwa_inbox_triage_router):
+            app.include_router(factory(**common))
+        app.include_router(create_admin_pwa_receipt_router(**common,loader=AsyncMock(return_value=(png(),'image/png'))))
+        inbox_calls=[];review_calls=[]
+        async def serve(route):
+            request=route.request
+            assert request.url.startswith(ORIGIN+'/'), 'Unexpected external browser request'
+            path=request.url.removeprefix(ORIGIN)
+            if path=='/admin/sw.js':await route.abort();return
+            if path=='/api/admin/v1/inbox/list':inbox_calls.append(request.post_data_json)
+            if path=='/api/admin/v1/payments/review':review_calls.append(request.post_data_json)
+            async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
+                response=await client.request(request.method,path,headers=await request.all_headers(),
+                                              content=request.post_data_buffer)
+            headers=dict(response.headers);headers.pop('content-length',None)
+            cookies=response.headers.get_list('set-cookie')
+            if cookies:headers['set-cookie']='\n'.join(cookies)
+            await route.fulfill(status=response.status_code,headers=headers,body=response.content)
+
+        async with async_playwright() as pw:
+            browser=await pw.chromium.launch()
+            for width, mode in ((1440,'escape'),(390,'swipe')):
+                mobile=width==390
+                anchor_index=41 if mobile else 37
+                if mobile:
+                    # A read receipt now moves beyond >30 still-unread rows.
+                    # All other receipt states and the selected user stay real SQL.
+                    async with fixture.sessions.begin() as db:
+                        await db.execute(update(AdminPwaInboxTriage).where(
+                            AdminPwaInboxTriage.source=='payment',
+                            AdminPwaInboxTriage.source_id.in_(ids)).values(status='new',read_at=None))
+                context=await browser.new_context(viewport={'width':width,'height':844},
+                    service_workers='block',has_touch=mobile,
+                    **({'user_agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'} if mobile else {}))
+                if mobile:await context.add_init_script("Object.defineProperty(navigator,'standalone',{value:true});")
+                await context.route('**/*',serve)
+                page=await context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+                async with fixture.sessions() as db:
+                    sign_count=await db.scalar(select(AdminPwaCredential.sign_count))
+                await setup_fresh_login(context,page,fixture,sign_count=sign_count)
+                await page.goto(ORIGIN+'/admin/');await authenticate_fresh_launch(page)
+                await page.locator('[data-route="users"]:visible').click()
+                await page.locator('[data-user-detail="1"]:visible').click()
+                before_scope=len(inbox_calls)
+                await page.locator('[data-user-feedback="1"]').click()
+                origin=page.locator(f'[data-inbox-open="payment:{ids[anchor_index]}"]')
+                neighbor=page.locator(f'[data-inbox-open="payment:{ids[anchor_index+1]}"]')
+                closed=page.locator(f'[data-inbox-open="payment:{ids[4]}"]')
+                await expect(page.locator('.inbox-minimal-row')).to_have_count(30)
+                await expect(origin).to_have_count(0)
+                await expect(closed).to_have_count(0 if mobile else 1)
+                await page.locator('#drawerContent').evaluate('e=>e.scrollTop=e.scrollHeight')
+                await expect(origin).to_have_count(1)
+                await origin.evaluate("e=>e.scrollIntoView({block:'center'})")
+                offset_js="e=>e.getBoundingClientRect().top-document.querySelector('#drawerContent').getBoundingClientRect().top"
+                offset=await origin.evaluate(offset_js)
+                await origin.click()
+                await expect(page.locator('[data-action=approve]')).to_be_enabled()
+                if not mobile:
+                    # Another legitimate decision closes a row seen on the
+                    # earlier page while the operator is reading this receipt.
+                    async with fixture.sessions.begin() as db:
+                        other_visible_payment=await db.get(Payment,ids[4])
+                        other_visible_payment.payment_status='rejected'
+                expected_reads=len(inbox_calls)+(2 if mobile else 1)
+                if mobile:
+                    await page.locator('#drawerTitle').evaluate("""target=>{
+                      const send=(kind,x,ending)=>{const touch=new Touch({identifier:1,target,clientX:x,clientY:90});
+                        target.dispatchEvent(new TouchEvent(kind,{bubbles:true,touches:ending?[]:[touch],changedTouches:[touch]}));};
+                      send('touchstart',60,false);send('touchmove',185,false);send('touchend',205,true);
+                    }""")
+                else:await page.keyboard.press('Escape')
+                await expect(origin).to_be_focused()
+                assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before'], inbox_calls
+                await expect(closed).to_have_count(0)
+                await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
+                if mobile:
+                    assert inbox_calls[-2]['before']['unread'] is True
+                    assert inbox_calls[-1]['before']['unread'] is False
+                    assert inbox_calls[-1]['before']['source_id']==ids[anchor_index]+1
+                    # The swipe's protective tap fence expires before this new
+                    # deliberate tap. Reopening this exact window keeps its
+                    # starting key rather than snapping to the newest page.
+                    await page.wait_for_timeout(450)
+                    await origin.click()
+                    await expect(page.locator('[data-action=approve]')).to_be_enabled()
+                    expected_reads=len(inbox_calls)+1
+                    await page.locator('.drawer-close').click()
+                    await expect(origin).to_be_focused()
+                    assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before']['unread'] is False
+                else:
+                    assert abs(await origin.evaluate(offset_js)-offset)<=2
+                    await origin.click()
+                    await expect(page.locator('[data-action=reject]')).to_be_enabled()
+                    await page.locator('[data-action=reject]').click()
+                    await page.locator('#rejectReason').fill('Synthetic later-page check')
+                    await page.locator('[data-action=reject]').click()
+                    await expect(page.locator('#drawerContent .state-panel h2')).to_have_text('Рад этилган')
+                    expected_reads=len(inbox_calls)+1
+                    await page.locator('.drawer-close').click()
+                    await expect(origin).to_have_count(0)
+                    await expect(neighbor).to_be_focused()
+                    assert abs(await neighbor.evaluate(offset_js)-offset)<=2
+                    assert len(inbox_calls)==expected_reads and inbox_calls[-1]['before'], inbox_calls
+                await expect(closed).to_have_count(0)
+                await expect(page.locator(f'[data-inbox-open="payment:{other_id}"]')).to_have_count(0)
+                assert all(call['user_id']==1 and call['source']=='all' and call['limit']==30
+                           for call in inbox_calls[before_scope:]), inbox_calls
+                assert not errors,errors
+                await page.screenshot(path=str(output/f'payment-inbox-return-{mode}.png'),full_page=True)
+                await context.close()
+            await browser.close()
+        async with fixture.sessions() as db:
+            assert (await db.get(Payment,ids[37])).payment_status=='rejected'
+            assert (await db.get(Payment,ids[41])).payment_status=='pending'
+            assert (await db.get(Payment,other_id)).payment_status=='pending'
+            assert await db.scalar(select(func.count()).select_from(AdminPwaPaymentReview))==1
+        assert len(review_calls)==1 and review_calls[0]['payment_id']==ids[37]
+        print('Scoped payment Inbox: fresh later page, closed old row, unread reorder, Escape/swipe/X and exact/nearest anchor passed')
+    finally:
         await fixture.engine.dispose()
 
 
@@ -1669,10 +1915,7 @@ async def access_grant_browser_checks(output):
                 await wait_step_up(page)
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
-                for language in ('uz','ru','tj'):
-                    if width==1440:await page.locator('#locale').select_option(language)
-                    else:
-                        await page.locator('[data-action=more]').click();await page.locator('#drawerLocale').select_option(language)
+                for language in ('uz',):
                     await prepare()
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     await page.screenshot(path=str(output/f'access-confirm-{width}-{language}.png'),full_page=True)
@@ -1681,7 +1924,7 @@ async def access_grant_browser_checks(output):
             await prepare();await finish_step_up(page)
             # Inline profile already displays the "10 days" preset; it cannot
             # signal a completed write. Wait for the server-backed success drawer.
-            granted_title = await page.evaluate('window.HSKAI_ADMIN_I18N.tj.accessGranted')
+            granted_title = await page.evaluate('window.HSKAI_ADMIN_I18N.uz.accessGranted')
             await expect(page.locator('#drawerTitle')).to_have_text(granted_title)
             await expect(page.locator('.save-success-drawer .saved-animation')).to_be_visible(timeout=15000)
             await expect(page.locator('[data-action=executeAccess]')).to_have_count(0)
@@ -1704,8 +1947,202 @@ async def access_grant_browser_checks(output):
             async with fixture.sessions() as db:assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))==2
             assert not errors,errors
             await browser.close()
-        print('Manual access: real WebAuthn signatures, canonical native target, UZ/RU/TJ 1440/390 confirmations/cancel, stale snapshot and lost-response no-retry passed')
+        print('Manual access: real WebAuthn signatures, canonical native target, Uzbek Cyrillic 1440/390 confirmations/cancel, stale snapshot and lost-response no-retry passed')
     finally:await fixture.engine.dispose()
+
+
+async def passkey_privacy_browser_checks():
+    """Hold real ASGI requests and signed virtual browser assertions independently."""
+    for width in (390,1440):
+        fixture=Fixture();database=TemporaryDirectory(prefix='hsk-admin-passkey-privacy-')
+        fixture.engine=create_async_engine(f'sqlite+aiosqlite:///{Path(database.name) / "isolated.sqlite"}')
+        async with fixture.engine.begin() as conn:await conn.run_sync(Base.metadata.create_all)
+        fixture.sessions=async_sessionmaker(fixture.engine,expire_on_commit=False)
+        await fixture.seed_payment()
+        app=FastAPI();common={'settings_obj':fixture.settings,'session_factory':fixture.sessions}
+        for factory in (create_admin_pwa_bootstrap_router,create_admin_pwa_read_router,
+                        create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router,
+                        create_admin_pwa_payment_review_router):
+            app.include_router(factory(**common))
+
+        async def receipt(_):return png(),'image/png'
+        app.include_router(create_admin_pwa_receipt_router(**common,loader=receipt))
+        calls,held=[],{}
+        prefix='/api/admin/v1/'
+
+        def pause(path, *, after_response=False):
+            reached,release,served=asyncio.Event(),asyncio.Event(),asyncio.Event()
+            held[prefix+path]=(reached,release,served,after_response)
+            return reached,release,served
+
+        async def serve(route):
+            request=route.request
+            if not request.url.startswith(ORIGIN+'/'):raise AssertionError('unexpected external request')
+            path=request.url.removeprefix(ORIGIN)
+            calls.append(path)
+            gate=held.pop(path,None)
+            try:
+                if gate and not gate[3]:
+                    gate[0].set()
+                    await asyncio.wait_for(gate[1].wait(),10)
+                async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN) as client:
+                    response=await client.request(request.method,path,headers=await request.all_headers(),content=request.post_data_buffer)
+                if gate and gate[3]:
+                    gate[0].set()
+                    await asyncio.wait_for(gate[1].wait(),10)
+                headers=dict(response.headers);headers.pop('content-length',None)
+                cookies=response.headers.get_list('set-cookie')
+                if cookies:headers['set-cookie']='\n'.join(cookies)
+                await route.fulfill(status=response.status_code,headers=headers,body=response.content)
+            finally:
+                if gate:gate[2].set()
+
+        try:
+            async with async_playwright() as pw:
+                browser=await pw.chromium.launch()
+                context=await browser.new_context(viewport={'width':width,'height':844},service_workers='block')
+                await context.route('**/*',serve)
+                page=await context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+                await page.add_init_script("""(()=>{
+                  let hidden=false;
+                  Object.defineProperty(document,'hidden',{get:()=>hidden});
+                  Object.defineProperty(document,'visibilityState',{get:()=>hidden?'hidden':'visible'});
+                  window.qaSetHidden=value=>{hidden=value;document.dispatchEvent(new Event('visibilitychange'));};
+                  const get=navigator.credentials.get.bind(navigator.credentials);
+                  window.qaStepPromises=0;
+                  navigator.credentials.get=async options=>{
+                    if(!options.publicKey?.allowCredentials?.length)return get(options);
+                    const cancel=new AbortController();
+                    window.qaCancelNative=()=>cancel.abort();
+                    const promise=get({...options,signal:AbortSignal.any([options.signal,cancel.signal])});
+                    window.qaStepPromises++;
+                    const credential=await promise;
+                    if(window.qaDelayNativeResult)
+                      await new Promise(resolve=>{window.qaReleaseNativeResult=resolve;});
+                    return credential;
+                  };
+                })()""")
+                cdp,auth_id=await setup_fresh_login(context,page,fixture,with_authenticator=True)
+                await page.goto(ORIGIN+'/admin/')
+                await authenticate_fresh_launch(page)
+
+                async def set_hidden(hidden):
+                    await page.evaluate('value=>window.qaSetHidden(value)',hidden)
+
+                async def open_receipt():
+                    await page.locator('[data-route=payments]:visible').first.click()
+                    await page.locator('[data-review]:visible').click()
+                    await expect(page.locator('[data-action=approve]')).to_be_enabled()
+
+                async def assert_cleared():
+                    await expect(page.locator('.app,#overlay')).to_have_count(0)
+                    await expect(page.locator('.admin-launch-screen')).to_be_visible()
+
+                async def recover():
+                    n=calls.count(prefix+'auth/logout')
+                    reached,release,served=pause('auth/passkey/login/verify')
+                    await set_hidden(False)
+                    try:
+                        await asyncio.wait_for(reached.wait(),10)
+                        await assert_cleared()
+                        assert calls.count(prefix+'auth/logout')==n+1
+                    finally:
+                        release.set()
+                        await asyncio.wait_for(served.wait(),10)
+                    await authenticate_fresh_launch(page)
+
+                for path in ('payments/prepare-review','auth/step-up/options','auth/step-up/verify'):
+                    await open_receipt()
+                    reached,release,served=pause(path)
+                    await page.locator('[data-action=approve]').click()
+                    try:
+                        await asyncio.wait_for(reached.wait(),10)
+                        await set_hidden(True)
+                        # Check DOM removal immediately, not merely rendered
+                        # invisibility, while the network remains held.
+                        assert await page.locator('.app,#overlay').count()==0, path
+                        await assert_cleared()
+                    finally:
+                        release.set()
+                        await asyncio.wait_for(served.wait(),10)
+                    await assert_cleared()
+                    assert prefix+'payments/review' not in calls
+                    await recover()
+
+                await open_receipt()
+                reason='Synthetic passkey cancellation'
+                reject=page.locator('[data-action=reject]')
+                await reject.click()
+                await page.locator('#rejectReason').fill(reason)
+
+                async def hold_native():
+                    await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':False})
+                    started=await page.evaluate('window.qaStepPromises')
+                    await reject.click()
+                    await wait_js(page,f'() => window.qaStepPromises==={started+1}')
+                    await set_hidden(True)
+                    for selector in ('#root','#dialogs','#notice'):
+                        await expect(page.locator(selector)).to_be_hidden()
+                    assert await page.locator('.app,#overlay').count()==2
+
+                logout_before=calls.count(prefix+'auth/logout')
+                verify_before=calls.count(prefix+'auth/step-up/verify')
+                await hold_native()
+                await set_hidden(False) # same native promise remains pending
+                await expect(page.locator('#dialogs')).to_be_hidden()
+                await page.evaluate('window.qaCancelNative()') # abort an actual browser get()
+                await expect(page.locator('#rejectReason')).to_have_value(reason)
+                await expect(reject).to_be_enabled()
+                cancelled=await page.evaluate('window.HSKAI_ADMIN_I18N.uz.passkeyCancelled')
+                await expect(page.locator('#notice.show')).to_have_text(cancelled)
+                assert calls.count(prefix+'auth/logout')==logout_before
+                assert calls.count(prefix+'auth/step-up/verify')==verify_before
+                assert prefix+'payments/review' not in calls
+
+                # Browser-specific OS return order cannot be forced. Hold a
+                # genuine virtual browser signature at the JS promise boundary
+                # to exercise the application receiving it before foreground.
+                await cdp.send('WebAuthn.setAutomaticPresenceSimulation',{'authenticatorId':auth_id,'enabled':True})
+                await page.evaluate('window.qaDelayNativeResult=true')
+                await reject.click()
+                await wait_js(page,'() => !!window.qaReleaseNativeResult')
+                await set_hidden(True)
+                await expect(page.locator('#dialogs')).to_be_hidden()
+                await page.evaluate('()=>{window.qaDelayNativeResult=false;window.qaReleaseNativeResult();}')
+                await assert_cleared()
+                assert calls.count(prefix+'auth/step-up/verify')==verify_before
+                assert prefix+'payments/review' not in calls
+                await recover()
+
+                # One explicit retry really commits. Hiding before the final
+                # response must clear the UI; it may not undo or repeat the write.
+                await open_receipt()
+                await page.locator('[data-action=reject]').click()
+                await page.locator('#rejectReason').fill(reason)
+                reached,release,served=pause('payments/review',after_response=True)
+                async with page.expect_response('**/payments/review') as saved:
+                    await reject.click()
+                    try:
+                        await asyncio.wait_for(reached.wait(),10)
+                        await set_hidden(True)
+                        assert await page.locator('.app,#overlay').count()==0
+                        await assert_cleared()
+                        async with fixture.sessions() as db:
+                            assert (await db.get(Payment,fixture.payment_id)).payment_status=='rejected'
+                            assert await db.scalar(select(func.count()).select_from(AdminPwaPaymentReview))==1
+                    finally:
+                        release.set()
+                        await asyncio.wait_for(served.wait(),10)
+                assert (await saved.value).status==200
+                await assert_cleared()
+                await recover()
+                assert calls.count(prefix+'payments/review')==1
+                assert not errors,errors
+                await browser.close()
+            print(f'Admin Passkey privacy {width}px: deferred prepare/verify/receipt clear; native return, cancel, hidden settlement and signed recovery passed')
+        finally:
+            await fixture.engine.dispose()
+            database.cleanup()
 
 
 @asynccontextmanager
@@ -1728,7 +2165,7 @@ async def diagnostic_browser_checks(output):
     async with diagnostic_browser_sessions() as sessions:
         await diagnostic_browser_chain(output, sessions)
     print('Diagnostic Inbox: real Android bearer intake, ' + ('PostgreSQL' if PG_URL else 'SQLite') +
-          ', virtual WebAuthn, Fixed and reopened detail in UZ/RU/TJ passed')
+          ', virtual WebAuthn, Fixed and reopened detail in Uzbek Cyrillic passed')
 
 
 async def diagnostic_browser_chain(output, sessions):
@@ -1801,18 +2238,19 @@ async def diagnostic_browser_chain(output, sessions):
         resolves = [body for path, body in calls if path.endswith('/inbox/triage') and body['operation'] == 'resolve']
         assert len(resolves) == 1 and 'fix_kind' not in resolves[0]
         await occurrence()
-        for lang, label in (('uz','Тузатилган хато яна такрорланди'),
-                            ('ru','Исправленная ошибка повторилась'),
-                            ('tj','Хатои ислоҳшуда боз такрор шуд')):
-            await page.evaluate('(lang) => localStorage.setItem("hsk-admin-locale", lang)', lang)
+        label='Тузатилган хато яна такрорланди'
+        for legacy_locale in ('ru','tj'):
+            await page.evaluate('(lang) => localStorage.setItem("hsk-admin-locale", lang)', legacy_locale)
             await page.goto(ORIGIN + '/admin/?inbox=diagnostic')
             await authenticate_fresh_launch(page)
+            await expect(page.locator('html')).to_have_attribute('lang','uz-Cyrl')
+            await expect(page.locator('.locale-select,#locale,#drawerLocale')).to_have_count(0)
             await expect(row).to_contain_text(label)
-            await page.screenshot(path=str(output / f'diagnostic-list-{lang}.png'))
+            await page.screenshot(path=str(output / f'diagnostic-list-saved-{legacy_locale}.png'))
             await row.click()
             await expect(page.locator('.inbox-details')).to_contain_text(label)
             await expect(page.locator('#overlay button:visible')).to_have_count(2)
-            await page.screenshot(path=str(output / f'diagnostic-detail-{lang}.png'))
+            await page.screenshot(path=str(output / f'diagnostic-detail-saved-{legacy_locale}.png'))
         assert not errors, errors
         await browser.close()
 
@@ -1823,7 +2261,7 @@ async def diagnostic_precision_checks(output):
         await diagnostic_precision_chain(output, sessions)
     print('Diagnostic precision: real handoff page and first-party script error, ' +
           ('PostgreSQL' if PG_URL else 'SQLite') +
-          ', verified source link and last-sample detail in UZ/RU/TJ at 390 px passed')
+          ', verified source link and last-sample detail in Uzbek Cyrillic at 390 px passed')
 
 
 async def diagnostic_precision_chain(output, sessions):
@@ -1946,17 +2384,10 @@ async def diagnostic_precision_chain(output, sessions):
         place = f'app/static/course_v3_data/li-onboarding-install.js:{failing_line}:{event["location"]["column"]}'
         copy = {
             'uz': ('Охирги юборилган намуна', 'Хато номи', 'Тур хатоси',
-                   'null ёки undefined қийматнинг хоссасига мурожаат', 'Код манзили', 'Қайд этилмаган', 'Ҳавола хатоси'),
-            'ru': ('Последний присланный образец', 'Имя исключения', 'Ошибка типа',
-                   'Обращение к свойству null или undefined', 'Место в коде', 'Не зафиксировано', 'Ошибка ссылки'),
-            'tj': ('Намунаи охирини фиристода', 'Номи истисно', 'Хатои навъ',
-                   'Муроҷиат ба хосияти null ё undefined', 'Ҷой дар код', 'Сабт нашудааст', 'Хатои истинод'),
+                   'Мавжуд бўлмаган ёки аниқланмаган қийматнинг хоссасига мурожаат', 'Код манзили', 'Қайд этилмаган', 'Ҳавола хатоси'),
         }
-        unknown = {'uz': 'Номаълум', 'ru': 'Неизвестно', 'tj': 'Номаълум'}
+        unknown = {'uz': 'Номаълум'}
         for lang, (sample, name, category, reason, where, missing, old_category) in copy.items():
-            await page.goto(ORIGIN + '/admin/?inbox=diagnostic')
-            await authenticate_fresh_launch(page)
-            await page.evaluate('(lang) => localStorage.setItem("hsk-admin-locale", lang)', lang)
             await page.goto(ORIGIN + '/admin/?inbox=diagnostic')
             await authenticate_fresh_launch(page)
             rows = page.locator('[data-inbox-open^="diagnostic:"]')
@@ -2007,12 +2438,20 @@ async def diagnostic_precision_chain(output, sessions):
 async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',default='/tmp/admin-pwa-browser')
+    parser.add_argument('--receipt-only',action='store_true',help='Check the receipt drawer with synthetic media at 390/1440')
+    parser.add_argument('--passkey-privacy-only',action='store_true',help='Check the foreground/signing boundary using a virtual authenticator')
     args=parser.parse_args();output=Path(args.output);output.mkdir(parents=True,exist_ok=True)
     with patch('app.services.ai_usage_budget_service.AIUsageBudgetService._live_or_manual_usd_rates',new=AsyncMock(return_value={'tjs':10,'cny':7})):
-        await browser_checks(output)
+        if args.passkey_privacy_only:
+            await passkey_privacy_browser_checks()
+            return
+        await browser_checks(output,receipt_only=args.receipt_only)
+        if args.receipt_only:return
+        await passkey_privacy_browser_checks()
         await browser_checks(output/'loop-final',learning_loop_final=True)
         await export_browser_checks(output)
         await access_grant_browser_checks(output)
+        await paged_payment_inbox_browser_checks(output)
         await attachment_browser_checks(output)
         await diagnostic_browser_checks(output)
         await diagnostic_precision_checks(output)

@@ -105,6 +105,35 @@ class AdminCourseStreakSourceTests(unittest.IsolatedAsyncioTestCase):
                 with self.subTest(user_id=uid):
                     self.assertEqual(cards[uid], snapshot["streak"])
 
+    async def test_shared_lookup_uses_one_read_and_does_not_create_missing_profiles(self):
+        from sqlalchemy import event
+        from app.services.course_gamification_service import CourseGamificationService
+
+        statements = []
+
+        def record(conn, cursor, statement, *args):
+            statements.append(statement)
+
+        event.listen(self.engine.sync_engine, "before_cursor_execute", record)
+        try:
+            async with self.sessions() as session:
+                self.assertEqual(
+                    await CourseGamificationService.visible_streaks_for_users(
+                        session, [], now=self.now,
+                    ), {},
+                )
+                self.assertEqual(statements, [])
+                self.assertEqual(
+                    await CourseGamificationService.visible_streaks_for_users(
+                        session, [1, 2, 3, 4, 1], now=self.now,
+                    ), {1: 4, 2: 7, 3: 0},
+                )
+        finally:
+            event.remove(self.engine.sync_engine, "before_cursor_execute", record)
+        self.assertEqual(len(statements), 1, statements)
+        self.assertTrue(statements[0].lstrip().upper().startswith("SELECT "))
+        self.assertEqual(await self._profile_count(), 3)
+
     async def test_search_reads_all_profiles_in_one_statement(self):
         statements: list[str] = []
         from sqlalchemy import event

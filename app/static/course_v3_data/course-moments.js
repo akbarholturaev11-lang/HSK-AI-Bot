@@ -1690,4 +1690,8 @@
     /* Read-only, for tests: the day's line and label for a streak count. */
     _daily: { line: dailyLine, label: dayLabel }
   };
+  /* A fast verified map can render before this optional script arrives.
+     Use the same idle/owner/once check; if the map is still loading, its
+     normal render will check the home moment when it settles. */
+  if (root.MAP && root.MAP.authenticated === true) root.HSKMoments.home();
 })(window);

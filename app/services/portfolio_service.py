@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from math import isfinite
 from typing import Optional
 
-from sqlalchemy import JSON, String, and_, case, cast, delete, func, or_, select
+from sqlalchemy import JSON, String, and_, case, cast, delete, func, or_, select, union
 
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.payment import Payment
@@ -121,6 +121,7 @@ class PortfolioService:
         amount: float,
         currency: str,
         note: str,
+        effective_at: datetime | None = None,
     ) -> Optional[PortfolioTransaction]:
         if transaction_type not in {"profit", "expense"} or not isfinite(amount) or amount <= 0:
             return None
@@ -137,7 +138,7 @@ class PortfolioService:
             original_currency=currency,
             admin_telegram_id=admin_telegram_id,
             note=note,
-            created_at=datetime.now(timezone.utc),
+            created_at=effective_at or datetime.now(timezone.utc),
         )
         self.session.add(transaction)
         await self.session.flush()
@@ -178,13 +179,36 @@ class PortfolioService:
             return None
         return row
 
-    async def get_legacy_editable_transaction(
-        self, transaction_id: int, *, lock: bool = False,
-    ) -> Optional[PortfolioTransaction]:
-        row = await self.get_manual_transaction(transaction_id, lock=lock)
-        if row is None:
+    async def append_manual_correction(self, *, transaction_id: int, admin_telegram_id: int,
+                                       replacement: dict | None) -> tuple[PortfolioTransaction, PortfolioTransaction | None] | None:
+        # The caller writes the signed command audit in this same transaction.
+        # Re-read the correction marker after acquiring the source-row lock;
+        # no separate ledger service or new persistence is required.
+        original = await self.get_manual_transaction(transaction_id, lock=True)
+        if original is None:
             return None
+        # Offset the same category (not the other gross category), at its
+        # original booked USD and effective date. Keep its classification:
+        # marketing totals use the original category and note together.
+        original_amount = original.original_amount
+        reversal = PortfolioTransaction(
+            transaction_type=original.transaction_type, source=original.source,
+            amount_usd=-original.amount_usd,
+            original_amount=(-original_amount if original_amount is not None and isfinite(original_amount) else None),
+            original_currency=original.original_currency, admin_telegram_id=admin_telegram_id,
+            note=original.note, created_at=original.created_at,
+        )
+        corrected = None
+        if replacement is not None:
+            corrected = await self.add_manual_transaction(
+                admin_telegram_id=admin_telegram_id, effective_at=original.created_at, **replacement)
+            if corrected is None:
+                return None
+        self.session.add(reversal)
+        await self.session.flush()
+        return reversal, corrected
 
+    def _legacy_signed_lineage(self):
         # The signed command result identifies both appended rows. Check
         # the reference even if an old writer already changed a reversal's sign.
         # A replacement can still be corrected by the separate signed route.
@@ -204,9 +228,32 @@ class PortfolioService:
             # the write rather than treating a potentially signed row as editable.
             return case((correction, stored), else_=None)
 
+        return correction, (recorded_id("reversal_id"), recorded_id("replacement_id"))
+
+    async def legacy_editable_manual_ids(self, rows) -> set[int]:
+        # History supplies at most one page. Read just the matching IDs, not
+        # historical audit bodies, and never issue a query for each row.
+        editable = {row.id for row in rows if self.open_manual_row(row)}
+        editable -= await self.corrected_manual_ids(editable)
+        if not editable:
+            return set()
+        ids = {str(ident): ident for ident in editable}
+        correction, refs = self._legacy_signed_lineage()
+        matches = (await self.session.scalars(union(*[
+            select(ref).where(correction, ref.in_(ids)) for ref in refs
+        ]))).all()
+        return editable - {ids[ident] for ident in matches}
+
+    async def get_legacy_editable_transaction(
+        self, transaction_id: int, *, lock: bool = False,
+    ) -> Optional[PortfolioTransaction]:
+        row = await self.get_manual_transaction(transaction_id, lock=lock)
+        if row is None:
+            return None
+        correction, refs = self._legacy_signed_lineage()
         ident = str(transaction_id)
-        signed = await self.session.scalar(select(audit.id).where(
-            correction, or_(recorded_id("replacement_id") == ident, recorded_id("reversal_id") == ident),
+        signed = await self.session.scalar(select(AdminPwaCommandAudit.id).where(
+            correction, or_(*(ref == ident for ref in refs)),
         ).limit(1))
         return None if signed is not None else row
 

@@ -105,6 +105,26 @@ class OutboundTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTestCase):
         await self.dispatch(job,emit);emit.assert_not_awaited()
         async with self.sessions() as db:self.assertEqual((await db.get(Recipient,(job,101))).status,'pending')
 
+    async def test_message_list_has_reviewed_recipient_count_and_job_state_without_copy(self):
+        command=await self.prepare()
+        job_id=(await self.execute(command,await self.proof(command)))['job']['job_id']
+        async with self.sessions() as db:
+            before=await api.read_messages(db,session_cookie=fixtures.COOKIE,
+                request=api.MessageRead(),settings_obj=self.settings)
+        self.assertEqual(before,{'items':[{'job_id':job_id,'kind':'direct','status':'ready','audience_count':1}],
+                                 'next_before_id':None})
+        emitter=AsyncMock(side_effect=RuntimeError('Synthetic provider outcome unknown'))
+        self.assertTrue(await self.dispatch(job_id,emitter))
+        async with self.sessions() as db:
+            after=await api.read_messages(db,session_cookie=fixtures.COOKIE,
+                request=api.MessageRead(),settings_obj=self.settings)
+            detail=await api.read_messages(db,session_cookie=fixtures.COOKIE,
+                request=api.MessageRead(job_id=job_id),settings_obj=self.settings)
+        self.assertEqual(after,{'items':[{'job_id':job_id,'kind':'direct','status':'complete','audience_count':1}],
+                                'next_before_id':None})
+        self.assertEqual(detail['job']['counts']['uncertain'],1)
+        emitter.assert_awaited_once()
+
     async def test_eligible_broadcast_test_and_native_target_are_distinct_and_bounded(self):
         broadcast=await self.prepare(kind='broadcast',user_id=None)
         self.assertEqual(broadcast.audience_count,1)

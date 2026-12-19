@@ -33,6 +33,7 @@ from app.admin_api.pwa_enrollment_transport import create_admin_pwa_completion_r
 from app.admin_api.pwa_webauthn_transport import create_admin_pwa_webauthn_router
 from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
 from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
+from app.admin_api.pwa_shop_bridge import create_admin_pwa_shop_bridge_router
 from app.admin_api.pwa_payment_review_transport import create_admin_pwa_payment_review_router
 from app.admin_api.pwa_payment_outbox import dispatch_payment_review
 from app.admin_api.pwa_analytics_cache import AdminPwaAnalyticsReader
@@ -283,7 +284,6 @@ from app.services.payment_qr_code_service import (
     SUBSCRIPTION_QR_SCOPE,
 )
 from app.bot.keyboards.promo_button import encode_promo_button_config
-from app.services.help_settings_service import HELP_LANGS, HELP_VIDEO_FIELDS, normalize_help_url
 from app.services.support_contact_service import (
     ADMIN_CONTACT_KEY,
     admin_contact_url,
@@ -827,6 +827,7 @@ app.include_router(create_admin_pwa_completion_router(settings_obj=settings, ses
 app.include_router(create_admin_pwa_webauthn_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_passkey_login_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_step_up_router(settings_obj=settings, session_factory=async_session_maker))
+app.include_router(create_admin_pwa_shop_bridge_router(settings_obj=settings, session_factory=async_session_maker))
 
 
 async def _dispatch_admin_pwa_payment_review(review_id):
@@ -1356,17 +1357,6 @@ async def _admin_miniapp_management_payload(session) -> dict:
     ]
     audio_repo = CourseAudioRepository(session)
 
-    help_links = []
-    for field in HELP_VIDEO_FIELDS:
-        for lang in HELP_LANGS:
-            help_links.append({
-                "key": field.key,
-                "label": field.label,
-                "icon": field.icon,
-                "lang": lang,
-                "value": normalize_help_url(await setting_repo.get(field.setting_key(lang))),
-            })
-
     recent_ads = []
     for item in await ad_repo.list_recent(limit=8):
         recent_ads.append({
@@ -1569,7 +1559,7 @@ async def _admin_miniapp_management_payload(session) -> dict:
         },
         "help": {
             "admin_contact": admin_contact_url(await setting_repo.get(ADMIN_CONTACT_KEY)) or (await setting_repo.get(ADMIN_CONTACT_KEY) or ""),
-            "links": help_links,
+            "links": [],  # Compatibility with cached legacy UI; tutorials retired.
         },
         "portfolio": {
             "summary": {
@@ -1834,18 +1824,9 @@ async def _admin_referral_meta(session, user) -> dict:
 
 async def _admin_course_streaks(session, user_ids, *, now: datetime) -> dict[int, int]:
     """ALR-06: the course streak each learner sees, read-only (no profile is created)."""
-    ids = [int(value) for value in user_ids if value]
-    if not ids:
-        return {}
-    profiles = (
-        await session.execute(
-            select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id.in_(ids))
-        )
-    ).scalars().all()
-    return {
-        int(profile.user_id): CourseGamificationService.visible_streak_now(profile, now)
-        for profile in profiles
-    }
+    return await CourseGamificationService.visible_streaks_for_users(
+        session, user_ids, now=now,
+    )
 
 
 async def _admin_user_payload(session, user) -> dict:
@@ -5188,23 +5169,14 @@ async def admin_miniapp_help_save(request: Request):
     except ValueError:
         payload = {}
     target = str(payload.get("target") or "").strip()
+    if target != "admin_contact":
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_payload"})
     value = str(payload.get("value") or "").strip()
+    normalized = normalize_admin_contact(value)
+    if normalized and not admin_contact_url(normalized):
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_contact"})
     async with async_session_maker() as session:
-        if target == "admin_contact":
-            normalized = normalize_admin_contact(value)
-            if normalized and not admin_contact_url(normalized):
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_contact"})
-            await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, normalized)
-        else:
-            field_key = str(payload.get("key") or "").strip()
-            lang = str(payload.get("lang") or "").strip()
-            field = next((item for item in HELP_VIDEO_FIELDS if item.key == field_key), None)
-            normalized = normalize_help_url(value)
-            if not field or lang not in HELP_LANGS:
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_payload"})
-            if value and not normalized:
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_url"})
-            await BotSettingRepository(session).set(field.setting_key(lang), normalized)
+        await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, normalized)
         await session.commit()
     return JSONResponse(content={"ok": True})
 

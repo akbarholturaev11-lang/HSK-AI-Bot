@@ -22,7 +22,8 @@ artifacts or cache tokens without writing them.
 | `ui/{uz,ru,tj}/common.json` | Shared Android, browser, Desktop and Bot UI |
 | `ui/{uz,ru,tj}/course.json` | Existing course and Mini App UI; platform bundles |
 | `ui/{uz,ru,tj}/li_onboarding.json` | Shared Li web catalog plus selected plain-text native `li_onboarding.xml` via `i18n_build_li_onboarding.py`; native guest entry reuses the account-choice and signup copy, while iOS install and demo-only copy stay excluded |
-| `ui/{uz,ru,tj}/miniapp.json` (`ui.admin_pwa.*` → separate generated `app/static/admin-pwa/catalog.js`, excluded from learner bundle) | Mini App inline/helper maps through the bundled `hsk-miniapp-i18n.js`; shared messages retain common/course references |
+| `ui/{uz,ru,tj}/miniapp.json` (learner keys) | Mini App inline/helper maps through the bundled `hsk-miniapp-i18n.js`; shared messages retain common/course references |
+| `ui/uz/miniapp.json` (`ui.admin_pwa.*`, Uzbek Cyrillic only) | Separate generated `app/static/admin-pwa/catalog.js`; never included in the learner bundle |
 | `ui/{uz,ru,tj}/desktop.json` | Desktop-specific labels, with shared keys owned by common/course |
 | `ui/{uz,ru,tj}/bot.json` | Bot messages and compatibility key tables; shared keys are references |
 | `ui/{uz,ru,tj}/notifications.json` | Fixed notification defaults/titles/CTAs; admin/custom campaign copy keeps precedence |
@@ -55,7 +56,10 @@ Bu yo‘riqnoma feature branch va keyinchalik `main`da ham amal qiladi.
    va mavjud schema saqlanadi. Yangi kalit barcha uch tilda bo‘lishi kerak.
    Kalitni ekran/ma’noga qarab nomla; dinamik son yoki foydalanuvchi qiymatini
    kalitga aylantirma. `{count}` kabi placeholder nomlari va ularning
-   namespace talab qilgan takror sonini barcha tillarda saqla. Gapni so‘zma-so‘z
+   namespace talab qilgan takror sonini barcha tillarda saqla. Admin PWA
+   interfeysi bundan mustasno: `ui.admin_pwa.*` faqat Uzbek kirillchasida va
+   faqat `uz` katalogida; foydalanuvchiga chiqadigan kontent tillari saqlanadi.
+   Gapni so‘zma-so‘z
    bo‘laklardan yig‘ish o‘rniga mavjud interpolation/plural usulidan foydalan.
    **Qisqa matn — doimiy qoida (egasi, 2026-12-15):** maksimal ma’no, minimal
    matn. Sarlavha qisqa, izoh bitta qisqa gap, tugma 1–3 so‘z; bir ma’no
@@ -184,7 +188,7 @@ maps resolve through the separate local Mini App namespace; legacy dictionaries
 remain explicit compatibility fallbacks. The short active checkpoint is
 `RESUME_NEXT_CHAT.md`; do not repeat completed UI.
 
-The remaining **79 Python locale maps** are individually classified in
+The remaining **77 Python locale maps** are individually classified in
 `review/ui_map_exceptions.json`. `scripts/i18n_ui_adoption_audit.py` checks their
 content-free AST hashes and counts, rejecting new unclassified maps and stale
 exceptions. A new learner-facing fixed-copy map belongs in its canonical

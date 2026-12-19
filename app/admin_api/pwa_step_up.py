@@ -39,7 +39,8 @@ _RP_ID = "hskai.app"
 _ACTIONS = frozenset({"payments.review", "users.delete", "broadcast.send", "users.grant_access",
                       "course.access_policy", "hsk30.settings", "limits.update", "subscription.prices",
                       "settings.update", "marketing.update", "users.block", "channels.update", "portfolio.add", "notifications.update", "partners.update", "partners.payout", "payments.delivery_reconcile", "broadcast.control", "subscription.qr_media",
-                      "lava.settings", "lava.recheck", "lava.link", "lava.cancel", "lava.chargeback"})
+                      "lava.settings", "lava.recheck", "lava.link", "lava.cancel", "lava.chargeback",
+                      "shop.bridge_step_up"})
 _TARGET = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _CHALLENGE_TTL = timedelta(minutes=2)

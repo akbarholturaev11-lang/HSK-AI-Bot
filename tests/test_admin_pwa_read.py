@@ -14,6 +14,7 @@ from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
 from app.db.models.ai_usage import AIUsageEvent
 from app.db.models.bot_feedback import BotFeedback
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
+from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_progress import CourseProgress
 from app.db.models.course_track_state import CourseTrackState
 from app.db.models.desktop import DesktopDevice
@@ -390,13 +391,19 @@ class AdminPwaReadTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         now = datetime.now(timezone.utc)
         async with self.sessions() as db:
             user = await db.get(User, 1)
+            user.telegram_id = 1001
             user.status = "active"
             user.payment_status = "approved"
             user.end_date = now + timedelta(days=5)
+            user.created_at = now - timedelta(days=2)
             # Stale transport metadata cannot steal canonical rows from user 1.
             (await db.get(Payment, self.payment_id)).user_telegram_id = 2002
             db.add_all([
                 CourseProgress(user_id=1, level="HSK1", completed_lessons_count=7),
+                CourseMiniAppProfile(user_id=1, current_streak=4, longest_streak=4,
+                    timezone_offset_minutes=300, last_activity_date=(now + timedelta(hours=5)).date()),
+                UserClientPresence(user_id=1, telegram_id=1001, surface="telegram_miniapp",
+                    platform="ios", last_foreground_at=now - timedelta(minutes=1)),
                 CourseTrackState(user_id=1, track="hsk30", level="HSK30_1",
                                  completed_lessons_count=3, unlocked_at=now),
                 Referral(referrer_user_id=1, invited_user_id=2, referrer_telegram_id=2002,
@@ -413,6 +420,9 @@ class AdminPwaReadTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         data = response.json()
         self.assertEqual(data["user"]["user_id"], 1)
         self.assertIsNotNone(data["user"]["access_expires_at"])
+        self.assertEqual(data["user"]["lifecycle_state"], "new")
+        self.assertEqual(data["user"]["course_streak"], 4)
+        self.assertEqual(data["user"]["known_platforms"], ["android", "telegram_miniapp"])
         self.assertEqual(data["course"]["progress"]["completed_lessons"], 7)
         tracks = {row["track"]: row for row in data["course"]["tracks"]}
         self.assertEqual(tracks["hsk20"]["completed_lessons"], 7)
@@ -427,6 +437,8 @@ class AdminPwaReadTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
             self.assertNotIn(value, response.text)
         other = (await self.post("users/detail", {"user_id": 2})).json()
         self.assertEqual(other["devices"], [])
+        self.assertEqual(other["user"]["course_streak"], 0)
+        self.assertEqual(other["user"]["known_platforms"], [])
         self.assertEqual(other["payments"]["items"], [])
         self.assertEqual(other["feedback_counts"]["bot"], 0)
         self.assertEqual(other["referral"]["invited_total"], 0)
@@ -495,6 +507,7 @@ class AdminPwaReadTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         self.assertEqual(profile["user"]["selected_payment_method"], "visa")
         self.assertEqual(profile["miniapp_presence"][0]["platform"], "android")
         self.assertTrue(profile["miniapp_presence"][0]["before_registration"])
+        self.assertEqual(profile["user"]["known_platforms"], [])
         directory = (await self.post("users/search", {"query": "1"})).json()
         self.assertEqual(directory["items"][0]["last_approved_plan_type"], "3_months")
         self.assertEqual(directory["items"][0]["last_approved_payment_method"], "visa")

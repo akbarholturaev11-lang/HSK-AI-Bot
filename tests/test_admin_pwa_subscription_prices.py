@@ -1,8 +1,11 @@
 """Real SQLite price command transactions and first-party HTTP guards."""
+import asyncio
 import json
+import os
 import unittest
 from datetime import datetime, timedelta, timezone
-from unittest.mock import patch
+from decimal import Decimal
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import httpx
@@ -16,13 +19,20 @@ from app.admin_api.pwa_step_up import begin_step_up, operation_digest, verify_st
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.db.models.bot_setting import BotSetting
 from app.db.models.payment import Payment
 from app.db.models.payment_qr_code import PaymentQrCode
 from app.db.models.discount_campaign import DiscountCampaign
 from app.db.models.subscription_price import SubscriptionPrice
 from app.db.models.user import User
+from app.repositories.bot_setting_repo import BotSettingRepository
+from app.services.subscription_currency_service import (
+    DEFAULT_SUBSCRIPTION_USD_RATES, SUBSCRIPTION_USD_RATE_KEYS, VISA_AUTO_RATE_ENABLED_KEY,
+    SubscriptionCurrencyService,
+)
 from app.services.subscription_price_service import SubscriptionPriceService
 from tests import test_admin_pwa_payment_review as fixtures
+from tests import test_admin_pwa_settings_postgres as pg
 from tests.test_admin_pwa_webauthn_crypto_vectors import CRED_ID, make_assertion
 
 ORIGIN = "https://hskai.app"
@@ -70,6 +80,157 @@ class AdminPwaSubscriptionPriceTests(fixtures.PaymentFixtures, unittest.Isolated
             return await prices.execute_subscription_price(db, session_cookie=cookie,
                 request=prices.ExecuteSubscriptionPrice(**command.model_dump(), step_up_id=proof),
                 settings_obj=self.settings)
+
+    async def fx_http(self, endpoint, payload):
+        app = FastAPI()
+        app.include_router(prices.create_admin_pwa_subscription_prices_router(
+            settings_obj=self.settings, session_factory=self.sessions))
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=ORIGIN,
+                headers={"origin": ORIGIN, "sec-fetch-site": "same-origin",
+                         "cookie": "__Host-hskai_admin=" + fixtures.COOKIE}) as client:
+            return await client.post("/api/admin/v1/subscription-prices/" + endpoint, json=payload)
+
+    async def prepare_fx(self, payload):
+        kind = payload["kind"]
+        shape, cls = ((prices.PrepareFxAuto, prices.FxAutoCommand) if kind == "fx_auto"
+                      else (prices.PrepareFxRate, prices.FxRateCommand))
+        async with self.sessions() as db:
+            result = await prices.prepare_subscription_price(db, session_cookie=fixtures.COOKIE,
+                request=shape.model_validate(payload), settings_obj=self.settings)
+        command = cls.model_validate(result["operation"]["payload"])
+        self.assertEqual(result["operation"], command.operation())
+        return command
+
+    async def execute_fx(self, command, proof):
+        cls = prices.ExecuteFxAuto if command.kind == "fx_auto" else prices.ExecuteFxRate
+        async with self.sessions() as db:
+            return await prices.execute_subscription_price(db, session_cookie=fixtures.COOKIE,
+                request=cls(**command.model_dump(), step_up_id=proof), settings_obj=self.settings)
+
+    async def test_fx_read_and_signed_rate_write_change_only_the_existing_rate_key(self):
+        async with self.sessions() as db:
+            db.add(SubscriptionPrice(payment_method="wechat",plan_type="1_month",amount=22,currency="¥"))
+            db.add(PaymentQrCode(scope="subscription",payment_method="wechat",plan_type="1_month",
+                                 amount=22,currency="¥",file_id="synthetic-existing-qr"))
+            await db.commit()
+        with patch.object(SubscriptionCurrencyService, "_fetch_live_usd_rates", new=AsyncMock()) as feed:
+            before = await self.fx_http("read", {"kind": "fx"})
+            self.assertEqual(before.status_code, 200, before.text)
+            self.assertIn("no-store", before.headers["cache-control"])
+            fx = before.json()["fx"]
+            self.assertFalse(fx["auto_enabled"])
+            self.assertEqual(fx["saved_rates"], {k: f"{v:.4f}" for k,v in DEFAULT_SUBSCRIPTION_USD_RATES.items()})
+            self.assertEqual(set(fx["saved_rate_sources"].values()), {"fallback"})
+            standard = (await self.fx_http("read", {})).json()
+            self.assertNotIn("fx", standard)
+            self.assertEqual(len(standard["prices"]), 9)
+            command = await self.prepare_fx({"kind":"fx_rate", "code":"cny", "rate":"6.801"})
+            self.assertEqual(command.rate, "6.8010")
+            self.assertEqual(command.operation()["target"], "fx-rate-cny")
+            proof = await self.price_proof(command, signed=True)
+            bad = await self.fx_http("save", command.model_dump() | {"code":"rub", "step_up_id":proof})
+            self.assertEqual(bad.status_code, 403, bad.text)
+            result = await self.execute_fx(command,proof)
+            self.assertEqual(result["fx"]["saved_rates"], fx["saved_rates"] | {"cny":"6.8010"})
+            self.assertEqual(result["fx"]["saved_rate_sources"], fx["saved_rate_sources"] | {"cny":"manual"})
+            self.assertEqual((await self.fx_http("read", {})).json(), standard)
+            self.assertEqual((await self.fx_http("save", command.model_dump() | {"step_up_id":proof})).status_code, 403)
+            feed.assert_not_awaited()
+        async with self.sessions() as db:
+            self.assertEqual((await db.execute(select(BotSetting.key,BotSetting.value))).all(),
+                             [(SUBSCRIPTION_USD_RATE_KEYS["cny"],"6.8010")])
+            self.assertEqual(await db.scalar(select(PaymentQrCode.file_id)),"synthetic-existing-qr")
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Payment)),1)
+            audit = await db.scalar(select(AdminPwaCommandAudit))
+            self.assertEqual(audit.target,"fx-rate-cny")
+            self.assertEqual(json.loads(audit.result_json)["after"]["saved_rates"]["cny"],"6.8010")
+
+    async def test_fx_switch_and_stale_legacy_fallback_are_signed_independently(self):
+        command = await self.prepare_fx({"kind":"fx_auto","enabled":True})
+        proof = await self.price_proof(command)
+        self.assertEqual(command.operation()["target"], "fx-auto")
+        async with self.sessions() as db:
+            # Same displayed fallback, different underlying setting. An edit
+            # prepared against the absent-state hash must not win.
+            await SubscriptionCurrencyService(db).set_rate("tjs",DEFAULT_SUBSCRIPTION_USD_RATES["tjs"])
+            await db.commit()
+        with self.assertRaisesRegex(prices.CommandError, "confirmation_changed"):
+            await self.execute_fx(command, proof)
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(AdminPwaStepUp,proof)).status,"verified")
+            self.assertIsNone(await BotSettingRepository(db).get(VISA_AUTO_RATE_ENABLED_KEY))
+        with patch.object(SubscriptionCurrencyService, "_fetch_live_usd_rates", new=AsyncMock()) as feed:
+            current=await self.prepare_fx({"kind":"fx_auto","enabled":True})
+            saved=await self.execute_fx(current,await self.price_proof(current,signed=True))
+            self.assertTrue(saved["fx"]["auto_enabled"])
+            self.assertEqual((await self.fx_http("read", {"kind":"fx"})).json()["fx"], saved["fx"])
+            feed.assert_not_awaited()
+        self.assertEqual((await self.fx_http("prepare",{"kind":"fx_auto","enabled":True})).status_code,409)
+        self.assertEqual((await self.fx_http("prepare",{"kind":"fx_rate","code":"tjs","rate":"9.2464"})).status_code,409)
+
+    async def test_fx_source_polls_only_when_explicit_and_active_and_marks_cny_default(self):
+        observation={"kind":"fx","observe":True}
+        await self.fx_http("read",{"kind":"fx"})  # no current source request
+        with patch.object(SubscriptionCurrencyService, "observe_live_usd_rates", new=AsyncMock()) as fetch:
+            disabled=await self.fx_http("read",observation)
+            self.assertEqual(disabled.status_code,200,disabled.text)
+            self.assertEqual(disabled.json()["fx"]["observed"]["tjs"],{"rate":"9.2464","source":"fallback"})
+            invalid=await self.fx_http("read",{"observe":True})
+            self.assertEqual(invalid.status_code,400,invalid.text)
+            fetch.assert_not_awaited()
+        async with self.sessions() as db:
+            service=SubscriptionCurrencyService(db)
+            await service.set_auto_rate_enabled(True)
+            await service.set_rate("cny",Decimal("6.9876"))
+            await db.commit()
+
+        calls=[]
+        real_client = httpx.AsyncClient
+        def market_feed(request):
+            calls.append(str(request.url))
+            return httpx.Response(200, json={"rates":{"TJS":9.42,"UZS":12500,"RUB":78.12}})
+        # Synthetic transport only for the shared service's existing public feed.
+        def fake_market_client(*args, **kwargs):
+            if "transport" not in kwargs:
+                kwargs["transport"]=httpx.MockTransport(market_feed)
+            return real_client(*args, **kwargs)
+        with patch("app.services.subscription_currency_service.httpx.AsyncClient", side_effect=fake_market_client):
+            baseline=await self.fx_http("read",{"kind":"fx"})
+            self.assertNotIn("observed",baseline.json()["fx"])
+            sampled=await self.fx_http("read",observation)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(sampled.status_code,200,sampled.text)
+        state=sampled.json()["fx"]
+        self.assertEqual(state["saved_rates"]["cny"],"6.9876")
+        self.assertEqual(state["observed"]["tjs"],{"rate":"9.4200","source":"auto"})
+        self.assertEqual(state["observed"]["cny"],{"rate":"6.8000","source":"fallback"})
+
+        async def timed_out(currency_service):
+            self.assertFalse(currency_service.setting_repo.session.in_transaction())
+            raise TimeoutError()
+        with patch.object(SubscriptionCurrencyService,"observe_live_usd_rates",timed_out):
+            fallback=await self.fx_http("read",observation)
+        self.assertEqual(fallback.status_code,200,fallback.text)
+        self.assertEqual(fallback.json()["fx"]["observed"]["cny"],{"rate":"6.9876","source":"fallback"})
+        self.assertEqual(fallback.json()["fx"]["revision_hash"],state["revision_hash"])
+
+    async def test_fx_shape_and_bounds_are_strict_and_cannot_change_prices(self):
+        options = {"kind":"fx_rate","code":"tjs","rate":"6.8"}
+        for value in ("NaN","Infinity","0","0.00001","1000000000.0001","1e3","1,02","-2",7,True,"99999999999"):
+            with self.subTest(value=value):
+                self.assertEqual((await self.fx_http("prepare", options | {"rate":value})).status_code,400)
+        for amended in ({"code":"usd"},{"method":"visa"},{"enabled":True},{"kind":"fx_auto"}):
+            with self.subTest(amended=amended):
+                self.assertEqual((await self.fx_http("prepare", options | amended)).status_code,400)
+        self.assertEqual((await self.fx_http("prepare",{"kind":"fx_auto","enabled":"true"})).status_code,400)
+        self.assertEqual((await self.fx_http("read",{"kind":"fx","code":"cny"})).status_code,400)
+        self.assertEqual((await self.fx_http("prepare",options | {"rate":"1000000000"})).status_code,200)
+        async with self.sessions() as db:
+            await BotSettingRepository(db).set(SUBSCRIPTION_USD_RATE_KEYS["rub"],"not-a-value")
+            await db.commit()
+        rates = (await self.fx_http("read", {"kind":"fx"})).json()["fx"]
+        self.assertEqual(rates["saved_rate_sources"]["rub"],"fallback")
+        self.assertEqual(rates["saved_rates"]["rub"],f"{DEFAULT_SUBSCRIPTION_USD_RATES['rub']:.4f}")
 
     async def test_read_returns_only_nine_canonical_targets_without_writes(self):
         async with self.sessions() as db:
@@ -306,3 +467,47 @@ class AdminPwaSubscriptionPriceTests(fixtures.PaymentFixtures, unittest.Isolated
             for route in ("read", "prepare", "save"):
                 self.assertEqual((await client.post("/api/admin/v1/subscription-prices/" + route,
                                                    headers=headers, json={})).status_code, 404)
+
+
+
+@unittest.skipUnless(os.environ.get("ADMIN_PWA_TEST_DATABASE_URL"), "requires disposable PostgreSQL")
+class FxPostgresTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCase):
+    asyncSetUp = pg.AdminPwaSettingsPostgresTests.asyncSetUp
+    asyncTearDown = pg.AdminPwaSettingsPostgresTests.asyncTearDown
+    prepare_fx = AdminPwaSubscriptionPriceTests.prepare_fx
+    price_proof = AdminPwaSubscriptionPriceTests.price_proof
+    execute_fx = AdminPwaSubscriptionPriceTests.execute_fx
+
+    async def test_fx_snapshot_locks_existing_and_absent_keys_against_legacy_writer(self):
+        command = await self.prepare_fx({"kind":"fx_rate","code":"cny","rate":"6.90"})
+        proof = await self.price_proof(command)
+        waiting, events, pending = asyncio.Event(), [], None
+        original = BotSettingRepository.lock_key
+        key = SUBSCRIPTION_USD_RATE_KEYS["cny"]
+
+        async def observe(repo, name, **options):
+            if asyncio.current_task().get_name()=="fx-wait":
+                events.append(name)
+                if name==key:
+                    waiting.set()
+            return await original(repo,name,**options)
+
+        try:
+            with patch.object(BotSettingRepository,"lock_key",observe):
+                async with self.sessions() as db:
+                    async with db.begin():
+                        await SubscriptionCurrencyService(db).set_rate("cny",Decimal("6.8100"))
+                        pending=asyncio.create_task(self.execute_fx(command,proof), name="fx-wait")
+                        await asyncio.wait_for(waiting.wait(),5)
+                        self.assertFalse(pending.done())
+                with self.assertRaisesRegex(prices.CommandError,"confirmation_changed"):
+                    await asyncio.wait_for(pending,5)
+            self.assertEqual(events, list(prices._FX_KEYS))
+            async with self.sessions() as db:
+                self.assertEqual(await SubscriptionCurrencyService(db).get_rate("cny"),Decimal("6.8100"))
+                self.assertEqual((await db.get(AdminPwaStepUp,proof)).status,"verified")
+                self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)),0)
+        finally:
+            if pending and not pending.done():
+                pending.cancel()
+                await asyncio.gather(pending,return_exceptions=True)

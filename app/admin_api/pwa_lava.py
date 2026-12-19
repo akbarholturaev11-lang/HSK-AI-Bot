@@ -164,6 +164,8 @@ def _invoice_row(row: LavaInvoice) -> dict:
         "review_reason": row.review_reason,
         "amount": (str(row.paid_amount) if row.paid_amount is not None else
                    str(row.expected_amount) if row.expected_amount is not None else None),
+        "amount_basis": ("paid" if row.paid_amount is not None else
+                         "expected" if row.expected_amount is not None else None),
         "currency": row.currency,
         "email": _mask(row.buyer_email), "created_at": _iso(row.created_at), "paid_at": _iso(row.paid_at),
     }

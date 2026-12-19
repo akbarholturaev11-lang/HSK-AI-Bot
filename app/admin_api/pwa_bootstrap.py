@@ -83,10 +83,16 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         error = gate(request)
         if error is not None:
             return error
+        from app.admin_api.pwa_shop_bridge import shop_bridge_origin
+        shop_origin = shop_bridge_origin(settings_obj)
+        page_csp = (
+            _PAGE_CSP.replace("connect-src 'self';", f"connect-src 'self' {shop_origin};", 1)
+            if shop_origin is not None else _PAGE_CSP
+        )
         # Identical PUBLIC shell for every browser: no actor/account/secret is
         # ever embedded. Only authenticated no-store APIs supply private data.
         return FileResponse(_ASSETS / "index.html", media_type="text/html", headers={
-            **_PRIVATE_HEADERS, "Content-Security-Policy": _PAGE_CSP,
+            **_PRIVATE_HEADERS, "Content-Security-Policy": page_csp,
             "Referrer-Policy": "no-referrer", "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         })
 
@@ -106,9 +112,10 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         error = gate(request)
         if error is not None:
             return error
-        return JSONResponse({"id": "/admin/", "name": "HSK AI Admin", "short_name": "HSK AI",
+        return JSONResponse({"id": "/admin/", "name": "HSK AI · Бошқарув", "short_name": "HSK AI",
+                             "lang": "uz-Cyrl",
                              "start_url": "/admin/", "scope": "/admin/", "display": "standalone",
-                             "background_color": "#f5f7f7", "theme_color": "#172731",
+                             "background_color": "#0B1424", "theme_color": "#070E1B",
                              "icons": [{"src": "/admin/assets/icon.png", "sizes": "256x256",
                                         "type": "image/png", "purpose": "any"},
                                        {"src": "/admin/assets/icon-large.png", "sizes": "1024x1024",
@@ -151,17 +158,24 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         # Local import avoids the existing bootstrap -> Google transport -> read cycle.
         from app.admin_api.pwa_mcp_oauth import _registered_client
         from app.admin_api.pwa_mcp_resource import _REQUIRED_RESOURCE, _ANALYTICS_SCOPE
-        return JSONResponse(
-            content={"ok": True, "user_id": actor.user_id, "auth_method": actor.auth_method,
-                     "push_available": actor.auth_method == "webauthn" and bool(
-                         getattr(settings_obj, "ADMIN_PWA_PUSH_ENABLED", False)),
-                     "mcp_available": actor.auth_method == "webauthn" and bool(
-                         getattr(settings_obj, "ADMIN_PWA_MCP_TRANSPORT_ENABLED", False)
-                     ) and _registered_client(settings_obj,
-                         getattr(settings_obj, "ADMIN_PWA_MCP_CLIENT_ID", ""),
-                         getattr(settings_obj, "ADMIN_PWA_MCP_REDIRECT_URI", ""),
-                         _REQUIRED_RESOURCE, _ANALYTICS_SCOPE)},
-            headers=_PRIVATE_HEADERS,
-        )
+        from app.admin_api.pwa_shop_bridge import shop_bridge_origin
+        payload = {
+            "ok": True,
+            "user_id": actor.user_id,
+            "auth_method": actor.auth_method,
+            "push_available": actor.auth_method == "webauthn" and bool(
+                getattr(settings_obj, "ADMIN_PWA_PUSH_ENABLED", False)),
+            "mcp_available": actor.auth_method == "webauthn" and bool(
+                getattr(settings_obj, "ADMIN_PWA_MCP_TRANSPORT_ENABLED", False)
+            ) and _registered_client(settings_obj,
+                getattr(settings_obj, "ADMIN_PWA_MCP_CLIENT_ID", ""),
+                getattr(settings_obj, "ADMIN_PWA_MCP_REDIRECT_URI", ""),
+                _REQUIRED_RESOURCE, _ANALYTICS_SCOPE),
+        }
+        shop_origin = shop_bridge_origin(settings_obj) if actor.auth_method == "webauthn" else None
+        if shop_origin is not None:
+            payload["shop_available"] = True
+            payload["shop_origin"] = shop_origin
+        return JSONResponse(content=payload, headers=_PRIVATE_HEADERS)
 
     return router

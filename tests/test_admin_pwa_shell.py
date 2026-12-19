@@ -1,9 +1,11 @@
 """Public-only shell contract. No provider/device/live account claims."""
+import json
 import unittest
 from types import SimpleNamespace
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
+from scripts.i18n_build_all_catalogs import output_files
 
 
 class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
@@ -31,9 +33,81 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('unsafe-inline',shell.headers['content-security-policy'])
         self.assertNotIn('set-cookie',shell.headers)
         self.assertIn('src="/admin/assets/app.js"',shell.text)
+        self.assertIn('<meta name="theme-color" content="#070E1B">',shell.text)
         self.assertNotIn('v6Demo',shell.text)
         self.assertNotIn('user_id',shell.text)
 
+
+    async def test_admin_search_and_unsent_draft_labels_stay_in_the_uzbek_admin_catalog(self):
+        result=await self.get('/admin/assets/catalog.js')
+        self.assertEqual(result.status_code,200)
+        expected=output_files()
+        admin_path="app/static/admin-pwa/catalog.js"
+        self.assertEqual(result.content,expected[admin_path])
+        copy=json.loads(result.content.split(b"window.HSKAI_ADMIN_I18N=",1)[1].rstrip().removesuffix(b";"))
+        self.assertEqual(set(copy),{"uz"})
+        for key,label in (("sectionSearch","Бўлим қидириш"),("sectionSearchNoMatch","Бўлим топилмади."),
+                          ("configDraftKept","Амал юборилмади. Ўзгаришлар шу ойнада қолди.")):
+            with self.subTest(key=key):
+                self.assertEqual(copy["uz"][key],label)
+                for path,body in expected.items():
+                    if path!=admin_path:
+                        self.assertNotIn(json.dumps(key).encode(),body,path)
+                        self.assertNotIn(json.dumps("ui.admin_pwa."+key).encode(),body,path)
+
+    async def test_message_prepare_body_transport_recovery_does_not_reopen_signed_save(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        api=script.split('async function api(',1)[1].split('let noticeTimer=',1)[0]
+        body_read=api.split('try{data=await response.json();}',1)[1].split('if (epoch!==current)',1)[0]
+        self.assertIn("if(response.ok){",body_read)
+        self.assertIn("path==='messages/prepare'&&error instanceof TypeError",body_read)
+        self.assertNotIn("error instanceof SyntaxError",body_read)
+        self.assertIn("if (epoch!==current) throw new ApiError('stale',0);",api)
+
+        submit=script.split('async function executeManagement(){',1)[1].split('async function ',1)[0]
+        self.assertLess(submit.index('submitted=true;'),submit.index("managementEndpoint(review.type,'save')"))
+        self.assertIn('!submitted&&keepManagementDraftOnTransportFailure(error)',submit)
+        self.assertIn("submitted&&!rejected?'configUncertain'",submit)
+
+    async def test_help_contact_conflict_uses_authorized_reread_and_memory_only(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        editor=script.split('async function editSetting(',1)[1].split('function showHelpContactConflict(',1)[0]
+        capture=script.split('function keepHelpContactConflict(',1)[1].split('function keepManagementDraftOnTransportFailure(',1)[0]
+        self.assertIn("kind==='help_contact'&&managementDraft?.type==='help_contact_conflict'",editor)
+        self.assertLess(editor.index("await api('me',null,{method:'GET'})"),
+                        editor.index("await api('settings/read',{})"))
+        self.assertIn("actor.user_id!==conflict.userId||actor.auth_method!=='webauthn'",editor)
+        self.assertIn("['currentValue',value||t('notSet')]",editor)
+        self.assertIn("conflict?'proposedValue'",editor)
+        self.assertIn("managementDraft={type:'help_contact_conflict',kind:'help_contact',value,userId:state.actor.user_id}",capture)
+        for not_retained in ('localStorage','sessionStorage','indexedDB','step_up_id','executePayload','mediaFile'):
+            with self.subTest(not_retained=not_retained):
+                self.assertNotIn(not_retained,capture)
+
+    async def test_terminal_message_unknown_count_is_local_to_read_only_detail(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        detail=script.split('async function messageJob(id){',1)[1].split('async function runMessage(',1)[0]
+        self.assertIn("await api('messages/read',{job_id:id})",detail)
+        self.assertEqual(detail.count("await api("),1)
+        self.assertIn("job.status==='complete'||job.status==='closed'",detail)
+        self.assertIn("counts:{...job.counts,attempting:0,uncertain:(job.counts.uncertain||0)+job.counts.attempting}",detail)
+        self.assertIn("managementFields(detail,'message')",detail)
+        self.assertIn('const pending=job.counts.pending>0;',detail)
+        self.assertIn('const stop=job.can_stop?',detail)
+        self.assertEqual(script.count("managementFields(detail,'message')"),1)
+
+    async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        catalog=(await self.get('/admin/assets/catalog.js')).text
+        editor=script.split('async function editAdPlacement(placement){',1)[1].split('async function editSetting',1)[0]
+        self.assertIn("api('settings/read',{kind:'ad_placements'})", editor)
+        self.assertIn('data-ad-placement-client=', editor)
+        self.assertIn('disabled aria-describedby="adPlacementDesktopHint"', editor)
+        self.assertIn("btn('saveChanges','managementPrepare','primary')", editor)
+        self.assertIn("adPlacementViews(data.stats)", editor)
+        self.assertIn("||!!signing||placementInvalid",script)
+        self.assertNotIn("/api/admin-miniapp/ad-placements",script)
+        self.assertIn('"adPlacements":"Реклама жойлари"',catalog)
 
     async def test_finance_v10_tabs_use_authoritative_payment_flows_without_duplicates(self):
         script=(await self.get('/admin/assets/app.js')).text
@@ -98,7 +172,8 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("row.access_state==='PRO_ACTIVE'?row.last_approved_plan_type:null",script)
         self.assertIn("row.access_state==='PRO_ACTIVE'?row.last_approved_payment_method:null",script)
         self.assertIn('userPlanMethod(row)', script)
-        self.assertIn("if(row.access_state==='TRIAL_ACTIVE')return 'Pro trial';", script)
+        self.assertIn("if(row.access_state==='TRIAL_ACTIVE')return t('userFilterTrial');", script)
+        self.assertIn("return t('FREE');", script)
         self.assertIn("type==='PRO_ACTIVE'||type==='TEMP_ACCESS'?'blue':'gray'", script)
         self.assertIn("esc(row.name||'—')", script)
         self.assertIn('.user-status-pill{', stylesheet)
@@ -157,7 +232,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('inboxHistoryNote',list_section)
         # V10 originally rebuilt the entire list and rendered a manual Next.
         # The newer inbox appends each server-owned cursor page on scroll.
-        self.assertIn('renderInboxList();',list_section)
+        self.assertIn('renderInboxList(inboxListScrollTop,origin);',list_section)
         self.assertIn('currentInboxRows.map(inboxEntry)',script)
         self.assertIn("scroller.addEventListener('scroll',maybeLoadInbox",script)
         self.assertIn("async function loadMoreInbox()",script)
@@ -166,15 +241,18 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("operation:'mark_read'",script)
         self.assertIn('data-inbox-open',script)
         self.assertIn("if(source==='payment'){",script)
-        self.assertIn("await review(id);",script)
-        self.assertIn("drawerBack=()=>inbox(null,originatingUser)",script)
+        self.assertIn("await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));",script)
         self.assertIn("if(state.phase==='signin')await tryAutomaticPasskeyLogin();",script)
         self.assertIn("await api('me',null,{method:'GET',publicAuth:true})",script)
         self.assertIn("lockAndRequirePasskey();",script)
         self.assertIn("await api('auth/logout',{}, {publicAuth:true})",script)
         self.assertIn("resumeAuthenticationRequired=true",script)
-        self.assertIn("if(biometricPromptInProgress||signing)return;",script)
-        self.assertIn("credential=await navigator.credentials.get(",script)
+        visibility=script.split("document.addEventListener('visibilitychange',",1)[1].split("window.addEventListener('focus',",1)[0]
+        self.assertIn("if(nativePasskeyPending()){maskNativePasskeyView(true);return;}",visibility)
+        self.assertIn("requireForegroundAuthentication();",visibility)
+        self.assertNotIn("signing",visibility)
+        self.assertEqual(script.count("navigator.credentials.get("),1)
+        self.assertIn("try{return await navigator.credentials.get(",script)
         self.assertIn("await api('auth/passkey/login/verify'",script)
 
     async def test_iphone_full_width_swipe_is_single_step_and_input_safe(self):
@@ -202,7 +280,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("const previous=drawerBack",gesture)
         self.assertIn("sectionBackStack.pop()",gesture)
         self.assertIn("if(source==='payment'){",script)
-        self.assertIn("drawerBack=()=>inbox(null,originatingUser)",script)
+        self.assertIn("await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));",script)
         # Payment decisions stay in their original editor and keep the Inbox
         # return target; there is no extra confirmation layer to navigate back.
         self.assertNotIn("drawer('confirmPayment'",script)
@@ -227,9 +305,9 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("await api('payment-qr/media/save'",script)
         self.assertNotIn('id="priceDiscountAction"',script)
         self.assertNotIn('id="priceQrAction"',script)
-        self.assertIn("function showSavedAndDismiss(key='changesSaved'){",script)
+        self.assertIn("function showSavedAndDismiss(key='changesSaved',dismiss=closeDrawer){",script)
         self.assertIn("role=\"status\"",script)
-        self.assertIn("},2500)",script)
+        self.assertIn("if(panel===$('overlay'))void dismiss();},2500)",script)
         self.assertIn(".saved-tick{",stylesheet)
         self.assertIn(".swipe-back-cue",stylesheet)
         # Transaction-bound WebAuthn still gates all confirmed writes.
@@ -239,7 +317,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
     async def test_course_ab_sales_inline_metrics_replace_navigation_card(self):
         script=(await self.get('/admin/assets/app.js')).text
         css=(await self.get('/admin/assets/styles.css')).text
-        self.assertIn("courseCard(courseSalesCopy[locale]?.title||courseSalesCopy.uz.title,courseSalesStats())",script)
+        self.assertIn("courseCard(courseSalesCopy.title,courseSalesStats())",script)
         self.assertIn("api('analytics',{section:'experiments',period:'monthly',platform:'overall'})",script)
         self.assertIn("sales.arms?.control||!sales.arms?.treatment",script)
         self.assertIn("arm.matured>0?percent(arm.approval_rate):'—'",script)
@@ -254,6 +332,10 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_worker_scope_version_and_public_cache_allowlist(self):
         manifest=(await self.get('/admin/manifest.webmanifest')).json()
+        self.assertEqual(manifest['name'],'HSK AI · Бошқарув')
+        self.assertEqual(manifest['background_color'],'#0B1424')
+        self.assertEqual(manifest['theme_color'],'#070E1B')
+        self.assertEqual(manifest['lang'],'uz-Cyrl')
         self.assertEqual(manifest['scope'],'/admin/')
         self.assertEqual(manifest['start_url'],'/admin/')
         worker=await self.get('/admin/sw.js')

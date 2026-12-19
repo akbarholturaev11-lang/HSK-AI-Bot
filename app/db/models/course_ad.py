@@ -40,6 +40,13 @@ class CourseAdCreative(Base):
     placements: Mapped[str] = mapped_column(
         String(64), default="screen_center", nullable=False
     )
+    # Per-creative 3-leaf platform mask (§6.2.3 / C10):
+    # NULL inherits the placement rule (historical behavior); "" is an
+    # explicit empty set (never serves); otherwise canonical subset of
+    # miniapp,pwa,android. Never reuses retired platform_links.
+    target_clients: Mapped[Optional[str]] = mapped_column(
+        String(32), nullable=True
+    )
     # Universal knopka nomi (hamkorlik/bot/dars_yakuni tashqi CTA uchun).
     # Bo'sh bo'lsa — turga mos default nom.
     button_text: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)

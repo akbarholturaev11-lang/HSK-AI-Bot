@@ -228,7 +228,7 @@ class AdsSettingsModalTests(unittest.TestCase):
         self.assertIn('aria-labelledby="adRulesTitle"', ADMIN)
         self.assertIn('class="ad-rules-dialog-body"', ADMIN)
         self.assertIn('class="ad-rules-dialog-footer"', ADMIN)
-        self.assertEqual(1, ADMIN.count('data-adplacesave>'))
+        self.assertNotIn('data-adplacesave', ADMIN)
         self.assertIn('function openAdRulesModal()', ADMIN)
         self.assertIn('function closeAdRulesModal()', ADMIN)
 
@@ -245,16 +245,19 @@ class AdsSettingsModalTests(unittest.TestCase):
         self.assertIn('gear.hidden=state.adHub!=="kurs"', ADMIN)
         self.assertIn('if(state.adHub!=="kurs") closeAdRulesModal()', ADMIN)
 
-    def test_cancel_discards_uncommitted_toggle_values(self):
+    def test_reopening_shows_the_canonical_saved_rules_without_local_toggles(self):
         self.assertIn('if(state.management){', ADMIN)
         self.assertIn('renderAdPlacements(state.management)', ADMIN)
-        self.assertIn('caPlaceWarnUI(); // Bekor qilingan', ADMIN)
-        self.assertIn('if(!custom&&adRulesInitiallyCustom&&!confirm(', ADMIN)
+        self.assertIn('caPlaceWarnUI(); // Ogohlantirishlar faqat server', ADMIN)
+        self.assertNotIn('adRulesInitiallyCustom', ADMIN)
+        self.assertNotIn('adRulesModeUI', ADMIN)
 
-    def test_save_refreshes_and_closes_only_on_success(self):
-        self.assertIn('.then(async()=>{closeAdRulesModal();await afterModule(', ADMIN)
-        self.assertIn('data-adplacesave', ADMIN)
-        self.assertIn('/api/admin-miniapp/ad-placements/save', ADMIN)
+    def test_legacy_modal_has_no_save_path_and_compatibility_api_is_retained(self):
+        self.assertNotIn('data-adplacesave', ADMIN)
+        self.assertNotIn('/api/admin-miniapp/ad-placements/save', ADMIN)
+        self.assertIn('Фақат кўриш. Созлаш: Admin PWA → Маркетинг.', ADMIN)
+        legacy_api = Path("app/api/admin_entitlements.py").read_text(encoding="utf-8")
+        self.assertIn('@router.post("/api/admin-miniapp/ad-placements/save")', legacy_api)
 
 
 class TheUploadFormOnlyAsksWhatTheTypeNeedsTests(unittest.TestCase):
@@ -333,12 +336,8 @@ class TheAdVideoDoesNotOwnTimingOrLimitsTests(unittest.TestCase):
         self.assertIn("used >= rule.daily_cap", self.PLACEMENTS)
 
 
-class SimplifiedPlacementControlsTests(unittest.TestCase):
-    """Rolik uchun joy tanlash va umumiy ko'rsatish qoidasi alohida.
-
-    Ikkala joyga bir xil auditoriya, kunlik limit va yopish vaqtini
-    BITTA formadan saqlaymiz, lekin har biri faol/o'chiq bo'lishi mumkin.
-    """
+class ReadOnlyPlacementControlsTests(unittest.TestCase):
+    """O2: the legacy screen shows real saved rules; the creative form still works."""
 
     def test_each_ad_chooses_from_exactly_two_placements(self):
         self.assertIn('data-ca-place="${esc(key)}"', ADMIN)
@@ -346,46 +345,31 @@ class SimplifiedPlacementControlsTests(unittest.TestCase):
         self.assertIn('["lesson_end"', ADMIN)
         self.assertIn('["screen_center"', ADMIN)
 
-    def test_global_rules_have_one_control_for_each_setting(self):
-        self.assertEqual(1, ADMIN.count('id="adAudience"'))
-        self.assertEqual(1, ADMIN.count('id="adDailyCap"'))
-        self.assertEqual(1, ADMIN.count('id="adSkipAfter"'))
-        self.assertNotIn('id="adCap_${id}"', ADMIN)
-        self.assertNotIn('id="adSkip_${id}"', ADMIN)
-        self.assertIn('AD_PLACEMENTS.forEach(([key])=>', ADMIN)
-        self.assertIn('skip_after_seconds:skip,', ADMIN)
-        self.assertIn('daily_cap:cap,', ADMIN)
+    def test_legacy_projection_contains_each_rule_and_no_editable_fields(self):
+        projection = ADMIN.split("function renderAdPlacements(d){", 1)[1].split(
+            "function salesExperimentStartedText", 1)[0]
+        for field in ("rule.enabled", "rule.audience", "rule.daily_cap", "rule.skip_after_seconds", "rule.clients"):
+            self.assertIn(field, projection)
+        for removed in ("<input", "<select", "<textarea", "apiPost", "AD_DEFAULT_RULES"):
+            self.assertNotIn(removed, projection)
+        self.assertIn("data-read-only-placement", projection)
+        self.assertIn("const rule=cfg[key];", projection)
+        self.assertIn("adViewStatsHtml(d.ad_view_stats)", projection)
+        self.assertNotIn("иккала жойга бир хил аудитория", ADMIN.lower())
 
-    def test_each_place_can_still_be_switched_off(self):
-        self.assertIn('id="adOn_${k}"', ADMIN)
+    def test_disabled_placement_warning_comes_only_from_saved_rules(self):
         self.assertIn('data-ca-place-warn="${esc(key)}"', ADMIN)
         self.assertIn('caPlaceRules=((d.ad_placements||{}).placements)||{}', ADMIN)
+        self.assertIn('const isEnabled=!(caPlaceRules[k]&&caPlaceRules[k].enabled===false);', ADMIN)
+        self.assertNotIn('$("adOn_"+k)', ADMIN)
 
-    def test_legacy_differences_are_disclosed(self):
-        self.assertIn('const different=fields.some', ADMIN)
-        self.assertIn("иккала жойга бир хил аудитория", ADMIN.lower())
-        self.assertIn("Бу видео давомийлигидан БОШҚА созлама.", ADMIN)
-
-    def test_standard_mode_hides_unneeded_settings(self):
-        self.assertIn('id="adCustomMode"', ADMIN)
-        self.assertIn('role="switch"', ADMIN)
-        self.assertIn('id="adPresetSummary"', ADMIN)
-        self.assertIn('id="adCustomSettings"', ADMIN)
-        self.assertIn('if(advanced) advanced.hidden=!custom', ADMIN)
-        self.assertIn('if(standard) standard.hidden=custom', ADMIN)
-        self.assertIn('adRulesModeUI()', ADMIN)
-
-    def test_custom_mode_is_detected_from_saved_backend_rules(self):
-        self.assertIn('function adRulesAreCustom(cfg)', ADMIN)
-        self.assertIn('adRulesInitiallyCustom=adRulesAreCustom(cfg)', ADMIN)
-        self.assertIn('if(!custom&&adRulesInitiallyCustom&&!confirm(', ADMIN)
-
-    def test_preset_matches_conservative_backend_limits(self):
-        self.assertIn('daily_cap:1,', ADMIN)
-        self.assertIn('skip_after_seconds:5,', ADMIN)
-        self.assertIn('audience:"free_only"', ADMIN)
-        self.assertIn('enabled:custom?', ADMIN)
-        self.assertIn('clients:custom?', ADMIN)
+    def test_old_default_presets_are_not_silently_constructed(self):
+        for obsolete in ("adCustomMode", "adPresetSummary", "adCustomSettings", "AD_DEFAULT_RULES",
+                         'id="adAudience"', 'id="adDailyCap"', 'id="adSkipAfter"'):
+            self.assertNotIn(obsolete, ADMIN)
+        self.assertIn('rule.daily_cap===0?"Чексиз"', ADMIN)
+        self.assertIn('Маълумот йўқ.', ADMIN)
+        self.assertIn('Кўришлар маълумоти йўқ.', ADMIN)
 
     def test_selection_survives_refresh(self):
         self.assertIn('const caPlaceChosen={lesson_end:true,screen_center:false}', ADMIN)
@@ -454,3 +438,166 @@ class ReferralCopyMatchesCurrentBehaviorTests(unittest.TestCase):
                 self.assertIn(expected_copy, template)
                 # Protect the generated catalog actually consumed by Bot.
                 self.assertEqual(template, TEXTS[locale]["referral_invite_text"])
+
+
+class LegacyLedgerHistoryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_non_admin_history_does_not_read_ledger(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+        from app.bot.handlers import admin
+
+        callback = SimpleNamespace(from_user=SimpleNamespace(id=88), answer=AsyncMock())
+        session = AsyncMock()
+        with patch.object(admin, "_is_admin", return_value=False), \
+             patch.object(admin, "PortfolioService") as service, \
+             patch.object(admin, "_edit_callback_message", new=AsyncMock()) as edit:
+            await admin.admin_portfolio_history_callback(callback, session)
+        service.assert_not_called()
+        edit.assert_not_awaited()
+        callback.answer.assert_awaited_once()
+        self.assertEqual(session.mock_calls, [])
+
+    async def test_telegram_history_formats_offsets_and_offers_only_open_manual_edits(self):
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+
+        from sqlalchemy import event
+        from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+        from app.bot.handlers import admin
+        from app.db.models.admin_pwa_command import AdminPwaCommandAudit
+        from app.db.models.portfolio import PortfolioTransaction
+        from app.services.portfolio_service import PortfolioService
+
+        day = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        try:
+            async with engine.begin() as connection:
+                for table in (PortfolioTransaction.__table__, AdminPwaCommandAudit.__table__):
+                    await connection.run_sync(table.create)
+            sessions = async_sessionmaker(engine, expire_on_commit=False)
+            async with sessions() as session:
+                def row(id_, category, usd, *, source=None, payment_id=None):
+                    return PortfolioTransaction(
+                        id=id_, transaction_type=category, source=source or f"manual_{category}",
+                        amount_usd=usd, original_amount=usd, original_currency="USD",
+                        payment_id=payment_id, created_at=day, note="Synthetic <ledger> history",
+                    )
+                session.add_all([
+                    row(1, "expense", 20), row(2, "expense", -20), row(3, "expense", 12),
+                    row(4, "profit", 50), row(5, "profit", -5),
+                    row(6, "profit", 30, source="subscription_profit", payment_id=44),
+                    row(7, "profit", 5),
+                    row(8, "profit", 2), row(9, "profit", 2),
+                    AdminPwaCommandAudit(
+                        id="qa-unrelated", step_up_id="qa-unrelated-proof", actor_user_id=88,
+                        action="course.access_policy", target="global", payload_hash="d" * 64,
+                        result_json="unrelated non-JSON result",
+                    ),
+                    AdminPwaCommandAudit(
+                        id="qa-audit", step_up_id="qa-proof", actor_user_id=88, action="portfolio.add",
+                        target=PortfolioService.correction_target(1), payload_hash="a" * 64,
+                        result_json='{"kind":"correct","original_id":1,"reversal_id":2,"replacement_id":3}',
+                    ),
+                    AdminPwaCommandAudit(
+                        id="qa-audit-income", step_up_id="qa-proof-income", actor_user_id=88, action="portfolio.add",
+                        target=PortfolioService.correction_target(7), payload_hash="b" * 64,
+                        result_json='{"kind":"reverse","original_id":7,"reversal_id":5,"replacement_id":null}',
+                    ),
+                    AdminPwaCommandAudit(
+                        id="qa-audit-old-sign", step_up_id="qa-proof-old-sign", actor_user_id=88, action="portfolio.add",
+                        target=PortfolioService.correction_target(8), payload_hash="c" * 64,
+                        result_json='{"kind":"reverse","original_id":8,"reversal_id":9,"replacement_id":null}',
+                    ),
+                ])
+                await session.commit()  # Isolated synthetic fixture, not a finance action.
+                async def call_history():
+                    callback = SimpleNamespace(from_user=SimpleNamespace(id=88), answer=AsyncMock())
+                    with patch.object(admin, "_is_admin", return_value=True), \
+                         patch.object(admin, "_edit_callback_message", new=AsyncMock()) as edit, \
+                         patch.object(PortfolioService, "sync_approved_payments", new=AsyncMock()):
+                        await admin.admin_portfolio_history_callback(callback, session)
+                    self.assertFalse(session.in_transaction())
+                    keyboard = edit.await_args.kwargs["reply_markup"]
+                    callbacks = {button.callback_data for line in keyboard.inline_keyboard for button in line}
+                    return edit.await_args.args[1], callbacks
+
+                audit_reads = []
+                def record_sql(conn, cursor, statement, *unused):
+                    if "SELECT" in statement and "admin_pwa_command_audit" in statement:
+                        audit_reads.append(statement)
+
+                event.listen(engine.sync_engine, "before_cursor_execute", record_sql)
+                text, callbacks = await call_history()
+                self.assertEqual(callbacks, {"adm:portfolio", "adm:portfolio_edit:4"})
+                self.assertEqual(len(audit_reads), 2)
+                event.remove(engine.sync_engine, "before_cursor_execute", record_sql)
+                entries = {int(match[1]): item for item in text.split("\n\n")[1:]
+                           if (match := re.search(r"<code>#(\d+)</code>", item))}
+                self.assertEqual(set(entries), set(range(1, 10)))
+                self.assertIn("-$20.00", entries[1])
+                self.assertIn("+$20.00 · 20 USD", entries[2])
+                self.assertIn("-$12.00", entries[3])
+                self.assertIn("+$50.00", entries[4])
+                self.assertIn("-$5.00 · 5 USD", entries[5])
+                self.assertIn("+$30.00", entries[6])
+                self.assertEqual(text.count("Teskari yozuv"), 2)
+                self.assertIn("&lt;ledger&gt;", text)
+                ledger = PortfolioService(session)
+                editable = {i for i in entries if await ledger.get_legacy_editable_transaction(i)}
+                self.assertEqual(editable, {4})
+                self.assertIsNotNone(await ledger.get_manual_transaction(3))  # Still eligible for signed correction.
+                self.assertEqual(callbacks, {"adm:portfolio", "adm:portfolio_edit:4"})
+                menu = {button.callback_data for line in admin.portfolio_keyboard().inline_keyboard for button in line}
+                self.assertTrue({"adm:portfolio_profit_info", "adm:portfolio_expense_info", "adm:menu"} <= menu)
+
+                # Keep the snapshot and Back action, but offer no edits if
+                # the audit evidence cannot be read; do not expose its text.
+                audit = await session.get(AdminPwaCommandAudit, "qa-audit")
+                audit.result_json = "malformed private audit test"
+                await session.commit()
+                fallback_text, fallback_controls = await call_history()
+                self.assertEqual(fallback_text, text)
+                self.assertEqual(fallback_controls, {"adm:portfolio"})
+        finally:
+            await engine.dispose()
+
+    def test_legacy_miniapp_history_uses_the_existing_canonical_reversal_label(self):
+        catalog = json.loads(Path("localization/ui/uz/miniapp.json").read_text(encoding="utf-8"))
+        self.assertIn(catalog["messages"]["ui.admin_pwa.ledgerReversalEntry"], ADMIN)
+        portfolio = ADMIN.split("function renderPortfolio(d){", 1)[1].split("const BC_LANGS", 1)[0]
+        self.assertIn(".map(renderPortfolioHistoryRow)", portfolio)
+        self.assertIn("data-pfsave", portfolio)
+        self.assertNotIn("data-pfedit", portfolio)
+        self.assertIn('data-admin-sub="${key}"', ADMIN)
+
+    def test_legacy_miniapp_renderer_preserves_the_cash_effect_of_both_reversal_types(self):
+        import shutil
+        import subprocess
+
+        if not shutil.which("node"):
+            self.skipTest("Node is required to evaluate the legacy HTML renderer")
+        esc = ADMIN[ADMIN.index("    function esc(v)"):ADMIN.index("    function tag(")]
+        row = ADMIN[ADMIN.index("    function renderPortfolioHistoryRow("):ADMIN.index("    function renderPortfolio(d)")]
+        amounts = [
+            ("expense", "manual_expense", "$20.00"),
+            ("expense", "manual_expense", "$-20.00"),
+            ("profit", "manual_profit", "$50.00"),
+            ("profit", "manual_profit", "$-5.00"),
+            ("profit", "subscription_profit", "$30.00"),
+        ]
+        fixtures = [dict(type=kind, source=source, amount_usd=amount, note="<i>synthetic</i>")
+                    for kind, source, amount in amounts]
+        rendered = subprocess.run(
+            ["node", "-e", esc + row + """
+             const data=JSON.parse(require('fs').readFileSync(0,'utf8'));
+             console.log(JSON.stringify(data.map(renderPortfolioHistoryRow)));
+             """],
+            input=json.dumps(fixtures), capture_output=True, text=True, check=True, timeout=10,
+        )
+        output = json.loads(rendered.stdout)
+        self.assertEqual([re.search(r"<h3>(.*?)</h3>", html)[1] for html in output],
+                         ["− $20.00", "+ $20.00", "+ $50.00", "− $5.00", "+ $30.00"])
+        self.assertEqual([i for i, html in enumerate(output) if "Тескари ёзув" in html], [1, 3])
+        self.assertTrue(all("&lt;i&gt;synthetic&lt;/i&gt;" in html for html in output))

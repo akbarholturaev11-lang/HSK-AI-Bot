@@ -45,6 +45,7 @@ async def browser_checks(output, *, lava_only=False):
     requests, triage, errors = [], [], []
     paginated = [False]
     held_inbox = [None]
+    lava_catalog_available = [True]
     stream = io.BytesIO()
     Image.new("RGB", (320, 150), "#e7f0f2").save(stream, "PNG")
 
@@ -161,6 +162,9 @@ async def browser_checks(output, *, lava_only=False):
             data.update(revoked=True)
         elif path.endswith("/push/list"):
             data.update(sending_enabled=False, subscriptions=[dict(id=UUID, platform="iphone", created_at=STAMP)])
+        elif path.endswith("/users/search"):
+            assert payload=={"query":"","segment":"all","before_id":None,"limit":30},payload
+            data.update(items=[],next_before_id=None)
         elif path.endswith("/payments/list"):
             data.update(items=[], next_before_id=None)
         elif path.endswith("/hsk30/analytics"):
@@ -174,15 +178,26 @@ async def browser_checks(output, *, lava_only=False):
                 "checkout_mode": "both", "currency": "USD",
                 "plans": {"1_month": {"enabled": True, "offer_id": UUID,
                                       "price": {"amount": "10.00", "currency": "USD"},
-                                      "regional_prices": {"RUB": "900.00"}}},
+                                      "regional_prices": {"RUB": "900.00"}},
+                          "3_months": {"enabled": True, "offer_id": UUID}},
                 "promo_codes": {"referral:20": "SYNTH20", "admin_campaign:10": "SYNTH10",
                                 "admin_campaign:15": "SYNTH15", "admin_campaign:25": "SYNTH25",
                                 "admin_campaign:30": "SYNTH30"},
-            }, "status": {}})
+            }, "status": {}, "counts": {"active_subscriptions":1,"paid_30d":2,"awaiting_payment":1,"unsuccessful_payments":0},
+                "recent":[{"id":8,"status":"paid","kind":"first","user_id":7,"plan_type":"1_month",
+                           "amount":"950.00","amount_basis":"paid","currency":"RUB","subscription_status":"cancelled","created_at":STAMP},
+                          {"id":10,"status":"paid","kind":"first","user_id":None,"plan_type":"1_month",
+                           "amount":"10.00","amount_basis":"paid","currency":"USD","subscription_status":None,"created_at":STAMP}],
+                "awaiting":[{"id":9,"status":"created","kind":"first","user_id":7,"plan_type":"1_month",
+                             "amount":"11.00","amount_basis":"expected","currency":"USD","created_at":STAMP}]})
         elif path.endswith("/lava/catalog"):
-            data.update(preflight={"offers": [{"offer_id":UUID,"offer_name":"Synthetic Pro","prices":[
+            visible=lava_catalog_available[0]
+            data.update(preflight={"offers": [{"offer_id":UUID,"offer_name":"Synthetic Pro",
+                "product_type":"SUBSCRIPTION","prices":[
                 {"amount":"11.00" if lava_only else "10.00","currency":"USD","periodicity":"MONTHLY"},
-                {"amount":"950.00" if lava_only else "900.00","currency":"RUB","periodicity":"MONTHLY"}]}], "checks": []})
+                {"amount":"950.00" if lava_only else "900.00","currency":"RUB","periodicity":"MONTHLY"},
+                {"amount":"0.00","currency":"USD","periodicity":"PERIOD_90_DAYS"}]}] if visible else [],
+                "checks":[{"code":"api_access","ok":visible}]})
         elif path.endswith("/lava/prepare"):
             await route.fulfill(status=409, json={"ok": False, "error": "confirmation_changed"})
             return
@@ -211,29 +226,116 @@ async def browser_checks(output, *, lava_only=False):
             page = await context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
             await page.add_init_script("window.cspFailures=[];document.addEventListener('securitypolicyviolation',e=>window.cspFailures.push(e.violatedDirective));")
-            for width in (390, 1440):
-                await page.set_viewport_size({"width": width, "height": 844 if width == 390 else 1000})
-                for language in ("uz", "ru", "tj"):
+            if not lava_only:
+                for width, shortcut, term, route, title in (
+                    (390, None, "фойдал", "users", "Фойдаланувчилар"),
+                    (768, "Control+k", "созлам", "system", "Созламалар"),
+                    (1280, "Meta+k", "тўлов", "payments", "Тўловлар"),
+                ):
+                    await page.set_viewport_size({"width": width, "height": 844})
                     await page.goto(ORIGIN + "/admin/")
                     await page.wait_for_load_state("networkidle")
-                    if width == 390:
-                        await page.locator('[data-action="more"]').click()
-                        await page.locator("#drawerLocale").select_option(language)
+                    entry = page.get_by_role("button", name="Бўлим қидириш")
+                    await expect(entry).to_have_count(1)
+                    await expect(entry).to_be_visible()
+                    nav_requests = len(requests)
+                    if shortcut:
+                        await page.keyboard.press(shortcut)
                     else:
-                        await page.locator("#locale").select_option(language)
-                    if lava_only or (width == 1440 and language == "ru"):
+                        await entry.click()
+                    field = page.locator("#sectionSearchInput")
+                    nav_rows = page.locator("#sectionSearchResults button[data-route]")
+                    await expect(field).to_be_focused()
+                    assert await nav_rows.evaluate_all("(items) => items.map(item => item.dataset.route)") == [
+                        "home", "stats", "users", "payments", "course", "marketing", "system",
+                    ]
+                    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    await field.fill("delete account")
+                    await expect(page.locator("#sectionSearchEmpty")).to_have_text("Бўлим топилмади.")
+                    await expect(nav_rows).to_have_count(0)
+                    await field.press("Enter")
+                    await expect(field).to_be_visible()
+                    assert not [path for path,_ in requests[nav_requests:] if not path.endswith("/unread-count")]
+                    if not shortcut:
+                        await page.keyboard.press("Escape")
+                        await expect(page.locator("#overlay")).to_have_count(0)
+                        await expect(entry).to_be_focused()
+                        await entry.click()
+                    await field.fill(term)
+                    await expect(nav_rows).to_have_count(1)
+                    await expect(nav_rows).to_have_attribute("data-route",route)
+                    if width==768:
+                        await field.press("ArrowDown")
+                        await expect(nav_rows).to_be_focused()
+                        await nav_rows.press("ArrowUp")
+                        await expect(field).to_be_focused()
+                    if shortcut:
+                        await field.press("Enter")
+                    else:
+                        await nav_rows.click()
+                    await expect(page.locator("#overlay")).to_have_count(0)
+                    heading=page.locator(".topbar .page-title")
+                    await expect(heading).to_have_text(title)
+                    await expect(heading).to_be_focused()
+                print("Section search: seven existing routes only, mobile tap, Ctrl/Command+K, Escape/focus, no action or search IO at 390/768/1280",flush=True)
+            for width in (390, 1440):
+                await page.set_viewport_size({"width": width, "height": 844 if width == 390 else 1000})
+                for language in ("uz",):
+                    await page.goto(ORIGIN + "/admin/")
+                    await page.wait_for_load_state("networkidle")
+                    if lava_only or width == 1440:
                         if not await page.locator('[data-route="payments"]:visible').count():
                             await page.locator('[data-action="more"]').click()
                         await page.locator('[data-route="payments"]:visible').first.click()
                         await page.locator('[data-finance-tab="methods"]').click()
+                        if lava_only:
+                            initial_read_count=len(requests)
+                            await page.locator('[data-action="lavaPayments"]').click()
+                            paid=page.locator('[data-lava-invoice-state="paid"]').filter(has_text='950.00 RUB')
+                            unknown=page.locator('[data-lava-invoice-state="paid"]').filter(has_text='10.00 USD')
+                            awaiting=page.locator('[data-lava-invoice-state="created"]')
+                            await expect(paid).to_contain_text('Тўланган сумма: 950.00 RUB')
+                            await expect(paid).to_contain_text('Авто-янгилаш: Ўчирилган')
+                            await expect(unknown).to_contain_text('Авто-янгилаш: —')
+                            metric=lambda label:page.locator('.lava-metric').filter(has_text=label).locator('strong')
+                            await expect(metric('Фаол ёки ҳолати номаълум обуналар')).to_have_text('1')
+                            await expect(metric('Ўтмаган тўловлар')).to_have_text('0')
+                            await expect(metric('Навбатдаги ҳодисалар')).to_have_text('—')
+                            await expect(awaiting).to_contain_text('Кутилган сумма: 11.00 USD')
+                            await expect(awaiting).not_to_contain_text('Тўланган сумма')
+                            await expect(page.locator('#drawerContent [data-lava-act]')).to_have_count(0)
+                            assert [path for path,_ in requests[initial_read_count:] if '/lava/' in path]==['/api/admin/v1/lava/read']
+                            await page.screenshot(path=str(output/f'lava-invoices-{width}.png'))
+                            await page.locator('.drawer-close').click()
+                            lava_catalog_available[0]=False
+                            await page.locator('[data-action="lavaSettings"]').click()
+                            catalog=page.locator('#drawerContent section').filter(has=page.locator('#lavaRegionalCatalog'))
+                            await expect(catalog).to_contain_text('Бу маълумот ҳали мавжуд эмас')
+                            await expect(catalog.locator('[data-lava-catalog-plan="1_month"] td')).to_have_text(['—','—'])
+                            await expect(catalog).not_to_contain_text('900.00')
+                            await page.locator('.drawer-close').click()
+                            lava_catalog_available[0]=True
                         await page.locator('[data-action="lavaSettings"]').click()
                         save = page.locator('[data-action="lavaPrepare"]')
                         await expect(save).to_be_disabled()
+                        if not lava_only:
+                            await page.keyboard.press("Control+k")
+                            await expect(page.locator("#sectionSearchInput")).to_have_count(0)
+                            await expect(page.locator("#lavaMode")).to_be_visible()
                         await expect(page.locator('#lavaCurrency option')).to_have_count(3)
                         await expect(page.locator('#lavaCurrency')).to_have_value('both')
                         await expect(page.locator('#lavaCurrency option[value="both"]')).to_have_text('USD + RUB')
                         await expect(page.locator('#lavaOffer_1_month')).to_contain_text(
                             '11.00 USD / 950.00 RUB' if lava_only else '10.00 USD / 900.00 RUB')
+                        regional=page.locator('.lava-compact-table')
+                        await expect(regional.locator('[data-lava-catalog-plan="1_month"] td')).to_have_text(
+                            ['11.00','950.00'] if lava_only else ['10.00','900.00'])
+                        await expect(regional.locator('[data-lava-catalog-plan="3_months"] td')).to_have_text(
+                            ['0.00 · Сотувда йўқ','Каталогда топилмади'])
+                        await expect(regional.locator('[data-lava-catalog-plan="6_months"] td')).to_have_text(
+                            ['Ўчирилган','Ўчирилган'])
+                        assert await regional.evaluate('node=>node.scrollWidth<=node.parentElement.clientWidth')
+                        await regional.screenshot(path=str(output/f'lava-regional-verified-{width}.png'))
                         for currency in ['USD','RUB']:
                             await page.locator('#lavaCurrency').select_option(currency)
                             await expect(save).to_be_enabled()
@@ -271,7 +373,7 @@ async def browser_checks(output, *, lava_only=False):
                     await expect(bot).to_have_count(1)
                     assert await bot.evaluate("e=>e.getBoundingClientRect().height>=44")
                     await expect(bot.locator(".inbox-row-preview")).to_contain_text("Synthetic bot message")
-                    await expect(bot.locator(".inbox-row-meta")).to_contain_text("Telegram Bot")
+                    await expect(bot.locator(".inbox-row-meta")).to_contain_text("Telegram бот")
                     assert not await page.locator("[data-feedback-next]").count()
                     await page.screenshot(path=str(output / f"inbox-minimal-{language}-{width}.png"))
                     await bot.click()
@@ -284,7 +386,7 @@ async def browser_checks(output, *, lava_only=False):
                     await expect(page.locator(".inbox-feedback-answer").first).to_contain_text("Synthetic bot message")
                     await expect(page.locator(".inbox-feedback-answer").last).to_contain_text("Synthetic issue")
                     assert "👎" not in await page.locator(".inbox-feedback-answers").inner_text()
-                    await expect(page.locator(".inbox-detail-meta")).to_contain_text("Telegram Bot")
+                    await expect(page.locator(".inbox-detail-meta")).to_contain_text("Telegram бот")
                     await expect(page.locator('[data-message-user="7"]')).to_have_count(1)
                     await expect(page.locator('[data-user-detail="7"]')).to_have_count(1)
                     assert any(path.endswith("/inbox/feedback-detail") and payload["source"] == "bot"
@@ -336,7 +438,7 @@ async def browser_checks(output, *, lava_only=False):
             if lava_only:
                 assert not errors,errors
                 assert not await page.evaluate('window.cspFailures'),await page.evaluate('window.cspFailures')
-                print('Lava currency selector: UZ/RU/TJ mobile/desktop, three choices, exact revert and no price-only Save passed')
+                print('Lava: read-only regional catalog and invoice state, missing/zero/outage, 390/1440 and unchanged signed settings passed')
                 return
             # The simplified UI has no manual triage, menus or importance flags.
             await page.set_viewport_size({"width": 390, "height": 844})
@@ -390,12 +492,9 @@ async def browser_checks(output, *, lava_only=False):
                 await expect(page.locator('[data-action="hsk30Settings"]')).to_have_count(2)
                 await page.locator('[data-course-tab="access"]').click()
                 await expect(page.locator('[data-course-window]')).to_have_count(3)
+                await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
                 for field in await page.locator('[data-course-window]').all():
-                    assert await field.locator("option").all_text_contents() == [
-                        "Кунлик" if await page.evaluate("document.documentElement.lang")=="uz" else
-                        "В день" if await page.evaluate("document.documentElement.lang")=="ru" else "Ҳар рӯз",
-                        "Бир умр" if await page.evaluate("document.documentElement.lang")=="uz" else
-                        "За всё время" if await page.evaluate("document.documentElement.lang")=="ru" else "Барои тамоми умр"]
+                    assert await field.locator("option").all_text_contents() == ["Кунлик","Бир умр"]
                 await page.locator('[data-course-tab="tracks"]').click()
                 geometry = await page.evaluate("""() => {
                     const sidebar = document.querySelector('.sidebar').getBoundingClientRect();
@@ -513,6 +612,8 @@ async def browser_checks(output, *, lava_only=False):
             # Clearing the private surface on offline cancels its timer too.
             await page.evaluate("window.dispatchEvent(new Event('offline'))")
             await expect(page.locator('[data-action="feedback"]')).to_have_count(0)
+            await page.keyboard.press("Control+k")
+            await expect(page.locator("#sectionSearchInput")).to_have_count(0)
             requests_before = len(requests)
             await refresh_tick(poll=False)
             assert len(requests) == requests_before
@@ -521,7 +622,7 @@ async def browser_checks(output, *, lava_only=False):
             assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
         finally:
             await browser.close()
-    print("Minimal Inbox: mobile/desktop UZ/RU/TJ, automatic urgency, read-on-open, private images, foreground refresh and settings passed")
+    print("Minimal Inbox: mobile/desktop Uzbek Cyrillic, automatic urgency, read-on-open, private images, foreground refresh and settings passed")
 
 
 if __name__ == "__main__":

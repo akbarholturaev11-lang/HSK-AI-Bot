@@ -174,6 +174,7 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "media_blob": "BYTEA",
         "media_size": "INTEGER",
         "media_checksum": "VARCHAR(64)",
+        "target_clients": "VARCHAR(32)",
     },
     "course_mistakes": {
         # V2 material is nullable so old mistake rows remain readable. New
