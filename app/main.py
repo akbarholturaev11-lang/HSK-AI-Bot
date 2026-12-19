@@ -33,6 +33,7 @@ from app.admin_api.pwa_enrollment_transport import create_admin_pwa_completion_r
 from app.admin_api.pwa_webauthn_transport import create_admin_pwa_webauthn_router
 from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
 from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
+from app.admin_api.pwa_shop_bridge import create_admin_pwa_shop_bridge_router
 from app.admin_api.pwa_payment_review_transport import create_admin_pwa_payment_review_router
 from app.admin_api.pwa_payment_outbox import dispatch_payment_review
 from app.admin_api.pwa_analytics_cache import AdminPwaAnalyticsReader
@@ -825,6 +826,7 @@ app.include_router(create_admin_pwa_completion_router(settings_obj=settings, ses
 app.include_router(create_admin_pwa_webauthn_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_passkey_login_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_step_up_router(settings_obj=settings, session_factory=async_session_maker))
+app.include_router(create_admin_pwa_shop_bridge_router(settings_obj=settings, session_factory=async_session_maker))
 
 
 async def _dispatch_admin_pwa_payment_review(review_id):

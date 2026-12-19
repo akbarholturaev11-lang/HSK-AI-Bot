@@ -1683,7 +1683,17 @@
     "ui.admin_pwa.learningLoopVeto": "Фавқулодда тўхтатиш",
     "ui.admin_pwa.learningLoopPolicy": "Мос мавжуд ва янги ҳисоблар 50/50 тақсимланади. А/Б биринчи ёқилишдан 28 кун ўтиб автоматик тугайди; якуний ҳисоб 45-кунда. Пауза муддатни узайтирмайди.",
     "ui.admin_pwa.learningLoopTitle": "Лернинг Луп",
-    "ui.admin_pwa.analyticsLoopDiagnosticsAt": "Тавсифий маълумот вақти"
+    "ui.admin_pwa.analyticsLoopDiagnosticsAt": "Тавсифий маълумот вақти",
+    "ui.admin_pwa.shop": "Дўкон",
+    "ui.admin_pwa.shopConnected": "HSK AI Дўкон уланган",
+    "ui.admin_pwa.shopOperator": "Оператор",
+    "ui.admin_pwa.shopSessionUntil": "Сеанс муддати",
+    "ui.admin_pwa.shopPauses": "Дўкон паузалари",
+    "ui.admin_pwa.shopPaused": "Тўхтатилган",
+    "ui.admin_pwa.shopActive": "Фаол",
+    "ui.admin_pwa.shopOverview": "Дўкон ҳолати",
+    "ui.admin_pwa.shopRefresh": "Янгилаш",
+    "ui.admin_pwa.shopBridgeError": "Дўкон билан алоқа ўрнатилмади"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

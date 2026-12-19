@@ -9,6 +9,7 @@ wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M7 3h1
 book:'<path d="M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM20 4h-3a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h3z"/>',
 mega:'<path d="M3 10v4h4l11 5V5L7 10zM7 14l2 6M21 9v6"/>',
 settings:'<circle cx="12" cy="12" r="3"/><path d="M9 3h6l.6 2.3 2 .9 2.1-1.2 3 5.2-1.7 1.7v2.2l1.7 1.7-3 5.2-2.1-1.2-2 .9L15 23H9l-.6-2.3-2-.9-2.1 1.2-3-5.2L3 14.1v-2.2l-1.7-1.7 3-5.2 2.1 1.2 2-.9z"/>',
+bag:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
 search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
 bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4"/>',
 check:'<path d="m5 12 5 5L20 7"/>',
@@ -74,7 +75,7 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
@@ -181,12 +182,15 @@ function auth() {
   else content=`<h1>${esc(t('signInTitle'))}</h1><p>${esc(t('passkeyHint'))}</p>${btn('signIn','signin','primary',busy)}<details><summary>${esc(t('google'))}</summary><p>${esc(t('googleHint'))}</p>${btn('googleStart','google','',busy)}</details>`;
   return `<main class="auth-wrap"><section class="auth-panel"><div class="brand-logo"><img src="/admin/assets/icon.png" alt="HSK AI"></div>${state.error?`<p class="alert" role="alert">${esc(t(state.error))}</p>`:''}${content}</section></main>`;
 }
+let shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};
 const routes=[['home','home'],['stats','chart'],['users','users'],['payments','wallet'],['course','book'],['marketing','mega'],['system','settings']];
+function shopBridgeAvailable(){return !!(state.actor?.shop_available&&typeof state.actor.shop_origin==='string'&&state.actor.shop_origin.startsWith('https://'));}
+function visibleRoutes(){return shopBridgeAvailable()?[...routes,['shop','bag']]:routes;}
 function filterSectionSearch(){
   const input=$('sectionSearchInput'),results=$('sectionSearchResults'),empty=$('sectionSearchEmpty');
   if(!state.actor||!input||!results||!empty)return;
   const query=input.value.trim().toLocaleLowerCase(adminUiLanguage);
-  const matches=routes.filter(([route])=>t(route).toLocaleLowerCase(adminUiLanguage).includes(query)||route.includes(query));
+  const matches=visibleRoutes().filter(([route])=>t(route).toLocaleLowerCase(adminUiLanguage).includes(query)||route.includes(query));
   results.innerHTML=matches.map(([route,glyph])=>managementRow(t(route),`data-route="${route}"`,glyph)).join('');
   results.hidden=!matches.length;
   empty.textContent=matches.length?'':t('sectionSearchNoMatch');
@@ -200,7 +204,7 @@ function openSectionSearch(){
   $('sectionSearchInput').focus();
 }
 async function navigateSection(route){
-  if(!state.actor||!routes.some(([key])=>key===route))return;
+  if(!state.actor||!visibleRoutes().some(([key])=>key===route))return;
   const fromSearch=!!$('sectionSearchInput');
   if(fromSearch&&state.route===route){closeDrawer();return;}
   if(state.route!==route)sectionBackStack.push(state.route);
@@ -226,10 +230,11 @@ function updatePushQuickButton(){
 function render() {
   document.documentElement.lang=adminUiLanguage;document.title=t('appTitle');
   if(!state.actor) { $('root').innerHTML=auth();return; }
+  const currentRoutes=visibleRoutes();
   const navButton=([route,glyph])=>`<button data-route="${route}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}${esc(t(route))}</button>`;
-  const navigation=routes.map(navButton).join('');
-  const mobileNav=routes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
-    +`<button type="button" data-action="more" aria-label="${esc(t('more'))}" title="${esc(t('more'))}" class="${['course','marketing','system'].includes(state.route)?'active':''}" ${busy?'disabled':''}>${icon('more')}</button>`;
+  const navigation=currentRoutes.map(navButton).join('');
+  const mobileNav=currentRoutes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
+    +`<button type="button" data-action="more" aria-label="${esc(t('more'))}" title="${esc(t('more'))}" class="${['course','marketing','system','shop'].includes(state.route)?'active':''}" ${busy?'disabled':''}>${icon('more')}</button>`;
   const disabled='';
   $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div><div class="brand-title">HSK AI</div><div class="brand-sub">БОШҚАРУ</div></div></div><p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button type="button" class="top-icon-btn" data-action="sectionSearch" aria-label="${esc(t('sectionSearch'))}" title="${esc(t('sectionSearch'))}" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button><button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
   $('root').inert=!!$('overlay');
@@ -1140,10 +1145,98 @@ function managementView(){
   if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
   return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
 }
-function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
+async function ensureShopBearer(force=false){
+  if(!shopBridgeAvailable())throw new ApiError('shop_bridge_disabled',404);
+  const origin=state.actor.shop_origin,currentEpoch=epoch;
+  if(!force&&shopBridgeState.token&&shopBridgeState.origin===origin&&shopBridgeState.expiresAt>Date.now()+30000){
+    return shopBridgeState.token;
+  }
+  const signed=await api('shop/bridge/assertion',{});
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  const exchanged=await fetch(signed.shop_origin+'/api/v1/owner-bridge',{
+    method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({assertion:signed.assertion}),
+  });
+  const data=await exchanged.json().catch(()=>({}));
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  if(!exchanged.ok||typeof data.token!=='string')throw new ApiError(data.error||'shop_bridge_error',exchanged.status);
+  shopBridgeState.token=data.token;
+  shopBridgeState.origin=signed.shop_origin;
+  shopBridgeState.expiresAt=Date.parse(data.expires_at||'')||(Date.now()+14*60*1000);
+  return shopBridgeState.token;
+}
+async function shopBridgeApi(path,{method='GET',body=null,headers={}}={}){
+  const currentEpoch=epoch;
+  const run=async force=>{
+    const token=await ensureShopBearer(force);
+    const origin=shopBridgeState.origin;
+    const reqHeaders={Authorization:'Bearer '+token,...headers};
+    if(body!==null)reqHeaders['Content-Type']='application/json';
+    return fetch(origin+'/api/v1/owner'+path,{
+      method,mode:'cors',credentials:'omit',cache:'no-store',
+      headers:reqHeaders,body:body!==null?JSON.stringify(body):undefined,
+    });
+  };
+  let response=await run(false);
+  if(response.status===401){shopBridgeState.token=null;response=await run(true);}
+  const data=await response.json().catch(()=>({}));
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  if(!response.ok)throw new ApiError(data.error||'shop_bridge_error',response.status);
+  return data;
+}
+async function shopBridgeStepUp(action,payloadHash){
+  if(!shopBridgeAvailable())throw new ApiError('shop_bridge_disabled',404);
+  if(!supportsPasskey())throw new ApiError('passkeyUnsupported',0);
+  const currentEpoch=epoch,control=new AbortController();
+  const options=await api('auth/step-up/options',{
+    action:'shop.bridge_step_up',target:'shop',
+    payload:{shop_action:action,payload_hash:payloadHash},
+  });
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  const credential=await requestNativePasskey(options.publicKey,control);
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
+  const signed=await api('shop/bridge/step-up',{
+    step_up_id:options.step_up_id,action,payload_hash:payloadHash,
+  });
+  return shopBridgeApi('/step-up/bridge',{method:'POST',body:{assertion:signed.assertion}});
+}
+async function loadShopData(force=false){
+  if(!shopBridgeAvailable()){state.phase='ready';state.error='error';render();return;}
+  const current=++view,authEpoch=epoch;
+  state.phase='loading';state.error=null;shopBridgeState.error=false;render();
+  try{
+    if(force)shopBridgeState.token=null;
+    const [me,overview,pauses]=await Promise.all([
+      shopBridgeApi('/me'),
+      shopBridgeApi('/overview'),
+      shopBridgeApi('/pauses'),
+    ]);
+    if(current!==view||authEpoch!==epoch||!state.actor)return;
+    shopBridgeState.me=me;
+    shopBridgeState.overview=overview;
+    shopBridgeState.pauses=Array.isArray(pauses?.pauses)?pauses.pauses:[];
+    state.phase='ready';render();
+  }catch(error){
+    if(current!==view||authEpoch!==epoch||!state.actor)return;
+    shopBridgeState.error=true;state.phase='ready';render();
+  }
+}
+function shopView(){
+  if(!shopBridgeAvailable())return statePanel('error','',true);
+  if(shopBridgeState.error)return `<div class="management-page"><section class="management-section"><p class="alert" role="alert">${esc(t('shopBridgeError'))}</p>${btn('shopRefresh','shopRefresh','primary')}</section></div>`;
+  const me=shopBridgeState.me||{};
+  const pauses=Array.isArray(shopBridgeState.pauses)?shopBridgeState.pauses:[];
+  const pauseRows=pauses.length?pauses.map(item=>`<div class="management-row"><strong>${esc(item.scope)}</strong><span class="pill">${esc(t(item.active?'shopPaused':'shopActive'))}</span></div>`).join(''):`<p class="source-note">—</p>`;
+  const overview=shopBridgeState.overview&&typeof shopBridgeState.overview==='object'?Object.entries(shopBridgeState.overview).filter(([,v])=>typeof v==='number'||typeof v==='string').map(([k,v])=>`<div class="management-row"><strong>${esc(k)}</strong><span class="pill">${esc(String(v))}</span></div>`).join(''):'';
+  return `<div class="management-page"><section class="management-section"><h2>${esc(t('shopConnected'))}</h2><div class="management-list"><div class="management-row"><strong>${esc(t('shopOperator'))}</strong><span class="pill">${esc(me.display_name||'—')}</span></div><div class="management-row"><strong>${esc(t('shopSessionUntil'))}</strong><span class="pill">${esc(me.session_expires_at?date(me.session_expires_at):'—')}</span></div></div><div class="data-toolbar">${btn('shopRefresh','shopRefresh','primary')}</div></section>${overview?`<section class="management-section"><h2>${esc(t('shopOverview'))}</h2><div class="management-list">${overview}</div></section>`:''}<section class="management-section"><h2>${esc(t('shopPauses'))}</h2><div class="management-list">${pauseRows}</div></section></div>`;
+}
+function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');if(state.route==='shop')return shopView();return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
 async function load() {
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;feedbackStats.loading=false;feedbackStats.data=null;
   if(!state.actor) return;const current=++view, authEpoch=epoch;state.phase='loading';state.error=null;render();
+  if(state.route==='shop'){await loadShopData();return;}
   if(state.route==='course'){await loadCourseData();return;}
   resetTrialRisk();
    if(['system','marketing'].includes(state.route)||(state.route==='payments'&&state.financeTab!=='payments')){state.phase='ready';render();return;}
@@ -4337,8 +4430,10 @@ async function action(name) {
   if(name==='sectionSearch'){openSectionSearch();return;}
   if(name==='feedback'){await inbox();return;}
   if(name==='approve'||name==='reject'){await prepareDecision(name);return;}
+  if(name==='shopRefresh'){await loadShopData(true);return;}
   if(name==='more'){
-    const sections=['course','marketing','system'].map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings'}[route])).join('');
+    const moreList=shopBridgeAvailable()?['course','marketing','system','shop']:['course','marketing','system'];
+    const sections=moreList.map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings',shop:'bag'}[route])).join('');
     const extras=(state.actor.mcp_available?btn('mcpConnections','mcpConnections'):'')+(state.actor.push_available?btn('pushTitle','pushSettings'):'');
     drawer('more',`<div class="more-sheet-content"><div class="more-sheet-list">${sections}</div>${extras?'<div class="more-sheet-extras">'+extras+'</div>':''}</div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
   }

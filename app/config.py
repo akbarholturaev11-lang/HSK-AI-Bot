@@ -219,6 +219,10 @@ class Settings(BaseSettings):
     ADMIN_PWA_MCP_CLIENT_ID: str = ""
     ADMIN_PWA_MCP_REDIRECT_URI: str = ""
     ADMIN_PWA_PUBLIC_ORIGIN: str = ""
+    # Optional parent-to-Shop owner bridge (EdDSA/Ed25519 JWS); fail-closed by default.
+    ADMIN_PWA_SHOP_BRIDGE_ENABLED: bool = False
+    ADMIN_PWA_SHOP_API_ORIGIN: str = ""
+    ADMIN_PWA_SHOP_BRIDGE_PRIVATE_KEY: str = ""
     # Optional Android FCM delivery. With a blank project ID, Telegram and the
     # Android WorkManager status fallback continue without Firebase.
     ANDROID_FCM_PROJECT_ID: str = ""
