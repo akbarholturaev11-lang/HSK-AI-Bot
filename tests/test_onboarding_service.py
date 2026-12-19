@@ -340,44 +340,151 @@ class StartHandlerOnboardingTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(sent)
         message.answer.assert_not_awaited()
 
+    async def _create_sqlite_session(self):
+        from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+        from app.db.base import Base
+        from app.db import models  # noqa: F401
+
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        return engine, async_sessionmaker(engine, expire_on_commit=False)
+
     async def test_start_resumes_mode_choice_for_incomplete_user(self):
-        user = SimpleNamespace(
-            language="uz",
-            level="beginner",
-            learning_mode=ONBOARDING_MODE_CHOICE_MODE,
-        )
-        message = SimpleNamespace(
-            from_user=SimpleNamespace(
-                id=123,
-                first_name="Ali",
-                full_name="Ali Vali",
-                username="ali",
-            ),
-            answer=AsyncMock(),
-            bot=SimpleNamespace(),
-        )
-        state = SimpleNamespace(
-            clear=AsyncMock(),
-            update_data=AsyncMock(),
-            set_state=AsyncMock(),
-        )
+        from app.db.models.user import User
 
-        with patch("app.bot.handlers.start.OnboardingService") as service_class:
-            service_class.return_value.get_or_create_user = AsyncMock(
-                return_value=(user, False)
+        engine, sessions = await self._create_sqlite_session()
+        try:
+            async with sessions() as session:
+                session.add(
+                    User(
+                        telegram_id=123,
+                        full_name="Ali Vali",
+                        username="ali",
+                        language="uz",
+                        level="beginner",
+                        learning_mode=ONBOARDING_MODE_CHOICE_MODE,
+                    )
+                )
+                await session.commit()
+
+            message = SimpleNamespace(
+                chat=SimpleNamespace(id=123, type="private"),
+                from_user=SimpleNamespace(
+                    id=123,
+                    first_name="Ali",
+                    full_name="Ali Vali",
+                    username="ali",
+                ),
+                answer=AsyncMock(),
+                bot=SimpleNamespace(),
             )
-            await cmd_start(
-                message,
-                state,
-                session=SimpleNamespace(),
-                command=SimpleNamespace(args=None),
+            state = SimpleNamespace(
+                clear=AsyncMock(),
+                update_data=AsyncMock(),
+                set_state=AsyncMock(),
             )
 
-        message.answer.assert_awaited_once()
-        text = message.answer.await_args.args[0]
-        self.assertIn("Kurs rejimi ochildi", text)
-        state.clear.assert_awaited_once()
-        state.set_state.assert_not_awaited()
+            async with sessions() as session:
+                await cmd_start(
+                    message,
+                    state,
+                    session=session,
+                    command=SimpleNamespace(args=None),
+                )
+
+            message.answer.assert_awaited_once()
+            text = message.answer.await_args.args[0]
+            self.assertIn("Kurs rejimi ochildi", text)
+            state.clear.assert_awaited_once()
+            state.set_state.assert_not_awaited()
+        finally:
+            await engine.dispose()
+
+    async def test_start_new_user_private_chat_prompts_language_without_creating_user(self):
+        from sqlalchemy import func, select
+        from app.db.models.user import User
+
+        engine, sessions = await self._create_sqlite_session()
+        try:
+            onboarding_message = SimpleNamespace(message_id=91)
+            message = SimpleNamespace(
+                chat=SimpleNamespace(id=456, type="private"),
+                from_user=SimpleNamespace(
+                    id=456,
+                    first_name="New",
+                    full_name="New User",
+                    username="newuser",
+                ),
+                answer=AsyncMock(return_value=onboarding_message),
+                bot=SimpleNamespace(),
+            )
+            state = SimpleNamespace(
+                clear=AsyncMock(),
+                update_data=AsyncMock(),
+                set_state=AsyncMock(),
+            )
+
+            async with sessions() as session:
+                await cmd_start(
+                    message,
+                    state,
+                    session=session,
+                    command=SimpleNamespace(args=None),
+                )
+                user_count = await session.scalar(select(func.count(User.id)))
+
+            self.assertEqual(user_count, 0)
+            message.answer.assert_awaited_once()
+            self.assertIn("Забонро интихоб кунед", message.answer.await_args.args[0])
+            state.update_data.assert_awaited_once_with(onboarding_message_id=91)
+            state.set_state.assert_awaited_once_with(OnboardingStates.choosing_language)
+        finally:
+            await engine.dispose()
+
+    async def test_start_new_user_non_private_chat_ignored_without_creating_user(self):
+        from sqlalchemy import func, select
+        from app.db.models.user import User
+
+        engine, sessions = await self._create_sqlite_session()
+        try:
+            for chat in (
+                SimpleNamespace(id=-100123456, type="supergroup"),
+                SimpleNamespace(id=999, type="private"),
+            ):
+                with self.subTest(chat=chat):
+                    message = SimpleNamespace(
+                        chat=chat,
+                        from_user=SimpleNamespace(
+                            id=789,
+                            first_name="Group",
+                            full_name="Group User",
+                            username="groupuser",
+                        ),
+                        answer=AsyncMock(),
+                        bot=SimpleNamespace(),
+                    )
+                    state = SimpleNamespace(
+                        clear=AsyncMock(),
+                        update_data=AsyncMock(),
+                        set_state=AsyncMock(),
+                    )
+
+                    async with sessions() as session:
+                        await cmd_start(
+                            message,
+                            state,
+                            session=session,
+                            command=SimpleNamespace(args=None),
+                        )
+                        user_count = await session.scalar(select(func.count(User.id)))
+
+                    self.assertEqual(user_count, 0)
+                    message.answer.assert_not_awaited()
+                    state.update_data.assert_not_awaited()
+                    state.set_state.assert_not_awaited()
+        finally:
+            await engine.dispose()
 
     async def test_start_resumes_language_choice_for_incomplete_user(self):
         user = SimpleNamespace(
