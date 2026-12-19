@@ -603,6 +603,56 @@ class AdPlacementServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(5, shown["skip_after_seconds"])
         self.assertEqual(PLACEMENT_SCREEN_CENTER, shown["placement"])
 
+    async def test_record_view_rejects_disabled_placement_or_client(self):
+        await self._seed(_creative(1, placements=PLACEMENT_SCREEN_CENTER))
+
+        async with self.sessions() as session:
+            service = AdPlacementService(session)
+            user = await self._user_row(session)
+            shown = await service.next_ad(
+                user, placement=PLACEMENT_SCREEN_CENTER, client="pwa",
+            )
+            self.assertIsNotNone(shown)
+
+            # GET -> disable placement -> POST
+            await service.save_settings({
+                "placements": {
+                    PLACEMENT_SCREEN_CENTER: {
+                        "enabled": False,
+                        "clients": ["pwa"],
+                    },
+                },
+            })
+            disabled_result = await service.record_view(
+                user,
+                placement=PLACEMENT_SCREEN_CENTER,
+                ad_id=shown["id"],
+                watched_seconds=5,
+                client="pwa",
+            )
+            self.assertEqual({"ok": False, "error": "ad_placement_disabled"}, disabled_result)
+
+            # Enabled placement, disallowed client -> rejected
+            await service.save_settings({
+                "placements": {
+                    PLACEMENT_SCREEN_CENTER: {
+                        "enabled": True,
+                        "clients": ["android"],
+                    },
+                },
+            })
+            wrong_client = await service.record_view(
+                user,
+                placement=PLACEMENT_SCREEN_CENTER,
+                ad_id=shown["id"],
+                watched_seconds=5,
+                client="pwa",
+            )
+            self.assertEqual({"ok": False, "error": "ad_placement_disabled"}, wrong_client)
+            await session.commit()
+
+        self.assertEqual([], await self._views())
+
 
 if __name__ == "__main__":
     unittest.main()

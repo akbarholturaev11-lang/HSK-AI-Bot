@@ -473,6 +473,13 @@ class AdPlacementService:
         from app.db.models.course_ad import CourseAdCreative
 
         placement = normalize_placement(placement)
+        cleaned_client = _clean_client(client)
+        rule = (await self.get_settings()).rule(placement)
+        if not rule.enabled or (
+            cleaned_client is not None and not rule.allows_client(cleaned_client)
+        ):
+            return {"ok": False, "error": "ad_placement_disabled"}
+
         result = await self.session.execute(
             self.ads._select_without_blob().where(
                 CourseAdCreative.id == int(ad_id or 0)
@@ -481,6 +488,8 @@ class AdPlacementService:
         ad = result.scalar_one_or_none()
         if not ad:
             return {"ok": False, "error": "ad_not_found"}
+        if not ad.is_active:
+            return {"ok": False, "error": "ad_not_eligible"}
 
         required = CourseAdService.normalize_duration(ad.duration_seconds)
         try:
