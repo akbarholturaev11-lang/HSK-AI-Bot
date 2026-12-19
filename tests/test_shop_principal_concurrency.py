@@ -14,11 +14,11 @@ from app.services.shared_principal_service import SharedPrincipalService, SHOP_P
 from tests.test_identity_link_service import _settings, _verified
 
 
-@unittest.skipUnless(os.environ.get("SHOP_AUTH_TEST_DATABASE_URL"), "requires disposable local PostgreSQL")
+@unittest.skipUnless((os.environ.get("SHOP_AUTH_TEST_DATABASE_URL") or os.environ.get("NATIVE_ACCOUNT_TEST_DATABASE_URL")), "requires disposable local PostgreSQL")
 class PrincipalConcurrencyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.schema = "shop_auth_test_" + uuid4().hex
-        url = os.environ["SHOP_AUTH_TEST_DATABASE_URL"]
+        url = os.environ.get("SHOP_AUTH_TEST_DATABASE_URL") or os.environ["NATIVE_ACCOUNT_TEST_DATABASE_URL"]
         self.admin = create_async_engine(url)
         async with self.admin.begin() as db:
             await db.execute(text(f"CREATE SCHEMA {self.schema}"))
@@ -74,7 +74,8 @@ class PrincipalConcurrencyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_two_concurrent_customer_code_exchanges_only_one_succeeds(self):
         from urllib.parse import parse_qs,urlsplit
-        from app.services.pwa_auth_service import ShopCustomerIssuer,PwaAuthError
+        from app.services.pwa_auth_service import PwaAuthError
+        from app.services.shop_customer_auth_service import ShopCustomerIssuer
         from tests.test_shop_customer_issuer import issuer_settings,authorization
         settings = issuer_settings()
         values = authorization(settings)

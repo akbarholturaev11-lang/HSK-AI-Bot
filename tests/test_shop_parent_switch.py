@@ -7,11 +7,10 @@ from app.db.models.desktop import DesktopDevice, DesktopSession
 from app.db.models.shared_principal import SharedPrincipal
 from app.db.models.user import User
 from app.services.desktop_auth_service import DesktopAuthService
+from app.services.shop_customer_auth_service import SHOP_ACCOUNT_COOKIE, ShopCustomerIssuer
 from app.services.pwa_auth_service import (
     PwaAuthError,
     PwaAuthService,
-    SHOP_ACCOUNT_COOKIE,
-    ShopCustomerIssuer,
     _now,
 )
 from tests.test_shop_customer_issuer import CustomerIssuerTests as _IssuerBase

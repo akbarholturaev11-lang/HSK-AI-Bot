@@ -8,8 +8,8 @@ from sqlalchemy import func,select
 
 from app.db.models.shop_customer_auth import CustomerLoginAttempt,CustomerAccountSession
 from app.db.models.user import User
-from app.services.desktop_auth_service import DesktopAuthService
-from app.services.pwa_auth_service import ShopCustomerIssuer,PwaAuthError,SHOP_LOGIN_COOKIE,SHOP_ACCOUNT_COOKIE,_now
+from app.services.pwa_auth_service import PwaAuthError,_now
+from app.services.shop_customer_auth_service import ShopCustomerIssuer,SHOP_LOGIN_COOKIE,SHOP_ACCOUNT_COOKIE
 from tests.test_shop_customer_issuer import CustomerIssuerTests as _IssuerBase,authorization
 
 
@@ -27,7 +27,7 @@ class ShopTelegramTests(unittest.IsolatedAsyncioTestCase):
     async def approve(self,attempt,**overrides):
         values = dict(attempt_id=attempt,telegram_id=9001,chat_id=9001,private=True,approve=True)|overrides
         async with self.sessions() as db:
-            destination = await DesktopAuthService(db,self.settings).shop_telegram_challenge(**values)
+            destination = await ShopCustomerIssuer(db,self.settings).shop_telegram_challenge(**values)
             await db.commit()
             return parse_qs(urlsplit(destination).fragment)["proof"][0]
 

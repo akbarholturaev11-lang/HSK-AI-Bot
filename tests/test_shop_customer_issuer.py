@@ -17,8 +17,9 @@ from app.db import models
 from app.db.base import Base
 from app.db.models.user import User
 from app.db.models.shared_principal import SharedPrincipal
-from app.services.pwa_auth_service import ShopCustomerIssuer, PwaAuthError, SHOP_ACCOUNT_COOKIE, SHOP_LOGIN_COOKIE
-from app.api.pwa_auth import create_shop_customer_router
+from app.services.pwa_auth_service import PwaAuthError
+from app.services.shop_customer_auth_service import ShopCustomerIssuer, SHOP_ACCOUNT_COOKIE, SHOP_LOGIN_COOKIE
+from app.api.shop_customer_auth import create_shop_customer_router
 from app.services.native_oauth_service import NativeOAuthService
 from tests.test_native_oauth_api import _settings, _verified
 
@@ -155,3 +156,36 @@ class CustomerIssuerTests(unittest.IsolatedAsyncioTestCase):
             principal.status="deleted"
             await db.commit()
         self.assertEqual((await self.client.get("/oauth/authorize",params=authorization(self.settings))).status_code,403)
+
+    async def test_shop_customer_routes_isolated_from_learner_pwa_and_analytics(self):
+        from fastapi import FastAPI
+        from app.api.pwa_auth import create_pwa_auth_router
+        from app.db.models.conversion_funnel_event import ConversionFunnelEvent
+        from app.db.models.course_miniapp_event import CourseMiniAppEvent
+
+        from copy import copy
+        pwa_settings = copy(self.settings)
+        pwa_settings.PWA_AUTH_ENABLED = True
+        pwa_router = create_pwa_auth_router(session_factory=self.sessions, settings_obj=pwa_settings)
+        shop_router = create_shop_customer_router(session_factory=self.sessions, settings_obj=self.settings)
+        pwa_paths = {getattr(r, "path", None) for r in pwa_router.routes}
+        shop_paths = {getattr(r, "path", None) for r in shop_router.routes}
+        self.assertTrue(shop_paths.isdisjoint(pwa_paths), f"overlapping routes: {shop_paths & pwa_paths}")
+        self.assertNotIn("/oauth/authorize", pwa_paths)
+        self.assertNotIn("/oauth/token", pwa_paths)
+
+        values = await self.grant()
+        exchanged = await self.token(values)
+        self.assertEqual(exchanged.status_code, 200, exchanged.text)
+
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count(CourseMiniAppEvent.id))), 0)
+            self.assertEqual(await db.scalar(select(func.count(ConversionFunnelEvent.id))), 0)
+
+        combined = FastAPI()
+        combined.include_router(pwa_router)
+        combined.include_router(shop_router)
+        async with AsyncClient(transport=ASGITransport(app=combined), base_url="https://api.hskai.test") as client:
+            client.cookies.set(SHOP_ACCOUNT_COOKIE, self.account)
+            learner_profile = await client.get("/api/v3/pwa/profile")
+            self.assertEqual(learner_profile.status_code, 401)

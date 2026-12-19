@@ -4,7 +4,7 @@ from aiogram.filters import CommandStart
 from aiogram.types import InlineKeyboardButton,InlineKeyboardMarkup
 from app.bot.generated.bot_i18n import bot_message
 from app.config import settings
-from app.services.desktop_auth_service import DesktopAuthService
+from app.services.shop_customer_auth_service import ShopCustomerIssuer
 from app.services.pwa_auth_service import PwaAuthError
 
 router = Router()
@@ -29,7 +29,7 @@ async def begin_shop_signin(message,state,session):
     lang = language(message)
     attempt = message.text.strip().split()[-1][len("shop_signin_"):]
     try:
-        await DesktopAuthService(session,settings).shop_telegram_challenge(attempt_id=attempt,
+        await ShopCustomerIssuer(session,settings).shop_telegram_challenge(attempt_id=attempt,
             telegram_id=message.from_user.id,chat_id=message.chat.id,private=True)
     except PwaAuthError:
         await message.answer(bot_message("shopCustomer.invalid",lang))
@@ -46,7 +46,7 @@ async def confirm_shop_signin(callback,session):
         return
     lang = language(callback)
     try:
-        destination = await DesktopAuthService(session,settings).shop_telegram_challenge(
+        destination = await ShopCustomerIssuer(session,settings).shop_telegram_challenge(
             attempt_id=callback.data.split(":",1)[1],telegram_id=callback.from_user.id,
             chat_id=callback.message.chat.id,private=True,approve=True)
         await session.commit()
