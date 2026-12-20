@@ -348,6 +348,7 @@ class OutboundMessage:
     notice_key:str|None=None
     phone_body:str|None=None
     notice_campaign_id:int|None=None
+    notice_destinations:tuple|None=None
 
 
 async def dispatch_message_batch(*,job_id,session_factory,settings_obj,emit,limit=10):
@@ -443,7 +444,8 @@ async def dispatch_message_batch(*,job_id,session_factory,settings_obj,emit,limi
                     message=OutboundMessage(user.id,user.telegram_id,recipient.language,copies[recipient.language],photo_file_id,markup,video_file_id,
                         'discount_offer' if discount_notice else None,
                         campaign['phone_texts'][recipient.language] if discount_notice else None,
-                        campaign['campaign_id'] if discount_notice else None)
+                        campaign['campaign_id'] if discount_notice else None,
+                        tuple(campaign['notify_destinations']) if discount_notice and campaign.get('notify_destinations') else None)
         if scoped:
             await _dispatch_scoped(job_id=job_id,message=message,destinations=scoped_destinations,
                 session_factory=session_factory,settings_obj=settings_obj,emit=emit)

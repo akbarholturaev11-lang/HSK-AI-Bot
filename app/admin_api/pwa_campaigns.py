@@ -40,6 +40,7 @@ from app.db.models.release_feedback import ReleaseFeedbackCampaign, ReleaseFeedb
 from app.db.models.user import User
 from app.repositories.ad_campaign_repo import AdCampaignRepository, decode_languages
 from app.repositories.discount_campaign_repo import DiscountCampaignRepository
+from app.services.discount_service import client_scope, client_scope_text
 from app.repositories.release_feedback_repo import ReleaseFeedbackRepository
 from app.repositories.user_repo import UserRepository
 from app.services.broadcast_translation_service import (
@@ -141,12 +142,32 @@ class DiscountCreate(StrictModel):
     quota_total: Annotated[int, Field(strict=True, ge=1, le=100000)] | None = None
     repeat_interval_days: Annotated[int, Field(strict=True, ge=1, le=365)] | None = None
     is_active: bool = False
+    # §6.3: None keeps every client (legacy). Checkout = where the discounted
+    # price is shown and accepted; notice = where its notice is delivered.
+    display_clients: Annotated[list[Literal['telegram', 'pwa', 'android']], Field(min_length=1, max_length=3)] | None = None
+    checkout_clients: Annotated[list[Literal['telegram', 'pwa', 'android']], Field(min_length=1, max_length=3)] | None = None
+    notify_destinations: Annotated[list[Literal['telegram', 'pwa', 'android']], Field(min_length=1, max_length=3)] | None = None
+
+    @field_validator('display_clients', 'checkout_clients', 'notify_destinations')
+    @classmethod
+    def canonical_clients(cls, value):
+        if value is None:
+            return None
+        if len(value) != len(set(value)):
+            raise ValueError('Duplicate client')
+        return [item for item in ('telegram', 'pwa', 'android') if item in value]
 
     @model_validator(mode='after')
     def exact_target(self):
         if self.target_user_id is not None and any(
                 value is not None for value in (self.audience_status, self.audience_language, self.audience_level)):
             raise ValueError('A personal offer cannot also target a segment')
+        if self.checkout_clients is not None:
+            usable = set(self.checkout_clients)
+            # Never promote or announce a price on a client that cannot accept it.
+            for shown in (self.display_clients, self.notify_destinations):
+                if shown is not None and not set(shown) <= usable:
+                    raise ValueError('Display and notice clients must accept the discount')
         return self
 
 
@@ -199,6 +220,11 @@ class ExecuteCampaign(CampaignCommand):
     step_up_id: StepId
 
 
+def client_scope_list(value):
+    scope = client_scope(value)
+    return None if scope is None else [item for item in ('telegram', 'pwa', 'android') if item in scope]
+
+
 def revision(row):
     return _hash({column.key: ( _utc(value).isoformat() if isinstance(value, datetime) else value)
                   for column in row.__table__.columns
@@ -233,6 +259,9 @@ def _view(row, kind, *, detail=False):
                       audience_level=row.audience_level, payment_method=row.payment_method, plan_type=row.plan_type,
                       can_activate=not row.notify_enabled,
                       can_send=notice_available(row),
+                      display_clients=client_scope_list(row.display_clients),
+                      checkout_clients=client_scope_list(row.checkout_clients),
+                      notify_destinations=client_scope_list(row.notify_destinations),
                       copies={lang: {'title': getattr(row, 'title_' + lang) or row.title,
                                      'reason': getattr(row, 'reason_' + lang) or row.reason or ''}
                               for lang in LANGS})
@@ -346,6 +375,11 @@ async def _prepare_state(db, change, settings_obj, *, cookie, lock=False):
         if not notice_available(row):
             raise CommandError('confirmation_changed', 409)
         texts, phone, buttons = await notice_copy(db, row)
+        destinations = client_scope_list(row.notify_destinations)
+        if destinations is not None:
+            from app.admin_api.pwa_outbound_destinations import available_destinations
+            if set(destinations) - set(available_destinations(settings_obj)):
+                raise CommandError('admin_pwa_message_destination_unavailable', 409)
         users = await notice_users(db, row, settings_obj, lock=lock)
         if not users:
             raise CommandError('admin_pwa_message_no_targets', 409)
@@ -354,6 +388,8 @@ async def _prepare_state(db, change, settings_obj, *, cookie, lock=False):
         snapshots=[{'user_id':user.id,'snapshot_hash':notice_recipient_hash(user),
                     'language':user.language if user.language in LANGS else 'tj'} for user in users]
         metadata={'kind':'discount','campaign_id':row.id,'filters':{},'phone_texts':phone,'buttons':buttons}
+        if destinations is not None:
+            metadata['notify_destinations'] = destinations
         return row,revision(row),_hash({'texts':texts,'phone_texts':phone,'buttons':buttons}),snapshots,metadata,texts
     elif change.kind == 'discount_create':
         if change.target_user_id:
@@ -485,6 +521,9 @@ async def execute_campaign(db, *, session_cookie, request, settings_obj):
                     'target_user_id', 'payment_method', 'plan_type', 'quota_total', 'repeat_interval_days'}),
                 notify_enabled=False, created_by_telegram_id=actor.telegram_id)
             row.is_active = change.is_active
+            row.display_clients = client_scope_text(change.display_clients)
+            row.checkout_clients = client_scope_text(change.checkout_clients)
+            row.notify_destinations = client_scope_text(change.notify_destinations)
             kind = 'discount'
         else:
             if change.is_active:

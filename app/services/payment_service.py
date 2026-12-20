@@ -52,6 +52,7 @@ class PaymentService:
         discounted = amount * (100 - percent) / 100
         return int(round(discounted))
 
+    # Bot chat checkout: Telegram is the §6.3 client for these flows.
     async def get_checkout_info(
         self,
         user,
@@ -81,18 +82,21 @@ class PaymentService:
                     user=user,
                     plan_type=plan_type,
                     payment_method=user.payment_method,
+                    client="telegram",
                 )
             else:
                 discount = await discount_service.get_best_admin_discount(
                     user=user,
                     plan_type=plan_type,
                     payment_method=user.payment_method,
+                    client="telegram",
                 )
         else:
             discount = await discount_service.get_best_discount(
                 user=user,
                 plan_type=plan_type,
                 payment_method=user.payment_method,
+                client="telegram",
             )
 
         if force_feedback_discount and discount.source != "feedback_price_offer":

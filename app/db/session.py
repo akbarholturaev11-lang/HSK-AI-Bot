@@ -92,6 +92,9 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "notification_sent_at": "TIMESTAMP WITH TIME ZONE",
         "notification_sent_count": "INTEGER DEFAULT 0 NOT NULL",
         "notification_failed_count": "INTEGER DEFAULT 0 NOT NULL",
+        "display_clients": "VARCHAR(32)",
+        "checkout_clients": "VARCHAR(32)",
+        "notify_destinations": "VARCHAR(32)",
     },
     "ad_campaigns": {
         "button_config": "TEXT",

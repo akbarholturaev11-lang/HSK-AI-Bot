@@ -60,7 +60,9 @@ class DesktopSubscriptionService:
         self.session = session
         self.settings = settings_obj
         self.bot = bot
-        self.checkout = SubscriptionMiniAppService(session)
+        # Desktop is frozen and never gains a scoped discount (§6.3).
+        self.checkout = SubscriptionMiniAppService(
+            session, client="android" if source == "android_subscription" else None)
         self.source = source
         self.allow_active_paid = allow_active_paid
 

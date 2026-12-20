@@ -10,6 +10,28 @@ from app.services.account_identity import account_user_id, actual_telegram_id
 
 
 REFERRAL_DISCOUNT_REQUIRED = 3
+# §6.3 checkout/notice client vocabulary: Telegram = Mini App + Bot chat,
+# Android = Direct checkout (Play never opens external checkout).
+DISCOUNT_CLIENTS = ("telegram", "pwa", "android")
+
+
+def client_scope(value) -> frozenset | None:
+    """NULL keeps every client; a stored subset never includes Desktop or new clients."""
+    if value is None:
+        return None
+    return frozenset(item for item in str(value).split(",") if item in DISCOUNT_CLIENTS)
+
+
+def client_scope_text(values) -> str | None:
+    if values is None:
+        return None
+    return ",".join(item for item in DISCOUNT_CLIENTS if item in set(values))
+
+
+def checkout_client_for_source(source) -> str | None:
+    """Map an existing checkout/invoice source to the scope vocabulary."""
+    return {"miniapp": "telegram", "bot": "telegram", "telegram": "telegram",
+            "pwa": "pwa", "android": "android", "android_subscription": "android"}.get(str(source or ""))
 
 
 @dataclass
@@ -88,6 +110,7 @@ class DiscountService:
         plan_type: str,
         payment_method: Optional[str],
         include_admin_campaigns: bool = False,
+        client: Optional[str] = None,
     ) -> DiscountChoice:
         choices: list[DiscountChoice] = []
 
@@ -105,7 +128,7 @@ class DiscountService:
         if include_admin_campaigns:
             now = datetime.now(timezone.utc)
             for campaign in await self.repo.list_current(now):
-                if not self._matches_campaign(campaign, user, plan_type, payment_method):
+                if not self._matches_campaign(campaign, user, plan_type, payment_method, client):
                     continue
                 choice = await self._campaign_choice(campaign, user, now)
                 if choice:
@@ -125,12 +148,13 @@ class DiscountService:
         user,
         plan_type: str,
         payment_method: Optional[str],
+        client: Optional[str] = None,
     ) -> DiscountChoice:
         choices: list[DiscountChoice] = []
         now = datetime.now(timezone.utc)
 
         for campaign in await self.repo.list_current(now):
-            if not self._matches_campaign(campaign, user, plan_type, payment_method):
+            if not self._matches_campaign(campaign, user, plan_type, payment_method, client):
                 continue
             choice = await self._campaign_choice(campaign, user, now)
             if choice:
@@ -148,6 +172,7 @@ class DiscountService:
         user,
         plan_type: str,
         payment_method: Optional[str],
+        client: Optional[str] = None,
     ) -> DiscountChoice:
         campaign = await self.repo.get_by_id(campaign_id)
         now = datetime.now(timezone.utc)
@@ -158,7 +183,7 @@ class DiscountService:
         # button, checkout must work even before the configured starts_at.
         if campaign.ends_at <= now:
             return DiscountChoice()
-        if not self._matches_campaign(campaign, user, plan_type, payment_method):
+        if not self._matches_campaign(campaign, user, plan_type, payment_method, client):
             return DiscountChoice()
 
         choice = await self._campaign_choice(campaign, user, now)
@@ -201,7 +226,13 @@ class DiscountService:
         user,
         plan_type: str,
         payment_method: Optional[str],
+        client: Optional[str] = None,
     ) -> bool:
+        scope = client_scope(getattr(campaign, "checkout_clients", None))
+        if scope is not None and client not in scope:
+            # A scoped price is shown and accepted only on its clients; an
+            # unknown caller (Desktop, legacy path) never gets it.
+            return False
         target_user_id = getattr(campaign, "target_user_id", None)
         if target_user_id is not None:
             if target_user_id != account_user_id(user):

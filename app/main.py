@@ -6525,7 +6525,7 @@ async def subscription_miniapp_overview(request: Request):
 
     payload = await request.json()
     async with async_session_maker() as session:
-        result = await SubscriptionMiniAppService(session).overview(
+        result = await SubscriptionMiniAppService(session, client="telegram").overview(
             telegram_id,
             bot=bot,
             mode=str(payload.get("mode") or ""),
@@ -6704,7 +6704,7 @@ async def subscription_miniapp_discount_start(request: Request):
         return {"ok": False, "error": "invalid_telegram_init_data"}
 
     async with async_session_maker() as session:
-        return await SubscriptionMiniAppService(session).start_discount(telegram_id, bot=bot)
+        return await SubscriptionMiniAppService(session, client="telegram").start_discount(telegram_id, bot=bot)
 
 
 @app.post("/api/subscription-miniapp/quote")
@@ -6718,7 +6718,7 @@ async def subscription_miniapp_quote(request: Request):
 
     payload = await request.json()
     async with async_session_maker() as session:
-        result = await SubscriptionMiniAppService(session).quote(
+        result = await SubscriptionMiniAppService(session, client="telegram").quote(
             telegram_id=telegram_id,
             plan_type=str(payload.get("plan_type") or ""),
             payment_method=str(payload.get("payment_method") or ""),
@@ -6838,7 +6838,7 @@ async def subscription_miniapp_submit(request: Request):
     attempt_id = _checkout_attempt_id(payload.get("attempt_id"))
     async with async_session_maker() as session:
         try:
-            result = await SubscriptionMiniAppService(session).submit(
+            result = await SubscriptionMiniAppService(session, client="telegram").submit(
                 telegram_id=telegram_id,
                 plan_type=str(payload.get("plan_type") or ""),
                 payment_method=str(payload.get("payment_method") or ""),

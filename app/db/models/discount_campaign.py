@@ -35,6 +35,14 @@ class DiscountCampaign(Base):
     payment_method: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
     plan_type: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
 
+    # §6.3: NULL = every client (legacy). A set value is a canonical subset of
+    # telegram, pwa, android. Display = promotional offer block (Кўрсатиш);
+    # checkout = where the price is quoted and accepted (Фойдаланиш); notice
+    # = where the offer notice is delivered (Хабар бериш).
+    display_clients: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    checkout_clients: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    notify_destinations: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+
     quota_total: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     repeat_interval_days: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
 

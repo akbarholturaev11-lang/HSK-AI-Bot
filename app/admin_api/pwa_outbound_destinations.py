@@ -28,6 +28,9 @@ _TIE_ORDER = {'android': 0, 'pwa': 1, 'telegram': 2}
 PWA_NOTICE_KEY = 'admin_message_pwa'
 ANDROID_NOTICE_KEY = 'admin_message_android'
 SCOPED_NOTICE_KEYS = (PWA_NOTICE_KEY, ANDROID_NOTICE_KEY)
+# Inbox scope markers: a PWA-only row has status pwa_only; an Android-only row
+# has reason android_only. Each app's inbox hides the other app's rows.
+ANDROID_ONLY_REASON = 'android_only'
 
 
 def _hash(value):
@@ -162,7 +165,8 @@ def _phone_body(text):
     return clean_notification_text(text, 3500)
 
 
-async def deliver_pwa(session_factory, *, user_id, language, text, settings_obj, now=None):
+async def deliver_pwa(session_factory, *, user_id, language, text, settings_obj, now=None,
+                      key=PWA_NOTICE_KEY, action='course', reason='admin_message'):
     """Write the PWA-only inbox row and its push outbox events atomically.
 
     No provider IO happens here; the existing push worker sends later. Returns
@@ -179,8 +183,8 @@ async def deliver_pwa(session_factory, *, user_id, language, text, settings_obj,
                 if not await active_subscriptions(db, user_id, now=stamp, limit=1):
                     return 'skipped'
                 notice = AccountNoticeDelivery(
-                    user_id=user_id, key=PWA_NOTICE_KEY, language=language, title='HSK AI',
-                    body=_phone_body(text), action='course', status='pwa_only', reason='admin_message',
+                    user_id=user_id, key=key, language=language, title='HSK AI',
+                    body=_phone_body(text), action=action, status='pwa_only', reason=reason,
                     created_at=stamp)
                 db.add(notice)
                 await db.flush()
@@ -192,7 +196,8 @@ async def deliver_pwa(session_factory, *, user_id, language, text, settings_obj,
     return 'attempted'
 
 
-async def deliver_android(session_factory, *, user_id, language, text, settings_obj, now=None):
+async def deliver_android(session_factory, *, user_id, language, text, settings_obj, now=None,
+                          key=ANDROID_NOTICE_KEY, action='course'):
     """Store the Android-only notice, then ask FCM outside the transaction.
 
     The row has no Telegram payload or fallback time, so neither the
@@ -218,9 +223,9 @@ async def deliver_android(session_factory, *, user_id, language, text, settings_
             if not targets:
                 return 'skipped'
             notice = AccountNoticeDelivery(
-                user_id=user.id, telegram_id=actual_telegram_id(user), key=ANDROID_NOTICE_KEY, language=language,
-                title='HSK AI', body=_phone_body(text), action='course', status=STATUS_PENDING,
-                android_targets=len(targets), android_blocked=0, telegram_payload=None, reason='admin_message',
+                user_id=user.id, telegram_id=actual_telegram_id(user), key=key, language=language,
+                title='HSK AI', body=_phone_body(text), action=action, status=STATUS_PENDING,
+                android_targets=len(targets), android_blocked=0, telegram_payload=None, reason=ANDROID_ONLY_REASON,
                 created_at=stamp, fallback_due_at=None)
             db.add(notice)
             await db.flush()

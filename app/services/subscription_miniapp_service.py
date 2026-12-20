@@ -68,8 +68,11 @@ class ScreenshotPayload:
 
 
 class SubscriptionMiniAppService:
-    def __init__(self, session):
+    def __init__(self, session, *, client: str | None = None):
         self.session = session
+        # §6.3: the transport that asks for a price (telegram, pwa, android).
+        # A scoped admin discount is shown and accepted only on its clients.
+        self.client = client
         self.user_repo = UserRepository(session)
         self.payment_repo = PaymentRepository(session)
         self.price_service = SubscriptionPriceService(session)
@@ -204,6 +207,15 @@ class SubscriptionMiniAppService:
             prices = await self._prices_payload(user, mode=mode)
             offer = self._offer_payload(mode, prices)
             offer_expired = True
+        if mode == "subscription" and offer and offer.get("campaign_id"):
+            # §6.3 Кўрсатиш: the promotional block follows the campaign's
+            # display scope; the discounted price itself follows redemption.
+            from app.repositories.discount_campaign_repo import DiscountCampaignRepository
+            from app.services.discount_service import client_scope
+            campaign = await DiscountCampaignRepository(self.session).get_by_id(offer["campaign_id"])
+            display = client_scope(getattr(campaign, "display_clients", None)) if campaign else None
+            if display is not None and self.client not in display:
+                offer = None
 
         return {
             "ok": True,
@@ -652,12 +664,14 @@ class SubscriptionMiniAppService:
                     user=user,
                     plan_type=plan_type,
                     payment_method=payment_method,
+                    client=self.client,
                 )
             else:
                 discount = await discount_service.get_best_admin_discount(
                     user=user,
                     plan_type=plan_type,
                     payment_method=payment_method,
+                    client=self.client,
                 )
             if discount.source != "admin_campaign":
                 return None
@@ -678,6 +692,7 @@ class SubscriptionMiniAppService:
                 plan_type=plan_type,
                 payment_method=payment_method,
                 include_admin_campaigns=True,
+                client=self.client,
             )
         final_amount = self.payment_service.calculate_percent_discounted_price(price.amount, discount.percent)
         return {
