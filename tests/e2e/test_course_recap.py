@@ -147,6 +147,27 @@ def test_after_it_was_shown_only_the_badge_remains(page):
     assert calls == []
 
 
+YEAR = {"kind": "year", "key": "year:2026"}
+
+
+def assert_side_tile(page, label):
+    """The badge is a 64x80 tile docked at the left, not a full-width button."""
+    badge = page.locator(".rcb")
+    expect(badge.locator(".rcb-lb")).to_have_text(label)
+    box = badge.bounding_box()
+    assert box and round(box["width"]) == 64 and round(box["height"]) == 80, box
+    assert box["x"] <= 12, box
+    assert page.evaluate("getComputedStyle(document.querySelector('.rcb')).position") == "absolute"
+
+
+@pytest.mark.parametrize("badge,label", [(MONTH, "Noyabr"), (YEAR, "2026")])
+def test_badge_is_a_side_tile_on_a_fresh_course_load(page, badge, label):
+    """Regression (2026-12-20): with no moment opened in this load the badge was
+    drawn before the moment rules were in the page, as a full-width panda button."""
+    telegram_page(page, "uz", {"moment": None, "recap_badge": badge})
+    assert_side_tile(page, label)
+
+
 def test_no_badge_outside_the_window(page):
     telegram_page(page, "uz", {"moment": None, "recap_badge": None})
     page.wait_for_timeout(1200)
@@ -196,6 +217,26 @@ def test_pwa_course_home_month_recap_through_the_pwa_transport(lang, tmp_path):
             walk(page, lang, tmp_path, "pwa")
             assert [p["moment"]["action"] for p in fixture.preferences] == ["shown", "share", "done", "shown", "close"]
             assert all("initData" not in p for p in fixture.preferences)
+            assert not errors
+        finally:
+            browser.close()
+
+
+class BadgeOnlyPage(RecapPage):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.data["progress"].update({"moment": None, "recap_badge": YEAR})
+
+
+def test_pwa_year_badge_is_a_side_tile_on_a_fresh_course_load():
+    fixture = BadgeOnlyPage(lang="ru")
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = fixture.open(browser)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            assert_side_tile(page, "2026")
             assert not errors
         finally:
             browser.close()
