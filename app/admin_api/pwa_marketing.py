@@ -69,6 +69,8 @@ from app.services.course_sales_experiment_service import (
 from app.services.shop_recommendation_policy import (
     SHOP_RECOMMENDATION_POLICY_KEY, ShopRecommendationPolicy,
 )
+from app.services.shop_premium_qr import PREMIUM_QR_POLICY_KEY, PremiumQrPolicy
+from app.services.shop_milestones import MILESTONE_POLICY_KEY, MilestonePolicy
 from app.services.desktop_app_promo_settings_service import (
     DESKTOP_APP_PROMO_MEDIA_ROOT, DESKTOP_APP_PROMO_SETTINGS_KEY,
     DesktopAppPromoSettings,
@@ -80,10 +82,14 @@ from app.services.desktop_app_promo_settings_service import (
 logger = logging.getLogger(__name__)
 _SETTINGS = {"sales_experiment": SALES_EXPERIMENT_SETTINGS_KEY,
              "desktop_promo": DESKTOP_APP_PROMO_SETTINGS_KEY,
-             "shop_recommendations": SHOP_RECOMMENDATION_POLICY_KEY}
+             "shop_recommendations": SHOP_RECOMMENDATION_POLICY_KEY,
+             "premium_qr_offer": PREMIUM_QR_POLICY_KEY,
+             "shop_milestones": MILESTONE_POLICY_KEY}
 # The learner Shop recommendation policy is parent-owned, but it stays hidden
 # (absent from reads, refused on writes) until the Shop bridge is authorized.
-_SHOP_GATED = frozenset({"shop_recommendations"})
+_SHOP_GATED = frozenset({"shop_recommendations", "premium_qr_offer", "shop_milestones"})
+_SHOP_POLICIES = {"shop_recommendations": ShopRecommendationPolicy, "premium_qr_offer": PremiumQrPolicy,
+                  "shop_milestones": MilestonePolicy}
 
 
 def _setting_kinds(settings_obj):
@@ -452,7 +458,31 @@ class ShopRecommendationChange(StrictModel):
     snapshot_max_age_hours: Annotated[int, Field(ge=1, le=168)]
 
 
-MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange | ShopRecommendationChange,
+class PremiumQrChange(StrictModel):
+    kind: Literal["premium_qr_offer"]
+    enabled: bool
+    discount_percent: Annotated[int, Field(ge=1, le=90)]
+    offer_hours: Annotated[int, Field(ge=1, le=720)]
+    free_enabled: bool
+    trial_enabled: bool
+    pro_enabled: bool
+    max_claims: Annotated[int, Field(ge=1, le=100_000)]
+
+
+class ShopMilestoneChange(StrictModel):
+    kind: Literal["shop_milestones"]
+    enabled: bool
+    streak_days: Annotated[list[int], Field(max_length=8)]
+    xp_totals: Annotated[list[int], Field(max_length=6)]
+    level_completion: bool
+
+    @model_validator(mode="after")
+    def _known_milestones(self):
+        MilestonePolicy.from_payload(self.model_dump(exclude={"kind"}))
+        return self
+
+
+MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange | ShopRecommendationChange | PremiumQrChange | ShopMilestoneChange,
                             Field(discriminator="kind")]
 
 
@@ -499,6 +529,8 @@ def _setting_payload(kind, row):
             "mode", "treatment_percent", "effective_treatment_percent", "started_at", "saved_at")}
     elif kind == "shop_recommendations":
         result = ShopRecommendationPolicy.from_raw(raw).public_payload()
+    elif kind in _SHOP_POLICIES:
+        result = _SHOP_POLICIES[kind].from_raw(raw).storage_payload()
     else:
         settings = DesktopAppPromoSettings.from_raw(raw)
         result = {key: value for key, value in settings.storage_payload().items()
@@ -882,11 +914,11 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                 await CourseSalesExperimentService(db).save_settings(
                     change.model_dump(exclude={"kind"}), updated_by_telegram_id=actor.telegram_id)
                 _, result = await _target(db, change)
-            elif change.kind == "shop_recommendations":
-                policy = ShopRecommendationPolicy.from_payload(
+            elif change.kind in _SHOP_POLICIES:
+                policy = _SHOP_POLICIES[change.kind].from_payload(
                     change.model_dump(exclude={"kind"}), saved_at=now.isoformat())
                 await BotSettingRepository(db).set(
-                    SHOP_RECOMMENDATION_POLICY_KEY,
+                    _SETTINGS[change.kind],
                     json.dumps(policy.storage_payload(), sort_keys=True, separators=(",", ":")))
                 await db.flush()
                 _, result = await _target(db, change)

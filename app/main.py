@@ -109,6 +109,7 @@ from app.services.trial_reminder_service import TrialReminderService
 from app.services.entitlements.shadow import EntitlementShadowService
 from app.api.miniapp_practice import create_miniapp_practice_router
 from app.api.course_adaptive import create_course_adaptive_router
+from app.api.shop_learner import create_shop_learner_router
 from app.api.course_exercise_receipts import create_course_exercise_receipts_router
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import create_desktop_rating_router
@@ -1054,6 +1055,10 @@ app.include_router(
         settings_obj=settings,
     )
 )
+# P7 HSK AI ⇄ Shop learner bridge (§11.3/§11.4): OFF until SHOP_P7_* is valid.
+app.include_router(create_shop_learner_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
 # Default-OFF neutral receipts, separate from official results and XP.
 app.include_router(create_course_exercise_receipts_router(
     session_factory=async_session_maker, settings_obj=settings,

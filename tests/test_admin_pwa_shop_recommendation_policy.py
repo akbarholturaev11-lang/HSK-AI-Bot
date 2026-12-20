@@ -171,6 +171,42 @@ class ShopRecommendationMarketingTests(fixtures.PaymentFixtures, unittest.Isolat
             self.assertEqual(await db.scalar(select(func.count()).select_from(BotSetting).where(
                 BotSetting.key == SHOP_RECOMMENDATION_POLICY_KEY)), 0)
 
+    async def test_premium_qr_and_milestone_policies_share_the_gated_signed_command(self):
+        qr = {"kind": "premium_qr_offer", "enabled": True, "discount_percent": 30, "offer_hours": 96,
+              "free_enabled": True, "trial_enabled": False, "pro_enabled": False, "max_claims": 500}
+        milestones = {"kind": "shop_milestones", "enabled": True, "streak_days": [30, 7],
+                      "xp_totals": [1000], "level_completion": False}
+        with self.bridge(False):
+            read = await self.read()
+            self.assertFalse({"premium_qr_offer", "shop_milestones"} & set(read))
+            for change in (qr, milestones):
+                with self.assertRaisesRegex(marketing.CommandError, "not_found"):
+                    await self.prepare_marketing(change)
+        with self.bridge(True):
+            defaults = await self.read()
+            self.assertFalse(defaults["premium_qr_offer"]["enabled"])
+            self.assertFalse(defaults["shop_milestones"]["enabled"])
+            for change in (qr, milestones):
+                command = await self.prepare_marketing(change)
+                # One real WebAuthn signature per test key; the second proof is a stored one.
+                result = await self.execute_marketing(command, await self.proof_marketing(command, signed=change is qr))
+                self.assertTrue(result["result"]["enabled"])
+            saved = await self.read()
+        self.assertEqual(saved["premium_qr_offer"]["discount_percent"], 30)
+        self.assertEqual(saved["shop_milestones"]["streak_days"], [7, 30])
+        from app.services.shop_milestones import MILESTONE_POLICY_KEY, MilestonePolicy
+        from app.services.shop_premium_qr import PREMIUM_QR_POLICY_KEY, PremiumQrPolicy
+        async with self.sessions() as db:
+            stored = {row.key: row.value for row in (await db.scalars(select(BotSetting))).all()}
+            audits = (await db.scalars(select(AdminPwaCommandAudit.target))).all()
+        self.assertEqual(PremiumQrPolicy.from_raw(stored[PREMIUM_QR_POLICY_KEY]).max_claims, 500)
+        self.assertFalse(MilestonePolicy.from_raw(stored[MILESTONE_POLICY_KEY]).level_completion)
+        self.assertEqual(sorted(audits), ["premium_qr_offer", "shop_milestones"])
+        for bad in ({**qr, "discount_percent": 95}, {**qr, "max_claims": 0}, {**milestones, "streak_days": [8]},
+                    {**milestones, "xp_totals": [1000, 1000]}, {**milestones, "streak_days": "7"}):
+            with self.assertRaises(ValidationError, msg=bad):
+                marketing.PrepareMarketing.model_validate({"change": bad})
+
     def test_strict_input_rejects_coercion_bounds_and_unknown_fields(self):
         for change in ({**self.CHANGE, "new_account_hours": "48"},
                        {**self.CHANGE, "new_account_hours": 721},

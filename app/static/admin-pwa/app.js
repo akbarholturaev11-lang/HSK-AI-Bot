@@ -1239,7 +1239,7 @@ async function loadFinancePortfolio(before=null){
 function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
-  if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+(shopBridgeAvailable()?managementRow(t('shopRecommendations'),'data-marketing-kind="shop_recommendations"','bag'):'')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
+  if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+(shopBridgeAvailable()?managementRow(t('shopRecommendations'),'data-marketing-kind="shop_recommendations"','bag')+managementRow(t('premiumQrOffer'),'data-marketing-kind="premium_qr_offer"','wallet')+managementRow(t('shopMilestones'),'data-marketing-kind="shop_milestones"','target'):'')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
   const security=state.actor?.passkey_management_available
     ?group('ownerSecurity',managementRow(t('ownerPasskeys'),'data-action="ownerSecurity"','shield')):'';
   return `<div class="management-page">${security}${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
@@ -1905,7 +1905,11 @@ function userManagementEditor(userId,operation){
   const confirmation=operation==='delete'?`<p class="alert">${esc(t('deleteAccountHint'))}</p><div class="form-field"><label for="manageConfirm">${esc(t('confirmAccountId'))}</label><input class="input" id="manageConfirm" inputmode="numeric" pattern="${userId}" maxlength="10" required autocomplete="off"></div>`:'';
   drawer(userOperationLabels[operation],`<form id="managementForm">${profileFields([['account',userId],['operation',t(userOperationLabels[operation])]])}${confirmation}</form>`,btn('saveChanges','managementPrepare','primary'));
 }
-const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktopPromo',course_ad:'courseAds',shop_recommendations:'shopRecommendations'};
+const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktopPromo',course_ad:'courseAds',shop_recommendations:'shopRecommendations',premium_qr_offer:'premiumQrOffer',shop_milestones:'shopMilestones'};
+const premiumQrLimits={discount_percent:[1,90],offer_hours:[1,720],max_claims:[1,100000]};
+const premiumQrLabels={discount_percent:'premiumQrPercent',offer_hours:'premiumQrHours',max_claims:'premiumQrMaxClaims'};
+const premiumQrStates={free_enabled:'premiumQrFree',trial_enabled:'premiumQrTrial',pro_enabled:'premiumQrPro'};
+const milestoneStreaks=[3,7,14,30,60,100,180,365],milestoneXp=[500,1000,2500,5000,10000,25000];
 const shopPolicyLimits={new_account_hours:[0,720],account_interval_days:[1,30],product_repeat_days:[1,90],snapshot_max_age_hours:[1,168]};
 const shopPolicyLabels={new_account_hours:'shopNewAccountHours',account_interval_days:'shopAccountIntervalDays',product_repeat_days:'shopProductRepeatDays',snapshot_max_age_hours:'shopSnapshotMaxAgeHours'};
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
@@ -2426,6 +2430,10 @@ function marketingFields(value){
     return profileFields(fields);
   }
   if(value.kind==='sales_experiment')return profileFields([['salesMode',t(salesModes[value.mode])],['salesPercent',value.treatment_percent+'%']]);
+  if(value.kind==='premium_qr_offer')return profileFields([['status',yes(value.enabled)],...Object.entries(premiumQrLabels).map(([key,label])=>[label,value[key]]),
+    ['premiumQrStates',Object.entries(premiumQrStates).filter(([key])=>value[key]).map(([,label])=>t(label)).join(', ')||'—']]);
+  if(value.kind==='shop_milestones')return profileFields([['status',yes(value.enabled)],['milestoneStreak',(value.streak_days||[]).join(', ')||'—'],
+    ['milestoneXp',(value.xp_totals||[]).join(', ')||'—'],['milestoneLevels',yes(value.level_completion)]]);
   if(value.kind==='shop_recommendations')return profileFields([['status',yes(value.enabled)],['shopRegion',t('shopRegionTJ')],['shopSourceLaklak',yes(value.laklak_enabled)],['shopSourceChina',yes(value.china_preorder_enabled)],
     ...Object.entries(shopPolicyLabels).map(([key,label])=>[label,value[key]])]);
   if(value.kind==='desktop_promo')return profileFields([['status',yes(value.enabled)],['dailyLimit',value.daily_limit],['requireProgress',yes(value.require_learning_progress)],
@@ -2754,7 +2762,15 @@ async function marketingEditor(kind,before=null){
       return;
     }
     const value=data[kind];let body;
-    if(kind==='shop_recommendations'){
+    if(kind==='premium_qr_offer'){
+      const number=key=>`<div class="form-field"><label for="premiumQr-${key}">${esc(t(premiumQrLabels[key]))}</label><input class="input" id="premiumQr-${key}" type="number" inputmode="numeric" min="${premiumQrLimits[key][0]}" max="${premiumQrLimits[key][1]}" step="1" value="${esc(value[key])}" required></div>`;
+      body=`<p class="source-note">${esc(t('premiumQrHint'))}</p>${boolSelect('premiumQrEnabled','status',value.enabled)}${number('discount_percent')}${number('offer_hours')}<fieldset class="form-field"><legend>${esc(t('premiumQrStates'))}</legend>${Object.entries(premiumQrStates).map(([key,label])=>`<label class="management-check"><input type="checkbox" id="premiumQr-${key}" ${value[key]?'checked':''}>${esc(t(label))}</label>`).join('')}</fieldset>${number('max_claims')}`;
+    }
+    else if(kind==='shop_milestones'){
+      const checks=(name,values,chosen,suffix)=>values.map(item=>`<label class="management-check"><input type="checkbox" data-milestone-${name}="${item}" ${(chosen||[]).includes(item)?'checked':''}>${esc(item+' '+t(suffix))}</label>`).join('');
+      body=`<p class="source-note">${esc(t('milestoneHint'))}</p>${boolSelect('milestoneEnabled','status',value.enabled)}<fieldset class="form-field"><legend>${esc(t('milestoneStreak'))}</legend>${checks('streak',milestoneStreaks,value.streak_days,'milestoneDays')}</fieldset><fieldset class="form-field"><legend>${esc(t('milestoneXp'))}</legend>${checks('xp',milestoneXp,value.xp_totals,'milestoneXpUnit')}</fieldset><label class="management-check"><input type="checkbox" id="milestoneLevels" ${value.level_completion?'checked':''}>${esc(t('milestoneLevels'))}</label>`;
+    }
+    else if(kind==='shop_recommendations'){
       const number=key=>`<div class="form-field"><label for="shopPolicy-${key}">${esc(t(shopPolicyLabels[key]))}</label><input class="input" id="shopPolicy-${key}" type="number" inputmode="numeric" min="${shopPolicyLimits[key][0]}" max="${shopPolicyLimits[key][1]}" step="1" value="${esc(value[key])}" required></div>`;
       body=`<p class="source-note">${esc(t('shopPolicyHint'))}</p>${boolSelect('shopPolicyEnabled','status',value.enabled)}${profileFields([['shopRegion',t('shopRegionTJ')]])}<fieldset class="form-field"><legend>${esc(t('shopSources'))}</legend><label class="management-check"><input type="checkbox" id="shopPolicyLaklak" ${value.laklak_enabled?'checked':''}>${esc(t('shopSourceLaklak'))}</label><label class="management-check"><input type="checkbox" id="shopPolicyChina" ${value.china_preorder_enabled?'checked':''}>${esc(t('shopSourceChina'))}</label></fieldset>${Object.keys(shopPolicyLabels).map(number).join('')}`;
     }
@@ -3334,6 +3350,15 @@ async function prepareManagementCommand(current,at){
         languages,track:$('campaignTrack').value||null,duration_hours:Number($('campaignDuration').value),include_active_subscribers:$('campaignSubscribers').checked,button:campaignButtonChange(),asset_id:draft.assetId||null,asset_hash:draft.assetHash||null});
     }
     if(draft.kind==='sales_experiment')Object.assign(change,{mode:$('salesMode').value,treatment_percent:Number($('salesPercent').value)});
+    if(draft.kind==='premium_qr_offer'){
+      const numbers=Object.fromEntries(Object.keys(premiumQrLabels).map(key=>[key,Number($('premiumQr-'+key).value)]));
+      if(Object.entries(numbers).some(([key,value])=>!Number.isInteger(value)||value<premiumQrLimits[key][0]||value>premiumQrLimits[key][1])){$('managementForm').reportValidity();return;}
+      Object.assign(change,{enabled:$('premiumQrEnabled').value==='true',...numbers,...Object.fromEntries(Object.keys(premiumQrStates).map(key=>[key,$('premiumQr-'+key).checked]))});
+    }
+    if(draft.kind==='shop_milestones'){
+      const picked=name=>[...document.querySelectorAll(`[data-milestone-${name}]:checked`)].map(input=>Number(input.dataset['milestone'+name[0].toUpperCase()+name.slice(1)]));
+      Object.assign(change,{enabled:$('milestoneEnabled').value==='true',streak_days:picked('streak'),xp_totals:picked('xp'),level_completion:$('milestoneLevels').checked});
+    }
     if(draft.kind==='shop_recommendations'){
       const numbers=Object.fromEntries(Object.keys(shopPolicyLabels).map(key=>[key,Number($('shopPolicy-'+key).value)]));
       if(Object.entries(numbers).some(([key,value])=>!Number.isInteger(value)||value<shopPolicyLimits[key][0]||value>shopPolicyLimits[key][1])){$('managementForm').reportValidity();return;}

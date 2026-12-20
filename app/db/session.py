@@ -95,6 +95,7 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "display_clients": "VARCHAR(32)",
         "checkout_clients": "VARCHAR(32)",
         "notify_destinations": "VARCHAR(32)",
+        "external_claim_ref": "VARCHAR(80)",
     },
     "ad_campaigns": {
         "button_config": "TEXT",
@@ -225,6 +226,15 @@ async def _ensure_bootstrap_indexes(conn) -> None:
             CREATE UNIQUE INDEX IF NOT EXISTS uq_partner_payouts_one_open_per_partner
             ON partner_payouts (partner_id)
             WHERE status IN ('pending', 'deadline_set', 'processing')
+            """
+        )
+    )
+    # §11.3: one Premium QR code becomes at most one personal offer.
+    await conn.execute(
+        text(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_discount_campaigns_external_claim_ref
+            ON discount_campaigns (external_claim_ref)
             """
         )
     )

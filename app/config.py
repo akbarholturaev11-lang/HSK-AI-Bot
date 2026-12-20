@@ -238,6 +238,21 @@ class Settings(BaseSettings):
     ADMIN_PWA_SHOP_BRIDGE_ENABLED: bool = False
     ADMIN_PWA_SHOP_API_ORIGIN: str = ""
     ADMIN_PWA_SHOP_BRIDGE_PRIVATE_KEY: str = ""
+    # P7 learner business bridge (Shop S14), separate from the P3 customer
+    # issuer and the owner bridge. Fail-closed: OFF until every value is valid.
+    SHOP_P7_ENABLED: bool = False
+    # Shop origin: issuer of Shop-signed tokens and audience of parent proofs.
+    SHOP_P7_SHOP_ORIGIN: str = ""
+    # This parent's audience/issuer string for P7 (its public HTTPS origin).
+    SHOP_P7_PARENT_ORIGIN: str = ""
+    # Shop Ed25519 public key (raw 32 bytes, base64url) for Premium QR tokens
+    # and catalog snapshots; the parent never holds the Shop private key.
+    SHOP_P7_SHOP_PUBLIC_KEY: str = ""
+    # Parent Ed25519 private key (raw 32 bytes, base64url) for milestone proofs.
+    SHOP_P7_SIGNING_KEY: str = ""
+    # Trusted proxy header that carries the server-side IP country (e.g. a
+    # CDN header). Blank means unknown country, so TJ-only features stay off.
+    SHOP_P7_COUNTRY_HEADER: str = ""
     # Optional Android FCM delivery. With a blank project ID, Telegram and the
     # Android WorkManager status fallback continue without Firebase.
     ANDROID_FCM_PROJECT_ID: str = ""
