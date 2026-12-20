@@ -2058,6 +2058,49 @@ fixtures A–F) and the Chromium Users filter steps in
 `tests/e2e/admin_pwa_message_destinations_browser.py`. §7.2 (Statistics and
 export on the same selection) and §7.3 chips remain open.
 
+#### 16.8.16 §6.3/§6.4 discount scopes and Penpot alignment (2026-12-20)
+
+Owner request: the interface must follow the existing Penpot file "Admin
+PWA". Checked through the Penpot MCP and the 2026-12-20 export (same ten
+pages and board counts as §17.4). Implemented to the mockups:
+
+- **Маркетинг · "Хабар юбориш · битта ойна"**: kind in the header,
+  "Кимга · аудитория" chips (Платформа / Тил / Обуна / Фаоллик), "Қўшимча
+  фильтрлар", destination toggles (PWA, Android, Telegram бот) with the Mini
+  App and once-per-account notes, UZ/RU/TJ tabs, and the "Юборишдан олдин"
+  card fed by the read-only `messages/preview` (Мос, Етказиш мумкин,
+  Четлатилган, Етказиш). Chips render 12px text over a transparent native
+  select because the Admin iOS rule keeps controls at 16px. Delivery is once
+  per account as the mockup states (`all_selected` stays API-only). The
+  mockup's "Фото ёки видео қўшиш" is not offered for plain messages yet:
+  §5.2.2 media proxy is open.
+- **"Хабар натижаси"**: title, coloured state, one card per destination,
+  one summary line, red Тўхтатиш; exact counts under "Батафсил".
+- **"Чегирма · созламалар" (Чегирма яратиш)**: Тури, Қиймати, Амал қилиш
+  муддати, UZ/RU/TJ text tabs (first line = title), and "Уч мустақил доира":
+  Кўрсатиш → `display_clients` (promotional offer block), Хабар бериш →
+  `notify_destinations` (signed notice, no fallback), Фойдаланиш →
+  `checkout_clients` (price quoted and accepted; Play never opens external
+  checkout). Migration `0176_discount_campaign_client_scopes`, NULL = old
+  behaviour; display and notice must be inside checkout. Mini App, PWA,
+  Android, Bot offer button and Lava pass their client; Desktop and unknown
+  callers never receive a scoped price. Created paused; segment, method,
+  plan, quota, repeat and status sit under "Қўшимча шартлар".
+- **Фойдаланувчилар · "Танланган платформалар" / "Платформалар" /
+  "Платформа мезони"**: chip under the search, sheet with criterion
+  (Тасдиқланган мавжудлик, Хабар етказиш мумкин), all, PWA, Номаълум
+  манба, Android (Play + Direct together: not attested separately) and
+  Telegram Бот / Mini App. The mockup's other criteria (registration
+  source, last active session, active in period) and the "Кириш
+  платформаси" column need new evidence reads and are not shown as controls.
+- No Penpot board exists for the HSK AI SHOP context (J1 missing); it reuses
+  existing Admin components.
+
+PostgreSQL 15: 0176 up, CHECK refuses `desktop`, valid subsets accepted,
+down and re-up; 0103→0176 rehearsal passes. Analytics Impact: none new
+(existing checkout, notice and push facts). Monitoring Impact: no new
+learner route; reviewed exemptions for the scoped checkout adapters.
+
 #### 16.8.13 §11.1 / S41 — HSK AI ⇄ HSK AI SHOP context (draft PR #462, 2026-12-20)
 
 The fail-closed owner bridge (`pwa_shop_bridge.py`) now backs a visible
