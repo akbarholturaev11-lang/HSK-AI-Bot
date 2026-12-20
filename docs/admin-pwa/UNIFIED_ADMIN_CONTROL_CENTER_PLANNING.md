@@ -2253,13 +2253,7 @@ Nothing is stored in the parent. The section also links to the parent
 policy (Shop S11.05a). The Shop has no finance aggregate read yet, so
 the slice H consolidated Shop finance line stays unavailable.
 
-Blocked on Shop contracts, not built (no speculative parent table):
-§11.3 Premium QR → Pro offer needs the Shop-issued claim token format and
-its verification key (S10.02a issuer side does not exist on Shop `main`);
-§11.4 Achievement → LakLak coupon needs the Shop endpoint that accepts the
-parent milestone proof and the LakLak code pool (S10.04a); §11.6 pilot
-acceptance needs a learner surface fed by a real snapshot and the owner's
-activation decision.
+§§11.3, 11.4 and the parent half of 11.6 follow in §16.8.18.
 
 Evidence: `tests/test_admin_pwa_shop_recommendation_policy.py` (pure
 decisions, hidden-until-bridge, signed CAS save, replay, bridge withdrawn
@@ -2269,6 +2263,68 @@ Demand → policy link, out-of-range input never signs, signed save stored).
 No new route family, table, migration, job or dependency. Analytics
 Impact: none (owner-only Admin read/settings; no learner event). Monitoring
 Impact: not applicable (no learner route).
+
+#### 16.8.18 §11.3, §11.4, §11.6 — HSK AI side of the P7 learner bridge (draft PR #462, 2026-12-21)
+
+Owner instruction 2026-12-21: finish the HSK AI side now; the Shop is the
+owner's own business and will integrate safely later, without extra
+paperwork. The parent therefore defines the P7 contract itself, OFF and
+fail-closed until the Shop side exists.
+
+P7 trust (`app/services/shop_p7.py`), separate from the P3 customer issuer
+and the Admin owner bridge: `SHOP_P7_ENABLED`, `SHOP_P7_SHOP_ORIGIN`,
+`SHOP_P7_PARENT_ORIGIN`, `SHOP_P7_SHOP_PUBLIC_KEY` (Shop → parent),
+`SHOP_P7_SIGNING_KEY` (parent → Shop) and `SHOP_P7_COUNTRY_HEADER`. Every
+token is compact EdDSA JWS with header `typ: hskai-p7+jwt` and claims
+`iss`, `aud`, `purpose`, `jti`, `iat`, `exp`; purposes are
+`premium_qr_claim` and `catalog_snapshot` (Shop-signed) and
+`learner_milestone_proof` (parent-signed). Country comes only from the
+configured trusted proxy header; none is configured today, so every TJ-only
+feature stays hidden (no geo service, per the owner's region decision).
+
+§11.3 Premium QR → Pro: `POST /api/v3[/pwa|/android]/shop/qr/claim`
+(`{"token"}`) verifies the Shop token, applies the owner policy (Marketing
+"Премиум QR → Pro": percent 1–90, offer hours 1–720, Free/Trial/Pro,
+claim budget; OFF) and creates one personal `DiscountCampaign` through the
+existing repository and checkout. Migration 0178 adds the unique
+`discount_campaigns.external_claim_ref` (`shopqr:` + SHA-256 of the code
+id). The window starts at the claim; a rescan on any device returns the
+same offer; another account gets `code_used`; no stacking; budget counted
+under one lock with the unique index as backstop. No region filter (a
+printed code is not a TJ-only learner offer).
+
+§11.4 Achievement → LakLak coupon: `POST …/shop/milestones` returns, for TJ
+learners only, one parent-signed proof per reached configured milestone
+(Marketing "Ютуқ купонлари": streak 3–365 days, XP totals, HSK level
+completion; OFF). Facts are read from server rows (course profile
+longest/current streak and XP total, per-level completed lessons). `sub`
+is the P3 client-scoped subject; `jti` is deterministic per account and
+milestone, so the Shop grants once across devices. The coupon pool,
+benefit and redemption stay in the Shop/LakLak.
+
+§11.6 parent half: `POST /api/shop/p7/catalog-snapshot` (`{"snapshot"}`)
+stores only a newer verified revision (≤ 500 offers, HTTPS destinations,
+LakLak/China source, UZ/RU/TJ titles, learning tags), and
+`load_snapshot` feeds the §11.2 decision. Still open for the pilot: the
+learner card UI (Penpot first), impression recording through the
+analytics registry for the cross-device caps, the evidence → tag ranking,
+device QA on PWA, Mini App and Android, and the owner's activation.
+
+Shop side still to build against this contract: sign QR tokens and
+snapshots, verify parent milestone proofs (parent public key from
+`SHOP_P7_SIGNING_KEY`), dedupe by `jti`, and redeem LakLak codes.
+
+Evidence: `tests/test_admin_pwa_shop_p7_bridge.py` (config fail-closed,
+token purpose/type/issuer/audience/signature/expiry, claim window, replay,
+other account, states, stacking, budget, concurrent claims and budget on
+PostgreSQL, milestone proofs and determinism, snapshot monotonicity and
+validation, learner router on all three surfaces, no token in logs) and
+`tests/test_admin_pwa_shop_recommendation_policy.py` (both new Marketing
+policies hidden until the bridge, signed save, strict input). PostgreSQL:
+0178 up, unique refusal, legacy NULLs, down, idempotent re-up; Alembic
+0178 → 0176 → 0178. Analytics Impact: none yet (no learner surface emits
+events). Monitoring Impact: new learner routes answer
+`shop_unavailable` until configured; no client change.
 
 ## 17. Screen inventory and Penpot mockup plan
 

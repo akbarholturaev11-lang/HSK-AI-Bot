@@ -8,6 +8,10 @@ same account authentication as the other ``/api/v3`` learner routes:
 * ``POST …/shop/milestones`` — signed proofs for reached milestones that the
   Shop exchanges for LakLak coupons (``{}``).
 
+Server to server, the Shop publishes its signed catalog snapshot to
+``POST /api/shop/p7/catalog-snapshot`` (``{"snapshot": "<Shop P7 token>"}``);
+the signature is the authentication, and only a newer revision is stored.
+
 Everything answers ``shop_unavailable`` until P7 is configured, and the
 owner policies are OFF by default. Tokens and proofs are never logged.
 """
@@ -23,6 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.api.course_adaptive import Surface, _RequestError, authenticated_course_user
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.pwa_auth_service import PwaAuthError
+from app.services.shop_catalog_snapshot import SNAPSHOT_MAX_CHARS, accept_snapshot
 from app.services.shop_milestones import milestone_proofs
 from app.services.shop_p7 import MAX_TOKEN_CHARS, P7Error, request_country
 from app.services.shop_premium_qr import claim_premium_qr
@@ -45,11 +50,15 @@ class EmptyRequest(_Strict):
     pass
 
 
+class SnapshotRequest(_Strict):
+    snapshot: str = Field(min_length=1, max_length=SNAPSHOT_MAX_CHARS)
+
+
 def _error(code: str, status_code: int) -> JSONResponse:
     return JSONResponse({"ok": False, "error": code}, status_code=status_code, headers=HEADERS)
 
 
-async def _payload(request: Request, model):
+async def _payload(request: Request, model, max_bytes: int = MAX_BODY_BYTES):
     if request.query_params:
         raise _RequestError("shop_request_invalid", 422)
     content_type = str(request.headers.get("Content-Type", "") or "")
@@ -58,7 +67,7 @@ async def _payload(request: Request, model):
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
-        if len(body) > MAX_BODY_BYTES:
+        if len(body) > max_bytes:
             raise _RequestError("shop_request_too_large", 413)
     try:
         return model.model_validate_json(bytes(body))
@@ -104,6 +113,22 @@ def create_shop_learner_router(*, session_factory, settings_obj):
                               lambda session, user, payload: milestone_proofs(
                                   session, user, settings_obj, country=country))
         return milestones
+
+    @router.post("/api/shop/p7/catalog-snapshot")
+    async def catalog_snapshot(request: Request) -> JSONResponse:
+        try:
+            payload = await _payload(request, SnapshotRequest, SNAPSHOT_MAX_CHARS + 256)
+            async with session_factory() as session:
+                result = await accept_snapshot(session, payload.snapshot, settings_obj)
+                await session.commit()
+            return JSONResponse({"ok": True, **result}, headers=HEADERS)
+        except P7Error as exc:
+            return _error(exc.code, exc.status_code)
+        except _RequestError as exc:
+            return _error(exc.code, exc.status_code)
+        except Exception:  # noqa: BLE001 — never echo the snapshot
+            logger.error("Shop catalog snapshot intake failed")
+            return _error("shop_unavailable", 503)
 
     for surface, prefix in PREFIXES.items():
         router.add_api_route(f"{prefix}/shop/qr/claim", _claim(surface), methods=["POST"])

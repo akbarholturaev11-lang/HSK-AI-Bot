@@ -97,11 +97,12 @@ def p7_config(settings_obj: Any) -> P7Config | None:
     return P7Config(shop_origin=shop, parent_origin=parent, shop_public_key=public, signing_key=signing)
 
 
-def verify_shop_token(token: Any, config: P7Config, *, purpose: str, now: datetime | None = None) -> dict:
+def verify_shop_token(token: Any, config: P7Config, *, purpose: str, now: datetime | None = None,
+                      max_chars: int = MAX_TOKEN_CHARS) -> dict:
     """Verify a Shop-signed P7 token for exactly one purpose."""
     if purpose not in SHOP_PURPOSES:
         raise P7Error("p7_purpose_invalid", 400)
-    if not isinstance(token, str) or not token or len(token) > MAX_TOKEN_CHARS or token.count(".") != 2:
+    if not isinstance(token, str) or not token or len(token) > max_chars or token.count(".") != 2:
         raise P7Error("p7_token_invalid", 400)
     try:
         header = jwt.get_unverified_header(token)

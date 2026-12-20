@@ -304,6 +304,65 @@ class MilestoneProofTests(P7DatabaseTests):
                 shop_milestones.MilestonePolicy.from_payload({**self.POLICY, **bad})
 
 
+def offer(ref="notebook", **overrides):
+    return {"ref": ref, "source": "laklak", "available": True, "url": f"https://laklak.tj/p/{ref}",
+            "tags": ["writing", "hsk1"], "titles": {"uz": "Daftar", "ru": "Тетрадь", "tj": "Дафтар"}, **overrides}
+
+
+def snapshot_token(*, revision="r1", generated_at=None, offers=None, **overrides):
+    generated_at = int((NOW - timedelta(minutes=10)).timestamp()) if generated_at is None else generated_at
+    return shop_token(purpose="catalog_snapshot", jti="snap-" + revision.ljust(16, "0"), revision=revision,
+                      generated_at=generated_at, offers=[offer()] if offers is None else offers, **overrides)
+
+
+class CatalogSnapshotTests(P7DatabaseTests):
+    async def accept(self, token, **overrides):
+        from app.services.shop_catalog_snapshot import accept_snapshot
+        async with self.sessions() as db:
+            result = await accept_snapshot(db, token, settings(**overrides), now=NOW)
+            await db.commit()
+            return result
+
+    async def test_only_newer_verified_revisions_are_stored_and_policy_reads_them(self):
+        from app.services.shop_catalog_snapshot import load_snapshot
+        from app.services.shop_recommendation_policy import ShopRecommendationPolicy, decide
+        self.assertEqual(await self.accept(snapshot_token()), {"status": "stored", "revision": "r1", "offers": 1})
+        self.assertEqual((await self.accept(snapshot_token()))["status"], "unchanged")
+        with self.assertRaises(P7Error) as raised:
+            await self.accept(snapshot_token(revision="r0", generated_at=int((NOW - timedelta(hours=2)).timestamp())))
+        self.assertEqual(raised.exception.code, "snapshot_stale")
+        newer = snapshot_token(revision="r2", generated_at=int((NOW - timedelta(minutes=1)).timestamp()),
+                               offers=[offer(), offer("board", source="china_preorder", available=False)])
+        self.assertEqual((await self.accept(newer))["offers"], 2)
+        async with self.sessions() as db:
+            snapshot = await load_snapshot(db)
+        self.assertEqual((snapshot.revision, len(snapshot.offers)), ("r2", 2))
+        decision = decide(ShopRecommendationPolicy(enabled=True), now=NOW, country="TJ", snapshot=snapshot,
+                          candidate_refs=["board", "notebook"], account_created_at=NOW - timedelta(days=9),
+                          last_account_shown_at=None, product_last_shown={})
+        self.assertEqual(decision.offer.product_ref, "notebook")
+
+    async def test_forged_wrong_purpose_invalid_offers_and_p7_off_are_refused(self):
+        cases = [(shop_token(), "p7_token_invalid"),
+                 (snapshot_token(key=PARENT_KEY), "p7_token_invalid"),
+                 (snapshot_token(offers=[offer(url="http://laklak.tj/p")]), "snapshot_invalid"),
+                 (snapshot_token(offers=[offer(source="amazon")]), "snapshot_invalid"),
+                 (snapshot_token(offers=[offer(tags=["cooking"])]), "snapshot_invalid"),
+                 (snapshot_token(offers=[offer(), offer()]), "snapshot_invalid"),
+                 (snapshot_token(offers=[offer(extra=1)]), "snapshot_invalid"),
+                 (snapshot_token(generated_at=int((NOW + timedelta(hours=1)).timestamp())), "snapshot_invalid"),
+                 ("x" * 300_000, "p7_token_invalid")]
+        for token, code in cases:
+            with self.assertRaises(P7Error) as raised:
+                await self.accept(token)
+            self.assertEqual(raised.exception.code, code)
+        with self.assertRaises(P7Error) as raised:
+            await self.accept(snapshot_token(), SHOP_P7_ENABLED=False)
+        self.assertEqual(raised.exception.code, "shop_unavailable")
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(BotSetting)), 0)
+
+
 class LearnerRouterTests(P7DatabaseTests):
     async def asyncSetUp(self):
         await super().asyncSetUp()
@@ -344,6 +403,15 @@ class LearnerRouterTests(P7DatabaseTests):
         forged = await self.post("/api/v3/shop/qr/claim", {"token": shop_token(key=PARENT_KEY)})
         self.assertEqual((forged.status_code, forged.json()), (400, {"ok": False, "error": "p7_token_invalid"}))
         self.assertNotIn(token, forged.text)
+
+    async def test_catalog_snapshot_route_is_signature_authenticated(self):
+        ok = await self.client.post("/api/shop/p7/catalog-snapshot", json={"snapshot": snapshot_token()})
+        self.assertEqual((ok.status_code, ok.json()["status"]), (200, "stored"))
+        forged = await self.client.post("/api/shop/p7/catalog-snapshot", json={"snapshot": snapshot_token(key=PARENT_KEY)})
+        self.assertEqual((forged.status_code, forged.json()["error"]), (400, "p7_token_invalid"))
+        wrong = await self.client.post("/api/shop/p7/catalog-snapshot", content="snapshot=x",
+                                       headers={"Content-Type": "application/x-www-form-urlencoded"})
+        self.assertEqual(wrong.status_code, 415)
 
     async def test_milestones_route_uses_the_trusted_country_header(self):
         await self.put(shop_milestones.MILESTONE_POLICY_KEY, MilestoneProofTests.POLICY)
