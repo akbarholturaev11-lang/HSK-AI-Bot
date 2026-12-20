@@ -69,6 +69,8 @@ class MessageFilters(StrictModel):
     discount: Literal['eligible','used','none']|None=None
     course_promo: Literal['sent','not_sent']|None=None
     activity: Literal['active_7d','inactive_7d','new_7d']|None=None
+    # §7 shared platform membership (Penpot "Платформа: …" audience chip).
+    platforms: Annotated[list[Literal['pwa','android','telegram']],Field(max_length=3)]=Field(default_factory=list)
 
     @field_validator('languages')
     @classmethod
@@ -76,11 +78,16 @@ class MessageFilters(StrictModel):
         if len(value)!=len(set(value)):raise ValueError('Duplicate language')
         return sorted(value)
 
+    @field_validator('platforms')
+    @classmethod
+    def unique_platforms(cls,value):
+        if len(value)!=len(set(value)):raise ValueError('Duplicate platform')
+        return [item for item in ('pwa','android','telegram') if item in value]
 
-class PrepareMessage(StrictModel):
+
+class MessageScope(StrictModel):
     kind: Literal['direct','broadcast','test']
     user_id: PositiveId|None=None
-    texts: MessageTexts
     filters: MessageFilters=Field(default_factory=MessageFilters)
     # O6–O8: Telegram = Bot chat; Android = Play and Direct together. A
     # Telegram-only job keeps the original recipient-only contract.
@@ -103,6 +110,14 @@ class PrepareMessage(StrictModel):
     @property
     def scoped(self):
         return self.destinations!=['telegram']
+
+
+class PrepareMessage(MessageScope):
+    texts: MessageTexts
+
+
+class PreviewMessage(MessageScope):
+    """Penpot "Юборишдан олдин": counts only, no copy, proof or job."""
 
 
 class MessageCommand(PrepareMessage):
@@ -215,6 +230,36 @@ async def prepare_message(db,*,session_cookie,request,settings_obj):
             'audience_count':len(snapshots),'texts':command.texts.model_dump(),'filters':command.filters.model_dump(),
             'destinations':command.destinations,'delivery':command.delivery,
             'destination_counts':destination_counts(snapshots) if command.scoped else {'telegram':len(snapshots)}}}
+
+
+async def preview_message(db,*,session_cookie,request,settings_obj):
+    """Read-only audience counts for the editor card; bounded like prepare."""
+    if not _enabled(settings_obj):raise CommandError('not_found',404)
+    async with read_transaction(db):
+        actor=await _authenticate(db,session_cookie,settings_obj)
+        if request.kind=='broadcast':
+            names={'track':'course_track','mode':'learning_mode','plan':'selected_plan_type',
+                   'discount':'discount_filter','course_promo':'course_promo_filter','activity':'activity_filter'}
+            args={names.get(key,key):value for key,value in request.filters.model_dump().items()}
+            matched=[user for user in await UserRepository(db).get_filtered_users(**args,limit=MAX_AUDIENCE+1)
+                     if user.status!='blocked']
+            matched_count=len(matched)
+        else:
+            target=actor.user_id if request.kind=='test' else request.user_id
+            user=await db.get(User,target)
+            matched_count=int(user is not None and user.status!='blocked')
+        try:
+            snapshots,_=await _audience(db,request,actor,settings_obj)
+            deliverable=len(snapshots)
+            deliveries=sum(len(item.get('destinations',()))for item in snapshots) if request.scoped else deliverable
+        except CommandError as exc:
+            if str(exc)=='admin_pwa_message_no_targets':deliverable=deliveries=0
+            elif str(exc)=='admin_pwa_message_too_many_targets':deliverable=deliveries=MAX_AUDIENCE+1
+            else:raise
+    capped=matched_count>MAX_AUDIENCE or deliverable>MAX_AUDIENCE
+    return {'preview':{'matched':min(matched_count,MAX_AUDIENCE+1),'deliverable':min(deliverable,MAX_AUDIENCE+1),
+        'excluded':None if capped else max(matched_count-deliverable,0),
+        'deliveries':min(deliveries,MAX_AUDIENCE*3+1),'capped':capped,'limit':MAX_AUDIENCE}}
 
 
 async def _owned_job(db,job_id,actor,*,lock=False):
@@ -675,6 +720,8 @@ def create_admin_pwa_outbound_router(*,settings_obj,session_factory,emit=None,dr
     async def read(request:Request):return reply(await handle(request,read_messages,MessageRead))
     @router.post('/api/admin/v1/messages/prepare')
     async def prepare(request:Request):return reply(await handle(request,prepare_message,PrepareMessage))
+    @router.post('/api/admin/v1/messages/preview')
+    async def preview(request:Request):return reply(await handle(request,preview_message,PreviewMessage))
     @router.post('/api/admin/v1/messages/save')
     async def save(request:Request,background:BackgroundTasks):
         result=await handle(request,execute_message,ExecuteMessage)

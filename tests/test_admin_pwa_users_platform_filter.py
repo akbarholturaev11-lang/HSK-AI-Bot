@@ -11,6 +11,7 @@ from app.admin_api.pwa_read import UsersRequest, users
 from app.db.base import Base
 from app.db.models.desktop import DesktopDevice
 from app.db.models.user import User
+from app.db.models.user_client_presence import UserClientPresence
 
 NOW = datetime.now(timezone.utc)
 
@@ -36,14 +37,16 @@ class UsersPlatformFilterTests(unittest.IsolatedAsyncioTestCase):
                 key = str(uuid4())
                 db.add(DesktopDevice(id=key, user_id=user_id, platform=platform, installation_key_hash=key,
                                      app_version='1.0', revoked_at=revoked))
+            db.add(UserClientPresence(user_id=4, telegram_id=1004, surface='telegram_miniapp', platform='ios',
+                                      first_seen_at=NOW, last_seen_at=NOW))
             await db.commit()
 
     async def asyncTearDown(self):
         await self.engine.dispose()
 
-    async def ids(self, **values):
+    async def ids(self, settings=None, **values):
         async with self.sessions() as db:
-            result = await users(db, UsersRequest.model_validate(values))
+            result = await users(db, UsersRequest.model_validate(values), settings)
         return [row['user_id'] for row in result['items']]
 
     async def test_empty_selection_is_every_account(self):
@@ -66,6 +69,22 @@ class UsersPlatformFilterTests(unittest.IsolatedAsyncioTestCase):
         for bad in (['desktop'], ['pwa', 'pwa'], ['android_play'], 'pwa'):
             with self.assertRaises(ValidationError):
                 UsersRequest.model_validate({'platforms': bad})
+        with self.assertRaises(ValidationError):
+            UsersRequest.model_validate({'platforms': ['unknown'], 'platform_criterion': 'reachable'})
+
+    async def test_penpot_leaves_telegram_split_and_unknown_source(self):
+        self.assertEqual(await self.ids(platforms=['telegram_miniapp']), [4])
+        self.assertEqual(await self.ids(platforms=['telegram_bot']), [4, 1])
+        # E has only a Desktop device and F only a revoked PWA: no evidence.
+        self.assertEqual(await self.ids(platforms=['unknown']), [6, 5])
+        self.assertEqual(await self.ids(platforms=['pwa', 'unknown']), [6, 5, 2])
+
+    async def test_reachable_criterion_uses_current_delivery_channels(self):
+        from types import SimpleNamespace
+        settings = SimpleNamespace(PWA_AUTH_ENABLED=True, PWA_PUSH_ENABLED=True, PWA_PUSH_SEND_ENABLED=True)
+        # B has a PWA device but no push subscription, so it is present, not reachable.
+        self.assertEqual(await self.ids(settings, platforms=['pwa'], platform_criterion='reachable'), [])
+        self.assertEqual(await self.ids(settings, platforms=['telegram'], platform_criterion='reachable'), [4, 1])
 
 
 if __name__ == '__main__':

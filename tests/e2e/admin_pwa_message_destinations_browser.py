@@ -103,18 +103,30 @@ async def check(output):
             await page.locator('[data-action=messageList]').click()
             await page.locator('#drawerFoot [data-action=messageEditor]').click()
             boxes = page.locator('.message-destinations [data-message-destination]')
-            assert await boxes.evaluate_all('(b)=>b.map(x=>x.dataset.messageDestination)') == ['telegram', 'pwa']
+            assert await boxes.evaluate_all('(b)=>b.map(x=>x.dataset.messageDestination)') == ['pwa', 'telegram']
             await expect(page.locator('#messageDest-telegram')).to_be_checked()
+            # Penpot layout: kind in the header, four audience chips, tabs, count card.
+            await expect(page.locator('.drawer-top #messageKind')).to_have_value('broadcast')
+            await expect(page.locator('.message-chip-grid select')).to_have_count(4)
+            await expect(page.locator('#messagePreview [data-preview=matched]')).to_have_text('3')
+            await expect(page.locator('#messagePreview [data-preview=deliverable]')).to_have_text('1')
+            await page.screenshot(path=str(output / 'message-editor-telegram-390.png'), full_page=True)
             for lang in ('uz', 'ru', 'tj'):
-                await page.locator('#messageLanguage').select_option(lang)
+                await page.locator(f'[data-message-tab={lang}]').click()
+                await expect(page.locator(f'[data-message-tab={lang}]')).to_have_attribute('aria-selected', 'true')
                 await page.locator('#messageText').fill('PWA QA ' + lang)
+            await page.locator('[data-message-tab=uz]').click()
+            await expect(page.locator('#messageText')).to_have_value('PWA QA uz')
             # No destination selected: inline refusal, no server request.
-            await page.locator('#messageDest-telegram').uncheck()
+            await page.locator('label:has(#messageDest-telegram)').click()
             before = len(calls)
             await page.locator('[data-action=managementPrepare]').click()
             await expect(page.locator('#messageValidation')).to_have_text(await copy(page, 'messageDestinationsRequired'))
             assert not [p for p in calls[before:] if p.endswith('messages/prepare')], calls[before:]
-            await page.locator('#messageDest-pwa').check()
+            await page.locator('label:has(#messageDest-pwa)').click()
+            await expect(page.locator('#messageDest-pwa')).to_be_checked()
+            await expect(page.locator('#messagePreview [data-preview=deliveries]')).to_have_text('2')
+            await expect(page.locator('#messagePreview [data-preview=excluded]')).to_have_text('1')
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             await page.screenshot(path=str(output / 'message-destinations-390.png'), full_page=True)
             async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/messages/prepare')) as prepared:
@@ -142,9 +154,12 @@ async def check(output):
             await expect(page.locator('#overlay')).to_have_count(0, timeout=6500)
             await page.locator('[data-action=messageList]').click()
             await page.locator(f'[data-message-job="{job_id}"]').click()
-            detail = page.locator('#drawerContent .review-summary')
-            await expect(detail).to_contain_text(await copy(page, 'destPwa'))
-            await expect(detail).to_contain_text((await copy(page, 'messageAttempted')) + ' 2')
+            card = page.locator('#drawerContent .destination-card[data-destination=pwa]')
+            await expect(card).to_contain_text(await copy(page, 'destPwa'))
+            await expect(card).to_contain_text((await copy(page, 'messageDestAttempted')) + ' · 2')
+            await expect(page.locator('#drawerContent .message-result-note')).to_have_text(
+                await copy(page, 'messageReadNotConfirmed'))
+            await expect(page.locator('#drawerContent .message-result-title')).to_have_text('PWA QA uz')
             await page.screenshot(path=str(output / 'message-destinations-detail-390.png'), full_page=True)
             await page.locator('.drawer-close').click()
             # §7.1 Users platform filter: OR inside, panel stays open, reset clears it.

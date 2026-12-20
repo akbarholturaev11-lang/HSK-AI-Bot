@@ -90,10 +90,15 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("await api('messages/read',{job_id:id})",detail)
         self.assertEqual(detail.count("await api("),1)
         self.assertIn("job.status==='complete'||job.status==='closed'",detail)
-        self.assertIn("counts:{...job.counts,attempting:0,uncertain:(job.counts.uncertain||0)+job.counts.attempting}",detail)
-        self.assertIn("managementFields(detail,'message')",detail)
+        # Penpot "Хабар натижаси": the same local settling now also feeds the
+        # per-destination cards; exact counts stay under "Батафсил".
+        self.assertIn("settle=counts=>terminal&&counts?.attempting>0?{...counts,attempting:0,uncertain:(counts.uncertain||0)+counts.attempting}:(counts||{})",detail)
+        self.assertIn("const detail={...job,counts:settle(job.counts)};",detail)
+        self.assertIn("messageResultView(id,job,detail,settle)",detail)
         self.assertIn('const pending=job.counts.pending>0;',detail)
-        self.assertIn('const stop=job.can_stop?',detail)
+        view=script.split('function messageResultView(id,job,detail,settle){',1)[1].split('async function messageJob(id){',1)[0]
+        self.assertIn("managementFields(detail,'message')",view)
+        self.assertIn('const stop=job.can_stop?',view)
         self.assertEqual(script.count("managementFields(detail,'message')"),1)
 
     async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):

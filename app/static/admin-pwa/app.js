@@ -1797,6 +1797,30 @@ async function messageList(before=null){
     drawer('messages',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-message-next="${esc(data.next_before_id)}">${esc(t('next'))}</button>`:''),btn('close','close')+btn('newMessage','messageEditor','primary'));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
 }
+// Penpot "Хабар натижаси": the message, its state, one card per destination,
+// a one-line summary and the stop action; exact counts stay under "Батафсил".
+const messageDestinationStates=[['pending','messageDestPending'],['attempting','messageDestAttempting'],
+  ['attempted','messageDestAttempted'],['uncertain','messageDestUncertain'],['skipped','messageDestSkipped']];
+function messageResultView(id,job,detail,settle){
+  const texts=job.texts||{},first=(texts[defaultContentLanguage]||texts.uz||texts.ru||texts.tj||'').split('\n')[0].trim();
+  const counts=detail.counts||{};
+  const tone=job.stale?'amber':['ready','running'].includes(job.status)?'blue':job.status==='closed'?'gray'
+    :(counts.uncertain||counts.skipped)?'amber':'green';
+  const destinations=Array.isArray(job.destinations)?job.destinations:['telegram'];
+  const scoped=Object.keys(job.destination_counts||{}).length>0;
+  const single=job.audience_count===1;
+  let pending=0;
+  const cards=destinations.map(item=>{
+    const own=scoped?settle(job.destination_counts[item]):counts;
+    pending+=Number(own?.pending||0);
+    const states=messageDestinationStates.filter(([key])=>own?.[key]).map(([key,label])=>t(label)+(single?'':' · '+own[key]));
+    return `<article class="destination-card" data-destination="${esc(item)}"><strong>${esc(t(messageDestinationLabels[item]))}</strong><span>${esc(states.join(' · ')||t('messageDestPending'))}</span></article>`;
+  }).join('');
+  const summary=pending?t('messagePendingDeliveries').replace('{n}',String(pending))
+    :counts.attempted?t('messageReadNotConfirmed'):'';
+  const stop=job.can_stop?`<button type="button" class="btn danger message-stop" data-message-stop="${esc(id)}">${esc(t('messageStopAction'))}</button>`:'';
+  return `<div class="message-result">${first?`<h3 class="message-result-title">${esc(first)}</h3>`:''}<p class="message-result-state ${tone}">${esc(t(job.stale?'messageStale':messageJobLabels[job.status]))}</p>${cards}${summary?`<p class="message-result-note">${esc(summary)}</p>`:''}${stop}<details class="select-disclosure message-job-more"><summary>${esc(t('messageMoreDetails'))}</summary><p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(detail,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}</details></div>`;
+}
 async function messageJob(id){
   closeDrawer();const current=drawerId,at=epoch;drawer('messages',statePanel('loading'));
   try{
@@ -1806,14 +1830,12 @@ async function messageJob(id){
     const refresh=`<button class="btn" data-message-job="${esc(id)}">${esc(t('readCurrent'))}</button>`;
     const pending=job.counts.pending>0;
     const run=pending&&job.status==='ready'&&job.session_current&&job.can_run!==false?`<button class="btn primary" data-message-run="${esc(id)}">${esc(t('messageNextBatch'))}</button>`:pending&&job.can_control&&(!job.session_current||job.stale)?`<button class="btn primary" data-message-control="resume" data-job-id="${esc(id)}">${esc(t('messageResume'))}</button>`:'';
-    const stop=job.can_stop?actionMenu('messageControlMenu',`<button role="menuitem" data-message-stop="${esc(id)}">${esc(t('messageStop'))}</button>`):'';
     // A terminal job can strand a claim without a recorded outcome.
     // Present it as unknown in this detail view, not as fresh work or delivery.
     const terminal=job.status==='complete'||job.status==='closed';
-    const detail=terminal&&job.counts.attempting>0
-      ?{...job,counts:{...job.counts,attempting:0,uncertain:(job.counts.uncertain||0)+job.counts.attempting}}
-      :job;
-    drawer('messages',`<p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(detail,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}${stop}`,refresh+run);
+    const settle=counts=>terminal&&counts?.attempting>0?{...counts,attempting:0,uncertain:(counts.uncertain||0)+counts.attempting}:(counts||{});
+    const detail={...job,counts:settle(job.counts)};
+    drawer('messageResultTitle',messageResultView(id,job,detail,settle),refresh+run);
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
 }
 async function runMessage(id){
@@ -1844,36 +1866,94 @@ const messageFilterConfig={
   course_promo:['messagePromo',[['sent','messagePromoSent'],['not_sent','messagePromoNotSent']]],
   activity:['messageActivity',[['active_7d','messageActive7d'],['inactive_7d','messageInactive7d'],['new_7d','messageNew7d']]]
 };
+// Penpot "Хабар юбориш · битта ойна": kind in the header, four audience
+// chips, more filters behind one disclosure, destination toggles, UZ/RU/TJ
+// tabs and a live "Юборишдан олдин" count card. One window, one action.
+const messageMoreFilters=['track','level','mode','payment_status','payment_method','plan','discount','course_promo'];
+const messageLanguageChoices=[['',''],['uz','UZ'],['ru','RU'],['tj','TJ'],['uz,ru','UZ + RU'],['uz,tj','UZ + TJ'],['ru,tj','RU + TJ']];
+const messagePlatformChoices=[['',''],['pwa','PWA'],['android','Android'],['telegram','Telegram']];
+let messagePreviewTimer=null,messagePreviewToken=0;
+// iOS keeps native selects at 16px (anti-zoom); the chip shows Penpot's 12px
+// text and a transparent native select on top still does the choosing.
+function messageChip(id,label,options){
+  const text=([value,name])=>`${t(label)}: ${value===''?t('messageChipAll'):(adminCopy[name]??name)}`;
+  return `<label class="chip-select"><span class="chip-select-text" aria-hidden="true">${esc(text(options[0]))}</span><select class="chip-select-input" id="${id}" aria-label="${esc(t(label))}">${options.map(option=>`<option value="${esc(option[0])}">${esc(text(option))}</option>`).join('')}</select></label>`;
+}
+function syncChipText(select){
+  const label=select?.closest('.chip-select,.header-select')?.querySelector('.chip-select-text');
+  if(label)label.textContent=select.options[select.selectedIndex]?.textContent||'';
+}
 function messageEditor(userId=null){
   closeDrawer();managementDraft={type:'message',userId,textLanguage:defaultContentLanguage,texts:{uz:'',ru:'',tj:''}};
-  // Language codes (UZ/RU/TJ) are shown as they are, not as missing catalog keys.
   const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}">${options.map(([value,text])=>`<option value="${value}">${esc(adminCopy[text]??text)}</option>`).join('')}</select></div>`;
-  let body=userId?profileFields([['account',userId]]):select('messageKind','operation',[['broadcast','broadcastMessage'],['test','testMessage']]);
-  body+=`<p class="source-note">${esc(t(userId?'directMessageHint':'messageEditorHint'))}</p>`;
-  if(!userId)body+=select('messageLanguage','language',[['uz','UZ'],['ru','RU'],['tj','TJ']]);
-  body+=`<div class="form-field"><label for="messageText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="messageText" maxlength="3500" minlength="2" required></textarea></div>`;
-  if(!userId)body+=`<details class="profile-section notice-languages" id="messageFilters"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('language'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-message-language="${lang}">${lang.toUpperCase()}</label>`).join('')}</fieldset>${Object.entries(messageFilterConfig).map(([key,[label,options]])=>select('messageFilter-'+key,label,[['','all'],...options])).join('')}</details>`;
+  let body=userId?profileFields([['account',userId]]):'';
+  if(!userId){
+    body+=`<div id="messageAudienceSection"><p class="field-cap">${esc(t('messageAudienceTitle'))}</p><div class="message-chip-grid">${messageChip('messageFilter-platforms','messageChipPlatform',messagePlatformChoices)}${messageChip('messageFilter-languages','messageChipLanguage',messageLanguageChoices)}${messageChip('messageFilter-status','messageChipStatus',[['',''],...messageFilterConfig.status[1]])}${messageChip('messageFilter-activity','messageChipActivity',[['',''],...messageFilterConfig.activity[1]])}</div>`;
+    body+=`<details class="select-disclosure" id="messageFilters"><summary>${esc(t('messageMoreFilters'))}</summary>${messageMoreFilters.map(key=>select('messageFilter-'+key,messageFilterConfig[key][0],[['','all'],...messageFilterConfig[key][1]])).join('')}</details></div>`;
+  }
   body+=messageDestinationFields();
+  if(!userId)body+=`<div class="segment-tabs" role="tablist" aria-label="${esc(t('language'))}">${['uz','ru','tj'].map(lang=>`<button type="button" role="tab" class="segment-tab ${lang===defaultContentLanguage?'active':''}" aria-selected="${lang===defaultContentLanguage}" data-message-tab="${lang}">${lang.toUpperCase()}</button>`).join('')}</div>`;
+  body+=`<div class="form-field"><label for="messageText">${esc(t('messageTextLabel'))}</label><textarea class="input setting-value" id="messageText" maxlength="3500" minlength="2" required placeholder="${esc(t('messageTextPlaceholder'))}"></textarea></div>`;
+  body+=`<p class="form-hint">${esc(t(userId?'directMessageHint':'messageCheckByDestination'))}</p>`;
+  body+=`<section class="preview-card" id="messagePreview" aria-live="polite"><h3>${esc(t('messageBeforeSend'))}</h3><p><span>${esc(t('messagePreviewMatched'))} · <b data-preview="matched">—</b></span><span>${esc(t('messagePreviewDeliverable'))} · <b data-preview="deliverable">—</b></span></p><p><span>${esc(t('messagePreviewExcluded'))} · <b data-preview="excluded">—</b></span><span>${esc(t('messagePreviewDeliveries'))} · <b data-preview="deliveries">—</b></span></p><p class="form-hint">${esc(t('messagePreviewHint'))}</p></section>`;
   body+='<p id="messageValidation" class="alert" role="alert" hidden></p>';
-  drawer(userId?'directMessage':'newMessage',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-  if(!userId)$('messageLanguage').value=defaultContentLanguage;
+  drawer(userId?'directMessage':'newMessage',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'),'message-editor');
+  if(!userId){
+    $('drawerTitle').insertAdjacentHTML('afterend',`<label class="header-select"><span class="chip-select-text" aria-hidden="true">${esc(t('broadcastMessage'))}</span><select id="messageKind" class="chip-select-input" aria-label="${esc(t('operation'))}"><option value="broadcast">${esc(t('broadcastMessage'))}</option><option value="test">${esc(t('testMessage'))}</option></select></label>`);
+  }
+  scheduleMessagePreview();
 }
 // O6–O8: only destinations the server reports as switched on are offered;
-// with Telegram alone the editor stays exactly as before.
+// with Telegram alone the editor keeps the original contract. Several
+// destinations mean one delivery per account (Penpot rule, O6 "once").
 const messageDestinationLabels={telegram:'destTelegram',pwa:'destPwa',android:'destAndroid'};
 function messageDestinationOptions(){
   const list=Array.isArray(state.actor?.message_destinations)?state.actor.message_destinations:['telegram'];
-  return ['telegram','pwa','android'].filter(item=>list.includes(item));
+  return ['pwa','android','telegram'].filter(item=>list.includes(item));
 }
 function messageDestinationFields(){
   const options=messageDestinationOptions();
   if(options.length<2)return '';
-  return `<fieldset class="form-field message-destinations"><legend>${esc(t('messageDestinations'))}</legend>${options.map(item=>`<label class="management-check"><input type="checkbox" id="messageDest-${item}" data-message-destination="${item}" ${item==='telegram'?'checked':''}>${esc(t(messageDestinationLabels[item]))}</label>`).join('')}</fieldset><div class="form-field"><label for="messageDelivery">${esc(t('messageDelivery'))}</label><select class="input" id="messageDelivery"><option value="once">${esc(t('deliveryOnce'))}</option><option value="all_selected">${esc(t('deliveryAllSelected'))}</option></select></div>`;
+  return `<fieldset class="message-destinations"><legend class="section-cap">${esc(t('messageDestinations'))}</legend><div class="toggle-chips">${options.map(item=>`<label class="toggle-chip"><input type="checkbox" id="messageDest-${item}" data-message-destination="${item}" ${item==='telegram'?'checked':''}><span>${esc(t(messageDestinationLabels[item]))}</span></label>`).join('')}</div><p class="form-hint">${esc(t('messageMiniAppNotDestination'))}</p><p class="form-hint">${esc(t('messageOncePerAccount'))}</p></fieldset>`;
 }
 function messageDestinationPayload(){
   if(!document.querySelector('[data-message-destination]'))return {};
   return {destinations:[...document.querySelectorAll('[data-message-destination]:checked')].map(input=>input.dataset.messageDestination),
-    delivery:$('messageDelivery').value};
+    delivery:'once'};
+}
+function messageFiltersPayload(kind){
+  const filters={};
+  if(kind!=='broadcast')return filters;
+  const languages=$('messageFilter-languages')?.value||'';
+  if(languages)filters.languages=languages.split(',');
+  const platform=$('messageFilter-platforms')?.value||'';
+  if(platform)filters.platforms=[platform];
+  for(const key of ['status','activity',...messageMoreFilters])if($('messageFilter-'+key)?.value)filters[key]=$('messageFilter-'+key).value;
+  return filters;
+}
+function scheduleMessagePreview(){
+  clearTimeout(messagePreviewTimer);
+  messagePreviewTimer=setTimeout(refreshMessagePreview,350);
+}
+async function refreshMessagePreview(){
+  const draft=managementDraft;
+  if(draft?.type!=='message'||!$('messagePreview'))return;
+  const kind=draft.userId?'direct':$('messageKind')?.value||'broadcast';
+  const scope=messageDestinationPayload();
+  const cells=[...document.querySelectorAll('#messagePreview [data-preview]')];
+  if(scope.destinations&&!scope.destinations.length){cells.forEach(cell=>cell.textContent='—');return;}
+  const token=++messagePreviewToken,current=drawerId,at=epoch;
+  try{
+    const data=await api('messages/preview',{kind,user_id:draft.userId||null,filters:messageFiltersPayload(kind),...scope});
+    if(token!==messagePreviewToken||current!==drawerId||at!==epoch||!$('messagePreview'))return;
+    const view=data.preview,cap=value=>value>view.limit?view.limit+'+':String(value);
+    for(const cell of cells){
+      const key=cell.dataset.preview;
+      cell.textContent=view[key]===null||view[key]===undefined?'—':cap(view[key]);
+    }
+  }catch(_){
+    if(token===messagePreviewToken&&$('messagePreview'))cells.forEach(cell=>cell.textContent='—');
+  }
 }
 function messageDestinationRows(value){
   const destinations=Array.isArray(value.destinations)?value.destinations:['telegram'];
@@ -1888,10 +1968,12 @@ function messageDestinationRows(value){
   }
   return rows;
 }
-function updateMessageLanguage(){
-  const draft=managementDraft,next=$('messageLanguage')?.value;
-  if(draft?.type!=='message'||!['uz','ru','tj'].includes(next))return;
+function updateMessageLanguage(next){
+  const draft=managementDraft;
+  if(draft?.type!=='message'||!['uz','ru','tj'].includes(next)||next===draft.textLanguage)return;
   draft.texts[draft.textLanguage]=$('messageText').value;draft.textLanguage=next;$('messageText').value=draft.texts[next];
+  document.querySelectorAll('[data-message-tab]').forEach(tab=>{const on=tab.dataset.messageTab===next;
+    tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on));});
 }
 const deliveryStatusLabels={pending:'messagePending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
 const deliveryResolutionLabels={observed:'deliveryObserved',no_retry:'deliveryNoRetry'};
@@ -2981,11 +3063,7 @@ async function prepareManagementCommand(current,at){
     const kind=draft.userId?'direct':$('messageKind').value;
     if(draft.userId)draft.texts={uz:$('messageText').value,ru:$('messageText').value,tj:$('messageText').value};
     else draft.texts[draft.textLanguage]=$('messageText').value;
-    const filters={};
-    if(kind==='broadcast'){
-      filters.languages=[...document.querySelectorAll('[data-message-language]:checked')].map(input=>input.dataset.messageLanguage);
-      for(const key of Object.keys(messageFilterConfig))if($('messageFilter-'+key).value)filters[key]=$('messageFilter-'+key).value;
-    }
+    const filters=messageFiltersPayload(kind);
     const scope=messageDestinationPayload();
     if(scope.destinations&&!scope.destinations.length){$('messageValidation').textContent=t('messageDestinationsRequired');$('messageValidation').hidden=false;return;}
     payload={kind,user_id:draft.userId||null,texts:{...draft.texts},filters,...scope};
@@ -4751,6 +4829,7 @@ document.addEventListener('click',event=>{
         else{state.phase='ready';state.error=null;render();if(next==='portfolio')void loadFinancePortfolio();}
       }
     }
+    else if(button.dataset.messageTab){updateMessageLanguage(button.dataset.messageTab);}
     else if(button.dataset.workspaceContext){await switchContext(button.dataset.workspaceContext);}
     else if(button.dataset.route){await navigateSection(button.dataset.route);}
     else if(button.dataset.campaignList){await campaignList(button.dataset.campaignList,Number(button.dataset.before)||null);}
@@ -4862,8 +4941,12 @@ document.addEventListener('change',event=>{
   if(event.target.id==='newAdLanguage')updateCourseAdCreateLanguage();
   if(event.target.id==='newAdMediaType'){updateCourseAdCreateMedia();return;}
   if(['messageKind','payoutOperation','partnerOperation','channelOperation','adOperation'].includes(event.target.id))updateManagementAction();
-  if(event.target.id==='messageLanguage')updateMessageLanguage();
-  if(event.target.id==='messageKind'&&$('messageFilters'))$('messageFilters').hidden=event.target.value==='test';
+  if(event.target.classList?.contains('chip-select-input'))syncChipText(event.target);
+  if(event.target.id==='messageKind'&&$('messageAudienceSection'))$('messageAudienceSection').hidden=event.target.value==='test';
+  if(managementDraft?.type==='message'&&(event.target.id==='messageKind'||event.target.id?.startsWith('messageFilter-')||event.target.dataset?.messageDestination)){
+    if(event.target.dataset?.messageDestination&&$('messageValidation'))$('messageValidation').hidden=true;
+    scheduleMessagePreview();
+  }
   if(event.target.id==='payoutProofFile'){void stagePayoutProof(event.target.files[0]);return;}
   if(['promoMediaFile','courseAdMediaFile','paymentQrMediaFile'].includes(event.target.id)){
     const isCourseAd=event.target.id==='courseAdMediaFile',isPaymentQr=event.target.id==='paymentQrMediaFile';

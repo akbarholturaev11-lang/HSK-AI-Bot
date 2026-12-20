@@ -105,7 +105,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                     await page.locator('[data-action=messageList]').click()
                 async def fill_three():
                     for lang in ('uz','ru','tj'):
-                        await page.locator('#messageLanguage').select_option(lang)
+                        await page.locator(f'[data-message-tab={lang}]').click()
                         await page.locator('#messageText').fill('QA '+lang+' <b>你好</b>')
                 async def finish_and_open_exact_job(endpoint='messages/save'):
                     # Job IDs are random UUIDs. Neither .first nor .last in a
@@ -159,8 +159,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                         await page.set_viewport_size({'width':width,'height':844 if width==390 else 1000})
 
                     async def audience_language(lang):
-                        await page.locator('#messageFilters summary').click()
-                        await page.locator(f'[data-message-language={lang}]').check()
+                        await page.locator('#messageFilter-languages').select_option(lang)
 
                     async def rejected(status, code, label):
                         async with page.expect_response(preview_reply) as caught:
@@ -183,7 +182,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                         # admin account cannot enter the broadcast population.
                         await audience_language('tj')
                         await rejected(409,'admin_pwa_message_no_targets','Юбориш мумкин бўлган олувчи топилмади. Ҳисобнинг Telegram уланиши, блок ҳолати ёки филтрларни текширинг.')
-                        await expect(page.locator('[data-message-language=tj]')).to_be_checked()
+                        await expect(page.locator('#messageFilter-languages')).to_have_value('tj')
                         await expect(message).to_have_value('QA tj <b>你好</b>')
                         await page.screenshot(path=str(output/f'outbound-zero-{width}.png'))
                         await page.locator('.drawer-close').click()
@@ -224,7 +223,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                         await open_editor(width)
                         await fill_three();await audience_language('uz')
                         await rejected(400,'admin_pwa_message_too_many_targets','1000 дан ортиқ олувчи танланди. Филтрлар билан гуруҳни торайтиринг.')
-                        await expect(page.locator('[data-message-language=uz]')).to_be_checked()
+                        await expect(page.locator('#messageFilter-languages')).to_have_value('uz')
                         await expect(message).to_have_value('QA tj <b>你好</b>')
                         await page.screenshot(path=str(output/f'outbound-cap-{width}.png'))
                         await page.locator('.drawer-close').click()
@@ -254,8 +253,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                     async def open_and_prepare():
                         await page.locator('#drawerFoot [data-action=messageEditor]').click()
                         await fill_three()
-                        await page.locator('#messageFilters summary').click()
-                        await page.locator('[data-message-language=uz]').check()
+                        await page.locator('#messageFilter-languages').select_option('uz')
                         async with page.expect_response(response_for('messages/prepare')) as prepared:
                             await page.locator('#drawerFoot [data-action=managementPrepare]').click()
                         reply=await prepared.value
@@ -375,6 +373,10 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                         payload=await reply.json()
                         assert reply.ok and reply.headers['cache-control']=='no-store'
                         assert payload['job']['job_id']==job_id
+                        # Penpot "Хабар натижаси": exact counts sit under "Батафсил".
+                        await expect(page.locator('#drawerContent .destination-card')).not_to_have_count(0)
+                        more=page.locator('#drawerContent details.message-job-more')
+                        if await more.get_attribute('open') is None:await more.locator('summary').click()
                         await expect(summary).to_be_visible()
                         assert sum(path==read_path and body=={'job_id':job_id} for path,body in calls)==before+1
                         assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -494,7 +496,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                                     await expect(page.locator('#managementDraftStatus')).to_have_text(
                                         'Амал юборилмади. Ўзгаришлар шу ойнада қолди.')
                                     await expect(page.locator('#messageKind')).to_have_value('test')
-                                    await expect(page.locator('#messageLanguage')).to_have_value('tj')
+                                    await expect(page.locator('[data-message-tab=tj]')).to_have_attribute('aria-selected','true')
                                     await expect(text).to_have_value('QA tj <b>你好</b>')
                                     await expect(submit).to_be_enabled()
                                     assert not await page.evaluate(
@@ -551,8 +553,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                 assert len(sent)==1 and sent[0][0]==101
                 await page.locator('.drawer-close').click();await marketing()
                 await page.locator('[data-action=messageEditor]').click();await fill_three()
-                await page.locator('#messageFilters summary').click()
-                await page.locator('[data-message-language=ru]').check()
+                await page.locator('#messageFilter-languages').select_option('ru')
                 await page.locator('[data-action=managementPrepare]').click()
                 await wait_step_up(page)
                 await page.screenshot(path=str(output/'broadcast-confirm-uz.png'))
@@ -589,7 +590,7 @@ async def browser_checks(output, *, bounds_only=False, detail_only=False, stale_
                     await expect(page.locator('#managementDraftStatus')).to_have_text(
                         'Амал юборилмади. Ўзгаришлар шу ойнада қолди.')
                     await expect(page.locator('#messageKind')).to_have_value('test')
-                    await expect(page.locator('#messageLanguage')).to_have_value('tj')
+                    await expect(page.locator('[data-message-tab=tj]')).to_have_attribute('aria-selected','true')
                     await expect(page.locator('#messageText')).to_have_value('QA tj <b>你好</b>')
                     await expect(page.locator('[data-action=managementPrepare]')).to_be_enabled()
                     assert sum(path.endswith('/messages/save') for path,_ in calls)==send_count
