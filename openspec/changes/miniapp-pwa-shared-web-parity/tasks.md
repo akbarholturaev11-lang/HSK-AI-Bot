@@ -15,7 +15,7 @@
 
 ## 4. Integration
 - [x] 4.1 Analytics and monitoring registry updated; verify `scripts/check_analytics_coverage.py`.
-- [ ] 4.2 All required CI checks green on the final head.
+- [x] 4.2 All required CI checks green on the final head. Done: package 4 merged as #467 (`db28ffa2a`, 2026-12-20) with every required check green; the Android CI `LiOnboardingChoicesTest` emulator timeout was ignored on the owner's instruction (the PR changes no Android file).
 
 ## 5. Full parity guard (owner, 2026-12-15)
 - [x] 5.1 AGENTS.md/CLAUDE.md state that limit, Pro/checkout UI and optimizations are shared; `tests/test_web_host_parity_guard.py` ratchets host gates and PWA-only assets against `tests/fixtures/web_host_parity_baseline.json` in backend-ci. Each package below lowers the baseline.
@@ -47,5 +47,6 @@
 ## Device QA (separate from CI)
 - [ ] Telegram iOS, Android and Desktop: glass, inline Pro and payment, Shake Report, reward chest, ads switch.
 - [ ] Safari PWA and Home Screen: reward chest, ads switch, counters.
+- [ ] Package 4 on Telegram iOS, Android and Desktop: Recognition, Pronunciation, Test and Mistakes open in the practice layer (hub skeleton, 300 ms panda, Back asks first in a session, BackButton); AI Voice V8 opens, the microphone works inside the framed page, and a voice limit opens the Pro sheet. Then retire the in-course practice modules and the inline voice call.
 - [ ] Android Play and Direct: tab colour, answer press, counters with TalkBack and with animations off.
 - [ ] Owner acceptance before NXT-019 and NXT-022 close.
