@@ -4706,7 +4706,7 @@
     },
     {
       "path": "app/services/lava/checkout.py",
-      "reason": "2026-12-01 owner speed fix: overview_block asks the Lava catalog with allow_stale, so right after the 60 s TTL the last catalog answers while one shared read refreshes it (at most 300 s, never after a failed read). Shown prices only; start() and its invoice still read a fresh catalog. No event writer, recorded entry, funnel stage or KPI changes; tests/test_lava_payments.py and tests/test_lava_live_pricing.py cover it."
+      "reason": "2026-12-01 owner speed fix: overview_block asks the Lava catalog with allow_stale, so right after the 60 s TTL the last catalog answers while one shared read refreshes it (at most 300 s, never after a failed read). Shown prices only; start() and its invoice still read a fresh catalog. No event writer, recorded entry, funnel stage or KPI changes; tests/test_lava_payments.py and tests/test_lava_live_pricing.py cover it. 2026-12-20 Admin §6.3 discount scopes: resolve_discount maps the existing invoice/overview source (miniapp, pwa, android) to the scope client so a scoped admin discount reaches a Lava promo only where the campaign allows. Lava catalog, invoice creation, promo mapping and all existing checkout events are unchanged; unscoped campaigns behave as before."
     },
     {
       "path": "app/services/lava/events.py",
@@ -4767,6 +4767,10 @@
     {
       "path": "app/static/course_v3_data/desktop-download.js",
       "reason": "NXT-001 follow-up. Preserve focus on the Apps carousel after the explicit download deep link's initial profile is replaced by its async details. Restore only when the previous focused card was detached and body has focus. The existing app handoff, provider calls, telemetry, attribution and counters are unchanged. Browser tests cover initial focus and the current profile choices."
+    },
+    {
+      "path": "app/services/desktop_subscription_service.py",
+      "reason": "2026-12-20 Admin §6.3 discount scopes: the Bearer checkout adapter now tells the shared checkout service its client (android for Android, none for frozen Desktop) so a scoped admin discount is quoted and accepted only where the campaign allows. Unscoped campaigns, prices, entitlement, payment creation and every existing checkout/subscription event are unchanged."
     }
   ],
   "monitoring": {
