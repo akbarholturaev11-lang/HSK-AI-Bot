@@ -2032,6 +2032,32 @@ outbound uncertainty logging and Android/PWA notice paths; no new learner
 route. Open: media proxy for PWA/Android (§5.2.2), real device acceptance
 (§6.2), staging budget before release.
 
+#### 16.8.15 §7.1 — Users platform filter and the local D19 budget (2026-12-20)
+
+The Users directory accepts `platforms` (`pwa`, `android`, `telegram`): OR
+inside the selection, AND with the segment and search, one row per canonical
+account, cursor reset on change, empty = every account. Evidence matches the
+Statistics platform cards: PWA and Android = a current (not revoked) linked
+device of that platform (Android covers Play and Direct, O7); Telegram = a
+linked real Telegram identity. Membership is not proof of recent use or
+reachability; accounts with no such evidence appear only under All. The
+existing filter panel gains one Platform group (toggles keep the panel open;
+the existing reset clears it). Requests go through the existing read-scope
+resolver, so unknown or partial leaves are rejected.
+
+Local D19 measurement (owner decision 2026-12-20) on disposable PostgreSQL 15
+with 20,000 accounts, 5,000 devices, PWA subscriptions and Android tokens,
+after ANALYZE: Users page (segment free, limit 30) executes in 0.09 ms (All),
+0.47 ms (PWA), 0.71 ms (Android+Telegram), 1.18 ms (all three), ≈5 ms per
+request including the existing page reads; the device EXISTS uses
+`ix_desktop_devices_user_id` or a 132-cost seq scan. Scoped message audience
+at the 1,001 cap: 27.5 ms (PWA) and 88.5 ms (all three) including the bulk
+target reads. No new index is needed at this scale; staging p95 remains a
+release gate. Tests: `tests/test_admin_pwa_users_platform_filter.py` (D22
+fixtures A–F) and the Chromium Users filter steps in
+`tests/e2e/admin_pwa_message_destinations_browser.py`. §7.2 (Statistics and
+export on the same selection) and §7.3 chips remain open.
+
 #### 16.8.13 §11.1 / S41 — HSK AI ⇄ HSK AI SHOP context (draft PR #462, 2026-12-20)
 
 The fail-closed owner bridge (`pwa_shop_bridge.py`) now backs a visible

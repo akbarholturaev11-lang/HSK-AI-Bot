@@ -44,7 +44,7 @@ const adminCopy = window.HSKAI_ADMIN_I18N?.uz ?? {};
 const t = key => adminCopy[key] ?? '—';
 const btn = (label, action, variant='', disabled=false) => `<button class="btn ${variant}" data-action="${action}" ${disabled?'disabled':''}>${esc(t(label))}</button>`;
 const state = {actor:null, phase:'loading', route:'home', statsTab:'overview', courseTab:'tracks', financeTab:'payments', period:'weekly', platform:'overall', rows:[], stats:null,
-  query:'', segment:'all', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
+  query:'', segment:'all', platforms:[], status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
 let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewChoice=null, receiptLoaded=false, reviewId=null, signing=null, busy=false;
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
@@ -59,6 +59,8 @@ let freshLoginInProgress=false, resumeAuthenticationRequired=false, nativePasske
 let approvalWatchTimer=null, approvalChecking=false;
 let statisticsDownload=null;
 let userFilterOpen=false;
+// §7.1: linked platform evidence, several at once (OR), with the segment (AND).
+const USER_PLATFORMS=[['pwa','userPlatformPwa'],['android','userPlatformAndroid'],['telegram','userPlatformTelegram']];
 const USER_SEGMENTS=[['all','userFilterAll'],['active_today','userFilterActiveToday'],['paid','userFilterPaid'],['pending','userFilterPending'],['wants_pay','userFilterWantsPay'],['trial','userFilterTrial'],['free','userFilterFree'],['expired','userFilterExpired'],['blocked','userFilterBlocked'],['bot_blocked','userFilterBotBlocked'],['expiring_pro','analyticsExpiringPro']];
 let managementDraft=null,managementReview=null,managementPreparing=false,preparingEditor=null;
 let coursePolicyRevision=null,hsk30Baseline=null,lavaBaseline=null;
@@ -214,7 +216,7 @@ async function switchContext(next){
   workspaceContext=next;
   const remembered=contextRoutes[next];
   state.route=visibleRoutes().some(([key])=>key===remembered)?remembered:defaultRoute();
-  state.cursor=null;state.previous=[];state.query='';state.segment='all';userFilterOpen=false;
+  state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];userFilterOpen=false;
   await load();
 }
 function filterSectionSearch(){
@@ -240,7 +242,7 @@ async function navigateSection(route){
   if(fromSearch&&state.route===route){closeDrawer();return;}
   if(state.route!==route)sectionBackStack.push(state.route);
   cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
-  closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';userFilterOpen=false;
+  closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];userFilterOpen=false;
   await load();
   if(fromSearch&&state.actor&&state.route===route&&!$('overlay')){
     const title=document.querySelector('.topbar .page-title');
@@ -765,7 +767,7 @@ function usersView(){
     const {details,info,access}=userSummary(row);
     return `<button type="button" class="user-card directory-user-card" data-user-detail="${row.user_id}"><span class="user-card-top">${details}${access}</span><span class="user-card-details">${info}</span>${row.has_pending_payment?`<span class="directory-pending">${esc(t('pending'))}</span>`:''}</button>`;
   }).join('');
-  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong><button type="button" data-user-segment="all">${esc(t('userFilterAll'))}</button></div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div></div></div></form>`;
+  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'||state.platforms.length?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'||state.platforms.length?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong><button type="button" data-user-segment="all" data-user-filter-reset>${esc(t('userFilterAll'))}</button></div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div><p class="user-filter-group">${esc(t('userFilterPlatform'))}</p><div class="user-filter-choices user-platform-choices">${USER_PLATFORMS.map(([platform,key])=>{const on=state.platforms.includes(platform);return `<button type="button" class="user-filter-choice ${on?'active':''}" aria-pressed="${on}" data-user-platform="${platform}">${esc(t(key))}${on?icon('check'):''}</button>`;}).join('')}</div></div></div></form>`;
   const headers=['directoryUserTariff','directoryAge','language','level','directoryPlanMethod','lastActive','status'];
   const table='<div class="table-wrap user-table-wrap"><table class="data-table user-table directory-table"><thead><tr>'+headers.map(key=>'<th>'+esc(t(key))+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
   return search+(state.rows.length?table+`<div class="user-cards">${cards}</div>`:statePanel('empty'))+pager();
@@ -1341,7 +1343,7 @@ async function load() {
    if(['system','marketing'].includes(state.route)||(state.route==='payments'&&state.financeTab!=='payments')){state.phase='ready';render();return;}
   try {
     const data=await api(['home','stats'].includes(state.route)?'analytics':state.route==='users'?'users/search':'payments/list',
-      ['home','stats'].includes(state.route)?{section:state.route==='home'?'home':state.statsTab,period:state.period,platform:state.platform}:state.route==='users'?{query:state.query,segment:state.segment,before_id:state.cursor,limit:30}:{status:state.status,before_id:state.cursor,limit:30});
+      ['home','stats'].includes(state.route)?{section:state.route==='home'?'home':state.statsTab,period:state.period,platform:state.platform}:state.route==='users'?{query:state.query,segment:state.segment,platforms:state.platforms,before_id:state.cursor,limit:30}:{status:state.status,before_id:state.cursor,limit:30});
     if(current!==view||authEpoch!==epoch) return;
     if(['home','stats'].includes(state.route)) state.stats=data; else {state.rows=data.items;state.next=data.next_before_id;}
     state.phase='ready';render();
@@ -4713,7 +4715,17 @@ document.addEventListener('click',event=>{
       // Applying a segment must also include unsent text currently in the box.
       // Otherwise the rerender discards the user's query and uses the old one.
       if($('userQuery'))state.query=$('userQuery').value;
+      if(button.hasAttribute('data-user-filter-reset'))state.platforms=[];
       userFilterOpen=false;state.segment=button.dataset.userSegment;state.cursor=null;state.previous=[];await load();
+    }
+    else if(button.dataset.userPlatform){
+      // Toggling keeps the panel open so several platforms can be combined.
+      if($('userQuery'))state.query=$('userQuery').value;
+      const platform=button.dataset.userPlatform;
+      if(!USER_PLATFORMS.some(([key])=>key===platform))return;
+      state.platforms=state.platforms.includes(platform)?state.platforms.filter(item=>item!==platform)
+        :USER_PLATFORMS.map(([key])=>key).filter(key=>key===platform||state.platforms.includes(key));
+      userFilterOpen=true;state.cursor=null;state.previous=[];await load();
     }
     else if(button.dataset.homeCohort){
       sectionBackStack.push(state.route);const target=button.dataset.homeCohort;

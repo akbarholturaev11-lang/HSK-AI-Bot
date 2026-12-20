@@ -174,7 +174,10 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         }
         if actor.auth_method == "webauthn":
             from app.admin_api.pwa_outbound_destinations import available_destinations
-            payload["message_destinations"] = list(available_destinations(settings_obj))
+            destinations = available_destinations(settings_obj)
+            # Telegram alone keeps the original minimal identity response.
+            if len(destinations) > 1:
+                payload["message_destinations"] = list(destinations)
         shop_origin = shop_bridge_origin(settings_obj) if actor.auth_method == "webauthn" else None
         if shop_origin is not None:
             payload["shop_available"] = True

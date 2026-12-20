@@ -146,11 +146,36 @@ async def check(output):
             await expect(detail).to_contain_text(await copy(page, 'destPwa'))
             await expect(detail).to_contain_text((await copy(page, 'messageAttempted')) + ' 2')
             await page.screenshot(path=str(output / 'message-destinations-detail-390.png'), full_page=True)
+            await page.locator('.drawer-close').click()
+            # §7.1 Users platform filter: OR inside, panel stays open, reset clears it.
+            await page.locator('.mobile-tabs [data-route=users]').click()
+            cards = page.locator('.user-cards [data-user-detail]')
+            listed = lambda: cards.evaluate_all('(b)=>b.map(x=>Number(x.dataset.userDetail))')
+            await expect(cards).to_have_count(3)
+            await page.locator('[data-user-filter-toggle]').click()
+            async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/users/search')) as searched:
+                await page.locator('[data-user-platform=pwa]').click()
+            assert (await searched.value).request.post_data_json['platforms'] == ['pwa']
+            await expect(cards).to_have_count(2)
+            assert await listed() == [2, 1], await listed()
+            await expect(page.locator('#userFilterPanel')).to_be_visible()
+            await expect(page.locator('[data-user-platform=pwa]')).to_have_attribute('aria-pressed', 'true')
+            await page.locator('[data-user-platform=telegram]').click()
+            await expect(cards).to_have_count(3)
+            await page.locator('[data-user-segment=blocked]:not([data-user-filter-reset])').click()
+            await expect(page.locator('.user-filter-icon.is-active')).to_have_count(1)
+            await expect(cards).to_have_count(0)
+            await page.locator('[data-user-filter-toggle]').click()
+            assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            await page.screenshot(path=str(output / 'users-platform-filter-390.png'))
+            await page.locator('[data-user-filter-reset]').click()
+            await expect(cards).to_have_count(3)
+            await expect(page.locator('.user-filter-icon.is-active')).to_have_count(0)
             assert not errors, errors
             await context.unroute_all(behavior='wait')
             await browser.close()
         print('Scoped messages: server-offered Telegram/PWA choice, empty-choice refusal, signed PWA-only broadcast '
-              'to a Telegram-less account, PWA inbox rows without any Bot call and per-destination detail at 390 passed')
+              'to a Telegram-less account, PWA inbox rows without any Bot call and per-destination detail and the Users platform filter at 390 passed')
     finally:
         await fixture.engine.dispose()
 

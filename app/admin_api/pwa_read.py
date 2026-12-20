@@ -7,8 +7,8 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy import and_, func, or_, select, text
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from sqlalchemy import and_, func, or_, select, text, true
 
 from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
@@ -130,6 +130,15 @@ class UsersRequest(PageRequest):
     query: Annotated[str, Field(max_length=80)] = ""
     segment: Literal["all", "active_today", "paid", "pending", "wants_pay",
                      "trial", "free", "expired", "blocked", "bot_blocked", "expiring_pro"] = "all"
+    # §7.1: OR inside, AND with segment/search; empty means every account.
+    platforms: Annotated[list[Literal["pwa", "android", "telegram"]], Field(max_length=3)] = Field(default_factory=list)
+
+    @field_validator("platforms")
+    @classmethod
+    def _unique_platforms(cls, value):
+        if len(value) != len(set(value)):
+            raise ValueError("duplicate platform")
+        return [item for item in ("pwa", "android", "telegram") if item in value]
 
 
 class UserDetailRequest(ReadRequest):
@@ -303,8 +312,35 @@ def _user_segment_clause(segment: str, *, now: datetime):
     return clauses[segment]
 
 
+def _user_platform_clause(platforms):
+    """Account membership by linked evidence, shared with Statistics' platform cards.
+
+    PWA and Android: a current (not revoked) linked device of that platform;
+    Android is one leaf covering Play and Direct (O7). Telegram: a linked real
+    Telegram identity. Membership is not proof of recent use or reachability.
+    """
+    if not platforms:
+        return true()
+    leaves = set(resolve_read_platform_scope(
+        list(platforms), supported=frozenset(READ_PLATFORM_LEAVES),
+        permitted=frozenset(READ_PLATFORM_LEAVES)).leaves)
+    def device(platform):
+        return select(DesktopDevice.id).where(
+            DesktopDevice.user_id == User.id, DesktopDevice.platform == platform,
+            DesktopDevice.revoked_at.is_(None)).correlate(User).exists()
+    parts = []
+    if "pwa" in leaves:
+        parts.append(device("pwa"))
+    if leaves & {"android_play", "android_direct"}:
+        parts.append(device("android"))
+    if leaves & {"telegram_miniapp", "telegram_bot"}:
+        parts.append(User.telegram_id > 0)
+    return or_(*parts)
+
+
 async def users(db, request: UsersRequest):
-    query = select(User).where(_user_segment_clause(request.segment, now=datetime.now(timezone.utc)))
+    query = select(User).where(_user_segment_clause(request.segment, now=datetime.now(timezone.utc)),
+                               _user_platform_clause(request.platforms))
     value = request.query.strip()
     if value:
         if value.isascii() and value.isdigit():

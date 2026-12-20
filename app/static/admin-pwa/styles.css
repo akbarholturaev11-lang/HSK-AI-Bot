@@ -1016,3 +1016,6 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .shop-page div.management-row{cursor:default}
 .shop-page div.management-row:hover{background:transparent}
 .shop-page .management-row strong small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:560}
+/* §7.1 Users platform group inside the existing filter panel. */
+.user-filter-group{margin:13px 0 8px;font-size:11px;font-weight:760;letter-spacing:.06em;color:var(--muted)}
+.user-platform-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
