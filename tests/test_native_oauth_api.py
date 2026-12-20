@@ -17,19 +17,21 @@ from unittest.mock import patch
 
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
 from app.api.native_oauth import create_native_oauth_router
 from app.db.base import Base
 from app.db.models.desktop import DesktopLinkRequest
+from app.db.models.shared_principal import PrincipalProvider, SharedPrincipal
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
 from app.services.identity_link_service import IdentityLinkService
 from app.services.native_oauth_service import NativeOAuthService
 from app.services.oidc_verifier import OidcVerificationError, VerifiedIdentity
+from app.services.shared_principal_service import SHOP_PURPOSE, SharedPrincipalService
 
 
 SECRET = "native-oauth-test-secret-" + "x" * 40
@@ -769,6 +771,68 @@ class IdentityManagementTests(_Base):
             self.assertIsNone(
                 (await session.execute(select(UserIdentity))).scalars().first()
             )
+
+    async def test_unlink_keeps_method_removed_from_normal_signin_with_shop_off(self):
+        self.settings.SHOP_CUSTOMER_AUTH_ENABLED = False
+        headers = await self._bearer()
+        # Cover both a provider already mirrored to the principal and a
+        # legacy-only provider whose index is not backfilled yet.
+        for mirrored in (False, True):
+            with self.subTest(mirrored=mirrored):
+                proof = _verified(subject=f"learner-unlink-{mirrored}")
+                async with self.sessions() as session:
+                    identity = await IdentityLinkService(session, self.settings).link_to_user(
+                        proof, user_id=1
+                    )
+                    identity_id = identity.id
+                    if mirrored:
+                        await SharedPrincipalService(session, self.settings).resolve(
+                            proof, purpose=SHOP_PURPOSE
+                        )
+                    previous = await session.scalar(
+                        select(SharedPrincipal).where(SharedPrincipal.learner_user_id == 1)
+                    )
+                    previous_epoch = previous.revocation_epoch if previous else 0
+                    await session.commit()
+
+                unlinked = await self.client.post(
+                    "/api/v3/native-auth/identities/unlink",
+                    json={"identity_id": identity_id},
+                    headers=headers,
+                )
+                self.assertEqual(unlinked.status_code, 200)
+                started = await self.client.post(
+                    "/api/v3/native-auth/oauth/start",
+                    json=self._start_body(installation_key=f"fresh-{mirrored}".ljust(48, "x")),
+                )
+                self.assertEqual(started.status_code, 200)
+                payload = started.json()
+                with patch(
+                    "app.services.google_auth.verify_android_id_token", return_value=proof,
+                ):
+                    signed_in = await self.client.post(
+                        "/api/v3/native-auth/oauth/assert",
+                        json={
+                            "link_request_id": payload["link_request_id"],
+                            "polling_secret": payload["polling_secret"],
+                            "provider": "google",
+                            "id_token": "t" * 64,
+                        },
+                    )
+                self.assertEqual(signed_in.status_code, 404)
+                self.assertEqual(signed_in.json()["error"], "oauth_identity_not_found")
+                async with self.sessions() as session:
+                    service = IdentityLinkService(session, self.settings)
+                    binding = await session.scalar(select(PrincipalProvider).where(
+                        PrincipalProvider.subject_hash == service.subject_hash(proof.provider, proof.subject)
+                    ))
+                    self.assertEqual(binding.status, "revoked")
+                    principal = await session.get(SharedPrincipal, binding.principal_id)
+                    self.assertEqual(principal.learner_user_id, 1)
+                    self.assertEqual(principal.revocation_epoch, previous_epoch + 1)
+                    self.assertIsNone(await service._by_subject(proof.provider, proof.subject))
+                    self.assertEqual(await session.scalar(select(func.count(User.id))), 2)
+                    self.assertEqual((await session.get(User, 1)).telegram_id, 1001)
 
     async def test_unlinking_another_users_identity_reports_not_found(self):
         async with self.sessions() as session:

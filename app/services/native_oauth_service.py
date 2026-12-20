@@ -108,6 +108,11 @@ class NativeOAuthService:
         self.auth = DesktopAuthService(session, settings_obj)
         self.identities = IdentityLinkService(session, settings_obj)
 
+    async def resolve_shop_signin(self, verified: VerifiedIdentity):
+        # Only call after the purpose-specific provider callback verifies its
+        # nonce, browser and audience. Native link/status never handles this.
+        return await self.identities.resolve_shop_signin(verified)
+
     # --- derived per-request secrets -------------------------------------
     def _derive(self, purpose: str, link_request_id: str) -> str:
         return self.auth._hash(purpose, link_request_id)
@@ -301,6 +306,7 @@ class NativeOAuthService:
             # Wait for concurrent disconnect/revocation before accepting a
             # proof started under that native session. Mini App proof uses
             # fresh signed Telegram initData instead of a native session.
+            await self.identities.lock_verified_provider(verified)
             await self._link_owner(row)
             await self.identities.link_to_user(verified, user_id=user_id)
             row.status = LINKED_STATUS

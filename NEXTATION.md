@@ -19,6 +19,12 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - `IN_PROGRESS` — egasi ruxsat bergan, amalga oshirilmoqda.
 - `VERIFY` — bajarilgan, tekshiruv/yakuniy tasdiq kutilmoqda.
 
+## Egasi tasdiqlagan natijalar — 2026-12-20
+
+- **Smart Reminder (NXT-016), real yetkazish:** egasi xabarlar real qurilma va botlarga kelganini tasdiqladi. Bu yetkazish bo‘yicha qabul; NXT-017 PostgreSQL COMMIT taymauti sababi va tuzatishi hali ochiq.
+- **Analitika ([#251](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/issues/251)):** egasi ko‘rib chiqilgan manba/til → birinchi dars → Pro xaridi yo‘lini bir xil kohortda o‘lchash bandini bajarilgan deb tasdiqladi. Issue’dagi kengroq eksport, maxfiylik va boshqa telemetriya bandlariga bu qayd bilan baho berilmaydi.
+- **Support ([#244](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/issues/244)):** egasi xato tuzatilganda uni xabar qilgan foydalanuvchiga bildirish bandini bajarilgan deb tasdiqladi. Issue’dagi to‘liq Direct/Play yangilash va boshqa qabul mezonlariga bu qayd bilan baho berilmaydi.
+
 ## Kelgusi vazifalar
 
 ### NXT-017 — Shoshilinch: PostgreSQL ulanish va Smart Reminder timeout'larining ildiz sababini bartaraf etish
