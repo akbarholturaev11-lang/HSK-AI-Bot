@@ -1067,3 +1067,13 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .btn.danger.message-stop{width:100%;height:44px;border-radius:10px;border-color:var(--line);background:var(--red-bg);color:var(--red);font-size:12px;font-weight:600}
 .message-job-more{margin-top:18px}
 .message-job-more[open]{padding:0 12px 10px}
+/* Penpot "Чегирма яратиш": the "Уч мустақил доира" card (Кўрсатиш, Хабар бериш, Фойдаланиш). */
+.scope-card{margin:6px 0 16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent}
+.scope-row>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;cursor:pointer}
+.scope-row>summary::-webkit-details-marker{display:none}
+.scope-row>summary strong{font-size:12px;font-weight:700;color:var(--ink)}
+.scope-value{font-size:11px;font-weight:600;color:var(--muted);text-align:right;min-width:0;overflow-wrap:anywhere}
+.scope-value.amber{color:var(--amber)}
+.scope-row[open]{padding-bottom:10px}
+.scope-row+.scope-row{border-top:1px solid var(--line)}
+.scope-row .form-hint{margin:6px 0 0}

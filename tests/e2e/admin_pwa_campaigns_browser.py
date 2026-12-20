@@ -134,16 +134,22 @@ async def browser_checks(output):
                 async def fill(kind):
                     if kind == 'release':
                         await page.locator('#releaseTitle').fill('QA release <script>')
+                    else:
+                        await page.locator('#discountPercent').fill('20')
                     for lang in ('uz', 'ru', 'tj'):
-                        panel = page.locator('details.notice-languages').filter(has=page.locator(
-                            ('#releaseText-' if kind == 'release' else '#discountTitle-') + lang))
-                        if await panel.get_attribute('open') is None:
-                            await panel.locator('summary').click()
                         if kind == 'release':
+                            panel = page.locator('details.notice-languages').filter(has=page.locator('#releaseText-' + lang))
+                            if await panel.get_attribute('open') is None:
+                                await panel.locator('summary').click()
                             await page.locator('#releaseText-' + lang).fill('QA 中文 ' + lang + ' <b>plain</b>')
                         else:
-                            await page.locator('#discountTitle-' + lang).fill('QA discount ' + lang)
-                            await page.locator('#discountReason-' + lang).fill('QA reason <test> ' + lang)
+                            # Penpot "Чегирма яратиш": UZ/RU/TJ tabs, first line = title.
+                            await page.locator(f'[data-discount-tab={lang}]').click()
+                            await page.locator('#discountText-' + lang).fill(f'QA discount {lang}\nQA reason <test> {lang}')
+                async def more_conditions():
+                    more = page.locator('#discountMore')
+                    if await more.get_attribute('open') is None:
+                        await more.locator('summary').click()
                 async def begin():
                     await retire_test_quota()
                     before = calls.count('/api/admin/v1/auth/step-up/options')
@@ -169,6 +175,8 @@ async def browser_checks(output):
                         await create(kind)
                         await fill(kind)
                         await page.locator('details.notice-languages').evaluate_all("(panels,lang)=>panels.forEach(panel=>panel.open=panel.querySelector('summary').textContent===lang.toUpperCase())",language)
+                        if kind == 'discount':
+                            await page.locator(f'[data-discount-tab={language}]').click()
                         await page.locator('#drawerContent').evaluate('(el)=>el.scrollTop=0')
                         assert await page.locator('#drawerContent script').count() == 0
                         for width in (1440, 390):
@@ -178,20 +186,23 @@ async def browser_checks(output):
                         await begin()
                         await page.evaluate('window.cancelStepUp()')
                         await expect(page.locator('.drawer')).not_to_have_attribute('aria-busy', 'true')
-                        await expect(page.locator('#releaseTitle' if kind == 'release' else '#discountTitle-uz')).to_have_value(
-                            'QA release <script>' if kind == 'release' else 'QA discount uz')
+                        await expect(page.locator('#releaseTitle' if kind == 'release' else '#discountText-uz')).to_have_value(
+                            'QA release <script>' if kind == 'release' else 'QA discount uz\nQA reason <test> uz')
                         await page.locator('.drawer-close').click()
                 async with fixture.sessions() as db:
                     assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)) == 0
                 await create('discount')
-                # Native validation opens the missing-language disclosure in the original form.
-                await page.locator('#discountTitle-uz').fill('QA initial')
+                # Native validation switches to the missing language tab in the original form.
+                await page.locator('#discountPercent').fill('20')
+                await page.locator('#discountText-uz').fill('QA initial')
                 await page.locator('[data-action=managementPrepare]').click()
-                assert await page.locator('details.notice-languages').nth(1).get_attribute('open') is not None
+                await expect(page.locator('[data-discount-tab=ru]')).to_have_attribute('aria-selected', 'true')
                 await fill('discount')
+                await page.locator('#discountKind').select_option('personal')
                 await page.locator('#discountTarget').fill('1')
                 await page.locator('#discountTarget').dispatch_event('change')
                 await expect(page.locator('#discountSegment')).to_be_hidden()
+                await more_conditions()
                 await page.locator('#discountQuota').fill('1')
                 # This synthetic activation covers Visa, where checkout uses
                 # bank details instead of a mandatory China QR. A generic
@@ -396,7 +407,9 @@ async def browser_checks(output):
                     await expect(page.locator('#campaignCommandValidation')).to_be_visible()
                     await page.locator('.drawer-close').click()
                 await create('discount');await fill('discount')
+                await page.locator('#discountKind').select_option('personal')
                 await page.locator('#discountTarget').fill('2')
+                await more_conditions()
                 # Browser delivery QA targets the Visa path: China-method activation
                 # must remain blocked until every exact campaign QR is uploaded.
                 await page.locator('#discountMethod').select_option('visa')

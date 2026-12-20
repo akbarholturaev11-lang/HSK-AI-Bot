@@ -2500,25 +2500,76 @@ function campaignCreate(kind,userId=null,options=null){
     body+=campaignSelect('releaseFeature','releaseFeature',Object.entries(campaignFeatureLabels));
     body+=`<details class="profile-section"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('targetLanguages'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-release-language="${lang}" checked>${lang.toUpperCase()}</label>`).join('')}</fieldset><div class="management-form-pair">${Object.entries(messageFilterConfig).map(([key,[label,options]])=>campaignSelect('releaseFilter-'+key,label,[['','all'],...options])).join('')}</div></details>`;
   }else{
-    body=`<p class="source-note">${esc(t('discountNoNotificationHint'))}</p>`;
-    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary>${input('discountTitle-'+lang,'campaignTitle',120,'required')}<div class="form-field"><label for="discountReason-${lang}">${esc(t('discountReason'))}</label><textarea class="input setting-value" id="discountReason-${lang}" maxlength="500" rows="3"></textarea></div></details>`).join('');
-    body+=`<div class="management-form-pair">${input('discountPercent','discountPercent',2,'type="number" min="1" max="90" step="1" value="20" required')}${input('discountHours','campaignDurationHours',3,'type="number" min="1" max="720" step="1" value="24" required')}</div>`;
-    body+=input('discountTarget','discountTarget',12,'type="number" min="1" step="1"');
-    body+=`<div class="management-form-pair" id="discountSegment">${campaignSelect('discountStatus','status',[['','all'],...messageFilterConfig.status[1]])}${campaignSelect('discountLanguage','language',[['','all'],['uz','UZ'],['ru','RU'],['tj','TJ']])}${campaignSelect('discountLevel','level',[['','all'],...messageFilterConfig.level[1]])}</div>`;
+    // Penpot "Чегирма яратиш": Тури, Қиймати, Амал қилиш муддати, UZ/RU/TJ
+    // text tabs and the three independent scopes; created paused, the notice
+    // is a separate signed action. Other existing conditions stay one tap away.
+    body=`<div class="form-field"><label for="discountKind">${esc(t('discountKindLabel'))}</label><select class="input" id="discountKind"><option value="general">${esc(t('discountKindGeneral'))}</option><option value="personal">${esc(t('discountKindPersonal'))}</option></select></div>`;
+    body+=`<div id="discountTargetField" hidden>${input('discountTarget','discountTarget',12,'type="number" min="1" step="1"')}</div>`;
+    body+=input('discountPercent','discountValueLabel',2,`type="number" min="1" max="90" step="1" required placeholder="${esc(t('discountValuePlaceholder'))}"`);
+    body+=campaignSelect('discountHours','discountEndsLabel',[['24','discountEnds24h'],['72','discountEnds3d'],['168','discountEnds7d'],['336','discountEnds14d'],['720','discountEnds30d']],'24');
+    body+=`<div class="segment-tabs" role="tablist" aria-label="${esc(t('language'))}">${['uz','ru','tj'].map(lang=>`<button type="button" role="tab" class="segment-tab ${lang===defaultContentLanguage?'active':''}" aria-selected="${lang===defaultContentLanguage}" data-discount-tab="${lang}">${lang.toUpperCase()}</button>`).join('')}</div>`;
+    body+=['uz','ru','tj'].map(lang=>`<div class="form-field" data-discount-panel="${lang}" ${lang===defaultContentLanguage?'':'hidden'}><label for="discountText-${lang}">${esc(t('discountTextLabel'))}</label><textarea class="input setting-value" id="discountText-${lang}" maxlength="621" rows="4" required placeholder="${esc(t('discountTextPlaceholder'))}"></textarea></div>`).join('');
+    body+=`<p class="form-hint">${esc(t('discountTextHint'))}</p>`;
+    body+=discountScopeCard();
+    body+=`<details class="select-disclosure" id="discountMore"><summary>${esc(t('discountMoreConditions'))}</summary><div class="management-form-pair" id="discountSegment">${campaignSelect('discountStatus','status',[['','all'],...messageFilterConfig.status[1]])}${campaignSelect('discountLanguage','language',[['','all'],['uz','UZ'],['ru','RU'],['tj','TJ']])}${campaignSelect('discountLevel','level',[['','all'],...messageFilterConfig.level[1]])}</div>`;
     body+=`<div class="management-form-pair">${campaignSelect('discountMethod','method',[['','all'],...messageFilterConfig.payment_method[1]])}${campaignSelect('discountPlan','plan',[['','all'],...messageFilterConfig.plan[1].filter(([plan])=>plan!=='3_months')])}${input('discountQuota','discountQuota',6,'type="number" min="1" max="100000" step="1"')}${input('discountRepeat','discountRepeatDays',3,'type="number" min="1" max="365" step="1"')}</div>`;
-    body+=campaignSelect('campaignActive','status',[['false','hsk30Off'],['true','hsk30On']]);
+    body+=campaignSelect('campaignActive','status',[['false','hsk30Off'],['true','hsk30On']])+`</details>`;
   }
   body+='<p class="alert" id="campaignCommandValidation" role="alert" hidden></p>';
   drawer(kind==='release'?'newReleaseCampaign':'newDiscountCampaign',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
   if(kind==='discount'&&Number.isSafeInteger(userId)&&userId>0&&$('discountTarget')){
+    $('discountKind').value='personal';syncDiscountKind();
     $('discountTarget').value=String(userId);
-    if($('discountSegment'))$('discountSegment').hidden=true;
   }
   // The existing checkout discount policy permits targeted offers for 10/30 days.
   if(kind==='discount'&&options&&['visa','alipay','wechat'].includes(options.method)&&['10_days','1_month'].includes(options.plan)){
     $('discountMethod').value=options.method;
     $('discountPlan').value=options.plan;
   }
+}
+// Penpot "Уч мустақил доира": each row opens its own toggles in place.
+// Nothing selected keeps today's behaviour (NULL on the server).
+const discountScopes=[['display','discountScopeDisplay','discountScopeDisplayEmpty'],
+  ['notify','discountScopeNotify','discountScopeNotifyEmpty'],['checkout','discountScopeCheckout','discountScopeCheckoutEmpty']];
+function discountScopeCard(){
+  return `<section class="scope-card" aria-label="${esc(t('discountScopesTitle'))}">${discountScopes.map(([key,label,empty])=>{
+    const options=key==='notify'?messageDestinationOptions():['pwa','android','telegram'];
+    return `<details class="scope-row" data-scope-row="${key}"><summary><strong>${esc(t(label))}</strong><span class="scope-value${key==='checkout'?' amber':''}" data-scope-value="${key}">${esc(t(empty))}</span></summary><div class="toggle-chips">${options.map(item=>`<label class="toggle-chip"><input type="checkbox" id="discountScope-${key}-${item}" data-discount-scope="${key}" value="${item}"><span>${esc(t(messageDestinationLabels[item]))}</span></label>`).join('')}</div><p class="form-hint">${esc(t(label+'Hint'))}</p></details>`;
+  }).join('')}</section>`;
+}
+function discountScopeValues(key){
+  const values=[...document.querySelectorAll(`[data-discount-scope="${key}"]:checked`)].map(input=>input.value);
+  return values.length?['telegram','pwa','android'].filter(item=>values.includes(item)):null;
+}
+function syncDiscountScopes(){
+  for(const [key,,empty] of discountScopes){
+    const values=discountScopeValues(key),cell=document.querySelector(`[data-scope-value="${key}"]`);
+    if(!cell)continue;
+    cell.textContent=values?values.map(item=>t(messageDestinationLabels[item])).join(', '):t(empty);
+    cell.classList.toggle('amber',key==='checkout'&&!values);
+  }
+}
+function syncDiscountKind(){
+  const personal=$('discountKind')?.value==='personal';
+  if($('discountTargetField'))$('discountTargetField').hidden=!personal;
+  if($('discountTarget')){$('discountTarget').required=personal;if(!personal)$('discountTarget').value='';}
+  if($('discountSegment'))$('discountSegment').hidden=personal;
+}
+function switchDiscountTab(lang){
+  if(!['uz','ru','tj'].includes(lang))return;
+  document.querySelectorAll('[data-discount-tab]').forEach(tab=>{const on=tab.dataset.discountTab===lang;
+    tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on));});
+  document.querySelectorAll('[data-discount-panel]').forEach(panel=>panel.hidden=panel.dataset.discountPanel!==lang);
+}
+function discountCopies(){
+  const copies={};
+  for(const lang of ['uz','ru','tj']){
+    const [first,...rest]=($('discountText-'+lang)?.value||'').trim().split('\n');
+    const title=(first||'').trim(),reason=rest.join('\n').trim();
+    if(!title||title.length>120||reason.length>500)return {invalid:lang};
+    copies[lang]={title,reason};
+  }
+  return copies;
 }
 function campaignChange(draft){
   if(draft.kind==='ad_send')return {kind:draft.kind,campaign_id:draft.campaignId,send_at:campaignSendTime()};
@@ -2529,11 +2580,20 @@ function campaignChange(draft){
     for(const key of Object.keys(messageFilterConfig))if($('releaseFilter-'+key).value)filters[key]=$('releaseFilter-'+key).value;
     return {kind:draft.kind,title:$('releaseTitle').value,texts:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,$('releaseText-'+lang).value])),feature_key:$('releaseFeature').value,filters,send_at:campaignSendTime(),asset_id:draft.assetId||null,asset_hash:draft.assetHash||null};
   }
-  const target=Number($('discountTarget').value)||null;
-  return {kind:draft.kind,copies:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,{title:$('discountTitle-'+lang).value,reason:$('discountReason-'+lang).value}])),
+  const target=$('discountKind')?.value==='personal'?Number($('discountTarget').value)||null:null;
+  const copies=discountCopies();
+  const scopes={display_clients:discountScopeValues('display'),notify_destinations:discountScopeValues('notify'),
+    checkout_clients:discountScopeValues('checkout')};
+  const validation=$('campaignCommandValidation');
+  if(copies.invalid){switchDiscountTab(copies.invalid);validation.textContent=t('discountTextInvalid');validation.hidden=false;return null;}
+  if(scopes.checkout_clients&&[scopes.display_clients,scopes.notify_destinations].some(list=>list&&list.some(item=>!scopes.checkout_clients.includes(item)))){
+    validation.textContent=t('discountScopeConflict');validation.hidden=false;return null;
+  }
+  return {kind:draft.kind,copies,
     percent:Number($('discountPercent').value),duration_hours:Number($('discountHours').value),target_user_id:target,
     audience_status:target?null:$('discountStatus').value||null,audience_language:target?null:$('discountLanguage').value||null,audience_level:target?null:$('discountLevel').value||null,
-    payment_method:$('discountMethod').value||null,plan_type:$('discountPlan').value||null,quota_total:Number($('discountQuota').value)||null,repeat_interval_days:Number($('discountRepeat').value)||null,is_active:$('campaignActive').value==='true'};
+    payment_method:$('discountMethod').value||null,plan_type:$('discountPlan').value||null,quota_total:Number($('discountQuota').value)||null,repeat_interval_days:Number($('discountRepeat').value)||null,is_active:$('campaignActive').value==='true',
+    ...Object.fromEntries(Object.entries(scopes).filter(([,value])=>value))};
 }
 async function marketingEditor(kind,before=null){
   if(kind==='course_ad_create'){courseAdCreateEditor();return;}
@@ -3047,7 +3107,8 @@ async function prepareManagement(){
   const form=$('managementForm');
   if(!form)return;
   const invalid=form.querySelector(':invalid');
-  if(invalid){for(let parent=invalid.parentElement;parent&&parent!==form;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;}
+  if(invalid){for(let parent=invalid.parentElement;parent&&parent!==form;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+    const tab=invalid.closest('[data-discount-panel]');if(tab)switchDiscountTab(tab.dataset.discountPanel);}
   if(!form.reportValidity())return;
   updateEditorSaveEnabled();
   if(document.querySelector('[data-action="managementPrepare"]')?.disabled)return;
@@ -3058,7 +3119,7 @@ async function prepareManagement(){
 }
 async function prepareManagementCommand(current,at){
   const draft={...managementDraft};let payload;
-  if(draft.type==='campaign'){payload={change:campaignChange(draft)};}
+  if(draft.type==='campaign'){payload={change:campaignChange(draft)};if(!payload.change)return;}
   else if(draft.type==='message'){
     const kind=draft.userId?'direct':$('messageKind').value;
     if(draft.userId)draft.texts={uz:$('messageText').value,ru:$('messageText').value,tj:$('messageText').value};
@@ -4830,6 +4891,7 @@ document.addEventListener('click',event=>{
       }
     }
     else if(button.dataset.messageTab){updateMessageLanguage(button.dataset.messageTab);}
+    else if(button.dataset.discountTab){switchDiscountTab(button.dataset.discountTab);}
     else if(button.dataset.workspaceContext){await switchContext(button.dataset.workspaceContext);}
     else if(button.dataset.route){await navigateSection(button.dataset.route);}
     else if(button.dataset.campaignList){await campaignList(button.dataset.campaignList,Number(button.dataset.before)||null);}
@@ -4942,6 +5004,8 @@ document.addEventListener('change',event=>{
   if(event.target.id==='newAdMediaType'){updateCourseAdCreateMedia();return;}
   if(['messageKind','payoutOperation','partnerOperation','channelOperation','adOperation'].includes(event.target.id))updateManagementAction();
   if(event.target.classList?.contains('chip-select-input'))syncChipText(event.target);
+  if(event.target.id==='discountKind')syncDiscountKind();
+  if(event.target.dataset?.discountScope){syncDiscountScopes();if($('campaignCommandValidation'))$('campaignCommandValidation').hidden=true;}
   if(event.target.id==='messageKind'&&$('messageAudienceSection'))$('messageAudienceSection').hidden=event.target.value==='test';
   if(managementDraft?.type==='message'&&(event.target.id==='messageKind'||event.target.id?.startsWith('messageFilter-')||event.target.dataset?.messageDestination)){
     if(event.target.dataset?.messageDestination&&$('messageValidation'))$('messageValidation').hidden=true;
