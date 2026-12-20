@@ -9,6 +9,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from app.db.session import init_db
 
+from app.bot.handlers.shop_auth import router as shop_auth_router
 from app.bot.handlers.start import router as start_router
 from app.bot.handlers.account_deletion import router as account_deletion_router
 from app.bot.handlers.desktop_auth import router as desktop_auth_router
@@ -59,6 +60,7 @@ def create_bot(settings):
     dp.include_router(bot_membership_router)
     dp.include_router(required_channel_router)
     # Browser admin challenge and native deep links precede generic /start.
+    dp.include_router(shop_auth_router)
     dp.include_router(admin_pwa_router)
     dp.include_router(desktop_auth_router)
     dp.include_router(account_deletion_router)  # dedicated /start link before generic onboarding

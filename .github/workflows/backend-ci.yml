@@ -232,6 +232,16 @@ jobs:
             tests.test_desktop_provider_accounts \
             tests.test_native_oauth_lifecycle \
             tests.test_identity_link_service
+      - name: Test parent Shop identity, issuer, migration and lifecycle
+        run: |
+          python -m unittest \
+            tests.test_shop_auth_closeout_717 \
+            tests.test_shop_account_revocation_716 \
+            tests.test_shop_customer_issuer \
+            tests.test_shop_parent_switch \
+            tests.test_shop_principal_migration \
+            tests.test_shop_principal_service \
+            tests.test_shop_telegram_auth
       - name: Test isolated iPhone PWA browser and Telegram sign-in
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
@@ -441,6 +451,7 @@ jobs:
           PWA_PARITY_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/hsk_critical_test"
           LAVA_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/hsk_critical_test"
           NATIVE_ACCOUNT_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/hsk_critical_test"
+          SHOP_AUTH_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/hsk_critical_test"
         run: |
           python - <<'PY'
           import os
@@ -473,6 +484,7 @@ jobs:
             tests/test_native_purge_ownership.py \
             tests/test_pwa_telegram_handoff.py::HandoffPostgresConcurrencyTests \
             tests/test_lava_postgres.py \
+            tests/test_shop_principal_concurrency.py \
             --junitxml=/tmp/hsk-native-postgres.xml
       - name: Reject skipped or missing PostgreSQL coverage
         if: always()

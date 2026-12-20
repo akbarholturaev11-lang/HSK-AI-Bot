@@ -79,6 +79,13 @@ object DeepLinkRouter {
             uri.rawPath.orEmpty().isEmpty() && uri.rawQuery == null && uri.rawFragment == null
     }.getOrDefault(false)
 
+    /** Fixed wake-up only for Shop return: never grants sign-in or carries credentials. */
+    fun isShopReturn(raw: String?): Boolean = runCatching {
+        val uri = URI(raw?.trim().orEmpty())
+        uri.scheme == SCHEME && uri.rawAuthority == "shop-return" &&
+            uri.rawPath.orEmpty().isEmpty() && uri.rawQuery == null && uri.rawFragment == null
+    }.getOrDefault(false)
+
     /**
      * Resolves a deep link to a known destination, or null when the URI is not
      * on the allowlist. Callers must treat null as "ignore", never as

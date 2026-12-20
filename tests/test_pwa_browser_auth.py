@@ -4179,12 +4179,12 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('"X-HSK-PWA-CSRF":s.csrf', source)
         self.assertIn('if(!PWA_RECOGNITION_HOST&&window.CourseAds)', source)
         self.assertIn('"/course_v3_recognition.html":"/iphone-pwa/practice/recognition"', course)
-        self.assertIn("var target=new URL(safePaths[path]+source.search,location.origin);", course)
+        # NXT-019 package 4: the host table maps each practice page (Telegram frames its own path).
+        self.assertIn("var page=CHECKOUT_LAYER_HOST.practicePath(path);", course)
         self.assertIn('target.searchParams.set("embedded","1");frame.src=target.href;', course)
-        self.assertIn("mountPracticeFrame(target,courseMessage", course)
-        self.assertIn('"/course_v3_recognition.html":"/iphone-pwa/practice/recognition"', course)
+        self.assertIn("mountPracticeFrame(new URL(page+source.search,location.origin),courseMessage", course)
         self.assertIn('"/course_v3_memorize.html":"/iphone-pwa/practice/memorize"', course)
-        self.assertIn("if(!safePaths[path])", course)
+        self.assertIn("if(!page){", course)
         self.assertIn('if(!PWA_RECOGNITION_HOST)return fetch(url,{', source)
         self.assertNotIn("user-scalable=no", source)
 

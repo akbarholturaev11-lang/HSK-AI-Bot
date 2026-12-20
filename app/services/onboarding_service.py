@@ -94,14 +94,27 @@ class OnboardingService:
             return user, False
 
         try:
-            user = await self.user_repo.create(
-                telegram_id=telegram_id,
-                full_name=full_name,
-                username=username,
-                language="tj",
-                level="beginner",
-                learning_mode=ONBOARDING_LANGUAGE_MODE,
-            )
+            from app.config import settings
+            if len(str(getattr(settings,"DESKTOP_AUTH_SIGNING_SECRET","") or "")) >= 32:
+                from app.services.shared_principal_service import SharedPrincipalService,LEARNER_PURPOSE
+                from app.services.oidc_verifier import VerifiedIdentity
+                proof = VerifiedIdentity(provider="telegram",subject=str(telegram_id),email=None,
+                    email_verified=False,display_name=full_name,audience="hsk-ai-learning")
+                principals = SharedPrincipalService(self.session,settings)
+                principal = await principals.resolve(proof,purpose=LEARNER_PURPOSE)
+                user,created = await principals.enroll(principal.id,purpose=LEARNER_PURPOSE,verified=proof,language="tj")
+                if not created:
+                    await self.session.commit()
+                    return user,False
+                user.full_name,user.username = full_name,username
+                user.learning_mode = ONBOARDING_LANGUAGE_MODE
+            else:
+                # Legacy installations without issuer keys cannot have Shop
+                # principals; retain their existing learner enrollment policy.
+                user = await self.user_repo.create(
+                    telegram_id=telegram_id,full_name=full_name,username=username,
+                    language="tj",level="beginner",learning_mode=ONBOARDING_LANGUAGE_MODE)
+
         except IntegrityError:
             await self.session.rollback()
             user = await self.user_repo.get_by_telegram_id(telegram_id)

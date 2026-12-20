@@ -242,14 +242,20 @@ button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:tran
 </div>
 <script>
 (()=>{'use strict';
-/* HSK AI Voice V8 on the verified iPhone PWA. Contract: app/api/pwa_auth.py
-   (/api/v3/pwa/voice/*), app/api/android_live_voice.py and voice-live.js.
-   The course shell embeds this page; it never runs in Telegram. */
+/* HSK AI Voice V8 on both web hosts. PWA contract: app/api/pwa_auth.py
+   (/api/v3/pwa/voice/*); Telegram (NXT-019 package 4): app/main.py
+   (/api/voice-practice/*) with the signed initData; Live: android_live_voice.py
+   and voice-live.js. The course shell embeds this page on both hosts. */
 const $=id=>document.getElementById(id);
 const app=$('app'),orb=$('orb'),dialogue=$('dialogue'),canvas=$('orbCanvas'),prompt=$('prompt');
 const query=new URLSearchParams(location.search);
 const IS_PWA=location.pathname==='/iphone-pwa/practice/voice';
 const EMBEDDED=query.get('embedded')==='1'&&window.parent!==window;
+// Telegram: only inside the course's practice layer, with the course's Telegram WebApp.
+const TG_WEBAPP=(()=>{if(IS_PWA||!EMBEDDED||location.pathname!=='/course_v3_ai_voice.html')return null;try{const p=window.parent;if(p.location.origin!==location.origin||!/^\/course-v3(?:\.html)?$/.test(p.location.pathname)||!(p.RESOURCE&&p.RESOURCE.isPracticeFrame(window)))return null;const w=p.Telegram&&p.Telegram.WebApp;return w&&w.initData?w:null}catch(_){return null}})();
+const IS_TG=!!TG_WEBAPP,ACTIVE=IS_PWA||IS_TG;
+const VOICE_API=IS_TG?{me:'/api/voice-practice/me',start:'/api/voice-practice/session/start',mode:'/api/voice-practice/session/mode',end:'/api/voice-practice/session/end',message:'/api/voice-practice/message'}
+ :{me:'/api/v3/pwa/voice/me',start:'/api/v3/pwa/voice/session/start',mode:'/api/v3/pwa/voice/session/mode',end:'/api/v3/pwa/voice/session/end',message:'/api/v3/pwa/voice/message'};
 const CATALOG=window.HSKAI_COURSE_I18N||{};
 const MAX_CHARS=200,LIVE_TERMINAL=['time_limit','budget_limit','session_limit'];
 const STATUS_KEYS={connect:'statusConnect',slow:'statusSlow',reconnect:'statusReconnect',offline:'statusOffline',mic:'statusMic',fail:'statusFail',login:'statusLogin',ready:'statusReady',listening:'statusListening',speaking:'statusSpeaking',thinking:'statusThinking',recording:'statusRecording',turn:'statusTurn',end:'statusEnd'};
@@ -383,47 +389,49 @@ async function readJson(r){
  if(!r.ok||body.ok===false)throw new VoiceApiError(String(body.code||body.error||'request_failed'),r.status);
  return body;
 }
-async function getActor(force=false){if(!IS_PWA)throw new VoiceApiError('pwa_session_required',401);if(authPromise&&!force)return authPromise;
+function telegramActor(){const id=Number(TG_WEBAPP.initDataUnsafe&&TG_WEBAPP.initDataUnsafe.user&&TG_WEBAPP.initDataUnsafe.user.id);if(!Number.isSafeInteger(id)||id<=0)throw new VoiceApiError('INVALID_INIT_DATA',401);
+ const resource=host();if(resource&&!resource.acceptPracticeActor(window,id))throw new VoiceApiError('pwa_actor_changed',401);ownerId=id;actor={ok:true,user_id:id,csrf:''};return actor}
+async function getActor(force=false){if(!ACTIVE)throw new VoiceApiError('pwa_session_required',401);if(IS_TG)return telegramActor();if(authPromise&&!force)return authPromise;
  const pending=(async()=>{const r=await safeFetch('/api/v3/pwa-auth/session',{timeout:10000});if(!r.ok)throw new VoiceApiError(r.status===401?'pwa_session_required':'pwa_session_unavailable',r.status);let a=null;try{a=await r.json()}catch(_){}
   if(!a||a.ok!==true||!Number.isSafeInteger(a.user_id)||a.user_id<=0||typeof a.csrf!=='string'||!a.csrf)throw new VoiceApiError('pwa_session_invalid');
   if(ownerId!==null&&ownerId!==a.user_id){if(window.HskDiag)HskDiag.logout(ownerId);await hardReset();dialogue.replaceChildren();throw new VoiceApiError('pwa_actor_changed',401)}
   const resource=host();if(resource&&!resource.acceptPracticeActor(window,a.user_id))throw new VoiceApiError('pwa_actor_changed',401);
   ownerId=a.user_id;actor=a;window.HskDiagVerifiedOwner=ownerId;if(window.HskDiag)HskDiag.owner(ownerId);applyLocale(a.language);return a})();
  authPromise=pending;try{return await pending}catch(e){if(authPromise===pending)authPromise=null;throw e}}
-async function safeStatus(){const a=await getActor();const r=await safeFetch('/api/v3/pwa/voice/me',{timeout:10000});if(r.status===401||(r.ok&&r.headers.get('X-HSK-PWA-User-ID')!==String(a.user_id))){authPromise=null;throw new VoiceApiError('pwa_actor_changed',401)}const data=await readJson(r);quota=typeof data.remaining_voice_limit==='number'?data.remaining_voice_limit:undefined;applyLocale(data.language);return data}
+async function safeStatus(){const a=await getActor();const r=await safeFetch(IS_TG?VOICE_API.me+'?initData='+encodeURIComponent(TG_WEBAPP.initData):VOICE_API.me,{timeout:10000});if(r.status===401||(IS_PWA&&r.ok&&r.headers.get('X-HSK-PWA-User-ID')!==String(a.user_id))){authPromise=null;throw new VoiceApiError('pwa_actor_changed',401)}const data=await readJson(r);quota=typeof data.remaining_voice_limit==='number'?data.remaining_voice_limit:undefined;applyLocale(data.language);return data}
 async function apiPost(path,init,timeout){for(let attempt=0;;attempt++){const a=await getActor(attempt>0);const r=await safeFetch(path,{method:'POST',...init(a.csrf),timeout});if(r.status===403&&attempt===0){let body={};try{body=await r.clone().json()}catch(_){}if(body.error==='pwa_csrf_invalid')continue}return readJson(r)}}
-function apiJson(path,body){return apiPost(path,csrf=>({headers:{'Content-Type':'application/json','X-HSK-PWA-CSRF':csrf},body:JSON.stringify(body)}),15000)}
-function apiForm(form){return apiPost('/api/v3/pwa/voice/message',csrf=>({headers:{'X-HSK-PWA-CSRF':csrf},body:form}),40000)}
+function apiJson(path,body){return apiPost(path,csrf=>IS_TG?{headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,initData:TG_WEBAPP.initData})}:{headers:{'Content-Type':'application/json','X-HSK-PWA-CSRF':csrf},body:JSON.stringify(body)},15000)}
+function apiForm(form){if(IS_TG)form.append('initData',TG_WEBAPP.initData);return apiPost(VOICE_API.message,csrf=>IS_TG?{body:form}:{headers:{'X-HSK-PWA-CSRF':csrf},body:form},40000)}
 function signIn(){const resource=host();if(resource)resource.signInFromPractice(window);else location.replace('/iphone-pwa')}
 function handleError(err){const code=String(err?.code||err?.name||err?.message||'error');
  if(code==='cancelled')return code;
  if(code==='offline'||!navigator.onLine)setState('offline');
  else if(code==='network_slow'||code==='live_network_slow')setState('slow');
  else if(/^(?:NotAllowedError|SecurityError|NotFoundError|NotReadableError|OverconstrainedError|mic_unsupported)$/.test(code))setState('mic');
- else if(/^pwa_(?:session_required|actor_changed)$/.test(code)||err?.status===401){setState('login');signIn()}
+ else if(/^pwa_(?:session_required|actor_changed)$/.test(code)||err?.status===401){if(IS_TG){setState('fail');return code}setState('login');signIn()}
  else if(/^pwa_/.test(code))setState('login');
  else if(code==='LIMIT_EXCEEDED'||code==='free_feature_limit_reached'){quota=0;noQuotaState();try{window.showPaywall()}catch(_){}}
  else if(['TRANSCRIPTION_EMPTY','EMPTY_AUDIO','LIVE_TURN_EMPTY'].includes(code)){setState('turn');showToast(msg('courseVoiceInline.tooShort'))}
  else{if(['SESSION_NOT_FOUND','live_session_expired','SESSION_MODE_MISMATCH'].includes(code)){sessionId=null;sessionMode='turn'}setState('fail')}
  return code}
-async function prepareBoot(){if(!IS_PWA){setState('fail');return}setState('connect');try{await safeStatus();if(quota===0)noQuotaState();else{setState('ready');autoStart()}}catch(e){handleError(e)}}
+async function prepareBoot(){if(!ACTIVE){setState('fail');return}setState('connect');try{await safeStatus();if(quota===0)noQuotaState();else{setState('ready');autoStart()}}catch(e){handleError(e)}}
 /* «Начать разговор» already started the call: the microphone opens on entry
    (Live when the server offers it, else a recorded turn). Afterwards the mic
    button only mutes Live or stops/sends a recorded turn. */
-function autoStart(){if(!IS_PWA||leaving||busy||sessionId||recording||quota===0||app.classList.contains('ended'))return;recordingAction()}
+function autoStart(){if(!ACTIVE||leaving||busy||sessionId||recording||quota===0||app.classList.contains('ended'))return;recordingAction()}
 function liveMicOn(){const tracks=liveVoice?.stream?.getAudioTracks()||[];return tracks.some(x=>x.enabled)}
 function setMicVisual(on,disabled=false){const btn=$('micmuted');btn.classList.toggle('off',on&&!disabled);btn.setAttribute('aria-label',msg(disabled?'voiceV8.micDisabled':on?'voiceV8.micOff':'voiceV8.micOn'));btn.setAttribute('aria-pressed',String(on&&!disabled))}
-async function startSession(){if(sessionId)return sessionId;if(!IS_PWA)throw new VoiceApiError('pwa_session_required',401);
+async function startSession(){if(sessionId)return sessionId;if(!ACTIVE)throw new VoiceApiError('pwa_session_required',401);
  if(quota===0){await safeStatus();if(quota===0)throw new VoiceApiError('LIMIT_EXCEEDED',403)}
- const started=epoch;const data=await apiJson('/api/v3/pwa/voice/session/start',{role:primaryRoles[currentTopic]||'friend',voice:'female'});
+ const started=epoch;const data=await apiJson(VOICE_API.start,{role:primaryRoles[currentTopic]||'friend',voice:'female',...(IS_TG?{level:query.get('level')||'hsk1',language:lang}:{})});
  if(typeof data.session_id!=='string'||!data.session_id)throw new VoiceApiError('voice_start_invalid');
- if(started!==epoch||leaving){apiJson('/api/v3/pwa/voice/session/end',{session_id:data.session_id}).catch(()=>{});throw new VoiceApiError('cancelled')}
+ if(started!==epoch||leaving){apiJson(VOICE_API.end,{session_id:data.session_id}).catch(()=>{});throw new VoiceApiError('cancelled')}
  sessionId=data.session_id;sessionMode='turn';liveAvailable=data.live_available===true;liveKnown=true;
  const context=data.course_context||{};lessonWords=hintEntries([...(Array.isArray(context.words)?context.words:[]),...(Array.isArray(context.review_words)?context.review_words:[])],'meaning');
  const o=data.opening_message;hintSuggestions=[];setHintSuggestions(o&&o.suggestions);if(o&&o.chinese_reply)appendMessage(o.chinese_reply,'ai',{pinyin:o.pinyin,translation:o.translation});
  setState('ready');return sessionId}
-async function setSessionMode(next){const sid=sessionId;if(!sid)return;for(let attempt=0;;attempt++){try{const r=await apiJson('/api/v3/pwa/voice/session/mode',{session_id:sid,mode:next});if(r.mode!==next)throw new VoiceApiError('voice_mode_invalid');if(sid===sessionId)sessionMode=next;return}catch(e){if(e.code==='LIVE_SESSION_BUSY'&&attempt<4){await new Promise(resolve=>setTimeout(resolve,150));continue}throw e}}}
-async function endSession({quiet=false}={}){if(endPromise)return endPromise;const sid=sessionId;sessionId=null;epoch++;liveReady=false;pendingLiveText='';stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});setMicVisual(false);if(!sid||!IS_PWA)return null;endPromise=(async()=>{try{return await apiJson('/api/v3/pwa/voice/session/end',{session_id:sid})}catch(e){if(!quiet)handleError(e);return null}finally{endPromise=null}})();return endPromise}
+async function setSessionMode(next){const sid=sessionId;if(!sid)return;for(let attempt=0;;attempt++){try{const r=await apiJson(VOICE_API.mode,{session_id:sid,mode:next});if(r.mode!==next)throw new VoiceApiError('voice_mode_invalid');if(sid===sessionId)sessionMode=next;return}catch(e){if(e.code==='LIVE_SESSION_BUSY'&&attempt<4){await new Promise(resolve=>setTimeout(resolve,150));continue}throw e}}}
+async function endSession({quiet=false}={}){if(endPromise)return endPromise;const sid=sessionId;sessionId=null;epoch++;liveReady=false;pendingLiveText='';stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});setMicVisual(false);if(!sid||!ACTIVE)return null;endPromise=(async()=>{try{return await apiJson(VOICE_API.end,{session_id:sid})}catch(e){if(!quiet)handleError(e);return null}finally{endPromise=null}})();return endPromise}
 async function hardReset(){epoch++;stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});sessionId=null;sessionMode='turn';liveReady=false;pendingLiveText='';setMicVisual(false)}
 async function submit(){const value=prompt.value.trim();if(!value||busy||leaving||app.classList.contains('ended'))return;if(value.length>MAX_CHARS){showToast(msg('voiceV8.maxChars'));return}primeAudio();busy=true;prompt.value='';sendIcon();prompt.blur();setMode('chat');const started=epoch;
  try{// A typed line replaces the turn being recorded; it is never sent twice.
@@ -450,7 +458,7 @@ async function recordingAction(){if(busy||leaving||app.classList.contains('ended
   if(!sessionId)await startSession();
   if(started!==epoch||leaving)throw new VoiceApiError('cancelled');
   if(liveCandidate&&liveAvailable){
-   try{if(sessionMode!=='live')await setSessionMode('live');await liveCandidate.connect(sessionId,'',actor.csrf);if(started!==epoch||leaving)throw new VoiceApiError('cancelled');liveVoice=liveCandidate;liveReady=true;liveCandidate=null;turnStream.getTracks().forEach(x=>x.stop());turnStream=null;setMicVisual(true);setState('listening');return}
+   try{if(sessionMode!=='live')await setSessionMode('live');await liveCandidate.connect(sessionId,IS_TG?TG_WEBAPP.initData:'',actor.csrf);if(started!==epoch||leaving)throw new VoiceApiError('cancelled');liveVoice=liveCandidate;liveReady=true;liveCandidate=null;turnStream.getTracks().forEach(x=>x.stop());turnStream=null;setMicVisual(true);setState('listening');return}
    catch(error){try{liveCandidate?.stop()}catch(_){}liveCandidate=null;liveVoice=null;liveReady=false;const code=String(error?.code||error?.message||'');if(code==='cancelled'||started!==epoch)throw error;if(LIVE_TERMINAL.includes(code)){turnStream.getTracks().forEach(x=>x.stop());turnStream=null;await finishSession();return}try{await setSessionMode('turn')}catch(_){}sessionMode='turn'}
   }
   if(liveCandidate){liveCandidate.stop();liveCandidate=null}
@@ -472,18 +480,18 @@ async function finishSession(){if(app.classList.contains('ended'))return;closeUi
 $('confirmEnd').addEventListener('click',async()=>{closeUiDialogs();await finishSession()});
 $('restart').addEventListener('click',async()=>{if(busy)return;await hardReset();dialogue.replaceChildren();app.classList.remove('ended');setMode('focus');prepareBoot()});
 $('exitEnded').addEventListener('click',()=>exitVoice());
-window.addEventListener('offline',()=>{if(IS_PWA)setState('offline')});
-window.addEventListener('online',()=>{if(!IS_PWA||state!=='offline')return;setState('reconnect');if(!sessionId)prepareBoot();else getActor(true).then(()=>setState(liveReady?(liveMicOn()?'listening':'ready'):'turn')).catch(handleError)});
+window.addEventListener('offline',()=>{if(ACTIVE)setState('offline')});
+window.addEventListener('online',()=>{if(!ACTIVE||state!=='offline')return;setState('reconnect');if(!sessionId)prepareBoot();else getActor(true).then(()=>setState(liveReady?(liveMicOn()?'listening':'ready'):'turn')).catch(handleError)});
 
 /* Leaving the page or the course frame ends the server session; an
    unattended Live stream is never left running in the background. */
 function releaseMedia(){stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}liveReady=false;const r=recording;if(r){recording=null;clearTimeout(r.timer);try{r.media.onstop=null;if(r.media.state!=='inactive')r.media.stop()}catch(_){}r.stream.getTracks().forEach(x=>x.stop())}}
-function endSessionBeacon(){if(!sessionId||!actor?.csrf)return;const sid=sessionId;sessionId=null;try{fetch('/api/v3/pwa/voice/session/end',{method:'POST',headers:{'Content-Type':'application/json','X-HSK-PWA-CSRF':actor.csrf},body:JSON.stringify({session_id:sid}),credentials:'same-origin',keepalive:true,cache:'no-store'}).catch(()=>{})}catch(_){}}
+function endSessionBeacon(){if(!sessionId||!(IS_TG||actor?.csrf))return;const sid=sessionId;sessionId=null;try{fetch(VOICE_API.end,{method:'POST',headers:IS_TG?{'Content-Type':'application/json'}:{'Content-Type':'application/json','X-HSK-PWA-CSRF':actor.csrf},body:JSON.stringify(IS_TG?{session_id:sid,initData:TG_WEBAPP.initData}:{session_id:sid}),credentials:'same-origin',keepalive:true,cache:'no-store'}).catch(()=>{})}catch(_){}}
 function beforeClose(){if(leaving)return;leaving=true;epoch++;releaseMedia();endSessionBeacon();bindViewport(false);try{safeProbe?.remove()}catch(_){}}
 function exitVoice(){if(leaving)return;const resource=host();if(resource&&resource.closePracticeFrame(window))return;beforeClose();const url=new URL('/iphone-pwa/course',location.origin);url.searchParams.set('tab','voice');url.searchParams.set('lang',lang);location.replace(url)}
 function swipeBack(){if(leaving)return;if($('endModal').classList.contains('show')){closeUiDialogs();return}const open=document.querySelector('.sheetLayer.open');if(open){layer(open.id,false);return}if(document.activeElement===prompt){prompt.blur();return}if(quota!==0&&!app.classList.contains('ended')){$('endModal').classList.add('show');return}exitVoice()} /* A live conversation asks first, as its close button does. */
-window.addEventListener('pageshow',e=>{leaving=false;if(e.persisted){bindViewport(true);vh();if(IS_PWA)getActor(true).catch(handleError)}});
-document.addEventListener('visibilitychange',()=>{if(!IS_PWA||leaving)return;if(document.visibilityState==='hidden'){stopTts();if(liveVoice||liveReady)finishSession();else if(recording)stopRecorder({cancel:true}).then(()=>{if(!app.classList.contains('ended'))setState('turn')});return}getActor(true).catch(handleError)});
+window.addEventListener('pageshow',e=>{leaving=false;if(e.persisted){bindViewport(true);vh();if(ACTIVE)getActor(true).catch(handleError)}});
+document.addEventListener('visibilitychange',()=>{if(!ACTIVE||leaving)return;if(document.visibilityState==='hidden'){stopTts();if(liveVoice||liveReady)finishSession();else if(recording)stopRecorder({cancel:true}).then(()=>{if(!app.classList.contains('ended'))setState('turn')});return}getActor(true).catch(handleError)});
 window.addEventListener('pagehide',()=>{releaseMedia();endSessionBeacon();bindViewport(false)});
 // The PWA has no browser Back: a right swipe closes the top layer, then leaves.
 let swipe=null;
@@ -494,7 +502,7 @@ document.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
 // Course-frame contract (RESOURCE.closePracticeFrame / practiceBack) and the
 // inline Pro bridge: a server LIMIT_EXCEEDED opens the shared Pro offer.
 window.HskPwaPracticeBoot={hide(){},show(){},back:exitVoice,swipeBack,beforeClose,isClosing:()=>leaving};
-window.showPaywall=function(){noQuotaState()};
+window.showPaywall=function(){noQuotaState();/* Telegram: the course's Pro sheet at once (the PWA page opens its own). */if(IS_TG){try{const resource=host();if(resource&&resource.openPracticeLimit)resource.openPracticeLimit(window,'v3_voice_limit')}catch(_){}}};
 window.goBack=function(){exitVoice()};
 hydrateUiPrefs();applyLocale(lang);refreshToggle('pinyinToggle',pinyin);updatePinyin();refreshToggle('translationToggle',showTranslation);updateTranslations();refreshToggle('backdropToggle',showBackdrop);updateTopicBackdrop();setMicVisual(false);sendIcon();
 try{host()?.revealPracticeFrame(window)}catch(_){}

@@ -737,7 +737,7 @@ class CourseV3StaticMapTests(unittest.TestCase):
         # sheet on both hosts; the course no longer calls the ads.js window.
         # Trial remains an onboarding/profile action.
         self.assertNotIn("CourseAds.showLimitPromo(", html)
-        self.assertIn("function openLimitPro(source,onLeave){", html)
+        self.assertIn("function openLimitPro(source,onLeave,onPaid){", html)
         self.assertIn("if(openLimitPro(source))return;", html)
         self.assertIn("var cb=opts.onSubscribe||CFG.onSubscribe", limit_body)
         self.assertNotIn("trialStart(", limit_body)

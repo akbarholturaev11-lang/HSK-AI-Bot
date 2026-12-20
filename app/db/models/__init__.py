@@ -83,3 +83,5 @@ from .admin_pwa_outbound import AdminPwaOutboundJob, AdminPwaOutboundRecipient, 
 from .diagnostic import DiagnosticIncident, DiagnosticReceipt
 
 from .course_exercise_receipt import CourseExerciseReceipt
+from .shared_principal import SharedPrincipal, PrincipalProvider, PrincipalConflict
+from .shop_customer_auth import CustomerAccountSession, CustomerAuthorizationCode, CustomerLoginAttempt
