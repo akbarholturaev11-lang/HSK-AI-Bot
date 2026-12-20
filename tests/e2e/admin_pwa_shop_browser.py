@@ -217,7 +217,9 @@ async def check(output):
             assert tabs==['home','stats','users','payments','more'], tabs
             assert not errors, (errors,failures)
             assert not failures, failures
-            await context.unroute_all(behavior='wait')
+            # Assertions are complete; a section read still in flight after the
+            # last switch must not turn teardown into a failure (seen on Linux CI).
+            await context.unroute_all(behavior='ignoreErrors')
             await browser.close()
         print('Shop context: owner bridge exchange, four sections, unknown counts, isolated section failure, '
               'context memory with fresh reads, scoped search and mobile More switch at 1280/390 passed')

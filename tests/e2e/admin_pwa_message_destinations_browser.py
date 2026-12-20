@@ -172,7 +172,9 @@ async def check(output):
             await expect(cards).to_have_count(3)
             await expect(page.locator('.user-filter-icon.is-active')).to_have_count(0)
             assert not errors, errors
-            await context.unroute_all(behavior='wait')
+            # Assertions are complete; a section read still in flight after the
+            # last switch must not turn teardown into a failure (seen on Linux CI).
+            await context.unroute_all(behavior='ignoreErrors')
             await browser.close()
         print('Scoped messages: server-offered Telegram/PWA choice, empty-choice refusal, signed PWA-only broadcast '
               'to a Telegram-less account, PWA inbox rows without any Bot call and per-destination detail and the Users platform filter at 390 passed')
