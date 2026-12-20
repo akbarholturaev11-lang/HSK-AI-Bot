@@ -47,7 +47,9 @@ from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.user import User
 
-NOW = datetime(2026, 12, 19, 18, 0, tzinfo=timezone.utc)
+# Real wall-clock anchor: the bootstrap router checks session expiry with the
+# real clock, so a fixed date would turn this suite into a time bomb.
+NOW = datetime.now(timezone.utc).replace(microsecond=0)
 ADMIN_ORIGIN = "https://hskai.app"
 SHOP_ORIGIN = "https://shop.example.com"
 WRONG_ORIGIN = "https://other.example.com"
