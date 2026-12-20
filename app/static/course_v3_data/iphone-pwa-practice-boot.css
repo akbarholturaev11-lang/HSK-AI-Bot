@@ -111,3 +111,5 @@ html.hsk-pwa-practice .hsk-pwa-exit-leave{min-height:48px;margin-top:4px;backgro
 @keyframes hskPwaExitUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes hskPwaExitFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){html.hsk-pwa-practice .hsk-pwa-exit-sh,html.hsk-pwa-practice .hsk-pwa-exit-bd{animation:none}}
+/* Telegram course layer: Telegram's BackButton is the only Back (the page's arrow stays in the PWA). */
+html.hsk-pwa-practice.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}

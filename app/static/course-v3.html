@@ -9475,7 +9475,7 @@ var RESOURCE=(function(){
     var entry=document.createElement("div"),backButton=document.createElement("button");
     layer.id="pwa-practice-layer";layer.setAttribute("role","dialog");layer.setAttribute("aria-modal","true");layer.setAttribute("aria-label",label);
     var kind=target.pathname.split("/").pop().replace(/^course_v3_(?:ai_)?|\.html$/g,""),word=/^(?:recognition|pronunciation|memorize)$/.test(kind);entry.className="pwa-practice-entry";entry.innerHTML=word||PRACTICE_COVER[kind]?"":renderStudyPreparing();
-    backButton.type="button";backButton.className="pwa-practice-back";
+    backButton.type="button";backButton.className="pwa-practice-back hsk-native-back-duplicate";
     backButton.setAttribute("aria-label",commonMessage("action.back",""));backButton.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16"/></svg>';
     backButton.onclick=practiceBack;var cover=PRACTICE_COVER[kind]?practiceCover(kind,backButton):null;entry.appendChild(cover||backButton);
     var background=Array.from(wrap.children).filter(function(node){return !node.inert});

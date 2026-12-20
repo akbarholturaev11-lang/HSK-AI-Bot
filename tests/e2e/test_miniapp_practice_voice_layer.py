@@ -359,3 +359,56 @@ def test_telegram_daily_plan_exam_in_the_layer_updates_the_plan_without_reload(b
     assert len(saves) == 1 and saves[0][1] == PARENT_INIT
     assert saves[0][3]["session_id"] == "daily-plan-exam"
     assert page.errors == []
+
+
+@pytest.mark.parametrize("kind", ["recognition", "pronunciation", "test", "mistakes"])
+def test_telegram_practice_shows_only_telegram_back(browser, kind):
+    """Owner, 2026-12-20: in Telegram the course's BackButton is the only Back.
+    The layer's arrow (on the panda and the hub cover) and the page's own arrow
+    are hidden, and Telegram's Back still leaves the page."""
+    fixture = TelegramPractice("ru")
+    page = fixture.open(browser)
+    held = []
+    page.route(f"**/course_v3_{kind}.html*", lambda route: held.append(route))
+    page.evaluate(OPEN[kind])
+    entry_back = page.locator("#pwa-practice-layer .pwa-practice-back")
+    expect(entry_back).to_have_count(1)
+    if kind in READY:
+        # The panda comes from 300 ms; its arrow stays hidden under Telegram's Back.
+        expect(page.locator("#pwa-practice-layer .pwa-practice-entry .hsk-study-preparing")).to_be_visible()
+    else:
+        expect(page.locator(f"#pwa-practice-layer .pc-hub.pc-{kind} .pc-title")).to_be_visible()
+    expect(entry_back).to_be_hidden()
+    assert page.evaluate("Telegram.WebApp.BackButton.visible") is True
+    page.unroute(f"**/course_v3_{kind}.html*")
+    for route in held:
+        route.fallback()
+    frame = child(page, kind)
+    if kind in READY:
+        frame.wait_for_function(READY[kind])
+    else:
+        frame.wait_for_selector(HUB[kind][0])
+    expect(frame.locator(".top .ix.hsk-native-back-duplicate")).to_have_count(1)
+    expect(frame.locator(".top .ix.hsk-native-back-duplicate")).to_be_hidden()
+    page.evaluate("Telegram.WebApp.BackButton.handlers.forEach(function(h){h()})")
+    if kind in READY:
+        # A running practice asks first; a hub leaves at once.
+        expect(frame.locator(".hsk-pwa-exit:not([hidden])")).to_be_visible()
+        frame.locator(".hsk-pwa-exit-leave").click()
+    expect(page.locator("#pwa-practice-layer")).to_have_count(0)
+    assert page.errors == []
+
+
+def test_telegram_mistakes_load_under_the_row_skeleton_without_a_spinner(browser):
+    fixture = TelegramPractice("ru")
+    fixture.hold.add("/api/miniapp/mistakes")
+    page = fixture.open(browser)
+    page.evaluate(OPEN["mistakes"])
+    frame = child(page, "mistakes")
+    frame.wait_for_selector("#content .mk-skel")
+    assert frame.locator("#content .ti-loader-2").count() == 0
+    expect(frame.locator("#content .mk-skel .mk-row").first).to_be_visible()
+    fixture.release("/api/miniapp/mistakes")
+    frame.wait_for_selector(HUB["mistakes"][0])
+    assert frame.locator("#content .mk-skel").count() == 0
+    assert page.errors == []
