@@ -15,6 +15,23 @@
   }
   if (!pwaPage && !telegramCourse) return;
   document.documentElement.classList.add("hsk-pwa-practice");
+  // Telegram: the course's BackButton is the only Back (owner, 2026-12-20).
+  // While the course hides its own duplicate arrows, this page hides its
+  // arrow (.hsk-native-back-duplicate) too; Telegram's Back still reaches
+  // swipeBack() below through the course's practice layer.
+  if (telegramCourse) {
+    var syncNativeBack = function () {
+      try {
+        document.documentElement.classList.toggle("hsk-telegram-back-active",
+          telegramCourse.document.documentElement.classList.contains("hsk-telegram-back-active"));
+      } catch (_) {}
+    };
+    syncNativeBack();
+    try {
+      new MutationObserver(syncNativeBack).observe(telegramCourse.document.documentElement,
+        {attributes: true, attributeFilter: ["class"]});
+    } catch (_) {}
+  }
   var lang = params.get("lang") || "ru";
   if (["uz", "ru", "tj"].indexOf(lang) === -1) lang = "ru";
   var leaving = false;
