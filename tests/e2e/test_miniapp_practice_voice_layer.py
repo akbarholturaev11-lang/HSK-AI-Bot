@@ -265,3 +265,97 @@ def test_telegram_ai_voice_limit_opens_the_course_pro_sheet(browser):
     opened = [r for r in fixture.requests if r[0] == "/api/subscription-miniapp/inline-opened"]
     assert opened and opened[0][3]["source"] == "v3_voice_limit"
     assert page.errors == []
+
+
+def test_telegram_ai_voice_keeps_the_daily_plan_role(browser):
+    """The plan's HSK voice task (`teacher_li`) opens V8 on the HSK topic, so
+    the Telegram session starts with 李老师 instead of the default friend."""
+    fixture = TelegramPractice("uz")
+    page = fixture.open(browser)
+    page.evaluate('App.openVoiceCall("teacher_li")')
+    src = page.locator("#pwa-practice-layer iframe").get_attribute("src")
+    assert parse_qs(urlsplit(src).query)["topic"] == ["hsk"], src
+    frame = page.frame_locator("#pwa-practice-layer iframe")
+    frame.locator("#prompt").wait_for()
+    frame.locator("#prompt").fill("你好")
+    frame.locator("#send").click()
+    frame.locator("#dialogue").get_by_text("很好").wait_for()
+    starts = framed_reads(fixture, "/api/voice-practice/session/start")
+    assert len(starts) == 1 and starts[0][3]["role"] == "teacher_li"
+    assert page.errors == []
+
+
+class TelegramPlanExam(TelegramPractice):
+    """The daily plan's mock exam, saved from the framed Test page."""
+
+    TASK = {"type": "mock_exam", "done": False, "access": "open", "available": True}
+
+    def __init__(self):
+        super().__init__("uz")
+        self.saved = False
+        self.set_today()
+
+    def set_today(self):
+        task = {**self.TASK, "done": self.saved}
+        done_xp = 45 if self.saved else 25
+        self.map["today"] = {"goal_xp": 40, "done_xp": done_xp, "streak": 0, "total": 1,
+                             "done": int(self.saved), "complete": self.saved, "tasks": [task],
+                             "level": "hsk1", "local_day": "2026-12-20"}
+        self.map["progress"]["daily_xp"] = done_xp
+
+    def answer(self, route):
+        request = route.request
+        path = urlsplit(request.url).path
+        if path in (EXAM, "/api/v3/exams/complete"):
+            self.requests.append((path, request.headers.get("x-telegram-init-data"),
+                                  request.frame.parent_frame is not None, request.post_data_json))
+        if path == EXAM:
+            return route.fulfill(json={"ok": True, "session": {
+                "id": "daily-plan-exam", "level": "hsk1", "duration_min": 5, "pass_score": 60,
+                "questions": [{"id": "q1", "format": "text_choice", "section": "reading",
+                               "prompt": "Tarjimani tanlang", "sentence": "你好", "options": ["Salom", "Xayr"]}]}})
+        if path == "/api/v3/exams/complete":
+            self.saved = True
+            self.set_today()
+            return route.fulfill(json={"ok": True, "score": 1, "total": 1, "percent": 100, "passed": True,
+                                       "pass_score": 60, "section_scores": {}, "wrong_items": [],
+                                       "reward": {"awarded_xp": 20}})
+        return super().answer(route)
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_telegram_daily_plan_exam_in_the_layer_updates_the_plan_without_reload(browser, width):
+    """Replaces the inline-exam smoke test: the plan's Test task opens the shared
+    test page in the practice layer; after the saved exam, leaving the page
+    shows the task done with the server's XP, in the same document."""
+    fixture = TelegramPlanExam()
+    page = fixture.open(browser)
+    page.set_viewport_size({"width": width, "height": 844})
+    page.evaluate("window.__sameDocument = true")
+    task_ui = (page.locator(".tplan .tstep", has_text="Test").locator(".tnode") if width == 390
+               else page.locator(".crail .rl-task", has_text="Test"))
+    expect(task_ui).not_to_have_class(re.compile(r"\bdone\b"))
+    reads = fixture.map_reads
+    task_ui.click()
+    frame = child(page, "test")
+    frame.wait_for_selector(HUB["test"][0])
+    frame.locator(HUB["test"][0]).first.click()
+    with page.expect_request("**/api/v3/exams/complete"):
+        frame.locator("#exam .opt").first.click()
+    expect(frame.locator("#exam")).to_contain_text("100%")
+    # One Back step returns from the result to the test centre, the next leaves the layer.
+    page.evaluate("RESOURCE.practiceBack()")
+    frame.wait_for_selector(HUB["test"][0])
+    expect(page.locator("#pwa-practice-layer")).to_have_count(1)
+    page.evaluate("RESOURCE.practiceBack()")
+    expect(page.locator("#pwa-practice-layer")).to_have_count(0)
+    expect(task_ui).to_have_class(re.compile(r"\bdone\b"))
+    expect(task_ui.locator("i")).to_have_class(re.compile(r"\bti-check\b"))
+    assert page.evaluate("MAP.today.done_xp") == 45
+    assert page.evaluate("window.__sameDocument") is True
+    assert fixture.map_reads > reads
+    # The framed page saved the exam with the course's signed initData.
+    saves = framed_reads(fixture, "/api/v3/exams/complete")
+    assert len(saves) == 1 and saves[0][1] == PARENT_INIT
+    assert saves[0][3]["session_id"] == "daily-plan-exam"
+    assert page.errors == []
