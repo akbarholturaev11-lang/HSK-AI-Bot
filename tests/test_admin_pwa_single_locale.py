@@ -17,6 +17,9 @@ ALLOWED = (
     "HSK", "AI", "Pro", "PWA", "Android", "Telegram", "Mini App", "MCP", "ID",
     "QR", "CSV", "JSON", "Apple", "Google", "iPhone", "Lava", "Visa", "Alipay",
     "WeChat", "Push", "@username",
+    # Android distribution channels as written in the Penpot "Admin PWA" file
+    # ("Google Play сиёсати устувор", "PWA + Android Direct"), 2026-12-20.
+    "Google Play", "Play", "Direct",
 )
 # These are structural spans, not extra UI words: interpolation, markup
 # syntax, entities and the actual URL/service address.
