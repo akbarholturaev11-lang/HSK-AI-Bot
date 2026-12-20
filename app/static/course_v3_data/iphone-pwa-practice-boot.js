@@ -1,9 +1,20 @@
-/* Standalone iPhone PWA practice boot overlay; completely inert in Telegram. */
+/* Practice boot overlay for the iPhone PWA pages and (NXT-019 package 4) the
+   same pages inside the Telegram course's practice layer. A Telegram page
+   opened on its own (not framed by the course) stays as it was. */
 (function () {
   "use strict";
-  if (!/^\/iphone-pwa\/practice\/(?:recognition|pronunciation|memorize|test|mistakes)$/.test(location.pathname)) return;
-  document.documentElement.classList.add("hsk-pwa-practice");
   var params = new URLSearchParams(location.search);
+  var pwaPage = /^\/iphone-pwa\/practice\/(recognition|pronunciation|memorize|test|mistakes)$/.exec(location.pathname);
+  var telegramPage = /^\/course_v3_(recognition|pronunciation|memorize|test|mistakes)\.html$/.exec(location.pathname);
+  var telegramCourse = null;
+  if (!pwaPage && telegramPage && params.get("embedded") === "1" && parent !== window) {
+    try {
+      if (parent.location.origin === location.origin && /^\/course-v3(?:\.html)?$/.test(parent.location.pathname) &&
+          parent.RESOURCE && parent.RESOURCE.isPracticeFrame(window)) telegramCourse = parent;
+    } catch (_) {}
+  }
+  if (!pwaPage && !telegramCourse) return;
+  document.documentElement.classList.add("hsk-pwa-practice");
   var lang = params.get("lang") || "ru";
   if (["uz", "ru", "tj"].indexOf(lang) === -1) lang = "ru";
   var leaving = false;
@@ -61,7 +72,7 @@
     '</div>';
   document.body.appendChild(overlay);
   var ready = false, waitingForInteraction = false, warningTimer = null;
-  var practiceKind = location.pathname.split("/").pop();
+  var practiceKind = (pwaPage || telegramPage)[1];
   var hub = practiceKind === "test" || practiceKind === "mistakes";
   // A session start inside a page the learner already sees: nothing new for
   // the first 300 ms (a start that is ready by then shows no panda); once
@@ -326,9 +337,24 @@
     if (swipe && swipe.nav) swipe.nav.cancel();
     swipe = null;
   }, {passive:true});
+  // Telegram frame: the course's Telegram WebApp carries the signed initData,
+  // haptics and links; the course owns BackButton and the header colours.
+  var telegram = telegramCourse && telegramCourse.Telegram && telegramCourse.Telegram.WebApp || null;
+  // A server-confirmed limit in a Telegram frame opens the course's Pro sheet
+  // at once, as the PWA page opens its own. False: the page keeps its screen.
+  function limit(source) {
+    if (!telegramCourse) return false;
+    var resource = host();
+    if (!resource || !resource.openPracticeLimit) return false;
+    // As the PWA page does before its own sheet: no loader or coach stays behind.
+    hide();
+    try { if (window.PracticeCoach) { window.PracticeCoach.hide(); window.PracticeCoach.reset(); } } catch (_) {}
+    try { return !!resource.openPracticeLimit(window, source); } catch (_) { return false; }
+  }
   window.HskPwaPracticeBoot = {
     hide:hide, show:show, back:back, swipeBack:swipeBack, backCloses:backCloses, goCourse:goCourse,
     checkout:checkout, signIn:signIn, acceptActor:acceptActor, beforeClose:beforeClose,
+    telegram:telegram, limit:limit,
     isClosing:function () { return leaving; }
   };
 }());

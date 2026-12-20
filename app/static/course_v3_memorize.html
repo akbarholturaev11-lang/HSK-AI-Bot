@@ -82,7 +82,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script>
 <script defer src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261130-98557a1f214e"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261217-a0cc146a388a"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -94,7 +94,7 @@ var SCRIPTS_READY=new Promise(function(res){
 var P=new URLSearchParams(location.search||"");
 var LANG=(P.get("lang")||"ru");if(["uz","ru","tj"].indexOf(LANG)<0)LANG="ru";
 var FOCUS=P.get("char")||"";
-var tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}
+var tg=window.HskPwaPracticeBoot&&HskPwaPracticeBoot.telegram||window.Telegram&&window.Telegram.WebApp;if(tg&&!(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.telegram)){try{tg.ready();tg.expand()}catch(e){}} /* NXT-019: in the Telegram course's practice layer, the course's Telegram (signed initData); the course owns its chrome. */
 /* memo.js `defer` bilan yuklanadi — bu inline skript undan OLDIN ishlaydi,
    shuning uchun global data bu yerda hali bo'sh. To'ldirish boot() da,
    SCRIPTS_READY hal bo'lgach (pastda `loadData()`). */
@@ -108,7 +108,7 @@ function goBack(){
     var lv=P.get("level");if(lv)u+="&level="+encodeURIComponent(lv);
     location.href=u;return;
   }
-  if(PWA_MEMORIZE_HOST&&window.HskPwaPracticeBoot){HskPwaPracticeBoot.back();return}
+  if(window.HskPwaPracticeBoot){HskPwaPracticeBoot.back();return}
   location.href=(PWA_MEMORIZE_HOST?"/iphone-pwa/course":"/course-v3.html")+"?lang="+LANG+"&tab=mashq";
 }
 var _ttsAudio=null;
@@ -236,7 +236,7 @@ function memorizePost(url,body,keepalive){
   });
 }
 function goPremium(){
-  if(PWA_MEMORIZE_HOST&&window.HskPwaPracticeBoot&&HskPwaPracticeBoot.checkout("v3_memorize_limit"))return;
+  if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.checkout("v3_memorize_limit"))return;
   location.href=(PWA_MEMORIZE_HOST?"/iphone-pwa/checkout":"/subscription.html")+"?lang="+LANG+"&source=v3_memorize_limit&mode=subscription&return_to=course&return_page=course_v3_memorize.html&return_level="+encodeURIComponent(new URLSearchParams(location.search).get("level")||"");
 }document.querySelector(".top .ix").setAttribute("aria-label",t(LIM.back))
 /* Foydalanuvchi darajasi: server (users.level) asosiy manba — kartalar userning
@@ -288,7 +288,7 @@ function runGate(ref){
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:r.ok,status:r.status,j:{}}})}).then(validatePracticeGate);
 }
 function showLimit(j){LIMIT_REASON=(j&&j.limit_text)||"";SCRIPTS_READY.then(showLimitNow)}
-function showLimitNow(){if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
+function showLimitNow(){if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.limit("v3_memorize_limit"))return;if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
   if(!PWA_MEMORIZE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){CourseAds.showLimitPromo({reason:LIMIT_REASON,onSubscribe:goPremium,onBack:goBack});return}
   var adBtn="";
   var sub=gateEscape(LIMIT_REASON||t(LIM.sub));

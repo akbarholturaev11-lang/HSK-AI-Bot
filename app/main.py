@@ -2595,6 +2595,10 @@ async def li_iphone_install_guide_video():
 
 @app.get("/course_v3_{page}.html")
 async def course_v3_sub_page(page: str):
+    if page == "ai_voice":
+        # NXT-019 package 4: the course's practice layer opens AI Voice V8 in
+        # Telegram too; the page then uses Telegram's own signed voice routes.
+        return miniapp_file_response("app/static/iphone-pwa-voice.html")
     if page not in _COURSE_V3_PAGES:
         return JSONResponse(status_code=404, content={"error": "not_found"})
     return miniapp_file_response(f"app/static/course_v3_{page}.html")

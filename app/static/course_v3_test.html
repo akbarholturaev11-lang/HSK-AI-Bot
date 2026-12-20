@@ -105,7 +105,7 @@ h1{font-size:23px}
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
 <script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261130-98557a1f214e"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261217-a0cc146a388a"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -136,7 +136,7 @@ function adoptTestUI(prefix,legacy){
 adoptTestUI("testHub",L);
 adoptTestUI("testExam",EM);
 adoptTestUI("testExamSection",EM.sec);
-var tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}
+var tg=window.HskPwaPracticeBoot&&HskPwaPracticeBoot.telegram||window.Telegram&&window.Telegram.WebApp;if(tg&&!(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.telegram)){try{tg.ready();tg.expand()}catch(e){}} /* NXT-019: in the Telegram course's practice layer, the course's Telegram (signed initData); the course owns its chrome. */
 document.documentElement.lang=LANG;document.title=L.title;document.querySelector(".top .ix").setAttribute("aria-label",L.limBack);
 var _ttsAudio=null;
 function clog(ev,msg,ex){try{var tg=window.Telegram&&window.Telegram.WebApp,c={ua:navigator.userAgent,plat:(tg&&tg.platform)||"",tgver:(tg&&tg.version)||"",page:location.pathname};if(ex)for(var k in ex)c[k]=ex[k];var b=JSON.stringify({event:ev,msg:msg||"",ctx:c});if(navigator.sendBeacon){navigator.sendBeacon("/api/v3/clientlog",new Blob([b],{type:"application/json"}))}else{fetch("/api/v3/clientlog",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true})}}catch(e){}}
@@ -249,13 +249,13 @@ function testPost(url,body){
   });
 }
 function goBack(){
-  if(PWA_TEST_HOST&&window.HskPwaPracticeBoot){HskPwaPracticeBoot.back();return}
+  if(window.HskPwaPracticeBoot){HskPwaPracticeBoot.back();return}
   location.href=(PWA_TEST_HOST?"/iphone-pwa/course":"/course-v3.html")+"?lang="+LANG+"&tab=mashq";
 }
 /* Access gate: bepul userga bir martalik test sessiyasi (server tomonda). */
 function initData(){return PWA_TEST_HOST?"":((tg&&tg.initData)?tg.initData:"")}
 function goPremium(){
-  if(PWA_TEST_HOST&&window.HskPwaPracticeBoot&&HskPwaPracticeBoot.checkout("v3_test_limit"))return;
+  if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.checkout("v3_test_limit"))return;
   location.href=(PWA_TEST_HOST?"/iphone-pwa/checkout":"/subscription.html")+"?lang="+LANG+"&source=v3_test_limit&mode=subscription&return_to=course&return_page=course_v3_test.html&return_level="+encodeURIComponent(new URLSearchParams(location.search).get("level")||"");
 }
 /* Foydalanuvchi darajasi: server (users.level) asosiy manba — user darajasidagi
@@ -301,7 +301,7 @@ function runGate(feature,ref){
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:r.ok,status:r.status,j:{}}})}).then(validatePracticeGate);
 }
 function showLimit(j){LIMIT_REASON=(j&&j.limit_text)||"";SCRIPTS_READY.then(showLimitNow)}
-function showLimitNow(){
+function showLimitNow(){if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.limit("v3_test_limit"))return;
   if(!PWA_TEST_HOST&&window.CourseAds&&CourseAds.showLimitPromo){CourseAds.showLimitPromo({reason:LIMIT_REASON,onSubscribe:goPremium,onBack:showHub});return}
   $("hub").style.display="none";$("placement").classList.remove("on");$("exam").classList.remove("on");
   var e=$("empty");
@@ -493,7 +493,7 @@ function pResult(){
   $("placement").innerHTML='<div class="res"><div class="lvl"><small>'+PT.rec+'</small><b>'+PT.lvl+" "+rec+'</b></div><h3>'+PT.rec+": "+PT.lvl+" "+rec+'</h3><p>'+PT.recSub+rec+'.</p><p style="font-size:12px;margin:10px 0">'+esc(resultCopy.label)+'</p><div class="meter">'+meter+'</div><p style="font-size:12px;line-height:1.5;margin-bottom:20px">'+esc(resultCopy.note)+'</p><button class="cta" onclick="startLevel()"><i class="ti ti-arrow-left"></i> '+PT.back+'</button><button class="ghost" onclick="replayPlacement()"><i class="ti ti-refresh"></i> '+PT.retake+'</button></div>';
 }
 function startLevel(){
-  if(PWA_TEST_HOST&&window.HskPwaPracticeBoot&&HskPwaPracticeBoot.goCourse())return;
+  if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.goCourse())return;
   location.href=(PWA_TEST_HOST?"/iphone-pwa/course":"/course-v3.html")+"?lang="+LANG+"&tab=course";
 }
 

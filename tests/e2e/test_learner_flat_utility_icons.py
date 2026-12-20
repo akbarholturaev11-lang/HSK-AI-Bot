@@ -34,8 +34,10 @@ def test_flat_icon_actions_keep_their_visible_hit_areas(path, alias, open_select
             page.route("**/*", serve)
             page.goto(BASE_URL + path + "?lang=uz", wait_until="domcontentloaded")
             if path == "/course-v3.html":
+                # NXT-019 package 4: AI Voice opens V8 in the practice layer (covered by
+                # the iphone-pwa-voice.html row); this row checks the in-course fallback.
                 page.wait_for_function("window.App && window.VOICE")
-                page.evaluate("App.openVoiceCall()")
+                page.evaluate("VOICE.open()")
             if open_selector:
                 page.locator(open_selector).first.click(timeout=8000)
             for selector in selectors:

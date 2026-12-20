@@ -8,9 +8,9 @@
   ],
   "gate_counts": {
     "app/static/course-v3.html": {
-      "PWA_COURSE_HOST": 143,
-      "/iphone-pwa": 47,
-      "hsk-pwa-browser": 18
+      "PWA_COURSE_HOST": 133,
+      "/iphone-pwa": 45,
+      "hsk-pwa-browser": 9
     },
     "app/static/course_v3_li_onboarding.html": {
       "/iphone-pwa": 1
@@ -109,11 +109,8 @@
       "hsk-pwa-browser": 29
     }
   },
-  "gate_count_reasons": {
-    "app/static/course-v3.html /iphone-pwa 47": "Platform exception (NXT-019 8.2): the trial offer and checkout layer moved from the PWA bridge into the shared course; its transport table names each host's own pages and, for the PWA only, the sign-in page a changed session returns to (one literal moved from the bridge, whose count fell by two)."
-  },
   "pwa_only_assets": {
-    "app/static/iphone-pwa-voice.html": "GAP: AI Voice V8. NXT-019 package 4 serves it to Telegram too.",
+    "app/static/iphone-pwa-voice.html": "Shared (NXT-019 package 4): AI Voice V8 for both web hosts. The PWA serves it at /iphone-pwa/practice/voice; Telegram at /course_v3_ai_voice.html (app/main.py), where it uses Telegram's own signed voice routes.",
     "app/static/iphone-pwa-login.html": "Platform exception: PWA sign-in.",
     "app/static/iphone-pwa-login.js": "Platform exception: PWA sign-in.",
     "app/static/iphone-pwa-handoff.html": "Platform exception: Telegram to PWA sign-in handoff.",
