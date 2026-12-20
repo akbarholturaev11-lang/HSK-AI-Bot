@@ -1844,15 +1844,47 @@ const messageFilterConfig={
 };
 function messageEditor(userId=null){
   closeDrawer();managementDraft={type:'message',userId,textLanguage:defaultContentLanguage,texts:{uz:'',ru:'',tj:''}};
-  const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}">${options.map(([value,text])=>`<option value="${value}">${esc(t(text))}</option>`).join('')}</select></div>`;
+  // Language codes (UZ/RU/TJ) are shown as they are, not as missing catalog keys.
+  const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}">${options.map(([value,text])=>`<option value="${value}">${esc(adminCopy[text]??text)}</option>`).join('')}</select></div>`;
   let body=userId?profileFields([['account',userId]]):select('messageKind','operation',[['broadcast','broadcastMessage'],['test','testMessage']]);
   body+=`<p class="source-note">${esc(t(userId?'directMessageHint':'messageEditorHint'))}</p>`;
   if(!userId)body+=select('messageLanguage','language',[['uz','UZ'],['ru','RU'],['tj','TJ']]);
   body+=`<div class="form-field"><label for="messageText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="messageText" maxlength="3500" minlength="2" required></textarea></div>`;
   if(!userId)body+=`<details class="profile-section notice-languages" id="messageFilters"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('language'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-message-language="${lang}">${lang.toUpperCase()}</label>`).join('')}</fieldset>${Object.entries(messageFilterConfig).map(([key,[label,options]])=>select('messageFilter-'+key,label,[['','all'],...options])).join('')}</details>`;
+  body+=messageDestinationFields();
   body+='<p id="messageValidation" class="alert" role="alert" hidden></p>';
   drawer(userId?'directMessage':'newMessage',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
   if(!userId)$('messageLanguage').value=defaultContentLanguage;
+}
+// O6–O8: only destinations the server reports as switched on are offered;
+// with Telegram alone the editor stays exactly as before.
+const messageDestinationLabels={telegram:'destTelegram',pwa:'destPwa',android:'destAndroid'};
+function messageDestinationOptions(){
+  const list=Array.isArray(state.actor?.message_destinations)?state.actor.message_destinations:['telegram'];
+  return ['telegram','pwa','android'].filter(item=>list.includes(item));
+}
+function messageDestinationFields(){
+  const options=messageDestinationOptions();
+  if(options.length<2)return '';
+  return `<fieldset class="form-field message-destinations"><legend>${esc(t('messageDestinations'))}</legend>${options.map(item=>`<label class="management-check"><input type="checkbox" id="messageDest-${item}" data-message-destination="${item}" ${item==='telegram'?'checked':''}>${esc(t(messageDestinationLabels[item]))}</label>`).join('')}</fieldset><div class="form-field"><label for="messageDelivery">${esc(t('messageDelivery'))}</label><select class="input" id="messageDelivery"><option value="once">${esc(t('deliveryOnce'))}</option><option value="all_selected">${esc(t('deliveryAllSelected'))}</option></select></div>`;
+}
+function messageDestinationPayload(){
+  if(!document.querySelector('[data-message-destination]'))return {};
+  return {destinations:[...document.querySelectorAll('[data-message-destination]:checked')].map(input=>input.dataset.messageDestination),
+    delivery:$('messageDelivery').value};
+}
+function messageDestinationRows(value){
+  const destinations=Array.isArray(value.destinations)?value.destinations:['telegram'];
+  if(destinations.length===1&&destinations[0]==='telegram'&&!Object.keys(value.destination_counts||{}).some(key=>key!=='telegram'))return [];
+  const rows=[['messageDestinations',destinations.map(item=>t(messageDestinationLabels[item])).join(', ')],
+    ['messageDelivery',t(value.delivery==='all_selected'?'deliveryAllSelected':'deliveryOnce')]];
+  for(const item of destinations){
+    const count=value.destination_counts?.[item];
+    if(typeof count==='number')rows.push([messageDestinationLabels[item],count]);
+    else if(count&&typeof count==='object')rows.push([messageDestinationLabels[item],Object.entries(messageCountLabels)
+      .filter(([key])=>count[key]).map(([key,label])=>t(label)+' '+count[key]).join(' · ')||'0']);
+  }
+  return rows;
 }
 function updateMessageLanguage(){
   const draft=managementDraft,next=$('messageLanguage')?.value;
@@ -2468,6 +2500,7 @@ function managementFields(value,type){
       if(value.filters.languages?.length)fields.push(['language',value.filters.languages.join(', ').toUpperCase()]);
       for(const [key,[label,options]] of Object.entries(messageFilterConfig))if(value.filters[key])fields.push([label,t(options.find(item=>item[0]===value.filters[key])?.[1]||value.filters[key])]);
     }
+    fields.push(...messageDestinationRows(value));
     if(value.status)fields.push(['status',t(value.stale?'messageStale':messageJobLabels[value.status])]);
     if(value.operation)fields.push(['operation',t(value.operation==='resume'?'messageResume':'messageStop')]);
     if(value.expires_at)fields.push(['messageExpiry',date(value.expires_at)]);
@@ -2951,7 +2984,9 @@ async function prepareManagementCommand(current,at){
       filters.languages=[...document.querySelectorAll('[data-message-language]:checked')].map(input=>input.dataset.messageLanguage);
       for(const key of Object.keys(messageFilterConfig))if($('messageFilter-'+key).value)filters[key]=$('messageFilter-'+key).value;
     }
-    payload={kind,user_id:draft.userId||null,texts:{...draft.texts},filters};
+    const scope=messageDestinationPayload();
+    if(scope.destinations&&!scope.destinations.length){$('messageValidation').textContent=t('messageDestinationsRequired');$('messageValidation').hidden=false;return;}
+    payload={kind,user_id:draft.userId||null,texts:{...draft.texts},filters,...scope};
   }else if(draft.type==='message_control'){
     payload={job_id:draft.jobId,operation:draft.controlOperation};
   }else if(draft.type==='delivery'){
@@ -3100,7 +3135,7 @@ async function prepareManagementCommand(current,at){
       }else if(draft.type==='campaign'&&[400,409].includes(error.status)&&$('campaignCommandValidation')){
         $('campaignCommandValidation').textContent=t(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='admin_pwa_message_too_many_targets'?'messageTooMany':error.message==='admin_pwa_message_no_targets'?'messageNoTargets':error.message==='admin_pwa_campaign_schedule_invalid'?'campaignScheduleHint':'campaignValidation');$('campaignCommandValidation').hidden=false;
       }else if(draft.type==='message'&&[400,409].includes(error.status)&&$('messageValidation')){
-        const key=error.message==='admin_pwa_message_no_targets'?'messageNoTargets':error.message==='admin_pwa_message_too_many_targets'?'messageTooMany':'messageInvalid';
+        const key=error.message==='admin_pwa_message_no_targets'?'messageNoTargets':error.message==='admin_pwa_message_too_many_targets'?'messageTooMany':error.message==='admin_pwa_message_destination_unavailable'?'messageDestinationUnavailable':'messageInvalid';
         $('messageValidation').textContent=t(key);$('messageValidation').hidden=false;
         $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);
       }else if(draft.type==='notice'&&error.status===400&&$('noticeValidation')){

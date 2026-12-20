@@ -3006,7 +3006,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 actor, _ = await PwaAuthService(db, settings_obj).actor(
                     request.cookies.get(PWA_SESSION_COOKIE)
                 )
-                result = await account_inbox(db, actor)
+                result = await account_inbox(db, actor, client="pwa")
             return JSONResponse(result, headers=_NO_STORE)
         except PwaAuthError as exc:
             return _error(exc)

@@ -172,6 +172,9 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
                 getattr(settings_obj, "ADMIN_PWA_MCP_REDIRECT_URI", ""),
                 _REQUIRED_RESOURCE, _ANALYTICS_SCOPE),
         }
+        if actor.auth_method == "webauthn":
+            from app.admin_api.pwa_outbound_destinations import available_destinations
+            payload["message_destinations"] = list(available_destinations(settings_obj))
         shop_origin = shop_bridge_origin(settings_obj) if actor.auth_method == "webauthn" else None
         if shop_origin is not None:
             payload["shop_available"] = True

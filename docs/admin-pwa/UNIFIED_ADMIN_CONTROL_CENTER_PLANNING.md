@@ -1409,6 +1409,12 @@ assets is evidenced, so §4.1.1 and implementation §§4.1.2–4.1.4 are held.
 No live provider, bucket setting, object, credential or permission was
 accessed to reach this source conclusion.
 
+**Owner decision (2026-12-20):** the STOP is resolved by keeping the
+existing Telegram Bot store for receipts, QR, payout proof and message
+photo/video (provider references only). PWA and Android receive such media
+only through an owner/recipient-checked server proxy. No new bucket, key,
+provisioning or recurring cost. The R2 option below is not pursued.
+
 **Option, not approval.** First verify read-only whether an existing R2
 bucket is private and can enforce a dedicated Admin-media capability:
 isolated object prefix, backend-only least-privilege credentials, no public
@@ -1975,6 +1981,56 @@ shared management flow to this candidate. Retain W1, §§4.2 and 4.5,
 §8.2, Creator and both migrations outside this candidate. No preview,
 main merge, provider calls, private storage or user actions are
 authorized by these notes.
+
+#### 16.8.14 §5 — signed message destinations (draft PR #462, 2026-12-20)
+
+Owner decisions 2026-12-20: media stays in the Telegram Bot store (above),
+and a local PostgreSQL measurement replaces the unavailable staging budget
+for this draft; staging measurement remains a release gate.
+
+Implemented the approved structural proposal B (§16.8.1) as migration
+`0175_admin_pwa_outbound_destination_claims`: one empty child table under
+the existing recipient (composite PK/FK with cascade, destination and status
+checks, one pending index). Downgrade refuses while claims exist. Verified on
+disposable PostgreSQL 15: up, `desktop` refused by CHECK, nonempty downgrade
+refused, cascade from recipient, down and re-up; the 0103→0175 QA rehearsal
+passes.
+
+The existing editor now sends `destinations` (telegram, pwa, android) and
+`delivery` (`once` default per O6, or `all_selected`), both inside the signed
+operation and audience digest. `/me` lists only destinations whose adapter is
+switched on; with Telegram alone the editor and contract are unchanged and no
+claim rows exist. Eligibility is server-side: Telegram = reachable Bot chat;
+PWA = current consented push installation with a live session; Android =
+live owned device that allows notifications. A broadcast applies the OR of
+the selected destinations in SQL before the 1,001 cap. `once` keeps the most
+recently seen eligible destination (Mini App presence, PWA/Android device
+`last_seen_at`; ties: Android, PWA, Telegram).
+
+Dispatch keeps the claim-before-IO rule: each pending claim is rechecked
+against its signed target hash under the recipient lock; a changed or
+vanished target is skipped and never replaced by another destination.
+Adapters: Telegram uses the existing Bot emit; PWA writes a PWA-only inbox
+notice (`admin_message_pwa`, status `pwa_only`) and its push outbox events in
+one transaction; Android writes `admin_message_android` with no Telegram
+payload or fallback time, then asks FCM outside the transaction (none
+accepted ⇒ the notice is removed and the claim is skipped; provider error ⇒
+uncertain, never retried). A refusing phone can no longer schedule a Bot
+copy for a notice that has none. The learner inbox filters the other app's
+scoped key on the server, so old PWA/Android clients never list it. Stop and
+close settle claims like recipients; the job detail shows per-destination
+counts. Media remains Telegram-only for these jobs until the proxy reader
+lands.
+
+Tests: `tests/test_admin_pwa_outbound_destinations.py` (9), existing outbound,
+schedule, campaign, discount-notice, Android notice/inbox and PWA auth suites
+(182 + 53), PostgreSQL outbound/schedule (24) and admin migration rehearsal
+(20), Chromium `tests/e2e/admin_pwa_message_destinations_browser.py` at 390.
+Analytics Impact: none new; existing outbound/account-notice and push
+outbox facts are reused, no learner event. Monitoring Impact: existing Admin
+outbound uncertainty logging and Android/PWA notice paths; no new learner
+route. Open: media proxy for PWA/Android (§5.2.2), real device acceptance
+(§6.2), staging budget before release.
 
 #### 16.8.13 §11.1 / S41 — HSK AI ⇄ HSK AI SHOP context (draft PR #462, 2026-12-20)
 

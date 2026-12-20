@@ -301,6 +301,7 @@ class UserRepository:
         for_update: bool = False,
         delivery_user_ids: Optional[list[int]] = None,
         exclude_active_subscribers: bool = False,
+        delivery_reachable=None,
     ) -> list[User]:
         query = select(User)
         if delivery_user_ids is not None:
@@ -353,7 +354,16 @@ class UserRepository:
                 query = query.where(User.last_active_at < since_7d)
             elif activity_filter == "new_7d":
                 query = query.where(User.created_at >= since_7d)
-        if delivery_admin_ids is not None:
+        if delivery_admin_ids is not None and delivery_reachable is not None:
+            # Scoped Admin message: reachable through ANY selected destination
+            # (SQL OR built by the caller), still before the bounded page.
+            query=query.where(User.status!='blocked',delivery_reachable)
+            if delivery_admin_ids:query=query.where(or_(User.telegram_id.is_(None),
+                User.telegram_id.not_in(delivery_admin_ids)))
+            query=query.options(load_only(User.id,User.telegram_id,User.status,User.language,
+                User.full_name,User.username,User.bot_blocked_at,User.bot_unblocked_at))
+            query=query.execution_options(populate_existing=True)
+        elif delivery_admin_ids is not None:
             query=query.where(User.telegram_id>0,User.status!='blocked',or_(
                 User.bot_blocked_at.is_(None),User.bot_unblocked_at>=User.bot_blocked_at))
             if delivery_admin_ids:query=query.where(User.telegram_id.not_in(delivery_admin_ids))

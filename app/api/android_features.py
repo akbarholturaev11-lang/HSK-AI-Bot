@@ -1852,7 +1852,7 @@ def create_android_features_router(
             async with session_factory() as session:
                 user = await _user(session, request)
                 notifications = await CourseNotificationService(session).list_for_user(user)
-                account = await account_inbox(session, user)
+                account = await account_inbox(session, user, client="android")
             # Play is consumption-only, including stored Direct/Telegram offers.
             if _ad_channel(request) == "play":
                 notifications = [row for row in notifications

@@ -12,13 +12,19 @@ from app.services.payment_notify_service import learner_rejection_reason
 from app.services.subscription_currency_service import normalize_visa_price
 
 
-async def account_inbox(db, actor):
+# Admin messages scoped to one app (plan §5.3.2). The other app never lists
+# them; the filter is server-side, so older clients are covered too.
+_SCOPED_ADMIN_KEYS = {"pwa": "admin_message_pwa", "android": "admin_message_android"}
+
+
+async def account_inbox(db, actor, client=None):
+    hidden = [ACCOUNT_RESTRICTION_KEY] + [key for name, key in _SCOPED_ADMIN_KEYS.items() if name != client]
     rows = (await db.execute(
         select(AccountNoticeDelivery)
         .where(owner_clause(
             AccountNoticeDelivery, actor, telegram_column="telegram_id",
         ))
-        .where(AccountNoticeDelivery.key != ACCOUNT_RESTRICTION_KEY)
+        .where(AccountNoticeDelivery.key.not_in(hidden))
         .order_by(
             AccountNoticeDelivery.created_at.desc(),
             AccountNoticeDelivery.id.desc(),

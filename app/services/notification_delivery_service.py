@@ -531,8 +531,9 @@ class NotificationDeliveryService:
                 token.updated_at = now
             if row.status == STATUS_PENDING:
                 row.android_blocked = int(row.android_blocked or 0) + 1
-                if row.android_blocked >= int(row.android_targets or 1):
+                if row.android_blocked >= int(row.android_targets or 1) and row.telegram_payload is not None:
                     # Every phone said no: the next scheduler tick sends Telegram.
+                    # Android-only Admin messages have no Telegram copy at all.
                     row.fallback_due_at = now
         await self.session.commit()
         return True

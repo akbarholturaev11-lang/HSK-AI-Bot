@@ -1,0 +1,167 @@
+"""Scoped Admin message QA (§5): real ASGI, SQLite, virtual WebAuthn.
+
+PWA is switched on, Android is not, so the editor offers exactly Telegram and
+PWA. A PWA-only broadcast reaches the two accounts that have a current PWA
+installation (one without any Telegram link), writes PWA-only inbox notices,
+never calls the Bot and shows per-destination counts in the job detail.
+"""
+import argparse
+import asyncio
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
+from playwright.async_api import async_playwright, expect
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
+
+from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
+from app.admin_api.pwa_outbound import create_admin_pwa_outbound_router
+from app.admin_api.pwa_read import create_admin_pwa_read_router
+from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
+from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
+from app.db.base import Base
+from app.db.models.account_notice_delivery import AccountNoticeDelivery
+from app.db.models.admin_pwa_outbound import AdminPwaOutboundDestinationClaim as Claim
+from app.db.models.desktop import DesktopDevice, DesktopSession
+from app.db.models.learner_pwa_push import LearnerPwaPushSubscription
+from tests.e2e.admin_pwa_browser import ORIGIN, authenticate_fresh_launch, setup_fresh_login
+from tests.e2e.admin_pwa_step_up_gate import finish_step_up, install_step_up_gate, wait_step_up
+from tests.test_admin_pwa_payment_review import PaymentFixtures
+
+NOW = datetime.now(timezone.utc)
+
+
+async def check(output):
+    fixture = PaymentFixtures()
+    fixture.engine = create_async_engine('sqlite+aiosqlite:///:memory:', poolclass=StaticPool)
+    async with fixture.engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    fixture.sessions = async_sessionmaker(fixture.engine, expire_on_commit=False)
+    await fixture.seed_payment()
+    for name in ('PWA_AUTH_ENABLED', 'PWA_PUSH_ENABLED', 'PWA_PUSH_SEND_ENABLED'):
+        setattr(fixture.settings, name, True)
+    async with fixture.sessions() as db:
+        for user_id in (1, 2):
+            device = 'pwa-' + str(uuid4())
+            db.add(DesktopDevice(id=device, user_id=user_id, platform='pwa', installation_key_hash=device,
+                                 app_version='synthetic', last_seen_at=NOW))
+            await db.flush()
+            db.add(DesktopSession(id=str(uuid4()), device_id=device, refresh_token_hash=(device * 2)[:64],
+                                  expires_at=NOW + timedelta(days=1)))
+            db.add(LearnerPwaPushSubscription(id=str(uuid4()), device_id=device, endpoint_hash=(device * 2)[-64:],
+                                              encrypted_payload='synthetic-only', created_at=NOW, updated_at=NOW))
+        await db.commit()
+    common = dict(settings_obj=fixture.settings, session_factory=fixture.sessions)
+    sent = []
+
+    async def emit(message):
+        sent.append(message.user_id)
+    app = FastAPI()
+    for factory in (create_admin_pwa_bootstrap_router, create_admin_pwa_read_router,
+                    create_admin_pwa_passkey_login_router, create_admin_pwa_step_up_router):
+        app.include_router(factory(**common))
+    app.include_router(create_admin_pwa_outbound_router(**common, emit=emit))
+    calls = []
+
+    async def serve(route):
+        request = route.request
+        assert request.url.startswith(ORIGIN + '/'), request.url
+        path = request.url.removeprefix(ORIGIN)
+        if path == '/admin/sw.js':
+            await route.abort()
+            return
+        calls.append(path)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
+            response = await client.request(request.method, path, headers=await request.all_headers(),
+                                            content=request.post_data_buffer)
+        headers = dict(response.headers)
+        headers.pop('content-length', None)
+        cookies = response.headers.get_list('set-cookie')
+        if cookies:
+            headers['set-cookie'] = '\n'.join(cookies)
+        await route.fulfill(status=response.status_code, headers=headers, body=response.content)
+
+    copy = lambda page, key: page.evaluate('(key)=>HSKAI_ADMIN_I18N.uz[key]', key)
+    try:
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch()
+            context = await browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+            await context.route('**/*', serve)
+            page = await context.new_page()
+            errors = []
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            await install_step_up_gate(page)
+            await setup_fresh_login(context, page, fixture)
+            await page.goto(ORIGIN + '/admin/')
+            await authenticate_fresh_launch(page)
+            await page.locator('.mobile-tabs [data-action=more]').click()
+            await page.locator('#drawerContent [data-route=marketing]').click()
+            await page.locator('[data-action=messageList]').click()
+            await page.locator('#drawerFoot [data-action=messageEditor]').click()
+            boxes = page.locator('.message-destinations [data-message-destination]')
+            assert await boxes.evaluate_all('(b)=>b.map(x=>x.dataset.messageDestination)') == ['telegram', 'pwa']
+            await expect(page.locator('#messageDest-telegram')).to_be_checked()
+            for lang in ('uz', 'ru', 'tj'):
+                await page.locator('#messageLanguage').select_option(lang)
+                await page.locator('#messageText').fill('PWA QA ' + lang)
+            # No destination selected: inline refusal, no server request.
+            await page.locator('#messageDest-telegram').uncheck()
+            before = len(calls)
+            await page.locator('[data-action=managementPrepare]').click()
+            await expect(page.locator('#messageValidation')).to_have_text(await copy(page, 'messageDestinationsRequired'))
+            assert not [p for p in calls[before:] if p.endswith('messages/prepare')], calls[before:]
+            await page.locator('#messageDest-pwa').check()
+            assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            await page.screenshot(path=str(output / 'message-destinations-390.png'), full_page=True)
+            async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/messages/prepare')) as prepared:
+                await page.locator('[data-action=managementPrepare]').click()
+            proposal = (await (await prepared.value).json())['proposed']
+            assert (proposal['destinations'], proposal['destination_counts'], proposal['audience_count']) == (
+                ['pwa'], {'pwa': 2}, 2), proposal
+            await wait_step_up(page)
+            async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/messages/save')) as saved:
+                await finish_step_up(page)
+            job_id = (await (await saved.value).json())['job']['job_id']
+            await expect(page.locator('.saved-animation')).to_be_visible(timeout=15000)
+            async with asyncio.timeout(15):
+                while True:
+                    async with fixture.sessions() as db:
+                        done = await db.scalar(select(func.count()).select_from(Claim).where(
+                            Claim.job_id == job_id, Claim.status == 'attempted'))
+                    if done == 2:
+                        break
+                    await asyncio.sleep(.1)
+            assert not sent, sent
+            async with fixture.sessions() as db:
+                keys = (await db.scalars(select(AccountNoticeDelivery.key).order_by(AccountNoticeDelivery.user_id))).all()
+            assert keys == ['admin_message_pwa', 'admin_message_pwa'], keys
+            await expect(page.locator('#overlay')).to_have_count(0, timeout=6500)
+            await page.locator('[data-action=messageList]').click()
+            await page.locator(f'[data-message-job="{job_id}"]').click()
+            detail = page.locator('#drawerContent .review-summary')
+            await expect(detail).to_contain_text(await copy(page, 'destPwa'))
+            await expect(detail).to_contain_text((await copy(page, 'messageAttempted')) + ' 2')
+            await page.screenshot(path=str(output / 'message-destinations-detail-390.png'), full_page=True)
+            assert not errors, errors
+            await context.unroute_all(behavior='wait')
+            await browser.close()
+        print('Scoped messages: server-offered Telegram/PWA choice, empty-choice refusal, signed PWA-only broadcast '
+              'to a Telegram-less account, PWA inbox rows without any Bot call and per-destination detail at 390 passed')
+    finally:
+        await fixture.engine.dispose()
+
+
+async def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', required=True)
+    output = Path(parser.parse_args().output)
+    output.mkdir(parents=True, exist_ok=True)
+    await check(output)
+
+
+if __name__ == '__main__':
+    asyncio.run(main())
