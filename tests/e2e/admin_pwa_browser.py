@@ -701,8 +701,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.user-search-icon svg')).to_have_count(1)
         await page.locator('[data-user-filter-toggle]').click()
         await expect(page.locator('#userFilterPanel .user-filter-choice[data-user-segment]')).to_have_count(11)
-        # §7.1: one Platform group (PWA, Android, Telegram) beside the segments.
-        await expect(page.locator('#userFilterPanel .user-filter-choice[data-user-platform]')).to_have_count(3)
+        # §7.1 Penpot: platforms live in their own chip and sheet, not in this panel.
+        await expect(page.locator('#userFilterPanel [data-user-platform],#userFilterPanel [data-sheet-platform]')).to_have_count(0)
+        await expect(page.locator('.user-platform-row [data-action=userPlatforms]')).to_be_visible()
         await page.locator('[data-user-segment="all"]').last.click()
         await expect(page.locator('#userFilterPanel')).to_be_hidden()
         # Unsaved search text must be applied with the selected filter, rather

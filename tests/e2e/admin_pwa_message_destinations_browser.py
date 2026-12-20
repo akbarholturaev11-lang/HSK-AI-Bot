@@ -167,25 +167,44 @@ async def check(output):
             cards = page.locator('.user-cards [data-user-detail]')
             listed = lambda: cards.evaluate_all('(b)=>b.map(x=>Number(x.dataset.userDetail))')
             await expect(cards).to_have_count(3)
-            await page.locator('[data-user-filter-toggle]').click()
+            # Penpot "Танланган платформалар": chip under the search opens the sheet.
+            chip = page.locator('.user-platform-row [data-action=userPlatforms]')
+            await expect(chip).to_have_text((await copy(page, 'userPlatformsAll')) + '⌄')
+            await chip.click()
+            await expect(page.locator('#userPlatformAll')).to_be_checked()
+            await page.locator('label:has([data-sheet-platform=pwa])').click()
+            await expect(page.locator('#userPlatformAll')).not_to_be_checked()
+            await expect(page.locator('#userPlatformSummary')).to_have_text('PWA')
+            await page.screenshot(path=str(output / 'users-platform-sheet-390.png'))
             async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/users/search')) as searched:
-                await page.locator('[data-user-platform=pwa]').click()
+                await page.locator('[data-action=applyUserPlatforms]').click()
             assert (await searched.value).request.post_data_json['platforms'] == ['pwa']
             await expect(cards).to_have_count(2)
             assert await listed() == [2, 1], await listed()
-            await expect(page.locator('#userFilterPanel')).to_be_visible()
-            await expect(page.locator('[data-user-platform=pwa]')).to_have_attribute('aria-pressed', 'true')
-            await page.locator('[data-user-platform=telegram]').click()
+            await expect(chip).to_have_text('PWA⌄')
+            # "Хабар етказиш мумкин" disables "Номаълум манба" and uses delivery reach.
+            await chip.click()
+            await page.locator('#userPlatformCriterion').select_option('reachable')
+            await expect(page.locator('[data-sheet-platform=unknown]')).to_be_disabled()
+            await page.locator('label:has([data-sheet-platform=telegram_bot])').click()
+            await expect(page.locator('#userPlatformSummary')).to_have_text('PWA + Telegram бот')
+            async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/users/search')) as searched:
+                await page.locator('[data-action=applyUserPlatforms]').click()
+            body = (await searched.value).request.post_data_json
+            assert (body['platforms'], body['platform_criterion']) == (['pwa', 'telegram_bot'], 'reachable'), body
             await expect(cards).to_have_count(3)
-            await page.locator('[data-user-segment=blocked]:not([data-user-filter-reset])').click()
-            await expect(page.locator('.user-filter-icon.is-active')).to_have_count(1)
-            await expect(cards).to_have_count(0)
+            # Segment filter still ANDs with platforms.
             await page.locator('[data-user-filter-toggle]').click()
+            await page.locator('[data-user-segment=blocked]:not([data-user-filter-reset])').click()
+            await expect(cards).to_have_count(0)
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             await page.screenshot(path=str(output / 'users-platform-filter-390.png'))
+            await page.locator('[data-user-filter-toggle]').click()
             await page.locator('[data-user-filter-reset]').click()
+            await chip.click()
+            await page.locator('label:has(#userPlatformAll)').click()
+            await page.locator('[data-action=applyUserPlatforms]').click()
             await expect(cards).to_have_count(3)
-            await expect(page.locator('.user-filter-icon.is-active')).to_have_count(0)
             assert not errors, errors
             # Assertions are complete; a section read still in flight after the
             # last switch must not turn teardown into a failure (seen on Linux CI).

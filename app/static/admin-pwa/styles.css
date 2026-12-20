@@ -1077,3 +1077,16 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .scope-row[open]{padding-bottom:10px}
 .scope-row+.scope-row{border-top:1px solid var(--line)}
 .scope-row .form-hint{margin:6px 0 0}
+/* Penpot "Танланган платформалар" chip and "Платформалар" sheet (Users). */
+.user-platform-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:-6px 0 14px}
+.platform-chip{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700}
+.platform-chip span{color:var(--muted);font-weight:600}
+.platform-chip.is-active{border-color:var(--focus)}
+.user-platform-row .source-note{margin:0;font-size:11px}
+.sheet-check{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.sheet-check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.sheet-check:has(input:disabled){opacity:.5;cursor:not-allowed}
+.sheet-all{background:var(--accent-soft);border-color:var(--focus)}
+.sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.sheet-group{margin:4px 0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+.platform-summary{display:flex;margin:6px 0 0;cursor:default}

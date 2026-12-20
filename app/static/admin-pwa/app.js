@@ -44,7 +44,7 @@ const adminCopy = window.HSKAI_ADMIN_I18N?.uz ?? {};
 const t = key => adminCopy[key] ?? '—';
 const btn = (label, action, variant='', disabled=false) => `<button class="btn ${variant}" data-action="${action}" ${disabled?'disabled':''}>${esc(t(label))}</button>`;
 const state = {actor:null, phase:'loading', route:'home', statsTab:'overview', courseTab:'tracks', financeTab:'payments', period:'weekly', platform:'overall', rows:[], stats:null,
-  query:'', segment:'all', platforms:[], status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
+  query:'', segment:'all', platforms:[], platformCriterion:'presence', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
 let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewChoice=null, receiptLoaded=false, reviewId=null, signing=null, busy=false;
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
@@ -59,8 +59,45 @@ let freshLoginInProgress=false, resumeAuthenticationRequired=false, nativePasske
 let approvalWatchTimer=null, approvalChecking=false;
 let statisticsDownload=null;
 let userFilterOpen=false;
-// §7.1: linked platform evidence, several at once (OR), with the segment (AND).
-const USER_PLATFORMS=[['pwa','userPlatformPwa'],['android','userPlatformAndroid'],['telegram','userPlatformTelegram']];
+// §7.1 Penpot "Танланган платформалар" / "Платформалар": a chip under the
+// search opens one sheet; OR inside, AND with the segment and search.
+const USER_PLATFORM_LEAVES=[['pwa','userPlatformPwa'],['unknown','userPlatformUnknown'],['android','userPlatformAndroid'],
+  ['telegram_bot','userPlatformTelegramBot'],['telegram_miniapp','userPlatformMiniApp']];
+const USER_PLATFORM_CRITERIA=[['presence','userCriterionPresence','userCriterionPresenceNote'],['reachable','userCriterionReachable','userCriterionReachableNote']];
+function userPlatformSummary(list){
+  if(!list.length)return t('userPlatformsAll');
+  const names={pwa:'PWA',android:'Android',telegram_miniapp:'Mini App',telegram_bot:t('destTelegram'),unknown:t('userPlatformUnknown')};
+  return list.map(item=>names[item]||item).join(' + ');
+}
+function userPlatformRow(){
+  const criterion=USER_PLATFORM_CRITERIA.find(([key])=>key===state.platformCriterion)||USER_PLATFORM_CRITERIA[0];
+  return `<div class="user-platform-row"><button type="button" class="platform-chip ${state.platforms.length?'is-active':''}" data-action="userPlatforms">${esc(userPlatformSummary(state.platforms))}<span aria-hidden="true">⌄</span></button><span class="source-note">${esc(t('userCriterionPrefix'))}: ${esc(t(criterion[1]).toLocaleLowerCase(adminUiLanguage))}</span></div>`;
+}
+function userPlatformSheet(){
+  const chosen=new Set(state.platforms),reachable=state.platformCriterion==='reachable';
+  const box=(value,label,extra='')=>`<label class="sheet-check"><input type="checkbox" data-sheet-platform="${value}" ${chosen.has(value)?'checked':''} ${extra}><span>${esc(t(label))}</span></label>`;
+  const body=`<div class="form-field"><label for="userPlatformCriterion">${esc(t('userCriterionTitle'))}</label><select class="input" id="userPlatformCriterion">${USER_PLATFORM_CRITERIA.map(([key,label])=>`<option value="${key}" ${key===state.platformCriterion?'selected':''}>${esc(t(label))}</option>`).join('')}</select><p class="form-hint" id="userCriterionNote">${esc(t((USER_PLATFORM_CRITERIA.find(([key])=>key===state.platformCriterion)||USER_PLATFORM_CRITERIA[0])[2]))}</p></div>`
+    +`<label class="sheet-check sheet-all"><input type="checkbox" id="userPlatformAll" ${chosen.size?'':'checked'}><span>${esc(t('userPlatformsAll'))}</span></label>`
+    +`<div class="sheet-grid">${box('pwa','userPlatformPwa')}${box('unknown','userPlatformUnknown',reachable?'disabled':'')}</div>`
+    +`<div class="sheet-grid"><div><p class="sheet-group">Android</p>${box('android','userPlatformAndroid')}</div><div><p class="sheet-group">Telegram</p>${box('telegram_bot','userPlatformTelegramBot')}${box('telegram_miniapp','userPlatformMiniApp')}</div></div>`
+    +`<p class="form-hint">${esc(t('userPlatformsHint'))}</p><p class="platform-chip platform-summary" id="userPlatformSummary">${esc(userPlatformSummary(state.platforms))}</p>`;
+  drawer('userPlatformsTitle',body,`<button class="btn primary" data-action="applyUserPlatforms">${esc(t('userPlatformsApply'))}</button>`,'user-platform-sheet');
+}
+function sheetPlatforms(){
+  return USER_PLATFORM_LEAVES.map(([key])=>key).filter(key=>document.querySelector(`[data-sheet-platform="${key}"]`)?.checked&&!document.querySelector(`[data-sheet-platform="${key}"]`)?.disabled);
+}
+function syncUserPlatformSheet(changed){
+  const all=$('userPlatformAll');if(!all)return;
+  const reachable=$('userPlatformCriterion')?.value==='reachable';
+  const unknown=document.querySelector('[data-sheet-platform="unknown"]');
+  if(unknown){unknown.disabled=reachable;if(reachable)unknown.checked=false;}
+  if(changed===all&&all.checked)document.querySelectorAll('[data-sheet-platform]').forEach(input=>input.checked=false);
+  const list=sheetPlatforms();
+  all.checked=!list.length;
+  if($('userPlatformSummary'))$('userPlatformSummary').textContent=userPlatformSummary(list);
+  const note=USER_PLATFORM_CRITERIA.find(([key])=>key===$('userPlatformCriterion')?.value);
+  if(note&&$('userCriterionNote'))$('userCriterionNote').textContent=t(note[2]);
+}
 const USER_SEGMENTS=[['all','userFilterAll'],['active_today','userFilterActiveToday'],['paid','userFilterPaid'],['pending','userFilterPending'],['wants_pay','userFilterWantsPay'],['trial','userFilterTrial'],['free','userFilterFree'],['expired','userFilterExpired'],['blocked','userFilterBlocked'],['bot_blocked','userFilterBotBlocked'],['expiring_pro','analyticsExpiringPro']];
 let managementDraft=null,managementReview=null,managementPreparing=false,preparingEditor=null;
 let coursePolicyRevision=null,hsk30Baseline=null,lavaBaseline=null;
@@ -216,7 +253,7 @@ async function switchContext(next){
   workspaceContext=next;
   const remembered=contextRoutes[next];
   state.route=visibleRoutes().some(([key])=>key===remembered)?remembered:defaultRoute();
-  state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];userFilterOpen=false;
+  state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];state.platformCriterion='presence';userFilterOpen=false;
   await load();
 }
 function filterSectionSearch(){
@@ -242,7 +279,7 @@ async function navigateSection(route){
   if(fromSearch&&state.route===route){closeDrawer();return;}
   if(state.route!==route)sectionBackStack.push(state.route);
   cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
-  closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];userFilterOpen=false;
+  closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];state.platformCriterion='presence';userFilterOpen=false;
   await load();
   if(fromSearch&&state.actor&&state.route===route&&!$('overlay')){
     const title=document.querySelector('.topbar .page-title');
@@ -767,7 +804,7 @@ function usersView(){
     const {details,info,access}=userSummary(row);
     return `<button type="button" class="user-card directory-user-card" data-user-detail="${row.user_id}"><span class="user-card-top">${details}${access}</span><span class="user-card-details">${info}</span>${row.has_pending_payment?`<span class="directory-pending">${esc(t('pending'))}</span>`:''}</button>`;
   }).join('');
-  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'||state.platforms.length?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'||state.platforms.length?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong><button type="button" data-user-segment="all" data-user-filter-reset>${esc(t('userFilterAll'))}</button></div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div><p class="user-filter-group">${esc(t('userFilterPlatform'))}</p><div class="user-filter-choices user-platform-choices">${USER_PLATFORMS.map(([platform,key])=>{const on=state.platforms.includes(platform);return `<button type="button" class="user-filter-choice ${on?'active':''}" aria-pressed="${on}" data-user-platform="${platform}">${esc(t(key))}${on?icon('check'):''}</button>`;}).join('')}</div></div></div></form>`;
+  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong><button type="button" data-user-segment="all" data-user-filter-reset>${esc(t('userFilterAll'))}</button></div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div></div></div></form>${userPlatformRow()}`;
   const headers=['directoryUserTariff','directoryAge','language','level','directoryPlanMethod','lastActive','status'];
   const table='<div class="table-wrap user-table-wrap"><table class="data-table user-table directory-table"><thead><tr>'+headers.map(key=>'<th>'+esc(t(key))+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
   return search+(state.rows.length?table+`<div class="user-cards">${cards}</div>`:statePanel('empty'))+pager();
@@ -1343,7 +1380,7 @@ async function load() {
    if(['system','marketing'].includes(state.route)||(state.route==='payments'&&state.financeTab!=='payments')){state.phase='ready';render();return;}
   try {
     const data=await api(['home','stats'].includes(state.route)?'analytics':state.route==='users'?'users/search':'payments/list',
-      ['home','stats'].includes(state.route)?{section:state.route==='home'?'home':state.statsTab,period:state.period,platform:state.platform}:state.route==='users'?{query:state.query,segment:state.segment,...(state.platforms.length?{platforms:state.platforms}:{}),before_id:state.cursor,limit:30}:{status:state.status,before_id:state.cursor,limit:30});
+      ['home','stats'].includes(state.route)?{section:state.route==='home'?'home':state.statsTab,period:state.period,platform:state.platform}:state.route==='users'?{query:state.query,segment:state.segment,...(state.platforms.length?{platforms:state.platforms}:{}),...(state.platforms.length&&state.platformCriterion!=='presence'?{platform_criterion:state.platformCriterion}:{}),before_id:state.cursor,limit:30}:{status:state.status,before_id:state.cursor,limit:30});
     if(current!==view||authEpoch!==epoch) return;
     if(['home','stats'].includes(state.route)) state.stats=data; else {state.rows=data.items;state.next=data.next_before_id;}
     state.phase='ready';render();
@@ -4724,6 +4761,12 @@ async function action(name) {
   if(name==='feedback'){await inbox();return;}
   if(name==='approve'||name==='reject'){await prepareDecision(name);return;}
   if(name==='shopRefresh'){await loadShopData(true);return;}
+  if(name==='userPlatforms'){userPlatformSheet();return;}
+  if(name==='applyUserPlatforms'){
+    if($('userQuery'))state.query=$('userQuery').value;
+    state.platformCriterion=$('userPlatformCriterion')?.value==='reachable'?'reachable':'presence';
+    state.platforms=sheetPlatforms();closeDrawer();state.cursor=null;state.previous=[];await load();return;
+  }
   if(name==='more'){
     const moreList=inShopContext()?[]:['course','marketing','system'];
     const sections=moreList.map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings'}[route])).join('');
@@ -4856,15 +4899,6 @@ document.addEventListener('click',event=>{
       if($('userQuery'))state.query=$('userQuery').value;
       if(button.hasAttribute('data-user-filter-reset'))state.platforms=[];
       userFilterOpen=false;state.segment=button.dataset.userSegment;state.cursor=null;state.previous=[];await load();
-    }
-    else if(button.dataset.userPlatform){
-      // Toggling keeps the panel open so several platforms can be combined.
-      if($('userQuery'))state.query=$('userQuery').value;
-      const platform=button.dataset.userPlatform;
-      if(!USER_PLATFORMS.some(([key])=>key===platform))return;
-      state.platforms=state.platforms.includes(platform)?state.platforms.filter(item=>item!==platform)
-        :USER_PLATFORMS.map(([key])=>key).filter(key=>key===platform||state.platforms.includes(key));
-      userFilterOpen=true;state.cursor=null;state.previous=[];await load();
     }
     else if(button.dataset.homeCohort){
       sectionBackStack.push(state.route);const target=button.dataset.homeCohort;
@@ -5005,6 +5039,7 @@ document.addEventListener('change',event=>{
   if(['messageKind','payoutOperation','partnerOperation','channelOperation','adOperation'].includes(event.target.id))updateManagementAction();
   if(event.target.classList?.contains('chip-select-input'))syncChipText(event.target);
   if(event.target.id==='discountKind')syncDiscountKind();
+  if(event.target.id==='userPlatformAll'||event.target.dataset?.sheetPlatform||event.target.id==='userPlatformCriterion')syncUserPlatformSheet(event.target);
   if(event.target.dataset?.discountScope){syncDiscountScopes();if($('campaignCommandValidation'))$('campaignCommandValidation').hidden=true;}
   if(event.target.id==='messageKind'&&$('messageAudienceSection'))$('messageAudienceSection').hidden=event.target.value==='test';
   if(managementDraft?.type==='message'&&(event.target.id==='messageKind'||event.target.id?.startsWith('messageFilter-')||event.target.dataset?.messageDestination)){
