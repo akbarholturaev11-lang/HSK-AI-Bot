@@ -2218,6 +2218,58 @@ event). Monitoring Impact: not applicable (no learner route or shared source).
 Open: §§11.2–11.6 (recommendation policy, Pro offer, achievement coupons,
 aggregates, pilot) still need their own owner start and Shop contracts.
 
+#### 16.8.17 §11.2 and §11.5 — Shop learner policy and demand aggregates (draft PR #462, 2026-12-21)
+
+Owner start: 2026-12-21 ("Ruxsat bulargayam … boshla") for slice J
+§§11.2–11.6. Contracts read from Shop `origin/main` (`e1167b8`):
+parent-integration and marketing-recommendations specs, `PLAN.md`
+S10.02a/S10.03a/S10.04a/S12.04a–f/S14, and the owner API.
+
+§11.2 — parent-owned learner recommendation policy. One `bot_settings`
+key (`shop_recommendation_policy`) edited through the existing signed
+`marketing.update` command (prepare → Passkey step-up → CAS execute →
+content-free audit). Defaults: master OFF, TJ only (fixed until the owner
+extends it), LakLak ON, China preorder OFF, new account 48 h, account
+interval 3 days, same product 7 days, catalog snapshot at most 24 h old;
+all four limits adjustable within bounds. The Marketing row and the
+command exist only while the Shop bridge is authorized (absent from reads,
+404 on prepare/execute otherwise). `app/services/shop_recommendation_policy.py`
+holds the single SHOW/NO_SHOW decision for every learner surface: OFF,
+non-TJ/unknown country, no concrete learning evidence, missing, stale or
+future snapshot, new account, account interval, product repeat, disabled
+source, unavailable offer or non-HTTPS destination all mean NO_SHOW. It
+calls nothing and grants nothing. No learner surface reads it yet: the
+Shop does not publish a versioned verified catalog snapshot for the
+parent, so every learner decision would be NO_SHOW (S12.04d payload/TTL
+still open on the Shop side).
+
+§11.5 — aggregate projection only. Demand & Recommendations reads the
+Shop's own `GET /api/v1/owner/recommendations/demand` for the last 30 days
+with the existing bridge bearer and shows the funnel (visits, product
+views, QR scans, external clicks, requests, quotes, checkout started,
+funds received, verified sales, fulfilled, refunded) plus unmet demand.
+A missing value is unknown, never zero; clicks stay separate from sales.
+Nothing is stored in the parent. The section also links to the parent
+policy (Shop S11.05a). The Shop has no finance aggregate read yet, so
+the slice H consolidated Shop finance line stays unavailable.
+
+Blocked on Shop contracts, not built (no speculative parent table):
+§11.3 Premium QR → Pro offer needs the Shop-issued claim token format and
+its verification key (S10.02a issuer side does not exist on Shop `main`);
+§11.4 Achievement → LakLak coupon needs the Shop endpoint that accepts the
+parent milestone proof and the LakLak code pool (S10.04a); §11.6 pilot
+acceptance needs a learner surface fed by a real snapshot and the owner's
+activation decision.
+
+Evidence: `tests/test_admin_pwa_shop_recommendation_policy.py` (pure
+decisions, hidden-until-bridge, signed CAS save, replay, bridge withdrawn
+before execute, strict input) and Chromium
+`tests/e2e/admin_pwa_shop_browser.py` (30-day period, unknown vs zero,
+Demand → policy link, out-of-range input never signs, signed save stored).
+No new route family, table, migration, job or dependency. Analytics
+Impact: none (owner-only Admin read/settings; no learner event). Monitoring
+Impact: not applicable (no learner route).
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

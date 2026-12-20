@@ -66,6 +66,9 @@ from app.services.course_ad_media import (
 from app.services.course_sales_experiment_service import (
     SALES_EXPERIMENT_SETTINGS_KEY, CourseSalesExperimentService, CourseSalesExperimentSettings,
 )
+from app.services.shop_recommendation_policy import (
+    SHOP_RECOMMENDATION_POLICY_KEY, ShopRecommendationPolicy,
+)
 from app.services.desktop_app_promo_settings_service import (
     DESKTOP_APP_PROMO_MEDIA_ROOT, DESKTOP_APP_PROMO_SETTINGS_KEY,
     DesktopAppPromoSettings,
@@ -76,7 +79,22 @@ from app.services.desktop_app_promo_settings_service import (
 
 logger = logging.getLogger(__name__)
 _SETTINGS = {"sales_experiment": SALES_EXPERIMENT_SETTINGS_KEY,
-             "desktop_promo": DESKTOP_APP_PROMO_SETTINGS_KEY}
+             "desktop_promo": DESKTOP_APP_PROMO_SETTINGS_KEY,
+             "shop_recommendations": SHOP_RECOMMENDATION_POLICY_KEY}
+# The learner Shop recommendation policy is parent-owned, but it stays hidden
+# (absent from reads, refused on writes) until the Shop bridge is authorized.
+_SHOP_GATED = frozenset({"shop_recommendations"})
+
+
+def _setting_kinds(settings_obj):
+    from app.admin_api.pwa_shop_bridge import shop_bridge_configured
+    shop = shop_bridge_configured(settings_obj)
+    return {kind: key for kind, key in _SETTINGS.items() if shop or kind not in _SHOP_GATED}
+
+
+def _require_setting_kind(change, settings_obj):
+    if change.kind in _SHOP_GATED and change.kind not in _setting_kinds(settings_obj):
+        raise CommandError("not_found", 404)
 _AD_PAGE_SIZE = 30
 _PWA_PROMO_IMAGE_MAX_BYTES = 2 * 1024 * 1024
 _PWA_PROMO_IMAGE_MAX_PIXELS = 8_000_000
@@ -423,7 +441,18 @@ class CampaignDraftChange(StrictModel):
         return sorted(value)
 
 
-MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange,
+class ShopRecommendationChange(StrictModel):
+    kind: Literal["shop_recommendations"]
+    enabled: bool
+    laklak_enabled: bool
+    china_preorder_enabled: bool
+    new_account_hours: Annotated[int, Field(ge=0, le=720)]
+    account_interval_days: Annotated[int, Field(ge=1, le=30)]
+    product_repeat_days: Annotated[int, Field(ge=1, le=90)]
+    snapshot_max_age_hours: Annotated[int, Field(ge=1, le=168)]
+
+
+MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange | ShopRecommendationChange,
                             Field(discriminator="kind")]
 
 
@@ -468,6 +497,8 @@ def _setting_payload(kind, row):
         source = CourseSalesExperimentSettings.from_raw(raw).public_payload()
         result = {key: source[key] for key in (
             "mode", "treatment_percent", "effective_treatment_percent", "started_at", "saved_at")}
+    elif kind == "shop_recommendations":
+        result = ShopRecommendationPolicy.from_raw(raw).public_payload()
     else:
         settings = DesktopAppPromoSettings.from_raw(raw)
         result = {key: value for key, value in settings.storage_payload().items()
@@ -573,9 +604,11 @@ async def read_marketing(db, *, session_cookie, request, settings_obj):
         raise CommandError("not_found", 404)
     async with db.begin():
         await _authenticate(db, session_cookie, settings_obj)
-        rows = (await db.scalars(select(BotSetting).where(BotSetting.key.in_(_SETTINGS.values())).limit(2))).all()
+        kinds = _setting_kinds(settings_obj)
+        rows = (await db.scalars(select(BotSetting).where(BotSetting.key.in_(kinds.values()))
+                                 .limit(len(kinds)))).all()
         stored = {row.key: row for row in rows}
-        settings = {kind: _setting_payload(kind, stored.get(key)) for kind, key in _SETTINGS.items()}
+        settings = {kind: _setting_payload(kind, stored.get(key)) for kind, key in kinds.items()}
         query = _ad_query()
         if request.before_id is not None:
             query = query.where(CourseAdCreative.id < request.before_id)
@@ -588,6 +621,7 @@ async def read_marketing(db, *, session_cookie, request, settings_obj):
 async def prepare_marketing(db, *, session_cookie, request, settings_obj):
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
+    _require_setting_kind(request.change, settings_obj)
     async with db.begin():
         await _authenticate(db, session_cookie, settings_obj)
         _, current = await _target(db, request.change)
@@ -722,6 +756,7 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
     command = MarketingCommand.model_validate(request.model_dump(exclude={"step_up_id"}))
+    _require_setting_kind(command.change, settings_obj)
     operation = command.operation()
     cleanup = None
     cleanup_promo = None
@@ -846,6 +881,14 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
             elif change.kind == "sales_experiment":
                 await CourseSalesExperimentService(db).save_settings(
                     change.model_dump(exclude={"kind"}), updated_by_telegram_id=actor.telegram_id)
+                _, result = await _target(db, change)
+            elif change.kind == "shop_recommendations":
+                policy = ShopRecommendationPolicy.from_payload(
+                    change.model_dump(exclude={"kind"}), saved_at=now.isoformat())
+                await BotSettingRepository(db).set(
+                    SHOP_RECOMMENDATION_POLICY_KEY,
+                    json.dumps(policy.storage_payload(), sort_keys=True, separators=(",", ":")))
+                await db.flush()
                 _, result = await _target(db, change)
             elif change.kind == "desktop_promo":
                 previous = await get_desktop_app_promo_settings(db)

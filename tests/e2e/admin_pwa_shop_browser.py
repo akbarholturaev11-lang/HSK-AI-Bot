@@ -11,6 +11,7 @@ import base64
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import unquote
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
@@ -20,13 +21,18 @@ from playwright.async_api import async_playwright, expect
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
+from app.admin_api.pwa_marketing import create_admin_pwa_marketing_router
 from app.admin_api.pwa_shop_bridge import create_admin_pwa_shop_bridge_router
 from app.db.base import Base
+from app.db.models.bot_setting import BotSetting
+from app.services.shop_recommendation_policy import SHOP_RECOMMENDATION_POLICY_KEY, ShopRecommendationPolicy
+from sqlalchemy import select
 from tests.e2e.admin_pwa_browser import (
     Fixture, ORIGIN, authenticate_fresh_launch, setup_fresh_login, wait_js,
     create_admin_pwa_bootstrap_router, create_admin_pwa_read_router,
     create_admin_pwa_passkey_login_router, create_admin_pwa_step_up_router,
 )
+from tests.e2e.admin_pwa_step_up_gate import install_step_up_gate, wait_step_up, finish_step_up
 
 SHOP='https://shop.example.test'
 NOW=datetime.now(timezone.utc).replace(microsecond=0)
@@ -57,6 +63,14 @@ def shop_overview():
     }
 
 
+# Shop DemandDashboardEvidence shape; ``fulfilled`` is absent on purpose.
+DEMAND={'periodStart':'x','periodEnd':'y','sourceRef':None,
+    'funnel':{'visits':40,'productViews':25,'qrScans':3,'externalClicks':9,'requestsCreated':2,
+              'quotesIssued':1,'checkoutStarted':2,'fundsReceived':1,'verifiedSales':1,'refunded':0},
+    'unmetDemand':{'status':'unknown','stockoutRequestsCount':None,'note':'n'},
+    'abandonmentReasons':{'reportedVoluntary':{},'verifiedOperational':{}},
+    'customerInsights':{'observedBehaviorCount':0,'voluntaryMotivationCount':0,'hypothesisCount':0,'smallSampleCount':0},
+    'products':[],'secondaryPersonalizationControl':'not_applicable'}
 PRODUCTS={'products':[
     {'id':'prd_'+'a'*22,'slug':'hsk-1-book','title_tj':'Китоби HSK 1','title_ru':'Книга HSK 1',
      'scope':'educational','status':'PUBLISHED','categories':[],'revision':1,'updated_at':NOW.isoformat(),
@@ -81,7 +95,8 @@ async def check(output):
     fixture.settings.ADMIN_PWA_SHOP_BRIDGE_PRIVATE_KEY=base64.urlsafe_b64encode(raw).rstrip(b'=').decode()
     app=FastAPI()
     for factory in (create_admin_pwa_bootstrap_router,create_admin_pwa_read_router,
-                    create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router):
+                    create_admin_pwa_passkey_login_router,create_admin_pwa_step_up_router,
+                    create_admin_pwa_marketing_router):
         app.include_router(factory(settings_obj=fixture.settings,session_factory=fixture.sessions))
     app.include_router(create_admin_pwa_shop_bridge_router(settings_obj=fixture.settings,session_factory=fixture.sessions))
     shop_calls=[];failures=[];broken={'batches':False}
@@ -90,6 +105,8 @@ async def check(output):
 
     async def shop(route):
         request=route.request;path=request.url.removeprefix(SHOP)
+        query=''
+        if '?' in path:path,query=path.split('?',1)
         if request.method=='OPTIONS':
             await route.fulfill(status=204,headers=cors);return
         shop_calls.append(path)
@@ -103,6 +120,12 @@ async def check(output):
             if path=='/api/v1/owner/me':payload={'display_name':'QA Оператор','session_expires_at':(NOW+timedelta(minutes=15)).isoformat()}
             elif path=='/api/v1/owner/overview':payload=shop_overview()
             elif path=='/api/v1/owner/products':payload=PRODUCTS
+            elif path=='/api/v1/owner/recommendations/demand':
+                params=dict(item.split('=',1) for item in query.split('&'))
+                start=datetime.fromisoformat(unquote(params['periodStart']).replace('Z','+00:00'))
+                end=datetime.fromisoformat(unquote(params['periodEnd']).replace('Z','+00:00'))
+                assert sorted(params)==['periodEnd','periodStart'] and abs((end-start)-timedelta(days=30))<timedelta(seconds=5), params
+                payload=DEMAND
             elif path=='/api/v1/owner/logistics/batches':
                 if broken['batches']:
                     await route.fulfill(status=503,headers={**cors,'Content-Type':'application/json'},body='{"error":"unavailable"}');return
@@ -131,6 +154,7 @@ async def check(output):
             context=await browser.new_context(viewport={'width':1280,'height':900},service_workers='block')
             await context.route('**/*',serve)
             page=await context.new_page();errors=[]
+            await install_step_up_gate(page)
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.on('console',lambda message:errors.append(message.text) if message.type=='error' else None)
             await setup_fresh_login(context,page,fixture)
@@ -177,9 +201,50 @@ async def check(output):
             broken['batches']=False
             failures.clear();errors.clear()
 
+            await page.locator('.sidebar .nav [data-route=shopDemand]').click()
+            await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page,'shopDemand'))
+            # §11.5: the Shop's own 30-day funnel; a missing value is unknown, never zero.
+            funnel=page.locator('.shop-funnel .metric-value')
+            await expect(funnel).to_have_count(12)
+            await expect(funnel).to_have_text(['40','25','3','9','2','1','2','1','1',unknown,'0',unknown])
+            await expect(page.locator('.shop-page')).to_contain_text(await copy(page,'shopDemandPeriod'))
+            await page.screenshot(path=str(output/'shop-demand-1280.png'),full_page=True)
+
+            # S11.05a: Demand links to the parent-owned learner policy (default OFF).
+            await page.locator('[data-action=openShopPolicy]').click()
+            await expect(page.locator('.sidebar .nav button')).to_have_count(7)
+            await expect(page.locator('.sidebar .nav [data-route=marketing]')).to_have_class('active')
+            await expect(page.locator('#drawerTitle')).to_have_text(await copy(page,'shopRecommendations'))
+            await expect(page.locator('#shopPolicyEnabled')).to_have_value('false')
+            await expect(page.locator('#shopPolicyLaklak')).to_be_checked()
+            await expect(page.locator('#shopPolicyChina')).not_to_be_checked()
+            for key,value in (('new_account_hours','48'),('account_interval_days','3'),('product_repeat_days','7'),('snapshot_max_age_hours','24')):
+                await expect(page.locator('#shopPolicy-'+key)).to_have_value(value)
+            await expect(page.locator('#drawerContent')).to_contain_text(await copy(page,'shopRegionTJ'))
+            await page.screenshot(path=str(output/'shop-policy-1280.png'))
+            # Out-of-range input never prepares a signed command.
+            await page.locator('#shopPolicy-account_interval_days').fill('0')
+            await page.locator('[data-action=managementPrepare]').click()
+            await expect(page.locator('#shopPolicy-account_interval_days')).to_have_value('0')
+            assert await page.evaluate('!window.stepUpWaiting')
+            await page.locator('#shopPolicy-account_interval_days').fill('5')
+            await page.locator('#shopPolicyEnabled').select_option('true')
+            await page.locator('[data-action=managementPrepare]').click()
+            await wait_step_up(page)
+            await finish_step_up(page)
+            await expect(page.locator('#drawerTitle')).to_have_text(await copy(page,'changesSaved'),timeout=15000)
+            async with fixture.sessions() as db:
+                stored=ShopRecommendationPolicy.from_raw(await db.scalar(select(BotSetting.value).where(
+                    BotSetting.key==SHOP_RECOMMENDATION_POLICY_KEY)))
+            assert stored.enabled and stored.account_interval_days==5 and not stored.china_preorder_enabled, stored
+            await expect(page.locator('#overlay')).to_have_count(0,timeout=6500)
+            await expect(page.locator('[data-marketing-kind=shop_recommendations]')).to_have_count(1)
+            failures.clear();errors.clear()
+
+            await switch.locator('[data-workspace-context=shop]').click()
             await page.locator('.sidebar .nav [data-route=shopFinance]').click()
             await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page,'shopFinance'))
-            await expect(page.locator('.shop-product-row,.shop-batch-row')).to_have_count(0)
+            await expect(page.locator('.shop-product-row,.shop-batch-row,.shop-funnel')).to_have_count(0)
 
             # Section search stays inside the active context.
             await page.keyboard.press('Control+k')
@@ -191,7 +256,8 @@ async def check(output):
             before=shop_calls.count('/api/v1/owner/overview')
             await switch.locator('[data-workspace-context=hsk]').click()
             await expect(page.locator('.sidebar .nav button')).to_have_count(7)
-            await expect(page.locator('.sidebar .nav [data-route=home]')).to_have_class('active')
+            # HSK AI remembers its own last section (Marketing, opened from Demand).
+            await expect(page.locator('.sidebar .nav [data-route=marketing]')).to_have_class('active')
             await expect(page.locator('.shop-page')).to_have_count(0)
             await page.locator('.sidebar .context-switch [data-workspace-context=shop]').click()
             await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page,'shopFinance'))
@@ -222,6 +288,7 @@ async def check(output):
             await context.unroute_all(behavior='ignoreErrors')
             await browser.close()
         print('Shop context: owner bridge exchange, four sections, unknown counts, isolated section failure, '
+              '30-day demand funnel, signed parent recommendation policy, '
               'context memory with fresh reads, scoped search and mobile More switch at 1280/390 passed')
     finally: await fixture.engine.dispose()
 

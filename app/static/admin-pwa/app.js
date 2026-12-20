@@ -253,8 +253,8 @@ let shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pa
 // S41/D27: two business contexts in one panel. HSK AI keeps its seven routes;
 // HSK AI SHOP shows exactly its four sections. Each context remembers its own
 // last section; switching never carries a drawer, back step or Shop read over.
-let shopSections={products:null,batches:null},shopSectionToken=0;
-function resetShopSections(){shopSections={products:null,batches:null};shopSectionToken++;}
+let shopSections={products:null,batches:null,demand:null},shopSectionToken=0;
+function resetShopSections(){shopSections={products:null,batches:null,demand:null};shopSectionToken++;}
 let workspaceContext='hsk',contextRoutes={hsk:'home',shop:'shopProducts'};
 const routes=[['home','home'],['stats','chart'],['users','users'],['payments','wallet'],['course','book'],['marketing','mega'],['system','settings']];
 const shopRoutes=[['shopProducts','bag'],['shopBatches','box'],['shopFinance','wallet'],['shopDemand','chart']];
@@ -1239,7 +1239,7 @@ async function loadFinancePortfolio(before=null){
 function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
-  if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
+  if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+(shopBridgeAvailable()?managementRow(t('shopRecommendations'),'data-marketing-kind="shop_recommendations"','bag'):'')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
   const security=state.actor?.passkey_management_available
     ?group('ownerSecurity',managementRow(t('ownerPasskeys'),'data-action="ownerSecurity"','shield')):'';
   return `<div class="management-page">${security}${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
@@ -1320,7 +1320,7 @@ async function loadShopData(force=false){
   const current=++view,authEpoch=epoch,route=state.route,token=++shopSectionToken;
   state.phase='loading';state.error=null;shopBridgeState.error=false;
   render();
-  const list=route==='shopProducts'?['products','/products']:route==='shopBatches'?['batches','/logistics/batches']:null;
+  const list=route==='shopProducts'?['products','/products']:route==='shopBatches'?['batches','/logistics/batches']:route==='shopDemand'?['demand',shopDemandPath()]:null;
   if(list)shopSections[list[0]]={loading:true,error:false,data:null};
   const stale=()=>current!==view||authEpoch!==epoch||!state.actor||token!==shopSectionToken||state.route!==route;
   // The section list loads beside the overview; its failure stays inside its
@@ -1345,6 +1345,24 @@ async function loadShopData(force=false){
   if(sectionRead)await sectionRead;
 }
 const shopValue=value=>Number.isInteger(value)?String(value):t('shopUnknown');
+// §11.5: aggregate projection only. The Shop owns the events; the parent reads
+// the last 30 days and stores nothing. A click is never shown as a sale.
+const shopDemandDays=30;
+const shopFunnelKeys=['visits','productViews','qrScans','externalClicks','requestsCreated','quotesIssued','checkoutStarted','fundsReceived','verifiedSales','fulfilled','refunded'];
+function shopDemandPath(){
+  const end=new Date(),start=new Date(end.getTime()-shopDemandDays*86400000);
+  return '/recommendations/demand?periodStart='+encodeURIComponent(start.toISOString())+'&periodEnd='+encodeURIComponent(end.toISOString());
+}
+function shopDemandPanel(){
+  const entry=shopSections.demand;
+  if(!entry||entry.loading)return `<p class="source-note" role="status">${esc(t('loading'))}</p>`;
+  if(entry.error)return `<p class="alert" role="alert">${esc(t('shopSectionError'))}</p>`;
+  const funnel=entry.data&&typeof entry.data.funnel==='object'&&entry.data.funnel?entry.data.funnel:{};
+  const rows=shopFunnelKeys.map(key=>courseMetric(t('shopFunnel_'+key),shopValue(funnel[key]),'')).join('');
+  const unmet=entry.data?.unmetDemand;
+  const unmetText=unmet?.status==='observed'&&Number.isInteger(unmet.stockoutRequestsCount)?String(unmet.stockoutRequestsCount):t('shopUnknown');
+  return `<p class="source-note">${esc(t('shopDemandPeriod'))}</p><div class="grid metrics shop-metrics shop-funnel">${rows}${courseMetric(t('shopUnmetDemand'),unmetText,'')}</div>`;
+}
 function shopCountRows(section){
   const counts=section&&section.counts&&typeof section.counts==='object'?section.counts:{};
   // Only reviewed count names are shown; an unlisted key is skipped rather
@@ -1397,7 +1415,9 @@ function shopView(){
   const counts=section?shopCountRows(section):'';
   const availability=!section?`<p class="source-note">${esc(t('shopUnknown'))}</p>`:section.available?'':`<p class="source-note">${esc(t('shopSectionPending'))}</p>`;
   const list=state.route==='shopProducts'?'products':state.route==='shopBatches'?'batches':null;
-  return `<div class="management-page shop-page">${head}${shopPauseStrip()}${availability}${counts?`<div class="grid metrics shop-metrics">${counts}</div>`:''}<section class="management-section"><h2>${esc(t('shopQueue'))}</h2>${shopQueueRows(sectionId)}</section>${list?`<section class="management-section"><h2>${esc(t(list==='products'?'shopProductList':'shopBatchList'))}</h2>${shopListPanel(list)}</section>`:''}</div>`;
+  // S11.05a: Demand & Recommendations links to the parent-owned learner policy.
+  const demand=state.route==='shopDemand'?`<section class="management-section"><h2>${esc(t('shopDemandFunnel'))}</h2>${shopDemandPanel()}</section><section class="management-section"><h2>${esc(t('shopRecommendations'))}</h2>${managementRow(t('shopRecommendationPolicy'),'data-action="openShopPolicy"','sliders')}</section>`:'';
+  return `<div class="management-page shop-page">${head}${shopPauseStrip()}${availability}${counts?`<div class="grid metrics shop-metrics">${counts}</div>`:''}<section class="management-section"><h2>${esc(t('shopQueue'))}</h2>${shopQueueRows(sectionId)}</section>${list?`<section class="management-section"><h2>${esc(t(list==='products'?'shopProductList':'shopBatchList'))}</h2>${shopListPanel(list)}</section>`:''}${demand}</div>`;
 }
 function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');if(isShopRoute(state.route))return shopView();return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
 async function load() {
@@ -1885,7 +1905,9 @@ function userManagementEditor(userId,operation){
   const confirmation=operation==='delete'?`<p class="alert">${esc(t('deleteAccountHint'))}</p><div class="form-field"><label for="manageConfirm">${esc(t('confirmAccountId'))}</label><input class="input" id="manageConfirm" inputmode="numeric" pattern="${userId}" maxlength="10" required autocomplete="off"></div>`:'';
   drawer(userOperationLabels[operation],`<form id="managementForm">${profileFields([['account',userId],['operation',t(userOperationLabels[operation])]])}${confirmation}</form>`,btn('saveChanges','managementPrepare','primary'));
 }
-const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktopPromo',course_ad:'courseAds'};
+const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktopPromo',course_ad:'courseAds',shop_recommendations:'shopRecommendations'};
+const shopPolicyLimits={new_account_hours:[0,720],account_interval_days:[1,30],product_repeat_days:[1,90],snapshot_max_age_hours:[1,168]};
+const shopPolicyLabels={new_account_hours:'shopNewAccountHours',account_interval_days:'shopAccountIntervalDays',product_repeat_days:'shopProductRepeatDays',snapshot_max_age_hours:'shopSnapshotMaxAgeHours'};
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
@@ -2404,6 +2426,8 @@ function marketingFields(value){
     return profileFields(fields);
   }
   if(value.kind==='sales_experiment')return profileFields([['salesMode',t(salesModes[value.mode])],['salesPercent',value.treatment_percent+'%']]);
+  if(value.kind==='shop_recommendations')return profileFields([['status',yes(value.enabled)],['shopRegion',t('shopRegionTJ')],['shopSourceLaklak',yes(value.laklak_enabled)],['shopSourceChina',yes(value.china_preorder_enabled)],
+    ...Object.entries(shopPolicyLabels).map(([key,label])=>[label,value[key]])]);
   if(value.kind==='desktop_promo')return profileFields([['status',yes(value.enabled)],['dailyLimit',value.daily_limit],['requireProgress',yes(value.require_learning_progress)],
     ['promoPlacements',Object.entries(value.placements||{}).filter(([,enabled])=>enabled).map(([key])=>t(promoLabels[key])).join(', ')||'—'],
     ['platform',Object.entries(value.platforms||{}).filter(([,enabled])=>enabled).map(([key])=>promoLabels[key]).join(', ')||'—'],
@@ -2730,7 +2754,11 @@ async function marketingEditor(kind,before=null){
       return;
     }
     const value=data[kind];let body;
-    if(kind==='sales_experiment')body=`<div class="form-field"><label for="salesMode">${esc(t('salesMode'))}</label><select id="salesMode" class="input">${Object.entries(salesModes).map(([mode,label])=>`<option value="${mode}" ${value.mode===mode?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div><div class="form-field"><label for="salesPercent">${esc(t('salesPercent'))}</label><select id="salesPercent" class="input">${[0,50,90,100].map(percent=>`<option value="${percent}" ${value.treatment_percent===percent?'selected':''}>${percent}%</option>`).join('')}</select></div>`;
+    if(kind==='shop_recommendations'){
+      const number=key=>`<div class="form-field"><label for="shopPolicy-${key}">${esc(t(shopPolicyLabels[key]))}</label><input class="input" id="shopPolicy-${key}" type="number" inputmode="numeric" min="${shopPolicyLimits[key][0]}" max="${shopPolicyLimits[key][1]}" step="1" value="${esc(value[key])}" required></div>`;
+      body=`<p class="source-note">${esc(t('shopPolicyHint'))}</p>${boolSelect('shopPolicyEnabled','status',value.enabled)}${profileFields([['shopRegion',t('shopRegionTJ')]])}<fieldset class="form-field"><legend>${esc(t('shopSources'))}</legend><label class="management-check"><input type="checkbox" id="shopPolicyLaklak" ${value.laklak_enabled?'checked':''}>${esc(t('shopSourceLaklak'))}</label><label class="management-check"><input type="checkbox" id="shopPolicyChina" ${value.china_preorder_enabled?'checked':''}>${esc(t('shopSourceChina'))}</label></fieldset>${Object.keys(shopPolicyLabels).map(number).join('')}`;
+    }
+    else if(kind==='sales_experiment')body=`<div class="form-field"><label for="salesMode">${esc(t('salesMode'))}</label><select id="salesMode" class="input">${Object.entries(salesModes).map(([mode,label])=>`<option value="${mode}" ${value.mode===mode?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div><div class="form-field"><label for="salesPercent">${esc(t('salesPercent'))}</label><select id="salesPercent" class="input">${[0,50,90,100].map(percent=>`<option value="${percent}" ${value.treatment_percent===percent?'selected':''}>${percent}%</option>`).join('')}</select></div>`;
     else{
       const check=(key,value,label)=>`<label class="management-check"><input type="checkbox" id="promo-${key}" ${value?'checked':''}>${esc(label)}</label>`;
       body=boolSelect('promoEnabled','status',value.enabled)+`<div class="form-field"><label for="promoLimit">${esc(t('dailyLimit'))}</label><input class="input" id="promoLimit" type="number" min="1" max="3" step="1" value="${esc(value.daily_limit)}" required></div><label class="management-check"><input id="promoProgress" type="checkbox" ${value.require_learning_progress?'checked':''}>${esc(t('requireProgress'))}</label><fieldset class="form-field"><legend>${esc(t('promoPlacements'))}</legend>${['home_prompt','lesson_end_promo','ad_promo'].map(key=>check(key,value.placements?.[key],t(promoLabels[key]))).join('')}</fieldset><fieldset class="form-field"><legend>${esc(t('platform'))}</legend>${['macos','windows','android','ios'].map(key=>check(key,value.platforms?.[key],promoLabels[key])).join('')}</fieldset><div class="form-field"><label for="promoPlayUrl">${esc(t('promoPlayUrl'))}</label><input class="input" id="promoPlayUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="https://play.google.com/store/apps/details?id=com.pomp.hskai" value="${esc(value.android_play_url||'')}"><p class="form-hint">${esc(t('promoPlayUrlHint'))}</p><p class="alert" id="promoPlayUrlValidation" hidden>${esc(t('promoPlayUrlInvalid'))}</p></div><div class="form-field"><label for="promoMediaFile">${esc(t('promoMedia'))}</label><input class="input" id="promoMediaFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="form-hint">${esc(t('promoMediaHint'))}</p><div id="promoMediaPreview" aria-live="polite"></div><p class="alert" id="promoMediaValidation" hidden>${esc(t('promoMediaValidation'))}</p></div>${value.has_media?`<label class="management-check"><input id="promoMediaClear" type="checkbox">${esc(t('promoMediaRemove'))}</label>`:''}`;
@@ -3306,6 +3334,11 @@ async function prepareManagementCommand(current,at){
         languages,track:$('campaignTrack').value||null,duration_hours:Number($('campaignDuration').value),include_active_subscribers:$('campaignSubscribers').checked,button:campaignButtonChange(),asset_id:draft.assetId||null,asset_hash:draft.assetHash||null});
     }
     if(draft.kind==='sales_experiment')Object.assign(change,{mode:$('salesMode').value,treatment_percent:Number($('salesPercent').value)});
+    if(draft.kind==='shop_recommendations'){
+      const numbers=Object.fromEntries(Object.keys(shopPolicyLabels).map(key=>[key,Number($('shopPolicy-'+key).value)]));
+      if(Object.entries(numbers).some(([key,value])=>!Number.isInteger(value)||value<shopPolicyLimits[key][0]||value>shopPolicyLimits[key][1])){$('managementForm').reportValidity();return;}
+      Object.assign(change,{enabled:$('shopPolicyEnabled').value==='true',laklak_enabled:$('shopPolicyLaklak').checked,china_preorder_enabled:$('shopPolicyChina').checked,...numbers});
+    }
     if(draft.kind==='desktop_promo')Object.assign(change,{enabled:$('promoEnabled').value==='true',daily_limit:Number($('promoLimit').value),require_learning_progress:$('promoProgress').checked,
       placements:Object.fromEntries(['home_prompt','lesson_end_promo','ad_promo'].map(key=>[key,$('promo-'+key).checked])),
       platforms:Object.fromEntries(['macos','windows','android','ios'].map(key=>[key,$('promo-'+key).checked]))});
@@ -4924,6 +4957,7 @@ async function action(name) {
   if(name==='feedback'){await inbox();return;}
   if(name==='approve'||name==='reject'){await prepareDecision(name);return;}
   if(name==='shopRefresh'){await loadShopData(true);return;}
+  if(name==='openShopPolicy'){contextRoutes.hsk='marketing';await switchContext('hsk');if(workspaceContext==='hsk'&&state.route==='marketing')await marketingEditor('shop_recommendations');return;}
   if(name==='userPlatforms'){userPlatformSheet();return;}
   if(name==='applyUserPlatforms'){
     if($('userQuery'))state.query=$('userQuery').value;
