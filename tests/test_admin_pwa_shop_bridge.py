@@ -519,3 +519,21 @@ def test_frontend_gates_shop_section_behind_flag_and_uses_owner_bridge_contract(
     assert "shop/bridge/assertion" in app_js
     assert "shop/bridge/step-up" in app_js
     assert "/step-up/bridge" in app_js
+
+
+def test_frontend_shop_context_keeps_four_sections_and_seven_hsk_routes():
+    """S41/D27: one panel, two business contexts, no fifth Shop section."""
+    app_js = Path("app/static/admin-pwa/app.js").read_text(encoding="utf-8")
+    assert ("const shopRoutes=[['shopProducts','bag'],['shopBatches','box'],"
+            "['shopFinance','wallet'],['shopDemand','chart']];") in app_js
+    assert ("const routes=[['home','home'],['stats','chart'],['users','users'],['payments','wallet'],"
+            "['course','book'],['marketing','mega'],['system','settings']];") in app_js
+    assert "function visibleRoutes(){return inShopContext()?shopRoutes:routes;}" in app_js
+    # The switch exists only when the fail-closed bridge is configured.
+    assert "function contextSwitch(){\n  if(!shopBridgeAvailable())return '';" in app_js
+    # Switching never carries Shop reads, drawers or back steps across contexts.
+    assert "closeDrawer();sectionBackStack.length=0;" in app_js
+    assert "shopBridgeState.me=null;shopBridgeState.overview=null;" in app_js
+    # The separate /pauses read was folded into /overview (no duplicate read).
+    assert "shopBridgeApi('/pauses')" not in app_js
+    assert "shopBearerInFlight" in app_js

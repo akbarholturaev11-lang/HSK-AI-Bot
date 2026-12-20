@@ -1976,6 +1976,30 @@ shared management flow to this candidate. Retain W1, §§4.2 and 4.5,
 main merge, provider calls, private storage or user actions are
 authorized by these notes.
 
+#### 16.8.13 §11.1 / S41 — HSK AI ⇄ HSK AI SHOP context (draft PR #462, 2026-12-20)
+
+The fail-closed owner bridge (`pwa_shop_bridge.py`) now backs a visible
+two-context switch: HSK AI keeps its seven routes; HSK AI Дўкон shows exactly
+Products, Batches, Finance and Demand & Recommendations. The switch appears
+only when the bridge flag, HTTPS Shop origin and Ed25519 key are valid and the
+session is a Passkey session. Each section reads the Shop's own owner API with
+the 15-minute bridge bearer: `/overview` (four section counts, owner queue,
+pauses) plus `/products` or `/logistics/batches`. A `null` count is shown as
+unknown, never zero; a section the Shop reports as unavailable says so; a
+failed list stays inside its panel. Concurrent reads share one assertion
+exchange. Switching remembers each context's last section, closes drawers,
+clears the back stack and drops all Shop data, so the next visit reads again.
+All Shop writes (offers, pauses, LakLak) stay in the Shop's own admin; the
+parent shows no enabled Shop mutation control.
+
+Evidence: `tests/test_admin_pwa_shop_bridge.py` (13) and Chromium
+`tests/e2e/admin_pwa_shop_browser.py` at 1280/390 with the real parent
+bridge/ASGI and a fixed fake Shop API. No new parent route, table, migration,
+job or dependency. Analytics Impact: none (owner-only Admin reads, no learner
+event). Monitoring Impact: not applicable (no learner route or shared source).
+Open: §§11.2–11.6 (recommendation policy, Pro offer, achievement coupons,
+aggregates, pilot) still need their own owner start and Shop contracts.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

@@ -1005,3 +1005,14 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .ad-placement-client-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 .ad-placement-client-grid .management-check{padding-inline:0;margin:0}
 .ad-placement-client-grid input{accent-color:var(--link)}
+/* S41 business context switch and the four read-only Shop sections. */
+.sidebar .context-switch{display:flex;width:auto;margin:-16px 10px 26px}
+.context-switch .subtab{flex:1;text-align:center;padding:9px 8px}
+.more-sheet-content .context-switch{display:flex;width:100%;margin:0}
+.shop-context-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.shop-context-head .source-note{margin:0;min-width:0}
+.shop-pauses{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.shop-metrics{margin-bottom:8px}
+.shop-page div.management-row{cursor:default}
+.shop-page div.management-row:hover{background:transparent}
+.shop-page .management-row strong small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:560}
