@@ -4809,7 +4809,7 @@ async function confirmOwnerKeyRevocation(keyId){
     }
     const options=await api('auth/step-up/options',operation);
     if(!currentDrawer())return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(!currentDrawer())return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(!currentDrawer())return;

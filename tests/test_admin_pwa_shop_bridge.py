@@ -44,6 +44,7 @@ from app.admin_api.pwa_shop_bridge import (
 from app.admin_api.pwa_step_up import begin_step_up, verify_step_up
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.user import User
 
@@ -122,7 +123,8 @@ def _build_env(*, bridge_enabled: bool = True, shop_origin: str = SHOP_ORIGIN, r
     key_value = default_raw_key if raw_key is None else raw_key
 
     engine = create_engine("sqlite+pysqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    for model in (User, AdminPwaSession, AdminPwaCredential, AdminPwaStepUp):
+    # W1: every session check also reads the canonical owner authority.
+    for model in (User, AdminPwaSession, AdminPwaCredential, AdminPwaStepUp, AdminPwaAuthority):
         model.__table__.create(engine)
     session = Session(engine)
     session.add(User(id=14, telegram_id=9001, status="active"))
