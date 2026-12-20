@@ -57,6 +57,8 @@ The owner confirmed on 2026-12-15 that the Mini App keeps only its own analytics
 | Limit window | `ads.js` limit window, then the Pro sheet | Pro limit sheet at once | 3 (8.1), done |
 | Pro from Profile and paywall | `subscription.html` page | sheet, trial offer, checkout layer | 3 (8.2), done: each host frames its own checkout and trial pages |
 | Checkout price prefetch | no | after Profile settles | 3 (8.3), done |
+| AI Voice | inline voice call, panda home | V8 page, orb home | 4 (9.1), done: both hosts, each with its own signed routes |
+| Practice pages | in-course modules, no skeleton or panda | framed pages: hub skeleton, 300 ms panda, ask-before-leaving | 4 (9.2), done: both hosts |
 
 Unchanged platform exceptions: sign-in and onboarding transport, bot chat vs Inbox/Push and in-app feedback, ads and analytics attribution, checkout provider auth/return/receipt, referral share, duel and chat, install guide and service worker.
 

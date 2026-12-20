@@ -17,7 +17,7 @@
     },
     {
       "ordinal": 2,
-      "line": 4095,
+      "line": 4100,
       "anchor": "loadLessonData(lv,l.n)",
       "owner": "prefetchNearbyLessons",
       "intent": "background_nearby_prefetch",
@@ -27,7 +27,7 @@
     },
     {
       "ordinal": 3,
-      "line": 5438,
+      "line": 5443,
       "anchor": "loadLessonData(lv,l.n)",
       "owner": "startLesson",
       "intent": "interactive_lesson_after_reservation",
@@ -38,17 +38,17 @@
   ],
   "additional_indirect_entrypoints": [
     {
-      "line": 4887,
+      "line": 4892,
       "name": "warmLessonPreviewAudio",
       "intent": "preview_on_sheet_open"
     },
     {
-      "line": 7724,
+      "line": 7729,
       "name": "prefetchNearbyLessons",
       "intent": "track_switch_background"
     },
     {
-      "line": 11081,
+      "line": 11085,
       "name": "prefetchNearbyLessons",
       "intent": "initial_course_boot_background"
     }
