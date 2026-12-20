@@ -62,7 +62,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
                          [mod.EXPECTED_HEAD])
         self.assertEqual(mod.EXPECTED_BASELINE, "0102_payment_review_preview")
         # This is an explicit reviewed upgrade, not an arbitrary accepted head.
-        self.assertEqual(mod.EXPECTED_HEAD, "0171_course_streak_freeze")
+        self.assertEqual(mod.EXPECTED_HEAD, "0174_course_ad_creative_target_clients")
 
     def test_new_or_multiple_heads_stop_before_any_schema_creation_or_stamp(self):
         for heads in ([], ["0110_unreviewed"], [mod.EXPECTED_HEAD, "other_head"]):
@@ -106,6 +106,8 @@ class StandaloneQAInitializerTests(unittest.TestCase):
             "lava_invoices", "lava_webhook_events", "pwa_exit_offers",
             "diagnostic_incidents", "diagnostic_receipts",
             "course_adaptive_plans", "course_exercise_receipts", "course_word_review_daily",
+            "shared_principals", "principal_providers", "principal_conflicts",
+            "customer_account_sessions", "customer_authorization_codes", "customer_login_attempts",
         }
         self.assertEqual(set(metadata.tables) - initial, expected)
         self.assertIn("user_identities", initial)

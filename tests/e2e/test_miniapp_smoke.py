@@ -748,70 +748,22 @@ def test_course_v3_today_plan_path_shows_the_plan_and_opens_each_task(page):
     # Chaqiriq tugmasi ham aynan o'sha keyingi qadamni ochadi.
     go = page.locator(".tplan .tgo")
     expect(go).to_contain_text("Reja bo'yicha davom etish")
+    # NXT-019 package 4: Mistakes opens as the shared practice page in the
+    # course's practice layer on both hosts (not the in-course section).
+    layer = page.locator("#pwa-practice-layer")
     go.click()
-    expect(page.locator("#secov")).to_have_class(re.compile(r"\bon\b"))
-    page.evaluate('closeSection(); App.show("course")')
-    expect(page.locator("#secov")).not_to_have_class(re.compile(r"\bon\b"))
+    expect(layer.locator("iframe")).to_have_attribute("src", re.compile(r"/course_v3_mistakes\.html\?"))
+    page.evaluate("RESOURCE.practiceBack()")
+    expect(layer).to_have_count(0)
 
     page.locator(".tplan .tstep", has_text="Xatolar").locator(".tnode").click()
-    expect(page.locator("#secov")).to_have_class(re.compile(r"\bon\b"))
+    expect(layer.locator("iframe")).to_have_attribute("src", re.compile(r"/course_v3_mistakes\.html\?"))
 
 
-@pytest.mark.parametrize('width', [390, 1280])
-def test_daily_plan_updates_after_inline_exam_without_reload(page, width):
-    page.set_viewport_size({'width': width, 'height': 844})
-    mock_price_preview(page)
-    mock_telegram_ready(page)
-    errors = []
-    page.on('pageerror', lambda error: errors.append(str(error)))
-    saved = []
-    reads = []
-    task = {'type': 'mock_exam', 'done': False, 'access': 'open', 'available': True}
-
-    def map_reply(route):
-        reads.append(route.request.url)
-        data = _map_with_today([{**task, 'done': bool(saved)}])
-        data['today']['done_xp'] = 45 if saved else 25
-        data['progress']['daily_xp'] = data['today']['done_xp']
-        json_response(route, data)
-
-    page.route(re.compile(r'.*/api/v3/map(\?.*)?$'), map_reply)
-    page.route('**/api/v3/exams/start', lambda route: json_response(route, {
-        'ok': True, 'session': {
-            'id': 'daily-plan-exam', 'level': 'hsk1', 'duration_min': 5, 'pass_score': 60,
-            'questions': [{'id': 'q1', 'format': 'text_choice', 'section': 'reading',
-                           'prompt': 'Tarjimani tanlang', 'sentence': '你好', 'options': ['Salom', 'Xayr']}],
-        },
-    }))
-    pending = []
-    page.route('**/api/v3/exams/complete', lambda route: pending.append(route))
-    page.goto(app_url('/course-v3.html?lang=uz&level=hsk1&onboarded=1'), wait_until='networkidle')
-    page.evaluate('window.__sameDocument = true')
-    task_ui = (
-        page.locator('.tplan .tstep', has_text='Test').locator('.tnode')
-        if width == 390
-        else page.locator('.crail .rl-task', has_text='Test')
-    )
-    task_ui.click()
-    page.locator('#tc-exlist .ex').first.click()
-    with page.expect_request('**/api/v3/exams/complete'):
-        page.locator('#tc-exam .opt').first.click()
-    assert len(reads) == 1
-    expect(task_ui).not_to_have_class(re.compile(r'\bdone\b'))
-    saved.append(True)
-    json_response(pending.pop(), {
-        'ok': True, 'score': 1, 'total': 1, 'percent': 100, 'passed': True,
-        'pass_score': 60, 'section_scores': {}, 'wrong_items': [], 'reward': {'awarded_xp': 20},
-    })
-    expect(page.locator('#tc-exam')).to_contain_text('100%')
-    # The course behind the result overlay refreshes immediately, before closing it.
-    expect(task_ui).to_have_class(re.compile(r'\bdone\b'))
-    expect(task_ui.locator('i')).to_have_class(re.compile(r'\bti-check\b'))
-    assert page.evaluate('MAP.today.done_xp') == 45
-    assert page.evaluate('window.__sameDocument') is True
-    expect(page.locator('#secov')).to_have_class(re.compile(r'\bon\b'))
-    assert len(reads) >= 2
-    assert errors == []
+# NXT-019 package 4: the plan's Test task opens the shared test page in the
+# course's practice layer; the plan refresh after a saved exam is covered by
+# tests/e2e/test_miniapp_practice_voice_layer.py
+# (test_telegram_daily_plan_exam_in_the_layer_updates_the_plan_without_reload).
 
 
 def test_daily_plan_refresh_keeps_last_state_on_error_and_retries_on_return(page):
@@ -4567,6 +4519,10 @@ def _mock_voice_environment(page, *, start=None, message=None, end=None, remaini
     return start_bodies
 
 
+# NXT-019 package 4: the course opens AI Voice V8 in its practice layer on both
+# hosts (tests/e2e/test_miniapp_practice_voice_layer.py). The in-course voice
+# call below stays as the fallback until device QA, so these tests open it
+# directly with VOICE.open().
 def test_ai_voice_speaks_the_learners_language_and_shows_real_results(page):
     """AI Voice: til, limit ko'rsatkichi va yakundagi HAQIQIY o'lchovlar.
 
@@ -4580,8 +4536,7 @@ def test_ai_voice_speaks_the_learners_language_and_shows_real_results(page):
     _mock_voice_environment(page)
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.locator('.nav [data-s="voice"]').click()
-    page.locator("#s-voice .voicebox button").click()
+    page.evaluate("VOICE.open()")
 
     expect(page.locator("#vc-root")).to_be_visible()
     # Klaviatura yo'li: mikrofon ruxsati kerak emas.
@@ -4632,7 +4587,7 @@ def test_ai_voice_hides_the_badge_when_nothing_was_said(page):
     _mock_voice_environment(page, end={"ok": True, "message_count": 0, "good_count": 0, "mistake_count": 0, "transcript": []})
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
     page.locator('#vc-root .top .ic:first-child').click()
 
     expect(page.locator("#vc-done")).to_have_class(re.compile(r"\bon\b"))
@@ -4654,7 +4609,7 @@ def test_ai_voice_continues_after_dialog_eight_without_a_maximum_counter(page):
     page.on("request", lambda request: end_requests.append(request.url)
             if request.url.endswith("/api/voice-practice/session/end") else None)
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
     page.locator("#vc-root .row .sq").first.click()
     page.locator("#vc-kbText").fill("你好")
     page.locator("#vc-kbSend").click()
@@ -4673,11 +4628,13 @@ def test_ai_voice_opens_with_the_role_the_daily_plan_chose(page):
     """Kunlik reja HSK imtihoni uchun 李老师 ni tanlaydi — klient uni tashlamasin.
 
     `DailyPlanService` vazifaga `role` qo'shadi, lekin klient uni e'tiborsiz
-    qoldirar va suhbat doim 阿宝 bilan boshlanardi.
+    qoldirar va suhbat doim 阿宝 bilan boshlanardi. NXT-019 package 4: the
+    task opens AI Voice V8 in the practice layer with the HSK topic, whose
+    role is 李老师 (`teacher_li`); the V8 start body is checked in
+    tests/e2e/test_miniapp_practice_voice_layer.py.
     """
     mock_price_preview(page)
     mock_telegram_ready(page)
-    start_bodies = _mock_voice_environment(page)
     tasks = [
         {"type": "voice_dialog", "role": "teacher_li", "done": False, "access": "open", "available": True},
     ]
@@ -4685,16 +4642,16 @@ def test_ai_voice_opens_with_the_role_the_daily_plan_chose(page):
         re.compile(r".*/api/v3/map(\?.*)?$"),
         lambda route: json_response(route, _map_with_today(tasks)),
     )
+    page.route("**/course_v3_ai_voice.html*", lambda route: route.fulfill(
+        status=200, content_type="text/html; charset=utf-8", body="<!doctype html><title>V8</title>"))
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
     page.locator(".tplan .tnode").first.click()
 
-    expect(page.locator("#vc-nm")).to_contain_text("李老师")
-    page.locator("#vc-root .row .sq").first.click()
-    page.locator("#vc-kbText").fill("你好")
-    page.locator("#vc-kbSend").click()
-    page.wait_for_timeout(400)
-    assert start_bodies and start_bodies[0]["role"] == "teacher_li"
+    frame = page.locator("#pwa-practice-layer iframe")
+    expect(frame).to_have_attribute("src", re.compile(r"/course_v3_ai_voice\.html\?"))
+    query = parse_qs(urlparse(frame.get_attribute("src")).query)
+    assert query["topic"] == ["hsk"] and query["lang"] == ["uz"] and query["level"] == ["hsk1"]
 
 
 def test_ai_voice_hints_follow_the_conversation_instead_of_a_fixed_list(page):
@@ -4710,7 +4667,7 @@ def test_ai_voice_hints_follow_the_conversation_instead_of_a_fixed_list(page):
     _mock_voice_environment(page)
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
 
     # Panda kirgan zahoti salomlashadi, ya'ni varaqda darhol o'sha
     # salomlashuvga mos javob boshlagichlari turadi (doimiy ro'yxat EMAS).
@@ -4753,7 +4710,7 @@ def test_ai_voice_hints_fall_back_when_the_model_sends_nothing(page):
     })
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
     page.locator("#vc-root .row .sq").first.click()
     page.locator("#vc-kbText").fill("你好")
     page.locator("#vc-kbSend").click()
@@ -4775,7 +4732,7 @@ def test_ai_voice_greets_on_open_without_waiting_for_the_microphone(page):
     start_bodies = _mock_voice_environment(page)
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
 
     # Mikrofonga TEGILMAGAN holda salomlashuv chiqadi.
     expect(page.locator("#vc-chat .msg.ai")).to_contain_text("你好！")
@@ -4796,7 +4753,7 @@ def test_ai_voice_fits_above_the_ios_keyboard(page):
     _mock_voice_environment(page)
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
     page.wait_for_timeout(300)
 
     def box():
@@ -4846,7 +4803,7 @@ def test_ai_voice_a_hint_is_sent_at_once_without_opening_the_keyboard(page):
     _mock_voice_environment(page)
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
-    page.evaluate("App.openVoiceCall()")
+    page.evaluate("VOICE.open()")
     page.wait_for_timeout(400)
 
     sent = []

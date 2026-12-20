@@ -8,8 +8,8 @@ restricted to canonical subsets of miniapp, pwa, and android (never desktop).
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0172_course_ad_creative_target_clients"
-down_revision = "0171_course_streak_freeze"
+revision = "0174_course_ad_creative_target_clients"
+down_revision = "0173_shop_customer_auth"
 branch_labels = None
 depends_on = None
 

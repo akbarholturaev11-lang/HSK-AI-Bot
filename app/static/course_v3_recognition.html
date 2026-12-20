@@ -44,11 +44,11 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <link rel="stylesheet" href="/assets/characters/hsk-practice-coach.css?v=20260921a">
 <link href="/course_v3_data/desktop-download.css?v=20261110-d3164c95f1bd" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-<link rel="stylesheet" href="/course_v3_data/iphone-pwa-practice-boot.css?v=20261130-e2428760c41c">
+<link rel="stylesheet" href="/course_v3_data/iphone-pwa-practice-boot.css?v=20261220-dec8dc386d7d">
 </head>
 <body class="hsk-scene-page">
 <div class="wrap">
-  <div class="top"><button class="ix" onclick="goBack()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button><div class="pbar"><i id="prog"></i></div><span class="pill" id="score">0 ✓</span></div>
+  <div class="top"><button class="ix hsk-native-back-duplicate" onclick="goBack()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button><div class="pbar"><i id="prog"></i></div><span class="pill" id="score">0 ✓</span></div>
   <div class="body" id="body"><div class="loading">…</div></div>
 </div>
 <script defer src="/hsk-words.js?v=20260905"></script>
@@ -62,7 +62,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
 <script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261130-98557a1f214e"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261220-ea0989838bf0"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -79,7 +79,7 @@ var L={ru:{review:"повтор",listen:"Послушать",lead:"Найдит�
 /* Prefer synchronous bundled locale display copy, preserving every inline fallback. */
 var RECOGNITION_UI=(window.HSKAI_COURSE_I18N&&window.HSKAI_COURSE_I18N[LANG])||{};
 Object.keys(L).forEach(function(k){var v=RECOGNITION_UI["recognition."+k];if(typeof v==="string"&&v)L[k]=v});
-var tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}document.querySelector(".top .ix").setAttribute("aria-label",L.back);
+var tg=window.HskPwaPracticeBoot&&HskPwaPracticeBoot.telegram||window.Telegram&&window.Telegram.WebApp;if(tg&&!(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.telegram)){try{tg.ready();tg.expand()}catch(e){}} /* NXT-019: in the Telegram course's practice layer, the course's Telegram (signed initData); the course owns its chrome. */document.querySelector(".top .ix").setAttribute("aria-label",L.back);
 function initData(){return location.pathname==="/iphone-pwa/practice/recognition"?"":((tg&&tg.initData)?tg.initData:"")}
 var PWA_RECOGNITION_HOST=location.pathname==="/iphone-pwa/practice/recognition";
 var PWA_RECOGNITION_SESSION=null,PWA_RECOGNITION_PROMISE=null;
@@ -152,7 +152,7 @@ function recognitionPost(url,body,keepalive){
   });
 }
 function goBack(){
-  if(PWA_RECOGNITION_HOST&&window.HskPwaPracticeBoot){HskPwaPracticeBoot.swipeBack();return} /* PWA: a running session asks first (the boot's one Back step). */
+  if(window.HskPwaPracticeBoot){HskPwaPracticeBoot.swipeBack();return} /* PWA: a running session asks first (the boot's one Back step). */
   location.href=(PWA_RECOGNITION_HOST?"/iphone-pwa/course":"/course-v3.html")+"?lang="+LANG+"&tab=mashq";
 }
 /* Foydalanuvchi darajasi: URL param faqat boshlang'ich qiymat, server (users.level)
@@ -175,7 +175,7 @@ function isHsk30(){return /^nhsk[1-3]$/.test(LV||"")}
 function wordSource(){return isHsk30()?(window.HSK30_WORDS||[]):(typeof WORDS!=="undefined"?WORDS:[])}
 function wordGate(h){return (isHsk30()?(window.HSK30_WORD_GATE||{}):(window.HSK_WORD_GATE||{}))[h]}
 function goPremium(){
-  if(PWA_RECOGNITION_HOST&&window.HskPwaPracticeBoot&&HskPwaPracticeBoot.checkout("v3_recognition_limit"))return;
+  if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.checkout("v3_recognition_limit"))return;
   location.href=(PWA_RECOGNITION_HOST?"/iphone-pwa/checkout":"/subscription.html")+"?lang="+LANG+"&source=v3_recognition_limit&mode=subscription&return_to=course&return_page=course_v3_recognition.html&return_level="+encodeURIComponent(new URLSearchParams(location.search).get("level")||"");
 }
 /* Reklama moduli: kunlik bepul limit tugagach, user reklama ko'rib yana kira
@@ -204,7 +204,7 @@ function runGate(ref){
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:r.ok,status:r.status,j:{}}})}).then(validatePracticeGate);
 }
 function showLimit(j){LIMIT_REASON=(j&&j.limit_text)||"";SCRIPTS_READY.then(showLimitNow)}
-function showLimitNow(){if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
+function showLimitNow(){if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.limit("v3_recognition_limit"))return;if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
   /* Murabbiy shu yerda QOLIB KETMASIN: limit ekrani boshqa holat,
      unda savol ham, personaj ham yo'q. */
   if(window.PracticeCoach){PracticeCoach.hide();PracticeCoach.reset()}

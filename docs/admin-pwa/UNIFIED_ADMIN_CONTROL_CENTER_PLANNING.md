@@ -1949,7 +1949,7 @@ not close §§7.1–7.3 or authorize a push or release. Local rollback: remove
 the unreferenced helper and tests; no data changes.
 
 **1.5 / C10 (§6.2.3 — implemented on draft PR #462, owner-approved sequential continuation):**
-`CourseAdCreative.target_clients` (`VARCHAR(32) NULL`, Alembic `0172_course_ad_creative_target_clients`
+`CourseAdCreative.target_clients` (`VARCHAR(32) NULL`, Alembic `0174_course_ad_creative_target_clients`
 with PostgreSQL CHECK constraint and zero backfill) stores an optional canonical
 3-leaf mask (`miniapp`, `pwa`, `android`) without touching retired `platform_links`.
 `NULL` retains historical effective placement behavior; `""` (explicit empty set)

@@ -15,7 +15,7 @@
 
 ## 4. Integration
 - [x] 4.1 Analytics and monitoring registry updated; verify `scripts/check_analytics_coverage.py`.
-- [ ] 4.2 All required CI checks green on the final head.
+- [x] 4.2 All required CI checks green on the final head. Done: package 4 merged as #467 (`db28ffa2a`, 2026-12-20) with every required check green; the Android CI `LiOnboardingChoicesTest` emulator timeout was ignored on the owner's instruction (the PR changes no Android file).
 
 ## 5. Full parity guard (owner, 2026-12-15)
 - [x] 5.1 AGENTS.md/CLAUDE.md state that limit, Pro/checkout UI and optimizations are shared; `tests/test_web_host_parity_guard.py` ratchets host gates and PWA-only assets against `tests/fixtures/web_host_parity_baseline.json` in backend-ci. Each package below lowers the baseline.
@@ -41,10 +41,12 @@
 - [x] 8.3 Checkout prices fetched quietly once Profile settles, on both hosts. Done: Telegram loads the shared sheet on Profile and prefetches `profile_subscription` (`inline_preview`, no analytics); the embedded Telegram checkout shows them at once for the same owner.
 
 ## 9. Package 4: AI Voice V8 on Telegram
-- [ ] 9.1 Telegram opens `iphone-pwa-voice.html` through its signed voice routes (session, mode, message, end) with the same AI budget and Live checks; the inline voice call retires after device QA.
+- [x] 9.1 Telegram opens `iphone-pwa-voice.html` through its signed voice routes (session, mode, message, end) with the same AI budget and Live checks; the inline voice call retires after device QA. Done: the course's practice layer opens AI Voice V8 on both hosts (Telegram at `/course_v3_ai_voice.html`, the course's Telegram WebApp, `/api/voice-practice/*` and the Live socket's initData proof); the AI Voice home card is shared; a voice limit opens the course's Pro sheet. The inline voice call stays as the fallback until device QA.
+- [x] 9.2 (owner, 2026-12-17) Telegram opens Recognition, Pronunciation, Test and Mistakes as the same practice pages in the course's practice layer: the hubs open under their skeleton, Recognition/Pronunciation and an exam or review start show the panda from 300 ms (at least 300 ms), Back asks first during a session, and a limit opens the course's Pro sheet. The framed pages use the course's Telegram WebApp (signed initData); a page opened on its own in Telegram is unchanged. The in-course practice modules stay as the fallback until device QA.
 
 ## Device QA (separate from CI)
 - [ ] Telegram iOS, Android and Desktop: glass, inline Pro and payment, Shake Report, reward chest, ads switch.
 - [ ] Safari PWA and Home Screen: reward chest, ads switch, counters.
+- [ ] Package 4 on Telegram iOS, Android and Desktop: Recognition, Pronunciation, Test and Mistakes open in the practice layer (hub skeleton, 300 ms panda, Back asks first in a session, BackButton); AI Voice V8 opens, the microphone works inside the framed page, and a voice limit opens the Pro sheet. Then retire the in-course practice modules and the inline voice call.
 - [ ] Android Play and Direct: tab colour, answer press, counters with TalkBack and with animations off.
 - [ ] Owner acceptance before NXT-019 and NXT-022 close.

@@ -193,6 +193,7 @@ from app.services.notification_delivery_service import (
 from app.services.desktop_analytics_service import DesktopAnalyticsService
 from app.services.desktop_auth_service import DesktopAuthService
 from app.api.pwa_auth import create_pwa_auth_router, miniapp_course_response
+from app.api.shop_customer_auth import create_shop_customer_router
 from app.api.lava_checkout import attach_lava_block, create_lava_router
 from app.admin_api.pwa_lava import create_admin_pwa_lava_router
 from app.services.lava.events import LavaRuntime
@@ -1129,6 +1130,7 @@ app.include_router(
 # Separate, default-OFF learner browser sessions; no legacy Mini App cookie bypass.
 app.include_router(create_pwa_auth_router(session_factory=async_session_maker, settings_obj=settings, bot=bot,
                                             lava_runtime_getter=lambda: lava_runtime))
+app.include_router(create_shop_customer_router(session_factory=async_session_maker, settings_obj=settings))
 app.include_router(create_lava_router(runtime_getter=lambda: lava_runtime,
                                      session_factory=async_session_maker, settings_obj=settings))
 app.include_router(
@@ -2574,6 +2576,10 @@ async def li_iphone_install_guide_video():
 
 @app.get("/course_v3_{page}.html")
 async def course_v3_sub_page(page: str):
+    if page == "ai_voice":
+        # NXT-019 package 4: the course's practice layer opens AI Voice V8 in
+        # Telegram too; the page then uses Telegram's own signed voice routes.
+        return miniapp_file_response("app/static/iphone-pwa-voice.html")
     if page not in _COURSE_V3_PAGES:
         return JSONResponse(status_code=404, content={"error": "not_found"})
     return miniapp_file_response(f"app/static/course_v3_{page}.html")

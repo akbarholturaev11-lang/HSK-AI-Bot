@@ -270,7 +270,7 @@ class MainActivity : ComponentActivity() {
     private fun deliverDestination(raw: String?) {
         // Returning from the browser must preserve the current auth proof and
         // any course destination queued before sign-in. URI data proves nothing.
-        if (DeepLinkRouter.isAuthReturn(raw)) return
+        if (DeepLinkRouter.isAuthReturn(raw) || DeepLinkRouter.isShopReturn(raw)) return
         com.pomp.hskai.core.auth.SignupReferral.fromUri(raw)?.let { code ->
             (application as HskAiApplication).authRepository.updateSignupReferralCode(code)
             return

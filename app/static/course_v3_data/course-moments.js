@@ -1489,6 +1489,9 @@
   function badgeHtml() {
     var b = badgeOffer();
     if (!b) return "";
+    /* The badge is drawn on a fresh course load before any moment has run, so
+       its rules must be in the page first (else a full-width bare button). */
+    ensureStyle();
     var c = copy().story, label = b.kind === "year" ? String(YEAR_KEY.exec(b.key)[1]) : c.months[monthIndex(b)];
     var pd = storyPanda({ card: "share" });
     return '<div class="rcb-dock"><button type="button" class="rcb" onclick="HSKMoments.openBadge()" aria-label="' + esc(label) + '">'
