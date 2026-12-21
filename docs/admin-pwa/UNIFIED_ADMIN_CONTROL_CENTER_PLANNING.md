@@ -2326,6 +2326,30 @@ policies hidden until the bridge, signed save, strict input). PostgreSQL:
 events). Monitoring Impact: new learner routes answer
 `shop_unavailable` until configured; no client change.
 
+#### 16.8.19 §7.2 — Statistics platform table on the Penpot design (2026-12-21)
+
+Owner decision 2026-12-21: follow Penpot, not the D22 multiselect, for
+Statistics. The header keeps its single platform choice (Penpot
+«Платформа танлаш»: All, Android, Telegram Mini App, macOS, Windows,
+iPhone PWA). Under All, «Платформалар» becomes the Penpot table
+«Платформалар бўйича фаоллик» (Платформа · Ҳисоблар · Давр): one row per
+platform with the active accounts of the window actually measured (7 days
+for the 7-day period, otherwise the rolling 30 days, labelled as such),
+Telegram Mini App with its 30-day foreground presence only, and a separate
+«Номаълум» row that is «Ҳали маълумот йўқ», never zero. Two notes say rows
+are not additive and the overall scope counts an account once. A single
+selected platform keeps its detailed inventory and activity card. The
+versions table is unchanged.
+
+Not changed, deliberately: the overall statistics payload stays as pinned
+by the V10 regression fixture, so iPhone PWA shows «—» under All and its
+count appears under its own filter; the export keeps its per-platform
+metric sets and the `platform_counts_overlap: true` label instead of
+gaining table rows. Evidence: the Chromium statistics step in
+`tests/e2e/admin_pwa_browser.py` (six rows, unknown row, both notes). No
+backend, route, table or analytics event change. §7.3 (chips, clear
+optional filters) remains open.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

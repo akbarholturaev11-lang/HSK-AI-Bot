@@ -483,7 +483,25 @@ function activityChart(activity){
 }
 function analyticTrack(label,value,total){const width=typeof value==='number'&&total>0?Math.min(100,100*value/total):0;return `<div class="stat-step"><div class="stat-step-label"><strong>${esc(t(label))}</strong><span>${esc(number(value))}</span></div><svg class="analytics-track" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" rx="1" class="track-bg"/><rect width="${width}" height="2" rx="1" class="track-fill"/></svg></div>`;}
 function analyticsFooter(data){return `<p class="source-note analytics-age">${esc(t('updated'))}: ${esc(date(data.generated_at))} · ${esc(t('analyticsDailyCache'))}</p>`;}
-function platformAnalytics(m){
+// Penpot «Таҳлиллар · Платформалар»: one row per platform with its active
+// accounts for the period actually measured. Rows are not additive (one account
+// may use several platforms); unknown stays its own row and is never zero.
+function platformActivityRows(m){
+  const names={android:'analyticsAndroid',iphone_pwa:'analyticsIphonePwa',macos:'analyticsMac',windows:'analyticsWindows',telegram:'analyticsTelegram'};
+  const cards=Object.fromEntries((m.platforms||[]).map(row=>[row.platform,row]));
+  const weekly=state.period==='weekly';
+  const value=(row,key)=>Number.isInteger(row?.[key])?number(row[key]):null;
+  const order=state.platform==='overall'?['android','iphone_pwa','macos','windows','telegram']:[state.platform].filter(key=>names[key]);
+  const rows=order.map(key=>{
+    const row=cards[key];
+    // Telegram has 30-day foreground presence only; other platforms rolling 7/30 days.
+    const count=key==='telegram'?(weekly?null:value(row,'foreground_accounts_30d')):value(row,weekly?'active_wau':'active_mau');
+    return [t(names[key]),count??'—',count===null?'—':t(weekly?'weekly':'monthly')];
+  });
+  if(state.platform==='overall')rows.push([t('analyticsUnknown'),'—',t('analyticsStateNoData')]);
+  return rows;
+}
+function platformCards(m){
   const names={telegram:'analyticsTelegram',android:'analyticsAndroid',macos:'analyticsMac',windows:'analyticsWindows',iphone_pwa:'analyticsIphonePwa'};
   const active=row=>[['analyticsDau',number(row.active_dau)],['active7',number(row.active_wau)],['active30',number(row.active_mau)]];
   // The PWA has no device inventory; its card is foreground opens only.
@@ -493,6 +511,15 @@ function platformAnalytics(m){
         [...active(row),['analyticsOnline30',number(row.online_devices_30d)]])]))).join('');
   if(metricReason('versions')==='not_applicable')return `<div class="grid analytics-platform-grid">${cards}</div>`;
   return `<div class="grid analytics-platform-grid">${cards}</div>`+analyticPanel('analyticsVersions',analyticTable(['platform','analyticsVersion','installedDevices','installedUsers'],(m.versions||[]).map(row=>[t('analytics'+({android:'Android',macos:'Mac',windows:'Windows'}[row.platform]||'Unknown')),row.version==='unknown'?t('analyticsUnknown'):row.version,number(row.devices),number(row.accounts)])),'analyticsPlatformNote');
+}
+function platformAnalytics(m){
+  // A single selected platform keeps its detailed card (inventory and activity).
+  if(state.platform!=='overall')return platformCards(m);
+  const table=analyticTable(['platform','analyticsAccounts','analyticsPeriodShort'],platformActivityRows(m));
+  const notes=`<p class="source-note">${esc(t('analyticsRowsNotAdditive'))}</p>${state.platform==='overall'?`<p class="source-note">${esc(t('analyticsUnionOnce'))}</p>`:''}`;
+  const activity=analyticPanel('analyticsPlatformActivity',table+notes);
+  if(metricReason('versions')==='not_applicable')return activity;
+  return activity+analyticPanel('analyticsVersions',analyticTable(['platform','analyticsVersion','installedDevices','installedUsers'],(m.versions||[]).map(row=>[t('analytics'+({android:'Android',macos:'Mac',windows:'Windows'}[row.platform]||'Unknown')),row.version==='unknown'?t('analyticsUnknown'):row.version,number(row.devices),number(row.accounts)])),'analyticsPlatformNote');
 }
 let advancedAnalytics=null,advancedController=null;
 function cancelAdvancedAnalytics(){advancedController?.abort();advancedController=null;advancedAnalytics=null;}

@@ -1079,6 +1079,18 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('[data-stats-tab=report]')).to_have_attribute('aria-selected','true')
         await page.keyboard.press('Home')
         await expect(page.locator('[data-stats-tab=overview]')).to_have_attribute('aria-selected','true')
+        # §7.2 (Penpot «Таҳлиллар · Платформалар»): one non-additive row per
+        # platform for the measured period and a separate unknown row, never zero.
+        uz=await page.evaluate("window.HSKAI_ADMIN_I18N.uz")
+        await page.locator('[data-stats-tab=platform]').click()
+        activity=page.locator('.analytics-panel',has=page.locator('h2',has_text=uz['analyticsPlatformActivity']))
+        await expect(activity.locator('tbody tr')).to_have_count(6)
+        await expect(activity.locator('thead th')).to_have_text([uz['platform'],uz['analyticsAccounts'],uz['analyticsPeriodShort']])
+        await expect(activity.locator('tbody tr').first.locator('td').first).to_have_text(uz['analyticsAndroid'])
+        await expect(activity.locator('tbody tr').last.locator('td')).to_have_text([uz['analyticsUnknown'],'—',uz['analyticsStateNoData']])
+        await expect(activity).to_contain_text(uz['analyticsRowsNotAdditive'])
+        await expect(activity).to_contain_text(uz['analyticsUnionOnce'])
+        await page.screenshot(path=str(output/'stats-platform-activity.png'),full_page=True)
         await page.locator('[data-stats-tab=course]').click()
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(12)
         course_experiment_reads=sum(body.get('section')=='experiments' for path,method,body in calls if path=='/api/admin/v1/analytics' and body)
