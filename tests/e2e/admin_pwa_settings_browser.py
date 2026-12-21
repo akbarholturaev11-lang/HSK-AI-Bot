@@ -1863,9 +1863,15 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     await db.commit()
                 await finish_step_up(page)
                 # Step-up deliberately returns 403 without disclosing session
-                # status. A read-current tap revalidates the session with401.
-                await page.locator('#drawerFoot [data-setting-kind="help_contact"]').click()
-                await expect(page.locator('[data-action="signin"]')).to_be_visible()
+                # status. A read-current tap revalidates the session with 401.
+                # The periodic Inbox refresh may reach the same 401 first; both
+                # orders end at sign-in with nothing written.
+                reread=page.locator('#drawerFoot [data-setting-kind="help_contact"]')
+                signin=page.locator('[data-action="signin"]')
+                await expect(reread.or_(signin)).to_be_visible()
+                if await reread.is_visible():
+                    await reread.click()
+                await expect(signin).to_be_visible()
                 assert await audit_count() == before
                 assert not errors, errors
                 assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
