@@ -68,6 +68,16 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertLess(submit.index('submitted=true;'),submit.index("managementEndpoint(review.type,'save')"))
         self.assertIn('!submitted&&keepManagementDraftOnTransportFailure(error)',submit)
         self.assertIn("submitted&&!rejected?'configUncertain'",submit)
+        # §8.2: course access, HSK 3.0 and Lava keep the editor on a transport
+        # failure before submit; after submit an unknown result stays «uncertain».
+        for name in ('executeCoursePolicy','executeHsk30Settings','executeLavaCommand'):
+            body=script.split(f'async function {name}(',1)[1].split('\nasync function ',1)[0]
+            self.assertIn('if(!submitted&&keepEditorOnTransportFailure(error))return;',body)
+            self.assertLess(body.index('submitted=true;'),body.index('step_up_id:options.step_up_id}'))
+        for name in ('prepareCoursePolicyCommand','prepareHsk30SettingsCommand','prepareLavaSettingsCommand'):
+            body=script.split(f'async function {name}(',1)[1].split('\nasync function ',1)[0]
+            self.assertIn('if(keepEditorOnTransportFailure(error))return;',body)
+            self.assertIn("$('managementDraftStatus')?.remove();",body)
 
     async def test_help_contact_conflict_uses_authorized_reread_and_memory_only(self):
         script=(await self.get('/admin/assets/app.js')).text

@@ -2376,6 +2376,30 @@ Evidence: Chromium steps in `tests/e2e/admin_pwa_message_destinations_browser.py
 clear keeps `platforms: ["pwa"]`, chip removal, a 1.5 s late Users answer
 after switching to Payments). No backend change.
 
+#### 16.8.21 Section 8 — command search and draft recovery (2026-12-21)
+
+8.1 was already in place and is recorded here: the section search
+(Ctrl/Cmd+K and the header entry on iPhone) is built only from the routes
+the current context permits (seven HSK AI routes, four Shop routes), never
+runs an action and makes no search request. Evidence:
+`tests/e2e/admin_pwa_ui_cleanup_browser.py` at 390/768/1280 and the scoped
+search step in `tests/e2e/admin_pwa_shop_browser.py`.
+
+8.2: shared editors (messages, campaigns, settings, marketing and the other
+`managementForm` editors) already kept their unsent values on a transport
+failure before submit («Амал юборилмади. Ўзгаришлар шу ойнада қолди.»),
+showed «Натижа олинмади.» with a re-read after a lost save, and «Маълумот
+ўзгарган.» with a re-read on 409 (`tests/e2e/admin_pwa_outbound_browser.py`).
+The remaining loss is fixed: the course access, HSK 3.0 and Lava settings
+editors replaced the whole drawer on any error, so a network failure before
+submit (prepare, Passkey options or verify) lost the chosen values. They now
+keep the editor, show the same notice and re-enable the save; after submit
+an unknown result still shows «uncertain», and 409 still shows «changed».
+Evidence: the offline steps in `tests/e2e/admin_pwa_settings_browser.py`
+(course access prepare and HSK 3.0 Passkey options fail once; values,
+notice and enabled save remain; no audit row; the retry saves) and
+`tests/test_admin_pwa_shell.py`. No backend change.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

@@ -3305,6 +3305,22 @@ function keepManagementDraftOnTransportFailure(error){
   notice.textContent=t('configDraftKept');
   return true;
 }
+// §8.2: course access, HSK 3.0 and Lava editors keep their open editor and
+// unsent values when the network fails before anything was submitted.
+function keepEditorOnTransportFailure(error){
+  const content=$('drawerContent');
+  const unavailable=error instanceof ApiError&&error.status>=500&&error.status<=599;
+  if(!content||!state.actor||(!unavailable&&!apiTransportErrors.has(error)))return false;
+  let notice=$('managementDraftStatus');
+  if(!notice){
+    notice=document.createElement('p');notice.id='managementDraftStatus';
+    notice.className='alert';notice.setAttribute('role','status');content.append(notice);
+  }
+  notice.textContent=t('configDraftKept');
+  $('drawerFoot')?.querySelectorAll('button').forEach(button=>button.disabled=false);
+  updateEditorSaveEnabled();
+  return true;
+}
 async function prepareManagement(){
   if(managementPreparing||!state.actor||signing||!managementDraft||managementDraft.assetUploading)return;
   const form=$('managementForm');
@@ -3638,6 +3654,7 @@ async function courseSettings(){
 async function prepareCoursePolicy(){await singleEditorAction(prepareCoursePolicyCommand);}
 async function prepareCoursePolicyCommand(){
   if(!state.actor||signing)return;
+  $('managementDraftStatus')?.remove();
   const mode=$('courseMode')?.value,input=$('courseUntil');
   if(!['subscription','free_until'].includes(mode))return;
   let freeUntil=null;
@@ -3659,6 +3676,7 @@ async function prepareCoursePolicyCommand(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     confirmation=null;
+    if(keepEditorOnTransportFailure(error))return;
     drawer('courseAccess',statePanel(error.status===409?'changed':errorKey(error)),
       btn('close','close')+btn('retry','courseSettings','primary'));
   }
@@ -3686,6 +3704,7 @@ async function executeCoursePolicy(){
     if(current!==drawerId||at!==epoch)return;
     confirmation=null;
     if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
+    if(!submitted&&keepEditorOnTransportFailure(error))return;
     const rejected=[400,403,404,409].includes(error.status);
     drawer('courseAccess',statePanel(error.status===409?'changed':submitted&&!rejected?'uncertain':errorKey(error)),
       btn('close','close')+btn('courseAccess','courseSettings','primary'));
@@ -3721,6 +3740,7 @@ async function prepareHsk30Settings(){
 }
 async function prepareHsk30SettingsCommand(){
   if(!state.actor||signing)return;
+  $('managementDraftStatus')?.remove();
   const priceInput=$('hsk30Price');
   if(!priceInput?.reportValidity())return;
   const price=Number(priceInput.value);
@@ -3741,6 +3761,7 @@ async function prepareHsk30SettingsCommand(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     confirmation=null;
+    if(keepEditorOnTransportFailure(error))return;
     drawer('hsk30Settings',statePanel(error.status===409?'changed':errorKey(error)),
       btn('close','close')+btn('retry','hsk30Settings','primary'));
   }
@@ -3768,6 +3789,7 @@ async function executeHsk30Settings(){
     if(current!==drawerId||at!==epoch)return;
     confirmation=null;
     if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
+    if(!submitted&&keepEditorOnTransportFailure(error))return;
     const rejected=[400,403,404,409].includes(error.status);
     drawer('hsk30Settings',statePanel(error.status===409?'changed':submitted&&!rejected?'uncertain':errorKey(error)),
       btn('close','close')+btn('hsk30Settings','hsk30Settings','primary'));
@@ -3908,6 +3930,7 @@ function lavaSettingsRequest(){
 }
 async function prepareLavaSettingsCommand(){
   if(!state.actor||signing)return;
+  $('managementDraftStatus')?.remove();
   const request=lavaSettingsRequest();
   const current=drawerId,at=epoch;
   try{
@@ -3920,6 +3943,7 @@ async function prepareLavaSettingsCommand(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     confirmation=null;
+    if(keepEditorOnTransportFailure(error))return;
     drawer('lavaSettings',statePanel(lavaErrorKey(error)),btn('close','close')+btn('retry','lavaSettings','primary'));
   }
 }
@@ -3944,6 +3968,7 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
     if(current!==drawerId||at!==epoch)return;
     confirmation=null;
     if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
+    if(!submitted&&keepEditorOnTransportFailure(error))return;
     const rejected=[400,403,404,409].includes(error.status);
     drawer(retryAction,statePanel(submitted&&!rejected?'uncertain':lavaErrorKey(error)),
       btn('close','close')+btn('retry',retryAction,'primary'));

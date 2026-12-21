@@ -1085,8 +1085,21 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await page.locator('#courseMode').select_option('free_until')
                 deadline=await page.evaluate("() => {const d=new Date(Date.now()+86400000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}")
                 await page.locator('#courseUntil').fill(deadline)
+                # §8.2: a network failure before anything is submitted keeps the
+                # editor and its unsent values; the next tap starts cleanly.
+                kept=await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz.configDraftKept')
+                async def offline(route):
+                    await route.abort('internetdisconnected')
+                await page.route('**/api/admin/v1/course-access/prepare', offline, times=1)
+                await page.locator('[data-action="coursePrepare"]').click()
+                await expect(page.locator('#managementDraftStatus')).to_have_text(kept)
+                await expect(page.locator('#courseMode')).to_have_value('free_until')
+                await expect(page.locator('#courseUntil')).to_have_value(deadline)
+                await expect(page.locator('[data-action="coursePrepare"]')).to_be_enabled()
+                assert await audit_count()==before_policy
                 await page.locator('[data-action="coursePrepare"]').click()
                 await wait_step_up(page)
+                await expect(page.locator('#managementDraftStatus')).to_have_count(0)
                 await expect(page.locator('#courseUntil')).to_be_disabled()
                 await finish_step_up(page)
                 await expect(page.locator('#drawerTitle')).to_have_text(await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz.courseSaved'))
@@ -1095,6 +1108,13 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await page.locator('[data-course-tab="tracks"]').click()
                 await page.locator('[data-action="hsk30Settings"]').first.click()
                 await page.locator('#hsk30Price').fill('101')
+                # The Passkey request itself fails offline: still nothing submitted.
+                await page.route('**/api/admin/v1/auth/step-up/options', offline, times=1)
+                await page.locator('[data-action="hsk30Prepare"]').click()
+                await expect(page.locator('#managementDraftStatus')).to_have_text(kept)
+                await expect(page.locator('#hsk30Price')).to_have_value('101')
+                await expect(page.locator('[data-action="hsk30Prepare"]')).to_be_enabled()
+                assert await audit_count()==before_policy+1
                 await page.locator('[data-action="hsk30Prepare"]').click()
                 await wait_step_up(page)
                 await finish_step_up(page)
