@@ -727,14 +727,14 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 html.swipe-back-active,html.swipe-back-active body{overflow-x:hidden}
 .swipe-moving{will-change:transform;transition:none}
 .swipe-settling{transition:transform .24s cubic-bezier(.22,1,.36,1)}
-.app.swipe-page .workspace{position:relative;z-index:1;background:var(--bg);box-shadow:-12px 0 30px rgba(0,0,0,.38)}
+.app.swipe-page .workspace{position:relative;z-index:1;background:var(--bg);box-shadow:-12px 0 30px var(--shadow-strong)}
 .swipe-underlay{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg);pointer-events:none}
 .swipe-underlay.swipe-covering{z-index:60}
-.swipe-underlay::after,.swipe-underlay-panel::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--swipe-dim,0);pointer-events:none}
+.swipe-underlay::after,.swipe-underlay-panel::after{content:"";position:absolute;inset:0;background:var(--side);opacity:var(--swipe-dim,0);pointer-events:none}
 .swipe-underlay *,.swipe-underlay-panel,.swipe-underlay-panel *{animation:none!important}
 .canvas-overlay.swiping{background:transparent}
 .canvas-overlay.swiping::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:var(--swipe-scrim,1);pointer-events:none}
-.canvas-overlay.swiping .drawer.swipe-moving{position:relative;z-index:1;box-shadow:-12px 0 30px rgba(0,0,0,.38)}
+.canvas-overlay.swiping .drawer.swipe-moving{position:relative;z-index:1;box-shadow:-12px 0 30px var(--shadow-strong)}
 .canvas-overlay .swipe-underlay-panel{position:absolute;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
 .swipe-cover{position:fixed;inset:0;z-index:95;display:flex;justify-content:flex-end;align-items:stretch;background:var(--scrim);pointer-events:none}
 .swipe-cover .swipe-underlay-panel{position:relative}
