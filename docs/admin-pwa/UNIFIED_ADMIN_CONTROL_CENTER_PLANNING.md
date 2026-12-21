@@ -2413,9 +2413,9 @@ from the existing screens.
 | Cash flow | approved payments per original currency (Lava payments are Payment rows, so Lava invoices are not added again); owner manual expenses (portfolio `manual_expense`, original currency); paid partner payouts (`partner_payouts`, local currency, `reviewed_at`) | **Actual**, per currency, never summed across currencies. Refunds/chargebacks have no recorded date: shown as unknown, not subtracted from a period. AI usage cost is a stored estimate (label estimate). Server/API invoices, advertising and owner time are not recorded unless entered as expenses. |
 | CAC | partner payouts paid ÷ partner referrals with `first_paid_at` | **Actual for the partner channel only**; other acquisition spend is not recorded, so blended/fully loaded CAC is unavailable. Zero first payers ⇒ unavailable, never zero. |
 | LTV | approved revenue per registration-month cohort (canonical payment→account join) | **Revenue LTV actual**, observed horizon only, no prediction. Contribution LTV unknown (variable costs not attributed per account). |
-| ROI | no investment/return classification on expenses | **Unavailable** until expenses carry a category. |
-| Break-even | no fixed vs variable split | **Unavailable** until expenses carry a category. |
-| Time cost | no owner-hours record | **Unavailable**; hours do not fit the money ledger. |
+| ROI | no investment/return classification on expenses | **Unavailable** until expenses carry a category (added in §9.3 below). |
+| Break-even | no fixed vs variable split | **Unavailable** until expenses carry a category (added in §9.3 below). |
+| Time cost | no owner-hours record | **Unavailable** until owner time is recorded (separate entry, §9.3 below). |
 
 **§9.2:** `app/services/business_economics.py` — `cash_flow`,
 `revenue_ltv_by_cohort`, `partner_cac`; read-only, every value labelled
@@ -2431,13 +2431,58 @@ does not hold: an expense category (fixed / variable / acquisition /
 investment) and weekly owner hours with an optional hourly value. Both
 change stored data, so they wait for the owner's choice.
 
+**§9.3 done (owner 2026-12-21: «Ha, daftarga qo'sh», «Ha, daftarga alohida
+yozuv»):**
+- Migration `0179_portfolio_category_and_owner_time`: two nullable columns on
+  `portfolio_transactions` — `expense_category` (fixed / variable / acquisition
+  / investment, NULL = not categorized) and `hours` (NUMERIC(6,2)) — with
+  checks `ck_portfolio_transactions_expense_category` and
+  `ck_portfolio_transactions_hours` (0 < hours ≤ 168), also declared on the
+  model so `create_all` databases match. No backfill. Downgrade drops the
+  checks, deletes the non-cash `time` rows (meaningless without `hours`) and
+  drops the columns. Rehearsed on local PostgreSQL 15: create_all → stamp →
+  downgrade 0178 → upgrade → bad category / hours rejected → downgrade keeps
+  cash rows → upgrade, single head.
+- Expense category: the existing signed ledger command (`portfolio.add`,
+  target `manual`) takes an optional `category`, allowed only for an expense;
+  the editor requires it for expenses. A correction carries the new category;
+  its reversal copies the original's. A category-only change counts as a
+  change.
+- Owner time: a separate signed command (`portfolio.add`, target
+  `owner_time`; step-up, CAS on the hourly value in USD, audit row) writes
+  `transaction_type = 'time'`, source `owner_time`, the week's Monday as its
+  date, hours and an optional hourly value. Never cash: money totals filter
+  `profit` / `expense`, and the cash history (`list_history`, Telegram bot and
+  legacy admin) now lists only those two types. Time entries are not listed or
+  corrected in the ledger in this pass.
+- Metrics (`period_economics`): per currency — ROI % = (receipts − all costs)
+  ÷ investment (period ROI, not attributed per investment); break-even = fixed
+  costs ÷ contribution per paying account (receipts − variable costs), rounded
+  up; fully loaded CAC = (acquisition expenses + paid partner payouts) ÷
+  first-time paying accounts; cash profit and economic profit (cash profit −
+  valued owner time). Each is `None` (shown «Ҳозирча маълумот йўқ») when its
+  input is missing; uncategorized expenses count as costs but cannot be split.
+- UI: «Вақт қўшиш» next to «Ёзув қўшиш»; category select in the ledger editor;
+  «Даромадлилик» section in the economics panel. Evidence: the ledger step in
+  `tests/e2e/admin_pwa_settings_browser.py` (category on correction and
+  reversal, owner time through the signed command, panel figures) and
+  `tests/test_admin_pwa_business_economics.py`.
+- Also fixed: ledger rows rendered with the browser's grey button background;
+  they now use the panel tokens.
+
 **§9.4:** Payments → «Қўлда киритилган ёзувлар» shows the economics above
 the ledger, built from the existing finance groups and tables (no Penpot H1
 board): «Пул оқими · 30 кун» per currency with labels, the partner-channel
 customer cost and revenue by registration month. Read through the owner
 session (`POST /api/admin/v1/economics/read`, `days` 30 or 90, no step-up,
 no write). Evidence: the ledger step in `tests/e2e/admin_pwa_settings_browser.py`.
-Export of these figures waits for §9.3.
+Export: «Юклаб олиш» under the economics panel (the shared download menu) →
+`POST /api/admin/v1/economics/export` (`days`, `format` json | csv), the same
+owner-session read rendered as a file: JSON as read, CSV as flat
+`metric,value` rows; a text cell that would start a spreadsheet formula
+(`= + - @`, tab, CR) is prefixed with `'`, numbers stay numbers; 128 KiB cap,
+`no-store`. Tests: `EconomicsExportTests` and the e2e ledger step (CSV and
+JSON downloads).
 
 **§10 blocked:** NXT-021 Phase C (the abandoned-checkout feedback sender) is
 still PLANNED; §10.1 aggregates its records, which do not exist yet. No data

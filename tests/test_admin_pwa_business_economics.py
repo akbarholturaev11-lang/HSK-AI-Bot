@@ -116,6 +116,49 @@ class BusinessEconomicsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(older["revenue_by_currency"]["by_currency"], {"TJS": "200.00"})
         self.assertEqual((cac["spend_usd"], cac["first_paying_customers"], cac["cac_usd"]), ("12.00", 2, "6.00"))
 
+    async def test_categories_time_and_derived_metrics(self):
+        await self.seed()
+        async with self.sessions() as db:
+            # Uncategorized seed expense (TJS 30) plus categorized ones.
+            for category, amount in (("fixed", 40.0), ("variable", 20.0), ("acquisition", 10.0), ("investment", 50.0)):
+                db.add(PortfolioTransaction(transaction_type="expense", source="manual_expense", amount_usd=amount / 10,
+                                            original_amount=amount, original_currency="TJS", expense_category=category,
+                                            created_at=NOW - timedelta(days=3)))
+            db.add(PortfolioTransaction(transaction_type="time", source="owner_time", amount_usd=0, hours=12.5,
+                                        original_amount=4.0, original_currency="TJS", note="owner time",
+                                        created_at=NOW - timedelta(days=7)))
+            db.add(PortfolioTransaction(transaction_type="time", source="owner_time", amount_usd=0, hours=3,
+                                        note="owner time", created_at=NOW - timedelta(days=14)))
+            await db.commit()
+        async with self.sessions() as db:
+            flow = await economics.cash_flow(db, since=SINCE, now=NOW)
+            period = await economics.period_economics(db, since=SINCE, now=NOW)
+        # Time entries never enter cash totals.
+        self.assertEqual(flow["manual_expenses"]["by_currency"], {"TJS": "150.00"})
+        self.assertEqual(period["expenses_by_category"], {"acquisition": {"TJS": "10.00"}, "fixed": {"TJS": "40.00"},
+            "investment": {"TJS": "50.00"}, "uncategorized": {"TJS": "30.00"}, "variable": {"TJS": "20.00"}})
+        time = period["owner_time"]
+        self.assertEqual((time["hours"], time["unvalued_hours"]), ("15.50", "3.00"))
+        self.assertEqual(time["value_by_currency"]["by_currency"], {"TJS": "50.00"})
+        self.assertEqual(period["first_paying_customers"], 2)
+        tjs = period["by_currency"]["TJS"]
+        # receipts 195.50; operating = 40+20+10+30 + payouts 126 = 226; investment 50.
+        self.assertEqual(tjs["cash_profit"], "-80.50")
+        self.assertEqual(tjs["economic_profit"], "-130.50")
+        self.assertEqual(tjs["roi_percent"], "-161.00")
+        # contribution per paying TJS account = (195.50 − 20) / 2 = 87.75 → 40 / 87.75 → 1.
+        self.assertEqual((tjs["contribution_per_paying"], tjs["break_even_paying_accounts"]), ("87.75", 1))
+        self.assertEqual(tjs["full_cac"], "68.00")
+        usd = period["by_currency"]["USD"]
+        self.assertIsNone(usd["roi_percent"])
+        self.assertIsNone(usd["break_even_paying_accounts"])
+
+    async def test_derived_metrics_are_unavailable_without_categories(self):
+        async with self.sessions() as db:
+            period = await economics.period_economics(db, since=SINCE, now=NOW)
+        self.assertEqual((period["by_currency"], period["first_paying_customers"]), ({}, 0))
+        self.assertEqual(period["owner_time"]["hours"], "0.00")
+
     def test_currency_codes_are_normalized_and_never_merged(self):
         self.assertEqual(economics.currency_code("somoni"), "TJS")
         self.assertEqual(economics.currency_code("usd"), "USD")
@@ -125,3 +168,76 @@ class BusinessEconomicsTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LedgerCommandValidationTests(unittest.TestCase):
+    """§9.3 command shapes: category only on an expense; owner time is a Monday week."""
+
+    def setUp(self):
+        from app.admin_api import pwa_portfolio
+        self.prepare = pwa_portfolio._PREPARE
+        today = datetime.now(timezone.utc).date()
+        self.monday = (today - timedelta(days=today.weekday())).isoformat()
+
+    def valid(self, payload):
+        return self.prepare.validate_python(payload)
+
+    def invalid(self, payload):
+        from pydantic import ValidationError
+        with self.assertRaises(ValidationError):
+            self.prepare.validate_python(payload)
+
+    def test_category_is_only_for_an_expense(self):
+        base = {"transaction_type": "expense", "amount_minor": 1000, "currency": "TJS", "note": "server"}
+        self.assertEqual(self.valid({**base, "category": "fixed"}).category, "fixed")
+        self.assertIsNone(self.valid(base).category)
+        self.invalid({**base, "category": "marketing"})
+        self.invalid({**base, "transaction_type": "profit", "category": "fixed"})
+
+    def test_owner_time_needs_a_past_monday_and_a_paired_value(self):
+        entry = {"kind": "owner_time", "week_start": self.monday, "hours_centi": 1250}
+        self.assertEqual(self.valid(entry).hours_centi, 1250)
+        self.assertEqual(self.valid({**entry, "hourly_minor": 4000, "currency": "TJS"}).currency, "TJS")
+        tuesday = (datetime.fromisoformat(self.monday) + timedelta(days=1)).date().isoformat()
+        future = (datetime.fromisoformat(self.monday) + timedelta(days=7)).date().isoformat()
+        for bad in ({"week_start": tuesday}, {"week_start": future}, {"week_start": "2026-02-30"},
+                    {"hours_centi": 0}, {"hours_centi": 16_801}, {"hourly_minor": 4000},
+                    {"currency": "TJS"}, {"hours_centi": 12.5}):
+            with self.subTest(bad=bad):
+                self.invalid({**entry, **bad})
+
+
+class EconomicsExportTests(unittest.TestCase):
+    """§9.4 file: same figures; CSV text never starts a spreadsheet formula."""
+
+    RESULT = {"days": 30, "generated_at": "2026-12-21T10:00:00+00:00",
+              "cash_flow": {"net": {"by_currency": {"TJS": "-80.50", "=HYPERLINK(1)": "1.00"}}, "available": True,
+                            "ratio": None, "weeks": [{"hours": "3.00"}], "note": "@SUM(A1)"}}
+
+    def test_csv_is_flat_and_formula_safe(self):
+        from app.admin_api.pwa_portfolio import render_economics_export
+        response = render_economics_export(self.RESULT, days=30, file_format="csv")
+        self.assertEqual(response.media_type, "text/csv")
+        self.assertIn('filename="hskai-economics-30d-20261221T100000Z.csv"', response.headers["content-disposition"])
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        lines = response.body.decode().splitlines()
+        self.assertEqual(lines[0], "metric,value")
+        self.assertIn("cash_flow.net.by_currency.TJS,-80.50", lines)
+        self.assertIn("cash_flow.net.by_currency.=HYPERLINK(1),1.00", lines)
+        self.assertIn("cash_flow.available,true", lines)
+        self.assertIn("cash_flow.ratio,", lines)
+        self.assertIn("cash_flow.weeks.0.hours,3.00", lines)
+        self.assertIn("cash_flow.note,'@SUM(A1)", lines)
+
+    def test_json_keeps_the_figures(self):
+        import json
+        from app.admin_api.pwa_portfolio import render_economics_export
+        response = render_economics_export(self.RESULT, days=90, file_format="json")
+        self.assertEqual(response.media_type, "application/json")
+        self.assertEqual(json.loads(response.body), self.RESULT)
+        self.assertIn("hskai-economics-90d-", response.headers["content-disposition"])
+
+    def test_cell_rules(self):
+        from app.admin_api.pwa_portfolio import _csv_cell
+        self.assertEqual([_csv_cell(v) for v in ("-1.25", "+1", "-x", "=1+1", "ok", None, 3)],
+                         ["-1.25", "'+1", "'-x", "'=1+1", "ok", "", 3])

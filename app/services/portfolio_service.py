@@ -197,13 +197,18 @@ class PortfolioService:
             original_amount=(-original_amount if original_amount is not None and isfinite(original_amount) else None),
             original_currency=original.original_currency, admin_telegram_id=admin_telegram_id,
             note=original.note, created_at=original.created_at,
+            expense_category=original.expense_category,
         )
         corrected = None
         if replacement is not None:
+            replacement = dict(replacement)
+            category = replacement.pop("category", None)
             corrected = await self.add_manual_transaction(
                 admin_telegram_id=admin_telegram_id, effective_at=original.created_at, **replacement)
             if corrected is None:
                 return None
+            if corrected.transaction_type == "expense":
+                corrected.expense_category = category
         self.session.add(reversal)
         await self.session.flush()
         return reversal, corrected
@@ -313,6 +318,8 @@ class PortfolioService:
         await self.sync_approved_payments()
         result = await self.session.execute(
             select(PortfolioTransaction)
+            # Cash history only: §9.3 owner time ("time") is never money.
+            .where(PortfolioTransaction.transaction_type.in_(("profit", "expense")))
             .order_by(PortfolioTransaction.created_at.desc(), PortfolioTransaction.id.desc())
             .limit(limit)
         )

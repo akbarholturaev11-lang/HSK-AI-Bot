@@ -664,14 +664,15 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     # §9.4: read-only economics above the ledger; every line labelled.
                     uz=await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz')
                     panels=page.locator('.economics-panel')
-                    await expect(panels).to_have_count(3)
+                    await expect(panels).to_have_count(4)
                     await expect(panels.nth(0).locator('h2')).to_have_text(uz['economicsCashFlow']+' · '+uz['monthly'])
                     await expect(panels.nth(0).locator('thead th')).to_have_text([uz['economicsCurrency'],uz['economicsReceipts'],
                         uz['economicsExpenses'],uz['economicsPartnerPayouts'],uz['economicsNet']])
                     await expect(panels.nth(0)).to_contain_text(uz['economicsAiEstimate'])
                     await expect(panels.nth(0)).to_contain_text(uz['economicsNotRecorded'])
-                    await expect(panels.nth(1)).to_contain_text(uz['economicsCostPerCustomer'])
-                    await expect(panels.nth(2).locator('tbody tr')).to_have_count(3)
+                    await expect(panels.nth(1).locator('h2')).to_have_text(uz['economicsProfitability'])
+                    await expect(panels.nth(2)).to_contain_text(uz['economicsCostPerCustomer'])
+                    await expect(panels.nth(3).locator('tbody tr')).to_have_count(3)
                     assert [b for p,b in calls if p=='/api/admin/v1/economics/read'][-1]=={'days':30}
                     await page.screenshot(path=str(output/'economics-1280.png'),full_page=True)
                     provider=page.locator('[data-ledger-entry="871"]')
@@ -687,6 +688,10 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     await page.locator('#portfolioAmount').fill('20.00')
                     await expect(save).to_be_disabled()
                     await page.locator('#portfolioAmount').fill('12.00')
+                    # §9.3: an expense needs its category; a legacy row has none, so save waits for it.
+                    await expect(page.locator('#portfolioCategoryField')).to_be_visible()
+                    await expect(save).to_be_disabled()
+                    await page.locator('#portfolioCategory').select_option('fixed')
                     await expect(save).to_be_enabled()
                     await page.screenshot(path=str(output/'ledger-correct-1280.png'))
                     offset=len(calls)
@@ -695,6 +700,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     shot=opts(offset)
                     assert len(shot)==1 and shot[0]["target"]=="manual-correction-870"
                     assert shot[0]["payload"]["kind"]=="correct" and shot[0]["payload"]["replacement"]["amount_minor"]==1200
+                    assert shot[0]["payload"]["replacement"]["category"]=="fixed"
                     async with fixture.sessions() as db:
                         audit=await db.scalar(select(AdminPwaCommandAudit).where(
                             AdminPwaCommandAudit.target=="manual-correction-870"))
@@ -703,9 +709,45 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert await effective(ids["replacement_id"])==(booked,12)
                     await expect(page.locator('[data-ledger-entry="870"]')).to_contain_text('Асл ёзув сақланган')
                     await expect(page.locator(f'[data-ledger-entry="{ids["reversal_id"]}"]')).to_contain_text('Тескари ёзув')
+                    async with fixture.sessions() as db:
+                        categories=((await db.get(PortfolioTransaction,ids["replacement_id"])).expense_category,
+                                    (await db.get(PortfolioTransaction,ids["reversal_id"])).expense_category)
+                    assert categories==('fixed',None), categories
                     await page.locator('[data-ledger-entry="870"]').click()
                     await expect(save).to_have_count(0)
                     await close_or_wait()
+
+                    # §9.3: non-cash owner time for this week, through the same signed command.
+                    await page.locator('[data-action="ownerTimeEditor"]').click()
+                    await page.locator('#ownerTimeHours').fill('12.5')
+                    await page.locator('#ownerTimeValue').fill('40')
+                    await page.locator('#ownerTimeCurrency').select_option('TJS')
+                    offset=len(calls)
+                    await prepare_and_save('uz')
+                    await expect(page.locator('#overlay')).to_have_count(0)
+                    shot=opts(offset)
+                    assert len(shot)==1 and shot[0]["target"]=="owner_time", shot
+                    assert (shot[0]["payload"]["hours_centi"],shot[0]["payload"]["hourly_minor"],shot[0]["payload"]["currency"])==(1250,4000,'TJS')
+                    async with fixture.sessions() as db:
+                        time_row=await db.scalar(select(PortfolioTransaction).where(PortfolioTransaction.source=='owner_time'))
+                    assert time_row.transaction_type=='time' and float(time_row.hours)==12.5
+                    profit=page.locator('.economics-panel').filter(has_text=uz['economicsProfitability'])
+                    await expect(profit).to_contain_text(uz['economicsOwnerHours'])
+                    await expect(profit).to_contain_text('12.50 · 500.00 TJS')
+                    await page.screenshot(path=str(output/'economics-time-1280.png'),full_page=True)
+                    # §9.4: the same figures as a file through the shared download menu.
+                    await page.locator('[data-menu-toggle=economicsExportMenu]').click()
+                    async with page.expect_download() as downloaded:
+                        await page.locator('[data-economics-export=csv]').click()
+                    exported=(await (await downloaded.value).path()).read_text(encoding='utf-8').splitlines()
+                    assert (await downloaded.value).suggested_filename=='hskai-economics-30d.csv'
+                    assert exported[0]=='metric,value' and 'period.owner_time.hours,12.50' in exported, exported[:5]
+                    assert [b for p,b in calls if p=='/api/admin/v1/economics/export'][-1]=={'days':30,'format':'csv'}
+                    await page.locator('[data-menu-toggle=economicsExportMenu]').click()
+                    async with page.expect_download() as downloaded:
+                        await page.locator('[data-economics-export=json]').click()
+                    exported=json.loads((await (await downloaded.value).path()).read_text())
+                    assert exported['days']==30 and exported['period']['owner_time']['hours']=='12.50'
 
                     await page.set_viewport_size({"width":390,"height":844})
                     replacement=ids["replacement_id"]
@@ -729,7 +771,12 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert await effective(870)==(booked,20)
                     assert await effective(871)==(booked,45)
                     assert await effective(replacement)==(booked,12)
-                    assert await audit_count()==before+2
+                    # Correction, owner time and reversal: three signed commands.
+                    assert await audit_count()==before+3
+                    async with fixture.sessions() as db:
+                        undo=await db.scalar(select(PortfolioTransaction).where(PortfolioTransaction.source=='manual_expense',PortfolioTransaction.amount_usd<0)
+                            .order_by(PortfolioTransaction.id.desc()))
+                    assert undo.expense_category=='fixed', undo.expense_category
                     assert not errors,errors
                     assert not await page.evaluate("window.cspFailures")
                     print("Ledger: one drawer at 1280/390/320; native signed correction and reversal, provider/original read-only and same booked date preserved.",flush=True)

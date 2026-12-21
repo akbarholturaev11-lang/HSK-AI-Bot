@@ -364,9 +364,9 @@ function actionMenu(id,items,label='moreActions',download=false){
   return `<div class="action-disclosure"><button type="button" class="btn action-menu-trigger ${download?'download-trigger':'icon-only'}" data-menu-toggle="${id}" aria-controls="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t(label))}" ${download&&statisticsDownload?'disabled aria-busy="true"':''}>${icon(download?'download':'more')}${download?`<span>${esc(t(label))}</span>`:''}</button><div class="action-menu" id="${id}" role="menu" aria-label="${esc(t(label))}" hidden>${items}</div></div>`;
 }
 function exportMenu(dataset){
-  const attribute=dataset==='feedback'?'data-feedback-export':dataset==='learning_loop'?'data-loop-export':'data-export-format';
+  const attribute=dataset==='economics'?'data-economics-export':dataset==='feedback'?'data-feedback-export':dataset==='learning_loop'?'data-loop-export':'data-export-format';
   const items=['json','csv'].map(format=>`<button type="button" role="menuitem" tabindex="-1" ${attribute}="${format}" ${statisticsDownload?'disabled':''}>${esc(t(format==='json'?'exportJson':'exportCsv'))}</button>`).join('');
-  return actionMenu(dataset==='feedback'?'feedbackExportMenu':dataset==='learning_loop'?'learningLoopExportMenu':'statisticsExportMenu',items,'download',true);
+  return actionMenu(dataset==='economics'?'economicsExportMenu':dataset==='feedback'?'feedbackExportMenu':dataset==='learning_loop'?'learningLoopExportMenu':'statisticsExportMenu',items,'download',true);
 }
 function closeActionMenus(restoreFocus=false){
   let trigger;
@@ -720,23 +720,23 @@ function cancelStatisticsDownload(){
   if(!download)return;
   download.control.abort();clearTimeout(download.timer);
   if(download.url)URL.revokeObjectURL(download.url);
-  document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
+  document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],[data-economics-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
   if(document.activeElement===document.body&&download.focusTarget?.isConnected)download.focusTarget.focus();
 }
 async function exportStatistics(format,dataset='statistics'){
-  if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop'].includes(dataset)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
+  if(!state.actor||state.phase!=='ready'||state.route!==(dataset==='economics'?'payments':'stats')||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop','economics'].includes(dataset)||(dataset==='economics'&&!financeEconomics?.data?.cash_flow)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
   const current=view,at=epoch,control=new AbortController();
   const download={control,url:null,timer:null};statisticsDownload=download;
   const active=()=>statisticsDownload===download&&current===view&&at===epoch&&!!state.actor;
   closeActionMenus(true);
   download.focusTarget=document.activeElement?.matches('.download-trigger')?document.activeElement:null;
-  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger')];
+  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],[data-economics-export],.download-trigger')];
   buttons.forEach(button=>{button.disabled=true;button.setAttribute('aria-busy','true');});
   const timer=setTimeout(()=>control.abort(),15000),platform=dataset==='learning_loop'?'overall':state.platform;
   const source=feedbackStats.source,period=dataset==='feedback'?feedbackStats.period:state.period,feedbackId=feedbackLoadId;
   try{
-    const endpoint=dataset==='feedback'?'/api/admin/v1/feedback/categories/export':dataset==='learning_loop'?'/api/admin/v1/analytics/export':'/api/admin/v1/statistics/export';
-    const body=dataset==='feedback'?{source,period,format}:dataset==='learning_loop'?{section:'experiments',platform,period,format}:{platform,period,format};
+    const endpoint=dataset==='economics'?'/api/admin/v1/economics/export':dataset==='feedback'?'/api/admin/v1/feedback/categories/export':dataset==='learning_loop'?'/api/admin/v1/analytics/export':'/api/admin/v1/statistics/export';
+    const body=dataset==='economics'?{days:financeEconomics.data.days||30,format}:dataset==='feedback'?{source,period,format}:dataset==='learning_loop'?{section:'experiments',platform,period,format}:{platform,period,format};
     const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:control.signal});
     if(!active())return;
@@ -756,7 +756,7 @@ async function exportStatistics(format,dataset='statistics'){
     if(!size)throw Error('empty_export');
     download.url=URL.createObjectURL(new Blob(chunks,{type:mime}));
     const link=document.createElement('a');link.href=download.url;
-    link.download=dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:dataset==='learning_loop'?`hskai-learning-loop-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
+    link.download=dataset==='economics'?`hskai-economics-${financeEconomics.data.days||30}d.${format}`:dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:dataset==='learning_loop'?`hskai-learning-loop-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
     link.hidden=true;document.body.append(link);link.click();link.remove();
     // Give the browser time to consume the explicit download, then release it.
     download.timer=setTimeout(()=>{if(statisticsDownload===download)cancelStatisticsDownload();},1000);
@@ -1260,7 +1260,7 @@ function financeView(){
   }else{
     // No extra "Ledger" tile inside the already-selected Ledger tab.
     const entries=(financePortfolio?.items||[]).map(ledgerRowButton).join('');
-    body=economicsSection()+'<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
+    body=economicsSection()+'<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('addOwnerTime','ownerTimeEditor')+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
       (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error')+btn('retry','portfolioRefresh'):entries||statePanel('empty'))+
       (financePortfolio?.next_before_id?'<button class="btn" data-finance-portfolio-next="'+Number(financePortfolio.next_before_id)+'">'+esc(t('next'))+'</button>':'')+'</section>';
   }
@@ -1301,9 +1301,24 @@ function economicsSection(){
   const cohorts=analyticTable(['economicsCohort','economicsRegistered','economicsPaying','economicsRevenue','economicsPerPaying'],
     (d.cohorts||[]).map(row=>row.available===false?[dateOnly(row.cohort_start).slice(3),'—','—',t('analyticsStateDetailLimited'),'—']:
       [dateOnly(row.cohort_start).slice(3),row.registered_accounts,row.paying_accounts,economicsMoney(row.revenue_by_currency?.by_currency),economicsMoney(row.revenue_per_paying?.by_currency)]));
+  // §9.3: ROI, break-even, full customer cost and owner time need categorized expenses.
+  const period=d.period||{};let profitability='';
+  if(period.available){
+    const codes=Object.keys(period.by_currency||{}).sort();
+    const pct=value=>value===null||value===undefined?t('analyticsStateNoData'):value+'%';
+    const val=(value,code)=>value===null||value===undefined?t('analyticsStateNoData'):value+' '+code;
+    profitability=analyticTable(['economicsCurrency','economicsRoi','economicsBreakEven','economicsFullCac','economicsCashProfit','economicsEconomicProfit'],
+      codes.map(code=>{const row=period.by_currency[code];return [code,pct(row.roi_percent),row.break_even_paying_accounts??t('analyticsStateNoData'),
+        val(row.full_cac,code),row.cash_profit+' '+code,row.economic_profit+' '+code];}))
+      +analyticRows([['economicsCategories',Object.entries(period.expenses_by_category||{}).map(([key,values])=>t(key==='uncategorized'?'ledgerCategoryNone':(LEDGER_CATEGORIES.find(([k])=>k===key)||[])[1]||key)+': '+economicsMoney(values)).join(' · ')||'—'],
+        ['economicsOwnerHours',(period.owner_time?.hours??'0.00')+' · '+economicsMoney(period.owner_time?.value_by_currency?.by_currency)]])
+      +`<p class="source-note">${esc(t('economicsProfitabilityHint'))}</p>`;
+  }
   return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))} · ${esc(t('monthly'))}</h2>${cash}</section>`
+    +(profitability?`<section class="finance-group economics-panel"><h2>${esc(t('economicsProfitability'))}</h2>${profitability}</section>`:'')
     +`<section class="finance-group economics-panel"><h2>${esc(t('economicsPartnerChannel'))}</h2>${acquisition}<p class="source-note">${economicsLabel('actual')} ${esc(t('economicsPartnerNote'))}</p></section>`
-    +`<section class="finance-group economics-panel"><h2>${esc(t('economicsCohorts'))}</h2>${cohorts}<p class="source-note">${economicsLabel('unknown')} ${esc(t('economicsContributionUnknown'))}</p></section>`;
+    +`<section class="finance-group economics-panel"><h2>${esc(t('economicsCohorts'))}</h2>${cohorts}<p class="source-note">${economicsLabel('unknown')} ${esc(t('economicsContributionUnknown'))}</p></section>`
+    +`<div class="statistics-export economics-export">${exportMenu('economics')}</div>`;
 }
 async function loadFinancePortfolio(before=null){
   if(!state.actor||state.route!=='payments'||state.financeTab!=='portfolio')return;
@@ -1747,6 +1762,7 @@ function updateManagementAction(){
   else if(d.type==='partner')label={approve:'acceptPartner',reject:'rejectPartner',block:'partnerBlock',unblock:'partnerUnblock'}[$('partnerOperation')?.value]||'saveChanges';
   else if(d.type==='delivery')label='recordResult';
   else if(d.type==='portfolio')label='addLedgerEntry';
+  else if(d.type==='portfolio_time')label='addOwnerTime';
   else if(d.type==='portfolio_adjustment'&&$('ledgerOperation')?.value==='reverse'){label='ledgerReverse';danger=true;}
   else if(d.type==='trial_revoke'){label='trialRiskClose';danger=true;}
   else if(d.type==='payment_qr')label='replaceMedia';
@@ -2004,9 +2020,9 @@ const shopPolicyLabels={new_account_hours:'shopNewAccountHours',account_interval
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':['portfolio','portfolio_adjustment'].includes(type)?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':['portfolio','portfolio_adjustment','portfolio_time'].includes(type)?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':['portfolio','portfolio_adjustment'].includes(type)?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':['portfolio','portfolio_adjustment','portfolio_time'].includes(type)?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -2411,11 +2427,38 @@ function ledgerAmountMinor(raw){
   const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
   return minor>=1&&minor<=100000000?minor:null;
 }
+// §9.3 (owner 2026-12-21): expense categories and the non-cash owner time entry.
+const LEDGER_CATEGORIES=[['fixed','ledgerCategoryFixed'],['variable','ledgerCategoryVariable'],['acquisition','ledgerCategoryAcquisition'],['investment','ledgerCategoryInvestment']];
+function recentMondays(count=8){
+  const day=new Date();day.setUTCHours(0,0,0,0);day.setUTCDate(day.getUTCDate()-((day.getUTCDay()+6)%7));
+  return Array.from({length:count},(_,index)=>new Date(day.getTime()-index*7*86400000).toISOString().slice(0,10));
+}
+function ownerTimeEditor(){
+  closeDrawer();managementDraft={type:'portfolio_time'};
+  const weeks=recentMondays().map(day=>`<option value="${day}">${esc(dateOnly(day+'T00:00:00Z'))}</option>`).join('');
+  const body=`<p class="source-note">${esc(t('ownerTimeHint'))}</p><div class="form-field"><label for="ownerTimeWeek">${esc(t('ownerTimeWeek'))}</label><select class="input" id="ownerTimeWeek">${weeks}</select></div>
+    <div class="form-field"><label for="ownerTimeHours">${esc(t('ownerTimeHours'))}</label><input class="input" id="ownerTimeHours" type="number" min="0.25" max="168" step="0.25" inputmode="decimal" required></div>
+    <div class="form-field"><label for="ownerTimeValue">${esc(t('ownerTimeValue'))}</label><input class="input" id="ownerTimeValue" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal"></div>
+    <div class="form-field"><label for="ownerTimeCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="ownerTimeCurrency">${['TJS','USD','CNY'].map(code=>`<option>${code}</option>`).join('')}</select></div>`;
+  drawer('addOwnerTime',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
+}
+function ownerTimeValues(){
+  const hours=Math.round(Number($('ownerTimeHours')?.value)*100),week=$('ownerTimeWeek')?.value;
+  if(!Number.isInteger(hours)||hours<1||hours>16800||!recentMondays().includes(week))return null;
+  const raw=$('ownerTimeValue')?.value.trim();
+  if(!raw)return {kind:'owner_time',week_start:week,hours_centi:hours};
+  const value=ledgerAmountMinor(raw),currency=$('ownerTimeCurrency')?.value;
+  if(value===null||!['USD','TJS','CNY'].includes(currency))return null;
+  return {kind:'owner_time',week_start:week,hours_centi:hours,hourly_minor:value,currency};
+}
 function ledgerEditValues(){
   const amount=ledgerAmountMinor($('portfolioAmount')?.value.trim()),currency=$('portfolioCurrency')?.value,
     type=$('portfolioType')?.value,note=$('portfolioNote')?.value.trim();
   if(amount===null||!['USD','TJS','CNY'].includes(currency)||!Object.hasOwn(ledgerTypeLabels,type)||!note||note.length<2||note.length>300)return null;
-  return {transaction_type:type,amount_minor:amount,currency,note};
+  if(type!=='expense')return {transaction_type:type,amount_minor:amount,currency,note};
+  const category=$('portfolioCategory')?.value;
+  if(!LEDGER_CATEGORIES.some(([key])=>key===category))return null;
+  return {transaction_type:type,amount_minor:amount,currency,note,category};
 }
 function ledgerEditFields(row=null){
   const currencies=['USD','TJS','CNY'],initial=String(row?.currency||'USD').toUpperCase();
@@ -2426,6 +2469,7 @@ function ledgerEditFields(row=null){
     `<option value="${key}" ${(row?.transaction_type||'profit')===key?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div>
     <div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">
       ${!currencies.includes(initial)?'<option value="" selected>—</option>':''}${currencies.map(code=>`<option ${initial===code?'selected':''}>${code}</option>`).join('')}</select></div>
+    <div class="form-field" id="portfolioCategoryField" ${(row?.transaction_type||'profit')==='expense'?'':'hidden'}><label for="portfolioCategory">${esc(t('ledgerCategory'))}</label><select class="input" id="portfolioCategory" ${(row?.transaction_type||'profit')==='expense'?'required':''}><option value="" ${row?.category?'':'selected'}>${esc(t('ledgerCategoryChoose'))}</option>${LEDGER_CATEGORIES.map(([key,label])=>`<option value="${key}" ${row?.category===key?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div>
     <div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" value="${esc(canonical)}" required></div>
     <div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required>${esc(note)}</textarea></div>`;
 }
@@ -2927,7 +2971,9 @@ function managementFields(value,type){
     return notice+profileFields(fields);
   }
   if(type==='notice')return profileFields([['status',t(value.enabled?'hsk30On':'hsk30Off')]])+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.library_languages?.includes(lang)?t('smartLibraryPreview'):value.effective_texts[lang])}</p></details>`).join('');
-  if(type==='portfolio')return profileFields([['ledgerType',t(value.transaction_type==='profit'?'ledgerProfit':'ledgerExpense')],['amount',(value.amount_minor/100).toFixed(2)+' '+value.currency],['ledgerUSD',(value.expected_usd||value.amount_usd)+' USD'],['ledgerNote',value.note]]);
+  if(type==='portfolio_time')return profileFields([['ownerTimeWeek',value.week_start],['ownerTimeHours',(value.hours_centi/100).toFixed(2)],
+    ['ownerTimeValue',value.hourly_minor?(value.hourly_minor/100).toFixed(2)+' '+value.currency:t('notSet')]]);
+  if(type==='portfolio')return profileFields([['ledgerType',t(value.transaction_type==='profit'?'ledgerProfit':'ledgerExpense')],...(value.category?[['ledgerCategory',t((LEDGER_CATEGORIES.find(([key])=>key===value.category)||[])[1]||'notSet')]]:[]),['amount',(value.amount_minor/100).toFixed(2)+' '+value.currency],['ledgerUSD',(value.expected_usd||value.amount_usd)+' USD'],['ledgerNote',value.note]]);
   if(type==='channel'){
     if(Object.hasOwn(value,'enabled'))return profileFields([['channelMode',t(value.enabled?'hsk30On':'hsk30Off')]]);
     const fields=[];const id=value.id||value.channel_id||value.deleted_id;
@@ -3403,7 +3449,9 @@ async function prepareManagementCommand(current,at){
     draft.texts[draft.textLanguage]=$('noticeText').value;
     payload={key:draft.noticeKey,enabled:$('noticeEnabled').value==='true',...Object.fromEntries(['uz','ru','tj'].map(lang=>['text_'+lang,draft.texts[lang]]))};
   }else if(draft.type==='portfolio'){
-    payload=ledgerEditValues();if(!payload)return;
+    payload=ledgerEditValues();if(!payload){$('managementForm').reportValidity();return;}
+  }else if(draft.type==='portfolio_time'){
+    payload=ownerTimeValues();if(!payload){$('managementForm').reportValidity();return;}
   }else if(draft.type==='portfolio_adjustment'){
     payload=ledgerAdjustment();if(!payload)return;
   }else if(draft.type==='channel'){
@@ -3635,7 +3683,7 @@ async function executeManagement(){
     }
     const saved=review.type==='campaign'?result.campaign:review.type==='delivery'?result.delivery:['payout','payout_completion'].includes(review.type)?result.payout:review.type==='partner'?result.partner:review.type==='notice'?result.template:review.type==='price'?result.price:review.type==='payment_qr'?result.qr:review.type==='marketing'?{kind:review.kind,...result.result}:review.type==='channel'?result.channel:review.type==='portfolio'?result.transaction:review.type==='user'?result:result.setting;
     if(review.type==='user'&&result.deleted){state.rows=state.rows.filter(row=>row.user_id!==result.user_id);render();}
-    if(review.type==='portfolio'&&state.route==='payments'&&state.financeTab==='portfolio')void loadFinancePortfolio();
+    if(['portfolio','portfolio_time'].includes(review.type)&&state.route==='payments'&&state.financeTab==='portfolio')void loadFinancePortfolio();
     showSavedAndDismiss();
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -5081,6 +5129,7 @@ async function action(name) {
   if(name==='portfolioHistory'){await portfolioHistory();return;}
   if(name==='portfolioRefresh'){await loadFinancePortfolio();return;}
   if(name==='portfolioEditor'){portfolioEditor();return;}
+  if(name==='ownerTimeEditor'){ownerTimeEditor();return;}
   if(name==='campaignMediaClear'){clearCampaignMedia();return;}
   if(name==='managementPrepare'){await prepareManagement();return;}
   if(name==='hsk30Settings'){await hsk30Settings();return;}
@@ -5484,6 +5533,7 @@ document.addEventListener('click',event=>{
     else if(button.dataset.exportFormat){await exportStatistics(button.dataset.exportFormat);}
     else if(button.dataset.feedbackExport){await exportStatistics(button.dataset.feedbackExport,'feedback');}
     else if(button.dataset.loopExport){await exportStatistics(button.dataset.loopExport,'learning_loop');}
+    else if(button.dataset.economicsExport){await exportStatistics(button.dataset.economicsExport,'economics');}
     else if(button.dataset.feedbackPeriod||button.dataset.feedbackSource||button.dataset.feedbackRetry){
       cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
       if(button.dataset.feedbackPeriod)feedbackStats.period=button.dataset.feedbackPeriod;
@@ -5521,6 +5571,7 @@ document.addEventListener('input',event=>{
   if(event.target.matches('[data-course-limit],#courseTrialDays,#courseTrialReason'))keepCourseEdits();
 });
 document.addEventListener('change',event=>{
+  if(event.target.id==='portfolioType'){const field=$('portfolioCategoryField'),expense=event.target.value==='expense';if(field){field.hidden=!expense;$('portfolioCategory').required=expense;}}
   if(event.target.id==='fxCode'){updateFxCurrency();return;}
   if(event.target.id==='ledgerOperation'){updateManagementAction();return;}
   if(event.target.id==='discountOperation'){if($('discountStateFields'))$('discountStateFields').hidden=event.target.value==='send';updateManagementAction();return;}

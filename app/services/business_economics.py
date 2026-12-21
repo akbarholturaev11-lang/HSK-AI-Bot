@@ -13,6 +13,7 @@ partner referrals with their first paid time.
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -144,3 +145,107 @@ async def partner_cac(db, *, since: datetime, now: datetime) -> dict:
         "cac_usd": str(_money(spend / customers)) if customers else None,
         "note": "paid partner payouts only; other acquisition spend is not recorded",
     }
+
+
+CATEGORIES = ("fixed", "variable", "acquisition", "investment")
+
+
+async def expenses_by_category(db, *, since: datetime, now: datetime) -> dict[str, dict[str, str]]:
+    """Manual expenses per category and currency; NULL category = ``uncategorized``."""
+    since, now = _utc(since), _utc(now)
+    rows = (await db.execute(select(
+        func.coalesce(PortfolioTransaction.expense_category, "uncategorized"),
+        func.coalesce(PortfolioTransaction.original_currency, "USD"),
+        func.coalesce(PortfolioTransaction.original_amount, PortfolioTransaction.amount_usd)).where(
+        PortfolioTransaction.transaction_type == "expense", PortfolioTransaction.source == "manual_expense",
+        PortfolioTransaction.created_at >= since, PortfolioTransaction.created_at < now))).all()
+    grouped: dict[str, list] = defaultdict(list)
+    for category, currency, amount in rows:
+        grouped[category if category in CATEGORIES else "uncategorized"].append((currency, amount))
+    return {key: _totals(values) for key, values in sorted(grouped.items())}
+
+
+async def owner_time(db, *, since: datetime, now: datetime) -> dict:
+    """Owner hours (actual input) and their optional value (economic, not cash)."""
+    since, now = _utc(since), _utc(now)
+    rows = (await db.execute(select(PortfolioTransaction.created_at, PortfolioTransaction.hours,
+                                    PortfolioTransaction.original_amount, PortfolioTransaction.original_currency).where(
+        PortfolioTransaction.transaction_type == "time", PortfolioTransaction.source == "owner_time",
+        PortfolioTransaction.created_at >= since, PortfolioTransaction.created_at < now)
+        .order_by(PortfolioTransaction.created_at.desc()))).all()
+    hours = sum((_money(row.hours) for row in rows), Decimal("0.00"))
+    value = _totals((row.original_currency, _money(row.hours) * _money(row.original_amount))
+                    for row in rows if row.original_amount is not None and row.original_currency)
+    unvalued = sum((_money(row.hours) for row in rows if row.original_amount is None), Decimal("0.00"))
+    weeks = [{"week_start": _utc(row.created_at).date().isoformat(), "hours": str(_money(row.hours)),
+              "hourly_value": (f"{_money(row.original_amount)} {currency_code(row.original_currency)}"
+                               if row.original_amount is not None else None)} for row in rows[:12]]
+    return {"label": ACTUAL, "hours": str(hours), "unvalued_hours": str(unvalued),
+            "value_by_currency": {"label": ESTIMATE, "by_currency": value,
+                                  "note": "owner time is an economic cost, never cash"},
+            "weeks": weeks}
+
+
+async def first_paying_customers(db, *, since: datetime, now: datetime) -> int:
+    """Canonical accounts whose first approved payment falls in [since, now)."""
+    since, now = _utc(since), _utc(now)
+    moment = func.coalesce(Payment.reviewed_at, Payment.submitted_at)
+    first = select(User.id.label("account"), func.min(moment).label("first_at")).select_from(Payment).join(
+        User, _payment_user_join()).where(Payment.payment_status == "approved").group_by(User.id).subquery()
+    return (await db.execute(select(func.count()).select_from(first).where(
+        first.c.first_at >= since, first.c.first_at < now))).scalar_one()
+
+
+def _ratio(numerator: Decimal, denominator: Decimal) -> str | None:
+    return str(_money(numerator / denominator)) if denominator > 0 else None
+
+
+async def period_economics(db, *, since: datetime, now: datetime) -> dict:
+    """ROI, break-even, fully loaded CAC and economic profit per currency.
+
+    Each needs the owner's expense categories (§9.3); with no categorized
+    figure the metric is unavailable (None), never a guessed zero.
+    """
+    flow = await cash_flow(db, since=since, now=now)
+    if not flow.get("available"):
+        return {"available": False, "reason": flow.get("reason")}
+    categories = await expenses_by_category(db, since=since, now=now)
+    time = await owner_time(db, since=since, now=now)
+    customers = await first_paying_customers(db, since=since, now=now)
+    moment = func.coalesce(Payment.reviewed_at, Payment.submitted_at)
+    payer_rows = (await db.execute(select(Payment.currency, User.id).join(User, _payment_user_join()).where(
+        Payment.payment_status == "approved", moment >= _utc(since), moment < _utc(now)))).all()
+    payers: dict[str, set] = defaultdict(set)
+    for currency, account in payer_rows:
+        payers[currency_code(currency)].add(account)
+    receipts = flow["receipts"]["by_currency"]
+    payouts = flow["partner_payouts"]["by_currency"]
+    currencies = sorted(set(receipts) | set(payouts) | {c for values in categories.values() for c in values})
+    get = lambda group, code: _money(categories.get(group, {}).get(code, 0))
+    rows = {}
+    for code in currencies:
+        revenue = _money(receipts.get(code, 0))
+        payout = _money(payouts.get(code, 0))
+        fixed, variable, acquisition, investment = (get(name, code) for name in CATEGORIES)
+        uncategorized = get("uncategorized", code)
+        operating = fixed + variable + acquisition + uncategorized + payout
+        contribution = (revenue - variable) / len(payers[code]) if payers[code] else Decimal("0")
+        break_even = None
+        if fixed > 0 and contribution > 0:
+            break_even = math.ceil(fixed / contribution)
+        time_value = _money(time["value_by_currency"]["by_currency"].get(code, 0))
+        rows[code] = {
+            "roi_percent": _ratio((revenue - operating - investment) * 100, investment),
+            "break_even_paying_accounts": break_even,
+            "contribution_per_paying": str(_money(contribution)) if payers[code] else None,
+            "full_cac": _ratio(acquisition + payout, Decimal(customers)),
+            "cash_profit": str(revenue - operating - investment),
+            "economic_profit": str(revenue - operating - investment - time_value),
+            "uncategorized_expenses": str(uncategorized),
+        }
+    return {"available": True, "label": ACTUAL, "first_paying_customers": customers,
+            "expenses_by_category": categories, "owner_time": time, "by_currency": rows,
+            "notes": {"roi": "period ROI: (receipts − all costs) ÷ investment; return is not attributed per investment",
+                      "break_even": "fixed costs ÷ contribution per paying account (receipts − variable costs)",
+                      "full_cac": "(acquisition expenses + paid partner payouts) ÷ first-time paying accounts",
+                      "uncategorized": "uncategorized expenses count as costs but cannot be split; categorize them"}}

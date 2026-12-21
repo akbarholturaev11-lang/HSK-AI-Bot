@@ -154,6 +154,8 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "payment_id": "INTEGER",
         "user_telegram_id": "BIGINT",
         "admin_telegram_id": "BIGINT",
+        "expense_category": "VARCHAR(16)",
+        "hours": "NUMERIC(6, 2)",
         "note": "TEXT",
         "created_at": "TIMESTAMP WITH TIME ZONE",
     },
