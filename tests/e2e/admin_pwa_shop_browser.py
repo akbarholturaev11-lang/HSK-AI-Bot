@@ -161,11 +161,19 @@ async def check(output):
             await page.goto(ORIGIN+'/admin/');await authenticate_fresh_launch(page)
             errors.clear();failures.clear()
             # Owner UX 2026-12-21: tapping the business name opens the choice.
+            loading=await copy(page,'loading')
+            async def settled():
+                # A load that finishes re-renders the whole shell and closes an
+                # open menu (the next tap would reopen it). Open menus only
+                # once the current screen has finished loading.
+                await expect(page.locator('#root .state-panel h2').filter(has_text=loading)).to_have_count(0,timeout=15000)
             async def choose(context,place='side'):
+                await settled()
                 await page.locator(f'[data-menu-toggle=contextMenu-{place}]').click()
                 await page.locator(f'#contextMenu-{place} [data-workspace-context={context}]').click()
             name=page.locator('.sidebar .brand-switch')
             await expect(name).to_have_attribute('aria-expanded','false')
+            await settled()
             await name.click()
             menu=page.locator('#contextMenu-side')
             await expect(menu.locator('[role=menuitemradio]')).to_have_count(2)
