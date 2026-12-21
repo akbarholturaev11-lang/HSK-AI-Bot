@@ -531,8 +531,12 @@ def test_frontend_shop_context_keeps_four_sections_and_seven_hsk_routes():
     assert ("const routes=[['home','home'],['stats','chart'],['users','users'],['payments','wallet'],"
             "['course','book'],['marketing','mega'],['system','settings']];") in app_js
     assert "function visibleRoutes(){return inShopContext()?shopRoutes:routes;}" in app_js
-    # The switch exists only when the fail-closed bridge is configured.
-    assert "function contextSwitch(){\n  if(!shopBridgeAvailable())return '';" in app_js
+    # Tapping the business name opens the choice; an unconnected Shop stays
+    # visible as «not connected» and can never be chosen (owner, 2026-12-21).
+    assert "function brandSwitch(place){" in app_js
+    assert "const connected=id==='hsk'||shopBridgeAvailable();" in app_js
+    assert "${connected?'':'disabled aria-disabled=\"true\"'}" in app_js
+    assert "if(next==='shop'&&!shopBridgeAvailable())return;" in app_js
     # Switching never carries Shop reads, drawers or back steps across contexts.
     assert "closeDrawer();sectionBackStack.length=0;" in app_js
     assert "shopBridgeState.me=null;shopBridgeState.overview=null;" in app_js

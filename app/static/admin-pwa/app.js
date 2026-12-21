@@ -28,6 +28,7 @@ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
 more:'<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
 download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
 chevron:'<path d="m9 5 7 7-7 7"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
 gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-10 0-8-8-4-6 2 1 4 6 4 6Zm0 0c10 0 8-8 4-6-2 1-4 6-4 6Z"/>',
 delete:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/>',
 device:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -51,7 +52,7 @@ let inboxAttachment=null;
 let inboxLoadingMore=false,inboxListScrollTop=0,inboxRequestNonce=0,inboxBulkReading=false;
 let inboxSource='all',inboxWindowBefore=null;
 let inboxRefreshTimer=null,inboxRefreshControl=null;
-let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeClickUntil=0;
+let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeClickUntil=0, drawerScreens=[], drawerOutgoing=null, drawerGoingBack=false;
 const sectionBackStack=[];
 let automaticLoginAttempted=false, automaticLoginInProgress=false;
 let editorBaseline=null, savedCloseTimer=null;
@@ -115,7 +116,7 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.recoveryIssue=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();drawerOutgoing=null;drawerScreens=[];sectionBackStack.length=0;inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.recoveryIssue=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
@@ -264,10 +265,15 @@ function inShopContext(){return workspaceContext==='shop'&&shopBridgeAvailable()
 function isShopRoute(route){return Object.prototype.hasOwnProperty.call(shopRouteSection,route);}
 function visibleRoutes(){return inShopContext()?shopRoutes:routes;}
 function defaultRoute(){return inShopContext()?'shopProducts':'home';}
-function contextSwitch(){
-  if(!shopBridgeAvailable())return '';
-  const option=(id,label)=>`<button type="button" role="radio" class="subtab ${workspaceContext===id?'active':''}" aria-checked="${workspaceContext===id}" data-workspace-context="${id}" ${busy?'disabled':''}>${esc(t(label))}</button>`;
-  return `<div class="subtabs context-switch" role="radiogroup" aria-label="${esc(t('workspaceContext'))}">${option('hsk','contextHsk')}${option('shop','contextShop')}</div>`;
+// Tapping the business name opens the HSK AI / HSK AI SHOP choice. A Shop
+// that is not connected stays visible as «not connected» and cannot be chosen.
+function brandSwitch(place){
+  const current=inShopContext()?'shop':'hsk',menuId='contextMenu-'+place;
+  const option=(id,label)=>{
+    const connected=id==='hsk'||shopBridgeAvailable();
+    return `<button type="button" role="menuitemradio" tabindex="-1" aria-checked="${current===id}" data-workspace-context="${id}" ${connected?'':'disabled aria-disabled="true"'}><span>${esc(t(label))}</span>${connected?(current===id?icon('check'):''):`<small class="context-status">${esc(t('contextNotConnected'))}</small>`}</button>`;
+  };
+  return `<div class="header-dropdown context-dropdown"><button type="button" class="brand-switch" data-menu-toggle="${menuId}" aria-controls="${menuId}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t('workspaceContext'))}: ${esc(t(current==='shop'?'contextShop':'contextHsk'))}" ${busy?'disabled':''}><span class="brand-title">${esc(t(current==='shop'?'contextShop':'contextHsk'))}</span><span class="brand-chevron">${icon('down')}</span></button><div class="action-menu context-menu" id="${menuId}" role="menu" aria-label="${esc(t('workspaceContext'))}" hidden>${option('hsk','contextHsk')}${option('shop','contextShop')}</div></div>`;
 }
 async function switchContext(next){
   if(!state.actor||!['hsk','shop'].includes(next)||next===workspaceContext)return;
@@ -304,7 +310,7 @@ async function navigateSection(route){
   if(!state.actor||!visibleRoutes().some(([key])=>key===route))return;
   const fromSearch=!!$('sectionSearchInput');
   if(fromSearch&&state.route===route){closeDrawer();return;}
-  if(state.route!==route)sectionBackStack.push(state.route);
+  if(state.route!==route)pushSectionBack();
   cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
   closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];state.platformCriterion='presence';userFilterOpen=false;
   await load();
@@ -333,7 +339,7 @@ function render() {
   const mobileNav=currentRoutes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
     +`<button type="button" data-action="more" aria-label="${esc(t('more'))}" title="${esc(t('more'))}" class="${['course','marketing','system'].includes(state.route)?'active':''}" ${busy?'disabled':''}>${icon('more')}</button>`;
   const disabled='';
-  $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div><div class="brand-title">${esc(t(inShopContext()?'contextShop':'contextHsk'))}</div><div class="brand-sub">БОШҚАРУ</div></div></div>${contextSwitch()}<p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button type="button" class="top-icon-btn" data-action="sectionSearch" aria-label="${esc(t('sectionSearch'))}" title="${esc(t('sectionSearch'))}" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button><button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
+  $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div class="brand-text">${brandSwitch('side')}<div class="brand-sub">БОШҚАРУ</div></div></div><p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button type="button" class="top-icon-btn" data-action="sectionSearch" aria-label="${esc(t('sectionSearch'))}" title="${esc(t('sectionSearch'))}" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button><button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button><button type="button" class="top-icon-btn" data-action="openSettings" aria-label="${esc(t('system'))}" title="${esc(t('system'))}">${icon('settings')}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
   $('root').inert=!!$('overlay');
 }
 function filters() {
@@ -1612,11 +1618,13 @@ async function enroll() {
   }
   state.enrollment=false;state.phase='signin';state.error=null;render();
 }
-function closeDrawer() {inboxRequestNonce++;inboxLoadingMore=false;campaignMediaUpload?.control.abort();campaignMediaUpload=null;clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;resetSwipePreview();clearNotice();managementPreparing=false;preparingEditor=null;drawerBack=null;closeActionMenus();closeInboxAttachment();releaseManagementMediaPreview();managementDraft=null;managementReview=null;feedbackUserId=null;revokeTarget=null;drawerId++;signing?.abort();signing=null;confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;reviewId=null;$('dialogs').innerHTML='';$('root').inert=false;if(returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
+function closeDrawer() {drawerOutgoing=capturePanel();queueMicrotask(()=>{if(!$('overlay')){drawerOutgoing=null;drawerScreens=[];}});inboxRequestNonce++;inboxLoadingMore=false;campaignMediaUpload?.control.abort();campaignMediaUpload=null;clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;clearNotice();managementPreparing=false;preparingEditor=null;drawerBack=null;closeActionMenus();closeInboxAttachment();releaseManagementMediaPreview();managementDraft=null;managementReview=null;feedbackUserId=null;revokeTarget=null;drawerId++;signing?.abort();signing=null;confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;reviewId=null;$('dialogs').innerHTML='';$('root').inert=false;if(returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
 function drawer(title,body,foot='',className='') {
   clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;
   if(!$('overlay'))returnFocus=document.activeElement;
+  const outgoing=$('overlay')?capturePanel():drawerOutgoing;drawerOutgoing=null;
   $('dialogs').innerHTML=`<div class="canvas-overlay show" id="overlay"><section class="drawer ${className}" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-top"><h2 id="drawerTitle">${esc(t(title))}</h2><button class="drawer-close" data-action="close" aria-label="${esc(t('close'))}">×</button></div><div class="drawer-content" id="drawerContent">${body}</div><div class="drawer-foot" id="drawerFoot">${foot||btn('close','close')}</div></section></div>`;
+  trackDrawerLayer(outgoing);
   $('root').inert=true;document.querySelector('.drawer-close')?.focus();
   // Editors have a single top-right dismissal control; a second bottom
   // Close/Cancel button adds no action and crowds the iPhone safe area.
@@ -4944,7 +4952,7 @@ async function action(name) {
   if(name==='copyOwnerBackup'){await copyOwnerBackup();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}
   if(name==='pushSettings'){await pushSettings();return;}
-  if(name==='homeLimits'){sectionBackStack.push(state.route);state.route='course';state.courseTab='access';await load();return;}
+  if(name==='homeLimits'){pushSectionBack();state.route='course';state.courseTab='access';await load();return;}
   if(name==='courseSettings'){await courseSettings();return;}
   if(name==='limitsPrepare'){await prepareCourseLimits();return;}
   if(name==='trialPrepare'){await prepareCourseLimits(true);return;}
@@ -4989,11 +4997,17 @@ async function action(name) {
     state.platformCriterion=$('userPlatformCriterion')?.value==='reachable'?'reachable':'presence';
     state.platforms=sheetPlatforms();closeDrawer();state.cursor=null;state.previous=[];await load();return;
   }
+  if(name==='openSettings'){
+    // One admin panel: settings belong to the HSK AI context.
+    if(inShopContext()){contextRoutes.hsk='system';await switchContext('hsk');}
+    else if(state.route!=='system')await navigateSection('system');
+    return;
+  }
   if(name==='more'){
     const moreList=inShopContext()?[]:['course','marketing','system'];
     const sections=moreList.map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings'}[route])).join('');
     const extras=(state.actor.mcp_available?btn('mcpConnections','mcpConnections'):'')+(state.actor.push_available?btn('pushTitle','pushSettings'):'');
-    drawer('more',`<div class="more-sheet-content">${contextSwitch()}${sections?`<div class="more-sheet-list">${sections}</div>`:''}${extras?'<div class="more-sheet-extras">'+extras+'</div>':''}</div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
+    drawer('more',`<div class="more-sheet-content">${brandSwitch('sheet')}${sections?`<div class="more-sheet-list">${sections}</div>`:''}${extras?'<div class="more-sheet-extras">'+extras+'</div>':''}</div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
   }
 
   if(name==='install'){if(installPrompt){await installPrompt.prompt();installPrompt=null;}else showNotice('installHint');return;}
@@ -5002,12 +5016,14 @@ async function action(name) {
   if(name==='previous'&&state.previous.length){state.cursor=state.previous.pop();await load();}
   if(name==='period'||name==='platform'){const menu=$(name+'Menu');menu.hidden=!menu.hidden;document.querySelector(`[data-action="${name}"]`).setAttribute('aria-expanded',String(!menu.hidden));}
 }
-// iPhone PWA: swipe right from anywhere in the current view. Protect
-// editable controls, deliberate horizontal scrollers and native browser edges.
+// iPhone PWA: swipe right from anywhere in the current view (middle and right
+// included). Protect editable controls, deliberate horizontal scrollers and
+// Safari's own edge. The current screen follows the finger while the previous
+// one is revealed underneath; a short or slow release springs back.
 function canSwipeBack(target) {
   if(!state.actor||state.phase!=='ready'||busy||managementPreparing||signing||inboxUpdating||backSwipeInProgress||
      document.querySelector('.canvas-overlay .confirmation[aria-busy="true"]'))return false;
-  if(target.closest('input,textarea,select,[contenteditable],.mobile-tabs,[role="slider"],video,audio')||
+  if(target.closest('input,textarea,select,[contenteditable],.mobile-tabs,[role="slider"],video,audio,.action-menu:not([hidden])')||
      String(window.getSelection?.()||'').length>0)return false;
   for(let node=target;node&&node!==document.body;node=node.parentElement){
     if(node.scrollWidth>node.clientWidth+8&&
@@ -5015,78 +5031,216 @@ function canSwipeBack(target) {
   }
   return Boolean($('overlay')||state.route!==defaultRoute()||sectionBackStack.length);
 }
-function resetSwipePreview(){
-  const panel=document.querySelector('.canvas-overlay .drawer');
-  if(panel){panel.classList.remove('swipe-peeking');panel.style.removeProperty('--swipe-distance');}
-  document.querySelector('.swipe-back-cue')?.remove();
+// A read-only, inert copy of a screen for the swipe underlay. IDs are removed
+// so no lookup can ever reach the copy instead of the live screen.
+function inertCopy(element){
+  const copy=element.cloneNode(true);
+  copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+  copy.setAttribute('inert','');copy.setAttribute('aria-hidden','true');
+  return copy;
 }
-function swipePreview(distance){
-  const panel=document.querySelector('.canvas-overlay .drawer');
-  if(panel){panel.classList.add('swipe-peeking');panel.style.setProperty('--swipe-distance',Math.min(42,Math.max(0,distance*.23))+'px');}
-  let cue=document.querySelector('.swipe-back-cue');
-  if(!cue){cue=document.createElement('div');cue.className='swipe-back-cue';cue.setAttribute('aria-hidden','true');cue.textContent='‹';document.body.append(cue);}
-  cue.classList.toggle('is-ready',distance>=78);
-  cue.style.opacity=String(Math.min(1,Math.max(.18,distance/90)));
+// Drawer layers: each panel remembers the back step that was active while it
+// was shown. A panel replaced by a deeper layer (a different back step) is kept
+// as that layer's underlay; a same-layer re-render (loading → loaded) is not.
+function capturePanel(){
+  const panel=document.querySelector('#overlay .drawer');
+  return panel?{node:inertCopy(panel),scrollTop:panel.querySelector('.drawer-content')?.scrollTop||0,
+    back:panel.swipeBack??null}:null;
 }
-async function animateBack(){
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-  const element=document.querySelector('.canvas-overlay .drawer')||document.querySelector('.main');
-  if(!element?.animate)return;
-  try {
-    const anim=element.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(60px)',opacity:.3}],
-      {duration:160,easing:'cubic-bezier(.22,1,.36,1)'});
-    await anim.finished;
-  }catch(_){/* Navigation must work even when an animation is interrupted. */}
+function trackDrawerLayer(outgoing){
+  const panel=document.querySelector('#overlay .drawer');
+  queueMicrotask(()=>{
+    if(!panel?.isConnected)return;
+    panel.swipeBack=drawerBack;
+    if(drawerGoingBack)return;
+    if(!drawerBack){drawerScreens=[];return;}
+    if(outgoing&&outgoing.back!==drawerBack){drawerScreens.push(outgoing);if(drawerScreens.length>4)drawerScreens.shift();}
+  });
 }
-async function oneStepBack() {
-  if(backSwipeInProgress)return;
+// Each back step keeps its own tab, filters, list position and scroll.
+function sectionEntry(){
+  const workspace=document.querySelector('#root .workspace');
+  return {route:state.route,statsTab:state.statsTab,courseTab:state.courseTab,financeTab:state.financeTab,
+    status:state.status,query:state.query,segment:state.segment,platforms:[...state.platforms],
+    platformCriterion:state.platformCriterion,cursor:state.cursor,previous:[...state.previous],
+    scrollY:window.scrollY,screen:workspace?inertCopy(workspace):null};
+}
+function pushSectionBack(){
+  sectionBackStack.push(sectionEntry());
+  // Only the nearest screens keep a visual copy; older steps still restore state.
+  sectionBackStack.slice(0,-3).forEach(entry=>{entry.screen=null;});
+}
+async function restoreSectionEntry(entry){
+  state.route=entry.route;state.statsTab=entry.statsTab;state.courseTab=entry.courseTab;
+  state.financeTab=entry.financeTab;state.status=entry.status;state.query=entry.query;state.segment=entry.segment;
+  state.platforms=[...entry.platforms];state.platformCriterion=entry.platformCriterion;
+  state.cursor=entry.cursor;state.previous=[...entry.previous];userFilterOpen=false;
+  await load();
+  if(state.actor&&state.route===entry.route)window.scrollTo(0,entry.scrollY);
+}
+const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
+function swipeLayer(){
+  const overlay=$('overlay');
+  if(overlay){
+    const panel=overlay.querySelector('.drawer');
+    return panel?{kind:'drawer',element:panel,overlay}:null;
+  }
+  const workspace=document.querySelector('#root .workspace');
+  return workspace?{kind:'page',element:workspace}:null;
+}
+function buildUnderlay(layer){
+  if(layer.kind==='drawer'){
+    // Without a previous panel the live page is already underneath the sheet.
+    const screen=drawerScreens.at(-1);
+    if(!drawerBack||!screen)return null;
+    const copy=screen.node.cloneNode(true);copy.classList.add('swipe-underlay-panel');
+    layer.overlay.insertBefore(copy,layer.element);
+    const content=copy.querySelector('.drawer-content');if(content)content.scrollTop=screen.scrollTop;
+    return copy;
+  }
+  const entry=sectionBackStack.at(-1),underlay=document.createElement('div');
+  underlay.className='swipe-underlay';underlay.setAttribute('inert','');underlay.setAttribute('aria-hidden','true');
+  if(entry?.screen){
+    const copy=entry.screen.cloneNode(true);copy.style.transform=`translateY(${-entry.scrollY}px)`;underlay.append(copy);
+  }
+  document.body.append(underlay);
+  return underlay;
+}
+function paintSwipe(gesture,dx){
+  const x=Math.max(0,dx),progress=Math.min(1,x/gesture.width);
+  gesture.element.style.transform=`translate3d(${x}px,0,0)`;
+  if(gesture.underlay){
+    gesture.underlay.style.transform=`translate3d(${-0.3*gesture.width*(1-progress)}px,0,0)`;
+    gesture.underlay.style.setProperty('--swipe-dim',String(0.32*(1-progress)));
+  }
+  if(gesture.kind==='drawer')gesture.overlay.style.setProperty('--swipe-scrim',String(1-progress));
+}
+function beginSwipe(gesture){
+  const layer=swipeLayer();
+  if(!layer)return false;
+  Object.assign(gesture,layer,{width:Math.max(1,layer.element.getBoundingClientRect().width||window.innerWidth)});
+  gesture.underlay=buildUnderlay(layer);
+  document.documentElement.classList.add('swipe-back-active');
+  if(layer.kind==='drawer')layer.overlay.classList.add('swiping');
+  else document.querySelector('#root .app')?.classList.add('swipe-page');
+  layer.element.classList.add('swipe-moving');
+  return true;
+}
+function clearSwipe(gesture,{keepUnderlay=false}={}){
+  gesture.element.classList.remove('swipe-moving','swipe-settling');
+  gesture.element.style.removeProperty('transform');
+  gesture.overlay?.classList.remove('swiping');gesture.overlay?.style.removeProperty('--swipe-scrim');
+  document.querySelector('#root .app')?.classList.remove('swipe-page');
+  document.documentElement.classList.remove('swipe-back-active');
+  if(!keepUnderlay)gesture.underlay?.remove();
+}
+function settleSwipe(gesture,x){
+  return new Promise(resolve=>{
+    if(reducedMotion()){paintSwipe(gesture,x);resolve();return;}
+    gesture.element.classList.add('swipe-settling');gesture.underlay?.classList.add('swipe-settling');
+    requestAnimationFrame(()=>{
+      paintSwipe(gesture,x);
+      const done=()=>{clearTimeout(timer);gesture.element.removeEventListener('transitionend',done);resolve();};
+      const timer=setTimeout(done,320);
+      gesture.element.addEventListener('transitionend',done);
+    });
+  });
+}
+async function finishSwipe(gesture,complete){
   backSwipeInProgress=true;
   try{
-    await animateBack();
-    if($('overlay')){
+    await settleSwipe(gesture,complete?gesture.width:0);
+    if(!complete||!gesture.element.isConnected){clearSwipe(gesture);return;}
+    blockSwipeClickUntil=Date.now()+440;
+    // Keep the revealed copy on top until the real previous screen has rendered,
+    // so a reload never flashes a loading state or the page between layers.
+    let cover=null;
+    if(gesture.underlay){
+      gesture.underlay.style.removeProperty('transform');gesture.underlay.style.setProperty('--swipe-dim','0');
+      if(gesture.kind==='page'){cover=gesture.underlay;cover.classList.add('swipe-covering');}
+      else{
+        cover=document.createElement('div');cover.className='swipe-cover';
+        cover.setAttribute('inert','');cover.setAttribute('aria-hidden','true');
+        cover.append(gesture.underlay);document.body.append(cover);
+      }
+    }
+    clearSwipe(gesture,{keepUnderlay:true});
+    if(gesture.kind==='drawer')gesture.element.style.transform='translate3d(100%,0,0)';
+    try{await stepBack();}
+    finally{cover?.remove();}
+  }finally{backSwipeInProgress=false;}
+}
+async function stepBack() {
+  if($('overlay')){
+    // The previous panel is rendered again by its own back step; its copy is spent.
+    if(drawerBack)drawerScreens.pop();
+    drawerGoingBack=true;
+    try{
       if(reviewId!==null){await closePaymentReview();return;}
       const previous=drawerBack;
       drawerBack=null;
       if(previous)await previous();
       else closeDrawer();
-    }else if(state.actor){
-      const previous=sectionBackStack.pop();
-      if(previous||state.route!==defaultRoute()){
-        state.route=previous||defaultRoute();state.cursor=null;state.previous=[];state.query='';
-        await load();
-      }
+    }finally{drawerGoingBack=false;}
+  }else if(state.actor){
+    const previous=sectionBackStack.pop();
+    if(previous)await restoreSectionEntry(previous);
+    else if(state.route!==defaultRoute()){
+      state.route=defaultRoute();state.cursor=null;state.previous=[];state.query='';
+      await load();
     }
-  }finally{backSwipeInProgress=false;}
+  }
+}
+async function oneStepBack() {
+  if(backSwipeInProgress)return;
+  backSwipeInProgress=true;
+  try{await stepBack();}
+  finally{backSwipeInProgress=false;}
 }
 const iosTouchDevice=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||
   (/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
 if(iosTouchDevice){
+  const abandon=()=>{const gesture=backSwipeStart;backSwipeStart=null;
+    if(gesture?.mode==='horizontal')finishSwipe(gesture,false).catch(()=>{});};
   document.addEventListener('touchstart',event=>{
-    backSwipeStart=null;resetSwipePreview();
+    if(backSwipeStart?.mode==='horizontal')return;
+    backSwipeStart=null;
     if(event.touches.length!==1||!canSwipeBack(event.target))return;
     const touch=event.touches[0],standalone=navigator.standalone===true||
       window.matchMedia?.('(display-mode: standalone)').matches===true;
     // Safari itself owns the outermost edge outside standalone display mode.
     if(!standalone&&touch.clientX<24)return;
-    backSwipeStart={x:touch.clientX,y:touch.clientY,id:touch.identifier,at:Date.now(),vertical:false};
+    backSwipeStart={x:touch.clientX,y:touch.clientY,id:touch.identifier,at:Date.now(),
+      lastX:touch.clientX,lastAt:Date.now(),velocity:0,mode:'pending'};
   },{passive:true});
   document.addEventListener('touchmove',event=>{
     const start=backSwipeStart;
-    if(!start||event.touches.length!==1||event.touches[0].identifier!==start.id)return;
-    const touch=event.touches[0],dx=touch.clientX-start.x,dy=Math.abs(touch.clientY-start.y);
-    if(start.vertical||dy>Math.max(14,Math.abs(dx)*.8)){start.vertical=true;resetSwipePreview();return;}
-    if(dx>16)swipePreview(dx);else resetSwipePreview();
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{backSwipeStart=null;resetSwipePreview();},{passive:true});
+    if(!start||start.mode==='vertical')return;
+    const touch=[...event.touches].find(item=>item.identifier===start.id);
+    if(!touch||event.touches.length!==1){abandon();return;}
+    const dx=touch.clientX-start.x,dy=Math.abs(touch.clientY-start.y),now=Date.now();
+    if(start.mode==='pending'){
+      if(Math.abs(dx)<10&&dy<10)return;
+      // Vertical intent (or a leftward move) belongs to the page's own scroll.
+      if(dx<=0||dy>Math.abs(dx)*0.8){start.mode='vertical';return;}
+      if(!beginSwipe(start)){backSwipeStart=null;return;}
+      start.mode='horizontal';
+    }
+    if(!start.element.isConnected){abandon();return;}
+    event.preventDefault();
+    const elapsed=Math.max(1,now-start.lastAt);
+    start.velocity=0.7*((touch.clientX-start.lastX)/elapsed)+0.3*start.velocity;
+    start.lastX=touch.clientX;start.lastAt=now;
+    paintSwipe(start,dx);
+  },{passive:false});
+  document.addEventListener('touchcancel',abandon,{passive:true});
   document.addEventListener('touchend',event=>{
-    const start=backSwipeStart;backSwipeStart=null;resetSwipePreview();
-    if(!start||start.vertical||event.touches.length||event.changedTouches.length!==1||!canSwipeBack(event.target))return;
-    const touch=event.changedTouches[0];
-    if(touch.identifier!==start.id||Date.now()-start.at>1100)return;
-    const dx=touch.clientX-start.x,dy=Math.abs(touch.clientY-start.y);
-    if(dx<78||dy>Math.max(40,dx*.45))return;
-    blockSwipeClickUntil=Date.now()+440;
-    oneStepBack().catch(()=>showNotice('error'));
+    const start=backSwipeStart;backSwipeStart=null;
+    if(!start||start.mode!=='horizontal')return;
+    const touch=[...event.changedTouches].find(item=>item.identifier===start.id);
+    const dx=Math.max(0,(touch?.clientX??start.lastX)-start.x);
+    const complete=!!touch&&(dx>=start.width*0.35||(start.velocity>0.45&&dx>=40));
+    finishSwipe(start,complete).catch(()=>showNotice('error'));
   },{passive:true});
   // A completed swipe must never also activate a button beneath the finger.
   document.addEventListener('click',event=>{
@@ -5123,7 +5277,7 @@ document.addEventListener('click',event=>{
       userFilterOpen=false;state.segment=button.dataset.userSegment;state.cursor=null;state.previous=[];await load();
     }
     else if(button.dataset.homeCohort){
-      sectionBackStack.push(state.route);const target=button.dataset.homeCohort;
+      pushSectionBack();const target=button.dataset.homeCohort;
       state.route=target==='pending'?'payments':'users';if(state.route==='payments')state.financeTab='payments';state.status='pending';
       state.segment=['expiring_pro','blocked'].includes(target)?target:'all';state.query='';state.cursor=null;state.previous=[];await load();
     }

@@ -160,14 +160,32 @@ async def check(output):
             await setup_fresh_login(context,page,fixture)
             await page.goto(ORIGIN+'/admin/');await authenticate_fresh_launch(page)
             errors.clear();failures.clear()
-            switch=page.locator('.sidebar .context-switch')
-            await expect(switch.locator('[role=radio]')).to_have_count(2)
-            await expect(switch.locator('[data-workspace-context=hsk]')).to_have_attribute('aria-checked','true')
+            # Owner UX 2026-12-21: tapping the business name opens the choice.
+            async def choose(context,place='side'):
+                await page.locator(f'[data-menu-toggle=contextMenu-{place}]').click()
+                await page.locator(f'#contextMenu-{place} [data-workspace-context={context}]').click()
+            name=page.locator('.sidebar .brand-switch')
+            await expect(name).to_have_attribute('aria-expanded','false')
+            await name.click()
+            menu=page.locator('#contextMenu-side')
+            await expect(menu.locator('[role=menuitemradio]')).to_have_count(2)
+            await expect(menu.locator('[data-workspace-context=hsk]')).to_have_attribute('aria-checked','true')
+            await expect(menu.locator('[data-workspace-context=shop]')).to_be_enabled()
+            await expect(menu.locator('.context-status')).to_have_count(0)
+            await page.screenshot(path=str(output/'context-menu-1280.png'))
+            await name.click()
+            await expect(menu).to_be_hidden()
+            # Background-less message and settings icons stay at the top.
+            for action in ('feedback','openSettings'):
+                icon=page.locator(f'.topbar [data-action={action}]')
+                await expect(icon).to_be_visible()
+                assert await icon.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
+                assert await icon.evaluate("e=>getComputedStyle(e).borderTopWidth")=='0px'
             await expect(page.locator('.sidebar .nav button')).to_have_count(7)
             assert not shop_calls, shop_calls
 
             # Desktop: four Shop sections only, real counts, unknown never zero.
-            await switch.locator('[data-workspace-context=shop]').click()
+            await choose('shop')
             await expect(page.locator('.sidebar .nav button')).to_have_count(4)
             routes=await page.locator('.sidebar .nav button').evaluate_all('(b)=>b.map(x=>x.dataset.route)')
             assert routes==['shopProducts','shopBatches','shopFinance','shopDemand'], routes
@@ -241,7 +259,7 @@ async def check(output):
             await expect(page.locator('[data-marketing-kind=shop_recommendations]')).to_have_count(1)
             failures.clear();errors.clear()
 
-            await switch.locator('[data-workspace-context=shop]').click()
+            await choose('shop')
             await page.locator('.sidebar .nav [data-route=shopFinance]').click()
             await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page,'shopFinance'))
             await expect(page.locator('.shop-product-row,.shop-batch-row,.shop-funnel')).to_have_count(0)
@@ -254,12 +272,12 @@ async def check(output):
 
             # Each context remembers its own section; Shop data is read again.
             before=shop_calls.count('/api/v1/owner/overview')
-            await switch.locator('[data-workspace-context=hsk]').click()
+            await choose('hsk')
             await expect(page.locator('.sidebar .nav button')).to_have_count(7)
             # HSK AI remembers its own last section (Marketing, opened from Demand).
             await expect(page.locator('.sidebar .nav [data-route=marketing]')).to_have_class('active')
             await expect(page.locator('.shop-page')).to_have_count(0)
-            await page.locator('.sidebar .context-switch [data-workspace-context=shop]').click()
+            await choose('shop')
             await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page,'shopFinance'))
             await wait_js(page,'() => document.querySelector(".shop-page") !== null')
             assert shop_calls.count('/api/v1/owner/overview')==before+1, shop_calls
@@ -273,8 +291,9 @@ async def check(output):
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             await page.screenshot(path=str(output/'shop-products-390.png'),full_page=True)
             await page.locator('.mobile-tabs [data-action=more]').click()
-            sheet=page.locator('#drawerContent .context-switch')
-            await expect(sheet.locator('[role=radio]')).to_have_count(2)
+            sheet=page.locator('#drawerContent .context-dropdown')
+            await sheet.locator('.brand-switch').click()
+            await expect(sheet.locator('[role=menuitemradio]')).to_have_count(2)
             await expect(page.locator('#drawerContent .more-sheet-list')).to_have_count(0)
             await page.screenshot(path=str(output/'shop-more-390.png'))
             await sheet.locator('[data-workspace-context=hsk]').click()

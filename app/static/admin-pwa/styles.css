@@ -722,14 +722,25 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .saved-tick{stroke-dasharray:66;stroke-dashoffset:66;animation:saved-tick-draw .45s cubic-bezier(.2,.8,.25,1) .42s both}
 @keyframes saved-ring-draw{to{stroke-dashoffset:0}}
 @keyframes saved-tick-draw{to{stroke-dashoffset:0}}
-.swipe-back-cue{position:fixed;left:14px;top:50%;width:46px;height:46px;border-radius:24px;background:var(--accent);color:var(--on-accent);z-index:110;
-  box-shadow:0 8px 25px var(--shadow-mid);display:grid;place-items:center;pointer-events:none;
-  font:600 40px/1 system-ui;transform:translateY(-50%) scale(.82);transition:background .12s,transform .12s}
-.swipe-back-cue.is-ready{background:var(--accent);transform:translateY(-50%) scale(1)}
-.canvas-overlay .drawer.swipe-peeking{transform:translate3d(var(--swipe-distance,0px),0,0);transition:none;will-change:transform}
+/* iPhone swipe back: the current screen follows the finger and the previous
+   screen (an inert copy) is revealed underneath with a slight parallax. */
+html.swipe-back-active,html.swipe-back-active body{overflow-x:hidden}
+.swipe-moving{will-change:transform;transition:none}
+.swipe-settling{transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.app.swipe-page .workspace{position:relative;z-index:1;background:var(--bg);box-shadow:-12px 0 30px rgba(0,0,0,.38)}
+.swipe-underlay{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg);pointer-events:none}
+.swipe-underlay.swipe-covering{z-index:60}
+.swipe-underlay::after,.swipe-underlay-panel::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--swipe-dim,0);pointer-events:none}
+.swipe-underlay *,.swipe-underlay-panel,.swipe-underlay-panel *{animation:none!important}
+.canvas-overlay.swiping{background:transparent}
+.canvas-overlay.swiping::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:var(--swipe-scrim,1);pointer-events:none}
+.canvas-overlay.swiping .drawer.swipe-moving{position:relative;z-index:1;box-shadow:-12px 0 30px rgba(0,0,0,.38)}
+.canvas-overlay .swipe-underlay-panel{position:absolute;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
+.swipe-cover{position:fixed;inset:0;z-index:95;display:flex;justify-content:flex-end;align-items:stretch;background:var(--scrim);pointer-events:none}
+.swipe-cover .swipe-underlay-panel{position:relative}
 @media(prefers-reduced-motion:reduce){
   .saved-ring,.saved-tick{animation:none;stroke-dashoffset:0}
-  .swipe-back-cue{transition:none}
+  .swipe-settling{transition:none}
 }
 
 
@@ -1006,9 +1017,6 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .ad-placement-client-grid .management-check{padding-inline:0;margin:0}
 .ad-placement-client-grid input{accent-color:var(--link)}
 /* S41 business context switch and the four read-only Shop sections. */
-.sidebar .context-switch{display:flex;width:auto;margin:-16px 10px 26px}
-.context-switch .subtab{flex:1;text-align:center;padding:9px 8px}
-.more-sheet-content .context-switch{display:flex;width:100%;margin:0}
 .shop-context-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .shop-context-head .source-note{margin:0;min-width:0}
 .shop-pauses{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -1099,3 +1107,28 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .owner-key-setup{margin-top:18px}
 .owner-key-setup summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .owner-key-setup input{width:100%;margin:0 0 8px;font-size:16px}
+
+/* Owner UX 2026-12-21: background-less top message/settings icons and a
+   business name that opens the HSK AI / HSK AI SHOP choice. */
+.top-icon-btn,.top-icon-btn:hover{border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.top-icon-btn:hover{color:var(--link)}
+.top-icon-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top-icon-btn svg{width:22px;height:22px}
+.top-icon-badge{top:2px;right:2px}
+.brand-text{min-width:0;flex:1}
+.context-dropdown{position:relative}
+.brand-switch{display:flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:0;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.brand-switch .brand-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand-switch .brand-chevron{display:grid;place-items:center;color:var(--muted);transition:transform .15s}
+.brand-switch .brand-chevron svg{width:16px;height:16px}
+.brand-switch[aria-expanded="true"] .brand-chevron{transform:rotate(180deg)}
+.brand-switch:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+.context-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:180;min-width:216px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 20px 60px var(--shadow-mid);padding:6px;display:grid;gap:2px}
+.context-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.context-menu button svg{width:16px;height:16px;color:var(--link)}
+.context-menu button[aria-checked="true"]{background:var(--accent-soft)}
+.context-menu button:disabled{cursor:default;color:var(--muted)}
+.context-menu .context-status{color:var(--muted);font-size:11px;font-weight:650}
+.more-sheet-content .context-dropdown{padding:4px 4px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.more-sheet-content .brand-switch .brand-title{font-size:17px;font-weight:790}
+.more-sheet-content .context-menu{position:static;margin-top:8px;box-shadow:none;width:100%}

@@ -1797,6 +1797,7 @@
     "ui.admin_pwa.shopBridgeError": "Дўкон билан алоқа ўрнатилмади",
     "ui.admin_pwa.contextHsk": "HSK AI",
     "ui.admin_pwa.contextShop": "HSK AI Дўкон",
+    "ui.admin_pwa.contextNotConnected": "Уланмаган",
     "ui.admin_pwa.workspaceContext": "Иш муҳити",
     "ui.admin_pwa.shopProducts": "Маҳсулотлар",
     "ui.admin_pwa.shopBatches": "Партиялар",

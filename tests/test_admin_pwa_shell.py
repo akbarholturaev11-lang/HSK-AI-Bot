@@ -262,30 +262,46 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_iphone_full_width_swipe_is_single_step_and_input_safe(self):
         script=(await self.get('/admin/assets/app.js')).text
+        stylesheet=(await self.get('/admin/assets/styles.css')).text
         start=script.index('function canSwipeBack(target) {')
         end=script.index("document.addEventListener('click',event=>{",start)
         self.assertGreaterEqual(start,0)
         gesture=script[start:end]
-        self.assertIn("document.addEventListener('touchstart'",gesture)
-        self.assertIn("document.addEventListener('touchend'",gesture)
-        self.assertIn("document.addEventListener('touchcancel'",gesture)
-        self.assertIn("document.addEventListener('touchmove'",gesture)
-        self.assertIn("swipePreview(dx)",gesture)
-        self.assertIn("await animateBack()",gesture)
-        self.assertNotIn("touch.clientX>window.innerWidth*0.30",gesture)
-        self.assertIn("if(dx<78",gesture)
+        for kind in ('touchstart','touchend','touchcancel','touchmove'):
+            self.assertIn(f"document.addEventListener('{kind}'",gesture)
+        # Direction lock: vertical (or leftward) intent stays the page's own scroll;
+        # only a locked horizontal drag cancels the browser's default.
+        self.assertIn("if(dx<=0||dy>Math.abs(dx)*0.8){start.mode='vertical';return;}",gesture)
+        self.assertIn("},{passive:false});",gesture)
+        self.assertIn("event.preventDefault();",gesture)
+        # The current screen follows the finger over the previous screen's inert copy.
+        self.assertIn("gesture.element.style.transform=`translate3d(${x}px,0,0)`",gesture)
+        self.assertIn("copy.setAttribute('inert','');copy.setAttribute('aria-hidden','true');",gesture)
+        self.assertIn("copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'))",gesture)
+        # Release: a third of the width or a quick flick completes, otherwise it springs back.
+        self.assertIn("dx>=start.width*0.35||(start.velocity>0.45&&dx>=40)",gesture)
+        self.assertIn("finishSwipe(start,complete)",gesture)
+        self.assertIn("if(!complete||!gesture.element.isConnected){clearSwipe(gesture);return;}",gesture)
+        # Exactly one step back, restoring the previous tab, filters and scroll.
+        self.assertIn("const previous=sectionBackStack.pop();",gesture)
+        self.assertIn("if(previous)await restoreSectionEntry(previous);",gesture)
+        self.assertIn("window.scrollTo(0,entry.scrollY)",gesture)
+        self.assertIn("const previous=drawerBack",gesture)
+        self.assertIn("if(reviewId!==null){await closePaymentReview();return;}",gesture)
+        # Protected inputs, horizontal lists, busy proofs and Safari's own edge.
         self.assertIn("event.touches.length!==1",gesture)
-        self.assertIn("touch.identifier!==start.id",gesture)
+        self.assertIn("item.identifier===start.id",gesture)
         self.assertIn("getComputedStyle(node).overflowX",gesture)
         self.assertIn("input,textarea,select,[contenteditable]",gesture)
         self.assertIn("signing||inboxUpdating",gesture)
         self.assertIn("if(!standalone&&touch.clientX<24)return;",gesture)
-        self.assertIn("oneStepBack().catch",gesture)
         self.assertIn("event.stopImmediatePropagation()",script)
-        self.assertIn("const previous=drawerBack",gesture)
-        self.assertIn("sectionBackStack.pop()",gesture)
         self.assertIn("if(source==='payment'){",script)
         self.assertIn("await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));",script)
+        # Private copies never outlive a lock or sign-out.
+        self.assertIn("closeDrawer();drawerOutgoing=null;drawerScreens=[];sectionBackStack.length=0;",script)
+        self.assertIn(".swipe-underlay{",stylesheet)
+        self.assertIn("@media(prefers-reduced-motion:reduce)",stylesheet)
         # Payment decisions stay in their original editor and keep the Inbox
         # return target; there is no extra confirmation layer to navigate back.
         self.assertNotIn("drawer('confirmPayment'",script)
@@ -314,7 +330,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("role=\"status\"",script)
         self.assertIn("if(panel===$('overlay'))void dismiss();},2500)",script)
         self.assertIn(".saved-tick{",stylesheet)
-        self.assertIn(".swipe-back-cue",stylesheet)
+        self.assertIn(".swipe-settling{",stylesheet)
         # Transaction-bound WebAuthn still gates all confirmed writes.
         self.assertIn("await api('auth/step-up/verify'",script)
         self.assertIn("await api(managementEndpoint(review.type,'save'),command)",script)
