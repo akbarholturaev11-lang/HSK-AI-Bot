@@ -1783,6 +1783,9 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     await page.set_viewport_size({'width':1440,'height':1000})
                 await page.locator('[data-action="portfolioEditor"]').click()
                 await page.locator('#portfolioType').select_option('expense')
+                # §9.3: an expense is saved only with its category.
+                await expect(page.locator('#portfolioCategoryField')).to_be_visible()
+                await page.locator('#portfolioCategory').select_option('variable')
                 await page.locator('#portfolioCurrency').select_option('TJS')
                 await page.locator('#portfolioAmount').fill('12.99')
                 await page.locator('#portfolioNote').fill('QA committed expense')
