@@ -242,8 +242,11 @@ async def check(output):
             inbox_title = await page.locator('#drawerTitle').text_content()
             await row.click()
             await expect(page.locator('#drawerTitle')).to_have_text(await copy(page, 'review'))
+            # The review's own receipt read happens first (it ends «unavailable» here).
+            await expect(page.locator('#receiptStatus')).to_have_text(await copy(page, 'receiptPreviewUnavailable'))
             await page.wait_for_load_state('networkidle')
             receipts_before = len(receipt_requests)
+            assert receipts_before >= 1, receipt_requests
             await swipe(page, drag(150, 290), end=False, selector='#drawerTitle')
             under = page.locator('#overlay .swipe-underlay-panel')
             await expect(under).to_have_count(1)
