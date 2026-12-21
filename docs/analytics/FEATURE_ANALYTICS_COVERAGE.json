@@ -5912,6 +5912,34 @@
       {
         "target": "/api/v3/android/preferences/study",
         "reason": "2026-12-15 (T2, Android parity for ALR-16/16b/17): the route also accepts `streak_target_days` (7/14/30/50) and a moment report, alone or with the study answers, and returns `streak_target_days`. It uses the same Bearer actor, the same 422 validation path and the shared course_moments.record_ack; no new failure path, diagnostic category or metric, and app_shell server monitoring remains partial. 2026-12-15 (T5, ALR-05): the same call also accepts `streak_repair: true`, the paid learner's monthly streak repair through CourseGamificationService.repair_streak; an unavailable repair is a 409 `streak_repair_unavailable` before any write. Same actor, validation and moment acknowledgement; no new event writer, failure path or diagnostic category; tests/test_course_streak_freeze.py covers Pro, Free and the window on SQLite and PostgreSQL."
+      },
+      {
+        "target": "/api/v3/shop/qr/claim",
+        "reason": "2026-12-21 (Unified Admin §11.3/§11.4, P7 HSK AI ⇄ Shop bridge): the HSK AI side of the learner bridge is built ahead of the Shop and stays OFF (shop_unavailable 503) until every SHOP_P7_* value is valid; no Telegram, PWA or Android client calls it yet. Failures return a stable JSON error with no token in logs. Map it to a monitored feature when the learner surface ships with the Shop pilot (§11.6)."
+      },
+      {
+        "target": "/api/v3/pwa/shop/qr/claim",
+        "reason": "2026-12-21 (Unified Admin §11.3/§11.4, P7 HSK AI ⇄ Shop bridge): the HSK AI side of the learner bridge is built ahead of the Shop and stays OFF (shop_unavailable 503) until every SHOP_P7_* value is valid; no Telegram, PWA or Android client calls it yet. Failures return a stable JSON error with no token in logs. Map it to a monitored feature when the learner surface ships with the Shop pilot (§11.6)."
+      },
+      {
+        "target": "/api/v3/android/shop/qr/claim",
+        "reason": "2026-12-21 (Unified Admin §11.3/§11.4, P7 HSK AI ⇄ Shop bridge): the HSK AI side of the learner bridge is built ahead of the Shop and stays OFF (shop_unavailable 503) until every SHOP_P7_* value is valid; no Telegram, PWA or Android client calls it yet. Failures return a stable JSON error with no token in logs. Map it to a monitored feature when the learner surface ships with the Shop pilot (§11.6)."
+      },
+      {
+        "target": "/api/v3/shop/milestones",
+        "reason": "2026-12-21 (Unified Admin §11.3/§11.4, P7 HSK AI ⇄ Shop bridge): the HSK AI side of the learner bridge is built ahead of the Shop and stays OFF (shop_unavailable 503) until every SHOP_P7_* value is valid; no Telegram, PWA or Android client calls it yet. Failures return a stable JSON error with no token in logs. Map it to a monitored feature when the learner surface ships with the Shop pilot (§11.6)."
+      },
+      {
+        "target": "/api/v3/pwa/shop/milestones",
+        "reason": "2026-12-21 (Unified Admin §11.3/§11.4, P7 HSK AI ⇄ Shop bridge): the HSK AI side of the learner bridge is built ahead of the Shop and stays OFF (shop_unavailable 503) until every SHOP_P7_* value is valid; no Telegram, PWA or Android client calls it yet. Failures return a stable JSON error with no token in logs. Map it to a monitored feature when the learner surface ships with the Shop pilot (§11.6)."
+      },
+      {
+        "target": "/api/v3/android/shop/milestones",
+        "reason": "2026-12-21 (Unified Admin §11.3/§11.4, P7 HSK AI ⇄ Shop bridge): the HSK AI side of the learner bridge is built ahead of the Shop and stays OFF (shop_unavailable 503) until every SHOP_P7_* value is valid; no Telegram, PWA or Android client calls it yet. Failures return a stable JSON error with no token in logs. Map it to a monitored feature when the learner surface ships with the Shop pilot (§11.6)."
+      },
+      {
+        "target": "/api/shop/p7/catalog-snapshot",
+        "reason": "2026-12-21 (Unified Admin §11.6 parent half): server-to-server intake of the Shop's EdDSA-signed catalog snapshot; not a learner surface, no learner client or platform. The signature authenticates the Shop; refusals return a stable JSON error. OFF until SHOP_P7_* is valid."
       }
     ]
   }

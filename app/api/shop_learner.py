@@ -35,7 +35,6 @@ from app.services.shop_premium_qr import claim_premium_qr
 logger = logging.getLogger(__name__)
 HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 MAX_BODY_BYTES = MAX_TOKEN_CHARS + 256
-PREFIXES: dict[Surface, str] = {"telegram": "/api/v3", "iphone_pwa": "/api/v3/pwa", "android": "/api/v3/android"}
 
 
 class _Strict(BaseModel):
@@ -130,7 +129,11 @@ def create_shop_learner_router(*, session_factory, settings_obj):
             logger.error("Shop catalog snapshot intake failed")
             return _error("shop_unavailable", 503)
 
-    for surface, prefix in PREFIXES.items():
-        router.add_api_route(f"{prefix}/shop/qr/claim", _claim(surface), methods=["POST"])
-        router.add_api_route(f"{prefix}/shop/milestones", _milestones(surface), methods=["POST"])
+    # Literal paths, so route inventories (monitoring, analytics) see every one.
+    router.add_api_route("/api/v3/shop/qr/claim", _claim("telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/shop/qr/claim", _claim("iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/android/shop/qr/claim", _claim("android"), methods=["POST"])
+    router.add_api_route("/api/v3/shop/milestones", _milestones("telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/shop/milestones", _milestones("iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/android/shop/milestones", _milestones("android"), methods=["POST"])
     return router
