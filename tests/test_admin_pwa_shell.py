@@ -278,6 +278,11 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("gesture.element.style.transform=`translate3d(${x}px,0,0)`",gesture)
         self.assertIn("copy.setAttribute('inert','');copy.setAttribute('aria-hidden','true');",gesture)
         self.assertIn("copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'))",gesture)
+        # A copy is made in a document without a browsing context and loses every
+        # media address, so it never fetches a private receipt or attachment again.
+        self.assertIn("const swipeCopyDocument=document.implementation.createHTMLDocument('');",script)
+        self.assertIn("const copy=swipeCopyDocument.importNode(element,true);",script)
+        self.assertIn("for(const name of ['src','srcset','poster','data'])node.removeAttribute(name);",script)
         # Release: a third of the width or a quick flick completes, otherwise it springs back.
         self.assertIn("dx>=start.width*0.35||(start.velocity>0.45&&dx>=40)",gesture)
         self.assertIn("finishSwipe(start,complete)",gesture)

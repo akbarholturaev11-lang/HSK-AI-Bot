@@ -74,6 +74,7 @@ async def check(output):
                     create_admin_pwa_inbox_triage_router, create_admin_pwa_payment_review_router):
         app.include_router(factory(settings_obj=fixture.settings, session_factory=fixture.sessions))
     failures = []
+    receipt_requests = []
 
     async def serve(route):
         request = route.request
@@ -85,6 +86,7 @@ async def check(output):
         if path.startswith('/api/admin/v1/payments/') and '/receipt?' in path:
             # The private receipt image is not part of navigation; the review
             # drawer already shows its own «receipt unavailable» state.
+            receipt_requests.append(path)
             await route.fulfill(status=404, body='{}', headers={'Content-Type': 'application/json'})
             return
         async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
@@ -240,6 +242,8 @@ async def check(output):
             inbox_title = await page.locator('#drawerTitle').text_content()
             await row.click()
             await expect(page.locator('#drawerTitle')).to_have_text(await copy(page, 'review'))
+            await page.wait_for_load_state('networkidle')
+            receipts_before = len(receipt_requests)
             await swipe(page, drag(150, 290), end=False, selector='#drawerTitle')
             under = page.locator('#overlay .swipe-underlay-panel')
             await expect(under).to_have_count(1)
@@ -253,6 +257,10 @@ async def check(output):
             await expect(page.locator('[data-inbox-open="payment:1"]')).to_have_count(1)
             async with fixture.sessions() as db:
                 assert (await db.get(Payment, fixture.payment_id)).payment_status == 'pending'
+            # Copies of screens never fetch media again (the private receipt included).
+            await page.wait_for_load_state('networkidle')
+            assert len(receipt_requests) == receipts_before, receipt_requests
+            assert await page.evaluate("[...document.querySelectorAll('.swipe-underlay img[src],.swipe-underlay-panel img[src]')].length") == 0
             await page.wait_for_timeout(460)
             await swipe(page, drag(120, 340), gap=35, selector='#drawerTitle')
             await expect(page.locator('#overlay')).to_have_count(0)

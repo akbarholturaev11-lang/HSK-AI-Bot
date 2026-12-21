@@ -5031,11 +5031,17 @@ function canSwipeBack(target) {
   }
   return Boolean($('overlay')||state.route!==defaultRoute()||sectionBackStack.length);
 }
-// A read-only, inert copy of a screen for the swipe underlay. IDs are removed
-// so no lookup can ever reach the copy instead of the live screen.
+// A read-only, inert copy of a screen for the swipe underlay. It is made in a
+// document with no browsing context and loses every media address, so a copy
+// never fetches anything again (private receipts and attachments included).
+// IDs are removed so no lookup can ever reach the copy instead of the live screen.
+const swipeCopyDocument=document.implementation.createHTMLDocument('');
 function inertCopy(element){
-  const copy=element.cloneNode(true);
+  const copy=swipeCopyDocument.importNode(element,true);
   copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+  copy.querySelectorAll('img,picture source,video,audio,source,iframe,object,embed').forEach(node=>{
+    for(const name of ['src','srcset','poster','data'])node.removeAttribute(name);
+  });
   copy.setAttribute('inert','');copy.setAttribute('aria-hidden','true');
   return copy;
 }
