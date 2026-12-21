@@ -2400,6 +2400,49 @@ Evidence: the offline steps in `tests/e2e/admin_pwa_settings_browser.py`
 notice and enabled save remain; no audit row; the retry saves) and
 `tests/test_admin_pwa_shell.py`. No backend change.
 
+#### 16.8.22 §9 NXT-020 economics and §10 status (2026-12-21)
+
+Owner start 2026-12-21 («План буича давом эт, рухсатим кутилаётганларига
+рухсат»); for screens without a Penpot board the owner said to derive them
+from the existing screens.
+
+**§9.1 research — which metric each recorded source can support (§16.9):**
+
+| Metric | Recorded source today | Verdict |
+|---|---|---|
+| Cash flow | approved payments per original currency (Lava payments are Payment rows, so Lava invoices are not added again); owner manual expenses (portfolio `manual_expense`, original currency); paid partner payouts (`partner_payouts`, local currency, `reviewed_at`) | **Actual**, per currency, never summed across currencies. Refunds/chargebacks have no recorded date: shown as unknown, not subtracted from a period. AI usage cost is a stored estimate (label estimate). Server/API invoices, advertising and owner time are not recorded unless entered as expenses. |
+| CAC | partner payouts paid ÷ partner referrals with `first_paid_at` | **Actual for the partner channel only**; other acquisition spend is not recorded, so blended/fully loaded CAC is unavailable. Zero first payers ⇒ unavailable, never zero. |
+| LTV | approved revenue per registration-month cohort (canonical payment→account join) | **Revenue LTV actual**, observed horizon only, no prediction. Contribution LTV unknown (variable costs not attributed per account). |
+| ROI | no investment/return classification on expenses | **Unavailable** until expenses carry a category. |
+| Break-even | no fixed vs variable split | **Unavailable** until expenses carry a category. |
+| Time cost | no owner-hours record | **Unavailable**; hours do not fit the money ledger. |
+
+**§9.2:** `app/services/business_economics.py` — `cash_flow`,
+`revenue_ltv_by_cohort`, `partner_cac`; read-only, every value labelled
+actual / estimate / unknown, `None` for an unavailable ratio, bounded reads
+(`detail_limited` above 50,000 rows). Tests:
+`tests/test_admin_pwa_business_economics.py` (empty ≠ zero, mixed TJS/USD
+kept apart, Lava counted once, dateless refunds unknown, cohort per-registered
+and per-paying, partner CAC).
+
+**§9.3 STOP (owner decision needed):** expenses are already entered in the
+existing ledger. ROI, break-even and time cost need two inputs the ledger
+does not hold: an expense category (fixed / variable / acquisition /
+investment) and weekly owner hours with an optional hourly value. Both
+change stored data, so they wait for the owner's choice.
+
+**§9.4:** Payments → «Қўлда киритилган ёзувлар» shows the economics above
+the ledger, built from the existing finance groups and tables (no Penpot H1
+board): «Пул оқими · 30 кун» per currency with labels, the partner-channel
+customer cost and revenue by registration month. Read through the owner
+session (`POST /api/admin/v1/economics/read`, `days` 30 or 90, no step-up,
+no write). Evidence: the ledger step in `tests/e2e/admin_pwa_settings_browser.py`.
+Export of these figures waits for §9.3.
+
+**§10 blocked:** NXT-021 Phase C (the abandoned-checkout feedback sender) is
+still PLANNED; §10.1 aggregates its records, which do not exist yet. No data
+model is invented here; §10 starts when NXT-021 Phase C ships.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

@@ -123,7 +123,7 @@ let courseAnalytics=null,courseAnalyticsDays=30,courseAnalyticsLoading=false,cou
 let courseSalesMetrics=null,courseSalesLoading=false,courseSalesError=false,courseSalesToken=0;
 let trialRiskRows=[],trialRiskPhase='idle',trialRiskRequest=null;
 let managementMediaPreviewUrl=null, campaignMediaUpload=null;
-let financePortfolio=null,financePortfolioLoading=false,financePortfolioRequest=0;
+let financePortfolio=null,financePortfolioLoading=false,financePortfolioRequest=0,financeEconomics=null,financeEconomicsRequest=0;
 let feedbackLoadId=0;
 const feedbackStats={source:'all',period:'weekly',data:null,loading:false,error:false};
 class ApiError extends Error { constructor(code,status) { super(code);this.status=status; } }
@@ -131,7 +131,7 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();drawerOutgoing=null;drawerScreens=[];sectionBackStack.length=0;inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.recoveryIssue=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;financeEconomicsRequest++;financeEconomics=null;closeDrawer();drawerOutgoing=null;drawerScreens=[];sectionBackStack.length=0;inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.recoveryIssue=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
@@ -1260,15 +1260,54 @@ function financeView(){
   }else{
     // No extra "Ledger" tile inside the already-selected Ledger tab.
     const entries=(financePortfolio?.items||[]).map(ledgerRowButton).join('');
-    body='<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
+    body=economicsSection()+'<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
       (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error')+btn('retry','portfolioRefresh'):entries||statePanel('empty'))+
       (financePortfolio?.next_before_id?'<button class="btn" data-finance-portfolio-next="'+Number(financePortfolio.next_before_id)+'">'+esc(t('next'))+'</button>':'')+'</section>';
   }
   return '<div class="finance-page">'+tabBar+'<div id="finance-tabpanel" class="finance-content" role="tabpanel" aria-labelledby="finance-tab-'+selected+'">'+body+'</div></div>';
 }
 
+// §9.4 NXT-020: read-only economics beside the owner ledger. Every figure keeps
+// its label (actual / estimate / unknown); currencies are never added together.
+async function loadFinanceEconomics(){
+  if(!state.actor||state.route!=='payments'||state.financeTab!=='portfolio')return;
+  const ticket=++financeEconomicsRequest,at=epoch;
+  const stale=()=>ticket!==financeEconomicsRequest||at!==epoch||state.route!=='payments'||state.financeTab!=='portfolio';
+  financeEconomics={loading:true};render();
+  try{const data=await api('economics/read',{days:30});if(stale())return;financeEconomics={data};}
+  catch(_){if(stale())return;financeEconomics={error:true};}
+  render();
+}
+const economicsMoney=(byCurrency)=>Object.entries(byCurrency||{}).map(([code,value])=>value===null?'—':`${value} ${code}`).join(' · ')||'—';
+const economicsLabel=label=>`<span class="pill ${label==='actual'?'green':label==='estimate'?'amber':'gray'}">${esc(t(label==='actual'?'economicsActual':label==='estimate'?'economicsEstimate':'analyticsUnknown'))}</span>`;
+function economicsSection(){
+  if(!financeEconomics||financeEconomics.loading)return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))}</h2>${statePanel('loading')}</section>`;
+  if(financeEconomics.error)return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))}</h2><p class="alert" role="alert">${esc(t('error'))}</p></section>`;
+  const d=financeEconomics.data,flow=d.cash_flow||{},cac=d.partner_cac||{};
+  let cash='';
+  if(flow.available===false)cash=`<p class="source-note">${esc(t('analyticsStateDetailLimited'))}</p>`;
+  else{
+    const codes=[...new Set([...Object.keys(flow.receipts?.by_currency||{}),...Object.keys(flow.manual_expenses?.by_currency||{}),...Object.keys(flow.partner_payouts?.by_currency||{})])].sort();
+    const cell=(part,code)=>flow[part]?.by_currency?.[code]??'—';
+    cash=analyticTable(['economicsCurrency','economicsReceipts','economicsExpenses','economicsPartnerPayouts','economicsNet'],
+      codes.map(code=>[code,cell('receipts',code),cell('manual_expenses',code),cell('partner_payouts',code),cell('net_by_currency',code)]))
+      +`<p class="source-note">${economicsLabel('actual')} ${esc(t('economicsHint'))}</p>`
+      +`<p class="source-note">${economicsLabel('unknown')} ${esc(t('economicsRefundsUnknown'))}: ${esc(economicsMoney(flow.refunds_and_chargebacks?.by_currency))}</p>`
+      +`<p class="source-note">${economicsLabel('estimate')} ${esc(t('economicsAiEstimate'))}: ${esc((flow.ai_cost_usd?.value??'—')+' USD')}</p>`
+      +`<p class="source-note">${esc(t('economicsNotRecorded'))}</p>`;
+  }
+  const acquisition=analyticRows([['economicsPartnerSpend',(cac.spend_usd??'—')+' USD'],['economicsFirstPayers',cac.first_paying_customers??'—'],
+    ['economicsCostPerCustomer',cac.cac_usd?cac.cac_usd+' USD':t('analyticsStateNoData')]]);
+  const cohorts=analyticTable(['economicsCohort','economicsRegistered','economicsPaying','economicsRevenue','economicsPerPaying'],
+    (d.cohorts||[]).map(row=>row.available===false?[dateOnly(row.cohort_start).slice(3),'—','—',t('analyticsStateDetailLimited'),'—']:
+      [dateOnly(row.cohort_start).slice(3),row.registered_accounts,row.paying_accounts,economicsMoney(row.revenue_by_currency?.by_currency),economicsMoney(row.revenue_per_paying?.by_currency)]));
+  return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))} · ${esc(t('monthly'))}</h2>${cash}</section>`
+    +`<section class="finance-group economics-panel"><h2>${esc(t('economicsPartnerChannel'))}</h2>${acquisition}<p class="source-note">${economicsLabel('actual')} ${esc(t('economicsPartnerNote'))}</p></section>`
+    +`<section class="finance-group economics-panel"><h2>${esc(t('economicsCohorts'))}</h2>${cohorts}<p class="source-note">${economicsLabel('unknown')} ${esc(t('economicsContributionUnknown'))}</p></section>`;
+}
 async function loadFinancePortfolio(before=null){
   if(!state.actor||state.route!=='payments'||state.financeTab!=='portfolio')return;
+  if(before===null)void loadFinanceEconomics();
   const ticket=++financePortfolioRequest,at=epoch;
   financePortfolioLoading=true;render();
   try{

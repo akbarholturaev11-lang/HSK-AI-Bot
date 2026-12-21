@@ -270,6 +270,31 @@ async def execute_portfolio(db,*,session_cookie,request,settings_obj):
     return {'command_id':audit_id,'transaction':result}
 
 
+class EconomicsRead(StrictModel):
+    days: Literal[30, 90] = 30
+
+
+async def read_economics(db,*,session_cookie,request,settings_obj):
+    """§9.2/9.4 read-only NXT-020 economics next to the owner ledger (no writes)."""
+    from datetime import timedelta
+    from app.services import business_economics as economics
+    if not _enabled(settings_obj):
+        raise CommandError('not_found',404)
+    async with read_transaction(db):
+        await _authenticate(db,session_cookie,settings_obj)
+        now=datetime.now(timezone.utc)
+        month=now.replace(day=1,hour=0,minute=0,second=0,microsecond=0)
+        starts=[month]
+        for _ in range(2):
+            starts.append((starts[-1]-timedelta(days=1)).replace(day=1))
+        cohorts=[(start,(start+timedelta(days=32)).replace(day=1)) for start in starts]
+        since=now-timedelta(days=request.days)
+        return {'days':request.days,'generated_at':now.isoformat(),
+                'cash_flow':await economics.cash_flow(db,since=since,now=now),
+                'partner_cac':await economics.partner_cac(db,since=since,now=now),
+                'cohorts':await economics.revenue_ltv_by_cohort(db,cohorts=cohorts)}
+
+
 def create_admin_pwa_portfolio_router(*,settings_obj,session_factory):
     router=APIRouter(tags=['admin-pwa-portfolio'])
     async def handle(request,task,validate):
@@ -295,6 +320,9 @@ def create_admin_pwa_portfolio_router(*,settings_obj,session_factory):
     @router.post('/api/admin/v1/portfolio/read')
     async def read(request:Request):
         return await handle(request,read_portfolio,PortfolioRead.model_validate)
+    @router.post('/api/admin/v1/economics/read')
+    async def economics_read(request:Request):
+        return await handle(request,read_economics,EconomicsRead.model_validate)
     @router.post('/api/admin/v1/portfolio/prepare')
     async def prepare(request:Request):
         return await handle(request,prepare_portfolio,_PREPARE.validate_python)

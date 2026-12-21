@@ -661,6 +661,19 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     await page.set_viewport_size({"width":1280,"height":844})
                     await navigate('payments',1280)
                     await page.locator('[data-finance-tab="portfolio"]').click()
+                    # §9.4: read-only economics above the ledger; every line labelled.
+                    uz=await page.evaluate('() => window.HSKAI_ADMIN_I18N.uz')
+                    panels=page.locator('.economics-panel')
+                    await expect(panels).to_have_count(3)
+                    await expect(panels.nth(0).locator('h2')).to_have_text(uz['economicsCashFlow']+' · '+uz['monthly'])
+                    await expect(panels.nth(0).locator('thead th')).to_have_text([uz['economicsCurrency'],uz['economicsReceipts'],
+                        uz['economicsExpenses'],uz['economicsPartnerPayouts'],uz['economicsNet']])
+                    await expect(panels.nth(0)).to_contain_text(uz['economicsAiEstimate'])
+                    await expect(panels.nth(0)).to_contain_text(uz['economicsNotRecorded'])
+                    await expect(panels.nth(1)).to_contain_text(uz['economicsCostPerCustomer'])
+                    await expect(panels.nth(2).locator('tbody tr')).to_have_count(3)
+                    assert [b for p,b in calls if p=='/api/admin/v1/economics/read'][-1]=={'days':30}
+                    await page.screenshot(path=str(output/'economics-1280.png'),full_page=True)
                     provider=page.locator('[data-ledger-entry="871"]')
                     await expect(provider).to_contain_text('Обунанинг ўзгармас ёзуви')
                     await provider.click()
