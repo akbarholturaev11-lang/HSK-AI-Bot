@@ -8,6 +8,48 @@ from sqlalchemy.orm import load_only
 
 from app.db.models.user import User
 
+# §7 one platform vocabulary for Users, messages and campaigns. Evidence is
+# membership, not proof of recent use: a current linked PWA/Android device
+# (Android = Play and Direct together), Mini App presence, a linked real
+# Telegram account (bot chat), or none of these (unknown).
+PLATFORM_FILTER_VALUES = ("pwa", "android", "telegram", "telegram_miniapp", "telegram_bot", "unknown")
+
+
+def platform_membership_clause(platforms):
+    from sqlalchemy import and_, exists, not_
+    from app.db.models.desktop import DesktopDevice
+    from app.db.models.user_client_presence import UserClientPresence
+    selected = set(platforms or ())
+    if not selected:
+        return None
+    if not selected <= set(PLATFORM_FILTER_VALUES):
+        raise ValueError("Invalid platform filter")
+    if "telegram" in selected:
+        selected |= {"telegram_miniapp", "telegram_bot"}
+
+    def device(platform):
+        return exists(select(DesktopDevice.id).where(
+            DesktopDevice.user_id == User.id, DesktopDevice.platform == platform,
+            DesktopDevice.revoked_at.is_(None)).correlate(User))
+    miniapp = exists(select(UserClientPresence.id).where(
+        UserClientPresence.user_id == User.id,
+        UserClientPresence.surface == "telegram_miniapp").correlate(User))
+    # COALESCE keeps NULL Telegram IDs false, so NOT(known) stays two-valued.
+    bot = func.coalesce(User.telegram_id, 0) > 0
+    known = or_(device("pwa"), device("android"), miniapp, bot)
+    parts = []
+    if "pwa" in selected:
+        parts.append(device("pwa"))
+    if "android" in selected:
+        parts.append(device("android"))
+    if "telegram_miniapp" in selected:
+        parts.append(miniapp)
+    if "telegram_bot" in selected:
+        parts.append(bot)
+    if "unknown" in selected:
+        parts.append(not_(known))
+    return or_(*parts)
+
 
 class UserRepository:
     def __init__(self, session: AsyncSession):
@@ -301,8 +343,13 @@ class UserRepository:
         for_update: bool = False,
         delivery_user_ids: Optional[list[int]] = None,
         exclude_active_subscribers: bool = False,
+        delivery_reachable=None,
+        platforms: Optional[list[str]] = None,
     ) -> list[User]:
         query = select(User)
+        membership = platform_membership_clause(platforms)
+        if membership is not None:
+            query = query.where(membership)
         if delivery_user_ids is not None:
             if not 1 <= len(delivery_user_ids) <= 1000:
                 raise ValueError('Invalid bounded delivery targets')
@@ -353,7 +400,16 @@ class UserRepository:
                 query = query.where(User.last_active_at < since_7d)
             elif activity_filter == "new_7d":
                 query = query.where(User.created_at >= since_7d)
-        if delivery_admin_ids is not None:
+        if delivery_admin_ids is not None and delivery_reachable is not None:
+            # Scoped Admin message: reachable through ANY selected destination
+            # (SQL OR built by the caller), still before the bounded page.
+            query=query.where(User.status!='blocked',delivery_reachable)
+            if delivery_admin_ids:query=query.where(or_(User.telegram_id.is_(None),
+                User.telegram_id.not_in(delivery_admin_ids)))
+            query=query.options(load_only(User.id,User.telegram_id,User.status,User.language,
+                User.full_name,User.username,User.bot_blocked_at,User.bot_unblocked_at))
+            query=query.execution_options(populate_existing=True)
+        elif delivery_admin_ids is not None:
             query=query.where(User.telegram_id>0,User.status!='blocked',or_(
                 User.bot_blocked_at.is_(None),User.bot_unblocked_at>=User.bot_blocked_at))
             if delivery_admin_ids:query=query.where(User.telegram_id.not_in(delivery_admin_ids))

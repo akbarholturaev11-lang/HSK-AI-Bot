@@ -29,7 +29,7 @@ all Admin PWA edit drawers use top-right X or iPhone right-swipe instead of
 an additional bottom Cancel/Close button. Only the contextual mutation action
 remains in the footer. Save/edit policy buttons are disabled when the
 persisted form value is unchanged (including reversions); selection between
-price plans, help-video targets or notification languages alone does not
+price plans or notification languages alone does not
 count as an edit. Explicit action-only operations (blocked-account changes,
 partner decisions, payout commands, message controls) remain actionable
 because the initiating operation is already an explicit mutation intent.
@@ -130,6 +130,13 @@ WebAuthn login. Never display admin data until the new assertion is verified.
 An iOS/macOS WebKit user-gesture limitation may require the existing manual
 passkey button as an unavoidable fallback. Do not restart an active WebAuthn
 ceremony when iOS temporarily obscures the PWA for the native biometric sheet.
+Mask the private surface while the actual browser credential request is
+pending in the background. Preparation, assertion verification and command
+network waits never receive that exception. If the credential request settles
+while still hidden, clear the private DOM and require a fresh foreground
+sign-in without submitting the old command. A visible cancellation keeps the
+existing editor cancellation behavior without adding another sign-in. Confirm native sheet and app-switcher timing on a real
+installed iPhone before release; virtual credentials do not verify OS behavior.
 After verification, dashboard data and unread count load concurrently. Public
 PWA shell, script, locale and service-worker caching are already loaded without
 blocking on biometrics; private API reads are deliberately not prefetched from a
@@ -137,6 +144,12 @@ revoked session. Sensitive commands still obtain their own exact native proof
 from the original editor’s contextual action, without a second app window.
 
 ## Routes, data and isolation
+
+The existing header opens section search on mobile or with Control/Command+K.
+The catalog comes from the same seven visible owner routes and Uzbek Cyrillic
+labels, never private records, current targets or commands. Searching is
+local and cannot send, save or sign. Opening a result only navigates; an
+open editor is not replaced, and closing restores focus to its entry.
 
 - `/admin` redirects to `/admin/`; the latter serves an identical public shell
   to every visitor. Dedicated JS/CSS/catalog/brand images, manifest and worker
@@ -165,6 +178,70 @@ from the original editor’s contextual action, without a second app window.
   marketing, settings, account, access and broadcast command coverage is defined
   in `MANAGEMENT_COMMANDS_CONTRACT.md`; external MCP remains statistics-only.
 
+## Legacy admin freeze (O2)
+
+- Add new controls only to the Admin PWA. Do not add legacy
+  `/api/admin-miniapp/` routes, Telegram admin commands, menus or callbacks.
+- Retire the legacy `/admin.html` and Telegram admin menus/commands only after
+  equivalent Admin PWA capability and parity evidence are verified (2.9).
+  This freeze does not remove or disable anything.
+- Keep Telegram admin alerts, including receipt Approve and Reject. Their
+  existing canonical payment-review service and race protection remain in use.
+- **O10: Course audio management is excluded.** The legacy course-audio
+  lists and upload/replace controls are not rebuilt in the Admin PWA. Once the
+  separately approved O2 cutover is complete, there is no admin audio editor.
+  Existing bot lessons continue to read their saved `course_audio` references
+  and play them. §4.4 rechecked the vocabulary, legacy and indexed dialogue
+  callbacks and missing-file behavior against a synthetic local database;
+  the existing reference is passed unchanged to the Bot transport. This
+  covers no new Admin editor, provider, migration or live playback. Do not
+  alter playback, data, or other learner audio features to enforce this
+  exclusion; the freeze itself removes nothing.
+
+## Management-editor connection failure
+
+While the authenticated editor remains open, transport failure during
+prepare or step-up keeps the unsent form and safe staged references in
+memory. A response keeps its HTTP status even if its body is unusable;
+a denial or conflict is not an interrupted connection. No reviewed
+proof is reused; the next attempt is an explicit action with fresh
+prepare and proof. Logout, session clearing and the
+browser's offline privacy lock still clear protected state. A 409 is a
+conflict, not a success. When the final response is lost, use the
+existing read-current entry, never a blind automatic resubmit; a
+generic list alone is not proof of a particular operation's outcome.
+An interrupted body stream after a successful Messages prepare response
+also keeps the same open draft. A completed but invalid JSON response
+does not qualify, and an interrupted final signed Save remains uncertain.
+
+For Help/contact only, a known 409 before proof or at the settled Save
+keeps one safe public contact proposal in the current drawer's memory.
+Read current must revalidate the same owner with WebAuthn and reload
+authorized Settings before showing the latest and proposed values in the
+editor. A new Save then runs a fresh prepare and Passkey. If the refreshed
+value already matches the proposal, Save stays disabled; matching text
+is not proof of the original operation's outcome. Dismissal, logout,
+a 401 and the browser privacy lock clear the proposal. This does not
+compare HttpOnly session IDs or restore drafts across tabs. Only an empty
+value, a public Telegram username or a bare or HTTPS t.me username link
+is retained, never arbitrary URLs, assets, credentials, reviewed commands,
+receipts, signed proofs, or stale revisions. Other 409 workflows stay
+unchanged; audience, financial and media conflicts need separate review.
+
+After a lost final response, Help/contact stays uncertain. Settings read
+reports the current value, not this particular Save's outcome.
+The command audit binds actor, target and signed proof server-side, but
+Settings has no operator route to find a prior result by that correlation.
+No lookup or retry capability is added here.
+
+Help now contains only contact settings. The owner retired dedicated Help
+tutorial videos, not the Help page or contact editor. Current and legacy Admin
+clients no longer offer tutorial editing, and Telegram Help no longer sends the
+links. Cached clients receive empty legacy lists; old tutorial saves are rejected.
+This does not recall previously sent Telegram messages or remove stored URLs or
+media. Learner web and Android support, installation guides, lessons and marketing
+are separate and unchanged.
+
 ## Exact payment confirmation
 
 1. Prepare the server-owned snapshot, show canonical account/payment IDs,
@@ -178,17 +255,34 @@ from the original editor’s contextual action, without a second app window.
    never a Telegram URL/token/file ID. The fingerprint binds the stored file
    reference, not the image's content bytes. Other file formats require a
    separate reviewed preview flow and cannot be confirmed in this UI.
-3. Approve/reject buttons remain disabled until the receipt image loads.
-   Reject requires a reason. Prepare again with the decision/reason and compare
-   the exact server snapshot; any change requires viewing it again.
+3. The same receipt drawer distinguishes a loading image, no stored receipt,
+   and a preview that could not be opened. It makes no image request without a
+   reference and does not retry automatically. Both decision buttons stay
+   disabled until the image has loaded and is shown. Only an explicit
+   rejection reveals and focuses its required reason in the same editor.
+   Approval never sends a reason. The server requires an existing receipt
+   reference for either manual decision and excludes Lava payments, which
+   retain their provider-authoritative flow. Prepare again with the exact
+   decision/reason and compare the snapshot; changes require a new view.
 4. From that same receipt editor, the contextual payment action requests step-up for exactly
    `{action,target,payload}`. HTTP envelope `ok` is stripped before signing.
    Only the dedicated financial command with that same payload and step-up ID
    is sent. Closing cancels the native prompt; duplicate clicks are suppressed.
 5. No automatic write retry. Lost response is explicitly uncertain; refresh
    the server list without resending. Only a successful committed response
-   displays saved status. The existing atomic financial/audit/outbox contract
-   and at-most-once delivery limitation remain unchanged.
+   displays saved status. A pending/unknown notification remains separate
+   from the confirmed financial outcome; an attempt is not delivery proof.
+   Return to the originating Inbox scope or the existing Payments filter.
+   Inbox X, desktop Escape and mobile Back use the same fresh 30-row,
+   same-scope window around the prior anchor. If marking it read moved the
+   pending receipt out of the window, at most one extra read seeks its exact
+   read-group key. Restore the exact row or a fresh survivor and retain the
+   viewport offset where the window permits; earlier cached rows are never
+   reinserted. Receipt references made only of whitespace are missing;
+   nonempty identifiers are not rewritten.
+   The atomic financial/audit/outbox contract and at-most-once delivery
+   limitation remain unchanged. The existing manual Pro grant remains capped
+   at 365 days per signed operation; valid existing terms are not shortened.
 
 The receipt-loaded UI check is human-review assistance, not a new server-side
 receipt-view attestation. Security rests on server-owned snapshot validation,

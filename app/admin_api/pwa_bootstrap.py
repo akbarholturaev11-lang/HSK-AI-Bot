@@ -83,10 +83,16 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         error = gate(request)
         if error is not None:
             return error
+        from app.admin_api.pwa_shop_bridge import shop_bridge_origin
+        shop_origin = shop_bridge_origin(settings_obj)
+        page_csp = (
+            _PAGE_CSP.replace("connect-src 'self';", f"connect-src 'self' {shop_origin};", 1)
+            if shop_origin is not None else _PAGE_CSP
+        )
         # Identical PUBLIC shell for every browser: no actor/account/secret is
         # ever embedded. Only authenticated no-store APIs supply private data.
         return FileResponse(_ASSETS / "index.html", media_type="text/html", headers={
-            **_PRIVATE_HEADERS, "Content-Security-Policy": _PAGE_CSP,
+            **_PRIVATE_HEADERS, "Content-Security-Policy": page_csp,
             "Referrer-Policy": "no-referrer", "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         })
 
@@ -106,9 +112,10 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         error = gate(request)
         if error is not None:
             return error
-        return JSONResponse({"id": "/admin/", "name": "HSK AI Admin", "short_name": "HSK AI",
+        return JSONResponse({"id": "/admin/", "name": "HSK AI · Бошқарув", "short_name": "HSK AI",
+                             "lang": "uz-Cyrl",
                              "start_url": "/admin/", "scope": "/admin/", "display": "standalone",
-                             "background_color": "#f5f7f7", "theme_color": "#172731",
+                             "background_color": "#0B1424", "theme_color": "#070E1B",
                              "icons": [{"src": "/admin/assets/icon.png", "sizes": "256x256",
                                         "type": "image/png", "purpose": "any"},
                                        {"src": "/admin/assets/icon-large.png", "sizes": "1024x1024",
@@ -128,6 +135,25 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
             "X-Content-Type-Options": "nosniff",
         })
 
+    def unauthenticated(request: Request) -> JSONResponse:
+        # Presentation hints only. An existing private browser handoff can
+        # resume the exact current pairing flow; only its own guarded endpoint
+        # verifies either cookie. No flags, identifiers or credential contents
+        # from an individual account are returned by this 401 response.
+        from app.admin_api.pwa_google_transport import (
+            _APPROVAL_COOKIE, _ENROLL_COOKIE, _REQUEST_COOKIE, _approval_bot_username,
+        )
+        return JSONResponse(status_code=401, content={
+            "ok": False, "error": "admin_pwa_unauthorized",
+            "approval_handoff_present": bool(
+                request.cookies.get(_APPROVAL_COOKIE) and request.cookies.get(_REQUEST_COOKIE)
+            ),
+            "registration_handoff_present": bool(
+                request.cookies.get(_APPROVAL_COOKIE) and request.cookies.get(_ENROLL_COOKIE)
+            ),
+            "telegram_recovery_link_configured": _approval_bot_username(settings_obj) is not None,
+        }, headers=_PRIVATE_HEADERS)
+
     @router.get("/api/admin/v1/me")
     async def admin_pwa_me(request: Request):
         error = gate(request)
@@ -139,7 +165,7 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         # completion flow. Never read a user_id or initData header as proof.
         token = request.cookies.get(ADMIN_PWA_COOKIE_NAME, "")
         if not token:
-            return response(401, "admin_pwa_unauthorized")
+            return unauthenticated(request)
         try:
             async with session_factory() as db:
                 actor = await authenticate_admin_pwa_session(db, token, settings_obj)
@@ -147,21 +173,36 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
             logger.exception("Admin PWA cookie verification unavailable")
             return response(503, "admin_pwa_auth_unavailable")
         if actor is None:
-            return response(401, "admin_pwa_unauthorized")
+            return unauthenticated(request)
         # Local import avoids the existing bootstrap -> Google transport -> read cycle.
         from app.admin_api.pwa_mcp_oauth import _registered_client
         from app.admin_api.pwa_mcp_resource import _REQUIRED_RESOURCE, _ANALYTICS_SCOPE
-        return JSONResponse(
-            content={"ok": True, "user_id": actor.user_id, "auth_method": actor.auth_method,
-                     "push_available": actor.auth_method == "webauthn" and bool(
-                         getattr(settings_obj, "ADMIN_PWA_PUSH_ENABLED", False)),
-                     "mcp_available": actor.auth_method == "webauthn" and bool(
-                         getattr(settings_obj, "ADMIN_PWA_MCP_TRANSPORT_ENABLED", False)
-                     ) and _registered_client(settings_obj,
-                         getattr(settings_obj, "ADMIN_PWA_MCP_CLIENT_ID", ""),
-                         getattr(settings_obj, "ADMIN_PWA_MCP_REDIRECT_URI", ""),
-                         _REQUIRED_RESOURCE, _ANALYTICS_SCOPE)},
-            headers=_PRIVATE_HEADERS,
-        )
+        from app.admin_api.pwa_shop_bridge import shop_bridge_origin
+        payload = {
+            "ok": True,
+            "user_id": actor.user_id,
+            "auth_method": actor.auth_method,
+            **({"passkey_management_available": True}
+               if actor.auth_method == "webauthn" and getattr(actor, "canonical_owner", False) else {}),
+            "push_available": actor.auth_method == "webauthn" and bool(
+                getattr(settings_obj, "ADMIN_PWA_PUSH_ENABLED", False)),
+            "mcp_available": actor.auth_method == "webauthn" and bool(
+                getattr(settings_obj, "ADMIN_PWA_MCP_TRANSPORT_ENABLED", False)
+            ) and _registered_client(settings_obj,
+                getattr(settings_obj, "ADMIN_PWA_MCP_CLIENT_ID", ""),
+                getattr(settings_obj, "ADMIN_PWA_MCP_REDIRECT_URI", ""),
+                _REQUIRED_RESOURCE, _ANALYTICS_SCOPE),
+        }
+        if actor.auth_method == "webauthn":
+            from app.admin_api.pwa_outbound_destinations import available_destinations
+            destinations = available_destinations(settings_obj)
+            # Telegram alone keeps the original minimal identity response.
+            if len(destinations) > 1:
+                payload["message_destinations"] = list(destinations)
+        shop_origin = shop_bridge_origin(settings_obj) if actor.auth_method == "webauthn" else None
+        if shop_origin is not None:
+            payload["shop_available"] = True
+            payload["shop_origin"] = shop_origin
+        return JSONResponse(content=payload, headers=_PRIVATE_HEADERS)
 
     return router

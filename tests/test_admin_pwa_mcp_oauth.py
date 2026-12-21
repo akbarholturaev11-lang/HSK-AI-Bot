@@ -16,6 +16,7 @@ from app.admin_api.pwa_mcp_oauth import (
 )
 from app.admin_api.pwa_mcp_resource import verify_readonly_mcp_bearer
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_mcp import AdminPwaMcpAccessGrant
 from app.db.models.admin_pwa_mcp_authorization import AdminPwaMcpAuthorization
 from app.db.models.user import User
@@ -34,7 +35,7 @@ class McpOAuthCeremonyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.engine = create_async_engine("sqlite+aiosqlite:///:memory:")
         async with self.engine.begin() as connection:
-            for model in (User, AdminPwaSession, AdminPwaMcpAuthorization, AdminPwaMcpAccessGrant):
+            for model in (User, AdminPwaSession, AdminPwaAuthority, AdminPwaMcpAuthorization, AdminPwaMcpAccessGrant):
                 await connection.run_sync(model.__table__.create)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
         self.csrf_by_id = {}
@@ -136,6 +137,28 @@ class McpOAuthCeremonyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(actor.admin_user_id, 1)
         self.assertIsNone(await self.redeem(issued.code))
 
+
+    async def test_canonical_consent_keeps_read_scope_and_revocation_stops_the_next_exchange(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=1, role="owner", granted_at=NOW, granted_by_user_id=1))
+
+        pending = await self.start()
+        issued = await self.decide(pending.request_id)
+        first = await self.redeem(issued.code)
+        self.assertEqual((first.admin_user_id, first.scope), (1, SCOPE))
+        second = await self.start()
+        consent = await self.decide(second.request_id)
+        async with self.sessions.begin() as db:
+            (await db.get(AdminPwaAuthority, 1)).revoked_at = NOW
+        self.assertIsNone(await self.redeem(consent.code))
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaMcpAccessGrant)), 1)
+            self.assertIsNone(await verify_readonly_mcp_bearer(
+                db, authorization="Bearer " + first.token, settings_obj=self.settings, now=NOW,
+            ))
 
     async def test_browser_consent_csrf_is_bound_to_pending_record_and_session(self):
         pending = await self.start()

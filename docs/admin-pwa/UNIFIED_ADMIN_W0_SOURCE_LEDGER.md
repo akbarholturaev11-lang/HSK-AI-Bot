@@ -528,6 +528,16 @@ Additional typed/nonliteral operations outside the 46-row discriminator list are
 
 ### Settings and consumer semantics
 
+C36 follow-up (owner, 2026-12-18): dedicated Help tutorials are retired. The
+Help/video rows below describe the audited historical baseline, not a feature
+to restore or migrate. Keep the existing contact resolver, editor, signed
+re-review and legacy contact routes. The Telegram Help text now reads contact
+only; both Admin projections return empty compatibility video lists without
+querying the old keys, and all old video editors/writers are removed or reject
+cached commands. Saved keys and media are retained; reverting source would make
+configured videos visible again. No schema, provider, analytics events or
+monitoring changes. Installation guides and course/marketing video are not C36.
+
 Existing BotSettingRepository (`bot_setting_repo.py:14–73`) is a typed-domain storage dependency, not an unrestricted authority or new settings engine. Concrete keys below stay with their existing service/readers; direct and transitive reference candidates in the original machine ledger are retained.
 
 | Key family / model | Existing writer and reader boundary | Decision |

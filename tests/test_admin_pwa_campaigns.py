@@ -15,6 +15,7 @@ from sqlalchemy import event, func, select
 
 from app.admin_api import pwa_campaigns as api, pwa_outbound as outbound
 from app.db.models.ad_campaign import AdCampaign, AdCampaignDelivery
+from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob as Job, AdminPwaOutboundRecipient as Recipient
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
@@ -348,6 +349,69 @@ class CampaignPostgresTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             self.assertEqual(await db.scalar(select(func.count()).select_from(Job)), 1)
             self.assertEqual(await db.scalar(select(func.count()).select_from(AdCampaignDelivery)), 1)
             self.assertEqual((await db.get(AdCampaign, campaign_id)).rounds_sent, 1)
+
+    async def _assert_worker_expiry_during_legacy_attempt_lock(self, *, expire_session):
+        command = await self.prepare(RELEASE)
+        saved = await self.execute(command, await self.proof(command, signed=True))
+        job_id, campaign_id = saved['job_id'], saved['campaign']['id']
+        current = datetime.now(timezone.utc)
+        deadline = current + timedelta(seconds=30)
+        async with self.sessions.begin() as db:
+            if expire_session:
+                (await db.get(AdminPwaSession, self.session_id)).expires_at = deadline
+            else:
+                (await db.get(Job, job_id)).expires_at = deadline
+
+        class WorkerClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return current.astimezone(tz) if tz else current.replace(tzinfo=None)
+
+        reached_update = asyncio.Event()
+
+        def observe(conn, cursor, statement, parameters, context, executemany):
+            if statement.lstrip().upper().startswith('UPDATE RELEASE_FEEDBACK_DELIVERIES '):
+                reached_update.set()
+
+        emitter = AsyncMock(return_value=456)
+        worker = None
+        event.listen(self.engine.sync_engine, 'before_cursor_execute', observe)
+        try:
+            with patch.object(outbound, 'datetime', WorkerClock):
+                async with self.sessions.begin() as blocker:
+                    delivery = await blocker.scalar(select(ReleaseFeedbackDelivery).where(
+                        ReleaseFeedbackDelivery.campaign_id == campaign_id,
+                    ).with_for_update())
+                    self.assertEqual(delivery.status, 'pending')
+                    worker = asyncio.create_task(self.dispatch(job_id, emitter))
+                    await asyncio.wait_for(reached_update.wait(), timeout=5)
+                    # The legacy evidence UPDATE was reached while its actual
+                    # PostgreSQL row lock is held, after recipient admission.
+                    self.assertFalse(worker.done())
+                    current = deadline
+                self.assertFalse(await asyncio.wait_for(worker, timeout=6))
+        finally:
+            event.remove(self.engine.sync_engine, 'before_cursor_execute', observe)
+            if worker is not None and not worker.done():
+                worker.cancel()
+                await asyncio.gather(worker, return_exceptions=True)
+        emitter.assert_not_awaited()
+        async with self.sessions() as db:
+            job = await db.get(Job, job_id)
+            recipient = await db.get(Recipient, (job_id, 2))
+            delivery = await db.scalar(select(ReleaseFeedbackDelivery).where(
+                ReleaseFeedbackDelivery.campaign_id == campaign_id,
+            ))
+            self.assertEqual((job.status, job.run_token), ('ready', None))
+            self.assertEqual((recipient.status, recipient.attempted_at, recipient.finished_at),
+                             ('pending', None, None))
+            self.assertEqual((delivery.status, delivery.message_id), ('pending', None))
+
+    async def test_owner_session_expiry_during_legacy_delivery_update_is_not_admitted(self):
+        await self._assert_worker_expiry_during_legacy_attempt_lock(expire_session=True)
+
+    async def test_outbound_job_expiry_during_legacy_delivery_update_is_not_admitted(self):
+        await self._assert_worker_expiry_during_legacy_attempt_lock(expire_session=False)
 
     async def test_proof_expiring_during_recipient_lock_wait_rolls_back_everything(self):
         command = await self.prepare(RELEASE)

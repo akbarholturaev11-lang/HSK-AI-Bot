@@ -9,6 +9,8 @@ wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M7 3h1
 book:'<path d="M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM20 4h-3a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h3z"/>',
 mega:'<path d="M3 10v4h4l11 5V5L7 10zM7 14l2 6M21 9v6"/>',
 settings:'<circle cx="12" cy="12" r="3"/><path d="M9 3h6l.6 2.3 2 .9 2.1-1.2 3 5.2-1.7 1.7v2.2l1.7 1.7-3 5.2-2.1-1.2-2 .9L15 23H9l-.6-2.3-2-.9-2.1 1.2-3-5.2L3 14.1v-2.2l-1.7-1.7 3-5.2 2.1 1.2 2-.9z"/>',
+bag:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
 search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
 bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4"/>',
 check:'<path d="m5 12 5 5L20 7"/>',
@@ -26,36 +28,92 @@ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
 more:'<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
 download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
 chevron:'<path d="m9 5 7 7-7 7"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
 gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-10 0-8-8-4-6 2 1 4 6 4 6Zm0 0c10 0 8-8 4-6-2 1-4 6-4 6Z"/>',
 delete:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/>',
 device:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
-sliders:'<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="11" cy="19" r="2" fill="white"/>',
+sliders:'<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2" fill="var(--surface)"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="19" r="2" fill="var(--surface)"/>',
 link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>'
 };
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const telegramPreview = value => esc(value).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons.folder}</svg>`;
-let locale = 'uz';
-try { const saved = localStorage.getItem('hsk-admin-locale'); if (['uz','ru','tj'].includes(saved)) locale = saved; } catch (_) {}
-const t = key => window.HSKAI_ADMIN_I18N?.[locale]?.[key] ?? courseCopy?.[locale]?.[key] ?? '—';
+const adminUiLanguage = 'uz-Cyrl';
+const defaultContentLanguage = 'uz';
+const adminCopy = window.HSKAI_ADMIN_I18N?.uz ?? {};
+const t = key => adminCopy[key] ?? '—';
 const btn = (label, action, variant='', disabled=false) => `<button class="btn ${variant}" data-action="${action}" ${disabled?'disabled':''}>${esc(t(label))}</button>`;
 const state = {actor:null, phase:'loading', route:'home', statsTab:'overview', courseTab:'tracks', financeTab:'payments', period:'weekly', platform:'overall', rows:[], stats:null,
-  query:'', segment:'all', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, enrollment:false, enrollmentOptions:null};
+  query:'', segment:'all', platforms:[], platformCriterion:'presence', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, recoveryIssue:null, telegramRecoveryUnavailable:false, enrollment:false, enrollmentOptions:null};
 let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewChoice=null, receiptLoaded=false, reviewId=null, signing=null, busy=false;
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
 let inboxLoadingMore=false,inboxListScrollTop=0,inboxRequestNonce=0,inboxBulkReading=false;
-let inboxSource='all';
+let inboxSource='all',inboxWindowBefore=null;
 let inboxRefreshTimer=null,inboxRefreshControl=null;
-let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeClickUntil=0;
+let drawerBack=null, backSwipeInProgress=false, backSwipeStart=null, blockSwipeClickUntil=0, drawerScreens=[], drawerOutgoing=null, drawerGoingBack=false;
 const sectionBackStack=[];
 let automaticLoginAttempted=false, automaticLoginInProgress=false;
 let editorBaseline=null, savedCloseTimer=null;
-let freshLoginInProgress=false, biometricPromptInProgress=false, resumeAuthenticationRequired=false, biometricAbort=null;
+let freshLoginInProgress=false, resumeAuthenticationRequired=false, nativePasskey=null, loginAbort=null;
 let approvalWatchTimer=null, approvalChecking=false;
 let statisticsDownload=null;
 let userFilterOpen=false;
+// §7.1 Penpot "Танланган платформалар" / "Платформалар": a chip under the
+// search opens one sheet; OR inside, AND with the segment and search.
+const USER_PLATFORM_LEAVES=[['pwa','userPlatformPwa'],['unknown','userPlatformUnknown'],['android','userPlatformAndroid'],
+  ['telegram_bot','userPlatformTelegramBot'],['telegram_miniapp','userPlatformMiniApp']];
+const USER_PLATFORM_CRITERIA=[['presence','userCriterionPresence','userCriterionPresenceNote'],['reachable','userCriterionReachable','userCriterionReachableNote']];
+function userPlatformSummary(list){
+  if(!list.length)return t('userPlatformsAll');
+  const names={pwa:'PWA',android:'Android',telegram_miniapp:'Mini App',telegram_bot:t('destTelegram'),unknown:t('userPlatformUnknown')};
+  return list.map(item=>names[item]||item).join(' + ');
+}
+function userPlatformRow(){
+  const criterion=USER_PLATFORM_CRITERIA.find(([key])=>key===state.platformCriterion)||USER_PLATFORM_CRITERIA[0];
+  return `<div class="user-platform-row"><button type="button" class="platform-chip ${state.platforms.length?'is-active':''}" data-action="userPlatforms">${esc(userPlatformSummary(state.platforms))}<span aria-hidden="true">⌄</span></button><span class="source-note">${esc(t('userCriterionPrefix'))}: ${esc(t(criterion[1]).toLocaleLowerCase(adminUiLanguage))}</span></div>`;
+}
+// §7.3 (Penpot «Рўйхат · 2 платформа ва Pro», «Мос аккаунт йўқ»): the optional
+// status filter is a removable chip; the platform scope is required context
+// and is never cleared by «clear optional filters».
+function userSegmentLabel(){return t((USER_SEGMENTS.find(([key])=>key===state.segment)||[])[1]||'userFilterAll');}
+function userActiveFilterChips(){
+  if(state.segment==='all')return '';
+  const label=userSegmentLabel();
+  return `<div class="active-filter-row"><button type="button" class="filter-chip" data-user-segment-remove aria-label="${esc(t('removeFilter'))}: ${esc(label)}">${esc(label)}<span aria-hidden="true">×</span></button></div>`;
+}
+function usersEmptyPanel(){
+  if(!state.query&&state.segment==='all'&&!state.platforms.length)return statePanel('empty');
+  const query=state.query?`<p>${esc(t('usersNoMatchQuery').replace('{query}',state.query))}</p>`:'';
+  const widen=state.platforms.length?`<button type="button" class="btn" data-action="userSearchAllPlatforms">${esc(t('usersOtherPlatforms'))}</button>`:'';
+  return `<section class="state-panel users-no-match"><h2>${esc(t('usersNoMatch'))}</h2>${query}<p class="source-note">${esc(t('usersFiltersKept'))}</p>${widen}</section>`;
+}
+function userPlatformSheet(){
+  const chosen=new Set(state.platforms),reachable=state.platformCriterion==='reachable';
+  const box=(value,label,extra='')=>`<label class="sheet-check"><input type="checkbox" data-sheet-platform="${value}" ${chosen.has(value)?'checked':''} ${extra}><span>${esc(t(label))}</span></label>`;
+  const body=`<div class="form-field"><label for="userPlatformCriterion">${esc(t('userCriterionTitle'))}</label><select class="input" id="userPlatformCriterion">${USER_PLATFORM_CRITERIA.map(([key,label])=>`<option value="${key}" ${key===state.platformCriterion?'selected':''}>${esc(t(label))}</option>`).join('')}</select><p class="form-hint" id="userCriterionNote">${esc(t((USER_PLATFORM_CRITERIA.find(([key])=>key===state.platformCriterion)||USER_PLATFORM_CRITERIA[0])[2]))}</p></div>`
+    +`<label class="sheet-check sheet-all"><input type="checkbox" id="userPlatformAll" ${chosen.size?'':'checked'}><span>${esc(t('userPlatformsAll'))}</span></label>`
+    +`<div class="sheet-grid">${box('pwa','userPlatformPwa')}${box('unknown','userPlatformUnknown',reachable?'disabled':'')}</div>`
+    +`<div class="sheet-grid"><div><p class="sheet-group">Android</p>${box('android','userPlatformAndroid')}</div><div><p class="sheet-group">Telegram</p>${box('telegram_bot','userPlatformTelegramBot')}${box('telegram_miniapp','userPlatformMiniApp')}</div></div>`
+    +`<p class="form-hint">${esc(t('userPlatformsHint'))}</p><p class="platform-chip platform-summary" id="userPlatformSummary">${esc(userPlatformSummary(state.platforms))}</p>`;
+  drawer('userPlatformsTitle',body,`<button class="btn primary" data-action="applyUserPlatforms">${esc(t('userPlatformsApply'))}</button>`,'user-platform-sheet');
+}
+function sheetPlatforms(){
+  return USER_PLATFORM_LEAVES.map(([key])=>key).filter(key=>document.querySelector(`[data-sheet-platform="${key}"]`)?.checked&&!document.querySelector(`[data-sheet-platform="${key}"]`)?.disabled);
+}
+function syncUserPlatformSheet(changed){
+  const all=$('userPlatformAll');if(!all)return;
+  const reachable=$('userPlatformCriterion')?.value==='reachable';
+  const unknown=document.querySelector('[data-sheet-platform="unknown"]');
+  if(unknown){unknown.disabled=reachable;if(reachable)unknown.checked=false;}
+  if(changed===all&&all.checked)document.querySelectorAll('[data-sheet-platform]').forEach(input=>input.checked=false);
+  const list=sheetPlatforms();
+  all.checked=!list.length;
+  if($('userPlatformSummary'))$('userPlatformSummary').textContent=userPlatformSummary(list);
+  const note=USER_PLATFORM_CRITERIA.find(([key])=>key===$('userPlatformCriterion')?.value);
+  if(note&&$('userCriterionNote'))$('userCriterionNote').textContent=t(note[2]);
+}
 const USER_SEGMENTS=[['all','userFilterAll'],['active_today','userFilterActiveToday'],['paid','userFilterPaid'],['pending','userFilterPending'],['wants_pay','userFilterWantsPay'],['trial','userFilterTrial'],['free','userFilterFree'],['expired','userFilterExpired'],['blocked','userFilterBlocked'],['bot_blocked','userFilterBotBlocked'],['expiring_pro','analyticsExpiringPro']];
 let managementDraft=null,managementReview=null,managementPreparing=false,preparingEditor=null;
 let coursePolicyRevision=null,hsk30Baseline=null,lavaBaseline=null;
@@ -63,8 +121,9 @@ let courseData=null,courseLimitDraft=null,courseTrialDraft=null,courseLimitPlan=
 let courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};
 let courseAnalytics=null,courseAnalyticsDays=30,courseAnalyticsLoading=false,courseAnalyticsToken=0;
 let courseSalesMetrics=null,courseSalesLoading=false,courseSalesError=false,courseSalesToken=0;
+let trialRiskRows=[],trialRiskPhase='idle',trialRiskRequest=null;
 let managementMediaPreviewUrl=null, campaignMediaUpload=null;
-let financePortfolio=null,financePortfolioLoading=false,financePortfolioRequest=0;
+let financePortfolio=null,financePortfolioLoading=false,financePortfolioRequest=0,financeEconomics=null,financeEconomicsRequest=0;
 let feedbackLoadId=0;
 const feedbackStats={source:'all',period:'weekly',data:null,loading:false,error:false};
 class ApiError extends Error { constructor(code,status) { super(code);this.status=status; } }
@@ -72,23 +131,46 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';pushReady=null;state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
-  courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;financeEconomicsRequest++;financeEconomics=null;closeDrawer();drawerOutgoing=null;drawerScreens=[];sectionBackStack.length=0;inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.recoveryIssue=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
+  resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
+const apiTransportErrors=new WeakSet();
 async function api(path, body, {publicAuth=false, method='POST',rawBody=null,extraHeaders={},timeoutMs=15000,requestSignal=null}={}) {
   const current=epoch, control=new AbortController(), timer=setTimeout(()=>control.abort(),timeoutMs);
   const abortExternal=()=>control.abort();
   if(requestSignal?.aborted)control.abort();else requestSignal?.addEventListener('abort',abortExternal,{once:true});
   try {
     const headers=method==='POST'?{'Content-Type':rawBody?rawBody.type:'application/json',...extraHeaders}:extraHeaders;
-    const response=await fetch('/api/admin/v1/'+path,{method, credentials:'same-origin',cache:'no-store',redirect:'error',
-      headers,body:method==='POST'?(rawBody||JSON.stringify(body)):undefined,signal:control.signal});
-    const data=await response.json();
+    const request={method,credentials:'same-origin',cache:'no-store',redirect:'error',
+      headers,body:method==='POST'?(rawBody||JSON.stringify(body)):undefined,signal:control.signal};
+    let response,data;
+    try{response=await fetch('/api/admin/v1/'+path,request);}
+    catch(error){if(error&&typeof error==='object')apiTransportErrors.add(error);throw error;}
+    try{data=await response.json();}
+    catch(error){
+      if(response.ok){
+        // A fresh prepare response can fail in the body stream after its
+        // headers arrive. Invalid JSON (SyntaxError) is not a network retry.
+        if((path==='messages/prepare'&&error instanceof TypeError)||
+           (control.signal.aborted&&error.name==='AbortError'))apiTransportErrors.add(error);
+        throw error;
+      }
+      // A server response keeps its HTTP status even when the body is empty
+      // or not JSON. It is not the same as a rejected network request.
+      data={};
+    }
     if (epoch!==current) throw new ApiError('stale',0);
+    if(!data||typeof data!=='object'||Array.isArray(data))data={};
     if (!response.ok || data.ok!==true) {
       if(response.status===401 && !publicAuth) { clearPrivate('signin');state.error='authExpired';render(); }
-      throw new ApiError(data.error || 'error',response.status);
+      const failure=new ApiError(typeof data.error==='string'&&data.error?data.error:'error',response.status);
+      if(path==='me'&&response.status===401){
+        failure.approvalHandoff=data.approval_handoff_present===true;
+        failure.registrationHandoff=data.registration_handoff_present===true;
+        failure.telegramRecoveryUnavailable=data.telegram_recovery_link_configured===false;
+      }
+      throw failure;
     }
     const {ok,...result}=data;return result;
   } catch(error) {
@@ -96,7 +178,6 @@ async function api(path, body, {publicAuth=false, method='POST',rawBody=null,ext
     throw error;
   } finally { clearTimeout(timer);requestSignal?.removeEventListener('abort',abortExternal); }
 }
-function languageSelect(id='locale') { return `<select class="locale-select" id="${id}" aria-label="${esc(t('language'))}">${[['uz','O‘zbekcha'],['ru','Русский'],['tj','Тоҷикӣ']].map(([id,name])=>`<option value="${id}" ${locale===id?'selected':''}>${name}</option>`).join('')}</select>`; }
 let noticeTimer=null;
 function clearNotice(){clearTimeout(noticeTimer);noticeTimer=null;$('notice')?.classList.remove('show');}
 function showNotice(key) { clearNotice();$('notice').textContent=t(key);$('notice').classList.add('show');noticeTimer=setTimeout(clearNotice,6000); }
@@ -133,8 +214,8 @@ function adminLaunchScreen(){
     '<div class="admin-launch-stage"><div class="admin-launch-halo" aria-hidden="true"></div>'+
     '<div class="admin-launch-seal" aria-hidden="true"><div class="admin-launch-knot"><div class="admin-launch-spin">'+
     '<svg class="admin-launch-logo" viewBox="0 0 108 108" aria-hidden="true">'+
-    '<defs><linearGradient id="admin-launch-casing" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#F0614C"/><stop offset="1" stop-color="#C02F32"/></linearGradient>'+
-    '<linearGradient id="admin-launch-gold" x1="0" y1="28" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#F7C948"/><stop offset="1" stop-color="#D9920F"/></linearGradient></defs>'+
+    '<defs><linearGradient id="admin-launch-casing" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="var(--seal-red-light)"/><stop offset="1" stop-color="var(--seal-red-dark)"/></linearGradient>'+
+    '<linearGradient id="admin-launch-gold" x1="0" y1="28" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="var(--seal-gold-light)"/><stop offset="1" stop-color="var(--seal-gold-dark)"/></linearGradient></defs>'+
     '<g class="admin-launch-piece admin-launch-flat">'+
     '<path d="M39.5 35h29a4.5 4.5 0 0 1 4.5 4.5v29a4.5 4.5 0 0 1-4.5 4.5h-29a4.5 4.5 0 0 1-4.5-4.5v-29a4.5 4.5 0 0 1 4.5-4.5Z" fill="none" stroke="url(#admin-launch-casing)" stroke-width="9.5" stroke-linejoin="round"/>'+
     '<path d="M39.5 35h29a4.5 4.5 0 0 1 4.5 4.5v29a4.5 4.5 0 0 1-4.5 4.5h-29a4.5 4.5 0 0 1-4.5-4.5v-29a4.5 4.5 0 0 1 4.5-4.5Z" fill="none" stroke="url(#admin-launch-gold)" stroke-width="6" stroke-linejoin="round"/></g>'+
@@ -159,11 +240,100 @@ function auth() {
     const link=telegramUrl?`<a class="btn primary" href="${esc(telegramUrl)}" target="_blank" rel="noopener noreferrer">${icon('send')}${esc(t('openTelegram'))}</a>`:`<p role="status">${esc(t('telegramUnavailable'))}</p>`;
     content=`<h1>${esc(t('approval'))}</h1><p>${esc(t('approvalHint'))}</p><p class="pairing-code">${esc(state.approval?.pairing_code)}</p><div class="approval-actions">${link}${btn('checkApproval','approval','',busy)}</div>`;
   }
-  else if(state.phase==='enroll') content=`<h1>${esc(t('enroll'))}</h1><p>${esc(t('enrollHint'))}</p>${btn('enroll','enroll','primary',busy)}${state.error?btn('googleStart','google','',busy):''}`;
-  else content=`<h1>${esc(t('signInTitle'))}</h1><p>${esc(t('passkeyHint'))}</p>${btn('signIn','signin','primary',busy)}<details><summary>${esc(t('google'))}</summary><p>${esc(t('googleHint'))}</p>${btn('googleStart','google','',busy)}</details>`;
-  return `<main class="auth-wrap"><section class="auth-panel">${languageSelect()}<div class="brand-logo"><img src="/admin/assets/icon.png" alt="HSK AI"></div>${state.error?`<p class="alert" role="alert">${esc(t(state.error))}</p>`:''}${content}</section></main>`;
+  else if(state.phase==='enroll') {
+    content='<h1>'+esc(t('enroll'))+'</h1><p>'+esc(t(state.enrollment?'ownerResumeEnrollmentHint':'enrollHint'))+
+      '</p>'+btn('enroll','enroll','primary',busy);
+  }
+  else if(state.phase==='enrollmentUnconfirmed') {
+    const restart=state.telegramRecoveryUnavailable?'':btn('ownerRestartRecovery','google','',busy);
+    content='<h1>'+esc(t('ownerRecoverTitle'))+'</h1><p role="status">'+esc(t(state.recoveryIssue))+
+      '</p>'+btn('signIn','signin','primary',busy)+restart;
+  }
+  else if(state.phase==='recoveryIssue') {
+    const recover=state.recoveryIssue==='error'?btn('retry','approval','primary',busy):
+      state.telegramRecoveryUnavailable
+        ?'<p class="source-note" role="status">'+esc(t('telegramUnavailable'))+'</p>'
+        :btn('ownerRestartRecovery','google','primary',busy);
+    content='<h1>'+esc(t('ownerRecoverTitle'))+'</h1><p role="status">'+esc(t(state.recoveryIssue))+
+      '</p>'+recover+btn('ownerReturnSignIn','ownerReturnSignIn','',busy);
+  }
+  else {
+    const recovery=state.telegramRecoveryUnavailable
+      ?`<p class="source-note auth-telegram-status" role="status">${esc(t('telegramUnavailable'))}</p>`
+      :`<details><summary>${esc(t('google'))}</summary><p>${esc(t('googleHint'))}</p>${btn('googleStart','google','',busy)}</details>`;
+    content=`<h1>${esc(t('signInTitle'))}</h1><p>${esc(t('passkeyHint'))}</p>${btn('signIn','signin','primary',busy)}${recovery}`;
+  }
+  return `<main class="auth-wrap"><section class="auth-panel"><div class="brand-logo"><img src="/admin/assets/icon.png" alt="HSK AI"></div>${state.error?`<p class="alert" role="alert">${esc(t(state.error))}</p>`:''}${content}</section></main>`;
 }
+let shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};
+// S41/D27: two business contexts in one panel. HSK AI keeps its seven routes;
+// HSK AI SHOP shows exactly its four sections. Each context remembers its own
+// last section; switching never carries a drawer, back step or Shop read over.
+let shopSections={products:null,batches:null,demand:null},shopSectionToken=0;
+function resetShopSections(){shopSections={products:null,batches:null,demand:null};shopSectionToken++;}
+let workspaceContext='hsk',contextRoutes={hsk:'home',shop:'shopProducts'};
 const routes=[['home','home'],['stats','chart'],['users','users'],['payments','wallet'],['course','book'],['marketing','mega'],['system','settings']];
+const shopRoutes=[['shopProducts','bag'],['shopBatches','box'],['shopFinance','wallet'],['shopDemand','chart']];
+const shopRouteSection={shopProducts:'products',shopBatches:'orders',shopFinance:'finance',shopDemand:'demand'};
+function shopBridgeAvailable(){return !!(state.actor?.shop_available&&typeof state.actor.shop_origin==='string'&&state.actor.shop_origin.startsWith('https://'));}
+function inShopContext(){return workspaceContext==='shop'&&shopBridgeAvailable();}
+function isShopRoute(route){return Object.prototype.hasOwnProperty.call(shopRouteSection,route);}
+function visibleRoutes(){return inShopContext()?shopRoutes:routes;}
+function defaultRoute(){return inShopContext()?'shopProducts':'home';}
+// Tapping the business name opens the HSK AI / HSK AI SHOP choice. A Shop
+// that is not connected stays visible as «not connected» and cannot be chosen.
+function brandSwitch(place){
+  const current=inShopContext()?'shop':'hsk',menuId='contextMenu-'+place;
+  const option=(id,label)=>{
+    const connected=id==='hsk'||shopBridgeAvailable();
+    return `<button type="button" role="menuitemradio" tabindex="-1" aria-checked="${current===id}" data-workspace-context="${id}" ${connected?'':'disabled aria-disabled="true"'}><span>${esc(t(label))}</span>${connected?(current===id?icon('check'):''):`<small class="context-status">${esc(t('contextNotConnected'))}</small>`}</button>`;
+  };
+  return `<div class="header-dropdown context-dropdown"><button type="button" class="brand-switch" data-menu-toggle="${menuId}" aria-controls="${menuId}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t('workspaceContext'))}: ${esc(t(current==='shop'?'contextShop':'contextHsk'))}" ${busy?'disabled':''}><span class="brand-title">${esc(t(current==='shop'?'contextShop':'contextHsk'))}</span><span class="brand-chevron">${icon('down')}</span></button><div class="action-menu context-menu" id="${menuId}" role="menu" aria-label="${esc(t('workspaceContext'))}" hidden>${option('hsk','contextHsk')}${option('shop','contextShop')}</div></div>`;
+}
+async function switchContext(next){
+  if(!state.actor||!['hsk','shop'].includes(next)||next===workspaceContext)return;
+  if(next==='shop'&&!shopBridgeAvailable())return;
+  contextRoutes[workspaceContext]=state.route;
+  cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
+  closeDrawer();sectionBackStack.length=0;
+  // No Shop data survives a context change: the next visit reads it again.
+  shopBridgeState.me=null;shopBridgeState.overview=null;shopBridgeState.pauses=null;shopBridgeState.error=false;resetShopSections();
+  workspaceContext=next;
+  const remembered=contextRoutes[next];
+  state.route=visibleRoutes().some(([key])=>key===remembered)?remembered:defaultRoute();
+  state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];state.platformCriterion='presence';userFilterOpen=false;
+  await load();
+}
+function filterSectionSearch(){
+  const input=$('sectionSearchInput'),results=$('sectionSearchResults'),empty=$('sectionSearchEmpty');
+  if(!state.actor||!input||!results||!empty)return;
+  const query=input.value.trim().toLocaleLowerCase(adminUiLanguage);
+  const matches=visibleRoutes().filter(([route])=>t(route).toLocaleLowerCase(adminUiLanguage).includes(query)||route.includes(query));
+  results.innerHTML=matches.map(([route,glyph])=>managementRow(t(route),`data-route="${route}"`,glyph)).join('');
+  results.hidden=!matches.length;
+  empty.textContent=matches.length?'':t('sectionSearchNoMatch');
+}
+function openSectionSearch(){
+  if(!state.actor)return;
+  if($('overlay')){$('sectionSearchInput')?.focus();return;}
+  drawer('sectionSearch',`<div class="form-field"><label for="sectionSearchInput">${esc(t('find'))}</label><input class="input" id="sectionSearchInput" type="search" maxlength="64" autocomplete="off" aria-controls="sectionSearchResults"></div><div id="sectionSearchResults" class="management-list"></div><p id="sectionSearchEmpty" class="source-note" role="status"></p>`);
+  $('drawerFoot').hidden=true;
+  filterSectionSearch();
+  $('sectionSearchInput').focus();
+}
+async function navigateSection(route){
+  if(!state.actor||!visibleRoutes().some(([key])=>key===route))return;
+  const fromSearch=!!$('sectionSearchInput');
+  if(fromSearch&&state.route===route){closeDrawer();return;}
+  if(state.route!==route)pushSectionBack();
+  cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
+  closeDrawer();state.route=route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';state.platforms=[];state.platformCriterion='presence';userFilterOpen=false;
+  await load();
+  if(fromSearch&&state.actor&&state.route===route&&!$('overlay')){
+    const title=document.querySelector('.topbar .page-title');
+    if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+  }
+}
 function pushQuickButton(){
   if(!state.actor?.push_available||!pushReady||pushReady.epoch!==epoch||Notification.permission==='denied')return '';
   return `<button type="button" class="btn push-quick-enable" data-action="pushEnable" aria-label="${esc(t('pushEnable'))}" title="${esc(t('pushEnable'))}">${icon('bell')}<span>${esc(t('pushEnable'))}</span></button>`;
@@ -176,14 +346,15 @@ function updatePushQuickButton(){
   if(bell)bell.insertAdjacentHTML('beforebegin',pushQuickButton());
 }
 function render() {
-  document.documentElement.lang=locale==='tj'?'tg':locale;document.title=t('appTitle');
+  document.documentElement.lang=adminUiLanguage;document.title=t('appTitle');
   if(!state.actor) { $('root').innerHTML=auth();return; }
+  const currentRoutes=visibleRoutes();
   const navButton=([route,glyph])=>`<button data-route="${route}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}${esc(t(route))}</button>`;
-  const navigation=routes.map(navButton).join('');
-  const mobileNav=routes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
+  const navigation=currentRoutes.map(navButton).join('');
+  const mobileNav=currentRoutes.slice(0,4).map(([route,glyph])=>`<button type="button" data-route="${route}" aria-label="${esc(t(route))}" title="${esc(t(route))}" class="${state.route===route?'active':''}" ${state.route===route?'aria-current="page"':''}>${icon(glyph)}</button>`).join('')
     +`<button type="button" data-action="more" aria-label="${esc(t('more'))}" title="${esc(t('more'))}" class="${['course','marketing','system'].includes(state.route)?'active':''}" ${busy?'disabled':''}>${icon('more')}</button>`;
   const disabled='';
-  $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div><div class="brand-title">HSK AI</div><div class="brand-sub">ADMIN</div></div></div><p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${languageSelect()}${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
+  $('root').innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-logo"><img src="/admin/assets/icon.png" alt=""></div><div class="brand-text">${brandSwitch('side')}<div class="brand-sub">БОШҚАРУ</div></div></div><p class="nav-cap">${esc(t('sections'))}</p><nav class="nav">${navigation}${disabled}</nav><div class="side-foot"><p>${esc(t('account'))} · ${state.actor.user_id}</p>${state.actor.mcp_available?btn('mcpConnections','mcpConnections'):''}${state.actor.push_available?btn('pushTitle','pushSettings'):''}${btn('logout','logout')}</div></aside><div class="workspace"><header class="topbar"><div class="topbar-context"><h1 class="page-title">${esc(t(state.route==='home'?'workspace':state.route))}</h1></div><div class="header-tools">${['home','stats'].includes(state.route)?filters():''}${pushQuickButton()}<button type="button" class="top-icon-btn" data-action="sectionSearch" aria-label="${esc(t('sectionSearch'))}" title="${esc(t('sectionSearch'))}" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button><button class="top-icon-btn" data-action="feedback" aria-label="${esc(t('feedback'))}">${icon('bell')}${inboxUnread?.unread_count?`<span class="top-icon-badge" aria-hidden="true">${inboxUnread.capped?'99+':inboxUnread.unread_count}</span>`:''}</button><button type="button" class="top-icon-btn" data-action="openSettings" aria-label="${esc(t('system'))}" title="${esc(t('system'))}">${icon('settings')}</button></div></header><main class="main" id="content">${content()}</main></div></div><nav class="mobile-tabs" aria-label="${esc(t('sections'))}">${mobileNav}</nav>`;
   $('root').inert=!!$('overlay');
 }
 function filters() {
@@ -193,9 +364,9 @@ function actionMenu(id,items,label='moreActions',download=false){
   return `<div class="action-disclosure"><button type="button" class="btn action-menu-trigger ${download?'download-trigger':'icon-only'}" data-menu-toggle="${id}" aria-controls="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t(label))}" ${download&&statisticsDownload?'disabled aria-busy="true"':''}>${icon(download?'download':'more')}${download?`<span>${esc(t(label))}</span>`:''}</button><div class="action-menu" id="${id}" role="menu" aria-label="${esc(t(label))}" hidden>${items}</div></div>`;
 }
 function exportMenu(dataset){
-  const attribute=dataset==='feedback'?'data-feedback-export':dataset==='learning_loop'?'data-loop-export':'data-export-format';
+  const attribute=dataset==='economics'?'data-economics-export':dataset==='feedback'?'data-feedback-export':dataset==='learning_loop'?'data-loop-export':'data-export-format';
   const items=['json','csv'].map(format=>`<button type="button" role="menuitem" tabindex="-1" ${attribute}="${format}" ${statisticsDownload?'disabled':''}>${esc(t(format==='json'?'exportJson':'exportCsv'))}</button>`).join('');
-  return actionMenu(dataset==='feedback'?'feedbackExportMenu':dataset==='learning_loop'?'learningLoopExportMenu':'statisticsExportMenu',items,'download',true);
+  return actionMenu(dataset==='economics'?'economicsExportMenu':dataset==='feedback'?'feedbackExportMenu':dataset==='learning_loop'?'learningLoopExportMenu':'statisticsExportMenu',items,'download',true);
 }
 function closeActionMenus(restoreFocus=false){
   let trigger;
@@ -314,9 +485,9 @@ function statsCategorySection(title,fields,note){
 function analyticPanel(title,body,note=''){
   return `<section class="panel analytics-panel"><div class="panel-title"><h2>${esc(t(title))}</h2></div>${body}${note?`<p class="source-note">${esc(t(note))}</p>`:''}</section>`;
 }
-const number=value=>typeof value==='number'&&Number.isFinite(value)?new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumFractionDigits:2}).format(value):'—';
+const number=value=>typeof value==='number'&&Number.isFinite(value)?new Intl.NumberFormat(adminUiLanguage,{maximumFractionDigits:2}).format(value):'—';
 const percent=value=>value===null||value===undefined?'—':number(value)+'%';
-const usd=(value,precise=false)=>value===null||value===undefined?'—':new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumFractionDigits:precise?8:2}).format(value)+' USD';
+const usd=(value,precise=false)=>value===null||value===undefined?'—':new Intl.NumberFormat(adminUiLanguage,{maximumFractionDigits:precise?8:2}).format(value)+' АҚШ доллари';
 const seconds=value=>{if(value===null||value===undefined)return '—';let remaining=Math.max(0,Math.round(value)),parts=[];for(const [unit,size] of [['analyticsDays',86400],['analyticsHours',3600],['analyticsMinutes',60],['analyticsSeconds',1]]){const amount=Math.floor(remaining/size);remaining%=size;if(amount||(size===1&&!parts.length))parts.push(number(amount)+' '+t(unit));if(parts.length===2)break;}return parts.join(' ');};
 function analyticCards(fields){const cards=fields.filter(([label,,,key])=>!scopedOut(key,label));return cards.length?`<div class="grid metrics stats-many stats-category-metrics">${cards.map(([label,value,glyph,key])=>metric(label,value,glyph,metricReason(key))).join('')}</div>`:'';}
 function analyticRows(fields){return fields.filter(([label,,key])=>!scopedOut(key,label)).map(([label,value,key])=>{const reason=metricReason(key);return `<div class="stat-info-row"${reason?` data-state="${esc(reason)}"`:''}><span>${esc(t(label))}</span>${reason?`<strong class="state-text">${esc(t(stateLabels[reason]))}</strong>`:`<strong>${esc(value??'—')}</strong>`}</div>`;}).join('');}
@@ -327,7 +498,25 @@ function activityChart(activity){
 }
 function analyticTrack(label,value,total){const width=typeof value==='number'&&total>0?Math.min(100,100*value/total):0;return `<div class="stat-step"><div class="stat-step-label"><strong>${esc(t(label))}</strong><span>${esc(number(value))}</span></div><svg class="analytics-track" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" rx="1" class="track-bg"/><rect width="${width}" height="2" rx="1" class="track-fill"/></svg></div>`;}
 function analyticsFooter(data){return `<p class="source-note analytics-age">${esc(t('updated'))}: ${esc(date(data.generated_at))} · ${esc(t('analyticsDailyCache'))}</p>`;}
-function platformAnalytics(m){
+// Penpot «Таҳлиллар · Платформалар»: one row per platform with its active
+// accounts for the period actually measured. Rows are not additive (one account
+// may use several platforms); unknown stays its own row and is never zero.
+function platformActivityRows(m){
+  const names={android:'analyticsAndroid',iphone_pwa:'analyticsIphonePwa',macos:'analyticsMac',windows:'analyticsWindows',telegram:'analyticsTelegram'};
+  const cards=Object.fromEntries((m.platforms||[]).map(row=>[row.platform,row]));
+  const weekly=state.period==='weekly';
+  const value=(row,key)=>Number.isInteger(row?.[key])?number(row[key]):null;
+  const order=state.platform==='overall'?['android','iphone_pwa','macos','windows','telegram']:[state.platform].filter(key=>names[key]);
+  const rows=order.map(key=>{
+    const row=cards[key];
+    // Telegram has 30-day foreground presence only; other platforms rolling 7/30 days.
+    const count=key==='telegram'?(weekly?null:value(row,'foreground_accounts_30d')):value(row,weekly?'active_wau':'active_mau');
+    return [t(names[key]),count??'—',count===null?'—':t(weekly?'weekly':'monthly')];
+  });
+  if(state.platform==='overall')rows.push([t('analyticsUnknown'),'—',t('analyticsStateNoData')]);
+  return rows;
+}
+function platformCards(m){
   const names={telegram:'analyticsTelegram',android:'analyticsAndroid',macos:'analyticsMac',windows:'analyticsWindows',iphone_pwa:'analyticsIphonePwa'};
   const active=row=>[['analyticsDau',number(row.active_dau)],['active7',number(row.active_wau)],['active30',number(row.active_mau)]];
   // The PWA has no device inventory; its card is foreground opens only.
@@ -337,6 +526,15 @@ function platformAnalytics(m){
         [...active(row),['analyticsOnline30',number(row.online_devices_30d)]])]))).join('');
   if(metricReason('versions')==='not_applicable')return `<div class="grid analytics-platform-grid">${cards}</div>`;
   return `<div class="grid analytics-platform-grid">${cards}</div>`+analyticPanel('analyticsVersions',analyticTable(['platform','analyticsVersion','installedDevices','installedUsers'],(m.versions||[]).map(row=>[t('analytics'+({android:'Android',macos:'Mac',windows:'Windows'}[row.platform]||'Unknown')),row.version==='unknown'?t('analyticsUnknown'):row.version,number(row.devices),number(row.accounts)])),'analyticsPlatformNote');
+}
+function platformAnalytics(m){
+  // A single selected platform keeps its detailed card (inventory and activity).
+  if(state.platform!=='overall')return platformCards(m);
+  const table=analyticTable(['platform','analyticsAccounts','analyticsPeriodShort'],platformActivityRows(m));
+  const notes=`<p class="source-note">${esc(t('analyticsRowsNotAdditive'))}</p>${state.platform==='overall'?`<p class="source-note">${esc(t('analyticsUnionOnce'))}</p>`:''}`;
+  const activity=analyticPanel('analyticsPlatformActivity',table+notes);
+  if(metricReason('versions')==='not_applicable')return activity;
+  return activity+analyticPanel('analyticsVersions',analyticTable(['platform','analyticsVersion','installedDevices','installedUsers'],(m.versions||[]).map(row=>[t('analytics'+({android:'Android',macos:'Mac',windows:'Windows'}[row.platform]||'Unknown')),row.version==='unknown'?t('analyticsUnknown'):row.version,number(row.devices),number(row.accounts)])),'analyticsPlatformNote');
 }
 let advancedAnalytics=null,advancedController=null;
 function cancelAdvancedAnalytics(){advancedController?.abort();advancedController=null;advancedAnalytics=null;}
@@ -418,7 +616,7 @@ function advancedAnalyticsView(){
   const integrity=l?.allocation_integrity;
   const allocation=integrity?analyticTable(['analyticsArm','analyticsArmcontrol','analyticsArmtreatment','analyticsSrm','analyticsLoopIntegrityState'],
     [['all',integrity.overall],...['new','existing'].map(key=>['analyticsLoopCohort'+key,integrity.cohorts[key]])].map(([label,row],index)=>[
-      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumSignificantDigits:3}).format(row.p_value)):'—',
+      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':new Intl.NumberFormat(adminUiLanguage,{maximumSignificantDigits:3}).format(row.p_value)):'—',
       (integrity.invalid_assignments||row.mismatch||(index===0&&integrity.investigate))?t('analyticsLoopInvestigate'):row.checked?t('analyticsLoopUncalibrated'):'—'
     ])):statePanel('unavailable');
   const ownership=l?.purchase_conversion?.unresolved_owners;
@@ -522,23 +720,23 @@ function cancelStatisticsDownload(){
   if(!download)return;
   download.control.abort();clearTimeout(download.timer);
   if(download.url)URL.revokeObjectURL(download.url);
-  document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
+  document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],[data-economics-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
   if(document.activeElement===document.body&&download.focusTarget?.isConnected)download.focusTarget.focus();
 }
 async function exportStatistics(format,dataset='statistics'){
-  if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop'].includes(dataset)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
-  const current=view,at=epoch,language=locale,control=new AbortController();
+  if(!state.actor||state.phase!=='ready'||state.route!==(dataset==='economics'?'payments':'stats')||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop','economics'].includes(dataset)||(dataset==='economics'&&!financeEconomics?.data?.cash_flow)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
+  const current=view,at=epoch,control=new AbortController();
   const download={control,url:null,timer:null};statisticsDownload=download;
-  const active=()=>statisticsDownload===download&&current===view&&at===epoch&&language===locale&&!!state.actor;
+  const active=()=>statisticsDownload===download&&current===view&&at===epoch&&!!state.actor;
   closeActionMenus(true);
   download.focusTarget=document.activeElement?.matches('.download-trigger')?document.activeElement:null;
-  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger')];
+  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],[data-economics-export],.download-trigger')];
   buttons.forEach(button=>{button.disabled=true;button.setAttribute('aria-busy','true');});
   const timer=setTimeout(()=>control.abort(),15000),platform=dataset==='learning_loop'?'overall':state.platform;
   const source=feedbackStats.source,period=dataset==='feedback'?feedbackStats.period:state.period,feedbackId=feedbackLoadId;
   try{
-    const endpoint=dataset==='feedback'?'/api/admin/v1/feedback/categories/export':dataset==='learning_loop'?'/api/admin/v1/analytics/export':'/api/admin/v1/statistics/export';
-    const body=dataset==='feedback'?{source,period,format}:dataset==='learning_loop'?{section:'experiments',platform,period,format}:{platform,period,format};
+    const endpoint=dataset==='economics'?'/api/admin/v1/economics/export':dataset==='feedback'?'/api/admin/v1/feedback/categories/export':dataset==='learning_loop'?'/api/admin/v1/analytics/export':'/api/admin/v1/statistics/export';
+    const body=dataset==='economics'?{days:financeEconomics.data.days||30,format}:dataset==='feedback'?{source,period,format}:dataset==='learning_loop'?{section:'experiments',platform,period,format}:{platform,period,format};
     const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:control.signal});
     if(!active())return;
@@ -558,7 +756,7 @@ async function exportStatistics(format,dataset='statistics'){
     if(!size)throw Error('empty_export');
     download.url=URL.createObjectURL(new Blob(chunks,{type:mime}));
     const link=document.createElement('a');link.href=download.url;
-    link.download=dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:dataset==='learning_loop'?`hskai-learning-loop-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
+    link.download=dataset==='economics'?`hskai-economics-${financeEconomics.data.days||30}d.${format}`:dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:dataset==='learning_loop'?`hskai-learning-loop-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
     link.hidden=true;document.body.append(link);link.click();link.remove();
     // Give the browser time to consume the explicit download, then release it.
     download.timer=setTimeout(()=>{if(statisticsDownload===download)cancelStatisticsDownload();},1000);
@@ -568,7 +766,7 @@ async function exportStatistics(format,dataset='statistics'){
     if(statisticsDownload===download&&!download.timer)cancelStatisticsDownload();
   }
 }
-function date(value) { if(!value) return '—';const d=new Date(value);return Number.isNaN(d.valueOf())?'—':d.toLocaleString(locale==='tj'?'tg':locale,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function date(value) { if(!value) return '—';const d=new Date(value);return Number.isNaN(d.valueOf())?'—':d.toLocaleString(adminUiLanguage,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
 function relativeLastActive(value, clock=Date.now()) {
   if(!value)return '—';
   const time=Date.parse(value);
@@ -613,11 +811,11 @@ function accountAge(value,clock=Date.now()){
 }
 function userTier(row){
   if(row.access_state==='PRO_ACTIVE')return 'Pro';
-  if(row.access_state==='TRIAL_ACTIVE')return 'Pro trial';
+  if(row.access_state==='TRIAL_ACTIVE')return t('userFilterTrial');
   if(row.access_state==='TEMP_ACCESS')return t('TEMP_ACCESS');
   if(row.access_state==='BLOCKED')return t('directoryStatusBlocked');
   // Expired paid access no longer counts as an active Pro subscription.
-  return 'Free';
+  return t('FREE');
 }
 function userAccessBadge(row){
   const type=row.access_state;
@@ -681,34 +879,30 @@ function usersView(){
     const {details,info,access}=userSummary(row);
     return `<button type="button" class="user-card directory-user-card" data-user-detail="${row.user_id}"><span class="user-card-top">${details}${access}</span><span class="user-card-details">${info}</span>${row.has_pending_payment?`<span class="directory-pending">${esc(t('pending'))}</span>`:''}</button>`;
   }).join('');
-  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong><button type="button" data-user-segment="all">${esc(t('userFilterAll'))}</button></div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div></div></div></form>`;
+  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong>${state.segment!=='all'?`<button type="button" data-user-segment="all" data-user-filter-reset>${esc(t('clearOptionalFilters'))}</button>`:''}</div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div><p class="source-note user-filter-note">${esc(t('userFilterAppliesNow'))}</p></div></div></form>${userActiveFilterChips()}${userPlatformRow()}`;
   const headers=['directoryUserTariff','directoryAge','language','level','directoryPlanMethod','lastActive','status'];
   const table='<div class="table-wrap user-table-wrap"><table class="data-table user-table directory-table"><thead><tr>'+headers.map(key=>'<th>'+esc(t(key))+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
-  return search+(state.rows.length?table+`<div class="user-cards">${cards}</div>`:statePanel('empty'))+pager();
+  return search+(state.rows.length?table+`<div class="user-cards">${cards}</div>`:usersEmptyPanel())+pager();
 }
 
 function paymentsView(){
-  const reviewButton=row=>row.status==='pending'?`<button type="button" class="btn small" data-review="${row.payment_id}">${esc(t('review'))}</button>`:'—';
+  const manualReview=row=>row.status==='pending'&&row.payment_method!=='lava';
+  const reviewButton=row=>manualReview(row)?`<button type="button" class="btn small" data-review="${row.payment_id}">${esc(t('review'))}</button>`:'—';
   const head=state.rows.map(row=>`<tr class="payment-row"><td><strong>${esc(row.name||'—')}</strong><small>${esc(t('account'))}: #${esc(row.user_id??'—')} · #${row.payment_id}</small></td><td>${esc(t(row.plan_type))}<small>${esc(row.payment_method||'—')}</small></td><td><strong>${esc(row.amount)} ${esc(row.currency)}</strong></td><td>${esc(row.source||'—')}</td><td><span class="pill">${esc(t(row.status))}</span></td><td>${esc(date(row.submitted_at))}</td><td>${reviewButton(row)}</td></tr>`).join('');
-  const cards=state.rows.map(row=>`<article class="payment-card"><div class="payment-card-top"><div><strong>${esc(row.name||'—')}</strong><small>#${row.payment_id} · ${esc(t('account'))}: #${esc(row.user_id??'—')}</small></div><span class="pill">${esc(t(row.status))}</span></div><div class="payment-card-amount">${esc(row.amount)} ${esc(row.currency)}</div><div class="user-card-details"><span class="u-mini-field"><small>${esc(t('plan'))}</small><b>${esc(t(row.plan_type))}</b></span><span class="u-mini-field"><small>${esc(t('method'))}</small><b>${esc(row.payment_method||'—')}</b></span><span class="u-mini-field"><small>${esc(t('source'))}</small><b>${esc(row.source||'—')}</b></span><span class="u-mini-field"><small>${esc(t('submitted'))}</small><b>${esc(date(row.submitted_at))}</b></span></div>${row.status==='pending'?`<button type="button" class="btn primary payment-card-review" data-review="${row.payment_id}">${esc(t('review'))}</button>`:''}</article>`).join('');
+  const cards=state.rows.map(row=>`<article class="payment-card"><div class="payment-card-top"><div><strong>${esc(row.name||'—')}</strong><small>#${row.payment_id} · ${esc(t('account'))}: #${esc(row.user_id??'—')}</small></div><span class="pill">${esc(t(row.status))}</span></div><div class="payment-card-amount">${esc(row.amount)} ${esc(row.currency)}</div><div class="user-card-details"><span class="u-mini-field"><small>${esc(t('plan'))}</small><b>${esc(t(row.plan_type))}</b></span><span class="u-mini-field"><small>${esc(t('method'))}</small><b>${esc(row.payment_method||'—')}</b></span><span class="u-mini-field"><small>${esc(t('source'))}</small><b>${esc(row.source||'—')}</b></span><span class="u-mini-field"><small>${esc(t('submitted'))}</small><b>${esc(date(row.submitted_at))}</b></span></div>${manualReview(row)?`<button type="button" class="btn primary payment-card-review" data-review="${row.payment_id}">${esc(t('review'))}</button>`:''}</article>`).join('');
   return `<div class="data-toolbar payment-status-filters">${['pending','approved','rejected'].map(status=>`<button class="btn ${state.status===status?'primary':''}" data-status="${status}">${esc(t(status))}</button>`).join('')}</div>${state.rows.length?`<div class="table-wrap payment-table-wrap"><table class="data-table payment-table directory-table"><thead><tr>${['name','plan','amount','source','status','submitted','review'].map(key=>`<th>${esc(t(key))}</th>`).join('')}</tr></thead><tbody>${head}</tbody></table></div><div class="payment-cards">${cards}</div>`:statePanel('empty')}${pager()}`;
 }
-function managementRow(label,attributes,glyph='settings'){
-  return `<button class="management-row" ${attributes}><span class="management-row-icon">${icon(glyph)}</span><strong>${esc(label)}</strong>${icon('chevron')}</button>`;
+function managementRow(label,attributes,glyph='settings',status=null){
+  return `<button class="management-row" ${attributes}><span class="management-row-icon">${icon(glyph)}</span><strong>${esc(label)}</strong>${status?`<span class="pill">${esc(status)}</span>`:''}${icon('chevron')}</button>`;
 }
 
-const courseCopy={
-uz:{tracks:'HSK 2.0 / 3.0',access:'Кириш ва лимитлар',trial:'Pro синови',experiment:'Сотув A/B',trackTitle:'HSK 3.0 курс',unlock:'Бир марталик очиш тўлови',active:'Фаол',inactive:'Ўчирилган',yes:'Ёқилган',no:'Ўчирилган',enabled:'Курс ҳолати',levels:'Фаол даражалар',price:'Бир марталик нарх',paid:'Тўлов талаб қилинади',free:'Бепул очилади',edit:'Таҳрирлаш',courseAccess:'Курсга кириш режими',courseAccessMode:'Кириш шарти',subscription:'Pro обуна талаб қилинади',freeUntil:'Маълум муддат бепул',until:'Бепул муддат тугайди',limits:'Free ва Trial лимитлари',plan:'Режа',freePlan:'Бепул (FREE)',trialPlan:'Pro синови (TRIAL_ACTIVE)',limitValue:'Миқдор',limitWindow:'Давр',daily:'Кунлик',lifetime:'Бир умр',save:'Сақлаш',note:'0 = функция ёпиқ. 1–10000 = рухсат этилган миқдор. Фақат кунлик ёки бир умр режими.',trialDays:'Муддат (кун)',trialReason:'Ўчириш сабаби',trialState:'Синов ҳолати',experimentNote:'Сотув тажрибаси ҳозирги хавфсиз бошқарув орқали созланади.',trialNote:'Trial AI бюджети ва бошқа қоидалар ўзгартирилмайди.',browse:'Кўриш ва бошқариш',count:'Қоида',limitSaving:'Сақланаётган ўзгаришлар',trialSaving:'Синов созламаларини сақлаш',unchanged:'Ўзгариш киритилмаган',saved:'Сақланди'},
-ru:{tracks:'HSK 2.0 / 3.0',access:'Доступ и лимиты',trial:'Пробный Pro',experiment:'Продажи A/B',trackTitle:'Курс HSK 3.0',unlock:'Разовая разблокировка',active:'Активно',inactive:'Отключено',yes:'Включено',no:'Отключено',enabled:'Состояние курса',levels:'Открытые уровни',price:'Разовая цена',paid:'Платный доступ',free:'Бесплатный доступ',edit:'Изменить',courseAccess:'Режим доступа',courseAccessMode:'Условие доступа',subscription:'Требуется Pro',freeUntil:'Бесплатно до даты',until:'Действует до',limits:'Лимиты Free и Trial',plan:'Тариф',freePlan:'Бесплатный (FREE)',trialPlan:'Пробный Pro (TRIAL_ACTIVE)',limitValue:'Количество',limitWindow:'Период',daily:'В день',lifetime:'За всё время',save:'Сохранить',note:'0 = функция отключена. 1–10000 = разрешённое количество. Только дневной или пожизненный период.',trialDays:'Срок (дни)',trialReason:'Причина отключения',trialState:'Статус пробного периода',experimentNote:'Продажи A/B настраиваются через существующий защищённый редактор.',trialNote:'Бюджет AI и другие правила Trial не изменяются.',browse:'Открыть редактор',count:'Правило',limitSaving:'Сохраняемые изменения',trialSaving:'Сохранить Trial',unchanged:'Нет изменений',saved:'Сохранено'},
-tj:{tracks:'HSK 2.0 / 3.0',access:'Дастрасӣ ва маҳдудият',trial:'Санҷиши Pro',experiment:'Фурӯши A/B',trackTitle:'Курси HSK 3.0',unlock:'Кушодани якдафъаина',active:'Фаъол',inactive:'Хомӯш',yes:'Фаъол',no:'Хомӯш',enabled:'Ҳолати курс',levels:'Сатҳҳои фаъол',price:'Нархи якдафъаина',paid:'Бо пардохт',free:'Ройгон',edit:'Тағйир',courseAccess:'Реҷаи дастрасии курс',courseAccessMode:'Шарти дастрасӣ',subscription:'Обунаи Pro лозим',freeUntil:'То муҳлат ройгон',until:'То сана',limits:'Маҳдудияти Free ва Trial',plan:'Нақша',freePlan:'Ройгон (FREE)',trialPlan:'Санҷиши Pro (TRIAL_ACTIVE)',limitValue:'Миқдор',limitWindow:'Давра',daily:'Ҳар рӯз',lifetime:'Барои тамоми умр',save:'Сабт',note:'0 = ғайрифаъол. 1–10000 = миқдори иҷозат. Танҳо ҳаррӯз ё тамоми умр.',trialDays:'Муҳлат (рӯз)',trialReason:'Сабаби хомӯшкунӣ',trialState:'Ҳолати санҷиш',experimentNote:'Фурӯши A/B аз муҳаррири амн идора мешавад.',trialNote:'Буҷаи AI ва қоидаҳои дигари Trial тағйир намеёбанд.',browse:'Кушодани идоракунӣ',count:'Қоида',limitSaving:'Тағйироти сабтшаванда',trialSaving:'Сабти Trial',unchanged:'Тағйире нест',saved:'Сабт шуд'}
-};
-const cx=key=>courseCopy[locale]?.[key]||courseCopy.uz[key]||key;
-const courseLimitTitles={'lesson.start':'Дарс бошлаш','ai.text':'AI матн','ai.photo':'AI расм','ai.voice':'AI овоз','speaking.session':'Speaking','practice.*':'Машқлар','practice.placement':'Даража тести','study.quiz':'Тест','study.audio':'Аудио','study.flashcard_translate':'Карточкалар'};
+const courseCopy={tracks:'HSK 2.0 / 3.0',access:'Кириш ва лимитлар',trial:'Pro синови',experiment:'Сотув А/Б',trackTitle:'HSK 3.0 курс',unlock:'Бир марталик очиш тўлови',active:'Фаол',inactive:'Ўчирилган',yes:'Ёқилган',no:'Ўчирилган',enabled:'Курс ҳолати',levels:'Фаол даражалар',price:'Бир марталик нарх',paid:'Тўлов талаб қилинади',free:'Бепул очилади',edit:'Таҳрирлаш',courseAccess:'Курсга кириш режими',courseAccessMode:'Кириш шарти',subscription:'Pro обуна талаб қилинади',freeUntil:'Маълум муддат бепул',until:'Бепул муддат тугайди',limits:'Бепул ва синов лимитлари',plan:'Режа',freePlan:'Бепул',trialPlan:'Pro синови',limitValue:'Миқдор',limitWindow:'Давр',daily:'Кунлик',lifetime:'Бир умр',save:'Сақлаш',note:'0 = функция ёпиқ. 1–10000 = рухсат этилган миқдор. Фақат кунлик ёки бир умр режими.',trialDays:'Муддат (кун)',trialReason:'Ўчириш сабаби',trialState:'Синов ҳолати',experimentNote:'Сотув тажрибаси ҳозирги хавфсиз бошқарув орқали созланади.',trialNote:'Синовда AI бюджети ва бошқа қоидалар ўзгартирилмайди.',browse:'Кўриш ва бошқариш',count:'Қоида',limitSaving:'Сақланаётган ўзгаришлар',trialSaving:'Синов созламаларини сақлаш',unchanged:'Ўзгариш киритилмаган',saved:'Сақланди'};
+const cx=key=>courseCopy[key]||key;
+const courseLimitTitles={'lesson.start':'Дарс бошлаш','ai.text':'AI матн','ai.photo':'AI расм','ai.voice':'AI овоз','speaking.session':'Оғзаки машқ','practice.*':'Машқлар','practice.placement':'Даража тести','study.quiz':'Тест','study.audio':'Аудио','study.flashcard_translate':'Карточкалар'};
 const courseCard=(heading,body)=>`<section class="panel course-panel"><div class="panel-title"><h2>${esc(heading)}</h2></div>${body}</section>`;
 const courseMetric=(label,value,note)=>`<div class="metric"><div class="metric-top">${esc(label)}</div><div class="metric-value">${esc(value)}</div><div class="metric-note">${esc(note||'')}</div></div>`;
 function courseFunnelPanel(){
-  const labels={uz:{funnel:'HSK 3.0 очиш воронкаси',active:'HSK 3.0 трекда',selected:'Даража танлаган',approved:'Тўлов тасдиқланган',days7:'7 кун',days30:'30 кун',days90:'90 кун',all:'Бутун давр',stage:'Босқич',users:'Фойдаланувчи',unavailable:'Воронка маълумотлари мавжуд эмас'},ru:{funnel:'Воронка HSK 3.0',active:'На треке HSK 3.0',selected:'Выбрали уровень',approved:'Оплачено',days7:'7 дней',days30:'30 дней',days90:'90 дней',all:'За всё время',stage:'Этап',users:'Пользователи',unavailable:'Нет данных воронки'},tj:{funnel:'Воронкаи HSK 3.0',active:'Дар треки HSK 3.0',selected:'Сатҳро интихоб карданд',approved:'Пардохти тасдиқшуда',days7:'7 рӯз',days30:'30 рӯз',days90:'90 рӯз',all:'Ҳамаи давра',stage:'Марҳила',users:'Истифодабаранда',unavailable:'Маълумоти воронка дастрас нест'}};
-  const names=labels[locale]||labels.uz;
+  const names={funnel:'HSK 3.0 очиш воронкаси',active:'HSK 3.0 трекда',selected:'Даража танлаган',approved:'Тўлов тасдиқланган',days7:'7 кун',days30:'30 кун',days90:'90 кун',all:'Бутун давр',stage:'Босқич',users:'Фойдаланувчи',unavailable:'Воронка маълумотлари мавжуд эмас'};
   const a=courseAnalytics;
   const tabs=[7,30,90,0].map((n,i)=>`<button type="button" data-course-days="${n}" class="btn small ${courseAnalyticsDays===n?'primary':''}" ${courseAnalyticsLoading?'disabled':''}>${esc(names[['days7','days30','days90','all'][i]])}</button>`).join('');
   const funnel=Array.isArray(a?.course_funnel)?a.course_funnel:[];
@@ -733,13 +927,9 @@ async function loadCourseAnalytics(){
     }
   }
 }
-const courseSalesCopy={
-  uz:{title:'A/B сотув натижалари',period:'Охирги 30 кун',control:'A · Одатдаги усул',treatment:'B · Янги усул',assigned:'Тестга кирганлар',matured:'7 куни тўлганлар',paid:'Тасдиқланган тўлов қилганлар',rate:'Сотув конверсияси',revenue:'Тушум',empty:'Ҳали A/B тест маълумотлари йўқ.',loading:'Сотув статистикаси юкланмоқда…',error:'Сотув статистикасини юклаб бўлмади.',pending:'Натижа ҳали якуний эмас.',winner:'B вариантининг устунлиги тасдиқланган.',warning:'Тест тақсимоти ёки натижаларни текшириш керак.',basis:'Конверсия фақат 7 кунлик натижа муддати тўлган фойдаланувчилар ва тасдиқланган тўловлар асосида ҳисобланади.'},
-  ru:{title:'Результаты продаж A/B',period:'Последние 30 дней',control:'A · Обычный вариант',treatment:'B · Новый вариант',assigned:'Включено в тест',matured:'Прошло 7 дней',paid:'Пользователей с подтверждённой оплатой',rate:'Конверсия в оплату',revenue:'Выручка',empty:'Данных A/B-теста пока нет.',loading:'Загрузка статистики продаж…',error:'Не удалось загрузить статистику продаж.',pending:'Вывод пока не окончательный.',winner:'Преимущество варианта B подтверждено.',warning:'Требуется проверить распределение и результаты теста.',basis:'Конверсия рассчитана только по пользователям с завершённым 7-дневным окном и подтверждёнными платежами.'},
-  tj:{title:'Натиҷаҳои фурӯши A/B',period:'30 рӯзи охир',control:'A · Усули ҷорӣ',treatment:'B · Усули нав',assigned:'Ба санҷиш дохилшуда',matured:'7 рӯз гузаштааст',paid:'Корбарони пардохташон тасдиқшуда',rate:'Табдил ба пардохт',revenue:'Даромад',empty:'Ҳоло маълумоти санҷиши A/B нест.',loading:'Омори фурӯш бор мешавад…',error:'Бор кардани омори фурӯш муяссар нашуд.',pending:'Натиҷа ҳанӯз ниҳоӣ нест.',winner:'Бартарии варианти B тасдиқ шудааст.',warning:'Тақсимот ва натиҷаҳои санҷишро санҷидан лозим аст.',basis:'Табдил танҳо барои корбарони дорои давраи 7-рӯзаи анҷомшуда ва пардохтҳои тасдиқшуда ҳисоб шудааст.'}
-};
+const courseSalesCopy={title:'А/Б сотув натижалари',period:'Охирги 30 кун',control:'А · Одатдаги усул',treatment:'Б · Янги усул',assigned:'Тестга кирганлар',matured:'7 куни тўлганлар',paid:'Тасдиқланган тўлов қилганлар',rate:'Сотув конверсияси',revenue:'Тушум',empty:'Ҳали A/B тест маълумотлари йўқ.',loading:'Сотув статистикаси юкланмоқда…',error:'Сотув статистикасини юклаб бўлмади.',pending:'Натижа ҳали якуний эмас.',winner:'B вариантининг устунлиги тасдиқланган.',warning:'Тест тақсимоти ёки натижаларни текшириш керак.',basis:'Конверсия фақат 7 кунлик натижа муддати тўлган фойдаланувчилар ва тасдиқланган тўловлар асосида ҳисобланади.'};
 function courseSalesStats(){
-  const l=courseSalesCopy[locale]||courseSalesCopy.uz;
+  const l=courseSalesCopy;
   if(courseSalesLoading)return `<p class="secondary-note" role="status">${esc(l.loading)}</p>`;
   if(courseSalesError)return `<p class="secondary-note" role="status">${esc(l.error)}</p>`;
   const sales=courseSalesMetrics;
@@ -789,6 +979,89 @@ async function loadCourseSalesStats(){
     }
   }
 }
+const trialRiskReasons={
+  device_reuse:'trialRiskDeviceReuse',ip_24h_10_plus:'trialRiskNetworkDay',ip_24h_5_plus:'trialRiskNetworkDay',
+  ip_24h_3_plus:'trialRiskNetworkDay',ip_7d_10_plus:'trialRiskNetworkWeek',
+  account_under_1h:'trialRiskYoungHour',account_under_24h:'trialRiskYoungDay'
+};
+function trialRiskReasonText(row){
+  const keys=new Set((Array.isArray(row.reasons)?row.reasons:[]).filter(key=>Object.hasOwn(trialRiskReasons,key)).map(key=>trialRiskReasons[key]));
+  if(row.prior_ip_trial_users_24h>0)keys.add('trialRiskNetworkDay');
+  else if(row.prior_ip_trial_users_7d>0)keys.add('trialRiskNetworkWeek');
+  return [...keys].map(t).join(' · ')||t('trialRiskUnknown');
+}
+function trialRiskAccountAge(minutes){
+  if(!Number.isInteger(minutes)||minutes<0)return t('trialRiskUnknown');
+  if(minutes<60)return number(minutes)+' '+t('trialRiskMinute');
+  if(minutes<1440)return number(Math.floor(minutes/60))+' '+t('trialRiskHour');
+  return number(Math.floor(minutes/1440))+' '+t('directoryAgeDay');
+}
+function trialRiskDeviceCount(row){
+  return row.device_identifier_present===true&&Number.isInteger(row.prior_device_trial_users)
+    ?number(row.prior_device_trial_users):t('trialRiskUnknown');
+}
+function trialRiskUserId(row){
+  return Number.isSafeInteger(row?.user_id)&&row.user_id>0&&row.user_id<=2147483647?row.user_id:null;
+}
+function trialRiskStatus(row){
+  return !trialRiskUserId(row)?'trialRiskUnknown':row.trial_active===true?'trialRiskActive':'trialRiskInactive';
+}
+function trialRiskClient(row){
+  const labels={pwa:'PWA',telegram:'Telegram',android:'Android',desktop:'Desktop'};
+  return Object.hasOwn(labels,row.client)?labels[row.client]:t('trialRiskUnknown');
+}
+function trialRiskContent(){
+  if(trialRiskPhase==='loading'||trialRiskPhase==='idle')return `<p class="source-note trial-risk-status" role="status">${esc(t('loading'))}</p>`;
+  if(trialRiskPhase==='error')return `<p class="source-note trial-risk-status" role="status">${esc(t('trialRiskError'))}</p>${btn('retry','trialRiskRefresh')}`;
+  if(!trialRiskRows.length)return `<p class="source-note trial-risk-status" role="status">${esc(t('trialRiskEmpty'))}</p>`;
+  return `<div class="management-list trial-risk-list">${trialRiskRows.map((row,index)=>`<button type="button" class="management-row" data-trial-risk-row="${index}">
+    <span class="trial-risk-row-main"><strong>${esc(t('account'))} · ${trialRiskUserId(row)===null?esc(t('trialRiskUnknown')):'#'+trialRiskUserId(row)}</strong>
+      <small>${esc(trialRiskReasonText(row))}</small><small>${esc(t('trialRiskAgeShort'))}: ${esc(trialRiskAccountAge(row.account_age_minutes))} · ${esc(t('trialRiskDeviceShort'))}: ${esc(trialRiskDeviceCount(row))}</small></span>
+      <span class="pill ${trialRiskStatus(row)==='trialRiskActive'?'amber':'gray'}">${esc(t(trialRiskStatus(row)))}</span>${icon('chevron')}</button>`).join('')}</div>`;
+}
+function resetTrialRisk(){
+  trialRiskRequest?.abort();trialRiskRequest=null;trialRiskRows=[];trialRiskPhase='idle';
+}
+function trialRiskVisible(){
+  return !!state.actor&&state.phase==='ready'&&state.route==='course'&&state.courseTab==='trial'&&!!$('courseTrialRisk');
+}
+async function loadTrialRisk(){
+  if(!trialRiskVisible()||trialRiskRequest)return;
+  const current=epoch,control=new AbortController(),panel=$('courseTrialRisk');
+  trialRiskRequest=control;trialRiskRows=[];trialRiskPhase='loading';panel.innerHTML=trialRiskContent();
+  try{
+    const data=await api('limits/read',{kind:'trial_risk',days:7,limit:20},{requestSignal:control.signal});
+    if(trialRiskRequest!==control||current!==epoch||!trialRiskVisible())return;
+    if(!Array.isArray(data.risk?.examples)||data.risk.examples.length>20||data.risk.examples.some(row=>!row||typeof row!=='object'))throw Error('invalid_trial_risk_report');
+    trialRiskRows=data.risk.examples;trialRiskPhase='ready';
+  }catch(error){
+    if(trialRiskRequest===control&&current===epoch&&trialRiskVisible())trialRiskPhase='error';
+  }finally{
+    if(trialRiskRequest===control){
+      trialRiskRequest=null;
+      if(current===epoch&&trialRiskVisible())$('courseTrialRisk').innerHTML=trialRiskContent();
+    }
+  }
+}
+function trialRiskReasonValue(){
+  const reason=$('trialRiskReason')?.value.trim()||'';
+  return reason.length<=200&&!/[\u0000-\u001f\u007f]/.test(reason)?reason:'';
+}
+function openTrialRisk(index){
+  if(!trialRiskVisible()||trialRiskPhase!=='ready'||!Number.isSafeInteger(index))return;
+  const row=trialRiskRows[index];
+  if(!row)return;
+  const userId=trialRiskUserId(row),active=!!userId&&row.trial_active===true;
+  const fields=profileFields([['account',userId?('#'+userId):t('trialRiskUnknown')],['status',t(trialRiskStatus(row))],
+    ['platform',trialRiskClient(row)],['trialRiskAccountAge',trialRiskAccountAge(row.account_age_minutes)],
+    ['trialRiskDeviceAccounts',trialRiskDeviceCount(row)],['trialRiskSignals',trialRiskReasonText(row)]]);
+  closeDrawer();
+  if(!active){drawer('trialRiskDetails',fields,'','trial-risk-drawer');$('drawerFoot').hidden=true;return;}
+  managementDraft={type:'trial_revoke',userId};
+  drawer('trialRiskDetails',`<form id="managementForm">${fields}<div class="form-field"><label for="trialRiskReason">${esc(t('trialRiskCloseReason'))}</label>
+    <input class="input" id="trialRiskReason" required maxlength="200" autocomplete="off"></div></form>`,
+    btn('trialRiskClose','managementPrepare','danger'),'trial-risk-drawer');
+}
 function renderCourseView(){
   const tabs=[['tracks','tracks'],['access','access'],['trial','trial'],['experiment','experiment']];
   const tabBar=`<div class="subtabs course-subtabs" role="tablist" aria-label="${esc(t('course'))}">${tabs.map(([id,key])=>`<button type="button" role="tab" aria-selected="${state.courseTab===id}" class="subtab ${state.courseTab===id?'active':''}" data-course-tab="${id}">${esc(cx(key))}</button>`).join('')}</div>`;
@@ -797,7 +1070,7 @@ function renderCourseView(){
   let body='';
   if(state.courseTab==='tracks'){
     const shown=(h.live_levels||[]).map(s=>s.toUpperCase()).join(' · ')||'—';
-    const analyticsLabels=({uz:['HSK 3.0 трекда','Даража танлаган','Тўлов тасдиқланган'],ru:['На треке HSK 3.0','Выбрали уровень','Оплачено'],tj:['Дар треки HSK 3.0','Сатҳ интихоб карданд','Пардохти тасдиқшуда']})[locale];
+    const analyticsLabels=['HSK 3.0 трекда','Даража танлаган','Тўлов тасдиқланган'];
     const kpis=[courseAnalytics?.track_activated_users,courseAnalytics?.selected_level_users,courseAnalytics?.payments?.approved];
     body=`<div class="grid stat-cards course-stats">${kpis.map((value,i)=>courseMetric(analyticsLabels[i],value==null?'—':String(value),courseAnalytics?shown:'—')).join('')}</div>
     <div class="v6-two">${courseCard(cx('trackTitle'),`<div class="switchline"><div><strong>${esc(cx('enabled'))}</strong><small>${esc(cx(h.enabled?'yes':'no'))}</small></div><span class="pill ${h.enabled?'green':'gray'}">${esc(cx(h.enabled?'active':'inactive'))}</span></div><div class="course-levels">${(h.available_levels||[]).map(l=>`<span class="v6-check ${h.live_levels.includes(l)?'chosen':''}">${esc(l.toUpperCase())}</span>`).join('')}</div><div class="v6-buttons"><button type="button" class="btn primary" data-action="hsk30Settings">${esc(cx('edit'))}</button></div>`)}
@@ -813,10 +1086,12 @@ function renderCourseView(){
     const draft=courseTrialDraft||limits.trial;
     body=`<div class="v6-two">
     ${courseCard(cx('trial'),`<div class="switchline"><div><strong>${esc(cx('trialState'))}</strong></div><input id="courseTrialEnabled" type="checkbox" class="switch" aria-label="${esc(cx('trialState'))}" ${draft.enabled?'checked':''}></div><div class="form-field"><label class="form-label" for="courseTrialDays">${esc(cx('trialDays'))}</label><input id="courseTrialDays" class="input" type="number" min="1" max="90" step="1" required value="${esc(draft.days)}"></div><div class="form-field"><label class="form-label" for="courseTrialReason">${esc(cx('trialReason'))}</label><input id="courseTrialReason" class="input" maxlength="200" value="${esc(draft.disabled_reason||'')}"></div><div class="v6-buttons"><button type="button" id="courseTrialSave" data-action="trialPrepare" class="btn primary" ${courseTrialDirty()?'':'disabled'}>${esc(cx('save'))}</button></div>`)}
-    ${courseCard(cx('trialState'),`<p class="secondary-note">${esc(cx('trialNote'))}</p><div class="profile-kv"><span class="kv-key">AI budget</span><strong class="kv-value">${esc(limits.trial.ai_budget_usd)} USD</strong><span class="kv-key">Min. account age</span><strong class="kv-value">${esc(limits.trial.min_account_age_hours)} h</strong></div>`)}</div>`;
+    ${courseCard(cx('trialState'),`<p class="secondary-note">${esc(cx('trialNote'))}</p><div class="profile-kv"><span class="kv-key">AI бюджети</span><strong class="kv-value">${esc(limits.trial.ai_budget_usd)} АҚШ доллари</strong><span class="kv-key">${esc(t('trialMinAccountAge'))}</span><strong class="kv-value">${esc(limits.trial.min_account_age_hours)} ${esc(t('trialRiskHour'))}</strong></div>`)}</div>
+    <div class="course-spacer"></div><section class="panel course-panel"><div class="panel-title"><h2 id="trialRiskHeading" tabindex="-1">${esc(t('trialRiskTitle'))}</h2></div>
+    <p class="source-note">${esc(t('trialRiskHint'))}</p><div id="courseTrialRisk">${trialRiskContent()}</div></section>`;
   } else {
     body=`<div class="v6-two">${courseCard(cx('experiment'),`<p class="secondary-note">${esc(cx('experimentNote'))}</p><button type="button" class="btn primary" data-marketing-kind="sales_experiment">${esc(cx('browse'))}</button>`)}
-    ${courseCard(courseSalesCopy[locale]?.title||courseSalesCopy.uz.title,courseSalesStats())}</div>`;
+    ${courseCard(courseSalesCopy.title,courseSalesStats())}</div>`;
   }
   return `<div class="course-dashboard">${tabBar}<div class="course-content">${body}</div></div>`;
 }
@@ -854,7 +1129,7 @@ function keepCourseEdits(){
 }
 async function loadCourseData(){
   const current=++view,at=epoch;
-  courseSalesToken++;courseSalesLoading=false;courseSalesError=false;courseSalesMetrics=null;
+  resetTrialRisk();courseSalesToken++;courseSalesLoading=false;courseSalesError=false;courseSalesMetrics=null;
   state.phase='loading';state.error=null;render();
   try {
     const [hsk,access,limit]=await Promise.all([
@@ -871,6 +1146,7 @@ async function loadCourseData(){
     state.phase='ready';render();
     if(state.courseTab==='tracks')void loadCourseAnalytics();
     if(state.courseTab==='experiment')void loadCourseSalesStats();
+    if(state.courseTab==='trial')void loadTrialRisk();
   }catch(error){
     if(current!==view||at!==epoch||state.route!=='course'||!state.actor)return;
     state.phase='ready';state.error='error';render();
@@ -913,7 +1189,7 @@ async function saveCourseLimits(){
   try {
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -963,7 +1239,7 @@ function financeView(){
         ['10_days','1_month','3_months'].map(plan=>
           '<div class="finance-tile">'+managementRow(title+' · '+t(plan),
             'data-price-target="'+method+'-'+plan+'"','wallet')+'</div>'
-        )).join('')+'</div>';
+        )).join('')+'</div><div class="finance-secondary">'+tile('fxTitle','data-action="subscriptionFx"','wallet')+'</div>';
   }else if(selected==='methods'){
     // One tariff is ONE parent. Both QR scopes are direct child actions;
     // the 20% scope must never appear as a separate tariff/category card.
@@ -983,22 +1259,74 @@ function financeView(){
       tile('lavaSettings','data-action="lavaSettings"','sliders')+tile('lavaPayments','data-action="lavaPayments"','wallet')+'</div></section>';
   }else{
     // No extra "Ledger" tile inside the already-selected Ledger tab.
-    const entries=(financePortfolio?.items||[]).map(row=>
-      '<article class="feedback-item"><strong>#'+Number(row.id)+' · '+esc(t({profit:'ledgerProfit',expense:'ledgerExpense'}[row.transaction_type]))+' · '+esc(row.amount??'—')+' '+esc(row.currency)+'</strong><p>'+esc(row.note)+(row.note_truncated?'…':'')+'</p><small>'+esc(t('ledgerUSD'))+': '+esc(row.amount_usd??'—')+' USD · '+esc(date(row.created_at))+'</small></article>'
-    ).join('');
-    body='<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
-      (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error'):entries||statePanel('empty'))+
+    const entries=(financePortfolio?.items||[]).map(ledgerRowButton).join('');
+    body=economicsSection()+'<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('addOwnerTime','ownerTimeEditor')+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
+      (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error')+btn('retry','portfolioRefresh'):entries||statePanel('empty'))+
       (financePortfolio?.next_before_id?'<button class="btn" data-finance-portfolio-next="'+Number(financePortfolio.next_before_id)+'">'+esc(t('next'))+'</button>':'')+'</section>';
   }
   return '<div class="finance-page">'+tabBar+'<div id="finance-tabpanel" class="finance-content" role="tabpanel" aria-labelledby="finance-tab-'+selected+'">'+body+'</div></div>';
 }
 
+// §9.4 NXT-020: read-only economics beside the owner ledger. Every figure keeps
+// its label (actual / estimate / unknown); currencies are never added together.
+async function loadFinanceEconomics(){
+  if(!state.actor||state.route!=='payments'||state.financeTab!=='portfolio')return;
+  const ticket=++financeEconomicsRequest,at=epoch;
+  const stale=()=>ticket!==financeEconomicsRequest||at!==epoch||state.route!=='payments'||state.financeTab!=='portfolio';
+  financeEconomics={loading:true};render();
+  try{const data=await api('economics/read',{days:30});if(stale())return;financeEconomics={data};}
+  catch(_){if(stale())return;financeEconomics={error:true};}
+  render();
+}
+const economicsMoney=(byCurrency)=>Object.entries(byCurrency||{}).map(([code,value])=>value===null?'—':`${value} ${code}`).join(' · ')||'—';
+const economicsLabel=label=>`<span class="pill ${label==='actual'?'green':label==='estimate'?'amber':'gray'}">${esc(t(label==='actual'?'economicsActual':label==='estimate'?'economicsEstimate':'analyticsUnknown'))}</span>`;
+function economicsSection(){
+  if(!financeEconomics||financeEconomics.loading)return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))}</h2>${statePanel('loading')}</section>`;
+  if(financeEconomics.error)return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))}</h2><p class="alert" role="alert">${esc(t('error'))}</p></section>`;
+  const d=financeEconomics.data,flow=d.cash_flow||{},cac=d.partner_cac||{};
+  let cash='';
+  if(flow.available===false)cash=`<p class="source-note">${esc(t('analyticsStateDetailLimited'))}</p>`;
+  else{
+    const codes=[...new Set([...Object.keys(flow.receipts?.by_currency||{}),...Object.keys(flow.manual_expenses?.by_currency||{}),...Object.keys(flow.partner_payouts?.by_currency||{})])].sort();
+    const cell=(part,code)=>flow[part]?.by_currency?.[code]??'—';
+    cash=analyticTable(['economicsCurrency','economicsReceipts','economicsExpenses','economicsPartnerPayouts','economicsNet'],
+      codes.map(code=>[code,cell('receipts',code),cell('manual_expenses',code),cell('partner_payouts',code),cell('net_by_currency',code)]))
+      +`<p class="source-note">${economicsLabel('actual')} ${esc(t('economicsHint'))}</p>`
+      +`<p class="source-note">${economicsLabel('unknown')} ${esc(t('economicsRefundsUnknown'))}: ${esc(economicsMoney(flow.refunds_and_chargebacks?.by_currency))}</p>`
+      +`<p class="source-note">${economicsLabel('estimate')} ${esc(t('economicsAiEstimate'))}: ${esc((flow.ai_cost_usd?.value??'—')+' USD')}</p>`
+      +`<p class="source-note">${esc(t('economicsNotRecorded'))}</p>`;
+  }
+  const acquisition=analyticRows([['economicsPartnerSpend',(cac.spend_usd??'—')+' USD'],['economicsFirstPayers',cac.first_paying_customers??'—'],
+    ['economicsCostPerCustomer',cac.cac_usd?cac.cac_usd+' USD':t('analyticsStateNoData')]]);
+  const cohorts=analyticTable(['economicsCohort','economicsRegistered','economicsPaying','economicsRevenue','economicsPerPaying'],
+    (d.cohorts||[]).map(row=>row.available===false?[dateOnly(row.cohort_start).slice(3),'—','—',t('analyticsStateDetailLimited'),'—']:
+      [dateOnly(row.cohort_start).slice(3),row.registered_accounts,row.paying_accounts,economicsMoney(row.revenue_by_currency?.by_currency),economicsMoney(row.revenue_per_paying?.by_currency)]));
+  // §9.3: ROI, break-even, full customer cost and owner time need categorized expenses.
+  const period=d.period||{};let profitability='';
+  if(period.available){
+    const codes=Object.keys(period.by_currency||{}).sort();
+    const pct=value=>value===null||value===undefined?t('analyticsStateNoData'):value+'%';
+    const val=(value,code)=>value===null||value===undefined?t('analyticsStateNoData'):value+' '+code;
+    profitability=analyticTable(['economicsCurrency','economicsRoi','economicsBreakEven','economicsFullCac','economicsCashProfit','economicsEconomicProfit'],
+      codes.map(code=>{const row=period.by_currency[code];return [code,pct(row.roi_percent),row.break_even_paying_accounts??t('analyticsStateNoData'),
+        val(row.full_cac,code),row.cash_profit+' '+code,row.economic_profit+' '+code];}))
+      +analyticRows([['economicsCategories',Object.entries(period.expenses_by_category||{}).map(([key,values])=>t(key==='uncategorized'?'ledgerCategoryNone':(LEDGER_CATEGORIES.find(([k])=>k===key)||[])[1]||key)+': '+economicsMoney(values)).join(' · ')||'—'],
+        ['economicsOwnerHours',(period.owner_time?.hours??'0.00')+' · '+economicsMoney(period.owner_time?.value_by_currency?.by_currency)]])
+      +`<p class="source-note">${esc(t('economicsProfitabilityHint'))}</p>`;
+  }
+  return `<section class="finance-group economics-panel"><h2>${esc(t('economicsCashFlow'))} · ${esc(t('monthly'))}</h2>${cash}</section>`
+    +(profitability?`<section class="finance-group economics-panel"><h2>${esc(t('economicsProfitability'))}</h2>${profitability}</section>`:'')
+    +`<section class="finance-group economics-panel"><h2>${esc(t('economicsPartnerChannel'))}</h2>${acquisition}<p class="source-note">${economicsLabel('actual')} ${esc(t('economicsPartnerNote'))}</p></section>`
+    +`<section class="finance-group economics-panel"><h2>${esc(t('economicsCohorts'))}</h2>${cohorts}<p class="source-note">${economicsLabel('unknown')} ${esc(t('economicsContributionUnknown'))}</p></section>`
+    +`<div class="statistics-export economics-export">${exportMenu('economics')}</div>`;
+}
 async function loadFinancePortfolio(before=null){
   if(!state.actor||state.route!=='payments'||state.financeTab!=='portfolio')return;
+  if(before===null)void loadFinanceEconomics();
   const ticket=++financePortfolioRequest,at=epoch;
   financePortfolioLoading=true;render();
   try{
-    const data=await api('portfolio/read',before?{before_id:before}:{});
+    const data=await api('portfolio/read',{include_read_only:true,...(before?{before_id:before}:{})});
     if(ticket!==financePortfolioRequest||at!==epoch||state.route!=='payments'||state.financeTab!=='portfolio')return;
     financePortfolio={items:Array.isArray(data.items)?data.items:[],next_before_id:data.next_before_id||null};
   }catch(error){
@@ -1013,18 +1341,197 @@ async function loadFinancePortfolio(before=null){
 function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
-  if(state.route==='marketing')return `<div class="management-page">${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
-  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link')+managementRow(t('helpVideos'),'data-setting-kind="help_video"','book'))}</div>`;
+  if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+(shopBridgeAvailable()?managementRow(t('shopRecommendations'),'data-marketing-kind="shop_recommendations"','bag')+managementRow(t('premiumQrOffer'),'data-marketing-kind="premium_qr_offer"','wallet')+managementRow(t('shopMilestones'),'data-marketing-kind="shop_milestones"','target'):'')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
+  const security=state.actor?.passkey_management_available
+    ?group('ownerSecurity',managementRow(t('ownerPasskeys'),'data-action="ownerSecurity"','shield')):'';
+  return `<div class="management-page">${security}${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
 }
-function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
+// Concurrent section reads share one assertion/exchange: each assertion id is
+// single-use on the Shop side, so parallel exchanges would only waste them.
+let shopBearerInFlight=null;
+async function ensureShopBearer(force=false){
+  if(!shopBridgeAvailable())throw new ApiError('shop_bridge_disabled',404);
+  const origin=state.actor.shop_origin;
+  if(!force&&shopBridgeState.token&&shopBridgeState.origin===origin&&shopBridgeState.expiresAt>Date.now()+30000){
+    return shopBridgeState.token;
+  }
+  if(shopBearerInFlight&&shopBearerInFlight.epoch===epoch&&(!force||shopBearerInFlight.forced))return shopBearerInFlight.promise;
+  const entry={epoch,forced:force,promise:null};
+  entry.promise=exchangeShopBearer().finally(()=>{if(shopBearerInFlight===entry)shopBearerInFlight=null;});
+  shopBearerInFlight=entry;
+  return entry.promise;
+}
+async function exchangeShopBearer(){
+  const currentEpoch=epoch;
+  const signed=await api('shop/bridge/assertion',{});
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  const exchanged=await fetch(signed.shop_origin+'/api/v1/owner-bridge',{
+    method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({assertion:signed.assertion}),
+  });
+  const data=await exchanged.json().catch(()=>({}));
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  if(!exchanged.ok||typeof data.token!=='string')throw new ApiError(data.error||'shop_bridge_error',exchanged.status);
+  shopBridgeState.token=data.token;
+  shopBridgeState.origin=signed.shop_origin;
+  shopBridgeState.expiresAt=Date.parse(data.expires_at||'')||(Date.now()+14*60*1000);
+  return shopBridgeState.token;
+}
+async function shopBridgeApi(path,{method='GET',body=null,headers={}}={}){
+  const currentEpoch=epoch;
+  const run=async force=>{
+    const token=await ensureShopBearer(force);
+    const origin=shopBridgeState.origin;
+    const reqHeaders={Authorization:'Bearer '+token,...headers};
+    if(body!==null)reqHeaders['Content-Type']='application/json';
+    return fetch(origin+'/api/v1/owner'+path,{
+      method,mode:'cors',credentials:'omit',cache:'no-store',
+      headers:reqHeaders,body:body!==null?JSON.stringify(body):undefined,
+    });
+  };
+  let response=await run(false);
+  if(response.status===401){shopBridgeState.token=null;response=await run(true);}
+  const data=await response.json().catch(()=>({}));
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  if(!response.ok)throw new ApiError(data.error||'shop_bridge_error',response.status);
+  return data;
+}
+async function shopBridgeStepUp(action,payloadHash){
+  if(!shopBridgeAvailable())throw new ApiError('shop_bridge_disabled',404);
+  if(!supportsPasskey())throw new ApiError('passkeyUnsupported',0);
+  const currentEpoch=epoch,control=new AbortController();
+  const options=await api('auth/step-up/options',{
+    action:'shop.bridge_step_up',target:'shop',
+    payload:{shop_action:action,payload_hash:payloadHash},
+  });
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  const credential=await requestNativePasskey(options.publicKey,control);
+  if(currentEpoch!==epoch||!state.actor)throw new ApiError('stale',0);
+  await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
+  const signed=await api('shop/bridge/step-up',{
+    step_up_id:options.step_up_id,action,payload_hash:payloadHash,
+  });
+  return shopBridgeApi('/step-up/bridge',{method:'POST',body:{assertion:signed.assertion}});
+}
+async function loadShopData(force=false){
+  if(!inShopContext()||!isShopRoute(state.route)){state.phase='ready';state.error='error';render();return;}
+  // A forced refresh drops the cached bearer and lists before this read takes
+  // its own token, so the read that follows is never judged stale by itself.
+  if(force){shopBridgeState.token=null;shopBridgeState.me=null;resetShopSections();}
+  const current=++view,authEpoch=epoch,route=state.route,token=++shopSectionToken;
+  state.phase='loading';state.error=null;shopBridgeState.error=false;
+  render();
+  const list=route==='shopProducts'?['products','/products']:route==='shopBatches'?['batches','/logistics/batches']:route==='shopDemand'?['demand',shopDemandPath()]:null;
+  if(list)shopSections[list[0]]={loading:true,error:false,data:null};
+  const stale=()=>current!==view||authEpoch!==epoch||!state.actor||token!==shopSectionToken||state.route!==route;
+  // The section list loads beside the overview; its failure stays inside its
+  // own panel and never hides the counts, queue or pauses that did load.
+  const sectionRead=list?shopBridgeApi(list[1]).then(data=>{
+    if(!stale()){shopSections[list[0]]={loading:false,error:false,data};if(state.phase==='ready')render();}
+  },()=>{if(!stale()){shopSections[list[0]]={loading:false,error:true,data:null};if(state.phase==='ready')render();}}):null;
+  try{
+    const [me,overview]=await Promise.all([
+      shopBridgeState.me?Promise.resolve(shopBridgeState.me):shopBridgeApi('/me'),
+      shopBridgeApi('/overview'),
+    ]);
+    if(stale())return;
+    shopBridgeState.me=me;
+    shopBridgeState.overview=overview&&Array.isArray(overview.sections)?overview:null;
+    shopBridgeState.pauses=Array.isArray(overview?.pauses)?overview.pauses:[];
+    state.phase='ready';render();
+  }catch(error){
+    if(stale())return;
+    shopBridgeState.error=true;state.phase='ready';render();
+  }
+  if(sectionRead)await sectionRead;
+}
+const shopValue=value=>Number.isInteger(value)?String(value):t('shopUnknown');
+// §11.5: aggregate projection only. The Shop owns the events; the parent reads
+// the last 30 days and stores nothing. A click is never shown as a sale.
+const shopDemandDays=30;
+const shopFunnelKeys=['visits','productViews','qrScans','externalClicks','requestsCreated','quotesIssued','checkoutStarted','fundsReceived','verifiedSales','fulfilled','refunded'];
+function shopDemandPath(){
+  const end=new Date(),start=new Date(end.getTime()-shopDemandDays*86400000);
+  return '/recommendations/demand?periodStart='+encodeURIComponent(start.toISOString())+'&periodEnd='+encodeURIComponent(end.toISOString());
+}
+function shopDemandPanel(){
+  const entry=shopSections.demand;
+  if(!entry||entry.loading)return `<p class="source-note" role="status">${esc(t('loading'))}</p>`;
+  if(entry.error)return `<p class="alert" role="alert">${esc(t('shopSectionError'))}</p>`;
+  const funnel=entry.data&&typeof entry.data.funnel==='object'&&entry.data.funnel?entry.data.funnel:{};
+  const rows=shopFunnelKeys.map(key=>courseMetric(t('shopFunnel_'+key),shopValue(funnel[key]),'')).join('');
+  const unmet=entry.data?.unmetDemand;
+  const unmetText=unmet?.status==='observed'&&Number.isInteger(unmet.stockoutRequestsCount)?String(unmet.stockoutRequestsCount):t('shopUnknown');
+  return `<p class="source-note">${esc(t('shopDemandPeriod'))}</p><div class="grid metrics shop-metrics shop-funnel">${rows}${courseMetric(t('shopUnmetDemand'),unmetText,'')}</div>`;
+}
+function shopCountRows(section){
+  const counts=section&&section.counts&&typeof section.counts==='object'?section.counts:{};
+  // Only reviewed count names are shown; an unlisted key is skipped rather
+  // than printed as a raw identifier.
+  return Object.keys(counts).filter(key=>adminCopy['shopCount_'+key]).map(key=>
+    courseMetric(adminCopy['shopCount_'+key],shopValue(counts[key]),'')).join('');
+}
+function shopQueueRows(sectionId){
+  const items=Array.isArray(shopBridgeState.overview?.queue?.items)?shopBridgeState.overview.queue.items.filter(item=>item.section===sectionId):[];
+  if(!items.length)return `<p class="source-note">${esc(t('shopQueueEmpty'))}</p>`;
+  return `<div class="management-list">${items.map(item=>{
+    const reason=adminCopy['shopReason_'+item.reason]||t('shopUnknown');
+    const tone=item.reason==='effect_unknown'?'amber':item.reason==='blocked'?'red':'gray';
+    return `<div class="management-row shop-queue-row"><strong>${esc(item.kind||'—')}<small>${esc(item.target_kind||'')} · ${esc(date(item.created_at))}</small></strong><span class="pill ${tone}">${esc(reason)}</span></div>`;
+  }).join('')}</div>`;
+}
+function shopPauseStrip(){
+  const pauses=Array.isArray(shopBridgeState.pauses)?shopBridgeState.pauses:[];
+  if(!pauses.length)return '';
+  return `<div class="shop-pauses" role="status">${pauses.map(item=>`<span class="pill ${item.active?'red':'green'}">${esc(adminCopy['shopPause_'+item.scope]||t('shopPauses'))}: ${esc(t(item.active?'shopPaused':'shopActive'))}</span>`).join('')}</div>`;
+}
+function shopListPanel(kind){
+  const entry=shopSections[kind];
+  if(!entry||entry.loading)return `<p class="source-note" role="status">${esc(t('loading'))}</p>`;
+  if(entry.error)return `<p class="alert" role="alert">${esc(t('shopSectionError'))}</p>`;
+  if(kind==='products'){
+    const rows=Array.isArray(entry.data?.products)?entry.data.products:[];
+    if(!rows.length)return `<p class="source-note">${esc(t('empty'))}</p>`;
+    return `<div class="management-list">${rows.map(row=>{
+      const tone=row.status==='PUBLISHED'?'green':row.status==='DRAFT'?'gray':'amber';
+      const status=adminCopy['shopStatus_'+row.status]||t('shopUnknown');
+      return `<div class="management-row shop-product-row"><strong>${esc(row.title_tj||row.title_ru||row.slug||'—')}<small>${esc(t('shopOffers'))}: ${esc(shopValue(row.published_offer_count))}/${esc(shopValue(row.offer_count))}${row.stale_offer_count?` · ${esc(t('shopCount_offers_stale'))}: ${esc(shopValue(row.stale_offer_count))}`:''}</small></strong><span class="pill ${tone}">${esc(status)}</span></div>`;
+    }).join('')}</div>`;
+  }
+  const rows=Array.isArray(entry.data?.items)?entry.data.items:[];
+  if(!rows.length)return `<p class="source-note">${esc(t('empty'))}</p>`;
+  return `<div class="management-list">${rows.map(row=>{
+    const phase=adminCopy['shopBatch_'+row.state]||t('shopUnknown');
+    const mode=adminCopy['shopMode_'+row.mode]||'';
+    return `<div class="management-row shop-batch-row"><strong>${esc(row.code||'—')}<small>${esc(row.carrier_name||'—')}${mode?` · ${esc(mode)}`:''}${row.locality_tj||row.locality_ru?` · ${esc(row.locality_tj||row.locality_ru)}`:''}</small></strong><span class="pill">${esc(phase)}</span></div>`;
+  }).join('')}</div>`;
+}
+function shopView(){
+  if(!inShopContext())return statePanel('error','',true);
+  if(shopBridgeState.error)return `<div class="management-page"><section class="management-section"><p class="alert" role="alert">${esc(t('shopBridgeError'))}</p>${btn('shopRefresh','shopRefresh','primary')}</section></div>`;
+  const sectionId=shopRouteSection[state.route];
+  const section=(shopBridgeState.overview?.sections||[]).find(item=>item.section===sectionId)||null;
+  const me=shopBridgeState.me||{};
+  const head=`<div class="shop-context-head"><span class="source-note">${esc(t('shopOperator'))}: ${esc(me.display_name||'—')} · ${esc(t('shopSessionUntil'))}: ${esc(me.session_expires_at?date(me.session_expires_at):'—')}</span>${btn('shopRefresh','shopRefresh')}</div>`;
+  const counts=section?shopCountRows(section):'';
+  const availability=!section?`<p class="source-note">${esc(t('shopUnknown'))}</p>`:section.available?'':`<p class="source-note">${esc(t('shopSectionPending'))}</p>`;
+  const list=state.route==='shopProducts'?'products':state.route==='shopBatches'?'batches':null;
+  // S11.05a: Demand & Recommendations links to the parent-owned learner policy.
+  const demand=state.route==='shopDemand'?`<section class="management-section"><h2>${esc(t('shopDemandFunnel'))}</h2>${shopDemandPanel()}</section><section class="management-section"><h2>${esc(t('shopRecommendations'))}</h2>${managementRow(t('shopRecommendationPolicy'),'data-action="openShopPolicy"','sliders')}</section>`:'';
+  return `<div class="management-page shop-page">${head}${shopPauseStrip()}${availability}${counts?`<div class="grid metrics shop-metrics">${counts}</div>`:''}<section class="management-section"><h2>${esc(t('shopQueue'))}</h2>${shopQueueRows(sectionId)}</section>${list?`<section class="management-section"><h2>${esc(t(list==='products'?'shopProductList':'shopBatchList'))}</h2>${shopListPanel(list)}</section>`:''}${demand}</div>`;
+}
+function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');if(isShopRoute(state.route))return shopView();return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
 async function load() {
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;feedbackStats.loading=false;feedbackStats.data=null;
   if(!state.actor) return;const current=++view, authEpoch=epoch;state.phase='loading';state.error=null;render();
+  if(isShopRoute(state.route)){await loadShopData();return;}
   if(state.route==='course'){await loadCourseData();return;}
+  resetTrialRisk();
    if(['system','marketing'].includes(state.route)||(state.route==='payments'&&state.financeTab!=='payments')){state.phase='ready';render();return;}
   try {
     const data=await api(['home','stats'].includes(state.route)?'analytics':state.route==='users'?'users/search':'payments/list',
-      ['home','stats'].includes(state.route)?{section:state.route==='home'?'home':state.statsTab,period:state.period,platform:state.platform}:state.route==='users'?{query:state.query,segment:state.segment,before_id:state.cursor,limit:30}:{status:state.status,before_id:state.cursor,limit:30});
+      ['home','stats'].includes(state.route)?{section:state.route==='home'?'home':state.statsTab,period:state.period,platform:state.platform}:state.route==='users'?{query:state.query,segment:state.segment,...(state.platforms.length?{platforms:state.platforms}:{}),...(state.platforms.length&&state.platformCriterion!=='presence'?{platform_criterion:state.platformCriterion}:{}),before_id:state.cursor,limit:30}:{status:state.status,before_id:state.cursor,limit:30});
     if(current!==view||authEpoch!==epoch) return;
     if(['home','stats'].includes(state.route)) state.stats=data; else {state.rows=data.items;state.next=data.next_before_id;}
     state.phase='ready';render();
@@ -1049,7 +1556,20 @@ async function boot() {
   catch(error) {
     if(current!==epoch)return;
     if(error.status!==401){state.phase='error';render();return;}
-    try {await checkApproval();} catch(_) {state.phase='signin';render();}
+    state.telegramRecoveryUnavailable=error.telegramRecoveryUnavailable===true;
+    // Ordinary sign-in only needs a Passkey. Read private pairing status
+    // first only after a browser already holds the two handoff cookies.
+    // A recovered grant can outlive the original request cookie. Do not
+    // reissue it. The existing registration endpoints still check both
+    // cookies, the single-use grant and current authority on every attempt.
+    if(error.registrationHandoff){
+      state.enrollment=true;state.phase='enroll';render();
+    }else if(error.approvalHandoff){
+      try {await checkApproval();}
+      catch(_) {if(current===epoch)showRecoveryIssue('error');return;}
+    }
+    if(current!==epoch)return;
+    if(state.phase==='loading'){state.phase='signin';render();}
     if(state.phase==='signin')await tryAutomaticPasskeyLogin();
   }
 }
@@ -1070,7 +1590,7 @@ async function lockAndRequirePasskey() {
     if(error.message!=='stale')clearPrivate(navigator.onLine?'error':'offline');
   }finally{
     freshLoginInProgress=false;
-    if(resumeAuthenticationRequired&&!document.hidden&&!biometricPromptInProgress){
+    if(resumeAuthenticationRequired&&!document.hidden&&!nativePasskeyPending()){
       lockAndRequirePasskey();
     }
   }
@@ -1104,47 +1624,103 @@ function serialize(credential) {
   return {id:credential.id,rawId:encode(credential.rawId),type:credential.type,response,clientExtensionResults:credential.getClientExtensionResults()};
 }
 function supportsPasskey() { return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext); }
+function nativePasskeyPending() {
+  return nativePasskey?.epoch===epoch&&!nativePasskey.control.signal.aborted;
+}
+function maskNativePasskeyView(hidden) {
+  for(const id of ['root','dialogs','notice']) $(id).hidden=hidden;
+}
+function requireForegroundAuthentication() {
+  resumeAuthenticationRequired=true;
+  loginAbort?.abort();
+  clearPrivate('loading');
+}
+async function requestNativePasskey(options,control) {
+  const key=publicKey(options);
+  if(document.hidden){requireForegroundAuthentication();throw new ApiError('stale',0);}
+  const prompt={epoch,control};
+  nativePasskey=prompt;
+  try{return await navigator.credentials.get({publicKey:key,signal:control.signal});}
+  finally{
+    if(nativePasskey===prompt){
+      nativePasskey=null;
+      // No server verification or command may begin from a hidden view.
+      // On a normal visible return, the same editor handles success/cancel.
+      if(document.hidden&&prompt.epoch===epoch)requireForegroundAuthentication();
+      else if(!document.hidden)maskNativePasskeyView(false);
+    }
+  }
+}
 async function login() {
   if(!supportsPasskey()){state.error='passkeyUnsupported';render();return;}
-  const options=await api('auth/passkey/login/options',{}, {publicAuth:true});
-  const loginEpoch=epoch, control=new AbortController();
-  biometricAbort=control;
-  biometricPromptInProgress=true;
-  let credential;
+  const loginEpoch=epoch,control=new AbortController();
+  loginAbort=control;
+  const transport={publicAuth:true,requestSignal:control.signal};
   try {
-    credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
-  }finally{
-    biometricPromptInProgress=false;
-    if(biometricAbort===control)biometricAbort=null;
-  }
-  if(loginEpoch!==epoch)throw new ApiError('stale',0);
-  await api('auth/passkey/login/verify',{credential:serialize(credential)},{publicAuth:true});await boot();
+    const options=await api('auth/passkey/login/options',{},transport);
+    const credential=await requestNativePasskey(options.publicKey,control);
+    if(loginEpoch!==epoch)throw new ApiError('stale',0);
+    await api('auth/passkey/login/verify',{credential:serialize(credential)},transport);
+    await boot();
+  }finally{if(loginAbort===control)loginAbort=null;}
+}
+function knownRecoveryFailure(error){
+  return [400,401,404,409].includes(error?.status)&&
+    ['admin_pwa_approval_invalid','admin_pwa_enrollment_invalid'].includes(error.message);
+}
+function showRecoveryIssue(reason){
+  stopApprovalWatch();
+  state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
+  state.error=null;state.recoveryIssue=reason;state.phase='recoveryIssue';render();
 }
 async function checkApproval() {
   if(approvalChecking)return;
   approvalChecking=true;stopApprovalWatch();
   try {
     const data=await api('auth/telegram/status',null,{method:'GET',publicAuth:true});
-    if(!['pending','approved'].includes(data.status)){
-      state.approval=null;state.phase='signin';state.error='authFailed';render();
-      throw new Error('approval_expired');
-    }
+    if(data.status==='denied'){showRecoveryIssue('ownerRecoveryDenied');return;}
+    if(!['pending','approved'].includes(data.status))throw new ApiError('error',0);
     state.approval=data;state.phase=data.status==='approved'?'enroll':'approval';render();
+  } catch(error){
+    if(knownRecoveryFailure(error)){showRecoveryIssue('ownerRecoveryInvalid');return;}
+    throw error;
   } finally {approvalChecking=false;watchApproval();}
 }
 async function enroll() {
   if(!supportsPasskey()){state.error='passkeyUnsupported';render();return;}
-  if(!state.enrollment){await api('auth/telegram/complete',{request_id:state.approval.request_id},{publicAuth:true});state.enrollment=true;}
-  const options=state.enrollmentOptions || await api('auth/passkey/register/options',{}, {publicAuth:true});
+  let options;
+  try {
+    if(!state.enrollment){
+      await api('auth/telegram/complete',{request_id:state.approval.request_id},{publicAuth:true});
+      state.enrollment=true;
+    }
+    options=state.enrollmentOptions || await api('auth/passkey/register/options',{}, {publicAuth:true});
+  }catch(error){
+    if(knownRecoveryFailure(error)){showRecoveryIssue('ownerRecoveryInvalid');return;}
+    throw error;
+  }
   state.enrollmentOptions=options;
   const credential=await navigator.credentials.create({publicKey:publicKey(options.publicKey,true)});
-  await api('auth/passkey/register/verify',{credential:serialize(credential)},{publicAuth:true});state.enrollment=false;state.enrollmentOptions=null;state.phase='signin';state.error=null;render();
+  // Never reuse these options after a registration submission. A failed or
+  // lost response does not prove the grant expired or the key was not saved.
+  state.enrollmentOptions=null;
+  try {
+    await api('auth/passkey/register/verify',{credential:serialize(credential)},{publicAuth:true});
+  }catch(error){
+    if(error.message==='stale')throw error;
+    state.approval=null;state.enrollment=false;state.error=null;
+    state.recoveryIssue=knownRecoveryFailure(error)?'ownerEnrollmentNotConfirmed':'ownerEnrollmentUnknown';
+    state.phase='enrollmentUnconfirmed';render();return;
+  }
+  state.enrollment=false;state.phase='signin';state.error=null;render();
 }
-function closeDrawer() {inboxRequestNonce++;inboxLoadingMore=false;campaignMediaUpload?.control.abort();campaignMediaUpload=null;clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;resetSwipePreview();clearNotice();managementPreparing=false;preparingEditor=null;drawerBack=null;closeActionMenus();closeInboxAttachment();releaseManagementMediaPreview();managementDraft=null;managementReview=null;feedbackUserId=null;revokeTarget=null;drawerId++;signing?.abort();signing=null;confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;reviewId=null;$('dialogs').innerHTML='';$('root').inert=false;if(returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
+function closeDrawer() {drawerOutgoing=capturePanel();queueMicrotask(()=>{if(!$('overlay')){drawerOutgoing=null;drawerScreens=[];}});inboxRequestNonce++;inboxLoadingMore=false;campaignMediaUpload?.control.abort();campaignMediaUpload=null;clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;clearNotice();managementPreparing=false;preparingEditor=null;drawerBack=null;closeActionMenus();closeInboxAttachment();releaseManagementMediaPreview();managementDraft=null;managementReview=null;feedbackUserId=null;revokeTarget=null;drawerId++;signing?.abort();signing=null;confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;reviewId=null;$('dialogs').innerHTML='';$('root').inert=false;if(returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
 function drawer(title,body,foot='',className='') {
   clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;
   if(!$('overlay'))returnFocus=document.activeElement;
+  const outgoing=$('overlay')?capturePanel():drawerOutgoing;drawerOutgoing=null;
   $('dialogs').innerHTML=`<div class="canvas-overlay show" id="overlay"><section class="drawer ${className}" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-top"><h2 id="drawerTitle">${esc(t(title))}</h2><button class="drawer-close" data-action="close" aria-label="${esc(t('close'))}">×</button></div><div class="drawer-content" id="drawerContent">${body}</div><div class="drawer-foot" id="drawerFoot">${foot||btn('close','close')}</div></section></div>`;
+  trackDrawerLayer(outgoing);
   $('root').inert=true;document.querySelector('.drawer-close')?.focus();
   // Editors have a single top-right dismissal control; a second bottom
   // Close/Cancel button adds no action and crowds the iPhone safe area.
@@ -1153,7 +1729,7 @@ function drawer(title,body,foot='',className='') {
     footer.querySelectorAll('[data-action="close"]').forEach(button=>button.remove());
   updateManagementAction();
   // Capture hydrated values after editors synchronously populate dependent
-  // inputs (price amount, media type, notification language, help video).
+  // inputs (price amount, media type, notification language).
   const panel=$('overlay');
   for(const button of panel.querySelectorAll('[data-action="managementPrepare"],[data-action="coursePrepare"],[data-action="hsk30Prepare"],[data-action="lavaPrepare"]'))button.disabled=true;
   queueMicrotask(()=>{
@@ -1186,6 +1762,9 @@ function updateManagementAction(){
   else if(d.type==='partner')label={approve:'acceptPartner',reject:'rejectPartner',block:'partnerBlock',unblock:'partnerUnblock'}[$('partnerOperation')?.value]||'saveChanges';
   else if(d.type==='delivery')label='recordResult';
   else if(d.type==='portfolio')label='addLedgerEntry';
+  else if(d.type==='portfolio_time')label='addOwnerTime';
+  else if(d.type==='portfolio_adjustment'&&$('ledgerOperation')?.value==='reverse'){label='ledgerReverse';danger=true;}
+  else if(d.type==='trial_revoke'){label='trialRiskClose';danger=true;}
   else if(d.type==='payment_qr')label='replaceMedia';
   else if(d.type==='channel'){label=d.kind==='add'?'addItem':$('channelOperation')?.value==='delete'?'deleteItem':'saveChanges';danger=label==='deleteItem';}
   else if(d.type==='marketing'){label=d.kind==='campaign_draft'?'createCampaign':d.kind==='course_ad_create'?'createItem':d.kind==='course_ad'?({delete:'deleteItem',replace_image:'replaceMedia',replace_video:'replaceMedia'}[$('adOperation')?.value]||'saveChanges'):'saveChanges';danger=label==='deleteItem';}
@@ -1193,20 +1772,19 @@ function updateManagementAction(){
   updateEditorSaveEnabled();
 }
 // All editors share one dirty-state rule; selector-only navigation (pricing
-// method/plan, notice/help-video language) is not a persisted change.
+// method/plan, notice language) is not a persisted change.
 function editorValue(){
   if($('lavaMode'))return JSON.stringify(lavaSettingsRequest());
   const d=managementDraft;
+  if(d?.type==='partner_settings')return JSON.stringify(partnerRatesInput());
+  if(d?.type==='fx')return JSON.stringify(fxDraft());
+  if(d?.type==='portfolio_adjustment')return JSON.stringify(ledgerAdjustment());
   if(d?.type==='campaign'&&d.kind==='discount_state'){
     return JSON.stringify({active:$('campaignActive')?.value===String(d.current?.is_active)?'unchanged':$('campaignActive')?.value});
   }
   if(d?.type==='price'){
     const row=d.prices?.find(r=>r.method===$('priceMethod')?.value&&r.plan===$('pricePlan')?.value);
     return JSON.stringify({amount:row?String(Number($('priceAmount')?.value))===String(Number(row.amount))?'unchanged':$('priceAmount')?.value:'unchanged'});
-  }
-  if(d?.type==='setting'&&d.kind==='help_video'){
-    const row=d.data.settings.help_videos.find(r=>r.key===$('helpVideoKey')?.value&&r.lang===$('helpVideoLanguage')?.value);
-    return JSON.stringify({value:$('settingValue')?.value===(row?.value||'')?'unchanged':$('settingValue')?.value});
   }
   if(d?.type==='notice'){
     return JSON.stringify({enabled:$('noticeEnabled')?.value===String(d.template.enabled)?'unchanged':$('noticeEnabled')?.value,
@@ -1236,18 +1814,53 @@ function updateEditorSaveEnabled(){
   const mediaPending=['campaign_draft','release_create'].includes(managementDraft?.kind)&&Boolean(managementDraft.assetUploading||managementDraft.campaignMediaFile&&!managementDraft.assetId);
   const priceQrPending=managementDraft?.type==='price'&&['alipay','wechat'].includes($('priceMethod')?.value)&&
     editorValue()!=='{"amount":"unchanged"}'&&!priceQrIsReady();
-  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing;
+  const placementInvalid=managementDraft?.kind==='ad_placements'&&!adPlacementRule(managementDraft);
+  if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=!placementInvalid||adPlacementScope().length>0;
+  const ratesInvalid=managementDraft?.type==='partner_settings'&&!partnerRatesInput(true);
+  const fxInvalid=managementDraft?.type==='fx'&&!fxDraft(true);
+  const ledgerInvalid=managementDraft?.type==='portfolio_adjustment'&&!ledgerAdjustment(true);
+  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid||fxInvalid||ledgerInvalid;
 }
-function showSavedAndDismiss(key='changesSaved'){
+function showSavedAndDismiss(key='changesSaved',dismiss=closeDrawer){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
   drawer(key,`<div class="saved-animation" role="status" aria-live="polite">${check}<strong>${esc(t(key))}</strong></div>`,'','save-success-drawer');
   const panel=$('overlay');
   $('drawerFoot').hidden=true;
   // Cancel if the user opens another screen before the timeout; never dismiss
   // an unrelated overlay on an old async completion.
-  savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
+  savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))void dismiss();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
+  if(d.type==='portfolio_adjustment'){
+    const operation=result.operation,command=operation?.payload;
+    if(result.execute_payload||operation?.target!=='manual-correction-'+d.ledgerId||
+        command?.expected_hash!==d.revisionHash||command.kind!==payload.kind||command.transaction_id!==d.ledgerId)return false;
+    return payload.replacement===null?command.replacement===null:!!command.replacement&&
+      Object.entries(payload.replacement).every(([key,value])=>value===command.replacement[key]);
+  }
+  if(d.type==='fx'){
+    const operation=result.operation,command=operation?.payload,target=payload.kind==='fx_auto'?'fx-auto':'fx-rate-'+payload.code;
+    return !result.execute_payload&&operation?.target===target&&command?.expected_hash===d.revisionHash&&
+      Object.entries(payload).every(([key,value])=>command[key]===value);
+  }
+  if(d.type==='partner_settings'){
+    const operation=result.operation,command=operation?.payload;
+    return !result.execute_payload&&operation?.target==='settings'&&command?.kind==='settings'&&
+      command.expected_hash===d.revisionHash&&samePartnerRates(result.current,d.original)&&
+      samePartnerRates(command.settings,payload.settings);
+  }
+  if(d.type==='trial_revoke'){
+    const operation=result.operation,command=operation?.payload;
+    return !result.execute_payload&&operation?.target==='trial-user-'+d.userId&&
+      command?.kind==='trial_revoke'&&command.user_id===d.userId&&command.reason===payload.reason&&
+      result.current?.user_id===d.userId&&result.current.trial_active===true;
+  }
+  if(d.type==='setting'&&d.kind==='help_contact'){
+    const op=result.operation,current=result.current,change=op?.payload?.change;
+    return !result.execute_payload&&op?.target==='help-contact'&&/^[0-9a-f]{64}$/.test(op.payload?.expected_hash||'')&&
+      current?.kind==='help_contact'&&typeof current.value==='string'&&current.value===d.data.settings.help_contact.value&&
+      change?.kind==='help_contact'&&change.value===payload.change.value.trim();
+  }
   let before=d.current;
   if(['payout','payout_completion'].includes(d.type))return result.operation.payload.expected_hash===d.payoutRevision;
   if(d.type==='price')before=d.prices.find(row=>row.method===payload.method&&row.plan===payload.plan);
@@ -1255,9 +1868,9 @@ function managementCurrentUnchanged(d,result,payload){
   if(d.type==='notice')before=d.template;
   if(d.type==='channel')before=d.kind==='mode'?{enabled:d.data.enabled}:d.current;
   if(d.type==='setting'){
-    const s=d.data.settings,c=payload.change;
+    const s=d.data.settings;
     before=d.kind==='payment_details'?{kind:d.kind,bank:d.bank,value:s.payment_details[d.bank]}:
-      d.kind==='help_video'?{kind:d.kind,...s.help_videos.find(row=>row.key===c.key&&row.lang===c.lang)}:{kind:d.kind,...s[d.kind]};
+      {kind:d.kind,...s[d.kind]};
     if(d.kind==='learning_loop')delete before.effective_mode;
   }
   if(!before)return true;
@@ -1269,6 +1882,27 @@ function profileFields(fields) {
 }
 function profilePayments(data,userId) {
   return `${data.items.map(row=>`<article class="feedback-item"><strong>#${row.payment_id} · ${esc(row.amount)} ${esc(row.currency)}</strong><p>${esc(displayPlan(row.plan_type))} · ${esc(t(row.status))} · ${esc(row.payment_method||'—')}</p><small>${esc(row.source)} · ${esc(date(row.reviewed_at||row.submitted_at))}</small></article>`).join('')||`<p class="source-note">${esc(t('empty'))}</p>`}${data.next_before_id?`<button class="btn" data-profile-payments="${userId}" data-before="${data.next_before_id}">${esc(t('next'))}</button>`:''}`;
+}
+const profileLifecycleLabels={
+  new:'profileLifecycleNew',current:'profileLifecycleCurrent',reactivated:'profileLifecycleReactivated',
+  at_risk:'profileLifecycleAtRisk',dormant:'profileLifecycleDormant',
+};
+const knownProfilePlatforms={android:'Android',macos:'macOS',windows:'Windows',telegram_miniapp:'Telegram Mini App'};
+function profileHeader(u,canOpenMessage) {
+  const stateKey=u.lifecycle_state;
+  const lifecycle=Object.hasOwn(profileLifecycleLabels,stateKey)?profileLifecycleLabels[stateKey]:'analyticsUnknown';
+  const known=(u.known_platforms??[]).filter(key=>Object.hasOwn(knownProfilePlatforms,key)).map(key=>knownProfilePlatforms[key]);
+  const streak=Number.isInteger(u.course_streak)?number(u.course_streak)+' '+t('relativeDay'):'—';
+  return `<div class="profile-heading profile-overview">
+    <div class="profile-overview-identity">
+      <h3>${esc(u.name||'—')}</h3><p>#${esc(u.user_id)}${u.username?' · '+esc(u.username):''}</p>
+      <div class="profile-overview-states"><span class="pill" data-profile-lifecycle title="${esc(t('analyticsLifecycleState'))}">${esc(t(lifecycle))}</span>
+      <span class="pill gray">${esc(t(u.access_state))}</span></div>
+    </div>
+    <div class="profile-overview-facts"><span data-profile-streak>${esc(t('profileStreak'))}: <strong>${esc(streak)}</strong></span>
+      <span data-profile-platforms>${esc(t('profileKnownPlatforms'))}: <strong>${esc(known.join(' · ')||t('analyticsUnknown'))}</strong></span></div>
+    ${canOpenMessage?`<button type="button" class="btn primary profile-message" data-message-user="${esc(u.user_id)}">${icon('send')}${esc(t('profileMessage'))}</button>`:''}
+  </div>`;
 }
 async function userProfile(userId) {
   closeDrawer();const current=drawerId;drawer('userProfile',statePanel('loading'));
@@ -1289,7 +1923,7 @@ async function userProfile(userId) {
       const preRegistration=row.before_registration?`<p class="source-note">⚠ ${esc(t('created'))}: ${esc(date(u.created_at))}</p>`:'';
       return `<article class="feedback-item"><strong>Telegram Mini App · ${esc(platform)}</strong>${profileFields([['lastActive',date(row.last_opened_at)]])}${preRegistration}</article>`;
     }).join('');
-    drawer('userProfile',`<div class="profile-heading"><h3>${esc(u.name||'—')}</h3><p>#${u.user_id} · ${esc(u.username||'—')}</p><span class="pill">${esc(t(u.access_state))}</span></div>`+
+    drawer('userProfile',profileHeader(u,userId!==state.actor.user_id)+
       profileFields([['language',u.language],['level',u.level],['created',date(u.created_at)],['lastActive',relativeLastActive(u.last_active_at)],['userSelectedPlan',displayPlan(u.selected_plan_type)],['userSelectedMethod',u.selected_payment_method||'—'],['accessUntil',date(u.access_expires_at)]])+
       section('course',courseRows||`<p class="source-note">${esc(t('empty'))}</p>`)+
       section('referrals',profileFields([['invitedTotal',r.invited_total],['invitedActive',r.invited_active],['discountQualified',r.discount_qualified]]))+
@@ -1306,7 +1940,6 @@ async function userProfile(userId) {
       </div>${userId===state.actor.user_id?'':`<button type="button" class="btn profile-block-action" data-user-management="${userId}" data-user-operation="${blocked?'unblock':'block'}">${icon('shield')}${esc(t(blocked?'unblockAccount':'blockAccount'))}</button>
       <details class="profile-more-actions"><summary>${esc(t('userMoreActions'))}</summary>
       <div class="profile-extra-buttons">
-        <button type="button" data-message-user="${userId}">${icon('send')}${esc(t('directMessage'))}</button>
         <button type="button" data-user-discount="${userId}">${icon('gift')}${esc(t('userDiscount'))}</button>
         <button type="button" class="profile-delete-action" data-user-management="${userId}" data-user-operation="delete">${icon('delete')}${esc(t('deleteAccount'))}</button>
       </div></details>`}`)+`<p class="source-note">${esc(t('updated'))}: ${esc(date(data.generated_at))}</p>`, 
@@ -1349,7 +1982,7 @@ async function executeAccess(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -1369,8 +2002,7 @@ async function executeAccess(){
   }finally{if(signing===control)signing=null;}
 }
 
-const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',help_video:'helpVideos',learning_loop:'learningLoopTitle'};
-const helpVideoLabels={course_hsk:'course',qa_mode:'questionAnswer',voice_translator:'voiceTranslator',subscription:'subscriptionHelp'};
+const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',learning_loop:'learningLoopTitle'};
 const userOperationLabels={block:'blockAccount',unblock:'unblockAccount',delete:'deleteAccount'};
 function userManagementEditor(userId,operation){
   if(!Number.isSafeInteger(userId)||userId<1||!Object.hasOwn(userOperationLabels,operation))return;
@@ -1378,13 +2010,19 @@ function userManagementEditor(userId,operation){
   const confirmation=operation==='delete'?`<p class="alert">${esc(t('deleteAccountHint'))}</p><div class="form-field"><label for="manageConfirm">${esc(t('confirmAccountId'))}</label><input class="input" id="manageConfirm" inputmode="numeric" pattern="${userId}" maxlength="10" required autocomplete="off"></div>`:'';
   drawer(userOperationLabels[operation],`<form id="managementForm">${profileFields([['account',userId],['operation',t(userOperationLabels[operation])]])}${confirmation}</form>`,btn('saveChanges','managementPrepare','primary'));
 }
-const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktopPromo',course_ad:'courseAds'};
+const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktopPromo',course_ad:'courseAds',shop_recommendations:'shopRecommendations',premium_qr_offer:'premiumQrOffer',shop_milestones:'shopMilestones'};
+const premiumQrLimits={discount_percent:[1,90],offer_hours:[1,720],max_claims:[1,100000]};
+const premiumQrLabels={discount_percent:'premiumQrPercent',offer_hours:'premiumQrHours',max_claims:'premiumQrMaxClaims'};
+const premiumQrStates={free_enabled:'premiumQrFree',trial_enabled:'premiumQrTrial',pro_enabled:'premiumQrPro'};
+const milestoneStreaks=[3,7,14,30,60,100,180,365],milestoneXp=[500,1000,2500,5000,10000,25000];
+const shopPolicyLimits={new_account_hours:[0,720],account_interval_days:[1,30],product_repeat_days:[1,90],snapshot_max_age_hours:[1,168]};
+const shopPolicyLabels={new_account_hours:'shopNewAccountHours',account_interval_days:'shopAccountIntervalDays',product_repeat_days:'shopProductRepeatDays',snapshot_max_age_hours:'shopSnapshotMaxAgeHours'};
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':type==='partner'?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':['portfolio','portfolio_adjustment','portfolio_time'].includes(type)?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':type==='partner'?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':['portfolio','portfolio_adjustment','portfolio_time'].includes(type)?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -1393,9 +2031,35 @@ async function messageList(before=null){
   try{
     const data=await api('messages/read',before?{before_id:before}:{});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const rows=data.items.map(row=>managementRow(t(messageKindLabels[row.kind])+' · '+row.audience_count+' · '+t(messageJobLabels[row.status]),`data-message-job="${esc(row.job_id)}"`,'mega')).join('');
+    const rows=data.items.map(row=>managementRow(
+      t(messageKindLabels[row.kind])+' · '+t('messageAudience')+': '+row.audience_count,
+      `data-message-job="${esc(row.job_id)}"`,'mega',t(messageJobLabels[row.status]||'unavailable'))).join('');
     drawer('messages',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-message-next="${esc(data.next_before_id)}">${esc(t('next'))}</button>`:''),btn('close','close')+btn('newMessage','messageEditor','primary'));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
+}
+// Penpot "Хабар натижаси": the message, its state, one card per destination,
+// a one-line summary and the stop action; exact counts stay under "Батафсил".
+const messageDestinationStates=[['pending','messageDestPending'],['attempting','messageDestAttempting'],
+  ['attempted','messageDestAttempted'],['uncertain','messageDestUncertain'],['skipped','messageDestSkipped']];
+function messageResultView(id,job,detail,settle){
+  const texts=job.texts||{},first=(texts[defaultContentLanguage]||texts.uz||texts.ru||texts.tj||'').split('\n')[0].trim();
+  const counts=detail.counts||{};
+  const tone=job.stale?'amber':['ready','running'].includes(job.status)?'blue':job.status==='closed'?'gray'
+    :(counts.uncertain||counts.skipped)?'amber':'green';
+  const destinations=Array.isArray(job.destinations)?job.destinations:['telegram'];
+  const scoped=Object.keys(job.destination_counts||{}).length>0;
+  const single=job.audience_count===1;
+  let pending=0;
+  const cards=destinations.map(item=>{
+    const own=scoped?settle(job.destination_counts[item]):counts;
+    pending+=Number(own?.pending||0);
+    const states=messageDestinationStates.filter(([key])=>own?.[key]).map(([key,label])=>t(label)+(single?'':' · '+own[key]));
+    return `<article class="destination-card" data-destination="${esc(item)}"><strong>${esc(t(messageDestinationLabels[item]))}</strong><span>${esc(states.join(' · ')||t('messageDestPending'))}</span></article>`;
+  }).join('');
+  const summary=pending?t('messagePendingDeliveries').replace('{n}',String(pending))
+    :counts.attempted?t('messageReadNotConfirmed'):'';
+  const stop=job.can_stop?`<button type="button" class="btn danger message-stop" data-message-stop="${esc(id)}">${esc(t('messageStopAction'))}</button>`:'';
+  return `<div class="message-result">${first?`<h3 class="message-result-title">${esc(first)}</h3>`:''}<p class="message-result-state ${tone}">${esc(t(job.stale?'messageStale':messageJobLabels[job.status]))}</p>${cards}${summary?`<p class="message-result-note">${esc(summary)}</p>`:''}${stop}<details class="select-disclosure message-job-more"><summary>${esc(t('messageMoreDetails'))}</summary><p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(detail,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}</details></div>`;
 }
 async function messageJob(id){
   closeDrawer();const current=drawerId,at=epoch;drawer('messages',statePanel('loading'));
@@ -1406,8 +2070,12 @@ async function messageJob(id){
     const refresh=`<button class="btn" data-message-job="${esc(id)}">${esc(t('readCurrent'))}</button>`;
     const pending=job.counts.pending>0;
     const run=pending&&job.status==='ready'&&job.session_current&&job.can_run!==false?`<button class="btn primary" data-message-run="${esc(id)}">${esc(t('messageNextBatch'))}</button>`:pending&&job.can_control&&(!job.session_current||job.stale)?`<button class="btn primary" data-message-control="resume" data-job-id="${esc(id)}">${esc(t('messageResume'))}</button>`:'';
-    const stop=job.can_stop?actionMenu('messageControlMenu',`<button role="menuitem" data-message-stop="${esc(id)}">${esc(t('messageStop'))}</button>`):'';
-    drawer('messages',`<p class="source-note">${esc(t('messageAttemptHint'))}</p>${managementFields(job,'message')}${job.not_before?profileFields([['campaignSendAt',date(job.not_before)]]):''}${stop}`,refresh+run);
+    // A terminal job can strand a claim without a recorded outcome.
+    // Present it as unknown in this detail view, not as fresh work or delivery.
+    const terminal=job.status==='complete'||job.status==='closed';
+    const settle=counts=>terminal&&counts?.attempting>0?{...counts,attempting:0,uncertain:(counts.uncertain||0)+counts.attempting}:(counts||{});
+    const detail={...job,counts:settle(job.counts)};
+    drawer('messageResultTitle',messageResultView(id,job,detail,settle),refresh+run);
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('messages',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','messageList'));}
 }
 async function runMessage(id){
@@ -1438,24 +2106,116 @@ const messageFilterConfig={
   course_promo:['messagePromo',[['sent','messagePromoSent'],['not_sent','messagePromoNotSent']]],
   activity:['messageActivity',[['active_7d','messageActive7d'],['inactive_7d','messageInactive7d'],['new_7d','messageNew7d']]]
 };
+// Penpot "Хабар юбориш · битта ойна": kind in the header, four audience
+// chips, more filters behind one disclosure, destination toggles, UZ/RU/TJ
+// tabs and a live "Юборишдан олдин" count card. One window, one action.
+const messageMoreFilters=['track','level','mode','payment_status','payment_method','plan','discount','course_promo'];
+const messageLanguageChoices=[['',''],['uz','UZ'],['ru','RU'],['tj','TJ'],['uz,ru','UZ + RU'],['uz,tj','UZ + TJ'],['ru,tj','RU + TJ']];
+const messagePlatformChoices=[['',''],['pwa','PWA'],['android','Android'],['telegram','Telegram']];
+let messagePreviewTimer=null,messagePreviewToken=0;
+// iOS keeps native selects at 16px (anti-zoom); the chip shows Penpot's 12px
+// text and a transparent native select on top still does the choosing.
+function messageChip(id,label,options){
+  const text=([value,name])=>`${t(label)}: ${value===''?t('messageChipAll'):(adminCopy[name]??name)}`;
+  return `<label class="chip-select"><span class="chip-select-text" aria-hidden="true">${esc(text(options[0]))}</span><select class="chip-select-input" id="${id}" aria-label="${esc(t(label))}">${options.map(option=>`<option value="${esc(option[0])}">${esc(text(option))}</option>`).join('')}</select></label>`;
+}
+function syncChipText(select){
+  const label=select?.closest('.chip-select,.header-select')?.querySelector('.chip-select-text');
+  if(label)label.textContent=select.options[select.selectedIndex]?.textContent||'';
+}
 function messageEditor(userId=null){
-  closeDrawer();managementDraft={type:'message',userId,textLanguage:locale,texts:{uz:'',ru:'',tj:''}};
-  const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}">${options.map(([value,text])=>`<option value="${value}">${esc(t(text))}</option>`).join('')}</select></div>`;
-  let body=userId?profileFields([['account',userId]]):select('messageKind','operation',[['broadcast','broadcastMessage'],['test','testMessage']]);
-  body+=`<p class="source-note">${esc(t(userId?'directMessageHint':'messageEditorHint'))}</p>`;
-  if(!userId)body+=select('messageLanguage','language',[['uz','UZ'],['ru','RU'],['tj','TJ']]);
-  body+=`<div class="form-field"><label for="messageText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="messageText" maxlength="3500" minlength="2" required></textarea></div>`;
-  if(!userId)body+=`<details class="profile-section notice-languages" id="messageFilters"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('language'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-message-language="${lang}">${lang.toUpperCase()}</label>`).join('')}</fieldset>${Object.entries(messageFilterConfig).map(([key,[label,options]])=>select('messageFilter-'+key,label,[['','all'],...options])).join('')}</details>`;
+  closeDrawer();managementDraft={type:'message',userId,textLanguage:defaultContentLanguage,texts:{uz:'',ru:'',tj:''}};
+  const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}">${options.map(([value,text])=>`<option value="${value}">${esc(adminCopy[text]??text)}</option>`).join('')}</select></div>`;
+  let body=userId?profileFields([['account',userId]]):'';
+  if(!userId){
+    body+=`<div id="messageAudienceSection"><p class="field-cap">${esc(t('messageAudienceTitle'))}</p><div class="message-chip-grid">${messageChip('messageFilter-platforms','messageChipPlatform',messagePlatformChoices)}${messageChip('messageFilter-languages','messageChipLanguage',messageLanguageChoices)}${messageChip('messageFilter-status','messageChipStatus',[['',''],...messageFilterConfig.status[1]])}${messageChip('messageFilter-activity','messageChipActivity',[['',''],...messageFilterConfig.activity[1]])}</div>`;
+    body+=`<details class="select-disclosure" id="messageFilters"><summary>${esc(t('messageMoreFilters'))}</summary>${messageMoreFilters.map(key=>select('messageFilter-'+key,messageFilterConfig[key][0],[['','all'],...messageFilterConfig[key][1]])).join('')}</details></div>`;
+  }
+  body+=messageDestinationFields();
+  if(!userId)body+=`<div class="segment-tabs" role="tablist" aria-label="${esc(t('language'))}">${['uz','ru','tj'].map(lang=>`<button type="button" role="tab" class="segment-tab ${lang===defaultContentLanguage?'active':''}" aria-selected="${lang===defaultContentLanguage}" data-message-tab="${lang}">${lang.toUpperCase()}</button>`).join('')}</div>`;
+  body+=`<div class="form-field"><label for="messageText">${esc(t('messageTextLabel'))}</label><textarea class="input setting-value" id="messageText" maxlength="3500" minlength="2" required placeholder="${esc(t('messageTextPlaceholder'))}"></textarea></div>`;
+  body+=`<p class="form-hint">${esc(t(userId?'directMessageHint':'messageCheckByDestination'))}</p>`;
+  body+=`<section class="preview-card" id="messagePreview" aria-live="polite"><h3>${esc(t('messageBeforeSend'))}</h3><p><span>${esc(t('messagePreviewMatched'))} · <b data-preview="matched">—</b></span><span>${esc(t('messagePreviewDeliverable'))} · <b data-preview="deliverable">—</b></span></p><p><span>${esc(t('messagePreviewExcluded'))} · <b data-preview="excluded">—</b></span><span>${esc(t('messagePreviewDeliveries'))} · <b data-preview="deliveries">—</b></span></p><p class="form-hint">${esc(t('messagePreviewHint'))}</p></section>`;
   body+='<p id="messageValidation" class="alert" role="alert" hidden></p>';
-  drawer(userId?'directMessage':'newMessage',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-  if(!userId)$('messageLanguage').value=locale;
+  drawer(userId?'directMessage':'newMessage',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'),'message-editor');
+  if(!userId){
+    $('drawerTitle').insertAdjacentHTML('afterend',`<label class="header-select"><span class="chip-select-text" aria-hidden="true">${esc(t('broadcastMessage'))}</span><select id="messageKind" class="chip-select-input" aria-label="${esc(t('operation'))}"><option value="broadcast">${esc(t('broadcastMessage'))}</option><option value="test">${esc(t('testMessage'))}</option></select></label>`);
+  }
+  scheduleMessagePreview();
 }
-function updateMessageLanguage(){
-  const draft=managementDraft,next=$('messageLanguage')?.value;
-  if(draft?.type!=='message'||!['uz','ru','tj'].includes(next))return;
+// O6–O8: only destinations the server reports as switched on are offered;
+// with Telegram alone the editor keeps the original contract. Several
+// destinations mean one delivery per account (Penpot rule, O6 "once").
+const messageDestinationLabels={telegram:'destTelegram',pwa:'destPwa',android:'destAndroid'};
+function messageDestinationOptions(){
+  const list=Array.isArray(state.actor?.message_destinations)?state.actor.message_destinations:['telegram'];
+  return ['pwa','android','telegram'].filter(item=>list.includes(item));
+}
+function messageDestinationFields(){
+  const options=messageDestinationOptions();
+  if(options.length<2)return '';
+  return `<fieldset class="message-destinations"><legend class="section-cap">${esc(t('messageDestinations'))}</legend><div class="toggle-chips">${options.map(item=>`<label class="toggle-chip"><input type="checkbox" id="messageDest-${item}" data-message-destination="${item}" ${item==='telegram'?'checked':''}><span>${esc(t(messageDestinationLabels[item]))}</span></label>`).join('')}</div><p class="form-hint">${esc(t('messageMiniAppNotDestination'))}</p><p class="form-hint">${esc(t('messageOncePerAccount'))}</p></fieldset>`;
+}
+function messageDestinationPayload(){
+  if(!document.querySelector('[data-message-destination]'))return {};
+  return {destinations:[...document.querySelectorAll('[data-message-destination]:checked')].map(input=>input.dataset.messageDestination),
+    delivery:'once'};
+}
+function messageFiltersPayload(kind){
+  const filters={};
+  if(kind!=='broadcast')return filters;
+  const languages=$('messageFilter-languages')?.value||'';
+  if(languages)filters.languages=languages.split(',');
+  const platform=$('messageFilter-platforms')?.value||'';
+  if(platform)filters.platforms=[platform];
+  for(const key of ['status','activity',...messageMoreFilters])if($('messageFilter-'+key)?.value)filters[key]=$('messageFilter-'+key).value;
+  return filters;
+}
+function scheduleMessagePreview(){
+  clearTimeout(messagePreviewTimer);
+  messagePreviewTimer=setTimeout(refreshMessagePreview,350);
+}
+async function refreshMessagePreview(){
+  const draft=managementDraft;
+  if(draft?.type!=='message'||!$('messagePreview'))return;
+  const kind=draft.userId?'direct':$('messageKind')?.value||'broadcast';
+  const scope=messageDestinationPayload();
+  const cells=[...document.querySelectorAll('#messagePreview [data-preview]')];
+  if(scope.destinations&&!scope.destinations.length){cells.forEach(cell=>cell.textContent='—');return;}
+  const token=++messagePreviewToken,current=drawerId,at=epoch;
+  try{
+    const data=await api('messages/preview',{kind,user_id:draft.userId||null,filters:messageFiltersPayload(kind),...scope});
+    if(token!==messagePreviewToken||current!==drawerId||at!==epoch||!$('messagePreview'))return;
+    const view=data.preview,cap=value=>value>view.limit?view.limit+'+':String(value);
+    for(const cell of cells){
+      const key=cell.dataset.preview;
+      cell.textContent=view[key]===null||view[key]===undefined?'—':cap(view[key]);
+    }
+  }catch(_){
+    if(token===messagePreviewToken&&$('messagePreview'))cells.forEach(cell=>cell.textContent='—');
+  }
+}
+function messageDestinationRows(value){
+  const destinations=Array.isArray(value.destinations)?value.destinations:['telegram'];
+  if(destinations.length===1&&destinations[0]==='telegram'&&!Object.keys(value.destination_counts||{}).some(key=>key!=='telegram'))return [];
+  const rows=[['messageDestinations',destinations.map(item=>t(messageDestinationLabels[item])).join(', ')],
+    ['messageDelivery',t(value.delivery==='all_selected'?'deliveryAllSelected':'deliveryOnce')]];
+  for(const item of destinations){
+    const count=value.destination_counts?.[item];
+    if(typeof count==='number')rows.push([messageDestinationLabels[item],count]);
+    else if(count&&typeof count==='object')rows.push([messageDestinationLabels[item],Object.entries(messageCountLabels)
+      .filter(([key])=>count[key]).map(([key,label])=>t(label)+' '+count[key]).join(' · ')||'0']);
+  }
+  return rows;
+}
+function updateMessageLanguage(next){
+  const draft=managementDraft;
+  if(draft?.type!=='message'||!['uz','ru','tj'].includes(next)||next===draft.textLanguage)return;
   draft.texts[draft.textLanguage]=$('messageText').value;draft.textLanguage=next;$('messageText').value=draft.texts[next];
+  document.querySelectorAll('[data-message-tab]').forEach(tab=>{const on=tab.dataset.messageTab===next;
+    tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on));});
 }
-const deliveryStatusLabels={pending:'pending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
+const deliveryStatusLabels={pending:'messagePending',attempting:'deliveryAttempting',attempted:'deliveryAttempted',uncertain:'deliveryUncertain'};
 const deliveryResolutionLabels={observed:'deliveryObserved',no_retry:'deliveryNoRetry'};
 async function deliveryEditor(id=null,before=null){
   closeDrawer();const current=drawerId,at=epoch;drawer('deliveryQueue',statePanel('loading'));
@@ -1512,6 +2272,70 @@ async function stagePayoutProof(file){
     $('payoutProofPreview').replaceChildren(image,hint);
   }catch(error){if(current===drawerId&&at===epoch&&draft===managementDraft&&version===draft.uploadVersion){$('payoutProofPreview').textContent=t('payoutProofInvalid');$('payoutProofFile').value='';}}
 }
+const PARTNER_RATE_FIELDS={
+  commission_percent:{label:'partnerRatePercent',precision:2,max:100},
+  commission_fixed_usd:{label:'partnerRateFixed',precision:2,max:100000},
+  signup_bonus_usd:{label:'partnerRateBonus',precision:2,max:100000},
+  min_payout_usd:{label:'partnerRateMinimum',precision:2,max:100000,positive:true},
+  usd_tjs_rate:{label:'partnerRateTjs',precision:4,max:100000,positive:true},
+  usd_cny_rate:{label:'partnerRateCny',precision:4,max:100000,positive:true}
+};
+const PARTNER_RATE_KEYS=['commission_mode',...Object.keys(PARTNER_RATE_FIELDS)];
+function normalizedPartnerRate(raw,rule){
+  if(typeof raw!=='string')return null;
+  const match=/^([0-9]{1,6})(?:\.([0-9]{1,4}))?$/.exec(raw.trim().replace(',','.'));
+  if(!match||(match[2]?.length||0)>rule.precision)return null;
+  const whole=Number(match[1]),fraction=(match[2]||'').padEnd(rule.precision,'0');
+  const scale=10**rule.precision,units=whole*scale+Number(fraction);
+  if(units>rule.max*scale||rule.positive&&units===0)return null;
+  return whole+'.'+fraction;
+}
+function samePartnerRates(a,b){
+  return !!a&&!!b&&PARTNER_RATE_KEYS.every(key=>typeof a[key]==='string'&&a[key]===b[key]);
+}
+function partnerRatesInput(markInvalid=false){
+  const mode=$('partnerRate-commission_mode')?.value,values={commission_mode:mode};
+  let invalid=!['percent','fixed'].includes(mode),zero=false;
+  for(const [key,rule] of Object.entries(PARTNER_RATE_FIELDS)){
+    const input=$('partnerRate-'+key),raw=input?.value,normalized=normalizedPartnerRate(raw,rule);
+    if(normalized===null){
+      invalid=true;
+      if(rule.positive&&raw&&/^0+(?:[.,]0+)?$/.test(raw.trim()))zero=true;
+    }
+    if(markInvalid&&input)input.setAttribute('aria-invalid',String(normalized===null));
+    values[key]=normalized;
+  }
+  const hint=$('partnerRatesValidation');
+  if(markInvalid&&hint){hint.hidden=!invalid;if(invalid)hint.textContent=t(zero?'partnerRatesPositive':'partnerRatesInvalid');}
+  return invalid?null:values;
+}
+async function partnerRatesEditor(){
+  if(!state.actor)return;
+  closeDrawer();
+  const current=drawerId,at=epoch;
+  drawer('partnerRatesTitle',statePanel('loading'));
+  try{
+    const data=await api('partners/read',{kind:'settings'});
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    const settings=data.settings;
+    if(!settings||!['percent','fixed'].includes(settings.commission_mode)||!/^[0-9a-f]{64}$/.test(data.revision_hash||'')||
+      Object.entries(PARTNER_RATE_FIELDS).some(([key,rule])=>typeof settings[key]!=='string'||normalizedPartnerRate(settings[key],rule)!==settings[key])){
+      throw Error('invalid_partner_settings');
+    }
+    managementDraft={type:'partner_settings',original:structuredClone(settings),revisionHash:data.revision_hash};
+    const mode=`<div class="form-field"><label for="partnerRate-commission_mode">${esc(t('partnerRateMode'))}</label>
+      <select class="input" id="partnerRate-commission_mode">${['percent','fixed'].map(value=>`<option value="${value}" ${settings.commission_mode===value?'selected':''}>${esc(t(value==='percent'?'partnerRateModePercent':'partnerRateModeFixed'))}</option>`).join('')}</select></div>`;
+    const fields=Object.entries(PARTNER_RATE_FIELDS).map(([key,rule])=>`<div class="form-field"><label for="partnerRate-${key}">${esc(t(rule.label))}</label>
+      <input class="input" id="partnerRate-${key}" inputmode="decimal" autocomplete="off" maxlength="${7+rule.precision}" required value="${esc(settings[key])}"></div>`).join('');
+    drawer('partnerRatesTitle',`<form id="managementForm" class="partner-rates-form">${mode}<div class="partner-rates-grid">${fields}</div>
+      <p class="source-note">${esc(t('partnerRatesHint'))}</p><p id="partnerRatesValidation" class="source-note error-text" role="status" hidden></p></form>`,
+      btn('saveChanges','managementPrepare','primary'),'partner-rates-drawer');
+    drawerBack=()=>partnerEditor();
+  }catch(error){
+    if(current===drawerId&&at===epoch&&state.actor)drawer('partnerRatesTitle',statePanel(errorKey(error)),
+      btn('retry','partnerRates','primary'),'partner-rates-drawer');
+  }
+}
 const partnerStatusLabels={pending:'pending',active:'accountActive',blocked:'BLOCKED',rejected:'rejected'};
 const partnerOperationLabels={approve:'approve',reject:'reject',block:'partnerBlock',unblock:'partnerUnblock'};
 async function partnerEditor(id=null,before=null){
@@ -1521,7 +2345,9 @@ async function partnerEditor(id=null,before=null){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     if(!id){
       const rows=data.items.map(row=>managementRow(`#${row.id} · ${row.contact_username} · ${t(partnerStatusLabels[row.status])}`,`data-partner-id="${Number(row.id)}"`,'users')).join('');
-      drawer('partners',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-partner-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close'));return;
+      drawer('partners',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-partner-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close'));
+      $('drawerTitle').insertAdjacentHTML('afterend',btn('partnerRates','partnerRates','small partner-rates-open'));
+      return;
     }
     const row=data.partner,operations={pending:['approve','reject'],active:['block'],blocked:['unblock'],rejected:[]}[row.status]||[];
     managementDraft={type:'partner',partnerId:id,current:row};
@@ -1551,7 +2377,7 @@ async function noticeEditor(key=null){
       drawer('notices',`<div class="management-list">${rows}</div>`,btn('close','close'));return;
     }
     const template=data.template;
-    managementDraft={type:'notice',noticeKey:key,template,texts:{...template.custom_texts},textLanguage:locale};
+    managementDraft={type:'notice',noticeKey:key,template,texts:{...template.custom_texts},textLanguage:defaultContentLanguage};
     const smart=key==='smart_study',overview=smart&&data.smart;
     const onOff=value=>`<span class="pill ${value?'green':'gray'}">${esc(value==null?'—':t(value?'hsk30On':'hsk30Off'))}</span>`;
     let smartStatus='',smartFacts='';
@@ -1571,9 +2397,9 @@ async function noticeEditor(key=null){
         +`<div class="smart-results">${metric('smartStudyDays',overview.counts.study_day_after_attempt)}${metric('smartContactReturns',overview.counts.contact_study_24h)}${metric('smartStudyUnits',overview.counts.study_unit_24h)}</div>`
         +smartSituations(overview.situations);
     }
-    const body=smartStatus+boolSelect('noticeEnabled',smart?'smartPermission':'status',template.enabled)+(smart?`<p class="source-note">${esc(t('smartPermissionHint'))}</p>`:'')+smartFacts+`<p class="source-note">${esc(t(smart?'smartLibraryHint':'noticeDefaultHint'))}</p><p class="source-note">${esc(t('noticePlaceholders'))}: ${template.placeholders.map(esc).join(' ')}</p><div class="form-field"><label for="noticeLanguage">${esc(t('language'))}</label><select class="input" id="noticeLanguage">${['uz','ru','tj'].map(lang=>`<option value="${lang}" ${lang===locale?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div><div class="form-field"><label for="noticeText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="noticeText" maxlength="${template.text_max}">${esc(template.custom_texts[locale])}</textarea></div><p id="noticeValidation" class="alert" role="alert" hidden></p>`;
+    const body=smartStatus+boolSelect('noticeEnabled',smart?'smartPermission':'status',template.enabled)+(smart?`<p class="source-note">${esc(t('smartPermissionHint'))}</p>`:'')+smartFacts+`<p class="source-note">${esc(t(smart?'smartLibraryHint':'noticeDefaultHint'))}</p><p class="source-note">${esc(t('noticePlaceholders'))}: ${template.placeholders.map(esc).join(' ')}</p><div class="form-field"><label for="noticeLanguage">${esc(t('language'))}</label><select class="input" id="noticeLanguage">${['uz','ru','tj'].map(lang=>`<option value="${lang}" ${lang===defaultContentLanguage?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div><div class="form-field"><label for="noticeText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="noticeText" maxlength="${template.text_max}">${esc(template.custom_texts[defaultContentLanguage])}</textarea></div><p id="noticeValidation" class="alert" role="alert" hidden></p>`;
     drawer(noticeLabels[key],`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-    $('noticeText').placeholder=smart?'':template.defaults[locale];
+    $('noticeText').placeholder=smart?'':template.defaults[defaultContentLanguage];
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('notices',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','noticeList'));}
 }
 function updateNoticeLanguage(){
@@ -1582,18 +2408,118 @@ function updateNoticeLanguage(){
   draft.texts[draft.textLanguage]=$('noticeText').value;draft.textLanguage=next;
   $('noticeText').value=draft.texts[next];$('noticeText').placeholder=draft.noticeKey==='smart_study'?'':draft.template.defaults[next];updateEditorSaveEnabled();
 }
+
+const ledgerTypeLabels={profit:'ledgerProfit',expense:'ledgerExpense'};
+function ledgerStatus(row){
+  if(row.source==='subscription_profit')return 'ledgerProviderReadOnly';
+  if(row.corrected)return 'ledgerOriginalKept';
+  if(row.reversal)return 'ledgerReversalEntry';
+  return row.can_correct?'':'ledgerReadOnly';
+}
+function ledgerRowButton(row){
+  const status=ledgerStatus(row);
+  return `<button type="button" class="feedback-item ledger-entry" data-ledger-entry="${Number(row.id)}"><span class="ledger-entry-line"><strong>${esc(t(ledgerTypeLabels[row.transaction_type]))} · ${esc(row.amount??'—')} ${esc(row.currency||'')}</strong>${status?`<span class="pill gray">${esc(t(status))}</span>`:''}</span>
+    <span class="ledger-entry-note">${esc(row.note)}${row.note_truncated?'…':''}</span>
+    <small>${esc(date(row.created_at))}</small></button>`;
+}
+function ledgerAmountMinor(raw){
+  if(!/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/.test(raw||''))return null;
+  const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  return minor>=1&&minor<=100000000?minor:null;
+}
+// §9.3 (owner 2026-12-21): expense categories and the non-cash owner time entry.
+const LEDGER_CATEGORIES=[['fixed','ledgerCategoryFixed'],['variable','ledgerCategoryVariable'],['acquisition','ledgerCategoryAcquisition'],['investment','ledgerCategoryInvestment']];
+function recentMondays(count=8){
+  const day=new Date();day.setUTCHours(0,0,0,0);day.setUTCDate(day.getUTCDate()-((day.getUTCDay()+6)%7));
+  return Array.from({length:count},(_,index)=>new Date(day.getTime()-index*7*86400000).toISOString().slice(0,10));
+}
+function ownerTimeEditor(){
+  closeDrawer();managementDraft={type:'portfolio_time'};
+  const weeks=recentMondays().map(day=>`<option value="${day}">${esc(dateOnly(day+'T00:00:00Z'))}</option>`).join('');
+  const body=`<p class="source-note">${esc(t('ownerTimeHint'))}</p><div class="form-field"><label for="ownerTimeWeek">${esc(t('ownerTimeWeek'))}</label><select class="input" id="ownerTimeWeek">${weeks}</select></div>
+    <div class="form-field"><label for="ownerTimeHours">${esc(t('ownerTimeHours'))}</label><input class="input" id="ownerTimeHours" type="number" min="0.25" max="168" step="0.25" inputmode="decimal" required></div>
+    <div class="form-field"><label for="ownerTimeValue">${esc(t('ownerTimeValue'))}</label><input class="input" id="ownerTimeValue" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal"></div>
+    <div class="form-field"><label for="ownerTimeCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="ownerTimeCurrency">${['TJS','USD','CNY'].map(code=>`<option>${code}</option>`).join('')}</select></div>`;
+  drawer('addOwnerTime',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
+}
+function ownerTimeValues(){
+  const hours=Math.round(Number($('ownerTimeHours')?.value)*100),week=$('ownerTimeWeek')?.value;
+  if(!Number.isInteger(hours)||hours<1||hours>16800||!recentMondays().includes(week))return null;
+  const raw=$('ownerTimeValue')?.value.trim();
+  if(!raw)return {kind:'owner_time',week_start:week,hours_centi:hours};
+  const value=ledgerAmountMinor(raw),currency=$('ownerTimeCurrency')?.value;
+  if(value===null||!['USD','TJS','CNY'].includes(currency))return null;
+  return {kind:'owner_time',week_start:week,hours_centi:hours,hourly_minor:value,currency};
+}
+function ledgerEditValues(){
+  const amount=ledgerAmountMinor($('portfolioAmount')?.value.trim()),currency=$('portfolioCurrency')?.value,
+    type=$('portfolioType')?.value,note=$('portfolioNote')?.value.trim();
+  if(amount===null||!['USD','TJS','CNY'].includes(currency)||!Object.hasOwn(ledgerTypeLabels,type)||!note||note.length<2||note.length>300)return null;
+  if(type!=='expense')return {transaction_type:type,amount_minor:amount,currency,note};
+  const category=$('portfolioCategory')?.value;
+  if(!LEDGER_CATEGORIES.some(([key])=>key===category))return null;
+  return {transaction_type:type,amount_minor:amount,currency,note,category};
+}
+function ledgerEditFields(row=null){
+  const currencies=['USD','TJS','CNY'],initial=String(row?.currency||'USD').toUpperCase();
+  const amount=String(row?.amount??'');
+  const canonical=ledgerAmountMinor(amount)!==null?amount:'';
+  const note=row?.note_truncated?'':row?.note||'';
+  return `<div class="form-field"><label for="portfolioType">${esc(t('ledgerType'))}</label><select class="input" id="portfolioType">${Object.entries(ledgerTypeLabels).map(([key,label])=>
+    `<option value="${key}" ${(row?.transaction_type||'profit')===key?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div>
+    <div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">
+      ${!currencies.includes(initial)?'<option value="" selected>—</option>':''}${currencies.map(code=>`<option ${initial===code?'selected':''}>${code}</option>`).join('')}</select></div>
+    <div class="form-field" id="portfolioCategoryField" ${(row?.transaction_type||'profit')==='expense'?'':'hidden'}><label for="portfolioCategory">${esc(t('ledgerCategory'))}</label><select class="input" id="portfolioCategory" ${(row?.transaction_type||'profit')==='expense'?'required':''}><option value="" ${row?.category?'':'selected'}>${esc(t('ledgerCategoryChoose'))}</option>${LEDGER_CATEGORIES.map(([key,label])=>`<option value="${key}" ${row?.category===key?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div>
+    <div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" value="${esc(canonical)}" required></div>
+    <div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required>${esc(note)}</textarea></div>`;
+}
+function ledgerAdjustment(sync=false){
+  const d=managementDraft,kind=$('ledgerOperation')?.value;
+  if(d?.type!=='portfolio_adjustment'||!['correct','reverse'].includes(kind))return null;
+  const reverse=kind==='reverse',fields=$('ledgerReplacement');
+  if(sync&&fields){fields.disabled=reverse;fields.hidden=reverse;$('ledgerReverseHint').hidden=!reverse;}
+  const replacement=reverse?null:ledgerEditValues();
+  if(!reverse&&!replacement)return null;
+  return {transaction_id:d.ledgerId,kind,replacement};
+}
+async function ledgerEntry(id){
+  if(!state.actor||!Number.isSafeInteger(id)||id<=0)return;
+  closeDrawer();const current=drawerId,at=epoch;
+  drawer('ledgerEntryTitle',statePanel('loading'));
+  try{
+    const data=await api('portfolio/read',{transaction_id:id});
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    const row=data.transaction;
+    if(row?.id!==id||typeof row.can_correct!=='boolean'||!/^[0-9a-f]{64}$/.test(row.revision_hash||''))throw Error('invalid_ledger_detail');
+    const summary=profileFields([['ledgerType',t(ledgerTypeLabels[row.transaction_type])],
+      ['amount',`${row.amount??'—'} ${row.currency||''}`],['ledgerUSD',`${row.amount_usd??'—'} USD`],
+      ['ledgerEffectiveDate',date(row.created_at)],['ledgerNote',(row.note||'—')+(row.note_truncated?'…':'')]]);
+    if(!row.can_correct){
+      drawer('ledgerEntryTitle',summary+`<p class="source-note" id="ledgerEntryState">${esc(t(ledgerStatus(row)||'ledgerReadOnly'))}</p>`);return;
+    }
+    managementDraft={type:'portfolio_adjustment',ledgerId:id,revisionHash:row.revision_hash,effectiveAt:row.created_at};
+    drawer('ledgerEntryTitle',summary+`<form id="managementForm" class="ledger-edit">
+      <div class="form-field"><label for="ledgerOperation">${esc(t('operation'))}</label><select class="input" id="ledgerOperation">
+        <option value="correct">${esc(t('ledgerCorrect'))}</option><option value="reverse">${esc(t('ledgerReverse'))}</option>
+      </select></div>
+      <fieldset id="ledgerReplacement">${ledgerEditFields(row)}<p class="source-note">${esc(t('ledgerKeepDateHint'))}</p></fieldset>
+      <p class="source-note" id="ledgerReverseHint" hidden>${esc(t('ledgerReverseHint'))}</p></form>`,btn('saveChanges','managementPrepare','primary'),'ledger-drawer');
+  }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('ledgerEntryTitle',statePanel(errorKey(error)),
+    `<button class="btn primary" data-ledger-entry="${id}">${esc(t('retry'))}</button>`);}
+}
+
 async function portfolioHistory(before=null){
   closeDrawer();const current=drawerId,at=epoch;drawer('ledger',statePanel('loading'));
   try{
-    const data=await api('portfolio/read',before?{before_id:before}:{});
+    const data=await api('portfolio/read',{include_read_only:true,...(before?{before_id:before}:{})});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const rows=data.items.map(row=>`<article class="feedback-item"><strong>#${Number(row.id)} · ${esc(t({profit:'ledgerProfit',expense:'ledgerExpense'}[row.transaction_type]))} · ${esc(row.amount??'—')} ${esc(row.currency)}</strong><p>${esc(row.note)}${row.note_truncated?'…':''}</p><small>${esc(t('ledgerUSD'))}: ${esc(row.amount_usd??'—')} USD · ${esc(date(row.created_at))}</small></article>`).join('');
+    const rows=data.items.map(ledgerRowButton).join('');
     drawer('ledger',`<p class="source-note">${esc(t('ledgerRateHint'))}</p>`+(rows||statePanel('empty'))+(data.next_before_id?`<button class="btn" data-portfolio-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close')+btn('newLedgerEntry','portfolioEditor','primary'));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('ledger',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','portfolioHistory'));}
 }
 function portfolioEditor(){
   closeDrawer();managementDraft={type:'portfolio'};
-  const body=`<p class="source-note">${esc(t('ledgerHint'))}</p><div class="form-field"><label for="portfolioType">${esc(t('ledgerType'))}</label><select class="input" id="portfolioType"><option value="profit">${esc(t('ledgerProfit'))}</option><option value="expense">${esc(t('ledgerExpense'))}</option></select></div><div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">${['USD','TJS','CNY'].map(code=>`<option>${code}</option>`).join('')}</select></div><div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" required></div><div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required></textarea></div>`;
+  const body=`<p class="source-note">${esc(t('ledgerHint'))}</p>${ledgerEditFields()}`;
   drawer('newLedgerEntry',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
 }
 async function channelEditor(kind,before=null){
@@ -1633,10 +2559,16 @@ function marketingFields(value){
     if(value.track)fields.push(['campaignTrack',value.track==='hsk20'?'HSK 2.0':'HSK 3.0']);
     if(value.duration_hours)fields.push(['campaignDurationHours',value.duration_hours]);
     if(value.include_active_subscribers!==undefined)fields.push(['includeActiveSubscribers',t(value.include_active_subscribers?'hsk30On':'hsk30Off')]);
-    if(value.texts)return profileFields(fields)+['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages" ${language===locale?'open':''}><summary>${language.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[language])}</p></details>`).join('');
+    if(value.texts)return profileFields(fields)+['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages" ${language===defaultContentLanguage?'open':''}><summary>${language.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[language])}</p></details>`).join('');
     return profileFields(fields);
   }
   if(value.kind==='sales_experiment')return profileFields([['salesMode',t(salesModes[value.mode])],['salesPercent',value.treatment_percent+'%']]);
+  if(value.kind==='premium_qr_offer')return profileFields([['status',yes(value.enabled)],...Object.entries(premiumQrLabels).map(([key,label])=>[label,value[key]]),
+    ['premiumQrStates',Object.entries(premiumQrStates).filter(([key])=>value[key]).map(([,label])=>t(label)).join(', ')||'—']]);
+  if(value.kind==='shop_milestones')return profileFields([['status',yes(value.enabled)],['milestoneStreak',(value.streak_days||[]).join(', ')||'—'],
+    ['milestoneXp',(value.xp_totals||[]).join(', ')||'—'],['milestoneLevels',yes(value.level_completion)]]);
+  if(value.kind==='shop_recommendations')return profileFields([['status',yes(value.enabled)],['shopRegion',t('shopRegionTJ')],['shopSourceLaklak',yes(value.laklak_enabled)],['shopSourceChina',yes(value.china_preorder_enabled)],
+    ...Object.entries(shopPolicyLabels).map(([key,label])=>[label,value[key]])]);
   if(value.kind==='desktop_promo')return profileFields([['status',yes(value.enabled)],['dailyLimit',value.daily_limit],['requireProgress',yes(value.require_learning_progress)],
     ['promoPlacements',Object.entries(value.placements||{}).filter(([,enabled])=>enabled).map(([key])=>t(promoLabels[key])).join(', ')||'—'],
     ['platform',Object.entries(value.platforms||{}).filter(([,enabled])=>enabled).map(([key])=>promoLabels[key]).join(', ')||'—'],
@@ -1652,6 +2584,23 @@ function marketingFields(value){
   return profileFields(fields);
 }
 function boolSelect(id,label,value){return `<div class="form-field"><label for="${id}">${esc(t(label))}</label><select class="input" id="${id}"><option value="true" ${value?'selected':''}>${esc(t('hsk30On'))}</option><option value="false" ${!value?'selected':''}>${esc(t('hsk30Off'))}</option></select></div>`;}
+function courseAdTargetsText(targets){
+  if(targets===null||targets===undefined)return t('courseAdPlatformsInherit');
+  if(!Array.isArray(targets)||!targets.length)return t('courseAdPlatformsNone');
+  const labels={miniapp:t('adPlacementMiniApp'),pwa:t('adPlacementPwa'),android:'Android'};
+  return targets.map(key=>labels[key]||key).join(', ');
+}
+function courseAdTargetsPicker(modeId,checkAttr,targets){
+  const custom=Array.isArray(targets);
+  const selected=new Set(custom?targets:[]);
+  const boxes=[['miniapp',t('adPlacementMiniApp')],['pwa',t('adPlacementPwa')],['android','Android']]
+    .map(([key,label])=>`<label class="management-check"><input type="checkbox" ${checkAttr}="${key}" ${selected.has(key)?'checked':''}>${esc(label)}</label>`).join('');
+  return `<div class="form-field"><label for="${modeId}">${esc(t('courseAdPlatforms'))}</label><select id="${modeId}" class="input"><option value="inherit" ${!custom?'selected':''}>${esc(t('courseAdPlatformsInherit'))}</option><option value="custom" ${custom?'selected':''}>${esc(t('courseAdPlatformsCustom'))}</option></select></div><fieldset class="form-field" id="${modeId}Checks" ${custom?'':'hidden'}><legend>${esc(t('platform'))}</legend>${boxes}<p class="form-hint">${esc(t('courseAdPlatformsHint'))}</p></fieldset>`;
+}
+function readCourseAdTargets(modeId,checkAttr){
+  if($(modeId)?.value!=='custom')return null;
+  return [...document.querySelectorAll(`[${checkAttr}]:checked`)].map(input=>input.getAttribute(checkAttr));
+}
 function courseAdCreateEditor(){
   closeDrawer();managementDraft={type:'marketing',kind:'course_ad_create',mediaFile:null};
   const select=(id,label,options)=>`<div class="form-field"><label for="${id}">${esc(t(label))}</label><select id="${id}" class="input">${options.map(([value,label])=>`<option value="${value}">${esc(['UZ','RU','TJ'].includes(label)?label:t(label))}</option>`).join('')}</select></div>`;
@@ -1659,18 +2608,19 @@ function courseAdCreateEditor(){
   const body=select('newAdLanguage','language',[['uz','UZ'],['ru','RU'],['tj','TJ'],['all','allLanguages']])+`<p class="form-hint">${esc(t('courseAdCopiesHint'))}</p>${copies}`
     +select('newAdType','courseAdKind',Object.entries(courseAdTypeLabels))
     +`<fieldset class="form-field"><legend>${esc(t('promoPlacements'))}</legend>${[['screen_center','courseAdScreenCenter'],['lesson_end','courseAdLessonEnd']].map(([value,label])=>`<label class="management-check"><input type="checkbox" data-course-ad-placement="${value}" ${value==='screen_center'?'checked':''}>${esc(t(label))}</label>`).join('')}</fieldset>`
+    +courseAdTargetsPicker('newAdTargetMode','data-course-ad-new-target',null)
     +`<div class="form-field"><label for="newAdDuration">${esc(t('durationSeconds'))}</label><input id="newAdDuration" type="number" class="input" min="5" max="120" step="1" value="7" required></div><div class="form-field"><label for="newAdLink">${esc(t('courseAdLink'))}</label><input id="newAdLink" type="text" class="input" maxlength="512" placeholder="https://…"></div>`
     +boolSelect('newAdActive','status',false)+select('newAdMediaType','courseAdMedia',[['photo','courseAdPhoto'],['video','courseAdVideo']])
     +`<div class="form-field"><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="courseAdCreateValidation" role="alert" hidden>${esc(t('courseAdCreateValidation'))}</p>`;
   drawer('newCourseAd',`<form id="managementForm">${body}</form>`,btn('createItem','managementPrepare','primary'));
-  $('newAdLanguage').value=locale;updateCourseAdCreateLanguage();
+  $('newAdLanguage').value=defaultContentLanguage;updateCourseAdCreateLanguage();
 }
 function updateCourseAdCreateLanguage(){
   if(managementDraft?.kind!=='course_ad_create')return;
   const selected=$('newAdLanguage').value;
   for(const lang of ['uz','ru','tj']){
     const active=selected==='all'||selected===lang,section=$('newAdCopy-'+lang);
-    section.hidden=!active;section.open=selected!=='all'||lang===locale;
+    section.hidden=!active;section.open=selected!=='all'||lang===defaultContentLanguage;
     for(const input of section.querySelectorAll('input'))input.disabled=!active;
   }
 }
@@ -1768,7 +2718,7 @@ function campaignFields(row){
   if(row.quota_total)fields.push(['discountQuota',row.quota_total]);
   if(row.repeat_interval_days)fields.push(['discountRepeatDays',row.repeat_interval_days]);
   if(row.sent_count!==undefined)fields.push(['messageAttempted',row.sent_count],['messageUncertain',row.failed_count]);
-  const copies=row.texts?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(row.texts[lang])}</p>${campaignButtonPreview(row,lang)}</details>`).join(''):row.copies?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><strong>${esc(row.copies[lang].title)}</strong><p class="notice-preview">${esc(row.copies[lang].reason)}</p></details>`).join(''):'';
+  const copies=row.texts?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(row.texts[lang])}</p>${campaignButtonPreview(row,lang)}</details>`).join(''):row.copies?['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><strong>${esc(row.copies[lang].title)}</strong><p class="notice-preview">${esc(row.copies[lang].reason)}</p></details>`).join(''):'';
   return profileFields(fields)+copies;
 }
 async function campaignList(kind,before=null){
@@ -1819,30 +2769,81 @@ function campaignCreate(kind,userId=null,options=null){
   let body='';
   if(kind==='release'){
     body=`<p class="source-note">${esc(t('releaseCampaignHint'))}</p>`+input('releaseTitle','campaignTitle',120,'required');
-    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><div class="form-field"><label for="releaseText-${lang}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="releaseText-${lang}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
+    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><div class="form-field"><label for="releaseText-${lang}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="releaseText-${lang}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
     body+=campaignMediaFields()+campaignScheduleFields();
     body+=campaignSelect('releaseFeature','releaseFeature',Object.entries(campaignFeatureLabels));
     body+=`<details class="profile-section"><summary>${esc(t('filters'))}</summary><fieldset class="form-field"><legend>${esc(t('targetLanguages'))}</legend>${['uz','ru','tj'].map(lang=>`<label class="management-check"><input type="checkbox" data-release-language="${lang}" checked>${lang.toUpperCase()}</label>`).join('')}</fieldset><div class="management-form-pair">${Object.entries(messageFilterConfig).map(([key,[label,options]])=>campaignSelect('releaseFilter-'+key,label,[['','all'],...options])).join('')}</div></details>`;
   }else{
-    body=`<p class="source-note">${esc(t('discountNoNotificationHint'))}</p>`;
-    body+=['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary>${input('discountTitle-'+lang,'campaignTitle',120,'required')}<div class="form-field"><label for="discountReason-${lang}">${esc(t('discountReason'))}</label><textarea class="input setting-value" id="discountReason-${lang}" maxlength="500" rows="3"></textarea></div></details>`).join('');
-    body+=`<div class="management-form-pair">${input('discountPercent','discountPercent',2,'type="number" min="1" max="90" step="1" value="20" required')}${input('discountHours','campaignDurationHours',3,'type="number" min="1" max="720" step="1" value="24" required')}</div>`;
-    body+=input('discountTarget','discountTarget',12,'type="number" min="1" step="1"');
-    body+=`<div class="management-form-pair" id="discountSegment">${campaignSelect('discountStatus','status',[['','all'],...messageFilterConfig.status[1]])}${campaignSelect('discountLanguage','language',[['','all'],['uz','UZ'],['ru','RU'],['tj','TJ']])}${campaignSelect('discountLevel','level',[['','all'],...messageFilterConfig.level[1]])}</div>`;
+    // Penpot "Чегирма яратиш": Тури, Қиймати, Амал қилиш муддати, UZ/RU/TJ
+    // text tabs and the three independent scopes; created paused, the notice
+    // is a separate signed action. Other existing conditions stay one tap away.
+    body=`<div class="form-field"><label for="discountKind">${esc(t('discountKindLabel'))}</label><select class="input" id="discountKind"><option value="general">${esc(t('discountKindGeneral'))}</option><option value="personal">${esc(t('discountKindPersonal'))}</option></select></div>`;
+    body+=`<div id="discountTargetField" hidden>${input('discountTarget','discountTarget',12,'type="number" min="1" step="1"')}</div>`;
+    body+=input('discountPercent','discountValueLabel',2,`type="number" min="1" max="90" step="1" required placeholder="${esc(t('discountValuePlaceholder'))}"`);
+    body+=campaignSelect('discountHours','discountEndsLabel',[['24','discountEnds24h'],['72','discountEnds3d'],['168','discountEnds7d'],['336','discountEnds14d'],['720','discountEnds30d']],'24');
+    body+=`<div class="segment-tabs" role="tablist" aria-label="${esc(t('language'))}">${['uz','ru','tj'].map(lang=>`<button type="button" role="tab" class="segment-tab ${lang===defaultContentLanguage?'active':''}" aria-selected="${lang===defaultContentLanguage}" data-discount-tab="${lang}">${lang.toUpperCase()}</button>`).join('')}</div>`;
+    body+=['uz','ru','tj'].map(lang=>`<div class="form-field" data-discount-panel="${lang}" ${lang===defaultContentLanguage?'':'hidden'}><label for="discountText-${lang}">${esc(t('discountTextLabel'))}</label><textarea class="input setting-value" id="discountText-${lang}" maxlength="621" rows="4" required placeholder="${esc(t('discountTextPlaceholder'))}"></textarea></div>`).join('');
+    body+=`<p class="form-hint">${esc(t('discountTextHint'))}</p>`;
+    body+=discountScopeCard();
+    body+=`<details class="select-disclosure" id="discountMore"><summary>${esc(t('discountMoreConditions'))}</summary><div class="management-form-pair" id="discountSegment">${campaignSelect('discountStatus','status',[['','all'],...messageFilterConfig.status[1]])}${campaignSelect('discountLanguage','language',[['','all'],['uz','UZ'],['ru','RU'],['tj','TJ']])}${campaignSelect('discountLevel','level',[['','all'],...messageFilterConfig.level[1]])}</div>`;
     body+=`<div class="management-form-pair">${campaignSelect('discountMethod','method',[['','all'],...messageFilterConfig.payment_method[1]])}${campaignSelect('discountPlan','plan',[['','all'],...messageFilterConfig.plan[1].filter(([plan])=>plan!=='3_months')])}${input('discountQuota','discountQuota',6,'type="number" min="1" max="100000" step="1"')}${input('discountRepeat','discountRepeatDays',3,'type="number" min="1" max="365" step="1"')}</div>`;
-    body+=campaignSelect('campaignActive','status',[['false','hsk30Off'],['true','hsk30On']]);
+    body+=campaignSelect('campaignActive','status',[['false','hsk30Off'],['true','hsk30On']])+`</details>`;
   }
   body+='<p class="alert" id="campaignCommandValidation" role="alert" hidden></p>';
   drawer(kind==='release'?'newReleaseCampaign':'newDiscountCampaign',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
   if(kind==='discount'&&Number.isSafeInteger(userId)&&userId>0&&$('discountTarget')){
+    $('discountKind').value='personal';syncDiscountKind();
     $('discountTarget').value=String(userId);
-    if($('discountSegment'))$('discountSegment').hidden=true;
   }
   // The existing checkout discount policy permits targeted offers for 10/30 days.
   if(kind==='discount'&&options&&['visa','alipay','wechat'].includes(options.method)&&['10_days','1_month'].includes(options.plan)){
     $('discountMethod').value=options.method;
     $('discountPlan').value=options.plan;
   }
+}
+// Penpot "Уч мустақил доира": each row opens its own toggles in place.
+// Nothing selected keeps today's behaviour (NULL on the server).
+const discountScopes=[['display','discountScopeDisplay','discountScopeDisplayEmpty'],
+  ['notify','discountScopeNotify','discountScopeNotifyEmpty'],['checkout','discountScopeCheckout','discountScopeCheckoutEmpty']];
+function discountScopeCard(){
+  return `<section class="scope-card" aria-label="${esc(t('discountScopesTitle'))}">${discountScopes.map(([key,label,empty])=>{
+    const options=key==='notify'?messageDestinationOptions():['pwa','android','telegram'];
+    return `<details class="scope-row" data-scope-row="${key}"><summary><strong>${esc(t(label))}</strong><span class="scope-value${key==='checkout'?' amber':''}" data-scope-value="${key}">${esc(t(empty))}</span></summary><div class="toggle-chips">${options.map(item=>`<label class="toggle-chip"><input type="checkbox" id="discountScope-${key}-${item}" data-discount-scope="${key}" value="${item}"><span>${esc(t(messageDestinationLabels[item]))}</span></label>`).join('')}</div><p class="form-hint">${esc(t(label+'Hint'))}</p></details>`;
+  }).join('')}</section>`;
+}
+function discountScopeValues(key){
+  const values=[...document.querySelectorAll(`[data-discount-scope="${key}"]:checked`)].map(input=>input.value);
+  return values.length?['telegram','pwa','android'].filter(item=>values.includes(item)):null;
+}
+function syncDiscountScopes(){
+  for(const [key,,empty] of discountScopes){
+    const values=discountScopeValues(key),cell=document.querySelector(`[data-scope-value="${key}"]`);
+    if(!cell)continue;
+    cell.textContent=values?values.map(item=>t(messageDestinationLabels[item])).join(', '):t(empty);
+    cell.classList.toggle('amber',key==='checkout'&&!values);
+  }
+}
+function syncDiscountKind(){
+  const personal=$('discountKind')?.value==='personal';
+  if($('discountTargetField'))$('discountTargetField').hidden=!personal;
+  if($('discountTarget')){$('discountTarget').required=personal;if(!personal)$('discountTarget').value='';}
+  if($('discountSegment'))$('discountSegment').hidden=personal;
+}
+function switchDiscountTab(lang){
+  if(!['uz','ru','tj'].includes(lang))return;
+  document.querySelectorAll('[data-discount-tab]').forEach(tab=>{const on=tab.dataset.discountTab===lang;
+    tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on));});
+  document.querySelectorAll('[data-discount-panel]').forEach(panel=>panel.hidden=panel.dataset.discountPanel!==lang);
+}
+function discountCopies(){
+  const copies={};
+  for(const lang of ['uz','ru','tj']){
+    const [first,...rest]=($('discountText-'+lang)?.value||'').trim().split('\n');
+    const title=(first||'').trim(),reason=rest.join('\n').trim();
+    if(!title||title.length>120||reason.length>500)return {invalid:lang};
+    copies[lang]={title,reason};
+  }
+  return copies;
 }
 function campaignChange(draft){
   if(draft.kind==='ad_send')return {kind:draft.kind,campaign_id:draft.campaignId,send_at:campaignSendTime()};
@@ -1853,17 +2854,26 @@ function campaignChange(draft){
     for(const key of Object.keys(messageFilterConfig))if($('releaseFilter-'+key).value)filters[key]=$('releaseFilter-'+key).value;
     return {kind:draft.kind,title:$('releaseTitle').value,texts:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,$('releaseText-'+lang).value])),feature_key:$('releaseFeature').value,filters,send_at:campaignSendTime(),asset_id:draft.assetId||null,asset_hash:draft.assetHash||null};
   }
-  const target=Number($('discountTarget').value)||null;
-  return {kind:draft.kind,copies:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,{title:$('discountTitle-'+lang).value,reason:$('discountReason-'+lang).value}])),
+  const target=$('discountKind')?.value==='personal'?Number($('discountTarget').value)||null:null;
+  const copies=discountCopies();
+  const scopes={display_clients:discountScopeValues('display'),notify_destinations:discountScopeValues('notify'),
+    checkout_clients:discountScopeValues('checkout')};
+  const validation=$('campaignCommandValidation');
+  if(copies.invalid){switchDiscountTab(copies.invalid);validation.textContent=t('discountTextInvalid');validation.hidden=false;return null;}
+  if(scopes.checkout_clients&&[scopes.display_clients,scopes.notify_destinations].some(list=>list&&list.some(item=>!scopes.checkout_clients.includes(item)))){
+    validation.textContent=t('discountScopeConflict');validation.hidden=false;return null;
+  }
+  return {kind:draft.kind,copies,
     percent:Number($('discountPercent').value),duration_hours:Number($('discountHours').value),target_user_id:target,
     audience_status:target?null:$('discountStatus').value||null,audience_language:target?null:$('discountLanguage').value||null,audience_level:target?null:$('discountLevel').value||null,
-    payment_method:$('discountMethod').value||null,plan_type:$('discountPlan').value||null,quota_total:Number($('discountQuota').value)||null,repeat_interval_days:Number($('discountRepeat').value)||null,is_active:$('campaignActive').value==='true'};
+    payment_method:$('discountMethod').value||null,plan_type:$('discountPlan').value||null,quota_total:Number($('discountQuota').value)||null,repeat_interval_days:Number($('discountRepeat').value)||null,is_active:$('campaignActive').value==='true',
+    ...Object.fromEntries(Object.entries(scopes).filter(([,value])=>value))};
 }
 async function marketingEditor(kind,before=null){
   if(kind==='course_ad_create'){courseAdCreateEditor();return;}
   if(kind==='campaign_draft'){
     closeDrawer();managementDraft={type:'marketing',kind};
-    const copy=['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages campaign-locale-copy" ${language===locale?'open':''}><summary>${language.toUpperCase()}</summary><div class="form-field"><label for="campaignText-${language}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="campaignText-${language}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
+    const copy=['uz','ru','tj'].map(language=>`<details class="profile-section notice-languages campaign-locale-copy" ${language===defaultContentLanguage?'open':''}><summary>${language.toUpperCase()}</summary><div class="form-field"><label for="campaignText-${language}">${esc(t('campaignCopy'))}</label><textarea class="input setting-value" id="campaignText-${language}" maxlength="3500" rows="5" required></textarea></div></details>`).join('');
     const languages=['uz','ru','tj'].map(language=>`<label class="management-check"><input type="checkbox" data-campaign-language="${language}">${language.toUpperCase()}</label>`).join('');
     const body=`<p class="source-note campaign-paused-note">${esc(t('campaignPausedHint'))}</p><div class="form-field"><label for="campaignTitle">${esc(t('campaignTitle'))}</label><input class="input" id="campaignTitle" maxlength="120" required></div>${copy}<fieldset class="form-field"><legend>${esc(t('targetLanguages'))}</legend><div class="v6-toggles">${languages}</div></fieldset><div class="management-form-pair"><div class="form-field"><label for="campaignTrack">${esc(t('campaignTrack'))}</label><select class="input" id="campaignTrack"><option value="">${esc(t('all'))}</option><option value="hsk20">HSK 2.0</option><option value="hsk30">HSK 3.0</option></select></div><div class="form-field"><label for="campaignDuration">${esc(t('campaignDurationHours'))}</label><input class="input" id="campaignDuration" type="number" min="1" max="720" step="1" value="24" required></div></div><label class="management-check"><input type="checkbox" id="campaignSubscribers">${esc(t('includeActiveSubscribers'))}</label>${campaignButtonFields()}${campaignMediaFields()}<p class="alert" id="campaignValidation" hidden>${esc(t('campaignValidation'))}</p>`;
     drawer('createCampaign',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
@@ -1885,7 +2895,19 @@ async function marketingEditor(kind,before=null){
       return;
     }
     const value=data[kind];let body;
-    if(kind==='sales_experiment')body=`<div class="form-field"><label for="salesMode">${esc(t('salesMode'))}</label><select id="salesMode" class="input">${Object.entries(salesModes).map(([mode,label])=>`<option value="${mode}" ${value.mode===mode?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div><div class="form-field"><label for="salesPercent">${esc(t('salesPercent'))}</label><select id="salesPercent" class="input">${[0,50,90,100].map(percent=>`<option value="${percent}" ${value.treatment_percent===percent?'selected':''}>${percent}%</option>`).join('')}</select></div>`;
+    if(kind==='premium_qr_offer'){
+      const number=key=>`<div class="form-field"><label for="premiumQr-${key}">${esc(t(premiumQrLabels[key]))}</label><input class="input" id="premiumQr-${key}" type="number" inputmode="numeric" min="${premiumQrLimits[key][0]}" max="${premiumQrLimits[key][1]}" step="1" value="${esc(value[key])}" required></div>`;
+      body=`<p class="source-note">${esc(t('premiumQrHint'))}</p>${boolSelect('premiumQrEnabled','status',value.enabled)}${number('discount_percent')}${number('offer_hours')}<fieldset class="form-field"><legend>${esc(t('premiumQrStates'))}</legend>${Object.entries(premiumQrStates).map(([key,label])=>`<label class="management-check"><input type="checkbox" id="premiumQr-${key}" ${value[key]?'checked':''}>${esc(t(label))}</label>`).join('')}</fieldset>${number('max_claims')}`;
+    }
+    else if(kind==='shop_milestones'){
+      const checks=(name,values,chosen,suffix)=>values.map(item=>`<label class="management-check"><input type="checkbox" data-milestone-${name}="${item}" ${(chosen||[]).includes(item)?'checked':''}>${esc(item+' '+t(suffix))}</label>`).join('');
+      body=`<p class="source-note">${esc(t('milestoneHint'))}</p>${boolSelect('milestoneEnabled','status',value.enabled)}<fieldset class="form-field"><legend>${esc(t('milestoneStreak'))}</legend>${checks('streak',milestoneStreaks,value.streak_days,'milestoneDays')}</fieldset><fieldset class="form-field"><legend>${esc(t('milestoneXp'))}</legend>${checks('xp',milestoneXp,value.xp_totals,'milestoneXpUnit')}</fieldset><label class="management-check"><input type="checkbox" id="milestoneLevels" ${value.level_completion?'checked':''}>${esc(t('milestoneLevels'))}</label>`;
+    }
+    else if(kind==='shop_recommendations'){
+      const number=key=>`<div class="form-field"><label for="shopPolicy-${key}">${esc(t(shopPolicyLabels[key]))}</label><input class="input" id="shopPolicy-${key}" type="number" inputmode="numeric" min="${shopPolicyLimits[key][0]}" max="${shopPolicyLimits[key][1]}" step="1" value="${esc(value[key])}" required></div>`;
+      body=`<p class="source-note">${esc(t('shopPolicyHint'))}</p>${boolSelect('shopPolicyEnabled','status',value.enabled)}${profileFields([['shopRegion',t('shopRegionTJ')]])}<fieldset class="form-field"><legend>${esc(t('shopSources'))}</legend><label class="management-check"><input type="checkbox" id="shopPolicyLaklak" ${value.laklak_enabled?'checked':''}>${esc(t('shopSourceLaklak'))}</label><label class="management-check"><input type="checkbox" id="shopPolicyChina" ${value.china_preorder_enabled?'checked':''}>${esc(t('shopSourceChina'))}</label></fieldset>${Object.keys(shopPolicyLabels).map(number).join('')}`;
+    }
+    else if(kind==='sales_experiment')body=`<div class="form-field"><label for="salesMode">${esc(t('salesMode'))}</label><select id="salesMode" class="input">${Object.entries(salesModes).map(([mode,label])=>`<option value="${mode}" ${value.mode===mode?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div><div class="form-field"><label for="salesPercent">${esc(t('salesPercent'))}</label><select id="salesPercent" class="input">${[0,50,90,100].map(percent=>`<option value="${percent}" ${value.treatment_percent===percent?'selected':''}>${percent}%</option>`).join('')}</select></div>`;
     else{
       const check=(key,value,label)=>`<label class="management-check"><input type="checkbox" id="promo-${key}" ${value?'checked':''}>${esc(label)}</label>`;
       body=boolSelect('promoEnabled','status',value.enabled)+`<div class="form-field"><label for="promoLimit">${esc(t('dailyLimit'))}</label><input class="input" id="promoLimit" type="number" min="1" max="3" step="1" value="${esc(value.daily_limit)}" required></div><label class="management-check"><input id="promoProgress" type="checkbox" ${value.require_learning_progress?'checked':''}>${esc(t('requireProgress'))}</label><fieldset class="form-field"><legend>${esc(t('promoPlacements'))}</legend>${['home_prompt','lesson_end_promo','ad_promo'].map(key=>check(key,value.placements?.[key],t(promoLabels[key]))).join('')}</fieldset><fieldset class="form-field"><legend>${esc(t('platform'))}</legend>${['macos','windows','android','ios'].map(key=>check(key,value.platforms?.[key],promoLabels[key])).join('')}</fieldset><div class="form-field"><label for="promoPlayUrl">${esc(t('promoPlayUrl'))}</label><input class="input" id="promoPlayUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="https://play.google.com/store/apps/details?id=com.pomp.hskai" value="${esc(value.android_play_url||'')}"><p class="form-hint">${esc(t('promoPlayUrlHint'))}</p><p class="alert" id="promoPlayUrlValidation" hidden>${esc(t('promoPlayUrlInvalid'))}</p></div><div class="form-field"><label for="promoMediaFile">${esc(t('promoMedia'))}</label><input class="input" id="promoMediaFile" type="file" accept="image/jpeg,image/png,image/webp"><p class="form-hint">${esc(t('promoMediaHint'))}</p><div id="promoMediaPreview" aria-live="polite"></div><p class="alert" id="promoMediaValidation" hidden>${esc(t('promoMediaValidation'))}</p></div>${value.has_media?`<label class="management-check"><input id="promoMediaClear" type="checkbox">${esc(t('promoMediaRemove'))}</label>`:''}`;
@@ -1897,7 +2919,7 @@ function editCourseAd(id){
   const ad=managementDraft?.data?.course_ads?.items?.find(row=>row.id===id);
   if(!ad||managementDraft.kind!=='course_ad')return;
   managementDraft={...managementDraft,ad};
-  const form=`<form id="managementForm">${profileFields([['courseAdId',ad.id],['courseAdTitle',ad.title],['language',ad.language],['courseAdMedia',t(ad.media_type==='photo'?'courseAdPhoto':'courseAdVideo')]])}<div class="form-field"><label for="adOperation">${esc(t('operation'))}</label><select id="adOperation" class="input"><option value="set_active">${esc(t('changeStatus'))}</option><option value="replace_image">${esc(t('courseAdReplaceImage'))}</option><option value="replace_video">${esc(t('courseAdReplaceVideo'))}</option><option value="delete">${esc(t('deleteItem'))}</option></select></div><div id="adActiveField">${boolSelect('adActive','status',ad.is_active)}</div><div class="form-field" id="adMediaField" hidden><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp" disabled><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="adDeleteHint" hidden>${esc(t('deleteAdHint'))}</p></form>`;
+  const form=`<form id="managementForm">${profileFields([['courseAdId',ad.id],['courseAdTitle',ad.title],['language',ad.language],['courseAdMedia',t(ad.media_type==='photo'?'courseAdPhoto':'courseAdVideo')],['courseAdPlatforms',courseAdTargetsText(ad.target_clients)]])}<div class="form-field"><label for="adOperation">${esc(t('operation'))}</label><select id="adOperation" class="input"><option value="set_active">${esc(t('changeStatus'))}</option><option value="set_target_clients">${esc(t('courseAdChangePlatforms'))}</option><option value="replace_image">${esc(t('courseAdReplaceImage'))}</option><option value="replace_video">${esc(t('courseAdReplaceVideo'))}</option><option value="delete">${esc(t('deleteItem'))}</option></select></div><div id="adActiveField">${boolSelect('adActive','status',ad.is_active)}</div><div id="adTargetClientsField" hidden>${courseAdTargetsPicker('adTargetMode','data-course-ad-target',ad.target_clients)}</div><div class="form-field" id="adMediaField" hidden><label for="courseAdMediaFile">${esc(t('courseAdMedia'))}</label><input class="input" id="courseAdMediaFile" type="file" accept="image/jpeg,image/png,image/webp" disabled><p class="form-hint" id="courseAdMediaHint">${esc(t('courseAdMediaHint'))}</p><div id="courseAdMediaPreview" aria-live="polite"></div><p class="alert" id="courseAdMediaValidation" role="alert" hidden></p></div><p class="alert" id="adDeleteHint" hidden>${esc(t('deleteAdHint'))}</p></form>`;
   drawer('courseAds',form,btn('saveChanges','managementPrepare','primary'));
 }
 function managementFields(value,type){
@@ -1908,11 +2930,12 @@ function managementFields(value,type){
       if(value.filters.languages?.length)fields.push(['language',value.filters.languages.join(', ').toUpperCase()]);
       for(const [key,[label,options]] of Object.entries(messageFilterConfig))if(value.filters[key])fields.push([label,t(options.find(item=>item[0]===value.filters[key])?.[1]||value.filters[key])]);
     }
+    fields.push(...messageDestinationRows(value));
     if(value.status)fields.push(['status',t(value.stale?'messageStale':messageJobLabels[value.status])]);
     if(value.operation)fields.push(['operation',t(value.operation==='resume'?'messageResume':'messageStop')]);
     if(value.expires_at)fields.push(['messageExpiry',date(value.expires_at)]);
     for(const [key,label] of Object.entries(messageCountLabels))if(value.counts)fields.push([label,value.counts[key]||0]);
-    return profileFields(fields)+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[lang])}</p></details>`).join('');
+    return profileFields(fields)+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.texts[lang])}</p></details>`).join('');
   }
   if(type==='delivery'){
     const fields=[['paymentId',value.payment_id],['reviewDecision',t(value.decision==='approve'?'approved':'rejected')],['deliveryStatus',t(deliveryStatusLabels[value.delivery_status])]];
@@ -1944,11 +2967,13 @@ function managementFields(value,type){
     if(value.audience_size)fields.push(['partnerAudience',value.audience_size]);
     if(value.signup_bonus_usd!==undefined)fields.push(['partnerBonus',value.signup_bonus_usd+' USD']);
     if(value.notice_count!==undefined)fields.push(['messageAudience',value.notice_count]);
-    const notice=value.notice_texts?`<p class="source-note">${esc(t('messageAttemptHint'))}</p>`+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${telegramPreview(value.notice_texts[lang])}</p></details>`).join(''):'';
+    const notice=value.notice_texts?`<p class="source-note">${esc(t('messageAttemptHint'))}</p>`+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${telegramPreview(value.notice_texts[lang])}</p></details>`).join(''):'';
     return notice+profileFields(fields);
   }
-  if(type==='notice')return profileFields([['status',t(value.enabled?'hsk30On':'hsk30Off')]])+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===locale?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.library_languages?.includes(lang)?t('smartLibraryPreview'):value.effective_texts[lang])}</p></details>`).join('');
-  if(type==='portfolio')return profileFields([['ledgerType',t(value.transaction_type==='profit'?'ledgerProfit':'ledgerExpense')],['amount',(value.amount_minor/100).toFixed(2)+' '+value.currency],['ledgerUSD',(value.expected_usd||value.amount_usd)+' USD'],['ledgerNote',value.note]]);
+  if(type==='notice')return profileFields([['status',t(value.enabled?'hsk30On':'hsk30Off')]])+['uz','ru','tj'].map(lang=>`<details class="profile-section notice-languages" ${lang===defaultContentLanguage?'open':''}><summary>${lang.toUpperCase()}</summary><p class="notice-preview">${esc(value.library_languages?.includes(lang)?t('smartLibraryPreview'):value.effective_texts[lang])}</p></details>`).join('');
+  if(type==='portfolio_time')return profileFields([['ownerTimeWeek',value.week_start],['ownerTimeHours',(value.hours_centi/100).toFixed(2)],
+    ['ownerTimeValue',value.hourly_minor?(value.hourly_minor/100).toFixed(2)+' '+value.currency:t('notSet')]]);
+  if(type==='portfolio')return profileFields([['ledgerType',t(value.transaction_type==='profit'?'ledgerProfit':'ledgerExpense')],...(value.category?[['ledgerCategory',t((LEDGER_CATEGORIES.find(([key])=>key===value.category)||[])[1]||'notSet')]]:[]),['amount',(value.amount_minor/100).toFixed(2)+' '+value.currency],['ledgerUSD',(value.expected_usd||value.amount_usd)+' USD'],['ledgerNote',value.note]]);
   if(type==='channel'){
     if(Object.hasOwn(value,'enabled'))return profileFields([['channelMode',t(value.enabled?'hsk30On':'hsk30Off')]]);
     const fields=[];const id=value.id||value.channel_id||value.deleted_id;
@@ -1981,26 +3006,31 @@ function managementFields(value,type){
   if(value.kind==='learning_loop')return profileFields([['learningLoopMode',t('learningLoopMode'+value.mode)],['learningLoopVeto',t(value.veto?'hsk30On':'hsk30Off')]]);
   if(value.kind==='android_update')return profileFields([['androidUpdatePolicy',t('androidVersion'+value.allowed_versions)]]);
   if(value.kind==='help_contact')return profileFields([['helpContact',value.value||t('notSet')]]);
-  if(value.kind==='help_video')return profileFields([['videoTopic',t(helpVideoLabels[value.key])],['language',value.lang.toUpperCase()],['videoLink',value.value||t('notSet')]]);
   throw Error('invalid_settings');
 }
 function qrRereadButton(method,plan,scope='subscription',campaignId=null,amount=null){
   return `<button type="button" class="btn" data-payment-qr-target="${esc(method+'-'+plan)}" data-qr-scope="${esc(scope)}" ${campaignId?`data-qr-campaign="${Number(campaignId)}"`:''} ${amount?`data-qr-amount="${Number(amount)}"`:''}>${esc(t('readCurrent'))}</button>`;
 }
 function managementReread(draft){
+  if(draft.type==='trial_revoke')return btn('readCurrent','trialRiskRefresh');
   if(draft.type==='message')return btn('readCurrent','messageList');
   if(draft.type==='message_control')return `<button class="btn" data-message-job="${esc(draft.jobId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='delivery')return `<button class="btn" data-delivery-id="${esc(draft.deliveryId)}">${esc(t('readCurrent'))}</button>`;
   if(['payout','payout_completion'].includes(draft.type))return `<button class="btn" data-payout-id="${draft.payoutId}">${esc(t('readCurrent'))}</button>`;
+  if(draft.type==='partner_settings')return btn('readCurrent','partnerRates');
+  if(draft.type==='fx')return btn('readCurrent','subscriptionFx');
   if(draft.type==='partner')return `<button class="btn" data-partner-id="${draft.partnerId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='notice')return `<button class="btn" data-notice-key="${esc(draft.noticeKey)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='portfolio')return btn('readCurrent','portfolioHistory');
+  if(draft.type==='portfolio_adjustment')return `<button class="btn" data-ledger-entry="${Number(draft.ledgerId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='campaign')return `<button class="btn" data-campaign-list="${esc(draft.campaignKind||({ad_send:'ad',release_create:'release',discount_create:'discount',discount_state:'discount'}[draft.kind]))}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='channel')return `<button class="btn" data-channels-kind="${draft.kind==='mode'?'mode':'list'}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='user')return `<button class="btn" data-user-detail="${draft.userId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='marketing'&&draft.kind==='campaign_draft')return `<button class="btn" data-campaign-list="ad">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='marketing')return `<button class="btn" data-marketing-kind="${esc(draft.kind==='course_ad_create'?'course_ad':draft.kind)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='payment_qr')return qrRereadButton(draft.method,draft.plan,draft.scope,draft.campaignId,draft.targetAmount);
+  if(draft.kind==='ad_placements'&&Object.hasOwn(adPlacementLabels,draft.adPlacement))
+    return `<button class="btn" data-ad-placement="${draft.adPlacement}">${esc(t('readCurrent'))}</button>`;
   return draft.type==='price'?btn('readCurrent','priceSettings'):`<button class="btn" data-setting-kind="${draft.kind}" ${draft.bank?`data-bank="${draft.bank}"`:''}>${esc(t('readCurrent'))}</button>`;
 }
 
@@ -2076,7 +3106,7 @@ async function uploadPriceQrInline(scope){
     if(operation?.action!=='subscription.qr_media'||!operation.payload)throw Error('invalid_operation');
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||draft!==managementDraft||key!==priceQrKey())return;
@@ -2117,6 +3147,72 @@ function updatePriceFields(){
   if(['alipay','wechat'].includes(row.method))void refreshPriceQrStatus();
   updateEditorSaveEnabled();
 }
+
+const FX_CODES=['tjs','uzs','rub','cny'];
+const fxSourceLabels={manual:'fxManualSource',auto:'fxAutoSource',fallback:'fxFallbackSource',unavailable:'fxUnknownSource'};
+function normalizedFxRate(raw){
+  if(typeof raw!=='string')return null;
+  const text=raw.trim().replace(',','.').replace(/^\./,'0.');
+  const match=/^([0-9]{1,10})(?:\.([0-9]{1,4}))?$/.exec(text);
+  if(!match)return null;
+  const whole=Number(match[1]),fraction=(match[2]||'').padEnd(4,'0'),units=whole*10000+Number(fraction);
+  return units>0&&units<=10000000000000?whole+'.'+fraction:null;
+}
+function fxDraft(sync=false){
+  const d=managementDraft,toggle=$('fxAuto'),input=$('fxRate'),selector=$('fxCode');
+  if(d?.type!=='fx'||!toggle||!input||!selector||!FX_CODES.includes(selector.value))return null;
+  const code=selector.value,rate=normalizedFxRate(input.value);
+  const modeChanged=toggle.checked!==d.current.auto_enabled;
+  const rateChanged=rate!==d.current.saved_rates[code];
+  if(sync){
+    const busy=managementPreparing||!!signing;
+    input.disabled=modeChanged||busy;selector.disabled=modeChanged||busy;
+    toggle.disabled=rateChanged||busy;
+    input.setAttribute('aria-invalid',String(!modeChanged&&rate===null));
+    $('fxRateValidation').hidden=modeChanged||rate!==null;
+  }
+  if(modeChanged&&!rateChanged)return {kind:'fx_auto',enabled:toggle.checked};
+  if(!modeChanged&&rateChanged&&rate)return {kind:'fx_rate',code,rate};
+  return null;
+}
+function updateFxCurrency(){
+  const d=managementDraft,code=$('fxCode')?.value;
+  if(d?.type!=='fx'||!FX_CODES.includes(code))return;
+  const active=d.current.observed[code];
+  $('fxRate').value=d.current.saved_rates[code];
+  $('fxRateCurrency').textContent=code.toUpperCase();
+  $('fxValueNow').textContent=active.rate===null?'—':`1 USD = ${active.rate} ${code.toUpperCase()}`;
+  $('fxSourceNow').textContent=t(fxSourceLabels[active.source]);
+  updateEditorSaveEnabled();
+}
+async function subscriptionFxEditor(){
+  if(!state.actor)return;
+  closeDrawer();const current=drawerId,at=epoch;
+  drawer('fxTitle',statePanel('loading'));
+  try{
+    const data=await api('subscription-prices/read',{kind:'fx',observe:true}),fx=data.fx;
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(typeof fx?.auto_enabled!=='boolean'||!/^[0-9a-f]{64}$/.test(fx.revision_hash||'')||
+      FX_CODES.some(code=>typeof fx.saved_rates?.[code]!=='string'||normalizedFxRate(fx.saved_rates[code])!==fx.saved_rates[code]||
+        !Object.hasOwn(fxSourceLabels,fx.observed?.[code]?.source)||
+        (fx.observed[code].rate!==null&&normalizedFxRate(fx.observed[code].rate)!==fx.observed[code].rate))){
+      throw Error('invalid_fx_result');
+    }
+    managementDraft={type:'fx',current:fx,revisionHash:fx.revision_hash};
+    const codes=FX_CODES.map(code=>`<option value="${code}">${code.toUpperCase()}</option>`).join('');
+    drawer('fxTitle',`<form id="managementForm" class="fx-editor">
+      <label class="switchline"><span>${esc(t('fxAutoMode'))}</span><input id="fxAuto" type="checkbox" class="switch" ${fx.auto_enabled?'checked':''}></label>
+      <div class="form-field"><label for="fxCode">${esc(t('fxCurrency'))}</label><select class="input" id="fxCode">${codes}</select></div>
+      <div class="form-field"><label for="fxRate">${esc(t('fxManualRate'))} · 1 USD = <span id="fxRateCurrency"></span></label>
+      <input class="input" id="fxRate" inputmode="decimal" autocomplete="off" maxlength="15" aria-describedby="fxRateValidation">
+      <p id="fxRateValidation" class="source-note error-text" role="status" hidden>${esc(t('fxInvalidRate'))}</p></div>
+      <div class="fx-observation" aria-live="polite"><span>${esc(t('fxObserved'))}</span><strong id="fxValueNow"></strong><span class="pill gray" id="fxSourceNow"></span></div>
+      <p class="source-note">${esc(t('fxHint'))}</p></form>`,btn('saveChanges','managementPrepare','primary'),'fx-drawer');
+    updateFxCurrency();
+  }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('fxTitle',statePanel(errorKey(error)),
+    btn('retry','subscriptionFx','primary'),'fx-drawer');}
+}
+
 async function priceSettings(method='visa',plan='10_days'){
   if(!['visa','alipay','wechat'].includes(method)||!['10_days','1_month','3_months'].includes(plan))return;
   closeDrawer();const current=drawerId,at=epoch;
@@ -2154,20 +3250,81 @@ async function priceQrSettings(method=null,plan=null,options={}){
     if(current===drawerId&&at===epoch&&state.actor)drawer('paymentQrTitle',statePanel(errorKey(error)),btn('close','close')+qrRereadButton(method,plan,options.scope||'subscription',options.campaign_id,options.amount));
   }
 }
-function updateHelpVideoField(){
-  if(managementDraft?.kind!=='help_video')return;
-  const row=managementDraft.data.settings.help_videos.find(row=>row.key===$('helpVideoKey')?.value&&row.lang===$('helpVideoLanguage')?.value);
-  if($('settingValue'))$('settingValue').value=row?.value||'';
-  updateEditorSaveEnabled();
+const adPlacementLabels={lesson_end:'courseAdLessonEnd',screen_center:'courseAdScreenCenter'};
+const adPlacementClients={miniapp:'adPlacementMiniApp',pwa:'adPlacementPwa',android:'analyticsAndroid',desktop:'adPlacementDesktop'};
+const adPlacementAudiences={free_only:'adPlacementFreeOnly',everyone:'adPlacementEveryone'};
+
+function adPlacementScope(){
+  // The editor temporarily disables inputs while preparing; only exclude the
+  // Desktop display row, not all disabled inputs.
+  return [...document.querySelectorAll('#managementForm [data-ad-placement-client]:checked')]
+    .map(el=>el.dataset.adPlacementClient).filter(client=>client!=='desktop');
 }
-async function editSetting(kind,bank=null){
-  if(!Object.hasOwn(settingLabels,kind)||(kind==='payment_details'&&!['dc_city','alif'].includes(bank)))return;
-  closeDrawer();const current=drawerId,at=epoch,label=settingLabels[kind];
+function adPlacementRule(draft){
+  const scope=adPlacementScope(),before=draft.data.settings.ad_placements.placements[draft.adPlacement];
+  const daily=$('adPlacementDailyCap'),skip=$('adPlacementSkipAfter'),audience=$('adPlacementAudience')?.value;
+  if(!daily?.validity.valid||!skip?.validity.valid||!Object.hasOwn(adPlacementAudiences,audience))return null;
+  const clients=[...before.clients.filter(client=>client==='desktop'||scope.includes(client)),...scope.filter(client=>!before.clients.includes(client))];
+  const rule={enabled:$('adPlacementEnabled').checked,audience,daily_cap:Number(daily.value),skip_after_seconds:Number(skip.value),clients};
+  const globalOff=before.enabled&&!rule.enabled&&clients.length===before.clients.length&&
+    rule.audience===before.audience&&rule.daily_cap===before.daily_cap&&rule.skip_after_seconds===before.skip_after_seconds;
+  return scope.length||globalOff?rule:null;
+}
+function adPlacementViews(stats){
+  if(stats?.days!==7||!stats.placements)return '';
+  const placementIds=Object.keys(adPlacementLabels);
+  const labels={...adPlacementClients,unknown:'analyticsUnknown'};
+  const view=(placement,client)=>{
+    const count=stats.placements[placement]?.[client]?.views;
+    return Number.isSafeInteger(count)&&count>=0?count.toLocaleString():'—';
+  };
+  return `<details class="profile-accordion"><summary>${esc(t('adPlacementViewsWeek'))}</summary><div class="acc-inner"><div class="table-wrap ad-placement-stats" tabindex="0" aria-label="${esc(t('adPlacementViewsWeek'))}"><table class="data-table"><thead><tr><th scope="col">${esc(t('platform'))}</th>${placementIds.map(id=>`<th scope="col">${esc(t(adPlacementLabels[id]))}</th>`).join('')}</tr></thead><tbody>${Object.entries(labels).map(([client,label])=>`<tr><th scope="row">${esc(t(label))}</th>${placementIds.map(id=>`<td>${esc(view(id,client))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details>`;
+}
+async function editAdPlacement(placement){
+  if(!Object.hasOwn(adPlacementLabels,placement))return;
+  closeDrawer();const current=drawerId,at=epoch,label=adPlacementLabels[placement];
   drawer(label,statePanel('loading'));
   try{
-    const data=await api('settings/read',{});
+    const data=await api('settings/read',{kind:'ad_placements'});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    if(!data.settings||!data.options)throw Error('invalid_settings');
+    const value=data.settings?.ad_placements;
+    if(value?.version!==2||!Object.keys(adPlacementLabels).every(id=>{
+      const rule=value.placements?.[id];
+      return Array.isArray(rule?.clients)&&rule.clients.length>0&&rule.clients.every(client=>Object.hasOwn(adPlacementClients,client))&&Object.hasOwn(adPlacementAudiences,rule.audience);
+    }))throw Error('invalid_settings');
+    managementDraft={type:'setting',kind:'ad_placements',adPlacement:placement,data};
+    const rule=value.placements[placement];
+    const field=(id,key,number,max,hint)=>`<div class="form-field"><label for="${id}">${esc(t(key))}</label><input class="input" id="${id}" type="number" min="0" max="${max}" step="1" value="${esc(number)}" aria-describedby="${id}Hint" required><p id="${id}Hint" class="form-hint">${esc(t(hint))}</p></div>`;
+    const clients=Object.entries(adPlacementClients).map(([id,key])=>`<label class="management-check"><input type="checkbox" data-ad-placement-client="${id}" ${rule.clients.includes(id)?'checked':''} ${id==='desktop'?'disabled aria-describedby="adPlacementDesktopHint"':''}>${esc(t(key))}</label>`).join('');
+    const fields=`<form id="managementForm">
+      <label class="switchline"><span>${esc(t('adPlacementEnabled'))}</span><input class="switch" id="adPlacementEnabled" type="checkbox" ${rule.enabled?'checked':''}></label>
+      <div class="form-field"><label for="adPlacementAudience">${esc(t('adPlacementAudience'))}</label><select class="input" id="adPlacementAudience">${Object.entries(adPlacementAudiences).map(([id,key])=>`<option value="${id}" ${rule.audience===id?'selected':''}>${esc(t(key))}</option>`).join('')}</select></div>
+      <fieldset class="form-field"><legend>${esc(t('statsTabPlatforms'))}</legend><div class="ad-placement-client-grid">${clients}</div><p class="form-hint" id="adPlacementDesktopHint">${esc(t('adPlacementDesktopFixed'))}</p><p class="alert" id="adPlacementScopeValidation" role="alert" hidden>${esc(t('adPlacementClientRequired'))}</p></fieldset>
+      <div class="management-form-pair">${field('adPlacementDailyCap','dailyLimit',rule.daily_cap,50,'adPlacementUnlimited')}${field('adPlacementSkipAfter','adPlacementSkip',rule.skip_after_seconds,60,'adPlacementImmediate')}</div>
+      <details class="profile-accordion"><summary>${esc(t('adPlacementTypes'))}</summary><div class="acc-inner"><p class="form-hint">${esc(t('adPlacementTypesHint'))}</p>${Object.values(courseAdTypeLabels).map(key=>`<span class="pill">${esc(t(key))}</span>`).join(' ')}</div></details>
+      ${adPlacementViews(data.stats)}
+    </form>`;
+    drawer(label,fields,btn('saveChanges','managementPrepare','primary'));
+  }catch(error){
+    if(current===drawerId&&at===epoch&&state.actor)drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind:'ad_placements',adPlacement:placement}));
+  }
+}
+
+async function editSetting(kind,bank=null){
+  if(!Object.hasOwn(settingLabels,kind)||(kind==='payment_details'&&!['dc_city','alif'].includes(bank)))return;
+  const conflict=kind==='help_contact'&&managementDraft?.type==='help_contact_conflict'?managementDraft:null;
+  if(!conflict)closeDrawer();
+  const current=drawerId,at=epoch,label=settingLabels[kind];
+  drawer(label,statePanel('loading'));
+  try{
+    if(conflict){
+      const actor=await api('me',null,{method:'GET'});
+      if(current!==drawerId||at!==epoch||!state.actor||managementDraft!==conflict)return;
+      if(actor.user_id!==conflict.userId||actor.auth_method!=='webauthn'){clearPrivate('signin');return;}
+    }
+    const data=await api('settings/read',{});
+    if(current!==drawerId||at!==epoch||!state.actor||(conflict&&managementDraft!==conflict))return;
+    if(!data.settings||!data.options||(conflict&&typeof data.settings.help_contact?.value!=='string'))throw Error('invalid_settings');
     managementDraft={type:'setting',kind,bank,data};
     const s=data.settings,o=data.options;let body='';
     if(kind==='ai_model')body=`<div class="form-field"><label for="settingModel">${esc(t(label))}</label><select id="settingModel" class="input">${o.ai_models.map(model=>`<option value="${esc(model)}" ${s.ai_model.model===model?'selected':''}>${esc(model)}</option>`).join('')}</select></div>`;
@@ -2179,45 +3336,102 @@ async function editSetting(kind,bank=null){
     else{
       let value='',maximum=512;
       if(kind==='payment_details'){value=s.payment_details[bank];maximum=1500;body=`<p class="setting-target">${bank==='dc_city'?'DC City':'Alif'}</p>`;}
-      if(kind==='help_contact')value=s.help_contact.value;
-      if(kind==='help_video'){
-        maximum=2048;
-        body=`<div class="management-form-pair"><div class="form-field"><label for="helpVideoKey">${esc(t('videoTopic'))}</label><select id="helpVideoKey" class="input">${o.help_video_keys.filter(key=>Object.hasOwn(helpVideoLabels,key)).map(key=>`<option value="${key}">${esc(t(helpVideoLabels[key]))}</option>`).join('')}</select></div><div class="form-field"><label for="helpVideoLanguage">${esc(t('language'))}</label><select id="helpVideoLanguage" class="input">${o.help_languages.filter(lang=>['uz','ru','tj'].includes(lang)).map(lang=>`<option value="${lang}" ${lang===locale?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div></div>`;
+      if(kind==='help_contact'){
+        value=s.help_contact.value;
+        if(conflict)body=statePanel('configChanged')+profileFields([['currentValue',value||t('notSet')]]);
       }
-      body+=`<div class="form-field"><label for="settingValue">${esc(t(kind==='help_video'?'videoLink':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
+      body+=`<div class="form-field"><label for="settingValue">${esc(t(conflict?'proposedValue':label))}</label><textarea id="settingValue" class="input setting-value" rows="${kind==='payment_details'?5:3}" maxlength="${maximum}" ${kind==='payment_details'?'required':''}>${esc(value)}</textarea></div>`;
     }
     drawer(label,`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
-    if(kind==='help_video')updateHelpVideoField();
+    if(conflict){
+      // drawer records its baseline in the preceding microtask. Compare
+      // against the re-read value, not the carried text or an old revision.
+      const panel=$('overlay'),fresh=managementDraft;
+      queueMicrotask(()=>{
+        if(panel!==$('overlay')||fresh!==managementDraft||at!==epoch||!state.actor)return;
+        $('settingValue').value=conflict.value;
+        updateEditorSaveEnabled();
+      });
+    }
   }catch(error){
-    if(current===drawerId&&at===epoch&&state.actor)drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
+    if(current===drawerId&&at===epoch&&state.actor){
+      if(conflict&&managementDraft===conflict)showHelpContactConflict(conflict,errorKey(error));
+      else drawer(label,statePanel(errorKey(error)),btn('close','close')+managementReread({type:'setting',kind,bank}));
+    }
   }
+}
+function showHelpContactConflict(conflict,key='configChanged'){
+  drawer('operationResult',statePanel(key)+profileFields([['proposedValue',conflict.value||t('notSet')]]),
+    managementReread(conflict));
+}
+function keepHelpContactConflict(error){
+  if(!(error instanceof ApiError)||error.status!==409||!['confirmation_changed','error'].includes(error.message)||
+      managementDraft?.type!=='setting'||managementDraft.kind!=='help_contact')return false;
+  const value=$('settingValue')?.value?.trim();
+  // Only public Telegram contact values are eligible for conflict recovery.
+  // Never carry arbitrary URL parameters, credentials or other editor state.
+  if(value===undefined||value!==''&&!/^(?:@|(?:https:\/\/)?t\.me\/)?[a-z0-9_]{5,32}$/i.test(value))return false;
+  if(!Number.isSafeInteger(state.actor?.user_id))return false;
+  managementDraft={type:'help_contact_conflict',kind:'help_contact',value,userId:state.actor.user_id};
+  showHelpContactConflict(managementDraft);
+  return true;
+}
+// The existing editor is the only draft store. A failed request before
+// the business command must not replace it or leave a reusable proof.
+function keepManagementDraftOnTransportFailure(error){
+  const form=$('managementForm');
+  const unavailable=error instanceof ApiError&&error.status>=500&&error.status<=599;
+  if(!form||!managementDraft||!state.actor||(!unavailable&&!apiTransportErrors.has(error)))return false;
+  let notice=$('managementDraftStatus');
+  if(!notice){
+    notice=document.createElement('p');notice.id='managementDraftStatus';
+    notice.className='alert';notice.setAttribute('role','status');form.append(notice);
+  }
+  notice.textContent=t('configDraftKept');
+  return true;
+}
+// §8.2: course access, HSK 3.0 and Lava editors keep their open editor and
+// unsent values when the network fails before anything was submitted.
+function keepEditorOnTransportFailure(error){
+  const content=$('drawerContent');
+  const unavailable=error instanceof ApiError&&error.status>=500&&error.status<=599;
+  if(!content||!state.actor||(!unavailable&&!apiTransportErrors.has(error)))return false;
+  let notice=$('managementDraftStatus');
+  if(!notice){
+    notice=document.createElement('p');notice.id='managementDraftStatus';
+    notice.className='alert';notice.setAttribute('role','status');content.append(notice);
+  }
+  notice.textContent=t('configDraftKept');
+  $('drawerFoot')?.querySelectorAll('button').forEach(button=>button.disabled=false);
+  updateEditorSaveEnabled();
+  return true;
 }
 async function prepareManagement(){
   if(managementPreparing||!state.actor||signing||!managementDraft||managementDraft.assetUploading)return;
   const form=$('managementForm');
   if(!form)return;
   const invalid=form.querySelector(':invalid');
-  if(invalid){for(let parent=invalid.parentElement;parent&&parent!==form;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;}
+  if(invalid){for(let parent=invalid.parentElement;parent&&parent!==form;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+    const tab=invalid.closest('[data-discount-panel]');if(tab)switchDiscountTab(tab.dataset.discountPanel);}
   if(!form.reportValidity())return;
   updateEditorSaveEnabled();
   if(document.querySelector('[data-action="managementPrepare"]')?.disabled)return;
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
+  $('managementDraftStatus')?.remove();
   const current=drawerId,at=epoch;
   await singleEditorAction(()=>prepareManagementCommand(current,at));
 }
 async function prepareManagementCommand(current,at){
   const draft={...managementDraft};let payload;
-  if(draft.type==='campaign'){payload={change:campaignChange(draft)};}
+  if(draft.type==='campaign'){payload={change:campaignChange(draft)};if(!payload.change)return;}
   else if(draft.type==='message'){
     const kind=draft.userId?'direct':$('messageKind').value;
     if(draft.userId)draft.texts={uz:$('messageText').value,ru:$('messageText').value,tj:$('messageText').value};
     else draft.texts[draft.textLanguage]=$('messageText').value;
-    const filters={};
-    if(kind==='broadcast'){
-      filters.languages=[...document.querySelectorAll('[data-message-language]:checked')].map(input=>input.dataset.messageLanguage);
-      for(const key of Object.keys(messageFilterConfig))if($('messageFilter-'+key).value)filters[key]=$('messageFilter-'+key).value;
-    }
-    payload={kind,user_id:draft.userId||null,texts:{...draft.texts},filters};
+    const filters=messageFiltersPayload(kind);
+    const scope=messageDestinationPayload();
+    if(scope.destinations&&!scope.destinations.length){$('messageValidation').textContent=t('messageDestinationsRequired');$('messageValidation').hidden=false;return;}
+    payload={kind,user_id:draft.userId||null,texts:{...draft.texts},filters,...scope};
   }else if(draft.type==='message_control'){
     payload={job_id:draft.jobId,operation:draft.controlOperation};
   }else if(draft.type==='delivery'){
@@ -2227,14 +3441,19 @@ async function prepareManagementCommand(current,at){
     else payload={payout_id:draft.payoutId,operation:$('payoutOperation').value,days:$('payoutOperation').value==='deadline'?Number($('payoutDays').value):null};
   }else if(draft.type==='partner'){
     payload={partner_id:draft.partnerId,operation:$('partnerOperation').value};
+  }else if(draft.type==='partner_settings'){
+    const settings=partnerRatesInput();
+    if(!settings||samePartnerRates(settings,draft.original))return;
+    payload={kind:'settings',settings};
   }else if(draft.type==='notice'){
     draft.texts[draft.textLanguage]=$('noticeText').value;
     payload={key:draft.noticeKey,enabled:$('noticeEnabled').value==='true',...Object.fromEntries(['uz','ru','tj'].map(lang=>['text_'+lang,draft.texts[lang]]))};
   }else if(draft.type==='portfolio'){
-    const raw=$('portfolioAmount').value;
-    if(!/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/.test(raw))return;
-    const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
-    payload={transaction_type:$('portfolioType').value,amount_minor:minor,currency:$('portfolioCurrency').value,note:$('portfolioNote').value};
+    payload=ledgerEditValues();if(!payload){$('managementForm').reportValidity();return;}
+  }else if(draft.type==='portfolio_time'){
+    payload=ownerTimeValues();if(!payload){$('managementForm').reportValidity();return;}
+  }else if(draft.type==='portfolio_adjustment'){
+    payload=ledgerAdjustment();if(!payload)return;
   }else if(draft.type==='channel'){
     let change;
     if(draft.kind==='mode')change={kind:'mode',enabled:$('channelEnabled').value==='true'};
@@ -2243,6 +3462,12 @@ async function prepareManagementCommand(current,at){
     payload={change};
   }else if(draft.type==='user'){
     payload={user_id:draft.userId,operation:draft.userOperation,confirm_user_id:draft.userOperation==='delete'?Number($('manageConfirm').value):null};
+  }else if(draft.type==='trial_revoke'){
+    const reason=trialRiskReasonValue();
+    if(!reason)return;
+    payload={kind:'trial_revoke',user_id:draft.userId,reason};
+  }else if(draft.type==='fx'){
+    payload=fxDraft();if(!payload)return;
   }else if(draft.type==='price'){
     const amount=Number($('priceAmount').value);
     if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return;
@@ -2267,7 +3492,7 @@ async function prepareManagementCommand(current,at){
       if(!allowed.includes(file.type)||file.size<1||file.size>maxBytes){$('courseAdMediaValidation').textContent=t(file.size>maxBytes?(video?'courseAdVideoTooLarge':'courseAdMediaTooLarge'):(video?'courseAdVideoValidation':'courseAdMediaValidation'));$('courseAdMediaValidation').hidden=false;return;}
       const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
       Object.assign(change,{language,copies:Object.fromEntries(['uz','ru','tj'].map(lang=>[lang,language==='all'||language===lang?{title:$('newAdTitle-'+lang).value,button_text:$('newAdButton-'+lang).value}:null])),
-        ad_type:$('newAdType').value,placements,duration_seconds:Number($('newAdDuration').value),link_url:$('newAdLink').value||null,is_active:$('newAdActive').value==='true',media_type:mediaType,
+        ad_type:$('newAdType').value,placements,target_clients:readCourseAdTargets('newAdTargetMode','data-course-ad-new-target'),duration_seconds:Number($('newAdDuration').value),link_url:$('newAdLink').value||null,is_active:$('newAdActive').value==='true',media_type:mediaType,
         media_sha256:[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join(''),media_size:file.size});
     }
     if(draft.kind==='campaign_draft'){
@@ -2278,6 +3503,20 @@ async function prepareManagementCommand(current,at){
         languages,track:$('campaignTrack').value||null,duration_hours:Number($('campaignDuration').value),include_active_subscribers:$('campaignSubscribers').checked,button:campaignButtonChange(),asset_id:draft.assetId||null,asset_hash:draft.assetHash||null});
     }
     if(draft.kind==='sales_experiment')Object.assign(change,{mode:$('salesMode').value,treatment_percent:Number($('salesPercent').value)});
+    if(draft.kind==='premium_qr_offer'){
+      const numbers=Object.fromEntries(Object.keys(premiumQrLabels).map(key=>[key,Number($('premiumQr-'+key).value)]));
+      if(Object.entries(numbers).some(([key,value])=>!Number.isInteger(value)||value<premiumQrLimits[key][0]||value>premiumQrLimits[key][1])){$('managementForm').reportValidity();return;}
+      Object.assign(change,{enabled:$('premiumQrEnabled').value==='true',...numbers,...Object.fromEntries(Object.keys(premiumQrStates).map(key=>[key,$('premiumQr-'+key).checked]))});
+    }
+    if(draft.kind==='shop_milestones'){
+      const picked=name=>[...document.querySelectorAll(`[data-milestone-${name}]:checked`)].map(input=>Number(input.dataset['milestone'+name[0].toUpperCase()+name.slice(1)]));
+      Object.assign(change,{enabled:$('milestoneEnabled').value==='true',streak_days:picked('streak'),xp_totals:picked('xp'),level_completion:$('milestoneLevels').checked});
+    }
+    if(draft.kind==='shop_recommendations'){
+      const numbers=Object.fromEntries(Object.keys(shopPolicyLabels).map(key=>[key,Number($('shopPolicy-'+key).value)]));
+      if(Object.entries(numbers).some(([key,value])=>!Number.isInteger(value)||value<shopPolicyLimits[key][0]||value>shopPolicyLimits[key][1])){$('managementForm').reportValidity();return;}
+      Object.assign(change,{enabled:$('shopPolicyEnabled').value==='true',laklak_enabled:$('shopPolicyLaklak').checked,china_preorder_enabled:$('shopPolicyChina').checked,...numbers});
+    }
     if(draft.kind==='desktop_promo')Object.assign(change,{enabled:$('promoEnabled').value==='true',daily_limit:Number($('promoLimit').value),require_learning_progress:$('promoProgress').checked,
       placements:Object.fromEntries(['home_prompt','lesson_end_promo','ad_promo'].map(key=>[key,$('promo-'+key).checked])),
       platforms:Object.fromEntries(['macos','windows','android','ios'].map(key=>[key,$('promo-'+key).checked]))});
@@ -2300,7 +3539,7 @@ async function prepareManagementCommand(current,at){
     }
     if(draft.kind==='course_ad'){
       const operation=$('adOperation').value;
-      Object.assign(change,{ad_id:draft.ad.id,operation,is_active:operation==='set_active'?$('adActive').value==='true':null});
+      Object.assign(change,{ad_id:draft.ad.id,operation,is_active:operation==='set_active'?$('adActive').value==='true':null,target_clients:operation==='set_target_clients'?readCourseAdTargets('adTargetMode','data-course-ad-target'):null});
       if(operation==='replace_image'||operation==='replace_video'){
         const file=draft.mediaFile;
         if(!file){const validation=$('courseAdMediaValidation');validation.textContent=t('courseAdMediaRequired');validation.hidden=false;return;}
@@ -2322,8 +3561,12 @@ async function prepareManagementCommand(current,at){
     if(draft.kind==='ai_model')change.model=$('settingModel').value;
     if(draft.kind==='android_update')change.allowed_versions=Number($('androidAllowedVersions').value);
     if(draft.kind==='learning_loop')Object.assign(change,{mode:$('learningLoopMode').value,veto:$('learningLoopVeto').value==='true'});
+    if(draft.kind==='ad_placements'){
+      const rule=adPlacementRule(draft);
+      if(!rule)return;
+      Object.assign(change,{version:2,placements:{...draft.data.settings.ad_placements.placements,[draft.adPlacement]:rule}});
+    }
     if(draft.kind==='help_contact')change.value=$('settingValue').value;
-    if(draft.kind==='help_video')Object.assign(change,{key:$('helpVideoKey').value,lang:$('helpVideoLanguage').value,value:$('settingValue').value});
     payload={change};
   }
   if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2337,18 +3580,23 @@ async function prepareManagementCommand(current,at){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     const operation=structuredClone(result.operation);
     if(operation?.action!==managementAction(draft.type,draft.userOperation)||!operation.target||!operation.payload)throw Error('invalid_operation');
-    managementReview=Object.freeze({type:draft.type,kind:draft.kind,bank:draft.bank,method:draft.method,plan:draft.plan,userId:draft.userId,userOperation:draft.userOperation,noticeKey:draft.noticeKey,partnerId:draft.partnerId,payoutId:draft.payoutId,deliveryId:draft.deliveryId,jobId:draft.jobId,mediaFile:draft.mediaFile||null,executePayload:structuredClone(result.execute_payload||operation.payload),operation:Object.freeze(operation)});
+    managementReview=Object.freeze({type:draft.type,kind:draft.kind,bank:draft.bank,adPlacement:draft.adPlacement,method:draft.method,plan:draft.plan,userId:draft.userId,userOperation:draft.userOperation,noticeKey:draft.noticeKey,partnerId:draft.partnerId,payoutId:draft.payoutId,deliveryId:draft.deliveryId,ledgerId:draft.ledgerId,effectiveAt:draft.effectiveAt,jobId:draft.jobId,mediaFile:draft.mediaFile||null,executePayload:structuredClone(result.execute_payload||operation.payload),operation:Object.freeze(operation)});
     if(!managementCurrentUnchanged(draft,result,payload))throw new ApiError('confirmation_changed',409);
     await executeManagement();
   }catch(error){
     managementReview=null;
     if(current===drawerId&&at===epoch&&state.actor){
+      if(keepHelpContactConflict(error)||keepManagementDraftOnTransportFailure(error))return;
+      if(error.status===409&&['message','campaign'].includes(draft.type)&&['confirmation_changed','error'].includes(error.message)){
+        managementDraft=null;releaseManagementMediaPreview();
+        drawer('operationResult',statePanel('configChanged'),btn('close','close')+managementReread(draft));return;
+      }
       if(['campaign_draft','release_create'].includes(draft.kind)&&error.message.startsWith('admin_pwa_campaign_asset')&&$('campaignMediaValidation')){
         draft.assetId=null;draft.assetHash=null;$('campaignMediaFile').value='';$('campaignMediaStatus').textContent='';$('campaignMediaValidation').textContent=t('campaignMediaInvalid');$('campaignMediaValidation').hidden=false;
       }else if(draft.type==='campaign'&&[400,409].includes(error.status)&&$('campaignCommandValidation')){
         $('campaignCommandValidation').textContent=t(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='admin_pwa_message_too_many_targets'?'messageTooMany':error.message==='admin_pwa_message_no_targets'?'messageNoTargets':error.message==='admin_pwa_campaign_schedule_invalid'?'campaignScheduleHint':'campaignValidation');$('campaignCommandValidation').hidden=false;
       }else if(draft.type==='message'&&[400,409].includes(error.status)&&$('messageValidation')){
-        const key=error.message==='admin_pwa_message_no_targets'?'messageNoTargets':error.message==='admin_pwa_message_too_many_targets'?'messageTooMany':'messageInvalid';
+        const key=error.message==='admin_pwa_message_no_targets'?'messageNoTargets':error.message==='admin_pwa_message_too_many_targets'?'messageTooMany':error.message==='admin_pwa_message_destination_unavailable'?'messageDestinationUnavailable':'messageInvalid';
         $('messageValidation').textContent=t(key);$('messageValidation').hidden=false;
         $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);
       }else if(draft.type==='notice'&&error.status===400&&$('noticeValidation')){
@@ -2372,7 +3620,10 @@ async function prepareManagementCommand(current,at){
       }else if(draft.type==='payment_qr'&&[400,413].includes(error.status)&&$('paymentQrMediaValidation')){
         $('paymentQrMediaValidation').textContent=t(error.status===413||error.message==='admin_pwa_media_too_large'?'paymentQrTooLarge':'paymentQrValidation');$('paymentQrMediaValidation').hidden=false;
         $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);
-      }else drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.status===409?'configChanged':errorKey(error)),btn('close','close')+managementReread(draft));
+      }else{
+        managementDraft=null;releaseManagementMediaPreview();
+        drawer('operationResult',statePanel(error.message==='payment_qr_required'?'paymentQrMissing':error.message==='no_active_trial'?'trialRiskInactive':error.status===409?'configChanged':error.status===403?'rejected':errorKey(error)),btn('close','close')+managementReread(draft));
+      }
     }
   }
 }
@@ -2381,12 +3632,14 @@ async function executeManagement(){
   if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
   const review=managementReview,operation=structuredClone(review.operation),current=drawerId,at=epoch,control=new AbortController();
   if(operation.action!==managementAction(review.type,review.userOperation))return;
-  signing=control;let submitted=false;
+  signing=control;let submitted=false,awaitingNativePasskey=false;
   $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=true);
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    awaitingNativePasskey=true;
+    const credential=await requestNativePasskey(options.publicKey,control);
+    awaitingNativePasskey=false;
     if(current!==drawerId||at!==epoch||!state.actor)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2398,25 +3651,52 @@ async function executeManagement(){
       ?await api('marketing/media/save',null,{rawBody:review.mediaFile,extraHeaders:{'X-Admin-PWA-Command':encode(new TextEncoder().encode(JSON.stringify(command))),'X-Admin-PWA-Command-Encoding':'base64url'},timeoutMs:review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video'?150000:15000})
       :await api(managementEndpoint(review.type,'save'),command);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(review.type==='portfolio_adjustment'){
+      const c=result.correction,command=review.executePayload;
+      if(!result.command_id||c?.original_id!==review.ledgerId||c.kind!==command.kind||c.effective_at!==review.effectiveAt||
+        !Number.isSafeInteger(c.reversal_id)||(command.kind==='reverse'?c.replacement_id!==null:!Number.isSafeInteger(c.replacement_id)))throw Error('invalid_ledger_correction');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();void loadFinancePortfolio();return;
+    }
+    if(review.type==='fx'){
+      const command=review.executePayload,fx=result.fx;
+      const confirmed=command.kind==='fx_auto'?fx?.auto_enabled===command.enabled:fx?.saved_rates?.[command.code]===command.rate;
+      if(!result.command_id||!confirmed||!/^[0-9a-f]{64}$/.test(fx.revision_hash||''))throw Error('invalid_fx_save');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();return;
+    }
+    if(review.type==='partner_settings'){
+      if(!result.command_id||!/^[0-9a-f]{64}$/.test(result.revision_hash||'')||
+        !samePartnerRates(result.settings,review.executePayload.settings))throw Error('invalid_partner_settings_result');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();return;
+    }
+    if(review.type==='trial_revoke'){
+      if(result.trial?.user_id!==review.userId||result.trial.trial_active!==false||!result.command_id)throw Error('invalid_trial_revoke_result');
+      managementReview=null;managementDraft=null;returnFocus=$('trialRiskHeading');
+      showSavedAndDismiss('trialRiskRevoked');
+      void loadTrialRisk();return;
+    }
     managementReview=null;managementDraft=null;
     if(['message','message_control'].includes(review.type)||review.type==='campaign'&&result.job_id){
       showSavedAndDismiss();return;
     }
     const saved=review.type==='campaign'?result.campaign:review.type==='delivery'?result.delivery:['payout','payout_completion'].includes(review.type)?result.payout:review.type==='partner'?result.partner:review.type==='notice'?result.template:review.type==='price'?result.price:review.type==='payment_qr'?result.qr:review.type==='marketing'?{kind:review.kind,...result.result}:review.type==='channel'?result.channel:review.type==='portfolio'?result.transaction:review.type==='user'?result:result.setting;
     if(review.type==='user'&&result.deleted){state.rows=state.rows.filter(row=>row.user_id!==result.user_id);render();}
-    if(review.type==='portfolio'&&state.route==='payments'&&state.financeTab==='portfolio')void loadFinancePortfolio();
+    if(['portfolio','portfolio_time'].includes(review.type)&&state.route==='payments'&&state.financeTab==='portfolio')void loadFinancePortfolio();
     showSavedAndDismiss();
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     managementReview=null;
-    if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){
+    if(!submitted&&awaitingNativePasskey&&['NotAllowedError','AbortError'].includes(error.name)){
       $('drawerFoot').querySelectorAll('button').forEach(button=>button.disabled=false);showNotice('passkeyCancelled');return;
     }
+    if(keepHelpContactConflict(error)||!submitted&&keepManagementDraftOnTransportFailure(error))return;
     managementDraft=null;
     releaseManagementMediaPreview();
     const rejected=[400,403,404,409,413,422,429].includes(error.status)||['course_ad_video_unavailable','course_ad_video_busy'].includes(error.message);
     const adMediaKind=review.type==='marketing'&&['course_ad','course_ad_create'].includes(review.kind),adVideo=review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video';
-    const failureKey=review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===413
+    const failureKey=error.message==='no_active_trial'?'trialRiskInactive':review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===413
       ?'promoMediaTooLarge':review.type==='marketing'&&review.kind==='desktop_promo'&&error.status===400
         ?'promoMediaValidation':adMediaKind&&error.status===413
           ?(adVideo?'courseAdVideoTooLarge':'courseAdMediaTooLarge'):adMediaKind&&error.status===422
@@ -2426,7 +3706,7 @@ async function executeManagement(){
           ?(adVideo?'courseAdVideoValidation':'courseAdMediaValidation'):review.type==='payment_qr'&&error.status===413
             ?'paymentQrTooLarge':review.type==='payment_qr'&&error.status===400
               ?'paymentQrValidation':review.type==='payment_qr'&&error.status===502
-                ?'paymentQrUploadFailed':error.status===409?'configChanged':submitted&&!rejected?'configUncertain':errorKey(error);
+                ?'paymentQrUploadFailed':error.status===409?'configChanged':error.status===403?'rejected':submitted&&!rejected?'configUncertain':errorKey(error);
     drawer('operationResult',statePanel(failureKey),btn('close','close')+managementReread(review));
   }finally{if(signing===control)signing=null;}
 }
@@ -2461,6 +3741,7 @@ async function courseSettings(){
 async function prepareCoursePolicy(){await singleEditorAction(prepareCoursePolicyCommand);}
 async function prepareCoursePolicyCommand(){
   if(!state.actor||signing)return;
+  $('managementDraftStatus')?.remove();
   const mode=$('courseMode')?.value,input=$('courseUntil');
   if(!['subscription','free_until'].includes(mode))return;
   let freeUntil=null;
@@ -2482,6 +3763,7 @@ async function prepareCoursePolicyCommand(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     confirmation=null;
+    if(keepEditorOnTransportFailure(error))return;
     drawer('courseAccess',statePanel(error.status===409?'changed':errorKey(error)),
       btn('close','close')+btn('retry','courseSettings','primary'));
   }
@@ -2494,7 +3776,7 @@ async function executeCoursePolicy(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2509,6 +3791,7 @@ async function executeCoursePolicy(){
     if(current!==drawerId||at!==epoch)return;
     confirmation=null;
     if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
+    if(!submitted&&keepEditorOnTransportFailure(error))return;
     const rejected=[400,403,404,409].includes(error.status);
     drawer('courseAccess',statePanel(error.status===409?'changed':submitted&&!rejected?'uncertain':errorKey(error)),
       btn('close','close')+btn('courseAccess','courseSettings','primary'));
@@ -2544,6 +3827,7 @@ async function prepareHsk30Settings(){
 }
 async function prepareHsk30SettingsCommand(){
   if(!state.actor||signing)return;
+  $('managementDraftStatus')?.remove();
   const priceInput=$('hsk30Price');
   if(!priceInput?.reportValidity())return;
   const price=Number(priceInput.value);
@@ -2564,6 +3848,7 @@ async function prepareHsk30SettingsCommand(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     confirmation=null;
+    if(keepEditorOnTransportFailure(error))return;
     drawer('hsk30Settings',statePanel(error.status===409?'changed':errorKey(error)),
       btn('close','close')+btn('retry','hsk30Settings','primary'));
   }
@@ -2576,7 +3861,7 @@ async function executeHsk30Settings(){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2591,6 +3876,7 @@ async function executeHsk30Settings(){
     if(current!==drawerId||at!==epoch)return;
     confirmation=null;
     if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
+    if(!submitted&&keepEditorOnTransportFailure(error))return;
     const rejected=[400,403,404,409].includes(error.status);
     drawer('hsk30Settings',statePanel(error.status===409?'changed':submitted&&!rejected?'uncertain':errorKey(error)),
       btn('close','close')+btn('hsk30Settings','hsk30Settings','primary'));
@@ -2604,13 +3890,13 @@ function lavaAdminPromoEntries(config){
 }
 function lavaErrorKey(error){
   const key='lavaErr_'+(error?.message||'');
-  return window.HSKAI_ADMIN_I18N?.[locale]?.[key]?key:errorKey(error);
+  return adminCopy[key]?key:errorKey(error);
 }
 function lavaCheckLabel(code){
   if(String(code).startsWith('offer_')){const term=LAVA_TERMS.find(([plan])=>'offer_'+plan===code);return t('lavaCheck_offer')+(term?' · '+t(term[1]):'');}
-  const key='lavaCheck_'+code;return window.HSKAI_ADMIN_I18N?.[locale]?.[key]?t(key):code;
+  const key='lavaCheck_'+code;return adminCopy[key]?t(key):code;
 }
-function lavaStatusLabel(status){const key='lavaStatus_'+status;return window.HSKAI_ADMIN_I18N?.[locale]?.[key]?t(key):status;}
+function lavaStatusLabel(status){const key='lavaStatus_'+status;return adminCopy[key]?t(key):status;}
 function lavaWebhookWarning(status){
   const failed=Date.parse(status?.last_auth_failure_at||''),accepted=Date.parse(status?.last_webhook_at||'');
   if(!Number.isFinite(failed)||(Number.isFinite(accepted)&&accepted>=failed))return '';
@@ -2639,6 +3925,27 @@ function lavaCurrencyPolicy(selection,legacyDefault){
   const enabled_currencies=selection==='both'?['USD','RUB']:[selection];
   const currency=selection==='both'?(['USD','RUB'].includes(legacyDefault)?legacyDefault:'USD'):selection;
   return {currency,enabled_currencies};
+}
+function lavaRegionalCatalog(config,preflight){
+  const available=(preflight?.checks||[]).some(check=>check.code==='api_access'&&check.ok===true);
+  const enabled=config.enabled_currencies||['USD','RUB'];
+  const rows=LAVA_TERMS.map(([plan,label,periodicity])=>{
+    const term=config.plans?.[plan];
+    const offer=available&&(preflight.offers||[]).find(row=>row.offer_id===term?.offer_id&&row.product_type==='SUBSCRIPTION');
+    const priceFor=currency=>{
+      if(!term?.enabled||!enabled.includes(currency))return t('lavaDisabled');
+      if(!available)return '—';
+      const price=(offer?.prices||[]).find(row=>row.currency===currency&&row.periodicity===periodicity&&row.amount!=null);
+      if(!price)return t('lavaCatalogPriceMissing');
+      return Number(price.amount)>0?price.amount:price.amount+' · '+t('lavaNotSellable');
+    };
+    return '<tr data-lava-catalog-plan="'+plan+'"><th scope="row">'+esc(t(label))+'</th>'+
+      ['USD','RUB'].map(code=>'<td>'+esc(priceFor(code))+'</td>').join('')+'</tr>';
+  });
+  return '<section class="lava-list" aria-labelledby="lavaRegionalCatalog"><h3 id="lavaRegionalCatalog">'+esc(t('lavaRegionalCatalog'))+'</h3>'+
+    (available?'':'<p>'+esc(t('unavailable'))+'</p>')+
+    '<div class="table-wrap"><table class="data-table lava-compact-table"><thead><tr><th scope="col">'+esc(t('lavaTerms'))+'</th>'+
+    '<th scope="col">USD</th><th scope="col">RUB</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></section>';
 }
 async function lavaSettings(){
   closeDrawer();const current=drawerId,at=epoch;
@@ -2677,7 +3984,8 @@ async function lavaSettings(){
       +'<div class="lava-term"><span class="lava-term-toggle">'+esc(t('lavaPromoFeedback'))+'</span>'+promoInput('lavaPromoFeedback',promos['feedback_price_offer:20'])+'</div>'
       +'<div class="lava-term"><span class="lava-term-toggle">PWA Exit Offer · 20%</span>'+promoInput('lavaPromoExit',promos['exit_offer:20'])+'</div>'
       +'<p class="source-note">'+esc(t('lavaPromoAdmin'))+'</p>'+adminRows+'</fieldset>';
-    const body=status+mode+currency+'<fieldset class="form-field"><legend>'+esc(t('lavaTerms'))+'</legend>'+terms+'</fieldset>'+promo;
+    const body=status+mode+currency+'<fieldset class="form-field"><legend>'+esc(t('lavaTerms'))+'</legend>'+terms+'</fieldset>'+
+      lavaRegionalCatalog(config,preflight)+promo;
     drawer('lavaSettings',body,btn('saveChanges','lavaPrepare','primary'));
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -2709,6 +4017,7 @@ function lavaSettingsRequest(){
 }
 async function prepareLavaSettingsCommand(){
   if(!state.actor||signing)return;
+  $('managementDraftStatus')?.remove();
   const request=lavaSettingsRequest();
   const current=drawerId,at=epoch;
   try{
@@ -2721,6 +4030,7 @@ async function prepareLavaSettingsCommand(){
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     confirmation=null;
+    if(keepEditorOnTransportFailure(error))return;
     drawer('lavaSettings',statePanel(lavaErrorKey(error)),btn('close','close')+btn('retry','lavaSettings','primary'));
   }
 }
@@ -2732,7 +4042,7 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
   try{
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||at!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||at!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||at!==epoch)return;
@@ -2745,6 +4055,7 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
     if(current!==drawerId||at!==epoch)return;
     confirmation=null;
     if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
+    if(!submitted&&keepEditorOnTransportFailure(error))return;
     const rejected=[400,403,404,409].includes(error.status);
     drawer(retryAction,statePanel(submitted&&!rejected?'uncertain':lavaErrorKey(error)),
       btn('close','close')+btn('retry',retryAction,'primary'));
@@ -2752,13 +4063,20 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
 }
 function lavaInvoiceRow(row,actions){
   const who=row.user_id?'#'+row.user_id:(row.email||'—');
-  const money=row.amount?row.amount+' '+row.currency:row.currency;
+  const money=row.amount!=null?row.amount+' '+row.currency:'—';
+  const amountKeys={paid:'lavaPaidAmount',expected:'lavaExpectedAmount'};
+  const renewalKeys={active:'lavaEnabled',cancelled:'lavaDisabled',failed:'lavaStatus_failed'};
+  const amountLabel=Object.hasOwn(amountKeys,row.amount_basis)?amountKeys[row.amount_basis]:'amount';
+  const renewalKey=Object.hasOwn(renewalKeys,row.subscription_status)?renewalKeys[row.subscription_status]:null;
+  const renewal=row.kind!=='renewal'&&(renewalKey||row.status==='paid')
+    ?'<small>'+esc(t('lavaRenewalStatus'))+': '+esc(renewalKey?t(renewalKey):'—')+'</small>':'';
   const plan=LAVA_TERMS.find(([plan])=>plan===row.plan_type);
   const reasonKey='lavaReviewReason_'+row.review_reason;
-  const reason=row.review_reason?(window.HSKAI_ADMIN_I18N?.[locale]?.[reasonKey]?t(reasonKey):t('lavaTechnicalReview')):'';
-  return '<article class="lava-row"><div><strong>'+esc(lavaStatusLabel(row.status))+' · '+esc(money)+'</strong>'
+  const reason=row.review_reason?(adminCopy[reasonKey]?t(reasonKey):t('lavaTechnicalReview')):'';
+  return '<article class="lava-row" data-lava-invoice-state="'+esc(row.status)+'"><div><strong>'+esc(lavaStatusLabel(row.status))+'</strong>'
+    +'<small>'+esc(t(amountLabel))+': '+esc(money)+'</small>'
     +'<small>'+esc(who)+(plan?' · '+esc(t(plan[1])):'')+' · '+esc(date(row.paid_at||row.created_at))+'</small>'
-    +(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
+    +renewal+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
     +(actions?'<div class="lava-row-actions">'+actions+'</div>':'')+'</article>';
 }
 function lavaRowButton(label,kind,row,extra=''){
@@ -2770,8 +4088,8 @@ async function lavaPayments(){
   try{
     const data=await api('lava/read',{});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const lava=data.lava,c=lava.counts;
-    const metric=(label,value)=>'<div class="lava-metric"><span>'+esc(t(label))+'</span><strong>'+esc(String(value??0))+'</strong></div>';
+    const lava=data.lava,c=lava.counts||{};
+    const metric=(label,value)=>'<div class="lava-metric"><span>'+esc(t(label))+'</span><strong>'+esc(String(value??'—'))+'</strong></div>';
     const metrics='<div class="lava-metrics">'+metric('lavaActiveSubs',c.active_subscriptions)+metric('lavaPaid30',c.paid_30d)+metric('lavaAwaitingCount',c.awaiting_payment)+metric('lavaUnsuccessfulCount',c.unsuccessful_payments)+metric('lavaQueued',c.queued_events)+metric('lavaReviewEvents',c.review_events)+'</div>';
     const attention=(lava.attention||[]).map(row=>{
       let actions='';
@@ -2847,23 +4165,49 @@ function summary(operation) {
   if(p.reason)fields.push(['reason',p.reason]);
   return `<dl class="review-summary">${fields.map(([key,value])=>`<dt>${esc(t(key))}</dt><dd ${key==='amount'?'class="amount-value"':''}>${esc(value??'—')}</dd>`).join('')}</dl>`;
 }
-async function review(paymentId) {
-  closeDrawer();const current=drawerId;reviewId=paymentId;drawer('review',statePanel('loading'));
+async function closePaymentReview(){
+  const previous=drawerBack;
+  drawerBack=null;
+  if(previous){await previous();return;}
+  closeDrawer();
+}
+function paymentReviewError(error){
+  if(error.message==='payment_receipt_required')return 'receiptMissing';
+  if(error.message==='payment_provider_managed')return 'lavaPayments';
+  return errorKey(error);
+}
+async function review(paymentId,previous=null) {
+  closeDrawer();const current=drawerId;reviewId=paymentId;drawerBack=previous;drawer('review',statePanel('loading'));
   try {
     const preview=await api('payments/inspect-review',{payment_id:paymentId});
     if(current!==drawerId||!state.actor)return;
     paymentPreview=Object.freeze(structuredClone(preview));confirmation=null;reviewChoice=null;receiptLoaded=false;
     const fingerprint=preview.expected.receipt_sha256;
-    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus">${esc(t('receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}">`:''}<div class="form-field"><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300"></textarea></div>`,btn('rejectPayment','reject','danger',true)+btn('acceptPayment','approve','primary',true));
+    const reject=`<button type="button" class="btn danger" data-action="reject" disabled aria-controls="paymentRejectField" aria-expanded="false">${esc(t('rejectPayment'))}</button>`;
+    drawer('review',summary({payload:preview})+`<p class="alert" id="receiptStatus" role="status">${esc(t(fingerprint?'loading':'receiptMissing'))}</p>${fingerprint?`<img class="receipt-image" id="receiptImage" alt="${esc(t('receipt'))}" hidden>`:''}<div class="form-field" id="paymentRejectField" hidden><label for="rejectReason">${esc(t('reason'))}</label><textarea id="rejectReason" class="input textarea" maxlength="300" required></textarea></div>`,reject+btn('acceptPayment','approve','primary',true));
     if(fingerprint) {
-      const image=$('receiptImage');image.onload=()=>{if(current!==drawerId)return;receiptLoaded=true;$('receiptStatus').hidden=true;document.querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=false);};
-      image.onerror=()=>{if(current===drawerId)receiptLoaded=false;};
+      const image=$('receiptImage'),status=$('receiptStatus');
+      const settleReceipt=loaded=>{
+        if(current!==drawerId||!state.actor)return;
+        receiptLoaded=loaded;
+        image.hidden=!loaded;
+        status.hidden=loaded;
+        if(!loaded)status.textContent=t('receiptPreviewUnavailable');
+        $('drawerFoot').querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=!loaded);
+      };
+      image.onload=()=>settleReceipt(image.naturalWidth>0);
+      image.onerror=()=>settleReceipt(false);
       image.src=`/api/admin/v1/payments/${paymentId}/receipt?receipt_sha256=${encodeURIComponent(fingerprint)}`;
     }
-  } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));}
+  } catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(paymentReviewError(error)));}
 }
 async function prepareDecision(decision){
-  if(decision==='reject'&&!$('rejectReason')?.value.trim()){$('rejectReason')?.focus();return;}
+  if(!receiptLoaded||!paymentPreview||!state.actor||managementPreparing||signing)return;
+  const field=$('paymentRejectField'),reason=$('rejectReason');
+  const rejecting=decision==='reject',wasHidden=field.hidden;
+  field.hidden=!rejecting;
+  $('drawerFoot').querySelector('[data-action="reject"]').setAttribute('aria-expanded',String(rejecting));
+  if(rejecting&&(wasHidden||!reason.value.trim())){reason.focus();return;}
   await singleEditorAction(()=>prepareDecisionCommand(decision));
 }
 async function prepareDecisionCommand(decision) {
@@ -2871,13 +4215,21 @@ async function prepareDecisionCommand(decision) {
   const previous=paymentPreview, paymentId=reviewId, current=drawerId;
   const reason=decision==='reject'?$('rejectReason').value.trim():null;
   if(decision==='reject'&&!reason){$('rejectReason').focus();return;}
-  document.querySelectorAll('[data-action="approve"],[data-action="reject"]').forEach(button=>button.disabled=true);
   let actual;
   try {actual=await api('payments/prepare-review',{payment_id:paymentId,decision,reason});}
-  catch(error){if(current===drawerId&&state.actor)drawer('review',statePanel(error.status===409?'changed':'error'));return;}
+  catch(error){
+    if(current===drawerId&&state.actor){
+      if(error.status===409)drawer('review',statePanel(paymentReviewError(error)));
+      else showNotice(paymentReviewError(error));
+    }
+    return;
+  }
   if(current!==drawerId||!state.actor)return;
-  if(JSON.stringify(actual.payload.expected)!==JSON.stringify(previous.expected)){showNotice('changed');await review(paymentId);return;}
-  if(actual.payload.decision!==decision||actual.payload.payment_id!==paymentId){drawer('review',statePanel('uncertain'));return;}
+  if(actual.action!=='payments.review'||actual.target!==String(paymentId)||actual.payload?.decision!==decision||
+     actual.payload.payment_id!==paymentId||actual.payload.reason!==reason){drawer('review',statePanel('error'));return;}
+  if(JSON.stringify(actual.payload.expected)!==JSON.stringify(previous.expected)){
+    await review(paymentId,drawerBack);if(state.actor)showNotice('changed');return;
+  }
   confirmation=Object.freeze(structuredClone(actual));reviewChoice=decision;
   await execute();
 }
@@ -2892,7 +4244,7 @@ async function execute() {
   try {
     const options=await api('auth/step-up/options',operation);
     if(current!==drawerId||authEpoch!==epoch)return;
-    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    const credential=await requestNativePasskey(options.publicKey,control);
     if(current!==drawerId||authEpoch!==epoch)return;
     await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
     if(current!==drawerId||authEpoch!==epoch)return;
@@ -2905,16 +4257,22 @@ async function execute() {
       drawer('review',statePanel('uncertain'));await load();return;
     }
     confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;
-    if(['uncertain','attempting','unconfirmed'].includes(result.delivery_status))
-      drawer('decisionSaved',`<div class="state-panel"><h2>${esc(t(result.status))}</h2><p>#${esc(operation.payload.payment_id)}</p><p>${esc(t('deliveryUncertain'))}</p></div>`);
-    else showSavedAndDismiss('decisionSaved');
+    if(result.delivery_status==='attempted')showSavedAndDismiss('decisionSaved',closePaymentReview);
+    else{
+      const delivery=Object.hasOwn(deliveryStatusLabels,result.delivery_status)?deliveryStatusLabels[result.delivery_status]:'deliveryUncertain';
+      drawer('decisionSaved',`<div class="state-panel"><h2>${esc(t(result.status))}</h2><p>#${esc(operation.payload.payment_id)}</p><p>${esc(t('deliveryStatus'))}: ${esc(t(delivery))}</p></div>`);
+    }
     await load();
+    void refreshInboxUnread();
   } catch(error) {
     if(current!==drawerId||authEpoch!==epoch)return;
-    if(!submitted&&['NotAllowedError','AbortError'].includes(error.name)){showNotice('passkeyCancelled');return;}
-    confirmation=null;receiptLoaded=false;
-    drawer('review',statePanel(submitted?'uncertain':errorKey(error)));
-    if(submitted)await load();
+    confirmation=null;
+    if(!submitted){showNotice(paymentReviewError(error));return;}
+    receiptLoaded=false;
+    const denied=[400,403,404,409].includes(error.status);
+    drawer('review',statePanel(denied?paymentReviewError(error):'uncertain'));
+    await load();
+    void refreshInboxUnread();
   } finally {if(signing===control)signing=null;}
 }
 
@@ -3020,7 +4378,7 @@ function inboxPlatform(row){
   if(row.source==='bot'||row.source==='release'){
     if(row.platform==='android')return 'Android';
     if(row.platform==='iphone_pwa')return t('analyticsIphonePwa');
-    return 'Telegram Bot';
+    return 'Telegram бот';
   }
   return null;
 }
@@ -3174,12 +4532,8 @@ function inboxDetails(row) {
 }
 let currentInboxRows=[];
 let activeInboxDetail=null,inboxFixing=false;
-const fixLabels={
-  uz:{fixed:'Тузатилди ✅',apk:'Янги версияда тузатилди 📲',confirm:'Муаммо ҳақиқатан ҳал қилинганини тасдиқлайсизми? Фойдаланувчига хабар юборилади.',queued:'Хатолик тузатилди. Фойдаланувчига хабар навбатга қўйилди ✅'},
-  ru:{fixed:'Исправлено ✅',apk:'Исправлено в новой версии 📲',confirm:'Проблема действительно исправлена? Пользователь получит уведомление.',queued:'Исправлено. Уведомление пользователю поставлено в очередь ✅'},
-  tj:{fixed:'Ислоҳ шуд ✅',apk:'Дар версияи нав ислоҳ шуд 📲',confirm:'Мушкил воқеан ҳал шуд? Ба корбар огоҳинома фиристода мешавад.',queued:'Ислоҳ шуд. Огоҳинома барои корбар ба навбат гузошта шуд ✅'}
-};
-const fixText=key=>(fixLabels[locale]||fixLabels.uz)[key];
+const fixLabels={fixed:'Тузатилди ✅',apk:'Янги версияда тузатилди 📲',confirm:'Муаммо ҳақиқатан ҳал қилинганини тасдиқлайсизми? Фойдаланувчига хабар юборилади.',queued:'Хатолик тузатилди. Фойдаланувчига хабар навбатга қўйилди ✅'};
+const fixText=key=>fixLabels[key];
 function inboxRequest(before=null,userId=feedbackUserId,requestSignal=null) {
   return api('inbox/list',{source:inboxSource,priority:'all',status:'all',period:'all_time',
     search:null,user_id:userId,before,limit:30},{requestSignal});
@@ -3208,12 +4562,12 @@ function startInboxRefresh(){
       const scroller=$('drawerContent'),list=scroller?.querySelector('.inbox-minimal-list');
       // Never replace an open detail/receipt/editor, a focused row or older
       // pages while the admin is reading them. The bell still stays current.
-      if(at!==epoch||!state.actor||!list||scroller.scrollTop>=40||inboxLoadingMore||
+      if(at!==epoch||!state.actor||!list||inboxWindowBefore||scroller.scrollTop>=40||inboxLoadingMore||
          inboxUpdating||inboxBulkReading||busy||signing||list.contains(document.activeElement))return;
       const nonce=inboxRequestNonce,userId=feedbackUserId;
       const data=await inboxRequest(null,userId,control.signal);
       if(at!==epoch||!state.actor||nonce!==inboxRequestNonce||!list.isConnected||
-         scroller.scrollTop>=40||inboxLoadingMore||inboxUpdating||inboxBulkReading||busy||signing||
+         inboxWindowBefore||scroller.scrollTop>=40||inboxLoadingMore||inboxUpdating||inboxBulkReading||busy||signing||
          list.contains(document.activeElement))return;
       const rows=Array.isArray(data.items)?data.items:[];
       if(JSON.stringify(currentInboxRows.slice(0,rows.length))===JSON.stringify(rows)&&
@@ -3233,7 +4587,32 @@ function maybeLoadInbox(){
   if(!scroller||!scroller.querySelector('.inbox-minimal-list')||inboxLoadingMore||!inboxNextCursor)return;
   if(scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<280)void loadMoreInbox();
 }
-function renderInboxList(scrollTop=0){
+const inboxRowKey=row=>row.source+':'+row.source_id;
+const inboxRowCursor=row=>({created_at:row.created_at,source:row.source,source_id:row.source_id,
+  unread:row.triage_status==='new',important:row.triage_priority==='important'});
+function paymentInboxOrigin(row){
+  const scroller=$('drawerContent');
+  const index=currentInboxRows.indexOf(row),left=currentInboxRows[index-13];
+  // Take a fresh window around the previous viewport anchor, not the
+  // entire list from the newest page. Keep only cursor/position metadata.
+  const before=left?inboxRowCursor(left):inboxWindowBefore;
+  // Opening marks an unread receipt read. Its new sort position may be
+  // many pages below the old one. An inclusive read-group boundary finds
+  // that exact pending row without scanning all of the remaining unread.
+  const readBefore=row.triage_status==='new'?{...inboxRowCursor(row),unread:false,
+    ...(row.source_id<2147483647?{source_id:row.source_id+1}
+      :{created_at:new Date(Date.parse(row.created_at)+1).toISOString()})}:null;
+  const anchors=[inboxRowKey(row)];
+  for(let i=1;i<=12;i++){
+    if(currentInboxRows[index+i])anchors.push(inboxRowKey(currentInboxRows[index+i]));
+    if(currentInboxRows[index-i])anchors.push(inboxRowKey(currentInboxRows[index-i]));
+  }
+  const button=[...scroller.querySelectorAll('[data-inbox-open]')].find(item=>item.dataset.inboxOpen===anchors[0]);
+  return {epoch,userId:feedbackUserId,source:inboxSource,before,readBefore,anchors,
+    offset:button?button.getBoundingClientRect().top-scroller.getBoundingClientRect().top:0,
+    scrollTop:scroller.scrollTop};
+}
+function renderInboxList(scrollTop=0,origin=null){
   const body='<div class="inbox-shell inbox-minimal">'+
     (feedbackUserId?'<p class="inbox-account">'+esc(t('account'))+' #'+esc(feedbackUserId)+'</p>':'')+
     (!feedbackUserId&&inboxUnread?.unread_count?
@@ -3244,9 +4623,23 @@ function renderInboxList(scrollTop=0){
   drawer(inboxSource==='diagnostic'?'inboxDiagnostic':'feedback',body,null,'inbox-drawer');
   const scroller=$('drawerContent');
   scroller.scrollTop=scrollTop;
-  scroller.addEventListener('scroll',maybeLoadInbox,{passive:true});
   drawerBack=null;
-  requestAnimationFrame(()=>{if(scroller.isConnected)maybeLoadInbox();});
+  if(origin){
+    const buttons=[...scroller.querySelectorAll('[data-inbox-open]')];
+    const byKey=new Map(buttons.map(button=>[button.dataset.inboxOpen,button]));
+    const anchor=origin.anchors.map(key=>byKey.get(key)).find(Boolean)||buttons[0];
+    if(anchor){
+      scroller.scrollTop+=anchor.getBoundingClientRect().top-scroller.getBoundingClientRect().top-origin.offset;
+      anchor.focus({preventScroll:true});
+    }
+    // Programmatic restoration must not crawl all remaining cursor pages.
+    // Continue with the normal near-bottom rule only on an actual scroll.
+    const restoredScroll=scroller.scrollTop;
+    scroller.addEventListener('scroll',()=>{if(scroller.scrollTop!==restoredScroll)maybeLoadInbox();},{passive:true});
+  }else{
+    scroller.addEventListener('scroll',maybeLoadInbox,{passive:true});
+    requestAnimationFrame(()=>{if(scroller.isConnected)maybeLoadInbox();});
+  }
 }
 async function loadMoreInbox(){
   if(inboxLoadingMore||!inboxNextCursor||!state.actor)return;
@@ -3351,6 +4744,7 @@ async function openInbox(source,id) {
   const row=currentInboxRows.find(item=>item.source===source&&item.source_id===id);
   if(!row)return;
   inboxListScrollTop=$('drawerContent')?.scrollTop||0;
+  const origin=source==='payment'?paymentInboxOrigin(row):null;
   inboxRequestNonce++;inboxLoadingMore=false;
   const current=drawerId,at=epoch;
   inboxUpdating=true;
@@ -3363,10 +4757,8 @@ async function openInbox(source,id) {
       await refreshInboxUnread();
     }
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const originatingUser=feedbackUserId;
     if(source==='payment'){
-      await review(id);
-      if(state.actor&&$('overlay'))drawerBack=()=>inbox(null,originatingUser);
+      await review(id,()=>inbox(origin.before,origin.userId,origin.source,origin));
       return;
     }
     let opened=row;
@@ -3412,15 +4804,27 @@ async function refreshInboxUnread(requestSignal=null) {
     bell.setAttribute('aria-label',t('feedback')+' · '+t('inboxUnread')+': '+(data.capped?'99+':data.unread_count));
   }catch(_){/* Never invent a zero badge on an unavailable private read. */}
 }
-async function inbox(before=null,userId=null,source='all') {
-  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=0;
+async function inbox(before=null,userId=null,source='all',origin=null) {
+  if(origin&&(origin.epoch!==epoch||!state.actor))return;
+  closeDrawer();feedbackUserId=userId;inboxSource=source;inboxWindowBefore=before;
+  inboxNextCursor=null;currentInboxRows=[];inboxListScrollTop=origin?.scrollTop||0;
   const current=drawerId,at=epoch;
+  const stillOpen=()=>current===drawerId&&at===epoch&&!!state.actor;
   drawer('feedback',statePanel('loading'),null,'inbox-drawer');
   try {
-    const data=await inboxRequest(before,userId);
-    if(current!==drawerId||at!==epoch||!state.actor)return;
+    let data=await inboxRequest(before,userId);
+    if(!stillOpen())return;
+    if(origin?.readBefore&&!data.items.some(row=>inboxRowKey(row)===origin.anchors[0])){
+      let moved=null;
+      try{moved=await inboxRequest(origin.readBefore,userId);}
+      catch(error){if([401,403,404].includes(error.status))throw error;}
+      if(!stillOpen())return;
+      if(moved?.items.some(row=>inboxRowKey(row)===origin.anchors[0])||(!data.items.length&&moved?.items.length)){
+        data=moved;inboxWindowBefore=origin.readBefore;
+      }
+    }
     inboxNextCursor=data.next_before;currentInboxRows=data.items;
-    renderInboxList();
+    renderInboxList(inboxListScrollTop,origin);
   }catch(error){
     if(current===drawerId&&at===epoch&&state.actor)drawer('feedback',statePanel('error'),null,'inbox-drawer');
   }
@@ -3562,6 +4966,87 @@ function mcpStateKey(row) {
   if(row.active_access)return 'mcpActive';
   return row.status==='pending'||row.status==='approved'?'mcpPending':'mcpExpired';
 }
+
+const ownerKeyId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function ownerKeyType(type){
+  return t(type==='single_device'?'ownerKeySingle':type==='multi_device'?'ownerKeySync':'ownerKeyUnknown');
+}
+async function ownerSecurity(){
+  if(!state.actor?.passkey_management_available)return;
+  closeDrawer();const current=drawerId;
+  drawer('ownerPasskeys',statePanel('loading'));
+  try{
+    const data=await api('auth/passkeys/list',{});
+    if(current!==drawerId||!state.actor)return;
+    const list=Array.isArray(data.keys)?data.keys.filter(row=>ownerKeyId.test(row.id)):[];
+    const last=list.length===1&&!data.has_more;
+    const rows=list.map(row=>{
+      const label=ownerKeyType(row.device_type),stamp=dateOnly(row.created_at);
+      return '<article class="owner-key-row"><div><strong>'+esc(label)+'</strong><small>'+esc(stamp)+
+        '</small></div><button type="button" class="btn" data-owner-key-revoke="'+esc(row.id)+'" '+
+        'aria-label="'+esc(t('ownerKeyRevoke')+' · '+label+' · '+stamp)+'" '+(last?'disabled':'')+'>'+
+        esc(t('ownerKeyRevoke'))+'</button></article>';
+    }).join('');
+    const note=last?'<p class="source-note">'+esc(t('ownerLastKey'))+'</p>':
+      data.has_more?'<p class="source-note">'+esc(t('ownerKeysLimited'))+'</p>':'';
+    const backup=data.telegram_pairing_configured
+      ?'<details class="owner-key-setup"><summary>'+esc(t('ownerBackupAdd'))+'</summary><p>'+
+       esc(t('ownerBackupHint'))+'</p><input id="ownerBackupUrl" type="url" readonly aria-label="'+
+       esc(t('ownerBackupCopy'))+'" value="'+esc(location.origin+'/admin/')+'">'+btn('ownerBackupCopy','copyOwnerBackup')+'</details>'
+      :'<p class="source-note owner-key-setup">'+esc(t('ownerBackupUnavailable'))+'</p>';
+    drawer('ownerPasskeys',(rows?'<div class="owner-key-list">'+rows+'</div>':statePanel('empty'))+note+backup);
+  }catch(error){
+    if(current!==drawerId||!state.actor)return;
+    drawer('ownerPasskeys',statePanel(error.status===403?'authFailed':'error'),btn('retry','ownerSecurity','primary'));
+  }
+}
+async function copyOwnerBackup(){
+  const field=$('ownerBackupUrl');
+  if(!field||!state.actor?.passkey_management_available)return;
+  try{
+    await navigator.clipboard.writeText(location.origin+'/admin/');
+    showNotice('ownerBackupCopied');
+  }catch(_){
+    field.focus();field.select();
+  }
+}
+async function confirmOwnerKeyRevocation(keyId){
+  if(!ownerKeyId.test(keyId)||!state.actor?.passkey_management_available||signing)return;
+  if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
+  const current=drawerId,at=epoch,control=new AbortController();
+  const currentDrawer=()=>current===drawerId&&at===epoch&&!!state.actor;
+  signing=control;let submitted=false;
+  drawer('ownerKeyRevoke','<p class="source-note" aria-live="off">'+esc(t('ownerKeyProofHint'))+
+    '</p><p class="source-note" role="status">'+esc(t('ownerKeySessionHint'))+'</p>',btn('close','close'));
+  try{
+    const key={credential_record_id:keyId};
+    const prepared=await api('auth/passkeys/prepare-revoke',key);
+    if(!currentDrawer())return;
+    const operation=prepared.operation;
+    if(operation?.action!=='owner.passkey.revoke'||operation.target!==keyId
+       ||operation.payload?.credential_record_id!==keyId||Object.keys(operation.payload).length!==1){
+      throw new ApiError('confirmation_changed',409);
+    }
+    const options=await api('auth/step-up/options',operation);
+    if(!currentDrawer())return;
+    const credential=await requestNativePasskey(options.publicKey,control);
+    if(!currentDrawer())return;
+    await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
+    if(!currentDrawer())return;
+    submitted=true;
+    const committed=await api('auth/passkeys/revoke',{...key,step_up_id:options.step_up_id});
+    if(!currentDrawer())return;
+    if(committed.status!=='revoked')throw new ApiError('unknown_commit',0);
+    showSavedAndDismiss('ownerKeyRevoked');
+  }catch(error){
+    if(!currentDrawer())return;
+    const rejected=[400,403,404,409].includes(error.status);
+    const reason=error.message==='admin_pwa_last_passkey'?'ownerLastKey':
+      submitted&&!rejected?'uncertain':errorKey(error);
+    drawer('ownerPasskeys',statePanel(reason),btn('retry','ownerSecurity','primary'));
+    // Cancellation, uncertainty and stale state never try the command again.
+  }finally{if(signing===control)signing=null;}
+}
 async function mcpConnections() {
   closeDrawer();const current=drawerId;
   drawer('mcpConnections',statePanel('loading'));
@@ -3595,6 +5080,9 @@ async function revokeMcp() {
 }
 async function action(name) {
   if(busy&&name!=='close')return;
+  if(name==='ownerReturnSignIn'){
+    state.phase='signin';state.recoveryIssue=null;state.error=null;render();return;
+  }
   if(['signin','google','approval','enroll','logout'].includes(name)){
     busy=true;state.error=null;render();
     try {
@@ -3603,19 +5091,28 @@ async function action(name) {
       if(name==='enroll')await enroll();
       if(name==='google'){const data=await api('auth/google/start',{}, {publicAuth:true});const url=new URL(data.authorize_url);if(url.protocol!=='https:'||url.hostname!=='accounts.google.com')throw Error('invalid_authorize_url');location.assign(url.href);}
       if(name==='logout'){await api('auth/logout',{});automaticLoginAttempted=true;clearPrivate('signin');}
-    }catch(error){if(error.message!=='stale'){state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}}
+    }catch(error){
+      if(error.message!=='stale'){
+        if(name==='approval')showRecoveryIssue('error');
+        else{state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}
+      }
+    }
     finally{busy=false;render();}return;
   }
-  if(name==='close'){closeDrawer();if(state.route==='course'&&courseData)render();return;}
+  if(name==='close'){if(reviewId!==null){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
   if(name==='boot'){await lockAndRequirePasskey();return;}
   if(name==='reload'){await load();return;}
+  if(name==='ownerSecurity'){await ownerSecurity();return;}
+  if(name==='copyOwnerBackup'){await copyOwnerBackup();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}
   if(name==='pushSettings'){await pushSettings();return;}
-  if(name==='homeLimits'){sectionBackStack.push(state.route);state.route='course';state.courseTab='access';await load();return;}
+  if(name==='homeLimits'){pushSectionBack();state.route='course';state.courseTab='access';await load();return;}
   if(name==='courseSettings'){await courseSettings();return;}
   if(name==='limitsPrepare'){await prepareCourseLimits();return;}
   if(name==='trialPrepare'){await prepareCourseLimits(true);return;}
+  if(name==='trialRiskRefresh'){closeDrawer();await loadTrialRisk();return;}
   if(name==='priceSettings'){await priceSettings();return;}
+  if(name==='subscriptionFx'){await subscriptionFxEditor();return;}
   if(name==='priceQrSettings'||name==='priceQrDiscountSettings'){
     const method=$('priceMethod')?.value,plan=$('pricePlan')?.value;
     const amount=Number($('priceAmount')?.value);
@@ -3627,9 +5124,12 @@ async function action(name) {
   if(name==='deliveryList'){await deliveryEditor();return;}
   if(name==='payoutList'){await payoutEditor();return;}
   if(name==='partnerList'){await partnerEditor();return;}
+  if(name==='partnerRates'){await partnerRatesEditor();return;}
   if(name==='noticeList'){await noticeEditor();return;}
   if(name==='portfolioHistory'){await portfolioHistory();return;}
+  if(name==='portfolioRefresh'){await loadFinancePortfolio();return;}
   if(name==='portfolioEditor'){portfolioEditor();return;}
+  if(name==='ownerTimeEditor'){ownerTimeEditor();return;}
   if(name==='campaignMediaClear'){clearCampaignMedia();return;}
   if(name==='managementPrepare'){await prepareManagement();return;}
   if(name==='hsk30Settings'){await hsk30Settings();return;}
@@ -3641,12 +5141,33 @@ async function action(name) {
   if(name==='coursePrepare'){await prepareCoursePolicy();return;}
   if(name==='pushEnable'){await enablePush();return;}
   if(name==='mcpRevokeConfirm'){await revokeMcp();return;}
+  if(name==='sectionSearch'){openSectionSearch();return;}
   if(name==='feedback'){await inbox();return;}
   if(name==='approve'||name==='reject'){await prepareDecision(name);return;}
+  if(name==='shopRefresh'){await loadShopData(true);return;}
+  if(name==='openShopPolicy'){contextRoutes.hsk='marketing';await switchContext('hsk');if(workspaceContext==='hsk'&&state.route==='marketing')await marketingEditor('shop_recommendations');return;}
+  if(name==='userPlatforms'){userPlatformSheet();return;}
+  if(name==='applyUserPlatforms'){
+    if($('userQuery'))state.query=$('userQuery').value;
+    state.platformCriterion=$('userPlatformCriterion')?.value==='reachable'?'reachable':'presence';
+    state.platforms=sheetPlatforms();closeDrawer();state.cursor=null;state.previous=[];await load();return;
+  }
+  if(name==='userSearchAllPlatforms'){
+    // «Бошқа рухсатли платформалар»: widen only the platform scope; search and status stay.
+    if($('userQuery'))state.query=$('userQuery').value;
+    state.platforms=[];state.platformCriterion='presence';state.cursor=null;state.previous=[];await load();return;
+  }
+  if(name==='openSettings'){
+    // One admin panel: settings belong to the HSK AI context.
+    if(inShopContext()){contextRoutes.hsk='system';await switchContext('hsk');}
+    else if(state.route!=='system')await navigateSection('system');
+    return;
+  }
   if(name==='more'){
-    const sections=['course','marketing','system'].map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings'}[route])).join('');
+    const moreList=inShopContext()?[]:['course','marketing','system'];
+    const sections=moreList.map(route=>managementRow(t(route),'data-route="'+route+'"',{course:'book',marketing:'mega',system:'settings'}[route])).join('');
     const extras=(state.actor.mcp_available?btn('mcpConnections','mcpConnections'):'')+(state.actor.push_available?btn('pushTitle','pushSettings'):'');
-    drawer('more',`<div class="more-sheet-content"><div class="more-sheet-list">${sections}</div><div class="more-sheet-extras">${extras}${languageSelect('drawerLocale')}</div></div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
+    drawer('more',`<div class="more-sheet-content">${brandSwitch('sheet')}${sections?`<div class="more-sheet-list">${sections}</div>`:''}${extras?'<div class="more-sheet-extras">'+extras+'</div>':''}</div>`,btn('install','install')+btn('logout','logout'),'more-drawer');return;
   }
 
   if(name==='install'){if(installPrompt){await installPrompt.prompt();installPrompt=null;}else showNotice('installHint');return;}
@@ -3655,90 +5176,237 @@ async function action(name) {
   if(name==='previous'&&state.previous.length){state.cursor=state.previous.pop();await load();}
   if(name==='period'||name==='platform'){const menu=$(name+'Menu');menu.hidden=!menu.hidden;document.querySelector(`[data-action="${name}"]`).setAttribute('aria-expanded',String(!menu.hidden));}
 }
-// iPhone PWA: swipe right from anywhere in the current view. Protect
-// editable controls, deliberate horizontal scrollers and native browser edges.
+// iPhone PWA: swipe right from anywhere in the current view (middle and right
+// included). Protect editable controls, deliberate horizontal scrollers and
+// Safari's own edge. The current screen follows the finger while the previous
+// one is revealed underneath; a short or slow release springs back.
 function canSwipeBack(target) {
   if(!state.actor||state.phase!=='ready'||busy||managementPreparing||signing||inboxUpdating||backSwipeInProgress||
      document.querySelector('.canvas-overlay .confirmation[aria-busy="true"]'))return false;
-  if(target.closest('input,textarea,select,[contenteditable],.mobile-tabs,[role="slider"],video,audio')||
+  if(target.closest('input,textarea,select,[contenteditable],.mobile-tabs,[role="slider"],video,audio,.action-menu:not([hidden])')||
      String(window.getSelection?.()||'').length>0)return false;
   for(let node=target;node&&node!==document.body;node=node.parentElement){
     if(node.scrollWidth>node.clientWidth+8&&
        ['auto','scroll'].includes(getComputedStyle(node).overflowX))return false;
   }
-  return Boolean($('overlay')||state.route!=='home'||sectionBackStack.length);
+  return Boolean($('overlay')||state.route!==defaultRoute()||sectionBackStack.length);
 }
-function resetSwipePreview(){
-  const panel=document.querySelector('.canvas-overlay .drawer');
-  if(panel){panel.classList.remove('swipe-peeking');panel.style.removeProperty('--swipe-distance');}
-  document.querySelector('.swipe-back-cue')?.remove();
+// A read-only, inert copy of a screen for the swipe underlay. It is made in a
+// document with no browsing context and loses every media address, so a copy
+// never fetches anything again (private receipts and attachments included).
+// IDs are removed so no lookup can ever reach the copy instead of the live screen.
+const swipeCopyDocument=document.implementation.createHTMLDocument('');
+function inertCopy(element){
+  const copy=swipeCopyDocument.importNode(element,true);
+  copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+  copy.querySelectorAll('img,picture source,video,audio,source,iframe,object,embed').forEach(node=>{
+    for(const name of ['src','srcset','poster','data'])node.removeAttribute(name);
+  });
+  copy.setAttribute('inert','');copy.setAttribute('aria-hidden','true');
+  return copy;
 }
-function swipePreview(distance){
-  const panel=document.querySelector('.canvas-overlay .drawer');
-  if(panel){panel.classList.add('swipe-peeking');panel.style.setProperty('--swipe-distance',Math.min(42,Math.max(0,distance*.23))+'px');}
-  let cue=document.querySelector('.swipe-back-cue');
-  if(!cue){cue=document.createElement('div');cue.className='swipe-back-cue';cue.setAttribute('aria-hidden','true');cue.textContent='‹';document.body.append(cue);}
-  cue.classList.toggle('is-ready',distance>=78);
-  cue.style.opacity=String(Math.min(1,Math.max(.18,distance/90)));
+// Drawer layers: each panel remembers the back step that was active while it
+// was shown. A panel replaced by a deeper layer (a different back step) is kept
+// as that layer's underlay; a same-layer re-render (loading → loaded) is not.
+function capturePanel(){
+  const panel=document.querySelector('#overlay .drawer');
+  return panel?{node:inertCopy(panel),scrollTop:panel.querySelector('.drawer-content')?.scrollTop||0,
+    back:panel.swipeBack??null}:null;
 }
-async function animateBack(){
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-  const element=document.querySelector('.canvas-overlay .drawer')||document.querySelector('.main');
-  if(!element?.animate)return;
-  try {
-    const anim=element.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(60px)',opacity:.3}],
-      {duration:160,easing:'cubic-bezier(.22,1,.36,1)'});
-    await anim.finished;
-  }catch(_){/* Navigation must work even when an animation is interrupted. */}
+function trackDrawerLayer(outgoing){
+  const panel=document.querySelector('#overlay .drawer');
+  queueMicrotask(()=>{
+    if(!panel?.isConnected)return;
+    panel.swipeBack=drawerBack;
+    if(drawerGoingBack)return;
+    if(!drawerBack){drawerScreens=[];return;}
+    if(outgoing&&outgoing.back!==drawerBack){drawerScreens.push(outgoing);if(drawerScreens.length>4)drawerScreens.shift();}
+  });
 }
-async function oneStepBack() {
-  if(backSwipeInProgress)return;
+// Each back step keeps its own tab, filters, list position and scroll.
+function sectionEntry(){
+  const workspace=document.querySelector('#root .workspace');
+  return {route:state.route,statsTab:state.statsTab,courseTab:state.courseTab,financeTab:state.financeTab,
+    status:state.status,query:state.query,segment:state.segment,platforms:[...state.platforms],
+    platformCriterion:state.platformCriterion,cursor:state.cursor,previous:[...state.previous],
+    scrollY:window.scrollY,screen:workspace?inertCopy(workspace):null};
+}
+function pushSectionBack(){
+  sectionBackStack.push(sectionEntry());
+  // Only the nearest screens keep a visual copy; older steps still restore state.
+  sectionBackStack.slice(0,-3).forEach(entry=>{entry.screen=null;});
+}
+async function restoreSectionEntry(entry){
+  state.route=entry.route;state.statsTab=entry.statsTab;state.courseTab=entry.courseTab;
+  state.financeTab=entry.financeTab;state.status=entry.status;state.query=entry.query;state.segment=entry.segment;
+  state.platforms=[...entry.platforms];state.platformCriterion=entry.platformCriterion;
+  state.cursor=entry.cursor;state.previous=[...entry.previous];userFilterOpen=false;
+  await load();
+  if(state.actor&&state.route===entry.route)window.scrollTo(0,entry.scrollY);
+}
+const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
+function swipeLayer(){
+  const overlay=$('overlay');
+  if(overlay){
+    const panel=overlay.querySelector('.drawer');
+    return panel?{kind:'drawer',element:panel,overlay}:null;
+  }
+  const workspace=document.querySelector('#root .workspace');
+  return workspace?{kind:'page',element:workspace}:null;
+}
+function buildUnderlay(layer){
+  if(layer.kind==='drawer'){
+    // Without a previous panel the live page is already underneath the sheet.
+    const screen=drawerScreens.at(-1);
+    if(!drawerBack||!screen)return null;
+    const copy=screen.node.cloneNode(true);copy.classList.add('swipe-underlay-panel');
+    layer.overlay.insertBefore(copy,layer.element);
+    const content=copy.querySelector('.drawer-content');if(content)content.scrollTop=screen.scrollTop;
+    return copy;
+  }
+  const entry=sectionBackStack.at(-1),underlay=document.createElement('div');
+  underlay.className='swipe-underlay';underlay.setAttribute('inert','');underlay.setAttribute('aria-hidden','true');
+  if(entry?.screen){
+    const copy=entry.screen.cloneNode(true);copy.style.transform=`translateY(${-entry.scrollY}px)`;underlay.append(copy);
+  }
+  document.body.append(underlay);
+  return underlay;
+}
+function paintSwipe(gesture,dx){
+  const x=Math.max(0,dx),progress=Math.min(1,x/gesture.width);
+  gesture.element.style.transform=`translate3d(${x}px,0,0)`;
+  if(gesture.underlay){
+    gesture.underlay.style.transform=`translate3d(${-0.3*gesture.width*(1-progress)}px,0,0)`;
+    gesture.underlay.style.setProperty('--swipe-dim',String(0.32*(1-progress)));
+  }
+  if(gesture.kind==='drawer')gesture.overlay.style.setProperty('--swipe-scrim',String(1-progress));
+}
+function beginSwipe(gesture){
+  const layer=swipeLayer();
+  if(!layer)return false;
+  Object.assign(gesture,layer,{width:Math.max(1,layer.element.getBoundingClientRect().width||window.innerWidth)});
+  gesture.underlay=buildUnderlay(layer);
+  document.documentElement.classList.add('swipe-back-active');
+  if(layer.kind==='drawer')layer.overlay.classList.add('swiping');
+  else document.querySelector('#root .app')?.classList.add('swipe-page');
+  layer.element.classList.add('swipe-moving');
+  return true;
+}
+function clearSwipe(gesture,{keepUnderlay=false}={}){
+  gesture.element.classList.remove('swipe-moving','swipe-settling');
+  gesture.element.style.removeProperty('transform');
+  gesture.overlay?.classList.remove('swiping');gesture.overlay?.style.removeProperty('--swipe-scrim');
+  document.querySelector('#root .app')?.classList.remove('swipe-page');
+  document.documentElement.classList.remove('swipe-back-active');
+  if(!keepUnderlay)gesture.underlay?.remove();
+}
+function settleSwipe(gesture,x){
+  return new Promise(resolve=>{
+    if(reducedMotion()){paintSwipe(gesture,x);resolve();return;}
+    gesture.element.classList.add('swipe-settling');gesture.underlay?.classList.add('swipe-settling');
+    requestAnimationFrame(()=>{
+      paintSwipe(gesture,x);
+      const done=()=>{clearTimeout(timer);gesture.element.removeEventListener('transitionend',done);resolve();};
+      const timer=setTimeout(done,320);
+      gesture.element.addEventListener('transitionend',done);
+    });
+  });
+}
+async function finishSwipe(gesture,complete){
   backSwipeInProgress=true;
   try{
-    await animateBack();
-    if($('overlay')){
+    await settleSwipe(gesture,complete?gesture.width:0);
+    if(!complete||!gesture.element.isConnected){clearSwipe(gesture);return;}
+    blockSwipeClickUntil=Date.now()+440;
+    // Keep the revealed copy on top until the real previous screen has rendered,
+    // so a reload never flashes a loading state or the page between layers.
+    let cover=null;
+    if(gesture.underlay){
+      gesture.underlay.style.removeProperty('transform');gesture.underlay.style.setProperty('--swipe-dim','0');
+      if(gesture.kind==='page'){cover=gesture.underlay;cover.classList.add('swipe-covering');}
+      else{
+        cover=document.createElement('div');cover.className='swipe-cover';
+        cover.setAttribute('inert','');cover.setAttribute('aria-hidden','true');
+        cover.append(gesture.underlay);document.body.append(cover);
+      }
+    }
+    clearSwipe(gesture,{keepUnderlay:true});
+    if(gesture.kind==='drawer')gesture.element.style.transform='translate3d(100%,0,0)';
+    try{await stepBack();}
+    finally{cover?.remove();}
+  }finally{backSwipeInProgress=false;}
+}
+async function stepBack() {
+  if($('overlay')){
+    // The previous panel is rendered again by its own back step; its copy is spent.
+    if(drawerBack)drawerScreens.pop();
+    drawerGoingBack=true;
+    try{
+      if(reviewId!==null){await closePaymentReview();return;}
       const previous=drawerBack;
       drawerBack=null;
       if(previous)await previous();
       else closeDrawer();
-    }else if(state.actor){
-      const previous=sectionBackStack.pop();
-      if(previous||state.route!=='home'){
-        state.route=previous||'home';state.cursor=null;state.previous=[];state.query='';
-        await load();
-      }
+    }finally{drawerGoingBack=false;}
+  }else if(state.actor){
+    const previous=sectionBackStack.pop();
+    if(previous)await restoreSectionEntry(previous);
+    else if(state.route!==defaultRoute()){
+      state.route=defaultRoute();state.cursor=null;state.previous=[];state.query='';
+      await load();
     }
-  }finally{backSwipeInProgress=false;}
+  }
+}
+async function oneStepBack() {
+  if(backSwipeInProgress)return;
+  backSwipeInProgress=true;
+  try{await stepBack();}
+  finally{backSwipeInProgress=false;}
 }
 const iosTouchDevice=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||
   (/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
 if(iosTouchDevice){
+  const abandon=()=>{const gesture=backSwipeStart;backSwipeStart=null;
+    if(gesture?.mode==='horizontal')finishSwipe(gesture,false).catch(()=>{});};
   document.addEventListener('touchstart',event=>{
-    backSwipeStart=null;resetSwipePreview();
+    if(backSwipeStart?.mode==='horizontal')return;
+    backSwipeStart=null;
     if(event.touches.length!==1||!canSwipeBack(event.target))return;
     const touch=event.touches[0],standalone=navigator.standalone===true||
       window.matchMedia?.('(display-mode: standalone)').matches===true;
     // Safari itself owns the outermost edge outside standalone display mode.
     if(!standalone&&touch.clientX<24)return;
-    backSwipeStart={x:touch.clientX,y:touch.clientY,id:touch.identifier,at:Date.now(),vertical:false};
+    backSwipeStart={x:touch.clientX,y:touch.clientY,id:touch.identifier,at:Date.now(),
+      lastX:touch.clientX,lastAt:Date.now(),velocity:0,mode:'pending'};
   },{passive:true});
   document.addEventListener('touchmove',event=>{
     const start=backSwipeStart;
-    if(!start||event.touches.length!==1||event.touches[0].identifier!==start.id)return;
-    const touch=event.touches[0],dx=touch.clientX-start.x,dy=Math.abs(touch.clientY-start.y);
-    if(start.vertical||dy>Math.max(14,Math.abs(dx)*.8)){start.vertical=true;resetSwipePreview();return;}
-    if(dx>16)swipePreview(dx);else resetSwipePreview();
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{backSwipeStart=null;resetSwipePreview();},{passive:true});
+    if(!start||start.mode==='vertical')return;
+    const touch=[...event.touches].find(item=>item.identifier===start.id);
+    if(!touch||event.touches.length!==1){abandon();return;}
+    const dx=touch.clientX-start.x,dy=Math.abs(touch.clientY-start.y),now=Date.now();
+    if(start.mode==='pending'){
+      if(Math.abs(dx)<10&&dy<10)return;
+      // Vertical intent (or a leftward move) belongs to the page's own scroll.
+      if(dx<=0||dy>Math.abs(dx)*0.8){start.mode='vertical';return;}
+      if(!beginSwipe(start)){backSwipeStart=null;return;}
+      start.mode='horizontal';
+    }
+    if(!start.element.isConnected){abandon();return;}
+    event.preventDefault();
+    const elapsed=Math.max(1,now-start.lastAt);
+    start.velocity=0.7*((touch.clientX-start.lastX)/elapsed)+0.3*start.velocity;
+    start.lastX=touch.clientX;start.lastAt=now;
+    paintSwipe(start,dx);
+  },{passive:false});
+  document.addEventListener('touchcancel',abandon,{passive:true});
   document.addEventListener('touchend',event=>{
-    const start=backSwipeStart;backSwipeStart=null;resetSwipePreview();
-    if(!start||start.vertical||event.touches.length||event.changedTouches.length!==1||!canSwipeBack(event.target))return;
-    const touch=event.changedTouches[0];
-    if(touch.identifier!==start.id||Date.now()-start.at>1100)return;
-    const dx=touch.clientX-start.x,dy=Math.abs(touch.clientY-start.y);
-    if(dx<78||dy>Math.max(40,dx*.45))return;
-    blockSwipeClickUntil=Date.now()+440;
-    oneStepBack().catch(()=>showNotice('error'));
+    const start=backSwipeStart;backSwipeStart=null;
+    if(!start||start.mode!=='horizontal')return;
+    const touch=[...event.changedTouches].find(item=>item.identifier===start.id);
+    const dx=Math.max(0,(touch?.clientX??start.lastX)-start.x);
+    const complete=!!touch&&(dx>=start.width*0.35||(start.velocity>0.45&&dx>=40));
+    finishSwipe(start,complete).catch(()=>showNotice('error'));
   },{passive:true});
   // A completed swipe must never also activate a button beneath the finger.
   document.addEventListener('click',event=>{
@@ -3767,6 +5435,11 @@ document.addEventListener('click',event=>{
       if(panel)panel.hidden=!userFilterOpen;
       button.setAttribute('aria-expanded',String(userFilterOpen));
     }
+    else if(button.hasAttribute('data-user-segment-remove')){
+      // Removing the only optional chip keeps the search text and the platform scope.
+      if($('userQuery'))state.query=$('userQuery').value;
+      userFilterOpen=false;state.segment='all';state.cursor=null;state.previous=[];await load();
+    }
     else if(button.dataset.userSegment){
       // Applying a segment must also include unsent text currently in the box.
       // Otherwise the rerender discards the user's query and uses the old one.
@@ -3774,7 +5447,7 @@ document.addEventListener('click',event=>{
       userFilterOpen=false;state.segment=button.dataset.userSegment;state.cursor=null;state.previous=[];await load();
     }
     else if(button.dataset.homeCohort){
-      sectionBackStack.push(state.route);const target=button.dataset.homeCohort;
+      pushSectionBack();const target=button.dataset.homeCohort;
       state.route=target==='pending'?'payments':'users';if(state.route==='payments')state.financeTab='payments';state.status='pending';
       state.segment=['expiring_pro','blocked'].includes(target)?target:'all';state.query='';state.cursor=null;state.previous=[];await load();
     }
@@ -3783,6 +5456,7 @@ document.addEventListener('click',event=>{
         document.querySelectorAll('[data-user-days]').forEach(item=>item.classList.toggle('selected',item===button));}
     }
     else if(button.dataset.userDiscount){campaignCreate('discount',Number(button.dataset.userDiscount));}
+    else if(button.dataset.ownerKeyRevoke){await confirmOwnerKeyRevocation(button.dataset.ownerKeyRevoke);}
     else if(button.dataset.financeDiscount){
       const match=/^(visa|alipay|wechat)-(10_days|1_month)$/.exec(button.dataset.financeDiscount);
       if(match)campaignCreate('discount',null,{method:match[1],plan:match[2]});
@@ -3797,11 +5471,10 @@ document.addEventListener('click',event=>{
         else{state.phase='ready';state.error=null;render();if(next==='portfolio')void loadFinancePortfolio();}
       }
     }
-    else if(button.dataset.route){
-      if(state.route!==button.dataset.route)sectionBackStack.push(state.route);
-      cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
-      closeDrawer();state.route=button.dataset.route;if(state.route==='payments')state.financeTab='payments';state.cursor=null;state.previous=[];state.query='';state.segment='all';userFilterOpen=false;await load();
-    }
+    else if(button.dataset.messageTab){updateMessageLanguage(button.dataset.messageTab);}
+    else if(button.dataset.discountTab){switchDiscountTab(button.dataset.discountTab);}
+    else if(button.dataset.workspaceContext){await switchContext(button.dataset.workspaceContext);}
+    else if(button.dataset.route){await navigateSection(button.dataset.route);}
     else if(button.dataset.campaignList){await campaignList(button.dataset.campaignList,Number(button.dataset.before)||null);}
     else if(button.dataset.campaignDetail){await campaignDetail(button.dataset.campaignKind,Number(button.dataset.campaignDetail));}
     else if(button.dataset.campaignCreate){campaignCreate(button.dataset.campaignCreate);}
@@ -3812,6 +5485,7 @@ document.addEventListener('click',event=>{
     }
     else if(button.dataset.lavaAct){await lavaRowAction(button.dataset.lavaAct,Number(button.dataset.lavaInvoice)||null,Number(button.dataset.lavaUser)||null,button.dataset.lavaOutcome||null);}
     else if(button.dataset.financePortfolioNext){await loadFinancePortfolio(Number(button.dataset.financePortfolioNext));}
+    else if(button.dataset.ledgerEntry){await ledgerEntry(Number(button.dataset.ledgerEntry));}
     else if(button.dataset.paymentQrTarget){
       const match=/^(alipay|wechat)-(10_days|1_month|3_months)$/.exec(button.dataset.paymentQrTarget);
       if(match)await priceQrSettings(match[1],match[2],{scope:button.dataset.qrScope||'subscription',campaign_id:Number(button.dataset.qrCampaign)||null,amount:Number(button.dataset.qrAmount)||null});
@@ -3837,7 +5511,14 @@ document.addEventListener('click',event=>{
     else if(button.dataset.partnerNext){await partnerEditor(null,Number(button.dataset.partnerNext));}
     else if(button.dataset.noticeKey){await noticeEditor(button.dataset.noticeKey);}
     else if(button.dataset.portfolioNext){await portfolioHistory(Number(button.dataset.portfolioNext));}
-    else if(button.dataset.courseTab){keepCourseEdits();state.courseTab=button.dataset.courseTab;render();if(state.courseTab==='tracks'&&!courseAnalytics&&!courseAnalyticsLoading)void loadCourseAnalytics();if(state.courseTab==='experiment'&&!courseSalesMetrics&&!courseSalesLoading)void loadCourseSalesStats();}
+    else if(button.dataset.courseTab){
+      if(state.route!=='course'||state.courseTab===button.dataset.courseTab)return;
+      keepCourseEdits();resetTrialRisk();state.courseTab=button.dataset.courseTab;render();
+      if(state.courseTab==='tracks'&&!courseAnalytics&&!courseAnalyticsLoading)void loadCourseAnalytics();
+      if(state.courseTab==='experiment'&&!courseSalesMetrics&&!courseSalesLoading)void loadCourseSalesStats();
+      if(state.courseTab==='trial')void loadTrialRisk();
+    }
+    else if(button.hasAttribute('data-trial-risk-row')){openTrialRisk(Number(button.dataset.trialRiskRow));}
     else if(button.dataset.courseDays){courseAnalyticsDays=Number(button.dataset.courseDays);void loadCourseAnalytics();}
     else if(button.dataset.statsTab){
       const next=button.dataset.statsTab;
@@ -3852,6 +5533,7 @@ document.addEventListener('click',event=>{
     else if(button.dataset.exportFormat){await exportStatistics(button.dataset.exportFormat);}
     else if(button.dataset.feedbackExport){await exportStatistics(button.dataset.feedbackExport,'feedback');}
     else if(button.dataset.loopExport){await exportStatistics(button.dataset.loopExport,'learning_loop');}
+    else if(button.dataset.economicsExport){await exportStatistics(button.dataset.economicsExport,'economics');}
     else if(button.dataset.feedbackPeriod||button.dataset.feedbackSource||button.dataset.feedbackRetry){
       cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
       if(button.dataset.feedbackPeriod)feedbackStats.period=button.dataset.feedbackPeriod;
@@ -3862,6 +5544,7 @@ document.addEventListener('click',event=>{
     else if(button.dataset.review){await review(Number(button.dataset.review));}
     else if(button.dataset.userDetail){await userProfile(Number(button.dataset.userDetail));}
     else if(button.dataset.accessUser){accessGrantForm(Number(button.dataset.accessUser));}
+    else if(button.dataset.adPlacement){await editAdPlacement(button.dataset.adPlacement);}
     else if(button.dataset.settingKind){await editSetting(button.dataset.settingKind,button.dataset.bank||null);}
     else if(button.dataset.prepareAccess){await prepareAccess(Number(button.dataset.prepareAccess));}
     else if(button.dataset.profilePayments){await moreUserPayments(Number(button.dataset.profilePayments),Number(button.dataset.before),button);}
@@ -3879,6 +5562,7 @@ document.addEventListener('click',event=>{
   };run().catch(error=>{if(error.message!=='stale')showNotice(errorKey(error));});
 });
 document.addEventListener('input',event=>{
+  if(event.target.id==='sectionSearchInput'){filterSectionSearch();return;}
   if(event.target.id==='priceAmount')schedulePriceQrRefresh();
   if(event.target.closest?.('#drawerContent'))updateEditorSaveEnabled();
 });
@@ -3887,6 +5571,9 @@ document.addEventListener('input',event=>{
   if(event.target.matches('[data-course-limit],#courseTrialDays,#courseTrialReason'))keepCourseEdits();
 });
 document.addEventListener('change',event=>{
+  if(event.target.id==='portfolioType'){const field=$('portfolioCategoryField'),expense=event.target.value==='expense';if(field){field.hidden=!expense;$('portfolioCategory').required=expense;}}
+  if(event.target.id==='fxCode'){updateFxCurrency();return;}
+  if(event.target.id==='ledgerOperation'){updateManagementAction();return;}
   if(event.target.id==='discountOperation'){if($('discountStateFields'))$('discountStateFields').hidden=event.target.value==='send';updateManagementAction();return;}
   if(event.target.id==='campaignMediaFile'){void stageCampaignMedia(event.target.files?.[0]);return;}
   if(['campaignButtonAction','campaignButtonCustom'].includes(event.target.id))updateCampaignButtonFields();
@@ -3899,8 +5586,15 @@ document.addEventListener('change',event=>{
   if(event.target.id==='newAdLanguage')updateCourseAdCreateLanguage();
   if(event.target.id==='newAdMediaType'){updateCourseAdCreateMedia();return;}
   if(['messageKind','payoutOperation','partnerOperation','channelOperation','adOperation'].includes(event.target.id))updateManagementAction();
-  if(event.target.id==='messageLanguage')updateMessageLanguage();
-  if(event.target.id==='messageKind'&&$('messageFilters'))$('messageFilters').hidden=event.target.value==='test';
+  if(event.target.classList?.contains('chip-select-input'))syncChipText(event.target);
+  if(event.target.id==='discountKind')syncDiscountKind();
+  if(event.target.id==='userPlatformAll'||event.target.dataset?.sheetPlatform||event.target.id==='userPlatformCriterion')syncUserPlatformSheet(event.target);
+  if(event.target.dataset?.discountScope){syncDiscountScopes();if($('campaignCommandValidation'))$('campaignCommandValidation').hidden=true;}
+  if(event.target.id==='messageKind'&&$('messageAudienceSection'))$('messageAudienceSection').hidden=event.target.value==='test';
+  if(managementDraft?.type==='message'&&(event.target.id==='messageKind'||event.target.id?.startsWith('messageFilter-')||event.target.dataset?.messageDestination)){
+    if(event.target.dataset?.messageDestination&&$('messageValidation'))$('messageValidation').hidden=true;
+    scheduleMessagePreview();
+  }
   if(event.target.id==='payoutProofFile'){void stagePayoutProof(event.target.files[0]);return;}
   if(['promoMediaFile','courseAdMediaFile','paymentQrMediaFile'].includes(event.target.id)){
     const isCourseAd=event.target.id==='courseAdMediaFile',isPaymentQr=event.target.id==='paymentQrMediaFile';
@@ -3937,12 +5631,14 @@ document.addEventListener('change',event=>{
     }
   }
   if(event.target.id==='noticeLanguage')updateNoticeLanguage();
+  if(['adTargetMode','newAdTargetMode'].includes(event.target.id)){const checks=$(event.target.id+'Checks');if(checks)checks.hidden=event.target.value!=='custom';}
   if(event.target.id==='channelOperation'&&$('channelActiveField'))$('channelActiveField').hidden=event.target.value==='delete';
   if(event.target.id==='adOperation'){
     const deleting=event.target.value==='delete';
     const replacing=['replace_image','replace_video'].includes(event.target.value);
     const video=event.target.value==='replace_video';
     if($('adActiveField'))$('adActiveField').hidden=!['set_active'].includes(event.target.value);
+    if($('adTargetClientsField'))$('adTargetClientsField').hidden=event.target.value!=='set_target_clients';
     if($('adDeleteHint'))$('adDeleteHint').hidden=!deleting;
     const mediaField=$('adMediaField'),mediaInput=$('courseAdMediaFile');
     if(mediaField)mediaField.hidden=!replacing;
@@ -3957,7 +5653,6 @@ document.addEventListener('change',event=>{
   if(event.target.id==='priceQrBaseFile'||event.target.id==='priceQrDiscountFile'){
     void uploadPriceQrInline(event.target.id==='priceQrBaseFile'?'subscription':'subscription_20');return;
   }
-  if(['helpVideoKey','helpVideoLanguage'].includes(event.target.id))updateHelpVideoField();
   if(['feedbackPeriod','feedbackSource'].includes(event.target.id)){
     const period=event.target.id==='feedbackPeriod',value=event.target.value;
     if(!(period?['weekly','monthly']:['all','bot','release','android']).includes(value))return;
@@ -3969,13 +5664,6 @@ document.addEventListener('change',event=>{
     const field=$('courseUntilField');
     if(field)field.hidden=event.target.value!=='free_until';
   }
-  if(['locale','drawerLocale'].includes(event.target.id)&&['uz','ru','tj'].includes(event.target.value)){
-    cancelStatisticsDownload();feedbackLoadId++;
-    feedbackStats.loading=false;feedbackStats.data=null;
-    locale=event.target.value;try{localStorage.setItem('hsk-admin-locale',locale);}catch(_){}
-    closeDrawer();render();
-    if(state.route==='stats'&&state.actor)loadFeedbackStats();
-  }
   if(event.target.closest?.('#drawerContent'))queueMicrotask(updateEditorSaveEnabled);
 });
 document.addEventListener('submit',event=>{
@@ -3984,6 +5672,24 @@ document.addEventListener('submit',event=>{
 
 });
 document.addEventListener('keydown',event=>{
+  if(state.actor&&!event.isComposing&&!event.altKey&&!event.shiftKey&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+    event.preventDefault();openSectionSearch();return;
+  }
+  const sectionInput=$('sectionSearchInput');
+  if(sectionInput&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+    const rows=[...$('sectionSearchResults').querySelectorAll('button[data-route]')],index=rows.indexOf(event.target);
+    if(event.target===sectionInput&&event.key==='ArrowDown'&&rows.length){
+      event.preventDefault();rows[0].focus();return;
+    }
+    if(event.target===sectionInput&&event.key==='Enter'&&sectionInput.value.trim()&&rows.length){
+      event.preventDefault();rows[0].click();return;
+    }
+    if(index>=0&&['ArrowDown','ArrowUp'].includes(event.key)){
+      event.preventDefault();
+      (event.key==='ArrowDown'?rows[Math.min(index+1,rows.length-1)]:(rows[index-1]||sectionInput)).focus();
+      return;
+    }
+  }
   const statsTab=event.target.closest?.('[data-stats-tab]');
   if(statsTab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
     const tabs=[...statsTab.closest('.stats-category-tabs').querySelectorAll('[data-stats-tab]')];
@@ -4000,6 +5706,7 @@ document.addEventListener('keydown',event=>{
   }
   if(event.key==='Escape'){
     if(closeActionMenus(true)){event.preventDefault();return;}
+    if(reviewId!==null){event.preventDefault();void closePaymentReview().catch(()=>showNotice('error'));return;}
     closeDrawer();for(const id of ['periodMenu','platformMenu'])if($(id)){$(id).hidden=true;document.querySelector(`[data-action="${id==='periodMenu'?'period':'platform'}"]`)?.setAttribute('aria-expanded','false');}
   }
   const trigger=event.target.closest('[data-menu-toggle]');
@@ -4025,9 +5732,8 @@ document.addEventListener('focusin',event=>{
 window.addEventListener('offline',()=>clearPrivate('offline'));
 window.addEventListener('online',()=>{if(!document.hidden)lockAndRequirePasskey();});
 window.addEventListener('pagehide',()=>{
-  resumeAuthenticationRequired=true;
-  biometricAbort?.abort();
-  clearPrivate('loading');
+  nativePasskey?.control.abort();
+  requireForegroundAuthentication();
 });
 window.addEventListener('pageshow',event=>{
   if(event.persisted){resumeAuthenticationRequired=true;lockAndRequirePasskey();}
@@ -4035,14 +5741,13 @@ window.addEventListener('pageshow',event=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     stopApprovalWatch();
-    // A native Face ID / Touch ID sheet can briefly hide a PWA. Do not cancel
-    // that same WebAuthn ceremony or accidentally start a second prompt.
-    if(biometricPromptInProgress||signing)return;
-    resumeAuthenticationRequired=true;
-    clearPrivate('loading');
+    // Only the actual native request can briefly obscure the PWA without
+    // restarting its ceremony. Keep private views out of the background snapshot.
+    if(nativePasskeyPending()){maskNativePasskeyView(true);return;}
+    requireForegroundAuthentication();
     return;
   }
-  if(biometricPromptInProgress||signing)return;
+  if(nativePasskeyPending())return;
   if(resumeAuthenticationRequired)lockAndRequirePasskey();
   else if(state.phase==='approval')checkApproval().catch(()=>{});
 });

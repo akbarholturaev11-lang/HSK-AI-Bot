@@ -15,6 +15,8 @@ from sqlalchemy import event, inspect, select
 
 from app.admin_api import pwa_campaign_schedule as schedule, pwa_campaigns as api, pwa_outbound as outbound
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
+from app.db.models.user import User
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob as Job, AdminPwaOutboundRecipient as Recipient
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from tests import test_admin_pwa_campaigns as campaigns, test_admin_pwa_settings_postgres as pg
@@ -98,6 +100,39 @@ class ScheduleTests(campaigns.fixtures.PaymentFixtures, unittest.IsolatedAsyncio
             self.assertEqual(await poll(),0)
         finally:
             event.remove(self.engine.sync_engine,'before_cursor_execute',forbidden)
+            await poll.close()
+
+    async def test_scheduled_poll_uses_canonical_owner_and_filters_revoked_history(self):
+        result = await self.queued()
+        job_id = result['job_id']
+        await self.due(job_id)
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            (await db.get(User, 101)).telegram_id = None
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        drainer = AsyncMock()
+        poll = schedule.create_due_campaign_poller(
+            session_factory=self.sessions, settings_obj=self.settings, drainer=drainer,
+        )
+        try:
+            self.assertEqual(await poll(), 1)
+            await asyncio.sleep(0)
+            drainer.assert_awaited_once_with(job_id)
+        finally:
+            await poll.close()
+        async with self.sessions.begin() as db:
+            owner = await db.get(AdminPwaAuthority, 101)
+            owner.revoked_at = datetime.now(timezone.utc)
+        poll = schedule.create_due_campaign_poller(
+            session_factory=self.sessions, settings_obj=self.settings, drainer=drainer,
+        )
+        try:
+            self.assertEqual(await poll(), 0)
+            drainer.assert_awaited_once_with(job_id)
+        finally:
             await poll.close()
 
     async def test_at_most_two_tracked_drains_and_no_wait_for_provider(self):

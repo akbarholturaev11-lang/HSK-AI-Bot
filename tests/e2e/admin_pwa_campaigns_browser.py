@@ -79,7 +79,9 @@ async def browser_checks(output):
     app.include_router(create_admin_pwa_campaign_assets_router(**common,upload=upload))
     app.include_router(create_admin_pwa_campaigns_router(**common, drainer=drainer))
     app.include_router(create_admin_pwa_outbound_router(**common, emit=emit, drainer=drainer))
+    prepare_conflict=False
     async def serve(route):
+        nonlocal prepare_conflict
         request = route.request
         assert request.url.startswith(ORIGIN + '/')
         path = request.url.removeprefix(ORIGIN)
@@ -87,6 +89,10 @@ async def browser_checks(output):
             await route.abort()
             return
         calls.append(path)
+        if prepare_conflict and path == '/api/admin/v1/campaigns/prepare':
+            prepare_conflict=False
+            await route.fulfill(status=409,json={'ok':False,'error':'confirmation_changed'})
+            return
         if path == '/api/admin/v1/statistics':
             await route.fulfill(status=200, json={'ok': True, 'available': False})
             return
@@ -118,38 +124,59 @@ async def browser_checks(output):
                 await page.wait_for_load_state('networkidle')
                 await authenticate_fresh_launch(page)
                 await expect(page.locator('.sidebar')).to_be_visible()
-                async def marketing(language='uz'):
+                async def marketing():
                     await page.set_viewport_size({'width': 1440, 'height': 1000})
-                    await page.locator('#locale').select_option(language)
                     await page.locator('.nav [data-route=marketing]').click()
-                async def create(kind, language='uz'):
-                    await marketing(language)
+                async def create(kind):
+                    await marketing()
                     await page.locator(f'[data-campaign-list="{kind}"]').click()
                     await page.locator(f'[data-campaign-create="{kind}"]').click()
                 async def fill(kind):
                     if kind == 'release':
                         await page.locator('#releaseTitle').fill('QA release <script>')
+                    else:
+                        await page.locator('#discountPercent').fill('20')
                     for lang in ('uz', 'ru', 'tj'):
-                        panel = page.locator('details.notice-languages').filter(has=page.locator(
-                            ('#releaseText-' if kind == 'release' else '#discountTitle-') + lang))
-                        if await panel.get_attribute('open') is None:
-                            await panel.locator('summary').click()
                         if kind == 'release':
+                            panel = page.locator('details.notice-languages').filter(has=page.locator('#releaseText-' + lang))
+                            if await panel.get_attribute('open') is None:
+                                await panel.locator('summary').click()
                             await page.locator('#releaseText-' + lang).fill('QA 中文 ' + lang + ' <b>plain</b>')
                         else:
-                            await page.locator('#discountTitle-' + lang).fill('QA discount ' + lang)
-                            await page.locator('#discountReason-' + lang).fill('QA reason <test> ' + lang)
+                            # Penpot "Чегирма яратиш": UZ/RU/TJ tabs, first line = title.
+                            await page.locator(f'[data-discount-tab={lang}]').click()
+                            await page.locator('#discountText-' + lang).fill(f'QA discount {lang}\nQA reason <test> {lang}')
+                async def more_conditions():
+                    more = page.locator('#discountMore')
+                    if await more.get_attribute('open') is None:
+                        await more.locator('summary').click()
                 async def begin():
                     await retire_test_quota()
                     before = calls.count('/api/admin/v1/auth/step-up/options')
                     await page.locator('[data-action=managementPrepare]').click()
                     await wait_step_up(page)
                     assert calls.count('/api/admin/v1/auth/step-up/options') == before + 1
+                await create('release')
+                await fill('release')
+                prepare_conflict=True
+                before=calls.count('/api/admin/v1/auth/step-up/options')
+                await page.locator('[data-action=managementPrepare]').click()
+                await expect(page.locator('#drawerContent')).to_contain_text('Маълумот ўзгарган.')
+                await expect(page.locator('#drawerFoot [data-campaign-list=release]')).to_be_visible()
+                await expect(page.locator('#managementDraftStatus,[data-action=managementPrepare],.saved-animation')).to_have_count(0)
+                assert calls.count('/api/admin/v1/auth/step-up/options')==before
+                assert calls.count('/api/admin/v1/campaigns/save')==0 and not sent
+                await page.locator('#drawerFoot [data-campaign-list=release]').click()
+                await expect(page.locator('#drawerFoot [data-campaign-create=release]')).to_be_visible()
+                await page.locator('.drawer-close').click()
+                await expect(page.locator('#overlay')).to_have_count(0)
                 for language in ('uz', 'ru', 'tj'):
                     for kind in ('release', 'discount'):
-                        await create(kind, language)
+                        await create(kind)
                         await fill(kind)
                         await page.locator('details.notice-languages').evaluate_all("(panels,lang)=>panels.forEach(panel=>panel.open=panel.querySelector('summary').textContent===lang.toUpperCase())",language)
+                        if kind == 'discount':
+                            await page.locator(f'[data-discount-tab={language}]').click()
                         await page.locator('#drawerContent').evaluate('(el)=>el.scrollTop=0')
                         assert await page.locator('#drawerContent script').count() == 0
                         for width in (1440, 390):
@@ -159,20 +186,23 @@ async def browser_checks(output):
                         await begin()
                         await page.evaluate('window.cancelStepUp()')
                         await expect(page.locator('.drawer')).not_to_have_attribute('aria-busy', 'true')
-                        await expect(page.locator('#releaseTitle' if kind == 'release' else '#discountTitle-uz')).to_have_value(
-                            'QA release <script>' if kind == 'release' else 'QA discount uz')
+                        await expect(page.locator('#releaseTitle' if kind == 'release' else '#discountText-uz')).to_have_value(
+                            'QA release <script>' if kind == 'release' else 'QA discount uz\nQA reason <test> uz')
                         await page.locator('.drawer-close').click()
                 async with fixture.sessions() as db:
                     assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)) == 0
                 await create('discount')
-                # Native validation opens the missing-language disclosure in the original form.
-                await page.locator('#discountTitle-uz').fill('QA initial')
+                # Native validation switches to the missing language tab in the original form.
+                await page.locator('#discountPercent').fill('20')
+                await page.locator('#discountText-uz').fill('QA initial')
                 await page.locator('[data-action=managementPrepare]').click()
-                assert await page.locator('details.notice-languages').nth(1).get_attribute('open') is not None
+                await expect(page.locator('[data-discount-tab=ru]')).to_have_attribute('aria-selected', 'true')
                 await fill('discount')
+                await page.locator('#discountKind').select_option('personal')
                 await page.locator('#discountTarget').fill('1')
                 await page.locator('#discountTarget').dispatch_event('change')
                 await expect(page.locator('#discountSegment')).to_be_hidden()
+                await more_conditions()
                 await page.locator('#discountQuota').fill('1')
                 # This synthetic activation covers Visa, where checkout uses
                 # bank details instead of a mandatory China QR. A generic
@@ -230,8 +260,8 @@ async def browser_checks(output):
                     assert row.rounds_sent == 1 and not row.is_active and row.next_send_at is None
                     assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)) == 3
                 await page.locator('.drawer-close').click()
-                async def button_draft(language):
-                    await marketing(language)
+                async def button_draft():
+                    await marketing()
                     await page.locator('[data-campaign-list=ad]').click()
                     await page.locator('[data-marketing-kind=campaign_draft]').click()
                     await page.locator('#campaignTitle').fill('QA button campaign')
@@ -248,7 +278,7 @@ async def browser_checks(output):
                     for lang in ('uz','ru','tj'):
                         await page.locator('#campaignButtonLabel-'+lang).fill('QA '+lang+' 中文 <test>')
                 for language in ('uz','ru','tj'):
-                    await button_draft(language)
+                    await button_draft()
                     for width in (1440,390):
                         await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
                         await page.locator('#campaignButtonSection').scroll_into_view_if_needed()
@@ -261,7 +291,7 @@ async def browser_checks(output):
                     await expect(page.locator('#campaignButtonUrl')).to_have_value('https://example.invalid/course')
                     await expect(page.locator('#campaignButtonLabel-ru')).to_have_value('QA ru 中文 <test>')
                     await page.locator('.drawer-close').click()
-                await button_draft('uz')
+                await button_draft()
                 await page.locator('#campaignButtonAction').select_option('course')
                 await expect(page.locator('#campaignButtonUrl')).to_be_disabled()
                 await begin()
@@ -283,7 +313,7 @@ async def browser_checks(output):
                 buffer=BytesIO();Image.new('RGB',(160,90),(26,108,116)).save(buffer,format='PNG')
                 photo=buffer.getvalue()
                 for language in ('uz','ru','tj'):
-                    await button_draft(language)
+                    await button_draft()
                     await page.locator('#campaignMediaSection summary').click()
                     await page.locator('#campaignMediaFile').set_input_files({'name':'QA-photo.png','mimeType':'image/png','buffer':photo})
                     await expect(page.locator('#campaignMediaPreview img')).to_be_visible(timeout=15000)
@@ -300,7 +330,7 @@ async def browser_checks(output):
                     await expect(page.locator('#campaignMediaPreview img')).to_have_count(0)
                     await page.locator('.drawer-close').click()
                 for media in ('photo','video'):
-                    await button_draft('uz')
+                    await button_draft()
                     await page.locator('#campaignMediaSection summary').click()
                     payload=photo if media=='photo' else (ROOT/'tests/fixtures/admin_pwa_course_ad_test.mp4').read_bytes()
                     await page.locator('#campaignMediaFile').set_input_files({'name':'QA-media.'+('png' if media=='photo' else 'mp4'),'mimeType':'image/png' if media=='photo' else 'video/mp4','buffer':payload})
@@ -324,7 +354,7 @@ async def browser_checks(output):
                     assert (sent[-1].photo_file_id if media=='photo' else sent[-1].video_file_id).startswith('PRIVATE_browser_media_')
                     assert sent[-1].reply_markup['inline_keyboard'][0][0]['url']=='https://example.invalid/course'
                     await expect(page.locator('#overlay')).to_have_count(0,timeout=6500)
-                await create('release','ru');await fill('release')
+                await create('release');await fill('release')
                 schedule_input=page.locator('#campaignSendAt')
                 await schedule_input.locator('xpath=ancestor::details/summary').click()
                 planned=await page.evaluate("new Date(Date.now()+180000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)")
@@ -334,7 +364,7 @@ async def browser_checks(output):
                 await expect(schedule_input).to_have_value(planned)
                 await page.set_viewport_size({'width':390,'height':844})
                 await schedule_input.scroll_into_view_if_needed()
-                await page.screenshot(path=str(output/'release-schedule-ru-390.png'))
+                await page.screenshot(path=str(output/'release-schedule-uz-390.png'))
                 await begin();await finish_step_up(page)
                 await expect(page.locator('.saved-animation')).to_be_visible(timeout=15000)
                 assert len(sent)==5
@@ -361,8 +391,10 @@ async def browser_checks(output):
                         if len(sent)==6:break
                     assert len(sent)==6
                 finally:await poll.close()
-                for language in ('uz','ru','tj'):
-                    await marketing(language)
+                await page.locator('.drawer-close').click()
+                await expect(page.locator('#overlay')).to_have_count(0)
+                for language in ('uz',):
+                    await marketing()
                     await page.locator('[data-campaign-list=discount]').click()
                     await page.locator('[data-campaign-detail="1"]').click()
                     await expect(page.locator('#discountOperation')).to_have_value('send')
@@ -375,7 +407,9 @@ async def browser_checks(output):
                     await expect(page.locator('#campaignCommandValidation')).to_be_visible()
                     await page.locator('.drawer-close').click()
                 await create('discount');await fill('discount')
+                await page.locator('#discountKind').select_option('personal')
                 await page.locator('#discountTarget').fill('2')
+                await more_conditions()
                 # Browser delivery QA targets the Visa path: China-method activation
                 # must remain blocked until every exact campaign QR is uploaded.
                 await page.locator('#discountMethod').select_option('visa')
@@ -427,7 +461,7 @@ async def browser_checks(output):
                 await browser.close()
     finally:
         await fixture.engine.dispose()
-    print('Campaigns: real ASGI/WebAuthn; UZ/RU/TJ 390/1440, one-window cancel, native personal discount, claimed release/ad delivery, localized buttons, owned photo/video staging and no duplicate sends passed')
+    print('Campaigns: real ASGI/WebAuthn; Uzbek Cyrillic 390/1440, one-window cancel, native personal discount, claimed release/ad delivery, localized buttons, owned photo/video staging and no duplicate sends passed')
 
 
 if __name__ == '__main__':

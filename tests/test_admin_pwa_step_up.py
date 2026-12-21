@@ -12,12 +12,15 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
+from webauthn.helpers.exceptions import InvalidAuthenticationResponse
 
 from app.admin_api.pwa_step_up import (
-    operation_digest, begin_step_up, verify_step_up, consume_step_up_in_mutation,
+    _current_step_up_preflight_digest, operation_digest, begin_step_up, verify_step_up, consume_step_up_in_mutation,
 )
+from app.admin_api.pwa_sessions import AdminPwaActor
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.user import User
 
@@ -68,7 +71,7 @@ class Adapter:
 class StepUpTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
-        for model in (User, AdminPwaSession, AdminPwaCredential, AdminPwaStepUp):
+        for model in (User, AdminPwaAuthority, AdminPwaSession, AdminPwaCredential, AdminPwaStepUp):
             model.__table__.create(self.engine)
         self.session = Session(self.engine)
         self.db = Adapter(self.session)
@@ -152,6 +155,104 @@ class StepUpTests(unittest.IsolatedAsyncioTestCase):
                 action=action, target=target, payload=payload,
                 settings_obj=self.settings, now=now,
             )
+
+    def grant_fixture_owner(self, *, enable=True):
+        self.fresh()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = enable
+        row = AdminPwaAuthority(user_id=1001, role="owner", granted_by_user_id=1001, granted_at=NOW)
+        self.session.add(row)
+        self.session.commit()
+        return row
+
+    async def test_canonical_proof_binds_browser_and_receipt_without_replacing_the_operation_hash(self):
+        self.grant_fixture_owner()
+        started = await self.start()
+        row = self.session.get(AdminPwaStepUp, started.step_up_id)
+        expected = base64.urlsafe_b64decode(started.options["challenge"] + "=")
+        exact_operation = operation_digest(action=ACTION, target=TARGET, payload=PAYLOAD)
+        self.assertEqual((len(expected), len(row.challenge), len(row.payload_hash)), (32, 32, 64))
+        self.assertNotEqual(expected, row.challenge)
+        self.assertNotEqual(exact_operation, row.payload_hash)
+        self.assertTrue(await self.verify(started))
+        self.assertEqual(self.verifier.call_args.kwargs["expected_challenge"], expected)
+        self.assertFalse(await self.consume(started, payload={"decision": "reject", "payment_id": 123}))
+        self.assertTrue(await self.consume(started))
+        self.assertFalse(await self.consume(started))
+
+    async def test_preflight_matches_exact_receipt_and_cannot_rebind_transport_after_proof(self):
+        self.grant_fixture_owner()
+        started = await self.start()
+        self.assertTrue(await self.verify(started))
+        row = self.session.get(AdminPwaStepUp, started.step_up_id)
+        arguments = dict(action=ACTION, target=TARGET, payload=PAYLOAD,
+                         settings_obj=self.settings, now=NOW)
+        self.assertEqual(await _current_step_up_preflight_digest(
+            self.db, actor=AdminPwaActor(1001, 9001, "webauthn"), **arguments,
+        ), row.payload_hash)
+        self.assertIsNone(await _current_step_up_preflight_digest(
+            self.db, actor=AdminPwaActor(1001, 9002, "webauthn"), **arguments,
+        ))
+        user = self.session.get(User, 1001)
+        user.telegram_id = 9002
+        self.session.commit()
+        self.assertFalse(await self.consume(started))
+
+    async def test_role_revoked_after_verification_keeps_proof_unconsumed(self):
+        authority = self.grant_fixture_owner()
+        started = await self.start()
+        self.assertTrue(await self.verify(started))
+        authority.revoked_at = NOW
+        self.session.commit()
+        self.assertFalse(await self.consume(started))
+        row = self.session.get(AdminPwaStepUp, started.step_up_id)
+        self.assertEqual((row.status, row.consumed_at), ("verified", None))
+
+    async def test_new_owner_binding_invalidates_a_legacy_receipt_even_with_the_same_session(self):
+        started = await self.start()
+        self.assertTrue(await self.verify(started))
+        self.grant_fixture_owner(enable=False)
+        self.assertFalse(await self.consume(started))
+        row = self.session.get(AdminPwaStepUp, started.step_up_id)
+        self.assertIsNone(row.consumed_at)
+
+    async def test_changed_authority_version_invalidates_a_previous_browser_challenge(self):
+        authority = self.grant_fixture_owner()
+        started = await self.start()
+        issued = base64.urlsafe_b64decode(started.options["challenge"] + "=")
+        next_stamp = NOW + timedelta(seconds=1)
+        authority.granted_at = next_stamp
+        self.session.commit()
+        expected_response = self.verifier.return_value
+
+        def verify_fixture(**kwargs):
+            if kwargs["expected_challenge"] != issued:
+                raise InvalidAuthenticationResponse("expired authority context")
+            return expected_response
+
+        self.verifier.side_effect = verify_fixture
+        self.assertFalse(await self.verify(started, now=next_stamp))
+        self.assertNotEqual(self.verifier.call_args.kwargs["expected_challenge"], issued)
+        self.assertEqual(self.session.get(AdminPwaStepUp, started.step_up_id).status, "pending")
+
+    async def test_changed_authority_version_invalidates_an_already_verified_receipt(self):
+        authority = self.grant_fixture_owner()
+        started = await self.start()
+        self.assertTrue(await self.verify(started))
+        next_stamp = NOW + timedelta(seconds=1)
+        authority.granted_at = next_stamp
+        self.session.commit()
+        self.assertFalse(await self.consume(started, now=next_stamp))
+        self.assertIsNone(self.session.get(AdminPwaStepUp, started.step_up_id).consumed_at)
+
+    async def test_no_telegram_owner_does_not_receive_unported_write_proof(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        owner = self.session.get(User, 1001)
+        owner.telegram_id = None
+        self.session.add(AdminPwaAuthority(user_id=owner.id, role="owner",
+                                           granted_by_user_id=owner.id, granted_at=NOW))
+        self.session.commit()
+        self.assertIsNone(await self.start())
+        self.assertEqual(self.session.execute(select(AdminPwaStepUp)).scalars().all(), [])
 
     async def test_exact_signed_payload_consumed_once(self):
         started = await self.start()

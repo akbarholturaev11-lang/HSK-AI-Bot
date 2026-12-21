@@ -5,6 +5,7 @@ from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from sqlalchemy import and_, or_, select, func
+from sqlalchemy.exc import DBAPIError
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from html import escape
@@ -66,12 +67,6 @@ from app.services.support_contact_service import (
     normalize_admin_contact,
 )
 from app.services.blocked_user_guard import invalidate as invalidate_block_cache
-from app.services.help_settings_service import (
-    HELP_LANGS,
-    HELP_VIDEO_FIELD_BY_KEY,
-    HELP_VIDEO_FIELDS,
-    normalize_help_url,
-)
 from app.bot.handlers.admin_broadcast import open_broadcast_panel_for_callback
 from app.bot.utils.workflow_message import (
     delete_message_safely,
@@ -155,61 +150,24 @@ def help_settings_back_keyboard() -> InlineKeyboardMarkup:
 
 
 def help_settings_keyboard() -> InlineKeyboardMarkup:
-    rows = []
-    for field in HELP_VIDEO_FIELDS:
-        rows.extend([
-            [
-                InlineKeyboardButton(
-                    text=f"{field.icon} {field.label} · TJ",
-                    callback_data=f"adm:help_link:{field.key}:tj",
-                )
-            ],
-            [
-                InlineKeyboardButton(
-                    text=f"{field.icon} {field.label} · RU",
-                    callback_data=f"adm:help_link:{field.key}:ru",
-                )
-            ],
-            [
-                InlineKeyboardButton(
-                    text=f"{field.icon} {field.label} · UZ",
-                    callback_data=f"adm:help_link:{field.key}:uz",
-                )
-            ],
-        ])
-    rows.append([InlineKeyboardButton(text="🆘 Admin aloqa linki", callback_data="adm:help_link:admin_contact")])
-    rows.append([InlineKeyboardButton(text="⬅️ Admin panel", callback_data="adm:menu")])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
-
-
-def _help_lang_label(lang: str | None) -> str:
-    return {"tj": "TJ", "ru": "RU", "uz": "UZ"}.get(lang or "", "—")
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🆘 Admin aloqa linki", callback_data="adm:help_link:admin_contact")],
+        [InlineKeyboardButton(text="⬅️ Admin panel", callback_data="adm:menu")],
+    ])
 
 
 async def help_settings_text(session) -> str:
-    repo = BotSettingRepository(session)
+    contact = await get_admin_contact(session)
+    contact_url = admin_contact_url(contact)
     lines = [
         "🆘 <b>Yordam sozlamalari</b>",
         "",
-        "Video linklar 3 tilda alohida boshqariladi. Bo'sh link yordam matnida ko'rsatilmaydi.",
-        "",
-    ]
-    for field in HELP_VIDEO_FIELDS:
-        lines.append(f"{field.icon} <b>{escape(field.label)}</b>")
-        for lang in HELP_LANGS:
-            current = normalize_help_url(await repo.get(field.setting_key(lang)))
-            lines.append(f"{_help_lang_label(lang)}: <code>{escape(current or '—')}</code>")
-        lines.append("")
-
-    contact = await get_admin_contact(session)
-    contact_url = admin_contact_url(contact)
-    lines.extend([
         "🆘 <b>Admin aloqa linki</b>",
         f"<code>{escape(contact_url or contact or '—')}</code>",
         "",
         "Tahrirlashda linkni tozalash uchun <code>-</code> yuboring.",
-    ])
-    return "\n".join(lines).strip()
+    ]
+    return "\n".join(lines)
 
 
 def portfolio_keyboard() -> InlineKeyboardMarkup:
@@ -223,10 +181,10 @@ def portfolio_keyboard() -> InlineKeyboardMarkup:
     ])
 
 
-def portfolio_history_keyboard(rows) -> InlineKeyboardMarkup:
+def portfolio_history_keyboard(rows, *, editable_ids) -> InlineKeyboardMarkup:
     buttons = []
     for row in rows:
-        if row.source not in PortfolioService.MANUAL_SOURCES:
+        if row.id not in editable_ids:
             continue
         icon = _portfolio_type_icon(row.transaction_type)
         buttons.append([
@@ -1101,15 +1059,20 @@ def _portfolio_history_text(rows) -> str:
         if created and created.tzinfo:
             created = created.astimezone(timezone.utc)
         date_text = created.strftime("%d.%m %H:%M") if created else "-"
-        icon = "📈" if row.transaction_type == "profit" else "📉"
-        sign = "+" if row.transaction_type == "profit" else "-"
+        income = row.transaction_type == "profit"
+        reversal = row.source in PortfolioService.MANUAL_SOURCES and row.amount_usd < 0
+        icon = "↶" if reversal else "📈" if income else "📉"
+        amount = _signed_usd(row.amount_usd if income else -row.amount_usd)
         source = escape(row.source.replace("_", " "))
+        if reversal:
+            source += " · Teskari yozuv"
         note = escape(row.note or "")
         original = ""
         if row.original_amount is not None and row.original_currency:
-            original = f" · {row.original_amount:g} {escape(row.original_currency)}"
+            original_amount = abs(row.original_amount) if reversal else row.original_amount
+            original = f" · {original_amount:g} {escape(row.original_currency)}"
         lines.append(
-            f"{icon} <code>#{row.id}</code> · <code>{date_text}</code> {sign}{_usd(row.amount_usd)}"
+            f"{icon} <code>#{row.id}</code> · <code>{date_text}</code> {amount}"
             f"{original}\n"
             f"  <b>{source}</b>{f' — {note}' if note else ''}"
         )
@@ -1545,31 +1508,20 @@ async def admin_help_link_prompt(callback: CallbackQuery, state: FSMContext, ses
         await callback.answer()
         return
 
-    parts = (callback.data or "").split(":")
-    target = parts[2] if len(parts) >= 3 else ""
-    lang = parts[3] if len(parts) >= 4 else None
-
-    if target == "admin_contact":
-        current = await get_admin_contact(session)
-        title = "Admin aloqa linki"
-        current_display = admin_contact_url(current) or current
-    else:
-        field = HELP_VIDEO_FIELD_BY_KEY.get(target)
-        if not field or lang not in HELP_LANGS:
-            await callback.answer("Noto'g'ri sozlama.", show_alert=True)
-            return
-        current = await BotSettingRepository(session).get(field.setting_key(lang))
-        title = f"{field.label} · {_help_lang_label(lang)}"
-        current_display = normalize_help_url(current)
-
-    await state.update_data(admin_help_target=target, admin_help_lang=lang)
+    # Old Telegram keyboards can outlive a deployment; do not reopen video editors.
+    if callback.data != "adm:help_link:admin_contact":
+        await callback.answer("Noto'g'ri sozlama.", show_alert=True)
+        return
+    contact = await get_admin_contact(session)
+    current_display = admin_contact_url(contact) or contact
+    await state.update_data(admin_help_target="admin_contact")
     await state.set_state(AdminHelpStates.waiting_link)
     await callback.answer()
     await _edit_admin_flow_callback(
         callback,
         state,
         "🆘 <b>Yordam linki tahriri</b>\n\n"
-        f"Maydon: <b>{escape(title)}</b>\n\n"
+        "Maydon: <b>Admin aloqa linki</b>\n\n"
         f"Joriy:\n<code>{escape(current_display or '—')}</code>\n\n"
         "Yangi link yuboring.\n"
         "Qabul qilinadi: <code>https://...</code>, <code>http://...</code>, "
@@ -1585,48 +1537,30 @@ async def admin_help_link_handler(message: Message, state: FSMContext, session):
         return
 
     data = await state.get_data()
-    target = data.get("admin_help_target")
-    lang = data.get("admin_help_lang")
+    if data.get("admin_help_target") != "admin_contact":
+        # Discard only the stale edit context; keep stored settings and messages.
+        await _edit_admin_flow_message(
+            message,
+            state,
+            "❌ Sozlama topilmadi. Yordam sozlamalaridan qayta tanlang.",
+            reply_markup=help_settings_keyboard(),
+        )
+        await state.clear()
+        return
+
     raw_value = (message.text or "").strip()
     should_clear = raw_value.lower() in {"-", "—", "clear", "tozalash", "очистить"}
-
-    if target == "admin_contact":
-        value = "" if should_clear else normalize_admin_contact(raw_value)
-        if value and not admin_contact_url(value):
-            await delete_message_safely(message)
-            await _edit_admin_flow_message(
-                message,
-                state,
-                "❌ Kontakt noto'g'ri. <code>@username</code>, <code>t.me/username</code> "
-                "yoki <code>https://t.me/username</code> formatida yuboring.",
-                reply_markup=help_settings_back_keyboard(),
-            )
-            return
-        setting_key = ADMIN_CONTACT_KEY
-    else:
-        field = HELP_VIDEO_FIELD_BY_KEY.get(str(target or ""))
-        if not field or lang not in HELP_LANGS:
-            await delete_message_safely(message)
-            await _edit_admin_flow_message(
-                message,
-                state,
-                "❌ Sozlama topilmadi. Yordam sozlamalaridan qayta tanlang.",
-                reply_markup=help_settings_keyboard(),
-            )
-            await state.clear()
-            return
-        value = "" if should_clear else normalize_help_url(raw_value)
-        if raw_value and not should_clear and not value:
-            await delete_message_safely(message)
-            await _edit_admin_flow_message(
-                message,
-                state,
-                "❌ Link noto'g'ri. <code>https://...</code>, <code>http://...</code>, "
-                "<code>tg://...</code> yoki <code>t.me/...</code> yuboring.",
-                reply_markup=help_settings_back_keyboard(),
-            )
-            return
-        setting_key = field.setting_key(lang)
+    value = "" if should_clear else normalize_admin_contact(raw_value)
+    if value and not admin_contact_url(value):
+        await delete_message_safely(message)
+        await _edit_admin_flow_message(
+            message,
+            state,
+            "❌ Kontakt noto'g'ri. <code>@username</code>, <code>t.me/username</code> "
+            "yoki <code>https://t.me/username</code> formatida yuboring.",
+            reply_markup=help_settings_back_keyboard(),
+        )
+        return
 
     if len(value) > 500:
         await delete_message_safely(message)
@@ -1638,7 +1572,7 @@ async def admin_help_link_handler(message: Message, state: FSMContext, session):
         )
         return
 
-    await BotSettingRepository(session).set(setting_key, value)
+    await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, value)
     await session.commit()
     await delete_message_safely(message)
     await _edit_admin_flow_message(
@@ -1766,13 +1700,24 @@ async def admin_portfolio_history_callback(callback: CallbackQuery, session):
         await callback.answer()
         return
 
-    rows = await PortfolioService(session).list_history(limit=20)
-    await session.commit()
+    portfolio = PortfolioService(session)
+    rows = await portfolio.list_history(limit=20)
+    history_text = _portfolio_history_text(rows)
+    try:
+        editable_ids = await portfolio.legacy_editable_manual_ids(rows)
+        keyboard = portfolio_history_keyboard(rows, editable_ids=editable_ids)
+    except DBAPIError:
+        # An unreadable correction audit must not advertise edits. Preserve
+        # the already rendered history and release the transaction before reply.
+        await session.rollback()
+        keyboard = portfolio_history_keyboard((), editable_ids=set())
+    else:
+        await session.commit()
     await callback.answer()
     await _edit_callback_message(
         callback,
-        _portfolio_history_text(rows),
-        reply_markup=portfolio_history_keyboard(rows),
+        history_text,
+        reply_markup=keyboard,
         parse_mode="HTML",
     )
 

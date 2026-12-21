@@ -17,7 +17,7 @@ from typing import Any
 from sqlalchemy import select, update
 
 from app.admin_api.pwa_approval import (
-    _PROOF, _allowed, _utc, approve_pwa_approval,
+    _PROOF, _RECOVERY_APPROVED, _allowed, _utc, _verified_recovery_owner, approve_pwa_approval,
 )
 from app.db.models.admin_pwa_approval import AdminPwaApproval
 from app.db.models.user import User
@@ -32,6 +32,7 @@ class BotPwaApprovalPreview:
     request_id: str
     pairing_code: str
     expires_at: datetime
+    recovery_available: bool = False
 
 
 @dataclass(frozen=True)
@@ -78,7 +79,7 @@ def _private_admin_from_bot_event(event: Any, settings_obj: Any) -> int | None:
 
 
 async def _pending_for_admin(db: Any, *, request_id: str, telegram_id: int,
-                             now: datetime) -> AdminPwaApproval | None:
+                             now: datetime) -> tuple[AdminPwaApproval, User] | None:
     user = (await db.execute(select(User).where(User.telegram_id == telegram_id))).scalar_one_or_none()
     if user is None or str(user.status).strip().lower() == "blocked":
         return None
@@ -95,7 +96,7 @@ async def _pending_for_admin(db: Any, *, request_id: str, telegram_id: int,
     ))).scalar_one_or_none()
     if existing is not None and int(existing) != int(user.id):
         return None
-    return row
+    return row, user
 
 
 async def preview_admin_pwa_bot_request(db: Any, *, bot_event: Any,
@@ -105,19 +106,26 @@ async def preview_admin_pwa_bot_request(db: Any, *, bot_event: Any,
     if telegram_id is None or not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
         return None
     timestamp = _utc(now or datetime.now(timezone.utc))
-    row = await _pending_for_admin(db, request_id=request_id, telegram_id=telegram_id, now=timestamp)
-    if row is None:
+    pending = await _pending_for_admin(db, request_id=request_id, telegram_id=telegram_id, now=timestamp)
+    if pending is None:
         return None
-    return BotPwaApprovalPreview(row.id, _pairing_code(settings_obj, row.id), _utc(row.expires_at))
+    row, user = pending
+    recoverable = await _verified_recovery_owner(
+        db, user=user, record=row, settings_obj=settings_obj, now=timestamp,
+    )
+    return BotPwaApprovalPreview(
+        row.id, _pairing_code(settings_obj, row.id), _utc(row.expires_at), recoverable,
+    )
 
 
 async def decide_admin_pwa_bot_request(db: Any, *, bot_event: Any,
                                        request_id: str, approve: bool,
-                                       settings_obj: Any,
+                                       settings_obj: Any, recovery: bool = False,
                                        now: datetime | None = None) -> bool:
     """Consume one pending Bot decision; denied requests cannot be revived."""
     telegram_id = _private_admin_from_bot_event(bot_event, settings_obj)
-    if (telegram_id is None or not isinstance(approve, bool)
+    if (telegram_id is None or type(approve) is not bool or type(recovery) is not bool
+            or (recovery and not approve)
             or not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id)):
         return False
     timestamp = _utc(now or datetime.now(timezone.utc))
@@ -126,7 +134,7 @@ async def decide_admin_pwa_bot_request(db: Any, *, bot_event: Any,
     if approve:
         return await approve_pwa_approval(
             db, request_id=request_id, verified_bot_telegram_id=telegram_id,
-            settings_obj=settings_obj, now=timestamp,
+            settings_obj=settings_obj, recovery=recovery, now=timestamp,
         )
     result = await db.execute(update(AdminPwaApproval).where(
         AdminPwaApproval.id == request_id,
@@ -157,8 +165,9 @@ async def read_browser_pwa_approval(db: Any, *, request_id: str,
     digest = hashlib.sha256(browser_proof.encode("ascii")).hexdigest()
     if not hmac.compare_digest(row.browser_proof_hash, digest):
         return None
-    if row.status not in ("pending", "approved", "denied"):
+    if row.status not in ("pending", "approved", "denied", _RECOVERY_APPROVED):
         return None
     return BrowserPwaApprovalStatus(
-        row.status, _pairing_code(settings_obj, row.id), _utc(row.expires_at),
+        "approved" if row.status == _RECOVERY_APPROVED else row.status,
+        _pairing_code(settings_obj, row.id), _utc(row.expires_at),
     )

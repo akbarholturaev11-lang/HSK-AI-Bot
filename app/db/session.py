@@ -92,6 +92,10 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "notification_sent_at": "TIMESTAMP WITH TIME ZONE",
         "notification_sent_count": "INTEGER DEFAULT 0 NOT NULL",
         "notification_failed_count": "INTEGER DEFAULT 0 NOT NULL",
+        "display_clients": "VARCHAR(32)",
+        "checkout_clients": "VARCHAR(32)",
+        "notify_destinations": "VARCHAR(32)",
+        "external_claim_ref": "VARCHAR(80)",
     },
     "ad_campaigns": {
         "button_config": "TEXT",
@@ -150,6 +154,8 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "payment_id": "INTEGER",
         "user_telegram_id": "BIGINT",
         "admin_telegram_id": "BIGINT",
+        "expense_category": "VARCHAR(16)",
+        "hours": "NUMERIC(6, 2)",
         "note": "TEXT",
         "created_at": "TIMESTAMP WITH TIME ZONE",
     },
@@ -174,6 +180,7 @@ _BOOTSTRAP_COLUMNS: dict[str, dict[str, str]] = {
         "media_blob": "BYTEA",
         "media_size": "INTEGER",
         "media_checksum": "VARCHAR(64)",
+        "target_clients": "VARCHAR(32)",
     },
     "course_mistakes": {
         # V2 material is nullable so old mistake rows remain readable. New
@@ -221,6 +228,15 @@ async def _ensure_bootstrap_indexes(conn) -> None:
             CREATE UNIQUE INDEX IF NOT EXISTS uq_partner_payouts_one_open_per_partner
             ON partner_payouts (partner_id)
             WHERE status IN ('pending', 'deadline_set', 'processing')
+            """
+        )
+    )
+    # §11.3: one Premium QR code becomes at most one personal offer.
+    await conn.execute(
+        text(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_discount_campaigns_external_claim_ref
+            ON discount_campaigns (external_claim_ref)
             """
         )
     )

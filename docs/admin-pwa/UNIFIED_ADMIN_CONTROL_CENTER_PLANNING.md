@@ -445,7 +445,7 @@ Notation: `A` = account/domain-global; `S` = surface-scoped only where supported
 | C33 | `limits/read/prepare/save` (`pwa_limits.py:196–204`); legacy `/trial-risk`, `/trial/revoke` | A: shared quotas/trial; R risk; S only presentation/feature availability | `test_admin_pwa_limits.py`, `test_trial_risk_entry_points.py`, `test_trial_risk_service.py` | No trial regrant by platform switching; hidden budgets preserved |
 | C34 | `marketing/*` sales experiment; `settings/*` learning loop; legacy `/entitlement-shadow[/rollout]` | A assignment/eligibility, S capability, R results | `test_admin_pwa_marketing.py`, `test_admin_pwa_settings.py`, `test_admin_pwa_analytics.py` | Existing cohorts not reset, legacy control parity, no duplicate experiment engine |
 | C35 | `settings/*` AI model (`pwa_settings.py:71–94`) | A provider/model setting; S feature availability only if existing domain supports it | `test_admin_pwa_settings.py` | Existing budget/model rules; no arbitrary keys or new providers |
-| C36 | `settings/*` help contact/videos (`pwa_settings.py:95–128`) | S where meaningful destination, locale; safe shared fallback | `test_admin_pwa_settings.py` | No Telegram prerequisite on independent surfaces; safe links and locale |
+| C36 | `settings/*` Help/contact (`pwa_settings.py`); dedicated Help tutorials retired by owner | S where meaningful destination, locale; safe shared fallback | `test_admin_pwa_settings.py`, `test_help_video_retirement.py` | Keep normal support and known-409 contact re-review. Legacy tutorial lists stay empty, not setup/deletion requests. No Telegram prerequisite on independent surfaces. |
 | C37 | `settings/*` Android update (`pwa_settings.py:129–133`), `/api/v3/android-update/*`; legacy bot APK release actions | P Android Play vs Direct and current release metadata; no automatic build/publish | `test_admin_pwa_settings.py`, `test_user_device_inventory_service.py` (inventory only) | W0 still trace release services/CI exact tests; no signing/distribution bypass |
 | C38 | `channels/read/prepare/save` (`pwa_channels.py:249–255`) | P Telegram-only mandatory channel, not global | `test_admin_pwa_channels.py` | PWA/Android not silently gated; legacy behavior preserved |
 | C39 | `statistics`, export and analytics transport (`pwa_read.py:493–497`) | R: distinct route-owned attribution; multiple surface union | `test_admin_pwa_platform_scope.py`, `test_admin_pwa_analytics.py`, `test_admin_pwa_statistics_export.py` | Shared revenue and unknown not copied into leaf; Desktop unavailable remains explicit |
@@ -677,7 +677,7 @@ E = extend existing owning component/domain; R = reuse current authority, add on
 | C33 | E | Existing limits/trial/risk service; add verified legacy parity, retain shared quota. |
 | C34 | R | Existing experiment/rollout owners and analytics; no second assignment engine or reset of cohorts. |
 | C35 | R | Existing AI model settings/budget; no generic provider console or additional API provider. |
-| C36 | E | Existing help settings/contact/video resolver; only missing independent destination, no support platform. |
+| C36 | E | Existing Help/contact resolver and editor. Dedicated tutorial-video delivery and editors retired by owner on 2026-12-18; no new persisted fields, routes, support platform, or deletion of historical values. Independent support destination unchanged. |
 | C37 | R | Existing release manifest, Play history, Direct fallback, current CI; expose truthful controls/metadata, no build/publish console or new signing authority. |
 | C38 | R | Existing Telegram-only channel settings; no synthetic matching Android/PWA feature. |
 | C39 | E | Existing statistics and export readers, metric-specific attribution/union; no new analytics DB/dashboard. |
@@ -854,8 +854,11 @@ represented; multiple groups on one row are not multiple entries.
   PWA Inbox detail/triage and a generic direct message do not prove this parity.
 
 **How to read §2 landing.** These are task or freeze/removal checkpoints, not
-claims that the row is already replaced. Narrow gaps go to 2.2–2.7; O10 audio
-management goes to 2.8 and remains excluded while learner playback stays.
+claims that the row is already replaced. Narrow gaps go to 2.2–2.7. O10
+excludes the 13 C42 course-audio management declarations below: no PWA
+list/upload editor and no post-O2 admin editor. The existing learner voice
+playback reads the same saved course-audio references and remains in place.
+This only records the exclusion; it removes no app route, writer or data.
 All other legacy declarations go to 2.9.1–3: require evidence of the exact
 replacement or an explicit preserve/exclusion decision before any removal.
 References to later sections are dependencies, not authorization to start
@@ -905,7 +908,7 @@ implement a new release console, broaden rollout, or remove these paths here.
 | `POST /api/admin-miniapp/broadcast/send` | `app/main.py:5346` | legacy · Mini App | D · delivery | C07 · L218 | 2.9.1 · verify delivery/media; §5 |
 | `POST /api/admin-miniapp/campaigns/create` | `app/main.py:5379` | legacy · Mini App | D · campaign delivery; E · creative / discount | C08, C09, C13, C15 · L219 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 / discount; §6.3 / release; §5.5 |
 | `POST /api/admin-miniapp/partners/action` | `app/main.py:5503` | legacy · Mini App | A · partner status, not rates | C16, C18 · L220 | 2.9.1 · verify existing partner decisions / existing payout lifecycle |
-| `POST /api/admin-miniapp/audio/list` | `app/main.py:5536` | legacy · Mini App | Exclusion O10 · course audio management | C42 · L221 | 2.8 · course audio exclusion |
+| `POST /api/admin-miniapp/audio/list` | `app/main.py:5536` | legacy · Mini App | Exclusion O10 · course audio management | C42 · L221 | 2.8 · exclude admin control; preserve learner playback |
 | `POST /api/admin-miniapp/open-section` | `app/main.py:5561` | legacy · Mini App | A · deprecated navigation response | C43 · L222 | 2.9.1–3 · navigation cutover |
 | `POST /api/admin-miniapp/notifications` | `app/main.py:5584` | legacy · Mini App | D · notice settings | C20, C21 · L223 | 2.9.1 · verify notice policy; §5.5 / keep Smart Reminder policy |
 | `POST /api/admin-miniapp/notifications/save` | `app/main.py:5596` | legacy · Mini App | D · notice settings | C20, C21 · L224 | 2.9.1 · verify notice policy; §5.5 / keep Smart Reminder policy |
@@ -1096,8 +1099,8 @@ implement a new release console, broaden rollout, or remove these paths here.
 | `callback_query(F.data == 'adm:broadcast_info')` | `app/bot/handlers/admin.py:2551` | legacy · Telegram | D · broadcast | C07 · L271 | 2.9.1 · verify delivery/media; §5 |
 | `message(Command('broadcast_all'))` | `app/bot/handlers/admin.py:2560` | legacy · Telegram | D · broadcast | C07 · L272 | 2.9.1 · verify delivery/media; §5 |
 | `callback_query(F.data == 'adm:giveaccess_info')` | `app/bot/handlers/admin.py:2585` | legacy · Telegram | C · manual grants | C06 · L273 | 2.9.1 · verify shared grants; O5 / 4.2 |
-| `message(Command('audio_list'))` | `app/bot/handlers/admin.py:2603` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L274 | 2.8 · course audio exclusion |
-| `message(F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin.py:2638` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L275 | 2.8 · course audio exclusion |
+| `message(Command('audio_list'))` | `app/bot/handlers/admin.py:2603` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L274 | 2.8 · exclude admin control; preserve learner playback |
+| `message(F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin.py:2638` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L275 | 2.8 · exclude admin control; preserve learner playback |
 | `message(Command('giveaccess'))` | `app/bot/handlers/admin.py:2698` | legacy · Telegram | C · manual grants | C06 · L276 | 2.9.1 · verify shared grants; O5 / 4.2 |
 
 ### Telegram · admin_ads.py (26)
@@ -1153,16 +1156,16 @@ implement a new release console, broaden rollout, or remove these paths here.
 
 |entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
 |---|---|---|---|---|---|
-| `message(Command('admin_audio'))` | `app/bot/handlers/admin_audio.py:203` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L316 | 2.8 · course audio exclusion |
-| `callback_query(F.data == 'adm:audio_panel')` | `app/bot/handlers/admin_audio.py:215` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L317 | 2.8 · course audio exclusion |
-| `callback_query(F.data == 'adm_audio:back_levels')` | `app/bot/handlers/admin_audio.py:230` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L318 | 2.8 · course audio exclusion |
-| `callback_query(F.data == 'adm_audio:stats')` | `app/bot/handlers/admin_audio.py:245` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L319 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:level:'))` | `app/bot/handlers/admin_audio.py:322` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L320 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:page:'))` | `app/bot/handlers/admin_audio.py:332` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L321 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:lesson:'))` | `app/bot/handlers/admin_audio.py:346` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L322 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:upload:'))` | `app/bot/handlers/admin_audio.py:389` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L323 | 2.8 · course audio exclusion |
-| `message(StateFilter(AdminAudioStates.waiting_for_audio), F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin_audio.py:435` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L324 | 2.8 · course audio exclusion |
-| `message(StateFilter(AdminAudioStates.waiting_for_audio))` | `app/bot/handlers/admin_audio.py:508` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L325 | 2.8 · course audio exclusion |
+| `message(Command('admin_audio'))` | `app/bot/handlers/admin_audio.py:203` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L316 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data == 'adm:audio_panel')` | `app/bot/handlers/admin_audio.py:215` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L317 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data == 'adm_audio:back_levels')` | `app/bot/handlers/admin_audio.py:230` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L318 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data == 'adm_audio:stats')` | `app/bot/handlers/admin_audio.py:245` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L319 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:level:'))` | `app/bot/handlers/admin_audio.py:322` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L320 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:page:'))` | `app/bot/handlers/admin_audio.py:332` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L321 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:lesson:'))` | `app/bot/handlers/admin_audio.py:346` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L322 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:upload:'))` | `app/bot/handlers/admin_audio.py:389` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L323 | 2.8 · exclude admin control; preserve learner playback |
+| `message(StateFilter(AdminAudioStates.waiting_for_audio), F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin_audio.py:435` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L324 | 2.8 · exclude admin control; preserve learner playback |
+| `message(StateFilter(AdminAudioStates.waiting_for_audio))` | `app/bot/handlers/admin_audio.py:508` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L325 | 2.8 · exclude admin control; preserve learner playback |
 
 ### Telegram · admin_broadcast.py (25)
 
@@ -1366,3 +1369,1647 @@ iPhone is the second passkey device; it has not been enrolled here. Recovery
 grant: 15 minutes and one use. Ordinary enrollment remains 3 minutes.
 O4: HSK AI owner-only; MCP read-only; future Shop-only roles grant no HSK AI
 rights. This records the decision only; no runtime change or activation.
+
+## 16.7 Baseline evidence — private media and supported surfaces
+
+### 1.4.1 Media storage map (2026-12-17)
+
+Source-only at main `cb182ac12`; no service, provider, account or production
+storage queried. Provider media references and database records are not bytes.
+
+| Media | Where bytes and references live now | Owner check and code path | Retention, replacement or deletion |
+|---|---|---|---|
+| Payment receipt screenshots | Telegram Bot media; `Payment.screenshot_file_id` stores the reference. The Admin PWA proxies decoded raster bytes through bounded memory, with no file or R2 write. | `app/main.py:957–960` injects Bot fetch into `app/admin_api/pwa_payment_receipts.py:19–39,45–86`. Current admin session, pending payment with resolved payer and exact **reference** digest, rechecked after provider IO. | Preview is only while pending; review does not itself delete the bytes. Account deletion clears receipt references on retained financial rows and removes non-retained payment rows (`app/repositories/user_repo.py:547–572`); no Telegram byte TTL/purge proven. |
+| Payment QR images | Telegram photo in the submitting admin's Bot chat; `PaymentQrCode.file_id` is stored for the exact method, plan, scope, amount and currency. No QR blob in SQL, `/data` or R2. | `app/main.py:858–860`; `app/admin_api/pwa_payment_qr.py:135–217,220–247,277–375`: WebAuthn admin session, signed passkey command on the target revision/bytes and post-upload lock/recheck. Read projects QR availability, not raw provider ID. | Keep previous reference until atomic save. Failed upload/commit can clean up a new Telegram message; commit-error compensation requires a fresh unreferenced result, and preserves on uncertainty. No timed purge of old QR bytes shown (`pwa_payment_qr.py:250–274,303–316,376–383`). |
+| Partner payout proof | Telegram photo in the staging admin's private Bot chat. `AdminPwaPayoutProof.provider_file_id` stores a staging reference, then a paid payout retains `PartnerPayout.proof_screenshot_file_id`. Preview proxies bounded bytes. | `app/main.py:924–937`; `app/admin_api/pwa_payout_completion.py:76–135,154–206,258–288`: same canonical actor/session/payout, valid owned proof, payout reservation at upload/commit and signed completion. Preview rechecks ownership/revision after IO. | 15-minute staging reference; bounded opt-in `scripts/admin_pwa_payout_proof_retention.py` removes expired metadata only (`pwa_payout_completion.py:209–214`). Paid proof reference, audit/notice and Telegram image remain; no upstream byte TTL proven. |
+| Campaign attachment staging | Temporary local raster/video processing only; final photo/video in the uploading admin's private Bot chat. `AdminPwaCampaignAsset.provider_file_id` is metadata. Browser previews its local file and can read owned staging metadata, not provider bytes. | `app/main.py:913–922`; `app/admin_api/pwa_campaign_assets.py:76–131,183–240,258–277`: same current actor/session, ready, unexpired, exact digest when used. Signed ad/release commands lock and consume the asset (`pwa_marketing.py:889–897`, `pwa_campaigns.py:504–513`). | Temporary directory is scoped to upload; draft asset usable for 15 minutes. Opt-in `scripts/admin_pwa_campaign_asset_retention.py` deletes expired metadata only after age ≥ 1 hour for upload quota accounting (`pwa_campaign_assets.py:167–176`), not the provider file or linked campaign media. |
+
+**Separate stores, not substitutes.** Learner-facing course creatives and app
+promo media use `MEDIA_ROOT` or the mounted volume (historically `/data`), with
+a local fallback (`app/services/course_ad_service.py:28–38`,
+`app/services/desktop_app_promo_settings_service.py:14–22`; mount history in
+[the handoff record](../TELEGRAM_PWA_ANDROID_HANDOFF_CONTEXT.md)).
+The Admin R2 module stores bounded private statistics/feedback snapshots,
+not these media bytes (`app/admin_api/pwa_r2_aggregate_store.py:68–109`).
+Neither demonstrates a reusable private, independently reachable media store
+for these four paths. Retain existing references and lifecycle semantics;
+storage selection remains a separate §4.1.1 gate. No cleanup scheduled or run.
+
+### 4.1.1 private media store — STOP (2026-12-18, Mac source review)
+
+The W1 code snapshot at `7af15460252ff13e16db49b176d649a1e519c277`
+confirms the §1.4.1 map. Campaign attachment uploads and payout proof
+uploads/reads are wired to the private Telegram Bot in `app/main.py:915–938`;
+the PWA stores references, not independent media bytes. Receipts and QR
+also use Bot references. `PrivateR2AggregateStore` in
+`app/admin_api/pwa_r2_aggregate_store.py` only stores aggregate/feedback
+data; learner `MEDIA_ROOT` is not an evidenced private proof store.
+No qualifying private, Telegram-independent store already used for these
+assets is evidenced, so §4.1.1 and implementation §§4.1.2–4.1.4 are held.
+No live provider, bucket setting, object, credential or permission was
+accessed to reach this source conclusion.
+
+**Owner decision (2026-12-20):** the STOP is resolved by keeping the
+existing Telegram Bot store for receipts, QR, payout proof and message
+photo/video (provider references only). PWA and Android receive such media
+only through an owner/recipient-checked server proxy. No new bucket, key,
+provisioning or recurring cost. The R2 option below is not pursued.
+
+**Option, not approval.** First verify read-only whether an existing R2
+bucket is private and can enforce a dedicated Admin-media capability:
+isolated object prefix, backend-only least-privilege credentials, no public
+route, canonical owner checks and verified hash/type. A prefix is
+not an access control. Preserve existing Bot references, the 15-minute
+draft staging windows and retained financial proof; verify separate
+retention and compensation rules before proposing any cleanup. If privacy
+or isolation cannot be verified, keep the block. No provisioning, live
+upload, bucket/routing setting change or media implementation is authorized
+by this checkpoint.
+
+§§4.2–4.4 are separable in order. The owner approved just this
+dependency-free sequence on 2026-12-18 at 01:00 Asia/Shanghai; see §16.8.7
+for what remains local and what is included in the draft candidate.
+Integrated §4.5 and §5.2.2 media are not covered.
+
+### 1.4.2 Approved capability boundaries (O7/O8)
+
+For messages and ads, **Android is one selectable leaf** covering Play and
+Direct; a Play/Direct split is read-only reporting only where the server
+verifies distribution, otherwise unknown. `app/services/ad_placement_service.py:49–62`
+already defines one Android ad client. For message delivery **Telegram means
+the Bot chat**, not the Mini App as another destination. This does not change
+Mini App UI or its ad eligibility. Ordinary current admin outbound still
+uses the Telegram Bot adapter (`app/admin_api/pwa_outbound.py:141–144`,
+`app/main.py:871–885`); selected multi-platform delivery is a later §5 task,
+not an operating capability proved here. Existing transactional delivery and
+separate discount path stay unchanged.
+
+**1.4.3 — open, deferred by the owner (2026-12-17, 17:49 Asia/Shanghai).**
+No reachable isolated staging was verified. p95 and query counts remain
+unmeasured. Resume with verified staging access; live-release performance
+gates are not waived. No production substitute or provisioning.
+
+## 16.8 D26 artifact ledger — Slice A
+
+W0 1.5.1 · 2026-12-17 · task IDs/order from the execution plan
+`fe40518e1`. Owners rechecked on main `7a54c604f`; the stacked changes
+before this section are documentation only. Use this as the §12.3 diff
+allowlist, not as proof that the changes exist or permission to deploy.
+
+**Budget for the 37 planned units below:** zero new tables, columns, migrations,
+routers/route families, services, queues, polling jobs, dependencies or paid
+resources. Extend the existing typed readers/signed commands and UI owners.
+Keep the same passkey proof, locked write and `AdminPwaCommandAudit` boundary;
+do not introduce a generic settings patcher.
+Rows say which additions are proposed inside those owners; tests and notes
+are not runtime resources. If an existing owner cannot safely express a
+required operation, stop and justify the minimum exception under D26 before
+writing it. The later §3.1/§5.3 structural proposals are not authorized here.
+
+| Task | New artifact or minimum change | Reused owner (current source) | Why needed / scope limit |
+|---|---|---|---|
+| 2.10.1 | Revised Uzbek Cyrillic admin values; temporary conversion helper and review pairs outside the repo | `localization/ui/uz/miniapp.json`, `scripts/i18n_build_all_catalogs.py` | O13; preserve learner copy, interpolation, links and allowed product names. |
+| 2.10.2 | None committed; human review evidence and corrections in the same source | Admin Uzbek catalog and BROWSER_UI_CONTRACT one-line hints | Catch wrong loanwords or transliteration without a second catalog. |
+| 2.10.3 | Admin keys for close, logout, retry and loading; regenerate single-locale `catalog.js`; remove old RU/TJ admin-only keys | `scripts/i18n_build_miniapp_catalogs.py:159–168`, locale source files | Stop depending on learner labels; preserve learner UZ/RU/TJ fields. No alternate loader. |
+| 2.10.4 | Remove selector and saved admin locale; adjust existing shell/MCP markup and copy | `app/static/admin-pwa/app.js`, `index.html`, `mcp-consent.html`, `mcp-consent.js`, `mcp-status.html` | One locale across all existing browser surfaces; no learner setting changes. |
+| 2.10.5 | Updated operator push, Inbox and manifest copy | `app/admin_api/pwa_push*.py`, `pwa_inbox*.py`, `pwa_bootstrap.py:104–116` | O13 includes operator notifications/install metadata; do not change dispatch or translated learner notices. |
+| 2.10.6 | New `tests/test_admin_pwa_single_locale.py`; adapt existing browser/feedback/monitoring assertions | Existing generated catalog and admin test suites | Enforce one locale plus Latin allowlist without weakening semantic cases. |
+| 2.11.1 | None committed; disposable color inventory in PR evidence | `app/static/admin-pwa/styles.css` | Find literal overrides before applying O14. No theme generator. |
+| 2.11.2 | O14 `:root` variables and temporary compatibility aliases | Existing Admin PWA `styles.css` root | Single deep-navy palette; no theme toggle or page redesign. |
+| 2.11.3 | Replace literals in existing shell/sidebar/mobile/loading/auth styles | Admin PWA shell CSS and `tests/e2e/admin_pwa_browser.py` | Preserve geometry and interaction while changing colors. |
+| 2.11.4 | Replace literals in button, input, selector and focus styles | Existing control CSS and `tests/e2e/admin_pwa_ui_cleanup_browser.py` | Increase consistency/contrast, no new component system. |
+| 2.11.5 | Replace literals in cards, panels, tables and charts | Existing content CSS/browser suite | Keep existing data/projections and layout. |
+| 2.11.6 | Replace literals in editor/preview/state/Inbox/receipt/MCP styles | Existing Admin PWA `styles.css` and MCP consent styles; settings browser suite | Preserve confirmation, offline and uncertain-result behavior. |
+| 2.11.7 | Recolor existing HTML metadata, served manifest and JS usages | `app/static/admin-pwa/index.html`, `app.js`, `app/admin_api/pwa_bootstrap.py:104–116` | Same system chrome and JS palette; no separate manifest. |
+| 2.11.8 | Color-literal and WCAG contrast regression assertions; remove transition aliases | Existing shell/theme tests and O14 tokens | Prevent palette drift; no runtime contrast service. |
+| 2.1.1 | Short legacy freeze section | `docs/admin-pwa/BROWSER_UI_CONTRACT.md`, §16.5 inventory | Keep new work in Admin PWA; preserve approved Telegram exceptions. |
+| 2.1.2 | New `tests/test_admin_legacy_freeze.py` | Current legacy HTTP declarations and Bot callback prefixes from §16.5 | Reject a growing legacy mutation surface; no runtime scanner. |
+| 2.2.1 | Typed `ad_placements` read/change in existing settings routes; v2 payload/revision | `app/admin_api/pwa_settings.py:363–371`, `AdPlacementService`, existing `AD_PLACEMENTS_KEY` in `bot_settings` | One placement authority, seven-day counters and exact signed save; empty clients must not widen scope. |
+| 2.2.2 | Marketing row and placement editor/counters in existing drawer | Admin PWA `app.js` editor, existing admin localization, signed settings flow | Edit enabled state, clients and caps; show read-only counters. Desktop remains read-only. |
+| 2.2.3 | Remove obsolete editable controls; keep legacy read-only view | `app/static/admin.html` and the freeze suite | Avoid two editors while cutover is pending. |
+| 2.3.1 | Bounded risk report and typed `trial_revoke` command in existing limits routes | `app/admin_api/pwa_limits.py:196–204`, `TrialRiskService.report`, `ProTrialService.revoke` | Risk/revoke parity on canonical account; use the existing recorded trial, not a parallel access check. |
+| 2.3.2 | Risk rows and reason action in existing Course/Trial editor | Admin PWA `app.js`, limits drawer and settings browser suite | Show and revoke the exact selected trial; no second screen/confirmation policy. |
+| 2.4.1 | Typed `settings` read/change in existing partners routes | `app/admin_api/pwa_partners.py:255–261`, `PartnerService` and its seven existing `bot_settings` keys | Validate and lock existing commission/rate keys, not create a partner ledger or rewrite credits. |
+| 2.4.2 | One partner rates editor | Existing Partners UI, admin catalog and signed drawer | Make the seven supported fields available; Save only when changed. |
+| 2.4.3 | **Gated NXT-015: no artifact authorized in Slice A baseline** | Existing Partners UI/service; recheck NXT-015 only after its owner start | Creator review, one-time Pro and thresholds are not funded or implemented by this ledger. |
+| 2.5.1 | Typed `fx_auto` and `fx_rate` operations/read projection in the existing price routes | `app/admin_api/pwa_subscription_prices.py:234–242`, `SubscriptionCurrencyService` and existing settings | Restore legacy FX parity without changing price/QR rows or buying a rate feed. The default price read is unchanged; FX is an explicit private request. Use the existing Telegram rate/mode keys, four-decimal positive rates up to the existing ceiling, and one exact Passkey operation. Raw five-key revision and sorted advisory locks retain legacy-writer precedence. No observed live-rate claim is made by the saved-rate projection. 2.5.2 adds explicit opt-in observation in the Prices drawer only, using one already-existing rate-feed request outside the DB transaction with a 5.5 s ceiling; no request when auto is off, no polling, and no per-currency fetch. Missing/failed auto or provider-default CNY is shown as fallback, not auto. The shared learner quote and checkout paths retain the same amounts, defaults and rate-provider behavior; no Android, learner Web, Telegram bot or Desktop UI changes. |
+| 2.5.2 | Auto/manual/source group in existing Prices editor | Payments/Prices drawer and admin catalog | Distinguish selected mode from actual rate source; no additional screen. |
+| 2.6.1 | None committed beyond research evidence | Legacy `app/bot/handlers/admin.py` edit and Mini App add; `pwa_portfolio.py`; `PortfolioService.get_manual_transaction` | Identify exact missing operation and provider boundary; stop on provider mutation. |
+| 2.6.2 | Only the proven manual correction operation(s) in existing portfolio routes and revision check | `app/admin_api/pwa_portfolio.py:165–171`, `PortfolioService.update_manual_transaction`, existing `PortfolioTransaction` | No second ledger; provider-created entries remain immutable with 409. Depends on 2.6.1. |
+| 2.6.3 | Manual edit controls and provider read-only label in existing Ledger drawer | Payments/Ledger editor and admin catalog | Expose only authorized corrections; no parallel history UI. |
+| 2.7.1 | Bounded `learner_lifecycle_for` read helper and same-state tests | `app/admin_api/pwa_analytics_learning.py:191–212` and `test_learner_lifecycle.py` | Reuse aggregate lifecycle rules for one account; no stored duplicate metric. |
+| 2.7.2 | Move streak calculation into the existing shared service | `app/main.py:1833`, `app/services/course_gamification_service.py:89`, legacy callers | Same visible streak across existing surfaces; no separate streak state. |
+| 2.7.3 | Add lifecycle/streak values to existing user-detail response; retain verified platform fields | `app/admin_api/pwa_read.py:316,518–520` | Use bounded account read, not another profile endpoint. Keep unknown transport explicit. |
+| 2.7.4 | Profile header fields and one primary direct-message action; remove overflow duplicate | Existing Admin PWA profile/editor and `pwa_outbound.py` direct action | Expose the same canonical-recipient flow once, without changing delivery authority. |
+| 2.8 | Document existing audio management exclusion in browser contract and §16.5 | O10 and legacy learner audio playback paths | Do not add a replacement uploader or change playback. |
+| 2.9.1 | None runtime; exact parity/exclusion evidence | §16.5 crosswalk and existing regression suites | No cutover with open rows. Android release, rollout and feedback-linked reply remain open. |
+| 2.9.2 | Owner-confirmed removal date only | O2 and §2.9 cutover gate | Separate authorization after parity; this ledger does not schedule removal. |
+| 2.9.3 | Reversible legacy removals, existing `/admin.html` redirects, updated freeze/receipt tests | Existing `app/main.py`, legacy Admin HTML/Bot and shared payment-review service | No new router. Keep Telegram notifications and `admin_payment:*`, the O3 approval bridge and learner consumers. Requires 2.9.1–2 signoff. |
+
+**Verification boundary:** runtime parity, each task's specified tests,
+mandatory CI and owner release checks stay required. This ledger does not
+close any Slice A row or the deferred staging baseline.
+
+### 16.8.1 W0 1.5.2 — structural proposals for owner decision
+
+Design only, 2026-12-17. Canonical tasks §3.1 and §5.3 at `fe40518e1`;
+source rechecked on main `7a54c604f`. These two candidates are **outside
+Slice A**. No migration number, DDL, seed or runtime change is included here. The
+owner decision below sets the limits; the deferred baseline remains open.
+
+#### A. Owner authority (C01/C02, §3.1)
+
+**Why a separate record.** `app/admin_api/pwa_sessions.py:36–72` still makes a valid
+session depend on the Telegram allowlist; `AdminPwaSession` and
+`AdminPwaCredential` already bind to `users.id`, but represent a session
+and a credential, not durable owner permission. `AdminPwaEnrollmentGrant`
+expires, and `AdminPwaMcpAuthorization` grants scoped read access only.
+Using any of them as the grant conflates authentication, enrollment or read
+scope with owner authorization. A generic `bot_settings` value would lack
+typed ownership/provenance. Adding role flags to learner accounts entangles
+their access and lifecycle. Prefer one typed authority row; reuse existing
+users, sessions, passkeys, enrollment, command audit and signed checks.
+
+| Proposed `admin_pwa_authorities` column | Type / constraint |
+|---|---|
+| `user_id` | Integer, primary key and FK to `users.id`, deletion restricted; exactly one authority row per canonical account. |
+| `role` | varchar(16) with initial allowlist/check `owner` only. Future Shop-only roles need their own reviewed scope change; never imply HSK AI rights. |
+| `granted_at` | Required UTC timestamp with time zone. |
+| `granted_by_user_id` | Required Integer FK to canonical `users.id`, deletion restricted; initial owner-operated verified seed records its real actor, without printing identifiers publicly. |
+| `revoked_at` | Nullable UTC timestamp with time zone; null means active, otherwise must not precede the grant. |
+| `revoke_reason` | Nullable bounded varchar(200), present only on revocation; use a reviewed non-sensitive reason, not a learner note. |
+
+**Lifecycle and rollback.** §3.1.1 up creates this empty table, its named
+constraints and primary key only; no learner rewrite, automatic seed,
+credential change or extra index at owner scale. §3.1.2 is a separate
+owner-operated dry-run/readback then explicit seed for the verified owner in
+§16.6. The existing fallback is transitional for that verified owner only;
+it must not override revocation or grant a second owner. Keep O3's separately
+approved recovery and MCP read-only. Bind signed operations to the current
+authority state; recheck it under the existing locked mutation/worker
+boundary. Last-owner and last-passkey protection remain required.
+
+**Retention:** keep active grants and revoked deny records through their
+approved authority/audit lifecycle, with no new expiry/purge job. Revocation
+does not remove provenance or allow a legacy regrant. Account removal for a
+referenced owner must first resolve last-owner protections and an explicitly
+approved archive path; ordinary learner deletion is not changed. Preserve
+existing signed audit records; do not synthesize an audit proof for seeding.
+**Down:** use a compatible fail-closed runtime first; refuse a populated
+authority table, following the existing nonempty downgrade guard pattern.
+After separately authorized preservation/clearance, drop only the new table.
+Do not delete an owner, credential, session or audit row as part of down.
+
+**Local §3.1.1 implementation evidence (2026-12-17):**
+`0172_admin_pwa_authority` adds exactly one empty six-column table above
+`0171_course_streak_freeze`. Read-only schema comparison and SQLite fixtures
+check canonical FKs, one row per account, owner-only values, revocation bounds
+and preservation of the old sessions. A disposable Mac PostgreSQL cluster
+validated the actual Alembic upgrade → empty downgrade → re-upgrade and kept
+the data/revision on a populated downgrade refusal; the full PostgreSQL Admin
+suite also proved the downgrade waits for a concurrent grant before refusing.
+This is not a full cold-start migration or staging/production run.
+
+**Release remains held.** Standalone QA still deliberately refuses an unknown
+Alembic head. Its previous review/pin remains unchanged until this migration
+and the exact fixture-only schema are independently reviewed. The separate
+local Creator candidate is not part of this chain; revision order must be
+reconciled before any future combined release. No seed, actual owner record,
+credential, API access, learner client, event, KPI or monitoring route changed.
+
+**Local §3.1.2 tool:** `python -m scripts.admin_authority_seed --user-id <id>`
+checks only, using an explicitly configured database and a sole, verified
+legacy Admin identity. It never guesses from the first of multiple entries.
+A future owner-only application requires a real terminal, explicit apply,
+independent identity confirmation and separate release permission; it cannot
+replace a different or revoked grant. No identity values are printed. A
+Mac disposable PostgreSQL dry run left zero authority rows; synthetic
+concurrent applications wrote exactly one and kept preexisting credentials
+and sessions unchanged. Neither an actual owner seed nor enrollment ran.
+
+**Local §3.1.3 authority transition:** first-party session and passkey login
+check the current canonical row. With an empty table the default OFF mode
+preserves the existing Telegram allowlist; ON allows only an exact singleton
+legacy fallback, and that fallback can be disabled separately. Once any
+authority record exists, neither mode may bypass stored revocation or fall
+back to a different identity. The active owner can pass local WebAuthn
+without a Telegram ID in ON; the default mode grants no new access. Staged
+writes still require the original, actual Telegram actor for methods that
+cannot yet record canonical provenance; no synthetic actor or Bot upload
+is substituted. Step-up, legacy command adapters, the MCP/worker inventory
+and the recovery/last-passkey procedures still require §§3.1.4–3.3 and
+independent release review. Local examples are synthetic; no flags, actual
+sessions, access, legacy role or production behavior were activated.
+
+**Local §3.1.4 O3 recovery:** an explicit choice in the existing private
+Bot confirmation for an already-linked Google identity and the current
+canonical owner only. It uses the same browser-bound approval and one-use
+enrollment grant. The Bot decision and exchange are identifiable in the
+existing approval row (canonical owner and approval/exchange times);
+successful verified enrollment consumes its linked grant in the credential
+transaction. Recovery extends only this pair of enrollment cookies to
+15 minutes; ordinary enrollment remains 3 minutes. Neither branch bypasses
+current authorization, verified WebAuthn or the existing browser proof,
+and neither issues a login session. No new table, provider or endpoints.
+No real Bot messages, owner recovery, iPhone enrollment or release occurred.
+
+**Local §3.1.5 last-owner guard:** return 409 if a removal would leave no
+active canonical owner or no active stored passkey on an active owner.
+Blocked accounts, ungranted/revoked authority and revoked keys do not count.
+An unrevoked key counts only when its stored ID, handle and counter are
+usable and the existing WebAuthn COSE parser accepts a supported public key.
+Malformed or unsupported stored keys are not evidence of a fallback.
+[WebAuthn/COSE RS256, RFC 8812 §2](https://www.rfc-editor.org/rfc/rfc8812.html#section-2)
+requires a modulus of at least 2048 bits; the pinned verifier's public-key
+constructor can parse smaller moduli and does not itself enforce that floor.
+Only this removal guard excludes such a key as a fallback: existing rows,
+login behavior, and conforming credentials are unchanged. No live key inventory
+or physical possession was checked. A mixed owner-versus-key race also
+preserved one usable key on an active owner.
+The shared PostgreSQL lock serializes overlapping removals in
+the same transaction as the future signed command. The guard has no route,
+does not mutate records and grants nobody access. SQLite tested denials and
+legitimate alternatives; disposable PostgreSQL proved simultaneous removals
+cannot exhaust both roles or both credentials. The signed writer, UI and
+actual second-device verification still belong to §§3.2–3.4 and the
+separate release gates. A stored credential is not evidence that the
+backup iPhone is enrolled or physically independent.
+
+**Local §3.2 core checkpoint, not full writer migration:** keep the
+same random WebAuthn nonce and exact operation audit hash. When a stored
+authority or enabled singleton fallback applies, the browser challenge and
+receipt commit to that authorization version and linked actor provenance.
+The ordinary empty-table/OFF path keeps its existing receipt format.
+It checks current legacy membership but does not bind the receipt to an
+exact Telegram-link version if both old and new IDs remain allowlisted;
+the durable-owner binding does not apply to that deliberate pre-seed fallback.
+Consumption rechecks under the existing credential/session/User/authority
+locks in the same write transaction; loss of authority, version change,
+or changed operation cannot consume the proof. The synthetic PostgreSQL
+payment case uses a real signed assertion and denies a revocation before
+save without changing payment, entitlement, audit, outbox, or proof.
+Existing adapter contracts are unchanged at this core checkpoint. The
+QR/Marketing preflights and individual writer rechecks still require
+their own integration checkpoints; worker/MCP migration is §3.3. No
+provider action, production activation or native-only writer rollout.
+
+#### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
+
+**Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)
+stores one private body per job and one status per `(job_id,user_id)`. A
+receiver's Android and PWA outcomes can differ. A JSON map could encode that,
+but replacing the single recipient state with per-channel JSON would add
+new locking and validation to the original contract without row-level
+destination keys. A job per platform would duplicate the audience/body and alter
+caps, audit and consent. `LearnerPwaPushOutbox` uses per-subscription retry
+(`learner_pwa_push.py:39–72` model); `AccountNoticeDelivery` can fall back
+to Telegram. Neither is the authority for signed no-replay destination
+choices. Prefer **one child claim table** under the existing recipient/job,
+reusing their ownership, body, step-up, queue, adapters and retention.
+
+| Proposed `admin_pwa_outbound_destination_claims` column | Type / constraint |
+|---|---|
+| `job_id`, `user_id`, `destination` | varchar(36), Integer, varchar(16) respectively. Composite primary key on all three; composite FK `(job_id,user_id)` to the existing recipient with ON DELETE CASCADE. Destination check: `pwa`, `android` (Play/Direct together), `telegram` (Bot chat). |
+| `target_hash` | Required 64-char digest of the server-verified target and exact destination commitment. No address, credentials, provider token or message body in the child. |
+| `status` | Required varchar(16), initial `pending`; existing vocabulary `pending`, `attempting`, `attempted`, `uncertain`, `skipped`. `attempted` is not proof of a view or user receipt. |
+| `attempted_at`, `finished_at` | Nullable UTC timestamps with time zone for the one claim and terminal outcome. Initial nulls; only claimed work has `attempted_at`. |
+
+Use one pending-selection index `(job_id,status,user_id,destination)`. Sign
+the exact eligible recipient/destination set and mode using the existing
+command and audience digest; create child rows atomically with that job,
+recipient and audit. O6 `once` records the most recent **eligible selected**
+destination, and `all_selected` records only selected eligible destinations.
+A claim must be pending, current, scoped, session-authorized and still
+eligible. Lock and commit the claim before provider IO, then record the
+outcome without replaying unknown/attempting work or switching destinations.
+Keep existing 1,000-account cap, one-hour job TTL, 30-minute scheduling
+window and two worker slots; maximum three destination rows per account.
+Counts of accounts and destination attempts stay distinct. A scoped notice
+is not exposed to old clients; §5.3.2 must gate its actual Inbox/claim/ack
+readers before activation. Do not retrofit Smart Reminder or transactional
+fallback/retry behavior into this contract.
+
+**Up:** add the empty child table, checks/FK and one index only. No backfill
+from legacy provider outcomes or new worker. Later scoped jobs are marked in
+the existing signed job data and may be admitted only after all dispatch
+readers support scope; legacy jobs keep their established behavior. Mixed
+old workers must not see active scoped jobs. **Retention:** child metadata
+follows the owner-only parent read and one-hour job expiry. Do not dispatch
+from a revoked/expired session; a fresh signed resume may bind only still-pending
+claims under the same scope. Parent purge/user deletion cascades from recipients.
+The bounded `purge_expired_message_jobs` path
+(`app/admin_api/pwa_outbound.py:498–509`) removes expired private jobs; do not
+start a new purge schedule or extend TTL. Keep content-free audit under the
+existing policy. **Down:** stop new scoped jobs and keep legacy dispatch
+from claiming them; stop/expire and reconcile existing scoped state without
+retrying uncertain work, then verify it empty. Refuse nonempty downgrade;
+drop only the new child table and its index. Do not change the legacy
+recipient key or delete or replay a legacy job.
+
+**Verification required later:** run up/down and refusal cases on disposable
+PostgreSQL; last-owner/credential, revoked-before-save/claim and invalid
+scope cases; separate PWA/Android outcomes under a claim race; late/unknown
+provider outcomes, pending-only resume and no fallback to excluded clients;
+child deletion with parent expiry, plus unchanged legacy auth/notices.
+Existing source/test checks in this PR are not migration or real-delivery proof.
+
+**Owner decision (2026-12-17, 18:04 Asia/Shanghai):** approved A and B as
+separate code changes with Mac-local testing only, in canonical order at
+§3.1.1 and §5.3.1 after their prerequisites. Each needs its own PR; this PR
+records the design and approval only. No staging or production database
+runs, deployment, activation or paid provisioning was authorized.
+
+**Production release blocked for both migrations.** Keep both implementation
+PRs unmerged; `main` can auto-deploy and apply migrations.
+Separate explicit production authorization and verified release gates,
+including independent review, mandatory CI and the required staging
+evidence, are required first. The deferred baseline stays open.
+
+### 16.8.3 C30 / 2.6.1 manual-ledger parity evidence
+
+Scope: Mac source and disposable fixtures only, pinned against main `d9ad36149`.
+No production ledger, reconciliation, provider mutation or authorizing
+financial policy decision was exercised.
+
+| Path | Observed behavior | Scope consequence |
+|---|---|---|
+| Telegram `admin.py` around 1781–1863 and 1975–2032 | Both selection and submit use `PortfolioService.get_manual_transaction/update_manual_transaction`. `MANUAL_SOURCES` is exactly `manual_profit/manual_expense`; the existing method substitutes type, amount, currency and note on the same row. | **Provider edits are not present.** Reuse canonical conversion and manual-authority boundary only, not the in-place write for the new A5 workflow. |
+| Legacy Mini App `POST /api/admin-miniapp/portfolio/transaction` | Only `add_manual_transaction`; no row ID, update, delete or reversal branch. | No additional legacy behavior to port. |
+| First-party Admin PWA `portfolio/read,prepare,save` | Bounded, non-syncing manual list and exact signed **add** (USD/TJS/CNY). No correction/reversal or provider edit. | The missing parity is safe manual correction. Do not make a private read invoke legacy `get_summary/list_history`, which synchronize approved provider payments. |
+| Accounting consumers | Finance windows rows by `PortfolioTransaction.created_at`; manual income/expense preserves transaction category. Tagged marketing expense and its acquisition-cost numerator also match existing note text. | A new reversing entry must offset the same category and original booked USD, and preserve its marketing classification; opposite-category adjustments would inflate gross lines even if net looks right. Dating policy changes period metrics. |
+
+Local evidence: in-memory SQLite against the real service returned no
+provider row and made no change to its amount/payment ID; the existing manual
+editor modified the same manual row in place. Existing bounded read/proof tests
+passed. A5 requires correction to be a **new** entry. No physical removal is
+required by legacy parity. A signed same-category reversal and (when
+correcting) a replacement could retain the original, with the existing audit
+linking records. Owner selected the original accounting date on 2026-12-17 (21:47 Asia/Shanghai):
+correction time is retained separately in the immutable command audit. The
+accepted manual-ledger deletion gesture means reversal only, never erasure.
+This source audit does not implement either operation or authorize rollout.
+
+**2.6.2 local behavior.** A signed manual correction consumes one proof and
+appends two rows atomically (same-category negative original, then positive
+replacement); cancellation of a manual entry adds just the negative original.
+The original rows are never changed. Both entries use the original accounting
+date, while command audit time records when the correction happened. The
+same note and source are used for the negative row to offset its original
+marketing classification and booked USD exactly; the new entry uses the
+existing conversion and corrected note. Use the existing audit target as
+the immutable original-row fence, with the original row locked against
+another signed correction and the legacy editor. Provider-backed rows,
+superseded originals and reversals are read-only. The opt-in bounded Admin
+projection can show provider rows without invoking payment synchronization.
+No new table, column, route family, worker or financial infrastructure.
+Synthetic historical gross income/expense, net/CAC, UTC date, provider
+immutability, stale confirmation, independent-proof contention and audit
+rollback were checked on Mac, including disposable loopback PostgreSQL.
+
+**2.6.3 Admin drawer.** Payments → Ledger presents a single compact list.
+A row opens its detail; a provider row, reversal or superseded original is
+read-only. A still-open manual row supports edit or cancel as an immutable
+reversal. No new page or interim confirmation dialog: the exact changed
+operation opens the existing native Passkey, then verified success closes
+the drawer and refreshes only Ledger. Invalid input and unchanged values
+don't start a proof. All learner clients, real payments and ledger data are
+unchanged by local QA.
+
+#### 16.8.4 A6 account profile header (2.7.1–2.7.4)
+
+- Directory and profile still address canonical `users.id`. One ID-scoped
+  lifecycle statement uses the same verified 30-day events and classification
+  as the aggregate. The course service supplies the learner-visible local-day
+  streak without creating profiles; the legacy reader reuses it.
+- The header lists already known native account devices and actual Telegram
+  Mini App presence. The system within Telegram is not a native app or
+  an iPhone PWA visit; an empty list is unknown, not a registration source.
+  Existing raw-detail projections and the message delivery rules are unchanged.
+- The existing drawer now contains one primary Cyrillic message action,
+  opening the same addressed editor without a send, preview job or passkey.
+  Test data was synthetic. The signed-in local browser checks 390/1280 and
+  narrow 320 layout; the A6 artboards are indexed in §17.4. Fresh native
+  visual readback was unavailable during this check (no pixel-parity claim).
+
+#### 16.8.5 Legacy removal gate (2.9.1) — blocked
+
+Rechecked the §16.5 map on GitHub main `d9ad36149942ed744b2e42c01ad8a9899980f351`
+and the Mac-local A6/O10 candidate ending `6c19f1c9d` (2026-12-17).
+The inventory contains 271 legacy rows. Thirteen C42 rows are excluded by O10;
+three learner feedback rows and four Telegram receipt-action rows are explicitly
+preserved, not evidence of an admin replacement. At least 19 declarations are
+still open in three currently verifiable chains. The remaining 232 rows'
+task mappings are not a completed exact-equivalence signoff.
+
+| Blocking chain | Legacy rows | Current first-party evidence and missing parity |
+|---|---:|---|
+| C37 Android artifact / update URL | 13 | `app/bot/handlers/admin_android.py` still previews, publishes/withdraws the APK and sets/clears its update URL via `AndroidReleaseService`. `app/admin_api/pwa_settings.py` handles allowed old versions, not artifact availability or update URL writes. |
+| C22/C07 feedback-linked reply | 4 | `app/bot/handlers/feedback.py` targets the selected feedback, resolves its linked recipient and records that reply on the feedback after send. The PWA Inbox/triage and existing direct-message editor (`pwa_inbox*.py`, `pwa_outbound.py`) are not source-level proof of that linkage/audit. |
+| C34 entitlement rollout | 2 | `app/api/admin_entitlements.py` has the disagreement report and `EntitlementShadowService.save_rollout`. The PWA Learning Loop setting and Smart Reminder status have different domain owners; they do not replace these controls. |
+
+Keep the current legacy surfaces, O2 receipt actions, O3 approval bridge and
+learner consumers in place. No row was newly excluded here. Closure requires
+verified PWA parity or an explicit preserve/exclude decision for each gap; later
+delivery/auth, finance and analytics tasks still require their own verification.
+Do not request a removal date (2.9.2), delete a route, migrate schema or switch
+traffic. No live DB, providers, users or deploys were used to make this finding.
+
+**Owner continuation decision (2026-12-17, 22:49 Asia/Shanghai):** keep the
+legacy Admin fully in place and continue canonical §§3–8 in order on Mac. This
+defers the 2.9.1 parity closure; the 19 known declarations in its three open
+chains are not waived. No retirement date, removal, redirect or shutdown
+(2.9.2/2.9.3) until parity and a separate owner decision. Continue existing
+features only inside their approved implementation scopes. Keep A and B as
+separate local schema units, with no live seed, deployment or migration run;
+draft integration and all release approvals remain separate.
+
+#### 16.8.6 W1 (§§3.1–3.4) — local implementation and QA only
+
+Code reviewed at `7af15460252ff13e16db49b176d649a1e519c277` on Mac,
+2026-12-18; this documentation checkpoint does not carry that code.
+
+- §§3.1–3.2: migration A, canonical owner/recovery and last usable key
+  protection are tested with disposable fixtures, not seeded or activated.
+  Exact command proof rechecks current authority and deadlines under the
+  target locks. The existing empty-table/OFF legacy-link limitation still
+  applies; it is not proof of exact fallback link-remap tracking.
+- §3.3: MCP, campaign polls/claims and enrolled Apple push use the current
+  owner guard. Browser logout denies new MCP exchange; an already issued,
+  independent statistics-only token keeps its own expiry unless revoked.
+  Local database tests covered late claim expiry and lock order, revocation
+  and duplicate claims. Provider I/O is outside locks, and an already
+  committed valid delivery claim cannot be recalled.
+- §3.4: ordinary Passkey sign-in has no Telegram pairing wait; the banner
+  indicates missing Bot-link configuration, not a measured outage.
+  Owner-only key management requires another Passkey and blocks revoking
+  the last usable key. A revoked key cannot authenticate again; the UI
+  explicitly says existing sessions stay open. Recovery resumes an unused
+  grant without the shorter pairing cookie, preserves single challenge and
+  single use, and gives sign-in/restart instead of resubmitting an uncertain
+  registration. No real enrollment, provider, or credential was used.
+- Local evidence at the code head: 893 Admin/checkout tests and 572
+  subtests passed (150 opt-in skips), all 9 canonical browser scenario
+  groups passed with virtual WebAuthn, and shell 14/14, strict OpenSpec,
+  analytics/backend and 100 localization artifacts checked. The identical
+  backend passed 106 tests and 71 subtests on disposable PostgreSQL.
+
+**Still open:** the independent physical backup iPhone/recovery and staging
+gates, CI and release on the held lineage. Draft #462 and this draft
+candidate do not include that implementation or its migrations. Hosted
+checks at `f5a4b7354` do not verify W1 or new candidate code. No activation,
+live seed, production, staging provisioning or preview deployment was
+performed for W1. §4.1.1 remains a separate STOP.
+
+#### 16.8.7 W2 evidence and draft scope — §§4.2–4.4 only
+
+The owner deferred the private-media decision and explicitly chose the
+media-independent sequence §§4.2–4.4 (2026-12-18, 01:00 Asia/Shanghai).
+The §4.1.1 stop stands. This decision authorizes no media changes,
+receipt/QR/proof migration, §4.5 implementation or §5 work.
+
+| Task | Status and evidence |
+|---|---|
+| 4.2 / S29, S36, O5 | **Held locally, not in the draft candidate.** The W1-dependent branch at `f029026ee` was checked on Mac: 68 focused tests and 43 subtests (2 opt-in skipped), 12 disposable PostgreSQL finance/race cases and 10 Chromium scenario groups. It keeps manual review atomic with audit and outbox, asks for a reason only on reject, retains the per-command 365-day Pro limit, and tests bounded fresh return to the account-scoped Inbox at 390/1440. Delivery is separate. Receipt viewing is a UI guard; the server checks the stored reference, not proof-of-view. |
+| 4.3 / C29 | **Only runtime change in the draft candidate based on `f5a4b7354`.** Independently reviewed read-only Lava projection from `d1d311cbd`. The existing catalog shows configured offer/term prices in enabled USD/RUB. It distinguishes disabled, missing, unavailable and zero (not sellable), and never uses a saved snapshot as a current price. The unchanged invoice read shows whether an amount is expected or paid, separately from recorded renewal state. The existing active-or-unrecorded compatibility count is labeled as such; a missing metric is not zero and currency does not infer buyer region. Existing endpoints, signed settings and provider/financial actions are unchanged. No additional catalog query or provider request. |
+| 4.4 / C42, O10 | **Evidence only in the draft candidate.** Existing `CourseAudioRepository.get` reads the stored `course_audio.file_id` by level/order/type; `_send_audio_file` passes it to the existing Telegram learner transport. Four synthetic Mac cases covered vocabulary, legacy dialogue, indexed dialogue and missing audio. Do not add an Admin editor or change playback, references, or legacy upload paths. O2 cutover remains gated; this is not live audio verification. |
+
+**Affected clients:** owner Admin PWA only for the read-only projection;
+learner PWA, Telegram Mini App, Android Play/Direct, Desktop and the
+existing Bot/payment provider keep their previous contracts. §4.4
+observes existing Bot behavior only. **Analytics/monitoring impact:** no
+new events, metrics, writes, pricing or entitlement rules, platform
+counting, or data collection; retain existing read/error and outbox
+signals. Earlier and held-lineage evidence is not candidate CI, actual
+provider/device QA or release approval.
+
+#### 16.8.8 §4.5 partial evidence — receipt, not a private-store cutover
+
+The dependency-free current C1 review drawer at `63a9e2c41` on Mac
+distinguishes a loading receipt, no stored reference and an unavailable
+image. Both decisions remain blocked until its existing protected preview
+loads. Neither the proof nor the financial/notification path changes.
+Synthetic transport and 390/1440 browser fixtures covered missing/503/success
+without another window, a real provider call or write retry. The existing payout
+browser ran with a fake uploader and fake notice transport. Integrated
+receipts/QR/payout progress, replacement and private-store parity still need
+the storage decision under §4.1. No media rule, live proof or deployment changed;
+this is not full §4.5 completion and is not in #462.
+
+A separate Mac-local projection based on #462 head `8edd22cf` covers only
+this receipt drawer's presentation: loading, no stored reference,
+unavailable preview, or displayed image. It uses the current protected
+receipt endpoint unchanged; both decision gates, the existing reject
+editor, Passkey, finance, and delivery policy stay as they are. No private
+storage, QR/payout changes, migration, new query, telemetry, provider test,
+or staging/release is part of this projection. The integrated §4.5 work
+remains held; only the narrow visual projection is ready for independent
+review after exact 390/1440 synthetic acceptance.
+
+#### 16.8.9 §5.1.1 — current outbound Telegram dependency inventory
+
+Mac source at `63a9e2c41`; report only, not a new delivery route or a scope
+decision. The existing schedule/outbound synthetic suite passed 19 cases;
+seven optional cases were not run in that suite.
+
+| Stage | Observed dependency and boundary |
+|---|---|
+| Manual direct/self-test | `pwa_outbound.py:134–165`: canonical `users.id` selects the target. `_deliverable` then requires positive Telegram ID, unblocked account and Bot reachability; excludes allowlisted administrators except self-test. `recipient_hash` binds the Telegram ID and existing status/language/name/Bot-block evidence. |
+| Broadcast | `pwa_outbound.py:146–153` calls `UserRepository.get_filtered_users` with all 11 segment filters and a 1,001-result guard. `user_repo.py:356–361` applies Telegram reachability/exclusion in SQL before the cap, not just on the loaded page. |
+| Preview/sign/save | `pwa_outbound.py:162–175,221–269` signs and rechecks canonical recipient count/hash and copy. The model has one recipient per `(job_id,user_id)`, one body per job and no destination list. Scope must be frozen/signed and recorded per destination before any non-Telegram admission. |
+| Claim/send | `pwa_outbound.py:275–285,288–311,357–426` rechecks current principal/expiry and the stored recipient fingerprint; the generic message still carries the Telegram ID. Legacy campaign attempt rows use campaign target provenance or that existing Telegram mapping. `app/main.py:873–902` hands generic messages to the Bot and checks the same canonical ID/Telegram mapping for delivery bookkeeping. Actor references in proof/stop/resume are authority, not a recipient filter. |
+| Protected siblings | `pwa_payout_completion.py:138–150,201`, `pwa_partners.py:203,378–379` and `pwa_campaigns.py:354–388,525` reuse these legacy helpers/queues. Discount notices have their own predicate/hash/emitter. Preserve their payment/notice rules and Smart Reminder; the existing notification service can fan out or fall back and ordinary Web Push can retry, so neither is safe implicit selected-scope delivery. |
+
+Existing signals, not proven new routes: PWA's bounded `active_subscriptions`
+uses canonical device ownership, consent/revocation and a current authenticated
+session. Android token registration plus a live canonical-owned Android device
+and affirmative `notifications_allowed` distinguishes some reachable installs;
+absent consent and unverified Play/Direct stay unknown, not recipients. Telegram
+Bot block is not the same as an account restriction. Desktop is not a new target.
+
+**Sequencing boundary:** §§5.1.2/5.2.1 cannot expose native admission/preview
+ahead of exact signed destination persistence, current destination validation
+and scope-safe claims/Inbox reads (§5.3). D19 also requires a measured budget
+before adding preview/scope SQL; §1.4.3 is deferred, not measured. Leave
+§5.2.2 media blocked by §4.1. The approved B migration remains local-only
+at its own prerequisites, no real sends or query benchmark substitution.
+Review/no-schema or pure independent work may continue without calling an
+unproved destination operational.
+
+
+#### 16.8.10 §5 — independent work and outstanding authority
+
+| Task | Verified now / remains open |
+|---|---|
+| 5.1.1 | Source inventory above. No runtime authority change. |
+| 5.1.2 | **Open:** candidate destination evidence is identified, but admission and retention require exact signed scope, §5.3.1 claims, §5.3.2 readers and D19 preview/query budget. Do not replace the old Bot restriction with an OR that the sender cannot honor. |
+| 5.2.1 | The existing locale and 11 segment filters remain usable and bounded. Destination selection and `once` versus `all_selected` remain open; no new input accepted unless the signed worker/reader can enforce it. |
+| 5.2.2 | **Held by §4.1:** no independent private media store confirmed. Keep any ordinary text-first flow and legacy attachments unchanged. |
+| 5.3.1 | Approved B remains a separate local-only change after prerequisites; no empty schema, data backfill, worker or runtime switch was created. |
+| 5.3.2 | Existing account-scoped PWA notice/Inbox reads passed two synthetic cases. Android current registration/payment paths ran in existing guards. Fresh scope-aware read/claim/ack and old-client isolation still require a signed, precisely stored destination marker; no unproven broadcast notice enabled. |
+| 5.4 | Existing scheduler and outbound fixtures prove unchanged 30-minute session-limited scheduling, one-hour payload TTL, two workers and pending-only resume; 20 passed, 7 opt-in skipped in the combined suite including the new list regression. New destination claims must inherit these limits; that integration is open. |
+| 5.5 | Existing protected discount/release/notice, Android and Smart Reminder regression set: 80 passed and 15 subtests (30 opt-in skipped) with synthetic provider adapters. New scope-aware adapters remain open. Do not route transactional or Smart Reminder notices through discretionary broadcast. |
+| 5.6.1 | Candidate projection of Mac `8e280762b`: the existing Messages list shows the authoritative job state as a status pill and the reviewed recipient count, not reach/views. No extra request, private text or dispatch. Synthetic ASGI + virtual WebAuthn tests verified ready/completed list rows at 390/1440 and signed resume; no actual message sent. |
+| 5.6.2 | Shared single editor, copy and existing filters tested. New destination, mode, media and exact per-destination preview remain open, blocked on the corresponding backend work above. |
+| 5.6.3 | Existing zero/cap validation, exact proof, blocked/changed/uncertain checks have synthetic coverage. Additional Mac-local preview-only acceptance on draft `cf116122`: Chromium 390/1440 exercises actual missing-language and above-cap 400s and zero-target 409 with existing inline validation. The real 1,000-recipient preview returned after its editor closed and did not replace the new draft, request Passkey, create a job, or attempt delivery. No provider, signature, destination, policy or runtime change. New destination and mixed-language failure states remain open. Generic same-session failures belong to §8.2. |
+| 5.6.4 | The current single direct-message editor uses a locked canonical ID. The draft keeps its existing profile More entry; the held code's relocated entry is not transferred. Per-destination job detail still needs §5.3 claims. |
+
+**§5.6.3 stale audience, existing Telegram path only.** The standard
+Chromium outbound test at 390/1440 now exercises real authenticated Prepare
+and signed Save instead of injecting the final 409. Two synthetic eligible
+accounts exchanged language membership after Prepare, keeping the count
+and copy unchanged; Save refused the changed digest. No job, recipient or
+command audit committed, the verified proof remained unconsumed, and no
+delivery was attempted. Read current loaded the empty history. A new
+explicit review obtained the changed audience digest; cancelling its passkey
+did not submit. This verifies rejection and no automatic replay, not
+draft retention or per-destination previews under D23/D25.2. No runtime
+or authority changed.
+
+**D25.4 / §5 local Messages detail only.** During a disposable worker test,
+an interrupted outcome write left a claimed recipient in attempting. Signed
+resume tried only the pending recipient, then left the job complete with the
+old claim still attempting; signed Close instead recorded it as uncertain.
+The existing Messages detail now presents terminal (complete/closed)
+attempting counts under the existing Unknown row, added to recorded uncertain
+counts. Active jobs still show actual attempting. Read current reflects a
+later recorded outcome; attempted never means delivered or read.
+
+The renderer uses a copy for display only. API counts, control availability,
+dedicated Campaigns and legacy counters, workers, timers, polls, sending and
+retry rules are unchanged. The shared Messages detail represents generic
+recipient states even when the job originated elsewhere. D25.4 remains open
+for signed-close availability, durable normalization, and late ACK policy.
+This local visual projection is not a provider, cross-platform or release
+acceptance result.
+
+#### 16.8.11 §6 and §7 — current independent evidence and limits
+
+- §6.1: the read-only vocabulary projection of Mac `951e65aa3` resolves explicit PWA, Android and Telegram
+  (Mini App ad surface) to the existing client keys. Explicit legacy
+  Desktop reporting is separate. Empty and unsupported leaves never imply
+  new targets; existing saved/default settings are unchanged. Exact tests
+  cover all subsets, order/parents, empty, Desktop and ambiguous platform.
+  In the existing signed C11 placement editor, Desktop membership is a
+  read-only historical indicator, not a selected target. Saving an edited
+  placement requires Mini App, PWA or Android, except a standalone ON → OFF
+  change that leaves every other field and client unchanged. This preserves
+  the placement-wide stop even on a legacy Desktop-only row. No legacy
+  normalization, ad serving/view, provider or per-creative rules change.
+- §§6.2.1–6.2.2: PWA POST already checks `next_ad` against the authenticated
+  PWA account; Mini App and Android pass fixed server-owned clients to
+  `record_view` without the same in-method scope check. Persisting a view
+  after disable must be refused, but adding a new placement-scope DB read
+  to Android/other writes needs the D19 measured budget. One indexed
+  snapshot or statement reuse must be verified before implementation;
+  do not change paid audience policy, response contracts, or attribution.
+- §6.3: `pwa_campaigns.DiscountCreate` and `DiscountCampaign` have
+  audience, method, plan, validity and quota, not independent visibility,
+  notification and redemption fields. Keep current pricing/redemption and
+  Play policy. New notification scope depends on §5, and typed storage
+  changes require the separately reviewed smallest authorized design.
+  §6.4 must not show unsupported switches as working.
+- §§7.1–7.2: current Users `_user_segment_clause`/search have no inclusive
+  platform filter, and statistics have fixed single-client reads.
+  `UserClientPresence` and canonical device metadata are evidence, not
+  interchangeable active/signup/reachable claims. New aggregate/filter SQL
+  needs a measured D19 budget and must be shared read-only across list,
+  statistics and export. §7.3 must not offer non-working platform controls.
+
+**C04/C39 / §§7.1–7.2 D26: local selector contract only; wiring held.**
+The local projection based on `ef8374b8` carries only the pure normalizer
+and focused tests from archived `9d0a89f91`. The current Users reader
+has no platform input; Statistics and its export still use the existing
+single legacy platform. Keep the selector in the existing read owner
+(`pwa_read.py`), not a new service or registry. The §6.1 ad vocabulary
+is a different serving capability policy: it collapses Android and Telegram
+ad clients and cannot stand in for learner read membership.
+
+The selector orders and deduplicates selected leaves, expands Android and
+Telegram parents without counting them, and keeps explicit empty separate
+from All. A requested unsupported leaf makes the explicit selection
+unavailable as a whole; forbidden leaves are rejected before capability is
+reported. All intersects supported and permitted leaves and includes Unknown
+only when the metric and permission allow it. Reader-owned OR membership,
+canonical account deduplication before pagination/aggregation, time grain,
+metric-specific evidence and matching search/summary/export snapshots
+remain requirements, not implemented reads.
+
+The prior local provenance audit found linked Android devices and used
+Play/Direct acquisition paths, not attested installed distribution. Do not
+substitute versions, ad client values, APK requests or store links for that
+evidence. Telegram identity does not prove a Bot visit or Mini App activity;
+PWA sign-in/foreground is separate from the existing PWA handoff metric.
+Do not infer payment or event attribution from presence. The 32 leaf subsets
+in the pure tests are selector tests, not evidence that these leaves are
+currently reportable. No route, reader, query, cache, role, UI, storage or
+analytics event is added. D19 staging budget and per-reader provenance,
+authorization and snapshot verification still gate any wiring. This does
+not close §§7.1–7.3 or authorize a push or release. Local rollback: remove
+the unreferenced helper and tests; no data changes.
+
+**1.5 / C10 (§6.2.3 — implemented on draft PR #462, owner-approved sequential continuation):**
+`CourseAdCreative.target_clients` (`VARCHAR(32) NULL`, Alembic `0174_course_ad_creative_target_clients`
+with PostgreSQL CHECK constraint and zero backfill) stores an optional canonical
+3-leaf mask (`miniapp`, `pwa`, `android`) without touching retired `platform_links`.
+`NULL` retains historical effective placement behavior; `""` (explicit empty set)
+never serves or accepts views; non-NULL masks exclude `desktop` and unknown/new
+platforms. Enforced in the common `AdPlacementService` serve (`list_for_placement`
+/ `next_ad`) and view (`record_view`) gate with zero extra DB queries, and bound
+to the exact signed CAS revision hash in `pwa_marketing.py` (`set_target_clients`
+and `course_ad_create`) plus the Admin PWA creative editor.
+
+#### 16.8.12 §8 navigation and exact draft boundary
+
+This local candidate is based on the existing draft head `11864c60`.
+Only §5.6.1 message-list presentation, §6.1 pure platform vocabulary and
+§8.1 permission-bounded section search are projected as code. Search
+uses the same existing seven Uzbek Cyrillic owner routes, at 390/768/1280,
+with no action execution, new query or persistence. It does not replace
+an open editor. The held checks above and older draft CI do not establish
+hosted CI, staging, a real device or release for this new candidate.
+
+§8.2 is separate Mac-only work on the held lineage at `ca8af08f9`.
+Its synthetic error/re-read tests do not authorize transferring the
+shared management flow to this candidate. Retain W1, §§4.2 and 4.5,
+§8.2, Creator and both migrations outside this candidate. No preview,
+main merge, provider calls, private storage or user actions are
+authorized by these notes.
+
+#### 16.8.14 §5 — signed message destinations (draft PR #462, 2026-12-20)
+
+Owner decisions 2026-12-20: media stays in the Telegram Bot store (above),
+and a local PostgreSQL measurement replaces the unavailable staging budget
+for this draft; staging measurement remains a release gate.
+
+Implemented the approved structural proposal B (§16.8.1) as migration
+`0175_admin_pwa_outbound_destination_claims`: one empty child table under
+the existing recipient (composite PK/FK with cascade, destination and status
+checks, one pending index). Downgrade refuses while claims exist. Verified on
+disposable PostgreSQL 15: up, `desktop` refused by CHECK, nonempty downgrade
+refused, cascade from recipient, down and re-up; the 0103→0175 QA rehearsal
+passes.
+
+The existing editor now sends `destinations` (telegram, pwa, android) and
+`delivery` (`once` default per O6, or `all_selected`), both inside the signed
+operation and audience digest. `/me` lists only destinations whose adapter is
+switched on; with Telegram alone the editor and contract are unchanged and no
+claim rows exist. Eligibility is server-side: Telegram = reachable Bot chat;
+PWA = current consented push installation with a live session; Android =
+live owned device that allows notifications. A broadcast applies the OR of
+the selected destinations in SQL before the 1,001 cap. `once` keeps the most
+recently seen eligible destination (Mini App presence, PWA/Android device
+`last_seen_at`; ties: Android, PWA, Telegram).
+
+Dispatch keeps the claim-before-IO rule: each pending claim is rechecked
+against its signed target hash under the recipient lock; a changed or
+vanished target is skipped and never replaced by another destination.
+Adapters: Telegram uses the existing Bot emit; PWA writes a PWA-only inbox
+notice (`admin_message_pwa`, status `pwa_only`) and its push outbox events in
+one transaction; Android writes `admin_message_android` with no Telegram
+payload or fallback time, then asks FCM outside the transaction (none
+accepted ⇒ the notice is removed and the claim is skipped; provider error ⇒
+uncertain, never retried). A refusing phone can no longer schedule a Bot
+copy for a notice that has none. The learner inbox filters the other app's
+scoped key on the server, so old PWA/Android clients never list it. Stop and
+close settle claims like recipients; the job detail shows per-destination
+counts. Media remains Telegram-only for these jobs until the proxy reader
+lands.
+
+Tests: `tests/test_admin_pwa_outbound_destinations.py` (9), existing outbound,
+schedule, campaign, discount-notice, Android notice/inbox and PWA auth suites
+(182 + 53), PostgreSQL outbound/schedule (24) and admin migration rehearsal
+(20), Chromium `tests/e2e/admin_pwa_message_destinations_browser.py` at 390.
+Analytics Impact: none new; existing outbound/account-notice and push
+outbox facts are reused, no learner event. Monitoring Impact: existing Admin
+outbound uncertainty logging and Android/PWA notice paths; no new learner
+route. Open: media proxy for PWA/Android (§5.2.2), real device acceptance
+(§6.2), staging budget before release.
+
+#### 16.8.15 §7.1 — Users platform filter and the local D19 budget (2026-12-20)
+
+The Users directory accepts `platforms` (`pwa`, `android`, `telegram`): OR
+inside the selection, AND with the segment and search, one row per canonical
+account, cursor reset on change, empty = every account. Evidence matches the
+Statistics platform cards: PWA and Android = a current (not revoked) linked
+device of that platform (Android covers Play and Direct, O7); Telegram = a
+linked real Telegram identity. Membership is not proof of recent use or
+reachability; accounts with no such evidence appear only under All. The
+existing filter panel gains one Platform group (toggles keep the panel open;
+the existing reset clears it). Requests go through the existing read-scope
+resolver, so unknown or partial leaves are rejected.
+
+Local D19 measurement (owner decision 2026-12-20) on disposable PostgreSQL 15
+with 20,000 accounts, 5,000 devices, PWA subscriptions and Android tokens,
+after ANALYZE: Users page (segment free, limit 30) executes in 0.09 ms (All),
+0.47 ms (PWA), 0.71 ms (Android+Telegram), 1.18 ms (all three), ≈5 ms per
+request including the existing page reads; the device EXISTS uses
+`ix_desktop_devices_user_id` or a 132-cost seq scan. Scoped message audience
+at the 1,001 cap: 27.5 ms (PWA) and 88.5 ms (all three) including the bulk
+target reads. No new index is needed at this scale; staging p95 remains a
+release gate. Tests: `tests/test_admin_pwa_users_platform_filter.py` (D22
+fixtures A–F) and the Chromium Users filter steps in
+`tests/e2e/admin_pwa_message_destinations_browser.py`. §7.2 (Statistics and
+export on the same selection) and §7.3 chips remain open.
+
+#### 16.8.16 §6.3/§6.4 discount scopes and Penpot alignment (2026-12-20)
+
+Owner request: the interface must follow the existing Penpot file "Admin
+PWA". Checked through the Penpot MCP and the 2026-12-20 export (same ten
+pages and board counts as §17.4). Implemented to the mockups:
+
+- **Маркетинг · "Хабар юбориш · битта ойна"**: kind in the header,
+  "Кимга · аудитория" chips (Платформа / Тил / Обуна / Фаоллик), "Қўшимча
+  фильтрлар", destination toggles (PWA, Android, Telegram бот) with the Mini
+  App and once-per-account notes, UZ/RU/TJ tabs, and the "Юборишдан олдин"
+  card fed by the read-only `messages/preview` (Мос, Етказиш мумкин,
+  Четлатилган, Етказиш). Chips render 12px text over a transparent native
+  select because the Admin iOS rule keeps controls at 16px. Delivery is once
+  per account as the mockup states (`all_selected` stays API-only). The
+  mockup's "Фото ёки видео қўшиш" is not offered for plain messages yet:
+  §5.2.2 media proxy is open.
+- **"Хабар натижаси"**: title, coloured state, one card per destination,
+  one summary line, red Тўхтатиш; exact counts under "Батафсил".
+- **"Чегирма · созламалар" (Чегирма яратиш)**: Тури, Қиймати, Амал қилиш
+  муддати, UZ/RU/TJ text tabs (first line = title), and "Уч мустақил доира":
+  Кўрсатиш → `display_clients` (promotional offer block), Хабар бериш →
+  `notify_destinations` (signed notice, no fallback), Фойдаланиш →
+  `checkout_clients` (price quoted and accepted; Play never opens external
+  checkout). Migration `0176_discount_campaign_client_scopes`, NULL = old
+  behaviour; display and notice must be inside checkout. Mini App, PWA,
+  Android, Bot offer button and Lava pass their client; Desktop and unknown
+  callers never receive a scoped price. Created paused; segment, method,
+  plan, quota, repeat and status sit under "Қўшимча шартлар".
+- **Фойдаланувчилар · "Танланган платформалар" / "Платформалар" /
+  "Платформа мезони"**: chip under the search, sheet with criterion
+  (Тасдиқланган мавжудлик, Хабар етказиш мумкин), all, PWA, Номаълум
+  манба, Android (Play + Direct together: not attested separately) and
+  Telegram Бот / Mini App. The mockup's other criteria (registration
+  source, last active session, active in period) and the "Кириш
+  платформаси" column need new evidence reads and are not shown as controls.
+- No Penpot board exists for the HSK AI SHOP context (J1 missing); it reuses
+  existing Admin components.
+
+PostgreSQL 15: 0176 up, CHECK refuses `desktop`, valid subsets accepted,
+down and re-up; 0103→0176 rehearsal passes. Analytics Impact: none new
+(existing checkout, notice and push facts). Monitoring Impact: no new
+learner route; reviewed exemptions for the scoped checkout adapters.
+
+#### 16.8.13 §11.1 / S41 — HSK AI ⇄ HSK AI SHOP context (draft PR #462, 2026-12-20)
+
+The fail-closed owner bridge (`pwa_shop_bridge.py`) now backs a visible
+two-context switch: HSK AI keeps its seven routes; HSK AI Дўкон shows exactly
+Products, Batches, Finance and Demand & Recommendations. The switch appears
+only when the bridge flag, HTTPS Shop origin and Ed25519 key are valid and the
+session is a Passkey session. Each section reads the Shop's own owner API with
+the 15-minute bridge bearer: `/overview` (four section counts, owner queue,
+pauses) plus `/products` or `/logistics/batches`. A `null` count is shown as
+unknown, never zero; a section the Shop reports as unavailable says so; a
+failed list stays inside its panel. Concurrent reads share one assertion
+exchange. Switching remembers each context's last section, closes drawers,
+clears the back stack and drops all Shop data, so the next visit reads again.
+All Shop writes (offers, pauses, LakLak) stay in the Shop's own admin; the
+parent shows no enabled Shop mutation control.
+
+Evidence: `tests/test_admin_pwa_shop_bridge.py` (13) and Chromium
+`tests/e2e/admin_pwa_shop_browser.py` at 1280/390 with the real parent
+bridge/ASGI and a fixed fake Shop API. No new parent route, table, migration,
+job or dependency. Analytics Impact: none (owner-only Admin reads, no learner
+event). Monitoring Impact: not applicable (no learner route or shared source).
+Open: §§11.2–11.6 (recommendation policy, Pro offer, achievement coupons,
+aggregates, pilot) still need their own owner start and Shop contracts.
+
+#### 16.8.17 §11.2 and §11.5 — Shop learner policy and demand aggregates (draft PR #462, 2026-12-21)
+
+Owner start: 2026-12-21 ("Ruxsat bulargayam … boshla") for slice J
+§§11.2–11.6. Contracts read from Shop `origin/main` (`e1167b8`):
+parent-integration and marketing-recommendations specs, `PLAN.md`
+S10.02a/S10.03a/S10.04a/S12.04a–f/S14, and the owner API.
+
+§11.2 — parent-owned learner recommendation policy. One `bot_settings`
+key (`shop_recommendation_policy`) edited through the existing signed
+`marketing.update` command (prepare → Passkey step-up → CAS execute →
+content-free audit). Defaults: master OFF, TJ only (fixed until the owner
+extends it), LakLak ON, China preorder OFF, new account 48 h, account
+interval 3 days, same product 7 days, catalog snapshot at most 24 h old;
+all four limits adjustable within bounds. The Marketing row and the
+command exist only while the Shop bridge is authorized (absent from reads,
+404 on prepare/execute otherwise). `app/services/shop_recommendation_policy.py`
+holds the single SHOW/NO_SHOW decision for every learner surface: OFF,
+non-TJ/unknown country, no concrete learning evidence, missing, stale or
+future snapshot, new account, account interval, product repeat, disabled
+source, unavailable offer or non-HTTPS destination all mean NO_SHOW. It
+calls nothing and grants nothing. No learner surface reads it yet: the
+Shop does not publish a versioned verified catalog snapshot for the
+parent, so every learner decision would be NO_SHOW (S12.04d payload/TTL
+still open on the Shop side).
+
+§11.5 — aggregate projection only. Demand & Recommendations reads the
+Shop's own `GET /api/v1/owner/recommendations/demand` for the last 30 days
+with the existing bridge bearer and shows the funnel (visits, product
+views, QR scans, external clicks, requests, quotes, checkout started,
+funds received, verified sales, fulfilled, refunded) plus unmet demand.
+A missing value is unknown, never zero; clicks stay separate from sales.
+Nothing is stored in the parent. The section also links to the parent
+policy (Shop S11.05a). The Shop has no finance aggregate read yet, so
+the slice H consolidated Shop finance line stays unavailable.
+
+§§11.3, 11.4 and the parent half of 11.6 follow in §16.8.18.
+
+Evidence: `tests/test_admin_pwa_shop_recommendation_policy.py` (pure
+decisions, hidden-until-bridge, signed CAS save, replay, bridge withdrawn
+before execute, strict input) and Chromium
+`tests/e2e/admin_pwa_shop_browser.py` (30-day period, unknown vs zero,
+Demand → policy link, out-of-range input never signs, signed save stored).
+No new route family, table, migration, job or dependency. Analytics
+Impact: none (owner-only Admin read/settings; no learner event). Monitoring
+Impact: not applicable (no learner route).
+
+#### 16.8.18 §11.3, §11.4, §11.6 — HSK AI side of the P7 learner bridge (draft PR #462, 2026-12-21)
+
+Owner instruction 2026-12-21: finish the HSK AI side now; the Shop is the
+owner's own business and will integrate safely later, without extra
+paperwork. The parent therefore defines the P7 contract itself, OFF and
+fail-closed until the Shop side exists.
+
+P7 trust (`app/services/shop_p7.py`), separate from the P3 customer issuer
+and the Admin owner bridge: `SHOP_P7_ENABLED`, `SHOP_P7_SHOP_ORIGIN`,
+`SHOP_P7_PARENT_ORIGIN`, `SHOP_P7_SHOP_PUBLIC_KEY` (Shop → parent),
+`SHOP_P7_SIGNING_KEY` (parent → Shop) and `SHOP_P7_COUNTRY_HEADER`. Every
+token is compact EdDSA JWS with header `typ: hskai-p7+jwt` and claims
+`iss`, `aud`, `purpose`, `jti`, `iat`, `exp`; purposes are
+`premium_qr_claim` and `catalog_snapshot` (Shop-signed) and
+`learner_milestone_proof` (parent-signed). Country comes only from the
+configured trusted proxy header; none is configured today, so every TJ-only
+feature stays hidden (no geo service, per the owner's region decision).
+
+§11.3 Premium QR → Pro: `POST /api/v3[/pwa|/android]/shop/qr/claim`
+(`{"token"}`) verifies the Shop token, applies the owner policy (Marketing
+"Премиум QR → Pro": percent 1–90, offer hours 1–720, Free/Trial/Pro,
+claim budget; OFF) and creates one personal `DiscountCampaign` through the
+existing repository and checkout. Migration 0178 adds the unique
+`discount_campaigns.external_claim_ref` (`shopqr:` + SHA-256 of the code
+id). The window starts at the claim; a rescan on any device returns the
+same offer; another account gets `code_used`; no stacking; budget counted
+under one lock with the unique index as backstop. No region filter (a
+printed code is not a TJ-only learner offer).
+
+§11.4 Achievement → LakLak coupon: `POST …/shop/milestones` returns, for TJ
+learners only, one parent-signed proof per reached configured milestone
+(Marketing "Ютуқ купонлари": streak 3–365 days, XP totals, HSK level
+completion; OFF). Facts are read from server rows (course profile
+longest/current streak and XP total, per-level completed lessons). `sub`
+is the P3 client-scoped subject; `jti` is deterministic per account and
+milestone, so the Shop grants once across devices. The coupon pool,
+benefit and redemption stay in the Shop/LakLak.
+
+§11.6 parent half: `POST /api/shop/p7/catalog-snapshot` (`{"snapshot"}`)
+stores only a newer verified revision (≤ 500 offers, HTTPS destinations,
+LakLak/China source, UZ/RU/TJ titles, learning tags), and
+`load_snapshot` feeds the §11.2 decision. Still open for the pilot: the
+learner card UI (Penpot first), impression recording through the
+analytics registry for the cross-device caps, the evidence → tag ranking,
+device QA on PWA, Mini App and Android, and the owner's activation.
+
+Shop side still to build against this contract: sign QR tokens and
+snapshots, verify parent milestone proofs (parent public key from
+`SHOP_P7_SIGNING_KEY`), dedupe by `jti`, and redeem LakLak codes.
+
+Evidence: `tests/test_admin_pwa_shop_p7_bridge.py` (config fail-closed,
+token purpose/type/issuer/audience/signature/expiry, claim window, replay,
+other account, states, stacking, budget, concurrent claims and budget on
+PostgreSQL, milestone proofs and determinism, snapshot monotonicity and
+validation, learner router on all three surfaces, no token in logs) and
+`tests/test_admin_pwa_shop_recommendation_policy.py` (both new Marketing
+policies hidden until the bridge, signed save, strict input). PostgreSQL:
+0178 up, unique refusal, legacy NULLs, down, idempotent re-up; Alembic
+0178 → 0176 → 0178. Analytics Impact: none yet (no learner surface emits
+events). Monitoring Impact: new learner routes answer
+`shop_unavailable` until configured; no client change.
+
+#### 16.8.19 §7.2 — Statistics platform table on the Penpot design (2026-12-21)
+
+Owner decision 2026-12-21: follow Penpot, not the D22 multiselect, for
+Statistics. The header keeps its single platform choice (Penpot
+«Платформа танлаш»: All, Android, Telegram Mini App, macOS, Windows,
+iPhone PWA). Under All, «Платформалар» becomes the Penpot table
+«Платформалар бўйича фаоллик» (Платформа · Ҳисоблар · Давр): one row per
+platform with the active accounts of the window actually measured (7 days
+for the 7-day period, otherwise the rolling 30 days, labelled as such),
+Telegram Mini App with its 30-day foreground presence only, and a separate
+«Номаълум» row that is «Ҳали маълумот йўқ», never zero. Two notes say rows
+are not additive and the overall scope counts an account once. A single
+selected platform keeps its detailed inventory and activity card. The
+versions table is unchanged.
+
+Not changed, deliberately: the overall statistics payload stays as pinned
+by the V10 regression fixture, so iPhone PWA shows «—» under All and its
+count appears under its own filter; the export keeps its per-platform
+metric sets and the `platform_counts_overlap: true` label instead of
+gaining table rows. Evidence: the Chromium statistics step in
+`tests/e2e/admin_pwa_browser.py` (six rows, unknown row, both notes). No
+backend, route, table or analytics event change. §7.3 (chips, clear
+optional filters) remains open.
+
+#### 16.8.20 §7.3 — Users active filter chip, clear optional, other platforms (2026-12-21)
+
+Penpot «Рўйхат · 2 платформа ва Pro», «Мос аккаунт йўқ» and the status
+sheet, applied to the existing Users page (no new panel):
+
+- The optional status filter is one removable chip under the search
+  («Pro ×», accessible «Фильтрни олиб ташлаш: Pro»); removing it keeps the
+  search text and the platform scope.
+- The platform selection is the required read context (D22 §3): its chip
+  and criterion line stay, and «Қўшимча фильтрларни тозалаш» (shown only
+  while a status is applied) clears the status only. This replaces the old
+  «Барчаси» reset that also cleared the platforms (§16.8.15).
+- The status panel says «Танланган ҳолат дарҳол қўлланади.» (apply on
+  change, no Apply button).
+- A filtered empty result shows «Мос аккаунт топилмади», the searched text
+  («Танланган доирада «…» топилмади.»), «Қидирув ва фильтрлар сақланади.»
+  and, while platforms narrow the scope, «Бошқа рухсатли платформалар»,
+  which widens only the platform scope and keeps search and status.
+- A late answer from a superseded read never replaces the newer screen
+  (existing read generation), now proven in the browser test.
+
+Evidence: Chromium steps in `tests/e2e/admin_pwa_message_destinations_browser.py`
+(chip text and label, no-match copy, widen request without `platforms`,
+clear keeps `platforms: ["pwa"]`, chip removal, a 1.5 s late Users answer
+after switching to Payments). No backend change.
+
+#### 16.8.21 Section 8 — command search and draft recovery (2026-12-21)
+
+8.1 was already in place and is recorded here: the section search
+(Ctrl/Cmd+K and the header entry on iPhone) is built only from the routes
+the current context permits (seven HSK AI routes, four Shop routes), never
+runs an action and makes no search request. Evidence:
+`tests/e2e/admin_pwa_ui_cleanup_browser.py` at 390/768/1280 and the scoped
+search step in `tests/e2e/admin_pwa_shop_browser.py`.
+
+8.2: shared editors (messages, campaigns, settings, marketing and the other
+`managementForm` editors) already kept their unsent values on a transport
+failure before submit («Амал юборилмади. Ўзгаришлар шу ойнада қолди.»),
+showed «Натижа олинмади.» with a re-read after a lost save, and «Маълумот
+ўзгарган.» with a re-read on 409 (`tests/e2e/admin_pwa_outbound_browser.py`).
+The remaining loss is fixed: the course access, HSK 3.0 and Lava settings
+editors replaced the whole drawer on any error, so a network failure before
+submit (prepare, Passkey options or verify) lost the chosen values. They now
+keep the editor, show the same notice and re-enable the save; after submit
+an unknown result still shows «uncertain», and 409 still shows «changed».
+Evidence: the offline steps in `tests/e2e/admin_pwa_settings_browser.py`
+(course access prepare and HSK 3.0 Passkey options fail once; values,
+notice and enabled save remain; no audit row; the retry saves) and
+`tests/test_admin_pwa_shell.py`. No backend change.
+
+#### 16.8.22 §9 NXT-020 economics and §10 status (2026-12-21)
+
+Owner start 2026-12-21 («План буича давом эт, рухсатим кутилаётганларига
+рухсат»); for screens without a Penpot board the owner said to derive them
+from the existing screens.
+
+**§9.1 research — which metric each recorded source can support (§16.9):**
+
+| Metric | Recorded source today | Verdict |
+|---|---|---|
+| Cash flow | approved payments per original currency (Lava payments are Payment rows, so Lava invoices are not added again); owner manual expenses (portfolio `manual_expense`, original currency); paid partner payouts (`partner_payouts`, local currency, `reviewed_at`) | **Actual**, per currency, never summed across currencies. Refunds/chargebacks have no recorded date: shown as unknown, not subtracted from a period. AI usage cost is a stored estimate (label estimate). Server/API invoices, advertising and owner time are not recorded unless entered as expenses. |
+| CAC | partner payouts paid ÷ partner referrals with `first_paid_at` | **Actual for the partner channel only**; other acquisition spend is not recorded, so blended/fully loaded CAC is unavailable. Zero first payers ⇒ unavailable, never zero. |
+| LTV | approved revenue per registration-month cohort (canonical payment→account join) | **Revenue LTV actual**, observed horizon only, no prediction. Contribution LTV unknown (variable costs not attributed per account). |
+| ROI | no investment/return classification on expenses | **Unavailable** until expenses carry a category (added in §9.3 below). |
+| Break-even | no fixed vs variable split | **Unavailable** until expenses carry a category (added in §9.3 below). |
+| Time cost | no owner-hours record | **Unavailable** until owner time is recorded (separate entry, §9.3 below). |
+
+**§9.2:** `app/services/business_economics.py` — `cash_flow`,
+`revenue_ltv_by_cohort`, `partner_cac`; read-only, every value labelled
+actual / estimate / unknown, `None` for an unavailable ratio, bounded reads
+(`detail_limited` above 50,000 rows). Tests:
+`tests/test_admin_pwa_business_economics.py` (empty ≠ zero, mixed TJS/USD
+kept apart, Lava counted once, dateless refunds unknown, cohort per-registered
+and per-paying, partner CAC).
+
+**§9.3 STOP (owner decision needed):** expenses are already entered in the
+existing ledger. ROI, break-even and time cost need two inputs the ledger
+does not hold: an expense category (fixed / variable / acquisition /
+investment) and weekly owner hours with an optional hourly value. Both
+change stored data, so they wait for the owner's choice.
+
+**§9.3 done (owner 2026-12-21: «Ha, daftarga qo'sh», «Ha, daftarga alohida
+yozuv»):**
+- Migration `0179_portfolio_category_and_owner_time`: two nullable columns on
+  `portfolio_transactions` — `expense_category` (fixed / variable / acquisition
+  / investment, NULL = not categorized) and `hours` (NUMERIC(6,2)) — with
+  checks `ck_portfolio_transactions_expense_category` and
+  `ck_portfolio_transactions_hours` (0 < hours ≤ 168), also declared on the
+  model so `create_all` databases match. No backfill. Downgrade drops the
+  checks, deletes the non-cash `time` rows (meaningless without `hours`) and
+  drops the columns. Rehearsed on local PostgreSQL 15: create_all → stamp →
+  downgrade 0178 → upgrade → bad category / hours rejected → downgrade keeps
+  cash rows → upgrade, single head.
+- Expense category: the existing signed ledger command (`portfolio.add`,
+  target `manual`) takes an optional `category`, allowed only for an expense;
+  the editor requires it for expenses. A correction carries the new category;
+  its reversal copies the original's. A category-only change counts as a
+  change.
+- Owner time: a separate signed command (`portfolio.add`, target
+  `owner_time`; step-up, CAS on the hourly value in USD, audit row) writes
+  `transaction_type = 'time'`, source `owner_time`, the week's Monday as its
+  date, hours and an optional hourly value. Never cash: money totals filter
+  `profit` / `expense`, and the cash history (`list_history`, Telegram bot and
+  legacy admin) now lists only those two types. Time entries are not listed or
+  corrected in the ledger in this pass.
+- Metrics (`period_economics`): per currency — ROI % = (receipts − all costs)
+  ÷ investment (period ROI, not attributed per investment); break-even = fixed
+  costs ÷ contribution per paying account (receipts − variable costs), rounded
+  up; fully loaded CAC = (acquisition expenses + paid partner payouts) ÷
+  first-time paying accounts; cash profit and economic profit (cash profit −
+  valued owner time). Each is `None` (shown «Ҳозирча маълумот йўқ») when its
+  input is missing; uncategorized expenses count as costs but cannot be split.
+- UI: «Вақт қўшиш» next to «Ёзув қўшиш»; category select in the ledger editor;
+  «Даромадлилик» section in the economics panel. Evidence: the ledger step in
+  `tests/e2e/admin_pwa_settings_browser.py` (category on correction and
+  reversal, owner time through the signed command, panel figures) and
+  `tests/test_admin_pwa_business_economics.py`.
+- Also fixed: ledger rows rendered with the browser's grey button background;
+  they now use the panel tokens.
+
+**§9.4:** Payments → «Қўлда киритилган ёзувлар» shows the economics above
+the ledger, built from the existing finance groups and tables (no Penpot H1
+board): «Пул оқими · 30 кун» per currency with labels, the partner-channel
+customer cost and revenue by registration month. Read through the owner
+session (`POST /api/admin/v1/economics/read`, `days` 30 or 90, no step-up,
+no write). Evidence: the ledger step in `tests/e2e/admin_pwa_settings_browser.py`.
+Export: «Юклаб олиш» under the economics panel (the shared download menu) →
+`POST /api/admin/v1/economics/export` (`days`, `format` json | csv), the same
+owner-session read rendered as a file: JSON as read, CSV as flat
+`metric,value` rows; a text cell that would start a spreadsheet formula
+(`= + - @`, tab, CR) is prefixed with `'`, numbers stay numbers; 128 KiB cap,
+`no-store`. Tests: `EconomicsExportTests` and the e2e ledger step (CSV and
+JSON downloads).
+
+**§10 blocked:** NXT-021 Phase C (the abandoned-checkout feedback sender) is
+still PLANNED; §10.1 aggregates its records, which do not exist yet. No data
+model is invented here; §10 starts when NXT-021 Phase C ships.
+
+#### 16.8.23 §12.3 — D26 diff audit of draft PR #462 (2026-12-21)
+
+Diff `origin/main` `bd52b837a` (2026-12-20) → branch head after §9.3/§9.4
+(194 files). Every added persistent structure, route, job, dependency and
+resource, with the ledger entry that justifies it:
+
+| Kind | Artifact | Ledger / reason |
+|---|---|---|
+| Table | `admin_pwa_authorities` (0177) | D26 conditional candidate (1); row A above; W1 §16.8.6 |
+| Table | `admin_pwa_outbound_destination_claims` (0175) | D26 conditional candidate (2); §16.8.14 |
+| Column | `course_ad_creatives.target_clients` (0174) | §16.8.11 |
+| Column | discount campaign client scopes (0176) | §16.8.16 |
+| Column | discount campaign external claim ref (0178) | §16.8.18 |
+| Columns + checks | `portfolio_transactions.expense_category`, `hours` (0179) | §16.8.22 (owner decision §9.3) |
+| Routes | `/api/admin/v1/auth/passkeys/list`, `prepare-revoke`, `revoke` | W1 §3.4 owner-only key management (§16.8.6); narrow typed routes on the existing passkey model, listed here by name |
+| Routes | `/api/admin/v1/shop/bridge/assertion`, `step-up` | §11.1 / S41 owner bridge (§16.8.13; added with the fail-closed bridge before its UI step) |
+| Route | `/api/admin/v1/messages/preview` (read-only) | §16.8.14, §16.8.16 |
+| Routes | `/api/admin/v1/economics/read`, `export` (read-only) | §16.8.22 |
+| Routes | `/api/v3/shop/qr/claim`, `/api/v3/shop/milestones` (+ `pwa/`, `android/` client prefixes), `/api/shop/p7/catalog-snapshot` | §16.8.18 (P7, fail-closed OFF) |
+| Settings | `ADMIN_PWA_CANONICAL_OWNER_ENABLED` (False), `ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED` (True: current behaviour, transitional), `ADMIN_PWA_SHOP_BRIDGE_*` (OFF), `SHOP_P7_*` (OFF) | W1, §11.1, §11.3–11.6; every new path is OFF until the owner enables it |
+| CI | existing `admin-pwa-security.yml` only: path triggers for the new files, the Shop, swipe-back and message-destination browser suites, one PostgreSQL test id | no new CI framework (D26 enforcement) |
+
+**None added:** scheduler job or worker, Python/JS dependency
+(`requirements.txt` unchanged; `cryptography`, `PyJWT`, `webauthn`, `aiogram`
+were already pinned), external service, storage/database/Redis provider,
+recurring spend or infrastructure resource. No route was removed.
+
+**Result:** no unexplained addition. Two route families (passkey management
+and the Shop owner bridge) were justified only in prose; they are now named
+in this table. CI path triggers now also cover `business_economics.py`,
+`portfolio_service.py`, the portfolio model and migration 0179.
+
+## 17. Screen inventory and Penpot mockup plan
+
+### 17.4 Native Penpot frame → task inventory (W0 1.6)
+
+Read-only evidence from the Mac-local **Admin PWA** Penpot file, saved native
+revision **254**, 2026-12-17. The 10 pages below index all **387 top-level
+design artboards**, including named overlays and archives. The zero-ID
+page roots and nested layout/component frames are not separate screen designs.
+Sizes reflect native canvas geometry (rounded to at most two decimal places),
+not browser viewport assumptions; duplicate names have distinct object suffixes.
+No shape, link, component or data was edited. The saved revision is newer than
+the previously accepted rev253 reference; the index does **not** extend that
+approval or equate the separate private Finance demo to native coverage.
+
+The required cases below follow canonical §17.2 at `fe40518e1`. “Present”
+means an actual design reference exists; it is not a claim that every state,
+interaction, language string or platform is approved or implemented. Existing
+reference screens do not open extra work. Archives are not acceptance sources.
+
+| Required design | Linked implementation tasks | Native evidence or gap |
+|---|---|---|
+| P0 shared foundation | 2.10.4, 2.11.2–2.11.8 | **Partial.** Shell, bottom sheet, confirmation and success patterns appear across pages. **Missing** standalone foundation/state matrix; use the written P0 rules, not invented boards. |
+| A1 placement policy | 2.2.2 | **Present:** six named Marketing A1 overview/placement boards, plus P0 save states. |
+| A2 trial risk/revoke | 2.3.2 | **Present:** Course `Синов хавфлари` and `Синовни текшириш` pairs. **Missing** dedicated risk passkey state; retain the approved shared pattern. |
+| A3 partner rates | 2.4.2 | **Present:** `Ҳамкор ставкалари` at both widths. |
+| A3b Creator/rates extension | 2.4.3 | **Missing/gated.** Existing partner applications are not a Creator-tier design; NXT-015 stays separately authorized. |
+| A4 FX editor | 2.5.2 | **Present:** Payments `Валюта курси` at both widths. |
+| A5 manual ledger | 2.6.3 | **Present:** ledger/add/correction/reversal and provider-read-only pairs. Reversal is not provider deletion. |
+| A6 profile header | 2.7.3–2.7.4 | **Present:** account-profile/context pairs; the profile message action maps to D4, not a new inbox. |
+| B1 passkey login | 3.4.1 | **Present:** security re-entry/browser-key references at both widths with Telegram-status copy on the fallback boards. Not a live login check. |
+| B2 security/passkeys | 3.4.2 | **Present:** one-key/two-key safety states at both widths. |
+| B3 recovery | 3.4.3 | **Present:** no keys, approved and invalid-link boards at both widths. No recovery was run. |
+| C1 finance review | 4.2, 4.5 | **Present:** receipt review/detail and unavailable states. Existing passkey rules, delivery status and finance authority stay separate. |
+| C2 QR/payout proof | 4.5 | **Partial.** QR selection, preview, upload and failure states are present for Alipay/WeChat. One editor with states, not separate mandatory steps. **Missing** dedicated payout-proof progress/error/replace states; payout completion boards are context only. |
+| D1 message jobs list | 5.6.1 | **Present:** Marketing `Хабарлар · рўйхат` pair. |
+| D2 scoped outbound editor | 5.6.2 | **Present:** one-editor Marketing pair and audience/destination context pair. Does not prove any transport supports delivery. |
+| D3 targeted editor failure states | 5.6.3 | **Missing** the dedicated full editor-state set (zero eligible, above cap, missing language, stale preview, offline and unknown submit). A generic settings failure or mixed delivery is not that state. |
+| D4 direct from profile | 5.6.4 | **Present:** profile-message entry/editor and unreachable contact state; archive confirmation frames are reference only. |
+| D5 per-destination job detail | 5.6.4 | **Present:** mixed and queued outcome pairs; do not infer real stop/resume. |
+| D6 recent deliveries | 5.6.4 | **Present:** `Хабарлар тарихи` pair; expiry and retention stay as planned. |
+| E1 creative scope | 6.4 | **Present:** new Course creative and selected-platform-off reference. |
+| E2 default/override/effective | 6.4 | **Partial.** Help/contact and scope examples exist. **Missing** a dedicated default/override/effective settings comparison board. |
+| E3 discount surfaces | 6.4 | **Present:** discount settings pair includes destination/platform references and Play policy cue; policy checks remain required. |
+| F1 directory platform filtering | 7.1, 7.3 | **Present:** desktop filters and mobile sheets, platform/Pro selection, empty and selected states. |
+| F2 statistics platform union | 7.2, 7.3 | **Present:** overview, platform breakdown and horizontal tab variation; platform boards have unknown and overlap cues. No live metrics or aggregate math verified here. |
+| G1 command search | 8.1 | **Present:** Home search overlays and dedicated action-search boards at both widths. |
+| G2 draft/error/conflict | 8.2 | **Present:** saved-draft/uncertain states and stale Help/contact edit pair; implementation must retain back and conflict rules. |
+| H1 business economics | 9.4 | **Missing/gated** full native ROI/CAC/LTV/break-even/actual-versus-unknown screen. The native baseline Finance page and separate demo do not authorize §9. |
+| I1 checkout-abandon aggregates | 10.2 | **Missing/gated.** Generic report/export boards are not checkout-abandon follow-up. |
+| J1 Shop context switch | 11.1 | **Missing/gated.** Do not borrow a screen from the Shop file or add a placeholder. |
+| J2 Shop recommendations | 11.2 | **Missing/gated.** No verified policy board here; separate bridge approval still required. |
+
+Where a required dedicated frame is missing, do not draw or implement a
+new screen merely from this index. Follow the canonical written constraints
+and record/resolve the discrepancy before that UI slice. This inventory
+does not waive any earlier approval, staging, mandatory CI or deployment gate.
+
+#### Бош саҳифа (14)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Бошқарув маркази · 1280 · 30 кун | 1280×800 | `723a76028` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Android | 1280×800 | `7289c0490` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Бошқа амаллар | 1280×800 | `709b2247a` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Давр танлаш | 1280×800 | `72cb120ff` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Платформа танлаш | 1280×800 | `72d5b6ba8` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 1280 · Филтрлар | 1280×800 | `648c12871` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · 30 кун | 390×844 | `6e13f9053` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Android | 390×844 | `6edc328b9` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Бошқа амаллар | 390×844 | `6ce137e6f` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Давр танлаш | 390×844 | `6f9f1ddca` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Платформа танлаш | 390×844 | `6ff00b4b3` | P0 shell · 2.10.4, 2.11.3 |
+| Бошқарув маркази · 390 · Филтрлар | 390×844 | `65c599e01` | P0 shell · 2.10.4, 2.11.3 |
+| Бўлимни топиш · 1280 | 438×432 | `a9f4d86a9` | G1 · 8.1 |
+| Бўлимни топиш · 390 | 358×432 | `a8ba5d440` | G1 · 8.1 |
+
+#### Таҳлиллар (17)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Воронка · 1280 | 1280×770 | `4968a5de9` | F2 · 7.2–7.3, statistics reference |
+| Воронка · 390 | 390×844 | `4988704c4` | F2 · 7.2–7.3, statistics reference |
+| Кенгайтирилган таҳлил · 1280 | 1280×770 | `4cc3f6196` | F2 · 7.2–7.3, statistics reference |
+| Кенгайтирилган таҳлил · 390 | 390×844 | `4d0e97806` | F2 · 7.2–7.3, statistics reference |
+| Курс ва фаоллик · 1280 | 1280×770 | `49300bf47` | F2 · 7.2–7.3, statistics reference |
+| Курс ва фаоллик · 390 | 390×844 | `494fc6a45` | F2 · 7.2–7.3, statistics reference |
+| Манбалар · 1280 | 1280×770 | `4ba462bcf` | F2 · 7.2–7.3, statistics reference |
+| Манбалар · 390 | 390×844 | `4bda65941` | F2 · 7.2–7.3, statistics reference |
+| Молия · 1280 | 1280×770 | `4b4e17947` | F2 base · 7.2; not gated H1 |
+| Молия · 390 | 390×844 | `4b784d7f3` | F2 base · 7.2; not gated H1 |
+| Таҳлиллар · Ёнлама тасма · 390 | 390×844 | `3124c89b4` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Платформалар · 1280 | 1280×770 | `c4da78526` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Платформалар · 390 | 390×844 | `c6ffca5ef` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Умумий · 1280 | 1280×770 | `bbb5f0795` | F2 · 7.2–7.3, statistics reference |
+| Таҳлиллар · Умумий · 390 | 390×844 | `bf6342ee7` | F2 · 7.2–7.3, statistics reference |
+| Ҳисобот ва экспорт · 1280 | 1280×770 | `4c1cb115f` | F2 base · 7.2; not gated I1 |
+| Ҳисобот ва экспорт · 390 | 390×844 | `4c66a41eb` | F2 base · 7.2; not gated I1 |
+
+#### Маркетинг (48)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| A1 · Дарс якуни · 1280 | 1280×888 | `7971cb445` | A1 · 2.2.2 |
+| A1 · Дарс якуни · 390 | 390×844 | `76720b089` | A1 · 2.2.2 |
+| A1 · Реклама жойлари · 1280 | 1280×888 | `78eed5ebf` | A1 · 2.2.2 |
+| A1 · Реклама жойлари · 390 | 390×844 | `750181105` | A1 · 2.2.2 |
+| A1 · Экран маркази · 1280 | 1280×888 | `799f80b18` | A1 · 2.2.2 |
+| A1 · Экран маркази · 390 | 390×844 | `777a7217b` | A1 · 2.2.2 |
+| Desktop тарғиботи · 1280 | 1280×888 | `66afb9b14` | Existing C12 only · 2.9.1 reference |
+| Desktop тарғиботи · 390 | 390×844 | `66c9fc2c9` | Existing C12 only · 2.9.1 reference |
+| P0 · Сақланди · Дарс якуни · 1280 | 1280×888 | `7bb8d01d6` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| P0 · Сақланди · Дарс якуни · 390 | 390×844 | `7bcc05b70` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| P0 · Сақланди · Экран маркази · 1280 | 1280×888 | `7bc2f5d05` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| P0 · Сақланди · Экран маркази · 390 | 390×844 | `7bd282233` | P0 confirmed-save reference · 2.11.6, 2.2.2 |
+| Архив · P0 · Калит · Дарс якуни · 1280 | 1280×888 | `7bb6cbcc4` | Archive/reference only; not a task acceptance |
+| Архив · P0 · Калит · Дарс якуни · 390 | 390×844 | `7bcb490cf` | Archive/reference only; not a task acceptance |
+| Архив · P0 · Калит · Экран маркази · 1280 | 1280×888 | `7bc09a1cd` | Archive/reference only; not a task acceptance |
+| Архив · P0 · Калит · Экран маркази · 390 | 390×844 | `7bd1fb1d1` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Дарс якуни · 1280 | 390×80 | `4bc2092e8` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Дарс якуни · 390 | 354×80 | `4e787f011` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Экран маркази · 1280 | 390×80 | `4a08169d0` | Archive/reference only; not a task acceptance |
+| Архив · Сақланди · Юқори хабар · Экран маркази · 390 | 354×80 | `4cb42fdfe` | Archive/reference only; not a task acceptance |
+| Кампания · бир марта юбориш · 1280 | 1280×888 | `661af9c6f` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Кампания · бир марта юбориш · 390 | 390×844 | `664b1ece8` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Курс рекламаси · янги · 1280 | 1280×888 | `670dee749` | E1 · 6.4 |
+| Курс рекламаси · янги · 390 | 390×844 | `6732bda74` | E1 · 6.4 |
+| Маркетинг · бошқарув · 1280 | 1280×888 | `62176923e` | P0 entry shell · 2.11.5 |
+| Маркетинг · бошқарув · 390 | 390×844 | `623bae576` | P0 entry shell · 2.11.5 |
+| Реклама · қоралама яратиш · 1280 | 1280×888 | `629d83f2a` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Реклама · қоралама яратиш · 390 | 390×844 | `62b85348d` | Existing campaign baseline · 5.4 / 6.4 reference |
+| Хабар натижаси · аралаш · 1280 | 1280×888 | `593c1e2e0` | D5 · 5.6.4 |
+| Хабар натижаси · аралаш · 390 | 390×844 | `552860123` | D5 · 5.6.4 |
+| Хабар натижаси · навбатда · 1280 | 1280×888 | `591db440e` | D5 · 5.6.4 |
+| Хабар натижаси · навбатда · 390 | 390×844 | `539a97ee0` | D5 · 5.6.4 |
+| Хабар юбориш · битта ойна · 1280 | 1280×888 | `625a7b6b2` | D2 · 5.6.2 |
+| Хабар юбориш · битта ойна · 390 | 390×844 | `6277e9e20` | D2 · 5.6.2 |
+| Хабарлар · рўйхат · 1280 | 1280×888 | `37d67bafc` | D1 · 5.6.1 |
+| Хабарлар · рўйхат · 390 | 390×844 | `349a15141` | D1 · 5.6.1 |
+| Чегирма · созламалар · 1280 | 1280×888 | `667402322` | E3 · 6.4 |
+| Чегирма · созламалар · 390 | 390×844 | `668ebd5bf` | E3 · 6.4 |
+| Янгиланиш фикри · яратиш · 1280 | 1280×888 | `62d92b4ea` | Existing C15 · 5.5 reference |
+| Янгиланиш фикри · яратиш · 390 | 390×844 | `62f94a286` | Existing C15 · 5.5 reference |
+| Ҳамкор аризаси · 1280 | 1280×888 | `676103aa0` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+| Ҳамкор аризаси · 390 | 390×844 | `682874a7e` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+| Ҳамкор ставкалари · 1280 | 1280×888 | `58e6fbac9` | A3 · 2.4.2 |
+| Ҳамкор ставкалари · 390 | 390×844 | `518967ddb` | A3 · 2.4.2 |
+| Ҳамкорга тўлов · якунлаш · 1280 | 1280×888 | `689f5b256` | C2 payout context · 4.5 partial |
+| Ҳамкорга тўлов · якунлаш · 390 | 390×844 | `68c17d238` | C2 payout context · 4.5 partial |
+| Ҳамкорлар · 1280 | 1280×888 | `58c228beb` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+| Ҳамкорлар · 390 | 390×844 | `5052bc58a` | Existing partner baseline · 2.4.2 / 2.9.1; not gated A3b |
+
+#### Фойдаланувчилар (48)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Pro бериш · умумий ҳуқуқ · 1280 | 1280×800 | `c1f0e1866` | Existing C06 · 4.2 reference |
+| Pro бериш · умумий ҳуқуқ · 390 | 390×844 | `c31239af0` | Existing C06 · 4.2 reference |
+| Аккаунт амаллари · 1280 | 1280×800 | `ee3ce776e` | Existing C05 · 2.9.1 reference |
+| Аккаунт амаллари · 390 | 390×844 | `dc97da5fb` | Existing C05 · 2.9.1 reference |
+| Аккаунт профили · 1280 | 1280×800 | `bdb1416da` | A6 · 2.7.3–2.7.4 |
+| Аккаунт профили · 390 | 390×844 | `d4e13d1f0` | A6 · 2.7.3–2.7.4 |
+| Аккаунт тафсилотлари · 1280 | 1280×800 | `ebfacae1d` | A6 · 2.7.3–2.7.4 |
+| Аккаунт тафсилотлари · 390 | 390×844 | `dc1f64ccc` | A6 · 2.7.3–2.7.4 |
+| Аккаунтни ўчириш · ID талаби · 1280 | 1280×800 | `c69611b25` | Existing C05 · 2.9.1 reference |
+| Аккаунтни ўчириш · ID талаби · 390 | 390×844 | `c7a7e5ed2` | Existing C05 · 2.9.1 reference |
+| Алоқа канали йўқ · 1280 | 1280×800 | `e97eec6e5` | D4 · 5.6.4 |
+| Алоқа канали йўқ · 390 | 390×844 | `db38875ff` | D4 · 5.6.4 |
+| Архив · Хабар · Passkey · 1280 | 1280×800 | `c4b340fbc` | Archive/reference only; not a task acceptance |
+| Архив · Хабар · Passkey · 390 | 390×844 | `d6422ee8c` | Archive/reference only; not a task acceptance |
+| Архив · Хабарни кўриб чиқиш · 1280 | 1280×800 | `c1cfde801` | Archive/reference only; not a task acceptance |
+| Архив · Хабарни кўриб чиқиш · 390 | 390×844 | `d5e7a829b` | Archive/reference only; not a task acceptance |
+| Мос аккаунт йўқ · 1280 | 1280×800 | `e4b7e992f` | F1 · 7.1, 7.3 |
+| Мос аккаунт йўқ · 390 | 390×844 | `dac2607d1` | F1 · 7.1, 7.3 |
+| Пастки варақ · 2 платформа · 390 | 390×514 | `1bfe91e31` | F1 · 7.1, 7.3 |
+| Пастки варақ · 2 платформа ва Pro · 390 | 390×514 | `133a36014` | F1 · 7.1, 7.3 |
+| Пастки варақ · Платформа мезони · 390 | 390×401 | `d88a01587` | F1 · 7.1, 7.3 |
+| Пастки варақ · Платформалар · 390 | 390×514 | `d48eddb57` | F1 · 7.1, 7.3 |
+| Пастки варақ · Платформалар · Pro · 390 | 390×514 | `1306a2a01` | F1 · 7.1, 7.3 |
+| Пастки варақ · Фаол Pro · 390 | 390×472 | `29b36fb22` | F1 · 7.1, 7.3 |
+| Пастки варақ · Фаол Pro ва платформалар · 390 | 390×472 | `2b7caaf66` | F1 · 7.1, 7.3 |
+| Пастки варақ · Ҳолат · танланган доира · 390 | 390×472 | `25d11f928` | F1 · 7.1, 7.3 |
+| Пастки варақ · Ҳолат фильтри · 390 | 390×472 | `da0c81089` | F1 · 7.1, 7.3 |
+| Платформа мезони · 1280 | 1280×800 | `dcf92dd5d` | F1 · 7.1, 7.3 |
+| Профиль · Азиза · рўйхат жойида · 1280 | 1280×800 | `a6be3274b` | A6 · 2.7.3–2.7.4 |
+| Профиль · Азиза · рўйхат жойида · 390 | 390×844 | `a605d71d3` | A6 · 2.7.3–2.7.4 |
+| Режа · профилдан хабар · 1280 | 1280×800 | `bdae30887` | D4 · 5.6.4 |
+| Режа · профилдан хабар · 390 | 390×844 | `bf53d7867` | D4 · 5.6.4 |
+| Режа · ягона аккаунт профили · 1280 | 1280×800 | `b80d18c4e` | A6 · 2.7.3–2.7.4 |
+| Режа · ягона аккаунт профили · 390 | 390×844 | `ba82ce5b2` | A6 · 2.7.3–2.7.4 |
+| Рўйхат · 1280 | 1280×800 | `bcdb9f8d2` | F1 · 7.1, 7.3 |
+| Рўйхат · 2 платформа ва Pro · 390 | 390×844 | `27459a324` | F1 · 7.1, 7.3 |
+| Рўйхат · 390 | 390×844 | `d3932df74` | F1 · 7.1, 7.3 |
+| Рўйхат · Pro · 390 | 390×844 | `273a0cb57` | F1 · 7.1, 7.3 |
+| Танланган платформалар · 1280 | 1280×800 | `de4a3cb28` | F1 · 7.1, 7.3 |
+| Танланган платформалар · 390 | 390×844 | `d91718b01` | F1 · 7.1, 7.3 |
+| Фильтрлар · 1280 | 1280×800 | `bd338909a` | F1 · 7.1, 7.3 |
+| Хабар ёзиш · 1280 | 1280×800 | `c00001547` | D4 · 5.6.4 |
+| Хабар ёзиш · 390 | 390×844 | `d5a745eb2` | D4 · 5.6.4 |
+| Хабарлар тарихи · 1280 | 1280×800 | `bece3374b` | D6 · 5.6.4 |
+| Хабарлар тарихи · 390 | 390×844 | `d56a71c97` | D6 · 5.6.4 |
+| Қидирув натижаси · Азиза · 1280 | 1280×800 | `a684aed85` | F1 · 7.1, 7.3 |
+| Қидирув натижаси · Азиза · 390 | 390×844 | `a5c18facc` | F1 · 7.1, 7.3 |
+| Қўшимча ҳолат танланган · 1280 | 1280×800 | `e00cbed79` | F1 · 7.1, 7.3 |
+
+#### Тўловлар (172)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Alif · Alif · 1280 | 562×317 | `c702ce2ac` | Existing C28 · 2.9.1 reference |
+| Alif · Alif · 390 | 390×317 | `c6024635c` | Existing C28 · 2.9.1 reference |
+| Alipay · 1 ой · Alipay / 1 · 1280 | 562×349 | `2c1769e78` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 1 ой · Alipay / 1 · 390 | 390×349 | `293bfc377` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 10 кун · Alipay / 0 · 1280 | 562×349 | `2baf729aa` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 10 кун · Alipay / 0 · 390 | 390×349 | `28cefdbb5` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 3 ой · Alipay / 2 · 1280 | 562×349 | `2c91ea840` | Existing price context · 2.5.2 / 2.9.1 |
+| Alipay · 3 ой · Alipay / 2 · 390 | 390×349 | `29ae7835d` | Existing price context · 2.5.2 / 2.9.1 |
+| DC City · DC City · 1280 | 562×317 | `c7247ea02` | Existing C28 · 2.9.1 reference |
+| DC City · DC City · 390 | 390×317 | `c62401264` | Existing C28 · 2.9.1 reference |
+| Lava.top · 1280 | 562×331 | `c742ac69b` | 4.3 · existing provider read-only surface |
+| Lava.top · 390 | 390×331 | `c64c9ce4e` | 4.3 · existing provider read-only surface |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9ba1aaddc` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9b95b5c44` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9ba979de9` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9b9a3c852` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `7cac3a2d7` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Танлаш | 390×374 | `798782dd4` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `7e68db95d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `7aea8b7f5` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `88a1b49c9` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Танлаш | 530×374 | `875e6cfeb` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `8a5ba603f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `87a1d49a6` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `6fc7ac5a4` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Танлаш | 390×374 | `6f7ad341c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `705429bf0` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 1 ой · Обуна QR · 390 · Юкланиш | 390×844 | `6f9e5a5c9` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9b85cdb92` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Танлаш | 530×374 | `9b774088c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9b8c87589` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9b7de6155` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `75c3dce6a` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Танлаш | 390×374 | `7369bfb5c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `77d218d22` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · 20% чегирма · 390 · Юкланиш | 390×844 | `744ea7d05` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9b60fa7b8` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Танлаш | 530×374 | `9b4c6bb64` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9b6ace493` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 1280 · Юкланиш | 1280×800 | `9b5768b6b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `7248c0f30` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Танлаш | 390×374 | `7206fdc71` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `727f47412` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 10 кун · Обуна QR · 390 · Юкланиш | 390×844 | `7229a3be5` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9be03b04d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9bd627e97` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9be5e1801` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9bdacb399` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `82cfad697` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Танлаш | 390×374 | `82575aa6b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `831038f97` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `828f439d6` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9bc67f9f3` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Танлаш | 530×374 | `9bb49bf11` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9bcd83913` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `9bbdbdcc8` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `81e6fa80d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Танлаш | 390×374 | `7f4a65342` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `82281a406` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · Alipay · 3 ой · Обуна QR · 390 · Юкланиш | 390×844 | `81455cce0` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9c5c8188c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9c5083999` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9c62b468f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9c5649886` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `9568eb41d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Танлаш | 390×374 | `94d1f24cf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `95b7c9844` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `951212376` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9c4350e41` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Танлаш | 530×374 | `9c37a0e87` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9c4932db3` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `9c3d13bdf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `940d84c3f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Танлаш | 390×374 | `939ead98d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `945b54ed2` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 1 ой · Обуна QR · 390 · Юкланиш | 390×844 | `93c54e86a` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9c23a6786` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Танлаш | 530×374 | `9c122ed06` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9c2cdde90` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9c1a202de` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `92e1716e1` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Танлаш | 390×374 | `9246f90b2` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `9360c9cbf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · 20% чегирма · 390 · Юкланиш | 390×844 | `92827b541` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9bff0cc6b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Танлаш | 530×374 | `9bee97b14` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9c08e128a` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 1280 · Юкланиш | 1280×800 | `9bf5298aa` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `915b20bfc` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Танлаш | 390×374 | `9093de115` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `91e0d84c7` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 10 кун · Обуна QR · 390 · Юкланиш | 390×844 | `90ef74b1c` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Кўриб чиқиш | 1280×800 | `9c8ecd1cf` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Танлаш | 530×374 | `9c82a1e29` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Хато · синов намунаси | 1280×800 | `9c9533b0d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 1280 · Юкланиш | 1280×800 | `9c888926b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Кўриб чиқиш | 390×844 | `97c45338f` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Танлаш | 390×374 | `9745f5706` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Хато · синов намунаси | 390×844 | `97d083271` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · 20% чегирма · 390 · Юкланиш | 390×844 | `9788ad151` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Кўриб чиқиш | 1280×800 | `9c755a6e1` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Танлаш | 530×374 | `9c6a1f902` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Хато · синов намунаси | 1280×800 | `9c7b67542` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 1280 · Юкланиш | 1280×800 | `9c6f89511` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Кўриб чиқиш | 390×844 | `96a4c474d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Танлаш | 390×374 | `960ee2293` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Хато · синов намунаси | 390×844 | `96ffa9d5b` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR таҳрири · WeChat · 3 ой · Обуна QR · 390 · Юкланиш | 390×844 | `964e59d59` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / disc · 1280 | 562×294 | `e8b995770` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / disc · 390 | 390×294 | `d8c641f63` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / std · 1280 | 562×294 | `e8156346d` | C2 QR variants · 4.5; one editor, not extra steps |
+| QR юкланмади · Alipay / 1 / std · 390 | 390×294 | `cfc09752f` | C2 QR variants · 4.5; one editor, not extra steps |
+| Visa · 10 кун · Visa / 0 · 1280 | 562×349 | `2b02cc7e2` | Existing price context · 2.5.2 / 2.9.1 |
+| Visa · 10 кун · Visa / 0 · 390 | 390×349 | `27fce8daf` | Existing price context · 2.5.2 / 2.9.1 |
+| Visa · 3 ой · Visa / 2 · 1280 | 562×349 | `2b417bbe1` | Existing price context · 2.5.2 / 2.9.1 |
+| Visa · 3 ой · Visa / 2 · 390 | 390×349 | `288b7373c` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 1 ой · WeChat / 1 · 1280 | 562×349 | `2d74672b1` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 1 ой · WeChat / 1 · 390 | 390×349 | `2a87f8a93` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 10 кун · WeChat / 0 · 1280 | 562×349 | `2cf805229` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 10 кун · WeChat / 0 · 390 | 390×349 | `2a0f14881` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 3 ой · WeChat / 2 · 1280 | 562×349 | `2e43e24ae` | Existing price context · 2.5.2 / 2.9.1 |
+| WeChat · 3 ой · WeChat / 2 · 390 | 390×349 | `2ac14c49d` | Existing price context · 2.5.2 / 2.9.1 |
+| Ёзувни бекор қилиш · 1280 | 562×337 | `1cbd345cf` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ёзувни бекор қилиш · 390 | 390×337 | `16221dcef` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ёзувни бекор қилиш · Харажат · 1280 | 562×337 | `c3f10ebd3` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ёзувни бекор қилиш · Харажат · 390 | 390×337 | `c004a4421` | A5 · 2.6.3; reversal reference, not provider edits |
+| Валюта курси · 1280 | 562×421 | `eaa7a69a7` | A4 · 2.5.2 |
+| Валюта курси · 390 | 390×421 | `e558650eb` | A4 · 2.5.2 |
+| Кутилмоқда · 1280 | 1280×800 | `461aa4acb` | C1 · 4.2 / 4.5 |
+| Кутилмоқда · 390 | 390×844 | `430411d3c` | C1 · 4.2 / 4.5 |
+| Нарх таҳрири · 1280 | 562×349 | `0be634e09` | Existing price context · 2.5.2 / 2.9.1 |
+| Нарх таҳрири · 390 | 390×349 | `05f78063e` | Existing price context · 2.5.2 / 2.9.1 |
+| Обуна нархлари · 1280 | 1280×800 | `dc7c57da5` | Existing price context · 2.5.2 / 2.9.1 |
+| Обуна нархлари · 390 | 390×844 | `dc4b805df` | Existing price context · 2.5.2 / 2.9.1 |
+| Провайдер ёзуви · 1280 | 562×255 | `1f27c00c5` | A5 · 2.6.3; reversal reference, not provider edits |
+| Провайдер ёзуви · 390 | 390×255 | `16a55af53` | A5 · 2.6.3; reversal reference, not provider edits |
+| Рад этилган · 1280 | 1280×800 | `da7535011` | C1 · 4.2 / 4.5 |
+| Рад этилган · 390 | 390×844 | `d6baf4e5b` | C1 · 4.2 / 4.5 |
+| Реквизитлар · 1280 | 1280×800 | `df26fd578` | Existing C28 · 2.9.1 reference |
+| Реквизитлар · 390 | 390×844 | `dec7043f1` | Existing C28 · 2.9.1 reference |
+| Тасдиқланган · 1280 | 1280×800 | `d880da3b5` | C1 · 4.2 / 4.5 |
+| Тасдиқланган · 390 | 390×844 | `d5a83e89c` | C1 · 4.2 / 4.5 |
+| Тузатиш ёзуви · 1280 | 562×386 | `1aa1a1489` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тузатиш ёзуви · 390 | 390×386 | `15fbbfb65` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тузатиш ёзуви · Харажат · 1280 | 562×386 | `c3ef4d319` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тузатиш ёзуви · Харажат · 390 | 390×386 | `c00199ba9` | A5 · 2.6.3; reversal reference, not provider edits |
+| Тўлов QR коди · Alipay / 1 / disc · 1280 | 562×382 | `cbe26e612` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов QR коди · Alipay / 1 / disc · 390 | 390×382 | `c6c6eb721` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов QR коди · Alipay / 1 / std · 1280 | 562×382 | `cb2782527` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов QR коди · Alipay / 1 / std · 390 | 390×382 | `c698685e4` | C2 QR variants · 4.5; one editor, not extra steps |
+| Тўлов тафсилотлари · 1280 | 562×342 | `e82c7f679` | C1 · 4.2 / 4.5 |
+| Тўлов тафсилотлари · 1280 | 562×340 | `ea586d9a6` | C1 · 4.2 / 4.5 |
+| Тўлов тафсилотлари · 390 | 390×342 | `e4c18e1f2` | C1 · 4.2 / 4.5 |
+| Тўлов тафсилотлари · 390 | 390×340 | `e503b4220` | C1 · 4.2 / 4.5 |
+| Чек мавжуд эмас · 1280 | 562×448 | `7b4e03cfb` | C1 · 4.2 / 4.5 |
+| Чек мавжуд эмас · 390 | 390×448 | `7ad2fcf5d` | C1 · 4.2 / 4.5 |
+| Чекни текшириш · 1280 | 562×572 | `5f686cf51` | C1 · 4.2 / 4.5 |
+| Чекни текшириш · 390 | 390×572 | `5f34fe16e` | C1 · 4.2 / 4.5 |
+| Янги QR · кўриб чиқиш · Alipay / 1 / disc · 1280 | 562×373 | `e8eab28a5` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR · кўриб чиқиш · Alipay / 1 / disc · 390 | 390×373 | `d9c0ce8e8` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR · кўриб чиқиш · Alipay / 1 / std · 1280 | 562×373 | `e846defba` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR · кўриб чиқиш · Alipay / 1 / std · 390 | 390×373 | `d2d742767` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / disc · 1280 | 562×294 | `e8931b346` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / disc · 390 | 390×294 | `d698bfb0b` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / std · 1280 | 562×294 | `e6fc19f18` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги QR юкланмоқда · Alipay / 1 / std · 390 | 390×294 | `cdd1d60a5` | C2 QR variants · 4.5; one editor, not extra steps |
+| Янги ёзув · 1280 | 562×386 | `1889319d1` | A5 · 2.6.3; reversal reference, not provider edits |
+| Янги ёзув · 390 | 390×386 | `15bf38ea6` | A5 · 2.6.3; reversal reference, not provider edits |
+| Янги ёзув · Харажат · 1280 | 562×386 | `c3ec18a3c` | A5 · 2.6.3; reversal reference, not provider edits |
+| Янги ёзув · Харажат · 390 | 390×386 | `bfce1a576` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ҳисоб дафтари · 1280 | 1280×800 | `e238a3d69` | A5 · 2.6.3; reversal reference, not provider edits |
+| Ҳисоб дафтари · 390 | 390×844 | `e21261bff` | A5 · 2.6.3; reversal reference, not provider edits |
+
+#### Курс (18)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| HSK 2.0 / 3.0 · 1280 | 1280×800 | `f6b251585` | Existing Course scope · 2.9.1 reference |
+| HSK 2.0 / 3.0 · 390 | 390×844 | `f68ed0c7b` | Existing Course scope · 2.9.1 reference |
+| HSK 3.0 · Созламалар · 1280 | 562×408 | `fd493f61f` | Existing Course scope · 2.9.1 reference |
+| HSK 3.0 · Созламалар · 390 | 390×408 | `fd4679c29` | Existing Course scope · 2.9.1 reference |
+| Pro синови · 1280 | 1280×800 | `f9cc24093` | A2 · 2.3.2 |
+| Pro синови · 390 | 390×844 | `f99b89fa2` | A2 · 2.3.2 |
+| Кириш ва лимитлар · 1280 | 1280×800 | `f9aa4a570` | Existing Course scope · 2.9.1 reference |
+| Кириш ва лимитлар · 390 | 390×844 | `f976270b0` | Existing Course scope · 2.9.1 reference |
+| Курсга кириш режими · 1280 | 562×326 | `005b1bd71` | Existing Course scope · 2.9.1 reference |
+| Курсга кириш режими · 390 | 390×326 | `00362d8d9` | Existing Course scope · 2.9.1 reference |
+| Синов хавфлари · 1280 | 562×324 | `0067570dc` | A2 · 2.3.2 |
+| Синов хавфлари · 390 | 390×324 | `00424db69` | A2 · 2.3.2 |
+| Синовни текшириш · 1280 | 562×382 | `01ef13447` | A2 · 2.3.2 |
+| Синовни текшириш · 390 | 390×382 | `01ca22dfd` | A2 · 2.3.2 |
+| Сотув A / B · 1280 | 1280×800 | `fd473b47a` | Existing Course scope · 2.9.1 reference |
+| Сотув A / B · 390 | 390×844 | `fd43a957c` | Existing Course scope · 2.9.1 reference |
+| Сотув A / B · Созламалар · 1280 | 562×344 | `02052e7c9` | Existing Course scope · 2.9.1 reference |
+| Сотув A / B · Созламалар · 390 | 390×344 | `01df819e4` | Existing Course scope · 2.9.1 reference |
+
+#### Созламалар (30)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| AI модели · 1280 | 1280×800 | `5d2d72788` | Existing settings · 2.10.4 / 2.11.6 reference |
+| AI модели · 390 | 390×844 | `5d3e6933b` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Ёрдам ва алоқа · алоқа йўқ · 1280 | 1280×800 | `2d6b0eb2a` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · алоқа йўқ · 390 | 390×844 | `2d59b2db3` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · янги қиймат бор · 1280 | 1280×800 | `2d6c15e74` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · янги қиймат бор · 390 | 390×844 | `2d5aca883` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгарган · 1280 | 1280×800 | `59057ab00` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгарган · 390 | 390×844 | `590ac92bb` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгаришсиз · 1280 | 1280×800 | `58f5ec771` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам ва алоқа · ўзгаришсиз · 390 | 390×844 | `58fc2f760` | E2 pattern · 6.4 partial; 8.2 conflict reference |
+| Ёрдам видеолари · 1280 | 1280×800 | `5d4a52173` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Ёрдам видеолари · 390 | 390×844 | `5d56fcba3` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Канал қўшиш · 1280 | 1280×800 | `591c010d4` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Канал қўшиш · 390 | 390×844 | `5922dc05d` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Мажбурий каналлар · 1280 | 1280×800 | `59130dfb8` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Мажбурий каналлар · 390 | 390×844 | `59168113f` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Натижа номаълум · 1280 | 1280×800 | `5d747e817` | G2 · 8.2 |
+| Натижа номаълум · 390 | 390×844 | `5d7ac4d5a` | G2 · 8.2 |
+| Сақланди · 2.5 сония · 1280 | 1280×800 | `5d667b914` | P0 confirmed-save pattern · 2.11.6 |
+| Сақланди · 2.5 сония · 390 | 390×844 | `5d6aedbe0` | P0 confirmed-save pattern · 2.11.6 |
+| Созламалар · 1280 | 1280×800 | `50d92792b` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Созламалар · 390 | 390×844 | `50ffee6e8` | Existing settings · 2.10.4 / 2.11.6 reference |
+| Созламалар · қоралама сақланган · 1280 | 1280×800 | `2d686c460` | G2 · 8.2 |
+| Созламалар · қоралама сақланган · 390 | 390×844 | `2d538b493` | G2 · 8.2 |
+| Текширилди · натижа номаълум · 1280 | 1280×800 | `3a17033e3` | G2 · 8.2 |
+| Текширилди · натижа номаълум · 390 | 390×844 | `39ffe3959` | G2 · 8.2 |
+| Эслатма шаблонлари · 1280 | 1280×800 | `592c4c51b` | Existing notices · 5.5 reference, policy preserved |
+| Эслатма шаблонлари · 390 | 390×844 | `5937e526b` | Existing notices · 5.5 reference, policy preserved |
+| Эслатмани таҳрирлаш · 1280 | 1280×800 | `59497af83` | Existing notices · 5.5 reference, policy preserved |
+| Эслатмани таҳрирлаш · 390 | 390×844 | `59535dc01` | Existing notices · 5.5 reference, policy preserved |
+
+#### Кирувчи хабарлар (14)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Bot фикри · икки жавоб · 1280 | 1280×800 | `61feeede5` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Bot фикри · икки жавоб · 390 | 390×844 | `6207a0950` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Ўқилмаган хабарлар · 1280 | 1280×800 | `5d88bf61d` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Ўқилмаган хабарлар · 390 | 390×844 | `5da010ca4` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Расм · юкланмади · 1280 | 1280×800 | `7a81c8d61` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Расм · юкланмади · 390 | 390×844 | `7adc3793e` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Техник диагностика · 1280 | 1280×800 | `79a75fb15` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Техник диагностика · 390 | 390×844 | `7a02f02e7` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар тафсилотлари · 1280 | 1280×800 | `5db6c482d` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар тафсилотлари · 390 | 390×844 | `5dbb0506a` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар фильтрлари · 1280 | 1280×800 | `61e6443ea` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хабар фильтрлари · 390 | 390×844 | `61f2a7ec0` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хатолик · тузатилган · 1280 | 1280×800 | `78a38a177` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+| Хатолик · тузатилган · 390 | 390×844 | `7907bca71` | Existing Inbox · 2.11.6 reference; no new reply/diagnostic scope |
+
+#### Кириш ва хавфсизлик (16)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Киришни тиклаш · калитлар йўқ · 1280 | 1280×800 | `72910c130` | B3 · 3.4.3 |
+| Киришни тиклаш · калитлар йўқ · 390 | 390×844 | `72ac3ecc6` | B3 · 3.4.3 |
+| Рухсат йўқ · 1280 | 1280×800 | `72c8a8fe0` | B1 · 3.4.1 |
+| Рухсат йўқ · 390 | 390×844 | `72dc0f068` | B1 · 3.4.1 |
+| Тиклаш · тасдиқ берилган · 1280 | 1280×800 | `2af3bb265` | B3 · 3.4.3 |
+| Тиклаш · тасдиқ берилган · 390 | 390×844 | `2ae35ba61` | B3 · 3.4.3 |
+| Тиклаш · ҳавола яроқсиз · 1280 | 1280×800 | `2af37501c` | B3 · 3.4.3 |
+| Тиклаш · ҳавола яроқсиз · 390 | 390×844 | `2ae2b2f21` | B3 · 3.4.3 |
+| Хавфсизлик · бир калит · 1280 | 1280×800 | `71ffe09c7` | B2 · 3.4.2 |
+| Хавфсизлик · бир калит · 390 | 390×844 | `721d0014d` | B2 · 3.4.2 |
+| Хавфсизлик · икки калит · 1280 | 1280×800 | `7242b1b83` | B2 · 3.4.2 |
+| Хавфсизлик · икки калит · 390 | 390×844 | `725d25e7c` | B2 · 3.4.2 |
+| Қайта кириш · автоматик · 1280 | 1280×800 | `717412df9` | B1 · 3.4.1 |
+| Қайта кириш · автоматик · 390 | 390×844 | `719954f28` | B1 · 3.4.1 |
+| Қайта кириш · браузер тугмаси · 1280 | 1280×800 | `71bebd8f4` | B1 · 3.4.1 |
+| Қайта кириш · браузер тугмаси · 390 | 390×844 | `71d7ebb37` | B1 · 3.4.1 |
+
+#### Режа · Платформалар (10)
+
+| Native frame name | Size (px) | ID suffix | Task or reference |
+|---|---|---|---|
+| Амаллар қидируви · 1280 | 1280×800 | `ae7503e93` | G1 · 8.1 |
+| Амаллар қидируви · 390 | 390×844 | `af68aadea` | G1 · 8.1 |
+| Кўриш · бир нечта платформа · 1280 | 1280×800 | `ab2d8617c` | F2 · 7.2–7.3 |
+| Кўриш · бир нечта платформа · 390 | 390×844 | `ab4dae444` | F2 · 7.2–7.3 |
+| Реклама · танланган платформада ўчирилган · 1280 | 1280×800 | `ab6cf34a4` | E1 · 6.4 |
+| Реклама · танланган платформада ўчирилган · 390 | 390×844 | `ab95f8e7e` | E1 · 6.4 |
+| Фильтрлар · қўшимча шартлар · 1280 | 1280×800 | `ac7fcaa3e` | F1 · 7.1, 7.3 |
+| Фильтрлар · қўшимча шартлар · 390 | 390×844 | `acb92250e` | F1 · 7.1, 7.3 |
+| Хабар · аудитория ва манзил · 1280 | 1280×800 | `accd00a74` | D2 · 5.6.2 |
+| Хабар · аудитория ва манзил · 390 | 390×844 | `ad39ff1e7` | D2 · 5.6.2 |

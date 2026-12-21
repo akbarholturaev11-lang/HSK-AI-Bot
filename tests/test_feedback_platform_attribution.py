@@ -404,8 +404,9 @@ const appCode = fs.readFileSync({json.dumps(str(root / "app/static/admin-pwa/app
 const fns = appCode.slice(appCode.indexOf("const diagnosticPlatforms="), appCode.indexOf("let currentInboxRows=[];"));
 const ctx = {{ window: {{}} }};
 vm.runInNewContext(catalogCode, ctx);
-for (const lang of ["uz", "ru", "tj"]) {{
-  const dict = ctx.window.HSKAI_ADMIN_I18N[lang];
+assert.deepEqual(Object.keys(ctx.window.HSKAI_ADMIN_I18N), ["uz"]);
+{{
+  const dict = ctx.window.HSKAI_ADMIN_I18N.uz;
   const sandbox = {{
     t: (k) => dict[k] || k,
     esc: (v) => String(v ?? ""),
@@ -424,8 +425,8 @@ for (const lang of ["uz", "ru", "tj"]) {{
   vm.runInNewContext(fns + "\\nthis.inboxKind=inboxKind;this.inboxPlatform=inboxPlatform;this.inboxDetails=inboxDetails;", sandbox);
   assert.equal(sandbox.inboxPlatform({{source:"bot", platform:"android"}}), "Android");
   assert.equal(sandbox.inboxPlatform({{source:"bot", platform:"iphone_pwa"}}), dict.analyticsIphonePwa);
-  assert.equal(sandbox.inboxPlatform({{source:"bot", platform:"telegram_bot"}}), "Telegram Bot");
-  assert.equal(sandbox.inboxPlatform({{source:"bot"}}), "Telegram Bot");
+  assert.equal(sandbox.inboxPlatform({{source:"bot", platform:"telegram_bot"}}), "Telegram бот");
+  assert.equal(sandbox.inboxPlatform({{source:"bot"}}), "Telegram бот");
   assert.equal(sandbox.inboxPlatform({{source:"android", platform:"iphone_pwa"}}), dict.analyticsIphonePwa);
   assert.equal(sandbox.inboxPlatform({{source:"android", platform:"android"}}), "Android");
   assert.equal(sandbox.inboxKind({{source:"bot", platform:"android"}}), dict.androidFeedback);

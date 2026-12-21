@@ -30,7 +30,7 @@ DEEP_LINK_PREFIX = "admin_pwa_"
 _CALLBACK_PREFIX = "admin_pwa:"
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _START_PATTERN = re.compile(rf"^/start(?:@\w+)?\s+{DEEP_LINK_PREFIX}({_UUID})\s*$")
-_CALLBACK_PATTERN = re.compile(rf"^{_CALLBACK_PREFIX}(approve|deny):({_UUID})$")
+_CALLBACK_PATTERN = re.compile(rf"^{_CALLBACK_PREFIX}(approve|deny|recover):({_UUID})$")
 
 
 def _private_chat(event: Message | CallbackQuery) -> bool:
@@ -56,15 +56,17 @@ async def _language(db, event: Message | CallbackQuery) -> str:
     return _normalise_locale(getattr(user, "language", None) or fallback)
 
 
-def _keyboard(request_id: str, language: str) -> InlineKeyboardMarkup:
+def _keyboard(request_id: str, language: str, *, recovery_available: bool = False) -> InlineKeyboardMarkup:
     approve = f"{_CALLBACK_PREFIX}approve:{request_id}"
     deny = f"{_CALLBACK_PREFIX}deny:{request_id}"
+    recover = f"{_CALLBACK_PREFIX}recover:{request_id}"
     # Telegram imposes a 64-byte callback_data limit.
-    assert len(approve.encode("ascii")) <= 64 and len(deny.encode("ascii")) <= 64
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t("bot.adminPwa.approve", language), callback_data=approve)],
-        [InlineKeyboardButton(text=t("bot.adminPwa.deny", language), callback_data=deny)],
-    ])
+    assert all(len(value.encode("ascii")) <= 64 for value in (approve, deny, recover))
+    buttons = [[InlineKeyboardButton(text=t("bot.adminPwa.approve", language), callback_data=approve)]]
+    if recovery_available:
+        buttons.append([InlineKeyboardButton(text=t("bot.adminPwa.recover", language), callback_data=recover)])
+    buttons.append([InlineKeyboardButton(text=t("bot.adminPwa.deny", language), callback_data=deny)])
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
 @router.message(F.text.regexp(_START_PATTERN.pattern))
@@ -94,7 +96,7 @@ async def begin_admin_pwa_approval(message: Message, session) -> None:
     await message.answer(
         t("bot.adminPwa.confirm", language, code=escape(preview.pairing_code)),
         parse_mode="HTML",
-        reply_markup=_keyboard(preview.request_id, language),
+        reply_markup=_keyboard(preview.request_id, language, recovery_available=preview.recovery_available),
     )
 
 
@@ -118,14 +120,14 @@ async def decide_admin_pwa_approval(callback: CallbackQuery, session) -> None:
         language = await _language(session, callback)
         accepted = await decide_admin_pwa_bot_request(
             session, bot_event=callback, request_id=request_id,
-            approve=(action == "approve"), settings_obj=settings,
+            approve=(action != "deny"), recovery=(action == "recover"), settings_obj=settings,
         )
     except Exception:
         logger.exception("Admin PWA Telegram decision unavailable")
         await callback.answer(t("bot.adminPwa.unavailable", _normalise_locale(
             getattr(callback.from_user, "language_code", None))), show_alert=True)
         return
-    key = "approved" if action == "approve" else "denied"
+    key = {"approve": "approved", "deny": "denied", "recover": "recoveryApproved"}[action]
     if not accepted:
         await callback.answer(t("bot.adminPwa.invalid", language), show_alert=True)
         return
@@ -141,7 +143,7 @@ async def decide_admin_pwa_approval(callback: CallbackQuery, session) -> None:
                     text=t("bot.adminPwa.openBrowser", language),
                     url="https://hskai.app/admin/",
                 ),
-            ]]) if action == "approve" else None)
+            ]]) if action != "deny" else None)
             await callback.message.edit_text(
                 text, parse_mode="HTML", reply_markup=return_keyboard,
             )

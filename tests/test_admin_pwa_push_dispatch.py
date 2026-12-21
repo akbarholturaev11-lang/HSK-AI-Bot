@@ -1,15 +1,25 @@
 """Apple Web Push worker security/recovery with mocked provider, no live APNs."""
+import asyncio
 import base64
+import os
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock
 
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from sqlalchemy import select
 
+from app.admin_api.pwa_push_outbox import enqueue_automatic_alert
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_push import AdminPwaPushSubscription
 from app.db.models.admin_pwa_push_outbox import AdminPwaPushOutbox
+from app.db.models.message import Message
+from app.db.models.user import User
 from app.services.admin_pwa_push_dispatch import dispatch_batch, sender_config
+from tests import test_admin_pwa_payment_review as fixtures
+from tests import test_admin_pwa_settings_postgres as pg
+from tests import test_admin_pwa_push as push_fixtures
 from tests.test_admin_pwa_push_outbox import AdminPwaPushOutboxTests
 
 
@@ -99,8 +109,6 @@ class AdminPwaAppleDeliveryTests(AdminPwaPushOutboxTests):
         ] + [{"kind": "reopened", "source": "diagnostic"}, {"kind": "important", "source": "payment"}])
 
     async def test_payment_push_takes_priority_over_earlier_feedback(self):
-        from app.admin_api.pwa_push_outbox import enqueue_automatic_alert
-
         await self.enable_sender()
         self.assertEqual((await self.post("subscribe",
                                           self.subscription(count=1))).status_code, 200)
@@ -124,6 +132,63 @@ class AdminPwaAppleDeliveryTests(AdminPwaPushOutboxTests):
             rows = (await db.scalars(select(AdminPwaPushOutbox))).all()
             self.assertEqual({(row.source, row.state) for row in rows},
                              {("payment", "accepted"), ("bot", "pending")})
+
+    async def test_enrolled_canonical_owner_keeps_alerts_after_unlink_but_not_revocation(self):
+        await self.enable_sender()
+        enrolled = await self.post("subscribe", self.subscription(platform="iphone"))
+        self.assertEqual(enrolled.status_code, 200, enrolled.text)
+        subscription_id = enrolled.json()["subscription_id"]
+        now = datetime.now(timezone.utc)
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.admin_id_list = []
+        async with self.sessions() as db:
+            async with db.begin():
+                owner = await db.get(User, 101)
+                owner.telegram_id = None
+                db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                         granted_at=now - timedelta(minutes=1)))
+                report = Message(user_id=1, role="assistant", content_type="app_error_context",
+                                 content="Synthetic report", created_at=now)
+                db.add(report)
+                await db.flush()
+                for source, record_id in (("payment", self.payment_id), ("technical", report.id)):
+                    self.assertEqual(await enqueue_automatic_alert(
+                        db, settings_obj=self.settings, source=source, source_id=record_id,
+                        now=now,
+                    ), 1)
+        # Keep a previously enrolled, still eligible device working.
+        provider = AsyncMock(return_value=201)
+        first = await dispatch_batch(self.sessions, settings_obj=self.settings, now=now,
+                                     limit=1, sender=provider)
+        self.assertEqual(first["accepted"], 1, first)
+        provider.assert_awaited_once()
+        self.assertEqual(provider.await_args.args[-1], "payment")
+
+        later = now + timedelta(minutes=2)
+        # A stored revocation now disqualifies the device at both enqueue and
+        # claim, even if the canonical account later has an allowlisted link.
+        self.settings.admin_id_list = [9001]
+        async with self.sessions() as db:
+            async with db.begin():
+                authority = await db.get(AdminPwaAuthority, 101)
+                authority.revoked_at = later
+                (await db.get(User, 101)).telegram_id = 9001
+                self.assertEqual(await enqueue_automatic_alert(
+                    db, settings_obj=self.settings, source="payment",
+                    source_id=self.payment_id + 1, now=later,
+                ), 0)
+        provider.reset_mock()
+        after = await dispatch_batch(self.sessions, settings_obj=self.settings, now=later,
+                                     sender=provider)
+        self.assertEqual(after["claimed"], 0, after)
+        provider.assert_not_awaited()
+        async with self.sessions() as db:
+            protected = await db.get(AdminPwaPushSubscription, subscription_id)
+            queued = (await db.scalars(select(AdminPwaPushOutbox).where(
+                AdminPwaPushOutbox.source == "technical",
+            ))).one()
+            self.assertIsNone(protected.revoked_at)
+            self.assertEqual((queued.state, queued.attempts), ("pending", 0))
 
     async def test_disabled_or_wrong_key_never_claims_or_sends(self):
         await self.configure()
@@ -230,3 +295,92 @@ class AdminPwaAppleDeliveryTests(AdminPwaPushOutboxTests):
         async with self.sessions() as db:
             entry=(await db.scalars(select(AdminPwaPushOutbox))).one()
             self.assertEqual(entry.state,"cancelled")
+
+
+@unittest.skipUnless(os.environ.get("ADMIN_PWA_TEST_DATABASE_URL"),
+                     "requires disposable PostgreSQL")
+class AdminPwaPushDispatchPostgresTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCase):
+    asyncSetUp = pg.AdminPwaSettingsPostgresTests.asyncSetUp
+    asyncTearDown = pg.AdminPwaSettingsPostgresTests.asyncTearDown
+    configure = push_fixtures.AdminPwaApplePushTests.configure
+    post = push_fixtures.AdminPwaApplePushTests.post
+    subscription = push_fixtures.AdminPwaApplePushTests.subscription
+    enable_sender = AdminPwaAppleDeliveryTests.enable_sender
+
+    async def test_locked_owner_defers_claim_without_reserving_device_or_event(self):
+        await self.enable_sender()
+        enrolled = await self.post("subscribe", self.subscription())
+        self.assertEqual(enrolled.status_code, 200, enrolled.text)
+        subscription_id = enrolled.json()["subscription_id"]
+        now = datetime.now(timezone.utc)
+        async with self.sessions() as db:
+            async with db.begin():
+                self.assertEqual(await enqueue_automatic_alert(
+                    db, settings_obj=self.settings, source="payment",
+                    source_id=self.payment_id, now=now,
+                ), 1)
+        provider = AsyncMock(return_value=201)
+        async with self.sessions() as owner:
+            async with owner.begin():
+                self.assertEqual(await owner.scalar(select(User.id).where(
+                    User.id == 101,
+                ).with_for_update()), 101)
+                output = await asyncio.wait_for(dispatch_batch(
+                    self.sessions, settings_obj=self.settings, now=now, sender=provider,
+                ), timeout=3)
+                self.assertEqual(output["claimed"], 0, output)
+                provider.assert_not_awaited()
+                row = (await owner.scalars(select(AdminPwaPushOutbox).where(
+                    AdminPwaPushOutbox.subscription_id == subscription_id,
+                ).with_for_update(nowait=True))).one()
+                self.assertEqual((row.state, row.attempts), ("pending", 0))
+                device = await owner.scalar(select(AdminPwaPushSubscription).where(
+                    AdminPwaPushSubscription.id == subscription_id,
+                ).with_for_update(nowait=True))
+                self.assertIsNone(device.revoked_at)
+        output = await dispatch_batch(self.sessions, settings_obj=self.settings,
+                                      now=now, sender=provider)
+        self.assertEqual(output["accepted"], 1, output)
+        provider.assert_awaited_once()
+
+    async def test_inflight_provider_uses_one_claim_without_holding_owner_lock(self):
+        await self.enable_sender()
+        enrolled = await self.post("subscribe", self.subscription())
+        self.assertEqual(enrolled.status_code, 200, enrolled.text)
+        now = datetime.now(timezone.utc)
+        async with self.sessions() as db:
+            async with db.begin():
+                self.assertEqual(await enqueue_automatic_alert(
+                    db, settings_obj=self.settings, source="payment",
+                    source_id=self.payment_id, now=now,
+                ), 1)
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def wait_for_release(*args):
+            entered.set()
+            await asyncio.wait_for(release.wait(), timeout=5)
+            return 201
+
+        provider = AsyncMock(side_effect=wait_for_release)
+        first = asyncio.create_task(dispatch_batch(
+            self.sessions, settings_obj=self.settings, now=now, sender=provider,
+        ))
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=5)
+            async with self.sessions() as owner:
+                async with owner.begin():
+                    self.assertEqual(await owner.scalar(select(User.id).where(
+                        User.id == 101,
+                    ).with_for_update(nowait=True)), 101)
+                    row = (await owner.scalars(select(AdminPwaPushOutbox)
+                           .with_for_update(nowait=True))).one()
+                    self.assertEqual((row.state, row.attempts), ("leased", 1))
+            duplicate = await dispatch_batch(
+                self.sessions, settings_obj=self.settings, now=now, sender=provider,
+            )
+            self.assertEqual(duplicate["claimed"], 0, duplicate)
+            provider.assert_awaited_once()
+        finally:
+            release.set()
+            completed = await asyncio.wait_for(first, timeout=5)
+        self.assertEqual(completed["accepted"], 1, completed)

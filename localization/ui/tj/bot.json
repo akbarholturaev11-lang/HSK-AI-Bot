@@ -11,6 +11,8 @@
     "adminPwa.invalid": "Дархост ёфт нашуд, муҳлаташ гузашт ё аллакай баррасӣ шудааст. Дар браузер аз нав оғоз кунед.",
     "adminPwa.openBrowser": "↩️ Бозгашт ба Admin PWA",
     "adminPwa.privateOnly": "Тасдиқ танҳо дар чати шахсии Telegram-и администратор кор мекунад.",
+    "adminPwa.recover": "Барқарор кардани дастрасӣ (калид гум шудааст)",
+    "adminPwa.recoveryApproved": "Барқарор кардани дастрасӣ тасдиқ шуд. Ба браузер баргардед: барои сохтани калиди нав 15 дақиқа дода мешавад.",
     "adminPwa.unavailable": "Хидмати тасдиқи Admin PWA муваққатан дастнорас аст.",
     "course.course_all_levels_completed": "🏆 Шумо ҳамаи курсҳои дастраси HSK-ро анҷом додед.",
     "course.course_back_to_qa_button": "↩️ Реҷаи одӣ",

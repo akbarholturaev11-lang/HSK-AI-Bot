@@ -62,7 +62,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
                          [mod.EXPECTED_HEAD])
         self.assertEqual(mod.EXPECTED_BASELINE, "0102_payment_review_preview")
         # This is an explicit reviewed upgrade, not an arbitrary accepted head.
-        self.assertEqual(mod.EXPECTED_HEAD, "0173_shop_customer_auth")
+        self.assertEqual(mod.EXPECTED_HEAD, "0179_portfolio_category_and_owner_time")
 
     def test_new_or_multiple_heads_stop_before_any_schema_creation_or_stamp(self):
         for heads in ([], ["0110_unreviewed"], [mod.EXPECTED_HEAD, "other_head"]):
@@ -91,7 +91,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
             "smart_reminder_android_grants", "smart_reminder_rollout", "smart_reminder_routing", "smart_reminder_mutations",
             "smart_reminder_preferences", "smart_reminder_consents", "smart_reminder_capabilities",
             "smart_reminder_jobs", "smart_reminder_attempts",
-            "admin_pwa_outbound_jobs", "admin_pwa_outbound_recipients", "admin_pwa_outbound_events", "admin_pwa_payout_proofs", "admin_pwa_campaign_assets",
+            "admin_pwa_outbound_jobs", "admin_pwa_outbound_recipients", "admin_pwa_outbound_events", "admin_pwa_outbound_destination_claims", "admin_pwa_authorities", "admin_pwa_payout_proofs", "admin_pwa_campaign_assets",
             "public_site_traffic_daily", "admin_pwa_sessions", "admin_pwa_approvals",
             "admin_pwa_oauth_attempts", "admin_pwa_enrollment_grants",
             "admin_pwa_credentials", "admin_pwa_registration_challenges",

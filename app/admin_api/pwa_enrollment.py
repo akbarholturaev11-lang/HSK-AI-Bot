@@ -20,12 +20,14 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.admin_api.pwa_approval import (
-    ApprovedPwaEnrollment, _PROOF, _SHA256, _allowed, _utc,
+    ApprovedPwaEnrollment, _PROOF, _RECOVERY_APPROVED, _RECOVERY_ISSUED,
+    _SHA256, _allowed, _utc, _verified_recovery_owner,
 )
 from app.db.models.admin_pwa_approval import AdminPwaApproval
 from app.admin_api.pwa_enrollment_grants import (
     IssuedPwaEnrollmentGrant, _issue_enrollment_grant_in_transaction,
 )
+from app.admin_api.pwa_sessions import _authorized_pwa_owner
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 from app.services import google_auth
@@ -125,13 +127,17 @@ async def finalize_google_admin_enrollment(
                 .where(AdminPwaApproval.id == request_id)
                 .with_for_update().execution_options(populate_existing=True)
             )).scalar_one_or_none()
-            if (record is None or record.status != "approved"
+            if (record is None or record.status not in ("approved", _RECOVERY_APPROVED)
                     or _utc(record.expires_at) <= timestamp
                     or not isinstance(record.browser_proof_hash, str)
                     or not hmac.compare_digest(record.browser_proof_hash, digest)
                     or not isinstance(record.google_subject_hash, str)
                     or not _SHA256.fullmatch(record.google_subject_hash)
                     or record.google_audience != expected_audience):
+                return None
+
+            recovery = record.status == _RECOVERY_APPROVED
+            if recovery and not issue_passkey_grant:
                 return None
 
             user = (await db.execute(
@@ -144,17 +150,26 @@ async def finalize_google_admin_enrollment(
                 return None
             IdentityLinkService._require_not_blocked(user)
 
-            await _link_oidc_verified_google_hash(
-                db, user=user, subject_hash=record.google_subject_hash,
-                audience=record.google_audience, timestamp=timestamp,
-            )
+            if recovery:
+                if not await _verified_recovery_owner(
+                    db, user=user, record=record, settings_obj=settings_obj, now=timestamp, lock=True,
+                ):
+                    return None
+            else:
+                if not await _authorized_pwa_owner(db, user, settings_obj, now=timestamp, lock=True):
+                    return None
+                await _link_oidc_verified_google_hash(
+                    db, user=user, subject_hash=record.google_subject_hash,
+                    audience=record.google_audience, timestamp=timestamp,
+                )
+            consumed = _utc(now or datetime.now(timezone.utc))
             result = await db.execute(
                 update(AdminPwaApproval).where(
                     AdminPwaApproval.id == request_id,
-                    AdminPwaApproval.status == "approved",
+                    AdminPwaApproval.status == record.status,
                     AdminPwaApproval.browser_proof_hash == digest,
-                    AdminPwaApproval.expires_at > timestamp,
-                ).values(status="consumed", consumed_at=timestamp)
+                    AdminPwaApproval.expires_at > consumed,
+                ).values(status=_RECOVERY_ISSUED if recovery else "consumed", consumed_at=consumed)
                 .execution_options(synchronize_session=False)
             )
             if result.rowcount != 1:
@@ -174,7 +189,7 @@ async def finalize_google_admin_enrollment(
             # identity and consumed approval, preventing partial onboarding.
             grant = await _issue_enrollment_grant_in_transaction(
                 db, approval_id=record.id, user_id=int(user.id),
-                browser_proof_hash=digest, now=timestamp,
+                browser_proof_hash=digest, now=consumed, recovery=recovery,
             )
             return GrantedPwaEnrollment(linked=linked, grant=grant)
     except (IdentityLinkError, IntegrityError, _ApprovalRace):

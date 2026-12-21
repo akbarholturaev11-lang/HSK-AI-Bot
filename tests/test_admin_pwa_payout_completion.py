@@ -19,6 +19,7 @@ from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob, AdminPwaOutboundRecipient
 from app.db.models.admin_pwa_payout_proof import AdminPwaPayoutProof as Proof
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.partner import PartnerPayout
 from app.db.models.payment import Payment
 from app.db.models.user import User
@@ -71,6 +72,22 @@ class CompletionTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTestCase)
         async with self.sessions() as db:
             return await api.execute_completion(db,session_cookie=fixtures.COOKIE,
                 request=api.ExecuteCompletion(**command.model_dump(),step_up_id=step),settings_obj=self.settings)
+
+    async def test_canonical_owner_with_real_transport_can_stage_payout_proof(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        payout = await self.setup_payout()
+        upload = AsyncMock(return_value='SERVER_OWNED_PROVIDER_PROOF')
+        proof = await self.stage(payout, upload=upload)
+        self.assertEqual(upload.await_args.args[0].actor_telegram_id, 9001)
+        async with self.sessions() as db:
+            row = await db.get(Proof, proof)
+            self.assertEqual((row.actor_user_id, row.status), (101, 'ready'))
+            self.assertEqual((await db.get(PartnerPayout, payout)).status, 'processing')
 
     async def test_real_signed_completion_and_notice_claim_once_preserve_payment_and_access(self):
         payout=await self.setup_payout();asset=await self.stage(payout)

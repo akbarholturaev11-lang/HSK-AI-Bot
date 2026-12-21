@@ -1,13 +1,14 @@
 """Bounded real-data browser projections; no management commands or demo data."""
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy import and_, func, or_, select, text
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from sqlalchemy import and_, false, func, or_, select, text, true
 
 from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
@@ -33,6 +34,7 @@ from app.services.admin_miniapp_service import (
     HOT_LEAD_STATUSES, _payment_user_join, admin_miniapp_today_start,
 )
 from app.services.android_analytics_service import AndroidAnalyticsService
+from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import level_spec
 from app.services.desktop_analytics_service import DesktopAnalyticsService
 from app.services.entitlements import resolve_state
@@ -40,6 +42,70 @@ from app.services.entitlements.state import access_expires_at
 
 logger = logging.getLogger(__name__)
 Id = Annotated[int, Field(strict=True, ge=1, le=2_147_483_647)]
+
+
+# Read vocabulary, not the coarser ad/delivery capability or legacy analytics
+# arguments. These leaves by themselves assert nothing about stored evidence.
+READ_PLATFORM_LEAVES = ("pwa", "android_play", "android_direct", "telegram_miniapp", "telegram_bot")
+_READ_PLATFORM_PARENTS = {
+    "android": ("android_play", "android_direct"),
+    "telegram": ("telegram_miniapp", "telegram_bot"),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class ReadPlatformScope:
+    selected: tuple[str, ...]
+    leaves: tuple[str, ...]
+    unavailable: tuple[str, ...]
+    include_unknown: bool
+
+
+def resolve_read_platform_scope(
+    selection: list[str] | tuple[str, ...],
+    *,
+    supported: frozenset[str],
+    permitted: frozenset[str],
+    supports_unknown: bool = False,
+    permits_unknown: bool = False,
+) -> ReadPlatformScope:
+    """Resolve an explicit learner read selector without guessing evidence.
+
+    selected is the canonical request (including the distinct All sentinel).
+    leaves is one allowed OR predicate; the reader still decides evidence,
+    time grain and canonical-account deduplication. Never use these leaves for
+    a write or substitute a neutral filter when explicit scope is unavailable.
+    """
+    vocab = frozenset(READ_PLATFORM_LEAVES)
+    if (not isinstance(supported, frozenset) or not supported <= vocab
+            or not isinstance(permitted, frozenset) or not permitted <= vocab
+            or type(supports_unknown) is not bool or type(permits_unknown) is not bool):
+        raise ValueError("invalid_platform_read_capability")
+    if (not isinstance(selection, (list, tuple))
+            or len(selection) > len(READ_PLATFORM_LEAVES) + len(_READ_PLATFORM_PARENTS) + 1
+            or any(not isinstance(item, str) for item in selection)):
+        raise ValueError("invalid_read_platform_scope")
+
+    if "all" in selection:
+        if len(selection) != 1:
+            raise ValueError("invalid_read_platform_scope")
+        effective = supported & permitted
+        return ReadPlatformScope(("all",), tuple(p for p in READ_PLATFORM_LEAVES if p in effective),
+                                 (), supports_unknown and permits_unknown)
+
+    requested = set()
+    for item in selection:
+        if item in _READ_PLATFORM_PARENTS:
+            requested.update(_READ_PLATFORM_PARENTS[item])
+        elif item in vocab:
+            requested.add(item)
+        else:
+            raise ValueError("invalid_read_platform_scope")
+    if not requested <= permitted:
+        raise PermissionError("read_platform_scope_not_permitted")
+    selected = tuple(p for p in READ_PLATFORM_LEAVES if p in requested)
+    unavailable = tuple(p for p in selected if p not in supported)
+    return ReadPlatformScope(selected, () if unavailable else selected, unavailable, False)
 
 
 class ReadRequest(BaseModel):
@@ -64,6 +130,26 @@ class UsersRequest(PageRequest):
     query: Annotated[str, Field(max_length=80)] = ""
     segment: Literal["all", "active_today", "paid", "pending", "wants_pay",
                      "trial", "free", "expired", "blocked", "bot_blocked", "expiring_pro"] = "all"
+    # §7.1 (Penpot "Платформалар"): OR inside, AND with segment/search; empty
+    # means every account. Android is one leaf (Play/Direct are not attested).
+    platforms: Annotated[list[Literal["pwa", "android", "telegram", "telegram_miniapp", "telegram_bot", "unknown"]],
+                         Field(max_length=6)] = Field(default_factory=list)
+    # Penpot "Платформа мезони": verified presence, or current delivery reach.
+    platform_criterion: Literal["presence", "reachable"] = "presence"
+
+    @field_validator("platforms")
+    @classmethod
+    def _unique_platforms(cls, value):
+        if len(value) != len(set(value)):
+            raise ValueError("duplicate platform")
+        order = ("pwa", "android", "telegram", "telegram_miniapp", "telegram_bot", "unknown")
+        return [item for item in order if item in value]
+
+    @model_validator(mode="after")
+    def _criterion_scope(self):
+        if self.platform_criterion == "reachable" and "unknown" in self.platforms:
+            raise ValueError("unknown has no delivery channel")
+        return self
 
 
 class UserDetailRequest(ReadRequest):
@@ -237,8 +323,28 @@ def _user_segment_clause(segment: str, *, now: datetime):
     return clauses[segment]
 
 
-async def users(db, request: UsersRequest):
-    query = select(User).where(_user_segment_clause(request.segment, now=datetime.now(timezone.utc)))
+def _user_platform_clause(platforms, criterion="presence", settings_obj=None):
+    """Users platform filter, shared with message/campaign audiences (user_repo).
+
+    presence: linked evidence (current PWA/Android device, Mini App presence,
+    linked Telegram account, or none = unknown). reachable: the same leaves
+    mapped to destinations an Admin message could use now (§5 adapters).
+    """
+    if not platforms:
+        return true()
+    if criterion == "reachable":
+        from app.admin_api.pwa_outbound_destinations import reachable_clause
+        destinations = {"pwa": "pwa", "android": "android", "telegram": "telegram",
+                        "telegram_miniapp": "telegram", "telegram_bot": "telegram"}
+        clause = reachable_clause(tuple({destinations[item] for item in platforms}), settings_obj)
+        return clause if clause is not None else false()
+    from app.repositories.user_repo import platform_membership_clause
+    return platform_membership_clause(platforms)
+
+
+async def users(db, request: UsersRequest, settings_obj=None):
+    query = select(User).where(_user_segment_clause(request.segment, now=datetime.now(timezone.utc)),
+                               _user_platform_clause(request.platforms, request.platform_criterion, settings_obj))
     value = request.query.strip()
     if value:
         if value.isascii() and value.isdigit():
@@ -314,11 +420,18 @@ async def user_payments(db, request: UserPaymentsRequest):
 
 
 async def user_detail(db, request: UserDetailRequest):
+    # The analytics module also uses this module's directory-segment clause.
+    from app.admin_api.pwa_analytics_learning import learner_lifecycle_for
+
     user = await db.get(User, request.user_id)
     if user is None:
         return None
     now = datetime.now(timezone.utc)
     access = resolve_state(user, now=now)
+    lifecycle = await learner_lifecycle_for(db, user.id, now)
+    course_streak = (await CourseGamificationService.visible_streaks_for_users(
+        db, [user.id], now=now,
+    )).get(user.id, 0)
     progress = await db.scalar(select(CourseProgress).where(CourseProgress.user_id == user.id))
     tracks = (await db.scalars(select(CourseTrackState).where(
         CourseTrackState.user_id == user.id, CourseTrackState.track.in_(("hsk20", "hsk30")),
@@ -369,6 +482,14 @@ async def user_detail(db, request: UserDetailRequest):
     ).where(UserClientPresence.user_id == user.id, UserClientPresence.surface == "telegram_miniapp",
             UserClientPresence.platform.in_(("android", "ios", "macos", "windows", "web", "unknown")))
        .group_by(UserClientPresence.platform).order_by(UserClientPresence.platform))).all()
+    # Existing authenticated device registry / recorded Telegram surface only.
+    # The Mini App's host OS is not evidence of a linked native app or iPhone PWA.
+    # None of these labels claim the acquisition/entry platform.
+    known_platforms = [row.platform for row in devices]
+    if user.created_at and any(
+        row.last_open and _utc(user.created_at) <= _utc(row.last_open) <= now for row in presence
+    ):
+        known_platforms.append("telegram_miniapp")
     counts = {
         "bot": int(await db.scalar(select(func.count()).select_from(BotFeedback)
                    .where(BotFeedback.user_id == user.id)) or 0),
@@ -388,6 +509,7 @@ async def user_detail(db, request: UserDetailRequest):
         "created_at": _iso(user.created_at), "last_active_at": _iso(user.last_active_at),
         "selected_payment_method": user.payment_method or (last_pro.payment_method if last_pro else None),
         "access_state": access, "access_expires_at": _iso(access_expires_at(user, access, now=now)),
+        "lifecycle_state": lifecycle, "course_streak": course_streak, "known_platforms": known_platforms,
         "selected_plan_type": user.selected_plan_type or (last_pro.plan_type if last_pro else None),
     }, "course": {"progress": {"level": progress.level,
         "completed_lessons": progress.completed_lessons_count,
@@ -513,7 +635,7 @@ def create_admin_pwa_read_router(*, settings_obj, session_factory, statistics_re
 
     @router.post("/api/admin/v1/users/search")
     async def read_users(request: Request):
-        return await handle(request, UsersRequest, users)
+        return await handle(request, UsersRequest, lambda db, query: users(db, query, settings_obj))
 
     @router.post("/api/admin/v1/users/detail")
     async def read_user_detail(request: Request):

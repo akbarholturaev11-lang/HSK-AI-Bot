@@ -35,7 +35,7 @@ class AccessGrantFixtures:
                 request=PrepareAccessGrant(user_id=user_id, duration_days=days), settings_obj=self.settings)
         return AccessGrantCommand.model_validate(result["payload"])
 
-    async def grant_proof(self, command, *, signed=False):
+    async def grant_proof(self, command, *, signed=False, sign_count=1):
         now = datetime.now(timezone.utc)
         if signed:
             async with self.sessions() as db:
@@ -45,7 +45,8 @@ class AccessGrantFixtures:
             challenge = base64.urlsafe_b64decode(challenge + "=" * (-len(challenge) % 4))
             async with self.sessions() as db:
                 self.assertTrue(await verify_step_up(db, session_cookie=fixtures.COOKIE,
-                    step_up_id=started.step_up_id, credential=make_assertion(self.key, challenge=challenge), settings_obj=self.settings))
+                    step_up_id=started.step_up_id, credential=make_assertion(self.key, challenge=challenge, sign_count=sign_count),
+                    settings_obj=self.settings))
             return started.step_up_id
         step_id = str(uuid4())
         async with self.sessions() as db:
@@ -74,14 +75,26 @@ class AccessGrantTests(AccessGrantFixtures, fixtures.PaymentFixtures, unittest.I
         self.assertEqual(PWA_MANUAL_GRANT_MAX_DAYS, 365)
         command = await self.grant_command(days=365)
         self.assertEqual(command.duration_days, 365)
-        proof = await self.grant_proof(command)
+        proof = await self.grant_proof(command, signed=True)
         with self.assertRaises(ValidationError):
             PrepareAccessGrant(user_id=1, duration_days=366)
         with self.assertRaises(ValidationError):
             ExecuteAccessGrant(**{**command.model_dump(), "duration_days": 366,
                                  "step_up_id": proof})
+        now = datetime.now(timezone.utc)
         result = await self.grant_execute(command, proof)
         self.assertEqual(result["duration_days"], 365)
+        self.assertAlmostEqual((datetime.fromisoformat(result["after"]["end_date"])-now).total_seconds(),
+                               365*86400, delta=2)
+        # O5 is a per-command cap, not a reduction of a valid existing term.
+        extension = await self.grant_command(days=1)
+        extended = await self.grant_execute(extension, await self.grant_proof(extension, signed=True, sign_count=2))
+        self.assertTrue(extended["extended"])
+        self.assertEqual(datetime.fromisoformat(extended["after"]["end_date"]),
+                         datetime.fromisoformat(result["after"]["end_date"])+timedelta(days=1))
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Payment)), 1)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(PortfolioTransaction)), 0)
 
     async def test_real_signature_grants_canonical_native_user_once_without_financial_side_effects(self):
         command = await self.grant_command()

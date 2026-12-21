@@ -87,6 +87,61 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             await conn.execute(text(f"DROP SCHEMA {self.schema} CASCADE"))
         await self.admin_engine.dispose()
 
+    async def test_postgres_canonical_recovery_has_one_grant_when_browsers_overlap(self):
+        from app.admin_api.pwa_approval import start_pwa_approval, approve_pwa_approval
+        from app.admin_api.pwa_enrollment import finalize_google_admin_enrollment
+        from app.admin_api.pwa_enrollment_grants import verify_passkey_enrollment_grant
+        from app.db.models.admin_pwa_approval import AdminPwaApproval
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from app.db.models.admin_pwa_enrollment_grant import AdminPwaEnrollmentGrant
+        from app.db.models.user_identity import UserIdentity
+
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.GOOGLE_DESKTOP_CLIENT_ID = "disposable-admin-recovery"
+        stamp = datetime.now(timezone.utc)
+        async with self.sessions() as db:
+            db.add(User(id=81, telegram_id=9001, status="active"))
+            await db.flush()
+            db.add(AdminPwaAuthority(user_id=81, role="owner", granted_at=stamp, granted_by_user_id=81))
+            db.add(UserIdentity(id=str(uuid4()), user_id=81, provider="google", subject_hash="a" * 64))
+            await db.commit()
+            started = await start_pwa_approval(
+                db, verified_google_subject_hash="a" * 64,
+                verified_google_audience=self.settings.GOOGLE_DESKTOP_CLIENT_ID, now=stamp,
+            )
+            self.assertTrue(await approve_pwa_approval(
+                db, request_id=started.request_id, verified_bot_telegram_id=9001,
+                settings_obj=self.settings, recovery=True, now=stamp,
+            ))
+
+        async def exchange():
+            async with self.sessions() as db:
+                return await finalize_google_admin_enrollment(
+                    db, request_id=started.request_id, browser_proof=started.browser_proof,
+                    settings_obj=self.settings, issue_passkey_grant=True, now=stamp,
+                )
+
+        results = await asyncio.wait_for(asyncio.gather(exchange(), exchange()), timeout=25)
+        grants = [item.grant for item in results if item is not None]
+        self.assertEqual(len(grants), 1)
+        self.assertEqual(grants[0].expires_at, stamp + timedelta(minutes=15))
+        async with self.sessions() as db:
+            stored = (await db.execute(select(AdminPwaEnrollmentGrant))).scalar_one()
+            approved = await db.get(AdminPwaApproval, started.request_id)
+            self.assertEqual((approved.status, stored.user_id, stored.approval_id),
+                             ("recovery_grant", 81, started.request_id))
+            self.assertIsNone((await db.execute(select(AdminPwaSession))).scalar_one_or_none())
+            owner = await verify_passkey_enrollment_grant(
+                db, token=grants[0].token, browser_proof=started.browser_proof,
+                settings_obj=self.settings, now=stamp + timedelta(minutes=11),
+            )
+            self.assertEqual(owner.user_id, 81)
+            self.assertIsNone(await verify_passkey_enrollment_grant(
+                db, token=grants[0].token, browser_proof=started.browser_proof,
+                settings_obj=self.settings, now=stamp + timedelta(minutes=15),
+            ))
+
     async def _new_login_challenge(self):
         async with self.sessions() as db:
             return await begin_passkey_login(db, settings_obj=self.settings)
@@ -167,6 +222,69 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
                 db, token, self.settings,
             ))
 
+
+    async def test_canonical_owner_passkey_login_without_telegram_uses_real_signature(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from tests.test_admin_pwa_webauthn_crypto_vectors import make_assertion
+
+        await self.seed_payment()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        async with self.sessions.begin() as db:
+            user = await db.get(User, 101)
+            user.telegram_id = None
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        started = await self._new_login_challenge()
+        async with self.sessions() as db:
+            row = (await db.scalars(select(AdminPwaAuthenticationChallenge))).one()
+            assertion = make_assertion(self.key, challenge=bytes(row.challenge))
+        async with self.sessions() as db:
+            result = await complete_passkey_login(
+                db, browser_proof=started.browser_proof, credential=assertion,
+                settings_obj=self.settings,
+            )
+        self.assertIsNotNone(result)
+        async with self.sessions() as db:
+            actor = await authenticate_admin_pwa_session(db, result.token, self.settings)
+            self.assertEqual(actor.user_id, 101)
+            self.assertIsNone(actor.telegram_id)
+        async with self.sessions.begin() as db:
+            authority = await db.get(AdminPwaAuthority, 101)
+            authority.revoked_at = datetime.now(timezone.utc)
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = False
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = True
+        async with self.sessions.begin() as db:
+            (await db.get(User, 101)).telegram_id = 9001
+        async with self.sessions() as db:
+            self.assertIsNone(await authenticate_admin_pwa_session(db, result.token, self.settings))
+
+    async def test_postgres_payment_commit_denies_revocation_after_real_canonical_signature(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+
+        await self.seed_payment()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(
+                user_id=101, role="owner", granted_by_user_id=101, granted_at=datetime.now(timezone.utc),
+            ))
+        command = await self.command()
+        receipt_id = await self.receipt(command, signed=True)
+        async with self.sessions.begin() as db:
+            (await db.get(AdminPwaAuthority, 101)).revoked_at = datetime.now(timezone.utc)
+
+        with self.assertRaises(PaymentReviewError) as denied:
+            await self.execute(command, receipt_id)
+        self.assertEqual((denied.exception.status, str(denied.exception)), (403, "admin_pwa_step_up_denied"))
+
+        async with self.sessions() as db:
+            receipt = await db.get(AdminPwaStepUp, receipt_id)
+            self.assertEqual((receipt.status, receipt.consumed_at), ("verified", None))
+            self.assertEqual((await db.get(Payment, self.payment_id)).payment_status, "pending")
+            self.assertIsNone((await db.get(User, 1)).end_date)
+            self.assertIsNone(await db.scalar(select(AdminPwaPaymentReview.id)))
+            self.assertIsNone(await db.scalar(select(AdminPwaPaymentOutbox.review_id)))
 
     async def test_action_receipt_consumed_once_with_real_pg_locks(self):
         now = datetime.now(timezone.utc)
@@ -296,6 +414,73 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             self.assertCountEqual(list((await db.scalars(select(AdminPwaStepUp.status))).all()), ["consumed", "verified"])
             for model in (AdminPwaPaymentReview, AdminPwaPaymentOutbox, AIUsageBudget, PortfolioTransaction):
                 self.assertEqual(await db.scalar(select(func.count()).select_from(model)), 1)
+
+    async def test_lava_proof_expiring_while_waiting_for_invoice_lock_cannot_link_or_call_provider(self):
+        from sqlalchemy import event
+        from app.admin_api import pwa_lava as api
+        from app.db.models.admin_pwa_command import AdminPwaCommandAudit
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from app.db.models.lava import LavaInvoice
+
+        await self.seed_payment()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        now = datetime.now(timezone.utc)
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101, granted_at=now))
+            invoice = LavaInvoice(
+                contract_id=str(uuid4()), kind="external", currency="USD", source="admin_link",
+                status="unmatched", created_at=now, updated_at=now,
+            )
+            db.add(invoice)
+            await db.flush()
+            invoice_id = invoice.id
+        command = api.LavaActionCommand(kind="link", invoice_id=invoice_id, user_id=2, plan_type="3_months")
+        receipt = await self.receipt(command, signed=True)
+        ready = asyncio.Event()
+
+        def observe(conn, cursor, statement, parameters, context, many):
+            if "FROM lava_invoices" in statement and "FOR UPDATE" in statement:
+                ready.set()
+
+        event.listen(self.engine.sync_engine, "before_cursor_execute", observe)
+        task = None
+
+        async def link_invoice():
+            async with self.sessions() as db:
+                return await api.execute_lava_action(
+                    db, session_cookie=COOKIE, settings_obj=self.settings,
+                    request=api.ExecuteLavaAction(**command.model_dump(), step_up_id=receipt),
+                    runtime_getter=lambda: SimpleNamespace(),
+                )
+
+        try:
+            with patch.object(api.events, "verify_and_apply", new_callable=AsyncMock) as provider:
+                async with self.sessions() as blocker:
+                    async with blocker.begin():
+                        await blocker.scalar(select(LavaInvoice).where(LavaInvoice.id == invoice_id).with_for_update())
+                        ready.clear()
+                        task = asyncio.create_task(link_invoice())
+                        await asyncio.wait_for(ready.wait(), timeout=5)
+                        self.assertFalse(task.done())
+                        with patch.object(api, "datetime", wraps=datetime) as clock:
+                            clock.now.return_value = datetime.now(timezone.utc) + timedelta(seconds=75)
+                            await blocker.commit()
+                            with self.assertRaisesRegex(api.CommandError, "admin_pwa_step_up_denied") as denied:
+                                await asyncio.wait_for(task, timeout=10)
+                            self.assertEqual(denied.exception.status, 403)
+                provider.assert_not_awaited()
+        finally:
+            event.remove(self.engine.sync_engine, "before_cursor_execute", observe)
+            if task is not None and not task.done():
+                task.cancel()
+        async with self.sessions() as db:
+            invoice = await db.get(LavaInvoice, invoice_id)
+            stored_proof = await db.get(AdminPwaStepUp, receipt)
+            self.assertEqual((invoice.status, invoice.user_id, invoice.plan_type), ("unmatched", None, None))
+            self.assertEqual((stored_proof.status, stored_proof.consumed_at), ("verified", None))
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit.id)))
+            self.assertIsNone((await db.get(User, 2)).end_date)
 
     async def test_receipt_expiring_during_lock_wait_is_denied_at_write_boundary(self):
         await self.seed_payment()
@@ -543,9 +728,10 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
 
     async def test_mcp_quota_first_use_is_atomic_across_connections(self):
         from app.admin_api.pwa_mcp_security import consume_mcp_quota
+        fixed_now = datetime(2026, 12, 19, 12, 0, 30, tzinfo=timezone.utc)
         async def attempt():
             async with self.sessions() as db, db.begin():
-                return await consume_mcp_quota(db, key="http:token", limit=1)
+                return await consume_mcp_quota(db, key="http:token", limit=1, now=fixed_now)
         results = await asyncio.wait_for(asyncio.gather(*(attempt() for _ in range(8))), 30)
         self.assertEqual(sum(allowed for allowed, _, _ in results), 1)
         self.assertEqual(sum(first for _, first, _ in results), 1)
@@ -697,6 +883,102 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             self.assertIsNone((await db.get(User, 1)).end_date)
             self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
 
+
+    async def test_authority_migration_only_adds_empty_table_and_preserves_sessions(self):
+        from sqlalchemy import inspect
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from tests.test_admin_pwa_authority_migration import apply_migration
+
+        await self.seed_payment()
+        table = AdminPwaAuthority.__table__
+        async with self.engine.begin() as conn:
+            # This disposable test schema starts from current ORM metadata.
+            # Remove only the empty candidate table to model the old head.
+            await conn.run_sync(table.drop)
+            old_tables = set(await conn.run_sync(lambda sync: inspect(sync).get_table_names()))
+            before = (await conn.scalars(select(AdminPwaSession.user_id))).all()
+            await conn.run_sync(lambda sync: apply_migration(sync, direction="upgrade"))
+            new_tables = set(await conn.run_sync(lambda sync: inspect(sync).get_table_names()))
+            self.assertEqual(new_tables - old_tables, {table.name})
+            self.assertEqual((await conn.execute(select(table))).all(), [])
+            await conn.run_sync(lambda sync: apply_migration(sync, direction="downgrade"))
+            self.assertEqual(set(await conn.run_sync(lambda sync: inspect(sync).get_table_names())), old_tables)
+            self.assertEqual((await conn.scalars(select(AdminPwaSession.user_id))).all(), before)
+            await conn.run_sync(lambda sync: apply_migration(sync, direction="upgrade"))
+            self.assertEqual((await conn.execute(select(table))).all(), [])
+
+    async def test_authority_downgrade_waits_for_grant_then_keeps_its_history(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from tests.test_admin_pwa_authority_migration import apply_migration
+
+        await self.seed_payment()
+        table = AdminPwaAuthority.__table__
+
+        async def downgrade():
+            async with self.engine.begin() as conn:
+                await conn.run_sync(lambda sync: apply_migration(sync, direction="downgrade"))
+
+        task = None
+        try:
+            async with self.engine.begin() as grant:
+                now = datetime.now(timezone.utc)
+                await grant.execute(table.insert().values(
+                    user_id=101, role="owner", granted_by_user_id=101, granted_at=now,
+                ))
+                task = asyncio.create_task(downgrade())
+                async with self.engine.connect() as watcher:
+                    query = text("""SELECT EXISTS (
+                        SELECT 1 FROM pg_locks l
+                        JOIN pg_class c ON c.oid=l.relation
+                        JOIN pg_namespace n ON n.oid=c.relnamespace
+                        WHERE n.nspname=:schema AND c.relname='admin_pwa_authorities'
+                          AND l.mode='AccessExclusiveLock' AND NOT l.granted
+                    )""")
+                    for _ in range(100):
+                        if await watcher.scalar(query, {"schema": self.schema}):
+                            break
+                        await asyncio.sleep(0.02)
+                    else:
+                        self.fail("Downgrade must wait for the uncommitted grant")
+            with self.assertRaisesRegex(RuntimeError, "Refusing populated"):
+                await asyncio.wait_for(task, timeout=10)
+            async with self.sessions() as db:
+                self.assertEqual(await db.scalar(select(table.c.user_id)), 101)
+        finally:
+            if task is not None and not task.done():
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+
+    async def test_owner_seed_read_only_and_one_initial_commit_on_postgres(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from scripts.admin_authority_seed import seed_owner_authority
+
+        await self.seed_payment()
+
+        async def seed(*, apply=False):
+            async with self.sessions() as db:
+                return await seed_owner_authority(
+                    db, user_id=101, admin_ids=(9001,), apply=apply,
+                    verified_telegram_id=9001 if apply else None,
+                )
+
+        def credential_state():
+            return select(AdminPwaCredential.id, AdminPwaCredential.sign_count, AdminPwaCredential.revoked_at)
+
+        self.assertEqual(await seed(), "would_seed")
+        async with self.sessions() as db:
+            self.assertEqual((await db.scalars(select(AdminPwaAuthority))).all(), [])
+            count_before = await db.scalar(select(func.count()).select_from(AdminPwaSession))
+            credentials_before = (await db.execute(credential_state())).all()
+            self.assertEqual(len(credentials_before), 1, "seed_payment pre-enrolls one synthetic credential")
+        results = await asyncio.wait_for(asyncio.gather(seed(apply=True), seed(apply=True)), timeout=10)
+        self.assertCountEqual(results, ["seeded", "already_active"])
+        async with self.sessions() as db:
+            grant = (await db.scalars(select(AdminPwaAuthority))).one()
+            self.assertEqual((grant.user_id, grant.granted_by_user_id, grant.role), (101, 101, "owner"))
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaSession)), count_before)
+            self.assertEqual((await db.execute(credential_state())).all(), credentials_before)
 
     async def test_actual_0126_migration_preserves_nonempty_command_audit(self):
         import importlib.util

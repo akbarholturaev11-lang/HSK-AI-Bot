@@ -3,7 +3,7 @@
 This never acknowledges transport delivery or changes payment/access state.
 """
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from app.db.models.account_notice_delivery import AccountNoticeDelivery
 from app.db.models.payment import Payment
 from app.services.account_identity import owner_clause
@@ -12,13 +12,26 @@ from app.services.payment_notify_service import learner_rejection_reason
 from app.services.subscription_currency_service import normalize_visa_price
 
 
-async def account_inbox(db, actor):
+# Notices scoped to one app (plan §5.3.2, §6.3). The other app never lists
+# them; the filter is server-side, so older clients are covered too. A
+# PWA-only row has status pwa_only; an Android-only row has reason android_only.
+def _scoped_for(client):
+    pwa_only = AccountNoticeDelivery.status == "pwa_only"
+    android_only = AccountNoticeDelivery.reason == "android_only"
+    if client == "pwa":
+        return ~android_only
+    if client == "android":
+        return ~pwa_only
+    return ~or_(pwa_only, android_only)
+
+
+async def account_inbox(db, actor, client=None):
     rows = (await db.execute(
         select(AccountNoticeDelivery)
         .where(owner_clause(
             AccountNoticeDelivery, actor, telegram_column="telegram_id",
         ))
-        .where(AccountNoticeDelivery.key != ACCOUNT_RESTRICTION_KEY)
+        .where(AccountNoticeDelivery.key != ACCOUNT_RESTRICTION_KEY, _scoped_for(client))
         .order_by(
             AccountNoticeDelivery.created_at.desc(),
             AccountNoticeDelivery.id.desc(),

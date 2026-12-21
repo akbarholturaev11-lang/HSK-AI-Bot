@@ -427,10 +427,12 @@ class CourseAdService:
         media_blob: bytes | None = None,
         created_by_telegram_id: int | None = None,
         placements: str | None = None,
+        target_clients=None,
     ) -> CourseAdCreative:
         # Lokal import ATAYLAB: `ad_placement_service` shu modulni import
         # qiladi, ya'ni yuqorida yozilsa aylanma bog'lanish bo'ladi.
         from app.services.ad_placement_service import (
+            normalize_creative_target_clients as _normalize_creative_target_clients,
             normalize_placements as _normalize_ad_placements,
         )
 
@@ -452,6 +454,7 @@ class CourseAdService:
             # `ad_type` endi joyni belgilamaydi (u reklamaning TURI:
             # obuna tugmasi bilanmi, hamkorlikmi, ilova promosimi).
             placements=_normalize_ad_placements(placements),
+            target_clients=_normalize_creative_target_clients(target_clients),
             is_active=True,
             created_by_telegram_id=created_by_telegram_id,
         )

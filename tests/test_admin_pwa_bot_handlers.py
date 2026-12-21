@@ -53,7 +53,7 @@ class AdminPwaBotHandlerTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.p_preview.stop)
         self.preview.return_value = SimpleNamespace(
             request_id=REQUEST, pairing_code="DEADBEEF",
-            expires_at=NOW,
+            expires_at=NOW, recovery_available=False,
         )
         self.p_decide = patch.object(admin_pwa, "decide_admin_pwa_bot_request",
                                      new_callable=AsyncMock)
@@ -87,6 +87,20 @@ class AdminPwaBotHandlerTests(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(
             len(buttons[0][0].callback_data.encode("utf-8")), 64,
         )
+
+    async def test_available_recovery_is_an_explicit_separate_bot_choice(self):
+        self.preview.return_value.recovery_available = True
+        await admin_pwa.begin_admin_pwa_approval(message(), session=object())
+        buttons = self.send.await_args.kwargs["reply_markup"].inline_keyboard
+        self.assertEqual([row[0].callback_data.split(":")[1] for row in buttons],
+                         ["approve", "recover", "deny"])
+        self.assertLessEqual(len(buttons[1][0].callback_data.encode("utf-8")), 64)
+        await admin_pwa.decide_admin_pwa_approval(callback(message(), action="recover"), session=object())
+        self.assertTrue(self.decide.await_args.kwargs["approve"])
+        self.assertTrue(self.decide.await_args.kwargs["recovery"])
+        self.assertEqual(self.ack.await_args.args[0], bot_message("adminPwa.recoveryApproved", "ru"))
+        self.assertEqual(self.edit.await_args.kwargs["reply_markup"].inline_keyboard[0][0].url,
+                         "https://hskai.app/admin/")
 
     async def test_group_forward_and_bot_sender_do_not_preview(self):
         events = (

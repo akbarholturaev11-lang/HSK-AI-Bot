@@ -5,7 +5,7 @@ Mock completion service only; no real Google/Telegram/WebAuthn/auth session.
 import json
 import unittest
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from fastapi import FastAPI
@@ -34,6 +34,7 @@ class AdminPwaGrantHttpTests(unittest.TestCase):
             ADMIN_PWA_PUBLIC_ORIGIN=ORIGIN,
         )
         self.calls = []
+        self.recovery = False
 
         async def complete(db, *, request_id, browser_proof,
                            settings_obj, issue_passkey_grant):
@@ -48,7 +49,9 @@ class AdminPwaGrantHttpTests(unittest.TestCase):
                 ),
                 grant=IssuedPwaEnrollmentGrant(
                     token=ENROLL_TOKEN,
-                    expires_at=datetime(2026, 10, 24, 17, 3, tzinfo=timezone.utc),
+                    expires_at=datetime(2026, 10, 24, 17, tzinfo=timezone.utc)
+                    + timedelta(minutes=15 if self.recovery else 3),
+                    recovery=self.recovery,
                 ),
             )
 
@@ -97,6 +100,18 @@ class AdminPwaGrantHttpTests(unittest.TestCase):
             self.assertNotIn("domain=", value.lower())
             self.assertNotIn("__Host-hskai_admin=", value)
         self.assertEqual(r.headers["cache-control"], "no-store")
+
+    def test_only_server_bound_recovery_receives_extended_secure_cookies(self):
+        self.assertEqual(self.post({"request_id": REQUEST_ID, "recovery": True}).status_code, 400)
+        self.assertEqual(self.calls, [])
+        self.recovery = True
+        r = self.post()
+        self.assertEqual(r.status_code, 200)
+        cookies = r.headers.get_list("set-cookie")
+        self.assertEqual(len(cookies), 2)
+        self.assertTrue(all("max-age=900" in value.lower() and "httponly" in value.lower() for value in cookies))
+        self.assertTrue(all("secure" in value.lower() and "__Host-hskai_admin=" not in value for value in cookies))
+        self.assertNotIn(ENROLL_TOKEN, r.text)
 
     def test_feature_off_returns_404_with_no_cookie_or_calls(self):
         self.settings.ADMIN_PWA_ENABLED = False

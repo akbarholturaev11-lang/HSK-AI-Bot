@@ -1,6 +1,7 @@
 """Owned staging, exact media commands and bounded provider attempts on isolated SQL."""
 from datetime import datetime, timedelta, timezone
 import asyncio
+import base64
 import hashlib
 from io import BytesIO
 import json
@@ -19,6 +20,7 @@ from sqlalchemy import event, func, inspect, select
 from app.admin_api import pwa_campaign_assets as api, pwa_marketing as marketing, pwa_campaigns as campaigns
 from app.admin_api.pwa_outbound import dispatch_message_batch
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_campaign_asset import AdminPwaCampaignAsset as Asset
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
@@ -45,9 +47,9 @@ class CampaignAssetTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestC
             started = await begin_step_up(db, session_cookie=fixtures.COOKIE,
                 settings_obj=self.settings, **command.operation())
         async with self.sessions() as db:
-            step = await db.get(AdminPwaStepUp, started.step_up_id)
             count = await db.scalar(select(AdminPwaCredential.sign_count))
-            challenge = bytes(step.challenge)
+        encoded = started.options["challenge"]
+        challenge = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
         async with self.sessions() as db:
             self.assertTrue(await verify_step_up(db, session_cookie=fixtures.COOKIE,
                 step_up_id=started.step_up_id, settings_obj=self.settings,
@@ -94,6 +96,22 @@ class CampaignAssetTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestC
         async with self.sessions() as db:
             return await marketing.execute_marketing(db, session_cookie=fixtures.COOKIE,
                 request=marketing.ExecuteMarketing(**command.model_dump(), step_up_id=proof), settings_obj=self.settings)
+
+    async def test_canonical_owner_stages_and_uses_an_asset_without_legacy_authority(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        asset = await self.ready()
+        command = await self.command(asset)
+        proof = await self.proof(command, signed=True)
+        await self.execute_asset(command, proof)
+        async with self.sessions() as db:
+            stored = await db.get(Asset, asset['asset_id'])
+            self.assertEqual((stored.actor_user_id, stored.status), (101, 'used'))
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, 'consumed')
 
     async def test_private_upload_commits_reservation_before_io_and_returns_no_provider_id(self):
         active = 0

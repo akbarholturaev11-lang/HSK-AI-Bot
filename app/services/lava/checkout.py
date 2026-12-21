@@ -134,11 +134,13 @@ class LavaCheckoutService:
 
     async def resolve_discount(self, session, user, config: LavaConfig, *, plan_type: str,
                                mode: str | None, campaign_id: int | None = None,
-                               feedback_id: int | None = None) -> LavaDiscount | None:
+                               feedback_id: int | None = None, source: str | None = None) -> LavaDiscount | None:
         """The same server-owned discount rules as the manual checkout, but a
         discount reaches lava only through an admin-mapped promo code."""
         if not config.promo_codes:
             return None
+        from app.services.discount_service import checkout_client_for_source
+        client = checkout_client_for_source(source)
         service = DiscountService(session)
         mode = mode or "subscription"
         if mode == "exit_discount":
@@ -149,7 +151,7 @@ class LavaCheckoutService:
                 return None
             choice = await service.get_best_discount(
                 user=user, plan_type=plan_type, payment_method=LAVA_PAYMENT_METHOD,
-                include_admin_campaigns=True,
+                include_admin_campaigns=True, client=client,
             )
             if choice.percent > EXIT_PERCENT and config.promo_code(choice.source, choice.percent):
                 return LavaDiscount(
@@ -163,15 +165,16 @@ class LavaCheckoutService:
             ) if promo else None
         if mode == "admin_discount":
             choice = (await service.get_campaign_discount(
-                campaign_id=campaign_id, user=user, plan_type=plan_type, payment_method=LAVA_PAYMENT_METHOD)
+                campaign_id=campaign_id, user=user, plan_type=plan_type, payment_method=LAVA_PAYMENT_METHOD,
+                client=client)
                 if campaign_id else await service.get_best_admin_discount(
-                    user=user, plan_type=plan_type, payment_method=LAVA_PAYMENT_METHOD))
+                    user=user, plan_type=plan_type, payment_method=LAVA_PAYMENT_METHOD, client=client))
         elif mode == "feedback_discount":
             choice = await service.get_feedback_price_discount(user=user, feedback_id=feedback_id)
         else:
             choice = await service.get_best_discount(user=user, plan_type=plan_type,
                                                      payment_method=LAVA_PAYMENT_METHOD,
-                                                     include_admin_campaigns=True)
+                                                     include_admin_campaigns=True, client=client)
         if not choice or choice.percent <= 0:
             return None
         code = config.promo_code(choice.source, choice.percent)
@@ -190,7 +193,7 @@ class LavaCheckoutService:
                 return None
             config = await LavaConfigService(session).load()
             block = await self._overview_state(session, current, config, supports_lava=supports_lava,
-                context_mode=context_mode, campaign_id=campaign_id, feedback_id=feedback_id)
+                context_mode=context_mode, campaign_id=campaign_id, feedback_id=feedback_id, source=source)
         if block is None or block["mode"] == "manual_only":
             return block
         if block["blocked_reason"]:
@@ -222,7 +225,7 @@ class LavaCheckoutService:
 
     async def _overview_state(self, session, user, config: LavaConfig, *, supports_lava: bool,
                               context_mode: str | None, campaign_id: int | None,
-                              feedback_id: int | None) -> dict | None:
+                              feedback_id: int | None, source: str | None = None) -> dict | None:
         mode = effective_mode(config, self.settings, client_supports_lava=supports_lava)
         discount_flow = (context_mode or "subscription") in DISCOUNT_MODES
         subscription = await self._subscription(session, user) if supports_lava and not discount_flow else None
@@ -231,7 +234,7 @@ class LavaCheckoutService:
             for term in config.sellable_terms():
                 row = {"plan_type": term.plan_type, "months": term.months, "days": term.days}
                 discount = await self.resolve_discount(session, user, config, plan_type=term.plan_type,
-                    mode=context_mode, campaign_id=campaign_id, feedback_id=feedback_id)
+                    mode=context_mode, campaign_id=campaign_id, feedback_id=feedback_id, source=source)
                 if discount is not None:
                     row["discount_percent"] = discount.percent
                 elif discount_flow:
@@ -313,7 +316,7 @@ class LavaCheckoutService:
                     raise LavaCheckoutError("too_many_attempts", 429)
                 discount = await self.resolve_discount(session, user, config, plan_type=plan_type,
                                                        mode=context_mode, campaign_id=campaign_id,
-                                                       feedback_id=feedback_id)
+                                                       feedback_id=feedback_id, source=source)
                 if (context_mode or "subscription") in DISCOUNT_MODES and discount is None:
                     # A discount link must never silently become a full price.
                     raise LavaCheckoutError("discount_unavailable")

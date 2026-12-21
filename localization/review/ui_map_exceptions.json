@@ -4,12 +4,6 @@
   "exceptions": [
     {
       "source": "app/bot/handlers/admin.py",
-      "sha256": "6e10d96ad955f81b87e9c057c354ad43e3d2b407aef11e6eefbe4a529ff5e580",
-      "category": "admin_only",
-      "count": 1
-    },
-    {
-      "source": "app/bot/handlers/admin.py",
       "sha256": "863c970cbedbd21efb0ea43260b04d3754ae119bfcb88da56317165375394727",
       "category": "admin_only",
       "count": 1

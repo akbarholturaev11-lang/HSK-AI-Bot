@@ -72,11 +72,7 @@ async def check(output):
             await page.locator('[data-route=system]').first.click()
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000})
-                for lang in ('uz','ru','tj'):
-                    if width==1440: await page.locator('#locale').select_option(lang)
-                    else:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(lang)
+                for lang in ('uz',):
                     await page.locator('[data-notice-key=smart_study]').click()
                     save=page.locator('[data-action=managementPrepare]')
                     await expect(save).to_be_disabled()
@@ -113,14 +109,16 @@ async def check(output):
                     await expect(save).to_be_enabled()
                     await page.locator('#noticeEnabled').select_option('true')
                     await expect(save).to_be_disabled()
-                    await page.locator('#noticeLanguage').select_option('ru' if lang!='ru' else 'tj')
-                    await expect(save).to_be_disabled()
+                    for learner_language in ('ru','tj','uz'):
+                        await page.locator('#noticeLanguage').select_option(learner_language)
+                        await expect(save).to_be_disabled()
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     await page.screenshot(path=str(output/f'smart-{width}-{lang}.png'),full_page=True)
                     await page.locator('.drawer-close').click()
             # One real native ceremony; cancellation preserves the entire draft.
             await page.locator('[data-notice-key=smart_study]').click()
             await page.locator('#noticeEnabled').select_option('false')
+            await page.locator('#noticeLanguage').select_option('tj')
             await page.locator('#noticeText').fill('<b>QA {lesson}</b>')
             await page.locator('[data-action=managementPrepare]').click()
             await wait_js(page,'() => window.stepUpWaiting===true')
@@ -136,6 +134,7 @@ async def check(output):
             async with fixture.sessions() as db:
                 row=await db.scalar(select(NotificationTemplate).where(NotificationTemplate.key=='smart_study'))
                 assert row.enabled is False and row.text_tj=='<b>QA {lesson}</b>'
+                assert row.text_uz!=row.text_tj and row.text_ru!=row.text_tj
                 assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))==1
             await page.locator('[data-action=noticeList]').click()
             await expect(page.locator('#drawerContent [data-notice-key=smart_study]')).to_have_count(0)
@@ -143,7 +142,7 @@ async def check(output):
             assert not errors, (errors,failures)
             await context.unroute_all(behavior='wait')
             await browser.close()
-        print('Smart editor: real signed save, cancellation, 2.5s dismissal, single control, null/counts and UZ/RU/TJ at 1440/390 passed')
+        print('Smart editor: real signed save, cancellation, 2.5s dismissal, single control, null/counts, Cyrillic Admin and editable learner languages at 1440/390 passed')
     finally: await fixture.engine.dispose()
 
 

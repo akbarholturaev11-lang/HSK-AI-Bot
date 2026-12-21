@@ -1,6 +1,6 @@
 """One private message body per job; bounded recipients claim before provider IO."""
 from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
@@ -56,3 +56,27 @@ class AdminPwaOutboundEvent(Base):
     actor_user_id: Mapped[int|None]=mapped_column(ForeignKey('users.id',ondelete='SET NULL'),nullable=True,index=True)
     operation: Mapped[str]=mapped_column(String(16),nullable=False)
     created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),nullable=False)
+
+
+class AdminPwaOutboundDestinationClaim(Base):
+    """One signed destination per recipient of a scoped job (plan §16.8.1 B).
+
+    Only jobs that select a non-Telegram destination create these rows; a
+    Telegram-only job keeps the original recipient-only contract. ``attempted``
+    means the adapter handed the message on, never that it was seen.
+    """
+    __tablename__='admin_pwa_outbound_destination_claims'
+    __table_args__=(
+        CheckConstraint("destination IN ('telegram','pwa','android')",name='ck_pwa_outbound_claim_destination'),
+        CheckConstraint("status IN ('pending','attempting','attempted','uncertain','skipped')",name='ck_pwa_outbound_claim_status'),
+        ForeignKeyConstraint(['job_id','user_id'],['admin_pwa_outbound_recipients.job_id','admin_pwa_outbound_recipients.user_id'],
+            ondelete='CASCADE',name='fk_pwa_outbound_claim_recipient'),
+        Index('ix_pwa_outbound_claim_pending','job_id','status','user_id','destination'),
+    )
+    job_id: Mapped[str]=mapped_column(String(36),primary_key=True)
+    user_id: Mapped[int]=mapped_column(Integer,primary_key=True)
+    destination: Mapped[str]=mapped_column(String(16),primary_key=True)
+    target_hash: Mapped[str]=mapped_column(String(64),nullable=False)
+    status: Mapped[str]=mapped_column(String(16),nullable=False,default='pending')
+    attempted_at: Mapped[datetime|None]=mapped_column(DateTime(timezone=True),nullable=True)
+    finished_at: Mapped[datetime|None]=mapped_column(DateTime(timezone=True),nullable=True)

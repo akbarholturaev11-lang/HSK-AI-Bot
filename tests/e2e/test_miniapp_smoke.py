@@ -3587,8 +3587,9 @@ def test_admin_control_renders_real_api_payload_without_demo_data(page, viewport
     page.locator('#adminSubnav [data-admin-sub="help"]').click()
     expect_admin_inline_module(page, "help")
     expect(page.locator("#adminContact")).to_have_value("@test_support")
-    expect(page.locator('#drawer [data-hrow][data-lang="uz"] h3')).to_contain_text("Ўзбекча")
-    assert page.evaluate("state.management.help.links[0].lang") == "uz"
+    # Even during a mixed rollout, the current UI ignores old video link rows.
+    expect(page.locator("#drawer [data-hrow], #drawer [data-hsave]")).to_have_count(0)
+    expect(page.locator("#drawer")).not_to_contain_text("https://example.test/help/course")
     capture_admin_evidence(page, "help", viewport_width)
     page.locator("#adminContact").fill("@new_test_support")
     page.locator("[data-hcontact]").click()

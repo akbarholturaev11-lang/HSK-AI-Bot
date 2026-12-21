@@ -31,9 +31,11 @@ from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _gate, _reply
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
 from app.admin_api.pwa_sessions import (
-    ADMIN_PWA_COOKIE_NAME, _authorized_admin, authenticate_admin_pwa_session,
+    ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner, authenticate_admin_pwa_session,
 )
-from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
+from app.admin_api.pwa_step_up import (
+    _current_step_up_preflight_digest, _enabled, consume_step_up_in_mutation, operation_digest,
+)
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post, _no_duplicate_json_keys
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
@@ -46,7 +48,12 @@ from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.ad_campaign_repo import AdCampaignRepository
 from app.services.broadcast_translation_service import encode_localized_broadcast_text
 from app.services.course_ad_service import COURSE_AD_MEDIA_ROOT, CourseAdService
-from app.services.ad_placement_service import AD_PLACEMENTS
+from app.services.ad_placement_service import (
+    AD_PLACEMENTS,
+    CREATIVE_TARGET_CLIENTS,
+    creative_target_clients_of,
+    normalize_creative_target_clients,
+)
 from app.bot.keyboards.promo_button import (
     build_promo_button_markup, decode_promo_button_config, encode_promo_button_config,
 )
@@ -59,6 +66,11 @@ from app.services.course_ad_media import (
 from app.services.course_sales_experiment_service import (
     SALES_EXPERIMENT_SETTINGS_KEY, CourseSalesExperimentService, CourseSalesExperimentSettings,
 )
+from app.services.shop_recommendation_policy import (
+    SHOP_RECOMMENDATION_POLICY_KEY, ShopRecommendationPolicy,
+)
+from app.services.shop_premium_qr import PREMIUM_QR_POLICY_KEY, PremiumQrPolicy
+from app.services.shop_milestones import MILESTONE_POLICY_KEY, MilestonePolicy
 from app.services.desktop_app_promo_settings_service import (
     DESKTOP_APP_PROMO_MEDIA_ROOT, DESKTOP_APP_PROMO_SETTINGS_KEY,
     DesktopAppPromoSettings,
@@ -69,7 +81,26 @@ from app.services.desktop_app_promo_settings_service import (
 
 logger = logging.getLogger(__name__)
 _SETTINGS = {"sales_experiment": SALES_EXPERIMENT_SETTINGS_KEY,
-             "desktop_promo": DESKTOP_APP_PROMO_SETTINGS_KEY}
+             "desktop_promo": DESKTOP_APP_PROMO_SETTINGS_KEY,
+             "shop_recommendations": SHOP_RECOMMENDATION_POLICY_KEY,
+             "premium_qr_offer": PREMIUM_QR_POLICY_KEY,
+             "shop_milestones": MILESTONE_POLICY_KEY}
+# The learner Shop recommendation policy is parent-owned, but it stays hidden
+# (absent from reads, refused on writes) until the Shop bridge is authorized.
+_SHOP_GATED = frozenset({"shop_recommendations", "premium_qr_offer", "shop_milestones"})
+_SHOP_POLICIES = {"shop_recommendations": ShopRecommendationPolicy, "premium_qr_offer": PremiumQrPolicy,
+                  "shop_milestones": MilestonePolicy}
+
+
+def _setting_kinds(settings_obj):
+    from app.admin_api.pwa_shop_bridge import shop_bridge_configured
+    shop = shop_bridge_configured(settings_obj)
+    return {kind: key for kind, key in _SETTINGS.items() if shop or kind not in _SHOP_GATED}
+
+
+def _require_setting_kind(change, settings_obj):
+    if change.kind in _SHOP_GATED and change.kind not in _setting_kinds(settings_obj):
+        raise CommandError("not_found", 404)
 _AD_PAGE_SIZE = 30
 _PWA_PROMO_IMAGE_MAX_BYTES = 2 * 1024 * 1024
 _PWA_PROMO_IMAGE_MAX_PIXELS = 8_000_000
@@ -155,21 +186,33 @@ class DesktopPromoChange(StrictModel):
 class CourseAdChange(StrictModel):
     kind: Literal["course_ad"]
     ad_id: PositiveId
-    operation: Literal["set_active", "delete", "replace_image", "replace_video"]
+    operation: Literal["set_active", "set_target_clients", "delete", "replace_image", "replace_video"]
     is_active: bool | None = None
+    target_clients: Annotated[list[Literal["miniapp", "pwa", "android"]], Field(max_length=3)] | None = None
     media_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
     media_size: Annotated[int, Field(strict=True, ge=1, le=_PWA_COURSE_AD_VIDEO_MAX_BYTES)] | None = None
+
+    @field_validator("target_clients")
+    @classmethod
+    def canonical_target_clients(cls, value):
+        if value is None:
+            return None
+        if len(value) != len(set(value)):
+            raise ValueError("Select unique target platforms")
+        return [client for client in CREATIVE_TARGET_CLIENTS if client in value]
 
     @model_validator(mode="after")
     def exact_operation(self):
         has_digest = self.media_sha256 is not None
         has_size = self.media_size is not None
+        has_targets = self.target_clients is not None
         if has_digest != has_size:
             raise ValueError("Media digest and byte count must be supplied together")
-        if (self.operation == "set_active" and (self.is_active is None or has_digest)
-                or self.operation == "delete" and (self.is_active is not None or has_digest)
+        if (self.operation == "set_active" and (self.is_active is None or has_digest or has_targets)
+                or self.operation == "set_target_clients" and (self.is_active is not None or has_digest)
+                or self.operation == "delete" and (self.is_active is not None or has_digest or has_targets)
                 or self.operation in ("replace_image", "replace_video")
-                and (self.is_active is not None or not has_digest)
+                and (self.is_active is not None or not has_digest or has_targets)
                 or self.operation == "replace_image" and self.media_size is not None
                 and self.media_size > _PWA_COURSE_AD_IMAGE_MAX_BYTES):
             raise ValueError("Exact course-ad operation required")
@@ -206,7 +249,17 @@ class CourseAdCreateChange(StrictModel):
     copies: CourseAdCopies
     ad_type: Literal["odiy", "hamkorlik", "bot", "dars_yakuni"] = "odiy"
     placements: Annotated[list[Literal["lesson_end", "screen_center"]], Field(min_length=1, max_length=2)]
+    target_clients: Annotated[list[Literal["miniapp", "pwa", "android"]], Field(max_length=3)] | None = None
     duration_seconds: Annotated[int, Field(strict=True, ge=5, le=120)] = 7
+
+    @field_validator("target_clients")
+    @classmethod
+    def canonical_target_clients(cls, value):
+        if value is None:
+            return None
+        if len(value) != len(set(value)):
+            raise ValueError("Select unique target platforms")
+        return [client for client in CREATIVE_TARGET_CLIENTS if client in value]
     link_url: Annotated[str, Field(max_length=512)] | None = None
     is_active: bool = False
     media_type: Literal["photo", "video"]
@@ -394,7 +447,42 @@ class CampaignDraftChange(StrictModel):
         return sorted(value)
 
 
-MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange,
+class ShopRecommendationChange(StrictModel):
+    kind: Literal["shop_recommendations"]
+    enabled: bool
+    laklak_enabled: bool
+    china_preorder_enabled: bool
+    new_account_hours: Annotated[int, Field(ge=0, le=720)]
+    account_interval_days: Annotated[int, Field(ge=1, le=30)]
+    product_repeat_days: Annotated[int, Field(ge=1, le=90)]
+    snapshot_max_age_hours: Annotated[int, Field(ge=1, le=168)]
+
+
+class PremiumQrChange(StrictModel):
+    kind: Literal["premium_qr_offer"]
+    enabled: bool
+    discount_percent: Annotated[int, Field(ge=1, le=90)]
+    offer_hours: Annotated[int, Field(ge=1, le=720)]
+    free_enabled: bool
+    trial_enabled: bool
+    pro_enabled: bool
+    max_claims: Annotated[int, Field(ge=1, le=100_000)]
+
+
+class ShopMilestoneChange(StrictModel):
+    kind: Literal["shop_milestones"]
+    enabled: bool
+    streak_days: Annotated[list[int], Field(max_length=8)]
+    xp_totals: Annotated[list[int], Field(max_length=6)]
+    level_completion: bool
+
+    @model_validator(mode="after")
+    def _known_milestones(self):
+        MilestonePolicy.from_payload(self.model_dump(exclude={"kind"}))
+        return self
+
+
+MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange | ShopRecommendationChange | PremiumQrChange | ShopMilestoneChange,
                             Field(discriminator="kind")]
 
 
@@ -439,6 +527,10 @@ def _setting_payload(kind, row):
         source = CourseSalesExperimentSettings.from_raw(raw).public_payload()
         result = {key: source[key] for key in (
             "mode", "treatment_percent", "effective_treatment_percent", "started_at", "saved_at")}
+    elif kind == "shop_recommendations":
+        result = ShopRecommendationPolicy.from_raw(raw).public_payload()
+    elif kind in _SHOP_POLICIES:
+        result = _SHOP_POLICIES[kind].from_raw(raw).storage_payload()
     else:
         settings = DesktopAppPromoSettings.from_raw(raw)
         result = {key: value for key, value in settings.storage_payload().items()
@@ -452,15 +544,17 @@ def _setting_payload(kind, row):
 def _ad_revision(row):
     raw = {key: getattr(row, key) for key in (
         "id", "title", "media_path", "media_type", "media_checksum",
-        "language", "ad_type", "placements", "is_active")}
+        "language", "ad_type", "placements", "target_clients", "is_active")}
     raw["updated_at"] = _utc(row.updated_at).isoformat()
     return _hash(raw)
 
 
 def _ad_payload(row):
+    targets = creative_target_clients_of(row)
     return {"id": row.id, "title": row.title[:120], "language": CourseAdService.normalize_language(row.language),
             "ad_type": CourseAdService.normalize_ad_type(row.ad_type),
             "media_type": CourseAdService.normalize_media_type(row.media_type),
+            "target_clients": None if targets is None else list(targets),
             "is_active": bool(row.is_active), "created_at": _utc(row.created_at).isoformat(),
             "revision_hash": _ad_revision(row), "target": f"course_ad-{row.id}"}
 
@@ -487,8 +581,7 @@ async def _preflight_course_ad_video(db, *, session_cookie, request, settings_ob
     """
     command = MarketingCommand.model_validate(request.model_dump(exclude={"step_up_id"}))
     operation = command.operation()
-    digest = operation_digest(**operation)
-    if digest is None:
+    if operation_digest(**operation) is None:
         raise CommandError("admin_pwa_step_up_denied", 403)
     async with db.begin():
         actor = await _authenticate(db, session_cookie, settings_obj)
@@ -497,7 +590,10 @@ async def _preflight_course_ad_video(db, *, session_cookie, request, settings_ob
         ).where(AdminPwaStepUp.id == request.step_up_id,
                 AdminPwaSession.token_hash == hashlib.sha256(session_cookie.encode("ascii")).hexdigest()))
         now = datetime.now(timezone.utc)
-        if (step is None or step.status != "verified" or step.verified_at is None
+        digest = await _current_step_up_preflight_digest(
+            db, actor=actor, settings_obj=settings_obj, now=now, **operation,
+        )
+        if (digest is None or step is None or step.status != "verified" or step.verified_at is None
                 or step.consumed_at is not None or _utc(step.expires_at) <= now
                 or step.action != operation["action"] or step.target != operation["target"]
                 or not hmac.compare_digest(step.payload_hash, digest)
@@ -540,9 +636,11 @@ async def read_marketing(db, *, session_cookie, request, settings_obj):
         raise CommandError("not_found", 404)
     async with db.begin():
         await _authenticate(db, session_cookie, settings_obj)
-        rows = (await db.scalars(select(BotSetting).where(BotSetting.key.in_(_SETTINGS.values())).limit(2))).all()
+        kinds = _setting_kinds(settings_obj)
+        rows = (await db.scalars(select(BotSetting).where(BotSetting.key.in_(kinds.values()))
+                                 .limit(len(kinds)))).all()
         stored = {row.key: row for row in rows}
-        settings = {kind: _setting_payload(kind, stored.get(key)) for kind, key in _SETTINGS.items()}
+        settings = {kind: _setting_payload(kind, stored.get(key)) for kind, key in kinds.items()}
         query = _ad_query()
         if request.before_id is not None:
             query = query.where(CourseAdCreative.id < request.before_id)
@@ -555,6 +653,7 @@ async def read_marketing(db, *, session_cookie, request, settings_obj):
 async def prepare_marketing(db, *, session_cookie, request, settings_obj):
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
+    _require_setting_kind(request.change, settings_obj)
     async with db.begin():
         await _authenticate(db, session_cookie, settings_obj)
         _, current = await _target(db, request.change)
@@ -689,6 +788,7 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
     command = MarketingCommand.model_validate(request.model_dump(exclude={"step_up_id"}))
+    _require_setting_kind(command.change, settings_obj)
     operation = command.operation()
     cleanup = None
     cleanup_promo = None
@@ -752,8 +852,9 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
             actor = await db.get(User, step.user_id)
             row, before = await _target(db, command.change, lock=True)
             now = datetime.now(timezone.utc)
-            if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
-                    or min(_utc(step.expires_at), _utc(session.expires_at)) <= now):
+            if (not _enabled(settings_obj) or session.revoked_at is not None
+                    or min(_utc(step.expires_at), _utc(session.expires_at)) <= now
+                    or not await _authorized_pwa_owner(db, actor, settings_obj, now=now, lock=True)):
                 raise CommandError("admin_pwa_step_up_denied", 403)
             if before["revision_hash"] != command.expected_hash:
                 raise CommandError("confirmation_changed", 409)
@@ -772,6 +873,7 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                     media_blob=None, language=change.language, localized_copy=localized_copy,
                     duration_seconds=change.duration_seconds, link_url=change.link_url,
                     ad_type=change.ad_type, placements=",".join(change.placements),
+                    target_clients=normalize_creative_target_clients(change.target_clients),
                     created_by_telegram_id=actor.telegram_id,
                 )
                 created_course_ad_id = row.id
@@ -811,6 +913,14 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
             elif change.kind == "sales_experiment":
                 await CourseSalesExperimentService(db).save_settings(
                     change.model_dump(exclude={"kind"}), updated_by_telegram_id=actor.telegram_id)
+                _, result = await _target(db, change)
+            elif change.kind in _SHOP_POLICIES:
+                policy = _SHOP_POLICIES[change.kind].from_payload(
+                    change.model_dump(exclude={"kind"}), saved_at=now.isoformat())
+                await BotSettingRepository(db).set(
+                    _SETTINGS[change.kind],
+                    json.dumps(policy.storage_payload(), sort_keys=True, separators=(",", ":")))
+                await db.flush()
                 _, result = await _target(db, change)
             elif change.kind == "desktop_promo":
                 previous = await get_desktop_app_promo_settings(db)
@@ -858,6 +968,10 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
             elif change.operation == "set_active":
                 await CourseAdService(db).set_active(change.ad_id, change.is_active)
                 _, result = await _target(db, change)
+            elif change.operation == "set_target_clients":
+                row.target_clients = normalize_creative_target_clients(change.target_clients)
+                await db.flush()
+                _, result = await _target(db, change)
             else:
                 # Files may be referenced by another old creative. Never remove
                 # shared media just because this creative is being deleted.
@@ -887,10 +1001,11 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                 result_json=json.dumps(audit_result, sort_keys=True)))
             await db.flush()
             if campaign_asset is not None:
-                if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
-                        or session.revoked_at is not None
+                commit_time = datetime.now(timezone.utc)
+                if (not _enabled(settings_obj) or session.revoked_at is not None
                         or min(_utc(step.expires_at), _utc(session.expires_at), _utc(campaign_asset.expires_at))
-                        <= datetime.now(timezone.utc)):
+                        <= commit_time
+                        or not await _authorized_pwa_owner(db, actor, settings_obj, now=commit_time, lock=True)):
                     raise CommandError('admin_pwa_step_up_denied', 403)
                 campaign_asset.status = 'used'
                 campaign_asset.command_id = audit_id

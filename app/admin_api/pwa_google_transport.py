@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 _OIDC_COOKIE = "__Host-hskai_admin_oidc"
 _APPROVAL_COOKIE = "__Host-hskai_admin_approval"
 _REQUEST_COOKIE = "__Host-hskai_admin_request"
+_ENROLL_COOKIE = "__Host-hskai_admin_enroll"
 _BOT_USERNAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{4,31}$")
 _PRIVATE_HEADERS = {
     "Cache-Control": "no-store",
@@ -71,10 +72,16 @@ def _gate(request: Request, settings_obj: Any) -> JSONResponse | None:
     return None
 
 
+def _approval_bot_username(settings_obj: Any) -> str | None:
+    """Local link configuration only, not a Telegram availability probe."""
+    username = str(getattr(settings_obj, "BOT_USERNAME", "") or "").strip().lstrip("@")
+    return username if _BOT_USERNAME.fullmatch(username) else None
+
+
 def _approval_bot_url(settings_obj: Any, request_id: str) -> str | None:
     """Use only the configured Bot identity and the existing non-secret request UUID."""
-    username = str(getattr(settings_obj, "BOT_USERNAME", "") or "").strip().lstrip("@")
-    if not _BOT_USERNAME.fullmatch(username):
+    username = _approval_bot_username(settings_obj)
+    if username is None:
         return None
     return f"https://t.me/{username}?start=admin_pwa_{request_id}"
 
@@ -127,6 +134,7 @@ def create_admin_pwa_google_router(
         _set_secret_cookie(response, _OIDC_COOKIE, started.browser_proof, 600)
         _drop_cookie(response, _APPROVAL_COOKIE)
         _drop_cookie(response, _REQUEST_COOKIE)
+        _drop_cookie(response, _ENROLL_COOKIE)
         return response
 
     @router.get(
@@ -183,6 +191,9 @@ def create_admin_pwa_google_router(
             # This is only a browser transport after the SAME verified flow.
             response = RedirectResponse("/admin/", status_code=303, headers=_PRIVATE_HEADERS)
         _drop_cookie(response, _OIDC_COOKIE)
+        # The new browser proof supersedes a previous grant, including a
+        # stale cookie that arrived after the successful Google start.
+        _drop_cookie(response, _ENROLL_COOKIE)
         _set_secret_cookie(response, _APPROVAL_COOKIE, pending.browser_proof, 300)
         _set_secret_cookie(response, _REQUEST_COOKIE, pending.request_id, 300)
         return response

@@ -70,7 +70,6 @@ async def begin_passkey_registration(
 ) -> PasskeyRegistrationOptions | None:
     if not _enabled(settings_obj) or not _registration_token_shape(token, browser_proof):
         return None
-    stamp = _utc(now or datetime.now(timezone.utc))
     async with db.begin():
         # Lock grant to prevent simultaneous registration ceremonies across
         # processes and replicas from reusing the same one-time enrollment.
@@ -81,7 +80,7 @@ async def begin_passkey_registration(
             return None
         actor = await verify_passkey_enrollment_grant(
             db, token=token, browser_proof=browser_proof,
-            settings_obj=settings_obj, now=stamp,
+            settings_obj=settings_obj, now=now, lock_owner=True,
         )
         if actor is None or actor.grant_id != grant.id:
             return None
@@ -99,6 +98,7 @@ async def begin_passkey_registration(
         # a new per-credential handle. No Telegram ID/email is embedded.
         handle = existing[0].user_handle if existing else secrets.token_bytes(32)
         challenge = secrets.token_bytes(32)
+        stamp = _utc(now or datetime.now(timezone.utc))
         expiry = min(_utc(grant.expires_at), stamp + _CHALLENGE_TTL)
         if expiry <= stamp:
             return None
@@ -153,7 +153,6 @@ async def complete_passkey_registration(
         return False
     if len(serialized.encode("utf-8")) > _MAX_CREDENTIAL_JSON:
         return False
-    stamp = _utc(now or datetime.now(timezone.utc))
     try:
         async with db.begin():
             grant = (await db.execute(select(AdminPwaEnrollmentGrant).where(
@@ -164,7 +163,7 @@ async def complete_passkey_registration(
                 return False
             actor = await verify_passkey_enrollment_grant(
                 db, token=token, browser_proof=browser_proof,
-                settings_obj=settings_obj, now=stamp,
+                settings_obj=settings_obj, now=now, lock_owner=True,
             )
             if actor is None or actor.grant_id != grant.id:
                 return False
@@ -172,6 +171,7 @@ async def complete_passkey_registration(
                 AdminPwaRegistrationChallenge.grant_id == grant.id,
             ).with_for_update().execution_options(populate_existing=True)
             )).scalar_one_or_none()
+            stamp = _utc(now or datetime.now(timezone.utc))
             if (row is None or row.consumed_at is not None
                     or _utc(row.expires_at) <= stamp):
                 return False
@@ -205,6 +205,9 @@ async def complete_passkey_registration(
             else:
                 permitted = {"internal", "hybrid", "usb", "nfc", "ble"}
                 transports = sorted(set(x for x in transports if isinstance(x, str) and x in permitted))
+            stamp = _utc(now or datetime.now(timezone.utc))
+            if _utc(row.expires_at) <= stamp:
+                return False
             grant_update = await db.execute(update(AdminPwaEnrollmentGrant).where(
                 AdminPwaEnrollmentGrant.id == grant.id,
                 AdminPwaEnrollmentGrant.status == "pending",

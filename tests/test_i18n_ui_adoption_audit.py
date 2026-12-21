@@ -18,8 +18,8 @@ class UIAdoptionCoverageTests(unittest.TestCase):
         report = audit()
         self.assertEqual(report["unclassified"], [])
         self.assertEqual(report["stale_classifications"], [])
-        # D38: the removed unfinished-lesson label map left the motivation service.
-        self.assertEqual(report["classified_maps"], 78)
+        # Help/video retirement removes only the legacy Admin language-label map.
+        self.assertEqual(report["classified_maps"], 77)
         self.assertTrue(report["categories"]["learning_material"])
 
     def test_new_ui_map_requires_a_canonical_owner(self):

@@ -1,7 +1,9 @@
 """Typed first-party settings: bounded reads, raw CAS, exact proof and audit."""
 import json
 import unittest
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -16,13 +18,17 @@ from app.admin_api.pwa_step_up import begin_step_up, operation_digest, verify_st
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.api.admin_entitlements import create_admin_entitlements_router
 from app.db.models.bot_setting import BotSetting
+from app.db.models.course_ad import CourseAdView
 from app.db.models.course_track_state import CourseTrackState
 from app.db.models.payment import Payment
 from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
+from app.services.ad_placement_service import (
+    AD_PLACEMENTS_KEY, MAX_DAILY_CAP, SETTINGS_VERSION, AdPlacementService, default_settings,
+)
 from app.services.ai_provider import ACTIVE_GEMINI_MODEL_KEY, GEMINI_MODEL_OPTIONS
-from app.services.help_settings_service import HELP_VIDEO_FIELD_BY_KEY
 from app.services.subscription_miniapp_service import PAYMENT_DETAILS_KEY, PAYMENT_DETAILS_ALIF_KEY
 from app.services.support_contact_service import ADMIN_CONTACT_KEY
 from app.services.android_update_policy_service import ANDROID_UPDATE_ALLOWED_VERSIONS_KEY
@@ -33,6 +39,228 @@ from tests.test_admin_pwa_webauthn_crypto_vectors import CRED_ID, make_assertion
 class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCase):
     asyncSetUp = fixtures.AdminPwaPaymentReviewTests.asyncSetUp
     asyncTearDown = fixtures.AdminPwaPaymentReviewTests.asyncTearDown
+
+    async def test_ad_placements_read_is_opt_in_and_preserves_unknown_view_attribution(self):
+        now = datetime.now(timezone.utc)
+        async with self.sessions() as db:
+            db.add(BotSetting(key=AD_PLACEMENTS_KEY, value=json.dumps({
+                "version": 1, "placements": {
+                    "lesson_end": {"clients": ["miniapp", "desktop"]},
+                },
+            })))
+            db.add_all(CourseAdView(
+                user_id=101, user_telegram_id=98765432101, level="hsk1", lesson_order=1,
+                placement="lesson_end", client=client, completed=completed, created_at=now-age,
+            ) for client, completed, age in (
+                ("pwa", True, timedelta(days=1)),
+                ("android", False, timedelta(days=2)),
+                (None, False, timedelta(days=1)),
+                ("unmapped", True, timedelta(days=3)),
+                ("pwa", True, timedelta(days=8)),
+            ))
+            await db.commit()
+        statements = []
+
+        def observe(conn, cursor, statement, parameters, context, executemany):
+            statements.append(statement.lower())
+
+        event.listen(self.engine.sync_engine, "before_cursor_execute", observe)
+        try:
+            ordinary = await self.post("read", {})
+            self.assertEqual(ordinary.status_code, 200, ordinary.text)
+            self.assertNotIn("ad_placements", ordinary.json()["settings"])
+            self.assertFalse(any("course_ad_views" in query for query in statements))
+            statements.clear()
+            response = await self.post("read", {"kind": "ad_placements"})
+        finally:
+            event.remove(self.engine.sync_engine, "before_cursor_execute", observe)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn("no-store", response.headers["cache-control"])
+        self.assertNotIn("98765432101", response.text)
+        payload = response.json()
+        self.assertEqual(set(payload["settings"]), {"ad_placements"})
+        config = payload["settings"]["ad_placements"]
+        self.assertEqual(config["version"], SETTINGS_VERSION)
+        self.assertEqual(config["placements"]["lesson_end"]["clients"], ["miniapp", "desktop", "pwa"])
+        self.assertEqual(payload["stats"]["days"], 7)
+        self.assertEqual(payload["stats"]["placements"]["lesson_end"], {
+            "miniapp": {"views": 0, "completed": 0},
+            "pwa": {"views": 1, "completed": 1},
+            "android": {"views": 1, "completed": 0},
+            "desktop": {"views": 0, "completed": 0},
+            "unknown": {"views": 2, "completed": 1},
+        })
+        self.assertEqual(sum("course_ad_views" in sql for sql in statements), 1)
+        self.assertEqual(sum("bot_settings" in sql for sql in statements), 1)
+        self.assertEqual((await self.post("read", {"kind": "ad_placements", "days": 30})).status_code, 400)
+        self.assertEqual((await self.post("read", {"kind": "ad_placements"}, cookie=None)).status_code, 401)
+
+    async def test_ad_placement_signed_save_touches_one_rule_and_audits_only_bound_payload(self):
+        baseline = default_settings().public_payload()["placements"]
+        proposed = deepcopy(baseline)
+        proposed["lesson_end"].update(enabled=False, daily_cap=2)
+        command = await self.prepare({"kind": "ad_placements", "version": 2, "placements": proposed})
+        self.assertEqual(command.operation()["target"], "ad-placements")
+        step_id = await self.proof(command, signed=True)
+        payload = {**command.model_dump(), "step_up_id": step_id}
+        altered = deepcopy(payload)
+        altered["change"]["placements"]["lesson_end"]["daily_cap"] = 3
+        self.assertEqual((await self.post("save", altered)).status_code, 403)
+        reply = await self.post("save", payload)
+        self.assertEqual(reply.status_code, 200, reply.text)
+        self.assertEqual(reply.json()["setting"]["placements"], proposed)
+        self.assertEqual((await self.post("save", payload)).status_code, 403)
+        async with self.sessions() as db:
+            stored = await AdPlacementService(db).get_settings()
+            self.assertEqual(stored.public_payload()["placements"]["screen_center"], baseline["screen_center"])
+            self.assertFalse(stored.rule("lesson_end").enabled)
+            self.assertEqual(stored.updated_by_telegram_id, (await db.get(User, 101)).telegram_id)
+            rows = (await db.scalars(select(BotSetting.key))).all()
+            self.assertEqual(rows, [AD_PLACEMENTS_KEY])
+            audit = (await db.scalars(select(AdminPwaCommandAudit))).one()
+            self.assertEqual((audit.action, audit.target, audit.step_up_id),
+                             ("settings.update", "ad-placements", step_id))
+            self.assertEqual(audit.payload_hash, operation_digest(**command.operation()))
+            self.assertEqual(set(json.loads(audit.result_json)),
+                             {"kind", "previous_hash", "result_hash"})
+
+    async def test_ad_placements_reject_unsafe_scope_desktop_and_multi_placement_changes(self):
+        baseline = default_settings().public_payload()["placements"]
+        invalid_changes = []
+        for changes in (
+            {"clients": []}, {"enabled": False, "clients": []}, {"clients": ["future_platform"]},
+            {"clients": ["pwa", "pwa", "desktop"]}, {"clients": ["pwa"]},
+            {"enabled": "false"}, {"daily_cap": MAX_DAILY_CAP + 1}, {"skip_after_seconds": -1},
+            {"ad_types": ["odiy"]},
+        ):
+            proposed = deepcopy(baseline)
+            proposed["lesson_end"].update(changes)
+            invalid_changes.append({"kind": "ad_placements", "version": 2, "placements": proposed})
+        invalid_changes += [
+            {"kind": "ad_placements", "version": 1, "placements": baseline},
+            {"kind": "ad_placements", "version": 2, "placements": {"screen_center": baseline["screen_center"]}},
+            {"kind": "ad_placements", "version": 2, "placements": baseline},
+        ]
+        proposed = {key: {**rule, "daily_cap": 2} for key, rule in baseline.items()}
+        invalid_changes.append({"kind": "ad_placements", "version": 2, "placements": proposed})
+        for change in invalid_changes:
+            with self.subTest(change=change):
+                self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+
+        # A valid, bound proof cannot bypass the desktop rule at execution.
+        alternate = deepcopy(baseline)
+        alternate["lesson_end"]["daily_cap"] = 2
+        command = await self.prepare({"kind": "ad_placements", "version": 2, "placements": alternate})
+        alternate["lesson_end"]["clients"].remove("desktop")
+        rejected = api.SettingsCommand(
+            change=api.AdPlacementsSetting.model_validate({
+                "kind": "ad_placements", "version": 2, "placements": alternate,
+            }),
+            expected_hash=command.expected_hash,
+        )
+        step_id = await self.proof(rejected, signed=True)
+        response = await self.post("save", {**rejected.model_dump(), "step_up_id": step_id})
+        self.assertEqual(response.status_code, 400)
+        async with self.sessions() as db:
+            self.assertIsNone(await db.get(BotSetting, AD_PLACEMENTS_KEY))
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
+            self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
+
+    async def test_desktop_alone_cannot_authorize_a_signed_placement_change(self):
+        baseline = default_settings().public_payload()["placements"]
+        active = deepcopy(baseline)
+        active["lesson_end"]["daily_cap"] = 2
+        command = await self.prepare({"kind": "ad_placements", "version": 2, "placements": active})
+
+        cases = ({"clients": ["desktop"], "daily_cap": 7}, {"clients": ["desktop"], "enabled": False})
+        for sign_count, fields in enumerate(cases, start=1):
+            with self.subTest(fields=fields):
+                proposed = deepcopy(baseline)
+                proposed["lesson_end"].update(fields)
+                change = {"kind": "ad_placements", "version": 2, "placements": proposed}
+                self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+                # A correctly bound older proof still cannot authorize this payload.
+                invalid_command = api.SettingsCommand(change=api.AdPlacementsSetting.model_validate(change),
+                                                       expected_hash=command.expected_hash)
+                step_id = await self.proof(invalid_command, signed=True, sign_count=sign_count)
+                response = await self.post("save", {**invalid_command.model_dump(), "step_up_id": step_id})
+                self.assertEqual(response.status_code, 400)
+                async with self.sessions() as db:
+                    self.assertIsNone(await db.get(BotSetting, AD_PLACEMENTS_KEY))
+                    self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
+                    self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
+
+        step_id = await self.proof(command, signed=True, sign_count=3)
+        proposed["lesson_end"]["clients"] = []
+        empty = {"kind": "ad_placements", "version": 2, "placements": proposed}
+        self.assertEqual((await self.post("prepare", {"change": empty})).status_code, 400)
+        self.assertEqual((await self.post("save", {
+            "change": empty, "expected_hash": command.expected_hash, "step_up_id": step_id,
+        })).status_code, 400)
+        async with self.sessions() as db:
+            self.assertIsNone(await db.get(BotSetting, AD_PLACEMENTS_KEY))
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
+            self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
+
+    async def test_historical_desktop_membership_survives_global_off_and_active_save(self):
+        baseline = default_settings().public_payload()
+        for rule in baseline["placements"].values():
+            rule["clients"] = ["desktop"]
+        async with self.sessions() as db:
+            await AdPlacementService(db).save_settings(baseline)
+            await db.commit()
+
+        proposed = deepcopy(baseline["placements"])
+        proposed["lesson_end"]["daily_cap"] = 7
+        change = {"kind": "ad_placements", "version": 2, "placements": proposed}
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        proposed["lesson_end"]["enabled"] = False
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        proposed["lesson_end"]["daily_cap"] = baseline["placements"]["lesson_end"]["daily_cap"]
+        command = await self.prepare(change)
+        step = await self.proof(command, signed=True)
+        saved = await self.post("save", {**command.model_dump(), "step_up_id": step})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["setting"]["placements"], proposed)
+
+        proposed["lesson_end"]["enabled"] = True
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        proposed["lesson_end"]["clients"].append("pwa")
+        proposed["lesson_end"]["daily_cap"] = 2
+        command = await self.prepare(change)
+        step = await self.proof(command, signed=True, sign_count=2)
+        saved = await self.post("save", {**command.model_dump(), "step_up_id": step})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["setting"]["placements"], proposed)
+        self.assertEqual(proposed["screen_center"], baseline["placements"]["screen_center"])
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 2)
+
+    async def test_after_legacy_ad_placement_save_the_same_signed_command_is_stale(self):
+        baseline = default_settings().public_payload()["placements"]
+        proposed = deepcopy(baseline)
+        proposed["lesson_end"]["daily_cap"] = 2
+        command = await self.prepare({"kind": "ad_placements", "version": 2, "placements": proposed})
+        step_id = await self.proof(command, signed=True)
+        legacy_choice = deepcopy(baseline)
+        legacy_choice["screen_center"]["skip_after_seconds"] = 11
+        app = FastAPI()
+        app.include_router(create_admin_entitlements_router(
+            session_factory=self.sessions, admin_guard=lambda request: (1001, None),
+        ))
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="https://hskai.app") as client:
+            saved = await client.post("/api/admin-miniapp/ad-placements/save", json={
+                "version": 2, "placements": legacy_choice,
+            })
+        self.assertEqual(saved.status_code, 200, saved.text)
+        response = await self.post("save", {**command.model_dump(), "step_up_id": step_id})
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json()["error"], "confirmation_changed")
+        async with self.sessions() as db:
+            self.assertEqual((await AdPlacementService(db).get_settings()).public_payload()["placements"],
+                             legacy_choice)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit)), 0)
+            self.assertEqual((await db.get(AdminPwaStepUp, step_id)).status, "verified")
 
     async def test_learning_loop_mode_and_veto_require_exact_signed_cas_command(self):
         from app.services.course_learning_loop_service import CourseLearningLoopService
@@ -109,7 +337,7 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
                 request=api.PrepareSettings.model_validate({"change": change}), settings_obj=self.settings)
         return api.SettingsCommand.model_validate(result["operation"]["payload"])
 
-    async def proof(self, command, *, signed=False):
+    async def proof(self, command, *, signed=False, sign_count=1):
         if signed:
             async with self.sessions() as db:
                 started = await begin_step_up(db, session_cookie=fixtures.COOKIE,
@@ -120,7 +348,7 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             async with self.sessions() as db:
                 self.assertTrue(await verify_step_up(db, session_cookie=fixtures.COOKIE,
                     step_up_id=started.step_up_id, settings_obj=self.settings,
-                    credential=make_assertion(self.key, challenge=challenge)))
+                    credential=make_assertion(self.key, challenge=challenge, sign_count=sign_count)))
             return started.step_up_id
         now, step_id = datetime.now(timezone.utc), str(uuid4())
         operation = command.operation()
@@ -152,7 +380,8 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
         self.settings.PAYMENT_DETAILS = "Environment bank fallback"
         async with self.sessions() as db:
             db.add_all([BotSetting(key="provider_secret", value="DO_NOT_READ"),
-                        BotSetting(key=PAYMENT_DETAILS_KEY, value="   ")])
+                        BotSetting(key=PAYMENT_DETAILS_KEY, value="   "),
+                        BotSetting(key="help_video_course_hsk_uz", value="https://example.invalid/old-tutorial")])
             await db.commit()
         statements = []
         def collect(conn, cursor, statement, parameters, context, executemany):
@@ -166,7 +395,9 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
         self.assertEqual(response.status_code, 200, response.text)
         data = response.json()
         self.assertEqual(data["settings"]["payment_details"], {"dc_city": "Environment bank fallback", "alif": ""})
-        self.assertEqual(len(data["settings"]["help_videos"]), 12)
+        self.assertEqual(data["settings"]["help_videos"], [])
+        self.assertEqual(data["options"]["help_video_keys"], [])
+        self.assertNotIn("old-tutorial", response.text)
         self.assertEqual(data["options"]["ai_models"], GEMINI_MODEL_OPTIONS)
         self.assertEqual(data["options"]["android_update_allowed_versions"], [1, 2, 3, 4])
         self.assertEqual(data["settings"]["android_update"], {"allowed_versions": 4})
@@ -174,10 +405,32 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
         self.assertEqual(len(statements), 1, statements)
         self.assertTrue(statements[0][0].lstrip().startswith("select "))
         self.assertNotIn("provider_secret", str(statements))
+        self.assertNotIn("help_video", str(statements))
         self.assertEqual(set(statements[0][1][:-2]), set(api._ALL_KEYS))
         self.assertIn("no-store", response.headers["cache-control"])
         async with self.sessions() as db:
-            self.assertEqual(await db.scalar(select(func.count()).select_from(BotSetting)), 2)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(BotSetting)), 3)
+
+    async def test_retired_tutorial_cannot_prepare_or_save_even_with_old_verified_proof(self):
+        key = "help_video_course_hsk_uz"
+        original = "https://example.invalid/retained-tutorial"
+        change = {"kind": "help_video", "key": "course_hsk", "lang": "uz",
+                  "value": "https://example.invalid/new-tutorial"}
+        async with self.sessions() as db:
+            db.add(BotSetting(key=key, value=original))
+            await db.commit()
+            expected_hash = api._revision(await api._rows(db, (key,)), (key,))
+        command = {"change": change, "expected_hash": expected_hash}
+        proof = await self.proof(SimpleNamespace(operation=lambda: {
+            "action": "settings.update", "target": "help-video-course-hsk-uz",
+            "payload": command,
+        }), signed=True)
+        self.assertEqual((await self.post("prepare", {"change": change})).status_code, 400)
+        self.assertEqual((await self.post("save", {**command, "step_up_id": proof})).status_code, 400)
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(BotSetting, key)).value, original)
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit)))
 
     async def test_each_typed_kind_updates_only_its_setting_with_private_hash_audit(self):
         changes = [
@@ -187,10 +440,6 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             ({"kind": "help_contact", "value": " @private_support "}, ADMIN_CONTACT_KEY, "@private_support"),
             ({"kind": "android_update", "allowed_versions": 2}, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, "2"),
         ]
-        changes += [({"kind": "help_video", "key": "course_hsk", "lang": lang,
-                       "value": "t.me/private_course_"+lang},
-                      HELP_VIDEO_FIELD_BY_KEY["course_hsk"].setting_key(lang),
-                      "https://t.me/private_course_"+lang) for lang in ("uz", "ru", "tj")]
         async with self.sessions() as db:
             before_payments = await db.scalar(select(func.count()).select_from(Payment))
             learner = await db.get(User, 1)
@@ -211,7 +460,6 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
                 self.assertEqual(set(json.loads(audit.result_json)), {"kind", "previous_hash", "result_hash"})
                 self.assertNotIn("PRIVATE", audit.result_json)
                 self.assertNotIn("private_support", audit.result_json)
-                self.assertNotIn("private_course", audit.result_json)
             with self.assertRaises(api.CommandError):
                 await self.execute(command, step_id)
         async with self.sessions() as db:
@@ -349,11 +597,7 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             {"kind":"ai_model","model":"unreviewed-provider-model"},
             {"kind":"help_contact","value":"javascript:alert(1)"},
             {"kind":"help_contact","value":"https://example.invalid/\nsecret"},
-            {"kind":"help_video","key":"unknown","lang":"uz","value":""},
-            {"kind":"help_video","key":"course_hsk","lang":"tg","value":""},
-            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"file:///etc/passwd"},
-            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"https://user:pass@example.invalid"},
-            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"https://example.invalid/\x00secret"},
+            {"kind":"help_video","key":"course_hsk","lang":"uz","value":"https://example.invalid/retired"},
             {"kind":"help_contact","value":"@support_qa","key":"api_secret"},
         ]
         for change in bad:

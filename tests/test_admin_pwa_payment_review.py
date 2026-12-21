@@ -1,4 +1,5 @@
 """Real SQL financial rollback tests; synthetic fixtures never touch live data."""
+import base64
 import hashlib
 import json
 import unittest
@@ -87,9 +88,10 @@ class PaymentFixtures:
             async with self.sessions() as db:
                 started = await begin_step_up(db, session_cookie=COOKIE,
                     settings_obj=self.settings, **command.operation())
-            async with self.sessions() as db:
-                row = await db.get(AdminPwaStepUp, started.step_up_id)
-                challenge = bytes(row.challenge)
+            # Sign what the browser receives, not the server-committed
+            # nonce, which can be different under canonical authority.
+            encoded = started.options["challenge"]
+            challenge = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
             async with self.sessions() as db:
                 passed = await verify_step_up(db, session_cookie=COOKIE, step_up_id=started.step_up_id,
                     credential=make_assertion(self.key, challenge=challenge), settings_obj=self.settings)
@@ -136,6 +138,24 @@ class AdminPwaPaymentReviewTests(PaymentFixtures, unittest.IsolatedAsyncioTestCa
 
     async def asyncTearDown(self):
         await self.engine.dispose()
+
+    async def test_payment_proof_expiring_after_target_lock_cannot_commit(self):
+        from app.admin_api import pwa_payment_review as api
+        command = await self.command()
+        receipt = await self.receipt(command)
+        expired_after_wait = datetime.now(timezone.utc) + timedelta(minutes=2)
+        lock_payment = api.lock_pending_payment
+        with patch.object(api, "datetime", wraps=datetime) as clock:
+            async def lock_then_expire(db, payment_id):
+                result = await lock_payment(db, payment_id)
+                clock.now.return_value = expired_after_wait
+                return result
+
+            with patch.object(api, "lock_pending_payment", lock_then_expire):
+                with self.assertRaisesRegex(PaymentReviewError, "admin_pwa_step_up_denied") as denied:
+                    await self.execute(command, receipt)
+            self.assertEqual(denied.exception.status, 403)
+        await self.assert_untouched(receipt)
 
     async def assert_untouched(self, receipt):
         async with self.sessions() as db:
@@ -191,6 +211,24 @@ class AdminPwaPaymentReviewTests(PaymentFixtures, unittest.IsolatedAsyncioTestCa
                 await self.execute(command, receipt)
             await self.change(Payment, **{name: original})
             await self.assert_untouched(receipt)
+
+    async def test_review_stops_when_signed_manual_receipt_is_removed(self):
+        command = await self.command(decision="reject", reason="Receipt needs review")
+        proof = await self.receipt(command, signed=True)
+        await self.change(Payment, screenshot_file_id=None)
+        with self.assertRaisesRegex(PaymentReviewError, "payment_confirmation_changed") as denied:
+            await self.execute(command, proof)
+        self.assertEqual(denied.exception.status, 409)
+        await self.assert_untouched(proof)
+
+    async def test_review_stops_when_payment_is_now_provider_managed(self):
+        command = await self.command()
+        proof = await self.receipt(command, signed=True)
+        await self.change(Payment, payment_method="lava")
+        with self.assertRaisesRegex(PaymentReviewError, "payment_provider_managed") as denied:
+            await self.execute(command, proof)
+        self.assertEqual(denied.exception.status, 409)
+        await self.assert_untouched(proof)
 
     async def test_invalid_real_signatures_cannot_authorize_payment(self):
         command = await self.command()

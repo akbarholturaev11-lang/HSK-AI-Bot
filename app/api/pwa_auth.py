@@ -2086,7 +2086,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     or data.mode is not None and len(data.mode) > 32
                     or data.attempt_id is not None and len(data.attempt_id) > 96):
                     raise PwaAuthError("pwa_request_invalid", status_code=422)
-                result = await SubscriptionMiniAppService(db).overview(
+                result = await SubscriptionMiniAppService(db, client="pwa").overview(
                     actor, bot=bot, mode=data.mode,
                     campaign_id=data.campaign_id,
                     feedback_id=data.feedback_id,
@@ -2158,7 +2158,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 data = await _small_json(request, PwaCheckoutQuote, max_bytes=4096)
                 if not (1 <= len(data.plan_type) <= 40 and 1 <= len(data.payment_method) <= 20):
                     raise PwaAuthError("pwa_request_invalid", status_code=422)
-                result = await SubscriptionMiniAppService(db).quote(
+                result = await SubscriptionMiniAppService(db, client="pwa").quote(
                     telegram_id=actor,
                     plan_type=data.plan_type,
                     payment_method=data.payment_method,
@@ -2221,7 +2221,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     request.headers.get("X-HSK-PWA-CSRF"),
                 )
                 await _small_json(request, PwaCheckoutContext, max_bytes=4096)
-                result = await SubscriptionMiniAppService(db).start_discount(
+                result = await SubscriptionMiniAppService(db, client="pwa").start_discount(
                     actor, bot=bot,
                 )
             return JSONResponse(
@@ -2320,7 +2320,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 # not reload the account after the payment transaction.
                 actor_id, actor_telegram_id = actor.id, actor.telegram_id
                 try:
-                    result = await SubscriptionMiniAppService(db).submit(
+                    result = await SubscriptionMiniAppService(db, client="pwa").submit(
                         telegram_id=actor,
                         plan_type=data.plan_type,
                         payment_method=data.payment_method,
@@ -3006,7 +3006,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 actor, _ = await PwaAuthService(db, settings_obj).actor(
                     request.cookies.get(PWA_SESSION_COOKIE)
                 )
-                result = await account_inbox(db, actor)
+                result = await account_inbox(db, actor, client="pwa")
             return JSONResponse(result, headers=_NO_STORE)
         except PwaAuthError as exc:
             return _error(exc)

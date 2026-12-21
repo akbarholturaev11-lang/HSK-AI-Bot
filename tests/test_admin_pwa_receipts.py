@@ -87,9 +87,19 @@ class AdminPwaReceiptTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTes
             return png(),'image/png'
         self.assertEqual((await self.get(loader=replace)).status_code,409)
 
+    async def test_missing_reference_is_unavailable_without_a_provider_read(self):
+        await self.change(Payment,screenshot_file_id=None)
+        response=await self.get()
+        self.assertEqual(response.status_code,404)
+        self.assertEqual(response.json(),{'ok':False,'error':'admin_pwa_receipt_unavailable'})
+        self.assertEqual(response.headers['cache-control'],'no-store')
+        self.loader.assert_not_awaited()
+
     async def test_transport_failure_is_safe_no_provider_details(self):
         response=await self.get(loader=AsyncMock(side_effect=RuntimeError('private-telegram-url')))
         self.assertEqual(response.status_code,503)
+        self.assertEqual(response.json(),{'ok':False,'error':'admin_pwa_receipt_unavailable'})
+        self.assertEqual(response.headers['cache-control'],'no-store')
         self.assertNotIn('private-telegram-url',response.text)
 
 

@@ -27,12 +27,12 @@ self.addEventListener('fetch', event => {
    Safari requires a visible notification for each delivered push. */
 self.addEventListener('push', event => {
   const labels = {
-    payment: {title: '🧾 Yangi to‘lov cheki', body: 'Chekni tekshirish kerak.'},
-    android: {title: '🐞 HSK AI xatolik hisoboti', body: 'Android yoki iPhone PWA foydalanuvchisidan yangi xatolik xabari keldi.'},
-    technical: {title: '⚠️ Texnik xatolik', body: 'Tizimda xatolik qayd etildi.'},
-    diagnostic: {title: '🛠 Avtomatik xatolik', body: 'Muhim xatolik qayd etildi.'},
-    bot: {title: '💬 Bot fikr-mulohazasi', body: 'Muhim belgilangan fikr keldi.'},
-    release: {title: '🚀 Reliz xabari', body: 'Muhim reliz xabari keldi.'},
+    payment: {title: '🧾 Янги тўлов чеки', body: 'Чекни текшириш керак.'},
+    android: {title: '🐞 HSK AI хатолик ҳисоботи', body: 'Android ёки iPhone PWA фойдаланувчисидан янги хатолик хабари келди.'},
+    technical: {title: '⚠️ Техник хатолик', body: 'Тизимда хатолик қайд этилди.'},
+    diagnostic: {title: '🛠 Автоматик хатолик', body: 'Муҳим хатолик қайд этилди.'},
+    bot: {title: '💬 Бот ҳақида фикр', body: 'Муҳим деб белгиланган фикр келди.'},
+    release: {title: '🚀 Янгиланиш хабари', body: 'Янгиланиш ҳақида муҳим хабар келди.'},
   };
   let source = null;
   let reopened = false;
@@ -48,9 +48,9 @@ self.addEventListener('push', event => {
   } catch (_) {
     // Old or malformed pushes still show a safe fallback notification.
   }
-  const message = reopened ? {title: '🔁 Tuzatilgan xato yana takrorlandi', body: 'Tuzatilgan deb belgilangan xatolik qaytdi.'} :
+  const message = reopened ? {title: '🔁 Тузатилган хато яна такрорланди', body: 'Тузатилган деб белгиланган хатолик қайтди.'} :
     source ? labels[source] :
-    {title: 'HSK AI Admin', body: 'Yangi admin bildirishnomasi.'};
+    {title: 'HSK AI · Бошқарув', body: 'Янги билдиришнома.'};
   event.waitUntil(self.registration.showNotification(message.title, {
     body: message.body,
     icon: '/admin/assets/icon.png',

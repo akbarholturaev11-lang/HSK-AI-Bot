@@ -51,7 +51,15 @@ async def notice_users(db, row, settings_obj, *, lock=False, user_ids=None):
     telegram=and_(User.telegram_id>0,or_(User.bot_blocked_at.is_(None),User.bot_unblocked_at>=User.bot_blocked_at))
     delivery=NotificationDeliveryService(db,settings_obj)
     channels=telegram
-    if delivery.android_enabled:
+    scope=getattr(row,'notify_destinations',None)
+    if scope is not None:
+        # §6.3: only the selected notice destinations, never a fallback.
+        from app.admin_api.pwa_outbound_destinations import reachable_clause
+        from app.services.discount_service import client_scope
+        channels=reachable_clause(tuple(client_scope(scope)),settings_obj)
+        if channels is None:
+            return []
+    elif delivery.android_enabled:
         native=exists(select(AndroidPushToken.device_id).join(DesktopDevice,DesktopDevice.id==AndroidPushToken.device_id)
             .where(DesktopDevice.platform=='android',DesktopDevice.revoked_at.is_(None),
                 AndroidPushToken.notifications_allowed.is_(True),or_(DesktopDevice.user_id==User.id,
@@ -101,11 +109,51 @@ async def notice_copy(db,row):
     return texts,phone,buttons
 
 
+async def _emit_scoped_discount_notice(message, *, session_factory, settings_obj, bot):
+    """Each selected destination once; no destination stands in for another."""
+    from aiogram.types import InlineKeyboardMarkup
+    from app.admin_api import pwa_outbound_destinations as policy
+    from app.services.course_notification_service import CourseNotificationService
+    from app.services.notification_delivery_service import OUTCOME_TELEGRAM, TelegramNotice
+    attempted=False
+    for destination in message.notice_destinations:
+        if destination=='telegram':
+            async with session_factory() as db:
+                user=await db.get(User,message.user_id)
+                if user is None or user.status=='blocked':
+                    continue
+                outcome=await NotificationDeliveryService(db,settings_obj)._send_telegram(bot,user,
+                    TelegramNotice(text=message.text,reply_markup=InlineKeyboardMarkup.model_validate(message.reply_markup),
+                        parse_mode='HTML',disable_web_page_preview=True),
+                    reason='discount_notification',release_before_io=True)
+                await db.commit()
+            attempted=attempted or outcome==OUTCOME_TELEGRAM
+        elif destination=='pwa':
+            attempted=await policy.deliver_pwa(session_factory,user_id=message.user_id,language=message.language,
+                text=message.phone_body,settings_obj=settings_obj,key='discount_offer',action='subscription',
+                reason='discount_notification')=='attempted' or attempted
+        elif destination=='android':
+            attempted=await policy.deliver_android(session_factory,user_id=message.user_id,language=message.language,
+                text=message.phone_body,settings_obj=settings_obj,key='discount_offer',action='subscription')=='attempted' or attempted
+    if not attempted:
+        raise RuntimeError('Notice outcome requires operator review')
+    async with session_factory() as db:
+        user=await db.get(User,message.user_id)
+        if user is not None:
+            await CourseNotificationService(db).record_from_text(user,key='subscription_offer',lang=message.language,
+                text=message.text,action='subscription',source='discount_notification',
+                dedupe_key='discount_campaign:'+str(message.notice_campaign_id),pwa_push_suppressed=True)
+            await db.commit()
+
+
 async def emit_discount_notice(message, *, session_factory, settings_obj, bot):
     """Dedicated shared notice session; the outer PWA claim is already durable."""
     from aiogram.types import InlineKeyboardMarkup
     from app.services.course_notification_service import CourseNotificationService
     from app.services.notification_delivery_service import DELIVERED, TelegramNotice
+    if getattr(message,'notice_destinations',None):
+        return await _emit_scoped_discount_notice(message,session_factory=session_factory,
+            settings_obj=settings_obj,bot=bot)
     async with session_factory() as db:
         user=await db.get(User,message.user_id)
         if user is None or user.status=='blocked':

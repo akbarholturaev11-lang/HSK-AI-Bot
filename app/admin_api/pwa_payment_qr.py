@@ -5,6 +5,7 @@ Telegram file IDs. The PWA accepts bounded Alipay/WeChat standard, 20% and campa
 no price, payment or access record is changed by uploading a QR.
 """
 import hashlib
+import hmac
 import json
 import logging
 from datetime import datetime, timezone
@@ -23,13 +24,16 @@ from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _gate, _reply
 from app.admin_api.pwa_marketing import _PWA_PROMO_IMAGE_TYPES, _validate_promo_image
 from app.admin_api.pwa_payment_review import StrictModel, PositiveId
 from app.admin_api.pwa_sessions import (
-    ADMIN_PWA_COOKIE_NAME, _authorized_admin, authenticate_admin_pwa_session,
+    ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner, authenticate_admin_pwa_session, linked_admin_telegram_id,
 )
-from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
+from app.admin_api.pwa_step_up import (
+    _current_step_up_preflight_digest, _enabled, consume_step_up_in_mutation, operation_digest,
+)
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post, _no_duplicate_json_keys
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.discount_campaign import DiscountCampaign
 from app.db.models.payment_qr_code import PaymentQrCode
 from app.db.models.subscription_price import SubscriptionPrice
@@ -222,7 +226,6 @@ async def _preflight(db, *, cookie, request, settings_obj):
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
     operation = request.operation()
-    digest = operation_digest(**operation)
     async with db.begin():
         actor = await _authenticate(db, cookie, settings_obj)
         step = await db.get(AdminPwaStepUp, request.step_up_id)
@@ -232,13 +235,25 @@ async def _preflight(db, *, cookie, request, settings_obj):
             AdminPwaSession.token_hash == cookie_hash,
         ))
         now = datetime.now(timezone.utc)
-        if (step is None or session is None or current_session is None
+        digest = await _current_step_up_preflight_digest(
+            db, actor=actor, settings_obj=settings_obj, now=now, **operation,
+        )
+        if (digest is None or step is None or session is None or current_session is None
                 or step.session_id != current_session.id or step.status != "verified"
                 or step.verified_at is None or step.consumed_at is not None
                 or step.action != operation["action"] or step.target != operation["target"]
-                or step.payload_hash != digest
+                or not hmac.compare_digest(step.payload_hash, digest)
+                or session.revoked_at is not None or not step.credential_id
                 or int(step.user_id) != int(actor.user_id)
+                or not isinstance(actor.telegram_id, int) or actor.telegram_id <= 0
                 or _utc(step.expires_at) <= now or _utc(session.expires_at) <= now):
+            raise CommandError("admin_pwa_step_up_denied", 403)
+        credential_id = await db.scalar(select(AdminPwaCredential.id).where(
+            AdminPwaCredential.credential_id == bytes(step.credential_id),
+            AdminPwaCredential.user_id == step.user_id,
+            AdminPwaCredential.revoked_at.is_(None),
+        ))
+        if credential_id is None:
             raise CommandError("admin_pwa_step_up_denied", 403)
         _, _, current = await _target(db, request.method, request.plan, scope=request.scope,
                                       campaign_id=request.campaign_id, target_amount=request.amount)
@@ -344,8 +359,10 @@ async def execute_payment_qr(
                 _, _, current = await _target(db, request.method, request.plan, scope=request.scope,
                                       campaign_id=request.campaign_id, target_amount=request.amount, lock=True)
                 now = datetime.now(timezone.utc)
-                if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
-                        or min(_utc(step.expires_at), _utc(session.expires_at)) <= now):
+                if (not _enabled(settings_obj) or session.revoked_at is not None
+                        or linked_admin_telegram_id(actor) != actor_id
+                        or min(_utc(step.expires_at), _utc(session.expires_at)) <= now
+                        or not await _authorized_pwa_owner(db, actor, settings_obj, now=now, lock=True)):
                     raise CommandError("admin_pwa_step_up_denied", 403)
                 if current["revision_hash"] != request.expected_hash:
                     raise CommandError("confirmation_changed", 409)

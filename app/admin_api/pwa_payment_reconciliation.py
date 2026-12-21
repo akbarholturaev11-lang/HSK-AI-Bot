@@ -17,7 +17,7 @@ from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _reply
 from app.admin_api.pwa_partners import _authenticate
 from app.admin_api.pwa_payment_review import StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.db.models.admin_pwa import AdminPwaSession
@@ -145,7 +145,7 @@ async def execute_reconciliation(db,*,session_cookie,request,settings_obj):
             raise CommandError('admin_pwa_step_up_denied',403)
         step=await db.get(AdminPwaStepUp,request.step_up_id);session=await db.get(AdminPwaSession,step.session_id)
         actor=await db.get(User,step.user_id);review,outbox,revision,prior=await _snapshot(db,command.review_id,lock=True)
-        if (not _enabled(settings_obj) or not _authorized_admin(actor,settings_obj) or session.revoked_at is not None
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, actor, settings_obj, now=datetime.now(timezone.utc), lock=True) or session.revoked_at is not None
                 or min(_utc(step.expires_at),_utc(session.expires_at))<=datetime.now(timezone.utc)):
             raise CommandError('admin_pwa_step_up_denied',403)
         if prior or revision!=command.expected_hash or not _eligible(outbox):raise CommandError('confirmation_changed',409)

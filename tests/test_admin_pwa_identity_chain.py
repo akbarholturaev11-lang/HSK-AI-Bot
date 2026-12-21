@@ -22,6 +22,7 @@ from app.admin_api.pwa_bot_approval import (
 from app.admin_api.pwa_enrollment import finalize_google_admin_enrollment
 from app.db.models.admin_pwa_oauth import AdminPwaOAuthAttempt
 from app.db.models.admin_pwa_approval import AdminPwaApproval
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.user_identity import UserIdentity
 from app.db.models.user import User
@@ -64,7 +65,7 @@ class AdminPwaIdentityChainTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
         for model in (User, UserIdentity, AdminPwaSession,
-                      AdminPwaOAuthAttempt, AdminPwaApproval):
+                      AdminPwaOAuthAttempt, AdminPwaApproval, AdminPwaAuthority):
             model.__table__.create(self.engine)
         self.session = Session(self.engine)
         self.db = AsyncAdapter(self.session)

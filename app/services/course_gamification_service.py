@@ -92,6 +92,22 @@ class CourseGamificationService:
             return 0
         return cls.visible_streak(profile, cls._local_day(profile.timezone_offset_minutes, now))
 
+    @classmethod
+    async def visible_streaks_for_users(cls, session, user_ids, *, now: datetime) -> dict[int, int]:
+        """Read visible course streaks in one query; never create missing profiles."""
+        ids = [int(value) for value in user_ids if value]
+        if not ids:
+            return {}
+        profiles = (
+            await session.execute(
+                select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id.in_(ids))
+            )
+        ).scalars().all()
+        return {
+            int(profile.user_id): cls.visible_streak_now(profile, now)
+            for profile in profiles
+        }
+
     async def award(
         self,
         user,

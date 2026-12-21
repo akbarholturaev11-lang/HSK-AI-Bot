@@ -17,6 +17,7 @@ from sqlalchemy import event, func, select
 from app.admin_api import pwa_partner_payouts as api
 from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
@@ -88,6 +89,24 @@ class PayoutTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             row=await db.get(PartnerPayout,payout);row.status='paid';await db.commit()
         with self.assertRaises(api.CommandError):await self.prepare(payout,'reject',None)
+
+    async def test_owner_without_telegram_can_read_but_not_manage_legacy_payout(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        payout=await self.seed_payout(status='processing', processing_by_telegram_id=None)
+        async with self.sessions() as db:
+            owner=await db.get(User,101)
+            owner.telegram_id=None
+            db.add(AdminPwaAuthority(user_id=101,role="owner",granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+            await db.commit()
+        async with self.sessions() as db:
+            result=await api.read_payouts(db,session_cookie=fixtures.COOKIE,
+                request=api.PayoutRead(payout_id=payout),settings_obj=self.settings)
+        self.assertFalse(result["payout"]["owned_reservation"])
+        self.assertEqual(result["payout"]["operations"], [])
+        with self.assertRaises(api.CommandError) as denied:
+            await self.prepare(payout, "release", None)
+        self.assertEqual(denied.exception.status,409)
 
     async def test_tamper_or_changed_destination_rejects_without_spending_proof(self):
         payout=await self.seed_payout();command=await self.prepare(payout);proof=await self.proof(command)

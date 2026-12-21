@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.admin_api.pwa_google_transport import (
-    _OIDC_COOKIE, _APPROVAL_COOKIE, create_admin_pwa_google_router,
+    _OIDC_COOKIE, _APPROVAL_COOKIE, _ENROLL_COOKIE, _REQUEST_COOKIE, create_admin_pwa_google_router,
 )
 from app.admin_api.pwa_oidc import AdminPwaOidcError
 
@@ -158,6 +158,28 @@ class AdminPwaGoogleTransportTests(unittest.TestCase):
             and "domain=" not in line.lower()
             for line in response.headers.get_list("set-cookie")
         ))
+
+    def test_verified_restart_clears_only_previous_grant_cookie_and_keeps_new_pairing(self):
+        self.client.cookies.set(_ENROLL_COOKIE, "old-test-grant", domain="hskai.app", path="/")
+        self.client.cookies.set(_APPROVAL_COOKIE, "old-test-proof", domain="hskai.app", path="/")
+        self.client.cookies.set("__Host-hskai_admin", "unrelated-fixture-session",
+                                domain="hskai.app", path="/")
+        self.assertEqual(self.start().status_code, 200)
+        self.assertNotIn(_ENROLL_COOKIE, self.client.cookies)
+        self.assertNotIn(_APPROVAL_COOKIE, self.client.cookies)
+
+        # A previous browser flow can have an in-flight response after start.
+        # The verified replacement must discard that previous grant too.
+        self.client.cookies.set(_ENROLL_COOKIE, "old-test-grant", domain="hskai.app", path="/")
+        fresh = self.callback()
+        self.assertEqual(fresh.status_code, 200)
+        self.assertNotIn(_ENROLL_COOKIE, self.client.cookies)
+        self.assertEqual(self.client.cookies.get(_APPROVAL_COOKIE), APPROVAL_PROOF)
+        self.assertEqual(self.client.cookies.get(_REQUEST_COOKIE), fresh.json()["request_id"])
+        self.assertEqual(self.client.cookies.get("__Host-hskai_admin"), "unrelated-fixture-session")
+        self.assertTrue(any(line.startswith(_ENROLL_COOKIE + "=") and "Max-Age=0" in line
+                            and "HttpOnly" in line and "Secure" in line
+                            for line in fresh.headers.get_list("set-cookie")))
 
     def test_html_callback_fixed_redirect_and_private_status_cookie_fallback(self):
         self.start()

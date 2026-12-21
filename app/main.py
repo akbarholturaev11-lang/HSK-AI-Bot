@@ -31,8 +31,10 @@ from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
 from app.admin_api.pwa_google_transport import create_admin_pwa_google_router
 from app.admin_api.pwa_enrollment_transport import create_admin_pwa_completion_router
 from app.admin_api.pwa_webauthn_transport import create_admin_pwa_webauthn_router
+from app.admin_api.pwa_passkey_management import create_admin_pwa_passkey_management_router
 from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
 from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
+from app.admin_api.pwa_shop_bridge import create_admin_pwa_shop_bridge_router
 from app.admin_api.pwa_payment_review_transport import create_admin_pwa_payment_review_router
 from app.admin_api.pwa_payment_outbox import dispatch_payment_review
 from app.admin_api.pwa_analytics_cache import AdminPwaAnalyticsReader
@@ -107,6 +109,7 @@ from app.services.trial_reminder_service import TrialReminderService
 from app.services.entitlements.shadow import EntitlementShadowService
 from app.api.miniapp_practice import create_miniapp_practice_router
 from app.api.course_adaptive import create_course_adaptive_router
+from app.api.shop_learner import create_shop_learner_router
 from app.api.course_exercise_receipts import create_course_exercise_receipts_router
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import create_desktop_rating_router
@@ -283,7 +286,6 @@ from app.services.payment_qr_code_service import (
     SUBSCRIPTION_QR_SCOPE,
 )
 from app.bot.keyboards.promo_button import encode_promo_button_config
-from app.services.help_settings_service import HELP_LANGS, HELP_VIDEO_FIELDS, normalize_help_url
 from app.services.support_contact_service import (
     ADMIN_CONTACT_KEY,
     admin_contact_url,
@@ -825,8 +827,10 @@ app.include_router(create_admin_pwa_bootstrap_router(settings_obj=settings, sess
 app.include_router(create_admin_pwa_google_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_completion_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_webauthn_router(settings_obj=settings, session_factory=async_session_maker))
+app.include_router(create_admin_pwa_passkey_management_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_passkey_login_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_step_up_router(settings_obj=settings, session_factory=async_session_maker))
+app.include_router(create_admin_pwa_shop_bridge_router(settings_obj=settings, session_factory=async_session_maker))
 
 
 async def _dispatch_admin_pwa_payment_review(review_id):
@@ -1051,6 +1055,10 @@ app.include_router(
         settings_obj=settings,
     )
 )
+# P7 HSK AI ⇄ Shop learner bridge (§11.3/§11.4): OFF until SHOP_P7_* is valid.
+app.include_router(create_shop_learner_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
 # Default-OFF neutral receipts, separate from official results and XP.
 app.include_router(create_course_exercise_receipts_router(
     session_factory=async_session_maker, settings_obj=settings,
@@ -1356,17 +1364,6 @@ async def _admin_miniapp_management_payload(session) -> dict:
     ]
     audio_repo = CourseAudioRepository(session)
 
-    help_links = []
-    for field in HELP_VIDEO_FIELDS:
-        for lang in HELP_LANGS:
-            help_links.append({
-                "key": field.key,
-                "label": field.label,
-                "icon": field.icon,
-                "lang": lang,
-                "value": normalize_help_url(await setting_repo.get(field.setting_key(lang))),
-            })
-
     recent_ads = []
     for item in await ad_repo.list_recent(limit=8):
         recent_ads.append({
@@ -1569,7 +1566,7 @@ async def _admin_miniapp_management_payload(session) -> dict:
         },
         "help": {
             "admin_contact": admin_contact_url(await setting_repo.get(ADMIN_CONTACT_KEY)) or (await setting_repo.get(ADMIN_CONTACT_KEY) or ""),
-            "links": help_links,
+            "links": [],  # Compatibility with cached legacy UI; tutorials retired.
         },
         "portfolio": {
             "summary": {
@@ -1834,18 +1831,9 @@ async def _admin_referral_meta(session, user) -> dict:
 
 async def _admin_course_streaks(session, user_ids, *, now: datetime) -> dict[int, int]:
     """ALR-06: the course streak each learner sees, read-only (no profile is created)."""
-    ids = [int(value) for value in user_ids if value]
-    if not ids:
-        return {}
-    profiles = (
-        await session.execute(
-            select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id.in_(ids))
-        )
-    ).scalars().all()
-    return {
-        int(profile.user_id): CourseGamificationService.visible_streak_now(profile, now)
-        for profile in profiles
-    }
+    return await CourseGamificationService.visible_streaks_for_users(
+        session, user_ids, now=now,
+    )
 
 
 async def _admin_user_payload(session, user) -> dict:
@@ -5192,23 +5180,14 @@ async def admin_miniapp_help_save(request: Request):
     except ValueError:
         payload = {}
     target = str(payload.get("target") or "").strip()
+    if target != "admin_contact":
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_payload"})
     value = str(payload.get("value") or "").strip()
+    normalized = normalize_admin_contact(value)
+    if normalized and not admin_contact_url(normalized):
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_contact"})
     async with async_session_maker() as session:
-        if target == "admin_contact":
-            normalized = normalize_admin_contact(value)
-            if normalized and not admin_contact_url(normalized):
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_contact"})
-            await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, normalized)
-        else:
-            field_key = str(payload.get("key") or "").strip()
-            lang = str(payload.get("lang") or "").strip()
-            field = next((item for item in HELP_VIDEO_FIELDS if item.key == field_key), None)
-            normalized = normalize_help_url(value)
-            if not field or lang not in HELP_LANGS:
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_payload"})
-            if value and not normalized:
-                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_help_url"})
-            await BotSettingRepository(session).set(field.setting_key(lang), normalized)
+        await BotSettingRepository(session).set(ADMIN_CONTACT_KEY, normalized)
         await session.commit()
     return JSONResponse(content={"ok": True})
 
@@ -6553,7 +6532,7 @@ async def subscription_miniapp_overview(request: Request):
 
     payload = await request.json()
     async with async_session_maker() as session:
-        result = await SubscriptionMiniAppService(session).overview(
+        result = await SubscriptionMiniAppService(session, client="telegram").overview(
             telegram_id,
             bot=bot,
             mode=str(payload.get("mode") or ""),
@@ -6732,7 +6711,7 @@ async def subscription_miniapp_discount_start(request: Request):
         return {"ok": False, "error": "invalid_telegram_init_data"}
 
     async with async_session_maker() as session:
-        return await SubscriptionMiniAppService(session).start_discount(telegram_id, bot=bot)
+        return await SubscriptionMiniAppService(session, client="telegram").start_discount(telegram_id, bot=bot)
 
 
 @app.post("/api/subscription-miniapp/quote")
@@ -6746,7 +6725,7 @@ async def subscription_miniapp_quote(request: Request):
 
     payload = await request.json()
     async with async_session_maker() as session:
-        result = await SubscriptionMiniAppService(session).quote(
+        result = await SubscriptionMiniAppService(session, client="telegram").quote(
             telegram_id=telegram_id,
             plan_type=str(payload.get("plan_type") or ""),
             payment_method=str(payload.get("payment_method") or ""),
@@ -6866,7 +6845,7 @@ async def subscription_miniapp_submit(request: Request):
     attempt_id = _checkout_attempt_id(payload.get("attempt_id"))
     async with async_session_maker() as session:
         try:
-            result = await SubscriptionMiniAppService(session).submit(
+            result = await SubscriptionMiniAppService(session, client="telegram").submit(
                 telegram_id=telegram_id,
                 plan_type=str(payload.get("plan_type") or ""),
                 payment_method=str(payload.get("payment_method") or ""),

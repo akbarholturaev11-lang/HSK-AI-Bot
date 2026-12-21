@@ -22,7 +22,7 @@ from sqlalchemy import select
 
 from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_read import StatisticsRequest, statistics, read_transaction
-from app.admin_api.pwa_sessions import _authorized_admin
+from app.admin_api.pwa_sessions import _authorized_pwa_owner
 from app.db.models.admin_pwa_mcp import AdminPwaMcpAccessGrant
 from app.db.models.user import User
 
@@ -102,8 +102,8 @@ async def verify_readonly_mcp_bearer(
     ):
         return None
 
-    user = await db.get(User, grant.user_id)
-    if not _authorized_admin(user, settings_obj):
+    user = await db.get(User, grant.user_id, populate_existing=True)
+    if not await _authorized_pwa_owner(db, user, settings_obj, now=stamp):
         return None
 
     return McpBearerActor(

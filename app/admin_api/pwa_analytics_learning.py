@@ -188,25 +188,63 @@ LIFECYCLE_DAYS = 30
 LIFECYCLE_STATES = ('new', 'current', 'reactivated', 'at_risk', 'dormant')
 
 
-def _verified_use(now, low):
+def _verified_use(now, low, *, user_id=None):
     """(account, time) rows of D5 evidence in [low, now], one UNION ALL
     branch per owner path, so each is a range scan without an OR join."""
     names=RETURN_OPEN_EVENTS+RETURN_LEARNING_EVENTS
     event=(Event.event_name.in_(names), Event.created_at>=low, Event.created_at<=now)
     turn=(AIUsageEvent.source.in_(VOICE_TURN_USAGE_SOURCES), AIUsageEvent.created_at>=low, AIUsageEvent.created_at<=now)
     voice=(Voice.turn_count>0, Voice.started_at>=low, Voice.ended_at.is_not(None), Voice.ended_at<=now)
+    # Scope at each source, not only after aggregating the global union.
+    def scope(column):
+        return (column==user_id,) if user_id is not None else ()
     return union_all(
-        select(Event.user_id.label('account'), Event.created_at.label('at')).where(Event.user_id.is_not(None), *event),
+        select(Event.user_id.label('account'), Event.created_at.label('at')).where(Event.user_id.is_not(None), *event, *scope(Event.user_id)),
         select(User.id, Event.created_at).select_from(Event).join(User, and_(Event.user_id.is_(None),
-            Event.telegram_id==User.telegram_id, Event.telegram_id>0)).where(*event),
-        select(AIUsageEvent.user_id, AIUsageEvent.created_at).where(AIUsageEvent.user_id.is_not(None), *turn),
+            Event.telegram_id==User.telegram_id, Event.telegram_id>0)).where(*event, *scope(User.id)),
+        select(AIUsageEvent.user_id, AIUsageEvent.created_at).where(AIUsageEvent.user_id.is_not(None), *turn, *scope(AIUsageEvent.user_id)),
         select(User.id, AIUsageEvent.created_at).select_from(AIUsageEvent).join(User, and_(
             AIUsageEvent.user_id.is_(None), AIUsageEvent.user_telegram_id==User.telegram_id,
-            AIUsageEvent.user_telegram_id>0)).where(*turn),
-        select(Voice.user_id, Voice.ended_at).where(Voice.user_id.is_not(None), *voice),
+            AIUsageEvent.user_telegram_id>0)).where(*turn, *scope(User.id)),
+        select(Voice.user_id, Voice.ended_at).where(Voice.user_id.is_not(None), *voice, *scope(Voice.user_id)),
         select(User.id, Voice.ended_at).select_from(Voice).join(User, and_(Voice.user_id.is_(None),
-            Voice.user_telegram_id==User.telegram_id, Voice.user_telegram_id>0)).where(*voice),
+            Voice.user_telegram_id==User.telegram_id, Voice.user_telegram_id>0)).where(*voice, *scope(User.id)),
     ).subquery('verified_use')
+
+
+def _lifecycle_week_counts(now, *, user_id=None):
+    day=timedelta(days=1)
+    use=_verified_use(now, now-LIFECYCLE_DAYS*day, user_id=user_id)
+    bucket=case(*[(use.c.at>=now-(k+1)*day, k) for k in range(LIFECYCLE_DAYS)])
+    days=select(use.c.account, bucket.label('k')).distinct().subquery('use_days')
+    def count_days(low, high):
+        return func.sum(case((and_(days.c.k>=low, days.c.k<high), 1), else_=0))
+    return select(days.c.account, count_days(0,1).label('d0'), count_days(0,7).label('w0'),
+        count_days(7,14).label('w1'), count_days(14,21).label('w2')).group_by(days.c.account).subquery('use_weeks')
+
+
+def _lifecycle_states(now, w0, w1, used):
+    new=User.created_at>now-timedelta(days=7)
+    older=~new
+    return {
+        'new': new,
+        'current': and_(older, w0>0, w1>0),
+        'reactivated': and_(older, w0>0, w1==0),
+        'at_risk': and_(older, w0==0, used),
+        'dormant': and_(older, ~used),
+    }
+
+
+async def learner_lifecycle_for(db, user_id, now):
+    """Read one canonical account's state with the same D5 evidence, never global counts."""
+    if isinstance(user_id, bool) or not isinstance(user_id, int) or user_id < 1:
+        return None
+    per=_lifecycle_week_counts(now,user_id=user_id)
+    w0, w1=(func.coalesce(per.c[name],0) for name in ('w0','w1'))
+    states=_lifecycle_states(now,w0,w1,per.c.account.is_not(None))
+    state=case(*[(condition,key) for key,condition in states.items()])
+    return await db.scalar(select(state).select_from(User).outerjoin(per,per.c.account==User.id)
+                           .where(User.id==user_id,User.created_at<=now))
 
 
 async def learner_lifecycle(db, *, now):
@@ -216,22 +254,15 @@ async def learner_lifecycle(db, *, now):
     days 0-6, week 1 days 7-13, week 2 days 14-20. One statement: distinct
     (account, day) pairs, per-account day counts, one aggregate over users."""
     day=timedelta(days=1)
-    use=_verified_use(now, now-LIFECYCLE_DAYS*day)
-    bucket=case(*[(use.c.at>=now-(k+1)*day, k) for k in range(LIFECYCLE_DAYS)])
-    days=select(use.c.account, bucket.label('k')).distinct().subquery('use_days')
-    def count_days(low, high):
-        return func.sum(case((and_(days.c.k>=low, days.c.k<high), 1), else_=0))
-    per=select(days.c.account, count_days(0,1).label('d0'), count_days(0,7).label('w0'),
-        count_days(7,14).label('w1'), count_days(14,21).label('w2')).group_by(days.c.account).subquery('use_weeks')
-    d0, w0, w1, w2=(func.coalesce(per.c[name], 0) for name in ('d0','w0','w1','w2'))
-    new=User.created_at>now-7*day
-    older=~new
-    settled=User.created_at<=now-14*day
+    per=_lifecycle_week_counts(now)
+    d0, w0, w1, w2=(func.coalesce(per.c[name],0) for name in ('d0','w0','w1','w2'))
     used=per.c.account.is_not(None)
+    predicates=_lifecycle_states(now,w0,w1,used)
+    settled=User.created_at<=now-14*day
     count=lambda *conditions: func.count(User.id).filter(and_(*conditions))
-    row=(await db.execute(select(func.count(User.id), count(new),
-        count(older, w0>0, w1>0), count(older, w0>0, w1>0, w0<w1), count(older, w0>0, w1==0),
-        count(older, w0==0, used), count(older, ~used),
+    row=(await db.execute(select(func.count(User.id), count(predicates['new']),
+        count(predicates['current']), count(predicates['current'], w0<w1), count(predicates['reactivated']),
+        count(predicates['at_risk']), count(predicates['dormant']),
         count(d0>0), count(w0>0), count(used),
         count(settled, w1>0, w2>0), count(settled, w1>0, w2>0, w0>0),
         count(settled, w1==0), count(settled, w1==0, w0>0))
