@@ -102,6 +102,68 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-28 | P0 | One Panda everywhere: the #434 front-view model is the only Panda; every other drawing (widget sheets and webp, Android moment `LiPanda`, web cinematic poses, raster exports) becomes an export of that model | Owner 2026-12-15: "use the #434 Panda everywhere, one centralised look". The 2026-12-15 audit found at least four different pandas. Rule written into the hsk-ai-ui Illustration guideline. | planned (gate: #434 lands) |
 | ALR-29 | P1 | Owner revisions of the T1 – T8 moments: hanzi emblems 毕/胜/二 replaced by the centred Panda in a per-screen pose with motion; hybrid congratulation layout (colour and shine on top, white below); the widget unlock plays and closes by itself with no button; shorter copy | Owner review of the T1 – T8 screenshots, 2026-12-15. Mockups in Penpot "HSK AI", pages 01 – 04. | code in review (2026-12-17): web and Android congratulation screens and lesson result are hybrid; the widget unlock is deferred (owner 2026-12-17: widgets are reviewed from scratch) |
 | ALR-30 | P1 | Month and year recap in the Duolingo story format: vertical swipe with no Next buttons, a ready share image per card and for the summary, auto-open once on the first app open, then a badge beside the course map until the next period | Owner 2026-12-15 with a full Duolingo Year in Review recording. Replaces the button-driven T3/T7 stories (#439, #443). Mockups in Penpot page 05. | designed (Penpot); code after the owner approves the mockups |
+| ALR-31 | P0 | Undelivered moments: 26 moments planned in the first week (2026-12-14 – 12-20) never reached the learner (24 ignitions, 1 goal reached, 1 record). Count by path and platform, fix the buggy paths, record expiries (OpenSpec `course-engagement-mechanics` Stage 0) | Read-only week check 2026-12-20; a built moment that is not shown has no effect | planned |
+| ALR-32 | P1 | In-lesson rhythm with the reference numbers: run beats at 5/10/15/20/25 inside the feedback bar (no overlay), progress-bar heat (3/5/10), run-broken line, server-kept best run, perfect-lesson reaction, first-mistake line (Stage 1; implements ALR-25) | Duolingo 6.109.5 mechanics (section below); today's `comboPop` blocks the screen and uses non-Panda characters | planned (Penpot first) |
+| ALR-33 | P1 | Streak earnback for every learner: complete a few lessons within a few days to win a broken streak back; Pro instant repair unchanged; behind `COURSE_STREAK_EARNBACK_ENABLED` (Stage 2) | Reference app offers a free earnback; we offer recovery to Pro only | planned (needs D1) |
+| ALR-34 | P2 | Streak ladder after 50 days (75 … 365), milestone style on ladder days, day-one goal choices 7/14/30 (Stage 3) | Goals end at 50 today; reference milestones 3 … 365 | planned (needs D3) |
+| ALR-35 | P2 | Comeback day keeps the lesson end short (no recap or Trial that day) plus the first-mistake line (Stage 4) | Reference eases the first lesson after a return | planned |
+| ALR-36 | P2 | Android widget `FROZEN` / `REPAIRABLE` states and no look repeated within a day | Handed to the widget agent (owner 2026-12-22: widgets and icons are a separate workstream, branch `codex/panda-widgets-icons-research-20261221`). This plan only supplies server fields; new findings handed over in `research-local/duolingo-engagement/WIDGET_ICON_NEW_FINDINGS.md` | handed over |
+| ALR-37 | P1 | Late streak saver: evidence for the D39 decision (reference resends after 1 h and sends one last saver at 23:50 local) (Stage 6) | D39 shadow fires almost never with 21:00 contacts | owner decision 2026-12-28 |
+| ALR-38 | P1 | Lesson result as «Dars tugadi!» beat, then Panda, a one-word headline and three real numbers (XP, accuracy, time) with value labels; 2–3 Panda variants per band (Stage 2) | Reference result screen observed live 2026-12-22 | planned (Penpot first) |
+| ALR-39 | P1 | Tomorrow's reward: the first lesson of a day earns one locked reward that opens only on the next local day (proposed: double XP on that day's first lesson), behind `COURSE_TOMORROW_REWARD_ENABLED` (Stage 4) | Reference daily-quest chest locked for 23 h observed live; a real reason to open tomorrow | planned (needs D7) |
+| ALR-40 | P1 | Daily quests (three small daily goals with real rewards), merged with the Learning Loop missions | Reference daily quests observed live; needs its own OpenSpec and possibly a table | owner decision D5 |
+| ALR-41 | P2 | Soft errors on 2–4 option choice cards (wrong option fades, learner finds the right one, mistake still recorded) and switching on the UIUX-007 in-lesson repair | Reference `TRY_AGAIN` grading and end-of-lesson mistake retry observed live | planned (own OpenSpec) |
+
+## Reference mechanics (Duolingo 6.109.5, ALR-31 – ALR-37, owner brief 2026-12-21)
+
+**Owner brief:** the learner must stay interested in lessons and never get bored. The moments built in ALR-15 – ALR-30 should follow the mechanics of a mature app whose rules come from years of measurement.
+
+**Source:**
+
+- The Duolingo Android APK 6.109.5 (versionCode 2520), pulled from the owner's device.
+- Statically decompiled on 2026-12-21. The decompiled files stay outside the repository.
+- Only mechanics were read: enum names, numeric constants, data-class field names and scheduling rules.
+- No code, art, animation, sound or text is copied; HSK AI copy is written new in UZ / RU / TJ.
+
+**Plan:** OpenSpec `course-engagement-mechanics` (this file stays the context; its `tasks.md` is the checklist).
+
+**Deep research (2026-12-22).** Live walk-through of the same app on the emulator plus code and resource catalogs. Kept outside git because the repository is public: `research-local/duolingo-engagement/` in the main checkout (`MASTER_RESEARCH.md`, `DUOLINGO_MECHANISMS.md`, `HSK_AI_GAP_ANALYSIS.md`, `IMPLEMENTATION_REQUIREMENTS.md`, searchable `report.html`).
+
+New facts from the live run:
+
+- the correct-answer run continues across lessons («50 in a row»);
+- the progress bar turns gold and then blue with the run;
+- a run moment can refill energy;
+- a mid-lesson coach appears at about halfway;
+- mistakes are retried at the end at no cost;
+- choice cards fade a wrong option;
+- the quit prompt states the minutes left;
+- the result shows three numbers;
+- the lesson-end queue is arranged by the server;
+- daily quests give chests, one of them locked until tomorrow;
+- the correct tone rises in 15 steps.
+
+| Area | Reference mechanic | HSK AI today | Plan |
+|---|---|---|---|
+| Correct runs in a lesson | Beats at 5, 10, 15, 20, 25, then every 5th in long sessions; a perfect-lesson accolade; "combo lost"; "new best combo" with the longest combo persisted | Full-screen `comboPop` at every 5th (monkey/dragon, 1.35 s); `edgeGlow` at 3/5/10 | ALR-32 |
+| Lesson heat | Progress-bar colour states that warm with the run | Screen-edge glow | ALR-32 |
+| Struggle relief | "Easier lesson" nudge from wrong/skipped counts; for returning learners, delayed hearts and a first-mistake callout | Hearts never block on the web; no first-mistake line | ALR-32, ALR-35 |
+| Streak goal | Options 7/14/30/50; the day-one choice is capped at the third option; per-day reward tiers 5/10/7/7 (our `GOAL_XP` ÷ days is the same); after 30, the next goals step by 10 below 100 and by 25 | 7/14/30/50 on every pick; nothing after 50 | ALR-34 |
+| Milestones | 3, 7, 14, 30, 50, 75, 100, 125, 150, 200, 250, 300, 365 | Record (≥ 7, beats the longest) and goal reached | ALR-34 |
+| Lost streak | Earnback: a server-set number of sessions within a short window restores the lost length, with progress shown after each session; paid repair is separate; post-freeze nudge | Pro repair only (monthly, 48 h); freeze moment | ALR-33 |
+| Long-run club | Induction at 7 days; rewards at 30, 100 and 365 days | None | Not planned (gems/flair); revisit after ALR-34 |
+| Widget | Fixed clock buckets 00–16 / 16–20 / 20–22 / 22–24; extended, frozen, repairable, milestone, pre-first-lesson and inactive states; looks used today are not repeated | Urgency from elapsed day; specials milestone, streak broken, comeback, new user, seasonal | ALR-36 |
+| Reminders | Unanswered reminder resent after 1 h; if the streak saver arrived before 23:00, a late saver at 23:50 local; opt-in prompt capped by impression phases | D39 shadow: +3 h, cut off at 22:00 | ALR-37 (D6) |
+| Session end | Many screens in a fixed order (result, quests, opt-ins, streak, goal picker, summary, achievements) | One moment per lesson end (ALR-15 rule 3) | Kept: our rule stays |
+| Returning learners | Welcome-back rewards over a week, a comeback XP boost, a review node | Comeback ignition and goal | ALR-35; boost only if D4 |
+
+**Owner decisions for this plan:**
+
+- **D1 — earnback numbers.** Minimum streak 3, lessons 3, window 3 local days; restore = lost streak + days studied since the break.
+- **D3 — ladder XP.** 7 XP per day above 50.
+- **D4 — comeback XP boost.** Proposed no.
+- **D5 — daily quests.** Proposed to stay with the Learning Loop.
+- **D6 — late saver variant.** To be decided on 2026-12-28.
 
 ## Emotional moments plan (ALR-15 – ALR-21, owner brief 2026-12-15)
 
@@ -637,6 +699,19 @@ All eight tasks are done as draft PRs, each built on the previous branch. Nothin
   unverified.
 
 ## Session log (newest first)
+- 2026-12-22 — Deep Duolingo research.
+  - Live emulator walk-through: two lessons, out of energy, quit prompt, full lesson-end queue from logcat.
+  - Catalogs: 1276 analytics events, 1462 enums, 7682 data classes, 15 604 resources.
+  - Gap analysis against HSK AI.
+  - OpenSpec `course-engagement-mechanics` revised: widget stage handed to the widget agent; added the result screen (ALR-38) and tomorrow's reward (ALR-39); daily quests (ALR-40) and soft errors (ALR-41) listed as follow-ups.
+  - Material kept locally (public repo).
+  - No app code changed. Decisions D1 and D3 – D8 are open.
+- 2026-12-21 — Owner brief: make the moments work like Duolingo's.
+  - The Duolingo 6.109.5 APK from the owner's device was statically decompiled (mechanics only, nothing copied).
+  - Findings are in "Reference mechanics" above.
+  - New catalog rows ALR-31 – ALR-37.
+  - OpenSpec `course-engagement-mechanics` (7 stages, validated) on branch `planning/duolingo-mechanics-parity-20261221`.
+  - No app code changed. Owner decisions D1 and D3 – D6 are open.
 - 2026-12-17 — ALR-29 coded (branch `codex/alr-29-moment-revisions-20261217`). Web (`course-moments.js` `HY`/`hero`, `course-v3.html` result and chest) and Android (`HybridLooks`, `HybridLitScene`, `HybridResult`): the result, chest, daily streak, freeze, goal, record, repair and HSK level-up draw a hybrid hero with the canonical Panda on a pedestal; 毕/胜/二 and the checkpoint/level dragon are removed. The ignition and the goal step keep the dark Duolingo layout, and the result's second step keeps the stage on both platforms. The Android rolling streak count was invisible (second row measured to zero height); now fixed. Lesson-end wording is left to ALR-27. The widget unlock is deferred: the owner reviews widgets from scratch.
 
 - 2026-12-15 — The owner reviewed the T1 – T8 screenshots and asked for these changes:
