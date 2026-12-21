@@ -74,6 +74,21 @@ function userPlatformRow(){
   const criterion=USER_PLATFORM_CRITERIA.find(([key])=>key===state.platformCriterion)||USER_PLATFORM_CRITERIA[0];
   return `<div class="user-platform-row"><button type="button" class="platform-chip ${state.platforms.length?'is-active':''}" data-action="userPlatforms">${esc(userPlatformSummary(state.platforms))}<span aria-hidden="true">⌄</span></button><span class="source-note">${esc(t('userCriterionPrefix'))}: ${esc(t(criterion[1]).toLocaleLowerCase(adminUiLanguage))}</span></div>`;
 }
+// §7.3 (Penpot «Рўйхат · 2 платформа ва Pro», «Мос аккаунт йўқ»): the optional
+// status filter is a removable chip; the platform scope is required context
+// and is never cleared by «clear optional filters».
+function userSegmentLabel(){return t((USER_SEGMENTS.find(([key])=>key===state.segment)||[])[1]||'userFilterAll');}
+function userActiveFilterChips(){
+  if(state.segment==='all')return '';
+  const label=userSegmentLabel();
+  return `<div class="active-filter-row"><button type="button" class="filter-chip" data-user-segment-remove aria-label="${esc(t('removeFilter'))}: ${esc(label)}">${esc(label)}<span aria-hidden="true">×</span></button></div>`;
+}
+function usersEmptyPanel(){
+  if(!state.query&&state.segment==='all'&&!state.platforms.length)return statePanel('empty');
+  const query=state.query?`<p>${esc(t('usersNoMatchQuery').replace('{query}',state.query))}</p>`:'';
+  const widen=state.platforms.length?`<button type="button" class="btn" data-action="userSearchAllPlatforms">${esc(t('usersOtherPlatforms'))}</button>`:'';
+  return `<section class="state-panel users-no-match"><h2>${esc(t('usersNoMatch'))}</h2>${query}<p class="source-note">${esc(t('usersFiltersKept'))}</p>${widen}</section>`;
+}
 function userPlatformSheet(){
   const chosen=new Set(state.platforms),reachable=state.platformCriterion==='reachable';
   const box=(value,label,extra='')=>`<label class="sheet-check"><input type="checkbox" data-sheet-platform="${value}" ${chosen.has(value)?'checked':''} ${extra}><span>${esc(t(label))}</span></label>`;
@@ -864,10 +879,10 @@ function usersView(){
     const {details,info,access}=userSummary(row);
     return `<button type="button" class="user-card directory-user-card" data-user-detail="${row.user_id}"><span class="user-card-top">${details}${access}</span><span class="user-card-details">${info}</span>${row.has_pending_payment?`<span class="directory-pending">${esc(t('pending'))}</span>`:''}</button>`;
   }).join('');
-  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong><button type="button" data-user-segment="all" data-user-filter-reset>${esc(t('userFilterAll'))}</button></div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div></div></div></form>${userPlatformRow()}`;
+  const search=`<form id="searchForm" class="data-toolbar user-search-toolbar"><label class="screen-reader" for="userQuery">${esc(t('search'))}</label><input id="userQuery" class="search-input" maxlength="80" value="${esc(state.query)}" placeholder="${esc(t('search'))}" autocomplete="off"><button type="submit" class="btn primary user-search-icon" aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${icon('search')}</button><div class="user-filter-area"><button type="button" class="btn user-filter-icon ${state.segment!=='all'?'is-active':''}" data-user-filter-toggle aria-controls="userFilterPanel" aria-expanded="${userFilterOpen}" aria-label="${esc(t('filters'))}" title="${esc(t('filters'))}">${icon('filter')}${state.segment!=='all'?'<i aria-hidden="true"></i>':''}</button><div id="userFilterPanel" class="user-filter-panel" ${userFilterOpen?'':'hidden'}><div class="user-filter-title"><strong>${esc(t('filters'))}</strong>${state.segment!=='all'?`<button type="button" data-user-segment="all" data-user-filter-reset>${esc(t('clearOptionalFilters'))}</button>`:''}</div><div class="user-filter-choices">${USER_SEGMENTS.map(([segment,key])=>`<button type="button" class="user-filter-choice ${state.segment===segment?'active':''}" aria-pressed="${state.segment===segment}" data-user-segment="${segment}">${esc(t(key))}${state.segment===segment?icon('check'):''}</button>`).join('')}</div><p class="source-note user-filter-note">${esc(t('userFilterAppliesNow'))}</p></div></div></form>${userActiveFilterChips()}${userPlatformRow()}`;
   const headers=['directoryUserTariff','directoryAge','language','level','directoryPlanMethod','lastActive','status'];
   const table='<div class="table-wrap user-table-wrap"><table class="data-table user-table directory-table"><thead><tr>'+headers.map(key=>'<th>'+esc(t(key))+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
-  return search+(state.rows.length?table+`<div class="user-cards">${cards}</div>`:statePanel('empty'))+pager();
+  return search+(state.rows.length?table+`<div class="user-cards">${cards}</div>`:usersEmptyPanel())+pager();
 }
 
 function paymentsView(){
@@ -5024,6 +5039,11 @@ async function action(name) {
     state.platformCriterion=$('userPlatformCriterion')?.value==='reachable'?'reachable':'presence';
     state.platforms=sheetPlatforms();closeDrawer();state.cursor=null;state.previous=[];await load();return;
   }
+  if(name==='userSearchAllPlatforms'){
+    // «Бошқа рухсатли платформалар»: widen only the platform scope; search and status stay.
+    if($('userQuery'))state.query=$('userQuery').value;
+    state.platforms=[];state.platformCriterion='presence';state.cursor=null;state.previous=[];await load();return;
+  }
   if(name==='openSettings'){
     // One admin panel: settings belong to the HSK AI context.
     if(inShopContext()){contextRoutes.hsk='system';await switchContext('hsk');}
@@ -5302,11 +5322,15 @@ document.addEventListener('click',event=>{
       if(panel)panel.hidden=!userFilterOpen;
       button.setAttribute('aria-expanded',String(userFilterOpen));
     }
+    else if(button.hasAttribute('data-user-segment-remove')){
+      // Removing the only optional chip keeps the search text and the platform scope.
+      if($('userQuery'))state.query=$('userQuery').value;
+      userFilterOpen=false;state.segment='all';state.cursor=null;state.previous=[];await load();
+    }
     else if(button.dataset.userSegment){
       // Applying a segment must also include unsent text currently in the box.
       // Otherwise the rerender discards the user's query and uses the old one.
       if($('userQuery'))state.query=$('userQuery').value;
-      if(button.hasAttribute('data-user-filter-reset'))state.platforms=[];
       userFilterOpen=false;state.segment=button.dataset.userSegment;state.cursor=null;state.previous=[];await load();
     }
     else if(button.dataset.homeCohort){

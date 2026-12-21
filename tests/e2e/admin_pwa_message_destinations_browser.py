@@ -7,6 +7,7 @@ never calls the Bot and shows per-destination counts in the job detail.
 """
 import argparse
 import asyncio
+import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -66,6 +67,7 @@ async def check(output):
         app.include_router(factory(**common))
     app.include_router(create_admin_pwa_outbound_router(**common, emit=emit))
     calls = []
+    slow = {'segment': None}
 
     async def serve(route):
         request = route.request
@@ -75,6 +77,10 @@ async def check(output):
             await route.abort()
             return
         calls.append(path)
+        if path == '/api/admin/v1/users/search' and slow['segment']:
+            body = json.loads(request.post_data or '{}')
+            if body.get('segment') == slow['segment']:
+                await asyncio.sleep(1.5)
         async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
             response = await client.request(request.method, path, headers=await request.all_headers(),
                                             content=request.post_data_buffer)
@@ -199,8 +205,66 @@ async def check(output):
             await expect(cards).to_have_count(0)
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             await page.screenshot(path=str(output / 'users-platform-filter-390.png'))
+            # §7.3: the status is one removable chip; the platform scope is required
+            # context. No match explains the scope and offers the other platforms.
+            blocked_label = await copy(page, 'userFilterBlocked')
+            status_chip = page.locator('.active-filter-row .filter-chip')
+            await expect(status_chip).to_have_text(blocked_label + '×')
+            await expect(status_chip).to_have_attribute('aria-label', (await copy(page, 'removeFilter')) + ': ' + blocked_label)
+            empty = page.locator('.users-no-match')
+            await expect(empty.locator('h2')).to_have_text(await copy(page, 'usersNoMatch'))
+            await expect(empty).to_contain_text(await copy(page, 'usersFiltersKept'))
+            widen = empty.locator('[data-action=userSearchAllPlatforms]')
+            await expect(widen).to_have_text(await copy(page, 'usersOtherPlatforms'))
+            await page.screenshot(path=str(output / 'users-no-match-390.png'), full_page=True)
+            async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/users/search')) as searched:
+                await widen.click()
+            body = (await searched.value).request.post_data_json
+            assert body['segment'] == 'blocked' and 'platforms' not in body, body
+            await expect(chip).to_have_text((await copy(page, 'userPlatformsAll')) + '⌄')
+            await expect(status_chip).to_have_text(blocked_label + '×')
+            await expect(page.locator('[data-action=userSearchAllPlatforms]')).to_have_count(0)
+            # «Clear optional filters» only appears while one is applied and keeps the platform scope.
+            await chip.click()
+            await page.locator('label:has([data-sheet-platform=pwa])').click()
+            await page.locator('[data-action=applyUserPlatforms]').click()
+            await expect(chip).to_have_text('PWA⌄')
             await page.locator('[data-user-filter-toggle]').click()
-            await page.locator('[data-user-filter-reset]').click()
+            clear = page.locator('[data-user-filter-reset]')
+            await expect(clear).to_have_text(await copy(page, 'clearOptionalFilters'))
+            async with page.expect_response(lambda r: r.url.endswith('/api/admin/v1/users/search')) as searched:
+                await clear.click()
+            body = (await searched.value).request.post_data_json
+            assert body['segment'] == 'all' and body['platforms'] == ['pwa'], body
+            await expect(status_chip).to_have_count(0)
+            await expect(chip).to_have_text('PWA⌄')
+            await expect(cards).to_have_count(2)
+            await page.locator('[data-user-filter-toggle]').click()
+            await expect(page.locator('[data-user-filter-reset]')).to_have_count(0)
+            await page.locator('[data-user-filter-toggle]').click()
+            await chip.click()
+            await page.locator('label:has(#userPlatformAll)').click()
+            await page.locator('[data-action=applyUserPlatforms]').click()
+            await expect(cards).to_have_count(3)
+            # Removing the chip clears only the status.
+            await page.locator('[data-user-filter-toggle]').click()
+            await page.locator('.user-filter-choice[data-user-segment=blocked]').click()
+            await expect(status_chip).to_have_count(1)
+            await status_chip.click()
+            await expect(status_chip).to_have_count(0)
+            await expect(cards).to_have_count(3)
+            # A late answer for a superseded read never replaces the newer screen.
+            slow['segment'] = 'free'
+            await page.locator('[data-user-filter-toggle]').click()
+            await page.locator('.user-filter-choice[data-user-segment=free]').click()
+            await page.locator('.mobile-tabs [data-route=payments]').click()
+            await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page, 'payments'))
+            await page.wait_for_timeout(2000)
+            await expect(page.locator('.topbar .page-title')).to_have_text(await copy(page, 'payments'))
+            await expect(page.locator('.user-cards')).to_have_count(0)
+            slow['segment'] = None
+            await page.locator('.mobile-tabs [data-route=users]').click()
+            await expect(cards).to_have_count(3)
             await chip.click()
             await page.locator('label:has(#userPlatformAll)').click()
             await page.locator('[data-action=applyUserPlatforms]').click()

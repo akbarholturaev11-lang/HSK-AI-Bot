@@ -1132,3 +1132,10 @@ html.swipe-back-active,html.swipe-back-active body{overflow-x:hidden}
 .more-sheet-content .context-dropdown{padding:4px 4px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .more-sheet-content .brand-switch .brand-title{font-size:17px;font-weight:790}
 .more-sheet-content .context-menu{position:static;margin-top:8px;box-shadow:none;width:100%}
+/* §7.3 removable optional filter chip and the filtered «no match» state. */
+.active-filter-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.filter-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--focus);border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.filter-chip span{color:var(--muted);font-size:16px;line-height:1}
+.filter-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.user-filter-note{margin:10px 2px 0}
+.users-no-match .btn{margin-top:14px}

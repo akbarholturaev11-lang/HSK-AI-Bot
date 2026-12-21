@@ -2350,6 +2350,32 @@ gaining table rows. Evidence: the Chromium statistics step in
 backend, route, table or analytics event change. §7.3 (chips, clear
 optional filters) remains open.
 
+#### 16.8.20 §7.3 — Users active filter chip, clear optional, other platforms (2026-12-21)
+
+Penpot «Рўйхат · 2 платформа ва Pro», «Мос аккаунт йўқ» and the status
+sheet, applied to the existing Users page (no new panel):
+
+- The optional status filter is one removable chip under the search
+  («Pro ×», accessible «Фильтрни олиб ташлаш: Pro»); removing it keeps the
+  search text and the platform scope.
+- The platform selection is the required read context (D22 §3): its chip
+  and criterion line stay, and «Қўшимча фильтрларни тозалаш» (shown only
+  while a status is applied) clears the status only. This replaces the old
+  «Барчаси» reset that also cleared the platforms (§16.8.15).
+- The status panel says «Танланган ҳолат дарҳол қўлланади.» (apply on
+  change, no Apply button).
+- A filtered empty result shows «Мос аккаунт топилмади», the searched text
+  («Танланган доирада «…» топилмади.»), «Қидирув ва фильтрлар сақланади.»
+  and, while platforms narrow the scope, «Бошқа рухсатли платформалар»,
+  which widens only the platform scope and keeps search and status.
+- A late answer from a superseded read never replaces the newer screen
+  (existing read generation), now proven in the browser test.
+
+Evidence: Chromium steps in `tests/e2e/admin_pwa_message_destinations_browser.py`
+(chip text and label, no-match copy, widen request without `platforms`,
+clear keeps `platforms: ["pwa"]`, chip removal, a 1.5 s late Users answer
+after switching to Payments). No backend change.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)
