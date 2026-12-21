@@ -2488,6 +2488,38 @@ JSON downloads).
 still PLANNED; §10.1 aggregates its records, which do not exist yet. No data
 model is invented here; §10 starts when NXT-021 Phase C ships.
 
+#### 16.8.23 §12.3 — D26 diff audit of draft PR #462 (2026-12-21)
+
+Diff `origin/main` `bd52b837a` (2026-12-20) → branch head after §9.3/§9.4
+(194 files). Every added persistent structure, route, job, dependency and
+resource, with the ledger entry that justifies it:
+
+| Kind | Artifact | Ledger / reason |
+|---|---|---|
+| Table | `admin_pwa_authorities` (0177) | D26 conditional candidate (1); row A above; W1 §16.8.6 |
+| Table | `admin_pwa_outbound_destination_claims` (0175) | D26 conditional candidate (2); §16.8.14 |
+| Column | `course_ad_creatives.target_clients` (0174) | §16.8.11 |
+| Column | discount campaign client scopes (0176) | §16.8.16 |
+| Column | discount campaign external claim ref (0178) | §16.8.18 |
+| Columns + checks | `portfolio_transactions.expense_category`, `hours` (0179) | §16.8.22 (owner decision §9.3) |
+| Routes | `/api/admin/v1/auth/passkeys/list`, `prepare-revoke`, `revoke` | W1 §3.4 owner-only key management (§16.8.6); narrow typed routes on the existing passkey model, listed here by name |
+| Routes | `/api/admin/v1/shop/bridge/assertion`, `step-up` | §11.1 / S41 owner bridge (§16.8.13; added with the fail-closed bridge before its UI step) |
+| Route | `/api/admin/v1/messages/preview` (read-only) | §16.8.14, §16.8.16 |
+| Routes | `/api/admin/v1/economics/read`, `export` (read-only) | §16.8.22 |
+| Routes | `/api/v3/shop/qr/claim`, `/api/v3/shop/milestones` (+ `pwa/`, `android/` client prefixes), `/api/shop/p7/catalog-snapshot` | §16.8.18 (P7, fail-closed OFF) |
+| Settings | `ADMIN_PWA_CANONICAL_OWNER_ENABLED` (False), `ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED` (True: current behaviour, transitional), `ADMIN_PWA_SHOP_BRIDGE_*` (OFF), `SHOP_P7_*` (OFF) | W1, §11.1, §11.3–11.6; every new path is OFF until the owner enables it |
+| CI | existing `admin-pwa-security.yml` only: path triggers for the new files, the Shop, swipe-back and message-destination browser suites, one PostgreSQL test id | no new CI framework (D26 enforcement) |
+
+**None added:** scheduler job or worker, Python/JS dependency
+(`requirements.txt` unchanged; `cryptography`, `PyJWT`, `webauthn`, `aiogram`
+were already pinned), external service, storage/database/Redis provider,
+recurring spend or infrastructure resource. No route was removed.
+
+**Result:** no unexplained addition. Two route families (passkey management
+and the Shop owner bridge) were justified only in prose; they are now named
+in this table. CI path triggers now also cover `business_economics.py`,
+`portfolio_service.py`, the portfolio model and migration 0179.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)
