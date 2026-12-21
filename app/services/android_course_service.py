@@ -42,6 +42,7 @@ from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson
 from app.services.course_v3_parts import is_skip_test_part, total_parts
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderPreferencesService
+from app.services.home_presence import home_presence_flags
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
 from app.services.course_learning_loop_service import CourseLearningLoopService
@@ -163,6 +164,8 @@ class AndroidCourseService(DesktopCourseService):
         await self.session.commit()
         if loop is not None:
             result["learning_loop"] = loop
+        # Home presence: what the Android home screen may follow for this learner.
+        result["home_presence"] = home_presence_flags(self.settings, context.user)
         if widget_request is not None:
             current = await self._context(access_token)
             actor = SmartReminderActor(current.user.id, "android", device_id=current.device.id,

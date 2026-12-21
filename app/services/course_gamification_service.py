@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_progress import CourseProgress
@@ -312,20 +312,26 @@ class CourseGamificationService:
         )
         weekly_xp = int(weekly_result.scalar_one() or 0)
         daily_xp = award_daily_xp if award_daily_xp is not None else await self._daily_xp(user.id, day)
+        # One read for the week strip and the five-day home calendar, which can
+        # cross the week start. An event's week_start is always its day's week.
+        recent_from = day - timedelta(days=freezes.RECENT_DAYS - 1)
         activity_days_result = await self.session.execute(
             select(CourseXpEvent.activity_date)
             .where(
                 CourseXpEvent.user_id == user.id,
-                CourseXpEvent.week_start == week_start,
+                or_(
+                    CourseXpEvent.week_start == week_start,
+                    CourseXpEvent.activity_date.between(recent_from, day),
+                ),
             )
             .distinct()
             .order_by(CourseXpEvent.activity_date)
         )
+        activity_days = [value for value in activity_days_result.scalars().all() if isinstance(value, date)]
         week_activity_dates = [
-            value.isoformat()
-            for value in activity_days_result.scalars().all()
-            if isinstance(value, date)
+            value.isoformat() for value in activity_days if self._week_start(value) == week_start
         ]
+        recent_studied = {value for value in activity_days if recent_from <= value <= day}
         last_activity_date = profile.last_activity_date
         display_streak = self.visible_streak(profile, day)
         chest_progress = int(profile.xp_total or 0) % 100
@@ -349,6 +355,8 @@ class CourseGamificationService:
             "local_date": day.isoformat(),
             "week_start": week_start.isoformat(),
             "week_activity_dates": week_activity_dates,
+            # Home presence: the five-day widget calendar, which crosses week starts.
+            "recent_days": freezes.recent_days(profile, day, recent_studied),
             "league": self.league_for_xp(profile.xp_total),
             "weekly_xp": weekly_xp,
             "daily_xp": daily_xp,

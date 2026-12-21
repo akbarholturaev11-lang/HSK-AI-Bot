@@ -20,6 +20,10 @@ ALLOWED_IMAGES = {
     "output/instagram/hsk-ai-product-story/assets/panda-celebrate.png": "one-off marketing export, not shipped",
     "output/instagram/hsk-ai-product-story/assets/panda-happy.png": "one-off marketing export, not shipped",
     "output/instagram/hsk-ai-product-story/assets/panda-talk.png": "one-off marketing export, not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_icons.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_ru.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_tg.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_uz.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
 }
 WEB_DELEGATES = {
     "app/static/course-v3.html": 'return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("course",pose,anim):"";',

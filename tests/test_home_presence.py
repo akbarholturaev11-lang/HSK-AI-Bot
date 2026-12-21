@@ -1,0 +1,238 @@
+"""Home presence v1: the platform-neutral projection and its shared goldens.
+
+The frame for both widgets, the launcher icon and the tap comes from one
+learner state. These checks pin the priority order, the stable pick, the
+engine boundaries and the localization keys every client maps.
+"""
+import json
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+
+from app.services import home_presence as hp
+from scripts.export_home_presence_goldens import TARGET, output
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = ROOT / "android/app/src/main/java/com/pomp/hskai/widget/WidgetVisualState.kt"
+LOCALES = ("values", "values-ru", "values-tg")
+MANIFEST = ROOT / "android/app/src/main/AndroidManifest.xml"
+CONTRACT = ROOT / "docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md"
+ICON_ALIASES = {"default": "Default", "waiting": "Waiting", "at_risk": "AtRisk",
+                "frozen": "Frozen", "repair": "Repair", "inactive": "Inactive"}
+
+
+def facts(**values):
+    base = dict(access="active", state="DAY", local_date=date(2026, 12, 22), minute=600,
+                key="00000000-0000-4000-8000-000000000001", streak=4, xp=240)
+    base.update(values)
+    return hp.PresenceFacts(**base)
+
+
+def android_names(locale):
+    names = set()
+    for path in (ROOT / "localization/android/main" / locale).glob("*.xml"):
+        names.update(node.attrib["name"] for node in ET.parse(path).getroot() if "name" in node.attrib)
+    return names
+
+
+class HomePresenceTests(unittest.TestCase):
+    def test_android_goldens_are_current(self):
+        self.assertEqual((ROOT / TARGET).read_text(encoding="utf-8"), output())
+
+    def test_every_catalog_key_exists_in_all_three_languages(self):
+        keys = {key for looks in hp.CATALOG.values() for look in looks for key in (look.line, look.short) if key}
+        keys |= {"presence_streak_days"}
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                self.assertEqual(keys - android_names(locale), set())
+        self.assertEqual({look.pose for looks in hp.CATALOG.values() for look in looks} - set(hp.POSES), set())
+        self.assertEqual(set(hp.BACKGROUND), set(hp.CATALOG))
+        for state in hp.CATALOG:
+            with self.subTest(state=state):
+                drawable = ROOT / "android/app/src/main/res/drawable" / ("widget_bg_%s.xml" % hp.BACKGROUND[state])
+                self.assertTrue(drawable.is_file(), drawable)
+
+    def test_access_outranks_everything_and_hides_the_count(self):
+        for access, state in (("unlinked", "signed_out"), ("stale", "offline"), ("foundation", "foundation")):
+            frame = hp.project(facts(access=access, state="CRITICAL", at_risk=True, secured=True, streak=40))
+            self.assertEqual(frame["state"], state)
+            self.assertIsNone(frame["small"]["count"])
+            self.assertEqual(frame["small"]["flame"], "none")
+            self.assertEqual(frame["medium"]["calendar"], [])
+            self.assertEqual(frame["icon"], "default")
+
+    def test_a_secured_day_wins_over_freeze_repair_and_urgency(self):
+        frozen = ((date(2026, 12, 21), "freeze"), (date(2026, 12, 22), "studied"))
+        frame = hp.project(facts(secured=True, state="CRITICAL", at_risk=False, recent_days=frozen,
+                                 repair_until=date(2026, 12, 23), lesson_in_progress=True))
+        self.assertEqual((frame["state"], frame["icon"], frame["action"]), ("secured", "default", "open_course"))
+        self.assertEqual(frame["medium"]["calendar"][-1], {"date": "2026-12-22", "weekday": 2,
+                                                            "kind": "studied", "today": True})
+
+    def test_today_is_never_drawn_as_studied_before_the_server_says_so(self):
+        early = ((date(2026, 12, 22), "studied"),)
+        frame = hp.project(facts(secured=False, recent_days=early))
+        self.assertEqual(frame["medium"]["calendar"][-1]["kind"], "none")
+
+    def test_the_pick_is_stable_per_day_and_install(self):
+        first = hp.project(facts(secured=True, state="COMPLETED"))
+        self.assertEqual(first, hp.project(facts(secured=True, state="COMPLETED", minute=1300)))
+        days = {hp.project(facts(secured=True, state="COMPLETED", local_date=date(2026, 12, d)))["small"]["key"]
+                for d in range(1, 29)}
+        self.assertGreater(len(days), 1)
+
+    def test_one_day_never_shows_the_same_panda_or_line_twice(self):
+        # Along the clock path of an unfinished day no pose or line comes back,
+        # for any install and day; the choice needs no memory of earlier draws.
+        engine = {"calm": "DAY", "waiting": "WAITING", "evening": "EVENING", "late": "LATE", "final": "CRITICAL"}
+        self.assertEqual(tuple(engine), hp.DAY_PATH)
+        moved = 0
+        for n in range(400):
+            key = "00000000-0000-4000-8000-%012d" % n
+            day = date.fromordinal(date(2026, 1, 1).toordinal() + n % 365)
+            seen, path = [], []
+            for state in hp.DAY_PATH:
+                frame = hp.project(facts(key=key, local_date=day, state=engine[state]))
+                self.assertEqual(frame["state"], state)
+                index = int(frame["small"]["key"].rsplit(".", 1)[1])
+                look = hp.CATALOG[state][index]
+                path.append(index)
+                with self.subTest(key=key, state=state):
+                    self.assertNotIn(look.pose, seen)
+                    self.assertNotIn(look.line, seen)
+                seen += [look.pose, look.line]
+                if index != hp.fnv1a("%s|%s|%s" % (key, day.isoformat(), state)) % len(hp.CATALOG[state]):
+                    moved += 1
+            self.assertEqual(path, [hp.pick(key, day, state) for state in hp.DAY_PATH])
+        # The rule really bends some hashed choices, and only along the path.
+        self.assertGreater(moved, 0)
+        self.assertEqual(hp.pick("k", date(2026, 12, 22), "secured"),
+                         hp.fnv1a("k|2026-12-22|secured") % len(hp.CATALOG["secured"]))
+
+    def test_fnv1a_matches_the_engine_reference_values(self):
+        self.assertEqual(hp.fnv1a(""), 2_166_136_261)
+        self.assertEqual(hp.fnv1a("a"), 0xE40C292C)
+
+    def test_recompute_uses_only_the_engine_boundaries(self):
+        before = facts(phase="before_study", study_minute=1140, minute=600)
+        self.assertEqual(hp.project(before)["recompute_minute"], 1140)
+        # 300 minutes to midnight: .33 -> 99, .66 -> 198, .85 -> 255.
+        marks = [hp.project(replace(before, state="WAITING", minute=m))["recompute_minute"]
+                 for m in (1140, 1238, 1239, 1338, 1395)]
+        self.assertEqual(marks, [1239, 1239, 1338, 1395, None])
+        self.assertIsNone(hp.project(facts(study_minute=None, minute=1380))["recompute_minute"])
+        self.assertIsNone(hp.project(replace(before, secured=True))["recompute_minute"])
+
+    def test_engine_and_reference_share_the_urgency_steps(self):
+        engine = ENGINE.read_text(encoding="utf-8")
+        self.assertIn("val URGENCY_STEPS = listOf(%s)" % ", ".join(str(step) for step in hp.URGENCY_STEPS), engine)
+
+    def test_frozen_and_repair_states_follow_the_server_facts(self):
+        frozen = hp.project(facts(streak=5, recent_days=((date(2026, 12, 21), "freeze"),)))
+        self.assertEqual((frozen["state"], frozen["icon"], frozen["small"]["flame"], frozen["small"]["badge"]),
+                         ("frozen", "frozen", "frozen", "snow"))
+        repair = hp.project(facts(streak=0, repair_until=date(2026, 12, 22), repair_streak=12))
+        self.assertEqual((repair["state"], repair["icon"], repair["action"]), ("repairable", "repair", "open_course"))
+        self.assertEqual(repair["small"]["line"], {"key": "presence_line_repair", "args": [12]})
+        expired = hp.project(facts(streak=0, repair_until=date(2026, 12, 21), repair_streak=12))
+        self.assertEqual(expired["state"], "start")
+
+    def test_quiet_unknown_days_never_invent_risk(self):
+        for state in ("MORNING", "DAY", "COMPLETED"):
+            frame = hp.project(facts(state=state))
+            self.assertEqual((frame["state"], frame["icon"], frame["small"]["flame"]), ("calm", "default", "calm"))
+
+    def test_every_frame_uses_only_contract_values(self):
+        golden = json.loads((ROOT / TARGET).read_text(encoding="utf-8"))
+        self.assertEqual(golden["catalog"], hp.catalog_json())
+        for case in golden["cases"]:
+            frame = case["frame"]
+            with self.subTest(case=case["name"]):
+                self.assertIn(frame["icon"], hp.ICONS)
+                self.assertIn(frame["action"], hp.ACTIONS)
+                for size in ("small", "medium"):
+                    self.assertRegex(frame[size]["key"], r"^%s\.[a-z_0-9]+\.\d+$" % size)
+                    self.assertIn(frame[size]["pose"], hp.POSES)
+                for row in frame["medium"]["calendar"]:
+                    self.assertIn(row["kind"], hp.CALENDAR_KINDS)
+                # No platform resource, intent or account identifier in the shared frame.
+                self.assertIsNone(re.search(r"R\.|Intent|Activity|user_id|telegram", json.dumps(frame)))
+
+    def test_dynamic_icon_switch_needs_the_flag_and_the_allowlist(self):
+        class Settings:
+            ANDROID_DYNAMIC_APP_ICON_ENABLED = True
+            ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS = "3,x"
+
+        class User:
+            id = 3
+
+        self.assertFalse(hp.home_presence_flags(Settings, User)["dynamic_icon"])
+        Settings.ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS = " 3 , 4"
+        self.assertTrue(hp.home_presence_flags(Settings, User)["dynamic_icon"])
+        Settings.ANDROID_DYNAMIC_APP_ICON_ENABLED = False
+        self.assertFalse(hp.home_presence_flags(Settings, User)["dynamic_icon"])
+        self.assertFalse(hp.home_presence_flags(object(), User)["dynamic_icon"])
+
+    def test_manifest_has_one_enabled_launcher_entry(self):
+        android = "{http://schemas.android.com/apk/res/android}"
+        app = ET.parse(MANIFEST).getroot().find("application")
+
+        def launches(node):
+            return any(c.attrib.get(android + "name") == "android.intent.category.LAUNCHER"
+                       for f in node.findall("intent-filter") for c in f.findall("category"))
+
+        for activity in app.findall("activity"):
+            self.assertFalse(launches(activity), activity.attrib.get(android + "name"))
+        aliases = {a.attrib[android + "name"]: a for a in app.findall("activity-alias") if launches(a)}
+        self.assertEqual(set(aliases), {".Launcher" + name for name in ICON_ALIASES.values()})
+        enabled = [name for name, alias in aliases.items() if alias.attrib.get(android + "enabled") != "false"]
+        self.assertEqual(enabled, [".LauncherDefault"])
+        for icon, name in ICON_ALIASES.items():
+            alias = aliases[".Launcher" + name]
+            self.assertEqual(alias.attrib[android + "targetActivity"], ".MainActivity")
+            self.assertEqual(alias.attrib[android + "label"], "${pompApplicationLabel}")
+            if icon == "default":
+                continue
+            mipmap = "ic_launcher_presence_" + icon
+            self.assertEqual(alias.attrib[android + "icon"], "@mipmap/" + mipmap)
+            adaptive = (ROOT / "android/app/src/main/res/mipmap-anydpi-v26" / (mipmap + ".xml")).read_text()
+            # Themed icons keep the HSK AI knot, so the brand stays recognizable.
+            self.assertIn('@drawable/ic_launcher_monochrome', adaptive)
+
+    def test_redraw_origins_and_install_offer_stay_separate(self):
+        android = "{http://schemas.android.com/apk/res/android}"
+        app = ET.parse(MANIFEST).getroot().find("application")
+        clock = next(r for r in app.findall("receiver") if r.attrib[android + "name"] == ".widget.WidgetClockReceiver")
+        actions = {a.attrib[android + "name"] for f in clock.findall("intent-filter") for a in f.findall("action")}
+        self.assertEqual(actions, {"android.intent.action.TIME_SET", "android.intent.action.TIME_CHANGED",
+                                   "android.intent.action.TIMEZONE_CHANGED",
+                                   "android.intent.action.MY_PACKAGE_REPLACED",
+                                   "android.intent.action.LOCALE_CHANGED"})
+        source = (ROOT / "android/app/src/main/java/com/pomp/hskai/widget/WidgetRefreshWorker.kt").read_text()
+        placed = re.search(r"fun hasWidgets\(context: Context\): Boolean =(.*?)\n\n", source, re.S).group(1)
+        # The install offer asks only for placed widgets: a following launcher
+        # icon must never hide it. The refresh jobs ask for both.
+        self.assertIn("HskAiWidgetReceiver", placed)
+        self.assertIn("HomePresenceRenderer.hasWidgets", placed)
+        self.assertNotIn("LauncherIcons", placed)
+        follows = re.search(r"fun followsLearner\(context: Context\): Boolean =(.*?)\n\n", source, re.S).group(1)
+        self.assertIn("hasWidgets(context)", follows)
+        self.assertIn("LauncherIcons.current", follows)
+        self.assertEqual(source.count("if (!followsLearner(context)) return"), 2)
+
+    def test_contract_doc_lists_every_state_and_variant(self):
+        doc = CONTRACT.read_text(encoding="utf-8")
+        for state, looks in hp.CATALOG.items():
+            self.assertIn("| `%s` |" % state, doc)
+            for index in range(len(looks)):
+                for size in ("small", "medium"):
+                    self.assertIn("`%s.%s.%d`" % (size, state, index), doc)
+        for icon in hp.ICONS:
+            self.assertIn("`%s`" % icon, doc)
+
+
+if __name__ == "__main__":
+    unittest.main()

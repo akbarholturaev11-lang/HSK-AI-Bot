@@ -24,3 +24,19 @@ has no ground to borrow, so there the strands carry real gaps instead.
 
 Keep the complete mark inside the central adaptive-icon safe zone. Do not add
 `HSK AI`, a Chinese character, a flag, or a mascot inside the launcher icon.
+
+### Scoped exception: home presence state icons
+
+The default launcher icon stays the knot. Five optional state icons (`ic_launcher_presence_*`:
+waiting, at risk, frozen, repair, inactive) put the HSK AI Panda face on the same cinnabar ground for
+the home presence feature. They are an owner-gated exception to the no-mascot rule:
+
+- they are shown only when the server sets `home_presence.dynamic_icon`, which needs
+  `ANDROID_DYNAMIC_APP_ICON_ENABLED` and the learner in `ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS`
+  (default off and empty);
+- the themed (monochrome) layer of every state icon is the knot, so a themed home screen always shows
+  HSK AI;
+- the label stays the app name; there are no emoji labels.
+
+Widening the allowlist beyond internal ids needs the owner's approval after the device pass. See
+`docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md` §10.

@@ -1,0 +1,613 @@
+locale	case	size	view	lines	sp	text	result
+uz	signed_out_never_shows_an_old_account	medium	presence_message	lines=1	sp=22.1	"Hisobni ulang"	ok
+uz	signed_out_never_shows_an_old_account	small	presence_message	lines=1	sp=14.9	"Hisobni ulang"	ok
+uz	stale_cache_shows_no_count_and_no_risk	medium	presence_message	lines=2	sp=22.1	"Yangilab olamizmi?"	ok
+uz	stale_cache_shows_no_count_and_no_risk	small	presence_message	lines=1	sp=14.9	"Yangilab olamizmi?"	ok
+uz	foundation_first	medium	presence_message	lines=2	sp=22.1	"Asoslardan boshlaymiz"	ok
+uz	foundation_first	small	presence_message	lines=1	sp=14.1	"Asoslardan boshlaymiz"	ok
+uz	new_user_before_the_first_lesson	medium	presence_message	lines=2	sp=22.1	"O‘rganishga tayyormisiz?"	ok
+uz	new_user_before_the_first_lesson	small	presence_message	lines=2	sp=14.1	"O‘rganishga tayyormisiz?"	ok
+uz	streak_zero_after_a_short_gap	medium	presence_message	lines=1	sp=22.1	"3 daqiqa bormi?"	ok
+uz	streak_zero_after_a_short_gap	small	presence_message	lines=1	sp=14.9	"3 daqiqa bormi?"	ok
+uz	streak_lost_yesterday_no_blame	medium	presence_message	lines=3	sp=22.1	"Seriya uzildi. Yangisini boshlaymizmi?"	ok
+uz	streak_lost_yesterday_no_blame	small	presence_message	lines=2	sp=14.1	"Seriya uzildi. Yangisini boshlaymizmi?"	ok
+uz	away_a_week	medium	presence_message	lines=2	sp=22.1	"Ierogliflar sizni kutmoqda"	ok
+uz	away_a_week	small	presence_message	lines=2	sp=14.1	"Ierogliflar sizni kutmoqda"	ok
+uz	away_a_month	medium	presence_message	lines=2	sp=22.1	"Bitta so‘zdan boshlaymizmi?"	ok
+uz	away_a_month	small	presence_message	lines=2	sp=14.1	"Bitta so‘zdan boshlaymizmi?"	ok
+uz	away_a_season	medium	presence_message	lines=2	sp=22.1	"Yangidan boshlaymizmi?"	ok
+uz	away_a_season	small	presence_message	lines=2	sp=14.1	"Yangidan boshlaymizmi?"	ok
+uz	pro_repair_open	medium	presence_message	lines=2	sp=22.1	"12 kunni qaytaramizmi?"	ok
+uz	pro_repair_open	small	presence_message	lines=2	sp=14.1	"12 kunni qaytaramizmi?"	ok
+uz	pro_repair_expired_is_not_offered	medium	presence_message	lines=1	sp=22.1	"3 daqiqa bormi?"	ok
+uz	pro_repair_expired_is_not_offered	small	presence_message	lines=1	sp=14.9	"3 daqiqa bormi?"	ok
+uz	freeze_kept_yesterday	medium	presence_headline	lines=1	sp=32.0	"5 kun"	ok
+uz	freeze_kept_yesterday	medium	presence_line	lines=2	sp=13.0	"Muzlatish seriyangizni saqlab qoldi!"	ok
+uz	freeze_kept_yesterday	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	freeze_kept_yesterday	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	freeze_kept_yesterday	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	freeze_kept_yesterday	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	freeze_kept_yesterday	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	freeze_kept_yesterday	small	presence_count	lines=1	sp=22.1	"5"	ok
+uz	freeze_kept_yesterday	small	presence_line	lines=1	sp=14.9	"Muzlatish asradi!"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_headline	lines=1	sp=32.0	"6 kun"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_line	lines=1	sp=17.9	"Ajoyib ish!"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	freeze_then_lesson_today_is_secured	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	freeze_then_lesson_today_is_secured	small	presence_count	lines=1	sp=22.1	"6"	ok
+uz	freeze_then_lesson_today_is_secured	small	presence_line	lines=1	sp=14.9	"Ajoyib ish!"	ok
+uz	repaired_days_stay_repairs	medium	presence_headline	lines=1	sp=32.0	"8 kun"	ok
+uz	repaired_days_stay_repairs	medium	presence_line	lines=1	sp=17.9	"Ajoyib ish!"	ok
+uz	repaired_days_stay_repairs	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	repaired_days_stay_repairs	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	repaired_days_stay_repairs	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	repaired_days_stay_repairs	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	repaired_days_stay_repairs	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	repaired_days_stay_repairs	small	presence_count	lines=1	sp=22.1	"8"	ok
+uz	repaired_days_stay_repairs	small	presence_line	lines=1	sp=14.9	"Ajoyib ish!"	ok
+uz	lesson_left_open_resumes	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	lesson_left_open_resumes	medium	presence_line	lines=1	sp=16.0	"Darsni davom ettiramizmi?"	ok
+uz	lesson_left_open_resumes	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	lesson_left_open_resumes	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	lesson_left_open_resumes	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	lesson_left_open_resumes	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	lesson_left_open_resumes	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	lesson_left_open_resumes	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	lesson_left_open_resumes	small	presence_line	lines=1	sp=13.0	"Darsni davom ettiramizmi?"	ok
+uz	before_personal_study_time_is_calm	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	before_personal_study_time_is_calm	medium	presence_line	lines=1	sp=17.9	"3 daqiqa bormi?"	ok
+uz	before_personal_study_time_is_calm	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	before_personal_study_time_is_calm	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	before_personal_study_time_is_calm	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	before_personal_study_time_is_calm	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	before_personal_study_time_is_calm	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	before_personal_study_time_is_calm	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	before_personal_study_time_is_calm	small	presence_line	lines=1	sp=14.9	"3 daqiqa bormi?"	ok
+uz	neutral_phase_has_no_clock	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	neutral_phase_has_no_clock	medium	presence_line	lines=1	sp=17.9	"3 daqiqa bormi?"	ok
+uz	neutral_phase_has_no_clock	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	neutral_phase_has_no_clock	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	neutral_phase_has_no_clock	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	neutral_phase_has_no_clock	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	neutral_phase_has_no_clock	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	neutral_phase_has_no_clock	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	neutral_phase_has_no_clock	small	presence_line	lines=1	sp=14.9	"3 daqiqa bormi?"	ok
+uz	study_time_reached	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	study_time_reached	medium	presence_line	lines=1	sp=17.9	"Mashq qilish vaqti!"	ok
+uz	study_time_reached	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	study_time_reached	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	study_time_reached	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	study_time_reached	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	study_time_reached	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	study_time_reached	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	study_time_reached	small	presence_line	lines=1	sp=14.9	"Mashq qilish vaqti!"	ok
+uz	study_time_evening_step	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	study_time_evening_step	medium	presence_line	lines=1	sp=17.9	"Hozir mashq qilamizmi?"	ok
+uz	study_time_evening_step	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	study_time_evening_step	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	study_time_evening_step	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	study_time_evening_step	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	study_time_evening_step	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	study_time_evening_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	study_time_evening_step	small	presence_line	lines=1	sp=14.1	"Hozir mashq qilamizmi?"	ok
+uz	study_time_late_step	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	study_time_late_step	medium	presence_line	lines=1	sp=17.9	"Kech bo‘lyapti!"	ok
+uz	study_time_late_step	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	study_time_late_step	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	study_time_late_step	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	study_time_late_step	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	study_time_late_step	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	study_time_late_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	study_time_late_step	small	presence_line	lines=1	sp=14.9	"Kech bo‘lyapti!"	ok
+uz	study_time_final_step	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	study_time_final_step	medium	presence_line	lines=1	sp=17.9	"Iltimos, mashq qiling!"	ok
+uz	study_time_final_step	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	study_time_final_step	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	study_time_final_step	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	study_time_final_step	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	study_time_final_step	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	study_time_final_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	study_time_final_step	small	presence_line	lines=1	sp=14.9	"Iltimos, mashq qiling!"	ok
+uz	one_minute_before_midnight	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	one_minute_before_midnight	medium	presence_line	lines=1	sp=17.9	"Iltimos, mashq qiling!"	ok
+uz	one_minute_before_midnight	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	one_minute_before_midnight	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	one_minute_before_midnight	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	one_minute_before_midnight	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	one_minute_before_midnight	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	one_minute_before_midnight	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	one_minute_before_midnight	small	presence_line	lines=1	sp=14.9	"Iltimos, mashq qiling!"	ok
+uz	secured_today	medium	presence_headline	lines=1	sp=32.0	"5 kun"	ok
+uz	secured_today	medium	presence_line	lines=1	sp=17.9	"Ajoyib ish!"	ok
+uz	secured_today	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	secured_today	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	secured_today	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	secured_today	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	secured_today	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	secured_today	small	presence_count	lines=1	sp=22.1	"5"	ok
+uz	secured_today	small	presence_line	lines=1	sp=14.9	"Ajoyib ish!"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_headline	lines=1	sp=32.0	"5 kun"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_line	lines=1	sp=17.9	"Ertaga ko‘rishamiz!"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	secured_today_other_install_may_pick_another_look	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	secured_today_other_install_may_pick_another_look	small	presence_count	lines=1	sp=22.1	"5"	ok
+uz	secured_today_other_install_may_pick_another_look	small	presence_line	lines=1	sp=14.9	"Ertaga ko‘rishamiz!"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_headline	lines=1	sp=32.0	"5 kun"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_line	lines=1	sp=17.9	"Ajoyib ish!"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	second_lesson_same_day_changes_nothing	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	second_lesson_same_day_changes_nothing	small	presence_count	lines=1	sp=22.1	"5"	ok
+uz	second_lesson_same_day_changes_nothing	small	presence_line	lines=1	sp=14.9	"Ajoyib ish!"	ok
+uz	first_streak_day	medium	presence_headline	lines=1	sp=32.0	"1 kun"	ok
+uz	first_streak_day	medium	presence_line	lines=2	sp=13.0	"Birinchi kun! Ertaga ham kutaman."	ok
+uz	first_streak_day	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	first_streak_day	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	first_streak_day	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	first_streak_day	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	first_streak_day	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	first_streak_day	small	presence_count	lines=1	sp=22.1	"1"	ok
+uz	first_streak_day	small	presence_line	lines=1	sp=14.9	"Birinchi kun!"	ok
+uz	comeback_day	medium	presence_headline	lines=1	sp=32.0	"1 kun"	ok
+uz	comeback_day	medium	presence_line	lines=1	sp=17.9	"Qaytganingiz zo‘r!"	ok
+uz	comeback_day	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	comeback_day	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	comeback_day	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	comeback_day	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	comeback_day	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	comeback_day	small	presence_count	lines=1	sp=22.1	"1"	ok
+uz	comeback_day	small	presence_line	lines=1	sp=14.9	"Qaytganingiz zo‘r!"	ok
+uz	milestone_thirty	medium	presence_headline	lines=1	sp=32.0	"30 kun"	ok
+uz	milestone_thirty	medium	presence_line	lines=1	sp=17.9	"Zo‘r davom etyapsiz!"	ok
+uz	milestone_thirty	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	milestone_thirty	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	milestone_thirty	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	milestone_thirty	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	milestone_thirty	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	milestone_thirty	small	presence_count	lines=1	sp=22.1	"30"	ok
+uz	milestone_thirty	small	presence_line	lines=1	sp=14.9	"Zo‘r davom etyapsiz!"	ok
+uz	record_thousand_days	medium	presence_headline	lines=1	sp=32.0	"1000 kun"	ok
+uz	record_thousand_days	medium	presence_line	lines=1	sp=17.9	"Ajoyib ish!"	ok
+uz	record_thousand_days	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	record_thousand_days	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	record_thousand_days	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	record_thousand_days	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	record_thousand_days	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	record_thousand_days	small	presence_count	lines=1	sp=22.1	"1000"	ok
+uz	record_thousand_days	small	presence_line	lines=1	sp=14.9	"Ajoyib ish!"	ok
+uz	new_day_after_midnight	medium	presence_headline	lines=1	sp=32.0	"4 kun"	ok
+uz	new_day_after_midnight	medium	presence_line	lines=1	sp=17.9	"Mashq vaqti?"	ok
+uz	new_day_after_midnight	medium	presence_day0_label	lines=1	sp=14.9	"Sh"	ok
+uz	new_day_after_midnight	medium	presence_day1_label	lines=1	sp=14.9	"Ya"	ok
+uz	new_day_after_midnight	medium	presence_day2_label	lines=1	sp=14.9	"Du"	ok
+uz	new_day_after_midnight	medium	presence_day3_label	lines=1	sp=14.9	"Se"	ok
+uz	new_day_after_midnight	medium	presence_day4_label	lines=1	sp=14.9	"Ch"	ok
+uz	new_day_after_midnight	small	presence_count	lines=1	sp=22.1	"4"	ok
+uz	new_day_after_midnight	small	presence_line	lines=1	sp=14.9	"Mashq vaqti?"	ok
+uz	calendar_crosses_the_week_start	medium	presence_headline	lines=1	sp=32.0	"3 kun"	ok
+uz	calendar_crosses_the_week_start	medium	presence_line	lines=1	sp=17.9	"Mashq vaqti?"	ok
+uz	calendar_crosses_the_week_start	medium	presence_day0_label	lines=1	sp=14.9	"Pa"	ok
+uz	calendar_crosses_the_week_start	medium	presence_day1_label	lines=1	sp=14.9	"Ju"	ok
+uz	calendar_crosses_the_week_start	medium	presence_day2_label	lines=1	sp=14.9	"Sh"	ok
+uz	calendar_crosses_the_week_start	medium	presence_day3_label	lines=1	sp=14.9	"Ya"	ok
+uz	calendar_crosses_the_week_start	medium	presence_day4_label	lines=1	sp=14.9	"Du"	ok
+uz	calendar_crosses_the_week_start	small	presence_count	lines=1	sp=22.1	"3"	ok
+uz	calendar_crosses_the_week_start	small	presence_line	lines=1	sp=14.9	"Mashq vaqti?"	ok
+uz	lost_streak_days_are_not_drawn_as_kept	medium	presence_message	lines=3	sp=22.1	"Seriya uzildi. Yangisini boshlaymizmi?"	ok
+uz	lost_streak_days_are_not_drawn_as_kept	small	presence_message	lines=2	sp=14.1	"Seriya uzildi. Yangisini boshlaymizmi?"	ok
+ru	signed_out_never_shows_an_old_account	medium	presence_message	lines=2	sp=22.1	"Подключите аккаунт"	ok
+ru	signed_out_never_shows_an_old_account	small	presence_message	lines=1	sp=14.1	"Подключите аккаунт"	ok
+ru	stale_cache_shows_no_count_and_no_risk	medium	presence_message	lines=2	sp=22.1	"Обновим прогресс?"	ok
+ru	stale_cache_shows_no_count_and_no_risk	small	presence_message	lines=1	sp=14.9	"Обновим прогресс?"	ok
+ru	foundation_first	medium	presence_message	lines=1	sp=22.1	"Начнём с основ"	ok
+ru	foundation_first	small	presence_message	lines=1	sp=14.9	"Начнём с основ"	ok
+ru	new_user_before_the_first_lesson	medium	presence_message	lines=1	sp=22.1	"Готовы учиться?"	ok
+ru	new_user_before_the_first_lesson	small	presence_message	lines=1	sp=14.9	"Готовы учиться?"	ok
+ru	streak_zero_after_a_short_gap	medium	presence_message	lines=1	sp=22.1	"Есть 3 минуты?"	ok
+ru	streak_zero_after_a_short_gap	small	presence_message	lines=1	sp=14.9	"Есть 3 минуты?"	ok
+ru	streak_lost_yesterday_no_blame	medium	presence_message	lines=3	sp=22.1	"Серия прервалась. Начнём новую?"	ok
+ru	streak_lost_yesterday_no_blame	small	presence_message	lines=2	sp=14.1	"Серия прервалась. Начнём новую?"	ok
+ru	away_a_week	medium	presence_message	lines=2	sp=22.1	"Иероглифы ждут вас"	ok
+ru	away_a_week	small	presence_message	lines=1	sp=14.1	"Иероглифы ждут вас"	ok
+ru	away_a_month	medium	presence_message	lines=2	sp=22.1	"Начнём с одного слова?"	ok
+ru	away_a_month	small	presence_message	lines=2	sp=14.1	"Начнём с одного слова?"	ok
+ru	away_a_season	medium	presence_message	lines=1	sp=22.1	"Начнём заново?"	ok
+ru	away_a_season	small	presence_message	lines=1	sp=14.9	"Начнём заново?"	ok
+ru	pro_repair_open	medium	presence_message	lines=1	sp=22.1	"Вернём 12 дн.?"	ok
+ru	pro_repair_open	small	presence_message	lines=1	sp=14.9	"Вернём 12 дн.?"	ok
+ru	pro_repair_expired_is_not_offered	medium	presence_message	lines=1	sp=22.1	"Есть 3 минуты?"	ok
+ru	pro_repair_expired_is_not_offered	small	presence_message	lines=1	sp=14.9	"Есть 3 минуты?"	ok
+ru	freeze_kept_yesterday	medium	presence_headline	lines=1	sp=32.0	"5 дней"	ok
+ru	freeze_kept_yesterday	medium	presence_line	lines=2	sp=13.0	"Заморозка спасла ваш ударный режим!"	ok
+ru	freeze_kept_yesterday	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	freeze_kept_yesterday	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	freeze_kept_yesterday	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	freeze_kept_yesterday	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	freeze_kept_yesterday	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	freeze_kept_yesterday	small	presence_count	lines=1	sp=22.1	"5"	ok
+ru	freeze_kept_yesterday	small	presence_line	lines=1	sp=14.9	"Заморозка спасла!"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_headline	lines=1	sp=32.0	"6 дней"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_line	lines=1	sp=17.9	"Отличная работа!"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	freeze_then_lesson_today_is_secured	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	freeze_then_lesson_today_is_secured	small	presence_count	lines=1	sp=22.1	"6"	ok
+ru	freeze_then_lesson_today_is_secured	small	presence_line	lines=1	sp=14.9	"Отличная работа!"	ok
+ru	repaired_days_stay_repairs	medium	presence_headline	lines=1	sp=32.0	"8 дней"	ok
+ru	repaired_days_stay_repairs	medium	presence_line	lines=1	sp=17.9	"Отличная работа!"	ok
+ru	repaired_days_stay_repairs	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	repaired_days_stay_repairs	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	repaired_days_stay_repairs	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	repaired_days_stay_repairs	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	repaired_days_stay_repairs	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	repaired_days_stay_repairs	small	presence_count	lines=1	sp=22.1	"8"	ok
+ru	repaired_days_stay_repairs	small	presence_line	lines=1	sp=14.9	"Отличная работа!"	ok
+ru	lesson_left_open_resumes	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	lesson_left_open_resumes	medium	presence_line	lines=1	sp=17.9	"Продолжим урок?"	ok
+ru	lesson_left_open_resumes	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	lesson_left_open_resumes	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	lesson_left_open_resumes	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	lesson_left_open_resumes	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	lesson_left_open_resumes	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	lesson_left_open_resumes	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	lesson_left_open_resumes	small	presence_line	lines=1	sp=14.9	"Продолжим урок?"	ok
+ru	before_personal_study_time_is_calm	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	before_personal_study_time_is_calm	medium	presence_line	lines=1	sp=17.9	"Есть 3 минуты?"	ok
+ru	before_personal_study_time_is_calm	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	before_personal_study_time_is_calm	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	before_personal_study_time_is_calm	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	before_personal_study_time_is_calm	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	before_personal_study_time_is_calm	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	before_personal_study_time_is_calm	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	before_personal_study_time_is_calm	small	presence_line	lines=1	sp=14.9	"Есть 3 минуты?"	ok
+ru	neutral_phase_has_no_clock	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	neutral_phase_has_no_clock	medium	presence_line	lines=1	sp=17.9	"Есть 3 минуты?"	ok
+ru	neutral_phase_has_no_clock	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	neutral_phase_has_no_clock	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	neutral_phase_has_no_clock	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	neutral_phase_has_no_clock	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	neutral_phase_has_no_clock	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	neutral_phase_has_no_clock	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	neutral_phase_has_no_clock	small	presence_line	lines=1	sp=14.9	"Есть 3 минуты?"	ok
+ru	study_time_reached	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	study_time_reached	medium	presence_line	lines=1	sp=17.9	"Пора заниматься!"	ok
+ru	study_time_reached	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	study_time_reached	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	study_time_reached	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	study_time_reached	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	study_time_reached	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	study_time_reached	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	study_time_reached	small	presence_line	lines=1	sp=14.9	"Пора заниматься!"	ok
+ru	study_time_evening_step	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	study_time_evening_step	medium	presence_line	lines=1	sp=17.1	"Позанимаемся сейчас?"	ok
+ru	study_time_evening_step	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	study_time_evening_step	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	study_time_evening_step	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	study_time_evening_step	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	study_time_evening_step	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	study_time_evening_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	study_time_evening_step	small	presence_line	lines=1	sp=14.1	"Позанимаемся сейчас?"	ok
+ru	study_time_late_step	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	study_time_late_step	medium	presence_line	lines=1	sp=17.9	"Уже поздно!"	ok
+ru	study_time_late_step	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	study_time_late_step	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	study_time_late_step	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	study_time_late_step	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	study_time_late_step	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	study_time_late_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	study_time_late_step	small	presence_line	lines=1	sp=14.9	"Уже поздно!"	ok
+ru	study_time_final_step	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	study_time_final_step	medium	presence_line	lines=1	sp=13.0	"Пожалуйста, позанимайтесь!"	ok
+ru	study_time_final_step	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	study_time_final_step	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	study_time_final_step	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	study_time_final_step	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	study_time_final_step	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	study_time_final_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	study_time_final_step	small	presence_line	lines=1	sp=11.0	"Пожалуйста, позанимайтесь!"	ok
+ru	one_minute_before_midnight	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	one_minute_before_midnight	medium	presence_line	lines=1	sp=13.0	"Пожалуйста, позанимайтесь!"	ok
+ru	one_minute_before_midnight	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	one_minute_before_midnight	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	one_minute_before_midnight	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	one_minute_before_midnight	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	one_minute_before_midnight	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	one_minute_before_midnight	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	one_minute_before_midnight	small	presence_line	lines=1	sp=11.0	"Пожалуйста, позанимайтесь!"	ok
+ru	secured_today	medium	presence_headline	lines=1	sp=32.0	"5 дней"	ok
+ru	secured_today	medium	presence_line	lines=1	sp=17.9	"Отличная работа!"	ok
+ru	secured_today	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	secured_today	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	secured_today	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	secured_today	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	secured_today	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	secured_today	small	presence_count	lines=1	sp=22.1	"5"	ok
+ru	secured_today	small	presence_line	lines=1	sp=14.9	"Отличная работа!"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_headline	lines=1	sp=32.0	"5 дней"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_line	lines=1	sp=17.9	"До завтра!"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	secured_today_other_install_may_pick_another_look	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	secured_today_other_install_may_pick_another_look	small	presence_count	lines=1	sp=22.1	"5"	ok
+ru	secured_today_other_install_may_pick_another_look	small	presence_line	lines=1	sp=14.9	"До завтра!"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_headline	lines=1	sp=32.0	"5 дней"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_line	lines=1	sp=17.9	"Отличная работа!"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	second_lesson_same_day_changes_nothing	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	second_lesson_same_day_changes_nothing	small	presence_count	lines=1	sp=22.1	"5"	ok
+ru	second_lesson_same_day_changes_nothing	small	presence_line	lines=1	sp=14.9	"Отличная работа!"	ok
+ru	first_streak_day	medium	presence_headline	lines=1	sp=32.0	"1 день"	ok
+ru	first_streak_day	medium	presence_line	lines=1	sp=13.0	"Первый день! Жду вас завтра."	ok
+ru	first_streak_day	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	first_streak_day	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	first_streak_day	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	first_streak_day	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	first_streak_day	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	first_streak_day	small	presence_count	lines=1	sp=22.1	"1"	ok
+ru	first_streak_day	small	presence_line	lines=1	sp=14.9	"Первый день!"	ok
+ru	comeback_day	medium	presence_headline	lines=1	sp=32.0	"1 день"	ok
+ru	comeback_day	medium	presence_line	lines=1	sp=14.1	"Здорово, что вы вернулись!"	ok
+ru	comeback_day	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	comeback_day	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	comeback_day	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	comeback_day	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	comeback_day	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	comeback_day	small	presence_count	lines=1	sp=22.1	"1"	ok
+ru	comeback_day	small	presence_line	lines=1	sp=11.0	"Здорово, что вы вернулись!"	ok
+ru	milestone_thirty	medium	presence_headline	lines=1	sp=32.0	"30 дней"	ok
+ru	milestone_thirty	medium	presence_line	lines=1	sp=17.9	"Прекрасная серия!"	ok
+ru	milestone_thirty	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	milestone_thirty	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	milestone_thirty	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	milestone_thirty	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	milestone_thirty	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	milestone_thirty	small	presence_count	lines=1	sp=22.1	"30"	ok
+ru	milestone_thirty	small	presence_line	lines=1	sp=14.9	"Прекрасная серия!"	ok
+ru	record_thousand_days	medium	presence_headline	lines=1	sp=32.0	"1000 дней"	ok
+ru	record_thousand_days	medium	presence_line	lines=1	sp=17.9	"Отличная работа!"	ok
+ru	record_thousand_days	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	record_thousand_days	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	record_thousand_days	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	record_thousand_days	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	record_thousand_days	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	record_thousand_days	small	presence_count	lines=1	sp=22.1	"1000"	ok
+ru	record_thousand_days	small	presence_line	lines=1	sp=14.9	"Отличная работа!"	ok
+ru	new_day_after_midnight	medium	presence_headline	lines=1	sp=32.0	"4 дня"	ok
+ru	new_day_after_midnight	medium	presence_line	lines=1	sp=17.9	"Время учиться?"	ok
+ru	new_day_after_midnight	medium	presence_day0_label	lines=1	sp=14.9	"Сб"	ok
+ru	new_day_after_midnight	medium	presence_day1_label	lines=1	sp=14.9	"Вс"	ok
+ru	new_day_after_midnight	medium	presence_day2_label	lines=1	sp=14.9	"Пн"	ok
+ru	new_day_after_midnight	medium	presence_day3_label	lines=1	sp=14.9	"Вт"	ok
+ru	new_day_after_midnight	medium	presence_day4_label	lines=1	sp=14.9	"Ср"	ok
+ru	new_day_after_midnight	small	presence_count	lines=1	sp=22.1	"4"	ok
+ru	new_day_after_midnight	small	presence_line	lines=1	sp=14.9	"Время учиться?"	ok
+ru	calendar_crosses_the_week_start	medium	presence_headline	lines=1	sp=32.0	"3 дня"	ok
+ru	calendar_crosses_the_week_start	medium	presence_line	lines=1	sp=17.9	"Время учиться?"	ok
+ru	calendar_crosses_the_week_start	medium	presence_day0_label	lines=1	sp=14.9	"Чт"	ok
+ru	calendar_crosses_the_week_start	medium	presence_day1_label	lines=1	sp=14.9	"Пт"	ok
+ru	calendar_crosses_the_week_start	medium	presence_day2_label	lines=1	sp=14.9	"Сб"	ok
+ru	calendar_crosses_the_week_start	medium	presence_day3_label	lines=1	sp=14.9	"Вс"	ok
+ru	calendar_crosses_the_week_start	medium	presence_day4_label	lines=1	sp=14.9	"Пн"	ok
+ru	calendar_crosses_the_week_start	small	presence_count	lines=1	sp=22.1	"3"	ok
+ru	calendar_crosses_the_week_start	small	presence_line	lines=1	sp=14.9	"Время учиться?"	ok
+ru	lost_streak_days_are_not_drawn_as_kept	medium	presence_message	lines=3	sp=22.1	"Серия прервалась. Начнём новую?"	ok
+ru	lost_streak_days_are_not_drawn_as_kept	small	presence_message	lines=2	sp=14.1	"Серия прервалась. Начнём новую?"	ok
+tg	signed_out_never_shows_an_old_account	medium	presence_message	lines=2	sp=22.1	"Ҳисобро пайваст кунед"	ok
+tg	signed_out_never_shows_an_old_account	small	presence_message	lines=2	sp=14.1	"Ҳисобро пайваст кунед"	ok
+tg	stale_cache_shows_no_count_and_no_risk	medium	presence_message	lines=2	sp=22.1	"Пешрафтро нав кунем?"	ok
+tg	stale_cache_shows_no_count_and_no_risk	small	presence_message	lines=2	sp=14.1	"Пешрафтро нав кунем?"	ok
+tg	foundation_first	medium	presence_message	lines=2	sp=22.1	"Аз асосҳо оғоз мекунем"	ok
+tg	foundation_first	small	presence_message	lines=2	sp=14.1	"Аз асосҳо оғоз мекунем"	ok
+tg	new_user_before_the_first_lesson	medium	presence_message	lines=2	sp=22.1	"Ба омӯзиш тайёред?"	ok
+tg	new_user_before_the_first_lesson	small	presence_message	lines=1	sp=14.9	"Ба омӯзиш тайёред?"	ok
+tg	streak_zero_after_a_short_gap	medium	presence_message	lines=1	sp=22.1	"3 дақиқа доред?"	ok
+tg	streak_zero_after_a_short_gap	small	presence_message	lines=1	sp=14.9	"3 дақиқа доред?"	ok
+tg	streak_lost_yesterday_no_blame	medium	presence_message	lines=3	sp=22.1	"Силсила қатъ шуд. Навашро оғоз кунем?"	ok
+tg	streak_lost_yesterday_no_blame	small	presence_message	lines=2	sp=14.1	"Силсила қатъ шуд. Навашро оғоз кунем?"	ok
+tg	away_a_week	medium	presence_message	lines=3	sp=22.1	"Иероглифҳо шуморо интизоранд"	ok
+tg	away_a_week	small	presence_message	lines=2	sp=14.1	"Иероглифҳо шуморо интизоранд"	ok
+tg	away_a_month	medium	presence_message	lines=2	sp=22.1	"Аз як калима сар мекунем?"	ok
+tg	away_a_month	small	presence_message	lines=2	sp=14.1	"Аз як калима сар мекунем?"	ok
+tg	away_a_season	medium	presence_message	lines=2	sp=22.1	"Аз нав оғоз мекунем?"	ok
+tg	away_a_season	small	presence_message	lines=1	sp=14.1	"Аз нав оғоз мекунем?"	ok
+tg	pro_repair_open	medium	presence_message	lines=3	sp=22.1	"12 рӯзро барқарор кунем?"	ok
+tg	pro_repair_open	small	presence_message	lines=2	sp=14.1	"12 рӯзро барқарор кунем?"	ok
+tg	pro_repair_expired_is_not_offered	medium	presence_message	lines=1	sp=22.1	"3 дақиқа доред?"	ok
+tg	pro_repair_expired_is_not_offered	small	presence_message	lines=1	sp=14.9	"3 дақиқа доред?"	ok
+tg	freeze_kept_yesterday	medium	presence_headline	lines=1	sp=32.0	"5 рӯз"	ok
+tg	freeze_kept_yesterday	medium	presence_line	lines=2	sp=13.0	"Яхкунӣ силсилаи шуморо наҷот дод!"	ok
+tg	freeze_kept_yesterday	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	freeze_kept_yesterday	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	freeze_kept_yesterday	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	freeze_kept_yesterday	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	freeze_kept_yesterday	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	freeze_kept_yesterday	small	presence_count	lines=1	sp=22.1	"5"	ok
+tg	freeze_kept_yesterday	small	presence_line	lines=1	sp=14.9	"Яхкунӣ наҷот дод!"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_headline	lines=1	sp=32.0	"6 рӯз"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_line	lines=1	sp=17.9	"Офарин!"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	freeze_then_lesson_today_is_secured	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	freeze_then_lesson_today_is_secured	small	presence_count	lines=1	sp=22.1	"6"	ok
+tg	freeze_then_lesson_today_is_secured	small	presence_line	lines=1	sp=14.9	"Офарин!"	ok
+tg	repaired_days_stay_repairs	medium	presence_headline	lines=1	sp=32.0	"8 рӯз"	ok
+tg	repaired_days_stay_repairs	medium	presence_line	lines=1	sp=17.9	"Офарин!"	ok
+tg	repaired_days_stay_repairs	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	repaired_days_stay_repairs	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	repaired_days_stay_repairs	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	repaired_days_stay_repairs	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	repaired_days_stay_repairs	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	repaired_days_stay_repairs	small	presence_count	lines=1	sp=22.1	"8"	ok
+tg	repaired_days_stay_repairs	small	presence_line	lines=1	sp=14.9	"Офарин!"	ok
+tg	lesson_left_open_resumes	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	lesson_left_open_resumes	medium	presence_line	lines=1	sp=16.0	"Дарсро идома медиҳем?"	ok
+tg	lesson_left_open_resumes	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	lesson_left_open_resumes	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	lesson_left_open_resumes	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	lesson_left_open_resumes	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	lesson_left_open_resumes	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	lesson_left_open_resumes	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	lesson_left_open_resumes	small	presence_line	lines=1	sp=13.0	"Дарсро идома медиҳем?"	ok
+tg	before_personal_study_time_is_calm	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	before_personal_study_time_is_calm	medium	presence_line	lines=1	sp=17.9	"3 дақиқа доред?"	ok
+tg	before_personal_study_time_is_calm	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	before_personal_study_time_is_calm	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	before_personal_study_time_is_calm	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	before_personal_study_time_is_calm	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	before_personal_study_time_is_calm	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	before_personal_study_time_is_calm	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	before_personal_study_time_is_calm	small	presence_line	lines=1	sp=14.9	"3 дақиқа доред?"	ok
+tg	neutral_phase_has_no_clock	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	neutral_phase_has_no_clock	medium	presence_line	lines=1	sp=17.9	"3 дақиқа доред?"	ok
+tg	neutral_phase_has_no_clock	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	neutral_phase_has_no_clock	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	neutral_phase_has_no_clock	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	neutral_phase_has_no_clock	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	neutral_phase_has_no_clock	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	neutral_phase_has_no_clock	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	neutral_phase_has_no_clock	small	presence_line	lines=1	sp=14.9	"3 дақиқа доред?"	ok
+tg	study_time_reached	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	study_time_reached	medium	presence_line	lines=1	sp=17.9	"Вақти машқ расид!"	ok
+tg	study_time_reached	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	study_time_reached	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	study_time_reached	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	study_time_reached	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	study_time_reached	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	study_time_reached	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	study_time_reached	small	presence_line	lines=1	sp=14.9	"Вақти машқ расид!"	ok
+tg	study_time_evening_step	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	study_time_evening_step	medium	presence_line	lines=1	sp=17.9	"Ҳозир машқ мекунем?"	ok
+tg	study_time_evening_step	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	study_time_evening_step	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	study_time_evening_step	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	study_time_evening_step	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	study_time_evening_step	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	study_time_evening_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	study_time_evening_step	small	presence_line	lines=1	sp=14.1	"Ҳозир машқ мекунем?"	ok
+tg	study_time_late_step	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	study_time_late_step	medium	presence_line	lines=1	sp=17.9	"Дер шуда истодааст!"	ok
+tg	study_time_late_step	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	study_time_late_step	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	study_time_late_step	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	study_time_late_step	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	study_time_late_step	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	study_time_late_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	study_time_late_step	small	presence_line	lines=1	sp=14.9	"Дер шуда истодааст!"	ok
+tg	study_time_final_step	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	study_time_final_step	medium	presence_line	lines=1	sp=17.9	"Лутфан, машқ кунед!"	ok
+tg	study_time_final_step	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	study_time_final_step	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	study_time_final_step	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	study_time_final_step	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	study_time_final_step	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	study_time_final_step	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	study_time_final_step	small	presence_line	lines=1	sp=14.9	"Лутфан, машқ кунед!"	ok
+tg	one_minute_before_midnight	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	one_minute_before_midnight	medium	presence_line	lines=1	sp=17.9	"Лутфан, машқ кунед!"	ok
+tg	one_minute_before_midnight	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	one_minute_before_midnight	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	one_minute_before_midnight	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	one_minute_before_midnight	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	one_minute_before_midnight	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	one_minute_before_midnight	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	one_minute_before_midnight	small	presence_line	lines=1	sp=14.9	"Лутфан, машқ кунед!"	ok
+tg	secured_today	medium	presence_headline	lines=1	sp=32.0	"5 рӯз"	ok
+tg	secured_today	medium	presence_line	lines=1	sp=17.9	"Офарин!"	ok
+tg	secured_today	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	secured_today	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	secured_today	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	secured_today	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	secured_today	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	secured_today	small	presence_count	lines=1	sp=22.1	"5"	ok
+tg	secured_today	small	presence_line	lines=1	sp=14.9	"Офарин!"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_headline	lines=1	sp=32.0	"5 рӯз"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_line	lines=1	sp=17.9	"То пагоҳ!"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	secured_today_other_install_may_pick_another_look	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	secured_today_other_install_may_pick_another_look	small	presence_count	lines=1	sp=22.1	"5"	ok
+tg	secured_today_other_install_may_pick_another_look	small	presence_line	lines=1	sp=14.9	"То пагоҳ!"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_headline	lines=1	sp=32.0	"5 рӯз"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_line	lines=1	sp=17.9	"Офарин!"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	second_lesson_same_day_changes_nothing	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	second_lesson_same_day_changes_nothing	small	presence_count	lines=1	sp=22.1	"5"	ok
+tg	second_lesson_same_day_changes_nothing	small	presence_line	lines=1	sp=14.9	"Офарин!"	ok
+tg	first_streak_day	medium	presence_headline	lines=1	sp=32.0	"1 рӯз"	ok
+tg	first_streak_day	medium	presence_line	lines=2	sp=13.0	"Рӯзи аввал! Фардо ҳам интизорам."	ok
+tg	first_streak_day	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	first_streak_day	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	first_streak_day	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	first_streak_day	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	first_streak_day	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	first_streak_day	small	presence_count	lines=1	sp=22.1	"1"	ok
+tg	first_streak_day	small	presence_line	lines=1	sp=14.9	"Рӯзи аввал!"	ok
+tg	comeback_day	medium	presence_headline	lines=1	sp=32.0	"1 рӯз"	ok
+tg	comeback_day	medium	presence_line	lines=1	sp=17.1	"Хуб шуд, ки баргаштед!"	ok
+tg	comeback_day	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	comeback_day	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	comeback_day	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	comeback_day	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	comeback_day	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	comeback_day	small	presence_count	lines=1	sp=22.1	"1"	ok
+tg	comeback_day	small	presence_line	lines=1	sp=13.0	"Хуб шуд, ки баргаштед!"	ok
+tg	milestone_thirty	medium	presence_headline	lines=1	sp=32.0	"30 рӯз"	ok
+tg	milestone_thirty	medium	presence_line	lines=1	sp=17.9	"Силсилаи олӣ!"	ok
+tg	milestone_thirty	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	milestone_thirty	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	milestone_thirty	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	milestone_thirty	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	milestone_thirty	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	milestone_thirty	small	presence_count	lines=1	sp=22.1	"30"	ok
+tg	milestone_thirty	small	presence_line	lines=1	sp=14.9	"Силсилаи олӣ!"	ok
+tg	record_thousand_days	medium	presence_headline	lines=1	sp=32.0	"1000 рӯз"	ok
+tg	record_thousand_days	medium	presence_line	lines=1	sp=17.9	"Офарин!"	ok
+tg	record_thousand_days	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	record_thousand_days	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	record_thousand_days	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	record_thousand_days	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	record_thousand_days	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	record_thousand_days	small	presence_count	lines=1	sp=22.1	"1000"	ok
+tg	record_thousand_days	small	presence_line	lines=1	sp=14.9	"Офарин!"	ok
+tg	new_day_after_midnight	medium	presence_headline	lines=1	sp=32.0	"4 рӯз"	ok
+tg	new_day_after_midnight	medium	presence_line	lines=1	sp=17.9	"Вақти машқ?"	ok
+tg	new_day_after_midnight	medium	presence_day0_label	lines=1	sp=14.9	"Шб"	ok
+tg	new_day_after_midnight	medium	presence_day1_label	lines=1	sp=14.9	"Яш"	ok
+tg	new_day_after_midnight	medium	presence_day2_label	lines=1	sp=14.9	"Дш"	ok
+tg	new_day_after_midnight	medium	presence_day3_label	lines=1	sp=14.9	"Сш"	ok
+tg	new_day_after_midnight	medium	presence_day4_label	lines=1	sp=14.9	"Чш"	ok
+tg	new_day_after_midnight	small	presence_count	lines=1	sp=22.1	"4"	ok
+tg	new_day_after_midnight	small	presence_line	lines=1	sp=14.9	"Вақти машқ?"	ok
+tg	calendar_crosses_the_week_start	medium	presence_headline	lines=1	sp=32.0	"3 рӯз"	ok
+tg	calendar_crosses_the_week_start	medium	presence_line	lines=1	sp=17.9	"Вақти машқ?"	ok
+tg	calendar_crosses_the_week_start	medium	presence_day0_label	lines=1	sp=14.9	"Пш"	ok
+tg	calendar_crosses_the_week_start	medium	presence_day1_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	calendar_crosses_the_week_start	medium	presence_day2_label	lines=1	sp=14.9	"Шб"	ok
+tg	calendar_crosses_the_week_start	medium	presence_day3_label	lines=1	sp=14.9	"Яш"	ok
+tg	calendar_crosses_the_week_start	medium	presence_day4_label	lines=1	sp=14.9	"Дш"	ok
+tg	calendar_crosses_the_week_start	small	presence_count	lines=1	sp=22.1	"3"	ok
+tg	calendar_crosses_the_week_start	small	presence_line	lines=1	sp=14.9	"Вақти машқ?"	ok
+tg	lost_streak_days_are_not_drawn_as_kept	medium	presence_message	lines=3	sp=22.1	"Силсила қатъ шуд. Навашро оғоз кунем?"	ok
+tg	lost_streak_days_are_not_drawn_as_kept	small	presence_message	lines=2	sp=14.1	"Силсила қатъ шуд. Навашро оғоз кунем?"	ok

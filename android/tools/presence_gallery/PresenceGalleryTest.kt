@@ -1,0 +1,147 @@
+package com.pomp.hskai.widget
+
+import android.graphics.Color
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import com.android.ide.common.rendering.api.SessionParams
+import com.pomp.hskai.R
+import java.io.File
+import java.time.LocalDate
+import kotlinx.serialization.json.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
+
+/**
+ * Home presence gallery: every golden frame rendered through the real RemoteViews
+ * layouts with layoutlib, in UZ/RU/TJ, plus the launcher icons, and a text report
+ * that flags clipped, ellipsized or overflowing text.
+ *
+ * Not part of the app build: `android/tools/render_presence_gallery.py` copies the
+ * project to a temporary folder, adds Paparazzi there and runs this class. A
+ * layoutlib render is not a launcher screenshot.
+ */
+@RunWith(Parameterized::class)
+class PresenceGalleryTest(private val locale: String) {
+    companion object {
+        @JvmStatic @Parameterized.Parameters(name = "{0}")
+        fun locales() = listOf("uz", "ru", "tg")
+    }
+
+    @get:Rule val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig.PIXEL_6.copy(locale = locale, softButtons = false),
+        renderingMode = SessionParams.RenderingMode.SHRINK,
+        maxPercentDifference = 0.0,
+    )
+
+    private val golden = Json.parseToJsonElement(requireNotNull(javaClass.classLoader?.getResourceAsStream(
+        "home_presence_v1.json")).bufferedReader().readText()).jsonObject
+
+    private fun JsonElement?.str(): String? = (this as? JsonPrimitive)?.contentOrNull
+    private fun JsonElement?.int(): Int? = (this as? JsonPrimitive)?.intOrNull
+
+    private fun facts(raw: JsonObject) = PresenceFacts(
+        access = raw["access"].str()!!, state = raw["state"].str()!!,
+        localDate = LocalDate.parse(raw["local_date"].str()), minute = raw["minute"].int()!!, key = raw["key"].str()!!,
+        streak = raw["streak"].int() ?: 0, xp = raw["xp"].int() ?: 0,
+        secured = raw["secured"]?.jsonPrimitive?.booleanOrNull == true,
+        atRisk = raw["at_risk"]?.jsonPrimitive?.booleanOrNull == true,
+        returnBand = raw["return_band"].int() ?: 0, special = raw["special"].str(),
+        specialDays = raw["special_days"].int() ?: 0, freezes = raw["freezes"].int() ?: 0,
+        repairUntil = raw["repair_until"].str()?.let(LocalDate::parse), repairStreak = raw["repair_streak"].int() ?: 0,
+        recentDays = (raw["recent_days"] as? JsonArray).orEmpty().map {
+            LocalDate.parse(it.jsonObject["date"].str()) to it.jsonObject["kind"].str()!!
+        },
+        lessonInProgress = raw["lesson_in_progress"]?.jsonPrimitive?.booleanOrNull == true,
+        studyMinute = raw["study_minute"].int(), phase = raw["phase"].str() ?: "neutral",
+    )
+
+    private fun dp(v: Int) = (v * paparazzi.context.resources.displayMetrics.density).toInt()
+
+    private val report = StringBuilder()
+
+    private fun inspect(case: String, size: String, root: View) {
+        fun walk(v: View) {
+            if (v is TextView && v.visibility == View.VISIBLE && v.text.isNotEmpty()) {
+                val layout = v.layout
+                val name = v.resources.getResourceEntryName(v.id)
+                val clipped = layout != null && ((0 until layout.lineCount).any { layout.getEllipsisCount(it) > 0 } || layout.getLineEnd(layout.lineCount - 1) < v.text.length)
+                val split = layout != null && (0 until layout.lineCount - 1).any {
+                    val end = layout.getLineEnd(it)
+                    end in 1 until v.text.length && v.text[end - 1].isLetterOrDigit() && v.text[end].isLetterOrDigit()
+                }
+                val bottomOver = layout != null && layout.height > v.height - v.totalPaddingTop - v.totalPaddingBottom + 1
+                val wide = layout != null && (0 until layout.lineCount).any { layout.getLineMax(it) > v.width - v.totalPaddingLeft - v.totalPaddingRight + 0.5f }
+                val loc = IntArray(2); v.getLocationInWindow(loc)
+                val outside = loc[0] < 0 || loc[1] < 0 || loc[0] + v.width > root.width + 1 || loc[1] + v.height > root.height + 1
+                val flags = listOfNotNull("ellipsized".takeIf { clipped }, "too wide".takeIf { wide }, "outside card".takeIf { outside }, "taller than box".takeIf { bottomOver }, "word split".takeIf { split })
+                report.append("$locale\t$case\t$size\t$name\tlines=${layout?.lineCount}\tsp=${"%.1f".format(v.textSize / v.resources.displayMetrics.scaledDensity)}\t\"${v.text}\"\t${flags.joinToString(",").ifEmpty { "ok" }}\n")
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+    }
+
+    @Test fun gallery() {
+        val ctx = paparazzi.context
+        val cases = golden["cases"]!!.jsonArray
+        for (case in cases) {
+            val name = case.jsonObject["name"].str()!!
+            val frame = HomePresence.project(facts(case.jsonObject["facts"]!!.jsonObject))
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(Color.parseColor("#2B3A4A"))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            }
+            val cards = mutableListOf<Pair<String, View>>()
+            for ((size, w, h) in listOf(Triple(PresenceSize.MEDIUM, 359, 169), Triple(PresenceSize.SMALL, 172, 104))) {
+                val holder = FrameLayout(ctx)
+                val views = HomePresenceViews.build(ctx, frame, size, null)
+                val card = views.apply(ctx, holder)
+                holder.addView(card, FrameLayout.LayoutParams(dp(w), dp(h)))
+                row.addView(holder, LinearLayout.LayoutParams(dp(w), dp(h)).apply { bottomMargin = dp(12) })
+                cards += size.name.lowercase() to card
+            }
+            paparazzi.snapshot(row, name)
+            cards.forEach { (size, card) -> inspect(name, size, card) }
+        }
+        File(System.getProperty("user.dir"), "build/gallery-report-$locale.tsv").writeText(report.toString())
+    }
+
+    @Test fun icons() {
+        val ctx = paparazzi.context
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(Color.parseColor("#2B3A4A"))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        val icons = listOf(R.drawable.ic_launcher_foreground, R.drawable.presence_icon_waiting_foreground,
+            R.drawable.presence_icon_at_risk_foreground, R.drawable.presence_icon_frozen_foreground,
+            R.drawable.presence_icon_repair_foreground, R.drawable.presence_icon_inactive_foreground,
+            R.drawable.ic_launcher_monochrome)
+        for (sizeDp in listOf(72, 48)) for ((i, fg) in icons.withIndex()) {
+            val px = dp(sizeDp); val full = px * 108 / 72; val off = (full - px) / 2
+            val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(bmp)
+            val clip = android.graphics.Path().apply { addCircle(px / 2f, px / 2f, px / 2f, android.graphics.Path.Direction.CW) }
+            c.clipPath(clip)
+            if (i < icons.size - 1) {
+                ctx.getDrawable(R.drawable.ic_launcher_background)!!.apply { setBounds(-off, -off, full - off, full - off) }.draw(c)
+                ctx.getDrawable(fg)!!.apply { setBounds(-off, -off, full - off, full - off) }.draw(c)
+            } else {
+                c.drawColor(Color.parseColor("#E8DEF8"))
+                ctx.getDrawable(fg)!!.apply { setTint(Color.parseColor("#4A4458")); setBounds(-off, -off, full - off, full - off) }.draw(c)
+            }
+            row.addView(ImageView(ctx).apply { setImageBitmap(bmp) },
+                LinearLayout.LayoutParams(px, px).apply { marginEnd = dp(10) })
+        }
+        if (locale == "uz") paparazzi.snapshot(row, "launcher_icons")
+    }
+}

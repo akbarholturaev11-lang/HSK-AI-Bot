@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Home presence launcher icon "waiting" foreground (108 dp adaptive layer, 66 dp safe zone).
+  The Panda is the generated pack face (panda_pose_facesurprise); the badge is a separate layer.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="22dp" android:top="20dp" android:right="22dp" android:bottom="24dp"
+        android:drawable="@drawable/panda_pose_facesurprise" />
+</layer-list>

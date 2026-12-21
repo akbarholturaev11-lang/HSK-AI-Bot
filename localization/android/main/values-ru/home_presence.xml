@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home presence: the 2x1 and 4x2 streak widgets and the launcher icon follow one learner state. -->
+    <string name="presence_widget_small_name">Ударный режим</string>
+    <string name="presence_widget_medium_name">Режим и дни</string>
+    <string name="presence_widget_small_description">Ударный режим и Панда</string>
+    <string name="presence_widget_medium_description">Ударный режим, Панда и последние 5 дней</string>
+    <plurals name="presence_streak_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <string name="presence_line_hanzi_waiting">Иероглифы ждут вас</string>
+    <string name="presence_line_one_word">Начнём с одного слова?</string>
+    <string name="presence_line_fresh_start">Начнём заново?</string>
+    <string name="presence_line_repair">Вернём %1$d дн.?</string>
+    <string name="presence_line_resume">Продолжим урок?</string>
+    <!-- Shorter lines for the 2x1 card, where the full line does not fit. -->
+    <string name="presence_line_frozen_short">Заморозка спасла!</string>
+    <string name="presence_line_first_day_short">Первый день!</string>
+    <string-array name="presence_weekdays">
+        <item>Пн</item>
+        <item>Вт</item>
+        <item>Ср</item>
+        <item>Чт</item>
+        <item>Пт</item>
+        <item>Сб</item>
+        <item>Вс</item>
+    </string-array>
+    <string name="presence_day_studied">%1$s: урок пройден</string>
+    <string name="presence_day_freeze">%1$s: заморозка</string>
+    <string name="presence_day_repair">%1$s: восстановлен</string>
+    <string name="presence_day_none">%1$s: без урока</string>
+    <string name="presence_day_today">%1$s: сегодня</string>
+</resources>

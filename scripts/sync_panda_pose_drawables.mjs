@@ -133,9 +133,24 @@ export function drawable(svg, name) {
   return rows.concat("</vector>", "").join("\n");
 }
 
+/**
+ * Home presence launcher icons: the same pack Panda, framed on its head and
+ * shoulders so the face still reads at launcher size. Only the viewBox moves;
+ * every path is the pack's own.
+ */
+export const FACE_VIEW = "12 2 76 76";
+export const FACES = {
+  facecalm: () => H.pandaRig("idle", "idle"),
+  facesurprise: () => H.pandaRig("idle", "surprise"),
+  faceworried: () => H.pandaRig("wrong", "idle"),
+  facesleepy: () => H.pandaRig("dismissive", "idle"),
+};
+const framed = svg => svg.replace(/viewBox="[^"]+"/, 'viewBox="' + FACE_VIEW + '"');
+
 const check = process.argv.includes("--check");
 const stale = [];
-for (const [name, build] of Object.entries(POSES)) {
+const outputs = Object.entries(POSES).concat(Object.entries(FACES).map(([name, build]) => [name, () => framed(build())]));
+for (const [name, build] of outputs) {
   const file = new URL("android/app/src/main/res/drawable/panda_pose_" + name + ".xml", repo);
   const wanted = drawable(build(), name);
   if (check) {
@@ -145,4 +160,4 @@ for (const [name, build] of Object.entries(POSES)) {
   } else writeFileSync(file, wanted);
 }
 if (stale.length) { console.error("Outdated Panda artwork:\n" + stale.join("\n")); process.exit(1); }
-console.log((check ? "Checked " : "Wrote ") + Object.keys(POSES).length + " Panda pose drawables");
+console.log((check ? "Checked " : "Wrote ") + outputs.length + " Panda pose drawables");

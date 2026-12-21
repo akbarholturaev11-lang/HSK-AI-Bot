@@ -310,6 +310,27 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(before["progress"]["widget_special"])
         self.assertIsNone(after["progress"]["widget_looks"]["moment_key"])
 
+    async def test_map_carries_the_home_presence_switch_and_calendar(self):
+        """Home presence: the dynamic icon stays off unless this learner is allowlisted."""
+        async with self.sessions() as session:
+            token = await self._token(session)
+            off = await AndroidCourseService(session, _settings()).course_map(token)
+            listed = SimpleNamespace(**vars(_settings()), ANDROID_DYNAMIC_APP_ICON_ENABLED=True,
+                                     ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS="7, 1")
+            on = await AndroidCourseService(session, listed).course_map(token)
+            other = SimpleNamespace(**vars(listed) | {"ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS": "7"})
+            not_listed = await AndroidCourseService(session, other).course_map(token)
+            flag_off = SimpleNamespace(**vars(listed) | {"ANDROID_DYNAMIC_APP_ICON_ENABLED": False,
+                                                         "ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS": "*"})
+            switched_off = await AndroidCourseService(session, flag_off).course_map(token)
+
+        self.assertEqual({"version": 1, "dynamic_icon": False}, off["home_presence"])
+        self.assertEqual({"version": 1, "dynamic_icon": True}, on["home_presence"])
+        self.assertFalse(not_listed["home_presence"]["dynamic_icon"])
+        self.assertFalse(switched_off["home_presence"]["dynamic_icon"])
+        self.assertEqual(5, len(off["progress"]["recent_days"]))
+        self.assertEqual(off["progress"]["local_date"], off["progress"]["recent_days"][-1]["date"])
+
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:
             token = await self._token(session)

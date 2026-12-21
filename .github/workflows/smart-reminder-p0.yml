@@ -84,6 +84,7 @@ on:
       - "tests/test_smart_reminder_shadow_queue.py"
       - "tests/test_smart_reminder_coordination.py"
       - "tests/test_smart_widget_context.py"
+      - "tests/test_home_presence.py"
       - "tests/test_smart_reminder_telegram.py"
       - "tests/test_smart_reminder_telegram_content.py"
       - "tests/e2e/smart_telegram_template_browser.py"
@@ -100,6 +101,8 @@ on:
       - "alembic/versions/0135_smart_reminder_routing.py"
       - "tests/fixtures/smart_widget_context_v1.json"
       - "scripts/export_smart_widget_goldens.py"
+      - "scripts/export_home_presence_goldens.py"
+      - "tests/fixtures/home_presence_v1.json"
       - "android/app/src/main/java/com/pomp/hskai/core/notify/**"
       - "android/app/src/main/java/com/pomp/hskai/data/api/AndroidSmartReminderApi.kt"
       - "android/app/src/test/java/com/pomp/hskai/core/notify/SmartStudyBridgeTest.kt"
@@ -113,6 +116,7 @@ on:
       - "android/app/src/test/java/com/pomp/hskai/widget/**"
       - "android/app/src/test/java/com/pomp/hskai/core/auth/AuthRepositoryTest.kt"
       - "android/app/src/test/resources/smart_widget_context_v1.json"
+      - "android/app/src/test/resources/home_presence_v1.json"
       - "android/app/src/androidTest/java/com/pomp/hskai/widget/**"
       - "localization/android/**"
       - "android/app/src/main/res/**/widget_personal.xml"
@@ -125,6 +129,7 @@ on:
       - "android/app/src/main/res/drawable/widget_bg_*.xml"
       - "android/app/src/main/res/**/widget_duolingo.xml"
       - "app/services/smart_widget_context*.py"
+      - "app/services/home_presence.py"
       - "app/services/android_course_service.py"
       - "app/api/android_course.py"
       - "tests/test_desktop_course_api.py"
@@ -266,6 +271,7 @@ on:
       - "tests/test_smart_reminder_shadow_queue.py"
       - "tests/test_smart_reminder_coordination.py"
       - "tests/test_smart_widget_context.py"
+      - "tests/test_home_presence.py"
       - "tests/test_smart_reminder_telegram.py"
       - "tests/test_smart_reminder_telegram_content.py"
       - "tests/e2e/smart_telegram_template_browser.py"
@@ -282,6 +288,8 @@ on:
       - "alembic/versions/0135_smart_reminder_routing.py"
       - "tests/fixtures/smart_widget_context_v1.json"
       - "scripts/export_smart_widget_goldens.py"
+      - "scripts/export_home_presence_goldens.py"
+      - "tests/fixtures/home_presence_v1.json"
       - "android/app/src/main/java/com/pomp/hskai/core/notify/**"
       - "android/app/src/main/java/com/pomp/hskai/data/api/AndroidSmartReminderApi.kt"
       - "android/app/src/test/java/com/pomp/hskai/core/notify/SmartStudyBridgeTest.kt"
@@ -295,6 +303,7 @@ on:
       - "android/app/src/test/java/com/pomp/hskai/widget/**"
       - "android/app/src/test/java/com/pomp/hskai/core/auth/AuthRepositoryTest.kt"
       - "android/app/src/test/resources/smart_widget_context_v1.json"
+      - "android/app/src/test/resources/home_presence_v1.json"
       - "android/app/src/androidTest/java/com/pomp/hskai/widget/**"
       - "localization/android/**"
       - "android/app/src/main/res/**/widget_personal.xml"
@@ -307,6 +316,7 @@ on:
       - "android/app/src/main/res/drawable/widget_bg_*.xml"
       - "android/app/src/main/res/**/widget_duolingo.xml"
       - "app/services/smart_widget_context*.py"
+      - "app/services/home_presence.py"
       - "app/services/android_course_service.py"
       - "app/api/android_course.py"
       - "tests/test_desktop_course_api.py"
@@ -548,6 +558,7 @@ jobs:
             tests.test_smart_reminder_shadow_queue \
             tests.test_smart_reminder_coordination \
             tests.test_smart_widget_context \
+            tests.test_home_presence \
             tests.test_smart_reminder_telegram \
             tests.test_smart_reminder_telegram_content \
             tests.test_course_notification_language \
@@ -568,6 +579,7 @@ jobs:
       - name: Validate canonical notification and PWA catalogs
         run: |
           python -m scripts.export_smart_widget_goldens --check
+          python -m scripts.export_home_presence_goldens --check
           python scripts/i18n_build_all_catalogs.py --check
           python scripts/i18n_course_ui_catalog_guard.py --output /tmp/smart-course-ui.json
           python scripts/i18n_ui_adoption_audit.py --output /tmp/smart-ui-adoption.json

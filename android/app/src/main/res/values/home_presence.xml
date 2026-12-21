@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home presence: the 2x1 and 4x2 streak widgets and the launcher icon follow one learner state. -->
+    <string name="presence_widget_small_name">Seriya</string>
+    <string name="presence_widget_medium_name">Seriya va kunlar</string>
+    <string name="presence_widget_small_description">Seriya va Panda</string>
+    <string name="presence_widget_medium_description">Seriya, Panda va oxirgi 5 kun</string>
+    <plurals name="presence_streak_days">
+        <item quantity="one">%1$d kun</item>
+        <item quantity="few">%1$d kun</item>
+        <item quantity="many">%1$d kun</item>
+        <item quantity="other">%1$d kun</item>
+    </plurals>
+    <string name="presence_line_hanzi_waiting">Ierogliflar sizni kutmoqda</string>
+    <string name="presence_line_one_word">Bitta so‘zdan boshlaymizmi?</string>
+    <string name="presence_line_fresh_start">Yangidan boshlaymizmi?</string>
+    <string name="presence_line_repair">%1$d kunni qaytaramizmi?</string>
+    <string name="presence_line_resume">Darsni davom ettiramizmi?</string>
+    <!-- Shorter lines for the 2x1 card, where the full line does not fit. -->
+    <string name="presence_line_frozen_short">Muzlatish asradi!</string>
+    <string name="presence_line_first_day_short">Birinchi kun!</string>
+    <string-array name="presence_weekdays">
+        <item>Du</item>
+        <item>Se</item>
+        <item>Ch</item>
+        <item>Pa</item>
+        <item>Ju</item>
+        <item>Sh</item>
+        <item>Ya</item>
+    </string-array>
+    <string name="presence_day_studied">%1$s: dars bor</string>
+    <string name="presence_day_freeze">%1$s: muzlatish</string>
+    <string name="presence_day_repair">%1$s: tiklandi</string>
+    <string name="presence_day_none">%1$s: dars yo‘q</string>
+    <string name="presence_day_today">%1$s: bugun</string>
+</resources>

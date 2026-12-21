@@ -68,6 +68,37 @@ three small cached bitmaps, retaining original aspect ratio and no background.
 - Legacy opt-in study reminders remain separate pending the P4 server-claim protocol; passive projection does not enqueue/authorize another study send or change consent.
 - Rollback can omit the optional server field or render neutral while preserving epoch/revision floors and OFF settings. Do not restore old fixed-hour urgency as personalization.
 
+## Home presence widgets and launcher icon
+
+Two more widgets, `StreakSmallWidgetReceiver` (2×1) and `StreakMediumWidgetReceiver` (4×2, five-day
+calendar), and an optional state launcher icon. They follow one platform-neutral frame. The
+contract, state table, variant registry, geometry, gallery and iPhone mapping are in
+[`docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md`](docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md).
+
+- **Same engine.** `HomePresence.facts()` reads `WidgetVisualResolver`'s result and the same fenced
+  snapshot. `HomePresence.project()` only maps them to keys. `WidgetVisualResolver.URGENCY_STEPS`
+  is shared with `app/services/home_presence.py`, and a test fails if they drift. No fixed hours.
+- **Rendering.** These are RemoteViews XML layouts (`presence_widget_{small,medium}.xml`), not
+  Glance. They render from `WidgetCoordinator.render()` via `HomePresenceRenderer.renderAll`. The
+  next change is one unique WorkManager job (`home_presence_boundary`) at the frame's
+  `recompute_minute` or the local midnight.
+- **Variety.** Along one day's clock path (`calm` → `final`) no pose or line repeats. The rule is
+  the pure `pick()`, so nothing stores what was drawn.
+- **Two checks.** `WidgetScheduler.hasWidgets` counts placed widgets only, and the install offer uses
+  it. `followsLearner` adds a following icon and keeps the refresh jobs alive.
+- **Redraws.** `WidgetClockReceiver` redraws on time, zone, app update and device language changes.
+- **Icon.** `MainActivity` has no launcher filter. Six activity-aliases exist, and only
+  `.LauncherDefault` (the knot) is enabled. `LauncherIcons.sync` switches only while the app is in
+  the background, only when the map's `home_presence.dynamic_icon` is true (server allowlist, default
+  off), and falls back to the default on any error.
+- **Tap.** `source=widget`; `DestinationRequest.keepsOpenLesson` keeps an open lesson.
+- **Copy.** `localization/android/main/values*/home_presence.xml`. A look may carry a shorter
+  `short` line for the 2×1 card.
+- **Proof.** `python -m scripts.export_home_presence_goldens --check`; `HomePresenceGoldenTest`,
+  `HomePresenceResourcesTest`, `LauncherIconsTest`; `tests/test_home_presence.py`;
+  `python3 tools/render_presence_gallery.py` (layoutlib gallery and text-fit report; not a launcher
+  pass).
+
 ## QA commands
 
 From `android/`:

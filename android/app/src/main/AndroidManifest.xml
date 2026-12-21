@@ -50,12 +50,24 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/smart_widget_info" />
         </receiver>
+        <!-- Home presence 2x1 and 4x2 streak cards; the square Glance widget above is unchanged. -->
+        <receiver android:name=".widget.StreakSmallWidgetReceiver" android:exported="false"
+            android:label="@string/presence_widget_small_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/presence_widget_small_info" />
+        </receiver>
+        <receiver android:name=".widget.StreakMediumWidgetReceiver" android:exported="false"
+            android:label="@string/presence_widget_medium_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/presence_widget_medium_info" />
+        </receiver>
         <receiver android:name=".widget.WidgetClockReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIME_CHANGED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -72,11 +84,7 @@
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.PompHskAi">
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
+            <!-- Home presence: the launcher entry is one of the activity-aliases below. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -84,6 +92,90 @@
                 <data android:scheme="${pompDeepLinkScheme}" />
             </intent-filter>
         </activity>
+        <!--
+          Home presence launcher entries (HOME_PRESENCE_CONTRACT.md). Exactly one is enabled; the
+          brand icon is the manifest default. LauncherIcons switches them only while the app is in
+          the background and only for learners the server allowlists. Same label everywhere.
+        -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherWaiting"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_waiting"
+            android:roundIcon="@mipmap/ic_launcher_presence_waiting"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherAtRisk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_at_risk"
+            android:roundIcon="@mipmap/ic_launcher_presence_at_risk"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherFrozen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_frozen"
+            android:roundIcon="@mipmap/ic_launcher_presence_frozen"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherRepair"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_repair"
+            android:roundIcon="@mipmap/ic_launcher_presence_repair"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherInactive"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_inactive"
+            android:roundIcon="@mipmap/ic_launcher_presence_inactive"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- ALR-30: the recap's ready share image, read by the chosen app through a one-shot grant. -->
         <provider
             android:name="com.pomp.hskai.feature.moments.ShareFileProvider"

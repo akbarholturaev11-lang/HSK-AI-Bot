@@ -381,6 +381,7 @@ Play vitals berilmagan. Intake rejimi `MONITORING_MODE=all`.
 | Statik tekshiruvlar | `android/tools/check_*.py` — **Gradle'dan oldin ishga tushiring** |
 | Import qolib ketishi | `check_unresolved_references.py` — chaqirilgan nom import qilinganini tekshiradi |
 | Server tomoni | `app/api/android_*.py`, `app/services/android_*.py` |
+| Bosh ekran: 2×1/4×2 seriya vidjeti va holat ikonkasi | `widget/HomePresence*.kt`, `widget/LauncherIcons.kt`; kontrakt `docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md`; ikonka server ruxsat ro‘yxati bilan, odatiy holatda o‘chiq |
 | Rang palitrasi | Mini App bilan bir xil bo'lishi shart, `check_palette_matches_miniapp.py` tekshiradi |
 | Offline lug'at | `android/app/src/main/assets/` — so'zlar `hsk-words.js`, chiziqlar `strokes/`, misollar `hsk-examples.json`, qismlar `hanzi-parts.json`, ovoz `audio/words/`. Generatorlar `build_stroke_assets.py`, `build_dictionary_insights.py`, `build_word_audio.py`; tekshiruv `check_stroke_assets.py`, `check_dictionary_assets.py` (3.22) |
 

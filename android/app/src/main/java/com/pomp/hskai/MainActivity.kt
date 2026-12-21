@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val app = application as HskAiApplication
-        deliverDestination(intent?.data?.toString())
+        deliverEntry(intent?.data?.toString(), fromHomeScreen = fromHomeScreen(intent))
         if (savedInstanceState == null) recordNativeEntry(intent)
 
         // ALR-15: moments report through the study-preferences call, in the
@@ -243,7 +243,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        deliverDestination(intent.data?.toString())
+        deliverEntry(intent.data?.toString(), fromHomeScreen = fromHomeScreen(intent))
         recordNativeEntry(intent)
     }
 
@@ -267,7 +267,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun deliverDestination(raw: String?) {
+    private fun fromHomeScreen(intent: Intent?): Boolean = intent?.getStringExtra(WidgetIntents.SOURCE) == "widget"
+
+    private fun deliverDestination(raw: String?) = deliverEntry(raw, fromHomeScreen = false)
+
+    private fun deliverEntry(raw: String?, fromHomeScreen: Boolean) {
         // Returning from the browser must preserve the current auth proof and
         // any course destination queued before sign-in. URI data proves nothing.
         if (DeepLinkRouter.isAuthReturn(raw) || DeepLinkRouter.isShopReturn(raw)) return
@@ -279,6 +283,7 @@ class MainActivity : ComponentActivity() {
             DestinationRequest(
                 id = UUID.randomUUID().toString(),
                 destination = destination,
+                fromHomeScreen = fromHomeScreen,
             )
         }
     }
@@ -1288,6 +1293,11 @@ private fun AppRoot(
                 }
                 if (!onboardingState.completed) return@LaunchedEffect
                 val request = requestedDestination ?: return@LaunchedEffect
+                if (request.keepsOpenLesson(lessonOpen = openLesson != null)) {
+                    // Home presence: the widget only brings the open lesson back.
+                    onDestinationConsumed()
+                    return@LaunchedEffect
+                }
                 val destination = request.destination
                 // Assistant actions enter through the same server-authorized deep-link path.
                 openLesson = null
