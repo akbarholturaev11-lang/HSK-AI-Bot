@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
@@ -108,6 +109,10 @@ class StreakMomentScreenTest {
         compose.waitUntil(timeoutMillis = 8_000) {
             compose.onAllNodes(hasContentDescription("Yuqoriga suring")).fetchSemanticsNodes().isNotEmpty()
         }
+        // The words stand under the flame, never on it.
+        val flame = compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().fetchSemanticsNode().boundsInRoot
+        val words = compose.onNodeWithText("Yuqoriga suring").fetchSemanticsNode().boundsInRoot
+        assertTrue("words at ${words.top}, flame ends at ${flame.bottom}", words.top >= flame.bottom)
         compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().performTouchInput { swipeUp() }
         waitForText("Kuniga bitta dars yetadi!")
         waitForText("Ertagacha!")

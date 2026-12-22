@@ -517,13 +517,15 @@ private fun IgniteScene(
                 )
             }
             if (!lit) {
+                // `.mo-hint`: 215 below the hero box, which waits 130 lower. A short
+                // screen narrows the gap, so the words never leave it.
+                Spacer(Modifier.weight(1f, fill = false).height(215.dp))
                 Text(
                     text = swipeText,
                     color = MomentInk,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 86.dp),
                 )
                 Chevron(motion = motion)
             } else {
@@ -573,7 +575,7 @@ private fun IgniteScene(
         if (lit && asksTime) {
             OtherTimeButton(enabled = ready, onClick = onOtherTime)
         }
-        Row(
+        if (lit) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp)
