@@ -320,11 +320,11 @@ html.hsk-shell.hsk-pwa-practice .chips button.on{border-color:var(--cin)}
 .rs-cards{display:flex;gap:12px;width:100%;max-width:430px;margin:20px auto 0;padding:0 20px;box-sizing:border-box}
 .rs-c{flex:1 1 0;min-width:0;padding:0 3px 3px;border:0;border-radius:18px;background:var(--rs-c);text-align:center;animation:rsUp .3s ease-out 1.19s both}
 .rs-c:nth-child(2){animation-delay:1.33s}.rs-c:nth-child(3){animation-delay:1.47s}
-.rs-c small{display:block;padding:7px 2px 6px;font-size:14px;line-height:1.2;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.rs-c small{display:block;padding:7px 2px 6px;font-size:14px;line-height:1.2;font-weight:800;color:var(--rs-cl,#fff);overflow:hidden;text-overflow:ellipsis}
 .rs-c b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px;border-radius:15px;background:#fff;font-size:24px;line-height:1.1;font-weight:800;color:var(--rs-ct)}
 .rs-c svg{width:27px;height:27px}
 /* A label is at least 4.5:1 on its edge: white, and dark on gold. */
-.rs-g{--rs-c:#E9A916;--rs-ct:#A56F00}.rs-g small,#levelup.mo-hy-on .rs-lu .rs-g small{color:#3D2A00}.rs-j{--rs-c:#248557;--rs-ct:#248557}.rs-b{--rs-c:#2A7AB0;--rs-ct:#2A7AB0}.rs-o{--rs-c:#6F6557;--rs-ct:#6F6557}
+.rs-g{--rs-c:#E9A916;--rs-ct:#A56F00;--rs-cl:#3D2A00}.rs-j{--rs-c:#248557;--rs-ct:#248557}.rs-b{--rs-c:#2A7AB0;--rs-ct:#2A7AB0}.rs-o{--rs-c:#6F6557;--rs-ct:#6F6557}
 .rs.calm *,.rs-lu.calm *{animation:none!important}
 
 /* over a lesson: #levelup keeps its button and its chain */
@@ -333,7 +333,7 @@ html.hsk-shell.hsk-pwa-practice .chips button.on{border-color:var(--cin)}
 #levelup.mo-hy-on .rs-lu .rs-cards{flex-wrap:nowrap;padding:0 20px}
 #levelup.mo-hy-on .rs-lu .rs-c{min-width:0;padding:0 3px 3px;border-radius:18px;background:var(--rs-c)}
 #levelup.mo-hy-on .rs-lu .rs-c b{font-size:24px;color:var(--rs-ct)}
-#levelup.mo-hy-on .rs-lu .rs-c small{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff;opacity:1}
+#levelup.mo-hy-on .rs-lu .rs-c small{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--rs-cl,#fff);opacity:1}
 
 html.hsk-shell #levelup.mo-hy-on .lu-cta{min-height:54px;font-size:17px;letter-spacing:.03em;text-transform:uppercase}
 html.hsk-shell #levelup.mo-hy-on .lu-cta i{display:none}

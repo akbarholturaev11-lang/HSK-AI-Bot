@@ -62,6 +62,8 @@ def test_the_scene_fits_the_lesson_and_the_figures_are_its_own(browser, host, la
         assert seen["scene"] in scenes and seen["title"] and seen["wide"] == [], seen
         assert [re.search(value, said) is not None for value, said in zip([rf": {outcome['xp']}\b", accuracy, time], seen["figures"])] == [True] * 3, seen
         assert page.locator("#lu-stage .lu-rw").count() == 3
+        # The label on gold is dark; white would not read there.
+        assert page.evaluate("getComputedStyle(document.querySelector('.rs-g small')).color") == "rgb(61, 42, 0)"
     # Three good lessons in a row: three different scenes.
     shown = []
     for _ in range(3):
