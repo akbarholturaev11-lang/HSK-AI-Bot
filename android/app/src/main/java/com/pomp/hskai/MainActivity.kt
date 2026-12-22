@@ -1,5 +1,6 @@
 package com.pomp.hskai
 
+import com.pomp.hskai.core.design.components.HoldCardShell
 import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.PompSpacing
 import androidx.compose.foundation.layout.Row
@@ -1515,7 +1516,7 @@ private fun AppRoot(
                 LaunchedEffect(accessActive) {
                     if (accessActive) drillViewModel.onAccessChanged()
                 }
-                CompositionLocalProvider(LocalCardShell provides cardShell) {
+                CompositionLocalProvider(LocalCardShell provides cardShell) { HoldCardShell(drillState.questions) {
                 WordDrillScreen(
                     state = drillState,
                     limit = limitGate,
@@ -1529,7 +1530,7 @@ private fun AppRoot(
                         courseViewModel.load()
                     },
                 )
-                }
+                } }
             } else if (skipTestLesson != null) {
                 // The skip test is its own screen, beside the lesson and the
                 // drill rather than inside the map: it runs the lesson's own
@@ -1571,7 +1572,7 @@ private fun AppRoot(
                             courseViewModel.load()
                         },
                     )
-                } else CompositionLocalProvider(LocalCardShell provides cardShell) { SkipTestScreen(
+                } else CompositionLocalProvider(LocalCardShell provides cardShell) { HoldCardShell(skipTestState.questions) { SkipTestScreen(
                     state = skipTestState,
                     pinyin = pinyin,
                     onStart = { skipTestViewModel.start(locked.order) },
@@ -1589,7 +1590,7 @@ private fun AppRoot(
                         skipTestLesson = null
                         if (skipTestState.unlocked) courseViewModel.load()
                     },
-                ) }
+                ) } }
             } else if (phrasebookOpen) {
                 ReadyPhrasesScreen(
                     language = currentLanguage,

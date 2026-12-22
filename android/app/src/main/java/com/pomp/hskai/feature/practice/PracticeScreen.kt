@@ -15,6 +15,7 @@ import com.pomp.hskai.core.design.components.HskSceneBackground
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.components.HskStageCoach
 import com.pomp.hskai.core.design.components.HskStageHeading
+import com.pomp.hskai.core.design.components.HoldCardShell
 import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.HskDepthButton
 import com.pomp.hskai.core.design.components.hskOptionState
@@ -168,30 +169,30 @@ fun PracticeScreen(
                 ExamSummary(state = state, onDone = onResetExam)
             }
             state.isStarting -> LessonEntryOverlay(alpha = 1f, key = "practice-loading")
-            state.isExamRunning -> ExamRun(
+            state.isExamRunning -> HoldCardShell(state.examSession) { ExamRun(
                 state = state,
                 language = language,
                 onSelect = onSelectExamOption,
                 onAdvance = onAdvanceExam,
                 onCancel = rememberRunExit(onResetExam),
                 onSpeak = onSpeakReview,
-            )
-            state.isPracticeRunning -> PracticeRun(
+            ) }
+            state.isPracticeRunning -> HoldCardShell(state.session) { PracticeRun(
                 state = state,
                 language = language,
                 onSelect = onSelectPracticeOption,
                 onAdvance = onAdvancePractice,
                 onCancel = rememberRunExit(onResetPractice),
                 onSpeak = onSpeakReview,
-            )
-            state.isReviewRunning -> MistakesReviewRun(
+            ) }
+            state.isReviewRunning -> HoldCardShell(state.reviewSession) { MistakesReviewRun(
                 state = state,
                 onSelect = onAnswerReview,
                 onAdvance = onAdvanceReview,
                 onCancel = rememberRunExit(onResetReview),
                 onSpeak = onSpeakReview,
                 onSubmitTokens = onAnswerReviewTokens,
-            )
+            ) }
             mistakesOpen -> {
                 BackHandler { mistakesOpen = false }
                 MistakesOverviewScreen(

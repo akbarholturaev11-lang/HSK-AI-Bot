@@ -2,6 +2,7 @@ package com.pomp.hskai.feature.practice
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.components.HoldCardShell
 import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.data.api.ExamQuestionDto
 import org.junit.Assert.assertEquals
@@ -53,5 +55,23 @@ class ExamStageTest {
         }
         compose.onNodeWithText(next).assertIsEnabled().performClick()
         assertEquals(1, advanced)
+    }
+
+    @Test
+    fun aSwitchChangedDuringAnExamWaitsForTheNextOne() {
+        var live by mutableStateOf(false)
+        var session by mutableStateOf("first")
+        val seen = mutableListOf<Pair<String, Boolean>>()
+        compose.setContent {
+            CompositionLocalProvider(LocalCardShell provides live) {
+                HoldCardShell(session) { val look = LocalCardShell.current; SideEffect { seen += session to look } }
+            }
+        }
+        compose.runOnIdle { live = true }
+        compose.waitForIdle()
+        assertEquals(setOf("first" to false), seen.toSet())
+        compose.runOnIdle { session = "second" }
+        compose.waitForIdle()
+        assertEquals("second" to true, seen.last())
     }
 }

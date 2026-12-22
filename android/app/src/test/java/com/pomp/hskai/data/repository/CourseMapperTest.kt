@@ -7,6 +7,7 @@ import com.pomp.hskai.data.api.CourseUserDto
 import com.pomp.hskai.data.api.LocalizedText
 import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -61,6 +62,18 @@ class CourseMapperTest {
         assertEquals(LessonAccess.NotReached, lessons[1].access)
         assertEquals(LessonAccess.HalfPreview, lessons[2].access)
         assertEquals(LessonAccess.PremiumLocked, lessons[3].access)
+    }
+
+    /** Off is an absent field; a version this app does not know keeps the old look. */
+    @Test
+    fun `only the known card shell version changes the look of the cards`() {
+        val json = Json { ignoreUnknownKeys = true }
+        fun shellOf(raw: String) = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>(raw)).cardShell
+
+        assertFalse(shellOf("""{"ok":true,"level":"hsk1"}"""))
+        assertFalse(shellOf("""{"ok":true,"level":"hsk1","card_shell":null}"""))
+        assertFalse(shellOf("""{"ok":true,"level":"hsk1","card_shell":3}"""))
+        assertTrue(shellOf("""{"ok":true,"level":"hsk1","card_shell":2}"""))
     }
 
     @Test

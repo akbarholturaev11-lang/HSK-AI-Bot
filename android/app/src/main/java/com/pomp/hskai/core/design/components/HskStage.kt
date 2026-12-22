@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,14 @@ import com.pomp.hskai.core.design.PompTextStyles
  * switch changed on the server never repaints an open lesson.
  */
 internal val LocalCardShell = staticCompositionLocalOf { false }
+
+/** Keeps the look a session opened with; a new [session] reads the switch again. */
+@Composable
+internal fun HoldCardShell(session: Any?, content: @Composable () -> Unit) {
+    val live = LocalCardShell.current
+    val held = remember(session) { live }
+    CompositionLocalProvider(LocalCardShell provides held, content = content)
+}
 
 /** Jade under white text: 4.6:1, where the brand jade gives 3.3:1. */
 internal val ShellJade = Color(0xFF248557)
