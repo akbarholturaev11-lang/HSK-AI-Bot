@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -145,7 +147,7 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
             ) {
                 Text(
                     stringResource(R.string.hsk_course_quests_tile),
-                    color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                    color = Color.White, fontSize = steady(12), fontWeight = FontWeight.ExtraBold, maxLines = 1,
                     modifier = Modifier.clearAndSetSemantics {},
                 )
             }
@@ -161,12 +163,12 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
                     .clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
-                Text("1", color = PompColors.OnCinnabar, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text("1", color = PompColors.OnCinnabar, fontSize = steady(12), fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
         if (take.value < 1f) {
             Text(
-                "+1", color = PompColors.CinnabarDark, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                "+1", color = PompColors.CinnabarDark, fontSize = steady(20), fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .graphicsLayer {
@@ -247,6 +249,9 @@ internal fun QuestsScreen(
     LaunchedEffect(growths) {
         val moving = growths.filter { it.moves }
         if (moving.isEmpty()) return@LaunchedEffect
+        // The page is drawn first, or its first slow frame would swallow the movement.
+        repeat(2) { withFrameNanos {} }
+        delay(120)
         launch {
             for ((index, growth) in moving.withIndex()) {
                 if (index > 0) delay(QuestGrowth.NEXT_MILLIS.toLong())
@@ -430,7 +435,7 @@ private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifi
             .semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo(sum.toFloat(), 0f..whole.toFloat()) },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = PompColors.Ink)
+        Text(text, fontSize = steady(14), lineHeight = steady(18), fontWeight = FontWeight.Bold, color = PompColors.Ink)
         Box(
             Modifier
                 .fillMaxWidth(fraction)
@@ -465,7 +470,7 @@ private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifi
             }
         }
         Text(
-            text, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = BarInk,
+            text, fontSize = steady(14), lineHeight = steady(18), fontWeight = FontWeight.Bold, color = BarInk,
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}.drawWithContent {
                 clipRect(right = size.width * fraction) { this@drawWithContent.drawContent() }
             },
@@ -473,6 +478,10 @@ private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifi
         )
     }
 }
+
+/** Text inside a drawn box of a fixed size keeps its size too; large system text would be cut there. */
+@Composable
+private fun steady(size: Int) = with(LocalDensity.current) { size.dp.toSp() }
 
 private fun Modifier.knocked(scale: () -> Float) = graphicsLayer {
     scaleX = scale()
