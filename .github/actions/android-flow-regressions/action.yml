@@ -12,6 +12,16 @@ runs:
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
 
+    # Each emulator needs 7.4 GB of free disk; since 2026-12-22 the runner has
+    # about 6 GB left here and the emulator refuses to start. Remove only
+    # preinstalled toolchains that no Android job uses.
+    - name: Free disk space for the emulators
+      shell: bash
+      run: |
+        df -h /
+        sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+        df -h /
+
     - name: Test Direct course, account, Voice and payments
       uses: reactivecircus/android-emulator-runner@v2
       # The runner starts each script line in a fresh shell. A script-level
