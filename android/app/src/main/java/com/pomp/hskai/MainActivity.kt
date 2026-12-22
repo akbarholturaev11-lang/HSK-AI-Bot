@@ -1548,6 +1548,7 @@ private fun AppRoot(
                     onOpenWeekChest = courseViewModel::openWeekChest,
                     onRefresh = courseViewModel::load,
                     onBack = { questsOpen = false },
+                    seen = courseViewModel.questsSeen,
                 )
             } else if (openChallenge != null) {
                 val duel = openChallenge!!
@@ -1844,6 +1845,7 @@ private fun AppRoot(
                                     onUnlockHsk30 = ::openHsk30ContentGate,
                                     onOpenRecap = { key -> recapRequest = key },
                                     onOpenQuests = { questsOpen = true },
+                                    questsSeen = courseViewModel.questsSeen,
                                     onOpenQuestChest = courseViewModel::openQuestChest,
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,

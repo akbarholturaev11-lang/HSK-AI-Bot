@@ -243,7 +243,7 @@
     behindLayer();
     if (points && !page && !root.fxOff()) {
       plus = true; // the month's tile takes the chest
-      root.setTimeout(function () { plus = false; }, 1100);
+      root.setTimeout(function () { plus = false; paintCourse(); }, 1100);
       root.momentCue("point");
     }
     points = false;

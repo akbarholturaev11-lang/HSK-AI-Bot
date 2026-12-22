@@ -144,6 +144,22 @@ private fun DrawScope.coin(measurer: TextMeasurer, x: Float, y: Float, r: Float)
     word(measurer, "XP", x, y, r * .72f, Color(0xFF7A5200))
 }
 
+/** A coin of the page's own pixels, for the ones that fly. */
+internal fun DrawScope.questCoin(measurer: TextMeasurer, x: Float, y: Float, r: Float, alpha: Float) {
+    if (r <= 0f || alpha <= 0f) return
+    val unit = r / 18f
+    withTransform({
+        translate(x, y)
+        scale(unit, unit, Offset.Zero)
+    }) {
+        if (alpha >= 1f) {
+            coin(measurer, 0f, 0f, 18f)
+        } else {
+            drawCircle(Color(0xFFFFCF4A), 18f, Offset.Zero, alpha = alpha)
+        }
+    }
+}
+
 private fun DrawScope.flake(x: Float, y: Float, r: Float) {
     drawCircle(Color(0xFF2380B3), r, Offset(x, y + 2f))
     drawCircle(Color(0xFFBFE6FA), r, Offset(x, y))
@@ -283,13 +299,25 @@ internal fun PandaPart(width: Dp, height: Dp, left: Float, top: Float, wide: Flo
 
 internal enum class QuestStage { CLOSED, XP, FREEZE, BOTH, BADGE }
 
-/** The opening: the Panda behind the chest, or holding the month badge. */
+/**
+ * The opening: the Panda behind the chest, or holding the month badge. [at] is
+ * the time in ms since this stage began; [hold] presses the closed lid down.
+ */
 @Composable
-internal fun QuestStageArt(stage: QuestStage, month: String, side: Dp, modifier: Modifier = Modifier) {
+internal fun QuestStageArt(
+    stage: QuestStage,
+    month: String,
+    side: Dp,
+    at: () -> Float,
+    modifier: Modifier = Modifier,
+    hold: Boolean = false,
+    hard: Boolean = false,
+) {
     val unit = side / 216f
     val measurer = rememberTextMeasurer()
-    val shake = if (stage == QuestStage.CLOSED && questMotionOn()) closedShake() else null
+    val rock = if (stage == QuestStage.CLOSED && !hold && questMotionOn()) questKnocking() else null
     val panda = Modifier.offset(x = unit * 36f, y = unit * 8f).size(unit * 128f, unit * 140.8f)
+        .graphicsLayer { if (stage != QuestStage.CLOSED && stage != QuestStage.BADGE) translationY = unit.toPx() * QuestMotion.joyY(at()) }
     Box(modifier.size(unit * 200f, side)) {
         Canvas(Modifier.fillMaxSize()) {
             units(200f) {
@@ -302,26 +330,39 @@ internal fun QuestStageArt(stage: QuestStage, month: String, side: Dp, modifier:
             QuestStage.BADGE -> PandaStill(HskCharacterMood.Proud, panda, pose = null)
             else -> PandaStill(HskCharacterMood.Celebrate, panda)
         }
+        if (stage == QuestStage.BADGE) {
+            Canvas(Modifier.fillMaxSize()) {
+                units(200f) {
+                    drawPath(HoldingArms, PandaInk, style = Stroke(13f, cap = StrokeCap.Round))
+                    val shown = QuestMotion.stampShown(at())
+                    if (shown > 0f) scale(QuestMotion.stamp(at()), Offset(100f, 152f)) {
+                        translate(43f, 95f) { scale(.95f, Offset.Zero) { earnedMedal(measurer, month) } }
+                    }
+                    paw(50f, 147f, 70f)
+                    paw(150f, 147f, -70f)
+                }
+            }
+            return@Box
+        }
         Canvas(
             Modifier.fillMaxSize().graphicsLayer {
-                rotationZ = shake?.value ?: 0f
                 transformOrigin = TransformOrigin(.5f, 208f / 216f)
+                if (stage == QuestStage.CLOSED) {
+                    rotationZ = rock?.let { questRock(it(), hard) } ?: 0f
+                    if (hold) { scaleX = 1.05f; scaleY = .92f }
+                } else {
+                    scaleX = QuestMotion.lidX(at())
+                    scaleY = QuestMotion.lidY(at())
+                }
             },
         ) {
             units(200f) {
-                when (stage) {
-                    QuestStage.CLOSED -> {
-                        translate(20f, 84f) { chest() }
-                        paw(58f, 95f, -8f)
-                        paw(142f, 95f, 8f)
-                    }
-                    QuestStage.BADGE -> {
-                        drawPath(HoldingArms, PandaInk, style = Stroke(13f, cap = StrokeCap.Round))
-                        translate(43f, 95f) { scale(.95f, Offset.Zero) { earnedMedal(measurer, month) } }
-                        paw(50f, 147f, 70f)
-                        paw(150f, 147f, -70f)
-                    }
-                    else -> translate(20f, 84f) {
+                if (stage == QuestStage.CLOSED) {
+                    translate(20f, 84f) { chest() }
+                    paw(58f, 95f, -8f)
+                    paw(142f, 95f, 8f)
+                } else {
+                    translate(20f, 84f) {
                         openChest {
                             when (stage) {
                                 QuestStage.FREEZE -> flake(80f, 31f, 24f)
@@ -342,17 +383,3 @@ internal fun QuestStageArt(stage: QuestStage, month: String, side: Dp, modifier:
         }
     }
 }
-
-@Composable
-private fun closedShake() = rememberInfiniteTransition(label = "quest-closed").animateFloat(
-    initialValue = 0f,
-    targetValue = 0f,
-    animationSpec = infiniteRepeatable(
-        keyframes {
-            durationMillis = 400
-            -2.5f at 100
-            2.5f at 300
-        },
-    ),
-    label = "quest-closed-shake",
-)

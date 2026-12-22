@@ -68,6 +68,9 @@ class CourseViewModel(
     private val repository: CourseRepository,
     private val elapsedMillis: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : ViewModel() {
+    /** Which Quests progress has already moved before the learner's eyes. */
+    internal val questsSeen = QuestsSeen()
+
 
     private val _state = MutableStateFlow(CourseUiState())
     val state: StateFlow<CourseUiState> = _state.asStateFlow()

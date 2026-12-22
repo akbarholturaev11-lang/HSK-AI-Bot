@@ -168,6 +168,7 @@ fun CourseScreen(
     /** ALR-30: the recap badge was tapped; the host reopens the year in review or the month's recap. */
     onOpenRecap: (String) -> Unit = {},
     onOpenQuests: () -> Unit = {},
+    questsSeen: QuestsSeen = remember { QuestsSeen() },
     onOpenQuestChest: () -> Unit = {},
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -309,7 +310,9 @@ fun CourseScreen(
                                 item { Spacer(Modifier.height(14.dp)) }
                             }
                             quests?.let {
+                                val taking = questsTaking(it.month, calm = state.questOpening != null, questsSeen)
                                 QuestsTile(
+                                    taking = taking,
                                     month = it.month.month,
                                     weekReady = it.week.chest == QuestChestState.READY,
                                     onOpen = onOpenQuests,

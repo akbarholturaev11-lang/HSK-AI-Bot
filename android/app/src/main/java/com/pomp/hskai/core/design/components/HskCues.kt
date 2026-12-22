@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
@@ -55,6 +56,120 @@ internal enum class HskMoment(val notes: List<HskNote>, val buzz: List<HskBuzz>)
     NO(
         listOf(HskNote(0, HskVoice.Pluck, 233, 233, 0.16, 170), HskNote(90, HskVoice.Pluck, 185, 185, 0.16, 220)),
         listOf(HskBuzz(0, 30, 160), HskBuzz(80, 30, 160)),
+    ),
+
+    /** The closed chest knocks while it is being opened; 200 ms that repeat. */
+    RATTLE(
+        listOf(
+            HskNote(0, HskVoice.Thud, 180, 120, 0.13, 80), HskNote(0, HskVoice.Noise, 1400, 1400, 0.07, 30),
+            HskNote(100, HskVoice.Thud, 165, 110, 0.1, 80), HskNote(100, HskVoice.Noise, 1100, 1100, 0.05, 30),
+        ),
+        listOf(HskBuzz(0, 60, 40), HskBuzz(100, 60, 40)),
+    ),
+
+    /** The lid flies up. */
+    OPEN(
+        listOf(
+            HskNote(0, HskVoice.Thud, 205, 62, 0.34, 820), HskNote(0, HskVoice.Noise, 520, 520, 0.16, 270),
+            HskNote(20, HskVoice.Noise, 2600, 2600, 0.05, 130),
+        ),
+        listOf(HskBuzz(0, 130, 230), HskBuzz(130, 170, 120), HskBuzz(300, 220, 60)),
+    ),
+
+    /** Coins one after another, each a step higher: five for a small prize. */
+    COINS(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 659, 659, 0.13, 370), HskNote(70, HskVoice.Pluck, 784, 784, 0.13, 370),
+            HskNote(140, HskVoice.Pluck, 880, 880, 0.13, 370), HskNote(210, HskVoice.Pluck, 1047, 1047, 0.13, 410),
+            HskNote(280, HskVoice.Pluck, 1319, 1319, 0.14, 780),
+        ),
+        listOf(
+            HskBuzz(0, 30, 128), HskBuzz(70, 30, 102), HskBuzz(140, 30, 128), HskBuzz(210, 30, 102),
+            HskBuzz(280, 40, 160),
+        ),
+    ),
+
+    /** Nine coins for a big prize. */
+    TREASURE(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 523, 523, 0.12, 340), HskNote(70, HskVoice.Pluck, 587, 587, 0.12, 340),
+            HskNote(140, HskVoice.Pluck, 659, 659, 0.12, 340), HskNote(210, HskVoice.Pluck, 784, 784, 0.12, 340),
+            HskNote(280, HskVoice.Pluck, 880, 880, 0.12, 340), HskNote(350, HskVoice.Pluck, 1047, 1047, 0.12, 340),
+            HskNote(420, HskVoice.Pluck, 1175, 1175, 0.12, 370), HskNote(490, HskVoice.Pluck, 1319, 1319, 0.12, 410),
+            HskNote(560, HskVoice.Pluck, 1568, 1568, 0.13, 880),
+        ),
+        listOf(
+            HskBuzz(0, 30, 128), HskBuzz(70, 30, 102), HskBuzz(140, 30, 128), HskBuzz(210, 30, 102),
+            HskBuzz(280, 30, 128), HskBuzz(350, 30, 102), HskBuzz(420, 30, 128), HskBuzz(490, 30, 102),
+            HskBuzz(560, 50, 170),
+        ),
+    ),
+
+    /** A streak freeze: thin ice. */
+    ICE(
+        listOf(
+            HskNote(0, HskVoice.Noise, 5200, 5200, 0.05, 140), HskNote(0, HskVoice.Pluck, 1568, 1568, 0.09, 510),
+            HskNote(90, HskVoice.Pluck, 2093, 2093, 0.08, 540), HskNote(180, HskVoice.Pluck, 1760, 1760, 0.08, 580),
+            HskNote(280, HskVoice.Pluck, 2349, 2349, 0.07, 1050), HskNote(280, HskVoice.Noise, 6500, 6500, 0.03, 290),
+        ),
+        listOf(HskBuzz(0, 20, 90), HskBuzz(90, 20, 110), HskBuzz(180, 20, 130), HskBuzz(280, 60, 180)),
+    ),
+
+    /** The month's badge: a small gong, then up the scale. */
+    BADGE(
+        listOf(
+            HskNote(0, HskVoice.Thud, 131, 124, 0.24, 2000), HskNote(0, HskVoice.Pluck, 194, 194, 0.09, 2000),
+            HskNote(0, HskVoice.Pluck, 274, 274, 0.06, 1700), HskNote(0, HskVoice.Noise, 900, 900, 0.06, 400),
+            HskNote(160, HskVoice.Pluck, 523, 523, 0.11, 410), HskNote(240, HskVoice.Pluck, 659, 659, 0.11, 410),
+            HskNote(320, HskVoice.Pluck, 784, 784, 0.11, 440), HskNote(400, HskVoice.Pluck, 1047, 1047, 0.13, 1190),
+        ),
+        listOf(HskBuzz(0, 160, 230), HskBuzz(160, 160, 90), HskBuzz(400, 60, 200)),
+    ),
+
+    /** A bar fills and stops. */
+    FILL(
+        listOf(HskNote(0, HskVoice.Swell, 190, 285, 0.12, 430), HskNote(445, HskVoice.Pluck, 523, 523, 0.1, 410)),
+        listOf(HskBuzz(0, 215, 30), HskBuzz(215, 215, 60), HskBuzz(445, 30, 153), HskBuzz(505, 120, 50)),
+    ),
+
+    /** The same bar when it reaches its end. */
+    FULL(
+        listOf(
+            HskNote(0, HskVoice.Swell, 190, 285, 0.12, 430), HskNote(445, HskVoice.Pluck, 784, 784, 0.14, 410),
+            HskNote(520, HskVoice.Pluck, 1047, 1047, 0.14, 820),
+        ),
+        listOf(HskBuzz(0, 215, 40), HskBuzz(215, 215, 80), HskBuzz(445, 30, 255), HskBuzz(505, 200, 120)),
+    ),
+
+    /** One more chest for the month. */
+    POINT(
+        listOf(HskNote(0, HskVoice.Pluck, 1568, 1568, 0.12, 370)),
+        listOf(HskBuzz(0, 30, 190)),
+    ),
+
+    /** A request flies away and lands. */
+    ASK(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 523, 523, 0.12, 270), HskNote(30, HskVoice.Noise, 1500, 1500, 0.05, 290),
+            HskNote(230, HskVoice.Pluck, 784, 784, 0.13, 540),
+        ),
+        listOf(HskBuzz(0, 33, 140), HskBuzz(230, 33, 140)),
+    ),
+
+    /** Two become friends: two steps towards each other and a spark. */
+    FRIENDS(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 392, 392, 0.13, 260), HskNote(110, HskVoice.Pluck, 523, 523, 0.13, 260),
+            HskNote(230, HskVoice.Thud, 160, 80, 0.16, 380), HskNote(230, HskVoice.Pluck, 659, 659, 0.13, 410),
+            HskNote(300, HskVoice.Pluck, 784, 784, 0.13, 440), HskNote(370, HskVoice.Pluck, 1047, 1047, 0.14, 950),
+        ),
+        listOf(HskBuzz(0, 33, 138), HskBuzz(110, 33, 155), HskBuzz(230, 60, 230), HskBuzz(370, 30, 120)),
+    ),
+
+    /** Somebody stands behind a code. */
+    FOUND(
+        listOf(HskNote(0, HskVoice.Pluck, 659, 659, 0.11, 310), HskNote(70, HskVoice.Pluck, 880, 880, 0.12, 540)),
+        listOf(HskBuzz(0, 20, 110), HskBuzz(70, 20, 130)),
     ),
     ;
 
@@ -113,8 +228,8 @@ internal fun HskMoment.pcm(millis: Int = lengthMillis + TAIL_MILLIS): ShortArray
     return ShortArray(mix.size) { (mix[it].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt().toShort() }
 }
 
-/** The pulses as a `VibrationEffect.createWaveform` pattern, pauses included. */
-internal fun List<HskBuzz>.waveform(): Pair<LongArray, IntArray> {
+/** The pulses as a `VibrationEffect.createWaveform` pattern, pauses included, up to [millis] for a loop. */
+internal fun List<HskBuzz>.waveform(millis: Int = 0): Pair<LongArray, IntArray> {
     val timings = mutableListOf<Long>()
     val strengths = mutableListOf<Int>()
     var now = 0
@@ -123,6 +238,7 @@ internal fun List<HskBuzz>.waveform(): Pair<LongArray, IntArray> {
         timings += beat.length.toLong(); strengths += beat.strength
         now = beat.at + beat.length
     }
+    if (millis > now) { timings += (millis - now).toLong(); strengths += 0 }
     return timings.toLongArray() to strengths.toIntArray()
 }
 
@@ -133,6 +249,19 @@ internal suspend fun hskPlay(context: Context, moment: HskMoment) {
     moment.buzz.waveform().let { (timings, strengths) -> hskVibrate(context, timings, strengths) }
     if (ringer == AudioManager.RINGER_MODE_NORMAL) {
         hskPlayPcm(withContext(Dispatchers.Default) { moment.pcm() }, HSK_CUE_RATE)
+    }
+}
+
+/** Repeats the first [millis] of a moment in the ear and in the hand until the coroutine ends. */
+internal suspend fun hskPlayLoop(context: Context, moment: HskMoment, millis: Int) {
+    val ringer = hskRinger(context)
+    if (ringer == AudioManager.RINGER_MODE_SILENT) return
+    try {
+        moment.buzz.waveform(millis).let { (timings, strengths) -> hskVibrate(context, timings, strengths, repeat = 0) }
+        if (ringer == AudioManager.RINGER_MODE_NORMAL) hskPlayPcm(moment.pcm(millis), HSK_CUE_RATE, loop = true)
+        awaitCancellation()
+    } finally {
+        runCatching { hskVibrator(context)?.cancel() }
     }
 }
 

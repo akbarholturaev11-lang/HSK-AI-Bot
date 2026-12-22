@@ -216,8 +216,8 @@ def test_the_chest_waits_on_the_finished_step_and_the_page_holds_only_month_and_
     assert page.locator(".qs-goal").all_inner_texts() == [texts[5], texts[8]]
     assert page.locator("h2").text_content() == texts[6]
     assert page.locator("[role=progressbar]").evaluate_all(
-        "all => all.map(e => [e.firstElementChild.nextElementSibling.tagName, e.getAttribute('aria-valuenow'), e.getAttribute('aria-valuemax')])"
-    ) == [["SPAN", "12", "20"], ["I", "265", "390"]]
+        "all => all.map(e => [e.querySelectorAll('i').length, e.getAttribute('aria-valuenow'), e.getAttribute('aria-valuemax')])"
+    ) == [[1, "12", "20"], [2, "265", "390"]]
     shares = page.locator(".qs-share").all_inner_texts()
     assert texts[9] in shares[0] and "165 XP" in shares[0]
     assert texts[10] in shares[1] and "100 XP" in shares[1]

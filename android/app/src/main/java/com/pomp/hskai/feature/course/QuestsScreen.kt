@@ -1,6 +1,10 @@
 package com.pomp.hskai.feature.course
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +28,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -44,7 +50,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -70,7 +78,11 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.auth.authActivity
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskDepthButton
+import com.pomp.hskai.core.design.components.HskKey
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.PandaPose
+import com.pomp.hskai.core.design.components.hskTrack
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.domain.model.QuestChestState
 import com.pomp.hskai.domain.model.QuestMonth
 import com.pomp.hskai.domain.model.QuestWeek
@@ -78,6 +90,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 internal const val QUESTS_TILE_TAG = "quests-tile"
 internal const val QUESTS_PAGE_TAG = "quests-page"
@@ -90,6 +103,11 @@ internal const val QUESTS_WEEK_TAG = "quests-week"
  * live in the plan card. The server decides every state.
  */
 
+private val TileBump = arrayOf(HskKey(0f, 1f, EaseOut), HskKey(.3f, 1.12f, EaseOut), HskKey(.6f, .97f, EaseOut), HskKey(1f, 1f))
+private val PlusRise = arrayOf(HskKey(0f, 12f, EaseOut), HskKey(.25f, -4f, EaseOut), HskKey(.7f, -16f, EaseOut), HskKey(1f, -28f))
+private val PlusShown = arrayOf(HskKey(0f, 0f, EaseOut), HskKey(.25f, 1f, EaseOut), HskKey(.7f, 1f, EaseOut), HskKey(1f, 0f))
+private const val GROWING_MILLIS = 1_600f
+
 private val BandLight = Color(0xFFB5322B)
 private val BandDark = Color(0xFF7A2A2C)
 private val TileDepth = Color(0xFF8E2620)
@@ -97,13 +115,21 @@ private val BarInk = Color(0xFF211D17)
 
 /** The way into Quests from the Course map; the mark says that the week's chest waits on the page. */
 @Composable
-internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier, taking: Int = 0) {
+    // One more chest for the month: the tile bumps and says +1. [taking] counts them.
+    val take = remember { Animatable(1f) }
+    LaunchedEffect(taking) {
+        if (taking == 0) return@LaunchedEffect
+        take.snapTo(0f)
+        take.animateTo(1f, tween(1_100, easing = LinearEasing))
+    }
     val title = questsTitle(month)
     val label = if (weekReady) "$title. ${stringResource(R.string.hsk_course_quests_open)}" else title
     Box(modifier.size(64.dp, 84.dp)) {
         Box(
             Modifier
                 .fillMaxSize()
+                .knocked { hskTrack(TileBump, take.value * 1_100f / 500f) }
                 .background(TileDepth, RoundedCornerShape(18.dp))
                 .padding(bottom = 4.dp)
                 .clip(RoundedCornerShape(18.dp))
@@ -138,7 +164,36 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
                 Text("1", color = PompColors.OnCinnabar, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
+        if (take.value < 1f) {
+            Text(
+                "+1", color = PompColors.CinnabarDark, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .graphicsLayer {
+                        translationY = hskTrack(PlusRise, take.value).dp.toPx()
+                        alpha = hskTrack(PlusShown, take.value)
+                    }
+                    .clearAndSetSemantics {},
+            )
+        }
     }
+}
+
+/** Counts the month's chests that were opened since the learner last looked at the tile; each one sounds. */
+@Composable
+internal fun questsTaking(month: QuestMonth, calm: Boolean, seen: QuestsSeen): Int {
+    val cues = rememberHskCues()
+    var taking by remember { mutableIntStateOf(0) }
+    LaunchedEffect(month.month, month.opened, calm) {
+        if (calm) return@LaunchedEffect
+        val before = seen.opened
+        seen.opened = month.month to month.opened
+        if (before?.first == month.month && month.opened > before.second && questMotionOn()) {
+            taking++
+            cues.play(HskMoment.POINT)
+        }
+    }
+    return taking
 }
 
 @Composable
@@ -148,6 +203,7 @@ internal fun QuestsScreen(
     onRefresh: () -> Unit,
     onBack: () -> Unit,
     now: () -> Long = System::currentTimeMillis,
+    seen: QuestsSeen = remember { QuestsSeen() },
 ) {
     val quests = state.map?.quests
     BackHandler(onBack = onBack)
@@ -172,12 +228,40 @@ internal fun QuestsScreen(
         }
     }
 
+    // A bar moves from where the learner last saw it, one after another, and rings when it stops.
+    val covered = state.questOpening != null
+    val monthAt = quests.month.opened / quests.month.goal.coerceAtLeast(1).toFloat()
+    val weekAt = (quests.week.me + quests.week.panda) / quests.week.goal.coerceAtLeast(1).toFloat()
+    val growths = remember(covered, quests.month.month, monthAt, quests.week.start, weekAt) {
+        if (covered) return@remember listOf(monthAt, weekAt).map { QuestGrowth(it, it, 0) }
+        val month = seen.from("month", quests.month.month, monthAt.coerceAtMost(1f)) to monthAt.coerceAtMost(1f)
+        val week = seen.from("week", quests.week.start, weekAt.coerceAtMost(1f)) to weekAt.coerceAtMost(1f)
+        if (!questMotionOn()) return@remember listOf(month, week).map { QuestGrowth(it.second, it.second, 0) }
+        listOf(
+            QuestGrowth(month.first, month.second, 0),
+            QuestGrowth(week.first, week.second, if (month.second > month.first) QuestGrowth.NEXT_MILLIS else 0),
+        )
+    }
+    val cues = rememberHskCues()
+    val growing = remember(growths) { Animatable(0f) }
+    LaunchedEffect(growths) {
+        val moving = growths.filter { it.moves }
+        if (moving.isEmpty()) return@LaunchedEffect
+        launch {
+            for ((index, growth) in moving.withIndex()) {
+                if (index > 0) delay(QuestGrowth.NEXT_MILLIS.toLong())
+                cues.play(if (growth.to < 1f) HskMoment.FILL else HskMoment.FULL)
+            }
+        }
+        growing.animateTo(GROWING_MILLIS, tween(GROWING_MILLIS.toInt(), easing = LinearEasing))
+    }
+
     Box(Modifier.fillMaxSize().background(PompColors.Paper).testTag(QUESTS_PAGE_TAG)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            MonthBand(quests.month, left = monthEnds?.minus(clock), onBack = onBack)
+            MonthBand(quests.month, left = monthEnds?.minus(clock), growth = growths[0], at = { growing.value }, onBack = onBack)
             Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
                 if (state.isStale) StaleBanner()
-                WeekQuest(quests.week, left = weekEnds?.minus(clock), onOpenChest = onOpenWeekChest)
+                WeekQuest(quests.week, left = weekEnds?.minus(clock), growth = growths[1], at = { growing.value }, onOpenChest = onOpenWeekChest)
             }
         }
     }
@@ -185,7 +269,7 @@ internal fun QuestsScreen(
 
 /** The month: a red band, the Panda looking over the card at the badge. */
 @Composable
-private fun MonthBand(month: QuestMonth, left: Long?, onBack: () -> Unit) {
+private fun MonthBand(month: QuestMonth, left: Long?, growth: QuestGrowth, at: () -> Float, onBack: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().background(if (PompColors.IsDark) BandDark else BandLight),
         contentAlignment = Alignment.TopCenter,
@@ -208,14 +292,14 @@ private fun MonthBand(month: QuestMonth, left: Long?, onBack: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                MonthCard(month)
+                MonthCard(month, growth, at)
             }
         }
     }
 }
 
 @Composable
-private fun MonthCard(month: QuestMonth) {
+private fun MonthCard(month: QuestMonth, growth: QuestGrowth, at: () -> Float) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         PandaPart(
             width = 92.dp, height = 78.dp, left = 10f, top = 3f, wide = 80f,
@@ -230,11 +314,11 @@ private fun MonthCard(month: QuestMonth) {
         )
         QuestLine(
             goal = stringResource(R.string.hsk_course_quests_month_goal).replace("{n}", "${month.goal}"),
-            bar = { modifier -> QuestBar(listOf(QuestMate to month.opened), month.goal, modifier) },
+            bar = { modifier -> QuestBar(listOf(QuestMate to month.opened), month.goal, modifier) { growth.fraction(at()) } },
             end = {
                 QuestMedal(
                     month.month, earned = month.opened >= month.goal,
-                    modifier = Modifier.offset(y = 8.dp).size(68.dp),
+                    modifier = Modifier.offset(y = 8.dp).size(68.dp).knocked { growth.knock(at()) },
                 )
             },
             modifier = Modifier
@@ -258,7 +342,7 @@ private fun MonthCard(month: QuestMonth) {
 
 /** The week: XP that the learner and the Panda collect together, and its chest. */
 @Composable
-private fun ColumnScope.WeekQuest(week: QuestWeek, left: Long?, onOpenChest: () -> Unit) {
+private fun ColumnScope.WeekQuest(week: QuestWeek, left: Long?, growth: QuestGrowth, at: () -> Float, onOpenChest: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -288,10 +372,10 @@ private fun ColumnScope.WeekQuest(week: QuestWeek, left: Long?, onOpenChest: () 
     val said = stringResource(R.string.hsk_course_quests_opened)
     QuestLine(
         goal = stringResource(R.string.hsk_course_quests_week_goal).replace("{n}", "${week.goal}"),
-        bar = { modifier -> QuestBar(listOf(QuestMe to week.me, QuestMate to week.panda), week.goal, modifier) },
+        bar = { modifier -> QuestBar(listOf(QuestMe to week.me, QuestMate to week.panda), week.goal, modifier) { growth.fraction(at()) } },
         end = {
             QuestChestArt(
-                Modifier.offset(y = 3.dp).size(68.dp, 56.dp).semantics { if (opened) contentDescription = said },
+                Modifier.offset(y = 3.dp).size(68.dp, 56.dp).knocked { growth.knock(at()) }.semantics { if (opened) contentDescription = said },
                 ready = week.chest == QuestChestState.READY, opened = opened,
             )
         },
@@ -333,7 +417,7 @@ private fun QuestLine(
 
 /** Shares fill the bar one after another; the number is drawn twice so that it stays readable over both parts. */
 @Composable
-private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifier = Modifier) {
+private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifier = Modifier, filled: () -> Float) {
     val whole = goal.coerceAtLeast(1)
     val sum = shares.sumOf { it.second }.coerceIn(0, whole)
     val fraction = sum / whole.toFloat()
@@ -352,7 +436,14 @@ private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifi
                 .fillMaxWidth(fraction)
                 .fillMaxHeight()
                 .align(Alignment.CenterStart)
-                .clip(RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp)),
+                // While it moves, the whole fill is there and only a part of it shows.
+                .graphicsLayer {
+                    val part = if (fraction <= 0f) 1f else (filled() / fraction).coerceIn(0f, 1f)
+                    shape = GenericShape { size, _ ->
+                        addRoundRect(RoundRect(0f, 0f, size.width * part, size.height, topRightCornerRadius = CornerRadius(12.dp.toPx()), bottomRightCornerRadius = CornerRadius(12.dp.toPx())))
+                    }
+                    clip = true
+                },
         ) {
             Row(Modifier.fillMaxSize()) {
                 var before = 0
@@ -381,6 +472,11 @@ private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifi
             textAlign = TextAlign.Center,
         )
     }
+}
+
+private fun Modifier.knocked(scale: () -> Float) = graphicsLayer {
+    scaleX = scale()
+    scaleY = scaleX
 }
 
 @Composable
