@@ -228,6 +228,9 @@ DB=postgresql+asyncpg://postgres@127.0.0.1:55439/hsk_android_lab
 - `seed-mistakes --telegram-id 990000001` records wrong answers on real
   lesson cards through the lesson service, for Mistakes review and the
   personal review.
+- `quests --telegram-id 990000001 --state week-ready` puts the account at a
+  Quests chest that would take days to reach (states and steps:
+  `docs/learning-retention/course-quests/DEVICE_QA_TASK.md`).
 - `presence --telegram-id 990000001 --state frozen --zone Asia/Tashkent` gives
   a lab account the server facts of one home presence state (kept, secured,
   frozen, repairable, broken, away-week/month/season, empty); `--study-time`
