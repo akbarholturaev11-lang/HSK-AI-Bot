@@ -40,6 +40,7 @@ from app.services.miniapp_hint_service import MiniAppHintService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_mistake_service import CourseMistakeService
 from app.services.course_today_service import CourseTodayService
+from app.services.course_lesson_plan_service import card_shell_fields
 from app.services.course_track_service import CourseTrackError, CourseTrackService
 from app.services.course_v3_parts import is_skip_test_part, total_parts
 from app.services.account_identity import owner_clause
@@ -378,6 +379,7 @@ class DesktopCourseService:
         )
         if today:
             data["today"] = today
+        data.update(card_shell_fields(self.settings, user.id))
         data["notifications"] = await CourseNotificationService(self.session).list_for_user(user)
         data["admin_contact"] = await get_admin_contact_url(self.session)
         # Mayda tushuntirish blokchalari — Mini App bilan AYNI manba va ayni

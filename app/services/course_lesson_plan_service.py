@@ -655,26 +655,37 @@ def build_lesson_plan(
 
 # ----------------------------------------------------------------- rollout ---
 
-def rollout_bucket(user_id: int) -> int:
-    digest = hashlib.sha256(f"course-lesson-plan:{int(user_id)}".encode("utf-8")).hexdigest()
+def rollout_bucket(user_id: int, salt: str = "course-lesson-plan") -> int:
+    digest = hashlib.sha256(f"{salt}:{int(user_id)}".encode("utf-8")).hexdigest()
     return int(digest[:8], 16) % 100
 
 
-def enabled_for(settings_obj, user_id: int) -> bool:
-    if not bool(getattr(settings_obj, "COURSE_LESSON_PLAN_ENABLED", False)):
+def enabled_for(settings_obj, user_id: int, *, prefix: str = "COURSE_LESSON_PLAN",
+                salt: str = "course-lesson-plan") -> bool:
+    if not bool(getattr(settings_obj, f"{prefix}_ENABLED", False)):
         return False
     allow = {
         part.strip()
-        for part in str(getattr(settings_obj, "COURSE_LESSON_PLAN_ALLOWLIST", "") or "").split(",")
+        for part in str(getattr(settings_obj, f"{prefix}_ALLOWLIST", "") or "").split(",")
         if part.strip()
     }
     if str(int(user_id)) in allow:
         return True
     try:
-        percent = int(getattr(settings_obj, "COURSE_LESSON_PLAN_ROLLOUT_PERCENT", 100))
+        percent = int(getattr(settings_obj, f"{prefix}_ROLLOUT_PERCENT", 100))
     except (TypeError, ValueError):
         percent = 0
-    return rollout_bucket(user_id) < max(0, min(100, percent))
+    return rollout_bucket(user_id, salt) < max(0, min(100, percent))
+
+
+CARD_SHELL_VERSION = 2
+
+
+def card_shell_fields(settings_obj, user_id: int) -> dict:
+    """Course map field for the shared card look. Empty = the previous look."""
+    if enabled_for(settings_obj, user_id, prefix="COURSE_CARD_SHELL", salt="course-card-shell"):
+        return {"card_shell": CARD_SHELL_VERSION}
+    return {}
 
 
 async def lesson_plan_for(session, settings_obj, *, user_id: int, level: str,

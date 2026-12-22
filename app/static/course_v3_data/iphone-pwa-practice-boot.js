@@ -15,6 +15,21 @@
   }
   if (!pwaPage && !telegramCourse) return;
   document.documentElement.classList.add("hsk-pwa-practice");
+  // The shared card shell: the course that opened this page has it on (server
+  // `card_shell`), so its own already cached assets are used here too.
+  try {
+    var course = params.get("embedded") === "1" && parent !== window ? parent : null;
+    if (course && course.location.origin === location.origin && course.shellOn && course.shellOn()) {
+      Promise.all(course.CARD_SHELL_ASSETS.slice(0, 2).map(function (src) {
+        return new Promise(function (done, fail) {
+          var css = /\.css\?/.test(src), el = document.createElement(css ? "link" : "script");
+          if (css) { el.rel = "stylesheet"; el.href = src; } else { el.async = false; el.src = src; }
+          el.onload = done; el.onerror = fail;
+          document.head.appendChild(el);
+        });
+      })).then(function () { document.documentElement.classList.add("hsk-shell"); }, function () {});
+    }
+  } catch (_) {}
   // Telegram: the course's BackButton is the only Back (owner, 2026-12-20).
   // While the course hides its own duplicate arrows, this page hides its
   // arrow (.hsk-native-back-duplicate) too; Telegram's Back still reaches

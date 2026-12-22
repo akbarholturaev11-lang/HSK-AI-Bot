@@ -331,6 +331,7 @@ from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_today_service import CourseTodayService
+from app.services.course_lesson_plan_service import card_shell_fields
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
 from app.bot.keyboards.subscription import subscription_miniapp_keyboard
@@ -2510,6 +2511,10 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-study-preparing.js": "application/javascript",
     # Learning Loop scene backdrops (place only; loaded once, after the lesson).
     "hsk-scene-settings.js": "application/javascript",
+    # The shared card shell; clients load it only when the map sends `card_shell`.
+    "hsk-lesson-shell.css": "text/css",
+    "hsk-lesson-shell.js": "application/javascript",
+    "hsk-panda-scenes.js": "application/javascript",
 }
 
 
@@ -2986,6 +2991,7 @@ async def _course_v3_map_for_user(
     )
     if today:
         data["today"] = today
+    data.update(card_shell_fields(settings, user.id))
 
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(

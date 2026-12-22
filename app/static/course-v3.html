@@ -4484,8 +4484,8 @@ function rememberLimitText(d){
     ? d.limit_text
     : (d.lesson_limit&&typeof d.lesson_limit.limit_text==="string"?d.lesson_limit.limit_text:"");
   if(text)LIMIT_TEXT=text;
-  return d;
-}
+  if(d.units)cardShellSync(d);return d;
+}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261222-d6748b1cf476","/assets/characters/hsk-panda-scenes.js?v=20261222-ce85928760d0","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2"],CARD_SHELL_LOAD=null;function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}function shellArrange(c){if(!shellOn()||!c)return;var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))}
 function serverSaveErrorText(code,serverText){
   if(code==="free_feature_limit_reached"){
     var limit=(typeof serverText==="string"&&serverText)?serverText:LIMIT_TEXT;
@@ -5603,7 +5603,7 @@ function oneHeartText(){
   return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.oneHeartText.copy1",{uz:"Oxirgi yurak",ru:"Последнее сердце",tj:"Дили охирин"})[LANG]||"Oxirgi yurak";
 }
 function feedbackCharacterId(card,ok){
-  card=card||{};var t=String(card.type||"");
+  card=card||{};var t=String(card.type||"");if(shellOn())return"panda";
   if(!ok&&HP===1)return"rabbit";
   if(t==="pronunciation")return"panda";
   if(t==="_grammar"||t==="gap_fill")return"crane";
@@ -5638,7 +5638,7 @@ function renderFeedbackCharacter(host,id,reaction,coachOwnsMotion){
   if(window.HSKCharacters&&HSKCharacters.mount)HSKCharacters.mount(host,id,feedbackMoodFromReaction(reaction));
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
-function lessonCharacterHtml(id,mood){
+function lessonCharacterHtml(id,mood){if(shellOn())id="panda";
   if(window.HSKCharacters&&HSKCharacters.render)return HSKCharacters.render(id,mood||"idle");
   return pandaChar(mood==="talk"?"talk":"happy");
 }
@@ -5678,7 +5678,7 @@ function syncLessonCoachLine(){
   dock.classList.toggle("question",!!document.querySelector("#f-body > .qcard, #f-body > .dia"));
   var body=$("#f-body");if(body)body.scrollTop=0;
 }
-function renderLessonCoach(card,mood){
+function renderLessonCoach(card,mood){if(shellOn()){Promise.resolve().then(function(){shellArrange(card)});return}
   var dock=$("#f-coach-dock"),host=$("#f-coach");
   if(!dock||!host)return;
   if(window.HSKCharacterMotion&&HSKCharacterMotion.pandaStop)HSKCharacterMotion.pandaStop(host);
@@ -5690,7 +5690,7 @@ function renderLessonCoach(card,mood){
   host.setAttribute("data-character",id);
   Promise.resolve().then(syncLessonCoachLine);
 }
-function reactLessonCoach(card,ok,reaction){
+function reactLessonCoach(card,ok,reaction){if(shellOn())return HSKLessonShell.react(ok);
   var dock=$("#f-coach-dock"),host=$("#f-coach");
   if(!dock||!host||lessonCardHasEmbeddedCoach(card))return;
   var id=feedbackCharacterId(card,ok);
@@ -5705,7 +5705,7 @@ function reactLessonCoach(card,ok,reaction){
   else host.innerHTML=lessonCharacterHtml(id,feedbackMoodFromReaction(reaction));
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
-function flashLessonReaction(id,reaction){
+function flashLessonReaction(id,reaction){if(shellOn()&&reaction==="wrong")return;
   var old=document.querySelector(".hsk-lesson-reaction");if(old)old.remove();
   var el=document.createElement("div");el.className="hsk-lesson-reaction hsk-character-stage";
   document.body.appendChild(el);
@@ -5760,7 +5760,7 @@ function showBar(ok,msg,sub){
   var card=flowCurrentCard(),displaySub=sub;
   if(!ok&&HP===1)displaySub=displaySub?(displaySub+" · "+oneHeartText()):oneHeartText();
   $("#f-msg").innerHTML='<span class="fpanda hsk-character-stage" id="fbar-char" aria-hidden="true"></span><span>'+msg+(displaySub?'<small>'+displaySub+'</small>':'')+'</span>';
-  $("#f-barbtn").textContent=courseMessage("next",T().next);
+  $("#f-barbtn").textContent=!ok&&shellOn()?GRT().done:courseMessage("next",T().next);
   setTimeout(function(){try{b.scrollIntoView({block:"end"})}catch(e){}},20);
   Flow.streak=ok?(Flow.streak||0)+1:0;
   edgeGlow(ok?Flow.streak:0);
@@ -6155,11 +6155,11 @@ function flyXp(xp){
 var writeChar="",writeMeta={};
 function writerA11yLabel(){var fallback={uz:"书写 Yozish",ru:"书写 Письмо",tj:"书写 Навиштан"}[LANG]||"书写 Yozish";return courseMessage("testHub.write",fallback)}/* The lesson header: "N / M" sits before the hearts, the label centred under the bar. */
 function setFlowStage(count,labelHtml){var c=$("#f-count");if(c)c.textContent=count||"";var st=$("#f-stage");if(st)st.innerHTML=labelHtml||""}
-function setWriteBtn(ch,meta){writeChar=ch||"";writeMeta=meta||{};var b=$("#writebtn");if(b){b.setAttribute("aria-label",writerA11yLabel());b.style.display=writeChar?"flex":"none"}}
+function setWriteBtn(ch,meta){writeChar=ch||"";writeMeta=meta||{};var b=$("#writebtn");if(b){b.setAttribute("aria-label",writerA11yLabel());b.style.display=writeChar?"flex":"none"}if(!writeChar)$("#flow").classList.remove("sh-pen")}
 /* Pinyin ko'rsatish rejimi: all (default) / new (faqat yangi so'z kartasi) / off */
 function pinyinMode(){try{var v=localStorage.getItem("hsk_v3_pinyin");return v==="new"||v==="off"?v:"all"}catch(e){return "all"}}
 function applyPinyinMode(){var f=$("#flow");if(!f)return;var m=pinyinMode();f.classList.toggle("pyoff",m==="off");f.classList.toggle("pynew",m==="new")}
-function renderFlowCard(){
+function renderFlowCard(){if(shellOn())HSKLessonShell.before(Flow.next);
   cancelLessonPron();
   $("#f-body").classList.remove("has-lesson-pron");
   Flow.i=skipN1PilotRechecks(Flow.i);
@@ -6244,7 +6244,7 @@ function renderCheer(){
   var cheerChar=HP===1?"rabbit":"panda";
   $("#f-body").innerHTML='<div class="cheer"><div class="cpd hsk-character-stage" style="min-height:92px">'+lessonCharacterHtml(cheerChar,HP===1?"one-heart":"correct")+'</div><div class="cbub">'+esc(msg)+'</div></div>';
   setTimeout(function(){
-    var ch=document.querySelector("#f-body .cheer .cpd");if(!ch)return;
+    var ch=document.querySelector("#f-body .cheer .cpd");if(!ch)return;if(shellOn()){HSKLessonShell.arrange({type:"_cheer"},{tr:tr});return}
     if(window.HSKCharacterMotion)HSKCharacterMotion.play(ch,HP===1?"oneHeart":"proud");
     else pandaFx(ch,"pop");
   },30);
@@ -6397,9 +6397,9 @@ function foundationBuilderCard(c){
   $("#f-body").innerHTML='<div class="qq">'+esc(tr(c.prompt)||foundationTitle(c))+'</div><div class="tokens" id="foundation-line"></div><div class="bank" id="foundation-bank"></div>';
   function draw(){
     $("#foundation-line").innerHTML=line.map(function(i,pos){return '<button class="tok han" onclick="Foundation.builderRemove('+pos+')">'+esc(bank[i])+'</button>'}).join("");
-    $("#foundation-bank").innerHTML=bank.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost">'+esc(x)+'</span>':'<button class="tok han" onclick="Foundation.builderAdd('+i+')">'+esc(x)+'</button>'}).join("");
+    $("#foundation-bank").innerHTML=bank.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost">'+esc(x)+'</span>':'<button class="tok han" onclick="Foundation.builderAdd('+i+')">'+esc(x)+'</button>'}).join("");if(shellOn()&&!Foundation.answered)HSKLessonShell.checkable(line.length>0&&line.length===(c.answer_tokens||[]).length,courseMessage("check",T().check),check);
   }
-  Foundation.builderAdd=function(i){if(Foundation.answered||line.indexOf(i)>=0)return;line.push(i);draw();if(line.length===(c.answer_tokens||[]).length){Foundation.answered=true;var built=line.map(function(n){return bank[n]}),ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens||[]);Foundation.grade(ok);Foundation.feedback(ok,foundationAnswerText(c))}};
+  Foundation.builderAdd=function(i){if(Foundation.answered||line.indexOf(i)>=0||shellOn()&&line.length>=(c.answer_tokens||[]).length)return;line.push(i);draw();if(line.length===(c.answer_tokens||[]).length&&!shellOn())check()};function check(){Foundation.answered=true;var built=line.map(function(n){return bank[n]}),ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens||[]);Foundation.grade(ok);Foundation.feedback(ok,foundationAnswerText(c))}
   Foundation.builderRemove=function(pos){if(Foundation.answered)return;line.splice(pos,1);draw()};draw();
 }
 function foundationSpeakCard(c){
@@ -6435,7 +6435,7 @@ Foundation.tryMic=function(){
   }).catch(function(){if(session.cancelled)return;Foundation._micSession=null;ready();say(_prL().micDeny)});
 };
 Foundation.render=function(){
-  if(!Foundation.active)return;Foundation.cancelMic();Foundation.stopAudio();Foundation.answered=false;hideBar();setWriteBtn("");
+  if(!Foundation.active)return;Foundation.cancelMic();Foundation.stopAudio();Foundation.answered=false;hideBar();setWriteBtn("");if(shellOn()){HSKLessonShell.before(Foundation.next);Promise.resolve().then(function(){if(Foundation.active)shellArrange(Foundation.queue[Foundation.i])})}
   $("#f-body").classList.remove("has-lesson-pron");
   var c=Foundation.queue[Foundation.i];if(!c)return Foundation.finish();
   $("#f-prog").style.width=Math.round(Foundation.i/Math.max(Foundation.queue.length,1)*100)+"%";
@@ -6589,9 +6589,9 @@ function cardBuilder(c){
   var line=[]; /* chosen bank indices, in order — index-based so duplicate tiles work */
   function draw(){
     $("#bld-line").innerHTML=line.map(function(bi,pos){return '<button class="tok han" onclick="window._bldUn('+pos+')">'+esc(bank[bi])+'</button>'}).join("");
-    $("#bld-bank").innerHTML=bank.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok han" onclick="window._bldAdd('+i+')">'+esc(x)+'</button>'}).join("");
+    $("#bld-bank").innerHTML=bank.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok han" onclick="window._bldAdd('+i+')">'+esc(x)+'</button>'}).join("");if(shellOn()&&!Flow.answered)HSKLessonShell.checkable(line.length>0&&line.length===(c.answer_tokens||[]).length,courseMessage("check",T().check),check);
   }
-  window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0)return;line.push(i);draw();if(line.length===(c.answer_tokens||[]).length){check()}};
+  window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0||shellOn()&&line.length>=(c.answer_tokens||[]).length)return;line.push(i);draw();if(line.length===(c.answer_tokens||[]).length&&!shellOn()){check()}};
   window._bldUn=function(pos){if(Flow.answered)return;line.splice(pos,1);draw()};
   function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens);Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc((c.answer_tokens||[]).join(" "))+" — "+esc(tr(c.explanation))):((c.answer_tokens||[]).join(" ")+" — "+tr(c.explanation)))}
   draw();
@@ -6610,9 +6610,9 @@ function cardReverse(c){
   var line=[]; /* tanlangan bank indekslari — takroriy plitkalar to'g'ri ishlashi uchun */
   function draw(){
     $("#bld-line").innerHTML=line.map(function(bi,pos){return '<button class="tok" onclick="window._bldUn('+pos+')">'+esc(bank[bi])+'</button>'}).join("");
-    $("#bld-bank").innerHTML=bank.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok" onclick="window._bldAdd('+i+')">'+esc(x)+'</button>'}).join("");
+    $("#bld-bank").innerHTML=bank.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok" onclick="window._bldAdd('+i+')">'+esc(x)+'</button>'}).join("");if(shellOn()&&!Flow.answered)HSKLessonShell.checkable(line.length>0&&line.length===ans.length,courseMessage("check",T().check),check);
   }
-  window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0)return;line.push(i);draw();if(line.length===ans.length){check()}};
+  window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0||shellOn()&&line.length>=ans.length)return;line.push(i);draw();if(line.length===ans.length&&!shellOn()){check()}};
   window._bldUn=function(pos){if(Flow.answered)return;line.splice(pos,1);draw()};
   function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=built.join(" ")===ans.join(" ");Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc(ans.join(" "))+" — "+esc(tr(c.explanation))):(ans.join(" ")+" — "+(c.zh||"")))}
   draw();
@@ -6937,7 +6937,7 @@ function adaptiveShow(){
   else html+=q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCD"[k]+'</span>'+esc(String(o))+'</button>'}).join("");
   body.innerHTML=html;
   var audio=$("#ad-audio");if(audio)audio.onclick=function(){speak(q.audio_text)};
-  if(builder)adaptiveDrawBuilder();
+  if(shellOn()){HSKLessonShell.before(Flow.next);HSKLessonShell.arrange({type:"_adaptive",audio_text:q.audio_text,sentence:q.sentence,pinyin:q.pinyin,note:adaptiveText("label")},{tr:tr,pinyin:{},listenLabel:courseMessage("listen",T().listen)})}if(builder)adaptiveDrawBuilder();
   else body.querySelectorAll(".opt").forEach(function(el){el.onclick=function(){adaptivePick(Number(el.dataset.k))}});
   if(q.autoplay&&q.audio_text)setTimeout(function(){if(Adaptive.card===card)speak(q.audio_text)},250);
   return true;
@@ -6947,10 +6947,10 @@ function adaptiveDrawBuilder(){
   var lineEl=$("#ad-line"),bankEl=$("#ad-bank");if(!lineEl||!bankEl)return;
   lineEl.innerHTML=line.map(function(bi,pos){return '<button class="tok han" type="button" data-pos="'+pos+'">'+esc(tokens[bi])+'</button>'}).join("");
   bankEl.innerHTML=tokens.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok han" type="button" data-i="'+i+'">'+esc(x)+'</button>'}).join("");
-  lineEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){if(card.locked)return;line.splice(Number(el.dataset.pos),1);adaptiveDrawBuilder()}});
+  lineEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){if(card.locked)return;line.splice(Number(el.dataset.pos),1);if(shellOn())HSKLessonShell.checkable(false,courseMessage("check",T().check));adaptiveDrawBuilder()}});
   bankEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){
     var i=Number(el.dataset.i);if(card.locked||line.indexOf(i)>=0)return;line.push(i);adaptiveDrawBuilder();
-    if(line.length===tokens.length){card.locked=true;adaptiveSubmit(card,{selected_tokens:line.map(function(bi){return tokens[bi]})})}
+    if(line.length===tokens.length){if(shellOn()){HSKLessonShell.checkable(true,courseMessage("check",T().check),function(){if(card.locked||Adaptive.card!==card)return;card.locked=true;adaptiveSubmit(card,{selected_tokens:line.map(function(bi){return tokens[bi]})})});return}card.locked=true;adaptiveSubmit(card,{selected_tokens:line.map(function(bi){return tokens[bi]})})}
   }});
 }
 function adaptivePick(k){
@@ -7207,7 +7207,7 @@ function probeRender(card){
     +'<div class="qcard"><div class="qh han" lang="zh">'+esc(q.prompt)+'</div>'+(q.pinyin?'<div class="qpy">'+esc(q.pinyin)+'</div>':'')+'</div>'
     +q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("")
     +'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
-  body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
+  if(shellOn())HSKLessonShell.arrange({type:"_probe",sentence:q.prompt,pinyin:q.pinyin},{tr:tr,pinyin:{},listenLabel:courseMessage("listen",T().listen)});body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
 }
 function loopShow(){
   if(probeShow())return true;
@@ -7346,7 +7346,7 @@ function loopRender(card){
   if(tiles)html+='<div class="tokens" id="lp-line"></div><div class="bank" id="lp-bank"></div>';
   else html+=q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("");
   body.innerHTML=html+'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
-  loopBindAudio(body);loopActor(card,"idle");
+  loopBindAudio(body);if(shellOn())HSKLessonShell.answers(body);loopActor(card,"idle");
   if(last>=0){var says=body.querySelectorAll("#lp-talk .ls-say");loopSay(card,says[says.length-1],turns[last],loopReduced()?120:650,{part:"turn",index:last})}
   if(tiles)loopDrawBuilder(card);
   else body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});

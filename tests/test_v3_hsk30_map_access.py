@@ -27,6 +27,7 @@ from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.user_repo import UserRepository
+from app.services.course_lesson_plan_service import card_shell_fields
 from app.services.course_access_policy_service import CourseAccessPolicyService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_track_service import CourseTrackService
@@ -87,6 +88,7 @@ def map_handler(session_factory):
         "MiniAppHintService": lambda session: SimpleNamespace(hints_for=AsyncMock(return_value=[])),
         "CourseMiniAppAnalyticsService": lambda session: SimpleNamespace(record_server_event=AsyncMock()),
         "CourseSalesExperimentService": lambda session: SimpleNamespace(resolve_offer=AsyncMock(return_value={})),
+        "card_shell_fields": card_shell_fields,
     })
     exec(compile(ast.Module(body=[moment, shared, handler], type_ignores=[]), "app/main.py", "exec"), namespace)
     return namespace["v3_course_map"]

@@ -27,6 +27,7 @@ from app.services.course_lesson_plan_service import (
     TRIMMABLE_PURPOSES,
     budget_units,
     build_lesson_plan,
+    card_shell_fields,
     enabled_for,
     learned_picture_words,
     lesson_plan_for,
@@ -700,6 +701,20 @@ class RolloutTests(unittest.TestCase):
         settings = self._settings(COURSE_LESSON_PLAN_ROLLOUT_PERCENT=50)
         for user_id in range(1, 50):
             self.assertEqual(enabled_for(settings, user_id), rollout_bucket(user_id) < 50)
+
+    def test_card_shell_has_its_own_switch_and_is_absent_when_off(self):
+        plan_only = self._settings()
+        self.assertEqual(card_shell_fields(plan_only, 7), {})
+        shell = SimpleNamespace(COURSE_CARD_SHELL_ENABLED=True, COURSE_CARD_SHELL_ROLLOUT_PERCENT=0,
+                                COURSE_CARD_SHELL_ALLOWLIST="7")
+        self.assertEqual(card_shell_fields(shell, 7), {"card_shell": 2})
+        self.assertEqual(card_shell_fields(shell, 8), {})
+        self.assertFalse(enabled_for(shell, 7))
+        half = SimpleNamespace(COURSE_CARD_SHELL_ENABLED=True, COURSE_CARD_SHELL_ROLLOUT_PERCENT=50,
+                               COURSE_CARD_SHELL_ALLOWLIST="")
+        on = {uid for uid in range(1, 200) if card_shell_fields(half, uid)}
+        self.assertTrue(50 < len(on) < 150)
+        self.assertNotEqual(on, {uid for uid in range(1, 200) if rollout_bucket(uid) < 50})
 
 
 class LessonPlanForTests(unittest.IsolatedAsyncioTestCase):

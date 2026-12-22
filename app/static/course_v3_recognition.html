@@ -60,9 +60,9 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
-<script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
+<script defer src="/assets/characters/hsk-practice-coach.js?v=20261222-7a1f27ff6b54"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261220-ea0989838bf0"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261222-55024c887704"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -406,7 +406,7 @@ function render(){
      Ko'rsatma endi personajning gapida — yuqorida takrorlanmaydi. Takror
      belgisi ham o'sha gapning bir qismi (ilgari alohida pill edi). */
   if(window.PracticeCoach){
-    PracticeCoach.idle(COACH,L.lead+mark);
+    PracticeCoach.idle(COACH,L.lead+mark,"ask");
     /* Savol personajning YONIDA tursin: so'z kartasi uning o'ng ustuniga
        ko'chiriladi, variantlar esa pastda to'liq enda qoladi. */
     PracticeCoach.beside(document.querySelector("#body .target"));

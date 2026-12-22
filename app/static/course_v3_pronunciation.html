@@ -85,9 +85,9 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
-<script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
+<script defer src="/assets/characters/hsk-practice-coach.js?v=20261222-7a1f27ff6b54"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261220-ea0989838bf0"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261222-55024c887704"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -334,7 +334,7 @@ function load(){
   /* Takror so'zda kichik belgi — o'quvchi moslashuvni KO'RSIN. */
   document.getElementById('cnt').innerHTML=(i+1)+' / '+list.length
     +(w.review?' <span class="pill" style="margin-left:6px">'+L.review+'</span>':'');
-  if(window.PracticeCoach)PracticeCoach.idle(COACH);
+  if(window.PracticeCoach){PracticeCoach.idle(COACH,L.hint,"say");if(document.documentElement.classList.contains("hsk-shell"))PracticeCoach.beside(document.querySelectorAll("#stage > .listen, #stage > .py, #stage > .word, #stage > .mn"))}
   setHint(L.hint);
 }
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},1100)}

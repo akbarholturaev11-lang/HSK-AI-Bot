@@ -310,6 +310,17 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(before["progress"]["widget_special"])
         self.assertIsNone(after["progress"]["widget_looks"]["moment_key"])
 
+    async def test_map_carries_the_card_look_only_while_its_switch_is_on(self):
+        async with self.sessions() as session:
+            token = await self._token(session)
+            settings = _settings()
+            settings.COURSE_CARD_SHELL_ENABLED = True
+            on = await AndroidCourseService(session, settings).course_map(token)
+            settings.COURSE_CARD_SHELL_ROLLOUT_PERCENT = 0
+            off = await AndroidCourseService(session, settings).course_map(token)
+        self.assertEqual(2, on["card_shell"])
+        self.assertNotIn("card_shell", off)
+
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:
             token = await self._token(session)
@@ -317,6 +328,7 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
             data = await AndroidCourseService(session, _settings()).course_map(token)
 
         self.assertTrue(data["ok"])
+        self.assertNotIn("card_shell", data)
         self.assertEqual("hsk1", data["level"])
         self.assertEqual(0, data["progress"]["completed"])
         self.assertFalse(data["user"]["is_paid"])

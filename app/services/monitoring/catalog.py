@@ -124,6 +124,8 @@ DEBUG_ASSETS = {
     "hsk_character_motion": "app/static/assets/characters/hsk-character-motion.js",
     "hsk_character_pack": "app/static/assets/characters/hsk-character-pack.js",
     "hsk_lesson_presentation": "app/static/assets/characters/hsk-lesson-presentation.js",
+    "hsk_lesson_shell": "app/static/assets/characters/hsk-lesson-shell.js",
+    "hsk_panda_scenes": "app/static/assets/characters/hsk-panda-scenes.js",
     "hsk_practice_coach": "app/static/assets/characters/hsk-practice-coach.js",
     "hsk_study_preparing": "app/static/assets/characters/hsk-study-preparing.js",
 }
