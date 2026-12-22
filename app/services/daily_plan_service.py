@@ -209,8 +209,13 @@ class DailyPlanService:
         *,
         access: dict[str, str] | None = None,
         seed: str = "",
+        previous: list[dict] | None = None,
     ) -> list[dict]:
-        """Bugungi vazifalar (faqat IDENTITY). Sof funksiya."""
+        """Bugungi vazifalar (faqat IDENTITY). Sof funksiya.
+
+        `previous` — o'quvchining oldingi kungi rejasi. Bitta bo'sh o'rin
+        bo'lgan kunda xato va maqsad navbatlashishi uchun kerak.
+        """
         access = access or {}
         weights = cls._goal_weights(signals.goal, signals.goals)
         focus_boost = FOCUS_TASK_BOOST.get(signals.preferred_focus or "", {})
@@ -225,7 +230,8 @@ class DailyPlanService:
                 {"t": TASK_CONTINUE_LESSON, "ref": f"{signals.level}:{signals.current_part}"}
             )
 
-        candidates: list[tuple[float, str, dict]] = []
+        # (to'liq ball, faqat maqsad balli, tur, vazifa)
+        candidates: list[tuple[float, float, str, dict]] = []
         if signals.mistakes_total > 0 and issuable(TASK_MISTAKE_REVIEW):
             # Grammatika zaifligining yagona chorasi shu — unga mos drill yo'q.
             grammar = cls._weakness_scores(signals).get("grammar", 0.0)
@@ -237,17 +243,22 @@ class DailyPlanService:
             # task type or change the course-first invariant.
             if signals.level == "nhsk1":
                 score += 2.0
-            candidates.append((score, TASK_MISTAKE_REVIEW, {"t": TASK_MISTAKE_REVIEW}))
+            candidates.append((
+                score, weights.get(TASK_MISTAKE_REVIEW, 1.0),
+                TASK_MISTAKE_REVIEW, {"t": TASK_MISTAKE_REVIEW},
+            ))
 
         skill, skill_score = cls._best_skill(signals)
         if skill and issuable(TASK_SKILL_DRILL):
             score = weights.get(TASK_SKILL_DRILL, 1.0) + skill_score
-            candidates.append((score, TASK_SKILL_DRILL, {"t": TASK_SKILL_DRILL, "skill": skill}))
+            candidates.append((
+                score, weights.get(TASK_SKILL_DRILL, 1.0),
+                TASK_SKILL_DRILL, {"t": TASK_SKILL_DRILL, "skill": skill},
+            ))
 
         if not is_hsk30_level(signals.level) and issuable(TASK_MOCK_EXAM):
-            candidates.append(
-                (weights.get(TASK_MOCK_EXAM, 0.3), TASK_MOCK_EXAM, {"t": TASK_MOCK_EXAM})
-            )
+            score = weights.get(TASK_MOCK_EXAM, 0.3)
+            candidates.append((score, score, TASK_MOCK_EXAM, {"t": TASK_MOCK_EXAM}))
 
         if issuable(TASK_VOICE_DIALOG):
             role = VOICE_ROLE_FOR_GOAL.get(
@@ -255,15 +266,24 @@ class DailyPlanService:
             )
             score = weights.get(TASK_VOICE_DIALOG, 1.0) + focus_boost.get(TASK_VOICE_DIALOG, 0.0)
             candidates.append(
-                (score, TASK_VOICE_DIALOG, {"t": TASK_VOICE_DIALOG, "role": role})
+                (score, score, TASK_VOICE_DIALOG, {"t": TASK_VOICE_DIALOG, "role": role})
             )
 
-        candidates.sort(key=lambda item: (-(item[0] + cls._tie_break(seed, item[1])), item[1]))
-        for _, _, task in candidates:
-            if len(tasks) >= signals.plan_size:
-                break
-            tasks.append(task)
-        return tasks[: signals.plan_size]
+        spare = max(0, signals.plan_size - len(tasks))
+        candidates.sort(key=lambda item: (-(item[0] + cls._tie_break(seed, item[2])), item[2]))
+        picked = [task for _, _, _, task in candidates[:spare]]
+        # Bitta xatoning o'zi ham to'liq vazn beradi, shuning uchun o'quvchi
+        # tanlagan maqsad rejadan butunlay chiqib ketardi. Ikki va undan ko'p
+        # o'rin bo'lsa oxirgisi maqsadniki; bitta bo'lsa xato va maqsad kunma-kun
+        # navbatlashadi (oldingi rejada shu ish bo'lgan bo'lsa — bugun maqsad).
+        if picked:
+            wanted = min(
+                candidates, key=lambda item: (-(item[1] + cls._tie_break(seed, item[2])), item[2])
+            )[3]
+            repeated = any(task.get("t") == picked[-1]["t"] for task in previous or [])
+            if wanted not in picked and (spare > 1 or repeated):
+                picked[-1] = wanted
+        return tasks[: signals.plan_size] + picked
 
     @staticmethod
     def _is_done(task: dict, signals: LearningSignals) -> bool:
