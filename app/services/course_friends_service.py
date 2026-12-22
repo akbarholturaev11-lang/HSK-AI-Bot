@@ -104,7 +104,8 @@ def add_rating_refs(result: dict, user, settings_obj) -> dict:
     if is_open(settings_obj, user):
         secret = str(getattr(settings_obj, "DESKTOP_AUTH_SIGNING_SECRET", "") or "")
         for row in result.get("leaderboard") or []:
-            row["challenge_ref"] = challenge_ref(row.get("telegram_id"), secret, user_id=row.get("user_id"))
+            # A row that is already named, and may have lost its ids, stays as it is.
+            row.setdefault("challenge_ref", challenge_ref(row.get("telegram_id"), secret, user_id=row.get("user_id")))
     return result
 
 

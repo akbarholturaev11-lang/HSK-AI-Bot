@@ -93,6 +93,8 @@ class RatingRefTests(unittest.TestCase):
         rows = add_rating_refs(board(), learner(), settings())["leaderboard"]
         self.assertEqual([row["challenge_ref"] for row in rows],
                          [challenge_ref(5, "link-secret", user_id=2), challenge_ref(None, "link-secret", user_id=3)])
+        named = {"leaderboard": [{"challenge_ref": "named-before", "xp": 10}]}
+        self.assertEqual(add_rating_refs(named, learner(), settings())["leaderboard"][0]["challenge_ref"], "named-before")
 
 
 class BotStartTests(unittest.IsolatedAsyncioTestCase):
