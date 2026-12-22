@@ -5638,7 +5638,7 @@ function renderFeedbackCharacter(host,id,reaction,coachOwnsMotion){
   if(window.HSKCharacters&&HSKCharacters.mount)HSKCharacters.mount(host,id,feedbackMoodFromReaction(reaction));
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
-function lessonCharacterHtml(id,mood){if(shellOn())id="panda";
+function lessonCharacterHtml(id,mood){if(window.HSKLessonShell&&HSKLessonShell.on())id="panda";
   if(window.HSKCharacters&&HSKCharacters.render)return HSKCharacters.render(id,mood||"idle");
   return pandaChar(mood==="talk"?"talk":"happy");
 }

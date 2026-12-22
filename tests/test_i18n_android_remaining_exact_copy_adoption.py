@@ -61,7 +61,7 @@ EXPECTED_GENERATED_CALLS = {
     "hsk_common_action_close": 23,  # Includes the HSK 3.0 book selector's accessible X.
     "hsk_course_lesson_settings_title": 2,  # Header accessibility label and native sheet title.
     "hsk_course_lesson_settings_exit": 1,  # Exit belongs at the bottom of that sheet.
-    "hsk_common_action_continue": 20,  # Includes the in-lesson personal review feedback and offline panels (UIUX-007) and the picture review (9315f7e4).
+    "hsk_common_action_continue": 21,  # Includes the in-lesson personal review feedback and offline panels (UIUX-007), the picture review (9315f7e4) and the exam in the shared card shell (2026-12-22).
     "hsk_common_action_done": 2,
     "hsk_course_lang": 2,
     "hsk_common_action_finish": 1,

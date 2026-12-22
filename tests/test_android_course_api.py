@@ -127,7 +127,8 @@ class AndroidCourseNamespaceTests(unittest.TestCase):
         self.assertIn("launchLesson(candidate)", main)
         self.assertIn("widgetOfferHandled", main)
         self.assertIn("widgetPlacedNotice", main)
-        self.assertIn("FoundationActivity::class.java", main)
+        self.assertIn("FoundationActivity.intent(context, map.cardShell)", main)
+        self.assertIn("Intent(context, FoundationActivity::class.java)", foundation)
         self.assertIn(
             "DeepLinkRouter.uriFor(AppDestination.CurrentLesson)",
             foundation,
