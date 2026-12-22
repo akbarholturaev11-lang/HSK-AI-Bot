@@ -70,7 +70,7 @@ function item(slot, format = "meaning_choice", extra = {}) {
     question: question(format, extra) };
 }
 
-function harness({ scope = "u1", now = Date.UTC(2026, 10, 17) } = {}) {
+function harness({ scope = "u1", now = Date.UTC(2026, 10, 17), shell = null } = {}) {
   const els = {};
   const $ = (sel) => (els[sel] ||= new El());
   const storage = new Map();
@@ -93,6 +93,8 @@ function harness({ scope = "u1", now = Date.UTC(2026, 10, 17) } = {}) {
     courseMessage: (key, fallback) => fallback,
     T: () => ({ listen: "Tingla", rightAns: "To'g'ri javob:", correct: "To'g'ri!", wrong: "Xato", next: "Davom etish" }),
     esc: (s) => String(s).replace(/[<>&"]/g, ""),
+    // The shared card shell is off unless a test passes one (server `card_shell`).
+    shellOn: () => !!shell, HSKLessonShell: shell, tr: (v) => v,
     localUserScope: () => userScope,
     flowLessonOrder: () => order,
     cancelLessonPron() {}, setWriteBtn() {}, saveLessonResume() {}, speak() {}, beep() {}, haptic() {},
@@ -290,6 +292,32 @@ async function main() {
     const answer = h.posts.find((p) => p.url.endsWith("/answer"));
     assert.deepEqual(answer.body.selected_tokens, ["我", "是", "学生"]);
     assert.match(h.$("#f-bar").className, /show ok/);
+  }
+
+  // 7a) The shared card shell: a full sentence waits for «check», and a tile
+  //     taken back closes the button again.
+  {
+    let check = null;
+    const shell = { before() {}, arrange() {}, checkable: (ready, label, run) => { check = ready ? run : null; } };
+    const h = harness({ shell });
+    await loadPlan(h, plan([item(1, "sentence_builder", { options: undefined, tokens: ["我", "是", "学生"] })]));
+    h.Flow.i = 2;
+    h.run("Flow.next()");
+    h.respond.answer = [200, { ok: true, correct: true }];
+    const lay = (i) => h.$("#ad-bank").querySelectorAll("button").find((b) => b.dataset.i === i).onclick();
+    for (const i of ["1", "0", "2"]) lay(i);
+    await settle();
+    assert.equal(h.posts.filter((p) => p.url.endsWith("/answer")).length, 0);
+    assert.equal(typeof check, "function");
+    h.$("#ad-line").querySelectorAll("button")[0].onclick();
+    assert.equal(check, null);
+    lay("1");
+    const press = check;
+    press(); press();
+    await settle();
+    const answers = h.posts.filter((p) => p.url.endsWith("/answer"));
+    assert.equal(answers.length, 1);
+    assert.deepEqual(answers[0].body.selected_tokens, ["我", "学生", "是"]);
   }
 
   // 8) NXT-001 2.11: with a key the PWA grades on the device. Feedback shows in
