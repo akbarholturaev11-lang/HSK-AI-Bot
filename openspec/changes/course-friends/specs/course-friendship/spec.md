@@ -43,17 +43,26 @@ A learner SHALL be able to add a person directly from that person's sheet in the
 
 ### Requirement: Answering a request
 
-The recipient SHALL see the sender's name and avatar and SHALL be able to accept or decline. A request SHALL expire after 14 days, and the sender SHALL be able to cancel it. The sender SHALL NOT be told about a decline and SHALL NOT be able to ask the same person again until those 14 days have passed. New requests SHALL give the recipient at most one inbox notice per local day and no push.
+The recipient SHALL see the sender's name and avatar and SHALL be able to accept or decline. A request SHALL expire after 14 days, and the sender SHALL be able to cancel it. The sender SHALL NOT be told about a decline and SHALL NOT be able to ask the same person again until those 14 days have passed.
 
 #### Scenario: Declined
 
 - **WHEN** the recipient declines
 - **THEN** the sender still sees the request as sent until it expires, and cannot send a new one before that, also not by cancelling it first
 
+### Requirement: Inbox notices
+
+New requests SHALL give the recipient at most one inbox notice per local day, and accepted requests SHALL give the sender at most one. Neither SHALL be sent as a push, and neither SHALL name the other learner. A request the recipient cannot see SHALL give no notice.
+
 #### Scenario: Many requests in a day
 
 - **WHEN** five learners ask the same person on one day
 - **THEN** that person gets one notice and sees all five on the Friends screen
+
+#### Scenario: Accepted
+
+- **WHEN** the other learner accepts
+- **THEN** the sender gets a notice that a request was accepted, without a name
 
 ### Requirement: One invite menu
 

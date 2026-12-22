@@ -381,6 +381,7 @@ Play vitals berilmagan. Intake rejimi `MONITORING_MODE=all`.
 | Statik tekshiruvlar | `android/tools/check_*.py` — **Gradle'dan oldin ishga tushiring** |
 | Import qolib ketishi | `check_unresolved_references.py` — chaqirilgan nom import qilinganini tekshiradi |
 | Server tomoni | `app/api/android_*.py`, `app/services/android_*.py` |
+| Do‘stlar (yopiq, OpenSpec `course-friends`) | `feature/rating/Friends*.kt`, `data/api/FriendsDto.kt`. Faqat kurs xaritasida `friends: true` kelsa ko‘rinadi. `https://hskai.app/i/<kod>` ilovada ochilishi uchun serverda `ANDROID_APP_LINK_SHA256` kerak |
 | Rang palitrasi | Mini App bilan bir xil bo'lishi shart, `check_palette_matches_miniapp.py` tekshiradi |
 | Offline lug'at | `android/app/src/main/assets/` — so'zlar `hsk-words.js`, chiziqlar `strokes/`, misollar `hsk-examples.json`, qismlar `hanzi-parts.json`, ovoz `audio/words/`. Generatorlar `build_stroke_assets.py`, `build_dictionary_insights.py`, `build_word_audio.py`; tekshiruv `check_stroke_assets.py`, `check_dictionary_assets.py` (3.22) |
 

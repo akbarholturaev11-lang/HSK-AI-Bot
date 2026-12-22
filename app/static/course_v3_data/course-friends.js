@@ -20,6 +20,7 @@
   }
   function esc(value) { return root.esc(value == null ? "" : value); }
   // Tabler 3.30.0 (MIT) icons that the pages' icon font (hsk-pwa-icons.css) does not hold.
+  // An icon of that font is named in full, `ti-<name>`, so its build check finds it here.
   var DRAWN = {
     "qrcode": "M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM7 17l0 .01M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM7 7l0 .01M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM17 7l0 .01M14 14l3 0M20 14l0 .01M14 14l0 3M14 20l3 0M17 17l3 0M20 17l0 3",
     "user-check": "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h4M15 19l2 2l4 -4",
@@ -28,7 +29,7 @@
   };
   function icon(name) {
     return DRAWN[name] ? '<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="' + DRAWN[name] + '"/></svg>'
-      : '<i class="ti ti-' + name + '" aria-hidden="true"></i>';
+      : '<i class="ti ' + name + '" aria-hidden="true"></i>';
   }
   function $(selector) { return doc.querySelector(selector); }
   function screenOpen() { return root.SCREEN === "rating" && root.ratingTabCur === "friends"; }
@@ -147,8 +148,8 @@
       + '<span class="fr-nm">' + esc(name(p)) + (small ? "<small>" + small + "</small>" : "") + "</span></button>" + (tail || "") + "</div>";
   }
   function facts(p) {
-    return (p.streak ? '<span class="fr-streak">' + icon("flame") + Number(p.streak) + "</span>" : "")
-      + (p.studied_today ? '<span class="fr-today">' + icon("check") + esc(msg("studiedToday")) + "</span>" : "");
+    return (p.streak ? '<span class="fr-streak">' + icon("ti-flame") + Number(p.streak) + "</span>" : "")
+      + (p.studied_today ? '<span class="fr-today">' + icon("ti-check") + esc(msg("studiedToday")) + "</span>" : "");
   }
   function friendRow(p) {
     var invited = p.invite && p.invite !== "inviter" ? "<span>" + esc(msg("inviteStatus", { status: inviteLabel(p) })) + "</span>" : "";
@@ -177,7 +178,7 @@
     }
     if (!data) {
       return '<div class="fr-box" role="alert"><h2>' + esc(msg("loadError")) + "</h2>"
-        + button("", "retry", root.ratingRetryText(), "refresh") + "</div>" + invitedFallback();
+        + button("", "retry", root.ratingRetryText(), "ti-refresh") + "</div>" + invitedFallback();
     }
     if (!data.friends_on) {
       return '<div class="fr-box"><h2>' + esc(msg("offTitle")) + "</h2><p>" + esc(msg("offHint")) + "</p>"
@@ -187,14 +188,14 @@
     var invited = people("none").filter(function (p) { return p.invite; });
     var empty = asks.length || friends.length || sent.length ? "" : '<div class="fr-box"><div class="fr-art" aria-hidden="true">'
       + (root.HSKCharacters ? root.HSKCharacters.render("panda", "idle") : "") + "</div><h2>" + esc(msg("empty")) + "</h2><p>" + esc(msg("emptyHint")) + "</p>"
-      + button("", "rating", msg("openRating"), "trophy") + "</div>";
+      + button("", "rating", msg("openRating"), "ti-trophy") + "</div>";
     return empty
       + section(msg("requests"), asks.map(function (p) {
-        return row(p, "", button("pri sm", "add", msg("acceptShort"), "", refAttr(p)) + iconButton("remove", msg("decline"), "x", refAttr(p)));
+        return row(p, "", button("pri sm", "add", msg("acceptShort"), "", refAttr(p)) + iconButton("remove", msg("decline"), "ti-x", refAttr(p)));
       }).join(""))
       + section(root.rl().friends, friends.map(friendRow).join(""), msg("weekXp"))
       + section(msg("sent"), sent.map(function (p) {
-        return row(p, esc(msg("waiting")), iconButton("remove", msg("cancelRequest"), "x", refAttr(p)));
+        return row(p, esc(msg("waiting")), iconButton("remove", msg("cancelRequest"), "ti-x", refAttr(p)));
       }).join(""))
       + section(msg("byInvite"), invited.map(function (p) {
         return row(p, esc(inviteLabel(p)), button("sm", "add", msg("addShort"), "", refAttr(p)));
@@ -204,7 +205,7 @@
     var host = $("#s-rating"), settling = !!host.querySelector("[aria-busy=true]");
     var off = data && !data.friends_on;
     host.innerHTML = '<div class="fr-head"><h1 class="rating-friends-heading">' + esc(root.rl().friends) + "</h1>"
-      + iconButton("settings", root.pl().settings, "settings", data ? "" : " disabled") + "</div>"
+      + iconButton("settings", root.pl().settings, "ti-settings", data ? "" : " disabled") + "</div>"
       + '<div class="fr-screen"><div class="fr-two">' + button("pri", "invite", msg("invite"), "qrcode")
       + (off ? "" : button("", "code", msg("enterCode"))) + "</div>" + body() + "</div>";
     if (settling && data) {
@@ -223,14 +224,14 @@
     var extra = refAttr(p);
     if (p.state === "friend") return '<div class="fr-is">' + icon("user-check") + esc(msg("isFriend")) + "</div>";
     if (p.state === "asked") {
-      return '<div class="fr-is wait">' + icon("clock") + esc(msg("asked")) + "</div>" + button("", "remove", msg("cancelRequest"), "", extra);
+      return '<div class="fr-is wait">' + icon("ti-clock") + esc(msg("asked")) + "</div>" + button("", "remove", msg("cancelRequest"), "", extra);
     }
     if (p.state === "asks_you") {
       return '<p class="fr-note">' + esc(msg("asksYou")) + '</p><div class="fr-two">' + button("", "remove", msg("decline"), "", extra)
         + button("pri", "add", msg("accept"), "", extra) + "</div>";
     }
     if (p.state === "blocked") return button("", "unblock", msg("unblock"), "", extra);
-    return button("pri", "add", msg("add"), "user-plus", extra);
+    return button("pri", "add", msg("add"), "ti-user-plus", extra);
   }
   function renderPerson() {
     var host = $("#upov-friend");
@@ -244,10 +245,10 @@
     host.innerHTML = personActions(p);
     heroAvatar(p);
     if (p.state === "friend" && badges) {
-      badges.insertAdjacentHTML("beforeend", (p.streak ? '<span class="bg fr-chip fr-streak">' + icon("flame") + Number(p.streak) + "</span>" : "")
-        + (p.studied_today ? '<span class="bg fr-chip fr-today">' + icon("check") + esc(msg("studiedToday")) + "</span>" : ""));
+      badges.insertAdjacentHTML("beforeend", (p.streak ? '<span class="bg fr-chip fr-streak">' + icon("ti-flame") + Number(p.streak) + "</span>" : "")
+        + (p.studied_today ? '<span class="bg fr-chip fr-today">' + icon("ti-check") + esc(msg("studiedToday")) + "</span>" : ""));
     }
-    if (p.state === "friend" || p.state === "asks_you") more.innerHTML = iconButton("more", msg("more"), "dots");
+    if (p.state === "friend" || p.state === "asks_you") more.innerHTML = iconButton("more", msg("more"), "ti-dots");
   }
   /* course-v3.html calls this after it drew the profile of a rating row. */
   function attach(ref) {
@@ -274,7 +275,7 @@
     if (!p) return;
     // The weekly facts of the same sheet come with the rating.
     $("#upov").innerHTML = '<div class="uptop"><button type="button" class="upx hsk-native-back-duplicate" onclick="closeUserProfile()" aria-label="' + esc(root.commonMessage("action.back", "")) + '">'
-      + icon("arrow-left") + '</button><span></span><div id="upov-more"></div></div><div class="uphero"><div class="av">' + esc(Array.from(name(p))[0].toUpperCase())
+      + icon("ti-arrow-left") + '</button><span></span><div id="upov-more"></div></div><div class="uphero"><div class="av">' + esc(Array.from(name(p))[0].toUpperCase())
       + '</div><div class="nm">' + esc(name(p)) + '</div><div class="badges"></div></div><div id="upov-friend"></div><div id="upov-rest" class="fr-rest" aria-hidden="true"><span class="fr-sk"></span><span class="fr-sk"></span></div>';
     $("#upov").classList.add("on");
     $("#upov").scrollTop = 0;
@@ -317,7 +318,7 @@
     var invite = data.invite;
     sheet(title(msg("invite")) + '<div class="fr-qr">' + qr(invite.qr) + "<span>" + esc(invite.link.replace(/^https:\/\//, "")) + "</span></div>"
       + '<p class="fr-hint">' + esc(msg("scanHint")) + '</p><div class="fr-code"><span>' + esc(msg("code")) + "</span><b>" + esc(invite.code.toUpperCase()) + "</b>"
-      + iconButton("copy", msg("copyCode"), "copy") + "</div>" + button("pri", "share", msg("share"), "share") + '<div class="fr-stats">' + inviteStats() + "</div>");
+      + iconButton("copy", msg("copyCode"), "ti-copy") + "</div>" + button("pri", "share", msg("share"), "ti-share") + '<div class="fr-stats">' + inviteStats() + "</div>");
     loadInvited().then(function () { var stats = $(".fr-stats"); if (stats) stats.innerHTML = inviteStats(); });
   }
   function share() {
@@ -357,7 +358,7 @@
     var state = found.person.state;
     if (state === "friend" || state === "asked") return personActions(found.person).replace(/<button.*$/, "");
     if (state === "blocked") return button("", "unblock", msg("unblock"), "", refAttr(found.person));
-    return button("pri", "addfound", msg(state === "asks_you" ? "accept" : "add"), "user-plus");
+    return button("pri", "addfound", msg(state === "asks_you" ? "accept" : "add"), "ti-user-plus");
   }
   function openCode(code) {
     root.App.show("rating", "friends");

@@ -27,13 +27,18 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 
 ## 2. Clients, then opening
 
-- [ ] 2.1 HTML prototype of the rating sheet, the Friends screen and the invite menu with the QR, in UZ, RU and TJ. Done when the owner approves it.
-  Built (2026-12-22), waits for the owner: `docs/learning-retention/course-friends/prototype/friends-stage2.html`. 21 screens and states in UZ, RU and TJ at 320, 390 and 430 px, light and dark: no overflow, no control under 44 px, no wrapped title or button. The main path was clicked through and the QR decoded. Browser only, no real device. Tajik text needs a native reader.
-- [ ] 2.2 Mini App and PWA: rating sheet, Friends screen, invite menu, block, switch; `challenge_ref` on rating and invited rows. Verify: parity guard, asset and i18n checks, both hosts in a browser with the feature on, off and failing.
+- [x] 2.1 HTML prototype of the rating sheet, the Friends screen and the invite menu with the QR, in UZ, RU and TJ. Done when the owner approves it.
+  Evidence (2026-12-22): `docs/learning-retention/course-friends/prototype/friends-stage2.html`; the owner answered it with "start the screens". Tajik text still needs a native reader.
+- [x] 2.2 Mini App and PWA: rating sheet, Friends screen, invite menu, block, switch; `challenge_ref` on rating rows. Verify: parity guard, asset and i18n checks, both hosts in a browser with the feature on, off and failing.
+  Evidence (2026-12-22): `tests/e2e/test_course_friends_web.py` on both hosts in Chromium: on, off, failing, loading, empty, module not loaded, three languages at 320, 390 and 430 px. Parity guard and i18n checks pass. No real iPhone.
 - [ ] 2.3 Android: the same, plus the HTTPS app link. Verify: unit tests, lint, both flavours.
+@ANDROID@
 - [ ] 2.4 `/i/<code>`, `assetlinks.json`, the QR matrix, the bot's `fr_` payload. Verify: a test for each row of the table in design.md; a decoder test for the QR; an existing learner without an inviter gets no referral; the owner scans it with an Android phone, an iPhone and Telegram, and each result is written here.
-- [ ] 2.5 Notices for a request (one a day) and an acceptance. Verify: no name in stored rows; how installed Android versions draw them is written down.
-- [ ] 2.6 Admin numbers and client failure reports. Verify: a chain test from a request to the Admin number, and the coverage checker.
+  Built (2026-12-22): `tests/test_course_friends_link.py`; the QR drawn by the page was decoded back to its link. **Waits for the owner:** the scans, and `ANDROID_APP_LINK_SHA256` (question 7).
+- [x] 2.5 Notices for a request (one a day) and an acceptance. Verify: no name in stored rows; how installed Android versions draw them is written down.
+  Evidence (2026-12-22): four notice rules in `tests/test_course_friends_service.py`, on SQLite and PostgreSQL; `InboxViewModelTest`; the PWA inbox in a browser. Installed versions: design.md, "Stage 2: clients".
+- [x] 2.6 Admin numbers and client failure reports. Verify: a chain test from a request to the Admin number, and the coverage checker.
+  Evidence (2026-12-22): `test_admin_counts_*` and `test_the_admin_course_view_shows_friends_for_all_platforms_together_only`, from the action to the Admin view, on SQLite and PostgreSQL; `check_analytics_coverage.py --base origin/main` valid.
 - [ ] 2.7 `/privacy` paragraph after the owner answers question 4; answers to questions 5 and 7 recorded.
 - [ ] 2.8 Draft PR with screenshots; stop. Opening is the owner's step.
 

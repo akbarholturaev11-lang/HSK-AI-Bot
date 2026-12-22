@@ -231,7 +231,7 @@ class CentreAdFlowTests(unittest.TestCase):
         # Mini App'ni har doim `resume=1` bilan ochgani uchun eski "return"
         # markazdagi reklamani butun sessiya davomida o'chirib qo'yardi.
         self.assertIn(
-            "if(ctx&&(ctx.lesson>0||ctx.challenge>0||ctx.tour)){CENTER_AD_PENDING=true;return}",
+            "if(ctx&&(ctx.lesson>0||ctx.challenge>0||ctx.tour||ctx.friend)){CENTER_AD_PENDING=true;return}",
             html,
         )
         close = html.index("closeSheet:function()")

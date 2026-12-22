@@ -53,7 +53,7 @@ The owner asked to simplify without losing quality and to merge similar work.
 
 The invite code is the existing `users.referral_code`. It is permanent and may be public, so using it only sends a request. No search by name, no contact sync.
 
-**D-F3, referrals.** The server decides by the account, not by the link. A new account is a referral exactly as today, and then sees who invited them with "add friend". An existing account can only send a friend request. The friend code never reads or writes `referrals`. No XP for a friendship in the first release: a reward would make it impossible to tell real pairs from pairs made for the reward.
+**D-F3, referrals.** The server decides by the account, not by the link. A new account is a referral exactly as today, and then sees who invited them with "add friend". An existing account can only send a friend request. The friend code never writes `referrals`; it only reads who came by whose invitation, to show it on the row. No XP for a friendship in the first release: a reward would make it impossible to tell real pairs from pairs made for the reward.
 
 **D-F4, what a friend sees.** Name (`display_name`, else the first word of `full_name`, else empty and the client shows its own neutral word; never the username), avatar, weekly XP (the same sum and week as the rating), streak (`visible_streaks_for_users`), and "studied today" (an XP event from `LEARNING_ACTIVITY_TYPES` on the friend's local day, so a chest does not count).
 
@@ -103,12 +103,12 @@ A request is open for 14 days after `requested_at`; no job changes a status. The
 
 | Path | Body | Answer |
 |---|---|---|
-| `overview` | – | `enabled`, `friends_on`, `people[]` |
+| `overview` | – | `enabled`, `friends_on`, `invite` (code, link, QR as rows of 0 and 1), `people[]` |
 | `person` | who | one person |
 | `action` | who, and `add`, `remove`, `block` or `unblock` | the person after it |
 | `settings` | `friends_on` | `friends_on` |
 
-A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `weekly_xp`, `streak`, `studied_today`. States: `none`, `asked`, `asks_you`, `friend`, `blocked` (by the caller), `self`.
+A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `weekly_xp`, `streak`, `studied_today`. In the list a person connected by an invitation also has `invite`: `inviter`, `active` or `pending`. States: `none`, `asked`, `asks_you`, `friend`, `blocked` (by the caller), `self`.
 
 - `person_ref` is looked up first among the caller's own rows, then among learners in the rating. An account id in a body is refused.
 - Outside the test list, `overview` answers `{"enabled": false}` and the rest 404. A person outside the test list cannot be found either, so testers never disturb real learners.
@@ -144,7 +144,10 @@ A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `week
 - App links need the certificate fingerprints of the app. The Play one is only in the owner's Play Console ([Android documentation](https://developer.android.com/training/app-links/configure-assetlinks)).
 - In the bot, `fr_<code>` is handled before the referral path. A malformed one stops there; a valid one counts as a referral only for a new account.
 - The QR comes from the server as a matrix; each client draws it.
-- A new request gives at most one in-app notice a day, without a name and without a push.
+- The three clients learn that Friends is open from one field, `friends: true`, in the course map they already load. Without it nothing of Friends is loaded or asked.
+- `assetlinks.json` is empty until `ANDROID_APP_LINK_SHA256` (comma-separated certificate fingerprints) is set. Until then the address opens the page, not the Android app.
+- **Notices** use the existing course notices (`course_user_notifications`): one for new requests and one for accepted requests, each at most once per local day of the reader. No push, no name, nothing for a request the reader will never see, and nothing for a decline.
+- **Installed Android versions** draw a notice as title and text, and its stored action `rating` opens the Rating tab. They cannot answer there: the learner answers in the Mini App, the PWA or the new version. The Mini App has no inbox; it shows the number of waiting requests on the Friends button and in the profile.
 
 ## Stage 3: interface to the quests hub
 
@@ -152,11 +155,11 @@ The hub calls the friends service in-process and never reads its table. Friends 
 
 ## Analytics Impact
 
-**Stage 1: none visible to learners.** The feature is off and has no screen, so there is no behavior to measure. The flow `friends` is registered as `not_instrumented` with that reason. **Stage 2, before opening:** an Admin reader over the table: requests by entrance, share accepted, friendships per learner active in 30 days, and pairs where both studied on one day. A pair is counted once and not split by platform. Friend numbers are never shown as referral conversion.
+The Admin Course view, Overall only, has a `friends` block read from the table (`app/admin_api/pwa_analytics_friends.py`): requests by entrance with the accepted share, friendships now, learners with a friend and their share of learners active in 30 days, and pairs where both studied on one day as friends. Requests are read for at most 30 days, because older refused ones are deleted. A pair is counted once and not split by platform. While nobody has used Friends the block says "no data", not zero. Friend numbers are never shown as referral conversion. No learner event was added.
 
 ## Monitoring Impact
 
-New feature code `friends`, one `ROUTE_MAP` line per route, and server failures reported through `report_server_failure`. Stage 1 proves the server chain to the Admin Inbox on PostgreSQL; client pairs are `not_applicable` until stage 2 gives them a screen. Expected answers (limits, not found, off, 401, 403) are not reported. No report has a code, a reference or a name.
+Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go through `report_server_failure`; the web module and Android report a failed or unreadable answer as `friends` too. Expected answers (limits, not found, off, 401, 403, offline) are not reported. No report has a code, a reference or a name.
 
 ## Risks / Trade-offs
 
