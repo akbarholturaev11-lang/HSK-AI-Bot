@@ -341,7 +341,7 @@ class HomePresenceLauncherTest {
             SystemClock.sleep(60)
         }
         capture("timeout")
-        throw AssertionError("Timed out: $what; ${dump()}")
+        error("Timed out: $what; ${dump()}")
     }
 
     private fun dump() = nodes(ui.rootInActiveWindow).filter { it.text != null || it.contentDescription != null }
