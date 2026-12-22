@@ -86,6 +86,7 @@ internal fun WidgetLookUnlockScreen(
             decorFitsSystemWindows = false,
         ),
     ) {
+        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
         Surface(
             color = MaterialTheme.colorScheme.background,
             modifier = Modifier.fillMaxSize().testTag("widget-look-unlock"),

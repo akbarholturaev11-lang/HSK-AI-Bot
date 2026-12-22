@@ -22,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.ProColors
+import com.pomp.hskai.core.design.components.HskFullScreenDialogWindow
 import com.pomp.hskai.core.text.ResetTime
 import com.pomp.hskai.feature.assistant.AssistantHidden
 
@@ -54,7 +55,7 @@ fun SectionLimitOverlay(
             androidx.compose.ui.platform.LocalConfiguration provides parentConfiguration,
             androidx.compose.ui.platform.LocalDensity provides parentDensity,
         ) {
-        LimitDialogInsets()
+        HskFullScreenDialogWindow()
         Column(modifier.fillMaxSize().background(ProColors.Paper).safeDrawingPadding()
             .padding(horizontal = 20.dp).testTag("section-limit-sheet")) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -98,23 +99,5 @@ fun SectionLimitOverlay(
             }
         }
         }
-    }
-}
-
-/** Compose 1.7 measures full display height on Android 15+. Match the actual
- * dialog window to that viewport before applying native safeDrawingPadding. */
-@Composable
-internal fun LimitDialogInsets() {
-    val view = androidx.compose.ui.platform.LocalView.current
-    DisposableEffect(view) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { window ->
-                window.attributes = window.attributes.apply {
-                    setFitInsetsTypes(0)
-                    layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                }
-            }
-        }
-        onDispose { }
     }
 }
