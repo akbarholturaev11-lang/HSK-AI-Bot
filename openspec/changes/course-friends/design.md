@@ -179,12 +179,15 @@ The twelve frames in `docs/learning-retention/course-friends/evidence/screenshot
 
 | Frame | What it shows | Here |
 |---|---|---|
-| K49 | Pair quest: shared bar, both shares, remind button | Stage 3, not built |
-| K133, K134 | Reminder sheet: preset line, four pictures, one button | Stage 3, not built |
+| K49 | Pair quest: shared bar, both shares, remind button | Stage 3: prototype only |
+| K133, K134 | Reminder sheet: preset line, four pictures, one button | Stage 3: prototype only |
 | K135 | Gift for gems | Not planned (D-F8) |
 | K143–K145 | A switch per friend feature | One Friends switch now; the pair quest and its reminder get theirs in stage 3 |
-| K48, K114–K116 | Quests tab around the card | The owner's quests hub |
+| K48 | "A new pair quest started" | Stage 3: prototype only |
+| K114–K116 | Quests tab around the card | The owner's quests hub |
 | K105 | Streak after a lesson | Not part of this work |
+
+The stage 3 prototype is `docs/learning-retention/course-friends/prototype/friends-stage3.html`: the frames' layout with our Panda, chest and colours. The month and the daily quests around the card only stand in for the hub. It proposes three things the spec leaves open: the preset lines are short Chinese phrases with pinyin and meaning, an unanswered offer can be withdrawn, and a full goal with an idle partner says that one lesson is enough.
 
 ## Stage 3: interface to the quests hub
 

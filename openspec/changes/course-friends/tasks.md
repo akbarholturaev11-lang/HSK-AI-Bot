@@ -32,7 +32,7 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 - [x] 2.2 Mini App and PWA: rating sheet, Friends screen, invite menu, block, switch; `challenge_ref` on rating rows. Verify: parity guard, asset and i18n checks, both hosts in a browser with the feature on, off and failing.
   Evidence (2026-12-22): `tests/e2e/test_course_friends_web.py` on both hosts in Chromium: on, off, failing, loading, empty, module not loaded, three languages at 320, 390 and 430 px. Parity guard and i18n checks pass. No real iPhone.
 - [ ] 2.3 Android: the same, plus the HTTPS app link. Verify: unit tests, lint, both flavours.
-  Built (2026-12-22): compiles for both flavours; unit tests and lint pass in CI. The whole Direct emulator list ran on `7fbc70d7`: 199 tests, the Friends ones passed, one failed outside Friends (`LiOnboardingChoicesTest.systemBackFromRestoredTask…`, "Pressed back and killed the app"). **Not proven:** the Play list, which starts only after a clean Direct run, and the age rule texts, which came later; they compile and pass unit tests and lint on `b93ccb87`.
+  Built (2026-12-22): compiles for both flavours; unit tests and lint pass in CI. The whole Direct emulator list ran on `7fbc70d7`: 199 tests, the Friends ones passed, one failed outside Friends (`LiOnboardingChoicesTest.systemBackFromRestoredTask…`, "Pressed back and killed the app"). **Not proven:** the Play list, which starts only after a clean Direct run, and the age rule texts, which came later; they compile and pass unit tests and lint, last on `deb2d7c8`.
 - [ ] 2.4 `/i/<code>`, `assetlinks.json`, the QR matrix, the bot's `fr_` payload. Verify: a test for each row of the table in design.md; a decoder test for the QR; an existing learner without an inviter gets no referral; the owner scans it with an Android phone, an iPhone and Telegram, and each result is written here.
   Built (2026-12-22): `tests/test_course_friends_link.py`; the QR drawn by the page was decoded back to its link. **Waits for the owner:** the scans, and `ANDROID_APP_LINK_SHA256` (question 7).
 - [x] 2.5 Notices for a request (one a day) and an acceptance. Verify: no name in stored rows; how installed Android versions draw them is written down.
@@ -47,6 +47,8 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 
 Blocked until the owner says the quests hub is on `main` and friendships are visible in production.
 
+- [ ] 3.0 HTML prototype of the quest card, offer, reminder sheet, start, finish and switches, in UZ, RU and TJ. Done when the owner approves it.
+  Drawn (2026-12-22): `docs/learning-retention/course-friends/prototype/friends-stage3.html`, 16 screens at 320 and 390 px, light and dark. No product code.
 - [ ] 3.1 Settle with the owner, against the hub's real code: the calls, the week window, an idle partner, the goal numbers (owner-run read), the preset lines, reachability.
 - [ ] 3.2 Server: `course_friend_quests`, the two switches, offer, accept, decline, progress, reminder. Verify: every scenario of course-friend-quest.
 - [ ] 3.3 Clients inside the hub's card. Verify: as in stage 2.
