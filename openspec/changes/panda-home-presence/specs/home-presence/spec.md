@@ -167,6 +167,31 @@ result, XP, freeze or payment.
 - **WHEN** the app is not running and the learner taps a widget showing `lesson_paused`
 - **THEN** the app opens at the saved step of that lesson
 
+### Requirement: One story with the study reminder
+
+The study reminder and the home surfaces SHALL tell the same day. The cards MUST NOT change who gets a
+reminder, when, or on which channel.
+
+#### Scenario: A push refreshes the cards
+
+- **WHEN** a Smart study push has been handled on a phone with a widget or a following icon
+- **THEN** the cards are refreshed after the reminder, and a failed refresh never fails or repeats it
+
+#### Scenario: The lesson is already done
+
+- **WHEN** a fresh snapshot says today's lesson is done, on this phone or elsewhere
+- **THEN** a study reminder still in the notification shade is removed
+
+#### Scenario: A reminder is tapped during a lesson
+
+- **WHEN** a study reminder for the current lesson is tapped while a lesson is open
+- **THEN** the open lesson stays, and a review reminder still opens Practice
+
+#### Scenario: A freeze keeps the streak
+
+- **WHEN** the freeze reserve covers the missed days
+- **THEN** the reminder speaks about the living streak, and never says the learner studied yesterday
+
 ### Requirement: HSK AI's own design
 Every drawn and written element SHALL be HSK AI's own: the character is the HSK AI Panda from the web
 character pack, and the palette, flame, calendar marks and copy are HSK AI's. The Panda SHALL never cry,

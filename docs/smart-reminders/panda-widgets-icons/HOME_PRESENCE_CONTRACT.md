@@ -297,11 +297,13 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 | Time / zone change | `TIME_SET`, `TIMEZONE_CHANGED` → render + schedule | the existing `WidgetClockReceiver` |
 | Device language change | `LOCALE_CHANGED` → render only | words follow at once; the account language from `AppLocale` still wins, so this matters before the first sync |
 | One day from `calm` to `final` | a new pose and a new line at every step | the day-path pick; `test_one_day_never_shows_the_same_panda_or_line_twice` |
-| Push reminder | the reminder's fresh course map is published to the cards and the icon | `StudyReminderCoordinator` → `WidgetCoordinator.publish` |
+| Push reminder | the cards and the icon are refreshed right after the reminder is handled | Smart push: `StudyReminderCoordinator.receive` → `afterSmartHint` → `WidgetCoordinator.refresh`; older local reminder: its fresh course map goes to `publish` |
+| Today's lesson is done, here or elsewhere | a study reminder still in the shade is removed at the next redraw | `ReminderDecision.answeredToday` in `WidgetCoordinator.render`; needs a fresh snapshot of the current local day |
+| Reminder on a day a freeze covers | the reminder speaks about the same living streak the card shows, never about a break | `smart_reminder_messages.load_facts` uses `visible_streak`; copy that says "yesterday" is left out |
 | Install offer | shown while no widget is placed; a following icon does not count | `hasWidgets` (placed widgets) vs `followsLearner` (refresh jobs) |
 | Two widgets of one size | identical frames | stable pick by install key, date and state |
 | Cold tap | opens the action's destination; `resume_lesson` returns to the saved step | lesson resume point kept by `AppSettings` |
-| Warm tap with a lesson open | the lesson stays | `DestinationRequest.keepsOpenLesson` |
+| Warm tap on a widget or a study reminder with a lesson open | the lesson stays; a review reminder still opens Practice | `DestinationRequest.keepsOpenLesson` |
 | Second lesson the same day | nothing changes | secured stays secured; no re-award |
 
 No widget or icon path writes lesson results, XP, freezes, Trial or payment state.
@@ -442,9 +444,10 @@ of its code, art or copy is used.
 | W6 | One-time XP boost for placing a widget | XP comes only from lessons; no widget path writes XP | **Owner decision**; not built |
 | W7 | Widget offers at session end on streak days 1–3 and for returning learners | the existing install prompt (`WidgetInstallPromptPolicy`), once per day while no widget is placed | **No new screen here.** A session-end offer belongs to the one-moment arbiter (ALR-15, not merged yet) |
 | W8 | Unlockable milestone and special-moment looks | the existing widget looks ladder and the `milestone` state | **Already covered** |
-| W9 | Redraw origins: push, boot, package replaced, periodic, zone change, startup | all present (§8); push via the reminder's publish | **Covered**; device language change added |
+| W9 | Redraw origins: push, boot, package replaced, periodic, zone change, startup | all present (§8); the Smart push path was missing and is now added | **Covered**; device language change added |
 
-Shared facts with the smart-reminder work: the freeze ledger (`recent_days`), `streak_repair` and,
+The Smart reminder and the cards share one study time, zone, pause, quiet hours and OFF switch
+(`widget_context`), and both stay calm once today's lesson is done. Shared facts with the smart-reminder work: the freeze ledger (`recent_days`), `streak_repair` and,
 once it exists, a streak earn-back offer feed the same `frozen` and `repairable` states. A future
 "tomorrow's reward" would be a new fact in a new contract version, never a client-side guess.
 

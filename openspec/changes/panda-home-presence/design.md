@@ -118,10 +118,21 @@ The owner must approve a wider rollout.
 
 ### 7. Return tap
 
-**Decision.** The tap carries `source=widget`. `NavigationSession.DestinationRequest.keepsOpenLesson`
-drops a home-screen request when a lesson is already open and the destination is the lesson or the
+**Decision.** The tap carries `source=widget`, a study reminder `source=notification`.
+`NavigationSession.DestinationRequest.keepsOpenLesson` drops such a request when a lesson is already open and the destination is the lesson or the
 course. Lesson progress, XP and payment are server-owned and untouched. A cold start resumes from the
 stored resume point.
+
+### 8. One story with the Smart reminder
+
+**Decision.** The reminder keeps its own policy: who gets it, when and on which channel does not
+change. Only four contradictions between it and the cards are removed: a handled Smart push refreshes
+the cards; a reminder about a finished day leaves the shade; tapping a reminder keeps an open lesson;
+and the reminder reads the streak by the app's one rule (`visible_streak`), so a run a freeze keeps
+alive is not told as a break.
+
+**Rejected.** A silent push to redraw widgets after a lesson on another device: one more server send
+per lesson for a card that refreshes hourly anyway.
 
 ### Time boundaries: reference vs HSK AI
 

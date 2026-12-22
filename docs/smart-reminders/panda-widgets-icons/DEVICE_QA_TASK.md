@@ -171,7 +171,10 @@ Har biri: qadam, kutilgan, haqiqiy natija, skrinshot. ★ belgilanganlari video 
 10. Bildirishnoma bosish, `pomp-hsk-ai-qa://` havolasi va oddiy ikonkadan ochish ishlaydi
     (haqiqiy ekran nomi `MainActivity`dan `AppActivity`ga o'zgargan).
 11. Vidjetlarni o'chirish: fon ishlari to'xtaydi. Yana qo'yish: ishlaydi.
-12. `adb logcat -d | grep -E "FATAL|ANR|RemoteViews|AppWidget"`: ilovaga tegishli xato yo'q.
+12. ★ Eslatma va vidjet birga (server push'i lokal lab'da bo'lmasa, "bajarilmadi" deb yoz):
+    eslatma kelganda vidjet ham yangilanadi; dars tugagach eslatma pardadan yo'qoladi; dars ochiq turganda
+    eslatmani bosish o'sha darsni qoldiradi; `frozen` holatda eslatma seriya haqida gapiradi.
+13. `adb logcat -d | grep -E "FATAL|ANR|RemoteViews|AppWidget"`: ilovaga tegishli xato yo'q.
     Kontent tavsiflari (TalkBack) `uiautomator dump`da bor.
 
 ## 5. Natija
