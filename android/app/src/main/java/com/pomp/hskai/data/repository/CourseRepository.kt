@@ -669,13 +669,13 @@ class CourseRepository(
         return result
     }
 
-    suspend fun openQuestChest(chest: String): ApiResult<QuestChestResponse> {
+    suspend fun openQuestChest(chest: String, day: String): ApiResult<QuestChestResponse> {
         val token = when (val result = accessToken()) {
             is ApiResult.Failure -> return result
             is ApiResult.Success -> result.value
         }
         val result = apiCall(DiagTags.QUESTS, token) {
-            api.openQuestChest("Bearer $token", QuestChestRequest(chest))
+            api.openQuestChest("Bearer $token", QuestChestRequest(chest = chest, day = day))
         }
         if (result is ApiResult.Failure) notifySessionExpired(result.error)
         return result

@@ -22,6 +22,9 @@ import com.pomp.hskai.domain.model.CourseUser
 import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
 import com.pomp.hskai.domain.model.QuestChest
+import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestMonth
+import com.pomp.hskai.domain.model.QuestWeek
 import com.pomp.hskai.domain.model.RewardChest
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.domain.model.TodayTaskAccess
@@ -183,13 +186,21 @@ object CourseMapper {
     /** A state this build does not know stays locked: it can never be opened by mistake. */
     fun quests(dto: CourseQuestsDto) = CourseQuests(
         localDay = dto.localDay,
-        chests = dto.chests.mapValues { (_, state) ->
-            when (state) {
-                "ready" -> QuestChest.READY
-                "opened" -> QuestChest.OPENED
-                else -> QuestChest.LOCKED
-            }
-        },
+        chest = dto.chest?.takeIf { it.day.isNotBlank() && it.chest.isNotBlank() }
+            ?.let { QuestChest(day = it.day, kind = it.chest, yesterday = it.yesterday) },
+        week = QuestWeek(
+            start = dto.week.start,
+            goal = dto.week.goal,
+            me = dto.week.me,
+            panda = dto.week.panda,
+            pace = dto.week.pace,
+            chest = when (dto.week.chest) {
+                "ready" -> QuestChestState.READY
+                "opened" -> QuestChestState.OPENED
+                else -> QuestChestState.LOCKED
+            },
+        ),
+        month = QuestMonth(month = dto.month.month, opened = dto.month.opened, goal = dto.month.goal),
     )
 
     private fun CourseLessonDto.toDomain(language: AppLanguage) = CourseLesson(

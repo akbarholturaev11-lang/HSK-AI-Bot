@@ -96,6 +96,7 @@ import com.pomp.hskai.core.navigation.MainScaffold
 import com.pomp.hskai.core.navigation.MainTab
 import com.pomp.hskai.feature.course.CourseScreen
 import com.pomp.hskai.feature.course.CourseViewModel
+import com.pomp.hskai.feature.course.QuestOpeningDialog
 import com.pomp.hskai.feature.course.QuestsScreen
 import com.pomp.hskai.feature.course.SkipTestScreen
 import com.pomp.hskai.feature.course.SkipTestViewModel
@@ -1379,6 +1380,16 @@ private fun AppRoot(
                 }
             }
 
+            // A quest chest opens over whatever asked for it: the plan card or the Quests page.
+            courseState.questOpening?.let { opening ->
+                QuestOpeningDialog(opening, onContinue = courseViewModel::continueQuestOpening)
+            }
+            LaunchedEffect(courseState.questError) {
+                val error = courseState.questError ?: return@LaunchedEffect
+                android.widget.Toast.makeText(context, error.messageRes, android.widget.Toast.LENGTH_LONG).show()
+                courseViewModel.consumeQuestError()
+            }
+
             val launch = openLesson
             if (updateNoticeOpen) {
                 UpdateNoticeScreen(onClose = { updateNoticeOpen = false })
@@ -1476,12 +1487,7 @@ private fun AppRoot(
             } else if (questsOpen && openChallenge == null) {
                 QuestsScreen(
                     state = courseState,
-                    onTask = { task ->
-                        questsOpen = false
-                        openTodayTask(task)
-                    },
-                    onOpenChest = courseViewModel::openQuestChest,
-                    onRewardConsumed = courseViewModel::consumeChestReward,
+                    onOpenWeekChest = courseViewModel::openWeekChest,
                     onRefresh = courseViewModel::load,
                     onBack = { questsOpen = false },
                 )
@@ -1779,10 +1785,8 @@ private fun AppRoot(
                                     expiryNoticeVisible = expiryNoticeVisible,
                                     onUnlockHsk30 = ::openHsk30ContentGate,
                                     onOpenRecap = { key -> recapRequest = key },
-                                    onOpenQuests = {
-                                        courseViewModel.clearQuestError()
-                                        questsOpen = true
-                                    },
+                                    onOpenQuests = { questsOpen = true },
+                                    onOpenQuestChest = courseViewModel::openQuestChest,
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,
                                 )
@@ -1803,7 +1807,7 @@ private fun AppRoot(
                                 var idleMomentClosed by remember { mutableStateOf<String?>(null) }
                                 val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
                                     courseState.error == null && !courseState.hsk30PromoVisible &&
-                                    adRequest == null && !limitOverlayVisible &&
+                                    courseState.questOpening == null && adRequest == null && !limitOverlayVisible &&
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
                                     !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
                                     nextPartSheet == null && pendingNextPart == null &&

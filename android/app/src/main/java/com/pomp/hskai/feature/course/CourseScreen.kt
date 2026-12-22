@@ -75,6 +75,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.ReportDrawnWhen
@@ -131,6 +132,7 @@ import com.pomp.hskai.domain.model.CourseMilestone
 import com.pomp.hskai.domain.model.CourseUnit
 import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
+import com.pomp.hskai.domain.model.QuestChestState
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.feature.limit.LimitGate
 import com.pomp.hskai.feature.limit.SectionLimitOverlay
@@ -166,6 +168,7 @@ fun CourseScreen(
     /** ALR-30: the recap badge was tapped; the host reopens the year in review or the month's recap. */
     onOpenRecap: (String) -> Unit = {},
     onOpenQuests: () -> Unit = {},
+    onOpenQuestChest: () -> Unit = {},
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -248,16 +251,23 @@ fun CourseScreen(
                             if (!foundationMustComeFirst) {
                                 map.today?.takeIf { it.tasks.isNotEmpty() }?.let { today ->
                                     TodayPlanCard(today = today, onTask = onTodayTask,
-                                        modifier = Modifier.testTag(COURSE_TODAY_PLAN_TAG))
+                                        modifier = Modifier.testTag(COURSE_TODAY_PLAN_TAG),
+                                        chest = map.quests?.chest, onOpenChest = onOpenQuestChest)
                                 }
                             }
                             if (state.isStale) StaleBanner()
 
+                            // With Quests the map keeps a free column on the left: the tile and the recap badge
+                            // stand there and cover no banner, node, label or Panda.
+                            val quests = map.quests.takeUnless { foundationMustComeFirst }
+                            val screenWidth = LocalConfiguration.current.screenWidthDp.toFloat()
+                            val swing = if (quests == null) COURSE_PATH_SWING_DP else courseQuestsSwingDp(screenWidth)
                             Box(Modifier.fillMaxWidth().weight(1f)) {
                             LazyColumn(
                                 state = listState,
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                    start = if (quests == null) 0.dp else COURSE_QUESTS_COLUMN_DP.dp,
                                     top = 8.dp,
                                     // The tab bar floats over the list now, so the
                                     // last lesson needs this to clear it.
@@ -271,9 +281,11 @@ fun CourseScreen(
                                 }
                                 items(rows) { row ->
                                     when (row) {
-                                        is CourseRow.Unit -> UnitHeader(row.unit)
+                                        is CourseRow.Unit -> UnitHeader(row.unit, start = if (quests == null) 16.dp else 8.dp)
                                         is CourseRow.Path -> PathRow(
                                             row = row,
+                                            swing = swing,
+                                            pandaInset = if (quests == null) 8.dp else if (screenWidth < 360f) 0.dp else 8.dp,
                                             chestReady = map.progress.rewardChest?.ready == true,
                                             isOpeningChest = state.isOpeningChest,
                                             isStale = state.isStale,
@@ -296,13 +308,12 @@ fun CourseScreen(
                                 }
                                 item { Spacer(Modifier.height(14.dp)) }
                             }
-                            // Quests and the recap badge share the left edge; the badge moves down below the tile.
-                            val quests = map.quests.takeUnless { foundationMustComeFirst }
                             quests?.let {
                                 QuestsTile(
-                                    ready = it.ready,
+                                    month = it.month.month,
+                                    weekReady = it.week.chest == QuestChestState.READY,
                                     onOpen = onOpenQuests,
-                                    modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 54.dp),
+                                    modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 8.dp),
                                 )
                             }
                             // ALR-30: the year in review or the month's recap, as a side tile
@@ -312,7 +323,8 @@ fun CourseScreen(
                                     badge = badge,
                                     onOpen = { onOpenRecap(badge.key) },
                                     modifier = Modifier.align(Alignment.TopStart)
-                                        .padding(start = 8.dp, top = if (quests == null) 54.dp else 148.dp),
+                                        // Below the Quests tile, which takes its place.
+                                        .padding(start = 8.dp, top = if (quests == null) 54.dp else 102.dp),
                                 )
                             }
                             }
@@ -1139,12 +1151,12 @@ internal fun StaleBanner() {
 }
 
 @Composable
-private fun UnitHeader(unit: CourseUnit) {
+private fun UnitHeader(unit: CourseUnit, start: Dp) {
     val shape = RoundedCornerShape(14.dp)
     val foreground = if (unit.isLocked) PompColors.InkSecondary else PompColors.Paper
     val bannerModifier = Modifier
         .fillMaxWidth()
-        .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+        .padding(start = start, end = 16.dp, top = 8.dp)
         .testTag(COURSE_UNIT_HEADER_TAG)
         .then(
             if (unit.isLocked) Modifier else Modifier.background(
@@ -1205,15 +1217,14 @@ private val CURRENT_RING_SIZE = 76.dp
 private val PATH_ROW_HEIGHT = COURSE_PATH_ROW_HEIGHT_DP.dp
 private val PATH_SWING = COURSE_PATH_SWING_DP.dp
 
-private fun pathOffset(unitIndex: Int, nodeIndex: Int): Dp =
-    coursePathOffsetDp(unitIndex, nodeIndex).dp
-
 private fun courseNodeLabel(value: String): String =
     if (value.length > 10) value.take(9) + "…" else value
 
 @Composable
 private fun PathRow(
     row: CourseRow.Path,
+    swing: Float,
+    pandaInset: Dp,
     chestReady: Boolean,
     isOpeningChest: Boolean,
     isStale: Boolean,
@@ -1227,7 +1238,7 @@ private fun PathRow(
     onLockedLesson: (CourseLesson) -> Unit,
     onOpenChest: () -> Unit,
 ) {
-    val offsetX = pathOffset(row.unitIndex, row.nodeIndex)
+    val offsetX = coursePathOffsetDp(row.unitIndex, row.nodeIndex, swing).dp
     val pandaPrompts = stringArrayResource(R.array.course_panda_prompts)
     val pandaPrompt = row.pandaPromptIndex?.let { pandaPrompts[it % pandaPrompts.size] }
     val chestDescription = stringResource(R.string.course_chest_cd)
@@ -1240,7 +1251,7 @@ private fun PathRow(
         // yo'lakcha uning yonidan o'tib ketadi.
         contentAlignment = Alignment.TopCenter,
     ) {
-        if (row.nodeCount >= 2) PathTrailSlice(row)
+        if (row.nodeCount >= 2) PathTrailSlice(row, swing)
 
         if (pandaPrompt != null) {
             val onLeft = offsetX.value >= 0f
@@ -1250,7 +1261,7 @@ private fun PathRow(
                 animationDelayMillis = (row.nodeIndex % 4) * 400,
                 modifier = Modifier
                     .align(if (onLeft) Alignment.CenterStart else Alignment.CenterEnd)
-                    .padding(start = if (onLeft) 8.dp else 0.dp, end = if (onLeft) 0.dp else 8.dp),
+                    .padding(start = if (onLeft) pandaInset else 0.dp, end = if (onLeft) 0.dp else pandaInset),
             )
         }
 
@@ -1370,21 +1381,21 @@ private fun PathRow(
  * holda ikkalasi mustaqil ravishda "taxminan" bir joyga chiziladi.
  */
 @Composable
-private fun PathTrailSlice(row: CourseRow.Path) {
+private fun PathTrailSlice(row: CourseRow.Path, swing: Float) {
     val previousX = if (row.nodeIndex > 0) {
-        coursePathOffsetDp(row.unitIndex, row.nodeIndex - 1)
+        coursePathOffsetDp(row.unitIndex, row.nodeIndex - 1, swing)
     } else {
         null
     }
     val nextX = if (row.nodeIndex < row.nodeCount - 1) {
-        coursePathOffsetDp(row.unitIndex, row.nodeIndex + 1)
+        coursePathOffsetDp(row.unitIndex, row.nodeIndex + 1, swing)
     } else {
         null
     }
     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
         ContinuousCourseTrail(
             previousXDp = previousX,
-            currentXDp = coursePathOffsetDp(row.unitIndex, row.nodeIndex),
+            currentXDp = coursePathOffsetDp(row.unitIndex, row.nodeIndex, swing),
             nextXDp = nextX,
             modifier = Modifier.fillMaxSize(),
         )
@@ -1803,7 +1814,7 @@ private fun PathPanda(
 }
 
 @Composable
-internal fun RewardChestOverlay(rewardXp: Int, isFreeze: Boolean, onContinue: () -> Unit) {
+private fun RewardChestOverlay(rewardXp: Int, isFreeze: Boolean, onContinue: () -> Unit) {
     Surface(
         color = PompColors.Overlay.copy(alpha = 0.56f),
         modifier = Modifier.fillMaxSize(),

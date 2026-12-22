@@ -146,7 +146,6 @@ sealed interface ApiError {
 
                 // The day or the plan changed meanwhile; the fresh map says how.
                 "quest_chest_not_ready",
-                "quest_day_over",
                 "quests_closed",
                 -> R.string.error_unknown
 

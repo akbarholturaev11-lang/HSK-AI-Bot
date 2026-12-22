@@ -10,7 +10,7 @@ import com.pomp.hskai.data.repository.CourseMapSnapshot
 import com.pomp.hskai.data.repository.CourseMapper
 import com.pomp.hskai.data.repository.CourseRepository
 import com.pomp.hskai.domain.model.CourseMap
-import com.pomp.hskai.domain.model.QuestChest
+import com.pomp.hskai.domain.model.QuestChestState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +20,20 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 data class CourseTrackSwitchCompletion(val track: String, val level: String)
+
+/** What an opened quest chest gave. */
+sealed interface QuestReward {
+    data class Xp(val value: Int) : QuestReward
+    data object Freeze : QuestReward
+}
+
+data class QuestOpening(
+    /** `null` until the server has answered: the chest is still closed. */
+    val rewards: List<QuestReward>? = null,
+    /** The month badge this chest completed (`2026-12`); it has a screen of its own after the reward. */
+    val badge: String? = null,
+    val showsBadge: Boolean = false,
+)
 
 data class CourseUiState(
     val isLoading: Boolean = true,
@@ -31,7 +45,9 @@ data class CourseUiState(
     /** ALR-10: the chest gave a freeze rather than XP (`reward_type == "freeze"`). */
     val chestRewardIsFreeze: Boolean = false,
     val chestError: ApiError? = null,
-    /** Why the last quest chest did not open; shown on the Quests page only. */
+    /** The full-screen quest chest: closed while the server answers, then its reward. */
+    val questOpening: QuestOpening? = null,
+    /** Why the last quest chest did not open; the host says it once. */
     val questError: ApiError? = null,
     val isSwitchingTrack: Boolean = false,
     val trackError: ApiError? = null,
@@ -327,29 +343,42 @@ class CourseViewModel(
         }
     }
 
+    /** Opens the chest that waits in the plan card. */
+    fun openQuestChest() {
+        val chest = _state.value.map?.quests?.chest ?: return
+        openQuest(chest.kind, chest.day)
+    }
+
+    /** Opens the chest of the week with the Panda. */
+    fun openWeekChest() {
+        val week = _state.value.map?.quests?.week?.takeIf { it.chest == QuestChestState.READY } ?: return
+        openQuest(WEEK_CHEST, week.start)
+    }
+
     /**
-     * Opens one Quests chest. The answer carries the new XP and chests, so they
-     * change at once; [load] then brings the rest of the map in step.
+     * The answer carries the new XP and chests, so they change at once; [load]
+     * then brings the rest of the map in step.
      */
-    fun openQuestChest(chest: String) {
-        val current = _state.value
-        if (current.isOpeningChest) return
+    private fun openQuest(chest: String, day: String) {
+        if (_state.value.questOpening != null) return
         // A saved map cannot open anything: ask for the live one instead.
-        if (current.isStale) {
+        if (_state.value.isStale) {
             load()
             return
         }
-        if (current.map?.quests?.chests?.get(chest) != QuestChest.READY) return
-        _state.update { it.copy(isOpeningChest = true, questError = null) }
+        _state.update { it.copy(questOpening = QuestOpening(), questError = null) }
         viewModelScope.launch {
-            val result = repository.openQuestChest(chest)
+            val result = repository.openQuestChest(chest, day)
             if (result is ApiResult.Success && result.value.ok) {
                 _state.update {
                     it.copy(
-                        isOpeningChest = false,
                         snapshot = it.snapshot?.let { old -> old.copy(map = old.map.withQuestChest(result.value)) },
-                        chestRewardXp = result.value.reward.value.coerceAtLeast(0),
-                        chestRewardIsFreeze = result.value.reward.type == "freeze",
+                        questOpening = QuestOpening(
+                            rewards = result.value.rewards.map { reward ->
+                                if (reward.type == "freeze") QuestReward.Freeze else QuestReward.Xp(reward.value)
+                            },
+                            badge = result.value.badge,
+                        ),
                     )
                 }
                 load()
@@ -358,13 +387,24 @@ class CourseViewModel(
             val error = (result as? ApiResult.Failure)?.error ?: ApiError.Unknown
             // The day or the plan changed meanwhile: the fresh map says what is true now.
             val outdated = error is ApiError.Server && error.code in QUEST_OUTDATED_CODES
-            _state.update { it.copy(isOpeningChest = false, questError = error.takeUnless { outdated }) }
+            _state.update { it.copy(questOpening = null, questError = error.takeUnless { outdated }) }
             if (outdated) load()
         }
     }
 
-    /** The page opens clean: an old failure belongs to the last visit. */
-    fun clearQuestError() {
+    /** «Davom etish»: the reward, then the month badge if there is one, then where the learner was. */
+    fun continueQuestOpening() {
+        _state.update {
+            val opening = it.questOpening
+            when {
+                opening?.rewards == null -> it
+                opening.badge != null && !opening.showsBadge -> it.copy(questOpening = opening.copy(showsBadge = true))
+                else -> it.copy(questOpening = null)
+            }
+        }
+    }
+
+    fun consumeQuestError() {
         _state.update { it.copy(questError = null) }
     }
 
@@ -393,7 +433,8 @@ class CourseViewModel(
     companion object {
         /** A map this young already is the server's answer to "show Course". */
         const val SHOW_REFRESH_WINDOW_MILLIS = 3_000L
-        private val QUEST_OUTDATED_CODES = setOf("quest_chest_not_ready", "quest_day_over", "quests_closed")
+        private val QUEST_OUTDATED_CODES = setOf("quest_chest_not_ready", "quests_closed")
+        private const val WEEK_CHEST = "week"
     }
 }
 
