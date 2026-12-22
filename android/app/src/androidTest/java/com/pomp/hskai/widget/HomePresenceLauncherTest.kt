@@ -85,6 +85,9 @@ class HomePresenceLauncherTest {
         for (language in AppLanguage.entries) {
             AppLocale.sync(context, language)
             assertEquals(language, AppLocale.current(context))
+            // A locale change makes the launcher rebind and return to its first page.
+            SystemClock.sleep(3_000)
+            showBothCards()
             val rows = mutableListOf<Pair<String, List<Bitmap>>>()
             for ((state, looks) in HomePresence.CATALOG) looks.forEachIndexed { index, look ->
                 val name = "$state.$index.${look.pose}"
@@ -94,11 +97,18 @@ class HomePresenceLauncherTest {
                 assertEquals(name, "medium.$state.$index", frame.medium.key)
                 val words = words(frame)
                 await("$language $name shows $words") {
+                    // The launcher may return to its first page after any rebind.
+                    if (hosts().size < 2) showBothCards()
                     val shown = appTexts()
                     words.all { it in shown }
                 }
                 SystemClock.sleep(250) // the launcher applies images in the same pass; let it draw
-                rows += name to cards()
+                // The sheet needs both cards; a late rebind can move them off screen for a moment.
+                await("$language $name keeps both cards on screen") {
+                    if (hosts().size < 2) showBothCards()
+                    hosts().size == 2
+                }
+                rows += name to cards().also { assertEquals(name, 2, it.size) }
                 // An offline card asks for one refresh at once; let it end before the next seed.
                 if (state == "offline" || state == "signed_out") quiet()
             }
@@ -257,9 +267,11 @@ class HomePresenceLauncherTest {
         home()
         repeat(4) {
             if (hosts().size >= 2) return
-            nodes(ui.rootInActiveWindow).firstOrNull { it.viewIdResourceName?.endsWith("/workspace") == true }
-                ?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            SystemClock.sleep(700)
+            // Pixel Launcher does not page on ACTION_SCROLL_FORWARD; a swipe works on every launcher.
+            val metrics = context.resources.displayMetrics
+            shell("input swipe ${metrics.widthPixels * 5 / 6} ${metrics.heightPixels / 2} " +
+                "${metrics.widthPixels / 6} ${metrics.heightPixels / 2} 250")
+            SystemClock.sleep(1_500)
         }
         assertTrue("Put the 2x1 and the 4x2 card on one page by hand and run again; ${dump()}", hosts().size >= 2)
     }
