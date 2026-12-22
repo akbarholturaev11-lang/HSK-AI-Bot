@@ -208,9 +208,35 @@ html.hsk-shell .flow .foundation-audio{border-radius:20px;background:var(--sh-bl
 html.hsk-shell .flow .cheer .cpd{width:170px;height:187px}
 html.hsk-shell .flow .cheer .cbub{border:2px solid var(--line);border-radius:18px;font-weight:600}
 
+/* the run: a bar that warms, one line over the answers, one quiet line in the panel */
+html.hsk-shell #edgeglow{display:none}
+html.hsk-shell .flow .fpbar>i{transition:width .35s ease,background-color .35s ease}
+html.hsk-shell .flow .fpbar[data-heat="1"]>i{background:#F2B01E}
+html.hsk-shell .flow .fpbar[data-heat="2"]>i{background:#FF7A1A}
+html.hsk-shell .flow .fpbar[data-heat="3"]>i{background:linear-gradient(90deg,#FFC93C,#FF7A1A 55%,#E0342B);box-shadow:0 0 12px rgba(255,122,26,.65)}
+html.hsk-shell .flow .fpbar[data-heat="3"]{overflow:visible}
+html.hsk-shell .flow .rh-beat{position:absolute;left:12px;right:12px;bottom:100%;padding:12px 0;text-align:center;pointer-events:none;color:#C47600;background:radial-gradient(closest-side,var(--paper) 45%,transparent);animation:rhBeat 1.2s cubic-bezier(.2,.9,.3,1.2) both}
+html.hsk-shell .flow .rh-beat b,html.hsk-shell .flow .rh-beat small{display:block;font-weight:900;overflow-wrap:anywhere;text-shadow:3px 0 var(--card),-3px 0 var(--card),0 3px var(--card),0 -3px var(--card),2px 2px var(--card),-2px 2px var(--card),2px -2px var(--card),-2px -2px var(--card)}
+html.hsk-shell .flow .rh-beat b{font-size:min(44px,11.5vw);line-height:1.1;letter-spacing:-.02em}
+html.hsk-shell .flow .rh-beat small{font-size:22px;line-height:1.15;color:#C24A00}
+@keyframes rhBeat{0%{transform:translateY(26px) scale(.7);opacity:0}16%{transform:translateY(-4px) scale(1.06);opacity:1}26%,82%{transform:none;opacity:1}100%{transform:translateY(-10px);opacity:0}}
+html.hsk-shell .flow .fmsg small.rh-lost{color:var(--ink2)}
+html.hsk-shell .flow .rh-calm{display:flex;align-items:center;gap:10px;margin:-4px 0 10px;color:var(--ink);font-size:16px;line-height:1.35;font-weight:700}
+html.hsk-shell .flow .rh-calm span{border:2px solid #F3CFC8;border-radius:15px;background:var(--card);padding:9px 13px;overflow-wrap:anywhere}
+html.hsk-shell .rh-pd{flex:none;width:62px;height:68px}
+html.hsk-shell .rh-pd svg,html.hsk-shell .rh-half .cpd svg,html.hsk-shell .rh-quit .lex-panda svg{display:block;width:100%;height:100%;overflow:visible}
+html.hsk-shell .flow .cheer.rh-half .cpd{width:min(270px,68vw,38vh);height:min(262px,66vw,37vh);margin:20px auto 0}
+html.hsk-shell .flow .cheer.rh-half .cbub{font-size:22px;font-weight:700}
+html.hsk-shell .rh-quit .lex-panda{width:150px;height:165px}
+html.hsk-shell .rh-quit h2{margin:14px 0 18px;font-size:25px;line-height:1.2;overflow-wrap:anywhere}
+html.hsk-shell #sheet .rh-quit .scta{min-height:56px;color:#fff;font-size:17px;font-weight:800;text-transform:uppercase;box-shadow:0 5px 0 #B5332B}
+html.hsk-shell #sheet .rh-quit .lex-leave{margin-top:10px;font-weight:800}
+html.hsk-shell #sheet .rh-set{margin-top:20px}
+html.hsk-shell .flow .rh-mute{min-height:44px;margin:auto auto 0;padding:6px 14px;border:0;background:none;font-family:inherit;font-size:15px;line-height:1.3;font-weight:800;color:var(--ink2)}
+
 @media (max-width:350px){html.hsk-shell .flow .fcoach-dock .fcoach,html.hsk-shell .flow .teach-pd{width:84px;height:94px}html.hsk-shell .flow .fbody{padding-left:14px;padding-right:14px}}
 @media (max-height:700px){html.hsk-shell .flow .opt{min-height:50px;margin-bottom:9px}html.hsk-shell .flow .pcell{min-height:60px}html.hsk-shell .flow .fcoach-dock .fcoach{width:92px;height:102px}html.hsk-shell .flow .tokens{min-height:74px}}
-@media (prefers-reduced-motion:reduce){html.hsk-shell .flow .fbar.show{animation:none}html.hsk-shell .flow .opt,html.hsk-shell .flow .nw-info *{transition:none}}
+@media (prefers-reduced-motion:reduce){html.hsk-shell .flow .fbar.show{animation:none}html.hsk-shell .flow .rh-beat{animation:none}html.hsk-shell .flow .fpbar>i{transition:none}html.hsk-shell .flow .opt,html.hsk-shell .flow .nw-info *{transition:none}}
 
 /* ------------------------------------------------ practice, tests, mistakes
    The practice pages keep their own flow; html.hsk-pwa-practice is set by

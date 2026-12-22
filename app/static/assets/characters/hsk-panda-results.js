@@ -1,4 +1,4 @@
-/* Panda scenes for the end of a lesson, a drill or a test (owner-approved
+/* Panda scenes for the middle and the end of a lesson, a drill or a test (owner-approved
  * mock-up A, 2026-12-22). The body, face, colours and sizes are the canonical
  * Panda's (hsk-character-pack.js); only joints, faces and props move. A scene is
  * a pure function of time: hsk-panda-scenes.js plays it on the web, and
@@ -244,7 +244,15 @@ record: function (t) {
     return draw(mix(mix({}, d), { x: ch, y: d.y - j * 42, sx: d.sx * (1 + c * .13 + ld * .13 - j * .03), sy: d.sy * (1 - c * .2 - ld * .2 + j * .04), rot: j * 4 + fl * -2, head: { r: j * -8 + fl * W(t, 1, 3) }, eyes: c > .3 ? 'squint' : t > 1 ? (fl > .5 ? 'smile' : 'star') : 'open', tw: W(t, 2.4, 1), mouth: c > .3 ? 'grit' : 'open', L: fl ? [17 - fl * 3, 86 - fl * 32, -3 - fl * 9] : [17 + c * 10 + j * 6, 86 - c * 8 - j * 2, -3 - j * 9], R: fl ? [83 + fl * 3, 86 - fl * 32, 3 + fl * 9] : [83 - c * 10 + j * 8, 86 - c * 8 - j * 56, 3 + j * 2], fl: [-j * 5, j * -3, j * 26], fr: [j * 6, j * 2, -j * 22], world: aura + (t > .95 ? bolt(-14, 34, 1.05 + fl * .1, -14, fz(0)) + bolt(114, 30, 1.05 + fl * .1, 16, fz(1)) + bolt(-24, 80, .7, -24, fz(2)) + bolt(124, 78, .7, 22, fz(3)) : '') }));
 },
 /* ---- a test that did not pass: encouragement, never a celebration ---- */
-encourage: function (t) { return draw({ head: { r: -6 }, eyes: 'smile', mouth: 'smile', R: [92, 44 + W(t, 1.2, 2), -4], L: [17, 86, -3] }); }
+encourage: function (t) { return draw({ head: { r: -6 }, eyes: 'smile', mouth: 'smile', R: [92, 44 + W(t, 1.2, 2), -4], L: [17, 86, -3] }); },
+/* ---- inside the lesson ---- */
+half: function (t) {
+    var b = t * 2.1, s = Math.sin(b * Math.PI);
+    var f = W(t, 1.5, 3);
+    var flag = "<path d=\"M88 74L98-4\" stroke=\"#8A5A2B\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><path d=\"M97.6-3Q112 ".concat(-9 + f, " 124 ").concat(-1 - f, " L121 ").concat(22 - f, "Q108 ").concat(16 + f, " 94.6 23Z\" fill=\"").concat(RED, "\" stroke=\"").concat(RED2, "\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><text x=\"109\" y=\"14\" font-size=\"11\" font-weight=\"900\" fill=\"#fff\" text-anchor=\"middle\" font-family=\"-apple-system,Segoe UI,sans-serif\" transform=\"rotate(6 109 10)\">50%</text>");
+    return draw({ y: -Math.abs(s) * 4, rot: s * 3, head: { r: -s * 4 }, eyes: 'smile', mouth: 'open', jaw: .85 + Math.abs(s) * .25, L: [17 + s * 7, 86 - Math.abs(s) * 8, -6], R: [90, 58, -6], Rf: 1, front: flag, fl: [0, -7 * clamp(s, 0, 1), -14 * clamp(s, 0, 1)], fr: [0, -7 * clamp(-s, 0, 1), 14 * clamp(-s, 0, 1)], mid: scarf(t, .15) });
+},
+stay: function (t) { var r = W(t, .55, 2.4); return draw({ rot: r, head: { r: 8 + r, y: 1 }, ear: 2.4, eyes: 'wide', px: -.4, py: -1.2, brow: -1.2, lift: .4, blink: blink(t, 1.3, 2.7), mouth: 'plead', cheek: 1.15, L: [44, 76 + W(t, 1.1, 1.4), -9], R: [56, 76 + W(t, 1.1, 1.4), 9], Lf: 1, Rf: 1, fl: [4, 0, 6], fr: [-4, 0, -6] }); }
 };
 
 /* The frame shown under reduced motion; every other scene rests at 2.9 s. */

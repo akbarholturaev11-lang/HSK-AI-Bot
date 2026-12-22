@@ -27,6 +27,7 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
             "assets/characters/hsk-scene-settings.js",
             # The shared card shell, on the course and the practice pages.
             "assets/characters/hsk-lesson-shell.css", "assets/characters/hsk-lesson-shell.js",
+            "assets/characters/hsk-lesson-rhythm.js",
             "assets/characters/hsk-panda-scenes.js", "assets/characters/hsk-practice-coach.js",
             "assets/characters/hsk-panda-results.js", "assets/characters/hsk-result.js")]
         self.assertTrue(assets)

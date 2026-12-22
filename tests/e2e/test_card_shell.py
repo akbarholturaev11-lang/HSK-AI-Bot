@@ -26,7 +26,7 @@ from tests.e2e.test_pwa_learning_parity import STATIC  # noqa: E402
 from tests.e2e.test_pwa_practice_entry import READY, browser, child, close_contexts  # noqa: E402,F401
 from tests.e2e.test_pwa_session_back import SessionPage  # noqa: E402
 
-SHELL_FILES = ("hsk-lesson-shell.css", "hsk-panda-scenes.js", "hsk-lesson-shell.js")
+SHELL_FILES = ("hsk-lesson-shell.css", "hsk-panda-scenes.js", "hsk-lesson-shell.js", "hsk-lesson-rhythm.js")
 START = """cards => {
   Object.assign(Flow, {queue: cards, i: 0, correct: 0, graded: 0, streak: 0, mistakes: [], lessonIdx: null,
     test: null, challenge: null, exitRequired: [], pilotFailures: {}});

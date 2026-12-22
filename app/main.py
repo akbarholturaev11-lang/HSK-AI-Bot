@@ -2515,6 +2515,7 @@ COURSE_CHARACTER_ASSETS = {
     # The shared card shell; clients load it only when the map sends `card_shell`.
     "hsk-lesson-shell.css": "text/css",
     "hsk-lesson-shell.js": "application/javascript",
+    "hsk-lesson-rhythm.js": "application/javascript",
     "hsk-panda-scenes.js": "application/javascript",
     "hsk-panda-results.js": "application/javascript",
     "hsk-result.js": "application/javascript",

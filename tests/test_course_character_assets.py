@@ -28,6 +28,7 @@ TELEGRAM_INLINE_PRO_ASSETS = {
 CARD_SHELL_ASSETS = {
     "hsk-lesson-shell.css": "text/css",
     "hsk-lesson-shell.js": "application/javascript",
+    "hsk-lesson-rhythm.js": "application/javascript",
     "hsk-panda-scenes.js": "application/javascript",
     "hsk-panda-results.js": "application/javascript",
     "hsk-result.js": "application/javascript",

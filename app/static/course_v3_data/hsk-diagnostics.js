@@ -96,7 +96,7 @@
       "lesson_gate", "lesson_gate_hsk30", "li-onboarding-install", "li-onboarding-runtime", "memo",
       "p3-grammar-reservation", "profile-carousel"],
     "/assets/characters/": ["hsk-character-motion", "hsk-character-pack", "hsk-lesson-presentation",
-      "hsk-lesson-shell", "hsk-panda-results", "hsk-panda-scenes", "hsk-practice-coach", "hsk-result",
+      "hsk-lesson-rhythm", "hsk-lesson-shell", "hsk-panda-results", "hsk-panda-scenes", "hsk-practice-coach", "hsk-result",
       "hsk-study-preparing"]
   };
   // Expected rejections an app flow already handles by navigating or retrying.
