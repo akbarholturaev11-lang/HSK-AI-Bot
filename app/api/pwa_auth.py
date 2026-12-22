@@ -2429,7 +2429,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
     @router.post("/api/v3/pwa/preferences")
     async def pwa_set_preferences(request: Request):
         from app.api.miniapp_preferences import (
-            CoursePreferencesUpdate, PreferencesError, apply_course_preferences,
+            CoursePreferencesUpdate, PreferencesError, apply_course_preferences, apply_study_time,
             course_preferences_payload, validated_preferences_payload,
         )
         from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
@@ -2440,15 +2440,23 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 raise PwaAuthError("pwa_request_invalid", status_code=422)
             payload = await validated_preferences_payload(request, CoursePreferencesUpdate)
             async with session_factory() as db:
-                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                actor, login = await PwaAuthService(db, settings_obj).mutation_actor(
                     request.cookies.get(PWA_SESSION_COOKIE),
                     request.headers.get("X-HSK-PWA-CSRF"),
                 )
                 profile = await apply_course_preferences(
                     CourseMiniAppProfileService(db), actor.id, payload, user=actor)
+                chosen = {}
+                if payload.study_time is not None:
+                    from app.services.smart_reminder_preferences import SmartReminderActor
+
+                    chosen["study_time"] = await apply_study_time(
+                        db, actor, SmartReminderActor(actor.id, "pwa", device_id=login.device_id,
+                                                      session_id=login.id), payload.study_time)
                 await db.commit()
                 return JSONResponse(
-                    {"ok": True, "profile": course_preferences_payload(profile)}, headers=_NO_STORE,
+                    {"ok": True, "profile": course_preferences_payload(profile), **chosen},
+                    headers=_NO_STORE,
                 )
         except PwaAuthError as exc:
             return _error(exc)

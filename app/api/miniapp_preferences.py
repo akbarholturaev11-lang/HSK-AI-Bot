@@ -24,12 +24,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.repositories.user_repo import UserRepository
-from app.services import course_moments
+from app.services import course_moments, study_time
 from app.services.course_miniapp_profile_service import (
     COURSE_DAILY_MINUTES,
     CourseMiniAppProfileService,
 )
-from app.services.telegram_webapp_auth import extract_verified_webapp_user_id
+from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
+from app.services.study_time import StudyTimeChange
+from app.services.telegram_webapp_auth import (
+    extract_fresh_verified_webapp_user_id, extract_verified_webapp_user_id,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -95,6 +99,8 @@ class CoursePreferencesUpdate(BaseModel):
     moment: Optional[MomentAck] = None
     # ALR-05: the Pro learner's explicit monthly streak repair.
     streak_repair: bool = False
+    # ALR-31: the learner's own study time (streak screen and Settings).
+    study_time: Optional[StudyTimeChange] = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -107,6 +113,7 @@ class CoursePreferencesUpdate(BaseModel):
             and self.streak_target_days is None
             and self.moment is None
             and not self.streak_repair
+            and self.study_time is None
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -136,6 +143,14 @@ async def validated_preferences_payload(
         return model.model_validate_json(bytes(body))
     except (ValidationError, ValueError, TypeError) as exc:
         raise PreferencesError("preferences_request_invalid", status_code=422) from exc
+
+
+async def apply_study_time(session, user, actor, change: StudyTimeChange) -> dict:
+    """ALR-31: one learner's study time through the journaled Smart writer."""
+    try:
+        return await study_time.apply(session, user, actor, change)
+    except SmartReminderError as exc:
+        raise PreferencesError(exc.code, status_code=exc.status) from None
 
 
 async def apply_course_preferences(service, user_id: int, payload: CoursePreferencesUpdate, user=None):
@@ -207,6 +222,7 @@ def create_miniapp_preferences_router(
     router = APIRouter(tags=["miniapp-preferences"])
 
     def _telegram_id(request: Request, payload: PreferencesRequest) -> int:
+        """The signed Telegram learner; a new study time needs proof from today."""
         init_data = (
             str(request.headers.get("X-Telegram-Init-Data", "") or "")
             or str(payload.initData or "")
@@ -216,6 +232,10 @@ def create_miniapp_preferences_router(
             if init_data
             else None
         )
+        if telegram_id and payload.study_time is not None and payload.study_time.writes:
+            # The same age limit as the Smart preferences endpoint.
+            telegram_id = extract_fresh_verified_webapp_user_id(
+                init_data, settings_obj.BOT_TOKEN, max_age_seconds=86400)
         if not telegram_id:
             raise PreferencesError("invalid_telegram_init_data", status_code=401)
         return int(telegram_id)
@@ -272,10 +292,15 @@ def create_miniapp_preferences_router(
                     )
                 service = profile_service_factory(session)
                 profile = await apply_course_preferences(service, user.id, payload, user=user)
+                chosen = {}
+                if payload.study_time is not None:
+                    chosen["study_time"] = await apply_study_time(
+                        session, user, SmartReminderActor(user.id, "telegram", telegram_id=telegram_id),
+                        payload.study_time)
                 await session.commit()
                 body = course_preferences_payload(profile)
             return JSONResponse(
-                content={"ok": True, "profile": body},
+                content={"ok": True, "profile": body, **chosen},
                 headers={"Cache-Control": "no-store"},
             )
         except PreferencesError as exc:

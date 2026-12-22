@@ -1,18 +1,28 @@
-# Vidjet va ikonkalarni emulyatorda sinash: lokal agent uchun vazifa
+# Vidjet, ikonka va dars vaqtini emulyatorda sinash: lokal agent uchun vazifa
 
-Maqsad: 2×1 va 4×2 vidjetlar, 9 ta launcher ikonkasi va vidjetdan darsga qaytishni haqiqiy Android
-launcherida to'liq sinash. Bu ish shu paytgacha **hech qanday qurilma yoki emulyatorda ishga
+Maqsad: ikki ishni bitta PR'da birga sinash.
+
+1. **Vidjet va ikonka:** 2×1 va 4×2 vidjetlar, 9 ta launcher ikonkasi, vidjetdan darsga qaytish.
+2. **Dars vaqti (ALR-31):** birinchi kun ekrani ertangi vaqtni taklif qiladi, o'quvchi uni o'zgartira
+   oladi, vidjet esa shu vaqtga darhol moslanadi.
+
+Bu ishlar shu paytgacha **hech qanday qurilma yoki emulyatorda ishga
 tushirilmagan**: faqat unit testlar, lint, build va layoutlib galereyasi o'tgan.
 
 O'qish tartibi: `CLAUDE.md`, `AGENTS.md`, `ANDROID_CONTEXT.md`, `android/README.md` ("Lab" bo'limi),
-[`HOME_PRESENCE_CONTRACT.md`](HOME_PRESENCE_CONTRACT.md) (holatlar jadvali §5, ikonka §10, xavflar §12).
+[`HOME_PRESENCE_CONTRACT.md`](HOME_PRESENCE_CONTRACT.md) (holatlar jadvali §5, ikonka §10, xavflar §12),
+[`openspec/changes/study-time-moment/`](../../../openspec/changes/study-time-moment/) (dars vaqti).
+
+Vaqt kam bo'lsa, tartib shunday: 2-bo'lim va 5.1 (API 36) → 3-bo'limdagi labni ko'tarish → 4-bo'lim 6 va 7 →
+5.2–5.4 → 3-bo'limning qolgani → 4-bo'limning qolgani → API 33 va 28.
 
 ## 0. Chegaralar
 
 - Faqat o'zing yaratgan emulyator va lokal lab server. Production server, haqiqiy hisob, haqiqiy token,
   to'lov va egasining boshqa AVD'lariga tegma.
 - Mahsulot kodini o'zgartirma. Xato topilsa, dalil bilan hisobotga yoz. Faqat sinov vositalarini
-  tuzatish mumkin: `HomePresenceLauncherTest.kt` va `android/tools/lab/lab_backend.py`.
+  tuzatish mumkin: `HomePresenceLauncherTest.kt`,
+  `StreakMomentScreenTest.kt` va `android/tools/lab/lab_backend.py`.
 - Emulyator **soatini o'zgartirma**: TLS sertifikati, token va server vaqti bilan farq qilib, kartani
   noto'g'ri "eskirgan" qiladi. O'rniga vaqt mintaqasini almashtir (3-bo'lim).
 - `main`ga push, merge, reliz va APK tarqatish yo'q.
@@ -93,9 +103,11 @@ bir marta o'tkaz (`assemblePlayDebug`, `assemblePlayDebugAndroidTest`).
 
 Lab'ni `android/README.md` "Lab" bo'limidagidek ko'tar (sertifikat, bo'sh Postgres, QA release build:
 `-PPOMP_QA_API_ORIGIN=https://10.0.2.2:8443 -PPOMP_QA_RELEASE=1 -PPOMP_QA_TRUSTED_CA=$LAB/ca.pem`).
-Avval 2-bo'limdagi QA debug APK'ni o'chir. O'zgaruvchan ikonka faqat shu lokal serverda yoqiladi:
+Avval 2-bo'limdagi QA debug APK'ni o'chir. O'zgaruvchan ikonka va dars vaqti savoli faqat shu lokal serverda yoqiladi
+(`SMART_REMINDER_ENABLED` bo'lmasa, birinchi kun ekrani vaqtni so'ramaydi):
 
 ```bash
+SMART_REMINDER_ENABLED=true \
 ANDROID_DYNAMIC_APP_ICON_ENABLED=true ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS='*' \
 .venv/bin/python android/tools/lab/lab_backend.py --database-url $DB \
   --signing-secret $LAB/signing.secret serve --tls-dir $LAB --hold-file $LAB/hold.txt
@@ -177,16 +189,79 @@ Har biri: qadam, kutilgan, haqiqiy natija, skrinshot. ★ belgilanganlari video 
 13. `adb logcat -d | grep -E "FATAL|ANR|RemoteViews|AppWidget"`: ilovaga tegishli xato yo'q.
     Kontent tavsiflari (TalkBack) `uiautomator dump`da bor.
 
-## 5. Natija
+## 5. Dars vaqti (ALR-31)
+
+Kutilgan xulq: birinchi seriya kunidagi ekranning o'z tugmasi ertangi vaqtni aytadi. Vaqt — hozirgina
+tugagan darsning mahalliy vaqti, 10 daqiqagacha pastga yaxlitlangan. Bosish uni **yumshoq** saqlaydi,
+"Boshqa vaqt" orqali tanlangani **qat'iy** turadi. Vaqti ma'lum o'quvchidan so'ralmaydi.
+
+**5.1 Avtomatik.** Shu paytgacha faqat kompilyatsiya qilingan; `Direct` yig'mada, 2-bo'limdagi APK'lar bilan:
+
+```bash
+adb shell am instrument -w -r \
+  -e class com.pomp.hskai.feature.moments.StreakMomentScreenTest \
+  com.pomp.hskai.qa.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+**5.2 Birinchi kun holatiga qaytarish** (3-bo'lim labi, istalgancha takrorlanadi; shu kunning ko'rsatilgan
+ekrani ham unutiladi):
+
+```bash
+.venv/bin/python android/tools/lab/lab_backend.py --database-url $DB --signing-secret $LAB/signing.secret \
+  presence --telegram-id 990000001 --state empty --zone "$(adb shell getprop persist.sys.timezone | tr -d '\r')" --study-time none
+```
+
+Keyin ilovani och va bitta darsni oxirigacha ishla. `--state broken --study-time none` esa uzilgandan
+keyingi birinchi kunni beradi: ekran u yerda ham so'raydi.
+
+**5.3 Jonli yo'llar.** ★ belgilanganlari video bilan.
+
+| № | Qadam | Kutilgan |
+|---|---|---|
+| 1 ★ | Birinchi dars → seriyani surib yoqish | Tugmada "Ertaga SS:DD da!", ustida kichik "Boshqa vaqt". Yoqilguncha ikkalasi ham ko'rinmaydi |
+| 2 ★ | 4×2 vidjet turgan holda tugmani bosib, Home | Ekran yopiladi. Vidjet soatlik yangilanishni kutmaydi, bir necha soniyada "bugun o'qildi" holatida |
+| 3 | Profil → Sozlamalar | "Dars vaqti" qatori o'qish guruhida, "Kunlik maqsad"dan oldin; yonida 2-qadamda saqlangan vaqt |
+| 4 ★ | 5.2 ni qaytar → "Boshqa vaqt" → "Ertalab" → "Shu vaqtda!" | Tugma "Ertaga 08:00 da!" ga o'zgaradi. Uni bosish vaqtni ikkinchi marta yubormaydi |
+| 5 | O'sha oynada "Boshqa vaqt…" | Tizim soati 24 soatlik. Streak ekranida qorong'i, Sozlamalarda yorug' mavzuda; raqamlar o'qiladi |
+| 6 | "Panda o'zi topsin" | Oyna yopiladi, tugma "Ertagacha!" bo'ladi. Sozlamalarda vaqt topilmagan bo'lsa "Panda topadi" |
+| 7 ★ | Vaqt va vidjet: `presence --state kept`, keyin Sozlamalarda vaqtni hozirdan 10 daqiqa **oldinga** qo'y, Home; so'ng 1 soat **keyinga** qo'y, Home | Birinchisida karta "kutyapti", ikkinchisida "tinch" holatga darhol o'tadi. Server jurnalida har saqlashdan (`POST …/preferences/study`) keyin bitta `GET …/course/map` |
+| 8 | Vaqt ma'lum (`--study-time 09:00`) holatda `broken` → dars | Tugma oddiy "Ertagacha!", "Boshqa vaqt" yo'q |
+| 9 | Yarim tundan keyin: mahalliy vaqti 00:00–04:00 bo'lgan mintaqada 5.2 → dars | Tugmada vaqt yo'q ("Ertagacha!"), "Boshqa vaqt" bor, hech narsa saqlanmaydi |
+| 10 | Yangi hisobda seriya maqsadi tanlanmagan bo'lsa | Vaqt tugmasidan keyin maqsad ekrani avvalgidek ochiladi |
+| 11 | Samolyot rejimi: tugma, keyin Sozlamalardagi oyna | Tugma ekranni yopadi, ilova yiqilmaydi. Oyna ochiq qoladi va xatoni aytadi, vaqt "saqlandi" deb ko'rsatilmaydi |
+| 12 | "Shu vaqtda!" ni tez ikki marta bosish, saqlash paytida Back, ekranni burish | Bitta so'rov, yiqilish yo'q |
+| 13 | Vidjet yo'q va serverda ikonka o'chiq (`ANDROID_DYNAMIC_APP_ICON_*`siz) holda Sozlamalarda vaqtni saqlash | Ortiqcha `GET …/course/map` yo'q |
+| 14 | Eski ilovadan yangilash (4-bo'lim, 6) dan keyin 1- va 3-qadam | Bir xil ishlaydi |
+
+**5.4 Ko'rinish.** Uch tilda streak ekrani va oynani rasmga ol. Kichik telefon (320×568 dp):
+
+```bash
+adb shell wm size 640x1136
+adb shell wm density 320
+```
+
+Tugma, uning ustidagi "Boshqa vaqt" va olov birga, surmasdan ko'rinadi; tugma matni bitta qatorda; olov
+raqamni yopmaydi; hafta qatori kesilmaydi. Keyin `font_scale` 1.3 va 2.0 bilan ham ko'r. Oxirida:
+
+```bash
+adb shell wm size reset
+adb shell wm density reset
+```
+
+Bu yerda tekshirilmaydi: Telegram Mini App va iPhone PWA (ularning avtomatik testlari CI'da yuradi,
+haqiqiy telefonda egasi ko'radi) va server push eslatmasining o'zi (lab'da push yo'q).
+
+## 6. Natija
 
 `docs/smart-reminders/panda-widgets-icons/DEVICE_QA_REPORT.md` yoz va PR branchiga alohida commit qil:
 
 - muhit: AVD, API, launcher versiyasi, ABI, commit SHA;
-- 2-, 3- va 4-bo'lim jadvali: o'tdi / yiqildi / bajarilmadi;
+- 2-, 3-, 4- va 5-bo'lim jadvali: o'tdi / yiqildi / bajarilmadi;
 - har xato: qadamlar, kutilgan, haqiqiy, skrinshot nomi, logcat parchasi, og'irligi;
-- 3 ta til jadvali va eng muhim skrinshotlar (ko'pi bilan 12 ta) `device-qa/` papkasida; video va xom
+- 3 ta til jadvali va eng muhim skrinshotlar (ko'pi bilan 16 ta) `device-qa/` papkasida; video va xom
   loglar commit qilinmaydi, faqat yo'li yoziladi. Hisob ma'lumoti va token rasmga tushmasin;
-- oxirida bitta xulosa: vidjetlarni chiqarish mumkinmi, o'zgaruvchan ikonkani yoqish mumkinmi, nima to'sadi.
+- oxirida bitta xulosa: vidjetlarni chiqarish mumkinmi, dars vaqtini chiqarish mumkinmi, o'zgaruvchan
+  ikonkani yoqish mumkinmi, nima to'sadi.
 
 Emulyator Samsung va Xiaomi launcherlarini almashtirmaydi: OpenSpec 5.3 vazifasi shu ikki telefon
 sinalmaguncha ochiq qoladi.

@@ -77,47 +77,47 @@
       "examples": [
         {
           "zh": "儿子的个子没有他那么高。",
-          "pinyin": "",
+          "pinyin": "Érzi de gèzi méiyǒu tā nàme gāo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "O‘g‘limizning bo‘yi unikichalik baland emas.",
+            "ru": "Наш сын не такой высокий, как он.",
+            "tj": "Қади писарамон мисли қади ӯ баланд нест."
           }
         },
         {
           "zh": "昨天没有今天这么冷。",
-          "pinyin": "",
+          "pinyin": "Zuótiān méiyǒu jīntiān zhème lěng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kecha bugungidek sovuq emas edi.",
+            "ru": "Вчера было не так холодно, как сегодня.",
+            "tj": "Дирӯз мисли имрӯз хунук набуд."
           }
         },
         {
           "zh": "这块手表没有那块好看。",
-          "pinyin": "",
+          "pinyin": "Zhè kuài shǒubiǎo méiyǒu nà kuài hǎokàn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu soat anavisidek chiroyli emas.",
+            "ru": "Эти часы не такие красивые, как те.",
+            "tj": "Ин соат мисли он соат зебо нест."
           }
         },
         {
           "zh": "妹妹有姐姐高吗？",
-          "pinyin": "",
+          "pinyin": "Mèimei yǒu jiějie gāo ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Singlisi opasidek bo‘ylimi?",
+            "ru": "Младшая сестра такая же высокая, как старшая?",
+            "tj": "Оё хоҳари хурдӣ мисли хоҳари калонӣ қадбаланд аст?"
           }
         },
         {
           "zh": "那件衣服有这件好看吗？",
-          "pinyin": "",
+          "pinyin": "Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Anavi kiyim bunisidek chiroylimi?",
+            "ru": "Та одежда такая же красивая, как эта?",
+            "tj": "Оё он либос мисли ин зебост?"
           }
         }
       ]
@@ -547,47 +547,47 @@
             "examples": [
               {
                 "zh": "儿子的个子没有他那么高。",
-                "pinyin": "",
+                "pinyin": "Érzi de gèzi méiyǒu tā nàme gāo.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "O‘g‘limizning bo‘yi unikichalik baland emas.",
+                  "ru": "Наш сын не такой высокий, как он.",
+                  "tj": "Қади писарамон мисли қади ӯ баланд нест."
                 }
               },
               {
                 "zh": "昨天没有今天这么冷。",
-                "pinyin": "",
+                "pinyin": "Zuótiān méiyǒu jīntiān zhème lěng.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Kecha bugungidek sovuq emas edi.",
+                  "ru": "Вчера было не так холодно, как сегодня.",
+                  "tj": "Дирӯз мисли имрӯз хунук набуд."
                 }
               },
               {
                 "zh": "这块手表没有那块好看。",
-                "pinyin": "",
+                "pinyin": "Zhè kuài shǒubiǎo méiyǒu nà kuài hǎokàn.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu soat anavisidek chiroyli emas.",
+                  "ru": "Эти часы не такие красивые, как те.",
+                  "tj": "Ин соат мисли он соат зебо нест."
                 }
               },
               {
                 "zh": "妹妹有姐姐高吗？",
-                "pinyin": "",
+                "pinyin": "Mèimei yǒu jiějie gāo ma?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Singlisi opasidek bo‘ylimi?",
+                  "ru": "Младшая сестра такая же высокая, как старшая?",
+                  "tj": "Оё хоҳари хурдӣ мисли хоҳари калонӣ қадбаланд аст?"
                 }
               },
               {
                 "zh": "那件衣服有这件好看吗？",
-                "pinyin": "",
+                "pinyin": "Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Anavi kiyim bunisidek chiroylimi?",
+                  "ru": "Та одежда такая же красивая, как эта?",
+                  "tj": "Оё он либос мисли ин зебост?"
                 }
               }
             ]
@@ -596,9 +596,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kecha bugungidek sovuq emas edi.",
+            "ru": "Вчера было не так холодно, как сегодня.",
+            "tj": "Дирӯз мисли имрӯз хунук набуд."
           },
           "tokens": [
             "昨天",
@@ -617,17 +617,17 @@
             "冷"
           ],
           "explanation": {
-            "uz": "昨天没有今天这么冷。",
-            "ru": "昨天没有今天这么冷。",
-            "tj": "昨天没有今天这么冷。"
+            "uz": "昨天没有今天这么冷。 — Zuótiān méiyǒu jīntiān zhème lěng.",
+            "ru": "昨天没有今天这么冷。 — Zuótiān méiyǒu jīntiān zhème lěng.",
+            "tj": "昨天没有今天这么冷。 — Zuótiān méiyǒu jīntiān zhème lěng."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Anavi kiyim bunisidek chiroylimi?» — xitoychada qaysi biri?",
+            "ru": "«Та одежда такая же красивая, как эта?» — какое предложение по-китайски?",
+            "tj": "«Оё он либос мисли ин зебост?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -642,9 +642,9 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "那件衣服有这件好看吗？ — ",
-            "ru": "那件衣服有这件好看吗？ — ",
-            "tj": "那件衣服有这件好看吗？ — "
+            "uz": "那件衣服有这件好看吗？ — Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?",
+            "ru": "那件衣服有这件好看吗？ — Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?",
+            "tj": "那件衣服有这件好看吗？ — Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?"
           }
         }
       ]

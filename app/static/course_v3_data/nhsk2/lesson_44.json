@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "咖啡店离这儿有点儿远。",
-          "pinyin": "",
+          "pinyin": "Kāfēidiàn lí zhèr yǒudiǎnr yuǎn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qahvaxona bu yerdan biroz uzoqda.",
+            "ru": "Кофейня далековато отсюда.",
+            "tj": "Қаҳвахона аз ин ҷо каме дур аст."
           }
         },
         {
           "zh": "学校离医院不远。",
-          "pinyin": "",
+          "pinyin": "Xuéxiào lí yīyuàn bù yuǎn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Maktab kasalxonadan uzoq emas.",
+            "ru": "Школа находится недалеко от больницы.",
+            "tj": "Мактаб аз беморхона дур нест."
           }
         },
         {
           "zh": "现在离我的生日还有三天。",
-          "pinyin": "",
+          "pinyin": "Xiànzài lí wǒ de shēngrì hái yǒu sān tiān.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tug‘ilgan kunimga hali uch kun bor.",
+            "ru": "До моего дня рождения осталось ещё три дня.",
+            "tj": "То зодрӯзи ман ҳанӯз се рӯз мондааст."
           }
         }
       ]
@@ -541,29 +541,29 @@
             "examples": [
               {
                 "zh": "咖啡店离这儿有点儿远。",
-                "pinyin": "",
+                "pinyin": "Kāfēidiàn lí zhèr yǒudiǎnr yuǎn.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Qahvaxona bu yerdan biroz uzoqda.",
+                  "ru": "Кофейня далековато отсюда.",
+                  "tj": "Қаҳвахона аз ин ҷо каме дур аст."
                 }
               },
               {
                 "zh": "学校离医院不远。",
-                "pinyin": "",
+                "pinyin": "Xuéxiào lí yīyuàn bù yuǎn.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Maktab kasalxonadan uzoq emas.",
+                  "ru": "Школа находится недалеко от больницы.",
+                  "tj": "Мактаб аз беморхона дур нест."
                 }
               },
               {
                 "zh": "现在离我的生日还有三天。",
-                "pinyin": "",
+                "pinyin": "Xiànzài lí wǒ de shēngrì hái yǒu sān tiān.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Tug‘ilgan kunimga hali uch kun bor.",
+                  "ru": "До моего дня рождения осталось ещё три дня.",
+                  "tj": "То зодрӯзи ман ҳанӯз се рӯз мондааст."
                 }
               }
             ]
@@ -572,9 +572,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qahvaxona bu yerdan biroz uzoqda.",
+            "ru": "Кофейня далековато отсюда.",
+            "tj": "Қаҳвахона аз ин ҷо каме дур аст."
           },
           "tokens": [
             "店",
@@ -595,17 +595,17 @@
             "远"
           ],
           "explanation": {
-            "uz": "咖啡店离这儿有点儿远。",
-            "ru": "咖啡店离这儿有点儿远。",
-            "tj": "咖啡店离这儿有点儿远。"
+            "uz": "咖啡店离这儿有点儿远。 — Kāfēidiàn lí zhèr yǒudiǎnr yuǎn.",
+            "ru": "咖啡店离这儿有点儿远。 — Kāfēidiàn lí zhèr yǒudiǎnr yuǎn.",
+            "tj": "咖啡店离这儿有点儿远。 — Kāfēidiàn lí zhèr yǒudiǎnr yuǎn."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Maktab kasalxonadan uzoq emas.» — xitoychada qaysi biri?",
+            "ru": "«Школа находится недалеко от больницы.» — какое предложение по-китайски?",
+            "tj": "«Мактаб аз беморхона дур нест.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -619,9 +619,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "学校离医院不远。 — ",
-            "ru": "学校离医院不远。 — ",
-            "tj": "学校离医院不远。 — "
+            "uz": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn.",
+            "ru": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn.",
+            "tj": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn."
           }
         }
       ]
@@ -725,9 +725,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Maktab kasalxonadan uzoq emas.",
+            "ru": "Школа находится недалеко от больницы.",
+            "tj": "Мактаб аз беморхона дур нест."
           },
           "tokens": [
             "不",
@@ -746,9 +746,9 @@
             "远"
           ],
           "explanation": {
-            "uz": "学校离医院不远。",
-            "ru": "学校离医院不远。",
-            "tj": "学校离医院不远。"
+            "uz": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn.",
+            "ru": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn.",
+            "tj": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn."
           }
         },
         {

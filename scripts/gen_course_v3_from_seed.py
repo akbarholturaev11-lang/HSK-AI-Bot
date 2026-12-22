@@ -424,6 +424,24 @@ def t3(d: dict) -> dict:
     return {"uz": uz, "ru": d.get("ru") or uz, "tj": d.get("tj") or uz}
 
 
+def require_sentence_text(zh: str, pinyin: str, translation: dict, where: str) -> None:
+    """Stop generation when a learner would get a Chinese sentence with no help.
+
+    nhsk2 shipped 136 grammar examples as bare Chinese, which became an empty
+    question («») in 48 quizzes. Checks the raw uz/ru/tj values: t3() would hide
+    a missing Russian or Tajik text behind the Uzbek one.
+    """
+    texts = {"pinyin": pinyin, **{lang: translation.get(lang) for lang in ("uz", "ru", "tj")}}
+    missing = [name for name, text in texts.items() if not str(text or "").strip()]
+    if missing:
+        raise ValueError(f"{where}: {zh!r} has no {', '.join(missing)}")
+
+
+def reverse_builder_translation(ex: dict) -> dict:
+    """Translation offered to a reverse_builder card; {} keeps the sentence out."""
+    return {} if ex.get("no_reverse_builder") else t3(ex)
+
+
 def build_sales_outcome(level: str, src: int, checkpoint: bool) -> tuple[dict, dict] | None:
     """Return UI-only, source-backed outcome metadata for sales_value_v1.
 
@@ -515,6 +533,7 @@ def build_grammar(grammar: list[dict]) -> list[dict]:
     for g in grammar:
         examples = []
         for ex in g.get("examples", []):
+            require_sentence_text(ex.get("zh", ""), ex.get("pinyin", ""), ex, "grammar example")
             examples.append(
                 {
                     "zh": ex.get("zh", ""),
@@ -629,6 +648,7 @@ def make_builder_card(zh, pinyin, translation, known_words, pool) -> dict | None
     ans = segment_zh(zh, known_words)
     if not ans or not (2 <= len(ans) <= 8):
         return None
+    require_sentence_text(zh, pinyin, translation, "sentence_builder")
     # 1-2 gated distractor tiles (real learned words not used in the answer).
     distract: list[str] = []
     for x in pool:
@@ -1005,24 +1025,30 @@ def make_word_listen_card(w, pool) -> dict | None:
 # (ketma-ket qismlar har doim boshqa arxetip oladi).
 ARCHETYPES = ("listen", "build", "speak", "mix")
 
+# nhsk2 source lessons 4-15 went live with untranslated grammar examples, so no
+# example could become a reverse_builder card. Saved progress and mistakes point
+# at card positions, so adding the translations must not add or move cards.
+NHSK2_EXAMPLES_WITHOUT_REVERSE_BUILDER = range(4, 16)
+
 
 def make_grammar_meaning_card(grammar_raw, known_words) -> dict | None:
     """A sentence-level comprehension check: show a translation, pick the real
     Chinese sentence that matches it among OTHER real grammar example sentences.
     Everything is authentic textbook content, so it stays level-gated."""
-    sents = []  # (zh, pinyin, {uz,ru,tj})
+    sents = []  # (zh, pinyin, raw example with uz/ru/tj)
     for g in grammar_raw:
         for ex in g.get("examples", []):
             zh = ex.get("zh", "")
             if zh and all(z[0] != zh for z in sents):
-                sents.append((zh, ex.get("pinyin", ""), t3(ex)))
+                sents.append((zh, ex.get("pinyin", ""), ex))
     if len(sents) < 3:
         return None
     RNG.shuffle(sents)
     target = sents[0]
     opts = [target[0]] + [s[0] for s in sents[1:4]]
     RNG.shuffle(opts)
-    tr = target[2]
+    require_sentence_text(target[0], target[1], target[2], "quick_quiz")
+    tr = t3(target[2])
     return {
         "type": "quick_quiz",
         "prompt": {
@@ -1206,7 +1232,7 @@ def build_part_practice(chunk, taught, known_prior, grammar_all, dialogue_raw,
     # 3) Teskari builder: xitoy gap eshitiladi — tarjimasi ona tili
     #    plitkalaridan yig'iladi (Duolingo yadro mashqi).
     if ctx:
-        trs = [t3(x) for x in ctx]
+        trs = [reverse_builder_translation(x) for x in ctx]
         st = (flat_n - 1) % len(ctx)
         for k in range(len(ctx)):
             ri = (st + k) % len(ctx)
@@ -1452,7 +1478,7 @@ def build_checkpoint_sections(vocab, known_prior, grammar_raw, dialogue_raw,
     rb_cand = [ln for b in (dialogue_raw or []) for ln in b.get("dialogue", []) if ln.get("zh")]
     rb_cand += [ex for g in (grammar_raw or []) for ex in g.get("examples", []) if ex.get("zh")]
     if rb_cand:
-        trs = [t3(x) for x in rb_cand]
+        trs = [reverse_builder_translation(x) for x in rb_cand]
         st = (flat_n - 1) % len(rb_cand)
         for k in range(len(rb_cand)):
             ri = (st + k) % len(rb_cand)
@@ -1581,6 +1607,9 @@ def build_v3_part(level: str, flat_n: int, src: int, lesson: dict,
     vocab = lesson["vocab"]
     chunks = lesson["chunks"]
     grammar_raw = loadjson(seed.get("grammar_json"), [])
+    if level == "nhsk2" and src in NHSK2_EXAMPLES_WITHOUT_REVERSE_BUILDER:
+        for ex in (ex for g in grammar_raw for ex in g.get("examples", [])):
+            ex["no_reverse_builder"] = True
     dialogue_raw = loadjson(seed.get("dialogue_json"), [])
     goal = loadjson(seed.get("goal"), {})
     if not isinstance(goal, dict):

@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "我也觉得左边的比右边的好看。",
-          "pinyin": "",
+          "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Menimcha ham chapdagisi o‘ngdagisidan chiroyliroq.",
+            "ru": "Мне тоже кажется, что левый красивее правого.",
+            "tj": "Ба назари ман ҳам чапаш аз росташ зеботар аст."
           }
         },
         {
           "zh": "今天比昨天冷。",
-          "pinyin": "",
+          "pinyin": "Jīntiān bǐ zuótiān lěng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugun kechagidan sovuqroq.",
+            "ru": "Сегодня холоднее, чем вчера.",
+            "tj": "Имрӯз назар ба дирӯз хунуктар аст."
           }
         },
         {
           "zh": "他觉得踢足球比打篮球有意思。",
-          "pinyin": "",
+          "pinyin": "Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U futbol o‘ynashni basketbol o‘ynashdan qiziqroq deb hisoblaydi.",
+            "ru": "Он считает, что играть в футбол интереснее, чем в баскетбол.",
+            "tj": "Ӯ фикр мекунад, ки футбол бозӣ кардан аз баскетбол ҷолибтар аст."
           }
         }
       ]
@@ -549,29 +549,29 @@
             "examples": [
               {
                 "zh": "我也觉得左边的比右边的好看。",
-                "pinyin": "",
+                "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Menimcha ham chapdagisi o‘ngdagisidan chiroyliroq.",
+                  "ru": "Мне тоже кажется, что левый красивее правого.",
+                  "tj": "Ба назари ман ҳам чапаш аз росташ зеботар аст."
                 }
               },
               {
                 "zh": "今天比昨天冷。",
-                "pinyin": "",
+                "pinyin": "Jīntiān bǐ zuótiān lěng.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bugun kechagidan sovuqroq.",
+                  "ru": "Сегодня холоднее, чем вчера.",
+                  "tj": "Имрӯз назар ба дирӯз хунуктар аст."
                 }
               },
               {
                 "zh": "他觉得踢足球比打篮球有意思。",
-                "pinyin": "",
+                "pinyin": "Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U futbol o‘ynashni basketbol o‘ynashdan qiziqroq deb hisoblaydi.",
+                  "ru": "Он считает, что играть в футбол интереснее, чем в баскетбол.",
+                  "tj": "Ӯ фикр мекунад, ки футбол бозӣ кардан аз баскетбол ҷолибтар аст."
                 }
               }
             ]
@@ -580,9 +580,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugun kechagidan sovuqroq.",
+            "ru": "Сегодня холоднее, чем вчера.",
+            "tj": "Имрӯз назар ба дирӯз хунуктар аст."
           },
           "tokens": [
             "左边",
@@ -599,17 +599,17 @@
             "冷"
           ],
           "explanation": {
-            "uz": "今天比昨天冷。",
-            "ru": "今天比昨天冷。",
-            "tj": "今天比昨天冷。"
+            "uz": "今天比昨天冷。 — Jīntiān bǐ zuótiān lěng.",
+            "ru": "今天比昨天冷。 — Jīntiān bǐ zuótiān lěng.",
+            "tj": "今天比昨天冷。 — Jīntiān bǐ zuótiān lěng."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«U futbol o‘ynashni basketbol o‘ynashdan qiziqroq deb hisoblaydi.» — xitoychada qaysi biri?",
+            "ru": "«Он считает, что играть в футбол интереснее, чем в баскетбол.» — какое предложение по-китайски?",
+            "tj": "«Ӯ фикр мекунад, ки футбол бозӣ кардан аз баскетбол ҷолибтар аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -623,9 +623,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "他觉得踢足球比打篮球有意思。 — ",
-            "ru": "他觉得踢足球比打篮球有意思。 — ",
-            "tj": "他觉得踢足球比打篮球有意思。 — "
+            "uz": "他觉得踢足球比打篮球有意思。 — Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
+            "ru": "他觉得踢足球比打篮球有意思。 — Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
+            "tj": "他觉得踢足球比打篮球有意思。 — Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi."
           }
         }
       ]

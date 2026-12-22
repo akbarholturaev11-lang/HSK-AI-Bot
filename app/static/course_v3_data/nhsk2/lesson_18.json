@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "红色的、绿色的、黑色的，你想买哪个？",
-          "pinyin": "",
+          "pinyin": "Hóngsè de, lǜsè de, hēisè de, nǐ xiǎng mǎi nǎge?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qizili, yashili, qorasi — qaysinisini olmoqchisan?",
+            "ru": "Красный, зелёный, чёрный — какой хочешь купить?",
+            "tj": "Сурх, сабз, сиёҳ — кадомашро харидан мехоҳӣ?"
           }
         },
         {
           "zh": "这个面包是爸爸买的，妈妈买的在那儿。",
-          "pinyin": "",
+          "pinyin": "Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu nonni dadam sotib olgan, oyim sotib olgani esa ana u yerda.",
+            "ru": "Этот хлеб купил папа, а тот, что купила мама, лежит вон там.",
+            "tj": "Ин нонро падар харидааст, нони харидаи модар бошад, ана он ҷост."
           }
         },
         {
           "zh": "这件衣服太贵了，还是买那件便宜的吧。",
-          "pinyin": "",
+          "pinyin": "Zhè jiàn yīfu tài guì le, háishi mǎi nà jiàn piányi de ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu kiyim juda qimmat, yaxshisi anavi arzonini olaylik.",
+            "ru": "Эта одежда слишком дорогая, давай лучше купим ту, подешевле.",
+            "tj": "Ин либос хеле қимат аст, беҳтараш он арзонашро харем."
           }
         }
       ]
@@ -559,29 +559,29 @@
             "examples": [
               {
                 "zh": "红色的、绿色的、黑色的，你想买哪个？",
-                "pinyin": "",
+                "pinyin": "Hóngsè de, lǜsè de, hēisè de, nǐ xiǎng mǎi nǎge?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Qizili, yashili, qorasi — qaysinisini olmoqchisan?",
+                  "ru": "Красный, зелёный, чёрный — какой хочешь купить?",
+                  "tj": "Сурх, сабз, сиёҳ — кадомашро харидан мехоҳӣ?"
                 }
               },
               {
                 "zh": "这个面包是爸爸买的，妈妈买的在那儿。",
-                "pinyin": "",
+                "pinyin": "Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu nonni dadam sotib olgan, oyim sotib olgani esa ana u yerda.",
+                  "ru": "Этот хлеб купил папа, а тот, что купила мама, лежит вон там.",
+                  "tj": "Ин нонро падар харидааст, нони харидаи модар бошад, ана он ҷост."
                 }
               },
               {
                 "zh": "这件衣服太贵了，还是买那件便宜的吧。",
-                "pinyin": "",
+                "pinyin": "Zhè jiàn yīfu tài guì le, háishi mǎi nà jiàn piányi de ba.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu kiyim juda qimmat, yaxshisi anavi arzonini olaylik.",
+                  "ru": "Эта одежда слишком дорогая, давай лучше купим ту, подешевле.",
+                  "tj": "Ин либос хеле қимат аст, беҳтараш он арзонашро харем."
                 }
               }
             ]
@@ -611,9 +611,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Bu nonni dadam sotib olgan, oyim sotib olgani esa ana u yerda.» — xitoychada qaysi biri?",
+            "ru": "«Этот хлеб купил папа, а тот, что купила мама, лежит вон там.» — какое предложение по-китайски?",
+            "tj": "«Ин нонро падар харидааст, нони харидаи модар бошад, ана он ҷост.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -627,9 +627,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "这个面包是爸爸买的，妈妈买的在那儿。 — ",
-            "ru": "这个面包是爸爸买的，妈妈买的在那儿。 — ",
-            "tj": "这个面包是爸爸买的，妈妈买的在那儿。 — "
+            "uz": "这个面包是爸爸买的，妈妈买的在那儿。 — Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr.",
+            "ru": "这个面包是爸爸买的，妈妈买的在那儿。 — Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr.",
+            "tj": "这个面包是爸爸买的，妈妈买的在那儿。 — Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr."
           }
         }
       ]

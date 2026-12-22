@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。",
-          "pinyin": "",
+          "pinyin": "Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oilamizni chizaman! Dadam, oyim, ukam, yana qora it, oq mushuk va hokazo.",
+            "ru": "Хочу нарисовать нашу семью! Папу, маму, младшего брата, ещё чёрную собаку, белую кошку и всё такое.",
+            "tj": "Оилаамонро мекашам! Падар, модар, додарам, боз саги сиёҳ, гурбаи сафед ва ғайра."
           }
         },
         {
           "zh": "桌子上有电脑、杯子、书和画笔什么的。",
-          "pinyin": "",
+          "pinyin": "Zhuōzi shàng yǒu diànnǎo, bēizi, shū hé huàbǐ shénmede.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Stol ustida kompyuter, piyola, kitob, rangli qalam va shunga o‘xshash narsalar bor.",
+            "ru": "На столе есть компьютер, чашка, книга, кисти и тому подобное.",
+            "tj": "Дар рӯйи миз компютер, пиёла, китоб, қаламҳои расмкашӣ ва монанди инҳо ҳастанд."
           }
         },
         {
           "zh": "她拿来了一些水、面包和苹果什么的。",
-          "pinyin": "",
+          "pinyin": "Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U biroz suv, non, olma va shunga o‘xshash narsalar olib keldi.",
+            "ru": "Она принесла немного воды, хлеба, яблок и тому подобного.",
+            "tj": "Ӯ каме об, нон, себ ва монанди инҳоро овард."
           }
         }
       ]
@@ -599,29 +599,29 @@
             "examples": [
               {
                 "zh": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。",
-                "pinyin": "",
+                "pinyin": "Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Oilamizni chizaman! Dadam, oyim, ukam, yana qora it, oq mushuk va hokazo.",
+                  "ru": "Хочу нарисовать нашу семью! Папу, маму, младшего брата, ещё чёрную собаку, белую кошку и всё такое.",
+                  "tj": "Оилаамонро мекашам! Падар, модар, додарам, боз саги сиёҳ, гурбаи сафед ва ғайра."
                 }
               },
               {
                 "zh": "桌子上有电脑、杯子、书和画笔什么的。",
-                "pinyin": "",
+                "pinyin": "Zhuōzi shàng yǒu diànnǎo, bēizi, shū hé huàbǐ shénmede.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Stol ustida kompyuter, piyola, kitob, rangli qalam va shunga o‘xshash narsalar bor.",
+                  "ru": "На столе есть компьютер, чашка, книга, кисти и тому подобное.",
+                  "tj": "Дар рӯйи миз компютер, пиёла, китоб, қаламҳои расмкашӣ ва монанди инҳо ҳастанд."
                 }
               },
               {
                 "zh": "她拿来了一些水、面包和苹果什么的。",
-                "pinyin": "",
+                "pinyin": "Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U biroz suv, non, olma va shunga o‘xshash narsalar olib keldi.",
+                  "ru": "Она принесла немного воды, хлеба, яблок и тому подобного.",
+                  "tj": "Ӯ каме об, нон, себ ва монанди инҳоро овард."
                 }
               }
             ]
@@ -651,9 +651,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«U biroz suv, non, olma va shunga o‘xshash narsalar olib keldi.» — xitoychada qaysi biri?",
+            "ru": "«Она принесла немного воды, хлеба, яблок и тому подобного.» — какое предложение по-китайски?",
+            "tj": "«Ӯ каме об, нон, себ ва монанди инҳоро овард.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -667,9 +667,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "她拿来了一些水、面包和苹果什么的。 — ",
-            "ru": "她拿来了一些水、面包和苹果什么的。 — ",
-            "tj": "她拿来了一些水、面包和苹果什么的。 — "
+            "uz": "她拿来了一些水、面包和苹果什么的。 — Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede.",
+            "ru": "她拿来了一些水、面包和苹果什么的。 — Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede.",
+            "tj": "她拿来了一些水、面包和苹果什么的。 — Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede."
           }
         }
       ]

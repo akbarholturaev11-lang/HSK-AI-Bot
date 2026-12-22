@@ -120,7 +120,7 @@ LESSON = {
             "rule_uz":"“着” fe’ldan keyin kelib, harakat yoki holatning davom etishini bildiradi. Inkor shakli fe’l oldiga 没（有） qo‘yish bilan tuziladi.",
             "rule_ru":"“着” ставится после глагола и выражает продолжение действия или состояния. Отрицание образуется с 没（有） перед глаголом.",
             "rule_tj":"“着” баъди феъл омада, давом ёфтани амал ё ҳолатро ифода мекунад. Инкор бо 没（有） пеш аз феъл сохта мешавад.",
-            "examples":[{"zh":"那你在这儿坐着。"},{"zh":"教室的门开着。"},{"zh":"教室的门没开着。"}]
+            "examples":[{"zh":"那你在这儿坐着。","pinyin":"Nà nǐ zài zhèr zuòzhe.","uz":"Unda shu yerda o‘tirib tur.","ru":"Тогда посиди здесь.","tj":"Пас ҳамин ҷо нишаста ист."},{"zh":"教室的门开着。","pinyin":"Jiàoshì de mén kāizhe.","uz":"Sinfxonaning eshigi ochiq turibdi.","ru":"Дверь в класс открыта.","tj":"Дари синфхона кушода аст."},{"zh":"教室的门没开着。","pinyin":"Jiàoshì de mén méi kāizhe.","uz":"Sinfxonaning eshigi ochiq emas.","ru":"Дверь в класс не открыта.","tj":"Дари синфхона кушода нест."}]
         },
         {
             "no":2,
@@ -132,7 +132,7 @@ LESSON = {
             "rule_uz":"Davom etayotgan harakat/holat gapida obyekt “着”dan keyin turadi. Savolning uch shakli bor: gap oxiriga 吗; gap oxiriga 没有; yoki V+没+V+着.",
             "rule_ru":"В предложении с продолжающимся действием/состоянием объект ставится после “着”. Три вопросительные формы: 吗 в конце; 没有 в конце; либо V+没+V+着.",
             "rule_tj":"Дар ҷумлаи амали/ҳолати давомдор объект пас аз “着” меояд. Се шакли савол: 吗 дар охир; 没有 дар охир; ё V+没+V+着.",
-            "examples":[{"zh":"现在路上车多，还下着雪，我开慢一点儿。"},{"zh":"她穿着白色的裤子。"},{"zh":"陈天中没拿着咖啡。"},{"zh":"教室的门开着吗？"},{"zh":"白家月坐着没有？"},{"zh":"她拿没拿着手机？"}]
+            "examples":[{"zh":"现在路上车多，还下着雪，我开慢一点儿。","pinyin":"Xiànzài lùshang chē duō, hái xiàzhe xuě, wǒ kāi màn yìdiǎnr.","uz":"Hozir yo‘lda mashina ko‘p, yana qor yog‘ayapti, men sekinroq haydayman.","ru":"Сейчас на дороге много машин, ещё идёт снег, я поеду помедленнее.","tj":"Ҳоло дар роҳ мошин зиёд аст, барф ҳам меборад, ман сусттар меронам."},{"zh":"她穿着白色的裤子。","pinyin":"Tā chuānzhe báisè de kùzi.","uz":"U oq shim kiyib olgan.","ru":"На ней белые брюки.","tj":"Ӯ шими сафед пӯшидааст."},{"zh":"陈天中没拿着咖啡。","pinyin":"Chén Tiānzhōng méi názhe kāfēi.","uz":"Chen Tianzhong qo‘lida qahva ushlab turgani yo‘q.","ru":"Чэнь Тяньчжун не держит в руках кофе.","tj":"Чэн Тянҷун дар дасташ қаҳва надорад."},{"zh":"教室的门开着吗？","pinyin":"Jiàoshì de mén kāizhe ma?","uz":"Sinfxonaning eshigi ochiqmi?","ru":"Дверь в класс открыта?","tj":"Дари синфхона кушода аст?"},{"zh":"白家月坐着没有？","pinyin":"Bái Jiāyuè zuòzhe méiyǒu?","uz":"Bai Jiayue o‘tiribdimi?","ru":"Бай Цзяюэ сидит?","tj":"Бай Ҷяюэ нишастааст ё не?"},{"zh":"她拿没拿着手机？","pinyin":"Tā ná méi názhe shǒujī?","uz":"U qo‘lida telefon ushlab turibdimi?","ru":"Она держит в руках телефон?","tj":"Ӯ дар дасташ телефон дорад?"}]
         },
         {
             "no":3,
@@ -144,7 +144,7 @@ LESSON = {
             "rule_uz":"“最” sifat yoki psixologik fe’l oldidan kelib, ma’lum xususiyat bir xil turdagi hamma odam yoki narsadan yuqori ekanini bildiradi.",
             "rule_ru":"“最” ставится перед прилагательным или психологическим глаголом и показывает высшую степень признака среди однородных людей или предметов.",
             "rule_tj":"“最” пеш аз сифат ё феъли равонӣ омада, баландтарин дараҷаи хусусиятро миёни ашхос ё ашёи ҳамнавъ нишон медиҳад.",
-            "examples":[{"zh":"你最喜欢吃中国菜。"},{"zh":"在我们家，爸爸最高。"},{"zh":"你们班谁说中文说得最好？"}]
+            "examples":[{"zh":"你最喜欢吃中国菜。","pinyin":"Nǐ zuì xǐhuan chī Zhōngguó cài.","uz":"Sen eng ko‘p xitoy taomlarini yoqtirasan.","ru":"Ты больше всего любишь китайскую кухню.","tj":"Ту аз ҳама бештар хӯроки чиниро дӯст медорӣ."},{"zh":"在我们家，爸爸最高。","pinyin":"Zài wǒmen jiā, bàba zuì gāo.","uz":"Oilamizda dadamning bo‘yi hammadan baland.","ru":"В нашей семье папа самый высокий.","tj":"Дар оилаи мо падар аз ҳама қадбаланд аст."},{"zh":"你们班谁说中文说得最好？","pinyin":"Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?","uz":"Sinfingizda kim xitoy tilida eng yaxshi gapiradi?","ru":"Кто в вашем классе лучше всех говорит по-китайски?","tj":"Дар синфи шумо кӣ аз ҳама хубтар ба забони чинӣ гап мезанад?"}]
         }
     ], ensure_ascii=False),
 }

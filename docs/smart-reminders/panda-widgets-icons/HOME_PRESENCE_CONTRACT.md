@@ -298,6 +298,7 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 | Device language change | `LOCALE_CHANGED` → render only | words follow at once; the account language from `AppLocale` still wins, so this matters before the first sync |
 | One day from `calm` to `final` | a new pose and a new line at every step | the day-path pick; `test_one_day_never_shows_the_same_panda_or_line_twice` |
 | Push reminder | the cards and the icon are refreshed right after the reminder is handled | Smart push: `StudyReminderCoordinator.receive` → `afterSmartHint` → `WidgetCoordinator.refresh`; older local reminder: its fresh course map goes to `publish` |
+| The learner picks a study time (ALR-31) | the cards and the icon move to the new time at once | `StudyTimeGate.telling` → `WidgetCoordinator.refresh`, only after the server confirmed it and only while something follows the learner; `StudyTimeTest` |
 | Today's lesson is done, here or elsewhere | a study reminder still in the shade is removed at the next redraw | `ReminderDecision.answeredToday` in `WidgetCoordinator.render`; needs a fresh snapshot of the current local day |
 | Reminder on a day a freeze covers | the reminder speaks about the same living streak the card shows, never about a break | `smart_reminder_messages.load_facts` uses `visible_streak`; copy that says "yesterday" is left out |
 | Install offer | shown while no widget is placed; a following icon does not count | `hasWidgets` (placed widgets) vs `followsLearner` (refresh jobs) |

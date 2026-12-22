@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "你跑步跑得比我快。",
-          "pinyin": "",
+          "pinyin": "Nǐ pǎobù pǎo de bǐ wǒ kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen mendan tezroq yugurasan.",
+            "ru": "Ты бегаешь быстрее меня.",
+            "tj": "Ту аз ман тезтар медавӣ."
           }
         },
         {
           "zh": "白家月汉字写得比陈天中好。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue xitoycha ierogliflarni Chen Tianzhongdan yaxshiroq yozadi.",
+            "ru": "Бай Цзяюэ пишет китайские иероглифы лучше, чем Чэнь Тяньчжун.",
+            "tj": "Бай Ҷяюэ иероглифҳои чиниро аз Чэн Тянҷун беҳтар менависад."
           }
         },
         {
           "zh": "他踢足球比我踢得好。",
-          "pinyin": "",
+          "pinyin": "Tā tī zúqiú bǐ wǒ tī de hǎo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U futbolni mendan yaxshiroq o‘ynaydi.",
+            "ru": "Он играет в футбол лучше меня.",
+            "tj": "Ӯ футболро аз ман беҳтар бозӣ мекунад."
           }
         }
       ]
@@ -501,29 +501,29 @@
             "examples": [
               {
                 "zh": "你跑步跑得比我快。",
-                "pinyin": "",
+                "pinyin": "Nǐ pǎobù pǎo de bǐ wǒ kuài.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sen mendan tezroq yugurasan.",
+                  "ru": "Ты бегаешь быстрее меня.",
+                  "tj": "Ту аз ман тезтар медавӣ."
                 }
               },
               {
                 "zh": "白家月汉字写得比陈天中好。",
-                "pinyin": "",
+                "pinyin": "Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bai Jiayue xitoycha ierogliflarni Chen Tianzhongdan yaxshiroq yozadi.",
+                  "ru": "Бай Цзяюэ пишет китайские иероглифы лучше, чем Чэнь Тяньчжун.",
+                  "tj": "Бай Ҷяюэ иероглифҳои чиниро аз Чэн Тянҷун беҳтар менависад."
                 }
               },
               {
                 "zh": "他踢足球比我踢得好。",
-                "pinyin": "",
+                "pinyin": "Tā tī zúqiú bǐ wǒ tī de hǎo.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U futbolni mendan yaxshiroq o‘ynaydi.",
+                  "ru": "Он играет в футбол лучше меня.",
+                  "tj": "Ӯ футболро аз ман беҳтар бозӣ мекунад."
                 }
               }
             ]
@@ -532,9 +532,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen mendan tezroq yugurasan.",
+            "ru": "Ты бегаешь быстрее меня.",
+            "tj": "Ту аз ман тезтар медавӣ."
           },
           "tokens": [
             "跑步",
@@ -557,17 +557,17 @@
             "快"
           ],
           "explanation": {
-            "uz": "你跑步跑得比我快。",
-            "ru": "你跑步跑得比我快。",
-            "tj": "你跑步跑得比我快。"
+            "uz": "你跑步跑得比我快。 — Nǐ pǎobù pǎo de bǐ wǒ kuài.",
+            "ru": "你跑步跑得比我快。 — Nǐ pǎobù pǎo de bǐ wǒ kuài.",
+            "tj": "你跑步跑得比我快。 — Nǐ pǎobù pǎo de bǐ wǒ kuài."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Bai Jiayue xitoycha ierogliflarni Chen Tianzhongdan yaxshiroq yozadi.» — xitoychada qaysi biri?",
+            "ru": "«Бай Цзяюэ пишет китайские иероглифы лучше, чем Чэнь Тяньчжун.» — какое предложение по-китайски?",
+            "tj": "«Бай Ҷяюэ иероглифҳои чиниро аз Чэн Тянҷун беҳтар менависад.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -581,9 +581,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "白家月汉字写得比陈天中好。 — ",
-            "ru": "白家月汉字写得比陈天中好。 — ",
-            "tj": "白家月汉字写得比陈天中好。 — "
+            "uz": "白家月汉字写得比陈天中好。 — Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo.",
+            "ru": "白家月汉字写得比陈天中好。 — Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo.",
+            "tj": "白家月汉字写得比陈天中好。 — Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo."
           }
         }
       ]

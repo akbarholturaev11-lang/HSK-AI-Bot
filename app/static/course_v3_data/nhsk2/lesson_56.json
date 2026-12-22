@@ -176,29 +176,29 @@
       "examples": [
         {
           "zh": "那你在这儿坐着。",
-          "pinyin": "",
+          "pinyin": "Nà nǐ zài zhèr zuòzhe.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Unda shu yerda o‘tirib tur.",
+            "ru": "Тогда посиди здесь.",
+            "tj": "Пас ҳамин ҷо нишаста ист."
           }
         },
         {
           "zh": "教室的门开着。",
-          "pinyin": "",
+          "pinyin": "Jiàoshì de mén kāizhe.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfxonaning eshigi ochiq turibdi.",
+            "ru": "Дверь в класс открыта.",
+            "tj": "Дари синфхона кушода аст."
           }
         },
         {
           "zh": "教室的门没开着。",
-          "pinyin": "",
+          "pinyin": "Jiàoshì de mén méi kāizhe.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfxonaning eshigi ochiq emas.",
+            "ru": "Дверь в класс не открыта.",
+            "tj": "Дари синфхона кушода нест."
           }
         }
       ]
@@ -219,56 +219,56 @@
       "examples": [
         {
           "zh": "现在路上车多，还下着雪，我开慢一点儿。",
-          "pinyin": "",
+          "pinyin": "Xiànzài lùshang chē duō, hái xiàzhe xuě, wǒ kāi màn yìdiǎnr.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Hozir yo‘lda mashina ko‘p, yana qor yog‘ayapti, men sekinroq haydayman.",
+            "ru": "Сейчас на дороге много машин, ещё идёт снег, я поеду помедленнее.",
+            "tj": "Ҳоло дар роҳ мошин зиёд аст, барф ҳам меборад, ман сусттар меронам."
           }
         },
         {
           "zh": "她穿着白色的裤子。",
-          "pinyin": "",
+          "pinyin": "Tā chuānzhe báisè de kùzi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U oq shim kiyib olgan.",
+            "ru": "На ней белые брюки.",
+            "tj": "Ӯ шими сафед пӯшидааст."
           }
         },
         {
           "zh": "陈天中没拿着咖啡。",
-          "pinyin": "",
+          "pinyin": "Chén Tiānzhōng méi názhe kāfēi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chen Tianzhong qo‘lida qahva ushlab turgani yo‘q.",
+            "ru": "Чэнь Тяньчжун не держит в руках кофе.",
+            "tj": "Чэн Тянҷун дар дасташ қаҳва надорад."
           }
         },
         {
           "zh": "教室的门开着吗？",
-          "pinyin": "",
+          "pinyin": "Jiàoshì de mén kāizhe ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfxonaning eshigi ochiqmi?",
+            "ru": "Дверь в класс открыта?",
+            "tj": "Дари синфхона кушода аст?"
           }
         },
         {
           "zh": "白家月坐着没有？",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè zuòzhe méiyǒu?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue o‘tiribdimi?",
+            "ru": "Бай Цзяюэ сидит?",
+            "tj": "Бай Ҷяюэ нишастааст ё не?"
           }
         },
         {
           "zh": "她拿没拿着手机？",
-          "pinyin": "",
+          "pinyin": "Tā ná méi názhe shǒujī?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U qo‘lida telefon ushlab turibdimi?",
+            "ru": "Она держит в руках телефон?",
+            "tj": "Ӯ дар дасташ телефон дорад?"
           }
         }
       ]
@@ -289,29 +289,29 @@
       "examples": [
         {
           "zh": "你最喜欢吃中国菜。",
-          "pinyin": "",
+          "pinyin": "Nǐ zuì xǐhuan chī Zhōngguó cài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen eng ko‘p xitoy taomlarini yoqtirasan.",
+            "ru": "Ты больше всего любишь китайскую кухню.",
+            "tj": "Ту аз ҳама бештар хӯроки чиниро дӯст медорӣ."
           }
         },
         {
           "zh": "在我们家，爸爸最高。",
-          "pinyin": "",
+          "pinyin": "Zài wǒmen jiā, bàba zuì gāo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oilamizda dadamning bo‘yi hammadan baland.",
+            "ru": "В нашей семье папа самый высокий.",
+            "tj": "Дар оилаи мо падар аз ҳама қадбаланд аст."
           }
         },
         {
           "zh": "你们班谁说中文说得最好？",
-          "pinyin": "",
+          "pinyin": "Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfingizda kim xitoy tilida eng yaxshi gapiradi?",
+            "ru": "Кто в вашем классе лучше всех говорит по-китайски?",
+            "tj": "Дар синфи шумо кӣ аз ҳама хубтар ба забони чинӣ гап мезанад?"
           }
         }
       ]
@@ -726,9 +726,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Sen eng ko‘p xitoy taomlarini yoqtirasan.» — xitoychada qaysi biri?",
+            "ru": "«Ты больше всего любишь китайскую кухню.» — какое предложение по-китайски?",
+            "tj": "«Ту аз ҳама бештар хӯроки чиниро дӯст медорӣ.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -743,9 +743,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "你最喜欢吃中国菜。 — ",
-            "ru": "你最喜欢吃中国菜。 — ",
-            "tj": "你最喜欢吃中国菜。 — "
+            "uz": "你最喜欢吃中国菜。 — Nǐ zuì xǐhuan chī Zhōngguó cài.",
+            "ru": "你最喜欢吃中国菜。 — Nǐ zuì xǐhuan chī Zhōngguó cài.",
+            "tj": "你最喜欢吃中国菜。 — Nǐ zuì xǐhuan chī Zhōngguó cài."
           }
         },
         {

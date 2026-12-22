@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "reason": "2026-12-22: 136 grammar examples of source lessons 4-15 had only Chinese. Pinyin and UZ/RU/TJ text were added in the seeds; every other byte is proven unchanged.",
+  "examples": [
+    "她去过中国。",
+    "我吃过饺子，很好吃。",
+    "她没去过中国。",
+    "我们来过这家商场吗？",
+    "陈天中吃过饺子没有？",
+    "你看没看过那个电影？",
+    "就是因为没穿过，所以要试试啊！",
+    "因为我生病了，今天没去上班。",
+    "我没去过他家，所以让他来车站接我。",
+    "红色的、绿色的、黑色的，你想买哪个？",
+    "这个面包是爸爸买的，妈妈买的在那儿。",
+    "这件衣服太贵了，还是买那件便宜的吧。",
+    "我不上去了，就在下面等你。",
+    "家月到下边了，你下去接她吧。",
+    "我在外边呢，你出来吧。",
+    "她拿来一本中文书。",
+    "你别过来拿了，我给你送去。",
+    "今天早上5点她就起来了。",
+    "你们太客气了，还拿这么多礼物来！",
+    "家月给我送来了一本书。",
+    "上课了，你们快进教室来吧。",
+    "爸爸今天买回了很多水果。",
+    "妈妈拿出了二十块钱，让小雪自己去买点儿吃的。",
+    "都12点了，我们吃饭吧。",
+    "都8点半了，你还不起床吗？",
+    "我都去过北京了，不想再去了。",
+    "我再给她买个大大的生日蛋糕。",
+    "这只猫小小的，真让人喜欢。",
+    "一雪的女儿每天都漂漂亮亮的。",
+    "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。",
+    "桌子上有电脑、杯子、书和画笔什么的。",
+    "她拿来了一些水、面包和苹果什么的。",
+    "过生日就要吃好吃的，还要高高兴兴地玩。",
+    "老师早早地到了教室。",
+    "爸爸很快地吃完早饭，就去上班了。",
+    "你怎么一下课就往外跑？",
+    "我一到家，妈妈就打来电话了。",
+    "一到星期六，陈天中就跟同学去打篮球。",
+    "我踢得还可以。",
+    "他们玩得很高兴。",
+    "白家月跑得不快。",
+    "你跑得快吗？",
+    "他来得早不早？",
+    "他们玩得怎么样？",
+    "我游泳游得不快。",
+    "你篮球打得怎么样？",
+    "白家月写汉字写得很好看。",
+    "我也觉得左边的比右边的好看。",
+    "今天比昨天冷。",
+    "他觉得踢足球比打篮球有意思。",
+    "我看网上说这个电影比那个爱情片更有意思。",
+    "今天比昨天更热。",
+    "我觉得奶茶比牛奶还好喝。",
+    "虽然你忘了，但是我记得。",
+    "外边下雪了，但是不太冷。",
+    "虽然觉得有点儿累，我还是走回家了。",
+    "儿子的个子没有他那么高。",
+    "昨天没有今天这么冷。",
+    "这块手表没有那块好看。",
+    "妹妹有姐姐高吗？",
+    "那件衣服有这件好看吗？",
+    "咖啡店离这儿有点儿远。",
+    "学校离医院不远。",
+    "现在离我的生日还有三天。",
+    "走半个多小时就到了。",
+    "他们学了两年。",
+    "我们休息十分钟。",
+    "我看了一个晚上电视。",
+    "李文等了她一个小时。",
+    "我找了陈天中二十多分钟。",
+    "他们学中文学了两年。",
+    "李文等她等了一个小时。",
+    "安妮游泳游了一个下午。",
+    "陈天中跑步跑了两个小时。",
+    "他写了半个小时汉字了。",
+    "陈天中跑步跑了两个小时了。",
+    "我的书包你看见了吗？",
+    "弟弟手很小。",
+    "这件事他知道。",
+    "妈妈，是您准备考试还是我准备考试？",
+    "你更喜欢打篮球、踢足球还是游泳？",
+    "我们什么时候去看电影？今天还是明天？",
+    "饭菜快要做好了。",
+    "火车快开了。",
+    "我们下星期就要考试了。",
+    "那你在这儿坐着。",
+    "教室的门开着。",
+    "教室的门没开着。",
+    "现在路上车多，还下着雪，我开慢一点儿。",
+    "她穿着白色的裤子。",
+    "陈天中没拿着咖啡。",
+    "教室的门开着吗？",
+    "白家月坐着没有？",
+    "她拿没拿着手机？",
+    "你最喜欢吃中国菜。",
+    "在我们家，爸爸最高。",
+    "你们班谁说中文说得最好？",
+    "我这里比北京冷多了。",
+    "坐飞机比坐火车快得多。",
+    "他觉得红茶比绿茶好喝得多。",
+    "昨天比今天下得大。",
+    "妈妈比我睡得晚。",
+    "李文跑得比白家月快。",
+    "你跑步跑得比我快。",
+    "白家月汉字写得比陈天中好。",
+    "他踢足球比我踢得好。",
+    "王老师喜欢花，就送给她花吧。",
+    "她拿给我一杯水。",
+    "他卖给我一本中文书。",
+    "今天的词比昨天多了十个。",
+    "姐姐比我大三岁。",
+    "坐飞机比坐火车快五个多小时。",
+    "比我们一起买的那个本子贵一点儿。",
+    "姐姐比我高一点儿。",
+    "那间教室比这间大一些。",
+    "你家楼下站着一个人。",
+    "爸爸手里拿着一杯咖啡。",
+    "那间教室里坐着不少学生。",
+    "你一个人在这儿多没意思啊！",
+    "我们一起去多好啊！",
+    "多好看呀！买这件吧。",
+    "她经常跑上来找我玩。",
+    "楼不高，我们走上去吧。",
+    "一听到老师叫他的名字，他就站起来了。",
+    "同学们都走出教室去了。",
+    "妈妈让我买回来一些菜来。",
+    "白家月从书包里找出来一个漂亮的本子。",
+    "我想去中国，虽然去过一次，但是很想再去一次。",
+    "安妮去过一次北京。",
+    "李文见了杨同乐两次。",
+    "因为我想再吃一次烤鸭，再喝一次奶茶。",
+    "我想找他一次。",
+    "安妮来过这儿两次。",
+    "你有一年没回国了吧？",
+    "你女儿今年有10岁了吧？",
+    "我有一个月没给家里打电话了。"
+  ],
+  "generators": {
+    "scripts/gen_course_v3_from_seed.py": {
+      "baseline_git_blob_sha1": "f95bf641f4c460ef0eacbc5dd6cff115fd742a8d",
+      "reviewed_git_blob_sha1": "4224303844a6df15bfbbff367938d577ae216cf4"
+    },
+    "scripts/hsk30/build_dictionary_assets.py": {
+      "baseline_git_blob_sha1": "396b4cd551b2f9fe3be4a3854c1d3ee383450453",
+      "reviewed_git_blob_sha1": "8bd342012c21a3bf0f81359362c093991c37ff9a"
+    }
+  },
+  "files": {
+    "app/static/course_v3_data/nhsk2/lesson_16.json": {
+      "baseline_git_blob_sha1": "3569731005f9430627f81038580409712da6f229",
+      "reviewed_git_blob_sha1": "c1c4895159c421685d21499ef96c255491b464b8"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_17.json": {
+      "baseline_git_blob_sha1": "68018c3f59a41edb60dc1a02dfd7647008e7ee01",
+      "reviewed_git_blob_sha1": "4bb27c881ea75e2af300aab866fd6913351d9f15"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_18.json": {
+      "baseline_git_blob_sha1": "3b4a86c2227ccc4006b920a1cd593829a6905df3",
+      "reviewed_git_blob_sha1": "015bac4a0cb1e86449b92aa0d1a15d46e4fe5ad4"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_20.json": {
+      "baseline_git_blob_sha1": "e7771e13ad6d5e3e62122006deb7cd1f699b827f",
+      "reviewed_git_blob_sha1": "25f45571e290ba1c87d4b4c22c1db43994c3b5ea"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_21.json": {
+      "baseline_git_blob_sha1": "db9a622729ae82dc1cc1208d6e4b7a1db5235560",
+      "reviewed_git_blob_sha1": "d96dfa116098bdb7a57fcf658948a78b6514a86e"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_22.json": {
+      "baseline_git_blob_sha1": "a356d8c4bba36ee74b7458b945e2d0dec6eaec71",
+      "reviewed_git_blob_sha1": "14ba36acee61a7d3c79a944471d88b53d93e495f"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_23.json": {
+      "baseline_git_blob_sha1": "a6f427c45792353a14b9fdb023f38e0b1dfe8927",
+      "reviewed_git_blob_sha1": "204f41b69a2149f204fa423cb9a7c37d712a927f"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_26.json": {
+      "baseline_git_blob_sha1": "d5ceece2abb76e1610aad8685dc7e31956baf5d5",
+      "reviewed_git_blob_sha1": "92d20f185d4f2e06bb1e78dacc512af81f39dc65"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_27.json": {
+      "baseline_git_blob_sha1": "8ff813a585aba76523e421891021b651ccdfa77b",
+      "reviewed_git_blob_sha1": "fa69a8dfa75397484523149a077cd837cd176a99"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_28.json": {
+      "baseline_git_blob_sha1": "c2c9f4d8faba685d7d4107df6756b54e543d2eb4",
+      "reviewed_git_blob_sha1": "e243f28cdc541d78814d9941279557fe1a2687e3"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_30.json": {
+      "baseline_git_blob_sha1": "a94bdd0219ff4e17283233d1857d90dd4e4b53f9",
+      "reviewed_git_blob_sha1": "f8a2a6b71ed83f35fb40c3a932a280e5ebe015bb"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_31.json": {
+      "baseline_git_blob_sha1": "3a182c6279c3d67985573282cdd5c86d5b160733",
+      "reviewed_git_blob_sha1": "565d5f859a55cd2fd9bdecf2d9fb4c4883ba5b5a"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_32.json": {
+      "baseline_git_blob_sha1": "d83110da0c60989c6506f5dfa44d45138a06c9d5",
+      "reviewed_git_blob_sha1": "af7fd0593f23586521fa274f24047842ce50fbeb"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_34.json": {
+      "baseline_git_blob_sha1": "984859f95f8ced08bfad92acb24f58e0c9e03a22",
+      "reviewed_git_blob_sha1": "58636d02b2db92af8ad4b01bb280755207dd68ec"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_35.json": {
+      "baseline_git_blob_sha1": "9272c721f128d1d7c00186c575a92e22dcbdca4c",
+      "reviewed_git_blob_sha1": "9c84276aade9c7dc0ffc550fbc7aba3275f9b4d4"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_36.json": {
+      "baseline_git_blob_sha1": "f6f0e39b87970ee612423588ba436b9274212fb6",
+      "reviewed_git_blob_sha1": "3c3e6b02a94d56da773d4b7ed7f0c7dd07088635"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_37.json": {
+      "baseline_git_blob_sha1": "18880ff610316e518ca4b715be9422c4d95b775f",
+      "reviewed_git_blob_sha1": "7d16c1565d42d6497520bafbce5e46fccb841e55"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_38.json": {
+      "baseline_git_blob_sha1": "a9b2f2416500fdba4edc4f86d6ece8b682b77883",
+      "reviewed_git_blob_sha1": "0f9d42a9d12a97c5a52e21be346eb843878b0d78"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_39.json": {
+      "baseline_git_blob_sha1": "bb9f61b91b29edb67444ade25e68f25a1235d889",
+      "reviewed_git_blob_sha1": "d30264cb403f3af518822e58dcbb21103d286a71"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_41.json": {
+      "baseline_git_blob_sha1": "b1d8be0a0f65eb78ed4dfe8b73de5c6aaf09c12b",
+      "reviewed_git_blob_sha1": "6b7f2c8390dff9bd102e9825597a03292144465e"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_42.json": {
+      "baseline_git_blob_sha1": "1fc8f165d32f2f7a80fa33a6fb404ed32fe76d37",
+      "reviewed_git_blob_sha1": "030fac8c38b2f1e7675aaa0bcaa87c9d22bb6504"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_43.json": {
+      "baseline_git_blob_sha1": "c206e3fec48a95b5af06a5f87898f3fd0df19163",
+      "reviewed_git_blob_sha1": "a937d67220c152cd796453c35acdbe8a1c66ac97"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_44.json": {
+      "baseline_git_blob_sha1": "2db8317477f6c572e86f8a39ade0767125cefac4",
+      "reviewed_git_blob_sha1": "5a0fe063699152d27c3ecc66fac70c5de8f42246"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_46.json": {
+      "baseline_git_blob_sha1": "b4dde57d4abe69469226216c18fe93135e7dacfa",
+      "reviewed_git_blob_sha1": "f077e86ae9aca1dd8317fc4f761e5ea612d0bc46"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_47.json": {
+      "baseline_git_blob_sha1": "788ede61365b28e1a960652f690de21aec2e04f5",
+      "reviewed_git_blob_sha1": "691863d2e4251dd9b2d63d2163574e64df92a527"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_48.json": {
+      "baseline_git_blob_sha1": "81512d01a396f652896102dc09c263577370ade0",
+      "reviewed_git_blob_sha1": "c010c5a4dad46b102102628bddd89aa6b4da1f48"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_49.json": {
+      "baseline_git_blob_sha1": "37c3ecc39b2b82f9d42a93f655c53784955208f3",
+      "reviewed_git_blob_sha1": "9c29a44b66205106a2097d87ac06c8b897aabaad"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_51.json": {
+      "baseline_git_blob_sha1": "7bcd6c30ad2b5cdfff33cb70178207c0740dc408",
+      "reviewed_git_blob_sha1": "991fbdfb7611eee6e9eb34e02b2cb1226387d037"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_53.json": {
+      "baseline_git_blob_sha1": "befc4e7135ccac8d941a5d44e95747a441bd6067",
+      "reviewed_git_blob_sha1": "0da647417ed036969be5d924489f85aa89889937"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_54.json": {
+      "baseline_git_blob_sha1": "f855dd8e91ce53911b5f3ba55ee4f7e799603925",
+      "reviewed_git_blob_sha1": "4ba2ab108b6bb44d0d36d3b1cb4a19b60d4b8d8b"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_55.json": {
+      "baseline_git_blob_sha1": "f983afa45758df081e745631377cfe0abbbc2891",
+      "reviewed_git_blob_sha1": "7041f074169c66aec2a7250088a94cf8d85c0bfd"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_56.json": {
+      "baseline_git_blob_sha1": "cf6327c3d7e548bb15dcab7db190a2b855ab1d31",
+      "reviewed_git_blob_sha1": "d8935a44ce1c98d86d752044f1ae648e95a08b77"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_57.json": {
+      "baseline_git_blob_sha1": "30a72c31244216383f46724d733c029a8095466e",
+      "reviewed_git_blob_sha1": "5a4b741a10d7271c05fd33a6fc3832baa1e3ad9a"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_58.json": {
+      "baseline_git_blob_sha1": "8c6a17f4d97da27ea7b46bfe55629d478504fd3b",
+      "reviewed_git_blob_sha1": "265d14d8892b9c0994b950348510ce138964e451"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_59.json": {
+      "baseline_git_blob_sha1": "c29387e1bca35ba542195de7037a543a1123408d",
+      "reviewed_git_blob_sha1": "e2d453f2dc21f82fdcc2518d4b39a02cd4dca196"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_60.json": {
+      "baseline_git_blob_sha1": "855cc74358dfb0bd356cda7c961b20aedb05a215",
+      "reviewed_git_blob_sha1": "d827a491b1d8deecada0fc4e9791903ffeae9193"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_61.json": {
+      "baseline_git_blob_sha1": "dc9bd1b3ca48bc7b5cd9073ab86b89d0269b13ed",
+      "reviewed_git_blob_sha1": "ad371f0f985db32e7c8fc17f9913b525acd653f8"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_62.json": {
+      "baseline_git_blob_sha1": "2d27dcdc55c4652cfaf9521c8a000b37d5a44789",
+      "reviewed_git_blob_sha1": "e0348640a31572f7ccbfea20b3ca63f899c55b35"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_63.json": {
+      "baseline_git_blob_sha1": "6966199028ae8b2d8d4b0225bded3feada7213d4",
+      "reviewed_git_blob_sha1": "cf3b84eaf8ff2bce62749fe57cd115baaa837991"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_65.json": {
+      "baseline_git_blob_sha1": "cda5118379eb2d02c550e028aad455a8b3ec73e6",
+      "reviewed_git_blob_sha1": "5b908a9ec77f462af96a0e12d445eb90de22a637"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_66.json": {
+      "baseline_git_blob_sha1": "19281ebff60c262ae936a56401ae894faa666f79",
+      "reviewed_git_blob_sha1": "fab2ade2d60282c44394e6dfa3cdd6c490a01bae"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_67.json": {
+      "baseline_git_blob_sha1": "49e3e27c396a7d921ef2dcc8dd7ee06068373715",
+      "reviewed_git_blob_sha1": "663aae1bf96b4ee3da4adf323b8219f6fa0ddea2"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_68.json": {
+      "baseline_git_blob_sha1": "ad1695ccb31b3e39b32b9b2eafce5140c2bf5c00",
+      "reviewed_git_blob_sha1": "c42d1b7db2ea8579d4adae4042851a1caecbdf9a"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_69.json": {
+      "baseline_git_blob_sha1": "447682d9bf7498daef4dcb821af5ac920634cd3f",
+      "reviewed_git_blob_sha1": "ef07936d4cf929f668b3d57270e022d5c3d0f632"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_70.json": {
+      "baseline_git_blob_sha1": "27c444dddcbd5cfcf4d3635a9123ffb6bf505741",
+      "reviewed_git_blob_sha1": "80763c487094202ca02f33c14195c5245fded1ea"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_71.json": {
+      "baseline_git_blob_sha1": "84450ade7bb2f3b32925142f1efcc7ad46ce1268",
+      "reviewed_git_blob_sha1": "bcf349c8675333b785e6c0b9febc78176b0b58b8"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_72.json": {
+      "baseline_git_blob_sha1": "ca73e61c53692abdcb99c795a83f81b1cb2831ce",
+      "reviewed_git_blob_sha1": "55dd1a2b25a06d89211d35bf8cd301e754792b64"
+    },
+    "app/static/course_v3_data/nhsk2/lesson_73.json": {
+      "baseline_git_blob_sha1": "bac0f6873f6aae460391e720ccdce0098f1110c2",
+      "reviewed_git_blob_sha1": "fdbcc84ab4d07c07a9ef6d7609002245a43eb3ae"
+    }
+  }
+}

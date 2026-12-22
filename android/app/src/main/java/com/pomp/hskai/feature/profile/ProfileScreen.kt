@@ -40,6 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
@@ -123,6 +124,7 @@ import com.pomp.hskai.core.navigation.PracticeTool
 import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.settings.AppThemeMode
 import com.pomp.hskai.data.api.AndroidHintDto
+import com.pomp.hskai.data.api.StudyTimeDto
 import com.pomp.hskai.domain.model.CourseHsk30
 import com.pomp.hskai.domain.model.CourseProgress
 import com.pomp.hskai.domain.model.CourseUser
@@ -131,6 +133,9 @@ import com.pomp.hskai.feature.assistant.profileAssistantContext
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottomSheet
 import com.pomp.hskai.feature.course.GoalRing
 import com.pomp.hskai.feature.hint.SectionHint
+import com.pomp.hskai.feature.studytime.LocalStudyTimeGate
+import com.pomp.hskai.feature.studytime.StudyTimeSheet
+import com.pomp.hskai.feature.studytime.StudyTimes
 import com.pomp.hskai.widget.WidgetScheduler
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -822,6 +827,11 @@ private fun ProfileSettingsScreen(
     var confirmUnlink by remember { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf(ProfileSettingsPage.ROOT) }
     val pageState = rememberSaveableStateHolder()
+    // ALR-31: the time in use may be learned from study days, so it is read here.
+    val studyTimeGate = LocalStudyTimeGate.current
+    var studyTime by remember { mutableStateOf<StudyTimeDto?>(null) }
+    var choosingStudyTime by remember { mutableStateOf(false) }
+    LaunchedEffect(studyTimeGate) { studyTime = studyTimeGate?.send(StudyTimes.show()) }
     // This is a normal child page of Profile, so it shares the Activity window
     // and its already-applied status bar inset instead of spawning a Dialog.
     BackHandler {
@@ -887,6 +897,10 @@ private fun ProfileSettingsScreen(
                                     ProfileSettingsItem(Icons.Filled.TrackChanges, stringResource(R.string.hsk_course_course_picker_version),
                                         if (courseTrack == "hsk30") "HSK 3.0" else "HSK 2.0", true, onOpenCourseVersion)
                                 }
+                                ProfileSettingsDivider()
+                                ProfileSettingsItem(Icons.Filled.Alarm, stringResource(R.string.hsk_course_pwa_settings_study_time),
+                                    studyTime?.let { StudyTimes.clock(it.time) ?: stringResource(R.string.hsk_course_study_time_by_panda) },
+                                    true) { choosingStudyTime = true }
                                 ProfileSettingsDivider()
                                 ProfileSettingsItem(Icons.Filled.TrackChanges, stringResource(R.string.profile_mini_daily_goal),
                                     "$dailyGoal XP", true, onOpenGoal)
@@ -996,6 +1010,17 @@ private fun ProfileSettingsScreen(
                 }
             }
         }
+    }
+    if (choosingStudyTime) {
+        StudyTimeSheet(
+            place = StudyTimes.SETTINGS,
+            selected = StudyTimes.chosen(studyTime),
+            onSaved = {
+                studyTime = it
+                choosingStudyTime = false
+            },
+            onDismiss = { choosingStudyTime = false },
+        )
     }
     if (confirmUnlink) {
         HskCenteredModal(

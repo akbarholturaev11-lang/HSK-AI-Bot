@@ -12,6 +12,7 @@ from scripts.i18n_editor_translation_draft import (
 from scripts.i18n_lesson_locale_gap_review_queue import (
     _git_blob_sha1, _missing_pointers,
 )
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -128,7 +129,7 @@ class EditorTranslationDraftTests(unittest.TestCase):
             validate_editor_draft(changed_raw, bad)
 
     def test_real_lesson_16_pointers_and_sha_review_no_real_copy(self):
-        file = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+        file = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
         data = file.read_bytes()
         missing = _missing_pointers(json.loads(data))
         blank = [item for item in missing if item["issue"] == "all_locales_blank"]

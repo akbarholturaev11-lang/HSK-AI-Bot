@@ -3,8 +3,10 @@ package com.pomp.hskai.feature.moments
 import com.pomp.hskai.data.api.CourseGamificationDto
 import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.StreakRepairDto
+import com.pomp.hskai.data.api.StudyTimeOfferDto
 import com.pomp.hskai.feature.profile.WeekMeta
 import com.pomp.hskai.feature.profile.weekCalendarMeta
+import com.pomp.hskai.feature.studytime.StudyTimes
 
 /**
  * Which streak moment Android draws, decided the way
@@ -38,6 +40,8 @@ internal data class StreakMoment(
     val iceDays: Set<String> = emptySet(),
     /** ALR-05: the completion earned a freeze («+1 muzlatish»). */
     val freezeEarned: Boolean = false,
+    /** ALR-31: the ignition may name tomorrow's study time and offer another one. */
+    val studyTime: StudyTimeOfferDto? = null,
 ) {
     enum class Kind { IGNITE, DAILY, GOAL_REACHED, RECORD, FREEZE_USED }
 
@@ -200,6 +204,7 @@ internal object StreakMoments {
             from = 0,
             to = 1,
             week = week,
+            studyTime = moment.studyTime?.let { StudyTimeOfferDto(StudyTimes.clock(it.time)) },
         )
     }
 

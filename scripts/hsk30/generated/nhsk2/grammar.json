@@ -349,22 +349,46 @@
     "rule_tj": "“过” баъди феъл омада, амале дар гузашта рух дода, то ҳозир идома наёфтанашро нишон медиҳад. Сохтор: мубтадо+феъл+过+объект; инкор бо 没（有） пеш аз феъл.",
     "examples": [
       {
-        "zh": "她去过中国。"
+        "zh": "她去过中国。",
+        "pinyin": "Tā qùguo Zhōngguó.",
+        "uz": "U Xitoyda bo‘lgan.",
+        "ru": "Она бывала в Китае.",
+        "tj": "Ӯ дар Чин будааст."
       },
       {
-        "zh": "我吃过饺子，很好吃。"
+        "zh": "我吃过饺子，很好吃。",
+        "pinyin": "Wǒ chīguo jiǎozi, hěn hǎochī.",
+        "uz": "Men chuchvara yeb ko‘rganman, juda mazali ekan.",
+        "ru": "Мне доводилось есть цзяоцзы, они очень вкусные.",
+        "tj": "Ман тушбера хӯрдаам, хеле болаззат аст."
       },
       {
-        "zh": "她没去过中国。"
+        "zh": "她没去过中国。",
+        "pinyin": "Tā méi qùguo Zhōngguó.",
+        "uz": "U Xitoyda hech qachon bo‘lmagan.",
+        "ru": "Она никогда не была в Китае.",
+        "tj": "Ӯ ҳеҷ гоҳ ба Чин нарафтааст."
       },
       {
-        "zh": "我们来过这家商场吗？"
+        "zh": "我们来过这家商场吗？",
+        "pinyin": "Wǒmen láiguo zhè jiā shāngchǎng ma?",
+        "uz": "Biz bu savdo markaziga oldin kelganmizmi?",
+        "ru": "Мы уже бывали в этом торговом центре?",
+        "tj": "Мо пештар ба ин маркази савдо омада будем?"
       },
       {
-        "zh": "陈天中吃过饺子没有？"
+        "zh": "陈天中吃过饺子没有？",
+        "pinyin": "Chén Tiānzhōng chīguo jiǎozi méiyǒu?",
+        "uz": "Chen Tianzhong chuchvara yeganmi?",
+        "ru": "Чэнь Тяньчжун ел цзяоцзы?",
+        "tj": "Чэн Тянҷун тушбера хӯрдааст ё не?"
       },
       {
-        "zh": "你看没看过那个电影？"
+        "zh": "你看没看过那个电影？",
+        "pinyin": "Nǐ kàn méi kànguo nàge diànyǐng?",
+        "uz": "Sen o‘sha filmni ko‘rganmisan?",
+        "ru": "Тебе доводилось смотреть тот фильм?",
+        "tj": "Ту он филмро дидаӣ?"
       }
     ],
     "lesson_order": 4,
@@ -382,13 +406,25 @@
     "rule_tj": "“因为……所以……” ҷумлаи сабабу натиҷаро месозад. 因为 ва 所以 метавонанд якҷо ё яке аз онҳо алоҳида истифода шаванд.",
     "examples": [
       {
-        "zh": "就是因为没穿过，所以要试试啊！"
+        "zh": "就是因为没穿过，所以要试试啊！",
+        "pinyin": "Jiù shì yīnwèi méi chuānguo, suǒyǐ yào shìshi a!",
+        "uz": "Aynan kiymaganing uchun sinab ko‘rishing kerak!",
+        "ru": "Вот именно потому, что не носила, и нужно попробовать!",
+        "tj": "Маҳз барои он ки напӯшидаӣ, бояд санҷида бинӣ!"
       },
       {
-        "zh": "因为我生病了，今天没去上班。"
+        "zh": "因为我生病了，今天没去上班。",
+        "pinyin": "Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
+        "uz": "Kasal bo‘lganim uchun bugun ishga bormadim.",
+        "ru": "Сегодня из-за болезни не удалось пойти на работу.",
+        "tj": "Азбаски бемор шудам, имрӯз ба кор нарафтам."
       },
       {
-        "zh": "我没去过他家，所以让他来车站接我。"
+        "zh": "我没去过他家，所以让他来车站接我。",
+        "pinyin": "Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ.",
+        "uz": "Men uning uyiga hech qachon bormaganman, shuning uchun undan meni bekatda kutib olishni so‘radim.",
+        "ru": "Мне ещё не доводилось бывать у него дома, поэтому я прошу его встретить меня на станции.",
+        "tj": "Ман ҳеҷ гоҳ ба хонаи ӯ нарафтаам, бинобар ин аз ӯ хоҳиш кардам, ки маро дар истгоҳ пешвоз гирад."
       }
     ],
     "lesson_order": 4,
@@ -406,13 +442,25 @@
     "rule_tj": "Ҳиссачаи “的” баъди исм, ҷонишин, феъл, сифат ва ғайра омада, ибораи исмӣ месозад.",
     "examples": [
       {
-        "zh": "红色的、绿色的、黑色的，你想买哪个？"
+        "zh": "红色的、绿色的、黑色的，你想买哪个？",
+        "pinyin": "Hóngsè de, lǜsè de, hēisè de, nǐ xiǎng mǎi nǎge?",
+        "uz": "Qizili, yashili, qorasi — qaysinisini olmoqchisan?",
+        "ru": "Красный, зелёный, чёрный — какой хочешь купить?",
+        "tj": "Сурх, сабз, сиёҳ — кадомашро харидан мехоҳӣ?"
       },
       {
-        "zh": "这个面包是爸爸买的，妈妈买的在那儿。"
+        "zh": "这个面包是爸爸买的，妈妈买的在那儿。",
+        "pinyin": "Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr.",
+        "uz": "Bu nonni dadam sotib olgan, oyim sotib olgani esa ana u yerda.",
+        "ru": "Этот хлеб купил папа, а тот, что купила мама, лежит вон там.",
+        "tj": "Ин нонро падар харидааст, нони харидаи модар бошад, ана он ҷост."
       },
       {
-        "zh": "这件衣服太贵了，还是买那件便宜的吧。"
+        "zh": "这件衣服太贵了，还是买那件便宜的吧。",
+        "pinyin": "Zhè jiàn yīfu tài guì le, háishi mǎi nà jiàn piányi de ba.",
+        "uz": "Bu kiyim juda qimmat, yaxshisi anavi arzonini olaylik.",
+        "ru": "Эта одежда слишком дорогая, давай лучше купим ту, подешевле.",
+        "tj": "Ин либос хеле қимат аст, беҳтараш он арзонашро харем."
       }
     ],
     "lesson_order": 4,
@@ -430,22 +478,46 @@
     "rule_tj": "Сохтори асосӣ «феъл+来/去» аст. 来 ҳаракат ба сӯи гӯянда, 去 аз гӯянда дур шуданро нишон медиҳад. Феълҳои маъмул: 上、下、进、出、回、过.",
     "examples": [
       {
-        "zh": "我不上去了，就在下面等你。"
+        "zh": "我不上去了，就在下面等你。",
+        "pinyin": "Wǒ bú shàngqù le, jiù zài xiàmian děng nǐ.",
+        "uz": "Men yuqoriga chiqmayman, pastda seni kutaman.",
+        "ru": "Я не буду подниматься, подожду тебя внизу.",
+        "tj": "Ман боло намебароям, дар поён туро интизор мешавам."
       },
       {
-        "zh": "家月到下边了，你下去接她吧。"
+        "zh": "家月到下边了，你下去接她吧。",
+        "pinyin": "Jiāyuè dào xiàbian le, nǐ xiàqù jiē tā ba.",
+        "uz": "Jiayue pastga keldi, tushib uni kutib ol.",
+        "ru": "Цзяюэ уже внизу, спустись и встреть её.",
+        "tj": "Ҷяюэ ба поён омад, фаромада ӯро пешвоз гир."
       },
       {
-        "zh": "我在外边呢，你出来吧。"
+        "zh": "我在外边呢，你出来吧。",
+        "pinyin": "Wǒ zài wàibian ne, nǐ chūlái ba.",
+        "uz": "Men tashqaridaman, chiqaver.",
+        "ru": "Я снаружи, выходи.",
+        "tj": "Ман берун ҳастам, берун баро."
       },
       {
-        "zh": "她拿来一本中文书。"
+        "zh": "她拿来一本中文书。",
+        "pinyin": "Tā nálái yì běn Zhōngwén shū.",
+        "uz": "U bitta xitoycha kitob olib keldi.",
+        "ru": "Она принесла книгу на китайском языке.",
+        "tj": "Ӯ як китоби чинӣ овард."
       },
       {
-        "zh": "你别过来拿了，我给你送去。"
+        "zh": "你别过来拿了，我给你送去。",
+        "pinyin": "Nǐ bié guòlai ná le, wǒ gěi nǐ sòngqù.",
+        "uz": "Uni olish uchun bu yoqqa kelma, men senga olib borib beraman.",
+        "ru": "Не приходи за этим, я принесу тебе.",
+        "tj": "Барои гирифтани он ин ҷо наё, ман худам ба ту бурда медиҳам."
       },
       {
-        "zh": "今天早上5点她就起来了。"
+        "zh": "今天早上5点她就起来了。",
+        "pinyin": "Jīntiān zǎoshang wǔ diǎn tā jiù qǐlái le.",
+        "uz": "U bugun ertalab soat beshdayoq turdi.",
+        "ru": "Она сегодня встала уже в пять утра.",
+        "tj": "Ӯ имрӯз соати панҷи саҳар аллакай аз хоб хест."
       }
     ],
     "lesson_order": 5,
@@ -463,19 +535,39 @@
     "rule_tj": "Агар феъл ҳам пуркунандаи самт ва ҳам объект дошта бошад, исми ҷой пеш аз 来/去 меояд; исми ашё метавонад пеш ё баъд аз 来/去 ояд. Феълҳои 开、买、拿、请、送、要、找、走 низ бо 上、下、进、出、回、过 меоянд.",
     "examples": [
       {
-        "zh": "你们太客气了，还拿这么多礼物来！"
+        "zh": "你们太客气了，还拿这么多礼物来！",
+        "pinyin": "Nǐmen tài kèqi le, hái ná zhème duō lǐwù lái!",
+        "uz": "Juda ovora bo‘libsizlar, yana shuncha sovg‘a olib kelibsizlar!",
+        "ru": "Ну что вы, не стоило, ещё столько подарков принесли!",
+        "tj": "Ин қадар заҳмат кашида, боз ин қадар тӯҳфа овардаед!"
       },
       {
-        "zh": "家月给我送来了一本书。"
+        "zh": "家月给我送来了一本书。",
+        "pinyin": "Jiāyuè gěi wǒ sòngláile yì běn shū.",
+        "uz": "Jiayue menga bitta kitob olib keldi.",
+        "ru": "Цзяюэ принесла мне книгу.",
+        "tj": "Ҷяюэ ба ман як китоб овард."
       },
       {
-        "zh": "上课了，你们快进教室来吧。"
+        "zh": "上课了，你们快进教室来吧。",
+        "pinyin": "Shàngkè le, nǐmen kuài jìn jiàoshì lái ba.",
+        "uz": "Dars boshlandi, tezroq sinfxonaga kiringlar.",
+        "ru": "Урок уже начался, скорее заходите в класс.",
+        "tj": "Дарс сар шуд, зуд ба синфхона дароед."
       },
       {
-        "zh": "爸爸今天买回了很多水果。"
+        "zh": "爸爸今天买回了很多水果。",
+        "pinyin": "Bàba jīntiān mǎihuíle hěn duō shuǐguǒ.",
+        "uz": "Dadam bugun uyga ko‘p meva sotib olib keldi.",
+        "ru": "Сегодня папа купил и принёс домой много фруктов.",
+        "tj": "Падар имрӯз меваи бисёр харида, ба хона овард."
       },
       {
-        "zh": "妈妈拿出了二十块钱，让小雪自己去买点儿吃的。"
+        "zh": "妈妈拿出了二十块钱，让小雪自己去买点儿吃的。",
+        "pinyin": "Māma náchūle èrshí kuài qián, ràng Xiǎoxuě zìjǐ qù mǎi diǎnr chī de.",
+        "uz": "Oyim yigirma yuan chiqarib, Xiaoxuega o‘zi borib yegulik sotib olishni aytdi.",
+        "ru": "Мама достала двадцать юаней и сказала Сяосюэ, чтобы та сама сходила и купила что-нибудь поесть.",
+        "tj": "Модар бист юан баровард ва ба Сяосюэ гуфт, ки худаш рафта чизе барои хӯрдан бихарад."
       }
     ],
     "lesson_order": 5,
@@ -493,13 +585,25 @@
     "rule_tj": "“都……了” маънои «аллакай, то ин дараҷа расидааст»-ро медиҳад ва одатан таъкид ё норозигиро мефаҳмонад.",
     "examples": [
       {
-        "zh": "都12点了，我们吃饭吧。"
+        "zh": "都12点了，我们吃饭吧。",
+        "pinyin": "Dōu shí'èr diǎn le, wǒmen chī fàn ba.",
+        "uz": "Soat allaqachon 12 bo‘ldi, ovqatlanaylik.",
+        "ru": "Уже двенадцать, давайте поедим.",
+        "tj": "Соат аллакай 12 шуд, биёед хӯрок хӯрем."
       },
       {
-        "zh": "都8点半了，你还不起床吗？"
+        "zh": "都8点半了，你还不起床吗？",
+        "pinyin": "Dōu bā diǎn bàn le, nǐ hái bù qǐchuáng ma?",
+        "uz": "Allaqachon sakkiz yarim bo‘ldi, hali ham turmaysanmi?",
+        "ru": "Уже половина девятого, ты всё ещё не встаёшь?",
+        "tj": "Аллакай соати ҳашту ним шуд, ту ҳанӯз аз хоб намехезӣ?"
       },
       {
-        "zh": "我都去过北京了，不想再去了。"
+        "zh": "我都去过北京了，不想再去了。",
+        "pinyin": "Wǒ dōu qùguo Běijīng le, bù xiǎng zài qù le.",
+        "uz": "Men Pekinda allaqachon bo‘lganman, yana borishni istamayman.",
+        "ru": "Мне уже доводилось бывать в Пекине, больше туда ехать не хочется.",
+        "tj": "Ман аллакай дар Пекин будаам, дигар рафтан намехоҳам."
       }
     ],
     "lesson_order": 5,
@@ -517,13 +621,25 @@
     "rule_tj": "Сифати якҳиҷоии A ба шакли AA, дуҳиҷоии AB одатан ба AABB такрор мешавад. Такрор дараҷаро қавӣ ё ҳисси писандро ифода мекунад.",
     "examples": [
       {
-        "zh": "我再给她买个大大的生日蛋糕。"
+        "zh": "我再给她买个大大的生日蛋糕。",
+        "pinyin": "Wǒ zài gěi tā mǎi ge dàdà de shēngrì dàngāo.",
+        "uz": "Men unga yana kattakon tug‘ilgan kun torti olib beraman.",
+        "ru": "Я ещё куплю ей большой торт на день рождения.",
+        "tj": "Ман боз барояш торти калони зодрӯз мехарам."
       },
       {
-        "zh": "这只猫小小的，真让人喜欢。"
+        "zh": "这只猫小小的，真让人喜欢。",
+        "pinyin": "Zhè zhī māo xiǎoxiǎo de, zhēn ràng rén xǐhuan.",
+        "uz": "Bu mushuk kichkinagina, juda yoqimtoy.",
+        "ru": "Такая маленькая кошка — просто прелесть.",
+        "tj": "Ин гурбаи хурдакак дар ҳақиқат бисёр дилнишин аст."
       },
       {
-        "zh": "一雪的女儿每天都漂漂亮亮的。"
+        "zh": "一雪的女儿每天都漂漂亮亮的。",
+        "pinyin": "Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de.",
+        "uz": "Yixuening qizi har kuni juda chiroyli bo‘lib yuradi.",
+        "ru": "Дочь Исюэ каждый день выглядит очень красивой.",
+        "tj": "Духтари Исюэ ҳар рӯз хеле зебо менамояд."
       }
     ],
     "lesson_order": 6,
@@ -541,13 +657,25 @@
     "rule_tj": "“什么的” маънои «… ва монанди ин / ва ғайра»-ро медиҳад. Сохтор: …什么的.",
     "examples": [
       {
-        "zh": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。"
+        "zh": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。",
+        "pinyin": "Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede.",
+        "uz": "Oilamizni chizaman! Dadam, oyim, ukam, yana qora it, oq mushuk va hokazo.",
+        "ru": "Хочу нарисовать нашу семью! Папу, маму, младшего брата, ещё чёрную собаку, белую кошку и всё такое.",
+        "tj": "Оилаамонро мекашам! Падар, модар, додарам, боз саги сиёҳ, гурбаи сафед ва ғайра."
       },
       {
-        "zh": "桌子上有电脑、杯子、书和画笔什么的。"
+        "zh": "桌子上有电脑、杯子、书和画笔什么的。",
+        "pinyin": "Zhuōzi shàng yǒu diànnǎo, bēizi, shū hé huàbǐ shénmede.",
+        "uz": "Stol ustida kompyuter, piyola, kitob, rangli qalam va shunga o‘xshash narsalar bor.",
+        "ru": "На столе есть компьютер, чашка, книга, кисти и тому подобное.",
+        "tj": "Дар рӯйи миз компютер, пиёла, китоб, қаламҳои расмкашӣ ва монанди инҳо ҳастанд."
       },
       {
-        "zh": "她拿来了一些水、面包和苹果什么的。"
+        "zh": "她拿来了一些水、面包和苹果什么的。",
+        "pinyin": "Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede.",
+        "uz": "U biroz suv, non, olma va shunga o‘xshash narsalar olib keldi.",
+        "ru": "Она принесла немного воды, хлеба, яблок и тому подобного.",
+        "tj": "Ӯ каме об, нон, себ ва монанди инҳоро овард."
       }
     ],
     "lesson_order": 6,
@@ -565,13 +693,25 @@
     "rule_tj": "“地” одатан байни сифат ва феъл омада, ҳолат ё тарзи иҷрои амалро нишон медиҳад.",
     "examples": [
       {
-        "zh": "过生日就要吃好吃的，还要高高兴兴地玩。"
+        "zh": "过生日就要吃好吃的，还要高高兴兴地玩。",
+        "pinyin": "Guò shēngrì jiù yào chī hǎochī de, hái yào gāogāoxìngxìng de wán.",
+        "uz": "Tug‘ilgan kunda mazali narsalar yeyish va xursand bo‘lib o‘ynash kerak.",
+        "ru": "В день рождения нужно вкусно поесть и весело поиграть.",
+        "tj": "Дар зодрӯз бояд хӯроки болаззат хӯрд ва хушҳолона бозӣ кард."
       },
       {
-        "zh": "老师早早地到了教室。"
+        "zh": "老师早早地到了教室。",
+        "pinyin": "Lǎoshī zǎozǎo de dàole jiàoshì.",
+        "uz": "O‘qituvchi sinfxonaga juda erta keldi.",
+        "ru": "Учитель пришёл в класс очень рано.",
+        "tj": "Муаллим хеле барвақт ба синфхона омад."
       },
       {
-        "zh": "爸爸很快地吃完早饭，就去上班了。"
+        "zh": "爸爸很快地吃完早饭，就去上班了。",
+        "pinyin": "Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le.",
+        "uz": "Dadam nonushtani tezda yeb bo‘lib, ishga ketdi.",
+        "ru": "Папа быстро позавтракал и пошёл на работу.",
+        "tj": "Падар зуд наҳорӣ карда, ба кор рафт."
       }
     ],
     "lesson_order": 6,
@@ -589,13 +729,25 @@
     "rule_tj": "“一……就……” нишон медиҳад, ки амали дуюм фавран пас аз якум рух медиҳад ё якум шарт/сабаб, дуюм натиҷа аст. Агар мубтадо як бошад, пеш аз 一 ё 就; агар гуногун бошад, ҳар мубтадо пеш аз қисми худ меояд.",
     "examples": [
       {
-        "zh": "你怎么一下课就往外跑？"
+        "zh": "你怎么一下课就往外跑？",
+        "pinyin": "Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
+        "uz": "Nega dars tugashi bilan tashqariga yugurasan?",
+        "ru": "Почему ты сразу после урока выбегаешь на улицу?",
+        "tj": "Чаро ҳамин ки дарс тамом мешавад, ба берун медавӣ?"
       },
       {
-        "zh": "我一到家，妈妈就打来电话了。"
+        "zh": "我一到家，妈妈就打来电话了。",
+        "pinyin": "Wǒ yí dào jiā, māma jiù dǎlái diànhuà le.",
+        "uz": "Uyga kelishim bilan oyim telefon qildi.",
+        "ru": "Стоило мне прийти домой, как мама позвонила.",
+        "tj": "Ҳамин ки ба хона расидам, модарам занг зад."
       },
       {
-        "zh": "一到星期六，陈天中就跟同学去打篮球。"
+        "zh": "一到星期六，陈天中就跟同学去打篮球。",
+        "pinyin": "Yí dào Xīngqīliù, Chén Tiānzhōng jiù gēn tóngxué qù dǎ lánqiú.",
+        "uz": "Shanba kelishi bilan Chen Tianzhong sinfdoshlari bilan basketbol o‘ynagani boradi.",
+        "ru": "Как только наступает суббота, Чэнь Тяньчжун идёт играть в баскетбол с одноклассниками.",
+        "tj": "Ҳамин ки шанбе мешавад, Чэн Тянҷун бо ҳамсинфонаш ба баскетболбозӣ меравад."
       }
     ],
     "lesson_order": 7,
@@ -613,22 +765,46 @@
     "rule_tj": "Пуркунандаи ҳолат пас аз феъл тарзи иҷрои амалро мефаҳмонад. Сохтор: феъл+得+ибораи сифатӣ. Инкор бо 不 пеш аз сифат. Савол: 吗; V+得+Adj+不+Adj; V+得+怎么样.",
     "examples": [
       {
-        "zh": "我踢得还可以。"
+        "zh": "我踢得还可以。",
+        "pinyin": "Wǒ tī de hái kěyǐ.",
+        "uz": "Men futbolni yomon o‘ynamayman.",
+        "ru": "Я неплохо играю в футбол.",
+        "tj": "Ман футболро бад бозӣ намекунам."
       },
       {
-        "zh": "他们玩得很高兴。"
+        "zh": "他们玩得很高兴。",
+        "pinyin": "Tāmen wán de hěn gāoxìng.",
+        "uz": "Ular juda xursand bo‘lib o‘ynashdi.",
+        "ru": "Они очень весело провели время.",
+        "tj": "Онҳо хеле хушҳолона бозӣ карданд."
       },
       {
-        "zh": "白家月跑得不快。"
+        "zh": "白家月跑得不快。",
+        "pinyin": "Bái Jiāyuè pǎo de bú kuài.",
+        "uz": "Bai Jiayue tez yugurmaydi.",
+        "ru": "Бай Цзяюэ бегает небыстро.",
+        "tj": "Бай Ҷяюэ тез намедавад."
       },
       {
-        "zh": "你跑得快吗？"
+        "zh": "你跑得快吗？",
+        "pinyin": "Nǐ pǎo de kuài ma?",
+        "uz": "Sen tez yugurasanmi?",
+        "ru": "Ты быстро бегаешь?",
+        "tj": "Ту тез медавӣ?"
       },
       {
-        "zh": "他来得早不早？"
+        "zh": "他来得早不早？",
+        "pinyin": "Tā lái de zǎo bu zǎo?",
+        "uz": "U erta keldimi?",
+        "ru": "Он рано пришёл?",
+        "tj": "Ӯ барвақт омад?"
       },
       {
-        "zh": "他们玩得怎么样？"
+        "zh": "他们玩得怎么样？",
+        "pinyin": "Tāmen wán de zěnmeyàng?",
+        "uz": "Ular qanday o‘ynashdi?",
+        "ru": "Как они провели время?",
+        "tj": "Онҳо чӣ хел бозӣ карданд?"
       }
     ],
     "lesson_order": 7,
@@ -646,13 +822,25 @@
     "rule_tj": "Агар феъл ҷудошаванда бошад, морфемаи феъл такрор мешавад. Агар объект дошта бошад, объектро пеш овардан ё феълро такрор кардан мумкин.",
     "examples": [
       {
-        "zh": "我游泳游得不快。"
+        "zh": "我游泳游得不快。",
+        "pinyin": "Wǒ yóuyǒng yóu de bú kuài.",
+        "uz": "Men tez suzmayman.",
+        "ru": "Я плаваю небыстро.",
+        "tj": "Ман тез шино намекунам."
       },
       {
-        "zh": "你篮球打得怎么样？"
+        "zh": "你篮球打得怎么样？",
+        "pinyin": "Nǐ lánqiú dǎ de zěnmeyàng?",
+        "uz": "Basketbolni qanday o‘ynaysan?",
+        "ru": "Как ты играешь в баскетбол?",
+        "tj": "Ту баскетболро чӣ хел бозӣ мекунӣ?"
       },
       {
-        "zh": "白家月写汉字写得很好看。"
+        "zh": "白家月写汉字写得很好看。",
+        "pinyin": "Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn.",
+        "uz": "Bai Jiayue xitoycha ierogliflarni juda chiroyli yozadi.",
+        "ru": "Бай Цзяюэ очень красиво пишет китайские иероглифы.",
+        "tj": "Бай Ҷяюэ иероглифҳои чиниро хеле зебо менависад."
       }
     ],
     "lesson_order": 7,
@@ -670,13 +858,25 @@
     "rule_tj": "“比” фарқи хусусият ё ҳолатро муқоиса мекунад. Сохтор: A 比 B + сифат/ибораи сифатӣ.",
     "examples": [
       {
-        "zh": "我也觉得左边的比右边的好看。"
+        "zh": "我也觉得左边的比右边的好看。",
+        "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
+        "uz": "Menimcha ham chapdagisi o‘ngdagisidan chiroyliroq.",
+        "ru": "Мне тоже кажется, что левый красивее правого.",
+        "tj": "Ба назари ман ҳам чапаш аз росташ зеботар аст."
       },
       {
-        "zh": "今天比昨天冷。"
+        "zh": "今天比昨天冷。",
+        "pinyin": "Jīntiān bǐ zuótiān lěng.",
+        "uz": "Bugun kechagidan sovuqroq.",
+        "ru": "Сегодня холоднее, чем вчера.",
+        "tj": "Имрӯз назар ба дирӯз хунуктар аст."
       },
       {
-        "zh": "他觉得踢足球比打篮球有意思。"
+        "zh": "他觉得踢足球比打篮球有意思。",
+        "pinyin": "Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
+        "uz": "U futbol o‘ynashni basketbol o‘ynashdan qiziqroq deb hisoblaydi.",
+        "ru": "Он считает, что играть в футбол интереснее, чем в баскетбол.",
+        "tj": "Ӯ фикр мекунад, ки футбол бозӣ кардан аз баскетбол ҷолибтар аст."
       }
     ],
     "lesson_order": 8,
@@ -694,13 +894,25 @@
     "rule_tj": "Дар ҷумлаҳои бо 比 пеш аз сифат 很/非常 намеояд; барои қавитар кардани дараҷа 还 ё 更 истифода мешавад.",
     "examples": [
       {
-        "zh": "我看网上说这个电影比那个爱情片更有意思。"
+        "zh": "我看网上说这个电影比那个爱情片更有意思。",
+        "pinyin": "Wǒ kàn wǎngshang shuō zhège diànyǐng bǐ nàge àiqíngpiàn gèng yǒu yìsi.",
+        "uz": "Internetda bu film o‘sha romantik filmdan qiziqroq deb yozilganini ko‘rdim.",
+        "ru": "Я вижу, в интернете пишут, что этот фильм интереснее того романтического.",
+        "tj": "Дар интернет хондам, ки ин филм аз он филми ошиқона ҷолибтар аст."
       },
       {
-        "zh": "今天比昨天更热。"
+        "zh": "今天比昨天更热。",
+        "pinyin": "Jīntiān bǐ zuótiān gèng rè.",
+        "uz": "Bugun kechagidan ham issiqroq.",
+        "ru": "Сегодня ещё жарче, чем вчера.",
+        "tj": "Имрӯз назар ба дирӯз боз ҳам гармтар аст."
       },
       {
-        "zh": "我觉得奶茶比牛奶还好喝。"
+        "zh": "我觉得奶茶比牛奶还好喝。",
+        "pinyin": "Wǒ juéde nǎichá bǐ niúnǎi hái hǎohē.",
+        "uz": "Menimcha, sutli choy sutdan ham mazaliroq.",
+        "ru": "По-моему, молочный чай даже вкуснее молока.",
+        "tj": "Ба фикрам, чойи ширӣ аз шир ҳам болаззаттар аст."
       }
     ],
     "lesson_order": 8,
@@ -718,13 +930,25 @@
     "rule_tj": "“虽然……但是……” ҷумлаи зиддиятӣ месозад; 虽然 ва 但是 метавонанд якҷо ё алоҳида истифода шаванд.",
     "examples": [
       {
-        "zh": "虽然你忘了，但是我记得。"
+        "zh": "虽然你忘了，但是我记得。",
+        "pinyin": "Suīrán nǐ wàng le, dànshì wǒ jìde.",
+        "uz": "Sen unutgan bo‘lsang ham, men eslayman.",
+        "ru": "Хотя ты уже не помнишь, я помню.",
+        "tj": "Гарчанде ту фаромӯш кардӣ, ман дар хотир дорам."
       },
       {
-        "zh": "外边下雪了，但是不太冷。"
+        "zh": "外边下雪了，但是不太冷。",
+        "pinyin": "Wàibian xià xuě le, dànshì bú tài lěng.",
+        "uz": "Tashqarida qor yog‘yapti, lekin unchalik sovuq emas.",
+        "ru": "На улице идёт снег, но не очень холодно.",
+        "tj": "Дар берун барф меборад, аммо он қадар хунук нест."
       },
       {
-        "zh": "虽然觉得有点儿累，我还是走回家了。"
+        "zh": "虽然觉得有点儿累，我还是走回家了。",
+        "pinyin": "Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le.",
+        "uz": "Biroz charchagan bo‘lsam ham, baribir uyga piyoda qaytdim.",
+        "ru": "Несмотря на небольшую усталость, мне всё же удалось дойти до дома пешком.",
+        "tj": "Гарчанде каме хаста шудам, ба ҳар ҳол пиёда ба хона баргаштам."
       }
     ],
     "lesson_order": 8,
@@ -742,19 +966,39 @@
     "rule_tj": "“没有” дар муқоиса маънои «ба B намерасад»-ро медиҳад. Сохтор: A 没有 B + сифат/ибораи сифатӣ. 这么/那么 дараҷаи баландтари B-ро нишон медиҳад. Шакли тасдиқии 有 аксаран дар саволҳои муқоисавӣ меояд.",
     "examples": [
       {
-        "zh": "儿子的个子没有他那么高。"
+        "zh": "儿子的个子没有他那么高。",
+        "pinyin": "Érzi de gèzi méiyǒu tā nàme gāo.",
+        "uz": "O‘g‘limizning bo‘yi unikichalik baland emas.",
+        "ru": "Наш сын не такой высокий, как он.",
+        "tj": "Қади писарамон мисли қади ӯ баланд нест."
       },
       {
-        "zh": "昨天没有今天这么冷。"
+        "zh": "昨天没有今天这么冷。",
+        "pinyin": "Zuótiān méiyǒu jīntiān zhème lěng.",
+        "uz": "Kecha bugungidek sovuq emas edi.",
+        "ru": "Вчера было не так холодно, как сегодня.",
+        "tj": "Дирӯз мисли имрӯз хунук набуд."
       },
       {
-        "zh": "这块手表没有那块好看。"
+        "zh": "这块手表没有那块好看。",
+        "pinyin": "Zhè kuài shǒubiǎo méiyǒu nà kuài hǎokàn.",
+        "uz": "Bu soat anavisidek chiroyli emas.",
+        "ru": "Эти часы не такие красивые, как те.",
+        "tj": "Ин соат мисли он соат зебо нест."
       },
       {
-        "zh": "妹妹有姐姐高吗？"
+        "zh": "妹妹有姐姐高吗？",
+        "pinyin": "Mèimei yǒu jiějie gāo ma?",
+        "uz": "Singlisi opasidek bo‘ylimi?",
+        "ru": "Младшая сестра такая же высокая, как старшая?",
+        "tj": "Оё хоҳари хурдӣ мисли хоҳари калонӣ қадбаланд аст?"
       },
       {
-        "zh": "那件衣服有这件好看吗？"
+        "zh": "那件衣服有这件好看吗？",
+        "pinyin": "Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?",
+        "uz": "Anavi kiyim bunisidek chiroylimi?",
+        "ru": "Та одежда такая же красивая, как эта?",
+        "tj": "Оё он либос мисли ин зебост?"
       }
     ],
     "lesson_order": 9,
@@ -772,13 +1016,25 @@
     "rule_tj": "“离” фосилаи макон ё вақтро нишон медиҳад. Сохтор: A 离 B ...",
     "examples": [
       {
-        "zh": "咖啡店离这儿有点儿远。"
+        "zh": "咖啡店离这儿有点儿远。",
+        "pinyin": "Kāfēidiàn lí zhèr yǒudiǎnr yuǎn.",
+        "uz": "Qahvaxona bu yerdan biroz uzoqda.",
+        "ru": "Кофейня далековато отсюда.",
+        "tj": "Қаҳвахона аз ин ҷо каме дур аст."
       },
       {
-        "zh": "学校离医院不远。"
+        "zh": "学校离医院不远。",
+        "pinyin": "Xuéxiào lí yīyuàn bù yuǎn.",
+        "uz": "Maktab kasalxonadan uzoq emas.",
+        "ru": "Школа находится недалеко от больницы.",
+        "tj": "Мактаб аз беморхона дур нест."
       },
       {
-        "zh": "现在离我的生日还有三天。"
+        "zh": "现在离我的生日还有三天。",
+        "pinyin": "Xiànzài lí wǒ de shēngrì hái yǒu sān tiān.",
+        "uz": "Tug‘ilgan kunimga hali uch kun bor.",
+        "ru": "До моего дня рождения осталось ещё три дня.",
+        "tj": "То зодрӯзи ман ҳанӯз се рӯз мондааст."
       }
     ],
     "lesson_order": 9,
@@ -796,40 +1052,88 @@
     "rule_tj": "Ифодаи муддат пас аз феъл давомнокии амал/ҳолатро нишон медиҳад: мубтадо+феъл+муддат. Объекти ашёӣ одатан пас аз муддат, муроҷиат/ҷонишин пеш аз он меояд. Феълро такрор кардан мумкин; дар феъли ҷудошаванда морфемаи феъл такрор мешавад. 了 баъди феъл ва 了 дар охир давом доштани амалро нишон медиҳад.",
     "examples": [
       {
-        "zh": "走半个多小时就到了。"
+        "zh": "走半个多小时就到了。",
+        "pinyin": "Zǒu bàn ge duō xiǎoshí jiù dào le.",
+        "uz": "Yarim soatdan sal ko‘proq yursak yetamiz.",
+        "ru": "Чуть больше получаса пешком — и дойдём.",
+        "tj": "Каме бештар аз ним соат роҳ равем, мерасем."
       },
       {
-        "zh": "他们学了两年。"
+        "zh": "他们学了两年。",
+        "pinyin": "Tāmen xuéle liǎng nián.",
+        "uz": "Ular ikki yil o‘qishdi.",
+        "ru": "Они учились два года.",
+        "tj": "Онҳо ду сол таҳсил карданд."
       },
       {
-        "zh": "我们休息十分钟。"
+        "zh": "我们休息十分钟。",
+        "pinyin": "Wǒmen xiūxi shí fēnzhōng.",
+        "uz": "Biz o‘n daqiqa dam olamiz.",
+        "ru": "Мы отдохнём десять минут.",
+        "tj": "Мо даҳ дақиқа дам мегирем."
       },
       {
-        "zh": "我看了一个晚上电视。"
+        "zh": "我看了一个晚上电视。",
+        "pinyin": "Wǒ kànle yí ge wǎnshang diànshì.",
+        "uz": "Men butun oqshom televizor ko‘rdim.",
+        "ru": "У меня весь вечер ушёл на просмотр телевизора.",
+        "tj": "Ман тамоми бегоҳ телевизор тамошо кардам."
       },
       {
-        "zh": "李文等了她一个小时。"
+        "zh": "李文等了她一个小时。",
+        "pinyin": "Lǐ Wén děngle tā yí ge xiǎoshí.",
+        "uz": "Li Wen uni bir soat kutdi.",
+        "ru": "Ли Вэнь ждал её час.",
+        "tj": "Ли Вэн як соат ӯро интизор шуд."
       },
       {
-        "zh": "我找了陈天中二十多分钟。"
+        "zh": "我找了陈天中二十多分钟。",
+        "pinyin": "Wǒ zhǎole Chén Tiānzhōng èrshí duō fēnzhōng.",
+        "uz": "Chen Tianzhongni yigirma daqiqadan ko‘proq qidirdim.",
+        "ru": "Поиски Чэнь Тяньчжуна заняли у меня больше двадцати минут.",
+        "tj": "Ман Чэн Тянҷунро зиёда аз бист дақиқа ҷустуҷӯ кардам."
       },
       {
-        "zh": "他们学中文学了两年。"
+        "zh": "他们学中文学了两年。",
+        "pinyin": "Tāmen xué Zhōngwén xuéle liǎng nián.",
+        "uz": "Ular xitoy tilini ikki yil o‘rganishdi.",
+        "ru": "Они изучали китайский два года.",
+        "tj": "Онҳо ду сол забони чиниро омӯхтанд."
       },
       {
-        "zh": "李文等她等了一个小时。"
+        "zh": "李文等她等了一个小时。",
+        "pinyin": "Lǐ Wén děng tā děngle yí ge xiǎoshí.",
+        "uz": "Li Wen uni rosa bir soat kutdi.",
+        "ru": "Ли Вэнь прождал её целый час.",
+        "tj": "Ли Вэн ӯро як соати дароз интизор шуд."
       },
       {
-        "zh": "安妮游泳游了一个下午。"
+        "zh": "安妮游泳游了一个下午。",
+        "pinyin": "Ānnī yóuyǒng yóule yí ge xiàwǔ.",
+        "uz": "Annie butun tushdan keyin suzdi.",
+        "ru": "Энни плавала всю вторую половину дня.",
+        "tj": "Энни тамоми нимаи дуюми рӯз шино кард."
       },
       {
-        "zh": "陈天中跑步跑了两个小时。"
+        "zh": "陈天中跑步跑了两个小时。",
+        "pinyin": "Chén Tiānzhōng pǎobù pǎole liǎng ge xiǎoshí.",
+        "uz": "Chen Tianzhong ikki soat yugurdi.",
+        "ru": "Чэнь Тяньчжун бегал два часа.",
+        "tj": "Чэн Тянҷун ду соат давид."
       },
       {
-        "zh": "他写了半个小时汉字了。"
+        "zh": "他写了半个小时汉字了。",
+        "pinyin": "Tā xiěle bàn ge xiǎoshí Hànzì le.",
+        "uz": "U yarim soatdan beri xitoycha ierogliflar yozyapti.",
+        "ru": "Он уже полчаса пишет китайские иероглифы.",
+        "tj": "Ӯ аллакай ним соат аст, ки иероглифҳои чиниро менависад."
       },
       {
-        "zh": "陈天中跑步跑了两个小时了。"
+        "zh": "陈天中跑步跑了两个小时了。",
+        "pinyin": "Chén Tiānzhōng pǎobù pǎole liǎng ge xiǎoshí le.",
+        "uz": "Chen Tianzhong ikki soatdan beri yuguryapti.",
+        "ru": "Чэнь Тяньчжун бегает уже два часа.",
+        "tj": "Чэн Тянҷун аллакай ду соат аст, ки медавад."
       }
     ],
     "lesson_order": 9,
@@ -847,13 +1151,25 @@
     "rule_tj": "Ибораи мубтадо-хабар метавонад ҳамчун хабар омада, мубтадои асосиро шарҳ диҳад. Мубтадои дохилӣ одатан қисми мубтадои умумӣ ё бо он вобаста аст. Сохтор: мубтадо + ибораи мубтадо-хабар.",
     "examples": [
       {
-        "zh": "我的书包你看见了吗？"
+        "zh": "我的书包你看见了吗？",
+        "pinyin": "Wǒ de shūbāo nǐ kànjiàn le ma?",
+        "uz": "Ryukzagimni ko‘rdingmi?",
+        "ru": "Тебе не попадался мой рюкзак?",
+        "tj": "Ту ҷузвдони маро дидӣ?"
       },
       {
-        "zh": "弟弟手很小。"
+        "zh": "弟弟手很小。",
+        "pinyin": "Dìdi shǒu hěn xiǎo.",
+        "uz": "Ukamning qo‘llari kichkina.",
+        "ru": "У младшего брата маленькие руки.",
+        "tj": "Дастони додарам хурданд."
       },
       {
-        "zh": "这件事他知道。"
+        "zh": "这件事他知道。",
+        "pinyin": "Zhè jiàn shì tā zhīdào.",
+        "uz": "Bu ishni u biladi.",
+        "ru": "Об этом он знает.",
+        "tj": "Ӯ аз ин кор хабар дорад."
       }
     ],
     "lesson_order": 10,
@@ -871,13 +1187,25 @@
     "rule_tj": "Пайвандаки “还是” дар ҷумлаи саволӣ интихобро нишон медиҳад. Сохтор: （是）A 还是 B.",
     "examples": [
       {
-        "zh": "妈妈，是您准备考试还是我准备考试？"
+        "zh": "妈妈，是您准备考试还是我准备考试？",
+        "pinyin": "Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?",
+        "uz": "Oyi, imtihonga siz tayyorlanyapsizmi yoki menmi?",
+        "ru": "Мама, к экзамену готовитесь вы или я?",
+        "tj": "Оча, ба имтиҳон шумо тайёр мешавед ё ман?"
       },
       {
-        "zh": "你更喜欢打篮球、踢足球还是游泳？"
+        "zh": "你更喜欢打篮球、踢足球还是游泳？",
+        "pinyin": "Nǐ gèng xǐhuan dǎ lánqiú, tī zúqiú háishi yóuyǒng?",
+        "uz": "Sen ko‘proq nimani yoqtirasan: basketbol o‘ynashnimi, futbol o‘ynashnimi yoki suzishnimi?",
+        "ru": "Что тебе больше нравится: играть в баскетбол, играть в футбол или плавать?",
+        "tj": "Кадомашро бештар дӯст медорӣ: баскетбол, футбол ё шиновариро?"
       },
       {
-        "zh": "我们什么时候去看电影？今天还是明天？"
+        "zh": "我们什么时候去看电影？今天还是明天？",
+        "pinyin": "Wǒmen shénme shíhou qù kàn diànyǐng? Jīntiān háishi míngtiān?",
+        "uz": "Kinoga qachon boramiz? Bugunmi yoki ertagami?",
+        "ru": "Когда пойдём в кино? Сегодня или завтра?",
+        "tj": "Кай ба тамошои филм меравем? Имрӯз ё пагоҳ?"
       }
     ],
     "lesson_order": 10,
@@ -895,13 +1223,25 @@
     "rule_tj": "“要/快/快要/就要……了” наздик будани рӯйдодро нишон медиҳад. Агар дар ҷумла ҳоли вақт бошад, одатан “就要……了” истифода мешавад.",
     "examples": [
       {
-        "zh": "饭菜快要做好了。"
+        "zh": "饭菜快要做好了。",
+        "pinyin": "Fàncài kuàiyào zuòhǎo le.",
+        "uz": "Ovqat tayyor bo‘lay deb qoldi.",
+        "ru": "Еда уже почти готова.",
+        "tj": "Хӯрок қариб тайёр шуд."
       },
       {
-        "zh": "火车快开了。"
+        "zh": "火车快开了。",
+        "pinyin": "Huǒchē kuài kāi le.",
+        "uz": "Poyezd jo‘nay deb qoldi.",
+        "ru": "Поезд вот-вот отправится.",
+        "tj": "Қатор ба зудӣ ба роҳ мебарояд."
       },
       {
-        "zh": "我们下星期就要考试了。"
+        "zh": "我们下星期就要考试了。",
+        "pinyin": "Wǒmen xià xīngqī jiù yào kǎoshì le.",
+        "uz": "Kelasi haftadayoq imtihon topshiramiz.",
+        "ru": "Уже на следующей неделе у нас будет экзамен.",
+        "tj": "Ҳафтаи оянда аллакай имтиҳон месупорем."
       }
     ],
     "lesson_order": 10,
@@ -919,13 +1259,25 @@
     "rule_tj": "“着” баъди феъл омада, давом ёфтани амал ё ҳолатро ифода мекунад. Инкор бо 没（有） пеш аз феъл сохта мешавад.",
     "examples": [
       {
-        "zh": "那你在这儿坐着。"
+        "zh": "那你在这儿坐着。",
+        "pinyin": "Nà nǐ zài zhèr zuòzhe.",
+        "uz": "Unda shu yerda o‘tirib tur.",
+        "ru": "Тогда посиди здесь.",
+        "tj": "Пас ҳамин ҷо нишаста ист."
       },
       {
-        "zh": "教室的门开着。"
+        "zh": "教室的门开着。",
+        "pinyin": "Jiàoshì de mén kāizhe.",
+        "uz": "Sinfxonaning eshigi ochiq turibdi.",
+        "ru": "Дверь в класс открыта.",
+        "tj": "Дари синфхона кушода аст."
       },
       {
-        "zh": "教室的门没开着。"
+        "zh": "教室的门没开着。",
+        "pinyin": "Jiàoshì de mén méi kāizhe.",
+        "uz": "Sinfxonaning eshigi ochiq emas.",
+        "ru": "Дверь в класс не открыта.",
+        "tj": "Дари синфхона кушода нест."
       }
     ],
     "lesson_order": 11,
@@ -943,22 +1295,46 @@
     "rule_tj": "Дар ҷумлаи амали/ҳолати давомдор объект пас аз “着” меояд. Се шакли савол: 吗 дар охир; 没有 дар охир; ё V+没+V+着.",
     "examples": [
       {
-        "zh": "现在路上车多，还下着雪，我开慢一点儿。"
+        "zh": "现在路上车多，还下着雪，我开慢一点儿。",
+        "pinyin": "Xiànzài lùshang chē duō, hái xiàzhe xuě, wǒ kāi màn yìdiǎnr.",
+        "uz": "Hozir yo‘lda mashina ko‘p, yana qor yog‘ayapti, men sekinroq haydayman.",
+        "ru": "Сейчас на дороге много машин, ещё идёт снег, я поеду помедленнее.",
+        "tj": "Ҳоло дар роҳ мошин зиёд аст, барф ҳам меборад, ман сусттар меронам."
       },
       {
-        "zh": "她穿着白色的裤子。"
+        "zh": "她穿着白色的裤子。",
+        "pinyin": "Tā chuānzhe báisè de kùzi.",
+        "uz": "U oq shim kiyib olgan.",
+        "ru": "На ней белые брюки.",
+        "tj": "Ӯ шими сафед пӯшидааст."
       },
       {
-        "zh": "陈天中没拿着咖啡。"
+        "zh": "陈天中没拿着咖啡。",
+        "pinyin": "Chén Tiānzhōng méi názhe kāfēi.",
+        "uz": "Chen Tianzhong qo‘lida qahva ushlab turgani yo‘q.",
+        "ru": "Чэнь Тяньчжун не держит в руках кофе.",
+        "tj": "Чэн Тянҷун дар дасташ қаҳва надорад."
       },
       {
-        "zh": "教室的门开着吗？"
+        "zh": "教室的门开着吗？",
+        "pinyin": "Jiàoshì de mén kāizhe ma?",
+        "uz": "Sinfxonaning eshigi ochiqmi?",
+        "ru": "Дверь в класс открыта?",
+        "tj": "Дари синфхона кушода аст?"
       },
       {
-        "zh": "白家月坐着没有？"
+        "zh": "白家月坐着没有？",
+        "pinyin": "Bái Jiāyuè zuòzhe méiyǒu?",
+        "uz": "Bai Jiayue o‘tiribdimi?",
+        "ru": "Бай Цзяюэ сидит?",
+        "tj": "Бай Ҷяюэ нишастааст ё не?"
       },
       {
-        "zh": "她拿没拿着手机？"
+        "zh": "她拿没拿着手机？",
+        "pinyin": "Tā ná méi názhe shǒujī?",
+        "uz": "U qo‘lida telefon ushlab turibdimi?",
+        "ru": "Она держит в руках телефон?",
+        "tj": "Ӯ дар дасташ телефон дорад?"
       }
     ],
     "lesson_order": 11,
@@ -976,13 +1352,25 @@
     "rule_tj": "“最” пеш аз сифат ё феъли равонӣ омада, баландтарин дараҷаи хусусиятро миёни ашхос ё ашёи ҳамнавъ нишон медиҳад.",
     "examples": [
       {
-        "zh": "你最喜欢吃中国菜。"
+        "zh": "你最喜欢吃中国菜。",
+        "pinyin": "Nǐ zuì xǐhuan chī Zhōngguó cài.",
+        "uz": "Sen eng ko‘p xitoy taomlarini yoqtirasan.",
+        "ru": "Ты больше всего любишь китайскую кухню.",
+        "tj": "Ту аз ҳама бештар хӯроки чиниро дӯст медорӣ."
       },
       {
-        "zh": "在我们家，爸爸最高。"
+        "zh": "在我们家，爸爸最高。",
+        "pinyin": "Zài wǒmen jiā, bàba zuì gāo.",
+        "uz": "Oilamizda dadamning bo‘yi hammadan baland.",
+        "ru": "В нашей семье папа самый высокий.",
+        "tj": "Дар оилаи мо падар аз ҳама қадбаланд аст."
       },
       {
-        "zh": "你们班谁说中文说得最好？"
+        "zh": "你们班谁说中文说得最好？",
+        "pinyin": "Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?",
+        "uz": "Sinfingizda kim xitoy tilida eng yaxshi gapiradi?",
+        "ru": "Кто в вашем классе лучше всех говорит по-китайски?",
+        "tj": "Дар синфи шумо кӣ аз ҳама хубтар ба забони чинӣ гап мезанад?"
       }
     ],
     "lesson_order": 11,
@@ -1000,13 +1388,25 @@
     "rule_tj": "Дар ҷумлаи 比 пас аз сифат 多了 ё 得多 омада, фарқи калонро нишон медиҳад. Сохтор: A 比 B + сифат + 多了/得多.",
     "examples": [
       {
-        "zh": "我这里比北京冷多了。"
+        "zh": "我这里比北京冷多了。",
+        "pinyin": "Wǒ zhèlǐ bǐ Běijīng lěng duō le.",
+        "uz": "Bu yer Pekindan ancha sovuq.",
+        "ru": "Здесь намного холоднее, чем в Пекине.",
+        "tj": "Ин ҷо аз Пекин хеле хунуктар аст."
       },
       {
-        "zh": "坐飞机比坐火车快得多。"
+        "zh": "坐飞机比坐火车快得多。",
+        "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài de duō.",
+        "uz": "Samolyotda borish poyezdda borishdan ancha tezroq.",
+        "ru": "На самолёте гораздо быстрее, чем на поезде.",
+        "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан хеле тезтар аст."
       },
       {
-        "zh": "他觉得红茶比绿茶好喝得多。"
+        "zh": "他觉得红茶比绿茶好喝得多。",
+        "pinyin": "Tā juéde hóngchá bǐ lǜchá hǎohē de duō.",
+        "uz": "U qora choy ko‘k choydan ancha mazaliroq deb hisoblaydi.",
+        "ru": "Он считает, что чёрный чай намного вкуснее зелёного.",
+        "tj": "Ӯ фикр мекунад, ки чойи сиёҳ аз чойи сабз хеле болаззаттар аст."
       }
     ],
     "lesson_order": 12,
@@ -1024,13 +1424,25 @@
     "rule_tj": "Дар ҷумлаи муқоисавӣ бо 比, агар феъл пуркунандаи ҳолат дошта бошад, 比 метавонад пеш ё пас аз феъл ояд.",
     "examples": [
       {
-        "zh": "昨天比今天下得大。"
+        "zh": "昨天比今天下得大。",
+        "pinyin": "Zuótiān bǐ jīntiān xià de dà.",
+        "uz": "Kecha bugungidan kuchliroq yog‘di.",
+        "ru": "Вчера осадки были сильнее, чем сегодня.",
+        "tj": "Дирӯз аз имрӯз сахттар борид."
       },
       {
-        "zh": "妈妈比我睡得晚。"
+        "zh": "妈妈比我睡得晚。",
+        "pinyin": "Māma bǐ wǒ shuì de wǎn.",
+        "uz": "Oyim mendan kechroq uxlaydi.",
+        "ru": "Мама ложится спать позже меня.",
+        "tj": "Модар аз ман дертар хоб меравад."
       },
       {
-        "zh": "李文跑得比白家月快。"
+        "zh": "李文跑得比白家月快。",
+        "pinyin": "Lǐ Wén pǎo de bǐ Bái Jiāyuè kuài.",
+        "uz": "Li Wen Bai Jiayuedan tezroq yuguradi.",
+        "ru": "Ли Вэнь бегает быстрее Бай Цзяюэ.",
+        "tj": "Ли Вэн аз Бай Ҷяюэ тезтар медавад."
       }
     ],
     "lesson_order": 12,
@@ -1048,13 +1460,25 @@
     "rule_tj": "Дар ҷумлаи 比, агар феъл ҳам объект ва ҳам пуркунандаи ҳолат дошта бошад, объектро пеш овардан ё феълро такрор кардан мумкин. Дар феъли ҷудошаванда морфемаи феъл такрор мешавад.",
     "examples": [
       {
-        "zh": "你跑步跑得比我快。"
+        "zh": "你跑步跑得比我快。",
+        "pinyin": "Nǐ pǎobù pǎo de bǐ wǒ kuài.",
+        "uz": "Sen mendan tezroq yugurasan.",
+        "ru": "Ты бегаешь быстрее меня.",
+        "tj": "Ту аз ман тезтар медавӣ."
       },
       {
-        "zh": "白家月汉字写得比陈天中好。"
+        "zh": "白家月汉字写得比陈天中好。",
+        "pinyin": "Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo.",
+        "uz": "Bai Jiayue xitoycha ierogliflarni Chen Tianzhongdan yaxshiroq yozadi.",
+        "ru": "Бай Цзяюэ пишет китайские иероглифы лучше, чем Чэнь Тяньчжун.",
+        "tj": "Бай Ҷяюэ иероглифҳои чиниро аз Чэн Тянҷун беҳтар менависад."
       },
       {
-        "zh": "他踢足球比我踢得好。"
+        "zh": "他踢足球比我踢得好。",
+        "pinyin": "Tā tī zúqiú bǐ wǒ tī de hǎo.",
+        "uz": "U futbolni mendan yaxshiroq o‘ynaydi.",
+        "ru": "Он играет в футбол лучше меня.",
+        "tj": "Ӯ футболро аз ман беҳтар бозӣ мекунад."
       }
     ],
     "lesson_order": 12,
@@ -1072,13 +1496,25 @@
     "rule_tj": "Дар ҷумлаи дуобъектӣ як феъл ду объект мегирад: одатан якум шахс, дуюм ашё аст. Дар ин дарс сохторҳои 拿、送、卖 + 给 омӯхта мешаванд.",
     "examples": [
       {
-        "zh": "王老师喜欢花，就送给她花吧。"
+        "zh": "王老师喜欢花，就送给她花吧。",
+        "pinyin": "Wáng lǎoshī xǐhuan huā, jiù sòng gěi tā huā ba.",
+        "uz": "Ustoz Wang gullarni yoqtiradi, unga gul sovg‘a qilaylik.",
+        "ru": "Преподаватель Ван любит цветы, давай подарим ей цветы.",
+        "tj": "Устод Ван гулро дӯст медорад, барояш гул тӯҳфа кунем."
       },
       {
-        "zh": "她拿给我一杯水。"
+        "zh": "她拿给我一杯水。",
+        "pinyin": "Tā ná gěi wǒ yì bēi shuǐ.",
+        "uz": "U menga bir stakan suv uzatdi.",
+        "ru": "Она подала мне стакан воды.",
+        "tj": "Ӯ ба ман як истакон об дод."
       },
       {
-        "zh": "他卖给我一本中文书。"
+        "zh": "他卖给我一本中文书。",
+        "pinyin": "Tā mài gěi wǒ yì běn Zhōngwén shū.",
+        "uz": "U menga bitta xitoycha kitob sotdi.",
+        "ru": "Он продал мне книгу на китайском языке.",
+        "tj": "Ӯ ба ман як китоби чинӣ фурӯхт."
       }
     ],
     "lesson_order": 13,
@@ -1096,13 +1532,25 @@
     "rule_tj": "Дар ҷумлаи 比 таркиби миқдорӣ пас аз сифат омада, фарқи дақиқро нишон медиҳад. Сохтор: A 比 B + сифат + таркиби миқдорӣ.",
     "examples": [
       {
-        "zh": "今天的词比昨天多了十个。"
+        "zh": "今天的词比昨天多了十个。",
+        "pinyin": "Jīntiān de cí bǐ zuótiān duōle shí ge.",
+        "uz": "Bugungi so‘zlar kechagidan o‘nta ko‘p.",
+        "ru": "Сегодня слов на десять больше, чем вчера.",
+        "tj": "Калимаҳои имрӯз аз дирӯз даҳто бештаранд."
       },
       {
-        "zh": "姐姐比我大三岁。"
+        "zh": "姐姐比我大三岁。",
+        "pinyin": "Jiějie bǐ wǒ dà sān suì.",
+        "uz": "Opam mendan uch yosh katta.",
+        "ru": "Старшая сестра на три года старше меня.",
+        "tj": "Апаам аз ман се сол калонтар аст."
       },
       {
-        "zh": "坐飞机比坐火车快五个多小时。"
+        "zh": "坐飞机比坐火车快五个多小时。",
+        "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài wǔ ge duō xiǎoshí.",
+        "uz": "Samolyotda borilsa, poyezdga qaraganda besh soatdan ko‘proq vaqt tejaladi.",
+        "ru": "На самолёте добираться более чем на пять часов быстрее, чем на поезде.",
+        "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан беш аз панҷ соат тезтар аст."
       }
     ],
     "lesson_order": 13,
@@ -1120,13 +1568,25 @@
     "rule_tj": "Дар ҷумлаи 比 一点儿 ё 一些 пас аз сифат фарқи хурдро нишон медиҳад. Сохтор: A 比 B + сифат + 一点儿/一些.",
     "examples": [
       {
-        "zh": "比我们一起买的那个本子贵一点儿。"
+        "zh": "比我们一起买的那个本子贵一点儿。",
+        "pinyin": "Bǐ wǒmen yìqǐ mǎi de nàge běnzi guì yìdiǎnr.",
+        "uz": "Birga olgan daftarimizdan biroz qimmatroq.",
+        "ru": "Немного дороже той тетради, которую мы купили вместе.",
+        "tj": "Аз дафтаре, ки якҷо харида будем, каме гаронтар."
       },
       {
-        "zh": "姐姐比我高一点儿。"
+        "zh": "姐姐比我高一点儿。",
+        "pinyin": "Jiějie bǐ wǒ gāo yìdiǎnr.",
+        "uz": "Opam mendan biroz balandroq.",
+        "ru": "Старшая сестра немного выше меня.",
+        "tj": "Апаам аз ман каме қадбаландтар аст."
       },
       {
-        "zh": "那间教室比这间大一些。"
+        "zh": "那间教室比这间大一些。",
+        "pinyin": "Nà jiān jiàoshì bǐ zhè jiān dà yìxiē.",
+        "uz": "Anavi sinfxona bunisidan biroz kattaroq.",
+        "ru": "Та аудитория немного больше этой.",
+        "tj": "Он синфхона аз ин каме калонтар аст."
       }
     ],
     "lesson_order": 13,
@@ -1144,13 +1604,25 @@
     "rule_tj": "“着” баъди феъл омада ҷумлаи мавҷудият месозад. Пеш аз феъл ҷой, баъди он одатан шахс ё ашёи номуайян меояд. Сохтор: ҷой + феъл + 着 + шахс/ашё.",
     "examples": [
       {
-        "zh": "你家楼下站着一个人。"
+        "zh": "你家楼下站着一个人。",
+        "pinyin": "Nǐ jiā lóuxià zhànzhe yí ge rén.",
+        "uz": "Uyingiz pastida bir odam turibdi.",
+        "ru": "Внизу у вашего дома стоит человек.",
+        "tj": "Поёни хонаи шумо як нафар истодааст."
       },
       {
-        "zh": "爸爸手里拿着一杯咖啡。"
+        "zh": "爸爸手里拿着一杯咖啡。",
+        "pinyin": "Bàba shǒulǐ názhe yì bēi kāfēi.",
+        "uz": "Dadam qo‘lida bir finjon qahva ushlab turibdi.",
+        "ru": "Папа держит в руке чашку кофе.",
+        "tj": "Падар дар дасташ як пиёла қаҳва дорад."
       },
       {
-        "zh": "那间教室里坐着不少学生。"
+        "zh": "那间教室里坐着不少学生。",
+        "pinyin": "Nà jiān jiàoshì lǐ zuòzhe bù shǎo xuésheng.",
+        "uz": "Anavi sinfxonada ancha talaba o‘tiribdi.",
+        "ru": "В той аудитории сидит немало студентов.",
+        "tj": "Дар он синфхона донишҷӯёни зиёд нишастаанд."
       }
     ],
     "lesson_order": 14,
@@ -1168,13 +1640,25 @@
     "rule_tj": "“多” дар ҷумлаи хитобӣ истифода шуда, дараҷаи хеле баландро нишон медиҳад.",
     "examples": [
       {
-        "zh": "你一个人在这儿多没意思啊！"
+        "zh": "你一个人在这儿多没意思啊！",
+        "pinyin": "Nǐ yí ge rén zài zhèr duō méi yìsi a!",
+        "uz": "Bu yerda yolg‘iz qolish naqadar zerikarli!",
+        "ru": "Как же скучно здесь в одиночестве!",
+        "tj": "Танҳо будан дар ин ҷо чӣ қадар дилгир аст!"
       },
       {
-        "zh": "我们一起去多好啊！"
+        "zh": "我们一起去多好啊！",
+        "pinyin": "Wǒmen yìqǐ qù duō hǎo a!",
+        "uz": "Birga borsak, juda yaxshi bo‘lardi!",
+        "ru": "Как было бы здорово пойти вместе!",
+        "tj": "Якҷо рафтан чӣ қадар хуб мебуд!"
       },
       {
-        "zh": "多好看呀！买这件吧。"
+        "zh": "多好看呀！买这件吧。",
+        "pinyin": "Duō hǎokàn ya! Mǎi zhè jiàn ba.",
+        "uz": "Qanday chiroyli! Shuni olaylik.",
+        "ru": "Как красиво! Давай купим эту.",
+        "tj": "Чӣ қадар зебо! Ҳаминашро харем."
       }
     ],
     "lesson_order": 14,
@@ -1192,22 +1676,46 @@
     "rule_tj": "“上、下、进、出、回、过” + “来/去” ва “起来” баъди феъл пуркунандаи мураккаби самт месозанд. Объекти ҷой пеш аз 来/去; объекти ашёӣ пеш ё пас аз 来/去 меояд.",
     "examples": [
       {
-        "zh": "她经常跑上来找我玩。"
+        "zh": "她经常跑上来找我玩。",
+        "pinyin": "Tā jīngcháng pǎo shànglái zhǎo wǒ wán.",
+        "uz": "U tez-tez yuqoriga yugurib chiqib, men bilan o‘ynaydi.",
+        "ru": "Она часто прибегает наверх поиграть со мной.",
+        "tj": "Ӯ зуд-зуд ба боло давида омада, бо ман бозӣ мекунад."
       },
       {
-        "zh": "楼不高，我们走上去吧。"
+        "zh": "楼不高，我们走上去吧。",
+        "pinyin": "Lóu bù gāo, wǒmen zǒu shàngqù ba.",
+        "uz": "Bino baland emas, yuqoriga piyoda chiqaylik.",
+        "ru": "Здание невысокое, давай поднимемся пешком.",
+        "tj": "Бино баланд нест, биёед пиёда боло бароем."
       },
       {
-        "zh": "一听到老师叫他的名字，他就站起来了。"
+        "zh": "一听到老师叫他的名字，他就站起来了。",
+        "pinyin": "Yì tīngdào lǎoshī jiào tā de míngzi, tā jiù zhàn qǐlái le.",
+        "uz": "O‘qituvchi ismini aytganini eshitishi bilan u o‘rnidan turdi.",
+        "ru": "Услышав, как учитель назвал его имя, он сразу встал.",
+        "tj": "Ҳамин ки шунид муаллим номашро гуфт, ӯ аз ҷояш хест."
       },
       {
-        "zh": "同学们都走出教室去了。"
+        "zh": "同学们都走出教室去了。",
+        "pinyin": "Tóngxuémen dōu zǒuchū jiàoshì qù le.",
+        "uz": "Barcha sinfdoshlar sinfxonadan chiqib ketishdi.",
+        "ru": "Все ученики вышли из класса.",
+        "tj": "Ҳамаи ҳамсинфон аз синфхона баромада рафтанд."
       },
       {
-        "zh": "妈妈让我买回来一些菜来。"
+        "zh": "妈妈让我买回来一些菜来。",
+        "pinyin": "Māma ràng wǒ mǎi huílái yìxiē cài lái.",
+        "uz": "Oyim mendan biroz sabzavot sotib olib kelishimni so‘radi.",
+        "ru": "Мама попросила меня купить овощей и принести домой.",
+        "tj": "Модар аз ман хоҳиш кард, ки каме сабзавот харида биёрам."
       },
       {
-        "zh": "白家月从书包里找出来一个漂亮的本子。"
+        "zh": "白家月从书包里找出来一个漂亮的本子。",
+        "pinyin": "Bái Jiāyuè cóng shūbāo lǐ zhǎo chūlái yí ge piàoliang de běnzi.",
+        "uz": "Bai Jiayue ryukzagidan chiroyli daftar topib oldi.",
+        "ru": "Бай Цзяюэ нашла и достала из рюкзака красивую тетрадь.",
+        "tj": "Бай Ҷяюэ аз ҷузвдонаш як дафтари зеборо ёфта баровард."
       }
     ],
     "lesson_order": 14,
@@ -1225,13 +1733,25 @@
     "rule_tj": "“шумора+次” баъди феъл омада, шумораи рух додани амалро нишон медиҳад. Агар объект номи шахс ё ҷой бошад, метавонад пеш ё пас аз пуркунандаи такрор ояд.",
     "examples": [
       {
-        "zh": "我想去中国，虽然去过一次，但是很想再去一次。"
+        "zh": "我想去中国，虽然去过一次，但是很想再去一次。",
+        "pinyin": "Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.",
+        "uz": "Xitoyga borishni xohlayman. Bir marta borgan bo‘lsam ham, yana borishni juda istayman.",
+        "ru": "Я хочу поехать в Китай. Хотя мне уже довелось побывать там один раз, очень хочется съездить ещё.",
+        "tj": "Ман мехоҳам ба Чин равам. Гарчанде як бор он ҷо рафтаам, бисёр мехоҳам боз биравам."
       },
       {
-        "zh": "安妮去过一次北京。"
+        "zh": "安妮去过一次北京。",
+        "pinyin": "Ānnī qùguo yí cì Běijīng.",
+        "uz": "Annie Pekinga bir marta borgan.",
+        "ru": "Энни один раз ездила в Пекин.",
+        "tj": "Энни як бор ба Пекин рафтааст."
       },
       {
-        "zh": "李文见了杨同乐两次。"
+        "zh": "李文见了杨同乐两次。",
+        "pinyin": "Lǐ Wén jiànle Yáng Tónglè liǎng cì.",
+        "uz": "Li Wen Yang Tongleni ikki marta ko‘rdi.",
+        "ru": "Ли Вэнь дважды видел Ян Тунлэ.",
+        "tj": "Ли Вэн Ян Тунлэро ду бор дид."
       }
     ],
     "lesson_order": 15,
@@ -1249,13 +1769,25 @@
     "rule_tj": "Агар феъл ҳам пуркунандаи такрор ва ҳам объект дошта бошад, объекти ашёӣ одатан пас аз пуркунанда, ҷонишин бошад пеш аз он меояд.",
     "examples": [
       {
-        "zh": "因为我想再吃一次烤鸭，再喝一次奶茶。"
+        "zh": "因为我想再吃一次烤鸭，再喝一次奶茶。",
+        "pinyin": "Yīnwèi wǒ xiǎng zài chī yí cì kǎoyā, zài hē yí cì nǎichá.",
+        "uz": "Chunki yana bir marta Pekin o‘rdagi yegim, yana bir marta sutli choy ichgim keladi.",
+        "ru": "Потому что я хочу ещё раз поесть пекинской утки и ещё раз выпить молочного чая.",
+        "tj": "Зеро мехоҳам боз як бор мурғобии пекинӣ бихӯрам ва боз як бор чойи ширӣ бинӯшам."
       },
       {
-        "zh": "我想找他一次。"
+        "zh": "我想找他一次。",
+        "pinyin": "Wǒ xiǎng zhǎo tā yí cì.",
+        "uz": "Uni bir marta qidirib ko‘rmoqchiman.",
+        "ru": "Я хочу один раз попытаться его найти.",
+        "tj": "Мехоҳам ӯро як бор ҷустуҷӯ кунам."
       },
       {
-        "zh": "安妮来过这儿两次。"
+        "zh": "安妮来过这儿两次。",
+        "pinyin": "Ānnī láiguo zhèr liǎng cì.",
+        "uz": "Annie bu yerga ikki marta kelgan.",
+        "ru": "Энни дважды бывала здесь.",
+        "tj": "Энни ду бор ба ин ҷо омадааст."
       }
     ],
     "lesson_order": 15,
@@ -1273,13 +1805,25 @@
     "rule_tj": "“有+таркиби миқдорӣ” расидан ба миқдори муайянро нишон медиҳад.",
     "examples": [
       {
-        "zh": "你有一年没回国了吧？"
+        "zh": "你有一年没回国了吧？",
+        "pinyin": "Nǐ yǒu yì nián méi huíguó le ba?",
+        "uz": "Vatanga qaytmaganingga bir yil bo‘ldi-a?",
+        "ru": "Тебя не было на родине уже год, верно?",
+        "tj": "Як сол шуд, ки ба ватан барнагаштаӣ, дуруст?"
       },
       {
-        "zh": "你女儿今年有10岁了吧？"
+        "zh": "你女儿今年有10岁了吧？",
+        "pinyin": "Nǐ nǚ'ér jīnnián yǒu shí suì le ba?",
+        "uz": "Qizingiz bu yil o‘n yoshda bo‘lsa kerak, shundaymi?",
+        "ru": "Твоей дочери в этом году уже десять, верно?",
+        "tj": "Духтаратон имсол даҳсола шуд, дуруст?"
       },
       {
-        "zh": "我有一个月没给家里打电话了。"
+        "zh": "我有一个月没给家里打电话了。",
+        "pinyin": "Wǒ yǒu yí ge yuè méi gěi jiālǐ dǎ diànhuà le.",
+        "uz": "Uyga telefon qilmaganimga bir oy bo‘ldi.",
+        "ru": "Я уже месяц не звоню домой.",
+        "tj": "Ман як моҳ боз ба хона занг назадаам."
       }
     ],
     "lesson_order": 15,

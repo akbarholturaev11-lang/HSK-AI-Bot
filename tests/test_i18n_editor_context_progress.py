@@ -6,6 +6,7 @@ import unittest
 
 from scripts.i18n_editor_context_progress import audit_private_context_progress
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
@@ -58,7 +59,7 @@ class PrivateContextProgressTests(unittest.TestCase):
 
     def test_real_746_sources_empty_drafts(self):
         with tempfile.TemporaryDirectory() as tmp:
-            report = audit_private_context_progress(Path(tmp), root=ROOT)
+            report = audit_private_context_progress(Path(tmp), root=ORIGINAL_ROOT)
         self.assertEqual(report["source_lessons_scanned"], 746)
         self.assertEqual(report["total_unique_contexts"], 136)
         self.assertEqual(report["source_translation_maps"], 272)
