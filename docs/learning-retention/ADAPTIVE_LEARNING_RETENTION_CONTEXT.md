@@ -113,6 +113,8 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-39 | P1 | Tomorrow's reward: the first lesson of a day earns one locked reward that opens only on the next local day (proposed: double XP on that day's first lesson), behind `COURSE_TOMORROW_REWARD_ENABLED` (Stage 4) | Reference daily-quest chest locked for 23 h observed live; a real reason to open tomorrow | planned (needs D7) |
 | ALR-40 | P1 | Daily quests (three small daily goals with real rewards), merged with the Learning Loop missions | Reference daily quests observed live; needs its own OpenSpec and possibly a table | owner decision D5 |
 | ALR-41 | P2 | Soft errors on 2–4 option choice cards (wrong option fades, learner finds the right one, mistake still recorded) and switching on the UIUX-007 in-lesson repair | Reference `TRY_AGAIN` grading and end-of-lesson mistake retry observed live | planned (own OpenSpec) |
+| ALR-42 | P1 | Richer lesson formats for hanzi: guided tracing, missing strokes, writing from memory, component assembly, pinyin typing, syllable-tile listening, and moving a struggled card to the end of the lesson | Owner 2026-12-22: more formats mean less boredom and more value. The reference Chinese course uses all of them in one lesson; HSK AI has no handwriting at all | planned (own OpenSpec) |
+| ALR-43 | P1 | Quests hub (OpenSpec `course-quests-hub`): daily quests, a monthly challenge, a weekly partner quest (the Panda first, friends later), and the Quests tab as the second tab with Practice kept as a second-level «Amaliyot» page | Owner 2026-12-22: a separate workstream modelled on the reference app. Data: 51 % of active learners studied one day only; 61 % of active days had 2+ lessons; one referral pair active in a week, so a friend quest has no partners yet. Evidence in `research-local/duolingo-engagement/QUESTS_RESEARCH.md` | planned (needs D1–D5) |
 
 ## Reference mechanics (Duolingo 6.109.5, ALR-31 – ALR-37, owner brief 2026-12-21)
 
@@ -699,6 +701,7 @@ All eight tasks are done as draft PRs, each built on the previous branch. Nothin
   unverified.
 
 ## Session log (newest first)
+- 2026-12-22 — Quests hub research and a separate OpenSpec `course-quests-hub` (ALR-43). Section-open measurement comes first; Practice moves one level down, not out.
 - 2026-12-22 — Deep Duolingo research.
   - Live emulator walk-through: two lessons, out of energy, quit prompt, full lesson-end queue from logcat.
   - Catalogs: 1276 analytics events, 1462 enums, 7682 data classes, 15 604 resources.
