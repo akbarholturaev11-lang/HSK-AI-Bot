@@ -41,7 +41,11 @@ from app.services.desktop_course_service import (
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
 from app.services.course_v3_parts import is_skip_test_part, total_parts
 from app.services.entitlements.lesson_access import LessonAccessService
-from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderPreferencesService
+from app.services import study_time as study_time_service
+from app.services.smart_reminder_preferences import (
+    SmartReminderActor, SmartReminderError, SmartReminderPreferencesService,
+)
+from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
 from app.services.course_learning_loop_service import CourseLearningLoopService
@@ -608,6 +612,7 @@ class AndroidCourseService(DesktopCourseService):
         streak_target_days: int | None = None,
         moment=None,
         streak_repair: bool = False,
+        study_time: StudyTimeChange | None = None,
     ) -> dict:
         """Persist the same progressive-personalization answers as Mini App."""
         study_answer = not (
@@ -616,7 +621,8 @@ class AndroidCourseService(DesktopCourseService):
             and preferred_focus is None
             and daily_goal_xp is None
         )
-        if not study_answer and streak_target_days is None and moment is None and not streak_repair:
+        if (not study_answer and streak_target_days is None and moment is None and not streak_repair
+                and study_time is None):
             raise DesktopCourseError("android_request_invalid", status_code=422)
         if streak_target_days is not None and streak_target_days not in course_moments.GOAL_CHOICES:
             raise DesktopCourseError("android_request_invalid", status_code=422)
@@ -668,6 +674,16 @@ class AndroidCourseService(DesktopCourseService):
         # The same acknowledgement as the Mini App's preferences call, applied
         # after the goal so `moment_completed` records the saved value.
         await course_moments.record_ack(self.session, profile, context.user.id, moment)
+        chosen = {}
+        if study_time is not None:
+            # ALR-31: the same journaled writer and answer as the web clients.
+            try:
+                chosen["study_time"] = await study_time_service.apply(
+                    self.session, context.user, SmartReminderActor(
+                        context.user.id, "android", device_id=context.device.id,
+                        session_id=context.session.id), study_time)
+            except SmartReminderError as exc:
+                raise DesktopCourseError(exc.code, status_code=exc.status) from None
         await self.session.commit()
         return {
             "ok": True,
@@ -676,6 +692,7 @@ class AndroidCourseService(DesktopCourseService):
                 completed_parts=int(progress.completed_lessons_count or 0),
             ),
             "streak_target_days": getattr(profile, "streak_target_days", None),
+            **chosen,
         }
 
     async def open_reward_chest(self, access_token: str) -> dict:

@@ -661,6 +661,7 @@
     <string name="hsk_course_pwa_settings_section_study" formatted="false">Таҳсил</string>
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">Ҳадафи таҳсил</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Ёдраскуниҳои дарс</string>
+    <string name="hsk_course_pwa_settings_study_time" formatted="false">Вақти дарс</string>
     <string name="hsk_course_rank" formatted="false">ҷой</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Рақобатро дар 15 дақиқа як бор фиристодан мумкин. Пас аз {minutes} дақиқа кӯшиш кунед.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Ба ин корбар даъват фиристодан мумкин нест</string>
@@ -737,6 +738,17 @@
     <string name="hsk_course_streak_display_few" formatted="false">рӯз пайдарпай!</string>
     <string name="hsk_course_streak_display_many" formatted="false">рӯз пайдарпай!</string>
     <string name="hsk_course_streak_display_one" formatted="false">рӯз пайдарпай!</string>
+    <string name="hsk_course_study_time_auto" formatted="false">Панда худаш ёбад</string>
+    <string name="hsk_course_study_time_by_panda" formatted="false">Панда меёбад</string>
+    <string name="hsk_course_study_time_cta" formatted="false">Фардо соати {time}!</string>
+    <string name="hsk_course_study_time_evening" formatted="false">Бегоҳ</string>
+    <string name="hsk_course_study_time_morning" formatted="false">Субҳ</string>
+    <string name="hsk_course_study_time_night" formatted="false">Пеш аз хоб</string>
+    <string name="hsk_course_study_time_noon" formatted="false">Нисфирӯзӣ</string>
+    <string name="hsk_course_study_time_other" formatted="false">Вақти дигар</string>
+    <string name="hsk_course_study_time_own" formatted="false">Вақти дигар…</string>
+    <string name="hsk_course_study_time_save" formatted="false">Ҳамин вақт!</string>
+    <string name="hsk_course_study_time_title" formatted="false">Кай хондан қулай?</string>
     <string name="hsk_course_subscribe" formatted="false">HSK AI Pro ⭐️ гирифтан</string>
     <string name="hsk_course_subscription_nested_benefit0_description" formatted="false">Ба саволҳо ва машқҳо зуд ҷавоб мегиред.</string>
     <string name="hsk_course_subscription_nested_benefit0_title" formatted="false">AI ёрдамчӣ</string>

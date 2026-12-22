@@ -9,6 +9,7 @@ from datetime import datetime, time, timezone
 import hashlib
 import json
 from typing import Literal
+from uuid import uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
@@ -289,13 +290,52 @@ class SmartReminderPreferencesService:
             result, _ = await self._mutate(actor, payload)
             return result
 
-    async def _mutate(self, actor, payload, *, bot_time=None):
+    async def set_study_time(self, actor, *, mode, clock=None, zone=None):
+        """ALR-31: the app's study-time choice; returns whether it changed anything.
+
+        The caller has verified the actor. The learner's latest explicit choice
+        wins, so the revision is read under the same user lock instead of being
+        sent by the client. ``keep`` fills only an empty saved time and never
+        touches a fixed one; no consent, channel or quiet window is written.
+        """
+        with self.session.no_autoflush:
+            evidence = await self._lock(actor)
+            row = await self._preference(actor.user_id)
+            fixed = row is not None and row["time_mode"] == "manual_locked"
+            changes, saved = {}, None
+            if mode == "auto":
+                if not fixed:
+                    return False
+                changes = dict(time_mode="auto")
+            elif mode == "fixed":
+                if fixed and row["manual_time_local"] == clock and row["timezone_name"] == zone:
+                    return False
+                changes = dict(time_mode="manual_locked", manual_time_local=clock.strftime("%H:%M"),
+                               timezone_name=zone)
+            elif mode == "keep":
+                known = row["legacy_time_local"] if row is not None else None
+                if known is None and (row is None or row["revision"] == 0):
+                    # The first write imports the bot's time; it is already an answer.
+                    known = evidence.telegram.saved_time_local
+                if fixed or known is not None:
+                    return False
+                changes, saved = dict(timezone_name=zone), clock
+            else:
+                raise SmartReminderError("smart_request_invalid", 422)
+            await self._mutate(actor, SmartReminderPatch(
+                request_id=str(uuid4()), expected_revision=row["revision"] if row is not None else 0,
+                **changes), saved_time=saved)
+            return True
+
+    async def _mutate(self, actor, payload, *, bot_time=None, saved_time=None):
         if actor.kind == "pwa" and ("study_enabled" in payload.model_fields_set or bot_time is not None):
             # The PWA has no Smart study endpoint; its signal is the push switch.
             raise SmartReminderError("smart_channel_unsupported", 422)
         body = payload.model_dump(mode="json", exclude_unset=True)
         if bot_time is not None:
             body["bot_time"] = bot_time.isoformat()
+        if saved_time is not None:
+            body["saved_time"] = saved_time.isoformat()
         digest = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         receipt = (await self.session.execute(select(MUTATION).where(
             MUTATION.c.user_id == actor.user_id, MUTATION.c.request_id == payload.request_id))).mappings().one_or_none()
@@ -338,8 +378,8 @@ class SmartReminderPreferencesService:
             epoch += 1
         if epoch > MAX_REVISION:
             raise SmartReminderError("smart_epoch_exhausted", 409)
-        if bot_time is not None:
-            values["legacy_time_local"] = bot_time
+        if bot_time is not None or saved_time is not None:
+            values["legacy_time_local"] = bot_time if bot_time is not None else saved_time
         await self.session.execute(update(PREF).where(PREF.c.user_id == actor.user_id).values(
             **values, revision=revision + 1, grant_epoch=epoch,
             action_source=actor.kind, action_at=now, updated_at=now))

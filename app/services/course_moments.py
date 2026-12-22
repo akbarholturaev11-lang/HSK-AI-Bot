@@ -39,6 +39,7 @@ ACTIONS = frozenset({"shown", "goal", "close"})
 # ALR-19: the year in review is shown once and may be shared from any card.
 YEAR_ACTIONS = frozenset({"shown", "share", "close", "done"})
 KEY = re.compile(r"ignite:\d{4}-\d{2}-\d{2}")
+CLOCK = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 # ALR-18: ``goal-reached:<streak start>:<goal>`` and ``record:<day>:<streak>``.
 MILESTONE_KEY = re.compile(r"(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}")
 MILESTONE_KINDS = {"goal-reached": "goal_reached", "record": "record"}
@@ -97,8 +98,13 @@ def ignite_key(day: date) -> str:
 
 
 def plan_after_award(profile, *, day: date, streak: int, previous_streak: int,
-                     previous_activity_date: date | None, first_activity_today: bool) -> dict | None:
-    """Record the ignition moment when this award starts a streak at 1."""
+                     previous_activity_date: date | None, first_activity_today: bool,
+                     clock: str | None = None) -> dict | None:
+    """Record the ignition moment when this award starts a streak at 1.
+
+    ``clock`` is the lesson's local time the screen may offer for tomorrow
+    (ALR-31); ``None`` at night.
+    """
     if not first_activity_today or int(streak or 0) != 1:
         return None
     key = ignite_key(day)
@@ -116,7 +122,7 @@ def plan_after_award(profile, *, day: date, streak: int, previous_streak: int,
     # streak after a break is a new commitment, so the goal is asked again.
     pending = {"kind": "ignite", "key": key, "trigger": trigger,
                "previous_streak": max(0, int(previous_streak or 0)),
-               "ask_goal": _goal(profile) is None or trigger != "first"}
+               "ask_goal": _goal(profile) is None or trigger != "first", "clock": clock}
     state["pending"] = pending
     _store(profile, state)
     return pending
@@ -203,6 +209,22 @@ def pending_moment(profile, day: date) -> dict | None:
             "ask_goal": bool(pending.get("ask_goal")),
             "goal": {"current": _goal(profile), "choices": list(GOAL_CHOICES),
                      "xp": {str(n): GOAL_XP[n] for n in GOAL_CHOICES}}}
+
+
+def lesson_clock(profile) -> str | None:
+    """ALR-31: the local time of the lesson that lit the pending ignition."""
+    pending = _state(profile).get("pending")
+    clock = pending.get("clock") if isinstance(pending, dict) else None
+    return clock if isinstance(clock, str) and CLOCK.fullmatch(clock) else None
+
+
+def note_time_offer(profile, offered: bool) -> None:
+    """Remember, for ``moment_shown``, whether the pending ignition asks a time."""
+    state = _state(profile)
+    pending = state.get("pending")
+    if isinstance(pending, dict) and bool(pending.get("time_offer")) != offered:
+        pending["time_offer"] = offered
+        _store(profile, state)
 
 
 def year_key(year: int) -> str:
@@ -343,6 +365,8 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
         if kind == "ignite":
             shown = {"kind": "ignite", "trigger": pending.get("trigger"),
                      "ask_goal": bool(pending.get("ask_goal"))}
+            if pending.get("time_offer"):
+                shown["time_offer"] = True
         else:
             shown = {"kind": kind, "streak": int(pending.get("streak") or 0)}
             if kind == "freeze_used":
