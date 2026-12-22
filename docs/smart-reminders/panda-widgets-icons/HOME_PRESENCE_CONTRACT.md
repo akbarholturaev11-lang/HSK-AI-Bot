@@ -248,6 +248,13 @@ card), today secured (orange), freeze (ice blue), repair (gold), none (transluce
 Launcher cell sizes differ by OEM; autosize and `maxLines` keep text inside the card at the measured
 size. See [§ Gallery](#gallery) for the rendered proof and its limits.
 
+Seen on the emulator (API 36, Pixel launcher, 2026-12-22):
+
+- The 4×2 card is about 359×223 dp there, 54 dp taller than the reference. Every part stays in place, but the
+  middle is empty, most of all on the cards without a count. A taller look is an open proposal, not a decision.
+- A launcher does not load an app's own font, so the cards use the phone's font. The gallery sheets show
+  `widget_round`; the same 915 texts were also rendered with the system font at the measured size, and all fit.
+
 ## Gallery
 
 `python3 android/tools/render_presence_gallery.py` renders every golden case and every other look of the catalog through the real
