@@ -46,6 +46,8 @@ data class CourseMapDto(
     @SerialName("notify") val notify: CourseNotifyDto = CourseNotifyDto(),
     @SerialName("study_setup") val studySetup: CourseStudySetupDto? = null,
     @SerialName("today") val today: CourseTodayDto? = null,
+    /** Chests for [today]; absent for a learner without Quests, and then nothing about them is shown. */
+    @SerialName("quests") val quests: CourseQuestsDto? = null,
     @SerialName("foundation") val foundation: CourseFoundationDto? = null,
     @SerialName("hsk30") val hsk30: CourseHsk30Dto? = null,
     /**

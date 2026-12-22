@@ -312,7 +312,7 @@ private fun PlanDoneRow() {
     }
 }
 
-private fun todayTaskIcon(task: TodayTask): CourseNodeIconKind = when {
+internal fun todayTaskIcon(task: TodayTask): CourseNodeIconKind = when {
     task.done -> CourseNodeIconKind.Check
     !task.available -> CourseNodeIconKind.Lock
     task.access == TodayTaskAccess.AD -> CourseNodeIconKind.PlayerPlay
@@ -325,7 +325,7 @@ private fun todayTaskIcon(task: TodayTask): CourseNodeIconKind = when {
 }
 
 @Composable
-private fun todayTaskLabel(task: TodayTask): String = when (task.type) {
+internal fun todayTaskLabel(task: TodayTask): String = when (task.type) {
     "continue_lesson" -> {
         val part = task.ref.orEmpty().split(":").getOrNull(1).orEmpty()
         if (part.isBlank()) stringResource(R.string.today_task_part)

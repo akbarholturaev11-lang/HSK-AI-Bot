@@ -204,6 +204,25 @@ data class CourseToday(
     val localDay: String,
 )
 
+/** What the server says about one chest of the day. */
+enum class QuestChest { LOCKED, READY, OPENED }
+
+/**
+ * Quests: a chest for each task of [CourseToday] and one for the XP goal
+ * ([GOAL]). It has no tasks of its own, so the plan card and Quests cannot
+ * disagree.
+ */
+data class CourseQuests(
+    val localDay: String,
+    val chests: Map<String, QuestChest>,
+) {
+    val ready: Int get() = chests.values.count { it == QuestChest.READY }
+
+    companion object {
+        const val GOAL = "goal"
+    }
+}
+
 /**
  * What the server says about today's free lesson allowance.
  *
@@ -228,6 +247,7 @@ data class CourseMap(
     val notificationsEnabled: Boolean,
     val studySetup: CourseStudySetup? = null,
     val today: CourseToday? = null,
+    val quests: CourseQuests? = null,
     val foundation: CourseFoundation? = null,
     val hsk30: CourseHsk30? = null,
     /**

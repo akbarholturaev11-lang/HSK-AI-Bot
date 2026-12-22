@@ -5,8 +5,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.data.api.QuestChestResponse
 import com.pomp.hskai.data.repository.CourseMapSnapshot
+import com.pomp.hskai.data.repository.CourseMapper
 import com.pomp.hskai.data.repository.CourseRepository
+import com.pomp.hskai.domain.model.CourseMap
+import com.pomp.hskai.domain.model.QuestChest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +31,8 @@ data class CourseUiState(
     /** ALR-10: the chest gave a freeze rather than XP (`reward_type == "freeze"`). */
     val chestRewardIsFreeze: Boolean = false,
     val chestError: ApiError? = null,
+    /** Why the last quest chest did not open; shown on the Quests page only. */
+    val questError: ApiError? = null,
     val isSwitchingTrack: Boolean = false,
     val trackError: ApiError? = null,
     /** Published only after the fresh server map confirms the requested track. */
@@ -321,6 +327,53 @@ class CourseViewModel(
         }
     }
 
+    /**
+     * Opens one Quests chest. The answer carries the new XP and chests, so they
+     * change at once; [load] then brings the rest of the map in step.
+     */
+    fun openQuestChest(chest: String) {
+        val current = _state.value
+        if (current.isOpeningChest) return
+        // A saved map cannot open anything: ask for the live one instead.
+        if (current.isStale) {
+            load()
+            return
+        }
+        if (current.map?.quests?.chests?.get(chest) != QuestChest.READY) return
+        _state.update { it.copy(isOpeningChest = true, questError = null) }
+        viewModelScope.launch {
+            val result = repository.openQuestChest(chest)
+            if (result is ApiResult.Success && result.value.ok) {
+                _state.update {
+                    it.copy(
+                        isOpeningChest = false,
+                        snapshot = it.snapshot?.let { old -> old.copy(map = old.map.withQuestChest(result.value)) },
+                        chestRewardXp = result.value.reward.value.coerceAtLeast(0),
+                        chestRewardIsFreeze = result.value.reward.type == "freeze",
+                    )
+                }
+                load()
+                return@launch
+            }
+            val error = (result as? ApiResult.Failure)?.error ?: ApiError.Unknown
+            // The day or the plan changed meanwhile: the fresh map says what is true now.
+            val outdated = error is ApiError.Server && error.code in QUEST_OUTDATED_CODES
+            _state.update { it.copy(isOpeningChest = false, questError = error.takeUnless { outdated }) }
+            if (outdated) load()
+        }
+    }
+
+    /** The page opens clean: an old failure belongs to the last visit. */
+    fun clearQuestError() {
+        _state.update { it.copy(questError = null) }
+    }
+
+    private fun CourseMap.withQuestChest(answer: QuestChestResponse) = copy(
+        quests = CourseMapper.quests(answer.quests),
+        today = today?.copy(doneXp = answer.dailyXp),
+        progress = progress.copy(xp = answer.xp, dailyXp = answer.dailyXp, weeklyXp = answer.weeklyXp),
+    )
+
     fun consumeChestReward() {
         _state.update { it.copy(chestRewardXp = null, chestRewardIsFreeze = false) }
     }
@@ -340,6 +393,7 @@ class CourseViewModel(
     companion object {
         /** A map this young already is the server's answer to "show Course". */
         const val SHOW_REFRESH_WINDOW_MILLIS = 3_000L
+        private val QUEST_OUTDATED_CODES = setOf("quest_chest_not_ready", "quest_day_over", "quests_closed")
     }
 }
 

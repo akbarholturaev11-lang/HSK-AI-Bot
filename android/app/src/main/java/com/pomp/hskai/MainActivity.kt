@@ -96,6 +96,7 @@ import com.pomp.hskai.core.navigation.MainScaffold
 import com.pomp.hskai.core.navigation.MainTab
 import com.pomp.hskai.feature.course.CourseScreen
 import com.pomp.hskai.feature.course.CourseViewModel
+import com.pomp.hskai.feature.course.QuestsScreen
 import com.pomp.hskai.feature.course.SkipTestScreen
 import com.pomp.hskai.feature.course.SkipTestViewModel
 import com.pomp.hskai.feature.course.StudySetupSheet
@@ -549,6 +550,7 @@ private fun AppRoot(
             val inboxState by inboxViewModel.state.collectAsStateWithLifecycle()
             val inboxListState = rememberLazyListState()
             var inboxOpen by remember { mutableStateOf(false) }
+            var questsOpen by remember { mutableStateOf(false) }
 
             val settingsViewModel: ProfileSettingsViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
@@ -1029,6 +1031,7 @@ private fun AppRoot(
                 ratingUserOpen = null
                 ratingChallengesOpen = false
                 inboxOpen = false
+                questsOpen = false
                 checkoutVisible = false
                 adRequest = null
                 limitOverlayVisible = false
@@ -1295,6 +1298,7 @@ private fun AppRoot(
                 openChallenge = null
                 ratingChallengesOpen = false
                 inboxOpen = false
+                questsOpen = false
                 ratingUserOpen = null
                 phrasebookOpen = false
                 dictionaryOpen = false
@@ -1468,6 +1472,18 @@ private fun AppRoot(
                             }
                         }
                     },
+                )
+            } else if (questsOpen && openChallenge == null) {
+                QuestsScreen(
+                    state = courseState,
+                    onTask = { task ->
+                        questsOpen = false
+                        openTodayTask(task)
+                    },
+                    onOpenChest = courseViewModel::openQuestChest,
+                    onRewardConsumed = courseViewModel::consumeChestReward,
+                    onRefresh = courseViewModel::load,
+                    onBack = { questsOpen = false },
                 )
             } else if (openChallenge != null) {
                 val duel = openChallenge!!
@@ -1763,6 +1779,10 @@ private fun AppRoot(
                                     expiryNoticeVisible = expiryNoticeVisible,
                                     onUnlockHsk30 = ::openHsk30ContentGate,
                                     onOpenRecap = { key -> recapRequest = key },
+                                    onOpenQuests = {
+                                        courseViewModel.clearQuestError()
+                                        questsOpen = true
+                                    },
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,
                                 )

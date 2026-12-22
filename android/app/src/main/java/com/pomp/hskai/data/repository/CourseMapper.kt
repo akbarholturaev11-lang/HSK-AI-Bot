@@ -3,6 +3,7 @@ package com.pomp.hskai.data.repository
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.data.api.CourseLessonDto
 import com.pomp.hskai.data.api.CourseMapDto
+import com.pomp.hskai.data.api.CourseQuestsDto
 import com.pomp.hskai.domain.model.CourseFoundation
 import com.pomp.hskai.domain.model.CourseHsk30
 import com.pomp.hskai.domain.model.CourseHsk30Access
@@ -13,12 +14,14 @@ import com.pomp.hskai.domain.model.CourseLessonLimit
 import com.pomp.hskai.domain.model.CourseMap
 import com.pomp.hskai.domain.model.CourseMilestone
 import com.pomp.hskai.domain.model.CourseProgress
+import com.pomp.hskai.domain.model.CourseQuests
 import com.pomp.hskai.domain.model.CourseStudySetup
 import com.pomp.hskai.domain.model.CourseToday
 import com.pomp.hskai.domain.model.CourseUnit
 import com.pomp.hskai.domain.model.CourseUser
 import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
+import com.pomp.hskai.domain.model.QuestChest
 import com.pomp.hskai.domain.model.RewardChest
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.domain.model.TodayTaskAccess
@@ -117,6 +120,7 @@ object CourseMapper {
                     localDay = today.localDay,
                 )
             },
+            quests = dto.quests?.let(::quests),
             foundation = dto.foundation?.let { foundation ->
                 CourseFoundation(
                     id = foundation.id,
@@ -175,6 +179,18 @@ object CourseMapper {
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
         )
     }
+
+    /** A state this build does not know stays locked: it can never be opened by mistake. */
+    fun quests(dto: CourseQuestsDto) = CourseQuests(
+        localDay = dto.localDay,
+        chests = dto.chests.mapValues { (_, state) ->
+            when (state) {
+                "ready" -> QuestChest.READY
+                "opened" -> QuestChest.OPENED
+                else -> QuestChest.LOCKED
+            }
+        },
+    )
 
     private fun CourseLessonDto.toDomain(language: AppLanguage) = CourseLesson(
         order = order,

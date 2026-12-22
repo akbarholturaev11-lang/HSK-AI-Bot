@@ -28,6 +28,8 @@ import com.pomp.hskai.data.api.FoundationResponseDto
 import com.pomp.hskai.data.api.LanguageRequest
 import com.pomp.hskai.data.api.NotificationsRequest
 import com.pomp.hskai.data.api.OkResponse
+import com.pomp.hskai.data.api.QuestChestRequest
+import com.pomp.hskai.data.api.QuestChestResponse
 import com.pomp.hskai.data.api.RewardChestOpenResponse
 import com.pomp.hskai.data.lesson.LessonParser
 import com.pomp.hskai.data.lesson.LessonPlan
@@ -663,6 +665,18 @@ class CourseRepository(
             is ApiResult.Success -> result.value
         }
         val result = apiCall { api.openRewardChest("Bearer $token") }
+        if (result is ApiResult.Failure) notifySessionExpired(result.error)
+        return result
+    }
+
+    suspend fun openQuestChest(chest: String): ApiResult<QuestChestResponse> {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return result
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall(DiagTags.QUESTS, token) {
+            api.openQuestChest("Bearer $token", QuestChestRequest(chest))
+        }
         if (result is ApiResult.Failure) notifySessionExpired(result.error)
         return result
     }

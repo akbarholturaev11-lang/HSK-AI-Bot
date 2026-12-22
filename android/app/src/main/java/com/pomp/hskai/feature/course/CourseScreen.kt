@@ -165,6 +165,7 @@ fun CourseScreen(
     onUnlockHsk30: () -> Unit = {},
     /** ALR-30: the recap badge was tapped; the host reopens the year in review or the month's recap. */
     onOpenRecap: (String) -> Unit = {},
+    onOpenQuests: () -> Unit = {},
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -295,13 +296,23 @@ fun CourseScreen(
                                 }
                                 item { Spacer(Modifier.height(14.dp)) }
                             }
+                            // Quests and the recap badge share the left edge; the badge moves down below the tile.
+                            val quests = map.quests.takeUnless { foundationMustComeFirst }
+                            quests?.let {
+                                QuestsTile(
+                                    ready = it.ready,
+                                    onOpen = onOpenQuests,
+                                    modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 54.dp),
+                                )
+                            }
                             // ALR-30: the year in review or the month's recap, as a side tile
                             // under the header for its whole window (as on the web).
                             com.pomp.hskai.feature.moments.RecapPlan.badge(map.progress.recapBadge)?.let { badge ->
                                 com.pomp.hskai.feature.moments.RecapBadge(
                                     badge = badge,
                                     onOpen = { onOpenRecap(badge.key) },
-                                    modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 54.dp),
+                                    modifier = Modifier.align(Alignment.TopStart)
+                                        .padding(start = 8.dp, top = if (quests == null) 54.dp else 148.dp),
                                 )
                             }
                             }
@@ -1112,7 +1123,7 @@ fun GoalRing(
 }
 
 @Composable
-private fun StaleBanner() {
+internal fun StaleBanner() {
     Surface(
         color = PompColors.GoldSoft,
         shape = RoundedCornerShape(12.dp),
@@ -1792,7 +1803,7 @@ private fun PathPanda(
 }
 
 @Composable
-private fun RewardChestOverlay(rewardXp: Int, isFreeze: Boolean, onContinue: () -> Unit) {
+internal fun RewardChestOverlay(rewardXp: Int, isFreeze: Boolean, onContinue: () -> Unit) {
     Surface(
         color = PompColors.Overlay.copy(alpha = 0.56f),
         modifier = Modifier.fillMaxSize(),
