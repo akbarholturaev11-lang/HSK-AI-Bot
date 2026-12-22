@@ -6,7 +6,7 @@ explicit caller input shared with the reminder policy. The authenticated passive
 bridge supplies the owner-approved interval preset; no send authority follows.
 """
 import json
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -232,6 +232,10 @@ def project_widget(context, *, request, binding, valid_until, calibration=None):
                   action="continue", lesson_order=context.completed_parts + 1)
 
 
+# A phone clock may run a little behind the server's. Android: `WidgetPersonalContext.CLOCK_SLACK`.
+WIDGET_CLOCK_SLACK = timedelta(minutes=10)
+
+
 def widget_cache_reason(payload, *, now, binding, epoch, level, local_day, timezone_name,
                         minimum_revision=0, last_generated_at=None):
     """Reference adapter acceptance only. Rejection requires neutral/cleared UI.
@@ -254,7 +258,7 @@ def widget_cache_reason(payload, *, now, binding, epoch, level, local_day, timez
     if (view.revision < minimum_revision or
             last_generated_at is not None and view.generated_at < _aware_utc(last_generated_at)):
         return "widget_context_replayed"
-    if view.generated_at > now:
+    if view.generated_at > now + WIDGET_CLOCK_SLACK:
         return "widget_context_future"
     if now >= view.valid_until:
         return "widget_context_expired"

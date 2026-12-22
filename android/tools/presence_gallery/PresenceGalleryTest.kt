@@ -1,6 +1,10 @@
 package com.pomp.hskai.widget
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -18,6 +22,48 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+
+private object Golden {
+    private val golden = Json.parseToJsonElement(requireNotNull(javaClass.classLoader?.getResourceAsStream(
+        "home_presence_v1.json")).bufferedReader().readText()).jsonObject
+
+    private fun JsonElement?.str(): String? = (this as? JsonPrimitive)?.contentOrNull
+    private fun JsonElement?.int(): Int? = (this as? JsonPrimitive)?.intOrNull
+
+    private fun facts(raw: JsonObject) = PresenceFacts(
+        access = raw["access"].str()!!, state = raw["state"].str()!!,
+        localDate = LocalDate.parse(raw["local_date"].str()), minute = raw["minute"].int()!!, key = raw["key"].str()!!,
+        streak = raw["streak"].int() ?: 0, xp = raw["xp"].int() ?: 0,
+        secured = raw["secured"]?.jsonPrimitive?.booleanOrNull == true,
+        atRisk = raw["at_risk"]?.jsonPrimitive?.booleanOrNull == true,
+        returnBand = raw["return_band"].int() ?: 0, special = raw["special"].str(),
+        specialDays = raw["special_days"].int() ?: 0, freezes = raw["freezes"].int() ?: 0,
+        repairUntil = raw["repair_until"].str()?.let(LocalDate::parse), repairStreak = raw["repair_streak"].int() ?: 0,
+        recentDays = (raw["recent_days"] as? JsonArray).orEmpty().map {
+            LocalDate.parse(it.jsonObject["date"].str()) to it.jsonObject["kind"].str()!!
+        },
+        lessonInProgress = raw["lesson_in_progress"]?.jsonPrimitive?.booleanOrNull == true,
+        studyMinute = raw["study_minute"].int(), phase = raw["phase"].str() ?: "neutral",
+    )
+
+    val cases: Map<String, PresenceFacts> = golden["cases"]!!.jsonArray.associate {
+        it.jsonObject["name"].str()!! to facts(it.jsonObject["facts"]!!.jsonObject)
+    }
+
+    /** Every look of the catalog. A case shows the one look its learner gets that day; other learners get the others. */
+    fun looks(): List<Pair<String, PresenceFacts>> {
+        val shown = cases.values.map { HomePresence.project(it).medium.key }.toMutableSet()
+        val others = cases.values.flatMap { base ->
+            (0 until 200).mapNotNull { n ->
+                val other = base.copy(key = "gallery-$n")
+                HomePresence.project(other).medium.key.takeIf { shown.add(it) }?.let { "look_" + it.removePrefix("medium.") to other }
+            }
+        }
+        val every = HomePresence.CATALOG.flatMap { (state, looks) -> looks.indices.map { "medium.$state.$it" } }.toSet()
+        check(shown == every) { "looks without a render: ${every - shown}" }
+        return cases.toList() + others
+    }
+}
 
 /**
  * Home presence gallery: every golden frame rendered through the real RemoteViews
@@ -41,70 +87,13 @@ class PresenceGalleryTest(private val locale: String) {
         maxPercentDifference = 0.0,
     )
 
-    private val golden = Json.parseToJsonElement(requireNotNull(javaClass.classLoader?.getResourceAsStream(
-        "home_presence_v1.json")).bufferedReader().readText()).jsonObject
-
-    private fun JsonElement?.str(): String? = (this as? JsonPrimitive)?.contentOrNull
-    private fun JsonElement?.int(): Int? = (this as? JsonPrimitive)?.intOrNull
-
-    private fun facts(raw: JsonObject) = PresenceFacts(
-        access = raw["access"].str()!!, state = raw["state"].str()!!,
-        localDate = LocalDate.parse(raw["local_date"].str()), minute = raw["minute"].int()!!, key = raw["key"].str()!!,
-        streak = raw["streak"].int() ?: 0, xp = raw["xp"].int() ?: 0,
-        secured = raw["secured"]?.jsonPrimitive?.booleanOrNull == true,
-        atRisk = raw["at_risk"]?.jsonPrimitive?.booleanOrNull == true,
-        returnBand = raw["return_band"].int() ?: 0, special = raw["special"].str(),
-        specialDays = raw["special_days"].int() ?: 0, freezes = raw["freezes"].int() ?: 0,
-        repairUntil = raw["repair_until"].str()?.let(LocalDate::parse), repairStreak = raw["repair_streak"].int() ?: 0,
-        recentDays = (raw["recent_days"] as? JsonArray).orEmpty().map {
-            LocalDate.parse(it.jsonObject["date"].str()) to it.jsonObject["kind"].str()!!
-        },
-        lessonInProgress = raw["lesson_in_progress"]?.jsonPrimitive?.booleanOrNull == true,
-        studyMinute = raw["study_minute"].int(), phase = raw["phase"].str() ?: "neutral",
-    )
-
     private fun dp(v: Int) = (v * paparazzi.context.resources.displayMetrics.density).toInt()
 
-    private val report = StringBuilder()
-
-    private fun inspect(case: String, size: String, root: View) {
-        fun walk(v: View) {
-            if (v is TextView && v.visibility == View.VISIBLE && v.text.isNotEmpty()) {
-                val layout = v.layout
-                val name = v.resources.getResourceEntryName(v.id)
-                val clipped = layout != null && ((0 until layout.lineCount).any { layout.getEllipsisCount(it) > 0 } || layout.getLineEnd(layout.lineCount - 1) < v.text.length)
-                val split = layout != null && (0 until layout.lineCount - 1).any {
-                    val end = layout.getLineEnd(it)
-                    end in 1 until v.text.length && v.text[end - 1].isLetterOrDigit() && v.text[end].isLetterOrDigit()
-                }
-                val bottomOver = layout != null && layout.height > v.height - v.totalPaddingTop - v.totalPaddingBottom + 1
-                val wide = layout != null && (0 until layout.lineCount).any { layout.getLineMax(it) > v.width - v.totalPaddingLeft - v.totalPaddingRight + 0.5f }
-                val loc = IntArray(2); v.getLocationInWindow(loc)
-                val outside = loc[0] < 0 || loc[1] < 0 || loc[0] + v.width > root.width + 1 || loc[1] + v.height > root.height + 1
-                val flags = listOfNotNull("ellipsized".takeIf { clipped }, "too wide".takeIf { wide }, "outside card".takeIf { outside }, "taller than box".takeIf { bottomOver }, "word split".takeIf { split })
-                report.append("$locale\t$case\t$size\t$name\tlines=${layout?.lineCount}\tsp=${"%.1f".format(v.textSize / v.resources.displayMetrics.scaledDensity)}\t\"${v.text}\"\t${flags.joinToString(",").ifEmpty { "ok" }}\n")
-            }
-            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
-        }
-        walk(root)
-    }
+    private val report = FitReport(locale)
 
     @Test fun gallery() {
         val ctx = paparazzi.context
-        val cases = golden["cases"]!!.jsonArray.associate {
-            it.jsonObject["name"].str()!! to facts(it.jsonObject["facts"]!!.jsonObject)
-        }
-        val shown = cases.values.map { HomePresence.project(it).medium.key }.toMutableSet()
-        // A case shows the one look its learner gets that day; other learners get the others.
-        val others = cases.values.flatMap { base ->
-            (0 until 200).mapNotNull { n ->
-                val other = base.copy(key = "gallery-$n")
-                HomePresence.project(other).medium.key.takeIf { shown.add(it) }?.let { "look_" + it.removePrefix("medium.") to other }
-            }
-        }
-        val every = HomePresence.CATALOG.flatMap { (state, looks) -> looks.indices.map { "medium.$state.$it" } }.toSet()
-        check(shown == every) { "looks without a render: ${every - shown}" }
-        for ((name, facts) in cases.toList() + others) {
+        for ((name, facts) in Golden.looks()) {
             val frame = HomePresence.project(facts)
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
@@ -121,7 +110,7 @@ class PresenceGalleryTest(private val locale: String) {
                 cards += size.name.lowercase() to card
             }
             paparazzi.snapshot(row, name)
-            cards.forEach { (size, card) -> inspect(name, size, card) }
+            cards.forEach { (size, card) -> report.inspect(name, size, card) }
         }
         // What the system shows between an icon switch and the redraw (`initialLayout`).
         val first = LinearLayout(ctx).apply {
@@ -135,8 +124,8 @@ class PresenceGalleryTest(private val locale: String) {
             size.name.lowercase() to card
         }
         paparazzi.snapshot(first, "first_look")
-        looks.forEach { (size, card) -> inspect("first_look", size, card) }
-        File(System.getProperty("user.dir"), "build/gallery-report-$locale.tsv").writeText(report.toString())
+        looks.forEach { (size, card) -> report.inspect("first_look", size, card) }
+        File(System.getProperty("user.dir"), "build/gallery-report-$locale.tsv").writeText(report.text())
     }
 
     /** One launcher icon as a launcher draws it: the 108 dp layers behind a round or a rounded-square mask. */
@@ -194,5 +183,181 @@ class PresenceGalleryTest(private val locale: String) {
         for (round in listOf(true, false)) icons.chunked(5).forEach { row(66, round, it) }
         for (round in listOf(true, false)) row(30, round, icons)
         paparazzi.snapshot(sheet, "launcher_icons")
+    }
+}
+
+/** Flags text that is cut, split, too wide or taller than its box, and anything the panda is drawn over. */
+private class FitReport(private val locale: String) {
+    private val report = StringBuilder()
+
+    fun text() = report.toString()
+
+    private fun inside(view: View, root: View): Rect {
+        val rect = Rect(0, 0, view.width, view.height)
+        (root as ViewGroup).offsetDescendantRectToMyCoords(view, rect)
+        return rect
+    }
+
+    /** The share of [rect] the panda's own drawing covers, in the card's pixels. */
+    private fun covered(panda: Bitmap, rect: Rect): Float {
+        val r = Rect(rect)
+        if (!r.intersect(0, 0, panda.width, panda.height)) return 0f
+        var hits = 0
+        for (y in r.top until r.bottom) for (x in r.left until r.right) if (Color.alpha(panda.getPixel(x, y)) > 128) hits++
+        return hits / (rect.width() * rect.height()).toFloat()
+    }
+
+    fun inspect(case: String, size: String, root: View) {
+        val panda = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.findViewById<View>(R.id.presence_panda).let { view ->
+            val at = inside(view, root)
+            Canvas(panda).apply { translate(at.left.toFloat(), at.top.toFloat()) }.also(view::draw)
+        }
+        val inks = mutableListOf<Pair<String, Rect>>()
+        fun line(name: String, lines: Any?, sp: Float, text: String, flags: List<String>) =
+            report.append("$locale\t$case\t$size\t$name\tlines=$lines\tsp=${"%.1f".format(sp)}\t\"$text\"\t${flags.joinToString(",").ifEmpty { "ok" }}\n")
+        fun walk(v: View) {
+            if (v.visibility != View.VISIBLE) return
+            if (v is TextView && v.text.isNotEmpty()) {
+                val layout = v.layout
+                val name = v.resources.getResourceEntryName(v.id)
+                val rows = 0 until (layout?.lineCount ?: 0)
+                val clipped = layout != null && (rows.any { layout.getEllipsisCount(it) > 0 } || layout.getLineEnd(layout.lineCount - 1) < v.text.length)
+                val split = layout != null && rows.any {
+                    val end = layout.getLineEnd(it)
+                    end in 1 until v.text.length && v.text[end - 1].isLetterOrDigit() && v.text[end].isLetterOrDigit()
+                }
+                val bottomOver = (layout?.height ?: 0) > v.height - v.totalPaddingTop - v.totalPaddingBottom + 1
+                // The numeral's line box stands out of its row on a short card; the digits themselves must not.
+                val row = (v.parent as? View)?.takeIf { v.id == R.id.presence_count }
+                val cut = row != null && (v.top + v.baseline > row.height || v.top + v.baseline - v.paint.textSize * 0.71f < 0)
+                // Autosize rounds: a pixel or two inside the text's own padding is not an overflow.
+                val wide = layout != null && rows.any { layout.getLineMax(it) > v.width - v.totalPaddingLeft - v.totalPaddingRight + minOf(2f, 1f + v.paddingLeft) }
+                val at = inside(v, root)
+                val outside = row == null && (at.left < 0 || at.top < 0 || at.right > root.width + 1 || at.bottom > root.height + 1)
+                val ink = rows.map {
+                    val top = at.top + v.totalPaddingTop + (v.height - v.totalPaddingTop - v.totalPaddingBottom - layout!!.height) / 2 *
+                        (if (v.gravity and android.view.Gravity.VERTICAL_GRAVITY_MASK == android.view.Gravity.CENTER_VERTICAL) 1 else 0)
+                    val base = top + layout.getLineBaseline(it)
+                    val left = at.left + v.totalPaddingLeft
+                    Rect(left + layout.getLineLeft(it).toInt(), base - (v.paint.textSize * 0.7f).toInt(),
+                        left + layout.getLineRight(it).toInt(), base)
+                }
+                val under = ink.any { covered(panda, it) > 0.01f }
+                val touched = inks.firstOrNull { (_, other) -> ink.any { Rect.intersects(it, other) } }?.first
+                ink.forEach { inks += name to it }
+                line(name, layout?.lineCount, v.textSize / v.resources.displayMetrics.scaledDensity, v.text.toString(), listOfNotNull(
+                    "ellipsized".takeIf { clipped }, "too wide".takeIf { wide }, "outside card".takeIf { outside },
+                    "taller than box".takeIf { bottomOver }, "digits cut".takeIf { cut }, "word split".takeIf { split }, "under the panda".takeIf { under }, touched?.let { "on $it" }))
+            }
+            if (v is ImageView && v.id in DOTS) {
+                val at = inside(v, root)
+                val r = minOf(at.width(), at.height()) / 2
+                val under = covered(panda, Rect(at.centerX() - r, at.centerY() - r, at.centerX() + r, at.centerY() + r)) > 0.01f
+                line(v.resources.getResourceEntryName(v.id), 0, r * 2 / v.resources.displayMetrics.density, "", listOfNotNull("under the panda".takeIf { under }))
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+    }
+
+    private companion object {
+        val DOTS = setOf(R.id.presence_day0_dot, R.id.presence_day1_dot, R.id.presence_day2_dot, R.id.presence_day3_dot, R.id.presence_day4_dot)
+    }
+}
+
+/**
+ * The same looks in the cells other launchers and phones give, at three font sizes. The first
+ * emulator pass found today's circle behind the panda on narrow cards: this is that check.
+ */
+@RunWith(Parameterized::class)
+class PresenceSizesTest(private val locale: String, private val font: Float) {
+    companion object {
+        @JvmStatic @Parameterized.Parameters(name = "{0}_{1}")
+        fun cells() = listOf("uz", "ru", "tg").flatMap { l -> listOf(1f, 1.3f, 2f).map { arrayOf<Any>(l, it) } }
+
+        val PICTURED = setOf("signed_out_never_shows_an_old_account", "study_time_late_step", "freeze_kept_yesterday",
+            "away_a_month", "secured_today", "record_thousand_days")
+
+        /** Card sizes in dp, 4x2 and 2x1 of one launcher, by the width of the screen they were seen on. */
+        val CELLS = mapOf(
+            411 to listOf(
+                "reference" to listOf(359 to 169, 172 to 104),
+                "grid_5x5" to listOf(292 to 222, 140 to 104),
+                "api28_launcher" to listOf(291 to 252, 137 to 117),
+                "large_screen" to listOf(420 to 210, 204 to 98)),
+            320 to listOf(
+                "360dp_screen" to listOf(320 to 194, 152 to 90),
+                "320dp_screen" to listOf(291 to 173, 137 to 80),
+                "small_phone" to listOf(256 to 150, 120 to 68)))
+    }
+
+    private fun device(widthDp: Int) = DeviceConfig.PIXEL_6.copy(locale = locale, fontScale = font, softButtons = false,
+        screenWidth = widthDp * DeviceConfig.PIXEL_6.density.dpiValue / 160)
+
+    @get:Rule val paparazzi = Paparazzi(deviceConfig = device(411), renderingMode = SessionParams.RenderingMode.SHRINK,
+        maxPercentDifference = 0.0)
+
+    private fun dp(v: Int) = (v * paparazzi.context.resources.displayMetrics.density).toInt()
+
+    @Test fun sizes() {
+        val report = FitReport(locale)
+        for ((screen, cells) in CELLS) {
+            paparazzi.unsafeUpdateConfig(deviceConfig = device(screen))
+            val ctx = paparazzi.context
+            check(ctx.resources.configuration.screenWidthDp in screen - 1..screen + 1) { ctx.resources.configuration.screenWidthDp }
+            val rows = mutableListOf<List<Bitmap>>()
+            for ((name, facts) in Golden.looks()) {
+                val frame = HomePresence.project(facts)
+                val row = mutableListOf<Bitmap>()
+                for ((cell, sizes) in cells) for ((size, at) in PresenceSize.entries.zip(
+                    if (PresenceSize.entries[0] == PresenceSize.SMALL) sizes.reversed() else sizes)) {
+                    for (own in listOf(true, false)) {
+                    val card = HomePresenceViews.build(ctx, frame, size, null).apply(ctx, FrameLayout(ctx))
+                    if (!own) phoneFont(card)
+                    // Twice: autosize settles its text on the pass after the first size is known, as in a launcher.
+                    repeat(2) {
+                        card.measure(View.MeasureSpec.makeMeasureSpec(dp(at.first), View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(dp(at.second), View.MeasureSpec.EXACTLY))
+                        card.layout(0, 0, dp(at.first), dp(at.second))
+                    }
+                    report.inspect(name, "${size.name.lowercase()}@$cell@$font@${if (own) "app" else "phone"}", card)
+                    if (own && name in PICTURED) row += Bitmap.createBitmap(card.width, card.height, Bitmap.Config.ARGB_8888)
+                        .also { card.draw(Canvas(it)) }
+                    }
+                }
+                if (row.isNotEmpty()) rows += row
+            }
+            save(rows, "gallery-sizes-$locale-$font-$screen.png")
+        }
+        File(System.getProperty("user.dir"), "build/gallery-sizes-$locale-$font.tsv").writeText(report.text())
+    }
+
+    /** Newer launchers do not load an app's font: the same weights in the phone's own one. */
+    private fun phoneFont(view: View) {
+        if (view is TextView) view.typeface = Typeface.create(Typeface.DEFAULT, when (view.id) {
+            R.id.presence_line -> 500
+            R.id.presence_headline, R.id.presence_count -> 900
+            R.id.presence_message -> if ((view.parent as LinearLayout).weightSum == 104f) 800 else 900
+            else -> 800
+        }, false)
+        if (view is ViewGroup) for (i in 0 until view.childCount) phoneFont(view.getChildAt(i))
+    }
+
+    /** One picture: a row per look, a column per card. Half size, the snapshots of Paparazzi are smaller still. */
+    private fun save(rows: List<List<Bitmap>>, name: String) {
+        val gap = dp(8)
+        val sheet = Bitmap.createBitmap(rows.maxOf { r -> r.sumOf { it.width + gap } } + gap,
+            rows.sumOf { r -> r.maxOf { it.height } + gap } + gap, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(sheet).apply { drawColor(Color.parseColor("#2B3A4A")) }
+        var y = gap
+        for (row in rows) {
+            var x = gap
+            for (card in row) { canvas.drawBitmap(card, x.toFloat(), y.toFloat(), null); x += card.width + gap }
+            y += row.maxOf { it.height } + gap
+        }
+        File(System.getProperty("user.dir"), "build/$name").outputStream().use {
+            Bitmap.createScaledBitmap(sheet, sheet.width / 2, sheet.height / 2, true).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 }

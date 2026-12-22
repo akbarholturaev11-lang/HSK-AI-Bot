@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,6 +46,7 @@ import com.pomp.hskai.core.design.components.HskCenteredModal
 import com.pomp.hskai.core.design.components.HskModalPrimaryButton
 import com.pomp.hskai.core.design.components.PandaCompanion
 import com.pomp.hskai.core.design.components.PandaScene
+import com.pomp.hskai.core.design.components.rememberHskCues
 import java.util.Calendar
 import kotlinx.coroutines.launch
 
@@ -72,7 +74,13 @@ internal fun BirthYearQuestion(state: FriendsUiState, actions: FriendsActions) {
         }
     }
     var picked by remember { mutableStateOf(false) }
-    LaunchedEffect(at) { if (at != start) picked = true }
+    val cues = rememberHskCues()
+    var last by remember { mutableIntStateOf(start) }
+    LaunchedEffect(at) {
+        if (at != start) picked = true
+        if (at != last) cues.tick() // the wheel ticks under the finger
+        last = at
+    }
     val scope = rememberCoroutineScope()
     val title = stringResource(R.string.hsk_course_friends_age_title)
     HskCenteredModal(

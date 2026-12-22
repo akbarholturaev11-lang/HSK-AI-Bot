@@ -1,5 +1,6 @@
 package com.pomp.hskai.widget
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -49,10 +50,13 @@ data class WidgetPersonalContext(
         requestEpoch == epoch && level == snapshot.level &&
             snapshot.zoneId == now.zone.id && snapshot.localDay == now.toLocalDate().toString() &&
             (timezoneName == null || timezoneName == now.zone.id && localDay == snapshot.localDay) &&
-            !now.toInstant().isBefore(Instant.parse(generatedAt)) &&
+            !now.toInstant().plus(CLOCK_SLACK).isBefore(Instant.parse(generatedAt)) &&
             now.toInstant().isBefore(Instant.parse(validUntil))
 
     companion object {
+        /** A phone clock may run a little behind the server's: a fresh answer is not one from the future.
+         * Replays stay out by [generatedMillis] and [revision], the day and zone by the checks above. */
+        val CLOCK_SLACK: Duration = Duration.ofMinutes(10)
         private val json = Json { ignoreUnknownKeys = false }
         private val keys = setOf("version", "policy_version", "binding", "request_epoch", "revision",
             "generated_at", "valid_until", "level", "track", "local_day", "timezone_name",

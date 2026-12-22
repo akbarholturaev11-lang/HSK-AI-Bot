@@ -1,9 +1,15 @@
 package com.pomp.hskai.feature.rating
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +56,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
@@ -57,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -75,16 +83,21 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskCenteredModal
 import com.pomp.hskai.core.design.components.HskGlassIconButton
+import com.pomp.hskai.core.design.components.HskKey
 import com.pomp.hskai.core.design.components.HskModalDestructiveButton
 import com.pomp.hskai.core.design.components.HskModalSecondaryButton
 import com.pomp.hskai.core.design.components.HskModalTone
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.HskSkeletonBlock
+import com.pomp.hskai.core.design.components.hskTrack
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.data.api.FriendInviteDto
 import com.pomp.hskai.data.api.FriendPersonDto
 import com.pomp.hskai.data.api.FriendState
 import com.pomp.hskai.data.api.ReferralOverviewResponse
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Every sheet, question and short message of course friends, over any screen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +108,8 @@ fun FriendsSheets(
     /** Today's invitation, for its counts and for when there is no friend link. */
     referral: ReferralOverviewResponse?,
     onShare: (String) -> Unit,
+    /** The learner's own avatar, for meeting a new friend. */
+    myAvatarKey: String = "",
 ) {
     val sheet = state.sheet
     if (sheet is FriendsSheet.Confirm) {
@@ -129,7 +144,7 @@ fun FriendsSheets(
             }
         }
     }
-    state.notice?.let { FriendsNoticePopup(it, actions::noticeShown) }
+    state.notice?.let { FriendsNoticePopup(it, myAvatarKey, actions::noticeShown) }
 }
 
 @Composable
@@ -250,6 +265,7 @@ internal fun qrRuns(row: String): List<IntRange> =
 private fun CodeRow(code: String) {
     @Suppress("DEPRECATION") // The app's other copy buttons use the same call.
     val clipboard = LocalClipboardManager.current
+    val cues = rememberHskCues()
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = PompColors.CardSurface,
@@ -277,7 +293,10 @@ private fun CodeRow(code: String) {
             HskGlassIconButton(
                 icon = Icons.Filled.ContentCopy,
                 contentDescription = stringResource(R.string.hsk_course_friends_copy_code),
-                onClick = { clipboard.setText(AnnotatedString(code)) },
+                onClick = {
+                    cues.tick()
+                    clipboard.setText(AnnotatedString(code))
+                },
                 enabled = code.isNotBlank(),
                 size = 48.dp,
             )
@@ -291,6 +310,15 @@ private fun CodeSheet(state: FriendsUiState, actions: FriendsActions) {
     val focus = remember { FocusRequester() }
     val error = state.codeError?.let { stringResource(it) }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    val cues = rememberHskCues()
+    val shake = remember { Animatable(1f) }
+    val before = remember { state.codeMisses }
+    LaunchedEffect(state.codeMisses) {
+        if (state.codeMisses == before) return@LaunchedEffect
+        cues.play(HskMoment.NO)
+        shake.snapTo(0f)
+        shake.animateTo(1f, tween(360, easing = LinearEasing))
+    }
     SheetTitle(stringResource(R.string.hsk_course_friends_code_title))
     OutlinedTextField(
         value = code,
@@ -305,7 +333,8 @@ private fun CodeSheet(state: FriendsUiState, actions: FriendsActions) {
             imeAction = ImeAction.Search,
         ),
         keyboardActions = KeyboardActions(onSearch = { actions.findCode(code) }),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus)
+            .graphicsLayer { translationX = hskTrack(NoShake, shake.value).dp.toPx() },
     )
     Text(
         text = error.orEmpty(),
@@ -330,7 +359,18 @@ private fun CodeSheet(state: FriendsUiState, actions: FriendsActions) {
 @Composable
 private fun FoundSheet(found: FriendsSheet.Found, busy: Boolean, actions: FriendsActions) {
     val person = found.person
-    ProfileAvatar(name = friendName(person), premium = false, avatarKey = person.avatarKey)
+    val cues = rememberHskCues()
+    val land = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        cues.play(HskMoment.FOUND)
+        land.animateTo(1f, tween(420, easing = LinearEasing))
+    }
+    Box(Modifier.graphicsLayer {
+        scaleX = hskTrack(Land, land.value)
+        scaleY = scaleX
+    }) {
+        ProfileAvatar(name = friendName(person), premium = false, avatarKey = person.avatarKey)
+    }
     Spacer(Modifier.height(8.dp))
     SheetTitle(friendName(person))
     when (person.state) {
@@ -357,12 +397,16 @@ private fun FoundSheet(found: FriendsSheet.Found, busy: Boolean, actions: Friend
 
 @Composable
 private fun SettingsSheet(state: FriendsUiState, actions: FriendsActions) {
+    val cues = rememberHskCues()
     SheetTitle(stringResource(R.string.profile_mini_settings))
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = state.on, enabled = !state.sending, role = Role.Switch, onValueChange = actions::setFriendsOn),
+            .toggleable(value = state.on, enabled = !state.sending, role = Role.Switch) {
+                cues.tick()
+                actions.setFriendsOn(it)
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -471,8 +515,13 @@ private fun ConfirmQuestion(question: FriendsSheet.Confirm, busy: Boolean, actio
 }
 
 @Composable
-private fun FriendsNoticePopup(notice: FriendsNotice, onShown: () -> Unit) {
+private fun FriendsNoticePopup(notice: FriendsNotice, myAvatarKey: String, onShown: () -> Unit) {
+    val cues = rememberHskCues()
+    val meeting = notice.textRes == R.string.hsk_course_friends_now_friends
+    val meet = remember(notice) { Animatable(0f) }
     LaunchedEffect(notice) {
+        if (meeting) cues.play(HskMoment.FRIENDS) else if (notice.textRes == R.string.hsk_course_friends_asked) cues.play(HskMoment.ASK)
+        launch { meet.animateTo(1f, tween(MEET_MS, easing = LinearEasing)) }
         delay(NOTICE_MS)
         onShown()
     }
@@ -492,7 +541,7 @@ private fun FriendsNoticePopup(notice: FriendsNotice, onShown: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                if (notice.avatarKey != null) InitialsAvatar(notice.name, notice.avatarKey)
+                if (meeting) FriendsMeet(myAvatarKey, notice.avatarKey.orEmpty()) { meet.value * MEET_MS }
                 Text(
                     text = stringResource(notice.textRes)
                         .replace("{name}", notice.name.ifBlank { stringResource(R.string.rating_unnamed) }),
@@ -506,3 +555,40 @@ private fun FriendsNoticePopup(notice: FriendsNotice, onShown: () -> Unit) {
 
 private const val QR_QUIET = 2
 private const val NOTICE_MS = 2_600L
+
+/** Two avatars step up to each other and the second step throws sparks (`fr-met` on the web). */
+@Composable
+private fun FriendsMeet(mine: String, theirs: String, at: () -> Float) {
+    Box(contentAlignment = Alignment.Center) {
+        Row(horizontalArrangement = Arrangement.spacedBy((-9).dp), modifier = Modifier.clearAndSetSemantics {}) {
+            listOf(mine to -1f, theirs to 1f).forEach { (key, side) ->
+                Box(
+                    Modifier.graphicsLayer {
+                        val part = at() / 500f
+                        translationX = side * hskTrack(StepIn, part).dp.toPx()
+                        scaleX = hskTrack(StepWide, part)
+                        alpha = (part / .3f).coerceIn(0f, 1f)
+                    },
+                ) { InitialsAvatar("", key) }
+            }
+        }
+        Canvas(Modifier.size(1.dp)) {
+            val part = (at() - 240f) / 500f
+            if (part !in 0f..1f) return@Canvas
+            val far = EaseOut.transform(part)
+            for ((index, spark) in Sparks.withIndex()) {
+                drawCircle(
+                    if (index in 1..2) Color.White else PompColors.Gold, 3.5.dp.toPx() * (.4f + .6f * far),
+                    Offset(spark.first.dp.toPx() * far, spark.second.dp.toPx() * far), alpha = 1f - far,
+                )
+            }
+        }
+    }
+}
+
+private const val MEET_MS = 800
+private val Sparks = listOf(0f to -36f, 26f to -27f, -26f to -27f, 17f to 32f, -17f to 32f)
+private val StepIn = arrayOf(HskKey(0f, 34f, EaseInOut), HskKey(.3f, 16f, EaseInOut), HskKey(.46f, -3f, EaseInOut), HskKey(.7f, 3f, EaseInOut), HskKey(1f, 0f))
+private val StepWide = arrayOf(HskKey(0f, .7f, EaseInOut), HskKey(.3f, 1f, EaseInOut), HskKey(.46f, 1.12f, EaseInOut), HskKey(.7f, .97f, EaseInOut), HskKey(1f, 1f))
+private val Land = arrayOf(HskKey(0f, .6f, EaseOut), HskKey(.55f, 1.12f, EaseOut), HskKey(1f, 1f))
+private val NoShake = arrayOf(HskKey(0f, 0f), HskKey(.2f, -9f), HskKey(.45f, 8f), HskKey(.7f, -5f), HskKey(.88f, 3f), HskKey(1f, 0f))

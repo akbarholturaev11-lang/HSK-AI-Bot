@@ -1,5 +1,8 @@
 package com.pomp.hskai.feature.course
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -25,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -100,9 +104,17 @@ internal fun TodayPlanCard(
     /** The Quests chest that waits; while it does, opening it is the card's only main action. */
     chest: QuestChest? = null,
     onOpenChest: () -> Unit = {},
+    seen: QuestsSeen? = null,
 ) {
     val tasks = today.tasks
     if (tasks.isEmpty()) return
+    val landing = remember { Animatable(1f) }
+    LaunchedEffect(chest) {
+        if (seen?.lands(chest?.let { it.day + it.kind }.orEmpty()) == true && questMotionOn()) {
+            landing.snapTo(0f)
+            landing.animateTo(1f, tween(550, easing = LinearEasing))
+        }
+    }
     val nextIndex = remember(tasks, chest) { if (chest != null) -1 else tasks.indexOfFirst { !it.done && it.available } }
     val chestIndex = remember(tasks, chest) { planChestIndex(tasks, chest) }
 
@@ -119,7 +131,7 @@ internal fun TodayPlanCard(
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp),
             ) {
                 PlanHeader(today)
-                PlanPath(tasks = tasks, nextIndex = nextIndex, chestIndex = chestIndex, onTask = onTask, onOpenChest = onOpenChest)
+                PlanPath(tasks = tasks, nextIndex = nextIndex, chestIndex = chestIndex, onTask = onTask, onOpenChest = onOpenChest) { landing.value }
                 when {
                     chest != null -> PlanChestButton(yesterday = chest.yesterday, onClick = onOpenChest)
                     today.complete -> PlanDoneRow()
@@ -163,6 +175,7 @@ private fun PlanPath(
     chestIndex: Int,
     onTask: (TodayTask) -> Unit,
     onOpenChest: () -> Unit,
+    landing: () -> Float,
 ) {
     Box(modifier = Modifier.fillMaxWidth().padding(top = 6.dp).padding(vertical = PathPadding)) {
         PlanTrail(tasks)
@@ -173,6 +186,7 @@ private fun PlanPath(
                     index = index,
                     isNext = index == nextIndex,
                     hasChest = index == chestIndex,
+                    landing = landing,
                     onTask = onTask,
                     onOpenChest = onOpenChest,
                     modifier = Modifier.weight(1f),
@@ -221,6 +235,7 @@ private fun RowScope.PlanStep(
     onTask: (TodayTask) -> Unit,
     onOpenChest: () -> Unit,
     modifier: Modifier = Modifier,
+    landing: () -> Float = { 1f },
 ) {
     val locked = !task.available && !task.done
     val label = todayTaskLabel(task)
@@ -229,7 +244,7 @@ private fun RowScope.PlanStep(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
-        if (hasChest) PlanChestNode(onOpenChest) else PlanNode(task, isNext, label) { onTask(task) }
+        if (hasChest) PlanChestNode(landing, onOpenChest) else PlanNode(task, isNext, label) { onTask(task) }
         Spacer(Modifier.height(4.dp))
         Text(
             text = label,
@@ -287,7 +302,7 @@ internal fun planChestIndex(tasks: List<TodayTask>, chest: QuestChest?): Int =
     if (chest == null || chest.yesterday) -1 else tasks.indexOfLast { it.done }
 
 @Composable
-private fun PlanChestNode(onClick: () -> Unit) {
+private fun PlanChestNode(landing: () -> Float, onClick: () -> Unit) {
     val label = stringResource(R.string.hsk_course_quests_open)
     Box(
         Modifier
@@ -299,7 +314,8 @@ private fun PlanChestNode(onClick: () -> Unit) {
     )
     // Larger than its step, as on the web, without moving the path or the label.
     QuestChestArt(
-        Modifier.height(0.dp).wrapContentSize(Alignment.BottomCenter, unbounded = true).offset(y = 2.dp).size(46.dp, 38.dp),
+        Modifier.height(0.dp).wrapContentSize(Alignment.BottomCenter, unbounded = true).offset(y = 2.dp).size(46.dp, 38.dp)
+            .questLanding(landing),
         ready = true, glow = 9.dp,
     )
 }

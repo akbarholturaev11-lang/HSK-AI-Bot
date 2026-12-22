@@ -22,7 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.ProColors
-import com.pomp.hskai.core.design.components.HskFullScreenDialogWindow
+import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.text.ResetTime
 import com.pomp.hskai.feature.assistant.AssistantHidden
 
@@ -55,7 +55,7 @@ fun SectionLimitOverlay(
             androidx.compose.ui.platform.LocalConfiguration provides parentConfiguration,
             androidx.compose.ui.platform.LocalDensity provides parentDensity,
         ) {
-        HskFullScreenDialogWindow()
+        FullScreenDialogInsets()
         Column(modifier.fillMaxSize().background(ProColors.Paper).safeDrawingPadding()
             .padding(horizontal = 20.dp).testTag("section-limit-sheet")) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

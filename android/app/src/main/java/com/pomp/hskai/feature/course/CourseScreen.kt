@@ -253,7 +253,8 @@ fun CourseScreen(
                                 map.today?.takeIf { it.tasks.isNotEmpty() }?.let { today ->
                                     TodayPlanCard(today = today, onTask = onTodayTask,
                                         modifier = Modifier.testTag(COURSE_TODAY_PLAN_TAG),
-                                        chest = map.quests?.chest, onOpenChest = onOpenQuestChest)
+                                        chest = map.quests?.chest, onOpenChest = onOpenQuestChest,
+                                        seen = questsSeen.takeIf { map.quests != null })
                                 }
                             }
                             if (state.isStale) StaleBanner()

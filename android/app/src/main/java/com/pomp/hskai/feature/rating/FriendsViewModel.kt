@@ -53,6 +53,8 @@ data class FriendsUiState(
     val sending: Boolean = false,
     val finding: Boolean = false,
     @StringRes val codeError: Int? = null,
+    /** Grows with every code that led to nobody, so the same mistake is felt again. */
+    val codeMisses: Int = 0,
     val sheet: FriendsSheet? = null,
     val notice: FriendsNotice? = null,
 ) {
@@ -249,10 +251,12 @@ class FriendsViewModel(
     override fun findCode(input: String) {
         val code = CODE_AT_END.find(input)?.groupValues?.get(1)?.lowercase()
         if (code == null) {
-            _state.update { it.copy(codeError = R.string.hsk_course_friends_code_unknown) }
+            _state.update { it.copy(codeError = R.string.hsk_course_friends_code_unknown, codeMisses = it.codeMisses + 1) }
             return
         }
-        lookUp(code) { problem -> _state.update { it.copy(codeError = problem) } }
+        lookUp(code) { problem ->
+            _state.update { it.copy(codeError = problem, codeMisses = it.codeMisses + if (problem == null) 0 else 1) }
+        }
     }
 
     /** A scanned QR or an opened link. */

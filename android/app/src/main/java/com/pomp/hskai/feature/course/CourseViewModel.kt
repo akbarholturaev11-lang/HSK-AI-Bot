@@ -174,12 +174,18 @@ class CourseViewModel(
                         } else {
                             null
                         }
+                        // A failed refresh answers with the saved map. The one on the screen is as
+                        // new or newer (a chest was opened on it), so it stays and is only marked old.
+                        val shown = previous?.takeIf {
+                            result.value.isStale && confirmTrackSwitch == null && it.map.level == result.value.map.level
+                        }
+                        val next = if (shown == null) result.value else result.value.copy(map = shown.map)
                         current.copy(
                             isLoading = false,
                             isRefreshing = false,
                             // A committed switch makes the previous course unsafe
                             // to open. Keep ordinary offline fallback unchanged.
-                            snapshot = if (confirmationError == null) result.value else null,
+                            snapshot = if (confirmationError == null) next else null,
                             error = confirmationError,
                             isSwitchingTrack = if (confirmTrackSwitch != null) false else current.isSwitchingTrack,
                             trackError = if (confirmTrackSwitch != null) confirmationError else current.trackError,

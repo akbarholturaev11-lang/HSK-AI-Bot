@@ -246,6 +246,14 @@ async def _presence(telegram_id: int, state: str, zone_name: str, study_time: st
             if study_time is None:
                 await session.execute(text(
                     "update course_miniapp_profiles set moment_state = null where user_id = :u"), {"u": user_id})
+                # A repeated lesson gives no XP and lights no streak, so the first day needs a
+                # lesson that is new again: the course starts over from its first part.
+                await session.execute(text(
+                    "update course_progress set completed_lessons_count = 0, current_lesson_id = null, "
+                    "last_completed_lesson_id = null, last_completed_at = null where user_id = :u"), {"u": user_id})
+                await session.execute(text(
+                    "delete from course_miniapp_events where user_id = :u and event_name = 'lesson_completed'"),
+                    {"u": user_id})
             if state != "empty":
                 user = await session.get(User, user_id)
                 done = await CourseMiniAppProfileService(session).complete_foundation(

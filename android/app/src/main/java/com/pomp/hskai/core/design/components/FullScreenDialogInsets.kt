@@ -8,13 +8,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 
 /**
- * Lets a full-screen dialog really cover the screen; call it first inside the
- * dialog. Without it the window of a phone with a camera cutout starts below
- * the status bar but keeps the height of the whole screen, so its last button
- * hangs under the lower edge. The content applies the bars' insets itself.
+ * For the first line of a full-screen `Dialog(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)`.
+ *
+ * Compose 1.7 measures the full display height on Android 15+, while the window itself starts under
+ * the status bar, so the last button left the screen. Match the window to that viewport; the content
+ * then keeps its own system bar padding.
  */
 @Composable
-internal fun HskFullScreenDialogWindow() {
+internal fun FullScreenDialogInsets() {
     val view = LocalView.current
     DisposableEffect(view) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

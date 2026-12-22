@@ -53,7 +53,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskDepthButton
-import com.pomp.hskai.core.design.components.HskFullScreenDialogWindow
+import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.hskPlayLoop
 import com.pomp.hskai.core.design.components.rememberHskCues
@@ -95,7 +95,7 @@ internal fun QuestOpeningDialog(opening: QuestOpening, onContinue: () -> Unit) {
             decorFitsSystemWindows = false,
         ),
     ) {
-        HskFullScreenDialogWindow()
+        FullScreenDialogInsets()
         QuestOpeningScreen(opening, onContinue)
     }
 }

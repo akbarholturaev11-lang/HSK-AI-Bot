@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.design.components.HskCenteredModal
 import com.pomp.hskai.core.design.components.HskModalPrimaryButton
 import com.pomp.hskai.core.design.components.HskModalSecondaryButton
@@ -1895,7 +1896,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
-                                        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
+                                        FullScreenDialogInsets()
                                         StreakMomentScreen(
                                             moment = idleMoment,
                                             onDone = { idleMomentClosed = idleMoment.key },
@@ -1928,7 +1929,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
-                                        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
+                                        FullScreenDialogInsets()
                                         YearReviewScreen(
                                             review = review,
                                             report = { action, card ->
@@ -1961,7 +1962,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
-                                        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
+                                        FullScreenDialogInsets()
                                         RecapScreen(
                                             moment = recapOffer,
                                             report = { action, card ->
@@ -2375,6 +2376,7 @@ private fun AppRoot(
                 actions = friendsViewModel,
                 referral = ratingState.referral,
                 onShare = { text -> shareText(context, text) },
+                myAvatarKey = profileState.profile?.user?.avatarKey.orEmpty(),
             )
 
             if (courseState.isSwitchingTrack) {

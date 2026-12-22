@@ -409,4 +409,19 @@ class StreakMomentPlanTest {
         val encoded = Json { explicitNulls = false }.encodeToString(StudyPreferencesRequestDto(streakRepair = true))
         assertEquals("""{"streak_repair":true}""", encoded)
     }
+
+    /** The words and the week keep their size; the flame gives way on a small phone or with a large font. */
+    @Test
+    fun theFlameGivesItsRoomToTheWords() {
+        val phone = StreakMoments.litHeight(1f, timed = true)
+        assertEquals(624f, phone, 0f)
+        assertEquals(576f, StreakMoments.litHeight(1f, timed = false), 0f)
+        assertEquals(1f, StreakMoments.flameScale(800f, phone), 0f)
+        val small = StreakMoments.flameScale(520f, phone)
+        val smallLargeFont = StreakMoments.flameScale(520f, StreakMoments.litHeight(1.3f, timed = true))
+        assertTrue("$small", small < 1f)
+        assertTrue("$smallLargeFont < $small", smallLargeFont < small)
+        assertEquals(0.4f, StreakMoments.flameScale(520f, StreakMoments.litHeight(2f, timed = true)), 0f)
+        assertEquals(StreakMoments.litHeight(1f, timed = true), StreakMoments.litHeight(0.85f, timed = true), 0f)
+    }
 }

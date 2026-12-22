@@ -21,8 +21,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import com.pomp.hskai.core.design.components.HskKey
 import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.hskTrack
@@ -170,8 +172,15 @@ internal fun questRock(part: Float, hard: Boolean): Float =
 /** What the learner has already watched move in this session; the view model keeps it between the screens. */
 class QuestsSeen {
     private val bars = mutableMapOf<String, Pair<String, Float>>()
-    var chest: String? = null
+    private var chest: String? = null
     var opened: Pair<String, Int>? = null
+
+    /** True once for a chest that was not there when the learner last saw the plan. */
+    fun lands(waiting: String): Boolean {
+        val before = chest
+        chest = waiting
+        return waiting.isNotEmpty() && before != null && before != waiting
+    }
 
     /** Where the [bar] of this month or week starts from, and remembers where it is [now]. */
     fun from(bar: String, of: String, now: Float): Float {
@@ -195,4 +204,17 @@ internal class QuestGrowth(val from: Float, val to: Float, val wait: Int) {
         private val GrowEase = CubicBezierEasing(.5f, .05f, .7f, .7f)
         private val Knock = arrayOf(HskKey(0f, 1f, EaseOut), HskKey(.35f, 1.18f, EaseOut), HskKey(.65f, .96f, EaseOut), HskKey(1f, 1f))
     }
+}
+
+private val LandEase = CubicBezierEasing(.2f, .8f, .3f, 1f)
+private val LandY = arrayOf(HskKey(0f, -26f, LandEase), HskKey(.45f, 3f, LandEase), HskKey(.7f, 0f))
+private val LandX = arrayOf(HskKey(0f, .3f, LandEase), HskKey(.45f, 1.14f, LandEase), HskKey(.7f, .95f, LandEase), HskKey(1f, 1f))
+private val LandTall = arrayOf(HskKey(0f, .3f, LandEase), HskKey(.45f, .86f, LandEase), HskKey(.7f, 1.06f, LandEase), HskKey(1f, 1f))
+
+/** Drops the chest onto its step, [part] of the way (`qsArrive` on the web). */
+internal fun Modifier.questLanding(part: () -> Float): Modifier = graphicsLayer {
+    translationY = hskTrack(LandY, part()).dp.toPx()
+    scaleX = hskTrack(LandX, part())
+    scaleY = hskTrack(LandTall, part())
+    alpha = (part() / .3f).coerceIn(0f, 1f)
 }

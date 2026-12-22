@@ -49,8 +49,9 @@ The reference is the official [Duolingo widget article](https://blog.duolingo.co
 HSK's selected panda is original generated art, not Duo's character.
 
 `widget_streak_header.xml` and `widgetHeaderViews` are shared by the real widget
-and Compose install preview. Bundled Nunito variable font uses explicit heavy
-number/body weights; it is an open rounded alternative, not the proprietary
+and Compose install preview. Bundled Nunito files carry one weight each
+(`widget_round_medium|extrabold|black`, cut from the variable font, because API 28 ignores a
+variable font's weight inside a widget); it is an open rounded alternative, not the proprietary
 Duolingo font. Its OFL is bundled under `assets/licenses/`. Outline copies are
 decorative and hidden from accessibility; the real counter has a localized
 streak description. The transparent PNG atlas is framed/trimmed/scaled once into
