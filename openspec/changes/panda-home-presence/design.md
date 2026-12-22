@@ -80,12 +80,16 @@ calendar and character, and the type scale. Every element is HSK AI's own:
 - copy written for HSK AI (Chinese study, freezes and repair), including the reused HSK AI line
   `moments_line_freeze`.
 
-Panda Bible poses replace the reference's crying or alarmed looks. The `worried`, `think` and `hug`
-poses are the most intense ones allowed.
+The Panda never cries, scolds or threatens, so the reference's crying and furious looks have no
+counterpart. Worry, hurry, tiredness and pleading are drawn plainly: the first set reused the calm web
+poses, and on 2026-12-22 the owner found the emotion unclear and the composition unlike the reference.
+`scripts/panda_presence_art.mjs` now composes 16 home poses and 8 icon faces from the pack's own head and
+body (ALR-28), each with one readable meaning. It refuses a scowling lid. A long break has three looks per
+band, because that learner sees the widget every day.
 
 ### 5. Dynamic icon via activity-aliases
 
-**Decision.** Use six aliases of `AppActivity`; only `.MainActivity` (the knot) is enabled in the manifest.
+**Decision.** Use nine aliases of `AppActivity`; only `.MainActivity` (the knot) is enabled in the manifest.
 - The default alias keeps the component name of every shipped release, so an update does not touch the
   learner's home screen. The first version of this change used a new `.LauncherDefault` name and relied
   on Launcher3's remapping; the review replaced it.
@@ -106,7 +110,7 @@ poses are the most intense ones allowed.
 
 **Decision.** `branding/README.md` bans the mascot in the launcher icon. The exception is scoped:
 - the default stays the knot;
-- the five Panda state icons ship only behind `ANDROID_DYNAMIC_APP_ICON_ENABLED` and
+- the eight Panda state icons ship only behind `ANDROID_DYNAMIC_APP_ICON_ENABLED` and
   `ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS`, which default to off and empty;
 - themed (monochrome) icons always show the knot, so HSK AI stays recognizable.
 

@@ -14,8 +14,8 @@
 ## 3. Copy and art
 
 - [x] 3.1 Add the `home_presence` bundle in UZ/RU/TJ under `localization/android/main/` and generate it; verify `scripts/i18n_build_all_catalogs.py --check`, the baseline guard and `tools/check_strings_translated.py`.
-- [x] 3.2 Generate the four Panda face crops through `scripts/sync_panda_pose_drawables.mjs`; verify `--check` and `tests/test_one_panda.py`.
-- [x] 3.3 Draw calendar marks, the snow badge, frozen flame and five adaptive state icons with the knot as monochrome; verify `HomePresenceResourcesTest` maps every contract key.
+- [x] 3.2 Compose 16 home poses and 8 icon faces from the web pack in `scripts/panda_presence_art.mjs` and export them through `scripts/sync_panda_pose_drawables.mjs`; verify `--check` and `tests/test_one_panda.py`.
+- [x] 3.3 Draw calendar marks, the snow badge, frozen flame and eight adaptive state icons with the knot as monochrome; verify `HomePresenceResourcesTest` maps every contract key.
 
 ## 4. Android widgets
 
@@ -26,7 +26,7 @@
 
 ## 5. Launcher icon and return
 
-- [x] 5.1 Move the launcher entry to six aliases with only the default one enabled, under the shipped name `.MainActivity`; verify `LauncherIconsTest` and `test_manifest_has_one_enabled_launcher_entry`.
+- [x] 5.1 Move the launcher entry to nine aliases with only the default one enabled, under the shipped name `.MainActivity`; verify `LauncherIconsTest` and `test_manifest_has_one_enabled_launcher_entry`.
 - [x] 5.2 Keep an open lesson on a widget tap; verify `NavigationSessionTest`.
 - [ ] 5.3 Device pass on Pixel, Samsung and Xiaomi: place both widgets, cold and warm tap, midnight, reboot, app update with widgets placed, account switch, offline, icon switch in background; verify a recorded home → widget/icon → lesson → result → home run.
 

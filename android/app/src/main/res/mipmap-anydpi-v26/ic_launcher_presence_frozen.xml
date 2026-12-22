@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home presence launcher icon "frozen": brand cinnabar ground, Panda face, the knot for themed icons. -->
+<!-- Home presence launcher icon "frozen": its own ground, the Panda's face, the knot for themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/presence_icon_frozen_foreground" />
+    <background android:drawable="@drawable/presence_icon_frozen_ground" />
+    <foreground android:drawable="@drawable/panda_pose_iconfrozen" />
     <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

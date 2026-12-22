@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { presenceIcons, presencePoses } from "./panda_presence_art.mjs";
 
 const repo = new URL("../", import.meta.url);
 const read = path => readFileSync(new URL(path, repo), "utf8");
@@ -133,23 +134,11 @@ export function drawable(svg, name) {
   return rows.concat("</vector>", "").join("\n");
 }
 
-/**
- * Home presence launcher icons: the same pack Panda, framed on its head and
- * shoulders so the face still reads at launcher size. Only the viewBox moves;
- * every path is the pack's own.
- */
-export const FACE_VIEW = "12 2 76 76";
-export const FACES = {
-  facecalm: () => H.pandaRig("idle", "idle"),
-  facesurprise: () => H.pandaRig("idle", "surprise"),
-  faceworried: () => H.pandaRig("wrong", "idle"),
-  facesleepy: () => H.pandaRig("dismissive", "idle"),
-};
-const framed = svg => svg.replace(/viewBox="[^"]+"/, 'viewBox="' + FACE_VIEW + '"');
-
 const check = process.argv.includes("--check");
 const stale = [];
-const outputs = Object.entries(POSES).concat(Object.entries(FACES).map(([name, build]) => [name, () => framed(build())]));
+// Home presence (cards and launcher faces): the pack's Panda with stronger expressions.
+const art = Object.entries({ ...presencePoses(H), ...presenceIcons(H) }).map(([name, svg]) => [name, () => svg]);
+const outputs = Object.entries(POSES).concat(art);
 for (const [name, build] of outputs) {
   const file = new URL("android/app/src/main/res/drawable/panda_pose_" + name + ".xml", repo);
   const wanted = drawable(build(), name);

@@ -16,6 +16,12 @@
     <string name="presence_line_fresh_start">Начнём заново?</string>
     <string name="presence_line_repair">Вернём %1$d дн.?</string>
     <string name="presence_line_resume">Продолжим урок?</string>
+    <string name="presence_line_wake_panda">Разбудим Панду уроком?</string>
+    <string name="presence_line_tea_ready">Чай готов. Начнём?</string>
+    <string name="presence_line_waiting_in_rain">Жду вас даже в дождь</string>
+    <string name="presence_line_knock">Тук-тук! Один урок?</string>
+    <string name="presence_line_looking_for_you">Я вас ищу!</string>
+    <string name="presence_line_still_here">Я здесь!</string>
     <!-- Shorter lines for the 2x1 card, where the full line does not fit. -->
     <string name="presence_line_frozen_short">Заморозка спасла!</string>
     <string name="presence_line_first_day_short">Первый день!</string>

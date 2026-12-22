@@ -27,9 +27,9 @@ Keep the complete mark inside the central adaptive-icon safe zone. Do not add
 
 ### Scoped exception: home presence state icons
 
-The default launcher icon stays the knot. Five optional state icons (`ic_launcher_presence_*`:
-waiting, at risk, frozen, repair, inactive) put the HSK AI Panda face on the same cinnabar ground for
-the home presence feature. They are an owner-gated exception to the no-mascot rule:
+The default launcher icon stays the knot. Eight optional state icons (`ic_launcher_presence_*`:
+waiting, evening, at risk, frozen, repair, inactive 1–3) fill the icon with the HSK AI Panda's face on a
+ground colour per state for the home presence feature. They are an owner-gated exception to the no-mascot rule:
 
 - they are shown only when the server sets `home_presence.dynamic_icon`, which needs
   `ANDROID_DYNAMIC_APP_ICON_ENABLED` and the learner in `ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS`

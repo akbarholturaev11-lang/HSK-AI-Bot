@@ -38,7 +38,7 @@
     ],
     "streak_broken": [
       {
-        "pose": "think",
+        "pose": "sad",
         "line": "widget_duo_streak_broken"
       }
     ],
@@ -46,29 +46,53 @@
       {
         "pose": "wave",
         "line": "presence_line_hanzi_waiting"
+      },
+      {
+        "pose": "sleep",
+        "line": "presence_line_wake_panda"
+      },
+      {
+        "pose": "tea",
+        "line": "presence_line_tea_ready"
       }
     ],
     "inactive_2": [
       {
         "pose": "read",
         "line": "presence_line_one_word"
+      },
+      {
+        "pose": "rain",
+        "line": "presence_line_waiting_in_rain"
+      },
+      {
+        "pose": "knock",
+        "line": "presence_line_knock"
       }
     ],
     "inactive_3": [
       {
         "pose": "wave",
         "line": "presence_line_fresh_start"
+      },
+      {
+        "pose": "spyglass",
+        "line": "presence_line_looking_for_you"
+      },
+      {
+        "pose": "peek",
+        "line": "presence_line_still_here"
       }
     ],
     "repairable": [
       {
-        "pose": "think",
+        "pose": "mend",
         "line": "presence_line_repair"
       }
     ],
     "frozen": [
       {
-        "pose": "hug",
+        "pose": "iced",
         "line": "moments_line_freeze",
         "short": "presence_line_frozen_short"
       }
@@ -95,7 +119,7 @@
     ],
     "waiting": [
       {
-        "pose": "point",
+        "pose": "clock",
         "line": "widget_duo_time_practice"
       },
       {
@@ -105,31 +129,31 @@
     ],
     "evening": [
       {
-        "pose": "surprise",
+        "pose": "bored",
         "line": "widget_duo_practice_now"
       },
       {
-        "pose": "point",
+        "pose": "keep",
         "line": "widget_duo_save_streak"
       }
     ],
     "late": [
       {
-        "pose": "worried",
+        "pose": "alarm",
         "line": "widget_duo_getting_late"
       },
       {
-        "pose": "think",
+        "pose": "protect",
         "line": "widget_duo_dont_break"
       }
     ],
     "final": [
       {
-        "pose": "worried",
+        "pose": "hourglass",
         "line": "widget_duo_last_chance"
       },
       {
-        "pose": "write",
+        "pose": "plead",
         "line": "widget_duo_please_practice"
       }
     ],
@@ -561,7 +585,7 @@
         "state": "streak_broken",
         "small": {
           "key": "small.streak_broken.0",
-          "pose": "think",
+          "pose": "sad",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -572,7 +596,7 @@
         },
         "medium": {
           "key": "medium.streak_broken.0",
-          "pose": "think",
+          "pose": "sad",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -638,7 +662,7 @@
           "line": null,
           "calendar": []
         },
-        "icon": "inactive",
+        "icon": "inactive_1",
         "action": "open_lesson",
         "recompute_minute": null
       }
@@ -693,7 +717,7 @@
           "line": null,
           "calendar": []
         },
-        "icon": "inactive",
+        "icon": "inactive_2",
         "action": "open_lesson",
         "recompute_minute": null
       }
@@ -725,30 +749,30 @@
         "version": 1,
         "state": "inactive_3",
         "small": {
-          "key": "small.inactive_3.0",
-          "pose": "wave",
+          "key": "small.inactive_3.1",
+          "pose": "spyglass",
           "badge": null,
           "background": "desert",
           "flame": "none",
           "count": null,
           "line": {
-            "key": "presence_line_fresh_start"
+            "key": "presence_line_looking_for_you"
           }
         },
         "medium": {
-          "key": "medium.inactive_3.0",
-          "pose": "wave",
+          "key": "medium.inactive_3.1",
+          "pose": "spyglass",
           "badge": null,
           "background": "desert",
           "flame": "none",
           "count": null,
           "headline": {
-            "key": "presence_line_fresh_start"
+            "key": "presence_line_looking_for_you"
           },
           "line": null,
           "calendar": []
         },
-        "icon": "inactive",
+        "icon": "inactive_3",
         "action": "open_lesson",
         "recompute_minute": null
       }
@@ -802,7 +826,7 @@
         "state": "repairable",
         "small": {
           "key": "small.repairable.0",
-          "pose": "think",
+          "pose": "mend",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -816,7 +840,7 @@
         },
         "medium": {
           "key": "medium.repairable.0",
-          "pose": "think",
+          "pose": "mend",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -960,7 +984,7 @@
         "state": "frozen",
         "small": {
           "key": "small.frozen.0",
-          "pose": "hug",
+          "pose": "iced",
           "badge": "snow",
           "background": "sleep",
           "flame": "frozen",
@@ -971,7 +995,7 @@
         },
         "medium": {
           "key": "medium.frozen.0",
-          "pose": "hug",
+          "pose": "iced",
           "badge": "snow",
           "background": "sleep",
           "flame": "frozen",
@@ -1620,7 +1644,7 @@
         "state": "waiting",
         "small": {
           "key": "small.waiting.0",
-          "pose": "point",
+          "pose": "clock",
           "badge": null,
           "background": "waiting",
           "flame": "risk",
@@ -1631,7 +1655,7 @@
         },
         "medium": {
           "key": "medium.waiting.0",
-          "pose": "point",
+          "pose": "clock",
           "badge": null,
           "background": "waiting",
           "flame": "risk",
@@ -1729,19 +1753,19 @@
         "version": 1,
         "state": "evening",
         "small": {
-          "key": "small.evening.0",
-          "pose": "surprise",
+          "key": "small.evening.1",
+          "pose": "keep",
           "badge": null,
           "background": "evening",
           "flame": "risk",
           "count": 4,
           "line": {
-            "key": "widget_duo_practice_now"
+            "key": "widget_duo_save_streak"
           }
         },
         "medium": {
-          "key": "medium.evening.0",
-          "pose": "surprise",
+          "key": "medium.evening.1",
+          "pose": "keep",
           "badge": null,
           "background": "evening",
           "flame": "risk",
@@ -1751,7 +1775,7 @@
             "quantity": 4
           },
           "line": {
-            "key": "widget_duo_practice_now"
+            "key": "widget_duo_save_streak"
           },
           "calendar": [
             {
@@ -1786,7 +1810,7 @@
             }
           ]
         },
-        "icon": "waiting",
+        "icon": "evening",
         "action": "open_lesson",
         "recompute_minute": 1338
       }
@@ -1839,19 +1863,19 @@
         "version": 1,
         "state": "late",
         "small": {
-          "key": "small.late.0",
-          "pose": "worried",
+          "key": "small.late.1",
+          "pose": "protect",
           "badge": null,
           "background": "late",
           "flame": "risk",
           "count": 4,
           "line": {
-            "key": "widget_duo_getting_late"
+            "key": "widget_duo_dont_break"
           }
         },
         "medium": {
-          "key": "medium.late.0",
-          "pose": "worried",
+          "key": "medium.late.1",
+          "pose": "protect",
           "badge": null,
           "background": "late",
           "flame": "risk",
@@ -1861,7 +1885,7 @@
             "quantity": 4
           },
           "line": {
-            "key": "widget_duo_getting_late"
+            "key": "widget_duo_dont_break"
           },
           "calendar": [
             {
@@ -1950,7 +1974,7 @@
         "state": "final",
         "small": {
           "key": "small.final.1",
-          "pose": "write",
+          "pose": "plead",
           "badge": null,
           "background": "critical",
           "flame": "risk",
@@ -1961,7 +1985,7 @@
         },
         "medium": {
           "key": "medium.final.1",
-          "pose": "write",
+          "pose": "plead",
           "badge": null,
           "background": "critical",
           "flame": "risk",
@@ -2060,7 +2084,7 @@
         "state": "final",
         "small": {
           "key": "small.final.1",
-          "pose": "write",
+          "pose": "plead",
           "badge": null,
           "background": "critical",
           "flame": "risk",
@@ -2071,7 +2095,7 @@
         },
         "medium": {
           "key": "medium.final.1",
-          "pose": "write",
+          "pose": "plead",
           "badge": null,
           "background": "critical",
           "flame": "risk",
@@ -3144,7 +3168,7 @@
         "state": "streak_broken",
         "small": {
           "key": "small.streak_broken.0",
-          "pose": "think",
+          "pose": "sad",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -3155,7 +3179,7 @@
         },
         "medium": {
           "key": "medium.streak_broken.0",
-          "pose": "think",
+          "pose": "sad",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -3220,7 +3244,7 @@
         "state": "frozen",
         "small": {
           "key": "small.frozen.0",
-          "pose": "hug",
+          "pose": "iced",
           "badge": "snow",
           "background": "sleep",
           "flame": "frozen",
@@ -3231,7 +3255,7 @@
         },
         "medium": {
           "key": "medium.frozen.0",
-          "pose": "hug",
+          "pose": "iced",
           "badge": "snow",
           "background": "sleep",
           "flame": "frozen",
@@ -3329,19 +3353,19 @@
         "version": 1,
         "state": "late",
         "small": {
-          "key": "small.late.0",
-          "pose": "worried",
+          "key": "small.late.1",
+          "pose": "protect",
           "badge": null,
           "background": "late",
           "flame": "risk",
           "count": 5,
           "line": {
-            "key": "widget_duo_getting_late"
+            "key": "widget_duo_dont_break"
           }
         },
         "medium": {
-          "key": "medium.late.0",
-          "pose": "worried",
+          "key": "medium.late.1",
+          "pose": "protect",
           "badge": null,
           "background": "late",
           "flame": "risk",
@@ -3351,7 +3375,7 @@
             "quantity": 5
           },
           "line": {
-            "key": "widget_duo_getting_late"
+            "key": "widget_duo_dont_break"
           },
           "calendar": [
             {
@@ -3440,7 +3464,7 @@
         "state": "repairable",
         "small": {
           "key": "small.repairable.0",
-          "pose": "think",
+          "pose": "mend",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -3454,7 +3478,7 @@
         },
         "medium": {
           "key": "medium.repairable.0",
-          "pose": "think",
+          "pose": "mend",
           "badge": null,
           "background": "away",
           "flame": "none",
@@ -3544,7 +3568,7 @@
           "line": null,
           "calendar": []
         },
-        "icon": "inactive",
+        "icon": "inactive_2",
         "action": "open_lesson",
         "recompute_minute": null
       }
@@ -3557,7 +3581,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3570,7 +3594,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3581,7 +3605,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3590,8 +3614,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -3603,7 +3627,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3614,7 +3638,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3625,7 +3649,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3636,7 +3660,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3645,8 +3669,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -3658,7 +3682,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3669,7 +3693,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3678,7 +3702,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3689,7 +3713,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3700,7 +3724,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3713,7 +3737,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3722,7 +3746,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3735,7 +3759,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3744,7 +3768,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3755,7 +3779,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3768,7 +3792,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3777,8 +3801,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -3790,7 +3814,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3799,8 +3823,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -3812,7 +3836,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3823,7 +3847,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3834,7 +3858,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3845,7 +3869,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3854,7 +3878,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3865,7 +3889,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3878,7 +3902,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3887,7 +3911,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3898,8 +3922,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -3911,7 +3935,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3922,7 +3946,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3933,7 +3957,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3944,7 +3968,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3955,7 +3979,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3964,7 +3988,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3975,7 +3999,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -3988,7 +4012,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -3999,7 +4023,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4008,8 +4032,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -4021,7 +4045,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4030,8 +4054,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -4043,7 +4067,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4054,7 +4078,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4063,7 +4087,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4076,7 +4100,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4087,7 +4111,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4096,7 +4120,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4107,7 +4131,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4120,7 +4144,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4129,7 +4153,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4142,7 +4166,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4151,7 +4175,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4162,7 +4186,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4175,7 +4199,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4184,7 +4208,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4195,7 +4219,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4206,8 +4230,8 @@
       "picks": {
         "calm": 2,
         "waiting": 0,
-        "evening": 0,
-        "late": 0,
+        "evening": 1,
+        "late": 1,
         "final": 1
       }
     },
@@ -4217,7 +4241,7 @@
       "picks": {
         "calm": 1,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }
@@ -4230,7 +4254,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4241,7 +4265,7 @@
         "waiting": 1,
         "evening": 0,
         "late": 0,
-        "final": 1
+        "final": 0
       }
     },
     {
@@ -4250,7 +4274,7 @@
       "picks": {
         "calm": 0,
         "waiting": 0,
-        "evening": 0,
+        "evening": 1,
         "late": 1,
         "final": 1
       }

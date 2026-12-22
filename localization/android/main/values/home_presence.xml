@@ -16,6 +16,12 @@
     <string name="presence_line_fresh_start">Yangidan boshlaymizmi?</string>
     <string name="presence_line_repair">%1$d kunni qaytaramizmi?</string>
     <string name="presence_line_resume">Darsni davom ettiramizmi?</string>
+    <string name="presence_line_wake_panda">Pandani dars bilan uyg‘otamizmi?</string>
+    <string name="presence_line_tea_ready">Choy tayyor. Boshlaymizmi?</string>
+    <string name="presence_line_waiting_in_rain">Yomg‘irda ham kutyapman</string>
+    <string name="presence_line_knock">Tuq-tuq! Bitta dars?</string>
+    <string name="presence_line_looking_for_you">Sizni qidiryapman!</string>
+    <string name="presence_line_still_here">Men shu yerdaman!</string>
     <!-- Shorter lines for the 2x1 card, where the full line does not fit. -->
     <string name="presence_line_frozen_short">Muzlatish asradi!</string>
     <string name="presence_line_first_day_short">Birinchi kun!</string>

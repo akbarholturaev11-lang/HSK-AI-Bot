@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Home presence icon badge: a freeze kept the streak. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp"
-    android:viewportWidth="20" android:viewportHeight="20">
-    <path android:fillColor="#FFFFFF" android:pathData="M20,10a10,10 0,1 1,-20,0a10,10 0,1 1,20,0" />
-    <path android:fillColor="#3FA9F5" android:pathData="M18,10a8,8 0,1 1,-16,0a8,8 0,1 1,16,0" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round"
-        android:pathData="M10,4.5L10,15.5M5.2,7.25L14.8,12.75M5.2,12.75L14.8,7.25" />
-</vector>

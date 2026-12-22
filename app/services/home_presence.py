@@ -35,10 +35,13 @@ CALENDAR_KINDS = ("studied", "freeze", "repair", "none")
 ENGINE_STATES = ("MORNING", "DAY", "WAITING", "EVENING", "LATE", "CRITICAL", "COMPLETED")
 ACCESS = ("active", "unlinked", "stale", "foundation")
 SPECIALS = ("milestone", "streak_broken", "comeback", "new_user")
-ICONS = ("default", "waiting", "at_risk", "frozen", "repair", "inactive")
+ICONS = ("default", "waiting", "evening", "at_risk", "frozen", "repair",
+         "inactive_1", "inactive_2", "inactive_3")
 ACTIONS = ("sign_in", "start_foundation", "resume_lesson", "open_lesson", "open_course")
 POSES = ("idle", "complete", "trophy", "gift", "fist", "surprise", "laugh", "worried",
-         "wave", "point", "read", "write", "think", "cheer", "hug")
+         "wave", "point", "read", "write", "think", "cheer", "hug",
+         "clock", "bored", "keep", "alarm", "protect", "hourglass", "plead", "iced", "mend", "sad",
+         "sleep", "tea", "rain", "knock", "spyglass", "peek")
 
 
 @dataclass(frozen=True)
@@ -63,19 +66,25 @@ CATALOG: dict[str, tuple[Look, ...]] = {
     "foundation": (Look("write", "widget_foundation"),),
     "first_lesson": (Look("wave", "widget_duo_ready"),),
     "start": (Look("point", "widget_duo_lets_practice"), Look("wave", "widget_duo_three_minutes")),
-    "streak_broken": (Look("think", "widget_duo_streak_broken"),),
-    "inactive_1": (Look("wave", "presence_line_hanzi_waiting"),),
-    "inactive_2": (Look("read", "presence_line_one_word"),),
-    "inactive_3": (Look("wave", "presence_line_fresh_start"),),
-    "repairable": (Look("think", "presence_line_repair"),),
-    "frozen": (Look("hug", "moments_line_freeze", "presence_line_frozen_short"),),
+    "streak_broken": (Look("sad", "widget_duo_streak_broken"),),
+    "inactive_1": (Look("wave", "presence_line_hanzi_waiting"),
+                   Look("sleep", "presence_line_wake_panda"),
+                   Look("tea", "presence_line_tea_ready")),
+    "inactive_2": (Look("read", "presence_line_one_word"),
+                   Look("rain", "presence_line_waiting_in_rain"),
+                   Look("knock", "presence_line_knock")),
+    "inactive_3": (Look("wave", "presence_line_fresh_start"),
+                   Look("spyglass", "presence_line_looking_for_you"),
+                   Look("peek", "presence_line_still_here")),
+    "repairable": (Look("mend", "presence_line_repair"),),
+    "frozen": (Look("iced", "moments_line_freeze", "presence_line_frozen_short"),),
     "lesson_paused": (Look("read", "presence_line_resume"),),
     "calm": (Look("idle", "widget_duo_practice_time"), Look("read", "widget_duo_ready"),
              Look("think", "widget_duo_three_minutes")),
-    "waiting": (Look("point", "widget_duo_time_practice"), Look("wave", "widget_duo_lets_practice")),
-    "evening": (Look("surprise", "widget_duo_practice_now"), Look("point", "widget_duo_save_streak")),
-    "late": (Look("worried", "widget_duo_getting_late"), Look("think", "widget_duo_dont_break")),
-    "final": (Look("worried", "widget_duo_last_chance"), Look("write", "widget_duo_please_practice")),
+    "waiting": (Look("clock", "widget_duo_time_practice"), Look("wave", "widget_duo_lets_practice")),
+    "evening": (Look("bored", "widget_duo_practice_now"), Look("keep", "widget_duo_save_streak")),
+    "late": (Look("alarm", "widget_duo_getting_late"), Look("protect", "widget_duo_dont_break")),
+    "final": (Look("hourglass", "widget_duo_last_chance"), Look("plead", "widget_duo_please_practice")),
     "secured": (Look("complete", "widget_duo_great_job"), Look("laugh", "widget_duo_done_today"),
                 Look("cheer", "widget_duo_streak_safe"), Look("hug", "widget_duo_see_tomorrow")),
     "new_streak": (Look("cheer", "widget_duo_new_user", "presence_line_first_day_short"),),
@@ -100,7 +109,7 @@ URGENCY_STATES = {"MORNING": "calm", "DAY": "calm", "WAITING": "waiting", "EVENI
                   "LATE": "late", "CRITICAL": "final", "COMPLETED": "calm"}
 # The freeze is told until the engine's evening step; then today's own risk speaks.
 FREEZE_TOLD = frozenset({"calm", "waiting"})
-URGENCY_ICON = {"calm": "default", "waiting": "waiting", "evening": "waiting",
+URGENCY_ICON = {"calm": "default", "waiting": "waiting", "evening": "evening",
                 "late": "at_risk", "final": "at_risk"}
 # The urgency states one unfinished day passes through, in clock order. Along
 # this path a look already shown earlier the same day is not shown again.
@@ -218,7 +227,7 @@ def icon_for(state: str, facts: PresenceFacts) -> str:
     if state in {"frozen", "repairable"}:
         return {"frozen": "frozen", "repairable": "repair"}[state]
     if state.startswith("inactive_"):
-        return "inactive"
+        return state
     if state == "lesson_paused":
         return URGENCY_ICON.get(URGENCY_STATES.get(facts.state, "calm"), "default") if facts.streak > 0 else "default"
     return URGENCY_ICON.get(state, "default")

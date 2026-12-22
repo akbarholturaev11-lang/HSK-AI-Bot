@@ -78,19 +78,25 @@ object HomePresence {
         "foundation" to listOf(Look("write", "widget_foundation")),
         "first_lesson" to listOf(Look("wave", "widget_duo_ready")),
         "start" to listOf(Look("point", "widget_duo_lets_practice"), Look("wave", "widget_duo_three_minutes")),
-        "streak_broken" to listOf(Look("think", "widget_duo_streak_broken")),
-        "inactive_1" to listOf(Look("wave", "presence_line_hanzi_waiting")),
-        "inactive_2" to listOf(Look("read", "presence_line_one_word")),
-        "inactive_3" to listOf(Look("wave", "presence_line_fresh_start")),
-        "repairable" to listOf(Look("think", "presence_line_repair")),
-        "frozen" to listOf(Look("hug", "moments_line_freeze", "presence_line_frozen_short")),
+        "streak_broken" to listOf(Look("sad", "widget_duo_streak_broken")),
+        "inactive_1" to listOf(Look("wave", "presence_line_hanzi_waiting"),
+            Look("sleep", "presence_line_wake_panda"),
+            Look("tea", "presence_line_tea_ready")),
+        "inactive_2" to listOf(Look("read", "presence_line_one_word"),
+            Look("rain", "presence_line_waiting_in_rain"),
+            Look("knock", "presence_line_knock")),
+        "inactive_3" to listOf(Look("wave", "presence_line_fresh_start"),
+            Look("spyglass", "presence_line_looking_for_you"),
+            Look("peek", "presence_line_still_here")),
+        "repairable" to listOf(Look("mend", "presence_line_repair")),
+        "frozen" to listOf(Look("iced", "moments_line_freeze", "presence_line_frozen_short")),
         "lesson_paused" to listOf(Look("read", "presence_line_resume")),
         "calm" to listOf(Look("idle", "widget_duo_practice_time"), Look("read", "widget_duo_ready"),
             Look("think", "widget_duo_three_minutes")),
-        "waiting" to listOf(Look("point", "widget_duo_time_practice"), Look("wave", "widget_duo_lets_practice")),
-        "evening" to listOf(Look("surprise", "widget_duo_practice_now"), Look("point", "widget_duo_save_streak")),
-        "late" to listOf(Look("worried", "widget_duo_getting_late"), Look("think", "widget_duo_dont_break")),
-        "final" to listOf(Look("worried", "widget_duo_last_chance"), Look("write", "widget_duo_please_practice")),
+        "waiting" to listOf(Look("clock", "widget_duo_time_practice"), Look("wave", "widget_duo_lets_practice")),
+        "evening" to listOf(Look("bored", "widget_duo_practice_now"), Look("keep", "widget_duo_save_streak")),
+        "late" to listOf(Look("alarm", "widget_duo_getting_late"), Look("protect", "widget_duo_dont_break")),
+        "final" to listOf(Look("hourglass", "widget_duo_last_chance"), Look("plead", "widget_duo_please_practice")),
         "secured" to listOf(Look("complete", "widget_duo_great_job"), Look("laugh", "widget_duo_done_today"),
             Look("cheer", "widget_duo_streak_safe"), Look("hug", "widget_duo_see_tomorrow")),
         "new_streak" to listOf(Look("cheer", "widget_duo_new_user", "presence_line_first_day_short")),
@@ -113,7 +119,7 @@ object HomePresence {
         "EVENING" to "evening", "LATE" to "late", "CRITICAL" to "final", "COMPLETED" to "calm")
     /** The freeze is told until the engine's evening step; then today's own risk speaks. */
     private val FREEZE_TOLD = setOf("calm", "waiting")
-    private val URGENCY_ICON = mapOf("calm" to "default", "waiting" to "waiting", "evening" to "waiting",
+    private val URGENCY_ICON = mapOf("calm" to "default", "waiting" to "waiting", "evening" to "evening",
         "late" to "at_risk", "final" to "at_risk")
 
     /** The urgency states one unfinished day passes through, in clock order (no look repeats along it). */
@@ -149,7 +155,7 @@ object HomePresence {
     fun icon(state: String, facts: PresenceFacts): String = when {
         state == "frozen" -> "frozen"
         state == "repairable" -> "repair"
-        state.startsWith("inactive_") -> "inactive"
+        state.startsWith("inactive_") -> state
         state == "lesson_paused" -> if (facts.streak > 0)
             URGENCY_ICON[urgency(facts)] ?: "default" else "default"
         else -> URGENCY_ICON[state] ?: "default"

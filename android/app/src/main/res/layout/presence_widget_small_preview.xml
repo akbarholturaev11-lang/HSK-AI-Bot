@@ -10,8 +10,8 @@
     android:background="@drawable/widget_bg_complete" android:clipToOutline="true"
     android:clipChildren="true" android:theme="@android:style/Theme.DeviceDefault">
 
-    <ImageView android:id="@+id/presence_panda" android:layout_width="96dp" android:layout_height="106dp"
-        android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="-52dp"
+    <ImageView android:id="@+id/presence_panda" android:layout_width="80dp" android:layout_height="92dp"
+        android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="-39dp"
         android:scaleType="fitCenter" android:src="@drawable/panda_pose_cheer" android:importantForAccessibility="no" />
 
     <ImageView android:id="@+id/presence_badge" android:layout_width="match_parent" android:layout_height="match_parent"

@@ -8,7 +8,8 @@ class LauncherIconsTest {
     private val default = LauncherIcons.VARIANTS.getValue("default")
 
     @Test fun `every neutral icon has an alias and unknown values are the brand icon`() {
-        assertEquals(setOf("default", "waiting", "at_risk", "frozen", "repair", "inactive"), LauncherIcons.VARIANTS.keys)
+        assertEquals(setOf("default", "waiting", "evening", "at_risk", "frozen", "repair",
+            "inactive_1", "inactive_2", "inactive_3"), LauncherIcons.VARIANTS.keys)
         assertEquals("default", LauncherIcons.target(null))
         assertEquals("default", LauncherIcons.target("streak_saver_7"))
         assertEquals("frozen", LauncherIcons.target("frozen"))

@@ -1,7 +1,7 @@
 # Home presence v1 — contract, state table and platform mapping
 
 Status: **implemented on Android, dynamic icon behind flags, not yet device-verified.** The server
-fields, the neutral projection, both widgets, the six launcher aliases and the return tap are in code
+fields, the neutral projection, both widgets, the nine launcher aliases and the return tap are in code
 and pass the automated suites and the layoutlib gallery listed in [Evidence](#evidence). What is not
 proven yet: the launcher pass on real devices and an upgrade with placed widgets. Nothing here
 is "100% ready" until [the open items](#open-items) have evidence.
@@ -20,12 +20,14 @@ written is HSK AI's own:
 - the HSK AI Panda, generated from the web character pack (`scripts/sync_panda_pose_drawables.mjs`,
   ALR-28 one Panda), never redrawn by hand;
 - the existing `widget_bg_*` palette and streak flames, new calendar marks, snow badge and icon
-  badges;
+  grounds;
 - copy written for HSK AI in UZ/RU/TJ, or reused HSK AI lines (`widget_duo_*`, `moments_line_freeze`).
   No reference string is translated into a line.
 
-The Panda Bible wins where the reference is harsher: the Panda never cries, scolds or shows alarm.
-`worried`, `think` and `hug` are the most intense poses the catalog uses.
+The Panda Bible wins where the reference is harsher: the Panda never cries, scolds or threatens. On
+2026-12-22 the owner found the first looks unlike the reference in pose and unclear in emotion, so worry,
+hurry and pleading are now drawn plainly. A sweat drop is effort and is drawn beside the head, never under an eye; no brow or lid may scowl (the art script
+refuses it).
 
 ## 2. Requirement matrix
 
@@ -39,7 +41,7 @@ The Panda Bible wins where the reference is harsher: the Panda never cries, scol
 | Freeze, repair, break, comeback, record | Server freezes + Pro repair, server specials | **Keep** server rules; project only | `home_presence.py` | goldens `freeze_*`, `pro_repair_*`, `comeback_day`, `milestone_thirty`, `record_thousand_days` | Frames in goldens |
 | Personal time, no fixed hours | Engine steps 0.33/0.66/0.85 | **Keep**, constant shared | `WidgetVisualState.kt` (`URGENCY_STEPS`) | `test_engine_and_reference_share_the_urgency_steps` | §7 table |
 | No false risk / praise on unknown state | Epoch/binding/revision fences | **Keep**, countless states | `home_presence.py` | `test_access_outranks_everything_and_hides_the_count`, `test_quiet_unknown_days_never_invent_risk` + goldens | `signed_out_*`, `stale_*` |
-| Dynamic icon, adaptive/round/themed, fallback | One knot icon, MAIN on `MainActivity` | **Create** six aliases; the default one keeps the name `.MainActivity` | `AndroidManifest.xml`, `LauncherIcons.kt`, `mipmap-anydpi-v26/ic_launcher_presence_*` | `LauncherIconsTest`, `test_manifest_has_one_enabled_launcher_entry` | Device pass (open) |
+| Dynamic icon, adaptive/round/themed, fallback | One knot icon, MAIN on `MainActivity` | **Create** nine aliases; the default one keeps the name `.MainActivity` | `AndroidManifest.xml`, `LauncherIcons.kt`, `mipmap-anydpi-v26/ic_launcher_presence_*` | `LauncherIconsTest`, `test_manifest_has_one_enabled_launcher_entry` | Device pass (open) |
 | HSK AI stays recognizable | Brand: knot only | **Adapt**: knot default + monochrome; Panda icons gated | `branding/README.md`, `config.py` | `test_dynamic_icon_switch_needs_the_flag_and_the_allowlist` | Allowlist default off |
 | Neutral model, no Android ids | — | **Create** keys-only frame | `home_presence.py`, goldens | `test_every_frame_uses_only_contract_values` | §4 schema |
 | Smooth return, no duplicate lesson/XP/payment | Deep links via `WidgetIntents` | **Adapt**: `keepsOpenLesson` | `NavigationSession.kt`, `MainActivity.kt` | `NavigationSessionTest` | Device pass (open) |
@@ -84,9 +86,10 @@ All fields come from the existing engine output and the server snapshot of the s
 }
 ```
 
-- `pose` ∈ `idle complete trophy gift fist surprise laugh worried wave point read write think cheer hug`.
+- `pose` ∈ `idle complete trophy gift fist surprise laugh worried wave point read write think cheer hug
+  clock bored keep alarm protect hourglass plead iced mend sad sleep tea rain knock spyglass peek`.
 - `badge` ∈ `snow` or null; `flame` ∈ `lit calm risk frozen none`; `count` is null when no number is shown.
-- `icon` ∈ `default waiting at_risk frozen repair inactive`.
+- `icon` ∈ `default` `waiting` `evening` `at_risk` `frozen` `repair` `inactive_1` `inactive_2` `inactive_3`.
 - `action` ∈ `sign_in start_foundation resume_lesson open_lesson open_course`.
 - `recompute_minute` is the next local minute today at which the frame can change; null means "not
   before midnight".
@@ -115,15 +118,15 @@ Priority is top to bottom; the first match wins.
 | 4 | `first_lesson` | xp 0, streak 0, not secured | `ready` | — | `default` | `open_lesson` | — |
 | 5 | `start` | streak 0, no return band | `early` | — (streak is 0) | `default` | `open_lesson` | — |
 | 6 | `streak_broken` | streak 0, server special streak_broken | `away` | — (streak is 0) | `default` | `open_lesson` | — |
-| 7 | `inactive_1` | streak 0, return band 1 | `sleep` | — (streak is 0) | `inactive` | `open_lesson` | — |
-| 8 | `inactive_2` | streak 0, return band 2 | `away` | — (streak is 0) | `inactive` | `open_lesson` | — |
-| 9 | `inactive_3` | streak 0, return band ≥3 | `desert` | — (streak is 0) | `inactive` | `open_lesson` | — |
+| 7 | `inactive_1` | streak 0, return band 1 | `sleep` | — (streak is 0) | `inactive_1` | `open_lesson` | — |
+| 8 | `inactive_2` | streak 0, return band 2 | `away` | — (streak is 0) | `inactive_2` | `open_lesson` | — |
+| 9 | `inactive_3` | streak 0, return band ≥3 | `desert` | — (streak is 0) | `inactive_3` | `open_lesson` | — |
 | 10 | `repairable` | Pro repair offer open until today or later | `away` | — (streak is 0) | `repair` | `open_course` | — |
 | 11 | `lesson_paused` | lesson resume point > 0, no return band, day not secured | `waiting` | streak if > 0 · risk/calm | `engine urgency icon if streak > 0` | `resume_lesson` | yes |
 | 12 | `frozen` | streak > 0, yesterday covered by a freeze, engine before its evening step | `sleep` | streak · frozen | `frozen` | `open_lesson` | yes |
 | 13 | `calm` | engine MORNING/DAY/COMPLETED | `early` | streak if > 0 · risk/calm | `default` | `open_lesson` | yes |
 | 14 | `waiting` | engine WAITING | `waiting` | streak if > 0 · risk/calm | `waiting` | `open_lesson` | yes |
-| 15 | `evening` | engine EVENING (≥0.33) | `evening` | streak if > 0 · risk/calm | `waiting` | `open_lesson` | yes |
+| 15 | `evening` | engine EVENING (≥0.33) | `evening` | streak if > 0 · risk/calm | `evening` | `open_lesson` | yes |
 | 16 | `late` | engine LATE (≥0.66) | `late` | streak if > 0 · risk/calm | `at_risk` | `open_lesson` | yes |
 | 17 | `final` | engine CRITICAL (≥0.85) | `critical` | streak if > 0 · risk/calm | `at_risk` | `open_lesson` | yes |
 | 18 | `secured` | today secured | `complete` | streak · lit | `default` | `open_course` | — |
@@ -155,18 +158,30 @@ the widgets show only these keys, and the dynamic icon stays behind the allowlis
 | `medium.start.0` | `INACTIVE (streak 0)` | `start` | 4×2 | bg `early` · panda `point` · flame/count · line · 5 days | `widget_duo_lets_practice` | streak 0, no return band | next snapshot or midnight | `open_lesson` | `streak_zero_after_a_short_gap`, `pro_repair_expired_is_not_offered` |
 | `small.start.1` | `INACTIVE (streak 0)` | `start` | 2×1 | bg `early` · panda `wave` · flame/count · line | `widget_duo_three_minutes` | streak 0, no return band | next snapshot or midnight | `open_lesson` | `streak_zero_after_a_short_gap`, `pro_repair_expired_is_not_offered` |
 | `medium.start.1` | `INACTIVE (streak 0)` | `start` | 4×2 | bg `early` · panda `wave` · flame/count · line · 5 days | `widget_duo_three_minutes` | streak 0, no return band | next snapshot or midnight | `open_lesson` | `streak_zero_after_a_short_gap`, `pro_repair_expired_is_not_offered` |
-| `small.streak_broken.0` | `INACTIVE (streak 0)` | `streak_broken` | 2×1 | bg `away` · panda `think` · flame/count · line | `widget_duo_streak_broken` | streak 0, server special streak_broken | next snapshot or midnight | `open_lesson` | `streak_lost_yesterday_no_blame`, `lost_streak_days_are_not_drawn_as_kept` |
-| `medium.streak_broken.0` | `INACTIVE (streak 0)` | `streak_broken` | 4×2 | bg `away` · panda `think` · flame/count · line · 5 days | `widget_duo_streak_broken` | streak 0, server special streak_broken | next snapshot or midnight | `open_lesson` | `streak_lost_yesterday_no_blame`, `lost_streak_days_are_not_drawn_as_kept` |
+| `small.streak_broken.0` | `INACTIVE (streak 0)` | `streak_broken` | 2×1 | bg `away` · panda `sad` · flame/count · line | `widget_duo_streak_broken` | streak 0, server special streak_broken | next snapshot or midnight | `open_lesson` | `streak_lost_yesterday_no_blame`, `lost_streak_days_are_not_drawn_as_kept` |
+| `medium.streak_broken.0` | `INACTIVE (streak 0)` | `streak_broken` | 4×2 | bg `away` · panda `sad` · flame/count · line · 5 days | `widget_duo_streak_broken` | streak 0, server special streak_broken | next snapshot or midnight | `open_lesson` | `streak_lost_yesterday_no_blame`, `lost_streak_days_are_not_drawn_as_kept` |
 | `small.inactive_1.0` | `INACTIVE (long break)` | `inactive_1` | 2×1 | bg `sleep` · panda `wave` · flame/count · line | `presence_line_hanzi_waiting` | streak 0, return band 1 | next snapshot or midnight | `open_lesson` | `away_a_week` |
 | `medium.inactive_1.0` | `INACTIVE (long break)` | `inactive_1` | 4×2 | bg `sleep` · panda `wave` · flame/count · line · 5 days | `presence_line_hanzi_waiting` | streak 0, return band 1 | next snapshot or midnight | `open_lesson` | `away_a_week` |
+| `small.inactive_1.1` | `INACTIVE (long break)` | `inactive_1` | 2×1 | bg `sleep` · panda `sleep` · flame/count · line | `presence_line_wake_panda` | streak 0, return band 1 | next snapshot or midnight | `open_lesson` | `away_a_week` |
+| `medium.inactive_1.1` | `INACTIVE (long break)` | `inactive_1` | 4×2 | bg `sleep` · panda `sleep` · flame/count · line · 5 days | `presence_line_wake_panda` | streak 0, return band 1 | next snapshot or midnight | `open_lesson` | `away_a_week` |
+| `small.inactive_1.2` | `INACTIVE (long break)` | `inactive_1` | 2×1 | bg `sleep` · panda `tea` · flame/count · line | `presence_line_tea_ready` | streak 0, return band 1 | next snapshot or midnight | `open_lesson` | `away_a_week` |
+| `medium.inactive_1.2` | `INACTIVE (long break)` | `inactive_1` | 4×2 | bg `sleep` · panda `tea` · flame/count · line · 5 days | `presence_line_tea_ready` | streak 0, return band 1 | next snapshot or midnight | `open_lesson` | `away_a_week` |
 | `small.inactive_2.0` | `INACTIVE (long break)` | `inactive_2` | 2×1 | bg `away` · panda `read` · flame/count · line | `presence_line_one_word` | streak 0, return band 2 | next snapshot or midnight | `open_lesson` | `away_a_month` |
 | `medium.inactive_2.0` | `INACTIVE (long break)` | `inactive_2` | 4×2 | bg `away` · panda `read` · flame/count · line · 5 days | `presence_line_one_word` | streak 0, return band 2 | next snapshot or midnight | `open_lesson` | `away_a_month` |
+| `small.inactive_2.1` | `INACTIVE (long break)` | `inactive_2` | 2×1 | bg `away` · panda `rain` · flame/count · line | `presence_line_waiting_in_rain` | streak 0, return band 2 | next snapshot or midnight | `open_lesson` | `away_a_month` |
+| `medium.inactive_2.1` | `INACTIVE (long break)` | `inactive_2` | 4×2 | bg `away` · panda `rain` · flame/count · line · 5 days | `presence_line_waiting_in_rain` | streak 0, return band 2 | next snapshot or midnight | `open_lesson` | `away_a_month` |
+| `small.inactive_2.2` | `INACTIVE (long break)` | `inactive_2` | 2×1 | bg `away` · panda `knock` · flame/count · line | `presence_line_knock` | streak 0, return band 2 | next snapshot or midnight | `open_lesson` | `away_a_month` |
+| `medium.inactive_2.2` | `INACTIVE (long break)` | `inactive_2` | 4×2 | bg `away` · panda `knock` · flame/count · line · 5 days | `presence_line_knock` | streak 0, return band 2 | next snapshot or midnight | `open_lesson` | `away_a_month` |
 | `small.inactive_3.0` | `INACTIVE (long break)` | `inactive_3` | 2×1 | bg `desert` · panda `wave` · flame/count · line | `presence_line_fresh_start` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
 | `medium.inactive_3.0` | `INACTIVE (long break)` | `inactive_3` | 4×2 | bg `desert` · panda `wave` · flame/count · line · 5 days | `presence_line_fresh_start` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
-| `small.repairable.0` | `STREAK_REPAIRABLE` | `repairable` | 2×1 | bg `away` · panda `think` · flame/count · line | `presence_line_repair` | Pro repair offer open until today or later | next snapshot or midnight | `open_course` | `pro_repair_open` |
-| `medium.repairable.0` | `STREAK_REPAIRABLE` | `repairable` | 4×2 | bg `away` · panda `think` · flame/count · line · 5 days | `presence_line_repair` | Pro repair offer open until today or later | next snapshot or midnight | `open_course` | `pro_repair_open` |
-| `small.frozen.0` | `STREAK_FROZEN` | `frozen` | 2×1 | bg `sleep` · panda `hug` + snow · flame/count · line | `presence_line_frozen_short` | streak > 0, yesterday covered by a freeze, engine before its evening step | next recompute minute or midnight | `open_lesson` | `freeze_kept_yesterday` |
-| `medium.frozen.0` | `STREAK_FROZEN` | `frozen` | 4×2 | bg `sleep` · panda `hug` + snow · flame/count · line · 5 days | `moments_line_freeze` | streak > 0, yesterday covered by a freeze, engine before its evening step | next recompute minute or midnight | `open_lesson` | `freeze_kept_yesterday` |
+| `small.inactive_3.1` | `INACTIVE (long break)` | `inactive_3` | 2×1 | bg `desert` · panda `spyglass` · flame/count · line | `presence_line_looking_for_you` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
+| `medium.inactive_3.1` | `INACTIVE (long break)` | `inactive_3` | 4×2 | bg `desert` · panda `spyglass` · flame/count · line · 5 days | `presence_line_looking_for_you` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
+| `small.inactive_3.2` | `INACTIVE (long break)` | `inactive_3` | 2×1 | bg `desert` · panda `peek` · flame/count · line | `presence_line_still_here` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
+| `medium.inactive_3.2` | `INACTIVE (long break)` | `inactive_3` | 4×2 | bg `desert` · panda `peek` · flame/count · line · 5 days | `presence_line_still_here` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
+| `small.repairable.0` | `STREAK_REPAIRABLE` | `repairable` | 2×1 | bg `away` · panda `mend` · flame/count · line | `presence_line_repair` | Pro repair offer open until today or later | next snapshot or midnight | `open_course` | `pro_repair_open` |
+| `medium.repairable.0` | `STREAK_REPAIRABLE` | `repairable` | 4×2 | bg `away` · panda `mend` · flame/count · line · 5 days | `presence_line_repair` | Pro repair offer open until today or later | next snapshot or midnight | `open_course` | `pro_repair_open` |
+| `small.frozen.0` | `STREAK_FROZEN` | `frozen` | 2×1 | bg `sleep` · panda `iced` + snow · flame/count · line | `presence_line_frozen_short` | streak > 0, yesterday covered by a freeze, engine before its evening step | next recompute minute or midnight | `open_lesson` | `freeze_kept_yesterday` |
+| `medium.frozen.0` | `STREAK_FROZEN` | `frozen` | 4×2 | bg `sleep` · panda `iced` + snow · flame/count · line · 5 days | `moments_line_freeze` | streak > 0, yesterday covered by a freeze, engine before its evening step | next recompute minute or midnight | `open_lesson` | `freeze_kept_yesterday` |
 | `small.lesson_paused.0` | `— (§16 lesson left open)` | `lesson_paused` | 2×1 | bg `waiting` · panda `read` · flame/count · line | `presence_line_resume` | lesson resume point > 0, no return band, day not secured | next recompute minute or midnight | `resume_lesson` | `lesson_left_open_resumes` |
 | `medium.lesson_paused.0` | `— (§16 lesson left open)` | `lesson_paused` | 4×2 | bg `waiting` · panda `read` · flame/count · line · 5 days | `presence_line_resume` | lesson resume point > 0, no return band, day not secured | next recompute minute or midnight | `resume_lesson` | `lesson_left_open_resumes` |
 | `small.calm.0` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 2×1 | bg `early` · panda `idle` · flame/count · line | `widget_duo_practice_time` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
@@ -175,22 +190,22 @@ the widgets show only these keys, and the dynamic icon stays behind the allowlis
 | `medium.calm.1` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 4×2 | bg `early` · panda `read` · flame/count · line · 5 days | `widget_duo_ready` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
 | `small.calm.2` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 2×1 | bg `early` · panda `think` · flame/count · line | `widget_duo_three_minutes` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
 | `medium.calm.2` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 4×2 | bg `early` · panda `think` · flame/count · line · 5 days | `widget_duo_three_minutes` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
-| `small.waiting.0` | `ACTIVE_4PM_TO_8PM → personal` | `waiting` | 2×1 | bg `waiting` · panda `point` · flame/count · line | `widget_duo_time_practice` | engine WAITING | next recompute minute or midnight | `open_lesson` | `study_time_reached` |
-| `medium.waiting.0` | `ACTIVE_4PM_TO_8PM → personal` | `waiting` | 4×2 | bg `waiting` · panda `point` · flame/count · line · 5 days | `widget_duo_time_practice` | engine WAITING | next recompute minute or midnight | `open_lesson` | `study_time_reached` |
+| `small.waiting.0` | `ACTIVE_4PM_TO_8PM → personal` | `waiting` | 2×1 | bg `waiting` · panda `clock` · flame/count · line | `widget_duo_time_practice` | engine WAITING | next recompute minute or midnight | `open_lesson` | `study_time_reached` |
+| `medium.waiting.0` | `ACTIVE_4PM_TO_8PM → personal` | `waiting` | 4×2 | bg `waiting` · panda `clock` · flame/count · line · 5 days | `widget_duo_time_practice` | engine WAITING | next recompute minute or midnight | `open_lesson` | `study_time_reached` |
 | `small.waiting.1` | `ACTIVE_4PM_TO_8PM → personal` | `waiting` | 2×1 | bg `waiting` · panda `wave` · flame/count · line | `widget_duo_lets_practice` | engine WAITING | next recompute minute or midnight | `open_lesson` | `study_time_reached` |
 | `medium.waiting.1` | `ACTIVE_4PM_TO_8PM → personal` | `waiting` | 4×2 | bg `waiting` · panda `wave` · flame/count · line · 5 days | `widget_duo_lets_practice` | engine WAITING | next recompute minute or midnight | `open_lesson` | `study_time_reached` |
-| `small.evening.0` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 2×1 | bg `evening` · panda `surprise` · flame/count · line | `widget_duo_practice_now` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
-| `medium.evening.0` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 4×2 | bg `evening` · panda `surprise` · flame/count · line · 5 days | `widget_duo_practice_now` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
-| `small.evening.1` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 2×1 | bg `evening` · panda `point` · flame/count · line | `widget_duo_save_streak` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
-| `medium.evening.1` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 4×2 | bg `evening` · panda `point` · flame/count · line · 5 days | `widget_duo_save_streak` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
-| `small.late.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 2×1 | bg `late` · panda `worried` · flame/count · line | `widget_duo_getting_late` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
-| `medium.late.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 4×2 | bg `late` · panda `worried` · flame/count · line · 5 days | `widget_duo_getting_late` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
-| `small.late.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 2×1 | bg `late` · panda `think` · flame/count · line | `widget_duo_dont_break` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
-| `medium.late.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 4×2 | bg `late` · panda `think` · flame/count · line · 5 days | `widget_duo_dont_break` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
-| `small.final.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 2×1 | bg `critical` · panda `worried` · flame/count · line | `widget_duo_last_chance` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
-| `medium.final.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 4×2 | bg `critical` · panda `worried` · flame/count · line · 5 days | `widget_duo_last_chance` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
-| `small.final.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 2×1 | bg `critical` · panda `write` · flame/count · line | `widget_duo_please_practice` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
-| `medium.final.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 4×2 | bg `critical` · panda `write` · flame/count · line · 5 days | `widget_duo_please_practice` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
+| `small.evening.0` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 2×1 | bg `evening` · panda `bored` · flame/count · line | `widget_duo_practice_now` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
+| `medium.evening.0` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 4×2 | bg `evening` · panda `bored` · flame/count · line · 5 days | `widget_duo_practice_now` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
+| `small.evening.1` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 2×1 | bg `evening` · panda `keep` · flame/count · line | `widget_duo_save_streak` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
+| `medium.evening.1` | `ACTIVE_8PM_TO_10PM → personal` | `evening` | 4×2 | bg `evening` · panda `keep` · flame/count · line · 5 days | `widget_duo_save_streak` | engine EVENING (≥0.33) | next recompute minute or midnight | `open_lesson` | `study_time_evening_step` |
+| `small.late.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 2×1 | bg `late` · panda `alarm` · flame/count · line | `widget_duo_getting_late` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
+| `medium.late.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 4×2 | bg `late` · panda `alarm` · flame/count · line · 5 days | `widget_duo_getting_late` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
+| `small.late.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 2×1 | bg `late` · panda `protect` · flame/count · line | `widget_duo_dont_break` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
+| `medium.late.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `late` | 4×2 | bg `late` · panda `protect` · flame/count · line · 5 days | `widget_duo_dont_break` | engine LATE (≥0.66) | next recompute minute or midnight | `open_lesson` | `study_time_late_step` |
+| `small.final.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 2×1 | bg `critical` · panda `hourglass` · flame/count · line | `widget_duo_last_chance` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
+| `medium.final.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 4×2 | bg `critical` · panda `hourglass` · flame/count · line · 5 days | `widget_duo_last_chance` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
+| `small.final.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 2×1 | bg `critical` · panda `plead` · flame/count · line | `widget_duo_please_practice` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
+| `medium.final.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 4×2 | bg `critical` · panda `plead` · flame/count · line · 5 days | `widget_duo_please_practice` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
 | `small.secured.0` | `EXTENDED_BASE` | `secured` | 2×1 | bg `complete` · panda `complete` · flame/count · line | `widget_duo_great_job` | today secured | next snapshot or midnight | `open_course` | `freeze_then_lesson_today_is_secured`, `repaired_days_stay_repairs` |
 | `medium.secured.0` | `EXTENDED_BASE` | `secured` | 4×2 | bg `complete` · panda `complete` · flame/count · line · 5 days | `widget_duo_great_job` | today secured | next snapshot or midnight | `open_course` | `freeze_then_lesson_today_is_secured`, `repaired_days_stay_repairs` |
 | `small.secured.1` | `EXTENDED_BASE` | `secured` | 2×1 | bg `complete` · panda `laugh` · flame/count · line | `widget_duo_done_today` | today secured | next snapshot or midnight | `open_course` | `freeze_then_lesson_today_is_secured`, `repaired_days_stay_repairs` |
@@ -223,9 +238,9 @@ Measured on the reference screenshots (Pixel 8, 2.625 px/dp) and carried into th
 | 2×1 count | flame + count centred, y 10–27 dp, ≈ 22 sp | 15×18 dp flame + 22 sp count, centred from 6 dp |
 | 2×1 line | centred, y 33–45 dp, ≈ 16 sp | y 33–53 dp, autosize 10–15 sp, one line; a look may carry a `short` key for this card |
 | 2×1 card without a count | — | the message takes the count's place: y 9–47 dp, wght 800, autosize 10–15 sp, max 2 lines |
-| 2×1 character | 44–128 dp wide from y 51 dp, cut by the bottom | 96×106 dp, bottom-centre, −52 dp bottom margin |
+| 2×1 character | 44–128 dp wide from y 51 dp, cut by the bottom | 80×92 dp, bottom-centre, −39 dp bottom margin, so the mouth stays inside the card |
 | Text colour | light tint of the card colour | `PresenceInk` per background family |
-| Icon | — | adaptive 108 dp: HSK AI background, Panda face inset 22/20/22/24 dp, 20 dp badge at 59/59 dp; monochrome is always the knot |
+| Icon | — | adaptive 108 dp: a ground per state, the Panda's head about 60 dp wide on the visible 72 dp, no badge; monochrome is always the knot |
 
 Calendar marks: studied (white check on a translucent dot, or a warm dot on the light `complete`
 card), today secured (orange), freeze (ice blue), repair (gold), none (translucent dark).
@@ -235,16 +250,16 @@ size. See [§ Gallery](#gallery) for the rendered proof and its limits.
 
 ## Gallery
 
-`python3 android/tools/render_presence_gallery.py` renders every golden case through the real
+`python3 android/tools/render_presence_gallery.py` renders every golden case and every other look of the catalog through the real
 RemoteViews layouts with layoutlib (Paparazzi, in a temporary copy; the app build is unchanged), in
 UZ, RU and TJ, at the measured sizes, and fails when any text is ellipsized, cut, split inside a word,
 taller than its box or outside the card. Output in [`gallery/`](gallery/):
 
 | Sheet | Content |
 |---|---|
-| [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 36 cases × (4×2 above 2×1), sorted by case name |
-| [`home_presence_icons.png`](gallery/home_presence_icons.png) | default, waiting, at risk, frozen, repair, inactive at 72 and 48 dp, then the themed (monochrome) knot |
-| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (678 texts, all `ok`) |
+| [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 36 golden cases, then the looks no case picks, each as 4×2 above 2×1 |
+| [`home_presence_icons.png`](gallery/home_presence_icons.png) | default, waiting, evening, at risk, frozen, repair, inactive 1–3 and the themed (monochrome) knot, in a round and a rounded-square mask, at 66 and 30 dp |
+| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (909 texts, all `ok`) |
 
 **Reference | HSK AI | difference.** The reference column is the research catalog itself
 ([`Duolingo-Android-Widget-6.109.5.html`](references/duolingo-6.109.5/Duolingo-Android-Widget-6.109.5.html),
@@ -255,7 +270,7 @@ taller than its box or outside the card. Output in [`gallery/`](gallery/):
 | `ACTIVE_*` fixed-hour bands | `calm` → `waiting` → `evening` → `late` → `final` | personal study-time steps instead of 16/20/22 h |
 | `STREAK_FROZEN` | `frozen` | snow badge and frozen flame; the line thanks the freeze instead of asking to unfreeze |
 | `STREAK_REPAIRABLE` | `repairable` | only while the server's Pro repair window is open; the line names the restorable days |
-| `INACTIVE` (long break) | `inactive_1..3` | three calm return bands; no crying or cracked art |
+| `INACTIVE` (long break) | `inactive_1..3` | three return bands with three looks each: asleep, tea, umbrella, knock, spyglass, peek; no crying or cracked art |
 | `EXTENDED_*`, `MILESTONE` | secured family | the HSK AI 5-day calendar shows freeze and repair days apart from studied ones |
 | `LOGGED_OUT`, `DISCONNECTED` | `signed_out`, `offline` | never a count or a risk from an old cache |
 | — | `foundation`, `lesson_paused` | HSK AI only: the foundation course and the resume of an open lesson |
@@ -296,7 +311,7 @@ No widget or icon path writes lesson results, XP, freezes, Trial or payment stat
 | | Reference (research report §5, §11) | HSK AI |
 |---|---|---|
 | Widget copy | fixed local bands 00–16, 16–20, 20–22, 22–24 | engine states only: before study time `calm`; from the personal study minute `waiting`, then `evening`, `late`, `final` at 0.33, 0.66 and 0.85 of the span to midnight |
-| Icon | fixed 12:00, 18:00, 21:00 | the same engine steps: `waiting` until 0.66, `at_risk` after it |
+| Icon | fixed 12:00, 18:00, 21:00 | the same engine steps: `waiting`, `evening` from 0.33, `at_risk` from 0.66 |
 | Midnight | 0–59 min random after midnight | redraw at local midnight + 30 s; the refresh is spread over 0–45 min |
 | No study time / quiet / paused | same fixed bands | neutral day: no urgency, default icon |
 
@@ -304,9 +319,9 @@ No widget or icon path writes lesson results, XP, freezes, Trial or payment stat
 
 ## 10. Launcher icon
 
-- Six aliases of `AppActivity`: `.MainActivity` (the knot), `.LauncherWaiting`, `.LauncherAtRisk`,
-  `.LauncherFrozen`, `.LauncherRepair` and `.LauncherInactive`. Only `.MainActivity` is enabled in the
-  manifest, and `AppActivity` has no launcher filter.
+- Nine aliases of `AppActivity`: `.MainActivity` (the knot), `.LauncherWaiting`, `.LauncherEvening`,
+  `.LauncherAtRisk`, `.LauncherFrozen`, `.LauncherRepair` and `.LauncherInactive1..3`. Only
+  `.MainActivity` is enabled in the manifest, and `AppActivity` has no launcher filter.
 - **The default entry keeps the shipped component name.** Every released version put
   `com.pomp.hskai.MainActivity` on the home screen. A launcher drops an icon whose component is gone,
   so the alias took over that name and the real activity is `AppActivity` (`class AppActivity :
@@ -326,8 +341,21 @@ No widget or icon path writes lesson results, XP, freezes, Trial or payment stat
   `ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS` (`*` = everyone, owner decision only). When it is false,
   the target is `default`.
 - Labels stay "HSK AI". The research report's emoji labels are not used.
-- Each state icon is adaptive (HSK AI background, Panda face foreground) and round. Its monochrome
-  layer is the knot, so themed icons stay HSK AI everywhere.
+- Each state icon is adaptive: its own ground (`presence_icon_*_ground`) and a Panda face that fills the
+  icon (`panda_pose_icon*`). Its monochrome layer is the knot, so themed icons stay HSK AI everywhere.
+- **One face, one meaning.** The first set drew a small, nearly identical Panda with a 20 dp badge, and
+  the state could not be read. Now gaze, brows, lids, mouth and ground carry it:
+
+| Icon | Face | Reads as | Reference group measured |
+|---|---|---|---|
+| `waiting` | side glance, one brow up, half smile, cinnabar | "Shall we?" | `SUBTLE_PRE_STREAK_SAVER` |
+| `evening` | heavy lids, straight mouth, dusk orange | "The day is running out" | `PRE_STREAK_SAVER` |
+| `at_risk` | wide eyes, small pupils, clenched teeth, a drop of effort, red glow | "It is about to end" | `STREAK_SAVER` |
+| `frozen` | ice-blue face, icicles, chattering teeth | "Frozen, safe" | `STREAK_FROZEN` |
+| `repair` | large hopeful eyes, a plaster on the forehead, amber | "It can be mended" | `STREAK_REPAIR` |
+| `inactive_1` | asleep, "zZ", night blue | "Wake me" | `INACTIVE` |
+| `inactive_2` | the colour is gone, eyes look up | "I miss our lessons" | `INACTIVE` |
+| `inactive_3` | lights out, only the eyes are bright, a small smile | "I am still here" | `INACTIVE` |
 
 ## 11. iPhone contract (no client yet)
 
@@ -342,7 +370,7 @@ short; anything a page did not state is marked.
 | Shared snapshot | App and widget extension share the fenced snapshot through an App Group (`UserDefaults(suiteName:)` for the small JSON; `containerURL(forSecurityApplicationGroupIdentifier:)` for files) | *Configuring app groups*: an app group "can be used to share data between an app extension … and its host app"; IDs "must begin with group." |
 | Tap | `widgetURL(_:)` for the 2×1 (one target); `Link` per region only if the 4×2 needs it. The URL encodes `action`, never an account id | *widgetURL(_:)*: "Widgets support one widgetURL modifier in their view hierarchy"; family support for `Link` vs `widgetURL`: not on page |
 | Return from web | Universal Links on the existing HSK AI domain; validate every parameter | *Supporting universal links*: the system "sends it an NSUserActivity object"; "validate all URL parameters and discard any malformed URLs". The AASA format is on the associated-domains page, not read here |
-| Alternate icon | `setAlternateIconName` with the same six keys (`nil` = default), only if `supportsAlternateIcons`; icons declared through the "Alternate App Icon Sets" build setting | *setAlternateIconName*: "You can change the icon only if the value of the supportsAlternateIcons property is true". Foreground-only requirement and the system alert to the user: **not on page**; must be verified on device before relying on a background switch |
+| Alternate icon | `setAlternateIconName` with the same nine keys (`nil` = default), only if `supportsAlternateIcons`; icons declared through the "Alternate App Icon Sets" build setting | *setAlternateIconName*: "You can change the icon only if the value of the supportsAlternateIcons property is true". Foreground-only requirement and the system alert to the user: **not on page**; must be verified on device before relying on a background switch |
 | Neutral model | Swift `Codable` structs for the facts and frame in §3–4; the client maps keys to its own assets and strings | Pass the same goldens before release |
 
 ## 12. Risks and limits
@@ -355,8 +383,8 @@ short; anything a page did not state is marked.
   icons are a scoped exception: off by default, allowlisted, and the knot stays the default and the
   themed icon.
 - **Grid sizes.** Measured on one Pixel. Other launchers give other cell sizes.
-- **Pose parity.** Where the reference cries or alarms, HSK AI uses calmer poses. This is a deliberate
-  difference.
+- **Pose parity.** HSK AI's poses follow the reference's composition and strength of emotion, except
+  that the Panda never cries, rages or blames. This is a deliberate difference.
 - **API 26–27.** `fontVariationSettings` and `clipToOutline` are ignored there (lint `UnusedAttribute`).
   Heavy text falls back to `textStyle="bold"`, and the corners are the drawable's own.
 - **Small text on the 2×1 card.** The longest lines autosize down to 10–11 sp there. Where a line
@@ -377,7 +405,7 @@ short; anything a page did not state is marked.
 
 ## 13. Evidence
 
-Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-22, after the self-review fixes):
+Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-22, after the self-review fixes and the redrawn poses and icons):
 
 - `tests/test_home_presence.py`, `tests/test_course_streak_freeze.py`, `tests/test_android_course_api.py -k home_presence`,
   i18n suites, `tests/test_one_panda.py`;
@@ -392,8 +420,9 @@ Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-22, after the self
 - the whole Python suite (`tests/`, without the `tests/e2e` copies): the only failures are three that
   fail the same way on the base commit `a0c671b8` (`test_admin_legacy_freeze`,
   `test_native_account_migration` revision count, `test_smart_reminder_destination`);
-- `python3 android/tools/render_presence_gallery.py`: 109 renders, 678 texts, 0 not fitting;
-- the built debug APKs: six aliases in the class namespace, all targeting `AppActivity`, only
+- `python3 android/tools/render_presence_gallery.py`: 151 renders (every look of the
+  catalog in three languages), 909 texts, 0 not fitting;
+- the built debug APKs: nine aliases in the class namespace, all targeting `AppActivity`, only
   `com.pomp.hskai.MainActivity` enabled. No device or emulator was available, so the update from a
   released build is still unproven on a launcher.
 

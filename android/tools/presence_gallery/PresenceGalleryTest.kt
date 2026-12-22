@@ -91,10 +91,21 @@ class PresenceGalleryTest(private val locale: String) {
 
     @Test fun gallery() {
         val ctx = paparazzi.context
-        val cases = golden["cases"]!!.jsonArray
-        for (case in cases) {
-            val name = case.jsonObject["name"].str()!!
-            val frame = HomePresence.project(facts(case.jsonObject["facts"]!!.jsonObject))
+        val cases = golden["cases"]!!.jsonArray.associate {
+            it.jsonObject["name"].str()!! to facts(it.jsonObject["facts"]!!.jsonObject)
+        }
+        val shown = cases.values.map { HomePresence.project(it).medium.key }.toMutableSet()
+        // A case shows the one look its learner gets that day; other learners get the others.
+        val others = cases.values.flatMap { base ->
+            (0 until 200).mapNotNull { n ->
+                val other = base.copy(key = "gallery-$n")
+                HomePresence.project(other).medium.key.takeIf { shown.add(it) }?.let { "look_" + it.removePrefix("medium.") to other }
+            }
+        }
+        val every = HomePresence.CATALOG.flatMap { (state, looks) -> looks.indices.map { "medium.$state.$it" } }.toSet()
+        check(shown == every) { "looks without a render: ${every - shown}" }
+        for ((name, facts) in cases.toList() + others) {
+            val frame = HomePresence.project(facts)
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundColor(Color.parseColor("#2B3A4A"))
@@ -115,33 +126,60 @@ class PresenceGalleryTest(private val locale: String) {
         File(System.getProperty("user.dir"), "build/gallery-report-$locale.tsv").writeText(report.toString())
     }
 
-    @Test fun icons() {
+    /** One launcher icon as a launcher draws it: the 108 dp layers behind a round or a rounded-square mask. */
+    private fun icon(ground: Int?, foreground: Int, sizeDp: Int, round: Boolean): ImageView {
         val ctx = paparazzi.context
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
+        val px = dp(sizeDp); val full = px * 108 / 72; val off = (full - px) / 2
+        val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val radius = if (round) px / 2f else px * 0.28f
+        c.clipPath(android.graphics.Path().apply {
+            addRoundRect(0f, 0f, px.toFloat(), px.toFloat(), radius, radius, android.graphics.Path.Direction.CW)
+        })
+        fun layer(id: Int, tint: Int? = null) = ctx.getDrawable(id)!!.apply {
+            tint?.let { setTint(it) }
+            setBounds(-off, -off, full - off, full - off)
+        }.draw(c)
+        if (ground == null) {
+            c.drawColor(Color.parseColor("#E8DEF8"))
+            layer(foreground, Color.parseColor("#4A4458"))
+        } else {
+            layer(ground)
+            layer(foreground)
+        }
+        return ImageView(ctx).apply { setImageBitmap(bmp) }
+    }
+
+    @Test fun icons() {
+        if (locale != "uz") return
+        val ctx = paparazzi.context
+        // Ground to face, as each adaptive icon pairs them; the last one is the themed knot.
+        val icons = listOf(R.drawable.ic_launcher_background to R.drawable.ic_launcher_foreground,
+            R.drawable.presence_icon_waiting_ground to R.drawable.panda_pose_iconwaiting,
+            R.drawable.presence_icon_evening_ground to R.drawable.panda_pose_iconevening,
+            R.drawable.presence_icon_at_risk_ground to R.drawable.presence_icon_at_risk_foreground,
+            R.drawable.presence_icon_frozen_ground to R.drawable.panda_pose_iconfrozen,
+            R.drawable.presence_icon_repair_ground to R.drawable.panda_pose_iconrepair,
+            R.drawable.presence_icon_inactive_1_ground to R.drawable.panda_pose_iconasleep,
+            R.drawable.presence_icon_inactive_2_ground to R.drawable.panda_pose_iconfaded,
+            R.drawable.presence_icon_inactive_3_ground to R.drawable.panda_pose_iconpeeking,
+            null to R.drawable.ic_launcher_monochrome)
+        val sheet = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#2B3A4A"))
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
-        val icons = listOf(R.drawable.ic_launcher_foreground, R.drawable.presence_icon_waiting_foreground,
-            R.drawable.presence_icon_at_risk_foreground, R.drawable.presence_icon_frozen_foreground,
-            R.drawable.presence_icon_repair_foreground, R.drawable.presence_icon_inactive_foreground,
-            R.drawable.ic_launcher_monochrome)
-        for (sizeDp in listOf(72, 48)) for ((i, fg) in icons.withIndex()) {
-            val px = dp(sizeDp); val full = px * 108 / 72; val off = (full - px) / 2
-            val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
-            val c = android.graphics.Canvas(bmp)
-            val clip = android.graphics.Path().apply { addCircle(px / 2f, px / 2f, px / 2f, android.graphics.Path.Direction.CW) }
-            c.clipPath(clip)
-            if (i < icons.size - 1) {
-                ctx.getDrawable(R.drawable.ic_launcher_background)!!.apply { setBounds(-off, -off, full - off, full - off) }.draw(c)
-                ctx.getDrawable(fg)!!.apply { setBounds(-off, -off, full - off, full - off) }.draw(c)
-            } else {
-                c.drawColor(Color.parseColor("#E8DEF8"))
-                ctx.getDrawable(fg)!!.apply { setTint(Color.parseColor("#4A4458")); setBounds(-off, -off, full - off, full - off) }.draw(c)
-            }
-            row.addView(ImageView(ctx).apply { setImageBitmap(bmp) },
-                LinearLayout.LayoutParams(px, px).apply { marginEnd = dp(10) })
+        val gap = 8
+        fun row(sizeDp: Int, round: Boolean, part: List<Pair<Int?, Int>>) {
+            // The sheet is as wide as the device at most; a longer row would be cut without a word.
+            check(dp(24) + part.size * dp(sizeDp + gap) <= ctx.resources.displayMetrics.widthPixels) { "icon row is cut" }
+            sheet.addView(LinearLayout(ctx).apply {
+                for ((ground, face) in part) addView(icon(ground, face, sizeDp, round),
+                    LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply { marginEnd = dp(gap); bottomMargin = dp(gap) })
+            })
         }
-        if (locale == "uz") paparazzi.snapshot(row, "launcher_icons")
+        for (round in listOf(true, false)) icons.chunked(5).forEach { row(66, round, it) }
+        for (round in listOf(true, false)) row(30, round, icons)
+        paparazzi.snapshot(sheet, "launcher_icons")
     }
 }

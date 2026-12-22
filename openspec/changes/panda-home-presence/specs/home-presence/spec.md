@@ -145,6 +145,11 @@ SHALL fall back to the default icon.
 - **WHEN** `dynamic_icon` is false
 - **THEN** the default HSK AI icon is shown, whatever the state
 
+#### Scenario: The state is read from the face
+- **WHEN** a state icon other than the default is shown
+- **THEN** the Panda's face fills the icon, no small badge carries the meaning, and no other state uses
+  the same face
+
 #### Scenario: Switch while in use
 - **WHEN** the frame's icon changes while the app is in the foreground
 - **THEN** the switch waits until the app is in the background
@@ -165,7 +170,7 @@ result, XP, freeze or payment.
 ### Requirement: HSK AI's own design
 Every drawn and written element SHALL be HSK AI's own: the character is the HSK AI Panda from the web
 character pack, and the palette, flame, calendar marks and copy are HSK AI's. The Panda SHALL never cry,
-scold or show alarm. Text SHALL never be baked into an image, and copy SHALL ship in UZ, RU and TJ.
+scold or threaten; worry, hurry and pleading SHALL be readable from the face and pose. Text SHALL never be baked into an image, and copy SHALL ship in UZ, RU and TJ.
 
 #### Scenario: Three languages
 - **WHEN** the device locale is Uzbek, Russian or Tajik

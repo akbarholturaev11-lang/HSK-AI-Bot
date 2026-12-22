@@ -88,7 +88,7 @@ contract, state table, variant registry, geometry, gallery and iPhone mapping ar
 - **Two checks.** `WidgetScheduler.hasWidgets` counts placed widgets only, and the install offer uses
   it. `followsLearner` adds a following icon and keeps the refresh jobs alive.
 - **Redraws.** `WidgetClockReceiver` redraws on time, zone, app update and device language changes.
-- **Icon.** The real activity is `AppActivity`, without a launcher filter. Six activity-aliases exist,
+- **Icon.** The real activity is `AppActivity`, without a launcher filter. Nine activity-aliases exist,
   and only `.MainActivity` (the knot, the component name of every shipped release) is enabled. Explicit
   intents must name `AppActivity`: the default alias is disabled while a state icon is shown.
   `LauncherIcons.sync` switches only while the app is in

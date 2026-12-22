@@ -2,9 +2,9 @@
 """Render the home presence gallery: every golden frame in the real widget layouts.
 
 The 2x1 and 4x2 widgets are RemoteViews layouts. This renders each shared golden
-case (app/src/test/resources/home_presence_v1.json) through those layouts with
-layoutlib, the engine of Android Studio's preview, in Uzbek, Russian and Tajik,
-plus the launcher icons. It also reports every text that is clipped,
+case (app/src/test/resources/home_presence_v1.json) and every other look of the
+catalog through those layouts with layoutlib, the engine of Android Studio's
+preview, in Uzbek, Russian and Tajik, plus the launcher icons. It also reports every text that is clipped,
 ellipsized or outside its card.
 
 The app build is never changed. The project is copied to a temporary folder,

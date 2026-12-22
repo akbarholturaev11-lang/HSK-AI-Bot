@@ -41,10 +41,13 @@ object LauncherIcons {
     val VARIANTS: Map<String, String> = linkedMapOf(
         DEFAULT to ".MainActivity",
         "waiting" to ".LauncherWaiting",
+        "evening" to ".LauncherEvening",
         "at_risk" to ".LauncherAtRisk",
         "frozen" to ".LauncherFrozen",
         "repair" to ".LauncherRepair",
-        "inactive" to ".LauncherInactive",
+        "inactive_1" to ".LauncherInactive1",
+        "inactive_2" to ".LauncherInactive2",
+        "inactive_3" to ".LauncherInactive3",
     )
 
     /** The alias to show for a wanted variant; null or unknown means the brand icon. */

@@ -126,6 +126,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name=".LauncherEvening"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_evening"
+            android:roundIcon="@mipmap/ic_launcher_presence_evening"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name=".LauncherAtRisk"
             android:enabled="false"
             android:exported="true"
@@ -165,11 +178,37 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherInactive"
+            android:name=".LauncherInactive1"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_presence_inactive"
-            android:roundIcon="@mipmap/ic_launcher_presence_inactive"
+            android:icon="@mipmap/ic_launcher_presence_inactive_1"
+            android:roundIcon="@mipmap/ic_launcher_presence_inactive_1"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherInactive2"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_inactive_2"
+            android:roundIcon="@mipmap/ic_launcher_presence_inactive_2"
+            android:label="${pompApplicationLabel}"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherInactive3"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_presence_inactive_3"
+            android:roundIcon="@mipmap/ic_launcher_presence_inactive_3"
             android:label="${pompApplicationLabel}"
             android:targetActivity=".AppActivity">
             <intent-filter>

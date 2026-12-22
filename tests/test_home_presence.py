@@ -7,6 +7,7 @@ engine boundaries and the localization keys every client maps.
 import json
 import re
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 from dataclasses import replace
 from datetime import date
@@ -21,8 +22,10 @@ LOCALES = ("values", "values-ru", "values-tg")
 MANIFEST = ROOT / "android/app/src/main/AndroidManifest.xml"
 CONTRACT = ROOT / "docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md"
 WIDGETS = ROOT / "android/app/src/main/java/com/pomp/hskai/widget"
-ICON_ALIASES = {"default": ".MainActivity", "waiting": ".LauncherWaiting", "at_risk": ".LauncherAtRisk",
-                "frozen": ".LauncherFrozen", "repair": ".LauncherRepair", "inactive": ".LauncherInactive"}
+ICON_ALIASES = {"default": ".MainActivity", "waiting": ".LauncherWaiting",
+                "evening": ".LauncherEvening", "at_risk": ".LauncherAtRisk", "frozen": ".LauncherFrozen",
+                "repair": ".LauncherRepair", "inactive_1": ".LauncherInactive1",
+                "inactive_2": ".LauncherInactive2", "inactive_3": ".LauncherInactive3"}
 
 
 def facts(**values):
@@ -127,7 +130,6 @@ class HomePresenceTests(unittest.TestCase):
         # for any install and day; the choice needs no memory of earlier draws.
         engine = {"calm": "DAY", "waiting": "WAITING", "evening": "EVENING", "late": "LATE", "final": "CRITICAL"}
         self.assertEqual(tuple(engine), hp.DAY_PATH)
-        moved = 0
         for n in range(400):
             key = "00000000-0000-4000-8000-%012d" % n
             day = date.fromordinal(date(2026, 1, 1).toordinal() + n % 365)
@@ -142,11 +144,18 @@ class HomePresenceTests(unittest.TestCase):
                     self.assertNotIn(look.pose, seen)
                     self.assertNotIn(look.line, seen)
                 seen += [look.pose, look.line]
-                if index != hp.fnv1a("%s|%s|%s" % (key, day.isoformat(), state)) % len(hp.CATALOG[state]):
-                    moved += 1
             self.assertEqual(path, [hp.pick(key, day, state) for state in hp.DAY_PATH])
-        # The rule really bends some hashed choices, and only along the path.
-        self.assertGreater(moved, 0)
+        # Each step has its own faces today, so the hash is never bent. The rule still
+        # holds when a later look shares a pose with an earlier step of the day.
+        shared = {"late": (hp.Look("bored", "a"), hp.Look("protect", "b"))}
+        bent = 0
+        with mock.patch.dict(hp.CATALOG, shared):
+            for n in range(60):
+                day, key = date(2026, 12, 22), "shared-%d" % n
+                evening, late = (hp.CATALOG[s][hp.pick(key, day, s)].pose for s in ("evening", "late"))
+                self.assertNotEqual((evening, late), ("bored", "bored"))
+                bent += evening == "bored" and hp.fnv1a("%s|2026-12-22|late" % key) % 2 == 0
+        self.assertGreater(bent, 0)
         self.assertEqual(hp.pick("k", date(2026, 12, 22), "secured"),
                          hp.fnv1a("k|2026-12-22|secured") % len(hp.CATALOG["secured"]))
 
@@ -190,8 +199,18 @@ class HomePresenceTests(unittest.TestCase):
             self.assertEqual(frame["medium"]["calendar"][3]["kind"], "freeze")
             self.assertIsNotNone(frame["recompute_minute"])
         self.assertEqual(seen, [("frozen", "frozen", "frozen"), ("frozen", "frozen", "frozen"),
-                                ("evening", "waiting", "risk"), ("late", "at_risk", "risk"),
+                                ("evening", "evening", "risk"), ("late", "at_risk", "risk"),
                                 ("final", "at_risk", "risk")])
+
+    def test_a_long_break_has_its_own_varied_looks(self):
+        # Someone away for weeks sees the widget every day: one picture would go stale.
+        for band in (1, 2, 3):
+            state = "inactive_%d" % band
+            looks = hp.CATALOG[state]
+            self.assertGreaterEqual(len(looks), 3)
+            self.assertEqual(len({look.pose for look in looks}), len(looks))
+            seen = {hp.pick("one-learner", date.fromordinal(date(2026, 1, 1).toordinal() + n), state) for n in range(30)}
+            self.assertEqual(seen, set(range(len(looks))))
 
     def test_a_paused_lesson_waits_for_dated_and_returning_states(self):
         paused = facts(streak=0, lesson_in_progress=True)
@@ -202,7 +221,7 @@ class HomePresenceTests(unittest.TestCase):
         for band in (1, 2, 3):
             back = hp.project(replace(paused, return_band=band))
             self.assertEqual((back["state"], back["icon"], back["action"]),
-                             ("inactive_%d" % band, "inactive", "open_lesson"))
+                             ("inactive_%d" % band, "inactive_%d" % band, "open_lesson"))
 
     def test_quiet_unknown_days_never_invent_risk(self):
         for state in ("MORNING", "DAY", "COMPLETED"):
@@ -270,6 +289,20 @@ class HomePresenceTests(unittest.TestCase):
             adaptive = (ROOT / "android/app/src/main/res/mipmap-anydpi-v26" / (mipmap + ".xml")).read_text()
             # Themed icons keep the HSK AI knot, so the brand stays recognizable.
             self.assertIn('@drawable/ic_launcher_monochrome', adaptive)
+            self.assertIn('@drawable/presence_icon_%s_ground' % icon, adaptive)
+
+    def test_each_state_icon_has_its_own_face(self):
+        # The state is read from the face alone, so no two icons may share one.
+        res = ROOT / "android/app/src/main/res"
+        faces = {}
+        for icon in hp.ICONS[1:]:
+            adaptive = (res / "mipmap-anydpi-v26" / ("ic_launcher_presence_%s.xml" % icon)).read_text()
+            face = re.search(r'<foreground android:drawable="@drawable/(\w+)"', adaptive).group(1)
+            drawing = (res / "drawable" / (face + ".xml")).read_text()
+            layered = re.search(r"@drawable/(panda_pose_\w+)", drawing)
+            faces[icon] = layered.group(1) if layered else face
+            self.assertTrue(faces[icon].startswith("panda_pose_icon"), faces[icon])
+        self.assertEqual(len(set(faces.values())), len(hp.ICONS) - 1)
 
     def test_icon_adapter_names_the_manifest_aliases_in_every_build(self):
         source = (WIDGETS / "LauncherIcons.kt").read_text(encoding="utf-8")
