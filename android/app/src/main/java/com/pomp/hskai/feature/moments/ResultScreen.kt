@@ -84,9 +84,9 @@ internal enum class ResultScene(
     DANCE(StoryLook.JADE, R.string.result_dance),
     DRUM(StoryLook.JADE, R.string.result_drum, R.string.result_drill_drum),
     BAMBOO(StoryLook.JADE, R.string.result_bamboo, R.string.result_drill_bamboo),
-    ROCKET(StoryLook.BLUE, R.string.result_rocket),
+    FLIGHT(StoryLook.BLUE, R.string.result_flight),
     SKATE(StoryLook.BLUE, R.string.result_skate),
-    BARBELL(StoryLook.FLAME, R.string.result_barbell),
+    WEIGHTS(StoryLook.FLAME, R.string.result_weights),
     TEA(StoryLook.ICE, R.string.result_tea),
     RECORD(StoryLook.VIOLET, R.string.result_record),
     ENCOURAGE(StoryLook.ICE, R.string.exam_result_failed);
@@ -97,8 +97,8 @@ internal enum class ResultScene(
 internal enum class ResultGroup(vararg val scenes: ResultScene) {
     RECORD(ResultScene.RECORD),
     PERFECT(ResultScene.TROPHY, ResultScene.KICK),
-    HARD(ResultScene.BARBELL, ResultScene.TEA),
-    FAST(ResultScene.ROCKET, ResultScene.SKATE),
+    HARD(ResultScene.WEIGHTS, ResultScene.TEA),
+    FAST(ResultScene.FLIGHT, ResultScene.SKATE),
     GOOD(ResultScene.DANCE, ResultScene.DRUM, ResultScene.BAMBOO),
     /** A test that did not pass: encouragement, never a celebration. */
     CALM(ResultScene.ENCOURAGE),
@@ -264,7 +264,7 @@ internal fun ResultPage(
                     pandaBottom = 0.dp,
                     modifier = Modifier.fillMaxWidth().height(hero),
                     rays = scene != ResultScene.ENCOURAGE,
-                    pedestal = scene != ResultScene.ROCKET,
+                    pedestal = scene != ResultScene.FLIGHT,
                     stage = {
                         PandaReelStage(
                             name = scene.file,

@@ -10,7 +10,7 @@
 (function (global) {
 "use strict";
 var GROUPS = {
-  record: ["record"], perfect: ["trophy", "kick"], hard: ["barbell", "tea"], fast: ["rocket", "skate"],
+  record: ["record"], perfect: ["trophy", "kick"], hard: ["weights", "tea"], fast: ["flight", "skate"],
   good: ["dance", "drum", "bamboo"], calm: ["encourage"]
 };
 /* top, middle, pedestal edge, pedestal, headline */
@@ -20,26 +20,26 @@ var PAL = {
   flame: ["#FF9600", "#FFD6A0", "#C96F00", "#FFAB33", "#873800"], ice: ["#3FA9E0", "#CBE9F8", "#2380B3", "#6CC2EC", "#1D5F8C"],
   violet: ["#7C5CD6", "#DAD0F6", "#5A3FB0", "#9479E2", "#4A3295"]
 };
-var LOOK = { trophy: "gold", kick: "indigo", dance: "jade", drum: "jade", bamboo: "jade", rocket: "blue", skate: "blue", barbell: "flame", tea: "ice", record: "violet", encourage: "ice" };
+var LOOK = { trophy: "gold", kick: "indigo", dance: "jade", drum: "jade", bamboo: "jade", flight: "blue", skate: "blue", weights: "flame", tea: "ice", record: "violet", encourage: "ice" };
 /* The Android app holds the same lines (strings_result.xml); tests compare them. */
 var COPY = {
   uz: {
     trophy: "Xatosiz dars!", kick: "Bitta ham xato yo'q!", dance: "Zo'r ketyapsiz!", drum: "Dars tugadi!", bamboo: "Mazali dars bo'ldi!",
-    rocket: "Raketadek tez!", skate: "Juda epchil!", barbell: "Og'ir edi, uddaladingiz!", tea: "Sabr bilan yetdingiz!", record: "{n} ketma-ket, rekord!",
+    flight: "Raketadek tez!", skate: "Juda epchil!", weights: "Og'ir edi, uddaladingiz!", tea: "Sabr bilan yetdingiz!", record: "{n} ketma-ket, rekord!",
     drillTrophy: "Xatosiz!", drillDrum: "Mashq tugadi!", drillBamboo: "Mazali mashq bo'ldi!", fixed: "Xatolar tuzatildi!",
     acc: ["Mukammal", "Ajoyib", "Zo'r", "Yaxshi"], time: ["Chaqqon", "Tez", "Yaxshi", "Sabrli"],
     score: "To'g'ri", claim: "XP olish", done: "Tayyor"
   },
   ru: {
     trophy: "Урок без ошибок!", kick: "Ни одной ошибки!", dance: "Отлично идёте!", drum: "Урок завершён!", bamboo: "Вкусный получился урок!",
-    rocket: "Быстро, как ракета!", skate: "Какая ловкость!", barbell: "Было трудно, вы справились!", tea: "Терпение помогло!", record: "{n} подряд, рекорд!",
+    flight: "Быстро, как ракета!", skate: "Какая ловкость!", weights: "Было трудно, вы справились!", tea: "Терпение помогло!", record: "{n} подряд, рекорд!",
     drillTrophy: "Без ошибок!", drillDrum: "Тренировка завершена!", drillBamboo: "Вкусная тренировка!", fixed: "Ошибки исправлены!",
     acc: ["Идеально", "Отлично", "Здорово", "Хорошо"], time: ["Молния", "Быстро", "Хорошо", "Терпеливо"],
     score: "Верно", claim: "Забрать XP", done: "Готово"
   },
   tj: {
     trophy: "Дарси бехато!", kick: "Ягон хато нест!", dance: "Аъло пеш меравед!", drum: "Дарс анҷом ёфт!", bamboo: "Дарси бомазза шуд!",
-    rocket: "Мисли ракета тез!", skate: "Хеле чаққон!", barbell: "Душвор буд, тавонистед!", tea: "Бо сабр расидед!", record: "{n} пайдарпай, рекорд!",
+    flight: "Мисли ракета тез!", skate: "Хеле чаққон!", weights: "Душвор буд, тавонистед!", tea: "Бо сабр расидед!", record: "{n} пайдарпай, рекорд!",
     drillTrophy: "Бехато!", drillDrum: "Машқ анҷом ёфт!", drillBamboo: "Машқи бомазза шуд!", fixed: "Хатоҳо ислоҳ шуданд!",
     acc: ["Бенуқсон", "Аъло", "Олӣ", "Хуб"], time: ["Чаққон", "Тез", "Хуб", "Босабр"],
     score: "Дуруст", claim: "Гирифтани XP", done: "Тайёр"
@@ -92,7 +92,7 @@ function hero(scene) {
   return {
     vars: "--rs-a:" + p[0] + ";--rs-m:" + p[1] + ";--rs-d:" + p[2] + ";--rs-p:" + p[3] + ";--rs-k:" + p[4], calm: calm(),
     html: '<div class="rs-top" data-scene="' + scene + '" aria-hidden="true">' + (scene === "encourage" ? "" : '<div class="rs-rays"></div>') + '<div class="rs-glow"></div>'
-      + (scene === "rocket" ? "" : '<div class="rs-ped"></div>') + '<div class="rs-sn"></div></div>'
+      + (scene === "flight" ? "" : '<div class="rs-ped"></div>') + '<div class="rs-sn"></div></div>'
   };
 }
 /* One card: the figure, its icon and a one-word verdict. `name` says what the

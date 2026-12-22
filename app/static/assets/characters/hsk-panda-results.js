@@ -191,7 +191,7 @@ bamboo: function (t) {
     return draw(mix(mix({}, d), { rot: W(t, .55, 1.6), head: { r: 4 + ch * 2 * e, y: ch * 1.4 * e }, eyes: done ? 'wink' : 'calm', mouth: done ? 'open' : 'chew', jaw: done ? 1 : ch * 2.2, cx: W(c, .5, 1.6), cheek: 1 + ch * .34 * e, L: [63, 72, -12], R: [79, 86, 10], Lf: 1, Rf: 1, front: stalk, fl: [-7, 2, -24 + W(t, 1.1, 8)], fr: [7, 2, 24 - W(t, 1.1, 8)], world: lf, over: cr }));
 },
 /* ---- fast ---- */
-rocket: function (t) {
+flight: function (t) {
     var x = K(t, [0, -190], [.7, 8, 'out'], [1, 0]), y = K(t, [0, 64], [.7, -14, 'out'], [1, -8]) + W(t, .75, 4), r = K(t, [0, -32], [.75, -8], [1.1, -13]) + W(t, .75, 2, .2), f = 1 + W(t, 9, .16) + W(t, 13, .1, .3);
     var w = '';
     for (var i = 0; i < 11; i++) {
@@ -200,8 +200,8 @@ rocket: function (t) {
     }
     var cloud = function (u, yy, s) { return "<g transform=\"".concat(tr(165 - u * 260, yy, 0, s), "\" fill=\"#fff\" opacity=\".85\"><ellipse rx=\"16\" ry=\"7\"/><circle cx=\"-6\" cy=\"-5\" r=\"7\"/><circle cx=\"5\" cy=\"-7\" r=\"9\"/></g>"); };
     w += cloud((t * .62) % 1, 96, .9) + cloud((t * .62 + .5) % 1, -22, .65);
-    var rocket = "<g transform=\"translate(0 2)\"><g transform=\"translate(-6 98) scale(".concat(f, " 1)\"><path d=\"M0-9Q-26-10-40 0-26 10 0 9Z\" fill=\"#FF7A1A\"/><path d=\"M0-6Q-16-6-25 0-16 6 0 6Z\" fill=\"#FFC93C\"/><path d=\"M0-3Q-8-3-12 0-8 3 0 3Z\" fill=\"#fff\"/></g><path d=\"M6 88-8 76 2 100-8 120 8 108Z\" fill=\"").concat(RED2, "\"/><path d=\"M-6 86H74Q104 88 116 98 104 108 74 110H-6Q-10 98-6 86Z\" fill=\"#fff\" stroke=\"").concat(I, "\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M86 88.6Q106 91 116 98 106 105 86 107.6 92 98 86 88.6Z\" fill=\"").concat(RED, "\"/><circle cx=\"70\" cy=\"98\" r=\"6\" fill=\"#BCDCF1\" stroke=\"").concat(I, "\" stroke-width=\"2.2\"/><path d=\"M4 86V110\" stroke=\"").concat(RED, "\" stroke-width=\"5\"/></g>");
-    return draw({ x: x, y: y, rot: r, piv: [50, 90], noshadow: 1, head: { r: 4 + W(t, .75, 3, .4), x: 1 }, eyes: t < .8 ? 'squint' : 'open', px: 1.4, blink: blink(t, 1.7, 2.9), mouth: 'open', jaw: .95 + W(t, 2, .12), ear: W(t, 5, .7), L: [28, 86, -6], R: [94, 52 + W(t, .75, 3), -5], Lf: 1, Rf: 1, mid: scarf(t, 1), fl: [-14, -3, 20], fr: [-2, -3, -14], front: rocket, world: w, back: '' });
+    var flight = "<g transform=\"translate(0 2)\"><g transform=\"translate(-6 98) scale(".concat(f, " 1)\"><path d=\"M0-9Q-26-10-40 0-26 10 0 9Z\" fill=\"#FF7A1A\"/><path d=\"M0-6Q-16-6-25 0-16 6 0 6Z\" fill=\"#FFC93C\"/><path d=\"M0-3Q-8-3-12 0-8 3 0 3Z\" fill=\"#fff\"/></g><path d=\"M6 88-8 76 2 100-8 120 8 108Z\" fill=\"").concat(RED2, "\"/><path d=\"M-6 86H74Q104 88 116 98 104 108 74 110H-6Q-10 98-6 86Z\" fill=\"#fff\" stroke=\"").concat(I, "\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M86 88.6Q106 91 116 98 106 105 86 107.6 92 98 86 88.6Z\" fill=\"").concat(RED, "\"/><circle cx=\"70\" cy=\"98\" r=\"6\" fill=\"#BCDCF1\" stroke=\"").concat(I, "\" stroke-width=\"2.2\"/><path d=\"M4 86V110\" stroke=\"").concat(RED, "\" stroke-width=\"5\"/></g>");
+    return draw({ x: x, y: y, rot: r, piv: [50, 90], noshadow: 1, head: { r: 4 + W(t, .75, 3, .4), x: 1 }, eyes: t < .8 ? 'squint' : 'open', px: 1.4, blink: blink(t, 1.7, 2.9), mouth: 'open', jaw: .95 + W(t, 2, .12), ear: W(t, 5, .7), L: [28, 86, -6], R: [94, 52 + W(t, .75, 3), -5], Lf: 1, Rf: 1, mid: scarf(t, 1), fl: [-14, -3, 20], fr: [-2, -3, -14], front: flight, world: w, back: '' });
 },
 skate: function (t) {
     var x = K(t, [0, -170], [.62, 4, 'out'], [.95, 0]), cr = K(t, [.85, 0], [1.02, 1], [1.12, 0, 'out']), air = on(t, 1.1, 1.78) ? (t - 1.1) / .68 : 0, j = air ? Math.sin(air * Math.PI) : 0, ld = K(t, [1.78, 0], [1.86, 1, 'out'], [2.1, 0]), cool = K(t, [2.1, -58], [2.42, 0, 'in']), big = clamp((t - 2.45) * 5, 0, 1);
@@ -216,7 +216,7 @@ skate: function (t) {
         L: [17 - j * 8, 86 - 28 * Math.max(j, .55 * (1 - clamp(t - 2, 0, 1) * 0)), -7], R: big > .02 ? [83 + big * 7, 86 - big * 44, 3 - big * 8] : [83 + j * 8, 86 - 28 * Math.max(j, .55), 7], fl: [-4, j * -6, 0], fr: [4, j * -6, 0], world: w + board, over: big > .8 ? star(88, 10, 1 + W(t, 1.6, .5), '#fff') + star(8, 16, .7 + W(t, 1.9, .5, .4), '#fff') : '' });
 },
 /* ---- hard lesson, finished anyway ---- */
-barbell: function (t) {
+weights: function (t) {
     var d = drop(t, .36), g = K(t, [.45, 0], [.68, 1]), l1 = K(t, [.85, 0], [1.35, 1, 'out']), l2 = K(t, [1.72, 0], [2.0, 1, 'back']), sh = on(t, .8, 1.8) ? W(t, 14, 1.1) : l2 > .9 && t < 2.6 ? W(t, 11, .7) : 0, win = t > 2.15;
     var by = 95 - 30 * l1 - 43 * l2, hy = by, hx = 22 - 14 * l2;
     var bar = "<g transform=\"translate(".concat(sh, " ").concat(by + (l2 > .5 ? W(t, 1.2, 1) : 0), ") rotate(").concat(sh * .7, " 50 0)\"><path d=\"M-30 0H130\" stroke=\"#7C8790\" stroke-width=\"4.6\" stroke-linecap=\"round\"/><path d=\"M-30-1H130\" stroke=\"#C7D0D6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>").concat([[-20, 17, RED, RED2], [-28, 12, BLUE, '#1F6596'], [120, 17, RED, RED2], [128, 12, BLUE, '#1F6596']].map(function (q) { return "<rect x=\"".concat(q[0] - 4, "\" y=\"").concat(-q[1], "\" width=\"8\" height=\"").concat(q[1] * 2, "\" rx=\"3.4\" fill=\"").concat(q[2], "\" stroke=\"").concat(q[3], "\" stroke-width=\"1.8\"/>"); }).join(''), "</g>");
@@ -248,7 +248,7 @@ encourage: function (t) { return draw({ head: { r: -6 }, eyes: 'smile', mouth: '
 };
 
 /* The frame shown under reduced motion; every other scene rests at 2.9 s. */
-var REST = { rocket: 2.4, drum: 3.05, record: 1.55, kick: 1.12 };
+var REST = { flight: 2.4, drum: 3.05, record: 1.55, kick: 1.12 };
 global.HSKPandaResults = {
     names: Object.keys(S), box: "-45 -50 190 170", seconds: 7,
     rest: function (name) { return REST[name] || 2.9; },

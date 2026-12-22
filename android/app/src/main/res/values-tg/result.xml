@@ -7,9 +7,9 @@
     <string name="result_dance">Аъло пеш меравед!</string>
     <string name="result_drum">Дарс анҷом ёфт!</string>
     <string name="result_bamboo">Дарси бомазза шуд!</string>
-    <string name="result_rocket">Мисли ракета тез!</string>
+    <string name="result_flight">Мисли ракета тез!</string>
     <string name="result_skate">Хеле чаққон!</string>
-    <string name="result_barbell">Душвор буд, тавонистед!</string>
+    <string name="result_weights">Душвор буд, тавонистед!</string>
     <string name="result_tea">Бо сабр расидед!</string>
     <string name="result_record">%1$d пайдарпай, рекорд!</string>
     <string name="result_drill_trophy">Бехато!</string>

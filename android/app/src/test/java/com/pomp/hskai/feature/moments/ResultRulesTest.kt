@@ -44,9 +44,9 @@ class ResultRulesTest {
     }
 
     @Test fun `another group's scenes do not change whose turn it is`() {
-        val shown = listOf(ResultScene.DANCE, ResultScene.ROCKET, ResultScene.DRUM, ResultScene.BAMBOO, ResultScene.SKATE)
+        val shown = listOf(ResultScene.DANCE, ResultScene.FLIGHT, ResultScene.DRUM, ResultScene.BAMBOO, ResultScene.SKATE)
         assertEquals(ResultScene.DANCE, ResultRules.next(ResultGroup.GOOD, shown))
-        assertEquals(ResultScene.ROCKET, ResultRules.next(ResultGroup.FAST, shown))
+        assertEquals(ResultScene.FLIGHT, ResultRules.next(ResultGroup.FAST, shown))
     }
 
     @Test fun `a test that did not pass is encouraged and never celebrated`() {

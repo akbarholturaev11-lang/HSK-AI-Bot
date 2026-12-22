@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The end of a lesson, drill, test or mistakes review in the shared card shell.
+     The web holds the same lines in hsk-result.js; a test compares them. -->
+<resources>
+    <string name="result_trophy">Дарси бехато!</string>
+    <string name="result_kick">Ягон хато нест!</string>
+    <string name="result_dance">Аъло пеш меравед!</string>
+    <string name="result_drum">Дарс анҷом ёфт!</string>
+    <string name="result_bamboo">Дарси бомазза шуд!</string>
+    <string name="result_flight">Мисли ракета тез!</string>
+    <string name="result_skate">Хеле чаққон!</string>
+    <string name="result_weights">Душвор буд, тавонистед!</string>
+    <string name="result_tea">Бо сабр расидед!</string>
+    <string name="result_record">%1$d пайдарпай, рекорд!</string>
+    <string name="result_drill_trophy">Бехато!</string>
+    <string name="result_drill_drum">Машқ анҷом ёфт!</string>
+    <string name="result_drill_bamboo">Машқи бомазза шуд!</string>
+    <string name="result_fixed">Хатоҳо ислоҳ шуданд!</string>
+    <string name="result_acc_0">Бенуқсон</string>
+    <string name="result_acc_1">Аъло</string>
+    <string name="result_acc_2">Олӣ</string>
+    <string name="result_acc_3">Хуб</string>
+    <string name="result_time_0">Чаққон</string>
+    <string name="result_time_1">Тез</string>
+    <string name="result_time_2">Хуб</string>
+    <string name="result_time_3">Босабр</string>
+    <string name="result_score">Дуруст</string>
+    <string name="result_claim">Гирифтани XP</string>
+    <string name="result_done">Тайёр</string>
+</resources>

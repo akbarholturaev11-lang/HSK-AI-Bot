@@ -50,8 +50,8 @@ def test_the_scene_fits_the_lesson_and_the_figures_are_its_own(browser, host, la
     _, page = ending(browser, host, language=language, width=width, height=height)
     outcomes = [
         (dict(correct=12, graded=12, seconds=200, xp=42), {"trophy", "kick"}, "100%", "3:20"),
-        (dict(correct=6, graded=10, seconds=100, xp=30), {"barbell", "tea"}, "60%", "1:40"),
-        (dict(correct=11, graded=12, seconds=100, xp=38), {"rocket", "skate"}, "92%", "1:40"),
+        (dict(correct=6, graded=10, seconds=100, xp=30), {"weights", "tea"}, "60%", "1:40"),
+        (dict(correct=11, graded=12, seconds=100, xp=38), {"flight", "skate"}, "92%", "1:40"),
         (dict(correct=9, graded=12, seconds=400, xp=35), {"dance", "drum", "bamboo"}, "75%", "6:40"),
     ]
     for outcome, scenes, accuracy, time in outcomes:
@@ -153,7 +153,7 @@ def test_a_drill_ends_like_a_lesson_and_both_ways_out_work(browser, kind, finish
     frame.wait_for_function("!HskPwaPracticeBoot.backCloses()", timeout=9000)  # a new drill runs
     frame.evaluate(finish % 2)
     frame.wait_for_selector(".rs-page")
-    assert frame.evaluate(SEEN)["scene"] in ("barbell", "tea")
+    assert frame.evaluate(SEEN)["scene"] in ("weights", "tea")
     frame.locator(".rs-foot .rs-main").click()
     page.wait_for_function("!document.querySelector('#pwa-practice-layer iframe')")
     assert page.failures == []

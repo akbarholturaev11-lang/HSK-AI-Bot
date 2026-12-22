@@ -7,9 +7,9 @@
     <string name="result_dance">Zo\'r ketyapsiz!</string>
     <string name="result_drum">Dars tugadi!</string>
     <string name="result_bamboo">Mazali dars bo\'ldi!</string>
-    <string name="result_rocket">Raketadek tez!</string>
+    <string name="result_flight">Raketadek tez!</string>
     <string name="result_skate">Juda epchil!</string>
-    <string name="result_barbell">Og\'ir edi, uddaladingiz!</string>
+    <string name="result_weights">Og\'ir edi, uddaladingiz!</string>
     <string name="result_tea">Sabr bilan yetdingiz!</string>
     <string name="result_record">%1$d ketma-ket, rekord!</string>
     <string name="result_drill_trophy">Xatosiz!</string>

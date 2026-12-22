@@ -7,9 +7,9 @@
     <string name="result_dance">Отлично идёте!</string>
     <string name="result_drum">Урок завершён!</string>
     <string name="result_bamboo">Вкусный получился урок!</string>
-    <string name="result_rocket">Быстро, как ракета!</string>
+    <string name="result_flight">Быстро, как ракета!</string>
     <string name="result_skate">Какая ловкость!</string>
-    <string name="result_barbell">Было трудно, вы справились!</string>
+    <string name="result_weights">Было трудно, вы справились!</string>
     <string name="result_tea">Терпение помогло!</string>
     <string name="result_record">%1$d подряд, рекорд!</string>
     <string name="result_drill_trophy">Без ошибок!</string>

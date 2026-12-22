@@ -22,7 +22,7 @@ class AllLocalCatalogTests(unittest.TestCase):
     def test_all_bundled_artifacts_are_current(self):
         outputs = output_files()
         # ALR-30 adds the moments_story.xml bundle in UZ/RU/TJ (+3).
-        self.assertEqual(len(outputs), 100)
+        self.assertEqual(len(outputs), 103)
         self.assertEqual(generate(check=True), [])
         for path in outputs:
             self.assertTrue(path.startswith(("android/", "desktop/", "app/")))
@@ -38,7 +38,7 @@ class AllLocalCatalogTests(unittest.TestCase):
 
     def test_build_is_deterministic_and_reports_output_drift(self):
         root = self.fixture()
-        self.assertEqual(len(generate(root, check=False)), 100)
+        self.assertEqual(len(generate(root, check=False)), 103)
         self.assertEqual(generate(root, check=True), [])
         target = root / "app/bot/generated/bot_i18n.py"
         target.write_text("stale")
