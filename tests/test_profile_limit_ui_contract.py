@@ -217,7 +217,7 @@ class AndroidLimitParityTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier)) return", overlay)
         self.assertIn("usePlatformDefaultWidth = false, decorFitsSystemWindows = false", overlay)
-        self.assertIn("HskFullScreenDialogWindow()", overlay)
+        self.assertIn("FullScreenDialogInsets()", overlay)
         self.assertIn("fillMaxSize().background(ProColors.Paper).safeDrawingPadding()", overlay)
         self.assertIn("ProPanda(Modifier.size(148.dp))", overlay)
         self.assertIn("Icon(Icons.Default.HeadsetMic", overlay)

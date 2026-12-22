@@ -13,5 +13,5 @@ def test_every_full_screen_dialog_covers_a_phone_with_a_camera_cutout():
         if not dialogs or path.parts[-6:-5] == ("androidTest",):
             continue
         seen += dialogs
-        assert text.count("HskFullScreenDialogWindow()") >= dialogs, path.name
+        assert text.count("FullScreenDialogInsets()") >= dialogs, path.name
     assert seen >= 6

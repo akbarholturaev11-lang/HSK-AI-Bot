@@ -17,7 +17,10 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.pomp.hskai.AppActivity
 import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.HskAiApplication
@@ -26,6 +29,7 @@ import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.network.ApiResult
 import java.io.File
 import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
@@ -47,6 +51,7 @@ import org.junit.runners.MethodSorters
  * Every state is seeded into the real store and drawn by the real renderer with
  * an explicit time, so one run walks the whole day without touching the clock.
  * Contact sheets of what the launcher really showed land in the output folder.
+ * Run it in airplane mode: a refresh of this signed-out install clears the seeded state.
  */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -85,6 +90,9 @@ class HomePresenceLauncherTest {
         for (language in AppLanguage.entries) {
             AppLocale.sync(context, language)
             assertEquals(language, AppLocale.current(context))
+            // A locale change makes the launcher rebind and return to its first page.
+            SystemClock.sleep(3_000)
+            showBothCards()
             val rows = mutableListOf<Pair<String, List<Bitmap>>>()
             for ((state, looks) in HomePresence.CATALOG) looks.forEachIndexed { index, look ->
                 val name = "$state.$index.${look.pose}"
@@ -94,11 +102,13 @@ class HomePresenceLauncherTest {
                 assertEquals(name, "medium.$state.$index", frame.medium.key)
                 val words = words(frame)
                 await("$language $name shows $words") {
+                    // The launcher may return to its first page after any rebind.
+                    if (hosts().size < 2) showBothCards()
                     val shown = appTexts()
                     words.all { it in shown }
                 }
                 SystemClock.sleep(250) // the launcher applies images in the same pass; let it draw
-                rows += name to cards()
+                rows += name to bothCards("$language $name", listOf(words(frame.medium), words(frame.small)))
                 // An offline card asks for one refresh at once; let it end before the next seed.
                 if (state == "offline" || state == "signed_out") quiet()
             }
@@ -111,15 +121,20 @@ class HomePresenceLauncherTest {
         quiet()
         val seen = linkedSetOf<String>()
         for (state in HomePresence.CATALOG.keys) {
-            val frame = HomePresenceRenderer.renderAll(app, seed(state, 0, dynamicIcon = true))
+            val frame = HomePresenceRenderer.renderAll(app, seed(state, 0, dynamicIcon = true, live = true))
             val wanted = if (state == "signed_out" || state == "offline") LauncherIcons.DEFAULT else frame.icon
             assertEquals(state, wanted, LauncherIcons.current(context))
             assertOneEntry(LauncherIcons.VARIANTS.getValue(wanted))
             if (seen.add(wanted)) {
-                home(); SystemClock.sleep(1_500); capture("icon-$wanted-home")
-                drawer(); SystemClock.sleep(800); capture("icon-$wanted-drawer")
+                // The launcher learns about the switch from a package broadcast; give it time to redraw.
+                home(); SystemClock.sleep(4_000); capture("icon-$wanted-home")
+                drawer(); SystemClock.sleep(2_000); capture("icon-$wanted-drawer")
                 home()
+                // Otherwise the two pictures would show some other icon than their name says.
+                assertEquals("$state after the pictures", wanted, LauncherIcons.current(context))
             }
+            // As above: let the refresh these two ask for end before the next seed.
+            if (state == "offline" || state == "signed_out") quiet()
         }
         assertEquals(LauncherIcons.VARIANTS.keys, seen)
 
@@ -132,7 +147,7 @@ class HomePresenceLauncherTest {
 
     @Test fun c_theIconNeverSwitchesWhileTheAppIsOpen() = runBlocking {
         quiet()
-        HomePresenceRenderer.renderAll(app, seed("waiting", 0, dynamicIcon = true))
+        HomePresenceRenderer.renderAll(app, seed("waiting", 0, dynamicIcon = true, live = true))
         assertEquals("waiting", LauncherIcons.current(context))
         // The state entry must open the app exactly as the brand entry does.
         val monitor = instrumentation.addMonitor(AppActivity::class.java.name, null, false)
@@ -150,18 +165,23 @@ class HomePresenceLauncherTest {
         instrumentation.runOnMainSync { opened.finish() }
     }
 
-    /** Puts [state] with look [index] into the real store and returns the time it belongs to. */
-    private suspend fun seed(state: String, index: Int, dynamicIcon: Boolean = false): ZonedDateTime {
+    /**
+     * Puts [state] with look [index] into the real store and returns the time it belongs to.
+     * An icon switch makes Android ask the widgets for an update, which draws with the wall
+     * clock: a [live] state is therefore true right now, by its study time, not by the time.
+     */
+    private suspend fun seed(state: String, index: Int, dynamicIcon: Boolean = false, live: Boolean = false): ZonedDateTime {
         val completed = state in setOf("secured", "new_streak", "comeback", "milestone")
         val due = state in setOf("waiting", "evening", "late", "final", "lesson_paused")
         val today = ZonedDateTime.now()
-        val now = when (state) { // the personal time is 19:00, so the steps are 20:39, 22:18 and 23:15
+        val now = if (live) today else when (state) { // the personal time is 19:00, so the steps are 20:39, 22:18 and 23:15
             "evening" -> today.withHour(21).withMinute(0)
             "late" -> today.withHour(22).withMinute(30)
             "final" -> today.withHour(23).withMinute(30)
             else -> if (due) today.withHour(19).withMinute(20) else today.withHour(12).withMinute(0)
         }.withSecond(0).withNano(0)
         val day = now.toLocalDate()
+        val studyTime = if (live) liveStudyTime(state, now) else "19:00"
         app.appSettings.clearLessonResume(LEVEL, LESSON)
         if (state == "signed_out") { app.widgetStore.clear(); return now }
         // A look is a pure function of the install key, so draw keys until it is this one's turn.
@@ -186,7 +206,7 @@ class HomePresenceLauncherTest {
             level = LEVEL, track = "hsk20", localDay = day.toString(), timezoneName = now.zone.id,
             completedParts = LESSON - 1, totalParts = 100, verifiedTodayXp = if (completed) 20 else 0, goalXp = 20,
             goalState = if (completed) "met" else "not_proven", planCompleted = false,
-            timeLocal = if (completed) null else "19:00", timeSource = if (completed) "unknown" else "saved",
+            timeLocal = if (completed) null else studyTime, timeSource = if (completed) "unknown" else "saved",
             timeReason = "qa_fixture",
             phase = if (completed) "completed" else if (due) "study_time_reached" else "before_study",
             reason = if (completed) "goal_completed" else if (due) "personal_time_reached" else "before_personal_time",
@@ -216,14 +236,24 @@ class HomePresenceLauncherTest {
         return now
     }
 
+    /** The study time that puts [now] inside the step of [state] (steps at 33, 66 and 85% of the rest of the day). */
+    private fun liveStudyTime(state: String, now: ZonedDateTime): String {
+        val minute = now.hour * 60 + now.minute
+        val share = when (state) { "evening" -> .5; "late" -> .75; "final" -> .92; else -> .15 }
+        val start = if (state == "calm") minute + 20 else Math.round((minute - share * 1440) / (1 - share)).toInt()
+        check(start in 0 until 1440) { "Run the icon check in a time zone where it is 22:10-23:30 now" }
+        return "%02d:%02d".format(java.util.Locale.ROOT, start / 60, start % 60)
+    }
+
     /** The texts both cards must show for [frame], in the language on screen. */
-    private fun words(frame: PresenceFrame): Set<String> {
+    private fun words(frame: PresenceFrame): Set<String> =
+        words(frame.small) + words(frame.medium) + listOfNotNull(frame.small.count?.toString())
+
+    private fun words(card: PresenceCard): Set<String> {
         val localized = AppLocale.wrap(context)
-        return listOf(frame.small, frame.medium).flatMap { card ->
-            if (card.count == null) listOf(card.headline ?: card.line)
-            else listOf(card.line, card.headline)
-        }.mapNotNull { it?.let { text -> HomePresenceResources.text(localized, text) } }
-            .plus(listOfNotNull(frame.small.count?.toString())).filter { it.isNotEmpty() }.toSet()
+        return (if (card.count == null) listOf(card.headline ?: card.line) else listOf(card.line, card.headline))
+            .mapNotNull { it?.let { text -> HomePresenceResources.text(localized, text) } }
+            .filter { it.isNotEmpty() }.toSet()
     }
 
     /** Pins one card through the launcher's own dialog, unless it is already placed. */
@@ -245,11 +275,22 @@ class HomePresenceLauncherTest {
         }
     }
 
-    /** The pin events and the first refresh have run; nothing may redraw with the wall clock from here. */
+    /**
+     * The pin events and the first refresh have run; nothing may redraw with the wall clock from here.
+     *
+     * One far job stays queued: with an empty queue WorkManager disables its own receiver, Android
+     * reports the package as changed and asks the widgets for an update, and the refresh that follows
+     * finds this install signed out and clears the seeded state. A learner's queue is never empty.
+     * The schedule version stays too, so such an update does not start the hourly refresh again.
+     */
     private fun quiet() {
+        val work = WorkManager.getInstance(context)
+        work.enqueueUniqueWork(HOLD_WORK, ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+            .setInitialDelay(1, TimeUnit.DAYS).setInputData(workDataOf(WidgetScheduler.RENDER_ONLY to true)).build()).result.get()
         SystemClock.sleep(2_000)
-        WidgetScheduler.cancel(context)
-        WorkManager.getInstance(context).cancelAllWork().result.get()
+        WidgetScheduler.schedule(context)
+        listOf(WidgetScheduler.WORK_NAME, WidgetScheduler.BOUNDARY_WORK, WidgetScheduler.RECOVER_WORK)
+            .forEach { work.cancelUniqueWork(it).result.get() }
         SystemClock.sleep(500)
     }
 
@@ -257,17 +298,39 @@ class HomePresenceLauncherTest {
         home()
         repeat(4) {
             if (hosts().size >= 2) return
-            nodes(ui.rootInActiveWindow).firstOrNull { it.viewIdResourceName?.endsWith("/workspace") == true }
-                ?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            SystemClock.sleep(700)
+            // Pixel Launcher does not page on ACTION_SCROLL_FORWARD; a swipe works on every launcher.
+            val metrics = context.resources.displayMetrics
+            shell("input swipe ${metrics.widthPixels * 5 / 6} ${metrics.heightPixels / 2} " +
+                "${metrics.widthPixels / 6} ${metrics.heightPixels / 2} 250")
+            SystemClock.sleep(1_500)
         }
         assertTrue("Put the 2x1 and the 4x2 card on one page by hand and run again; ${dump()}", hosts().size >= 2)
     }
 
-    private fun hosts(): List<Rect> = nodes(ui.rootInActiveWindow)
+    /** This app's cards on the page, the wider 4x2 first. */
+    private fun hostNodes(): List<AccessibilityNodeInfo> = nodes(ui.rootInActiveWindow)
         .filter { it.className?.toString()?.contains("AppWidgetHostView") == true && visible(it) }
         .filter { host -> nodes(host).any { it.packageName?.toString() == context.packageName } }
-        .map { Rect().also(it::getBoundsInScreen) }.sortedByDescending { it.width() }
+        .sortedByDescending { Rect().also(it::getBoundsInScreen).width() }
+
+    private fun hosts(): List<Rect> = hostNodes().map { Rect().also(it::getBoundsInScreen) }
+
+    private fun hostTexts(): List<Set<String>> =
+        hostNodes().map { host -> nodes(host).mapNotNull { it.text?.toString() }.toSet() }
+
+    /** The launcher may page away or redraw between the text check and the picture; keep it only when neither did. */
+    private fun bothCards(name: String, words: List<Set<String>>): List<Bitmap> {
+        repeat(5) {
+            if (hosts().size < 2) showBothCards()
+            val before = hosts()
+            val crops = cards()
+            if (before.size == 2 && crops.size == 2 && hosts() == before &&
+                hostTexts().zip(words).all { (shown, wanted) -> shown.containsAll(wanted) }) return crops
+            crops.forEach(Bitmap::recycle)
+            SystemClock.sleep(500)
+        }
+        error("$name: both cards never stayed on screen with $words; ${dump()}")
+    }
 
     private fun cards(): List<Bitmap> {
         val screen = requireNotNull(ui.takeScreenshot()).let { hard ->
@@ -318,10 +381,18 @@ class HomePresenceLauncherTest {
         }
     }
 
+    /** Opens the app list and waits for this app in it; a busy host can drop the first swipe. */
     private fun drawer() {
         val metrics = context.resources.displayMetrics
-        shell("input swipe ${metrics.widthPixels / 2} ${metrics.heightPixels * 4 / 5} " +
-            "${metrics.widthPixels / 2} ${metrics.heightPixels / 5} 200")
+        val label = context.applicationInfo.loadLabel(context.packageManager).toString()
+        repeat(3) {
+            shell("input swipe ${metrics.widthPixels / 2} ${metrics.heightPixels * 4 / 5} " +
+                "${metrics.widthPixels / 2} ${metrics.heightPixels / 5} 200")
+            SystemClock.sleep(1_500)
+            if (nodes(ui.rootInActiveWindow).any { it.text?.toString() == label && visible(it) }) return
+        }
+        capture("timeout")
+        error("$label is not in the app list; ${dump()}")
     }
 
     private fun shell(command: String) = ui.executeShellCommand(command).use { descriptor ->
@@ -355,6 +426,7 @@ class HomePresenceLauncherTest {
     }
 
     private companion object {
+        const val HOLD_WORK = "home_presence_qa_hold"
         const val LEVEL = "hsk1"
         const val LESSON = 6
         val ADD_LABELS = setOf("add to home screen", "add automatically", "add to homescreen", "add")

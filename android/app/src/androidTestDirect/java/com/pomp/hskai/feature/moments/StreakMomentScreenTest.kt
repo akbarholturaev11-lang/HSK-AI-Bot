@@ -1,31 +1,58 @@
 package com.pomp.hskai.feature.moments
 
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.os.SystemClock
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.core.design.PompHskAiTheme
+import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.MomentGoalDto
 import com.pomp.hskai.data.api.StudyTimeChangeDto
 import com.pomp.hskai.data.api.StudyTimeDto
 import com.pomp.hskai.data.api.StudyTimeOfferDto
 import com.pomp.hskai.feature.profile.weekCalendarMeta
+import java.io.File
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.MainScope
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -108,6 +135,10 @@ class StreakMomentScreenTest {
         compose.waitUntil(timeoutMillis = 8_000) {
             compose.onAllNodes(hasContentDescription("Yuqoriga suring")).fetchSemanticsNodes().isNotEmpty()
         }
+        // The words stand under the flame, never on it.
+        val flame = compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().fetchSemanticsNode().boundsInRoot
+        val words = compose.onNodeWithText("Yuqoriga suring").fetchSemanticsNode().boundsInRoot
+        assertTrue("words at ${words.top}, flame ends at ${flame.bottom}", words.top >= flame.bottom)
         compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().performTouchInput { swipeUp() }
         waitForText("Kuniga bitta dars yetadi!")
         waitForText("Ertagacha!")
@@ -226,5 +257,97 @@ class StreakMomentScreenTest {
         compose.waitUntil(timeoutMillis = 4_000) { done.get() == 1 }
         // A picked time is fixed; the button then sends no second, soft one.
         assertEquals(listOf("fixed" to "08:00"), times.map { it.mode to it.time })
+    }
+
+    /**
+     * Opt-in (`-e momentShots true`): the lit first-day screen and the sheet in every language and
+     * font size on the display the emulator is set to, e.g. `wm size 640x1136` with `wm density 320`.
+     * The button, «Boshqa vaqt» and the week must be on screen together; the pictures are for the eye.
+     * The sheet is a window of its own and follows only the app's real language and font size, so it is
+     * taken with `-e momentShots device`, one run for each `cmd locale set-app-locales` and `font_scale`.
+     */
+    @Test
+    fun theFirstDayScreenFitsTheDisplayInEveryLanguage() {
+        val args = InstrumentationRegistry.getArguments()
+        val device = args.getString("momentShots") == "device"
+        assumeTrue(device || args.getString("momentShots") == "true")
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val output = File(app.getExternalFilesDir(null), "study-time-qa").apply { mkdirs() }
+        val problems = mutableListOf<String>()
+        val own = app.resources.configuration
+        val looks = if (device) listOf(AppLanguage.entries.first { it.androidTag == own.locales[0].language } to own.fontScale)
+            else AppLanguage.entries.flatMap { language -> listOf(1f, 1.3f, 2f).map { language to it } }
+        var look by mutableStateOf(looks.first())
+        val environment = StreakMomentEnvironment(MainScope(), { null }) { _, _, days -> days }
+        compose.setContent {
+            val (language, scale) = look
+            val configuration = Configuration(LocalConfiguration.current).apply {
+                setLocale(Locale.forLanguageTag(language.androidTag)); fontScale = scale
+            }
+            key(look) {
+                CompositionLocalProvider(
+                    LocalContext provides app.createConfigurationContext(configuration),
+                    LocalConfiguration provides configuration,
+                    LocalDensity provides Density(LocalDensity.current.density, scale),
+                ) {
+                    PompHskAiTheme {
+                        ProvideStreakMoments(environment) {
+                            StreakMomentScreen(moment = firstDay("ignite:$look"), onDone = {})
+                        }
+                    }
+                }
+            }
+        }
+        for (next in looks) {
+            look = next
+            val name = "${next.first.androidTag}-${(next.second * 10).toInt()}"
+            compose.waitForIdle()
+            compose.onAllNodes(hasClickAction()).onFirst().performClick()
+            val time = hasText("19:40", substring = true)
+            compose.waitUntil(timeoutMillis = 10_000) {
+                compose.onAllNodes(time).fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodes(hasTestTag("moment-other-time") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.waitForIdle()
+            capture(File(output, "streak-$name.png"))
+            val root = compose.onRoot().getUnclippedBoundsInRoot()
+            for ((what, matcher) in listOf("button" to time, "other time" to hasTestTag("moment-other-time"),
+                "last day" to hasTestTag("moment-day-6"))) {
+                val node = compose.onAllNodes(matcher).onFirst()
+                val bounds = node.getUnclippedBoundsInRoot()
+                if (bounds.top < root.top || bounds.bottom > root.bottom || bounds.left < root.left ||
+                    bounds.right > root.right || bounds.height <= 0.dp) problems += "$name: $what $bounds outside $root"
+                // A day is a circle; a row that lacks room presses it flat.
+                if (what == "last day" && bounds.height < bounds.width * 0.8f) problems += "$name: the week is pressed flat, $bounds"
+            }
+            val lines = mutableListOf<TextLayoutResult>()
+            compose.onAllNodes(time, useUnmergedTree = true).onFirst()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(lines) }
+            lines.firstOrNull()?.let { text ->
+                if (text.lineCount != 1 || text.isLineEllipsized(0)) problems += "$name: button text in ${text.lineCount} lines"
+            }
+            if (!device) continue
+            compose.onNodeWithTag("moment-other-time").performClick()
+            compose.waitUntil(timeoutMillis = 8_000) {
+                compose.onAllNodes(hasTestTag("study-time-sheet")).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.waitForIdle()
+            capture(File(output, "sheet-$name.png"))
+        }
+        assertEquals(problems.joinToString("\n"), 0, problems.size)
+    }
+
+    private fun firstDay(key: String) = StreakMoment(
+        kind = StreakMoment.Kind.IGNITE, key = key, trigger = "first", askGoal = false, goalCurrent = null,
+        goalXp = emptyMap(), from = 0, to = 1,
+        week = weekCalendarMeta("2026-12-21", listOf("2026-12-22"), "2026-12-22"), studyTime = StudyTimeOfferDto("19:40"),
+    )
+
+    private fun capture(file: File) {
+        SystemClock.sleep(400)
+        InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bitmap ->
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+        }
     }
 }

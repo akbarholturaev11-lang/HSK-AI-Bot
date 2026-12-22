@@ -5,7 +5,8 @@ The 2x1 and 4x2 widgets are RemoteViews layouts. This renders each shared golden
 case (app/src/test/resources/home_presence_v1.json) and every other look of the
 catalog through those layouts with layoutlib, the engine of Android Studio's
 preview, in Uzbek, Russian and Tajik, plus the launcher icons. It also reports every text that is clipped,
-ellipsized or outside its card.
+ellipsized, split inside a word, outside its card or under the panda, on the reference card and on the cell
+sizes other launchers and phones give, at font scales 1.0, 1.3 and 2.0.
 
 The app build is never changed. The project is copied to a temporary folder,
 and Paparazzi is added there. Paparazzi 2.0.0-alpha02 needs AGP 8.10, so the
@@ -80,7 +81,8 @@ def patch(project: Path) -> None:
 def render(project: Path) -> None:
     env = dict(os.environ)
     command = ["./gradlew", "--no-daemon", "-q", ":app:recordPaparazziPlayDebug",
-               "--tests", "com.pomp.hskai.widget.PresenceGalleryTest"]
+               "--tests", "com.pomp.hskai.widget.PresenceGalleryTest",
+               "--tests", "com.pomp.hskai.widget.PresenceSizesTest"]
     result = subprocess.run(command, cwd=project, env=env)
     if result.returncode != 0:
         raise SystemExit("gallery render failed")
@@ -120,6 +122,25 @@ def contact_sheets(images: Path, out: Path) -> list[Path]:
     return sheets
 
 
+def size_sheet(build: Path, out: Path) -> list[Path]:
+    """Six looks on every cell size, in the language with the longest words, at the usual font size."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return []
+    parts = [Image.open(build / f"gallery-sizes-ru-1.0-{screen}.png").convert("RGB") for screen in (411, 320)]
+    width = 1600
+    parts = [part.resize((width, round(part.height * width / part.width)), Image.LANCZOS) for part in parts]
+    sheet = Image.new("RGB", (width, sum(part.height for part in parts)))
+    y = 0
+    for part in parts:
+        sheet.paste(part, (0, y))
+        y += part.height
+    target = out / "home_presence_sizes.png"
+    sheet.save(target, optimize=True)
+    return [target]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -141,10 +162,19 @@ def main() -> int:
         (args.out / "home_presence_text_fit.tsv").write_text(
             "locale\tcase\tsize\tview\tlines\tsp\ttext\tresult\n" + "".join("\t".join(row) + "\n" for row in rows),
             encoding="utf-8")
-        bad = [row for row in rows if row[-1] != "ok"]
-        sheets = contact_sheets(images, args.out)
-        print(f"Home presence gallery: {len(list(images.glob('*.png')))} renders, {len(rows)} texts, "
-              f"{len(bad)} not fitting; sheets: {', '.join(path.name for path in sheets) or 'none'}")
+        # The other cell sizes: many rows, so only what does not fit is told.
+        build = project / "app" / "build"
+        sizes = []
+        for report in sorted(build.glob("gallery-sizes-*.tsv")):
+            with report.open(encoding="utf-8") as handle:
+                sizes += list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
+        if not sizes:
+            raise SystemExit("no cell size was checked")
+        bad = [row for row in rows + sizes if row[-1] != "ok"]
+        sheets = contact_sheets(images, args.out) + size_sheet(build, args.out)
+        print(f"Home presence gallery: {len(list(images.glob('*.png')))} renders, {len(rows)} texts and marks, "
+              f"{len(sizes)} on other cell and font sizes, {len(bad)} not fitting; "
+              f"sheets: {', '.join(path.name for path in sheets) or 'none'}")
         for row in bad:
             print("  " + " | ".join(row), file=sys.stderr)
         if args.keep:
