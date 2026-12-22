@@ -30,7 +30,8 @@ Bu emulyator natijasi, haqiqiy telefon emas.
    Rasm: [01](device-qa/01-tugma-ekrandan-tashqarida.jpg) (oldin), [02](device-qa/02-sandiq-ochilishi.jpg) (keyin).
 2. **Ochilgan sandiq qaytib ko'rinadi (o'rta) — tuzatildi.** Sandiqdan keyin tarmoq uzilsa, ilova eski keshni ko'rsatardi:
    «Sandiqni ochish» va eski XP. Server ikkinchi marta bermasdi. Endi ekrandagi yangi holat qoladi (unit test va qurilmada).
-3. **Telefon yonbosh burilsa, ochiq oyna eski o'lchamda qolardi (past) — tuzatish yozildi**, qurilmada qayta ko'rilishi pastda.
+3. **Oyna ochiq turganda telefon yonbosh burilsa, oyna tik o'lchamida qoladi (past) — ochiq.** Tugma ko'rinmaydi, lekin Back
+   ishlaydi, qayta burilsa joyiga qaytadi, sandiq yo'qolmaydi. Bitta urinish yordam bermadi va olib tashlandi.
 4. **Shrift 2.0 da «Vazifa» yozuvi va chiziq ustidagi son kesilardi (past) — tuzatildi.**
 5. **`course-friends.js/css` havolasidagi versiya fayl mazmuniga mos emas edi (past) — tuzatildi.** Eski nusxa keshda qolishi mumkin edi.
 
@@ -45,7 +46,10 @@ xato mashqi navbatga chiqmaydi. O'zgarishdan oldin ham shunday edi.
 | Emulyator, `Direct`: `CourseQuestsScreenTest` 6, `FriendsScreenTest` 9 (animatsiya o'chiq va yoniq) | o'tdi |
 | Emulyator: streak ekrani va vidjet mukofoti | 8 / 8 |
 | Server: do'stlar, Vazifalar, bugungi reja, Android API | 232 / 232 |
-| Brauzer va Play: | quyida, «Oxirgi tekshiruv» |
+| Emulyator: qo'shni ekranlar (Kurs, HSK 3.0, o'tish testi, Reyting, limit oynasi) | 28 / 28 |
+| Brauzer: Vazifalar 88 va do'stlar 44, Chromium va WebKit | o'tdi. WebKit'da bitta test yuklama ostida bir marta yiqildi (2026 nishoni kechikdi), takrorda 15 / 15 |
+| Brauzer: dars vaqti 18, Chromium | o'tdi |
+| Play yig'masi emulyatorda | **bajarilmadi**, CI'da yuradi |
 
 ## Vazifalar
 
@@ -59,7 +63,7 @@ xato mashqi navbatga chiqmaydi. O'zgarishdan oldin ham shunday edi.
 | 6 | o'tdi: tugmada "1", 20 XP, oy hisobiga qo'shilmadi |
 | 7 | o'tdi: «Dekabr nishoni!», 20/20 |
 | 8 | o'tdi: sahifada faqat hafta va oy |
-| 9 | o'tdi: 320×568 dp, shrift 1.0, 1.3, 2.0; «Vazifa» hech narsani to'smaydi. Qorong'i mavzu ilovada yo'q |
+| 9 | o'tdi: 320×568 dp, shrift 1.0, 1.3, 2.0; «Vazifa» hech narsani to'smaydi. Qorong'i ko'rinish ham joyida ([10](device-qa/10-qorongi.jpg)) |
 | 10 | o'tdi: ikki marta bosishda bitta so'rov, javobgacha Back ishlamaydi, burishda yiqilish yo'q, samolyot rejimida xato aytiladi va sandiq qoladi |
 | 11 | **bajarilmadi**: vidjet qo'yilmadi. Sandiq kunni "o'qilgan" qilmasligi server testida bor |
 | 12 | o'tdi: streak ekrani, keyin sandiq; ustma-ust chiqmadi |
@@ -95,7 +99,8 @@ Lab A qurilmada, Lab B va C ilovaning o'z API'si orqali.
 ## Kalit o'chiq va yangilash
 
 - Ikkala kalitsiz server: «Vazifa», sandiq, do'st tugmasi, yosh savoli yo'q ([09](device-qa/09-kalitlar-ochiq.jpg)).
-- PR 473 yig'masi ustidan yangilash: «Oxirgi tekshiruv»da.
+- PR 473 yig'masi ustidan `adb install -r`: hisob va til joyida, Vazifalar darhol ochildi. Uy ekranidagi vidjet va ikonka
+  bilan yangilash bu yerda **bajarilmadi** (PR 473 hisobotida `main` ustidan sinalgan).
 - Logcat: ilovada `FATAL` va ANR yo'q.
 
 ## Ovoz va harakat
@@ -107,9 +112,6 @@ Shu branchga keyin qo'shilgan, brauzerda va emulyatorda ko'rildi. Tovush va tebr
 |---|---|
 | Sandiq: taqillash, jimlik, qopqoq, tangalar, sanaladigan XP | web va Android |
 | Muzlatish, oy nishoni, «Vazifa» tugmasidagi +1, qadamga tushadigan sandiq | web va Android |
-| Hafta va oy chizig'i | web; Android'da qayta ko'rilishi pastda |
+| Hafta va oy chizig'i | web va Android |
+| Dars vaqti (PR 473): tanlash, saqlash | web va Android |
 | Do'stlar: so'rov, ikki avatar uchrashuvi, g'ildirak, noto'g'ri kod | web va Android |
-
-## Oxirgi tekshiruv
-
-(to'ldiriladi)
