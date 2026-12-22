@@ -4,7 +4,7 @@
 
 Gives two friends one shared weekly study goal with both shares visible, and one gentle way to remind each other. It fills the partner slot of the owner's quests hub and never replaces the quest a learner without friends gets.
 
-Nothing here exists today. It is built only after the quests hub is on `main` (stages F4 and F5). The numbers are proposals until the owner confirms them.
+Nothing here exists today. It is built only after the quests hub is on `main` (stage 3). The numbers are proposals until the owner confirms them.
 
 ## ADDED Requirements
 
@@ -84,7 +84,7 @@ Progress SHALL be the sum of both partners' XP from study activities inside the 
 
 ### Requirement: One nudge a day
 
-A learner SHALL be able to send the quest partner at most one nudge per the partner's local day, chosen from preset lines with no free text. It SHALL be offered only when the partner can be reached, has not studied today, has not switched reminders from friends off, has not muted the sender and is not blocked. When it is not offered, the screen SHALL NOT say why.
+A learner SHALL be able to send the quest partner at most one nudge per the partner's local day, chosen from preset lines with no free text. It SHALL be offered only when the partner can be reached, has not studied today, has not switched reminders from friends off and is not blocked. When it is not offered, the screen SHALL NOT say why.
 
 #### Scenario: Second nudge
 
@@ -112,14 +112,9 @@ A nudge SHALL appear in the partner's in-app notices. It SHALL also be sent as a
 
 ### Requirement: Reminders from friends have their own switch
 
-A learner SHALL be able to switch all reminders from friends off separately from study reminders, and to mute one friend. The friend SHALL NOT be told about either. The switch SHALL be on by default.
+A learner SHALL be able to switch all reminders from friends off separately from study reminders. The friend SHALL NOT be told. The switch SHALL be on by default.
 
 #### Scenario: Friends' reminders off, study reminder on
 
 - **WHEN** a learner switches reminders from friends off
 - **THEN** no friend can nudge them, and their study reminder still comes
-
-#### Scenario: Muted
-
-- **WHEN** a recipient muted the sender
-- **THEN** the sender does not see the nudge and is not told about the mute

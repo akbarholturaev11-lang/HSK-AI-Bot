@@ -4,79 +4,68 @@
 
 Learners who study with someone they know tend to come back more often, and HSK AI has no way to connect two learners. The owner decided on 2026-12-22 to build friends (quests-hub decision D3). Production shows the constraint: 191 active learners in 30 days, 51% of them on one day only, and **one** referral pair that studied in the same week. So friendship has to be useful on its own and may never be the only way to a quest.
 
-**Why OpenSpec.** This adds tables, a new module and a contract for three clients, and it changes the privacy surface. The handoff pack describes scope and defaults, but not the contract.
+**Why OpenSpec.** A new table, a new module, a contract for three clients, and a change of the privacy surface.
 
-**Authoritative sources** (linked, not copied):
-
-- scope, stages, defaults D-F1…D-F13: [FRIENDS_CONTEXT.md](../../../docs/learning-retention/course-friends/FRIENDS_CONTEXT.md);
-- code and reference-app evidence: [EVIDENCE_HSK_AI_CODE.md](../../../docs/learning-retention/course-friends/EVIDENCE_HSK_AI_CODE.md), [EVIDENCE_DUOLINGO.md](../../../docs/learning-retention/course-friends/EVIDENCE_DUOLINGO.md) (mechanics and numbers only);
-- the owner's quests plan: read-only copy in [reference/quests-hub](../../../docs/learning-retention/course-friends/reference/quests-hub/proposal.md).
-
-The evidence was re-checked at `origin/main` `0d083b604`. The pack was corrected the same day; what it still does not cover is in [design.md](design.md#not-in-the-corrected-pack).
+**Sources** (linked, not copied): [FRIENDS_CONTEXT.md](../../../docs/learning-retention/course-friends/FRIENDS_CONTEXT.md), [EVIDENCE_HSK_AI_CODE.md](../../../docs/learning-retention/course-friends/EVIDENCE_HSK_AI_CODE.md), [EVIDENCE_DUOLINGO.md](../../../docs/learning-retention/course-friends/EVIDENCE_DUOLINGO.md) (mechanics and numbers only), and the read-only copy of the owner's [quests hub plan](../../../docs/learning-retention/course-friends/reference/quests-hub/proposal.md).
 
 ## What Changes
 
-Each stage is its own draft PR. Everything sits behind `COURSE_FRIENDS_ENABLED`, default **off**, then a test allowlist.
-
-- **F1, server.** Friendships, requests and blocks (three new tables), one service, one API for the three surfaces, limits, account deletion, analytics and monitoring.
-- **F2, clients.** "Add friend" on a person in the rating, the existing invite menu with a QR, requests, and a friend list, on the Telegram Mini App, the learner PWA and Android together. UZ, RU and TJ.
-- **F3, safety.** Block and unblock, the Friends switch, abuse handling, the privacy text. The flag opens beyond the test allowlist only after F3.
-- **F4, friend quest.** Pairing and shared weekly progress for two friends, and its on/off switch. **Blocked** until the owner says the quests hub is on `main`.
-- **F5, nudge.** One preset line to the quest partner, a separate "reminders from friends" switch, and mute. No gift.
-
 What the learner gets: they tap someone in the rating, or show the QR from the invite menu they already know. The other person accepts. Both then see each other's name, avatar, weekly XP, streak and whether they studied today.
 
-**Not in scope:** Friend Streak, one-way follow, public profiles, search by name or username, contact sync, chat or any free text between learners, gifts, a reward for making friends, a new notification sender or scheduler, any change to how referrals are counted or to challenges, a second invite menu or code, Desktop (frozen), and the owner's quests hub, lesson rhythm, lesson formats, widgets and icons.
+Three stages. Everything is off for learners until the owner opens it.
+
+| Stage | What | Stages in the handoff pack |
+|---|---|---|
+| **1. Server** | One table, one service, four commands for the three surfaces. Add, accept, decline, remove, block, the Friends switch, limits, account deletion, monitoring | F1 and the server half of F3 |
+| **2. Clients** | "Add friend" in the rating, the Friends screen, the existing invite menu with a QR, block and the switch, on the Mini App, the PWA and Android together, in UZ, RU and TJ. Privacy text and Admin numbers. Then the owner opens it | F2 and the rest of F3 |
+| **3. Friend quest** | The shared weekly goal and one reminder a day inside it. **Blocked** until the owner says the quests hub is on `main` | F4 and F5 |
+
+**Not in scope:** Friend Streak, one-way follow, public profiles, search by name or username, contact sync, chat or free text between learners, gifts, a reward for making friends, a second invite menu or code, a new notification sender or scheduler, any change to how referrals are counted or to challenges, Desktop (frozen), and the owner's quests hub, lesson rhythm, lesson formats, widgets and icons.
 
 ## Decisions
 
-Only the owner decides. **Decided** = the owner has said it. **Proposed** = my recommendation, open until the owner confirms. Reasons and alternatives are in [design.md](design.md#decisions-d-f1--d-f13).
+On 2026-12-22 the owner reviewed the plan twice and then said to simplify it and start. **Decided** = the owner said it. **Working** = my proposal, approved to build with; the owner can still change it. **Open** = needs the owner before the stage named. Reasons are in [design.md](design.md#decisions).
 
 | № | Answer | Status |
 |---|---|---|
 | (scope) | Friends are built; Friend Streak is out; Smart stays the only *study* reminder; no gems | **Decided** |
-| D-F1 | Mutual friendship, created only when the other person confirms. No follow, no public profile | Proposed |
-| D-F2 | Add from the rating. One invite menu: the existing one, no duplicate. Its QR opens the app the person uses, not Telegram | **Decided** (2026-12-22); the details are proposed |
-| D-F2 | No name or username search, no contact sync | Proposed |
-| D-F3 | The same invite link: a new account is a referral exactly as today, an existing account can only become a friend. No counter changes. No reward; an XP boost for a first friendship stays the owner's option | Proposed |
-| D-F4 | A friend sees: display name, avatar, weekly XP, streak, "studied today". Nothing else | Proposed |
-| D-F5 | One quest partner at a time, 50 friends, 20 open requests, 14 days, and 20 new requests per 24 hours | Proposed |
-| D-F6 | Goal from both partners' last four weeks of study XP, floor 150, cap 800 | Proposed; numbers need an owner-run read |
-| D-F7 | One preset nudge per partner per local day; its own on/off switch, apart from study reminders; quiet hours silence the push; mute | Proposed |
-| D-F8 | No gift in the first release | Proposed |
-| D-F9 | An in-app item always, plus the existing transports; the nudge button is absent when none of them can reach the partner | Proposed |
-| D-F10 | Remove or block a friend any time, silently. No "leave quest" button: a quest ends with the week, without a penalty | Proposed |
-| D-F11 | Deleting an account deletes friendships, requests, blocks and quest participation; the partner loses nothing | Proposed |
-| D-F12 | All plans, no gating | Proposed; the owner confirms |
-| D-F13 | Checked: HSK AI stores **no** age, birth date or guardian data. A "Friends" switch and a "friend quests" switch, both on by default. The flag stays closed to the public until the owner sets an age rule | Proposed; the age rule itself is the owner's |
+| D-F1 | Mutual friendship, only when the other person agrees | Working |
+| D-F2 | Add from the rating. One invite menu, the existing one. Its QR opens the app the person uses, not Telegram | **Decided** |
+| D-F3 | The same invite link: a new account is a referral exactly as today, an existing account can only become a friend. No reward for a friendship | Working |
+| D-F4 | A friend sees: name, avatar, weekly XP, streak, "studied today" | Working |
+| D-F5 | 50 friends, 20 open requests, 20 new requests a day, 14 days, one quest partner | Working |
+| D-F6 | Quest goal from both partners' last four weeks, floor 150, cap 800 | Open, stage 3: needs an owner-run read |
+| D-F7 | One preset reminder per partner per day, with its own switch; quiet hours silence the push | Open, stage 3 |
+| D-F8 | No gift | Working |
+| D-F9 | Existing in-app notices and transports only | Working |
+| D-F10 | Remove or block any time, silently. No "leave quest" button | Working |
+| D-F11 | Deleting an account deletes its friendships, requests and blocks | Working |
+| D-F12 | All plans, no gating | Working |
+| D-F13 | One "Friends" switch now, a "friend quests" switch in stage 3. HSK AI stores no age data | Working; **the age rule is open and needed before opening** |
 
 ## Capabilities
 
 ### New Capabilities
 
 - `course-friendship`: how two learners become friends, what a friend sees, limits, removal, blocking and deletion.
-- `course-friend-quest`: the weekly shared goal of two friends, and the nudge.
+- `course-friend-quest`: the weekly shared goal of two friends, and the reminder inside it.
 
 ### Modified Capabilities
 
-None. `openspec/specs/` holds only four Admin capabilities. Referrals, challenges and Smart reminders keep their behavior.
+None. Referrals, challenges and Smart reminders keep their behavior.
 
 ## Impact
 
-- **Server:** new `app/services/course_friends_service.py`, `app/api/course_friends.py`, three models and one additive migration (three tables and one profile column); small edits in `user_repo._delete_account`, `start.py` (one guarded payload prefix, F2), `config.py`, the monitoring catalog, the event list and the retention loop.
-- **Web (Mini App and PWA, one page):** the person sheet in the rating, the existing Friends tab and the invite menu in `course-v3.html`; one reference field on rating and invited rows.
-- **Public site:** the short address `/i/<code>`, buttons for people who already have HSK AI on today's `/apps` page, and `/.well-known/assetlinks.json`.
-- **Android:** the same three places and an HTTPS app link in the manifest. It reaches learners only with the next app release.
-- **New dependency (F2):** one small server-side QR library.
+- **Server:** new `app/services/course_friends_service.py`, `app/api/course_friends.py`, one model, one additive migration (one table, one profile column); small edits in `user_repo._delete_account`, `config.py`, the hourly cleanup, the monitoring catalog and the coverage registry.
+- **Clients, bot and public site:** stage 2 only.
 - **Untouched:** `referrals`, `course_challenges`, payments, Pro rights, lesson progress, XP and streak rules.
 
 ## Risks
 
-- **Few pairs.** Most learners will have no friend for a while. Success for F1–F3 is friendships per active learner and friends who studied on the same day, not quest completions.
-- **Requests from strangers.** Anyone in the rating can now ask. Accepting stays necessary, and there are limits, a silent decline, a block and an off switch.
+- **Few pairs.** Most learners will have no friend for a while. Success is friendships per active learner and friends who studied on the same day, not quest completions.
+- **Requests from strangers.** Anyone in the rating can ask. Agreement stays necessary, and there are limits, a silent decline, a block and an off switch. The age rule is open.
 - **The QR cannot always finish the job.** On an iPhone with the Home Screen app no link can open it; one more tap or the typed code remains.
-- **Privacy.** A friend feature shows one learner's activity to another. The payload is narrow and fixed by tests; the age rule (D-F13) is open.
 
 ## Rollback
 
-Turn `COURSE_FRIENDS_ENABLED` off: every friend endpoint answers "disabled" and the clients show today's screen and today's invite link. The tables stay, nothing else reads them. Dropping them (migration downgrade) is a separate, later step because it deletes learners' friendships.
+Set `COURSE_FRIENDS_ENABLED` to false and empty `COURSE_FRIENDS_ALLOWLIST`: every friend command answers "disabled" and the clients show today's screens. The data stays. Dropping the table is a separate step, because it deletes learners' friendships.

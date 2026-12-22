@@ -48,7 +48,7 @@ The recipient SHALL see the sender's name and avatar and SHALL be able to accept
 #### Scenario: Declined
 
 - **WHEN** the recipient declines
-- **THEN** the sender still sees the request as sent until it expires, and cannot send a new one before that
+- **THEN** the sender still sees the request as sent until it expires, and cannot send a new one before that, also not by cancelling it first
 
 #### Scenario: Many requests in a day
 
@@ -114,12 +114,12 @@ A new account that joins through the invite link SHALL be counted as a referral 
 
 ### Requirement: What a friend sees
 
-A friend list item SHALL contain only: display name, avatar, this week's XP, current streak, whether they studied today, and opaque references. No friend response SHALL contain another learner's user id, Telegram id, username, email, plan, payment state, level, phone, device or language. The name SHALL be the name the learner chose in the app, otherwise the first word of their account name, otherwise a neutral label. It SHALL never fall back to a username.
+A friend list item SHALL contain only: display name, avatar, this week's XP, current streak, whether they studied today, and an opaque reference. No friend response SHALL contain another learner's user id, Telegram id, username, email, plan, payment state, level, phone, device or language. The name SHALL be the name the learner chose in the app, otherwise the first word of their account name, otherwise a neutral word. It SHALL never fall back to a username.
 
 #### Scenario: Learner without a chosen name
 
 - **WHEN** a friend never set a display name and has only a username
-- **THEN** the list shows the neutral label, not the username
+- **THEN** the list shows the neutral word, not the username
 
 #### Scenario: Same number as the rating
 
@@ -175,7 +175,7 @@ A learner SHALL be able to block a friend or the sender of a request. Blocking S
 
 ### Requirement: Unblocking and the reach of a block
 
-The blocker SHALL see their own block list and SHALL be able to unblock. Unblocking SHALL NOT restore the friendship. A block SHALL NOT change the rating or challenges, and the screen SHALL say so.
+The blocker SHALL see their own block list and SHALL be able to unblock. Unblocking SHALL NOT restore the friendship. A request that was open when the block was set SHALL NOT come back. A block SHALL NOT change the rating or challenges, and the screen SHALL say so.
 
 #### Scenario: Unblocked
 
