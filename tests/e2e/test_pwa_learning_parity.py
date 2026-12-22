@@ -622,6 +622,22 @@ def test_learning_result_falls_back_without_current_confirmed_review(variant):
             browser.close()
 
 
+def _telegram_course(browser, lang):
+    from tests.e2e.test_miniapp_smoke import (
+        app_url, mock_course_map, mock_learning_audio, mock_price_preview,
+        mock_telegram_ready, route_static_files,
+    )
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True)
+    route_static_files(page)
+    mock_telegram_ready(page)
+    mock_course_map(page, language=lang)
+    mock_price_preview(page)
+    mock_learning_audio(page)
+    page.add_init_script("localStorage.setItem('hsk_v3_onb','1');localStorage.setItem('hsk_v3_tour','1')")
+    page.goto(app_url(f'/course-v3.html?lang={lang}&level=hsk1&onboarded=1'), wait_until='networkidle')
+    return page
+
+
 @pytest.mark.parametrize('surface', ['pwa', 'telegram'])
 def test_lesson_matched_pairs_count_once(surface):
     lesson = json.loads((STATIC / 'course_v3_data/nhsk2/lesson_01.json').read_text())
@@ -632,18 +648,7 @@ def test_lesson_matched_pairs_count_once(surface):
             if surface == 'pwa':
                 page = LearningPage(lang='ru').open(browser)
             else:
-                from tests.e2e.test_miniapp_smoke import (
-                    app_url, mock_course_map, mock_learning_audio, mock_price_preview,
-                    mock_telegram_ready, route_static_files,
-                )
-                page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True)
-                route_static_files(page)
-                mock_telegram_ready(page)
-                mock_course_map(page, language='ru')
-                mock_price_preview(page)
-                mock_learning_audio(page)
-                page.add_init_script("localStorage.setItem('hsk_v3_onb','1');localStorage.setItem('hsk_v3_tour','1')")
-                page.goto(app_url('/course-v3.html?lang=ru&level=hsk1&onboarded=1'), wait_until='networkidle')
+                page = _telegram_course(browser, 'ru')
             page.evaluate("""card => {
                 App.closeSheet();
                 document.querySelector('#flow').classList.add('on');
@@ -680,5 +685,51 @@ def test_lesson_matched_pairs_count_once(surface):
                 pick('R', i)
             assert page.locator('#mL .ok').count() == len(card['pairs'])
             assert grade() == [True, 1, 1]
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize('surface', ['pwa', 'telegram'])
+def test_equal_texts_are_equally_right(surface):
+    """星期日 and 星期天 are both «yakshanba», 跑 and 跑步 both «давидан»: the
+    learner cannot tell the two apart, so either one is right, as on the server."""
+    def card(level, order, section, number):
+        lesson = json.loads((STATIC / f'course_v3_data/{level}/lesson_{order}.json').read_text())
+        return next(s for s in lesson['sections'] if s['section_no'] == section)['cards'][number - 1]
+
+    pairs, choice = card('nhsk1', 27, 1, 11), card('nhsk2', 34, 1, 7)
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv('PWA_E2E_ENGINE', 'chromium')).launch()
+        try:
+            if surface == 'pwa':
+                page = LearningPage(lang='tj').open(browser)
+            else:
+                page = _telegram_course(browser, 'tj')
+            show = """([card, kind]) => {
+                App.closeSheet();
+                document.querySelector('#flow').classList.add('on');
+                Object.assign(Flow, {queue:[card], i:0, answered:false, challenge:null, test:null, graded:0, correct:0});
+                kind === 'pairs' ? cardMatch(card) : cardChoice(card);
+            }"""
+            page.evaluate(show, [pairs, 'pairs'])
+            twins = [i for i, pair in enumerate(pairs['pairs']) if pair[1]['tj'] == 'якшанбе']
+            assert len(twins) == 2
+            crossed = {twins[0]: twins[1], twins[1]: twins[0]}
+            for left in range(len(pairs['pairs'])):
+                page.locator(f'#mL button[data-i="{left}"]').click(timeout=3000)
+                page.locator(f'#mR button[data-i="{crossed.get(left, left)}"]').click(timeout=3000)
+                assert page.locator('#mL .ok').count() == page.locator('#mR .ok').count() == left + 1
+            assert page.evaluate('[Flow.answered, Flow.graded, Flow.correct]') == [True, 1, 1]
+
+            right = choice['correct_index']
+            twin = next(i for i, o in enumerate(choice['options'])
+                        if i != right and o['tj'] == choice['options'][right]['tj'])
+            wrong = next(i for i, o in enumerate(choice['options']) if o['tj'] != choice['options'][right]['tj'])
+            for picked, correct, marked in ((twin, 1, twin), (right, 1, right), (wrong, 0, right)):
+                page.evaluate(show, [choice, 'choice'])
+                page.locator(f'#f-body .opt[data-k="{picked}"]').click(timeout=3000)
+                assert page.evaluate('[Flow.answered, Flow.correct]') == [True, correct]
+                assert page.locator('#f-body .opt.sel').evaluate_all('all => all.map(o => +o.dataset.k)') == [marked]
+                assert page.locator('#f-body .opt.bad').count() == 1 - correct
         finally:
             browser.close()

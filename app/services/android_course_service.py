@@ -65,6 +65,30 @@ _FOUNDATION_REQUIRED_ERROR = "android_foundation_required"
 # Android learners new messages. This name is server-only (no client route can
 # write it) and only the Admin readers and bot-block diagnostics read it.
 ANDROID_LESSON_STARTED = "android_lesson_started"
+
+
+def android_lesson_card_count(lesson: dict[str, Any]) -> int:
+    """The cards the Android lesson steps through, its closing questions included.
+
+    The app appends a checkpoint's ``exit_ticket`` (outside ``sections``) as its
+    own last section and refuses a lesson whose ``total_cards`` is another number.
+    """
+    ticket = lesson.get("exit_ticket")
+    cards = ticket.get("cards") if isinstance(ticket, dict) else None
+    return course_v3_lesson_card_count(lesson) + sum(
+        isinstance(card, dict) for card in (cards if isinstance(cards, list) else []))
+
+
+def with_android_card_count(result: dict[str, Any]) -> dict[str, Any]:
+    """The lesson answer with Android's own card total and preview limit."""
+    lesson = result.get("lesson")
+    if not isinstance(lesson, dict):
+        return result
+    total = android_lesson_card_count(lesson)
+    return {**result, "total_cards": total,
+            "preview_card_limit": max(1, total // 2) if result.get("preview_half") else total}
+
+
 _SKIP_CHOICE_TYPES = frozenset({
     "meaning_guess", "translation_choice", "hanzi_choice", "pinyin_choice",
     "quick_quiz", "gap_fill", "listening_choice", "dialog_cloze",
@@ -257,6 +281,7 @@ class AndroidCourseService(DesktopCourseService):
             access_ref=access_ref,
         )
         await self._record_lesson_start(user_id=user_id, telegram_id=telegram_id, result=result)
+        result = with_android_card_count(result)
         # UIUX-008: only a lesson the learner can complete gets a plan; the
         # helper never raises and returns the unchanged lesson on any failure.
         lesson = result.get("lesson")
