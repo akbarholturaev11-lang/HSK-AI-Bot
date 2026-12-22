@@ -193,7 +193,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 
-class MainActivity : ComponentActivity() {
+/**
+ * The app's one screen host. The system starts it as [AppActivity]; the
+ * component name `.MainActivity` is the launcher entry (see [AppActivity]).
+ */
+open class MainActivity : ComponentActivity() {
 
     private val requestedDestination = MutableStateFlow<DestinationRequest?>(null)
 

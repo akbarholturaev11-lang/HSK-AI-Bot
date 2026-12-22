@@ -108,9 +108,11 @@ object HomePresence {
 
     private val SECURED = setOf("secured", "new_streak", "comeback", "milestone")
     private val COUNTLESS = setOf("signed_out", "offline", "foundation", "first_lesson")
-    private val CLOCK = setOf("calm", "waiting", "evening", "late", "final", "lesson_paused")
+    private val CLOCK = setOf("calm", "waiting", "evening", "late", "final", "lesson_paused", "frozen")
     private val URGENCY = mapOf("MORNING" to "calm", "DAY" to "calm", "WAITING" to "waiting",
         "EVENING" to "evening", "LATE" to "late", "CRITICAL" to "final", "COMPLETED" to "calm")
+    /** The freeze is told until the engine's evening step; then today's own risk speaks. */
+    private val FREEZE_TOLD = setOf("calm", "waiting")
     private val URGENCY_ICON = mapOf("calm" to "default", "waiting" to "waiting", "evening" to "waiting",
         "late" to "at_risk", "final" to "at_risk")
 
@@ -128,16 +130,18 @@ object HomePresence {
             "new_user" -> "new_streak"
             else -> "secured"
         }
-        facts.lessonInProgress -> "lesson_paused"
         facts.repairUntil != null && !facts.repairUntil.isBefore(facts.localDate) -> "repairable"
-        facts.streak > 0 && yesterday(facts) == "freeze" -> "frozen"
+        facts.lessonInProgress && facts.returnBand <= 0 -> "lesson_paused"
+        facts.streak > 0 && yesterday(facts) == "freeze" && urgency(facts) in FREEZE_TOLD -> "frozen"
         facts.streak <= 0 -> when {
             facts.returnBand >= 1 -> "inactive_${minOf(3, facts.returnBand)}"
             facts.special == "streak_broken" -> "streak_broken"
             else -> "start"
         }
-        else -> URGENCY[facts.state] ?: "calm"
+        else -> urgency(facts)
     }
+
+    private fun urgency(facts: PresenceFacts): String = URGENCY[facts.state] ?: "calm"
 
     private fun yesterday(facts: PresenceFacts): String? =
         facts.recentDays.firstOrNull { it.first == facts.localDate.minusDays(1) }?.second
@@ -147,7 +151,7 @@ object HomePresence {
         state == "repairable" -> "repair"
         state.startsWith("inactive_") -> "inactive"
         state == "lesson_paused" -> if (facts.streak > 0)
-            URGENCY_ICON[URGENCY[facts.state] ?: "calm"] ?: "default" else "default"
+            URGENCY_ICON[urgency(facts)] ?: "default" else "default"
         else -> URGENCY_ICON[state] ?: "default"
     }
 

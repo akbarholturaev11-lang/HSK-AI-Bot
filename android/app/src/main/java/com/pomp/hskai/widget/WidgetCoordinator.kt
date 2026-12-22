@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.pomp.hskai.HskAiApplication
-import com.pomp.hskai.MainActivity
+import com.pomp.hskai.AppActivity
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.network.ApiResult
@@ -137,7 +137,7 @@ object WidgetIntents {
         courseOnly: Boolean = false,
         destination: AppDestination? = null,
     ): Intent =
-        Intent(context, MainActivity::class.java).apply {
+        Intent(context, AppActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = Uri.parse(DeepLinkRouter.uriFor(target(courseOnly, destination)))
             putExtra(SOURCE, source)

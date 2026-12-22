@@ -30,17 +30,18 @@ object HomePresenceResources {
         "hug" to R.drawable.panda_pose_hug,
     )
 
+    /** The square widget's palette; six gradients have a deeper copy for small text and one a lighter copy for the panda's ears. */
     val BACKGROUNDS: Map<String, Int> = mapOf(
-        "early" to R.drawable.widget_bg_early,
-        "ready" to R.drawable.widget_bg_ready,
-        "waiting" to R.drawable.widget_bg_waiting,
-        "evening" to R.drawable.widget_bg_evening,
-        "late" to R.drawable.widget_bg_late,
+        "early" to R.drawable.presence_bg_early,
+        "ready" to R.drawable.presence_bg_ready,
+        "waiting" to R.drawable.presence_bg_waiting,
+        "evening" to R.drawable.presence_bg_evening,
+        "late" to R.drawable.presence_bg_late,
         "critical" to R.drawable.widget_bg_critical,
         "complete" to R.drawable.widget_bg_complete,
         "sleep" to R.drawable.widget_bg_sleep,
-        "away" to R.drawable.widget_bg_away,
-        "desert" to R.drawable.widget_bg_desert,
+        "away" to R.drawable.presence_bg_away,
+        "desert" to R.drawable.presence_bg_desert,
     )
 
     val FLAMES: Map<String, Int> = mapOf(
@@ -52,8 +53,13 @@ object HomePresenceResources {
 
     val BADGES: Map<String, Int> = mapOf("snow" to R.drawable.presence_snow)
 
-    /** Calendar circles; today's secured day is the bright one. */
-    /** Calendar mark; [background] only picks a darker studied dot on the light "complete" card. */
+    /** The 2x1 card is covered whole, so its layer leaves the line of text free. */
+    val SMALL_BADGES: Map<String, Int> = mapOf("snow" to R.drawable.presence_snow_small)
+
+    /**
+     * Calendar mark; today's secured day is the bright one, and [background]
+     * only picks a darker studied dot on the light "complete" card.
+     */
     fun day(kind: String, today: Boolean, background: String = ""): Int = when (kind) {
         "studied" -> when {
             today -> R.drawable.presence_day_today_done

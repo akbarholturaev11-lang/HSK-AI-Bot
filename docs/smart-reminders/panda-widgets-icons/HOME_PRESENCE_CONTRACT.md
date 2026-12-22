@@ -39,7 +39,7 @@ The Panda Bible wins where the reference is harsher: the Panda never cries, scol
 | Freeze, repair, break, comeback, record | Server freezes + Pro repair, server specials | **Keep** server rules; project only | `home_presence.py` | goldens `freeze_*`, `pro_repair_*`, `comeback_day`, `milestone_thirty`, `record_thousand_days` | Frames in goldens |
 | Personal time, no fixed hours | Engine steps 0.33/0.66/0.85 | **Keep**, constant shared | `WidgetVisualState.kt` (`URGENCY_STEPS`) | `test_engine_and_reference_share_the_urgency_steps` | §7 table |
 | No false risk / praise on unknown state | Epoch/binding/revision fences | **Keep**, countless states | `home_presence.py` | `test_access_outranks_everything_and_hides_the_count`, `test_quiet_unknown_days_never_invent_risk` + goldens | `signed_out_*`, `stale_*` |
-| Dynamic icon, adaptive/round/themed, fallback | One knot icon, MAIN on `MainActivity` | **Create** six aliases, default enabled | `AndroidManifest.xml`, `LauncherIcons.kt`, `mipmap-anydpi-v26/ic_launcher_presence_*` | `LauncherIconsTest`, `test_manifest_has_one_enabled_launcher_entry` | Device pass (open) |
+| Dynamic icon, adaptive/round/themed, fallback | One knot icon, MAIN on `MainActivity` | **Create** six aliases; the default one keeps the name `.MainActivity` | `AndroidManifest.xml`, `LauncherIcons.kt`, `mipmap-anydpi-v26/ic_launcher_presence_*` | `LauncherIconsTest`, `test_manifest_has_one_enabled_launcher_entry` | Device pass (open) |
 | HSK AI stays recognizable | Brand: knot only | **Adapt**: knot default + monochrome; Panda icons gated | `branding/README.md`, `config.py` | `test_dynamic_icon_switch_needs_the_flag_and_the_allowlist` | Allowlist default off |
 | Neutral model, no Android ids | — | **Create** keys-only frame | `home_presence.py`, goldens | `test_every_frame_uses_only_contract_values` | §4 schema |
 | Smooth return, no duplicate lesson/XP/payment | Deep links via `WidgetIntents` | **Adapt**: `keepsOpenLesson` | `NavigationSession.kt`, `MainActivity.kt` | `NavigationSessionTest` | Device pass (open) |
@@ -100,7 +100,7 @@ All fields come from the existing engine output and the server snapshot of the s
 
 Goldens: [`tests/fixtures/home_presence_v1.json`](../../../tests/fixtures/home_presence_v1.json) →
 `python -m scripts.export_home_presence_goldens --write` →
-`android/app/src/test/resources/home_presence_v1.json` (catalog, 32 cases with frames and the
+`android/app/src/test/resources/home_presence_v1.json` (catalog, 36 cases with frames and the
 `day_path` table).
 
 ## 5. State table
@@ -119,8 +119,8 @@ Priority is top to bottom; the first match wins.
 | 8 | `inactive_2` | streak 0, return band 2 | `away` | — (streak is 0) | `inactive` | `open_lesson` | — |
 | 9 | `inactive_3` | streak 0, return band ≥3 | `desert` | — (streak is 0) | `inactive` | `open_lesson` | — |
 | 10 | `repairable` | Pro repair offer open until today or later | `away` | — (streak is 0) | `repair` | `open_course` | — |
-| 11 | `frozen` | streak > 0, yesterday covered by a freeze | `sleep` | streak · frozen | `frozen` | `open_lesson` | — |
-| 12 | `lesson_paused` | lesson resume point > 0, day not secured | `waiting` | streak if > 0 · risk/calm | `engine urgency icon if streak > 0` | `resume_lesson` | yes |
+| 11 | `lesson_paused` | lesson resume point > 0, no return band, day not secured | `waiting` | streak if > 0 · risk/calm | `engine urgency icon if streak > 0` | `resume_lesson` | yes |
+| 12 | `frozen` | streak > 0, yesterday covered by a freeze, engine before its evening step | `sleep` | streak · frozen | `frozen` | `open_lesson` | yes |
 | 13 | `calm` | engine MORNING/DAY/COMPLETED | `early` | streak if > 0 · risk/calm | `default` | `open_lesson` | yes |
 | 14 | `waiting` | engine WAITING | `waiting` | streak if > 0 · risk/calm | `waiting` | `open_lesson` | yes |
 | 15 | `evening` | engine EVENING (≥0.33) | `evening` | streak if > 0 · risk/calm | `waiting` | `open_lesson` | yes |
@@ -165,10 +165,10 @@ the widgets show only these keys, and the dynamic icon stays behind the allowlis
 | `medium.inactive_3.0` | `INACTIVE (long break)` | `inactive_3` | 4×2 | bg `desert` · panda `wave` · flame/count · line · 5 days | `presence_line_fresh_start` | streak 0, return band ≥3 | next snapshot or midnight | `open_lesson` | `away_a_season` |
 | `small.repairable.0` | `STREAK_REPAIRABLE` | `repairable` | 2×1 | bg `away` · panda `think` · flame/count · line | `presence_line_repair` | Pro repair offer open until today or later | next snapshot or midnight | `open_course` | `pro_repair_open` |
 | `medium.repairable.0` | `STREAK_REPAIRABLE` | `repairable` | 4×2 | bg `away` · panda `think` · flame/count · line · 5 days | `presence_line_repair` | Pro repair offer open until today or later | next snapshot or midnight | `open_course` | `pro_repair_open` |
-| `small.frozen.0` | `STREAK_FROZEN` | `frozen` | 2×1 | bg `sleep` · panda `hug` + snow · flame/count · line | `presence_line_frozen_short` | streak > 0, yesterday covered by a freeze | next snapshot or midnight | `open_lesson` | `freeze_kept_yesterday` |
-| `medium.frozen.0` | `STREAK_FROZEN` | `frozen` | 4×2 | bg `sleep` · panda `hug` + snow · flame/count · line · 5 days | `moments_line_freeze` | streak > 0, yesterday covered by a freeze | next snapshot or midnight | `open_lesson` | `freeze_kept_yesterday` |
-| `small.lesson_paused.0` | `— (§16 lesson left open)` | `lesson_paused` | 2×1 | bg `waiting` · panda `read` · flame/count · line | `presence_line_resume` | lesson resume point > 0, day not secured | next recompute minute or midnight | `resume_lesson` | `lesson_left_open_resumes` |
-| `medium.lesson_paused.0` | `— (§16 lesson left open)` | `lesson_paused` | 4×2 | bg `waiting` · panda `read` · flame/count · line · 5 days | `presence_line_resume` | lesson resume point > 0, day not secured | next recompute minute or midnight | `resume_lesson` | `lesson_left_open_resumes` |
+| `small.frozen.0` | `STREAK_FROZEN` | `frozen` | 2×1 | bg `sleep` · panda `hug` + snow · flame/count · line | `presence_line_frozen_short` | streak > 0, yesterday covered by a freeze, engine before its evening step | next recompute minute or midnight | `open_lesson` | `freeze_kept_yesterday` |
+| `medium.frozen.0` | `STREAK_FROZEN` | `frozen` | 4×2 | bg `sleep` · panda `hug` + snow · flame/count · line · 5 days | `moments_line_freeze` | streak > 0, yesterday covered by a freeze, engine before its evening step | next recompute minute or midnight | `open_lesson` | `freeze_kept_yesterday` |
+| `small.lesson_paused.0` | `— (§16 lesson left open)` | `lesson_paused` | 2×1 | bg `waiting` · panda `read` · flame/count · line | `presence_line_resume` | lesson resume point > 0, no return band, day not secured | next recompute minute or midnight | `resume_lesson` | `lesson_left_open_resumes` |
+| `medium.lesson_paused.0` | `— (§16 lesson left open)` | `lesson_paused` | 4×2 | bg `waiting` · panda `read` · flame/count · line · 5 days | `presence_line_resume` | lesson resume point > 0, no return band, day not secured | next recompute minute or midnight | `resume_lesson` | `lesson_left_open_resumes` |
 | `small.calm.0` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 2×1 | bg `early` · panda `idle` · flame/count · line | `widget_duo_practice_time` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
 | `medium.calm.0` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 4×2 | bg `early` · panda `idle` · flame/count · line · 5 days | `widget_duo_practice_time` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
 | `small.calm.1` | `ACTIVE_MIDNIGHT_TO_4PM → personal` | `calm` | 2×1 | bg `early` · panda `read` · flame/count · line | `widget_duo_ready` | engine MORNING/DAY/COMPLETED | next recompute minute or midnight | `open_lesson` | `before_personal_study_time_is_calm`, `neutral_phase_has_no_clock` |
@@ -242,9 +242,9 @@ taller than its box or outside the card. Output in [`gallery/`](gallery/):
 
 | Sheet | Content |
 |---|---|
-| [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 32 cases × (4×2 above 2×1), sorted by case name |
+| [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 36 cases × (4×2 above 2×1), sorted by case name |
 | [`home_presence_icons.png`](gallery/home_presence_icons.png) | default, waiting, at risk, frozen, repair, inactive at 72 and 48 dp, then the themed (monochrome) knot |
-| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (612 texts, all `ok`) |
+| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (678 texts, all `ok`) |
 
 **Reference | HSK AI | difference.** The reference column is the research catalog itself
 ([`Duolingo-Android-Widget-6.109.5.html`](references/duolingo-6.109.5/Duolingo-Android-Widget-6.109.5.html),
@@ -269,13 +269,14 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 |---|---|---|
 | New user | `first_lesson`, no count, `open_lesson` | xp 0 and streak 0 and not secured |
 | Streak 0 | `start`, or `inactive_N` by return band | no count; no risk flame |
-| Freeze used yesterday | `frozen`, snow badge, frozen flame, `moments_line_freeze` | from the server freeze ledger; ends when today is secured |
-| Repair offer | `repairable`, line with the restorable streak, `open_course` | only while `repair_until ≥ today`; the purchase stays in the app's existing Pro flow |
+| Freeze used yesterday | `frozen`, snow badge, frozen flame, `moments_line_freeze` | from the server freeze ledger; ends when today is secured, or at the engine's evening step, because the streak can break again tonight |
+| Repair offer | `repairable`, line with the restorable streak, `open_course` | only while `repair_until ≥ today`; it outranks a lesson left open, which is still there after the window closes; the purchase stays in the app's existing Pro flow |
+| Lesson left open before a long break | `inactive_N`, not `lesson_paused` | the invitation back wins; the tap still opens the same lesson |
 | Streak broken | `streak_broken`, `think` pose | server special; no blame |
 | Comeback / first day / milestone / record | secured family; `comeback`, `new_streak`, `milestone`, or `secured` with any count (1000 tested) | only after the day is secured |
-| Midnight | next day's frame without network; calendar shifts; secured resets | boundary job at local midnight + 30 s |
+| Midnight | first the neutral `offline` card, then the new day's frame after one refresh | the engine treats yesterday's snapshot as stale, because the phone cannot know whether the server spent a freeze or ended the streak. The boundary job redraws at local midnight + 30 s; `recoverWhenOnline` asks for one refresh, spread over 45 minutes, once there is a network |
 | Account switch | `signed_out` / `offline`, no count, default icon | epoch and binding fences |
-| Offline / stale | `offline`, no count, no risk | stale access never personalizes |
+| Offline / stale | `offline`, no count, no risk | stale access never personalizes; one refresh runs as soon as a network is back, not at the next hourly job |
 | Reboot | WorkManager restores the periodic and the boundary job | no own boot receiver |
 | App update | `MY_PACKAGE_REPLACED` → render + schedule | the existing `WidgetClockReceiver` |
 | Time / zone change | `TIME_SET`, `TIMEZONE_CHANGED` → render + schedule | the existing `WidgetClockReceiver` |
@@ -296,20 +297,30 @@ No widget or icon path writes lesson results, XP, freezes, Trial or payment stat
 |---|---|---|
 | Widget copy | fixed local bands 00–16, 16–20, 20–22, 22–24 | engine states only: before study time `calm`; from the personal study minute `waiting`, then `evening`, `late`, `final` at 0.33, 0.66 and 0.85 of the span to midnight |
 | Icon | fixed 12:00, 18:00, 21:00 | the same engine steps: `waiting` until 0.66, `at_risk` after it |
-| Midnight | 0–59 min random after midnight | local midnight + 30 s |
+| Midnight | 0–59 min random after midnight | redraw at local midnight + 30 s; the refresh is spread over 0–45 min |
 | No study time / quiet / paused | same fixed bands | neutral day: no urgency, default icon |
 
 `ANDROID_SMART_WIDGET.md` forbids fixed-hour urgency. That rule wins over the reference bands.
 
 ## 10. Launcher icon
 
-- Six aliases of `MainActivity`: `.LauncherDefault`, `.LauncherWaiting`, `.LauncherAtRisk`,
-  `.LauncherFrozen`, `.LauncherRepair` and `.LauncherInactive`. Only `.LauncherDefault` is enabled in
-  the manifest, and `MainActivity` has no launcher filter.
+- Six aliases of `AppActivity`: `.MainActivity` (the knot), `.LauncherWaiting`, `.LauncherAtRisk`,
+  `.LauncherFrozen`, `.LauncherRepair` and `.LauncherInactive`. Only `.MainActivity` is enabled in the
+  manifest, and `AppActivity` has no launcher filter.
+- **The default entry keeps the shipped component name.** Every released version put
+  `com.pomp.hskai.MainActivity` on the home screen. A launcher drops an icon whose component is gone,
+  so the alias took over that name and the real activity is `AppActivity` (`class AppActivity :
+  MainActivity()`). An update changes nothing on the home screen while the icon stays the knot.
+- Inside the app every explicit intent names `AppActivity`: the `.MainActivity` entry is disabled while
+  a state icon is shown. `test_nothing_starts_the_switchable_launcher_entry` enforces it.
+- Alias names resolve against the namespace, not the application id, so the switch also works in
+  `.debug` and `.qa` builds.
+- Never remove or rename an alias in a later release without a step that enables `.MainActivity` first:
+  a learner whose icon is that alias would have no launcher entry.
 - `LauncherIcons.plan()` enables the target first and then disables the rest, so there is never a
   moment with zero entries. It uses the API 33+ batch call and always `DONT_KILL_APP`.
 - The switch waits while any activity is started, and runs when the app goes to the background.
-- Any `RuntimeException` restores `.LauncherDefault`.
+- Any `RuntimeException` restores `.MainActivity`.
 - The server switch `home_presence.dynamic_icon` must be true. It needs
   `ANDROID_DYNAMIC_APP_ICON_ENABLED=true` and the learner's internal id in
   `ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS` (`*` = everyone, owner decision only). When it is false,
@@ -336,11 +347,10 @@ short; anything a page did not state is marked.
 
 ## 12. Risks and limits
 
-- **Launcher migration.** Moving the launcher filter from `MainActivity` to an alias is a component
-  change. Launcher3 maps the old entry to the new launch component, but other launchers do not
-  promise this. Pinned shortcuts or recent tasks may be dropped on update or on an icon switch.
-  Mitigation: the default alias is enabled from the first install of this build, the switch happens
-  only in the background, and Panda icons are allowlisted. Pass needed on Pixel, Samsung and Xiaomi.
+- **Launcher entry.** An update keeps the component name `.MainActivity`, so it is not a migration for
+  the launcher. An icon **switch** is one: the launcher sees another component, and some launchers may
+  move the icon to the end, drop it from a folder or close the recent task. The switch happens only in
+  the background and only for allowlisted learners. Pass needed on Pixel, Samsung and Xiaomi.
 - **Brand rule exception.** `branding/README.md` bans the mascot in the launcher icon. The Panda state
   icons are a scoped exception: off by default, allowlisted, and the knot stays the default and the
   themed icon.
@@ -361,17 +371,20 @@ short; anything a page did not state is marked.
 - **Monitoring Impact:** no new route or request. An icon switch failure falls back to the default
   alias locally and is not reported. A widget render failure leaves the last frame, as for the square
   widget. Both are not instrumented, and the registry records why.
+- **Contrast.** The square widget's light gradients gave the cards' white text as little as 1.5:1. The cards now use deeper
+  copies (`presence_bg_*`), and `test_text_is_readable_on_every_card` holds every text colour at
+  4.5:1 or more. The square widget is unchanged and still uses its own palette.
 
 ## 13. Evidence
 
-Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-21):
+Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-22, after the self-review fixes):
 
 - `tests/test_home_presence.py`, `tests/test_course_streak_freeze.py`, `tests/test_android_course_api.py -k home_presence`,
   i18n suites, `tests/test_one_panda.py`;
 - `scripts/export_home_presence_goldens --check`, `scripts/i18n_build_all_catalogs.py --check`,
   `scripts/i18n_baseline_guard.py`, `node scripts/sync_panda_pose_drawables.mjs --check`;
 - `./gradlew testPlayDebugUnitTest testDirectDebugUnitTest lintPlayDebug lintDirectDebug assemblePlayDebug
-  assembleDirectDebug bundlePlayRelease bundleDirectRelease`: 884 Play and 965 Direct unit tests, 0
+  assembleDirectDebug bundlePlayRelease bundleDirectRelease`: 886 Play and 967 Direct unit tests, 0
   failures; lint 0 errors;
 - both release bundles and debug APKs listed: no research file (reference, ZIP, Markdown, TSV,
   gallery, golden JSON) inside;
@@ -379,7 +392,10 @@ Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-21):
 - the whole Python suite (`tests/`, without the `tests/e2e` copies): the only failures are three that
   fail the same way on the base commit `a0c671b8` (`test_admin_legacy_freeze`,
   `test_native_account_migration` revision count, `test_smart_reminder_destination`);
-- `python3 android/tools/render_presence_gallery.py`: 97 renders, 612 texts, 0 not fitting.
+- `python3 android/tools/render_presence_gallery.py`: 109 renders, 678 texts, 0 not fitting;
+- the built debug APKs: six aliases in the class namespace, all targeting `AppActivity`, only
+  `com.pomp.hskai.MainActivity` enabled. No device or emulator was available, so the update from a
+  released build is still unproven on a launcher.
 
 ## Later reference findings (W1–W9)
 

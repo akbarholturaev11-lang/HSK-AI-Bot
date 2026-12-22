@@ -14,6 +14,13 @@ class LauncherIconsTest {
         assertEquals("frozen", LauncherIcons.target("frozen"))
     }
 
+    @Test fun `the brand entry keeps the component name every shipped version had`() {
+        assertEquals("com.pomp.hskai.MainActivity", LauncherIcons.NAMESPACE + default)
+        // The real activity has another name, so disabling the entry never disables the app.
+        assertEquals("com.pomp.hskai.AppActivity", com.pomp.hskai.AppActivity::class.java.name)
+        assertEquals(LauncherIcons.NAMESPACE, com.pomp.hskai.AppActivity::class.java.`package`?.name)
+    }
+
     @Test fun `the wanted alias is enabled before the old one is disabled`() {
         val plan = LauncherIcons.plan("at_risk", setOf(default))
         assertEquals(listOf(".LauncherAtRisk" to true, default to false), plan)

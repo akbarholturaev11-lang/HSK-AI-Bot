@@ -27,20 +27,21 @@ enum class PresenceSize(val layout: Int, val receiver: Class<out PresenceWidgetR
 }
 
 /**
- * Text colours for each card background (headline, line), from the existing
- * widget palette, so every state keeps readable contrast.
+ * Text colours for each card background (headline, line). Every pair keeps at
+ * least 4.5:1 wherever the card puts text; `tests/test_home_presence.py`
+ * measures it from the drawables.
  */
 internal object PresenceInk {
     private val INK = mapOf(
-        "complete" to (0xFFFF9600.toInt() to 0xFF875100.toInt()),
+        "complete" to (0xFFA34A00.toInt() to 0xFF875100.toInt()),
         "early" to (0xFFFFFFFF.toInt() to 0xFFF0FFFC.toInt()),
         "ready" to (0xFFFFFFFF.toInt() to 0xFFF0FFFC.toInt()),
-        "waiting" to (0xFFFFFFFF.toInt() to 0xFFE9DEFF.toInt()),
-        "evening" to (0xFFFFFFFF.toInt() to 0xFFFFE3F7.toInt()),
-        "late" to (0xFFFFFFFF.toInt() to 0xFFFFE1E0.toInt()),
+        "waiting" to (0xFFFFFFFF.toInt() to 0xFFF3EEFF.toInt()),
+        "evening" to (0xFFFFFFFF.toInt() to 0xFFFFF0FA.toInt()),
+        "late" to (0xFFFFFFFF.toInt() to 0xFFFFECEB.toInt()),
         "critical" to (0xFFFFDADD.toInt() to 0xFFFFDADD.toInt()),
         "sleep" to (0xFFFFFFFF.toInt() to 0xFFD8DEFF.toInt()),
-        "away" to (0xFFFFFFFF.toInt() to 0xFFE4E4E4.toInt()),
+        "away" to (0xFFFFFFFF.toInt() to 0xFFEDF1F7.toInt()),
         "desert" to (0xFFFFFFFF.toInt() to 0xFFFFFFFF.toInt()),
     )
     fun of(background: String): Pair<Int, Int> = INK[background] ?: (0xFFFFFFFF.toInt() to 0xFFFFFFFF.toInt())
@@ -61,9 +62,10 @@ object HomePresenceViews {
         val (headInk, lineInk) = PresenceInk.of(card.background)
         return RemoteViews(context.packageName, size.layout).apply {
             setInt(android.R.id.background, "setBackgroundResource",
-                HomePresenceResources.BACKGROUNDS[card.background] ?: R.drawable.widget_bg_ready)
+                HomePresenceResources.BACKGROUNDS[card.background] ?: R.drawable.presence_bg_ready)
             setImageViewResource(R.id.presence_panda, HomePresenceResources.POSES[card.pose] ?: R.drawable.panda_pose_idle)
-            val badge = card.badge?.let { HomePresenceResources.BADGES[it] }
+            val badges = if (size == PresenceSize.SMALL) HomePresenceResources.SMALL_BADGES else HomePresenceResources.BADGES
+            val badge = card.badge?.let { badges[it] }
             if (badge != null) {
                 setImageViewResource(R.id.presence_badge, badge)
                 setViewVisibility(R.id.presence_badge, View.VISIBLE)
@@ -106,7 +108,7 @@ object HomePresenceViews {
         }
     }
 
-    /** Semantic action to the app's own authenticated routes; MainActivity re-checks everything. */
+    /** Semantic action to the app's own authenticated routes; the app re-checks everything. */
     fun destination(action: String): AppDestination = when (action) {
         "open_course", "sign_in" -> AppDestination.Course
         else -> AppDestination.CurrentLesson
@@ -150,6 +152,8 @@ object HomePresenceRenderer {
         }
         val session = app.widgetStore.read()
         LauncherIcons.sync(app, if (session.linked && session.snapshot?.dynamicIcon == true) frame.icon else null)
+        if (session.linked && frame.state == "offline") WidgetScheduler.recoverWhenOnline(app, now)
+        // Last: a redraw that runs inside the boundary job replaces, so ends, its own job here.
         WidgetScheduler.scheduleBoundary(app, frame.recomputeMinute, now)
         return frame
     }

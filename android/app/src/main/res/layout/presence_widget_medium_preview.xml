@@ -32,7 +32,7 @@
             android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
             android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical|start"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="20sp" android:autoSizeMaxTextSize="32sp"
-            android:autoSizeStepGranularity="1sp" android:textColor="#FF9600" android:text="@string/presence_widget_small_name" />
+            android:autoSizeStepGranularity="1sp" android:textColor="#A34A00" android:text="@string/presence_widget_small_name" />
     </LinearLayout>
 
     <!-- The line under the count stays left of the panda (150 dp from the end). -->

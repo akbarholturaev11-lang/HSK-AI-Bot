@@ -20,8 +20,9 @@ ENGINE = ROOT / "android/app/src/main/java/com/pomp/hskai/widget/WidgetVisualSta
 LOCALES = ("values", "values-ru", "values-tg")
 MANIFEST = ROOT / "android/app/src/main/AndroidManifest.xml"
 CONTRACT = ROOT / "docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md"
-ICON_ALIASES = {"default": "Default", "waiting": "Waiting", "at_risk": "AtRisk",
-                "frozen": "Frozen", "repair": "Repair", "inactive": "Inactive"}
+WIDGETS = ROOT / "android/app/src/main/java/com/pomp/hskai/widget"
+ICON_ALIASES = {"default": ".MainActivity", "waiting": ".LauncherWaiting", "at_risk": ".LauncherAtRisk",
+                "frozen": ".LauncherFrozen", "repair": ".LauncherRepair", "inactive": ".LauncherInactive"}
 
 
 def facts(**values):
@@ -29,6 +30,22 @@ def facts(**values):
                 key="00000000-0000-4000-8000-000000000001", streak=4, xp=240)
     base.update(values)
     return hp.PresenceFacts(**base)
+
+
+def card_backgrounds():
+    """Neutral background key -> the gradient the Android cards draw for it."""
+    source = (WIDGETS / "HomePresenceResources.kt").read_text(encoding="utf-8")
+    pairs = re.findall(r'"(\w+)" to R\.drawable\.((?:widget|presence)_bg_\w+)', source)
+    return {key: ROOT / "android/app/src/main/res/drawable" / (name + ".xml") for key, name in pairs}
+
+
+def contrast(one, two):
+    def luminance(colour):
+        parts = [part / 255 for part in colour]
+        parts = [p / 12.92 if p <= 0.03928 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+    low, high = sorted((luminance(one), luminance(two)))
+    return (high + 0.05) / (low + 0.05)
 
 
 def android_names(locale):
@@ -52,8 +69,29 @@ class HomePresenceTests(unittest.TestCase):
         self.assertEqual(set(hp.BACKGROUND), set(hp.CATALOG))
         for state in hp.CATALOG:
             with self.subTest(state=state):
-                drawable = ROOT / "android/app/src/main/res/drawable" / ("widget_bg_%s.xml" % hp.BACKGROUND[state])
-                self.assertTrue(drawable.is_file(), drawable)
+                self.assertIn(hp.BACKGROUND[state], card_backgrounds())
+
+    def test_text_is_readable_on_every_card(self):
+        def rgb(code):
+            return [int(code[-6:][at:at + 2], 16) for at in (0, 2, 4)]
+
+        source = (WIDGETS / "HomePresenceWidgets.kt").read_text(encoding="utf-8")
+        inks = {key: pair for key, *pair in
+                re.findall(r'"(\w+)" to \(0x(\w{8})\.toInt\(\) to 0x(\w{8})\.toInt\(\)\)', source)}
+        self.assertEqual(set(inks), set(hp.BACKGROUND.values()))
+        for key, pair in inks.items():
+            shape = card_backgrounds()[key].read_text(encoding="utf-8")
+            stops = [rgb(re.search(name + r'="#(\w+)"', shape).group(1)) for name in ("startColor", "endColor")]
+            self.assertIn('android:angle="270"', shape)
+            self.assertNotIn("centerColor", shape)
+            # Text sits between 5% and 80% of the card height; it is 10-32 sp, so
+            # the small-text threshold counts for all of it.
+            for step in range(16):
+                at = 0.05 + step * 0.05
+                ground = [one + (two - one) * at for one, two in zip(*stops)]
+                for ink in pair:
+                    with self.subTest(background=key, ink=ink, at=round(at, 2)):
+                        self.assertGreaterEqual(contrast(rgb(ink), ground), 4.5)
 
     def test_access_outranks_everything_and_hides_the_count(self):
         for access, state in (("unlinked", "signed_out"), ("stale", "offline"), ("foundation", "foundation")):
@@ -140,6 +178,32 @@ class HomePresenceTests(unittest.TestCase):
         expired = hp.project(facts(streak=0, repair_until=date(2026, 12, 21), repair_streak=12))
         self.assertEqual(expired["state"], "start")
 
+    def test_a_freeze_never_hides_tonight_s_risk(self):
+        # Yesterday's freeze is news until the engine's evening step. After it the
+        # streak can break again at midnight, so the urgency speaks.
+        kept = ((date(2026, 12, 21), "freeze"),)
+        seen = []
+        for state in ("DAY", "WAITING", "EVENING", "LATE", "CRITICAL"):
+            frame = hp.project(facts(streak=5, recent_days=kept, state=state, at_risk=state != "DAY",
+                                     phase="study_time_reached", study_minute=1140, minute=1150))
+            seen.append((frame["state"], frame["icon"], frame["small"]["flame"]))
+            self.assertEqual(frame["medium"]["calendar"][3]["kind"], "freeze")
+            self.assertIsNotNone(frame["recompute_minute"])
+        self.assertEqual(seen, [("frozen", "frozen", "frozen"), ("frozen", "frozen", "frozen"),
+                                ("evening", "waiting", "risk"), ("late", "at_risk", "risk"),
+                                ("final", "at_risk", "risk")])
+
+    def test_a_paused_lesson_waits_for_dated_and_returning_states(self):
+        paused = facts(streak=0, lesson_in_progress=True)
+        self.assertEqual(hp.project(paused)["state"], "lesson_paused")
+        # The repair window closes in two days; the open lesson is still there after it.
+        self.assertEqual(hp.project(replace(paused, repair_until=date(2026, 12, 23), repair_streak=9))["state"],
+                         "repairable")
+        for band in (1, 2, 3):
+            back = hp.project(replace(paused, return_band=band))
+            self.assertEqual((back["state"], back["icon"], back["action"]),
+                             ("inactive_%d" % band, "inactive", "open_lesson"))
+
     def test_quiet_unknown_days_never_invent_risk(self):
         for state in ("MORNING", "DAY", "COMPLETED"):
             frame = hp.project(facts(state=state))
@@ -187,20 +251,46 @@ class HomePresenceTests(unittest.TestCase):
         for activity in app.findall("activity"):
             self.assertFalse(launches(activity), activity.attrib.get(android + "name"))
         aliases = {a.attrib[android + "name"]: a for a in app.findall("activity-alias") if launches(a)}
-        self.assertEqual(set(aliases), {".Launcher" + name for name in ICON_ALIASES.values()})
+        self.assertEqual(set(aliases), set(ICON_ALIASES.values()))
         enabled = [name for name, alias in aliases.items() if alias.attrib.get(android + "enabled") != "false"]
-        self.assertEqual(enabled, [".LauncherDefault"])
+        # Every shipped version put `.MainActivity` on the home screen. A launcher
+        # drops an icon whose component is gone, so the default entry keeps it.
+        self.assertEqual(enabled, [".MainActivity"])
+        self.assertEqual([a.attrib[android + "name"] for a in app.findall("activity")
+                          if a.attrib[android + "name"] == ".MainActivity"], [])
         for icon, name in ICON_ALIASES.items():
-            alias = aliases[".Launcher" + name]
-            self.assertEqual(alias.attrib[android + "targetActivity"], ".MainActivity")
+            alias = aliases[name]
+            self.assertEqual(alias.attrib[android + "targetActivity"], ".AppActivity")
             self.assertEqual(alias.attrib[android + "label"], "${pompApplicationLabel}")
             if icon == "default":
+                self.assertEqual(alias.attrib[android + "icon"], "@mipmap/ic_launcher")
                 continue
             mipmap = "ic_launcher_presence_" + icon
             self.assertEqual(alias.attrib[android + "icon"], "@mipmap/" + mipmap)
             adaptive = (ROOT / "android/app/src/main/res/mipmap-anydpi-v26" / (mipmap + ".xml")).read_text()
             # Themed icons keep the HSK AI knot, so the brand stays recognizable.
             self.assertIn('@drawable/ic_launcher_monochrome', adaptive)
+
+    def test_icon_adapter_names_the_manifest_aliases_in_every_build(self):
+        source = (WIDGETS / "LauncherIcons.kt").read_text(encoding="utf-8")
+        names = dict(re.findall(r'(DEFAULT|"\w+") to "(\.\w+)"', source))
+        self.assertEqual({key.strip('"').replace("DEFAULT", "default"): name for key, name in names.items()},
+                         ICON_ALIASES)
+        # Debug and QA builds suffix the application id, never the class names.
+        gradle = (ROOT / "android/app/build.gradle.kts").read_text(encoding="utf-8")
+        namespace = re.search(r'namespace = "([\w.]+)"', gradle).group(1)
+        self.assertIn('const val NAMESPACE = "%s"' % namespace, source)
+        self.assertIn("ComponentName(context.packageName, NAMESPACE + alias)", source)
+        self.assertNotIn("context.packageName + alias", source)
+
+    def test_nothing_starts_the_switchable_launcher_entry(self):
+        # The default entry is disabled while a state icon is shown, so an
+        # explicit intent to it would fail exactly for those learners.
+        for flavor in ("main", "direct", "play", "debug", "androidTest", "androidTestDirect"):
+            for path in (ROOT / "android/app/src" / flavor).rglob("*.kt"):
+                with self.subTest(path=path.name):
+                    self.assertNotIn("MainActivity::class", path.read_text(encoding="utf-8").replace(
+                        "may start `MainActivity::class.java`", ""))
 
     def test_redraw_origins_and_install_offer_stay_separate(self):
         android = "{http://schemas.android.com/apk/res/android}"
@@ -221,7 +311,8 @@ class HomePresenceTests(unittest.TestCase):
         follows = re.search(r"fun followsLearner\(context: Context\): Boolean =(.*?)\n\n", source, re.S).group(1)
         self.assertIn("hasWidgets(context)", follows)
         self.assertIn("LauncherIcons.current", follows)
-        self.assertEqual(source.count("if (!followsLearner(context)) return"), 2)
+        # The hourly refresh, the clock boundary and the stale-cache recovery.
+        self.assertEqual(source.count("if (!followsLearner(context)) return"), 3)
 
     def test_contract_doc_lists_every_state_and_variant(self):
         doc = CONTRACT.read_text(encoding="utf-8")

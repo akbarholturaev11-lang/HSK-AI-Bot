@@ -95,9 +95,11 @@ BACKGROUND = {
 SECURED_STATES = frozenset({"secured", "new_streak", "comeback", "milestone"})
 COUNTLESS_STATES = frozenset({"signed_out", "offline", "foundation", "first_lesson"})
 # States whose look follows the engine's urgency, so the clock can move them.
-CLOCK_STATES = frozenset({"calm", "waiting", "evening", "late", "final", "lesson_paused"})
+CLOCK_STATES = frozenset({"calm", "waiting", "evening", "late", "final", "lesson_paused", "frozen"})
 URGENCY_STATES = {"MORNING": "calm", "DAY": "calm", "WAITING": "waiting", "EVENING": "evening",
                   "LATE": "late", "CRITICAL": "final", "COMPLETED": "calm"}
+# The freeze is told until the engine's evening step; then today's own risk speaks.
+FREEZE_TOLD = frozenset({"calm", "waiting"})
 URGENCY_ICON = {"calm": "default", "waiting": "waiting", "evening": "waiting",
                 "late": "at_risk", "final": "at_risk"}
 # The urgency states one unfinished day passes through, in clock order. Along
@@ -167,7 +169,10 @@ def presence_state(facts: PresenceFacts) -> str:
 
     Access first, so an old or foreign cache can never speak; then the secured
     day (a lesson today wins over every warning); then the facts that only an
-    unfinished day has; then the engine's urgency.
+    unfinished day has, the dated repair offer before the paused lesson, which
+    can wait; then the engine's urgency. A freeze never hides a streak that is
+    at risk again tonight, and a lesson left open before a long break does not
+    replace the invitation back.
     """
     if facts.access == "unlinked":
         return "signed_out"
@@ -185,11 +190,12 @@ def presence_state(facts: PresenceFacts) -> str:
         if facts.special == "new_user":
             return "new_streak"
         return "secured"
-    if facts.lesson_in_progress:
-        return "lesson_paused"
+    urgency = URGENCY_STATES.get(facts.state, "calm")
     if facts.repair_until is not None and facts.repair_until >= facts.local_date:
         return "repairable"
-    if facts.streak > 0 and _yesterday_kind(facts) == "freeze":
+    if facts.lesson_in_progress and facts.return_band <= 0:
+        return "lesson_paused"
+    if facts.streak > 0 and _yesterday_kind(facts) == "freeze" and urgency in FREEZE_TOLD:
         return "frozen"
     if facts.streak <= 0:
         if facts.return_band >= 1:
@@ -197,7 +203,7 @@ def presence_state(facts: PresenceFacts) -> str:
         if facts.special == "streak_broken":
             return "streak_broken"
         return "start"
-    return URGENCY_STATES.get(facts.state, "calm")
+    return urgency
 
 
 def _yesterday_kind(facts: PresenceFacts) -> str | None:

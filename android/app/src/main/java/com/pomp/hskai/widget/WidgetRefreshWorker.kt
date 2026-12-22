@@ -108,6 +108,29 @@ object WidgetScheduler {
     /** The redraw lands just after the boundary, never on the minute before it. */
     const val BOUNDARY_SLACK_MILLIS = 30_000L
 
+    const val RECOVER_WORK = "home_presence_recover"
+
+    /**
+     * The cards show the offline line because the cache is old or belongs to
+     * yesterday: ask for one refresh as soon as there is a network, instead of
+     * waiting for the next hourly job. One kept job, so a failing server is
+     * asked at most once more per hourly run.
+     */
+    fun recoverWhenOnline(context: Context, now: java.time.ZonedDateTime) {
+        if (!followsLearner(context)) return
+        WorkManager.getInstance(context).enqueueUniqueWork(RECOVER_WORK, ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                .setInitialDelay(recoverDelayMillis(now.hour, kotlin.random.Random.nextDouble()), TimeUnit.MILLISECONDS)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build())
+    }
+
+    /** Every phone of a time zone turns stale at the same midnight, so that hour is spread out. */
+    fun recoverDelayMillis(hour: Int, spread: Double): Long =
+        if (hour == 0) (spread.coerceIn(0.0, 1.0) * RECOVER_SPREAD_MILLIS).toLong() else 0L
+
+    const val RECOVER_SPREAD_MILLIS = 45 * 60_000L
+
     fun schedule(context: Context) {
         if (!followsLearner(context)) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -125,6 +148,7 @@ object WidgetScheduler {
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
         WorkManager.getInstance(context).cancelUniqueWork(BOUNDARY_WORK)
+        WorkManager.getInstance(context).cancelUniqueWork(RECOVER_WORK)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(VERSION).apply()
     }
 }

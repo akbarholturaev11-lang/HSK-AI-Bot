@@ -108,12 +108,14 @@ def contact_sheets(images: Path, out: Path) -> list[Path]:
             tile = tile.resize((int(tile.width * scale), int(tile.height * scale)), Image.LANCZOS)
             sheet.paste(tile, ((index % columns) * width, (index // columns) * height))
         target = out / f"home_presence_{locale}.png"
-        sheet.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(target, optimize=True)
+        # Full colour on purpose: a 256-colour palette merges the translucent
+        # calendar dots with the card behind them and hides what is really drawn.
+        sheet.save(target, optimize=True)
         sheets.append(target)
     icon = next(images.glob("*launcher_icons.png"), None)
     if icon:
         target = out / "home_presence_icons.png"
-        Image.open(icon).convert("RGB").quantize(colors=256).save(target, optimize=True)
+        Image.open(icon).convert("RGB").save(target, optimize=True)
         sheets.append(target)
     return sheets
 

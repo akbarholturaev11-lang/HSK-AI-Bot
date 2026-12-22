@@ -68,7 +68,9 @@
     {"name": "second_lesson_same_day_changes_nothing", "changes": {"secured": true, "state": "COMPLETED", "streak": 5, "xp": 300}},
     {"name": "first_streak_day", "changes": {"secured": true, "state": "COMPLETED", "streak": 1, "special": "new_user", "special_days": 1, "recent_days": [
       {"date": "2026-12-22", "kind": "studied"}]}},
-    {"name": "comeback_day", "changes": {"secured": true, "state": "COMPLETED", "streak": 1, "special": "comeback", "special_days": 1}},
+    {"name": "comeback_day", "changes": {"secured": true, "state": "COMPLETED", "streak": 1, "special": "comeback", "special_days": 1, "recent_days": [
+      {"date": "2026-12-18", "kind": "none"}, {"date": "2026-12-19", "kind": "none"},
+      {"date": "2026-12-20", "kind": "none"}, {"date": "2026-12-21", "kind": "none"}, {"date": "2026-12-22", "kind": "studied"}]}},
     {"name": "milestone_thirty", "changes": {"secured": true, "state": "COMPLETED", "streak": 30, "special": "milestone", "special_days": 30}},
     {"name": "record_thousand_days", "changes": {"secured": true, "state": "COMPLETED", "streak": 1000}},
     {"name": "new_day_after_midnight", "changes": {"local_date": "2026-12-23", "minute": 0, "streak": 4, "recent_days": [
@@ -79,6 +81,17 @@
       {"date": "2026-12-26", "kind": "studied"}, {"date": "2026-12-27", "kind": "studied"}, {"date": "2026-12-28", "kind": "none"}]}},
     {"name": "lost_streak_days_are_not_drawn_as_kept", "changes": {"streak": 0, "special": "streak_broken", "recent_days": [
       {"date": "2026-12-18", "kind": "studied"}, {"date": "2026-12-19", "kind": "studied"},
-      {"date": "2026-12-20", "kind": "none"}, {"date": "2026-12-21", "kind": "none"}, {"date": "2026-12-22", "kind": "none"}]}}
+      {"date": "2026-12-20", "kind": "none"}, {"date": "2026-12-21", "kind": "none"}, {"date": "2026-12-22", "kind": "none"}]}},
+    {"name": "freeze_is_still_told_at_study_time", "changes": {"streak": 5, "freezes": 0, "state": "WAITING",
+      "phase": "study_time_reached", "study_minute": 1140, "minute": 1150, "at_risk": true, "recent_days": [
+      {"date": "2026-12-18", "kind": "studied"}, {"date": "2026-12-19", "kind": "studied"},
+      {"date": "2026-12-20", "kind": "studied"}, {"date": "2026-12-21", "kind": "freeze"}, {"date": "2026-12-22", "kind": "none"}]}},
+    {"name": "freeze_yields_to_tonight_s_risk", "changes": {"streak": 5, "freezes": 0, "state": "LATE",
+      "phase": "study_time_reached", "study_minute": 1140, "minute": 1345, "at_risk": true, "recent_days": [
+      {"date": "2026-12-18", "kind": "studied"}, {"date": "2026-12-19", "kind": "studied"},
+      {"date": "2026-12-20", "kind": "studied"}, {"date": "2026-12-21", "kind": "freeze"}, {"date": "2026-12-22", "kind": "none"}]}},
+    {"name": "repair_window_outranks_an_open_lesson", "changes": {"streak": 0, "repair_until": "2026-12-23",
+      "repair_streak": 12, "lesson_in_progress": true}},
+    {"name": "long_break_outranks_an_open_lesson", "changes": {"streak": 0, "return_band": 2, "lesson_in_progress": true}}
   ]
 }

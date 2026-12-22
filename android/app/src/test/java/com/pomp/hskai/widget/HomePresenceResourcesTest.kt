@@ -17,6 +17,7 @@ class HomePresenceResourcesTest {
         assertTrue("presence_streak_days" in HomePresenceResources.PLURALS)
         assertEquals(setOf("lit", "calm", "risk", "frozen"), HomePresenceResources.FLAMES.keys)
         assertEquals(setOf("snow"), HomePresenceResources.BADGES.keys)
+        assertEquals(HomePresenceResources.BADGES.keys, HomePresenceResources.SMALL_BADGES.keys)
     }
 
     @Test fun `calendar kinds have their own circles and only today secured is bright`() {

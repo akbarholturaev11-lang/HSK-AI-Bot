@@ -24,7 +24,7 @@
             android:layout_marginEnd="5dp" android:src="@drawable/widget_streak_flame" android:importantForAccessibility="no" />
         <TextView android:id="@+id/presence_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
-            android:includeFontPadding="false" android:maxLines="1" android:textSize="22sp" android:textColor="#FF9600" android:text="@string/presence_widget_small_name" />
+            android:includeFontPadding="false" android:maxLines="1" android:textSize="22sp" android:textColor="#A34A00" android:text="@string/presence_widget_small_name" />
     </LinearLayout>
 
     <!-- One line under the count, above the panda's head (51 dp). -->

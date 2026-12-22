@@ -203,6 +203,28 @@ uz	calendar_crosses_the_week_start	small	presence_count	lines=1	sp=22.1	"3"	ok
 uz	calendar_crosses_the_week_start	small	presence_line	lines=1	sp=14.9	"Mashq vaqti?"	ok
 uz	lost_streak_days_are_not_drawn_as_kept	medium	presence_message	lines=3	sp=22.1	"Seriya uzildi. Yangisini boshlaymizmi?"	ok
 uz	lost_streak_days_are_not_drawn_as_kept	small	presence_message	lines=2	sp=14.1	"Seriya uzildi. Yangisini boshlaymizmi?"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_headline	lines=1	sp=32.0	"5 kun"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_line	lines=2	sp=13.0	"Muzlatish seriyangizni saqlab qoldi!"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	freeze_is_still_told_at_study_time	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	freeze_is_still_told_at_study_time	small	presence_count	lines=1	sp=22.1	"5"	ok
+uz	freeze_is_still_told_at_study_time	small	presence_line	lines=1	sp=14.9	"Muzlatish asradi!"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_headline	lines=1	sp=32.0	"5 kun"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_line	lines=1	sp=17.9	"Kech bo‘lyapti!"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_day0_label	lines=1	sp=14.9	"Ju"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_day1_label	lines=1	sp=14.9	"Sh"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_day2_label	lines=1	sp=14.9	"Ya"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_day3_label	lines=1	sp=14.9	"Du"	ok
+uz	freeze_yields_to_tonight_s_risk	medium	presence_day4_label	lines=1	sp=14.9	"Se"	ok
+uz	freeze_yields_to_tonight_s_risk	small	presence_count	lines=1	sp=22.1	"5"	ok
+uz	freeze_yields_to_tonight_s_risk	small	presence_line	lines=1	sp=14.9	"Kech bo‘lyapti!"	ok
+uz	repair_window_outranks_an_open_lesson	medium	presence_message	lines=2	sp=22.1	"12 kunni qaytaramizmi?"	ok
+uz	repair_window_outranks_an_open_lesson	small	presence_message	lines=2	sp=14.1	"12 kunni qaytaramizmi?"	ok
+uz	long_break_outranks_an_open_lesson	medium	presence_message	lines=2	sp=22.1	"Bitta so‘zdan boshlaymizmi?"	ok
+uz	long_break_outranks_an_open_lesson	small	presence_message	lines=2	sp=14.1	"Bitta so‘zdan boshlaymizmi?"	ok
 ru	signed_out_never_shows_an_old_account	medium	presence_message	lines=2	sp=22.1	"Подключите аккаунт"	ok
 ru	signed_out_never_shows_an_old_account	small	presence_message	lines=1	sp=14.1	"Подключите аккаунт"	ok
 ru	stale_cache_shows_no_count_and_no_risk	medium	presence_message	lines=2	sp=22.1	"Обновим прогресс?"	ok
@@ -407,6 +429,28 @@ ru	calendar_crosses_the_week_start	small	presence_count	lines=1	sp=22.1	"3"	ok
 ru	calendar_crosses_the_week_start	small	presence_line	lines=1	sp=14.9	"Время учиться?"	ok
 ru	lost_streak_days_are_not_drawn_as_kept	medium	presence_message	lines=3	sp=22.1	"Серия прервалась. Начнём новую?"	ok
 ru	lost_streak_days_are_not_drawn_as_kept	small	presence_message	lines=2	sp=14.1	"Серия прервалась. Начнём новую?"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_headline	lines=1	sp=32.0	"5 дней"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_line	lines=2	sp=13.0	"Заморозка спасла ваш ударный режим!"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	freeze_is_still_told_at_study_time	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	freeze_is_still_told_at_study_time	small	presence_count	lines=1	sp=22.1	"5"	ok
+ru	freeze_is_still_told_at_study_time	small	presence_line	lines=1	sp=14.9	"Заморозка спасла!"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_headline	lines=1	sp=32.0	"5 дней"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_line	lines=1	sp=17.9	"Уже поздно!"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_day0_label	lines=1	sp=14.9	"Пт"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_day1_label	lines=1	sp=14.9	"Сб"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_day2_label	lines=1	sp=14.9	"Вс"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_day3_label	lines=1	sp=14.9	"Пн"	ok
+ru	freeze_yields_to_tonight_s_risk	medium	presence_day4_label	lines=1	sp=14.9	"Вт"	ok
+ru	freeze_yields_to_tonight_s_risk	small	presence_count	lines=1	sp=22.1	"5"	ok
+ru	freeze_yields_to_tonight_s_risk	small	presence_line	lines=1	sp=14.9	"Уже поздно!"	ok
+ru	repair_window_outranks_an_open_lesson	medium	presence_message	lines=1	sp=22.1	"Вернём 12 дн.?"	ok
+ru	repair_window_outranks_an_open_lesson	small	presence_message	lines=1	sp=14.9	"Вернём 12 дн.?"	ok
+ru	long_break_outranks_an_open_lesson	medium	presence_message	lines=2	sp=22.1	"Начнём с одного слова?"	ok
+ru	long_break_outranks_an_open_lesson	small	presence_message	lines=2	sp=14.1	"Начнём с одного слова?"	ok
 tg	signed_out_never_shows_an_old_account	medium	presence_message	lines=2	sp=22.1	"Ҳисобро пайваст кунед"	ok
 tg	signed_out_never_shows_an_old_account	small	presence_message	lines=2	sp=14.1	"Ҳисобро пайваст кунед"	ok
 tg	stale_cache_shows_no_count_and_no_risk	medium	presence_message	lines=2	sp=22.1	"Пешрафтро нав кунем?"	ok
@@ -611,3 +655,25 @@ tg	calendar_crosses_the_week_start	small	presence_count	lines=1	sp=22.1	"3"	ok
 tg	calendar_crosses_the_week_start	small	presence_line	lines=1	sp=14.9	"Вақти машқ?"	ok
 tg	lost_streak_days_are_not_drawn_as_kept	medium	presence_message	lines=3	sp=22.1	"Силсила қатъ шуд. Навашро оғоз кунем?"	ok
 tg	lost_streak_days_are_not_drawn_as_kept	small	presence_message	lines=2	sp=14.1	"Силсила қатъ шуд. Навашро оғоз кунем?"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_headline	lines=1	sp=32.0	"5 рӯз"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_line	lines=2	sp=13.0	"Яхкунӣ силсилаи шуморо наҷот дод!"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	freeze_is_still_told_at_study_time	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	freeze_is_still_told_at_study_time	small	presence_count	lines=1	sp=22.1	"5"	ok
+tg	freeze_is_still_told_at_study_time	small	presence_line	lines=1	sp=14.9	"Яхкунӣ наҷот дод!"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_headline	lines=1	sp=32.0	"5 рӯз"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_line	lines=1	sp=17.9	"Дер шуда истодааст!"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_day0_label	lines=1	sp=14.9	"Ҷм"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_day1_label	lines=1	sp=14.9	"Шб"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_day2_label	lines=1	sp=14.9	"Яш"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_day3_label	lines=1	sp=14.9	"Дш"	ok
+tg	freeze_yields_to_tonight_s_risk	medium	presence_day4_label	lines=1	sp=14.9	"Сш"	ok
+tg	freeze_yields_to_tonight_s_risk	small	presence_count	lines=1	sp=22.1	"5"	ok
+tg	freeze_yields_to_tonight_s_risk	small	presence_line	lines=1	sp=14.9	"Дер шуда истодааст!"	ok
+tg	repair_window_outranks_an_open_lesson	medium	presence_message	lines=3	sp=22.1	"12 рӯзро барқарор кунем?"	ok
+tg	repair_window_outranks_an_open_lesson	small	presence_message	lines=2	sp=14.1	"12 рӯзро барқарор кунем?"	ok
+tg	long_break_outranks_an_open_lesson	medium	presence_message	lines=2	sp=22.1	"Аз як калима сар мекунем?"	ok
+tg	long_break_outranks_an_open_lesson	small	presence_message	lines=2	sp=14.1	"Аз як калима сар мекунем?"	ok

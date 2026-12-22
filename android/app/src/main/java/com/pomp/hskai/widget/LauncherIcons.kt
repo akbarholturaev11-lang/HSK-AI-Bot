@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * Home presence: the launcher icon follows the same frame as the widgets.
  *
- * Each variant is a manifest `activity-alias` of MainActivity with its own
+ * Each variant is a manifest `activity-alias` of AppActivity with its own
  * adaptive icon; exactly one is enabled. The neutral frame only names the
  * variant (`default`, `waiting`, ...); this adapter owns the component names.
  *
@@ -27,12 +27,19 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object LauncherIcons {
     const val DEFAULT = "default"
-    private const val PREFS = "home_presence_icon"
-    private const val APPLIED = "applied"
 
-    /** Neutral variant -> alias class name (relative to the package). */
+    /**
+     * Manifest names resolve against the namespace, not the application id:
+     * debug and QA builds carry an id suffix, their classes do not.
+     */
+    const val NAMESPACE = "com.pomp.hskai"
+
+    /**
+     * Neutral variant -> alias name (relative to [NAMESPACE]). The brand entry
+     * keeps the shipped `.MainActivity` name; see [com.pomp.hskai.AppActivity].
+     */
     val VARIANTS: Map<String, String> = linkedMapOf(
-        DEFAULT to ".LauncherDefault",
+        DEFAULT to ".MainActivity",
         "waiting" to ".LauncherWaiting",
         "at_risk" to ".LauncherAtRisk",
         "frozen" to ".LauncherFrozen",
@@ -56,7 +63,7 @@ object LauncherIcons {
     }
 
     private fun component(context: Context, alias: String) =
-        ComponentName(context.packageName, context.packageName + alias)
+        ComponentName(context.packageName, NAMESPACE + alias)
 
     /** Aliases the package manager would show now (manifest default respected). */
     fun enabledAliases(context: Context): Set<String> {
@@ -70,9 +77,9 @@ object LauncherIcons {
         }.toSet()
     }
 
-    /** The variant the launcher was last told to show. */
+    /** The variant the launcher was last told to show; the brand icon when that cannot be read. */
     fun current(context: Context): String {
-        val enabled = enabledAliases(context)
+        val enabled = runCatching { enabledAliases(context) }.getOrElse { return DEFAULT }
         return VARIANTS.entries.firstOrNull { it.value in enabled }?.key ?: DEFAULT
     }
 
@@ -88,7 +95,6 @@ object LauncherIcons {
         if (AppForeground.isStarted()) return current(context)
         return try {
             apply(context, changes)
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(APPLIED, target).apply()
             target
         } catch (_: RuntimeException) {
             runCatching { apply(context, plan(DEFAULT, enabledAliases(context))) }

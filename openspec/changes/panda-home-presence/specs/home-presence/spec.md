@@ -50,9 +50,9 @@ The state SHALL be picked in this fixed order:
 1. access: signed out, stale, foundation;
 2. first lesson;
 3. secured today: milestone, comeback, new streak, secured;
-4. lesson paused;
-5. repair offer;
-6. frozen yesterday;
+4. repair offer;
+5. lesson paused, unless the learner is in a return band;
+6. frozen yesterday, until the engine's evening step;
 7. no streak, by return band;
 8. otherwise the engine urgency.
 
@@ -62,7 +62,17 @@ The state SHALL be picked in this fixed order:
 
 #### Scenario: Repair offer with a lost streak
 - **WHEN** the streak is 0 and a Pro repair offer is open until today or later
-- **THEN** the state is `repairable` and the line carries the streak that can be restored
+- **THEN** the state is `repairable` and the line carries the streak that can be restored, also when a
+  lesson was left open
+
+#### Scenario: Freeze yesterday, risk tonight
+- **WHEN** yesterday was kept by a freeze, today is not secured and the engine is in its evening band or
+  later
+- **THEN** the state is the engine urgency, and the calendar still marks yesterday as a freeze
+
+#### Scenario: Open lesson after a long break
+- **WHEN** a lesson was left open and the learner is in a return band
+- **THEN** the state is `inactive_N`, and the tap opens the same lesson
 
 ### Requirement: No false risk or praise on unknown state
 A signed-out, stale or foundation learner, or one whose snapshot belongs to another account, SHALL get
@@ -109,8 +119,14 @@ midnight, boot, app update, time change, a device language change and widget pla
 NOT poll every minute.
 
 #### Scenario: Midnight
-- **WHEN** the local date changes while no lesson was done
-- **THEN** the frame is recomputed for the new date without a network call
+- **WHEN** the local date changes
+- **THEN** the cards are redrawn at once without yesterday's count, praise or risk
+- **AND** one refresh, spread over the first 45 minutes, brings the new day's frame when there is a
+  network
+
+#### Scenario: Back online
+- **WHEN** the cards show the offline frame of a linked account and a network returns
+- **THEN** one refresh runs without waiting for the hourly job, and a failing server is not asked in a loop
 
 #### Scenario: Device language change
 - **WHEN** the device language changes while the cards are placed
@@ -120,6 +136,10 @@ NOT poll every minute.
 The default launcher icon SHALL be the HSK AI mark. A Panda state icon SHALL be shown only when the
 server allows it for the learner. Exactly one launcher entry SHALL be enabled at any time. Any failure
 SHALL fall back to the default icon.
+
+#### Scenario: Update from an earlier release
+- **WHEN** a learner updates from a version whose launcher entry was `com.pomp.hskai.MainActivity`
+- **THEN** the default launcher entry has the same component name, and the icon stays the HSK AI mark
 
 #### Scenario: Not on the allowlist
 - **WHEN** `dynamic_icon` is false

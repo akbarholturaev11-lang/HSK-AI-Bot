@@ -82,6 +82,6 @@ requirements. This change only reads them.
     switch is limited to the background and gated by the allowlist.
   - Widget geometry depends on the launcher grid.
 - **Rollback:**
-  - Clear the allowlist: the next render restores `.LauncherDefault`.
+  - Clear the allowlist: the next render restores `.MainActivity`.
   - Removing the two receivers removes the widgets.
   - The server fields are additive.

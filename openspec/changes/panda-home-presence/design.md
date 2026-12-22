@@ -41,7 +41,7 @@ See proposal.md for the why. The current chain:
   source and fails if the two copies drift.
 
 **Alternative.** Port the engine to the server and push frames. Rejected: the frame must change at
-midnight and at the study minute while the phone is offline.
+the study minute and at every urgency step while the phone is offline.
 
 ### 2. Stable pick, not random
 
@@ -85,7 +85,12 @@ poses are the most intense ones allowed.
 
 ### 5. Dynamic icon via activity-aliases
 
-**Decision.** Use six aliases of `MainActivity`; only `.LauncherDefault` is enabled in the manifest.
+**Decision.** Use six aliases of `AppActivity`; only `.MainActivity` (the knot) is enabled in the manifest.
+- The default alias keeps the component name of every shipped release, so an update does not touch the
+  learner's home screen. The first version of this change used a new `.LauncherDefault` name and relied
+  on Launcher3's remapping; the review replaced it.
+- `AppActivity` is the real activity, and every explicit intent names it, because the default alias is
+  disabled while a state icon is shown.
 - `LauncherIcons.plan()` enables the target first, then disables the rest. On API 33+ it uses the
   batch call; it always passes `DONT_KILL_APP`.
 - The switch is deferred while any activity is started (`AppForeground`) and runs on the next
@@ -120,7 +125,7 @@ stored resume point.
 |---|---|---|
 | Widget copy bands | Fixed 00–16, 16–20, 20–22, 22–24 | Engine states from the personal study minute; steps at 0.33, 0.66 and 0.85 of the span to midnight |
 | Icon bands | Fixed 12:00, 18:00, 21:00 | The same engine boundaries. Waiting until the step at 0.66, at risk after it |
-| Midnight | Random 0–59 min after midnight | Local midnight + 30 s, one unique job |
+| Midnight | Random 0–59 min after midnight | Redraw at local midnight + 30 s, one unique job; the refresh is spread over 0–45 min |
 | Quiet mode | Not observed | The server's `quiet` / `paused` phase maps to the neutral day: no urgency, no risk icon; the widget never notifies |
 | No study time | Same fixed bands | Neutral: no clock-driven urgency |
 
@@ -134,8 +139,10 @@ stored resume point.
 - **[Snapshot from another account after a switch]** → The existing epoch and binding fences: the
   frame is `signed_out` or `offline`, and the icon is the default.
 - **[Python and Kotlin drift]** → Shared goldens, plus the source-level urgency constant check.
-- **[Upgrade from a build with a MAIN filter on MainActivity]** → Launcher3 remaps the entry to the
-  new launch component. Others are not guaranteed, so this is a device-pass item.
+- **[Upgrade from a build with a MAIN filter on MainActivity]** → The default alias has that same
+  component name, so the entry survives. The update is still part of the device pass.
+- **[Every phone of a time zone is stale at the same midnight]** → The recovery refresh is spread over
+  45 minutes in the first hour of the day.
 
 ## Migration Plan
 
@@ -146,7 +153,7 @@ stored resume point.
    offline.
 4. Add internal ids to the allowlist. Widen only after owner approval.
 
-**Rollback.** Empty the allowlist; the next render enables `.LauncherDefault`. Removing the receivers
+**Rollback.** Empty the allowlist; the next render enables `.MainActivity`. Removing the receivers
 removes the widgets; the server fields can stay.
 
 ### Later reference findings (W1–W9)

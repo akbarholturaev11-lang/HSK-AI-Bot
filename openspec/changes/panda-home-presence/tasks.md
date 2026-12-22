@@ -26,7 +26,7 @@
 
 ## 5. Launcher icon and return
 
-- [x] 5.1 Move the launcher entry to six aliases with only `.LauncherDefault` enabled; verify `LauncherIconsTest` and `test_manifest_has_one_enabled_launcher_entry`.
+- [x] 5.1 Move the launcher entry to six aliases with only the default one enabled, under the shipped name `.MainActivity`; verify `LauncherIconsTest` and `test_manifest_has_one_enabled_launcher_entry`.
 - [x] 5.2 Keep an open lesson on a widget tap; verify `NavigationSessionTest`.
 - [ ] 5.3 Device pass on Pixel, Samsung and Xiaomi: place both widgets, cold and warm tap, midnight, reboot, app update with widgets placed, account switch, offline, icon switch in background; verify a recorded home → widget/icon → lesson → result → home run.
 
@@ -35,6 +35,7 @@
 - [x] 6.1 Run `testPlayDebugUnitTest testDirectDebugUnitTest` and the Android Python guards; verify all pass.
 - [x] 6.2 Confirm the release bundles carry no research material (`docs/`, ZIP, screenshots); verify by listing `bundlePlayRelease` / `bundleDirectRelease` contents.
 - [x] 6.3 Apply the later reference findings W1–W9 (design table): the one-day no-repeat pick and a redraw on device language change; verify `test_one_day_never_shows_the_same_panda_or_line_twice` and the Kotlin `day_path` golden test.
+- [x] 6.4 Self-review fixes: shipped launcher component name, alias names in suffixed builds, repair before a paused lesson, freeze until the evening step, recovery refresh for a stale card, 4.5:1 text contrast, free text band in the 2×1 snow; verify `tests/test_home_presence.py`, `LauncherIconsTest`, `WidgetRecoverTest` and the gallery.
 
 ## Workflow follow-up
 

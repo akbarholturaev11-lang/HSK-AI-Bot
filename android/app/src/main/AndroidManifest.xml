@@ -77,7 +77,7 @@
             android:theme="@style/Theme.PompHskAi" />
 
         <activity
-            android:name=".MainActivity"
+            android:name=".AppActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
@@ -94,17 +94,19 @@
         </activity>
         <!--
           Home presence launcher entries (HOME_PRESENCE_CONTRACT.md). Exactly one is enabled; the
-          brand icon is the manifest default. LauncherIcons switches them only while the app is in
+          brand icon is the manifest default. It keeps the name `.MainActivity`, the entry every
+          shipped version had, so an update never loses the learner's home-screen icon.
+          LauncherIcons switches them only while the app is in
           the background and only for learners the server allowlists. Same label everywhere.
         -->
         <activity-alias
-            android:name=".LauncherDefault"
+            android:name=".MainActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
             android:label="${pompApplicationLabel}"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -117,7 +119,7 @@
             android:icon="@mipmap/ic_launcher_presence_waiting"
             android:roundIcon="@mipmap/ic_launcher_presence_waiting"
             android:label="${pompApplicationLabel}"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -130,7 +132,7 @@
             android:icon="@mipmap/ic_launcher_presence_at_risk"
             android:roundIcon="@mipmap/ic_launcher_presence_at_risk"
             android:label="${pompApplicationLabel}"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -143,7 +145,7 @@
             android:icon="@mipmap/ic_launcher_presence_frozen"
             android:roundIcon="@mipmap/ic_launcher_presence_frozen"
             android:label="${pompApplicationLabel}"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -156,7 +158,7 @@
             android:icon="@mipmap/ic_launcher_presence_repair"
             android:roundIcon="@mipmap/ic_launcher_presence_repair"
             android:label="${pompApplicationLabel}"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -169,7 +171,7 @@
             android:icon="@mipmap/ic_launcher_presence_inactive"
             android:roundIcon="@mipmap/ic_launcher_presence_inactive"
             android:label="${pompApplicationLabel}"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -7,7 +7,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_ready" android:clipToOutline="true"
+    android:background="@drawable/presence_bg_ready" android:clipToOutline="true"
     android:clipChildren="true" android:theme="@android:style/Theme.DeviceDefault">
 
     <ImageView android:id="@+id/presence_panda" android:layout_width="96dp" android:layout_height="106dp"

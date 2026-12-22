@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pomp.hskai.HskAiApplication
-import com.pomp.hskai.MainActivity
+import com.pomp.hskai.AppActivity
 import com.pomp.hskai.core.auth.AuthState
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompHskAiTheme
@@ -51,7 +51,7 @@ class FoundationActivity : ComponentActivity() {
         setContent {
             PompHskAiTheme {
                 com.pomp.hskai.feature.assistant.AssistantHost(app, { uri ->
-                    startActivity(Intent(this, MainActivity::class.java).setData(android.net.Uri.parse(uri)))
+                    startActivity(Intent(this, AppActivity::class.java).setData(android.net.Uri.parse(uri)))
                     finish()
                 }) {
                   FoundationActivityContent(
@@ -66,7 +66,7 @@ class FoundationActivity : ComponentActivity() {
 
     private fun returnToFreshCourse() {
         startActivity(
-            Intent(this, MainActivity::class.java)
+            Intent(this, AppActivity::class.java)
                 .putExtra("hsk_feedback_context", "foundation")
                 .setData(
                     android.net.Uri.parse(

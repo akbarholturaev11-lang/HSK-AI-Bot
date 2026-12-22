@@ -81,14 +81,17 @@ contract, state table, variant registry, geometry, gallery and iPhone mapping ar
 - **Rendering.** These are RemoteViews XML layouts (`presence_widget_{small,medium}.xml`), not
   Glance. They render from `WidgetCoordinator.render()` via `HomePresenceRenderer.renderAll`. The
   next change is one unique WorkManager job (`home_presence_boundary`) at the frame's
-  `recompute_minute` or the local midnight.
+  `recompute_minute` or the local midnight. After midnight yesterday's snapshot is stale, so the card
+  is neutral until a refresh; `recoverWhenOnline` asks for that one refresh (`home_presence_recover`).
 - **Variety.** Along one day's clock path (`calm` → `final`) no pose or line repeats. The rule is
   the pure `pick()`, so nothing stores what was drawn.
 - **Two checks.** `WidgetScheduler.hasWidgets` counts placed widgets only, and the install offer uses
   it. `followsLearner` adds a following icon and keeps the refresh jobs alive.
 - **Redraws.** `WidgetClockReceiver` redraws on time, zone, app update and device language changes.
-- **Icon.** `MainActivity` has no launcher filter. Six activity-aliases exist, and only
-  `.LauncherDefault` (the knot) is enabled. `LauncherIcons.sync` switches only while the app is in
+- **Icon.** The real activity is `AppActivity`, without a launcher filter. Six activity-aliases exist,
+  and only `.MainActivity` (the knot, the component name of every shipped release) is enabled. Explicit
+  intents must name `AppActivity`: the default alias is disabled while a state icon is shown.
+  `LauncherIcons.sync` switches only while the app is in
   the background, only when the map's `home_presence.dynamic_icon` is true (server allowlist, default
   off), and falls back to the default on any error.
 - **Tap.** `source=widget`; `DestinationRequest.keepsOpenLesson` keeps an open lesson.
