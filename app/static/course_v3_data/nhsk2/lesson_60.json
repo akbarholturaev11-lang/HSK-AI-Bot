@@ -154,29 +154,29 @@
       "examples": [
         {
           "zh": "我这里比北京冷多了。",
-          "pinyin": "",
+          "pinyin": "Wǒ zhèlǐ bǐ Běijīng lěng duō le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu yer Pekindan ancha sovuq.",
+            "ru": "Здесь намного холоднее, чем в Пекине.",
+            "tj": "Ин ҷо аз Пекин хеле хунуктар аст."
           }
         },
         {
           "zh": "坐飞机比坐火车快得多。",
-          "pinyin": "",
+          "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài de duō.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Samolyotda borish poyezdda borishdan ancha tezroq.",
+            "ru": "На самолёте гораздо быстрее, чем на поезде.",
+            "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан хеле тезтар аст."
           }
         },
         {
           "zh": "他觉得红茶比绿茶好喝得多。",
-          "pinyin": "",
+          "pinyin": "Tā juéde hóngchá bǐ lǜchá hǎohē de duō.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U qora choy ko‘k choydan ancha mazaliroq deb hisoblaydi.",
+            "ru": "Он считает, что чёрный чай намного вкуснее зелёного.",
+            "tj": "Ӯ фикр мекунад, ки чойи сиёҳ аз чойи сабз хеле болаззаттар аст."
           }
         }
       ]
@@ -197,29 +197,29 @@
       "examples": [
         {
           "zh": "昨天比今天下得大。",
-          "pinyin": "",
+          "pinyin": "Zuótiān bǐ jīntiān xià de dà.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kecha bugungidan kuchliroq yog‘di.",
+            "ru": "Вчера осадки были сильнее, чем сегодня.",
+            "tj": "Дирӯз аз имрӯз сахттар борид."
           }
         },
         {
           "zh": "妈妈比我睡得晚。",
-          "pinyin": "",
+          "pinyin": "Māma bǐ wǒ shuì de wǎn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oyim mendan kechroq uxlaydi.",
+            "ru": "Мама ложится спать позже меня.",
+            "tj": "Модар аз ман дертар хоб меравад."
           }
         },
         {
           "zh": "李文跑得比白家月快。",
-          "pinyin": "",
+          "pinyin": "Lǐ Wén pǎo de bǐ Bái Jiāyuè kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Li Wen Bai Jiayuedan tezroq yuguradi.",
+            "ru": "Ли Вэнь бегает быстрее Бай Цзяюэ.",
+            "tj": "Ли Вэн аз Бай Ҷяюэ тезтар медавад."
           }
         }
       ]
@@ -240,29 +240,29 @@
       "examples": [
         {
           "zh": "你跑步跑得比我快。",
-          "pinyin": "",
+          "pinyin": "Nǐ pǎobù pǎo de bǐ wǒ kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen mendan tezroq yugurasan.",
+            "ru": "Ты бегаешь быстрее меня.",
+            "tj": "Ту аз ман тезтар медавӣ."
           }
         },
         {
           "zh": "白家月汉字写得比陈天中好。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè Hànzì xiě de bǐ Chén Tiānzhōng hǎo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue xitoycha ierogliflarni Chen Tianzhongdan yaxshiroq yozadi.",
+            "ru": "Бай Цзяюэ пишет китайские иероглифы лучше, чем Чэнь Тяньчжун.",
+            "tj": "Бай Ҷяюэ иероглифҳои чиниро аз Чэн Тянҷун беҳтар менависад."
           }
         },
         {
           "zh": "他踢足球比我踢得好。",
-          "pinyin": "",
+          "pinyin": "Tā tī zúqiú bǐ wǒ tī de hǎo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U futbolni mendan yaxshiroq o‘ynaydi.",
+            "ru": "Он играет в футбол лучше меня.",
+            "tj": "Ӯ футболро аз ман беҳтар бозӣ мекунад."
           }
         }
       ]
@@ -781,9 +781,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Kecha bugungidan kuchliroq yog‘di.» — xitoychada qaysi biri?",
+            "ru": "«Вчера осадки были сильнее, чем сегодня.» — какое предложение по-китайски?",
+            "tj": "«Дирӯз аз имрӯз сахттар борид.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -798,9 +798,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "昨天比今天下得大。 — ",
-            "ru": "昨天比今天下得大。 — ",
-            "tj": "昨天比今天下得大。 — "
+            "uz": "昨天比今天下得大。 — Zuótiān bǐ jīntiān xià de dà.",
+            "ru": "昨天比今天下得大。 — Zuótiān bǐ jīntiān xià de dà.",
+            "tj": "昨天比今天下得大。 — Zuótiān bǐ jīntiān xià de dà."
           }
         }
       ]

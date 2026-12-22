@@ -9,13 +9,14 @@ from scripts.i18n_editor_semantic_guard import (
     SPECIFIC_WEATHER, SNOW_REQUIRED,
 )
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def real_draft(number):
     rel = f"app/static/course_v3_data/nhsk2/lesson_{number:02d}.json"
-    raw = (ROOT / rel).read_bytes()
+    raw = (ORIGINAL_ROOT / rel).read_bytes()
     source = json.loads(raw)
     entries = []
     for gi, group in enumerate(source["grammar"]):
@@ -66,7 +67,7 @@ class P3SemanticRegressionTests(unittest.TestCase):
                 json.dumps(draft, ensure_ascii=False))
             with self.assertRaisesRegex(ValueError, "russian_gender_placeholder"):
                 audit_private_translation_semantics(
-                    folder, root=ROOT, require_complete=False,
+                    folder, root=ORIGINAL_ROOT, require_complete=False,
                 )
 
     def test_private_source_pilot_safe_for_known_failure_classes(self):
@@ -76,7 +77,7 @@ class P3SemanticRegressionTests(unittest.TestCase):
             (folder / "lesson.json").write_text(
                 json.dumps(real_draft(16), ensure_ascii=False))
             result = audit_private_translation_semantics(
-                folder, root=ROOT, require_complete=False,
+                folder, root=ORIGINAL_ROOT, require_complete=False,
             )
             self.assertEqual(result["known_semantic_regressions"], 0)
             self.assertGreater(result["unique_contexts_checked"], 0)
@@ -90,10 +91,10 @@ class P3SemanticRegressionTests(unittest.TestCase):
             (folder / "lesson.json").write_text(
                 json.dumps(real_draft(16), ensure_ascii=False))
             with self.assertRaisesRegex(ValueError, "complete candidate coverage"):
-                audit_private_translation_semantics(folder, root=ROOT)
+                audit_private_translation_semantics(folder, root=ORIGINAL_ROOT)
 
     def test_source_stays_immutable(self):
-        source = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+        source = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
         original = source.read_bytes()
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "drafts"
@@ -101,7 +102,7 @@ class P3SemanticRegressionTests(unittest.TestCase):
             (folder / "lesson.json").write_text(
                 json.dumps(real_draft(16), ensure_ascii=False))
             audit_private_translation_semantics(
-                folder, root=ROOT, require_complete=False,
+                folder, root=ORIGINAL_ROOT, require_complete=False,
             )
         self.assertEqual(source.read_bytes(), original)
 

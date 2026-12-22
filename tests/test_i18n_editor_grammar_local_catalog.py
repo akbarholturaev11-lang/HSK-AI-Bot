@@ -9,13 +9,14 @@ import unittest
 
 from scripts.i18n_editor_grammar_local_catalog import build_local_grammar_previews
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def private_fixture():
     relative = "app/static/course_v3_data/nhsk2/lesson_16.json"
-    raw = (ROOT / relative).read_bytes()
+    raw = (ORIGINAL_ROOT / relative).read_bytes()
     lesson = json.loads(raw)
     translations = [
         {
@@ -45,7 +46,7 @@ class LocalGrammarOverlayTests(unittest.TestCase):
         self.assertIn("--private-output-dir", result.stdout)
 
     def test_three_local_first_overlay_files_include_checked_mirrors(self):
-        original = (ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json").read_bytes()
+        original = (ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json").read_bytes()
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             src = base / "seeds"
@@ -54,7 +55,7 @@ class LocalGrammarOverlayTests(unittest.TestCase):
             (src / "source.json").write_text(json.dumps(draft))
             dest = base / "overlays"
             report = build_local_grammar_previews(
-                src, dest, root=ROOT, require_complete=False,
+                src, dest, root=ORIGINAL_ROOT, require_complete=False,
             )
             self.assertEqual(report["private_locale_packs"], 3)
             self.assertEqual(report["main_display_maps"], 6)
@@ -79,7 +80,7 @@ class LocalGrammarOverlayTests(unittest.TestCase):
                                   '"requires_pro"', '"answer_tokens"', '"options"'):
                     self.assertNotIn(forbidden, path.read_text())
         self.assertEqual(
-            (ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json").read_bytes(),
+            (ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json").read_bytes(),
             original,
         )
 
@@ -91,7 +92,7 @@ class LocalGrammarOverlayTests(unittest.TestCase):
             (src / "draft.json").write_text(json.dumps(private_fixture()))
             output = root / "out"
             with self.assertRaisesRegex(ValueError, "complete candidate coverage"):
-                build_local_grammar_previews(src, output, root=ROOT)
+                build_local_grammar_previews(src, output, root=ORIGINAL_ROOT)
             self.assertFalse(output.exists())
 
     def test_stale_sha_and_gender_placeholders_fail_closed(self):
@@ -104,14 +105,14 @@ class LocalGrammarOverlayTests(unittest.TestCase):
             file = src / "draft.json"
             file.write_text(json.dumps(draft))
             with self.assertRaises(ValueError):
-                build_local_grammar_previews(src, base / "stale", root=ROOT,
+                build_local_grammar_previews(src, base / "stale", root=ORIGINAL_ROOT,
                                              require_complete=False)
             self.assertFalse((base / "stale").exists())
             draft = private_fixture()
             draft["translations"][0]["values"]["ru"] = "Читал(а) книгу."
             file.write_text(json.dumps(draft, ensure_ascii=False))
             with self.assertRaisesRegex(ValueError, "russian_gender_placeholder"):
-                build_local_grammar_previews(src, base / "invalid", root=ROOT,
+                build_local_grammar_previews(src, base / "invalid", root=ORIGINAL_ROOT,
                                              require_complete=False)
             self.assertFalse((base / "invalid").exists())
 
@@ -121,9 +122,9 @@ class LocalGrammarOverlayTests(unittest.TestCase):
             src = base / "seed"
             src.mkdir()
             (src / "draft.json").write_text(json.dumps(private_fixture()))
-            for output in (src / "child", ROOT / "localization" / "oops"):
+            for output in (src / "child", ORIGINAL_ROOT / "localization" / "oops"):
                 with self.assertRaises(ValueError):
-                    build_local_grammar_previews(src, output, root=ROOT,
+                    build_local_grammar_previews(src, output, root=ORIGINAL_ROOT,
                                                  require_complete=False)
 
 

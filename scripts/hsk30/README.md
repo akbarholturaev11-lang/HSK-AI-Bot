@@ -70,3 +70,17 @@ To rebuild and verify the normalized bundle after a source change:
 python scripts/hsk30/verify_nhsk2_source.py
 python scripts/hsk30/build_nhsk2_source_bundle.py
 ```
+
+After changing the text of a grammar example (pinyin, UZ, RU or TJ), also rebuild
+the lessons and everything pinned to their bytes:
+
+```bash
+python scripts/gen_course_v3_from_seed.py --track hsk30 --level nhsk2
+python scripts/course_nhsk2_example_review.py --write
+# set source_sha of the changed nhsk2 parts in localization/lessons/learning_loop_words.json
+python scripts/course_learning_loop_content.py --write
+```
+
+`course_nhsk2_example_review.py` refuses a rebuild that changes anything besides
+example text, because learners' saved progress points at lesson ids, card
+positions and answers.

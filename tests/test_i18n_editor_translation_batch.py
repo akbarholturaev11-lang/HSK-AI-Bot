@@ -6,6 +6,7 @@ import unittest
 
 from scripts.i18n_editor_translation_batch import audit_translation_draft_batch
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
@@ -51,7 +52,7 @@ def _fake_draft(source_path, root):
 class EditorTranslationBatchTests(unittest.TestCase):
     def test_real_repo_empty_draft_dir_records_all_816_missing_values(self):
         with tempfile.TemporaryDirectory() as private_dir:
-            report = audit_translation_draft_batch(Path(private_dir), root=ROOT)
+            report = audit_translation_draft_batch(Path(private_dir), root=ORIGINAL_ROOT)
         self.assertEqual(report["source_lessons_scanned"], 746)
         self.assertEqual(report["affected_source_lessons"], 48)
         self.assertEqual(report["missing_display_maps_at_source"], 272)

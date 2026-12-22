@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "因为我想再吃一次烤鸭，再喝一次奶茶。",
-          "pinyin": "",
+          "pinyin": "Yīnwèi wǒ xiǎng zài chī yí cì kǎoyā, zài hē yí cì nǎichá.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chunki yana bir marta Pekin o‘rdagi yegim, yana bir marta sutli choy ichgim keladi.",
+            "ru": "Потому что я хочу ещё раз поесть пекинской утки и ещё раз выпить молочного чая.",
+            "tj": "Зеро мехоҳам боз як бор мурғобии пекинӣ бихӯрам ва боз як бор чойи ширӣ бинӯшам."
           }
         },
         {
           "zh": "我想找他一次。",
-          "pinyin": "",
+          "pinyin": "Wǒ xiǎng zhǎo tā yí cì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uni bir marta qidirib ko‘rmoqchiman.",
+            "ru": "Я хочу один раз попытаться его найти.",
+            "tj": "Мехоҳам ӯро як бор ҷустуҷӯ кунам."
           }
         },
         {
           "zh": "安妮来过这儿两次。",
-          "pinyin": "",
+          "pinyin": "Ānnī láiguo zhèr liǎng cì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Annie bu yerga ikki marta kelgan.",
+            "ru": "Энни дважды бывала здесь.",
+            "tj": "Энни ду бор ба ин ҷо омадааст."
           }
         }
       ]
@@ -539,29 +539,29 @@
             "examples": [
               {
                 "zh": "因为我想再吃一次烤鸭，再喝一次奶茶。",
-                "pinyin": "",
+                "pinyin": "Yīnwèi wǒ xiǎng zài chī yí cì kǎoyā, zài hē yí cì nǎichá.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Chunki yana bir marta Pekin o‘rdagi yegim, yana bir marta sutli choy ichgim keladi.",
+                  "ru": "Потому что я хочу ещё раз поесть пекинской утки и ещё раз выпить молочного чая.",
+                  "tj": "Зеро мехоҳам боз як бор мурғобии пекинӣ бихӯрам ва боз як бор чойи ширӣ бинӯшам."
                 }
               },
               {
                 "zh": "我想找他一次。",
-                "pinyin": "",
+                "pinyin": "Wǒ xiǎng zhǎo tā yí cì.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Uni bir marta qidirib ko‘rmoqchiman.",
+                  "ru": "Я хочу один раз попытаться его найти.",
+                  "tj": "Мехоҳам ӯро як бор ҷустуҷӯ кунам."
                 }
               },
               {
                 "zh": "安妮来过这儿两次。",
-                "pinyin": "",
+                "pinyin": "Ānnī láiguo zhèr liǎng cì.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Annie bu yerga ikki marta kelgan.",
+                  "ru": "Энни дважды бывала здесь.",
+                  "tj": "Энни ду бор ба ин ҷо омадааст."
                 }
               }
             ]
@@ -570,9 +570,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uni bir marta qidirib ko‘rmoqchiman.",
+            "ru": "Я хочу один раз попытаться его найти.",
+            "tj": "Мехоҳам ӯро як бор ҷустуҷӯ кунам."
           },
           "tokens": [
             "出国",
@@ -593,17 +593,17 @@
             "次"
           ],
           "explanation": {
-            "uz": "我想找他一次。",
-            "ru": "我想找他一次。",
-            "tj": "我想找他一次。"
+            "uz": "我想找他一次。 — Wǒ xiǎng zhǎo tā yí cì.",
+            "ru": "我想找他一次。 — Wǒ xiǎng zhǎo tā yí cì.",
+            "tj": "我想找他一次。 — Wǒ xiǎng zhǎo tā yí cì."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Annie bu yerga ikki marta kelgan.» — xitoychada qaysi biri?",
+            "ru": "«Энни дважды бывала здесь.» — какое предложение по-китайски?",
+            "tj": "«Энни ду бор ба ин ҷо омадааст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -617,9 +617,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "安妮来过这儿两次。 — ",
-            "ru": "安妮来过这儿两次。 — ",
-            "tj": "安妮来过这儿两次。 — "
+            "uz": "安妮来过这儿两次。 — Ānnī láiguo zhèr liǎng cì.",
+            "ru": "安妮来过这儿两次。 — Ānnī láiguo zhèr liǎng cì.",
+            "tj": "安妮来过这儿两次。 — Ānnī láiguo zhèr liǎng cì."
           }
         }
       ]

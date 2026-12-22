@@ -77,56 +77,56 @@
       "examples": [
         {
           "zh": "她去过中国。",
-          "pinyin": "",
+          "pinyin": "Tā qùguo Zhōngguó.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U Xitoyda bo‘lgan.",
+            "ru": "Она бывала в Китае.",
+            "tj": "Ӯ дар Чин будааст."
           }
         },
         {
           "zh": "我吃过饺子，很好吃。",
-          "pinyin": "",
+          "pinyin": "Wǒ chīguo jiǎozi, hěn hǎochī.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men chuchvara yeb ko‘rganman, juda mazali ekan.",
+            "ru": "Мне доводилось есть цзяоцзы, они очень вкусные.",
+            "tj": "Ман тушбера хӯрдаам, хеле болаззат аст."
           }
         },
         {
           "zh": "她没去过中国。",
-          "pinyin": "",
+          "pinyin": "Tā méi qùguo Zhōngguó.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U Xitoyda hech qachon bo‘lmagan.",
+            "ru": "Она никогда не была в Китае.",
+            "tj": "Ӯ ҳеҷ гоҳ ба Чин нарафтааст."
           }
         },
         {
           "zh": "我们来过这家商场吗？",
-          "pinyin": "",
+          "pinyin": "Wǒmen láiguo zhè jiā shāngchǎng ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Biz bu savdo markaziga oldin kelganmizmi?",
+            "ru": "Мы уже бывали в этом торговом центре?",
+            "tj": "Мо пештар ба ин маркази савдо омада будем?"
           }
         },
         {
           "zh": "陈天中吃过饺子没有？",
-          "pinyin": "",
+          "pinyin": "Chén Tiānzhōng chīguo jiǎozi méiyǒu?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chen Tianzhong chuchvara yeganmi?",
+            "ru": "Чэнь Тяньчжун ел цзяоцзы?",
+            "tj": "Чэн Тянҷун тушбера хӯрдааст ё не?"
           }
         },
         {
           "zh": "你看没看过那个电影？",
-          "pinyin": "",
+          "pinyin": "Nǐ kàn méi kànguo nàge diànyǐng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen o‘sha filmni ko‘rganmisan?",
+            "ru": "Тебе доводилось смотреть тот фильм?",
+            "tj": "Ту он филмро дидаӣ?"
           }
         }
       ]
@@ -468,56 +468,56 @@
             "examples": [
               {
                 "zh": "她去过中国。",
-                "pinyin": "",
+                "pinyin": "Tā qùguo Zhōngguó.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U Xitoyda bo‘lgan.",
+                  "ru": "Она бывала в Китае.",
+                  "tj": "Ӯ дар Чин будааст."
                 }
               },
               {
                 "zh": "我吃过饺子，很好吃。",
-                "pinyin": "",
+                "pinyin": "Wǒ chīguo jiǎozi, hěn hǎochī.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Men chuchvara yeb ko‘rganman, juda mazali ekan.",
+                  "ru": "Мне доводилось есть цзяоцзы, они очень вкусные.",
+                  "tj": "Ман тушбера хӯрдаам, хеле болаззат аст."
                 }
               },
               {
                 "zh": "她没去过中国。",
-                "pinyin": "",
+                "pinyin": "Tā méi qùguo Zhōngguó.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U Xitoyda hech qachon bo‘lmagan.",
+                  "ru": "Она никогда не была в Китае.",
+                  "tj": "Ӯ ҳеҷ гоҳ ба Чин нарафтааст."
                 }
               },
               {
                 "zh": "我们来过这家商场吗？",
-                "pinyin": "",
+                "pinyin": "Wǒmen láiguo zhè jiā shāngchǎng ma?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Biz bu savdo markaziga oldin kelganmizmi?",
+                  "ru": "Мы уже бывали в этом торговом центре?",
+                  "tj": "Мо пештар ба ин маркази савдо омада будем?"
                 }
               },
               {
                 "zh": "陈天中吃过饺子没有？",
-                "pinyin": "",
+                "pinyin": "Chén Tiānzhōng chīguo jiǎozi méiyǒu?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Chen Tianzhong chuchvara yeganmi?",
+                  "ru": "Чэнь Тяньчжун ел цзяоцзы?",
+                  "tj": "Чэн Тянҷун тушбера хӯрдааст ё не?"
                 }
               },
               {
                 "zh": "你看没看过那个电影？",
-                "pinyin": "",
+                "pinyin": "Nǐ kàn méi kànguo nàge diànyǐng?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sen o‘sha filmni ko‘rganmisan?",
+                  "ru": "Тебе доводилось смотреть тот фильм?",
+                  "tj": "Ту он филмро дидаӣ?"
                 }
               }
             ]
@@ -526,9 +526,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men chuchvara yeb ko‘rganman, juda mazali ekan.",
+            "ru": "Мне доводилось есть цзяоцзы, они очень вкусные.",
+            "tj": "Ман тушбера хӯрдаам, хеле болаззат аст."
           },
           "tokens": [
             "过",
@@ -549,17 +549,17 @@
             "好吃"
           ],
           "explanation": {
-            "uz": "我吃过饺子，很好吃。",
-            "ru": "我吃过饺子，很好吃。",
-            "tj": "我吃过饺子，很好吃。"
+            "uz": "我吃过饺子，很好吃。 — Wǒ chīguo jiǎozi, hěn hǎochī.",
+            "ru": "我吃过饺子，很好吃。 — Wǒ chīguo jiǎozi, hěn hǎochī.",
+            "tj": "我吃过饺子，很好吃。 — Wǒ chīguo jiǎozi, hěn hǎochī."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Men chuchvara yeb ko‘rganman, juda mazali ekan.» — xitoychada qaysi biri?",
+            "ru": "«Мне доводилось есть цзяоцзы, они очень вкусные.» — какое предложение по-китайски?",
+            "tj": "«Ман тушбера хӯрдаам, хеле болаззат аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -574,9 +574,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "我吃过饺子，很好吃。 — ",
-            "ru": "我吃过饺子，很好吃。 — ",
-            "tj": "我吃过饺子，很好吃。 — "
+            "uz": "我吃过饺子，很好吃。 — Wǒ chīguo jiǎozi, hěn hǎochī.",
+            "ru": "我吃过饺子，很好吃。 — Wǒ chīguo jiǎozi, hěn hǎochī.",
+            "tj": "我吃过饺子，很好吃。 — Wǒ chīguo jiǎozi, hěn hǎochī."
           }
         }
       ]

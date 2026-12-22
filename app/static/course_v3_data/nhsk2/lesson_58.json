@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "昨天比今天下得大。",
-          "pinyin": "",
+          "pinyin": "Zuótiān bǐ jīntiān xià de dà.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kecha bugungidan kuchliroq yog‘di.",
+            "ru": "Вчера осадки были сильнее, чем сегодня.",
+            "tj": "Дирӯз аз имрӯз сахттар борид."
           }
         },
         {
           "zh": "妈妈比我睡得晚。",
-          "pinyin": "",
+          "pinyin": "Māma bǐ wǒ shuì de wǎn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oyim mendan kechroq uxlaydi.",
+            "ru": "Мама ложится спать позже меня.",
+            "tj": "Модар аз ман дертар хоб меравад."
           }
         },
         {
           "zh": "李文跑得比白家月快。",
-          "pinyin": "",
+          "pinyin": "Lǐ Wén pǎo de bǐ Bái Jiāyuè kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Li Wen Bai Jiayuedan tezroq yuguradi.",
+            "ru": "Ли Вэнь бегает быстрее Бай Цзяюэ.",
+            "tj": "Ли Вэн аз Бай Ҷяюэ тезтар медавад."
           }
         }
       ]
@@ -559,29 +559,29 @@
             "examples": [
               {
                 "zh": "昨天比今天下得大。",
-                "pinyin": "",
+                "pinyin": "Zuótiān bǐ jīntiān xià de dà.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Kecha bugungidan kuchliroq yog‘di.",
+                  "ru": "Вчера осадки были сильнее, чем сегодня.",
+                  "tj": "Дирӯз аз имрӯз сахттар борид."
                 }
               },
               {
                 "zh": "妈妈比我睡得晚。",
-                "pinyin": "",
+                "pinyin": "Māma bǐ wǒ shuì de wǎn.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Oyim mendan kechroq uxlaydi.",
+                  "ru": "Мама ложится спать позже меня.",
+                  "tj": "Модар аз ман дертар хоб меравад."
                 }
               },
               {
                 "zh": "李文跑得比白家月快。",
-                "pinyin": "",
+                "pinyin": "Lǐ Wén pǎo de bǐ Bái Jiāyuè kuài.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Li Wen Bai Jiayuedan tezroq yuguradi.",
+                  "ru": "Ли Вэнь бегает быстрее Бай Цзяюэ.",
+                  "tj": "Ли Вэн аз Бай Ҷяюэ тезтар медавад."
                 }
               }
             ]
@@ -590,9 +590,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kecha bugungidan kuchliroq yog‘di.",
+            "ru": "Вчера осадки были сильнее, чем сегодня.",
+            "tj": "Дирӯз аз имрӯз сахттар борид."
           },
           "tokens": [
             "比",
@@ -613,17 +613,17 @@
             "大"
           ],
           "explanation": {
-            "uz": "昨天比今天下得大。",
-            "ru": "昨天比今天下得大。",
-            "tj": "昨天比今天下得大。"
+            "uz": "昨天比今天下得大。 — Zuótiān bǐ jīntiān xià de dà.",
+            "ru": "昨天比今天下得大。 — Zuótiān bǐ jīntiān xià de dà.",
+            "tj": "昨天比今天下得大。 — Zuótiān bǐ jīntiān xià de dà."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Oyim mendan kechroq uxlaydi.» — xitoychada qaysi biri?",
+            "ru": "«Мама ложится спать позже меня.» — какое предложение по-китайски?",
+            "tj": "«Модар аз ман дертар хоб меравад.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -637,9 +637,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "妈妈比我睡得晚。 — ",
-            "ru": "妈妈比我睡得晚。 — ",
-            "tj": "妈妈比我睡得晚。 — "
+            "uz": "妈妈比我睡得晚。 — Māma bǐ wǒ shuì de wǎn.",
+            "ru": "妈妈比我睡得晚。 — Māma bǐ wǒ shuì de wǎn.",
+            "tj": "妈妈比我睡得晚。 — Māma bǐ wǒ shuì de wǎn."
           }
         }
       ]

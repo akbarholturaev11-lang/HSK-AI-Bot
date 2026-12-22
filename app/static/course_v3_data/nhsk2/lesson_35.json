@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "我游泳游得不快。",
-          "pinyin": "",
+          "pinyin": "Wǒ yóuyǒng yóu de bú kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men tez suzmayman.",
+            "ru": "Я плаваю небыстро.",
+            "tj": "Ман тез шино намекунам."
           }
         },
         {
           "zh": "你篮球打得怎么样？",
-          "pinyin": "",
+          "pinyin": "Nǐ lánqiú dǎ de zěnmeyàng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Basketbolni qanday o‘ynaysan?",
+            "ru": "Как ты играешь в баскетбол?",
+            "tj": "Ту баскетболро чӣ хел бозӣ мекунӣ?"
           }
         },
         {
           "zh": "白家月写汉字写得很好看。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue xitoycha ierogliflarni juda chiroyli yozadi.",
+            "ru": "Бай Цзяюэ очень красиво пишет китайские иероглифы.",
+            "tj": "Бай Ҷяюэ иероглифҳои чиниро хеле зебо менависад."
           }
         }
       ]
@@ -510,29 +510,29 @@
             "examples": [
               {
                 "zh": "我游泳游得不快。",
-                "pinyin": "",
+                "pinyin": "Wǒ yóuyǒng yóu de bú kuài.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Men tez suzmayman.",
+                  "ru": "Я плаваю небыстро.",
+                  "tj": "Ман тез шино намекунам."
                 }
               },
               {
                 "zh": "你篮球打得怎么样？",
-                "pinyin": "",
+                "pinyin": "Nǐ lánqiú dǎ de zěnmeyàng?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Basketbolni qanday o‘ynaysan?",
+                  "ru": "Как ты играешь в баскетбол?",
+                  "tj": "Ту баскетболро чӣ хел бозӣ мекунӣ?"
                 }
               },
               {
                 "zh": "白家月写汉字写得很好看。",
-                "pinyin": "",
+                "pinyin": "Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bai Jiayue xitoycha ierogliflarni juda chiroyli yozadi.",
+                  "ru": "Бай Цзяюэ очень красиво пишет китайские иероглифы.",
+                  "tj": "Бай Ҷяюэ иероглифҳои чиниро хеле зебо менависад."
                 }
               }
             ]
@@ -541,9 +541,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men tez suzmayman.",
+            "ru": "Я плаваю небыстро.",
+            "tj": "Ман тез шино намекунам."
           },
           "tokens": [
             "往",
@@ -564,17 +564,17 @@
             "快"
           ],
           "explanation": {
-            "uz": "我游泳游得不快。",
-            "ru": "我游泳游得不快。",
-            "tj": "我游泳游得不快。"
+            "uz": "我游泳游得不快。 — Wǒ yóuyǒng yóu de bú kuài.",
+            "ru": "我游泳游得不快。 — Wǒ yóuyǒng yóu de bú kuài.",
+            "tj": "我游泳游得不快。 — Wǒ yóuyǒng yóu de bú kuài."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Bai Jiayue xitoycha ierogliflarni juda chiroyli yozadi.» — xitoychada qaysi biri?",
+            "ru": "«Бай Цзяюэ очень красиво пишет китайские иероглифы.» — какое предложение по-китайски?",
+            "tj": "«Бай Ҷяюэ иероглифҳои чиниро хеле зебо менависад.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -588,9 +588,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "白家月写汉字写得很好看。 — ",
-            "ru": "白家月写汉字写得很好看。 — ",
-            "tj": "白家月写汉字写得很好看。 — "
+            "uz": "白家月写汉字写得很好看。 — Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn.",
+            "ru": "白家月写汉字写得很好看。 — Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn.",
+            "tj": "白家月写汉字写得很好看。 — Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn."
           }
         }
       ]

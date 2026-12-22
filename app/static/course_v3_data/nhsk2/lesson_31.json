@@ -187,29 +187,29 @@
       "examples": [
         {
           "zh": "我再给她买个大大的生日蛋糕。",
-          "pinyin": "",
+          "pinyin": "Wǒ zài gěi tā mǎi ge dàdà de shēngrì dàngāo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men unga yana kattakon tug‘ilgan kun torti olib beraman.",
+            "ru": "Я ещё куплю ей большой торт на день рождения.",
+            "tj": "Ман боз барояш торти калони зодрӯз мехарам."
           }
         },
         {
           "zh": "这只猫小小的，真让人喜欢。",
-          "pinyin": "",
+          "pinyin": "Zhè zhī māo xiǎoxiǎo de, zhēn ràng rén xǐhuan.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu mushuk kichkinagina, juda yoqimtoy.",
+            "ru": "Такая маленькая кошка — просто прелесть.",
+            "tj": "Ин гурбаи хурдакак дар ҳақиқат бисёр дилнишин аст."
           }
         },
         {
           "zh": "一雪的女儿每天都漂漂亮亮的。",
-          "pinyin": "",
+          "pinyin": "Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Yixuening qizi har kuni juda chiroyli bo‘lib yuradi.",
+            "ru": "Дочь Исюэ каждый день выглядит очень красивой.",
+            "tj": "Духтари Исюэ ҳар рӯз хеле зебо менамояд."
           }
         }
       ]
@@ -230,29 +230,29 @@
       "examples": [
         {
           "zh": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。",
-          "pinyin": "",
+          "pinyin": "Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oilamizni chizaman! Dadam, oyim, ukam, yana qora it, oq mushuk va hokazo.",
+            "ru": "Хочу нарисовать нашу семью! Папу, маму, младшего брата, ещё чёрную собаку, белую кошку и всё такое.",
+            "tj": "Оилаамонро мекашам! Падар, модар, додарам, боз саги сиёҳ, гурбаи сафед ва ғайра."
           }
         },
         {
           "zh": "桌子上有电脑、杯子、书和画笔什么的。",
-          "pinyin": "",
+          "pinyin": "Zhuōzi shàng yǒu diànnǎo, bēizi, shū hé huàbǐ shénmede.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Stol ustida kompyuter, piyola, kitob, rangli qalam va shunga o‘xshash narsalar bor.",
+            "ru": "На столе есть компьютер, чашка, книга, кисти и тому подобное.",
+            "tj": "Дар рӯйи миз компютер, пиёла, китоб, қаламҳои расмкашӣ ва монанди инҳо ҳастанд."
           }
         },
         {
           "zh": "她拿来了一些水、面包和苹果什么的。",
-          "pinyin": "",
+          "pinyin": "Tā náláile yìxiē shuǐ, miànbāo hé píngguǒ shénmede.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U biroz suv, non, olma va shunga o‘xshash narsalar olib keldi.",
+            "ru": "Она принесла немного воды, хлеба, яблок и тому подобного.",
+            "tj": "Ӯ каме об, нон, себ ва монанди инҳоро овард."
           }
         }
       ]
@@ -273,29 +273,29 @@
       "examples": [
         {
           "zh": "过生日就要吃好吃的，还要高高兴兴地玩。",
-          "pinyin": "",
+          "pinyin": "Guò shēngrì jiù yào chī hǎochī de, hái yào gāogāoxìngxìng de wán.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tug‘ilgan kunda mazali narsalar yeyish va xursand bo‘lib o‘ynash kerak.",
+            "ru": "В день рождения нужно вкусно поесть и весело поиграть.",
+            "tj": "Дар зодрӯз бояд хӯроки болаззат хӯрд ва хушҳолона бозӣ кард."
           }
         },
         {
           "zh": "老师早早地到了教室。",
-          "pinyin": "",
+          "pinyin": "Lǎoshī zǎozǎo de dàole jiàoshì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "O‘qituvchi sinfxonaga juda erta keldi.",
+            "ru": "Учитель пришёл в класс очень рано.",
+            "tj": "Муаллим хеле барвақт ба синфхона омад."
           }
         },
         {
           "zh": "爸爸很快地吃完早饭，就去上班了。",
-          "pinyin": "",
+          "pinyin": "Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Dadam nonushtani tezda yeb bo‘lib, ishga ketdi.",
+            "ru": "Папа быстро позавтракал и пошёл на работу.",
+            "tj": "Падар зуд наҳорӣ карда, ба кор рафт."
           }
         }
       ]
@@ -664,9 +664,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Oilamizni chizaman! Dadam, oyim, ukam, yana qora it, oq mushuk va hokazo.» — xitoychada qaysi biri?",
+            "ru": "«Хочу нарисовать нашу семью! Папу, маму, младшего брата, ещё чёрную собаку, белую кошку и всё такое.» — какое предложение по-китайски?",
+            "tj": "«Оилаамонро мекашам! Падар, модар, додарам, боз саги сиёҳ, гурбаи сафед ва ғайра.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -681,9 +681,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。 — ",
-            "ru": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。 — ",
-            "tj": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。 — "
+            "uz": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。 — Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede.",
+            "ru": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。 — Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede.",
+            "tj": "画我们的家！有爸爸、妈妈、弟弟，还有黑色的狗、白色的猫什么的。 — Huà wǒmen de jiā! Yǒu bàba, māma, dìdi, hái yǒu hēisè de gǒu, báisè de māo shénmede."
           }
         },
         {

@@ -46,7 +46,7 @@
       "tj": "Набудани таҷрибаи пешинаро чӣ тавр мегӯед?",
       "uz": "Oldingi tajriba yo‘qligini qanday aytasiz?"
     },
-    "next_source_sha": "d01e8749745f5546ae7d094fc7ba9fecc54ca05143ac64f0f31d45599efaaa9e",
+    "next_source_sha": "7a26513a23bb0e97f7d3ed756b7fd7d20debcecfa9aeb4c3b1712c9a69d5905e",
     "next_task_id": "nhsk2.deny_previous_mall_visit.v1.mission",
     "probe_task_ids": [
       "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
@@ -58,7 +58,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "21d33af820f959458ca3344c3964cdb92740bcd8c4c9b6df50af06ff27a2a9a4",
+  "digest": "078117727a310aa4e13de99a20a91fa6df3741ce29728882febde5a1e735746b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }
