@@ -15,7 +15,7 @@
 
 ### Reference facts used
 
-The full notes are in `research-local/duolingo-engagement/QUESTS_RESEARCH.md` (outside git).
+The full notes are in `docs/learning-retention/duolingo-research/QUESTS_RESEARCH.md` (in the repository).
 
 - Quest count by learner type is 1 / 2 / 3 / 1 (new, new day two, regular, returning).
 - Quests are chosen by weight from three slots, and overlapping quests never meet.

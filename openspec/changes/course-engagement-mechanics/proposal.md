@@ -8,12 +8,12 @@ Owner brief 2026-12-21/22: keep the learner interested in every lesson and comin
 
 - Static analysis of the Duolingo Android APK 6.109.5, signed by Duolingo: code, enums, resources and analytics events.
 - A live walk-through of the same app on the emulator (2026-12-22): two lessons, the out-of-energy path, the quit prompt and the full lesson-end queue from logcat.
-- The material is kept **outside git** in `research-local/duolingo-engagement/`, because the repository is public and the material is Duolingo's property. Main files: `MASTER_RESEARCH.md`, `DUOLINGO_MECHANISMS.md`, `HSK_AI_GAP_ANALYSIS.md`, `IMPLEMENTATION_REQUIREMENTS.md`, and the searchable `report.html` with screenshots.
+- The material is kept in `docs/learning-retention/duolingo-research/`. The repository is private (owner, 2026-12-22); the material is Duolingo's property and must stay private. Main files: `MASTER_RESEARCH.md`, `DUOLINGO_MECHANISMS.md`, `HSK_AI_GAP_ANALYSIS.md`, `IMPLEMENTATION_REQUIREMENTS.md`, and the searchable `report.html` with screenshots.
 - No Duolingo code, art, animation, sound or text enters HSK AI. Mechanics, numbers and rhythm are adapted. The Panda, the colours, the sounds and the UZ / RU / TJ copy are new.
 
 **Canonical context.** [docs/learning-retention/ADAPTIVE_LEARNING_RETENTION_CONTEXT.md](../../../docs/learning-retention/ADAPTIVE_LEARNING_RETENTION_CONTEXT.md): catalog rows ALR-31 – ALR-41 and the section "Reference mechanics".
 
-**Boundary.** Widgets and dynamic app icons belong to the widget agent: branch `codex/panda-widgets-icons-research-20261221`, `docs/smart-reminders/panda-widgets-icons/`. This plan only supplies server fields the widget may read. New widget findings are handed over in `research-local/duolingo-engagement/WIDGET_ICON_NEW_FINDINGS.md`.
+**Boundary.** Widgets and dynamic app icons belong to the widget agent: branch `codex/panda-widgets-icons-research-20261221`, `docs/smart-reminders/panda-widgets-icons/`. This plan only supplies server fields the widget may read. New widget findings are handed over in `docs/learning-retention/duolingo-research/WIDGET_ICON_NEW_FINDINGS.md`.
 
 ## What Changes
 

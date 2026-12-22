@@ -107,14 +107,14 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-33 | P1 | Streak earnback for every learner: complete a few lessons within a few days to win a broken streak back; Pro instant repair unchanged; behind `COURSE_STREAK_EARNBACK_ENABLED` (Stage 2) | Reference app offers a free earnback; we offer recovery to Pro only | planned (needs D1) |
 | ALR-34 | P2 | Streak ladder after 50 days (75 … 365), milestone style on ladder days, day-one goal choices 7/14/30 (Stage 3) | Goals end at 50 today; reference milestones 3 … 365 | planned (needs D3) |
 | ALR-35 | P2 | Comeback day keeps the lesson end short (no recap or Trial that day) plus the first-mistake line (Stage 4) | Reference eases the first lesson after a return | planned |
-| ALR-36 | P2 | Android widget `FROZEN` / `REPAIRABLE` states and no look repeated within a day | Handed to the widget agent (owner 2026-12-22: widgets and icons are a separate workstream, branch `codex/panda-widgets-icons-research-20261221`). This plan only supplies server fields; new findings handed over in `research-local/duolingo-engagement/WIDGET_ICON_NEW_FINDINGS.md` | handed over |
+| ALR-36 | P2 | Android widget `FROZEN` / `REPAIRABLE` states and no look repeated within a day | Handed to the widget agent (owner 2026-12-22: widgets and icons are a separate workstream, branch `codex/panda-widgets-icons-research-20261221`). This plan only supplies server fields; new findings handed over in `docs/learning-retention/duolingo-research/WIDGET_ICON_NEW_FINDINGS.md` | handed over |
 | ALR-37 | P1 | Late streak saver: evidence for the D39 decision (reference resends after 1 h and sends one last saver at 23:50 local) (Stage 6) | D39 shadow fires almost never with 21:00 contacts | owner decision 2026-12-28 |
 | ALR-38 | P1 | Lesson result as «Dars tugadi!» beat, then Panda, a one-word headline and three real numbers (XP, accuracy, time) with value labels; 2–3 Panda variants per band (Stage 2) | Reference result screen observed live 2026-12-22 | planned (Penpot first) |
 | ALR-39 | P1 | Tomorrow's reward: the first lesson of a day earns one locked reward that opens only on the next local day (proposed: double XP on that day's first lesson), behind `COURSE_TOMORROW_REWARD_ENABLED` (Stage 4) | Reference daily-quest chest locked for 23 h observed live; a real reason to open tomorrow | planned (needs D7) |
 | ALR-40 | P1 | Daily quests (three small daily goals with real rewards), merged with the Learning Loop missions | Reference daily quests observed live; needs its own OpenSpec and possibly a table | owner decision D5 |
 | ALR-41 | P2 | Soft errors on 2–4 option choice cards (wrong option fades, learner finds the right one, mistake still recorded) and switching on the UIUX-007 in-lesson repair | Reference `TRY_AGAIN` grading and end-of-lesson mistake retry observed live | planned (own OpenSpec) |
-| ALR-42 | P1 | Richer lesson formats for hanzi (OpenSpec `course-lesson-formats`): guided tracing, missing strokes with a deferral, component assembly, typing shown hanzi, syllable-block listening. Screens follow the reference layout with HSK AI's own Panda and colours | Owner 2026-12-22: more formats mean less boredom and more value. HSK AI already has a stroke writer in the dictionary, `HanziWriter` bundled, and stroke data for 1,055 of the 1,114 hanzi in the course data (94.7 %; 99.4 % of occurrences), but no graded writing card. Prototypes and measurements in `research-local/duolingo-engagement/LESSON_FORMATS_DESIGN.md` | planned (Stage 0 checks first) |
-| ALR-43 | P1 | Quests hub (OpenSpec `course-quests-hub`): daily quests, a monthly challenge, a weekly partner quest (the Panda first, friends later), and the Quests tab as the second tab with Practice kept as a second-level «Amaliyot» page | Owner 2026-12-22: a separate workstream modelled on the reference app. Data: 51 % of active learners studied one day only; 61 % of active days had 2+ lessons; one referral pair active in a week, so a friend quest has no partners yet. Evidence in `research-local/duolingo-engagement/QUESTS_RESEARCH.md` | planned (needs D1–D5) |
+| ALR-42 | P1 | Richer lesson formats for hanzi (OpenSpec `course-lesson-formats`): guided tracing, missing strokes with a deferral, component assembly, typing shown hanzi, syllable-block listening. Screens follow the reference layout with HSK AI's own Panda and colours | Owner 2026-12-22: more formats mean less boredom and more value. HSK AI already has a stroke writer in the dictionary, `HanziWriter` bundled, and stroke data for 1,055 of the 1,114 hanzi in the course data (94.7 %; 99.4 % of occurrences), but no graded writing card. Prototypes and measurements in `docs/learning-retention/duolingo-research/LESSON_FORMATS_DESIGN.md` | planned (Stage 0 checks first) |
+| ALR-43 | P1 | Quests hub (OpenSpec `course-quests-hub`): daily quests, a monthly challenge, a weekly partner quest (the Panda first, friends later), and the Quests tab as the second tab with Practice kept as a second-level «Amaliyot» page | Owner 2026-12-22: a separate workstream modelled on the reference app. Data: 51 % of active learners studied one day only; 61 % of active days had 2+ lessons; one referral pair active in a week, so a friend quest has no partners yet. Evidence in `docs/learning-retention/duolingo-research/QUESTS_RESEARCH.md` | planned (needs D1–D5) |
 
 ## Reference mechanics (Duolingo 6.109.5, ALR-31 – ALR-37, owner brief 2026-12-21)
 
@@ -129,7 +129,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 **Plan:** OpenSpec `course-engagement-mechanics` (this file stays the context; its `tasks.md` is the checklist).
 
-**Deep research (2026-12-22).** Live walk-through of the same app on the emulator plus code and resource catalogs. Kept outside git because the repository is public: `research-local/duolingo-engagement/` in the main checkout (`MASTER_RESEARCH.md`, `DUOLINGO_MECHANISMS.md`, `HSK_AI_GAP_ANALYSIS.md`, `IMPLEMENTATION_REQUIREMENTS.md`, searchable `report.html`).
+**Deep research (2026-12-22).** Live walk-through of the same app on the emulator plus code and resource catalogs. Kept outside git because the repository is public: `docs/learning-retention/duolingo-research/` in the main checkout (`MASTER_RESEARCH.md`, `DUOLINGO_MECHANISMS.md`, `HSK_AI_GAP_ANALYSIS.md`, `IMPLEMENTATION_REQUIREMENTS.md`, searchable `report.html`).
 
 New facts from the live run:
 
@@ -701,14 +701,14 @@ All eight tasks are done as draft PRs, each built on the previous branch. Nothin
   unverified.
 
 ## Session log (newest first)
-- 2026-12-22 — Previously unverified items were checked on the emulator (audio playback, microphone and speech-recognition flow, friend-quest sheets without sending) and in code (monthly quest points). New OpenSpec `course-lesson-formats` (ALR-42) from measured reference screens and runnable prototypes. Results in `research-local/duolingo-engagement/VERIFICATION_LOG.md`.
+- 2026-12-22 — Previously unverified items were checked on the emulator (audio playback, microphone and speech-recognition flow, friend-quest sheets without sending) and in code (monthly quest points). New OpenSpec `course-lesson-formats` (ALR-42) from measured reference screens and runnable prototypes. Results in `docs/learning-retention/duolingo-research/VERIFICATION_LOG.md`.
 - 2026-12-22 — Quests hub research and a separate OpenSpec `course-quests-hub` (ALR-43). Section-open measurement comes first; Practice moves one level down, not out.
 - 2026-12-22 — Deep Duolingo research.
   - Live emulator walk-through: two lessons, out of energy, quit prompt, full lesson-end queue from logcat.
   - Catalogs: 1276 analytics events, 1462 enums, 7682 data classes, 15 604 resources.
   - Gap analysis against HSK AI.
   - OpenSpec `course-engagement-mechanics` revised: widget stage handed to the widget agent; added the result screen (ALR-38) and tomorrow's reward (ALR-39); daily quests (ALR-40) and soft errors (ALR-41) listed as follow-ups.
-  - Material kept locally (public repo).
+  - 
   - No app code changed. Decisions D1 and D3 – D8 are open.
 - 2026-12-21 — Owner brief: make the moments work like Duolingo's.
   - The Duolingo 6.109.5 APK from the owner's device was statically decompiled (mechanics only, nothing copied).

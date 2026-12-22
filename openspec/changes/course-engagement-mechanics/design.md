@@ -27,7 +27,7 @@
 
 ### Reference facts used here
 
-Full evidence is in `research-local/duolingo-engagement/`, outside git.
+Full evidence is in `docs/learning-retention/duolingo-research/`, in the repository.
 
 **Run moments**
 

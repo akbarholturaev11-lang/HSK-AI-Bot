@@ -1,0 +1,33 @@
+# Scrubbed excerpts from the 2026-12-22 emulator run (Duolingo 6.109.5). Full logs stay local: they hold device identifiers.
+# Audio playback (listening card):
+11:41:52.035  1783 19599 I DuoLog  : [Platform - Application Stability and Performance]: Tracking timer event tts_play with duration of 1109 ms
+11:41:53.106  1783  6033 D AudioTrack: stop(167): called with 37566 frames delivered
+11:42:11.799  1783 19160 I DuoLog  : [Platform - Application Stability and Performance]: Tracking timer event tts_play with duration of 80 ms
+11:42:12.978  1783  6033 D AudioTrack: stop(168): called with 37968 frames delivered
+11:42:17.831  1783 15990 I DuoLog  : [Platform - Application Stability and Performance]: Tracking timer event tts_play with duration of 82 ms
+11:42:19.555  1783  6033 D AudioTrack: stop(169): called with 50112 frames delivered
+
+# Decoder sample rate:
+11:41:51.744  1783  5111 D CCodec  :   int32_t sample-rate = 24000
+
+# Speaking card (mic held in silence):
+11:43:48.225  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: AudioPipelineSpeechRecognizerEngine[engine-9d78ba] created — language=CHINESE
+11:43:48.235  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: SpeakingController[ctrl-7b1436b] created — language=CHINESE requiresGrading=true
+11:44:08.290  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: SpeakingController[ctrl-7b1436b]: startRecording
+11:44:08.556  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: AudioPipelineSpeechRecognizerEngine[engine-9d78ba]: start
+11:44:12.422  1783 15884 I DuoLog  : [Language Learning - Speech Recognition]: [speech-recognition-lib] Stream configured: SessionConfiguration(sendAudio=false, sendTranscripts=true, maxAudioLength=20000, sendMode=CONCURRENT, audioFormat=PCM(sampleRate=16000, channels=1, bitDepth=16))
+11:44:12.882  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: AudioPipelineSpeechRecognizerEngine[engine-9d78ba]: end of speech — stopping pipeline to flush the final result
+11:44:12.885  2650  2842 I RecognitionClient: #onResults empty final recognition results
+11:44:12.885  2650  2842 I RecognitionClient: #onResults withSpeech: false
+11:44:13.224  2650  2845 W RecognitionClient: #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+11:44:13.224  2650  2845 W RecognitionServiceImpl: Speech recognition error type NO_SPEECH_DETECTED with error code -1
+11:44:13.735  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: AudioPipelineSpeechRecognizerEngine[engine-9d78ba]: emitting Error — reason=No match errorCode=7 letPass=false
+11:44:13.735  1783  1783 I DuoLog  : [Learning R&D - Personalized Sessions]: SpeakingController[ctrl-7b1436b]: speech error reason=No match errorCode=7 letPass=false
+11:44:13.737  1783  8407 I DuoLog  : [Platform - Application Stability and Performance]: Tracking timer event speech_grade with duration of 851 ms
+11:44:13.738  1783  6157 I DuoLog  : [Language Learning - Speech Recognition]: [speech-recognition-lib] Closing stream: RECOGNIZER_ERROR
+
+# Session-end queues:
+00:38:12.518  1783  2803 V DuoLog  : [Platform - Application Stability and Performance]: Initializing session end screens [SESSION_COMPLETE]
+00:38:18.724  1783  2789 V DuoLog  : [Platform - Application Stability and Performance]: Initializing session end screens [SESSION_COMPLETE, STREAK_EXTENDED, PLUS_PROMO_INTERSTITIAL, PLUS_PROMO_CAROUSEL, DAILY_QUEST_COMPLETE, LEGENDARY_PROMO]
+01:52:07.512  1783  6157 V DuoLog  : [Platform - Application Stability and Performance]: Initializing session end screens [SESSION_COMPLETE]
+01:52:08.428  1783 15888 V DuoLog  : [Platform - Application Stability and Performance]: Initializing session end screens [SESSION_COMPLETE, PLUS_PROMO_INTERSTITIAL, PLUS_PROMO_CAROUSEL, STREAK_NUDGE, DAILY_LEARNING_SUMMARY, FRIENDS_QUEST_PARTNER_SELECTION]

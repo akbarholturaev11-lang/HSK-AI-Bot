@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSK AI yangi dars formatlari: prototiplar</title>
+<style>
+:root{--ink:#211D17;--ink2:#665D50;--ink3:#A89E8E;--paper:#FDF9F0;--card:#fff;--line:#EAE0CC;--cin:#E04A40;--cin2:#B23530;--cinbg:#FDEBE7;--gold:#E9A916;--goldbg:#FAF0D3;--jade:#2FA06A;--jade-ink:#175B3A;--jadebg:#E3F4EA;--flame:#FF9600;--blue:#2E86C1;--bluebg:#E8F2FA}
+*{box-sizing:border-box}body{margin:0;background:#EFE8D8;font:14px/1.4 -apple-system,"Segoe UI",Inter,sans-serif;color:var(--ink)}
+h1{font-size:22px;margin:24px 24px 4px}p.n{margin:0 24px 16px;color:var(--ink2);max-width:900px}
+.row{background:#fff;margin:0 24px 28px;border-radius:16px;padding:16px 20px;border:1px solid var(--line)}
+.row h2{margin:0 0 2px;font-size:17px}.row .sub{color:var(--ink2);margin-bottom:12px;font-size:13px}
+.cols{display:grid;grid-template-columns:auto 170px auto;gap:20px;align-items:start}
+.colh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.eta{display:flex;gap:8px}.eta img{width:150px;border-radius:10px;border:1px solid var(--line)}
+.now{font-size:12px;color:var(--ink2);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:10px}
+.tgt{display:flex;gap:12px}
+.zoom{width:243px;height:526px}.zoom>.f{transform:scale(.623);transform-origin:0 0}
+.f{width:390px;height:844px;background:var(--paper);position:relative;overflow:hidden;border-radius:26px;box-shadow:0 0 0 1px var(--line)}
+.sb{height:40px;padding:14px 26px 0;font-size:12px;color:var(--ink2);font-weight:600}
+.top{display:flex;align-items:center;gap:14px;padding:6px 18px 0;height:52px;position:relative}
+.x{width:26px;height:26px;color:var(--ink3)}
+.pbar{flex:1;height:12px;background:var(--line);border-radius:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--cin);border-radius:8px}
+.pbar.hot i{background:var(--gold)}
+.hp{font-weight:800;color:var(--cin);font-size:16px;min-width:44px;text-align:right}
+.run{position:absolute;top:-6px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.ttl{font-size:21px;font-weight:800;padding:18px 20px 6px;letter-spacing:-.01em}
+.pr{display:flex;align-items:center;gap:12px;padding:6px 20px}
+.spk{width:46px;height:44px;border-radius:14px;background:var(--blue);box-shadow:0 4px 0 #1F5F8E;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.pin{font-size:11px;color:var(--ink3)}.han{font-size:30px;font-weight:600}.han b{color:var(--blue)}
+.cv{margin:18px auto 0;width:330px;height:340px;position:relative;font-family:"Kaiti SC","STKaiti","Noto Serif CJK SC",serif}
+.cv:before,.cv:after{content:"";position:absolute;border:0 dashed #D6CBB4}.cv:before{left:50%;top:0;bottom:0;border-left-width:2px}.cv:after{top:50%;left:0;right:0;border-top-width:2px}
+.g{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:290px;line-height:1}
+.g.ghost{color:var(--line)}.g.ink{color:#3A332B}
+.arrow{position:absolute;left:130px;top:46px;width:44px;height:44px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;box-shadow:0 0 0 4px var(--bluebg)}
+.btn{position:absolute;left:18px;right:18px;bottom:34px;height:56px;border-radius:16px;background:var(--cin);color:#fff;font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 var(--cin2)}
+.btn.off{background:var(--line);color:var(--ink3);box-shadow:0 5px 0 #D6CBB4}
+.panel{position:absolute;left:0;right:0;bottom:0;height:176px;padding:20px 18px}
+.panel.ok{background:var(--jadebg)}.panel.no{background:var(--cinbg)}
+.msg{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;margin-bottom:14px}
+.ok .msg{color:var(--jade-ink)}.no .msg{color:var(--cin2)}
+.dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.ok .dot{background:var(--jade)}.no .dot{background:var(--cin)}
+.panel .btn{left:18px;right:18px;bottom:26px}.ok .btn{background:var(--jade);box-shadow:0 5px 0 var(--jade-ink)}
+.tile{width:92px;height:92px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;font-size:48px;font-family:"Kaiti SC","STKaiti","Noto Serif CJK SC",serif}
+.zone{width:260px;height:300px;margin:26px auto 0;border:2px dashed #BBD3E8;border-radius:20px;position:relative;font-family:"Kaiti SC","STKaiti",serif}
+.zone i{position:absolute;left:0;right:0;top:0;height:50%;background:var(--bluebg);border-radius:18px 18px 0 0;border-bottom:2px dashed #8FB6D6}
+.bank{display:flex;justify-content:center;gap:16px;margin-top:70px}
+.inp{margin:26px 20px 0;height:330px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px;font-size:22px;color:var(--ink2)}
+.big{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:40px}.big span{font-size:68px;font-weight:700}
+.sp2{width:60px;height:56px;border-radius:16px;background:var(--blue);box-shadow:0 4px 0 #1F5F8E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.coach{display:flex;align-items:flex-end;gap:6px;padding:8px 20px 0;height:200px}.pd{width:130px;height:143px}.pd svg,.pd *{max-width:100%}
+.bub{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;gap:12px;margin-bottom:60px;position:relative}
+.ans{margin:14px 20px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);height:86px;padding:10px 0;display:flex;gap:6px}
+.pill{height:62px;padding:0 14px;background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}.pill small{font-size:10px;color:var(--ink3);line-height:1}.pill b{font-size:26px;font-weight:500}
+.pill.used{background:var(--line);box-shadow:none;border-color:var(--line);color:transparent}.pill.used small,.pill.used b{color:transparent}
+.bankrow{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px;margin-top:30px}
+.lnk{text-align:center;margin-top:30px;color:var(--ink3);font-weight:800;letter-spacing:.06em;font-size:13px}
+.dim{position:absolute;inset:0;background:rgba(33,29,23,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:470px;background:#fff;border-radius:28px 28px 0 0;padding:20px;text-align:center}
+.sheet .pd{margin:0 auto;width:170px;height:187px}
+.sheet h3{font-size:24px;margin:14px 0 0}.sheet .btn{bottom:90px}.sheet .sec{position:absolute;left:0;right:0;bottom:36px;font-weight:800;color:var(--ink2);letter-spacing:.06em;font-size:14px;text-transform:uppercase}
+.beat{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:54px;font-weight:900;color:var(--gold);-webkit-text-stroke:8px var(--paper);paint-order:stroke fill;letter-spacing:-.02em}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;height:520px}.mid .pd{width:200px;height:220px}
+.cbub{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 20px;font-size:20px;margin-bottom:14px;font-weight:600}
+</style></head><body>
+<h1>Yangi dars formatlari: Duolingo etaloni | hozirgi HSK AI | yangi HSK AI</h1>
+<p class="n">Joylashuv, ritm va holatlar etalondan o'lchab olindi; personaj, ranglar, shrift va matn HSK AI'niki (jonli Panda: <code>HSKCharacters.render</code>). Matn faqat UZ, RU/TJ keyin kanonik katalogda. Bu prototip, ilova kodi emas.</p>
+<div id="app"></div>
+<script src="../../../../app/static/assets/characters/hsk-character-pack.js"></script>
+<script>
+const X='<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const tb=(p,o={})=>`<div class="sb">9:41</div><div class="top">${o.run?`<div class="run">${o.run}</div>`:''}${X}<div class="pbar ${o.hot?'hot':''}"><i style="width:${p}%"></i></div><div class="hp">♥ 5</div></div>`;
+const panda=(m)=>`<div class="pd" data-p="${m}"></div>`;
+const ok=(t,b)=>`<div class="panel ok"><div class="msg"><span class="dot">✓</span>${t}</div><div class="btn">${b}</div></div>`;
+const no=(t,b)=>`<div class="panel no"><div class="msg"><span class="dot">✕</span>${t}</div><div class="btn">${b}</div></div>`;
+const chk=(off)=>`<div class="btn ${off?'off':''}">Tekshirish</div>`;
+const pr=(pin,h)=>`<div class="pr"><div class="spk">🔊</div><div><div class="pin">${pin}</div><div class="han">${h}</div></div></div>`;
+const F={
+ trace1:`${tb(35)}<div class="ttl">«bo'sh vaqt» belgisini chizing</div>${pr('yǒu <u style="color:#2E86C1">kòng</u> r','有<b>空</b>儿')}<div class="cv"><div class="g ghost">空</div><div class="arrow">↘</div></div>${chk(1)}`,
+ trace2:`${tb(40)}<div class="ttl">«bo'sh vaqt» belgisini chizing</div>${pr('yǒu <u style="color:#2E86C1">kòng</u> r','有<b>空</b>儿')}<div class="cv"><div class="g ink">空</div></div>${ok("Zo'r!","Davom etish")}`,
+ miss1:`${tb(68,{hot:1,run:'5 ketma-ket'})}<div class="ttl">Yetishmayotgan chiziqlarni qo'shing</div>${pr('yǒu <u style="color:#2E86C1">kòng</u> r','有 <b style="border-bottom:3px solid #2E86C1">&nbsp;&nbsp;&nbsp;</b> 儿')}<div class="cv"><div class="g ink" style="clip-path:inset(0 0 46% 0)">空</div><div class="g ghost" style="clip-path:inset(54% 0 0 0)">空</div></div>${chk(1)}`,
+ miss2:`${tb(68)}<div class="ttl">Yetishmayotgan chiziqlarni qo'shing</div>${pr('yǒu <u style="color:#2E86C1">kòng</u> r','有 <b style="border-bottom:3px solid #2E86C1">&nbsp;&nbsp;&nbsp;</b> 儿')}<div class="cv"><div class="g ink">空</div></div>${no("Hozircha o'tkazamiz.","Tushunarli")}`,
+ build:`${tb(52)}<div class="ttl">«bo'sh vaqt» belgisini yig'ing</div>${pr('yǒu <u style="color:#2E86C1">kòng</u> r','有 <b style="border-bottom:3px solid #2E86C1">&nbsp;&nbsp;&nbsp;</b> 儿')}<div class="zone"><i></i></div><div class="bank"><div class="tile">穴</div><div class="tile">工</div></div>${chk(1)}`,
+ type:`${tb(76,{hot:1,run:'3 ketma-ket'})}<div class="ttl">Shu ierogliflarni yozing</div><div class="big"><div class="sp2">🔊</div><span>有空儿</span></div><div class="inp">有空儿</div>${ok("To'g'ri!","Davom etish")}`,
+ syl:`${tb(30)}<div class="ttl">Nimani eshitdingiz?</div><div class="coach">${panda('idle')}<div class="bub"><div class="spk">🔊</div><div class="spk" style="background:var(--ink3);box-shadow:0 4px 0 var(--ink2)">🐢</div></div></div><div class="ans"><div class="pill"><small>yǒu</small><b>有</b></div><div class="pill"><small>kòng</small><b>空</b></div></div><div class="bankrow"><div class="pill"><small>duì</small><b>对</b></div><div class="pill"><small>fáng</small><b>房</b></div><div class="pill used"><small>x</small><b>有</b></div><div class="pill used"><small>x</small><b>空</b></div><div class="pill"><small>shǒu</small><b>手</b></div><div class="pill"><small>r</small><b>儿</b></div></div><div class="lnk">ESHITA OLMAYMAN</div>${chk(1)}`,
+ quit:`${tb(34)}<div class="ttl">Nimani eshitdingiz?</div><div class="dim"></div><div class="sheet">${panda('wrong')}<h3>Yana 1 daqiqa qoldi!</h3><div class="btn">Davom etish</div><div class="sec">Chiqish</div></div>`,
+ run:`${tb(60,{hot:1})}<div class="ttl">Gapni tarjima qiling</div><div class="beat">5 ketma-ket!</div><div class="panel ok"><div class="msg"><span class="dot">✓</span>Ajoyib!</div><div class="btn">Davom etish</div></div>`,
+ coach:`${tb(50)}<div class="mid"><div class="cbub">Yaxshi ketyapsiz!</div>${panda('talk')}</div><div class="btn">Davom etish</div>`
+};
+const rows=[
+ ['F1 · Namuna bo\'yicha chizish','Kulrang namuna, ko\'k strelka birinchi chiziq tartibi va yo\'nalishini ko\'rsatadi. To\'g\'ri chizilsa chiziq qora bo\'ladi.',['K63-l2-card','K64-trace-done'],'Hozircha yo\'q: qo\'lda yozish HSK AI\'da umuman yo\'q.',['trace1','trace2']],
+ ['F2 · Yetishmayotgan chiziqlar va «keyinroq»','Belgining bir qismi tayyor, qolganini chizasiz. Ko\'p xato bo\'lsa karta o\'tkaziladi va dars oxirida qaytadi.',['K98-l3-c12','K89-l3-missing'],'Hozircha yo\'q.',['miss1','miss2']],
+ ['F3 · Komponentlardan yig\'ish','Belgi ikki qismdan yig\'iladi, qismlar pastdagi plitkalardan olinadi.',['K91-l3-c8','K92-l3-build'],'Hozircha yo\'q.',['build']],
+ ['F4 · Ierogliflarni yozish','Ko\'rsatilgan ierogliflar pinyin klaviaturasi bilan yoziladi. Tepada ketma-ket to\'g\'ri javob belgisi.',['K93-l3-c9','K94-l3-typed'],'Hozir faqat tanlash bor; yozish yo\'q.',['type']],
+ ['F5 · Bo\'g\'in bloklari bilan tinglash','Oddiy va sekin ovoz; javob yig\'iladi, ishlatilgan blok joyida kulrang iz qoldiradi.',['K61-listen-checked','K62-listen-checked2'],'Hozir: tanlab tinglash (`listening_choice`). Bloklar yo\'q.',['syl']],
+ ['F6 · Darsdan chiqish oynasi','Xafa Panda va qolgan vaqt. Davom etish birinchi.',['K58-quit-dialog'],'Hozircha tekshirilmagan (chiqish oynasi mavjudligi noaniq).',['quit']],
+ ['F7 · Ketma-ket to\'g\'ri javob','Javob paneli ustida qisqa yozuv, kiritishni to\'xtatmaydi. Chiziq rangi isiydi.',['K10-card2-checked'],'Hozir: `comboPop` butun ekranni yopadi (maymun/ajdaho).',['run']],
+ ['F8 · Dars o\'rtasida Panda','Bir qator, tugma bitta, energiya/yurak sarflanmaydi.',['K15-card5'],'Hozircha yo\'q.',['coach']]
+];
+const app=document.getElementById('app');
+rows.forEach(([t,s,eta,now,fr])=>{const d=document.createElement('div');d.className='row';
+ d.innerHTML=`<h2>${t}</h2><div class="sub">${s}</div><div class="cols"><div><div class="colh">Duolingo etaloni</div><div class="eta">${eta.map(e=>`<img src="../Screenshots/${e}.png">`).join('')}</div></div><div><div class="colh">Hozirgi HSK AI</div><div class="now">${now}</div></div><div><div class="colh">Yangi HSK AI (maqsad)</div><div class="tgt">${fr.map(k=>`<div class="zoom"><div class="f" data-k="${k}">${F[k]}</div></div>`).join('')}</div></div></div>`;
+ app.appendChild(d);});
+document.querySelectorAll('[data-p]').forEach(e=>{try{e.innerHTML=HSKCharacters.render('panda',e.dataset.p)}catch(x){e.textContent='Panda'}});
+</script></body></html>

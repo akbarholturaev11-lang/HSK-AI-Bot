@@ -1,6 +1,6 @@
 # Tasks
 
-ALR-31 – ALR-41. Owner brief 2026-12-21/22. This file is the only checklist. The context and decisions live in `docs/learning-retention/ADAPTIVE_LEARNING_RETENTION_CONTEXT.md`. The research evidence is in `research-local/duolingo-engagement/` (local, outside git); start with `IMPLEMENTATION_REQUIREMENTS.md`.
+ALR-31 – ALR-41. Owner brief 2026-12-21/22. This file is the only checklist. The context and decisions live in `docs/learning-retention/ADAPTIVE_LEARNING_RETENTION_CONTEXT.md`. The research evidence is in `docs/learning-retention/duolingo-research/` (in the repository); start with `IMPLEMENTATION_REQUIREMENTS.md`.
 
 ## Ground rules for every stage
 
@@ -14,10 +14,13 @@ ALR-31 – ALR-41. Owner brief 2026-12-21/22. This file is the only checklist. T
 
 ## 0. Owner decisions (before the stage that needs them)
 
+Working defaults for every decision below are in `docs/learning-retention/duolingo-research/ROADMAP.md` §2. Work proceeds on the defaults; a box is ticked only when the owner confirms, and each PR states which decision it used.
+
+
 - [ ] 0.1 D1 earnback: minimum streak 3, lessons 3, window 3 local days; restore = lost streak + days studied since the break. Needed before Stage 3.
 - [ ] 0.2 D3 ladder XP: 7 XP per day for rungs above 50. Needed before Stage 5.
 - [ ] 0.3 D4 comeback XP boost: proposed **no**.
-- [ ] 0.4 D5 daily quests: proposed as a separate OpenSpec, merged with the Learning Loop missions.
+- [x] 0.4 D5 daily quests: moved to the separate `course-quests-hub` change (owner, 2026-12-22).
 - [ ] 0.5 D6 late saver variant for the D39 follow-up (2026-12-28). Needed before Stage 7.
 - [ ] 0.6 D7 tomorrow's reward: double XP on the next day's first lesson, once a day. Needed before Stage 4.
 - [ ] 0.7 D8 mid-lesson Panda: inside the feedback bar, or a short card between cards. Needed before Stage 1.

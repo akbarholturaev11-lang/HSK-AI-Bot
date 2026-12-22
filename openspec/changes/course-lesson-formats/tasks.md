@@ -1,6 +1,6 @@
 # Tasks
 
-ALR-42. Owner brief 2026-12-22. This file is the only checklist. Research and prototypes are in `research-local/duolingo-engagement/` (local, outside git).
+ALR-42. Owner brief 2026-12-22. This file is the only checklist. Research and prototypes are in `docs/learning-retention/duolingo-research/` (in the repository).
 
 ## Ground rules
 

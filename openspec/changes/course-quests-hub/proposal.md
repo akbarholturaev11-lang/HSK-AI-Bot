@@ -4,7 +4,7 @@
 
 Owner brief 2026-12-22: model the Quests section on the reference app in full, including quests done with a friend, even where it affects everything else, and study the places it connects to (widget, messages, icon) so they follow. It is a separate workstream so the lesson-rhythm plan keeps its focus ([course-engagement-mechanics](../course-engagement-mechanics/proposal.md)).
 
-**Evidence.** Duolingo Android 6.109.5: decompiled code, enums and strings, plus the live app on the emulator. It is kept outside git (public repository): `research-local/duolingo-engagement/QUESTS_RESEARCH.md`, screenshots K48–K49 and K114–K116, and the code catalogs. No Duolingo code, art, sound or text enters HSK AI. Mechanics, numbers and rhythm are adapted. The copy, Panda art and sounds are new, in UZ / RU / TJ.
+**Evidence.** Duolingo Android 6.109.5: decompiled code, enums and strings, plus the live app on the emulator. It is kept in the private repository: `docs/learning-retention/duolingo-research/QUESTS_RESEARCH.md`, screenshots K48–K49 and K114–K116, and the code catalogs. No Duolingo code, art, sound or text enters HSK AI. Mechanics, numbers and rhythm are adapted. The copy, Panda art and sounds are new, in UZ / RU / TJ.
 
 **What the reference does** (short):
 
@@ -51,8 +51,9 @@ Owner brief 2026-12-22: model the Quests section on the reference app in full, i
 **Stage 5 — partner quests.**
 
 - 5a: a weekly quest with the Panda as partner and a community weekly goal. No friend is needed.
-- 5b: a real friend quest. This needs a friendship model (two-sided confirmation, privacy, blocking) and is a separate decision (D3).
-- Nudge and gift are part of 5b only, with the same cool-down idea.
+- 5b: a real friend quest. **Owner decision 2026-12-22: friends are built, not deferred.** It needs a friendship model (two-sided confirmation, privacy, blocking, account deletion) and its own OpenSpec change `course-friends` written first.
+- Nudge and gift belong to 5b, each with a cool-down, and go through Smart's sole sender.
+- 5a ships first because today only one referral pair studied in the same week; 5b then adds real partners without waiting for 5a to prove itself.
 
 **Stage 6 — connections.** The server fields the widget and the app icon read (`quests_left`, `month_badge_progress`), one extra line in Smart's streak reminder, and the lesson-end line inside the existing daily streak moment. The widget and icon rendering stay with the widget workstream.
 
@@ -76,7 +77,7 @@ None under `openspec/specs/`.
   - the course progress returns `quests`.
 - **Database:**
   - Stages 2–4 can keep quest state in the profile JSON, with no migration, because the set is per learner per day.
-  - Stage 5b needs new tables (friendship and partner quest) and its own migration plan.
+  - Stage 5b needs new tables (friendship and partner quest) and its own migration plan, written in the `course-friends` change.
   - The decision is recorded in `design.md`.
 - **Web (Telegram Mini App and iPhone PWA together):** `course-v3.html` navigation and a new quests module.
 - **Android Direct and Play:** `MainTab`, a new quests feature, the Practice page.

@@ -4,7 +4,7 @@
 
 Owner brief 2026-12-22: lessons that all look alike get boring, and a wider range of formats raises variety and perceived value. The new screens follow the reference app's layout and rhythm, with only HSK AI's own Panda and interface colours. It is split from `course-engagement-mechanics` so each stays small and testable.
 
-**Evidence** (local, outside git because the repository is public): `research-local/duolingo-engagement/LESSON_FORMATS_DESIGN.md`, reference frames K61–K99, measurements in `catalogs/measurements.json`, and runnable prototypes `Prototypes/lesson-formats.html` drawn with the real Panda and HSK AI tokens.
+**Evidence** (in the repository, private): `docs/learning-retention/duolingo-research/LESSON_FORMATS_DESIGN.md`, reference frames K61–K99, measurements in `catalogs/measurements.json`, and runnable prototypes `Prototypes/lesson-formats.html` drawn with the real Panda and HSK AI tokens.
 
 **What HSK AI already has** (checked in code, 2026-12-22):
 
