@@ -251,7 +251,8 @@ size. See [§ Gallery](#gallery) for the rendered proof and its limits.
 Seen on the emulator (API 36, Pixel launcher, 2026-12-22):
 
 - The 4×2 card is about 359×223 dp there, 54 dp taller than the reference. Every part stays in place, but the
-  middle is empty, most of all on the cards without a count. A taller look is an open proposal, not a decision.
+  middle is empty, most of all on the cards without a count. The owner saw a fuller look drawn for this
+  height and kept the current one (2026-12-22).
 - A launcher does not load an app's own font, so the cards use the phone's font. The gallery sheets show
   `widget_round`; the same 915 texts were also rendered with the system font at the measured size, and all fit.
 
