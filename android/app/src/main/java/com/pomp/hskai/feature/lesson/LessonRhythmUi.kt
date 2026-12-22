@@ -283,6 +283,6 @@ internal fun RhythmHalfSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
             .testTag("rhythm-half-switch"),
     ) {
         Text(stringResource(R.string.rhythm_setting), style = MaterialTheme.typography.bodyLarge, color = PompColors.Ink, modifier = Modifier.weight(1f))
-        Switch(checked = on, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = PompColors.Cinnabar, checkedThumbColor = PompColors.OnCinnabar))
+        Switch(checked = on, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = PompColors.Cinnabar, checkedThumbColor = Color.White))
     }
 }
