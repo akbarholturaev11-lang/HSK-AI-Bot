@@ -7,15 +7,16 @@ import androidx.lifecycle.ViewModelStoreOwner
 internal data class DestinationRequest(
     val id: String,
     val destination: AppDestination,
-    /** Came from a home-screen widget tap rather than a link, a notification or the assistant. */
-    val fromHomeScreen: Boolean = false,
+    /** Came from a widget or a study reminder rather than a link or the assistant. */
+    val callsBack: Boolean = false,
 ) {
     /**
-     * Home presence: a widget tap brings the app forward. It never replaces an
-     * open lesson, its result or its celebration with a new attempt; the
-     * learner simply returns to what is on screen.
+     * Home presence: a widget tap or a study reminder brings the app forward.
+     * It never replaces an open lesson, its result or its celebration with a
+     * new attempt; the learner simply returns to what is on screen. A review
+     * reminder names Practice, so it still opens Practice.
      */
-    fun keepsOpenLesson(lessonOpen: Boolean): Boolean = fromHomeScreen && lessonOpen &&
+    fun keepsOpenLesson(lessonOpen: Boolean): Boolean = callsBack && lessonOpen &&
         (destination == AppDestination.CurrentLesson || destination == AppDestination.Course)
 }
 

@@ -212,7 +212,7 @@ open class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val app = application as HskAiApplication
-        deliverEntry(intent?.data?.toString(), fromHomeScreen = fromHomeScreen(intent))
+        deliverEntry(intent?.data?.toString(), callsBack = callsBack(intent))
         if (savedInstanceState == null) recordNativeEntry(intent)
 
         // ALR-15: moments report through the study-preferences call, in the
@@ -247,7 +247,7 @@ open class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        deliverEntry(intent.data?.toString(), fromHomeScreen = fromHomeScreen(intent))
+        deliverEntry(intent.data?.toString(), callsBack = callsBack(intent))
         recordNativeEntry(intent)
     }
 
@@ -271,11 +271,12 @@ open class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun fromHomeScreen(intent: Intent?): Boolean = intent?.getStringExtra(WidgetIntents.SOURCE) == "widget"
+    private fun callsBack(intent: Intent?): Boolean =
+        intent?.getStringExtra(WidgetIntents.SOURCE) in setOf("widget", "notification")
 
-    private fun deliverDestination(raw: String?) = deliverEntry(raw, fromHomeScreen = false)
+    private fun deliverDestination(raw: String?) = deliverEntry(raw, callsBack = false)
 
-    private fun deliverEntry(raw: String?, fromHomeScreen: Boolean) {
+    private fun deliverEntry(raw: String?, callsBack: Boolean) {
         // Returning from the browser must preserve the current auth proof and
         // any course destination queued before sign-in. URI data proves nothing.
         if (DeepLinkRouter.isAuthReturn(raw) || DeepLinkRouter.isShopReturn(raw)) return
@@ -287,7 +288,7 @@ open class MainActivity : ComponentActivity() {
             DestinationRequest(
                 id = UUID.randomUUID().toString(),
                 destination = destination,
-                fromHomeScreen = fromHomeScreen,
+                callsBack = callsBack,
             )
         }
     }
@@ -1298,7 +1299,7 @@ private fun AppRoot(
                 if (!onboardingState.completed) return@LaunchedEffect
                 val request = requestedDestination ?: return@LaunchedEffect
                 if (request.keepsOpenLesson(lessonOpen = openLesson != null)) {
-                    // Home presence: the widget only brings the open lesson back.
+                    // Home presence: a widget or a reminder only brings the open lesson back.
                     onDestinationConsumed()
                     return@LaunchedEffect
                 }

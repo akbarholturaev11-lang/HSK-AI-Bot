@@ -1,10 +1,43 @@
 package com.pomp.hskai.core.notify
 
+import com.pomp.hskai.widget.WidgetSession
+import com.pomp.hskai.widget.WidgetSnapshot
+import java.time.ZonedDateTime
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReminderDecisionTest {
+
+    private fun studied(today: Boolean, linked: Boolean = true) = WidgetSession(epoch = "e", linked = linked,
+        snapshot = WidgetSnapshot(NOW.toInstant().toEpochMilli(), NOW.toLocalDate().toString(), NOW.zone.id,
+            "hsk1", 6, 500, 7, false, false, streakRecordedToday = today))
+
+    @Test
+    fun `a reminder is answered only by a fresh snapshot of a studied local day`() {
+        assertTrue(ReminderDecision.answeredToday(studied(true), NOW))
+        assertFalse(ReminderDecision.answeredToday(studied(false), NOW))
+        assertFalse(ReminderDecision.answeredToday(studied(true, linked = false), NOW))
+        // Yesterday's lesson never clears a reminder about today.
+        assertFalse(ReminderDecision.answeredToday(studied(true), NOW.plusHours(1)))
+        assertFalse(ReminderDecision.answeredToday(WidgetSession(epoch = "e", linked = true), NOW))
+    }
+
+    @Test
+    fun `a handled push refreshes the cards once and can never fail the reminder`() = runTest {
+        var refreshed = 0
+        val done = StudyReminderCoordinator.Outcome.DONE
+        assertEquals(done, afterSmartHint(SmartStudyBridge.Result.DONE, true) { refreshed++ })
+        assertEquals(1, refreshed)
+        // Nothing on the home screen, or a retry that will come back: no extra request.
+        assertEquals(done, afterSmartHint(SmartStudyBridge.Result.DONE, false) { refreshed++ })
+        assertEquals(StudyReminderCoordinator.Outcome.RETRY,
+            afterSmartHint(SmartStudyBridge.Result.RETRY, true) { refreshed++ })
+        assertEquals(1, refreshed)
+        assertEquals(done, afterSmartHint(SmartStudyBridge.Result.DONE, true) { error("offline") })
+    }
 
     private fun facts(
         notificationsEnabled: Boolean = true,
@@ -115,5 +148,9 @@ class ReminderDecisionTest {
         // A retried worker on the same day must not change the text mid-evening.
         assertEquals(picked.first(), ReminderDecision.variant(days.first()))
         assertEquals(0, ReminderDecision.variant("2026-09-03", count = 1))
+    }
+
+    private companion object {
+        val NOW: ZonedDateTime = ZonedDateTime.parse("2026-12-22T23:30:00+05:00[Asia/Tashkent]")
     }
 }

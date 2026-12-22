@@ -10,6 +10,8 @@ import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
+import com.pomp.hskai.core.notify.ReminderDecision
+import com.pomp.hskai.core.notify.StudyNotifications
 import com.pomp.hskai.data.repository.CourseMapSnapshot
 import java.time.ZoneId
 import kotlinx.serialization.json.JsonObject
@@ -90,6 +92,7 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         }
         // Home presence: the 2x1/4x2 cards and the launcher icon follow the same session.
         val session = app.widgetStore.read()
+        if (ReminderDecision.answeredToday(session)) StudyNotifications.cancelReminder(app)
         val followsIcon = session.linked && session.snapshot?.dynamicIcon == true
         WidgetScheduler.rememberDynamicIcon(app, followsIcon)
         if (followsIcon) WidgetScheduler.schedule(app)
