@@ -35,6 +35,14 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 - [x] 3.3 Flag off looks as today.
   Evidence (2026-12-22, PR 481, `266477f5`, Android CI run 51088109433): unit tests and lint of both flavours, the emulator lists (Direct 205, Play 161, no failure) with `CourseQuestsScreenTest`, debug and release builds. Not tried with a live server or on a phone: `docs/learning-retention/course-quests/DEVICE_QA_TASK.md`.
 
+## 3b. Sound and movement (owner's request, 2026-12-23)
+
+- [x] 3b.1 One score for web and Android (`hsk-cues.js` = `HskCues.kt`), made in the app; the rhythm of the owner's reference, our own notes.
+- [x] 3b.2 The chest knocks, opens after a breath of silence and pours its coins while the number climbs; ice, the month's badge, the bars, the tile's +1 and the chest that lands on its step.
+- [x] 3b.3 Reduced motion shows the prize at once; a silent phone stays silent; the button is there from the first frame of the prize.
+  Evidence: `tests/e2e/test_course_quests_web.py` (what sounds and when), `QuestMotionTest`, `HskCuesTest`, `docs/learning-retention/course-quests/DEVICE_QA_REPORT.md`.
+- [ ] 3b.4 The owner hears it on a real phone, in Telegram and in the iPhone PWA.
+
 ## 4. Close-out
 
 - [x] 4.1 `PROJECT_MEMORY.md` topic line.
