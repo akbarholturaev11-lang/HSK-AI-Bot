@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
+from tests.e2e.sounds import heard, listen, wait_heard
 from tests.e2e.test_pwa_learning_parity import LearningPage
 from tests.test_hsk_cues_contract import ROOT
 
@@ -78,13 +79,6 @@ def browser():
             yield engine
         finally:
             engine.close()
-
-
-# Every sound is one buffer, so its length in ms says which one was played.
-SOUNDS = """(() => { const names = {86: "tick", 810: "set", 370: "no"}; window.PLAYED = [];
-  const start = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function () {
-    PLAYED.push(names[Math.round(this.buffer.duration * 1000)] || "?"); return start.apply(this, arguments); }; })()"""
 
 
 def light(page):
@@ -211,22 +205,21 @@ def test_the_goal_question_still_follows(browser):
 def test_the_choice_ticks_and_the_kept_time_rings_once(browser):
     fixture = StudyTimePage(lang="uz")
     page = fixture.open(browser, 390)
-    page.evaluate(SOUNDS)
     light(page)
     assert not page.evaluate("!!window.HSKCues"), "loaded only for the screen that needs it"
     page.locator("#mo-time").click()
-    page.wait_for_function("window.HSKCues")
+    listen(page)
     sheet = page.locator("#mo-ts")
     sheet.locator('[data-time="08:00"]').click()
-    page.wait_for_function("PLAYED.length === 1")
+    wait_heard(page, "tick")
     fixture.fail = True
     sheet.locator(".st-save").click()
     expect(sheet.locator(".st-err")).not_to_be_empty()
-    assert page.evaluate("PLAYED") == ["tick"], "a failed save never rings"
+    assert heard(page) == ["tick"], "a failed save never rings"
     fixture.fail = False
     sheet.locator(".st-save").click()
     expect(page.locator("#lu-cta")).to_have_text("Ertaga 08:00 da!")
-    assert page.evaluate("PLAYED") == ["tick", "set"]
+    assert heard(page) == ["tick", "set"]
 
 
 def test_the_page_makes_the_sounds_of_the_android_app(browser):
