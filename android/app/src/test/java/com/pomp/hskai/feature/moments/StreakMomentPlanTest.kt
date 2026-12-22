@@ -127,6 +127,18 @@ class StreakMomentPlanTest {
     }
 
     @Test
+    fun onlyTheFirstFinishedLessonEverHoldsBackTheWidgetOffer() {
+        assertTrue(StreakMoments.isFirstStudy(snapshot(1, ignite())))
+        // The day's next lesson, a resend, a new streak after a break, an older server.
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite(), updated = false)))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite()).copy(duplicate = true)))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite(trigger = "restart"))))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite(trigger = "comeback"))))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1)))
+        assertFalse(StreakMoments.isFirstStudy(CourseGamificationDto()))
+    }
+
+    @Test
     fun aMomentAlreadyDrawnIsNotDrawnAgain() {
         MomentLedger.mark("ignite:2026-12-17")
         val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(1, ignite()), duplicate = false))

@@ -637,6 +637,7 @@ All eight tasks are done as draft PRs, each built on the previous branch. Nothin
   unverified.
 
 ## Session log (newest first)
+- 2026-12-23 — First study day (owner's opt-in handoff, T1–T3; branch `claude/first-day-start-20261223`): the `ready` onboarding slide is gone, HSK 3.0 on Telegram opens the server's lesson, and Starter 0 takes the award path once, so the day-1 streak screen comes before the first lesson on all three clients. The very first finished lesson has no ad, widget offer or look screen after it. Not checked on a real phone. OpenSpec `first-study-day`.
 - 2026-12-17 — ALR-29 coded (branch `codex/alr-29-moment-revisions-20261217`). Web (`course-moments.js` `HY`/`hero`, `course-v3.html` result and chest) and Android (`HybridLooks`, `HybridLitScene`, `HybridResult`): the result, chest, daily streak, freeze, goal, record, repair and HSK level-up draw a hybrid hero with the canonical Panda on a pedestal; 毕/胜/二 and the checkpoint/level dragon are removed. The ignition and the goal step keep the dark Duolingo layout, and the result's second step keeps the stage on both platforms. The Android rolling streak count was invisible (second row measured to zero height); now fixed. Lesson-end wording is left to ALR-27. The widget unlock is deferred: the owner reviews widgets from scratch.
 
 - 2026-12-15 — The owner reviewed the T1 – T8 screenshots and asked for these changes:

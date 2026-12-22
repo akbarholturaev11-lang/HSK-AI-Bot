@@ -125,7 +125,7 @@ class LearningPage:
             else:
                 route.fulfill(status=204, body='')
 
-    def open(self, browser, width=390):
+    def open(self, browser, width=390, query=''):
         context = browser.new_context(viewport={'width': width, 'height': 844}, is_mobile=True,
                                       reduced_motion='reduce')
         page = context.new_page()
@@ -133,7 +133,7 @@ class LearningPage:
         self.finished = []
         page.on('requestfinished', lambda request: self.finished.append(urlsplit(request.url).path))
         page.route('**/*', self.serve)
-        page.goto(ORIGIN + '/iphone-pwa/course?lang=' + self.lang + '&onboarded=1', wait_until='networkidle')
+        page.goto(ORIGIN + '/iphone-pwa/course?lang=' + self.lang + '&onboarded=1' + query, wait_until='networkidle')
         page.wait_for_function('window.MAP && MAP.authenticated && window.PWA_COURSE_USER_ID')
         page.locator('#hsk-launch-splash:not(.is-done)').wait_for(state='hidden')
         # Sound providers are unrelated to completion. Keep grading and every

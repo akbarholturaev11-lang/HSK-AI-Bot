@@ -1656,13 +1656,15 @@ private fun AppRoot(
                     showTodayPlanHint = !courseState.isStale && courseState.map?.today?.tasks?.any {
                         it.type != "continue_lesson" && it.available && !it.done
                     } == true,
-                    onExit = { completed ->
+                    onExit = { completed, firstStudy ->
                         val finishedOrder = launch.lesson.order
                         // A completed part first offers the next part's sheet;
                         // its feedback prompt waits until that is resolved.
                         if (completed) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)
                         openLesson = null
-                        if (onboardingState.launch != null) onboardingFirstLessonFinished = true
+                        // The very first finished lesson ends with the day-1 streak
+                        // alone; the widget offer waits for the next lesson's end.
+                        if (onboardingState.launch != null && !firstStudy) onboardingFirstLessonFinished = true
                         courseViewModel.load()
                         if (completed && adsUnlockedAfterLimit) {
                             // The lesson-end placement joins the same product
@@ -1779,9 +1781,11 @@ private fun AppRoot(
                                 }
                                 // ALR-15: a streak started elsewhere (the bot, voice,
                                 // another device) is marked once on the course home,
-                                // idle only — never over a sheet, a prompt or a loader.
+                                // idle only — never over a sheet, a prompt or a loader, nor
+                                // while a link is still opening its lesson over this screen.
                                 var idleMomentClosed by remember { mutableStateOf<String?>(null) }
-                                val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
+                                val momentIdle = requestedDestination == null &&
+                                    !offline && !courseState.isLoading && !courseState.isRefreshing &&
                                     courseState.error == null && !courseState.hsk30PromoVisible &&
                                     adRequest == null && !limitOverlayVisible &&
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
@@ -2369,8 +2373,11 @@ private fun LessonHost(
     limit: LimitGate,
     accessChanged: Boolean,
     showTodayPlanHint: Boolean,
-    /** [completed] says whether the lesson was actually finished and reported. */
-    onExit: (completed: Boolean) -> Unit,
+    /**
+     * [completed] says whether the lesson was actually finished and reported,
+     * [firstStudy] whether it was the learner's very first finished lesson.
+     */
+    onExit: (completed: Boolean, firstStudy: Boolean) -> Unit,
 ) {
     val lesson = launch.lesson
     val resumeStore = remember(app, viewModelStoreOwner) { app.appSettings.sessionLessonResumeStore() }
@@ -2464,9 +2471,9 @@ private fun LessonHost(
             }
         },
         onExit = {
-            val completed = lessonState.outcome is LessonOutcome.Completed
+            val finished = lessonState.outcome as? LessonOutcome.Completed
             model.endAttempt(launch.attemptKey)
-            onExit(completed)
+            onExit(finished != null, finished != null && StreakMoments.isFirstStudy(finished.gamification))
         },
         onAskAssistant = if (assistant != null && assistantEnabled) assistant.ask else null,
     )
