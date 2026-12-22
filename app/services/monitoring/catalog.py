@@ -185,6 +185,9 @@ ROUTE_MAP = {
     "/api/v3/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
     "/api/v3/pwa/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
     "/api/v3/android/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
+    "/api/v3/quests/chest": ("learning_rewards", "v3_quests_chest"),
+    "/api/v3/pwa/quests/chest": ("learning_rewards", "v3_quests_chest"),
+    "/api/v3/android/quests/chest": ("learning_rewards", "v3_quests_chest"),
 
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),

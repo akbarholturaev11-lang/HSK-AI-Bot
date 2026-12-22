@@ -661,6 +661,14 @@
     <string name="hsk_course_pwa_settings_section_study" formatted="false">O‘qish</string>
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">O‘qish maqsadi</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Dars eslatmalari</string>
+    <string name="hsk_course_quests_day" formatted="false">Bugungi reja</string>
+    <string name="hsk_course_quests_goal" formatted="false">{n} XP to\'plang</string>
+    <string name="hsk_course_quests_hours" formatted="false">{n} soat</string>
+    <string name="hsk_course_quests_minutes" formatted="false">{n} daqiqa</string>
+    <string name="hsk_course_quests_open" formatted="false">Sandiqni ochish</string>
+    <string name="hsk_course_quests_opened" formatted="false">Sandiq ochilgan</string>
+    <string name="hsk_course_quests_tile" formatted="false">Vazifa</string>
+    <string name="hsk_course_quests_title" formatted="false">Vazifalar</string>
     <string name="hsk_course_rank" formatted="false">o\'rin</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Bellashuvni 15 daqiqada bir marta yuborish mumkin. {minutes} daqiqadan keyin urinib ko\'ring.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Bu foydalanuvchiga chaqiruv yuborib bo\'lmaydi</string>

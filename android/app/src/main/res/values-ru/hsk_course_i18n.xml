@@ -661,6 +661,14 @@
     <string name="hsk_course_pwa_settings_section_study" formatted="false">Учёба</string>
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">Цель обучения</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Напоминания об уроках</string>
+    <string name="hsk_course_quests_day" formatted="false">План на сегодня</string>
+    <string name="hsk_course_quests_goal" formatted="false">Набрать {n} XP</string>
+    <string name="hsk_course_quests_hours" formatted="false">{n} ч</string>
+    <string name="hsk_course_quests_minutes" formatted="false">{n} мин</string>
+    <string name="hsk_course_quests_open" formatted="false">Открыть сундук</string>
+    <string name="hsk_course_quests_opened" formatted="false">Сундук открыт</string>
+    <string name="hsk_course_quests_tile" formatted="false">Задания</string>
+    <string name="hsk_course_quests_title" formatted="false">Задания</string>
     <string name="hsk_course_rank" formatted="false">место</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Дуэль можно отправлять раз в 15 минут. Попробуйте через {minutes} мин.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Этому пользователю нельзя бросить вызов</string>

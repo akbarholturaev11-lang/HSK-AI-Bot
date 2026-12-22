@@ -111,6 +111,7 @@ from app.api.miniapp_practice import create_miniapp_practice_router
 from app.api.course_adaptive import create_course_adaptive_router
 from app.api.shop_learner import create_shop_learner_router
 from app.api.course_exercise_receipts import create_course_exercise_receipts_router
+from app.api.course_quests import create_course_quests_router
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import create_desktop_rating_router
 from app.api.desktop_referral import create_desktop_referral_router
@@ -330,6 +331,7 @@ from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
@@ -1061,6 +1063,10 @@ app.include_router(create_shop_learner_router(
 ))
 # Default-OFF neutral receipts, separate from official results and XP.
 app.include_router(create_course_exercise_receipts_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+# Quests: closed until COURSE_QUESTS_ENABLED (or a tester's user id).
+app.include_router(create_course_quests_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 # Bepul limit darvozalari. `app/main.py` dan ajratildi, chunki bu yerdagi
@@ -2630,6 +2636,9 @@ async def course_v3_data_file(filename: str):
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
         "iphone-pwa-progress.css": "text/css",
+        # Quests: loaded by course-v3.html only for learners who have it.
+        "course-quests.js": "application/javascript",
+        "course-quests.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
         "desktop-download.css": "text/css",
         "desktop-download.js": "application/javascript",
@@ -2986,6 +2995,10 @@ async def _course_v3_map_for_user(
     )
     if today:
         data["today"] = today
+        # Quests adds only chests to this same plan; absent = today's app.
+        quests = await CourseQuestsService(session, settings).payload(user, profile=profile, today=today)
+        if quests:
+            data["quests"] = quests
 
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(

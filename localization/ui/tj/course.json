@@ -1183,6 +1183,14 @@
     "learningLoop.scope": "Аз рӯи {scope}",
     "learningLoop.reviewDue": "Такрори калимаҳо",
     "learningLoop.refresh": "Навсозӣ",
-    "learningLoop.nextLearn": "Дар ин қисм меомӯзед"
+    "learningLoop.nextLearn": "Дар ин қисм меомӯзед",
+    "quests.tile": "Вазифа",
+    "quests.title": "Вазифаҳо",
+    "quests.day": "Нақшаи имрӯз",
+    "quests.goal": "{n} XP ҷамъ кунед",
+    "quests.hours": "{n} соат",
+    "quests.minutes": "{n} дақиқа",
+    "quests.open": "Кушодани сандуқ",
+    "quests.opened": "Сандуқ кушода шуд"
   }
 }

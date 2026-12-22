@@ -1183,6 +1183,14 @@
     "learningLoop.scope": "{scope} bo‘yicha",
     "learningLoop.reviewDue": "So‘zlarni takrorlash",
     "learningLoop.refresh": "Yangilash",
-    "learningLoop.nextLearn": "Bu qismda o‘rganasiz"
+    "learningLoop.nextLearn": "Bu qismda o‘rganasiz",
+    "quests.tile": "Vazifa",
+    "quests.title": "Vazifalar",
+    "quests.day": "Bugungi reja",
+    "quests.goal": "{n} XP to'plang",
+    "quests.hours": "{n} soat",
+    "quests.minutes": "{n} daqiqa",
+    "quests.open": "Sandiqni ochish",
+    "quests.opened": "Sandiq ochilgan"
   }
 }

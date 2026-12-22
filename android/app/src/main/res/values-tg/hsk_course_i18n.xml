@@ -661,6 +661,14 @@
     <string name="hsk_course_pwa_settings_section_study" formatted="false">Таҳсил</string>
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">Ҳадафи таҳсил</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Ёдраскуниҳои дарс</string>
+    <string name="hsk_course_quests_day" formatted="false">Нақшаи имрӯз</string>
+    <string name="hsk_course_quests_goal" formatted="false">{n} XP ҷамъ кунед</string>
+    <string name="hsk_course_quests_hours" formatted="false">{n} соат</string>
+    <string name="hsk_course_quests_minutes" formatted="false">{n} дақиқа</string>
+    <string name="hsk_course_quests_open" formatted="false">Кушодани сандуқ</string>
+    <string name="hsk_course_quests_opened" formatted="false">Сандуқ кушода шуд</string>
+    <string name="hsk_course_quests_tile" formatted="false">Вазифа</string>
+    <string name="hsk_course_quests_title" formatted="false">Вазифаҳо</string>
     <string name="hsk_course_rank" formatted="false">ҷой</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Рақобатро дар 15 дақиқа як бор фиристодан мумкин. Пас аз {minutes} дақиқа кӯшиш кунед.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Ба ин корбар даъват фиристодан мумкин нест</string>

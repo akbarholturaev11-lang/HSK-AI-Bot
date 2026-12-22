@@ -167,6 +167,10 @@ class Settings(BaseSettings):
     COURSE_LESSON_PLAN_ROLLOUT_PERCENT: int = 100
     # Comma-separated canonical user IDs that always receive plans while enabled.
     COURSE_LESSON_PLAN_ALLOWLIST: str = ""
+    # Quests (openspec/changes/course-quests-hub). On = open to every learner.
+    # While off, only the listed comma-separated user IDs have it.
+    COURSE_QUESTS_ENABLED: bool = False
+    COURSE_QUESTS_ALLOWLIST: str = ""
     # Observes existing Smart shadow reservations only; grants no delivery.
     SMART_REMINDER_SHADOW_ENABLED: bool = False
     # D25 ordinary runtime with the automatic four-stage rollout and admission.

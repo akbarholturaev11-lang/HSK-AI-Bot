@@ -29,7 +29,7 @@ WINDOW_START = (12, 20)
 STREAK_KEEPER_DAYS = 14
 
 # XP rows that are bonuses, not study: they never count as a day studied.
-BONUS_TYPES = frozenset({"streak_goal", "reward_chest"})
+BONUS_TYPES = frozenset({"streak_goal", "reward_chest", "quest_chest"})
 PERSONA_GROUPS = {
     "lessons": frozenset({"lesson", "section", "chapter", "book_lesson"}),
     "practice": frozenset({"training", "test", "mistake_review", "challenge", "challenge_win",
