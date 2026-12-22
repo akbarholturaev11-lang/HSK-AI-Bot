@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import sync_playwright
 
+from tests.e2e.sounds import heard, listen, wait_heard
 from tests.e2e.test_pwa_progressive_sections import pwa_document
 
 STATIC = Path(__file__).resolve().parents[2] / "app/static"
@@ -363,7 +364,68 @@ def test_the_closed_chest_shakes_while_the_server_answers(web):
     it.page.locator("#qs-over .qs-shake").wait_for()
     it.page.evaluate("NavBack.goBack()")  # nothing to leave to before the answer
     assert it.page.locator("#qs-over .qs-shake").count() == 1
+    it.page.get_by_text("+5 XP", exact=True).wait_for()  # the number climbs with the coins
     assert it.opened_text() == ["+5 XP"] and len(it.calls) == 1
+
+
+def test_a_chest_knocks_opens_and_pours_then_the_tile_takes_it(web):
+    it = web(motion="no-preference")
+    listen(it.page)
+    it.page.locator(".tplan .tgo").click()
+    wait_heard(it.page, "rattle")
+    assert it.page.locator("#qs-over.wait .qs-star").count() == 12
+    wait_heard(it.page, "rattle", "open", "coins")
+    assert it.page.evaluate("STOPPED") == ["rattle"], "the knocking ends with the lid"
+    assert it.page.locator("#qs-over.go .qs-coin").count() == 5
+    it.page.locator("#qs-over .qs-btn").click()
+    it.page.locator(".qst.bump .qst-plus").wait_for()
+    assert heard(it.page) == ["rattle", "open", "coins", "point"]
+    it.page.locator(".qst-plus").wait_for(state="hidden")  # a passing thought, nothing stays on the tile
+
+
+@pytest.mark.parametrize("chest,badge,sounds", [
+    ("all", False, ["rattle", "open", "ice"]), ("first", True, ["rattle", "open", "coins", "badge"])])
+def test_ice_and_the_badge_have_their_own_sound(web, chest, badge, sounds):
+    it = web(motion="no-preference", chest={**FIRST, "chest": chest}, opened=19 if badge else 12)
+    listen(it.page)
+    it.page.locator(".tplan .tgo").click()
+    wait_heard(it.page, *sounds[:3])
+    if badge:
+        it.page.locator("#qs-over .qs-btn").click()
+        it.page.locator("#qs-over.red.go .qs-stamp").wait_for()
+        wait_heard(it.page, *sounds)
+
+
+def test_a_refused_chest_stops_knocking(web):
+    it = web(motion="no-preference")
+    it.reply = (503, "unavailable")
+    listen(it.page)
+    it.page.locator(".tplan .tgo").click()
+    it.page.locator("#toast.on").wait_for()
+    assert heard(it.page) == ["rattle"] and it.page.evaluate("STOPPED") == ["rattle"]
+
+
+def test_the_bars_move_from_where_the_learner_saw_them(web):
+    it = web(motion="no-preference", week="ready", chest=None)
+    listen(it.page)
+    it.open_page()
+    assert it.page.locator("#quests .qs-line.grow").count() == 2
+    wait_heard(it.page, "fill", "full")  # the month moves on, the week reaches its end
+    it.page.locator("#quests .qs-back, #quests").first.wait_for()
+    it.page.evaluate("HskQuests.close()")
+    it.open_page()
+    it.page.wait_for_timeout(700)
+    assert it.page.locator("#quests .qs-line.grow").count() == 0
+    assert heard(it.page) == ["fill", "full"], "nothing new, nothing moves"
+
+
+def test_calm_phones_get_the_prize_at_once(web):
+    it = web()
+    listen(it.page)
+    it.page.locator(".tplan .tgo").click()
+    assert it.opened_text() == ["+5 XP"]
+    wait_heard(it.page, "open", "coins")
+    assert it.page.locator("#qs-over .qs-fx").count() == 0
 
 
 @pytest.mark.parametrize("status,code", [(409, "quest_chest_not_ready"), (404, "quests_closed")])

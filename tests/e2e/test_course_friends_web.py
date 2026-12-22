@@ -15,6 +15,7 @@ import pytest
 
 from playwright.sync_api import sync_playwright
 
+from tests.e2e.sounds import heard, listen
 from tests.e2e.test_pwa_progressive_sections import pwa_document
 from tests.pwa_layout_geometry import assert_reserved_layout, capture_geometry
 
@@ -268,12 +269,15 @@ def test_add_from_the_rating_then_remove_with_one_question(web, host):
     w.shot("rating")
     w.rated(2)
     w.shot("person-none")
+    listen(page)
     page.locator("#upov-friend .fr-btn.pri").click()
     page.locator("#upov-friend .fr-is.wait").wait_for()
+    assert heard(page) == ["ask"]
     assert w.calls[-1] == ("action", {"action": "add", "person_ref": "r2"})
     w.fits()
     page.locator("#upov-friend .fr-btn").click()  # cancel the request
     page.locator("#upov-friend .fr-btn.pri").wait_for()
+    assert heard(page) == ["ask"], "taking a request back is quiet"
     w.back()
     page.wait_for_function("() => !document.querySelector('#upov.on')")
 
@@ -308,9 +312,11 @@ def test_friends_screen_answers_requests_and_goes_back_one_step(web, host):
     page.locator('#s-rating [data-fr="add"][data-ref="r8"]').wait_for()
     w.fits()
     w.shot("friends")
+    listen(page)
     page.locator('#s-rating [data-fr="add"][data-ref="r8"]').click()
     page.locator('#s-rating [data-fr="open"][data-ref="r8"] .fr-xp, #s-rating .fr-row:has([data-ref="r8"]) .fr-xp').wait_for()
-    assert page.locator("#toast.on .fr-av").count() == 1
+    assert page.locator("#toast.on .fr-met .fr-av").count() == 2  # the learner and the new friend meet
+    assert heard(page) == ["friends"]
     w.shot("now-friends")
     page.locator('#s-rating [data-fr="open"][data-ref="r1"]').click()
     page.locator("#upov.on .stats").wait_for()
@@ -372,15 +378,18 @@ def test_invite_sheet_code_entry_and_a_scanned_code(web, host):
     w.back()
 
     page.locator('#s-rating [data-fr="code"]').click()
+    listen(page)
     for text in ("salom", "00000000", CODE):
         page.locator("#fr-code").fill(text)
         page.locator('#sheet [data-fr="find"]').click()
         page.wait_for_function("() => document.querySelector('#fr-code-error').textContent && !document.querySelector('#sheet [data-fr=find]').disabled")
     w.fits()
     w.shot("code-error")
+    assert heard(page) == ["no"] * 3
     page.locator("#fr-code").fill("https://hskai.app/i/AAAAAAA2")
     page.locator("#fr-code").press("Enter")
     page.locator("#sheet.on .fr-found").wait_for()
+    assert heard(page) == ["no"] * 3 + ["found"]
 
 
 @hosts
@@ -538,7 +547,9 @@ def test_an_unknown_age_is_asked_once_where_it_is_needed(web, host):
     page.locator("#sheet .sx").click()
     assert w.count("action") == w.count("settings") == 0
     page.locator('#upov-friend [data-fr="add"]').click()
+    listen(page)
     turn(page, 1995)
+    assert set(heard(page)) == {"tick"}, "the wheel ticks under the finger"
     assert page.locator("#fr-year").get_attribute("aria-valuenow") == "1995"
     page.locator("#fr-year").press("ArrowDown")
     page.wait_for_function("document.querySelector('#fr-year .on').textContent === '1996'")

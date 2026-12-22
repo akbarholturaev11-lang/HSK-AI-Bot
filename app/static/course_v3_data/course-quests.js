@@ -329,7 +329,6 @@
       });
     }).then(function (answer) {
       opening = false;
-      quiet();
       if (root.localUserScope() !== scope || !root.MAP) { leave(); return; }
       var had = map.quests && map.quests.month.opened;
       if (root.MAP === map) adopt(answer); else root.refreshCourseProgress(true); // another level was loaded meanwhile
