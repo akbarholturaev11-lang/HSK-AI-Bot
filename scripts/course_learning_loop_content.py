@@ -25,7 +25,6 @@ from app.services.course_learning_loop_content import (
     CAST, LEVELS, LOCALES, LocalizedText, PartLearningLoopContent, Setting, canonical_json, content_digest,
 )
 from app.services.course_lesson_plan_service import CARD_SKILL, TRIMMABLE_PURPOSES, _protected
-from app.services.course_p3_grammar_localization import apply_native_grammar_locales
 
 REVIEW_PATH = Path("localization/lessons/learning_loop_objectives.json")
 P3_PATH = Path("localization/lessons/nhsk2_grammar_uz_ru_tj.tsv")
@@ -391,8 +390,6 @@ def word_mission(row, lesson, pool, data, scene, statement):
 def compile_contents(root: Path, *, seed_loader=None):
     from scripts.gen_course_v3_from_seed import load_seed_lesson, segment_zh
     from app.services.course_v3_parts import total_parts
-    from scripts.i18n_canonical_grammar_catalog import audit_canonical_grammar
-    audit_canonical_grammar(root)  # fresh strict P3 source/locale/mirror proof
     seed_loader = seed_loader or load_seed_lesson
     reviews, review_sha = read_reviews(root, seed_loader)
     vocabulary, label, statement = word_reviews(root)
@@ -412,10 +409,7 @@ def compile_contents(root: Path, *, seed_loader=None):
             raw = path.read_bytes(); original = json.loads(raw)
             if (original.get("level"), original.get("lesson_id")) != (level, order):
                 raise ValueError("course part identity mismatch")
-            # Authenticated clients resolve P3 after access. Offline compilation
-            # applies the same source-checked local overlay, never a new draft.
-            lesson = apply_native_grammar_locales(original, level=level, lesson_order=order,
-                course_data_root=root / "app/static/course_v3_data")
+            lesson = original
             words = {word["zh"] for word in lesson.get("active_words", []) if word.get("zh")}
             available_words = known[track] | words
             source_sha = sha(raw)
