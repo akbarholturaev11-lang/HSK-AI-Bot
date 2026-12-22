@@ -27,14 +27,14 @@ class RecognitionUIAdoptionTests(unittest.TestCase):
                 catalog = json.loads(
                     (ROOT / f"localization/ui/{locale}/course.json").read_text(encoding="utf-8")
                 )["messages"]
-                self.assertEqual(len(catalog), 1193)
+                self.assertEqual(len(catalog), 1208)
                 for key in KEYS:
                     self.assertEqual(catalog["recognition." + key], literal[key])
 
     def test_preloaded_local_asset_and_unchanged_practice_gate(self):
         html = (ROOT / "app/static/course_v3_recognition.html").read_text(encoding="utf-8")
         self.assertLess(
-            html.index("hsk-course-i18n.js?v=20261125-4285341c5ce7"),
+            html.index("hsk-course-i18n.js?v=20261125-07296544bd9d"),
             html.index("var L={"),
         )
         self.assertIn('RECOGNITION_UI["recognition."+k]', html)

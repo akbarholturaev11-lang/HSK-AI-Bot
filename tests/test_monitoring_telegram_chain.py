@@ -58,6 +58,7 @@ class TelegramMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
     async def test_signed_web_report_reaches_inbox_without_a_message_or_kpi_event(self):
         async with pg_sessions(PG_URL) as sessions, telegram_client(sessions, self.settings) as client:
             for feature, failure, site in (("lessons", "js_uncaught", "course_v3"),
+                                           ("learning_rewards", "save_unconfirmed", "course_v3"),
                                            ("voice_practice", "load_failed", "mic_unavailable")):
                 await assert_monitoring_chain(
                     self, platform="telegram", feature=feature, failure=failure, site=site,

@@ -39,6 +39,7 @@ from app.services.course_notification_service import CourseNotificationService
 from app.services.miniapp_hint_service import MiniAppHintService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_mistake_service import CourseMistakeService
+from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.services.course_track_service import CourseTrackError, CourseTrackService
 from app.services.course_v3_parts import is_skip_test_part, total_parts
@@ -370,6 +371,8 @@ class DesktopCourseService:
         # lekin ma'lumot bir joydan kelgani uchun ikkinchi personalizatsiya
         # tizimi qurilmaydi (ARCHITECTURE_DECISION.md).
         access_policy = await CourseAccessPolicyService(self.session).get_policy()
+        quests = CourseQuestsService(self.session, self.settings)
+        await quests.keep_last_plan(user, profile=profile, progress=progress)
         today = await CourseTodayService(self.session).payload(
             user,
             profile=profile,
@@ -380,6 +383,10 @@ class DesktopCourseService:
         )
         if today:
             data["today"] = today
+            # Quests adds only chests to this same plan; absent = today's app.
+            quests_view = await quests.payload(user, profile=profile, today=today)
+            if quests_view:
+                data["quests"] = quests_view
         data["notifications"] = await CourseNotificationService(self.session).list_for_user(user)
         data["admin_contact"] = await get_admin_contact_url(self.session)
         # Mayda tushuntirish blokchalari — Mini App bilan AYNI manba va ayni

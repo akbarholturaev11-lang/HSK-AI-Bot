@@ -265,6 +265,22 @@ class CourseGamificationService:
         snapshot["daily_goal_reached"] = beat
         return snapshot
 
+    async def grant_bonus(self, user, profile, *, activity_type: str, activity_ref: str, xp: int, day: date) -> None:
+        """Record a reward that is not study: it never starts, keeps or resumes a
+        streak. The caller holds the learner's row lock and has checked the ref."""
+        profile.xp_total = int(profile.xp_total or 0) + xp
+        self.session.add(CourseXpEvent(
+            user_id=user.id, activity_type=activity_type, activity_ref=activity_ref, xp=xp,
+            activity_date=day, week_start=self._week_start(day)))
+        await self.session.flush()
+        if not xp:
+            return
+        analytics = CourseMiniAppAnalyticsService(self.session)
+        for event_name, extra in (("xp_earned", {"streak_bonus": 0}), ("league_points_earned", {})):
+            await analytics.record_server_event(
+                event_name=event_name, telegram_id=user.telegram_id, user_id=user.id, level=None,
+                dedupe_key=activity_ref, payload={"activity_type": activity_type, "xp": xp, **extra})
+
     @staticmethod
     def daily_goal_crossed(profile, *, daily_xp: int, earned: int) -> dict | None:
         """ALR-21: ``{goal, xp}`` when this award took today's XP from below the
@@ -325,6 +341,8 @@ class CourseGamificationService:
                     CourseXpEvent.week_start == week_start,
                     CourseXpEvent.activity_date.between(recent_from, day),
                 ),
+                # A quest chest can be opened on a day without study.
+                CourseXpEvent.activity_type != "quest_chest",
             )
             .distinct()
             .order_by(CourseXpEvent.activity_date)

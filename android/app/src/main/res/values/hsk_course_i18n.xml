@@ -662,6 +662,21 @@
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">O‘qish maqsadi</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Dars eslatmalari</string>
     <string name="hsk_course_pwa_settings_study_time" formatted="false">Dars vaqti</string>
+    <string name="hsk_course_quests_badge" formatted="false">{month} nishoni!</string>
+    <string name="hsk_course_quests_days" formatted="false">{n} kun</string>
+    <string name="hsk_course_quests_hours" formatted="false">{n} soat</string>
+    <string name="hsk_course_quests_minutes" formatted="false">{n} daqiqa</string>
+    <string name="hsk_course_quests_month_goal" formatted="false">{n} ta sandiq oching</string>
+    <string name="hsk_course_quests_months" formatted="false">Yanvar|Fevral|Mart|Aprel|May|Iyun|Iyul|Avgust|Sentabr|Oktabr|Noyabr|Dekabr</string>
+    <string name="hsk_course_quests_open" formatted="false">Sandiqni ochish</string>
+    <string name="hsk_course_quests_opened" formatted="false">Sandiq ochilgan</string>
+    <string name="hsk_course_quests_pace" formatted="false">har kuni {n} XP</string>
+    <string name="hsk_course_quests_panda" formatted="false">Panda</string>
+    <string name="hsk_course_quests_tile" formatted="false">Vazifa</string>
+    <string name="hsk_course_quests_title" formatted="false">{month} vazifalari</string>
+    <string name="hsk_course_quests_week" formatted="false">Hafta vazifasi</string>
+    <string name="hsk_course_quests_week_goal" formatted="false">Panda bilan {n} XP to\'plang</string>
+    <string name="hsk_course_quests_yesterday" formatted="false">Kechagi sandiq</string>
     <string name="hsk_course_rank" formatted="false">o\'rin</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Bellashuvni 15 daqiqada bir marta yuborish mumkin. {minutes} daqiqadan keyin urinib ko\'ring.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Bu foydalanuvchiga chaqiruv yuborib bo\'lmaydi</string>

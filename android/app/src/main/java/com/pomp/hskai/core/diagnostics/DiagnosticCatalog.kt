@@ -79,6 +79,7 @@ object DiagTags {
     val LESSON_OPEN = DiagTag(DiagFeature.LESSONS, DiagSite.LESSON_OPEN)
     val LESSON_COMPLETE = DiagTag(DiagFeature.LESSONS, DiagSite.LESSON_COMPLETE)
     val PROGRESS = DiagTag(DiagFeature.LESSONS, DiagSite.PROGRESS)
+    val QUESTS = DiagTag(DiagFeature.LEARNING_REWARDS, DiagSite.PROGRESS)
     val PRACTICE = DiagTag(DiagFeature.PRACTICE, DiagSite.PRACTICE)
     val SUBSCRIPTION = DiagTag(DiagFeature.SUBSCRIPTION_ENTRIES, DiagSite.SUBSCRIPTION)
     val HANDOFF = DiagTag(DiagFeature.SUBSCRIPTION_ENTRIES, DiagSite.HANDOFF)

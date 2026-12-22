@@ -630,7 +630,7 @@
   function canInterrupt() {
     if (document.visibilityState === "hidden" || !overlay.hidden) return false;
     // Never obscure lessons, other sheets, onboarding or browser restores.
-    if (document.querySelector("#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on,#levelup.on,#s-settings.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden]),#hsk-pwa-feedback-root:not([hidden])")) return false;
+    if (document.querySelector("#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on,#levelup.on,#s-settings.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),html.qs-open")) return false;
     // A payment alert must never steal the iOS keyboard or a learner's input focus.
     if (document.activeElement && typeof document.activeElement.matches === "function" &&
         document.activeElement.matches('input,textarea,select,[contenteditable="true"]')) return false;

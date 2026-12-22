@@ -1195,6 +1195,21 @@
     "learningLoop.scope": "{scope} bo‘yicha",
     "learningLoop.reviewDue": "So‘zlarni takrorlash",
     "learningLoop.refresh": "Yangilash",
-    "learningLoop.nextLearn": "Bu qismda o‘rganasiz"
+    "learningLoop.nextLearn": "Bu qismda o‘rganasiz",
+    "quests.tile": "Vazifa",
+    "quests.title": "{month} vazifalari",
+    "quests.months": "Yanvar|Fevral|Mart|Aprel|May|Iyun|Iyul|Avgust|Sentabr|Oktabr|Noyabr|Dekabr",
+    "quests.monthGoal": "{n} ta sandiq oching",
+    "quests.badge": "{month} nishoni!",
+    "quests.week": "Hafta vazifasi",
+    "quests.weekGoal": "Panda bilan {n} XP to'plang",
+    "quests.panda": "Panda",
+    "quests.pace": "har kuni {n} XP",
+    "quests.days": "{n} kun",
+    "quests.hours": "{n} soat",
+    "quests.minutes": "{n} daqiqa",
+    "quests.open": "Sandiqni ochish",
+    "quests.yesterday": "Kechagi sandiq",
+    "quests.opened": "Sandiq ochilgan"
   }
 }

@@ -96,6 +96,8 @@ import com.pomp.hskai.core.navigation.MainScaffold
 import com.pomp.hskai.core.navigation.MainTab
 import com.pomp.hskai.feature.course.CourseScreen
 import com.pomp.hskai.feature.course.CourseViewModel
+import com.pomp.hskai.feature.course.QuestOpeningDialog
+import com.pomp.hskai.feature.course.QuestsScreen
 import com.pomp.hskai.feature.course.SkipTestScreen
 import com.pomp.hskai.feature.course.SkipTestViewModel
 import com.pomp.hskai.feature.course.StudySetupSheet
@@ -568,6 +570,7 @@ private fun AppRoot(
             val inboxState by inboxViewModel.state.collectAsStateWithLifecycle()
             val inboxListState = rememberLazyListState()
             var inboxOpen by remember { mutableStateOf(false) }
+            var questsOpen by remember { mutableStateOf(false) }
 
             val settingsViewModel: ProfileSettingsViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
@@ -1048,6 +1051,7 @@ private fun AppRoot(
                 ratingUserOpen = null
                 ratingChallengesOpen = false
                 inboxOpen = false
+                questsOpen = false
                 checkoutVisible = false
                 adRequest = null
                 limitOverlayVisible = false
@@ -1319,6 +1323,7 @@ private fun AppRoot(
                 openChallenge = null
                 ratingChallengesOpen = false
                 inboxOpen = false
+                questsOpen = false
                 ratingUserOpen = null
                 phrasebookOpen = false
                 dictionaryOpen = false
@@ -1397,6 +1402,16 @@ private fun AppRoot(
                     authRepository.logout(unlinkDevice = unlink)
                     app.clearLocalData()
                 }
+            }
+
+            // A quest chest opens over whatever asked for it: the plan card or the Quests page.
+            courseState.questOpening?.let { opening ->
+                QuestOpeningDialog(opening, onContinue = courseViewModel::continueQuestOpening)
+            }
+            LaunchedEffect(courseState.questError) {
+                val error = courseState.questError ?: return@LaunchedEffect
+                android.widget.Toast.makeText(context, error.messageRes, android.widget.Toast.LENGTH_LONG).show()
+                courseViewModel.consumeQuestError()
             }
 
             val launch = openLesson
@@ -1492,6 +1507,13 @@ private fun AppRoot(
                             }
                         }
                     },
+                )
+            } else if (questsOpen && openChallenge == null) {
+                QuestsScreen(
+                    state = courseState,
+                    onOpenWeekChest = courseViewModel::openWeekChest,
+                    onRefresh = courseViewModel::load,
+                    onBack = { questsOpen = false },
                 )
             } else if (openChallenge != null) {
                 val duel = openChallenge!!
@@ -1787,6 +1809,8 @@ private fun AppRoot(
                                     expiryNoticeVisible = expiryNoticeVisible,
                                     onUnlockHsk30 = ::openHsk30ContentGate,
                                     onOpenRecap = { key -> recapRequest = key },
+                                    onOpenQuests = { questsOpen = true },
+                                    onOpenQuestChest = courseViewModel::openQuestChest,
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,
                                 )
@@ -1807,7 +1831,7 @@ private fun AppRoot(
                                 var idleMomentClosed by remember { mutableStateOf<String?>(null) }
                                 val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
                                     courseState.error == null && !courseState.hsk30PromoVisible &&
-                                    adRequest == null && !limitOverlayVisible &&
+                                    courseState.questOpening == null && adRequest == null && !limitOverlayVisible &&
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
                                     !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
                                     nextPartSheet == null && pendingNextPart == null &&

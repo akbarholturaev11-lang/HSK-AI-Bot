@@ -27,7 +27,7 @@
       "#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on," +
       "#levelup.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden])," +
       "#hsk-pwa-notice-root:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),#hsk-launch-splash:not(.is-done)," +
-      "#hsk-inline-pro:not([hidden]),#hsk-pwa-shake-root:not([hidden])");
+      "#hsk-inline-pro:not([hidden]),#hsk-pwa-shake-root:not([hidden]),html.qs-open");
   }
   function reduced() {
     try { return !!root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }

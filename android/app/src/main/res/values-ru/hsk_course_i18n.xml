@@ -662,6 +662,21 @@
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">Цель обучения</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Напоминания об уроках</string>
     <string name="hsk_course_pwa_settings_study_time" formatted="false">Время занятий</string>
+    <string name="hsk_course_quests_badge" formatted="false">Значок {month}!</string>
+    <string name="hsk_course_quests_days" formatted="false">{n} день|дня|дней</string>
+    <string name="hsk_course_quests_hours" formatted="false">{n} ч</string>
+    <string name="hsk_course_quests_minutes" formatted="false">{n} мин</string>
+    <string name="hsk_course_quests_month_goal" formatted="false">Откройте {n} сундуков</string>
+    <string name="hsk_course_quests_months" formatted="false">января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря</string>
+    <string name="hsk_course_quests_open" formatted="false">Открыть сундук</string>
+    <string name="hsk_course_quests_opened" formatted="false">Сундук открыт</string>
+    <string name="hsk_course_quests_pace" formatted="false">{n} XP каждый день</string>
+    <string name="hsk_course_quests_panda" formatted="false">Панда</string>
+    <string name="hsk_course_quests_tile" formatted="false">Задания</string>
+    <string name="hsk_course_quests_title" formatted="false">Задания {month}</string>
+    <string name="hsk_course_quests_week" formatted="false">Задание недели</string>
+    <string name="hsk_course_quests_week_goal" formatted="false">Наберите с Пандой {n} XP</string>
+    <string name="hsk_course_quests_yesterday" formatted="false">Вчерашний сундук</string>
     <string name="hsk_course_rank" formatted="false">место</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Дуэль можно отправлять раз в 15 минут. Попробуйте через {minutes} мин.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Этому пользователю нельзя бросить вызов</string>
