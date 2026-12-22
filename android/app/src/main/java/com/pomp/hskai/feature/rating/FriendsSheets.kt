@@ -2,7 +2,6 @@ package com.pomp.hskai.feature.rating
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,7 +54,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -492,9 +490,7 @@ private fun FriendsNoticePopup(notice: FriendsNotice, onShown: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                if (notice.celebrate) {
-                    Image(painterResource(R.drawable.panda_pose_cheer), null, Modifier.size(32.dp))
-                }
+                if (notice.avatarKey != null) InitialsAvatar(notice.name, notice.avatarKey)
                 Text(
                     text = stringResource(notice.textRes)
                         .replace("{name}", notice.name.ifBlank { stringResource(R.string.rating_unnamed) }),

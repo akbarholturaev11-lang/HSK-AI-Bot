@@ -118,9 +118,7 @@
   function celebrate(p) {
     if (p.state !== "friend") { root.toast(msg("asked")); return; }
     root.toast(msg("nowFriends", { name: name(p) }), 2600);
-    if (root.HSKCharacters) {
-      $("#toast").insertAdjacentHTML("afterbegin", '<span class="fr-toast-art">' + root.HSKCharacters.render("panda", "celebrate") + "</span>");
-    }
+    $("#toast").insertAdjacentHTML("afterbegin", avatar(p));
   }
 
   /* ---------- parts ---------- */
@@ -186,8 +184,8 @@
     }
     var asks = people("asks_you"), friends = people("friend"), sent = people("asked");
     var invited = people("none").filter(function (p) { return p.invite; });
-    var empty = asks.length || friends.length || sent.length ? "" : '<div class="fr-box"><div class="fr-art" aria-hidden="true">'
-      + (root.HSKCharacters ? root.HSKCharacters.render("panda", "idle") : "") + "</div><h2>" + esc(msg("empty")) + "</h2><p>" + esc(msg(data.rating_add ? "emptyHint" : "linkOnly")) + "</p>"
+    var empty = asks.length || friends.length || sent.length ? "" : '<div class="fr-box"><span class="fr-glyph han" lang="zh" aria-hidden="true">友</span><h2>'
+      + esc(msg("empty")) + "</h2><p>" + esc(msg(data.rating_add ? "emptyHint" : "linkOnly")) + "</p>"
       + (data.rating_add ? button("", "rating", msg("openRating"), "ti-trophy") : "") + "</div>";
     return empty
       + section(msg("requests"), asks.map(function (p) {

@@ -59,11 +59,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.design.components.HSK_SKELETON_TAG
-import com.pomp.hskai.core.design.components.HskCharacter
-import com.pomp.hskai.core.design.components.HskCharacterStage
 import com.pomp.hskai.core.design.components.HskGlassIconButton
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.components.HskSectionTitle
@@ -197,7 +197,7 @@ private fun LazyListScope.friendsLists(
                 ),
                 button = if (byRating) stringResource(R.string.hsk_course_friends_open_rating) else null,
                 icon = Icons.Filled.EmojiEvents,
-                panda = true,
+                glyph = true,
                 onClick = onOpenRating,
             )
         }
@@ -426,16 +426,20 @@ private fun FriendsMessage(
     onClick: () -> Unit,
     body: String? = null,
     icon: ImageVector? = null,
-    panda: Boolean = false,
+    glyph: Boolean = false,
     enabled: Boolean = true,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (panda) {
-            HskCharacterStage(character = HskCharacter.Panda, modifier = Modifier.size(118.dp, 128.dp))
-            Spacer(Modifier.height(10.dp))
+        if (glyph) {
+            Text(
+                text = "友",
+                style = PompTextStyles.hanziMedium.copy(fontSize = 42.sp),
+                color = PompColors.Cinnabar,
+            )
+            Spacer(Modifier.height(8.dp))
         }
         Text(
             text = title,

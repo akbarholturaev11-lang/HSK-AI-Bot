@@ -34,11 +34,11 @@ sealed interface FriendsSheet {
     data class Confirm(val person: FriendPersonDto, val action: FriendAction) : FriendsSheet
 }
 
-/** One short message over the screen; [celebrate] adds the Panda. */
+/** One short message over the screen; a new friend is shown with their avatar. */
 data class FriendsNotice(
     @StringRes val textRes: Int,
     val name: String = "",
-    val celebrate: Boolean = false,
+    val avatarKey: String? = null,
 )
 
 data class FriendsUiState(
@@ -245,7 +245,7 @@ class FriendsViewModel(
 
     private fun addedNotice(person: FriendPersonDto) =
         if (person.state == FriendState.FRIEND) {
-            FriendsNotice(R.string.hsk_course_friends_now_friends, name = person.name, celebrate = true)
+            FriendsNotice(R.string.hsk_course_friends_now_friends, name = person.name, avatarKey = person.avatarKey)
         } else {
             FriendsNotice(R.string.hsk_course_friends_asked)
         }

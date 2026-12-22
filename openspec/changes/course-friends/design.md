@@ -187,7 +187,16 @@ The twelve frames in `docs/learning-retention/course-friends/evidence/screenshot
 | K114–K116 | Quests tab around the card | The owner's quests hub |
 | K105 | Streak after a lesson | Not part of this work |
 
-The stage 3 prototype is `docs/learning-retention/course-friends/prototype/friends-stage3.html`: the frames' layout with our Panda, chest and colours. The month and the daily quests around the card only stand in for the hub. It proposes three things the spec leaves open: the preset lines are short Chinese phrases with pinyin and meaning, an unanswered offer can be withdrawn, and a full goal with an idle partner says that one lesson is enough.
+The stage 3 prototype is `docs/learning-retention/course-friends/prototype/friends-stage3.html`: the frames' layout (K49, K133, K48, K143) with our own drawings, colours and lines. There is no gift button (D-F8). The month and the daily quests around the quest only stand in for the hub. It proposes three things the spec leaves open: the preset lines are short Chinese phrases with pinyin and meaning, an unanswered offer can be withdrawn, and a full goal with an idle partner says that one lesson is enough.
+
+**People and the Panda (owner, 2026-12-22).** Learners will make their own avatar later; the maker is separate work. Friends screens show people, not the Panda. The Panda stays only where it is the partner itself: the hub's weekly quest of a learner without a friend quest. The new-friend message shows the friend's avatar, and the empty list shows 友, like the invite card. The avatar maker needs to change only this:
+
+- Server: what `course_miniapp_profiles.avatar_key` may hold (today the values in `ANDROID_PROFILE_AVATARS`). Friend cards already carry the field.
+- Mini App and PWA: `pwaAvatarArt(key)`, which `avatar(person)` in `course-friends.js` and the opened profile use.
+- Android: `InitialsAvatar(name, avatarKey)`, which every friend row, sheet and message uses.
+- Stage 3: the silhouettes of the quest picture, and the letters in the reminder and on the start and finish screens.
+
+**The way into Quests (owner, 2026-12-22).** Quests is not a bottom tab, and the Practice tab stays as it is. Quests opens from a tile on the Course map. The tile takes the place of the year badge (`.rcb-dock` on the web, `RecapBadge` on Android), and the badge moves down below it. This replaces "Quests second, Practice behind it" in the hub plan (`reference/quests-hub/design.md`, section 5). The hub builds the tile. It must also keep the path's own Panda clear of the lower badge.
 
 ## Stage 3: interface to the quests hub
 

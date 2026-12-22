@@ -8340,7 +8340,7 @@ function ratingPodiumHtml(memberCount){
 /* Course friends (course-friends.js, openspec/changes/course-friends): one module for both web hosts,
    loaded only when the verified map says this learner has Friends. Without it every screen is as before. */
 var FRIENDS_MODULE=null,FRIENDS_BACK=false;
-var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261222-9a5d64f8ba60",FRIENDS_CSS="/course_v3_data/course-friends.css?v=20261222-bd75d6854990";
+var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261222-ede97f537ae9",FRIENDS_CSS="/course_v3_data/course-friends.css?v=20261222-4abafb6c546c";
 function friendsReady(){return !!(MAP&&MAP.friends&&window.HskFriends)}
 function friendsModule(){
   if(!MAP||!MAP.friends)return Promise.reject(new Error("friends_closed"));

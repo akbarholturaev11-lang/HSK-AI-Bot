@@ -32,7 +32,7 @@ html.hsk-web #s-rating .fr-head :is(.rating-title,.rating-friends-heading){flex:
 @keyframes frPulse{50%{opacity:.5}}
 .fr-box{margin:18px 16px 0;padding:22px 18px;text-align:center}
 .fr-box h2{margin:0 0 6px;font-size:18px;line-height:1.3}.fr-box p{margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}.fr-box .fr-btn{margin-top:16px}
-.fr-art{width:118px;height:128px;margin:0 auto 10px}.fr-art svg{width:100%;height:100%}
+.fr-glyph{display:block;margin-bottom:10px;font-size:42px;color:var(--cin)}
 /* a person */
 #upov-friend{display:flex;flex-direction:column;gap:9px;padding:16px 16px 0}#upov-friend:empty{display:none}
 .fr-act-sk{height:48px;border-radius:14px}
@@ -61,6 +61,6 @@ html.hsk-web #s-rating .fr-head :is(.rating-title,.rating-friends-heading){flex:
 .fr-who{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;overflow-wrap:anywhere}
 #sheet.friends-confirm{align-items:center;padding:16px}#sheet.friends-confirm>.si{border-radius:24px;padding:24px 18px 18px}
 #sheet.friends-confirm .grip,#sheet.friends-confirm .sx{display:none}#sheet.friends-confirm .fr-title{margin:12px 0 0}#sheet.friends-confirm .fr-hint{margin:8px 0 16px}
-.toast:has(.fr-toast-art){display:flex;align-items:center;gap:8px;width:max-content}.fr-toast-art{flex:none;width:28px;height:30px}.fr-toast-art svg{display:block;width:100%;height:100%}
+.toast:has(.fr-av){display:flex;align-items:center;gap:10px;width:max-content}.toast .fr-av{width:32px;height:32px;border-radius:10px}
 @media (max-width:350px){.fr-two .fr-btn{font-size:14px}.fr-two .fr-btn .ti{display:none}.fr-code b{font-size:16px;letter-spacing:.05em}}
 @media (prefers-reduced-motion:reduce){.fr-sk{animation:none}}

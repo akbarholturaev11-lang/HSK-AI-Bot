@@ -130,7 +130,7 @@ class FriendsViewModelTest {
         assertFalse(f.state.sending)
         assertEquals(listOf("Bek", "Anna"), f.state.people(FriendState.FRIEND).map { it.name })
         assertEquals(0, f.state.requestCount)
-        assertEquals(FriendsNotice(R.string.hsk_course_friends_now_friends, "Bek", celebrate = true), f.state.notice)
+        assertEquals(FriendsNotice(R.string.hsk_course_friends_now_friends, "Bek", avatarKey = bek.avatarKey), f.state.notice)
         f.vm.noticeShown()
         assertNull(f.state.notice)
     }

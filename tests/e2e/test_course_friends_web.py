@@ -299,7 +299,7 @@ def test_friends_screen_answers_requests_and_goes_back_one_step(web, host):
     w.shot("friends")
     page.locator('#s-rating [data-fr="add"][data-ref="r8"]').click()
     page.locator('#s-rating [data-fr="open"][data-ref="r8"] .fr-xp, #s-rating .fr-row:has([data-ref="r8"]) .fr-xp').wait_for()
-    assert page.locator("#toast.on .fr-toast-art").count() == 1
+    assert page.locator("#toast.on .fr-av").count() == 1
     w.shot("now-friends")
     page.locator('#s-rating [data-fr="open"][data-ref="r1"]').click()
     page.locator("#upov.on .stats").wait_for()
@@ -466,7 +466,7 @@ def test_a_protected_learner_adds_by_code_instead_of_the_rating(web, host):
     w = web(host, people=[], child=True)
     page = w.page
     w.open_friends()
-    page.locator("#s-rating .fr-art").wait_for()
+    page.locator("#s-rating .fr-glyph").wait_for()
     assert page.locator("#s-rating .fr-box p").inner_text() == "Do'stni kod yoki QR bilan qo'shing"
     assert page.locator('#s-rating [data-fr="rating"]').count() == 0
     w.open_rating()
