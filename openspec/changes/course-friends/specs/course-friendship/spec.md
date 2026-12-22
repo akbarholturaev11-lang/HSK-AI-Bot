@@ -29,7 +29,7 @@ A friendship SHALL exist only after one learner asked and the other agreed. It S
 
 ### Requirement: Adding from the rating
 
-A learner SHALL be able to add a person directly from that person's sheet in the rating, on the Telegram Mini App, the learner PWA and Android. The sheet SHALL show one state: add, request sent, accept, or friend. A person SHALL be named only by the opaque reference in the row, and the server SHALL accept it only for people the learner's own rating or invited list shows. The product SHALL NOT offer search by name or username, or contact upload.
+A learner SHALL be able to add a person directly from that person's sheet in the rating, on the Telegram Mini App, the learner PWA and Android. The sheet SHALL show one state: add, request sent, accept, or friend. A person SHALL be named only by the opaque reference in the row, and the server SHALL accept it only for people in the learner's own rating or friend relations. The product SHALL NOT offer search by name or username, or contact upload.
 
 #### Scenario: From the rating
 
@@ -38,7 +38,7 @@ A learner SHALL be able to add a person directly from that person's sheet in the
 
 #### Scenario: Unknown reference
 
-- **WHEN** a request carries a reference that is not in the learner's own rating or invited list
+- **WHEN** a request carries a reference that belongs to nobody in the learner's rating or friend relations
 - **THEN** it is refused as not found and nothing about any learner is returned
 
 ### Requirement: Answering a request
@@ -131,11 +131,6 @@ A friend list item SHALL contain only: display name, avatar, this week's XP, cur
 - **WHEN** a friend opened a reward chest today but did no study activity
 - **THEN** "studied today" is not shown for them
 
-#### Scenario: Reference used by someone else
-
-- **WHEN** a learner sends a friend reference that belongs to another pair
-- **THEN** the request is refused as not found
-
 ### Requirement: Limits
 
 The server SHALL enforce at most 50 friends per learner, 20 open requests per sender, and 20 new requests per sender in 24 hours. The limits SHALL hold when requests arrive at the same moment. Reaching a limit SHALL be an ordinary answer, not an error report.
@@ -180,7 +175,7 @@ The blocker SHALL see their own block list and SHALL be able to unblock. Unblock
 #### Scenario: Unblocked
 
 - **WHEN** a learner unblocks someone
-- **THEN** they are not friends, and either can send a new request
+- **THEN** they are not friends, and the blocker can send a new request at once; the other person can when a request they sent meanwhile has expired
 
 ### Requirement: A learner can switch Friends off
 

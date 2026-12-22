@@ -4180,6 +4180,33 @@
       }
     },
     {
+      "id": "friends",
+      "description": "Mutual friendship requests and friendships; the course_friendships row is the only source, never a referral conversion.",
+      "events": [],
+      "platforms": {
+        "android": {
+          "status": "not_instrumented",
+          "reason": "Closed server stage of openspec/changes/course-friends: no client screen and no learner can use it. Stage 2 adds the Admin reader over course_friendships before opening."
+        },
+        "telegram": {
+          "status": "not_instrumented",
+          "reason": "Closed server stage of openspec/changes/course-friends: no client screen and no learner can use it. Stage 2 adds the Admin reader over course_friendships before opening."
+        },
+        "iphone_pwa": {
+          "status": "not_instrumented",
+          "reason": "Closed server stage of openspec/changes/course-friends: no client screen and no learner can use it. Stage 2 adds the Admin reader over course_friendships before opening."
+        },
+        "macos": {
+          "status": "not_applicable",
+          "reason": "Desktop is frozen and has no friends screen."
+        },
+        "windows": {
+          "status": "not_applicable",
+          "reason": "Desktop is frozen and has no friends screen."
+        }
+      }
+    },
+    {
       "id": "desktop_client_sync",
       "description": "Existing Desktop offline AI pack and course sync telemetry; freeze only.",
       "events": [
@@ -4617,6 +4644,18 @@
       "flows": [
         "lessons"
       ]
+    },
+    {
+      "path": "app/api/course_friends.py",
+      "flows": [
+        "friends"
+      ]
+    },
+    {
+      "path": "app/services/course_friends_service.py",
+      "flows": [
+        "friends"
+      ]
     }
   ],
   "exemptions": [
@@ -5029,6 +5068,28 @@
             "status": "partial",
             "reporter": "app/services/monitoring/backend.py",
             "reason": "Backend reporter records route 5xx and unhandled errors; Priority failure-to-Inbox chain evidence pending."
+          }
+        }
+      },
+      {
+        "id": "friends",
+        "platforms": {
+          "android": {
+            "status": "not_applicable",
+            "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
+          },
+          "iphone_pwa": {
+            "status": "not_applicable",
+            "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
+          },
+          "telegram": {
+            "status": "not_applicable",
+            "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
+          },
+          "server": {
+            "status": "covered",
+            "reporter": "app/services/monitoring/backend.py",
+            "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_course_friends_failures_reach_inbox_without_private_content"
           }
         }
       },
@@ -5600,6 +5661,12 @@
       ],
       "android/app/src/direct/java/com/pomp/hskai/feature/subscription/ProCheckoutTelemetry.kt": [
         "checkout_payments:android"
+      ],
+      "app/api/course_friends.py": [
+        "friends:server"
+      ],
+      "app/services/course_friends_service.py": [
+        "friends:server"
       ]
     },
     "legacy_baseline": [

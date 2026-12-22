@@ -35,7 +35,7 @@ The owner asked to simplify without losing quality and to merge similar work.
 | Ten commands on three surfaces | **Four:** `overview`, `person`, `action`, `settings` | Accepting is adding someone who asked you. Cancel, decline and remove are one "remove": the row knows which it is |
 | Separate lists of friends, sent and received requests, blocks | **One list of people, each with a state** | The same item everywhere, so the client groups by `state` |
 | Three flag settings, one with a "0 or 100 only" rule | **Two:** on for everyone, or on for a test list | No percent that must never be set wrong |
-| Friend events in the analytics log | **Numbers from the table itself** | The row has who asked, from where, when, and when it was accepted. An event could be lost or doubled |
+| Friend events in the analytics log | **Numbers from the table itself** | The row has who asked, from where, when, and when it was accepted. An event could be lost or doubled. Limit: old requests are kept 30 days, so the numbers about requests cover the last 30 days |
 | Five stages, three of them with server work | **Three** | Blocking, the switch and deletion exist before anyone can use the feature |
 | Mute for one friend | **Dropped** | There is one quest partner a week. The reminder switch, removing and blocking cover it |
 
@@ -84,18 +84,18 @@ Not added: a sender, a scheduler, a rate-limit table, a settings table, a web pa
 
 ### The table
 
-`course_friendships`, one row per pair:
+`course_friendships`, one row per pair (`app/db/models/course_friendship.py`):
 
 | Column | Meaning |
 |---|---|
 | `user_low_id`, `user_high_id` | the two learners, lower id first; unique together; cascade with the account |
 | `status` | `pending`, `friends` or `ended` |
 | `requested_by_id`, `requested_at`, `source` | who asked last, when, and from where (`rating`, `link`) |
-| `declined_at` | set by the other person; the sender still sees "sent" |
+| `declined_at` | the request is hidden from the other person: they declined it, had blocked the sender, or had Friends off. The sender still sees "sent" |
 | `accepted_at` | when they became friends |
 | `low_blocked_at`, `high_blocked_at` | set when that learner blocks the other |
 
-A request is open for 14 days after `requested_at`; no job changes a status. The existing hourly cleanup deletes rows that are not a friendship, carry no block and are older than 30 days.
+A request is open for 14 days after `requested_at`; no job changes a status. The existing hourly cleanup deletes rows that are not a friendship, carry no block and did not change for 30 days.
 
 ### Commands (stage 1)
 
@@ -112,14 +112,17 @@ A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `week
 
 - `person_ref` is looked up first among the caller's own rows, then among learners in the rating. An account id in a body is refused.
 - Outside the test list, `overview` answers `{"enabled": false}` and the rest 404. A person outside the test list cannot be found either, so testers never disturb real learners.
-- With the caller's switch off, `overview` returns no people and `action` answers 409.
+- With the caller's switch off, `overview` returns no people, and `person` and `action` answer 409.
+- When a friend has Friends off, they leave the caller's list. In the rating they look like someone the caller is not friends with; asking again looks sent. The friendship is kept underneath.
+- An account blocked by the admin gets the same answer as a closed feature.
+- At most 50 people per state in one answer, because incoming requests have no limit of their own.
 - Refusals: `friend_not_found`, `friend_self`, `friend_limit` (never says whose list), `friend_request_limit`, `friend_blocked_by_you`, `friends_off`.
 
 ### Consistency
 
-- Every change locks both `users` rows, lower id first, then reads the pair. So limits hold under double taps, two people asking each other become friends once, and an answer cannot bring back a deleted account. Account deletion takes the same lock.
+- Every change locks both `users` rows, lower id first, then reads the pair. The lock is `FOR NO KEY UPDATE`: it stops other friend changes and account deletion, but not unrelated writes that only refer to the learner. So limits hold under double taps, two people asking each other become friends once, and an answer cannot bring back a deleted account. Account deletion takes the same lock.
 - Repeating an action gives the same answer and changes nothing.
-- Cancelling and asking again does not wake a declined request, and does not avoid the daily limit.
+- Asking again after a cancel continues the same request: it does not wake a declined one, does not restart its 14 days and does not avoid the daily limit.
 - `overview` uses a fixed number of queries whatever the number of friends.
 
 ## Stage 2: clients
@@ -171,7 +174,7 @@ New feature code `friends`, one `ROUTE_MAP` line per route, and server failures 
 2. Checked on a scratch PostgreSQL: up, down, up again, existing rows unchanged. `EXPECTED_HEAD` and the table list in `scripts/qa_standalone_bootstrap.py` updated.
 3. Test: `COURSE_FRIENDS_ALLOWLIST` with user ids. Open to everyone: `COURSE_FRIENDS_ENABLED=true`, after stage 2, the age rule and the Android release.
 
-**Rollback.** Settings off: immediate, keeps the data. Older code ignores the table and the column, and cascade keeps account deletion correct. `downgrade` **deletes friendships for good**.
+**Rollback.** Settings off: keeps the data. Older code ignores the table and the column, and cascade keeps account deletion correct. `downgrade` refuses while the table has rows, so nobody can delete learners' friendships by accident; emptying it is a separate, deliberate step.
 
 ## Open Questions
 

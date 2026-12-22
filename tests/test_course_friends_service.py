@@ -1,0 +1,473 @@
+"""Course friends rules: agreement, silence, limits, narrow payload, deletion.
+
+`FriendsRules` runs here on SQLite and again on PostgreSQL in
+tests/test_course_friends_postgres.py.
+"""
+import shutil
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+from sqlalchemy import create_engine, event, func, select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
+
+import app.db.models  # noqa: F401  (register every table)
+from app.db.base import Base
+from app.db.models.course_friendship import CourseFriendship as Pair
+from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
+from app.db.models.course_xp_event import CourseXpEvent
+from app.db.models.referral import Referral
+from app.db.models.user import User
+from app.repositories.user_repo import UserRepository
+from app.services import course_friends_service as friends
+from app.services.course_friends_service import CourseFriendsService, FriendsError
+from app.services.course_gamification_service import CourseGamificationService
+from app.services.learner_ref import challenge_ref
+
+NOW = datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)  # a Wednesday
+WEEK = NOW.date() - timedelta(days=2)
+SECRET = "friends-test-secret"
+ALI, BEK, CORA, DINA, NO_PROFILE = 1, 2, 3, 4, 5
+PUBLIC_KEYS = {"person_ref", "name", "avatar_key", "state"}
+FRIEND_KEYS = PUBLIC_KEYS | {"weekly_xp", "streak", "studied_today"}
+
+
+def settings(**kwargs):
+    return SimpleNamespace(**{"COURSE_FRIENDS_ENABLED": True, "COURSE_FRIENDS_ALLOWLIST": "",
+                              "DESKTOP_AUTH_SIGNING_SECRET": SECRET, **kwargs})
+
+
+def learner(uid, telegram_id=None, **kwargs):
+    return User(id=uid, telegram_id=telegram_id, status="free", referral_code=f"c0de{uid:04x}",
+                created_at=NOW - timedelta(days=90), **kwargs)
+
+
+async def seed(sessions):
+    async with sessions() as db, db.begin():
+        db.add_all([
+            learner(ALI, 1001, full_name="Ali Valiyev", username="ali_private"),
+            learner(BEK, None, full_name="Bek Karimov", username="bek_private"),  # signed in with Google
+            learner(CORA, 1003, full_name=None, username="cora_private"),
+            learner(DINA, 1004, full_name="Dina"),
+            learner(NO_PROFILE, 1005, full_name="Never Opened"),
+        ])
+        await db.flush()
+        db.add_all([Profile(user_id=uid, timezone_offset_minutes=300) for uid in (ALI, CORA, DINA)])
+        db.add(Profile(user_id=BEK, timezone_offset_minutes=480, display_name="  Bekzod  ", avatar_key="panda",
+                       current_streak=4, last_activity_date=NOW.date()))
+
+
+class FriendsRules:
+    """Needs `self.sessions` and `self.engine`; the clock is `self.now`, one second per call."""
+
+    now = NOW
+
+    def ref(self, uid):
+        return challenge_ref({ALI: 1001, CORA: 1003, DINA: 1004, NO_PROFILE: 1005}.get(uid), SECRET, user_id=uid)
+
+    async def call(self, me, method, *args, settings_obj=None, **kwargs):
+        self.now += timedelta(seconds=1)
+        async with self.sessions() as db:
+            service = CourseFriendsService(db, settings_obj or settings(), clock=lambda: self.now)
+            result = await getattr(service, method)(await db.get(User, me), *args, **kwargs)
+            await db.commit()
+            return result
+
+    async def act(self, me, action, other, **kwargs):
+        result = await self.call(me, "action", action=action, person_ref=self.ref(other), **kwargs)
+        return result["person"]["state"]
+
+    async def state(self, me, other):
+        return (await self.call(me, "person", person_ref=self.ref(other)))["person"]["state"]
+
+    async def states(self, me):
+        """The learner's list as {seeded user id: state}."""
+        people = (await self.call(me, "overview"))["people"]
+        by_ref = {self.ref(uid): uid for uid in (ALI, BEK, CORA, DINA, NO_PROFILE)}
+        return {by_ref[row["person_ref"]]: row["state"] for row in people if row["person_ref"] in by_ref}
+
+    async def refused(self, error, me, *args, status=409, **kwargs):
+        with self.assertRaises(FriendsError) as caught:
+            await self.call(me, *args, **kwargs)
+        self.assertEqual((caught.exception.code, caught.exception.status_code), (error, status))
+
+    async def refused_action(self, error, me, action, other, **kwargs):
+        await self.refused(error, me, "action", action=action, person_ref=self.ref(other), **kwargs)
+
+    async def befriend(self, one, other):
+        self.assertEqual(await self.act(one, "add", other), "asked")
+        self.assertEqual(await self.act(other, "add", one), "friend")
+
+    async def rows(self):
+        async with self.sessions() as db:
+            return (await db.execute(select(Pair).order_by(Pair.id))).scalars().all()
+
+    async def add_users(self, ids, **pair):
+        """Extra learners, each with one row to ALI."""
+        async with self.sessions() as db, db.begin():
+            db.add_all([learner(uid, 100000 + uid) for uid in ids])
+            await db.flush()
+            db.add_all([Profile(user_id=uid) for uid in ids])
+            if pair:
+                db.add_all([Pair(user_low_id=ALI, user_high_id=uid, **pair) for uid in ids])
+
+    # ------------------------------------------------------------ agreement
+
+    async def test_a_request_and_an_agreement_make_one_mutual_friendship(self):
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(ALI), {BEK: "asked"})
+        self.assertEqual(await self.states(BEK), {ALI: "asks_you"})
+        self.assertEqual(await self.act(BEK, "add", ALI), "friend")
+        self.assertEqual(await self.act(BEK, "add", ALI), "friend")  # accepted twice
+        self.assertEqual(await self.act(ALI, "add", BEK), "friend")
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({BEK: "friend"}, {ALI: "friend"}))
+        self.assertEqual(len(await self.rows()), 1)
+
+    async def test_asking_never_makes_a_friend_alone_and_repeats_change_nothing(self):
+        for _ in range(3):
+            self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        (row,) = await self.rows()
+        self.assertEqual((row.status, row.requested_by_id, row.source), ("pending", ALI, "rating"))
+
+    async def test_an_invite_code_only_sends_a_request(self):
+        for code in ("c0de0002", "C0DE0002"):
+            person = (await self.call(ALI, "person", code=code))["person"]
+            self.assertEqual((person["name"], person["state"]), ("Bekzod", "none"))
+        self.assertEqual(await self.rows(), [])
+        self.assertEqual((await self.call(ALI, "action", action="add", code="c0de0002"))["person"]["state"], "asked")
+        self.assertEqual((await self.rows())[0].source, "link")
+        # An inviter who never opened the course still has a working link.
+        self.assertEqual((await self.call(ALI, "action", action="add", code="c0de0005"))["person"]["state"], "asked")
+
+    async def test_unknown_people_and_the_learner_themself(self):
+        await self.refused("friend_not_found", ALI, "person", status=404, person_ref="0" * 32)
+        await self.refused("friend_not_found", ALI, "person", status=404, code="ffffffff")
+        # Not in the rating and no relation: a reference alone reaches nobody.
+        await self.refused("friend_not_found", ALI, "person", status=404, person_ref=self.ref(NO_PROFILE))
+        await self.refused("friend_self", ALI, "action", action="add", code="c0de0001")
+        await self.refused_action("friend_self", ALI, "add", ALI)
+        self.assertEqual(await self.state(ALI, ALI), "self")
+        self.assertEqual(await self.rows(), [])
+
+    # -------------------------------------------------------------- silence
+
+    async def test_a_decline_is_silent_and_cannot_be_asked_around(self):
+        await self.act(ALI, "add", BEK)
+        self.assertEqual(await self.act(BEK, "remove", ALI), "none")
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({BEK: "asked"}, {}))
+        self.now += timedelta(days=5)
+        self.assertEqual(await self.act(ALI, "remove", BEK), "none")
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {})
+        self.now += timedelta(days=9)  # 14 days after the first request
+        self.assertEqual(await self.state(ALI, BEK), "none")
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {ALI: "asks_you"})
+
+    async def test_the_one_who_declined_can_still_add(self):
+        await self.act(ALI, "add", BEK)
+        await self.act(BEK, "remove", ALI)
+        self.assertEqual(await self.act(BEK, "add", ALI), "friend")
+        self.assertEqual(await self.states(ALI), {BEK: "friend"})
+
+    async def test_a_cancelled_request_disappears_and_can_be_sent_again(self):
+        await self.act(ALI, "add", BEK)
+        self.assertEqual(await self.act(ALI, "remove", BEK), "none")
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({}, {}))
+        # A cancelled request is no agreement: the other side starts a new one.
+        self.assertEqual(await self.act(BEK, "add", ALI), "asked")
+        self.assertEqual(await self.states(ALI), {BEK: "asks_you"})
+
+    async def test_an_expired_request_is_no_agreement(self):
+        await self.act(ALI, "add", BEK)
+        self.now += friends.REQUEST_LIFETIME
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({}, {}))
+        self.assertEqual(await self.act(BEK, "add", ALI), "asked")
+
+    async def test_removing_a_friend_is_silent_and_needs_a_new_agreement(self):
+        await self.befriend(ALI, BEK)
+        self.assertEqual(await self.act(BEK, "remove", ALI), "none")
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({}, {}))
+        self.assertEqual(await self.act(BEK, "remove", ALI), "none")
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {ALI: "asks_you"})
+
+    async def test_a_block_ends_the_friendship_and_the_blocked_one_cannot_tell(self):
+        await self.befriend(ALI, BEK)
+        self.assertEqual(await self.act(BEK, "block", ALI), "blocked")
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({}, {ALI: "blocked"}))
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({BEK: "asked"}, {ALI: "blocked"}))
+        await self.refused_action("friend_blocked_by_you", BEK, "add", ALI)
+        self.assertEqual(await self.act(BEK, "unblock", ALI), "none")
+        # Neither the friendship nor the request sent meanwhile comes back.
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({BEK: "asked"}, {}))
+        self.now += friends.REQUEST_LIFETIME
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {ALI: "asks_you"})
+
+    async def test_blocking_the_sender_of_a_request_hides_it_for_good(self):
+        await self.act(ALI, "add", BEK)
+        self.assertEqual(await self.act(BEK, "block", ALI), "blocked")
+        self.assertEqual(await self.states(ALI), {BEK: "asked"})
+        await self.act(ALI, "remove", BEK)
+        await self.act(BEK, "unblock", ALI)
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {})
+
+    async def test_blocking_someone_the_learner_had_asked_withdraws_the_request(self):
+        await self.act(ALI, "add", BEK)
+        await self.act(ALI, "block", BEK)
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({BEK: "blocked"}, {}))
+
+    async def test_blocks_work_without_a_relation_and_in_both_directions(self):
+        self.assertEqual(await self.act(ALI, "unblock", BEK), "none")
+        self.assertEqual(await self.act(ALI, "block", BEK), "blocked")
+        self.assertEqual(await self.act(BEK, "block", ALI), "blocked")
+        self.assertEqual(await self.act(ALI, "unblock", BEK), "none")
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {ALI: "blocked"})
+        self.assertEqual(len(await self.rows()), 1)
+
+    # --------------------------------------------------------------- switch
+
+    async def test_switched_off_hides_the_learner_and_keeps_the_friendship(self):
+        await self.befriend(ALI, BEK)
+        self.assertEqual(await self.call(BEK, "set_friends_on", False), {"ok": True, "friends_on": False})
+        self.assertEqual(await self.call(BEK, "overview"),
+                         {"ok": True, "enabled": True, "friends_on": False, "people": []})
+        await self.refused("friends_off", BEK, "person", person_ref=self.ref(ALI))
+        await self.refused_action("friends_off", BEK, "add", CORA)
+        # To the friend it looks like a removal, and a new request looks sent.
+        self.assertEqual((await self.states(ALI), await self.state(ALI, BEK)), ({}, "none"))
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        self.assertEqual(await self.states(ALI), {BEK: "asked"})
+        await self.call(BEK, "set_friends_on", True)
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({BEK: "friend"}, {ALI: "friend"}))
+
+    async def test_a_friend_removed_while_switched_off_stays_removed(self):
+        await self.befriend(ALI, BEK)
+        await self.call(BEK, "set_friends_on", False)
+        await self.act(ALI, "add", BEK)
+        self.assertEqual(await self.act(ALI, "remove", BEK), "none")
+        await self.call(BEK, "set_friends_on", True)
+        self.assertEqual((await self.states(ALI), await self.states(BEK)), ({}, {}))
+
+    async def test_a_request_to_a_switched_off_learner_never_reaches_them(self):
+        await self.act(CORA, "add", BEK)
+        await self.call(BEK, "set_friends_on", False)
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        await self.call(BEK, "set_friends_on", True)
+        # CORA asked while Friends was on, ALI while it was off.
+        self.assertEqual(await self.states(BEK), {CORA: "asks_you"})
+        self.assertEqual(await self.states(ALI), {BEK: "asked"})
+
+    async def test_a_request_from_a_switched_off_learner_cannot_be_answered(self):
+        await self.act(BEK, "add", ALI)
+        await self.call(BEK, "set_friends_on", False)
+        self.assertEqual(await self.states(ALI), {})
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+
+    # --------------------------------------------------------------- limits
+
+    async def test_fifty_friends_for_either_side_without_saying_whose_list(self):
+        await self.act(BEK, "add", ALI)
+        ids = range(100, 100 + friends.MAX_FRIENDS)
+        await self.add_users(ids, status="friends", requested_by_id=ALI, accepted_at=NOW,
+                             requested_at=NOW - timedelta(days=20))
+        await self.refused_action("friend_limit", ALI, "add", BEK)  # accepting
+        await self.refused_action("friend_limit", ALI, "add", CORA)  # asking
+        self.assertEqual((await self.states(ALI))[BEK], "asks_you")  # the request stays open
+        self.assertEqual(await self.act(CORA, "add", ALI), "asked")  # says nothing about ALI's list
+        async with self.sessions() as db, db.begin():
+            row = await db.scalar(select(Pair).where(Pair.user_low_id == ALI, Pair.user_high_id == BEK))
+            row.requested_by_id = ALI
+        await self.refused_action("friend_limit", BEK, "add", ALI)
+
+    async def test_twenty_open_requests_and_twenty_new_ones_a_day(self):
+        ids = range(100, 100 + friends.MAX_OPEN_REQUESTS)
+        # The hidden (declined) ones count too: the limit must not tell them apart.
+        await self.add_users(ids, status="pending", requested_by_id=ALI, requested_at=NOW - timedelta(days=2),
+                             declined_at=NOW)
+        await self.refused_action("friend_request_limit", ALI, "add", BEK)
+        self.now += timedelta(days=12)  # they expire
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")
+        async with self.sessions() as db, db.begin():
+            for row in (await db.execute(select(Pair).where(Pair.user_high_id >= 100).limit(19))).scalars():
+                row.status, row.requested_at = "ended", self.now - timedelta(hours=1)  # cancelled today
+        await self.refused_action("friend_request_limit", ALI, "add", CORA)
+        await self.act(ALI, "remove", BEK)
+        self.assertEqual(await self.act(ALI, "add", BEK), "asked")  # the same request again is not a new one
+        self.assertEqual(await self.act(CORA, "add", BEK), "asked")  # nobody else is limited
+        self.now += timedelta(hours=24)
+        self.assertEqual(await self.act(ALI, "add", CORA), "asked")
+
+    # -------------------------------------------------------------- payload
+
+    async def test_a_friend_shows_exactly_the_agreed_facts(self):
+        await self.befriend(ALI, BEK)
+        async with self.sessions() as db, db.begin():
+            today = NOW.date()
+            db.add_all([CourseXpEvent(user_id=uid, activity_type=kind, activity_ref=f"{kind}:{day}", xp=xp,
+                                      activity_date=day, week_start=week)
+                        for uid, kind, xp, day, week in (
+                            (BEK, "lesson", 30, today, WEEK), (BEK, "reward_chest", 10, today, WEEK),
+                            (BEK, "test", 99, today - timedelta(days=7), WEEK - timedelta(days=7)),
+                            (CORA, "lesson", 500, today, WEEK))])
+        (card,) = (await self.call(ALI, "overview"))["people"]
+        self.assertEqual(card, {"person_ref": self.ref(BEK), "name": "Bekzod", "avatar_key": "panda",
+                                "state": "friend", "weekly_xp": 40, "streak": 4, "studied_today": True})
+        # The very same number as in the learner's own rating.
+        with patch.object(CourseGamificationService, "_weekly_reset", return_value=("", 0)), \
+                patch.object(CourseGamificationService, "_local_day", return_value=today):
+            async with self.sessions() as db:
+                board = await CourseGamificationService(db).leaderboard(await db.get(User, ALI))
+        self.assertEqual([row["xp"] for row in board["leaderboard"] if row["user_id"] == BEK], [40])
+        (other,) = (await self.call(BEK, "overview"))["people"]
+        self.assertEqual((set(other), other["name"], other["weekly_xp"], other["studied_today"]),
+                         (FRIEND_KEYS, "Ali", 0, False))
+
+    async def test_a_chest_or_another_local_day_is_not_studied_today(self):
+        await self.befriend(ALI, BEK)
+        self.now = datetime(2026, 12, 23, 17, 0, tzinfo=timezone.utc)  # already the 24th for BEK (UTC+8)
+        async with self.sessions() as db, db.begin():
+            db.add_all([
+                CourseXpEvent(user_id=BEK, activity_type="reward_chest", activity_ref="chest", xp=5,
+                              activity_date=NOW.date() + timedelta(days=1), week_start=WEEK),
+                CourseXpEvent(user_id=BEK, activity_type="lesson", activity_ref="lesson", xp=20,
+                              activity_date=NOW.date(), week_start=WEEK)])
+        (card,) = (await self.call(ALI, "overview"))["people"]
+        self.assertEqual((card["weekly_xp"], card["studied_today"]), (25, False))
+
+    async def test_people_who_are_not_friends_show_only_name_and_avatar(self):
+        await self.act(CORA, "add", ALI)
+        await self.act(ALI, "add", BEK)
+        people = (await self.call(ALI, "overview"))["people"]
+        self.assertEqual([(set(row), row["state"]) for row in people],
+                         [(PUBLIC_KEYS, "asks_you"), (PUBLIC_KEYS, "asked")])
+        self.assertEqual(people[0]["name"], "")  # never the username
+        self.assertNotIn("private", repr(people))
+
+    async def test_the_list_uses_a_fixed_number_of_queries(self):
+        async def queries():
+            seen = []
+            engine = self.engine.sync_engine
+            listener = lambda conn, cursor, statement, *rest: seen.append(statement)  # noqa: E731
+            event.listen(engine, "before_cursor_execute", listener)
+            try:
+                await self.call(ALI, "overview")
+            finally:
+                event.remove(engine, "before_cursor_execute", listener)
+            return len(seen)
+
+        await self.befriend(ALI, BEK)
+        one = await queries()
+        await self.add_users(range(100, 130), status="friends", requested_by_id=ALI, accepted_at=NOW,
+                             requested_at=NOW)
+        self.assertEqual(await queries(), one)
+
+    # -------------------------------------------------------- closed feature
+
+    async def test_closed_by_default_and_testers_only_find_each_other(self):
+        closed = settings(COURSE_FRIENDS_ENABLED=False)
+        self.assertEqual(await self.call(ALI, "overview", settings_obj=closed), {"ok": True, "enabled": False})
+        for method, kwargs in (("person", {"code": "c0de0002"}), ("action", {"action": "add", "code": "c0de0002"})):
+            await self.refused("friends_disabled", ALI, method, status=404, settings_obj=closed, **kwargs)
+        await self.refused("friends_disabled", ALI, "set_friends_on", False, status=404, settings_obj=closed)
+        testers = settings(COURSE_FRIENDS_ENABLED=False, COURSE_FRIENDS_ALLOWLIST=" 1, 2,x,")
+        self.assertEqual(await self.act(ALI, "add", BEK, settings_obj=testers), "asked")
+        for who in ({"code": "c0de0003"}, {"person_ref": self.ref(CORA)}):
+            await self.refused("friend_not_found", ALI, "person", status=404, settings_obj=testers, **who)
+        self.assertEqual(await self.call(CORA, "overview", settings_obj=testers), {"ok": True, "enabled": False})
+        # Truthy text is not "on": only the real boolean opens it to everyone.
+        self.assertFalse(friends.enabled_for(settings(COURSE_FRIENDS_ENABLED="false"), ALI))
+        self.assertEqual(len(await self.rows()), 1)
+
+    async def test_an_account_blocked_by_the_admin_cannot_use_friends(self):
+        async with self.sessions() as db, db.begin():
+            (await db.get(User, ALI)).status = "blocked"
+        self.assertEqual(await self.call(ALI, "overview"), {"ok": True, "enabled": False})
+        await self.refused_action("friends_disabled", ALI, "add", BEK, status=404)
+
+    # ---------------------------------------------------- referrals, cleanup
+
+    async def test_no_action_touches_referrals_or_xp(self):
+        async def snapshot():
+            async with self.sessions() as db:
+                users = (await db.execute(select(
+                    User.id, User.discount_referral_count, User.discount_eligible, User.bonus_questions,
+                    User.end_date, User.status).order_by(User.id))).all()
+                return (users, await db.scalar(select(func.count()).select_from(Referral)),
+                        await db.scalar(select(func.count()).select_from(CourseXpEvent)))
+
+        before = await snapshot()
+        await self.call(ALI, "action", action="add", code="c0de0002")  # ALI has no inviter
+        for me, action, other in ((BEK, "add", ALI), (ALI, "remove", BEK), (ALI, "add", BEK), (BEK, "remove", ALI),
+                                  (BEK, "block", ALI), (BEK, "unblock", ALI)):
+            await self.act(me, action, other)
+        self.assertEqual(await snapshot(), before)
+
+    async def test_account_deletion_removes_every_row_of_that_learner_only(self):
+        await self.befriend(ALI, BEK)
+        await self.act(CORA, "add", BEK)
+        await self.act(BEK, "block", DINA)
+        await self.befriend(ALI, CORA)
+        async with self.sessions() as db:
+            self.assertTrue(await UserRepository(db).delete_by_user_id(BEK))
+            await db.commit()
+        (row,) = await self.rows()
+        self.assertEqual({row.user_low_id, row.user_high_id}, {ALI, CORA})
+        self.assertEqual(await self.states(ALI), {CORA: "friend"})
+        await self.refused("friend_not_found", ALI, "person", status=404, code="c0de0002")
+
+    async def test_cleanup_forgets_old_requests_but_no_friendship_and_no_block(self):
+        await self.act(ALI, "add", BEK)  # will be old
+        await self.befriend(ALI, CORA)
+        await self.act(BEK, "block", CORA)
+        await self.act(ALI, "add", DINA)
+        async with self.sessions() as db, db.begin():
+            old = NOW - friends.ENDED_RETENTION - timedelta(seconds=1)
+            for row in (await db.execute(select(Pair))).scalars():
+                row.updated_at = NOW if row.user_high_id == DINA else old
+        self.assertEqual(await friends.cleanup_friends_retention(self.sessions, now=NOW), 1)
+        self.assertEqual([(row.user_low_id, row.user_high_id) for row in await self.rows()],
+                         [(ALI, CORA), (BEK, CORA), (ALI, DINA)])
+
+    async def test_a_failed_cleanup_is_reported_without_details_and_raises_nothing(self):
+        with patch.object(friends, "purge_ended_pairs", AsyncMock(side_effect=RuntimeError("private"))), \
+                patch.object(friends, "report_server_failure") as report, \
+                self.assertLogs(friends.logger, level="WARNING") as logs:
+            self.assertIsNone(await friends.cleanup_friends_retention(self.sessions, now=NOW))
+        report.assert_called_once_with("friends", "server_exception", "friends_retention")
+        self.assertNotIn("private", " ".join(logs.output))
+
+
+class FriendsSqliteTests(FriendsRules, unittest.IsolatedAsyncioTestCase):
+    @classmethod
+    def setUpClass(cls):
+        # The full schema is slow to create: build it once and copy it per test.
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.folder.cleanup)
+        cls.template = Path(cls.folder.name) / "template.db"
+        engine = create_engine(f"sqlite:///{cls.template}")
+        Base.metadata.create_all(engine)
+        engine.dispose()
+
+    async def asyncSetUp(self):
+        path = Path(self.folder.name) / f"{self._testMethodName}.db"
+        shutil.copyfile(self.template, path)
+        self.engine = create_async_engine(f"sqlite+aiosqlite:///{path}", poolclass=StaticPool,
+                                          connect_args={"check_same_thread": False})
+        self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
+        await seed(self.sessions)
+
+    async def asyncTearDown(self):
+        await self.engine.dispose()
+
+
+if __name__ == "__main__":
+    unittest.main()

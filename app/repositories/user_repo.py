@@ -519,6 +519,7 @@ class UserRepository:
         from app.db.models.course_ad import CourseAdView
         from app.db.models.course_attempts import CourseAttempt
         from app.db.models.course_challenge import CourseChallenge
+        from app.db.models.course_friendship import CourseFriendship
         from app.db.models.course_feature_usage import CourseFeatureUsage
         from app.db.models.course_miniapp_event import CourseMiniAppEvent
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile
@@ -827,6 +828,13 @@ class UserRepository:
                     CourseChallenge.challenger_user_id == uid,
                     CourseChallenge.opponent_user_id == uid,
                 )
+            )
+        )
+
+        # Friendships, requests and blocks, whichever side this learner is on.
+        await self.session.execute(
+            sql_delete(CourseFriendship).where(
+                or_(CourseFriendship.user_low_id == uid, CourseFriendship.user_high_id == uid)
             )
         )
 

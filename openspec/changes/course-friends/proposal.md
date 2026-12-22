@@ -68,4 +68,4 @@ None. Referrals, challenges and Smart reminders keep their behavior.
 
 ## Rollback
 
-Set `COURSE_FRIENDS_ENABLED` to false and empty `COURSE_FRIENDS_ALLOWLIST`: every friend command answers "disabled" and the clients show today's screens. The data stays. Dropping the table is a separate step, because it deletes learners' friendships.
+Set `COURSE_FRIENDS_ENABLED` to false and empty `COURSE_FRIENDS_ALLOWLIST`: every friend command answers "disabled" and the clients show today's screens. The data stays. The migration's downgrade refuses while friendships exist, so dropping them is a separate, deliberate step.

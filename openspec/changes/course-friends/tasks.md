@@ -10,11 +10,16 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 
 ## 1. Server (closed to learners)
 
-- [ ] 1.1 Model `course_friendships`, `friends_enabled`, migration, QA bootstrap list. Verify: up, down, up on a scratch PostgreSQL with rows before and after compared.
-- [ ] 1.2 `CourseFriendsService`: people, one person, add, remove, block, unblock, switch, limits, cleanup. Verify: SQLite and PostgreSQL tests for every scenario of course-friendship that the server decides, and for both people acting at once.
-- [ ] 1.3 Four commands on three surfaces, and the two settings. Verify: real sign-in of each surface; exact key lists, no id, username, plan or email; closed for people outside the list; a body with an account id refused.
-- [ ] 1.4 Account deletion. Verify: both sides, other learners' rows stay.
-- [ ] 1.5 Referral rows and counters unchanged by every action, also for a learner without an inviter. Verify: test.
+- [x] 1.1 Model `course_friendships`, `friends_enabled`, migration, QA bootstrap list. Verify: up, down, up on a scratch PostgreSQL with rows before and after compared.
+  Evidence (2026-12-22, scratch PostgreSQL 16): the real Alembic chain 0179 → 0180 → 0179 → 0180 with 500 learners, `users` rows identical before and after, no difference between model and migration; downgrade refuses while a row exists. `tests/test_course_friends_postgres.py::FriendsMigrationTests`.
+- [x] 1.2 `CourseFriendsService`: people, one person, add, remove, block, unblock, switch, limits, cleanup. Verify: SQLite and PostgreSQL tests for every scenario of course-friendship that the server decides, and for both people acting at once.
+  Evidence (2026-12-22): `tests/test_course_friends_service.py` (29 rules, SQLite, and again on PostgreSQL) and the concurrency tests in `tests/test_course_friends_postgres.py`. With the account lock removed on purpose, all five concurrency tests fail.
+- [x] 1.3 Four commands on three surfaces, and the two settings. Verify: real sign-in of each surface; exact key lists, no id, username, plan or email; closed for people outside the list; a body with an account id refused.
+  Evidence (2026-12-22): `FriendsTransportTests` with a signed Telegram request, a PWA cookie with CSRF and an Android bearer token.
+- [x] 1.4 Account deletion. Verify: both sides, other learners' rows stay.
+  Evidence (2026-12-22): `test_account_deletion_removes_every_row_of_that_learner_only`, `test_an_answer_never_revives_a_deleted_account`.
+- [x] 1.5 Referral rows and counters unchanged by every action, also for a learner without an inviter. Verify: test.
+  Evidence (2026-12-22): `test_no_action_touches_referrals_or_xp`.
 - [ ] 1.6 Monitoring feature `friends`, analytics registry entry. Verify: the coverage checker, and a server failure reaching the Admin Inbox on PostgreSQL.
 - [ ] 1.7 Full local test run compared with `main`; draft PR; stop.
 
