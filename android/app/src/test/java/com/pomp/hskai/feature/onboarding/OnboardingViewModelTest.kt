@@ -51,8 +51,7 @@ class OnboardingViewModelTest {
         vm.selectGoal("travel"); vm.next()
         vm.selectDailyMinutes(20); vm.next()
         vm.selectFocus("listening"); vm.next()
-        assertEquals(LiOnboardingScene.Ready, vm.state.value.ui.liScene)
-        vm.next(); runCurrent()
+        runCurrent()
         assertEquals(LiOnboardingScene.Habit, vm.state.value.ui.liScene)
         vm.next(); vm.selectStreak(30); vm.next(); runCurrent()
     }
@@ -135,7 +134,7 @@ class OnboardingViewModelTest {
         late.complete(Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = true)))
         runCurrent(); assertEquals(LiOnboardingScene.Intro, vm.state.value.ui.liScene)
     }
-    @Test fun slowOrFailedMetadataNeverBlocksChoicesOrReadyToHabit() = runTest(dispatcher) {
+    @Test fun slowOrFailedMetadataNeverBlocksChoicesOrFocusToHabit() = runTest(dispatcher) {
         for (failure in listOf(false, true)) {
             val late = CompletableDeferred<Response<AndroidOnboardingStatusDto>>()
             var reads = 0
@@ -149,8 +148,6 @@ class OnboardingViewModelTest {
             runCurrent(); toLevel(vm)
             vm.selectLevel("hsk1"); vm.next(); vm.selectGoal("travel"); vm.next()
             vm.selectDailyMinutes(20); vm.next(); vm.selectFocus("listening"); vm.next()
-            assertEquals(LiOnboardingScene.Ready, vm.state.value.ui.liScene)
-            vm.next()
             assertEquals(LiOnboardingScene.Habit, vm.state.value.ui.liScene)
             runCurrent(); assertEquals(2, reads)
             late.complete(if (failure) Response.error(503, "".toResponseBody())

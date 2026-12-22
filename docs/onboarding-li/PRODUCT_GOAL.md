@@ -79,7 +79,7 @@ Foydalanuvchi HSK AI'ga birinchi kirganda **Li panda qatnashgan 23-state interak
 | 8 | `goal` | 5 goal; **multi-select**, tanlangan har biriga Li reaction; serverda barcha tanlovlar saqlanadi |
 | 9 | `time` | 5/10/15/20/30 minut, Li reaction |
 | 10 | `focus` | speaking/listening/vocabulary/grammar/none, Li reaction |
-| 11 | `ready` | Birinchi dars oldi encouraging state |
+| 11 | ~~`ready`~~ | Olib tashlangan (egasi, 2026-12-23): `focus` to'g'ridan-to'g'ri keyingi qadamga o'tadi |
 | 12 | `loadLesson` | Dars data/handoff uchun real loading state, fake delay yo'q; unga mos intro / preview UI |
 | 13 | `habit` | Har kuni o'qish odati haqidagi Li nutqi |
 | 14 | `streak` | 7 / 14 / 30 / 50 **target day**, haqiqiy current streakdan mustaqil |
