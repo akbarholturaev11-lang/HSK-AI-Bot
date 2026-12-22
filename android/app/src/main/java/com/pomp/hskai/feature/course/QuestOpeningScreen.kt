@@ -195,11 +195,6 @@ internal fun QuestOpeningScreen(opening: QuestOpening, onContinue: () -> Unit) {
                     .weight(.34f)
                     .fillMaxWidth()
                     .padding(top = 24.dp, bottom = 12.dp)
-                    .graphicsLayer {
-                        scaleX = QuestMotion.word(clock.value)
-                        scaleY = scaleX
-                        alpha = QuestMotion.wordShown(clock.value)
-                    }
                     .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
                     .testTag(QUEST_REWARD_TAG),
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
@@ -208,7 +203,14 @@ internal fun QuestOpeningScreen(opening: QuestOpening, onContinue: () -> Unit) {
                 words.forEach { (shown, said) ->
                     Text(
                         shown, color = look.ink, fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center, modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(said) },
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .graphicsLayer {
+                                scaleX = QuestMotion.word(clock.value)
+                                scaleY = scaleX
+                                alpha = QuestMotion.wordShown(clock.value)
+                            }
+                            .clearAndSetSemantics { text = AnnotatedString(said) },
                     )
                 }
             }
