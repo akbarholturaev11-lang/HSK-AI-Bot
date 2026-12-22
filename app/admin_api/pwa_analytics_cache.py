@@ -4,6 +4,7 @@ from functools import partial
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
+from app.admin_api.pwa_analytics_friends import friends_metrics
 from app.admin_api.pwa_analytics_learning import FUNNEL_TRANSPORTS, learning_metrics, funnel_metrics
 from app.admin_api.pwa_analytics_course_platform import COURSE_CLIENTS, course_platform_metrics
 from app.admin_api.pwa_analytics_finance import (
@@ -65,7 +66,9 @@ async def _legacy_projection(db,query,*,section):
         result['scope']['period_filter_applied']=False
     elif section=='course' and query.platform!='overall':
         result['metrics']=await course_platform_metrics(db,platform=query.platform,since=since,now=now)
-    elif section=='course':result['metrics']=await learning_metrics(db,period=query.period,since=since,now=now)
+    elif section=='course':
+        result['metrics']=await learning_metrics(db,period=query.period,since=since,now=now)
+        result['metrics']['friends']=await friends_metrics(db,since=since,now=now)
     elif section=='funnel':
         result['metrics']=await funnel_metrics(db,since=since,now=now,platform=query.platform)
         if query.platform in ('overall','iphone_pwa'):

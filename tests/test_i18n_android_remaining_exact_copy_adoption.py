@@ -83,11 +83,11 @@ EXPECTED_GENERATED_CALLS = {
     "hsk_common_state_loading": 3,  # Includes the native Profile Inbox and Website entry.
     # The AI Voice V8 screen replaced the call screen that used these two.
     "hsk_course_voice_page_what_to_say": 0,
-    "hsk_course_lesson_flow_retry": 12,  # Native Li trial uses its existing onboarding-specific retry resource.
+    "hsk_course_lesson_flow_retry": 13,  # Friends (stage 2) retries its list too. Native Li trial uses its existing onboarding-specific retry resource.
     "hsk_common_desktopAuth_referralInvalid": 1,
     "hsk_common_desktopAuth_providerFailed": 1,
     "hsk_course_rating_weekly_top_five": 1,
-    "hsk_course_rating_referral_joined": 1,
+    "hsk_course_rating_referral_joined": 2,  # The league card and the friends invitation.
     "hsk_course_rating_weekly_heading": 1,
     "hsk_common_desktopA11y_courseNavigation": 1,
     "hsk_course_memorize_finish": 0,

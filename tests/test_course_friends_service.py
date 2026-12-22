@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
 import app.db.models  # noqa: F401  (register every table)
+from app.admin_api.pwa_analytics_cache import AnalyticsRequest, section_projection
+from app.admin_api.pwa_analytics_friends import friends_metrics
 from app.db.base import Base
 from app.db.models.course_friendship import CourseFriendship as Pair
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
@@ -438,6 +440,75 @@ class FriendsRules:
         self.assertEqual(sorted(rows), [("active", None, False), ("active", None, False), ("pending", None, False)])
 
     # ---------------------------------------------------- referrals, cleanup
+
+    # --------------------------------------------------------------- admin
+
+    async def admin(self, days=30):
+        async with self.sessions() as db:
+            return await friends_metrics(db, since=days and self.now - timedelta(days=days), now=self.now)
+
+    async def test_admin_counts_requests_and_friendships_without_naming_anybody(self):
+        self.assertIsNone(await self.admin())  # nobody has used it: no data, not a zero
+        await self.befriend(ALI, BEK)
+        await self.call(CORA, "action", action="add", code="c0de0001")  # Ali's link
+        await self.act(ALI, "remove", CORA)  # declined, Cora still sees "sent"
+        await self.act(DINA, "block", CORA)  # a block alone is not a request
+        async with self.sessions() as db, db.begin():
+            for user in (await db.execute(select(User))).scalars():
+                user.last_active_at = self.now - timedelta(days=2 if user.id in (ALI, DINA) else 40)
+        value = await self.admin()
+        self.assertEqual(value.pop("since"), (self.now - timedelta(days=30)).isoformat())
+        self.assertEqual(value, {
+            "requests": {"sent": 2, "accepted": 1, "percent": 50.0, "by_source": [
+                {"key": "rating", "sent": 1, "accepted": 1, "percent": 100.0},
+                {"key": "link", "sent": 1, "accepted": 0, "percent": 0.0}]},
+            "friendships": 1, "learners": 2,
+            "active": {"accounts": 2, "with_friend": 1, "percent": 50.0},
+            "studied_together": 0})
+
+        # A later period has no request of its own; the friendship is a present fact.
+        self.now += timedelta(days=8)
+        week = await self.admin(days=7)
+        self.assertEqual((week["requests"]["sent"], week["requests"]["percent"], week["friendships"]), (0, None, 1))
+        self.assertEqual((await self.admin(days=None))["requests"]["sent"], 2)
+        await self.act(BEK, "remove", ALI)
+        self.assertEqual(((await self.admin())["friendships"], (await self.admin())["learners"]), (0, 0))
+
+    async def test_admin_counts_a_pair_that_studied_on_the_same_day_as_friends(self):
+        await self.befriend(ALI, BEK)
+        week = self.now.date() - timedelta(days=self.now.weekday())
+
+        async def studied(uid, kind, at):
+            async with self.sessions() as db, db.begin():
+                db.add(CourseXpEvent(user_id=uid, activity_type=kind, activity_ref=f"{kind}:{at}", xp=10,
+                                     activity_date=at.date(), week_start=week, created_at=at))
+
+        before = self.now - timedelta(hours=1)
+        await studied(ALI, "lesson", self.now)
+        await studied(BEK, "lesson", before)  # the same day, but not friends yet
+        await studied(BEK, "reward_chest", self.now)  # a chest is not studying
+        await studied(CORA, "lesson", self.now)
+        self.assertEqual((await self.admin())["studied_together"], 0)
+        await studied(BEK, "test", self.now)
+        self.assertEqual((await self.admin())["studied_together"], 1)
+
+    async def test_the_admin_course_view_shows_friends_for_all_platforms_together_only(self):
+        await self.befriend(ALI, BEK)
+        async with self.sessions() as db, db.begin():
+            # The view reads the real clock; the seeded one is a fixed day.
+            for row in (await db.execute(select(Pair))).scalars():
+                row.requested_at = row.accepted_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+        for platform in ("overall", "android", "telegram", "iphone_pwa"):
+            async with self.sessions() as db:
+                view = await section_projection(
+                    db, AnalyticsRequest(section="course", period="monthly", platform=platform), section="course")
+            if platform == "overall":
+                self.assertEqual(view["metrics"]["friends"]["friendships"], 1)
+                self.assertEqual(view["metric_states"]["friends"], {"state": "available", "reason": None})
+            else:
+                self.assertNotIn("friends", view["metrics"])
+                self.assertEqual(view["metric_states"]["friends"],
+                                 {"state": "unavailable", "reason": "not_instrumented"})
 
     async def test_no_action_touches_referrals_or_xp(self):
         async def snapshot():
