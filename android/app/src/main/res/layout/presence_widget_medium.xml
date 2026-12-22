@@ -4,7 +4,13 @@
   flame 19 dp from the left, 22 dp from the top; headline 32 sp heavy, baseline at 46 dp;
   line 18 sp at 62-78 dp; five 36 dp day columns from 17 dp, labels at 104 dp, 27 dp circles
   centred at 139 dp; the panda centred near 279 dp and cut by the bottom edge.
+  A launcher gives other sizes too (narrow screens, 5x5 grids, short rows), so the widths and the text heights
+  are shares of the card, written in the reference card's own dp. A share of 104 or 169 is that many dp there.
+  A `weightSum` smaller than the children is meant: the panda is cut by the bottom edge.
+  So the day columns end where the panda begins on every card, not only on the reference one.
   Layers stay separate: background, panda, weather, flame, text and calendar.
+  The font files carry one weight each: launchers that load them ignored the variable font's setting on
+  API 28. Newer launchers draw with the phone's own font, which takes the weight from the attributes.
   First look (`initialLayout`): the panda and the name, no count, line or calendar. The system shows it
   whenever it drops the drawn views, as after an icon switch, until the redraw a moment later.
 -->
@@ -15,92 +21,130 @@
     android:background="@drawable/presence_bg_ready" android:clipToOutline="true"
     android:clipChildren="true" android:theme="@android:style/Theme.DeviceDefault">
 
-    <ImageView android:id="@+id/presence_panda" android:layout_width="150dp" android:layout_height="165dp"
-        android:layout_gravity="bottom|end" android:layout_marginEnd="4dp" android:layout_marginBottom="-46dp"
-        android:scaleType="fitCenter" android:src="@drawable/panda_pose_point" android:importantForAccessibility="no" />
-
-    <ImageView android:id="@+id/presence_badge" android:layout_width="150dp" android:layout_height="165dp"
-        android:layout_gravity="bottom|end" android:layout_marginEnd="4dp" android:layout_marginBottom="-46dp"
-        android:scaleType="fitCenter" android:visibility="gone" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingStart="17dp" android:paddingEnd="0dp"
+        android:orientation="horizontal" android:baselineAligned="false" android:weightSum="342">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="188" tools:ignore="UselessLeaf" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="165dp" android:layout_weight="150"
+            android:layout_gravity="bottom" android:layout_marginBottom="-46dp">
+            <ImageView android:id="@+id/presence_panda" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitCenter" android:src="@drawable/panda_pose_point" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/presence_badge" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitCenter" android:visibility="gone" android:importantForAccessibility="no" />
+        </FrameLayout>
+    </LinearLayout>
 
     <!-- Head row: flame + streak count. It sits above the panda's head, so it may use the full width;
          autosize keeps "1000 kun" on one line. -->
-    <LinearLayout android:id="@+id/presence_head_row" android:layout_width="match_parent" android:layout_height="44dp"
-        android:layout_marginStart="17dp" android:layout_marginTop="12dp" android:layout_marginEnd="17dp"
-        android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
-        <ImageView android:id="@+id/presence_flame" android:layout_width="22dp" android:layout_height="26dp"
-            android:layout_marginStart="2dp" android:layout_marginEnd="9dp"
-            android:src="@drawable/widget_streak_flame_calm" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/presence_headline" android:layout_width="match_parent" android:layout_height="44dp"
-            android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
-            android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical|start"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="20sp" android:autoSizeMaxTextSize="32sp"
-            android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="169">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" tools:ignore="UselessLeaf" />
+        <LinearLayout android:id="@+id/presence_head_row" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="44" android:paddingStart="17dp" android:paddingEnd="17dp"
+            android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+            <ImageView android:id="@+id/presence_flame" android:layout_width="22dp" android:layout_height="26dp"
+                android:layout_marginStart="2dp" android:layout_marginEnd="9dp"
+                android:src="@drawable/widget_streak_flame_calm" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/presence_headline" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:fontFamily="@font/widget_round_black" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
+                android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical|start"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="32sp"
+                android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- The line under the count stays left of the panda (150 dp from the end). -->
-    <TextView android:id="@+id/presence_line" android:layout_width="match_parent" android:layout_height="36dp"
-        android:layout_marginStart="17dp" android:layout_marginTop="60dp" android:layout_marginEnd="150dp"
-        android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 500"
-        android:includeFontPadding="false" android:maxLines="2" android:gravity="top|start"
-        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp"
-        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
+    <!-- The text column ends where the panda begins. Without a count there is no calendar either:
+         the message is the headline, up to three lines, in place of the line. Its largest size keeps the
+         longest word whole (autosize would split it), so it is smaller on narrow screens. The line keeps
+         36 dp on every card: in a taller box a large font would split its words too. So the shares are of
+         133 with the line and of 169 without it: the message starts at 20 dp, the line at 60 dp. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingStart="17dp" android:paddingEnd="0dp"
+        android:orientation="horizontal" android:baselineAligned="false" android:weightSum="342">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="205"
+            android:orientation="vertical" android:weightSum="133">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="15.74" tools:ignore="UselessLeaf" />
+            <TextView android:id="@+id/presence_message" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="88.14" android:fontFamily="@font/widget_round_black" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
+                android:includeFontPadding="false" android:maxLines="3" android:gravity="top|start"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12dp" android:autoSizeMaxTextSize="@dimen/presence_message_text"
+                android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:text="@string/widget_name" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="44.26" tools:ignore="UselessLeaf" />
+            <TextView android:id="@+id/presence_line" android:layout_width="match_parent" android:layout_height="36dp"
+                android:paddingEnd="13dp" android:paddingStart="0dp" android:fontFamily="@font/widget_round_medium" android:fontVariationSettings="'wght' 500"
+                android:includeFontPadding="false" android:maxLines="2" android:gravity="top|start"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="18sp"
+                android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
 
-    <!-- Without a count there is no calendar either: the message is the headline, up to three lines. -->
-    <TextView android:id="@+id/presence_message" android:layout_width="match_parent" android:layout_height="112dp"
-        android:layout_marginStart="17dp" android:layout_marginTop="20dp" android:layout_marginEnd="150dp"
-        android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
-        android:includeFontPadding="false" android:maxLines="3" android:gravity="top|start"
-        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="22sp"
-        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:text="@string/widget_name" />
-
-    <LinearLayout android:id="@+id/presence_calendar" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="bottom|start" android:layout_marginStart="17dp" android:layout_marginBottom="17dp"
-        android:orientation="horizontal" android:visibility="gone">
-        <LinearLayout android:layout_width="36dp" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="center_horizontal">
-            <TextView android:id="@+id/presence_day0_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 800"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="15sp"
-                android:textColor="#FFFFFF" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/presence_day0_dot" android:layout_width="27dp" android:layout_height="27dp"
-                android:layout_marginTop="10dp" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="36dp" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="center_horizontal">
-            <TextView android:id="@+id/presence_day1_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 800"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="15sp"
-                android:textColor="#FFFFFF" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/presence_day1_dot" android:layout_width="27dp" android:layout_height="27dp"
-                android:layout_marginTop="10dp" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="36dp" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="center_horizontal">
-            <TextView android:id="@+id/presence_day2_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 800"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="15sp"
-                android:textColor="#FFFFFF" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/presence_day2_dot" android:layout_width="27dp" android:layout_height="27dp"
-                android:layout_marginTop="10dp" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="36dp" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="center_horizontal">
-            <TextView android:id="@+id/presence_day3_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 800"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="15sp"
-                android:textColor="#FFFFFF" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/presence_day3_dot" android:layout_width="27dp" android:layout_height="27dp"
-                android:layout_marginTop="10dp" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="36dp" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="center_horizontal">
-            <TextView android:id="@+id/presence_day4_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 800"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="15sp"
-                android:textColor="#FFFFFF" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/presence_day4_dot" android:layout_width="27dp" android:layout_height="27dp"
-                android:layout_marginTop="10dp" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+    <!-- Five day columns: a label and a circle, both inside their column on every card width. -->
+    <LinearLayout android:id="@+id/presence_calendar" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingStart="17dp" android:paddingEnd="0dp"
+        android:orientation="vertical" android:weightSum="169" android:visibility="gone">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="95" tools:ignore="UselessLeaf" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="57"
+            android:orientation="horizontal" android:baselineAligned="false" android:weightSum="342">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="36"
+                android:orientation="vertical" android:weightSum="57">
+                <TextView android:id="@+id/presence_day0_label" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="21" android:paddingStart="2dp" android:paddingEnd="2dp" android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
+                    android:includeFontPadding="false" android:maxLines="1" android:gravity="center"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+                <ImageView android:id="@+id/presence_day0_dot" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="27" android:paddingStart="1dp" android:paddingEnd="1dp" android:scaleType="fitCenter" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="36"
+                android:orientation="vertical" android:weightSum="57">
+                <TextView android:id="@+id/presence_day1_label" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="21" android:paddingStart="2dp" android:paddingEnd="2dp" android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
+                    android:includeFontPadding="false" android:maxLines="1" android:gravity="center"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+                <ImageView android:id="@+id/presence_day1_dot" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="27" android:paddingStart="1dp" android:paddingEnd="1dp" android:scaleType="fitCenter" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="36"
+                android:orientation="vertical" android:weightSum="57">
+                <TextView android:id="@+id/presence_day2_label" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="21" android:paddingStart="2dp" android:paddingEnd="2dp" android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
+                    android:includeFontPadding="false" android:maxLines="1" android:gravity="center"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+                <ImageView android:id="@+id/presence_day2_dot" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="27" android:paddingStart="1dp" android:paddingEnd="1dp" android:scaleType="fitCenter" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="36"
+                android:orientation="vertical" android:weightSum="57">
+                <TextView android:id="@+id/presence_day3_label" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="21" android:paddingStart="2dp" android:paddingEnd="2dp" android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
+                    android:includeFontPadding="false" android:maxLines="1" android:gravity="center"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+                <ImageView android:id="@+id/presence_day3_dot" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="27" android:paddingStart="1dp" android:paddingEnd="1dp" android:scaleType="fitCenter" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="36"
+                android:orientation="vertical" android:weightSum="57">
+                <TextView android:id="@+id/presence_day4_label" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="21" android:paddingStart="2dp" android:paddingEnd="2dp" android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
+                    android:includeFontPadding="false" android:maxLines="1" android:gravity="center"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+                <ImageView android:id="@+id/presence_day4_dot" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="27" android:paddingStart="1dp" android:paddingEnd="1dp" android:scaleType="fitCenter" android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

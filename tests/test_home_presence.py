@@ -345,6 +345,44 @@ class HomePresenceTests(unittest.TestCase):
         for part in ("count_row", "head_row", "line", "calendar", "message", "badge"):
             self.assertRegex(views, rf"setViewVisibility\(R\.id\.presence_{part}, ")
 
+    def test_the_day_columns_and_the_panda_share_the_width(self):
+        """The first emulator pass found today's circle behind the panda on narrow cells (X-2):
+        both are now shares of one width, in the live card and in the picker's sample alike."""
+        ns = "{http://schemas.android.com/apk/res/android}"
+        layouts = ROOT / "android/app/src/main/res/layout"
+        geometry = ("layout_width", "layout_height", "layout_weight", "weightSum", "layout_gravity", "layout_marginBottom",
+                    "paddingStart", "paddingEnd", "autoSizeMinTextSize", "autoSizeMaxTextSize", "fontFamily", "maxLines")
+
+        def shape(name):
+            return [(part.tag, *(part.get(ns + key) for key in geometry)) for part in ET.parse(layouts / name).iter()
+                    if isinstance(part.tag, str)]
+
+        for size in ("small", "medium"):
+            self.assertEqual(shape(f"presence_widget_{size}.xml"), shape(f"presence_widget_{size}_preview.xml"), size)
+        root = ET.parse(layouts / "presence_widget_medium.xml").getroot()
+        parents = {child: parent for parent in root.iter() for child in parent}
+        panda = next(part for part in root.iter() if part.get(ns + "id") == "@+id/presence_panda")
+        layer = parents[parents[panda]]
+        before = float(list(layer)[0].get(ns + "layout_weight"))
+        dots = [part for part in root.iter() if (part.get(ns + "id") or "").endswith("_dot")]
+        row = parents[parents[dots[0]]]
+        self.assertEqual(len(dots), 5)
+        self.assertEqual(row.get(ns + "weightSum"), layer.get(ns + "weightSum"))
+        self.assertLessEqual(sum(float(column.get(ns + "layout_weight")) for column in row), before)
+
+    def test_widget_fonts_carry_one_weight_each(self):
+        """API 28 ignored a variable font's weight inside a widget: hair-thin letters, words split."""
+        fonts = sorted((ROOT / "android/app/src/main/res/font").glob("widget_round_*.ttf"))
+        self.assertEqual([font.stem for font in fonts],
+                         ["widget_round_black", "widget_round_extrabold", "widget_round_medium"])
+        for font in fonts:
+            data = font.read_bytes()
+            tables = {data[12 + 16 * index:16 + 16 * index] for index in range(int.from_bytes(data[4:6], "big"))}
+            self.assertNotIn(b"fvar", tables, font.name)
+            self.assertIn(b"glyf", tables, font.name)
+        for layout in (ROOT / "android/app/src/main/res/layout").glob("*widget*.xml"):
+            self.assertNotIn('"@font/widget_round"', layout.read_text(encoding="utf-8"), layout.name)
+
     def test_redraw_origins_and_install_offer_stay_separate(self):
         android = "{http://schemas.android.com/apk/res/android}"
         app = ET.parse(MANIFEST).getroot().find("application")

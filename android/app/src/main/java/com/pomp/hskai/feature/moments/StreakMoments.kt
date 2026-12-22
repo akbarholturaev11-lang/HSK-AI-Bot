@@ -437,9 +437,15 @@ private fun IgniteScene(
     val heroRest = if (lit) 0.dp else 130.dp + with(density) { drag.coerceIn(-44.dp.toPx(), 0f).toDp() }
     val heroY by animateDpAsState(heroRest, spring(dampingRatio = 0.6f, stiffness = 260f), label = "moment-hero")
 
-    // ALR-31: on a small phone the lit flame gives its room to the time line.
-    val tight = lit && asksTime && room < TIMED_SCENE_HEIGHT
-    val heroScale = if (tight) ((220.dp - (TIMED_SCENE_HEIGHT - room)) / 196.dp).coerceIn(0.5f, 1f) else 1f
+    // ALR-31: on a small phone, or with a large font, the lit flame gives its room to the words.
+    val needed = StreakMoments.litHeight(density.fontScale, asksTime)
+    val tight = lit && room.value < needed
+    val heroScale = if (tight) StreakMoments.flameScale(room.value, needed) else 1f
+    val scroll = rememberScrollState()
+    LaunchedEffect(weekIn) {
+        // What still does not fit scrolls instead of being squeezed: the week is what the learner came for.
+        if (weekIn) if (motion) scroll.animateScrollTo(scroll.maxValue) else scroll.scrollTo(scroll.maxValue)
+    }
 
     Column(
         modifier = Modifier
@@ -452,6 +458,7 @@ private fun IgniteScene(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .then(if (lit) Modifier.verticalScroll(scroll) else Modifier)
                 .pointerInput(lit) {
                     if (lit) return@pointerInput
                     var total = 0f
@@ -610,9 +617,6 @@ private fun IgniteScene(
         }
     }
 }
-
-/** The lit ignition with the time line needs this much; below it the flame shrinks. */
-private val TIMED_SCENE_HEIGHT = 624.dp
 
 /** ALR-31: «Boshqa vaqt», a small text button above the screen's own one. */
 @Composable
@@ -1078,9 +1082,10 @@ private fun MomentWeek(
     emptyColor: Color = MomentStroke,
 ) {
     val week = moment.week
+    // Seven 34 dp circles 8 dp apart; a 320 dp phone narrows the gaps, not the last circle.
     Row(
-        modifier = modifier.alpha(if (visible) 1f else 0f),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.widthIn(max = 286.dp).fillMaxWidth().alpha(if (visible) 1f else 0f),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         for (index in 0 until 7) {
             val today = index == week.todayIndex

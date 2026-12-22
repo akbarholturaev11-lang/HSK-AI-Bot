@@ -229,24 +229,29 @@ Measured on the reference screenshots (Pixel 8, 2.625 px/dp) and carried into th
 |---|---|---|
 | 4×2 card | 359×169 dp, radius ≈ 19 dp | `minWidth 250dp`, `minHeight 100dp`, `targetCell 4×2`, background clipped to outline (API 31+) |
 | 4×2 flame | x 19 dp, y 22–46 dp | 22×26 dp at start 19 dp in a 44 dp head row from 12 dp |
-| 4×2 headline | x 52 dp, ≈ 32 sp heavy, baseline ≈ 46 dp | `widget_round` wght 900, autosize 20–32 sp, one line, full width (it sits above the character) |
-| 4×2 line | x 17 dp, y 62–78 dp, ≈ 18 sp | y 60–96 dp, wght 500, autosize 11–18 sp, max 2 lines, end margin 150 dp |
-| 4×2 card without a count | — | no head row and no calendar; the message is the headline: y 20–132 dp, wght 900, autosize 16–22 sp, max 3 lines (22 sp keeps the longest UZ word whole) |
-| 4×2 calendar | label centres 35/71/107/144/180 dp at y 104–115; 27.4 dp circles at y 139 | five 36 dp columns from 17 dp; 15 sp labels; 27 dp dots, 10 dp gap |
-| 4×2 character | x 222–336 dp from y 61 dp, cut by the bottom | 150×165 dp, bottom-end, −46 dp bottom margin |
+| 4×2 headline | x 52 dp, ≈ 32 sp heavy, baseline ≈ 46 dp | `widget_round_black`, autosize 14 dp–32 sp, one line, full width (it sits above the character) |
+| 4×2 line | x 17 dp, y 62–78 dp, ≈ 18 sp | y 60–96 dp, `widget_round_medium`, autosize 8 dp–18 sp, max 2 lines, ends where the character begins |
+| 4×2 card without a count | — | no head row and no calendar; the message is the headline: y 20–132 dp, `widget_round_black`, autosize up to 22 dp (19 dp on screens under 400 dp), max 3 lines; that size keeps the longest UZ word whole |
+| 4×2 calendar | label centres 35/71/107/144/180 dp at y 104–115; 27.4 dp circles at y 139 | five 36 dp columns from 17 dp; labels up to 15 sp; 27 dp dots, 9 dp gap |
+| 4×2 character | x 222–336 dp from y 61 dp, cut by the bottom | 150 dp wide share, 165 dp high, bottom, −46 dp bottom margin |
 | 2×1 card | 172×104 dp | `minWidth 110dp`, `minHeight 45dp`, `targetCell 2×1` |
-| 2×1 count | flame + count centred, y 10–27 dp, ≈ 22 sp | 15×18 dp flame + 22 sp count, centred from 6 dp |
-| 2×1 line | centred, y 33–45 dp, ≈ 16 sp | y 33–53 dp, autosize 10–15 sp, one line; a look may carry a `short` key for this card |
-| 2×1 card without a count | — | the message takes the count's place: y 9–47 dp, wght 800, autosize 10–15 sp, max 2 lines |
-| 2×1 character | 44–128 dp wide from y 51 dp, cut by the bottom | 80×92 dp, bottom-centre, −39 dp bottom margin, so the mouth stays inside the card |
+| 2×1 count | flame + count centred, y 10–27 dp, ≈ 22 sp | 15×18 dp flame + 22 dp count, centred from 6 dp |
+| 2×1 line | centred, y 33–45 dp, ≈ 16 sp | y 33–53 dp, autosize 7 dp–15 sp, one line; a look may carry a `short` key for this card |
+| 2×1 card without a count | — | the message takes the count's place: y 9–47 dp, `widget_round_extrabold`, autosize 8–15 dp, max 2 lines |
+| 2×1 character | 44–128 dp wide from y 51 dp, cut by the bottom | from 51 dp down, 92 dp high, centred and cut by the bottom, so the mouth stays inside the card |
 | Text colour | light tint of the card colour | `PresenceInk` per background family |
 | Icon | — | adaptive 108 dp: a ground per state, the Panda's head about 60 dp wide on the visible 72 dp, no badge; monochrome is always the knot |
 
 Calendar marks: studied (white check on a translucent dot, or a warm dot on the light `complete`
 card), today secured (orange), freeze (ice blue), repair (gold), none (translucent dark).
 
-Launcher cell sizes differ by OEM; autosize and `maxLines` keep text inside the card at the measured
-size. See [§ Gallery](#gallery) for the rendered proof and its limits.
+The numbers are the reference card's. Launcher cells differ (a 360 dp phone gives about 320×194 dp, a 5×5 grid
+292×222 dp, the API 28 launcher 291×252 dp), and the first emulator pass found today's circle behind the panda there.
+So the 4×2 widths and the 2×1 heights are shares of the card (`layout_weight` with a `weightSum` of 342 and of 104):
+the day columns end where the character begins on every card, and a short 2×1 card gets a smaller character, not text
+on its face. Smallest text sizes are in dp, so a large system font shrinks into the box instead of being cut. The
+three font files carry one weight each, because API 28 ignored the variable font's setting inside a widget. See
+[§ Gallery](#gallery) for the rendered proof and its limits.
 
 Seen on the emulator (API 36, Pixel launcher, 2026-12-22):
 
@@ -254,20 +259,23 @@ Seen on the emulator (API 36, Pixel launcher, 2026-12-22):
   middle is empty, most of all on the cards without a count. The owner saw a fuller look drawn for this
   height and kept the current one (2026-12-22).
 - A launcher does not load an app's own font, so the cards use the phone's font. The gallery sheets show
-  `widget_round`; the same 915 texts were also rendered with the system font at the measured size, and all fit.
+  `widget_round`; the size check below renders every text with the phone's font too, and all fit.
 
 ## Gallery
 
 `python3 android/tools/render_presence_gallery.py` renders every golden case and every other look of the catalog through the real
 RemoteViews layouts with layoutlib (Paparazzi, in a temporary copy; the app build is unchanged), in
 UZ, RU and TJ, at the measured sizes, and fails when any text is ellipsized, cut, split inside a word,
-taller than its box or outside the card. Output in [`gallery/`](gallery/):
+taller than its box or outside the card, and when a text or a day mark is under the panda or on another text.
+It repeats the check on seven cell sizes, at font scales 1.0, 1.3 and 2.0, with the app's font and with the
+phone's own. Output in [`gallery/`](gallery/):
 
 | Sheet | Content |
 |---|---|
 | [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 36 golden cases, then the looks no case picks, each as 4×2 above 2×1 |
 | [`home_presence_icons.png`](gallery/home_presence_icons.png) | default, waiting, evening, at risk, frozen, repair, inactive 1–3 and the themed (monochrome) knot, in a round and a rounded-square mask, at 66 and 30 dp |
-| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (909 texts, all `ok`) |
+| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (1350 texts and day marks, all `ok`) |
+| [`home_presence_sizes.png`](gallery/home_presence_sizes.png) | six looks in Russian on seven cell sizes: the reference, a 5×5 grid, the API 28 launcher, a large screen; then 360 and 320 dp screens and the smallest cells |
 
 **Reference | HSK AI | difference.** The reference column is the research catalog itself
 ([`Duolingo-Android-Widget-6.109.5.html`](references/duolingo-6.109.5/Duolingo-Android-Widget-6.109.5.html),
@@ -432,8 +440,8 @@ Automated, on branch `claude/exciting-newton-4mi1dx` (2026-12-22, after the self
 - the whole Python suite (`tests/`, without the `tests/e2e` copies): the only failures are three that
   fail the same way on the base commit `a0c671b8` (`test_admin_legacy_freeze`,
   `test_native_account_migration` revision count, `test_smart_reminder_destination`);
-- `python3 android/tools/render_presence_gallery.py`: 151 renders (every look of the
-  catalog in three languages), 909 texts, 0 not fitting;
+- `python3 android/tools/render_presence_gallery.py`: 154 renders (every look of the
+  catalog in three languages), 1350 texts and day marks, and 56448 more on other cell and font sizes, 0 not fitting;
 - the built debug APKs: nine aliases in the class namespace, all targeting `AppActivity`, only
   `com.pomp.hskai.MainActivity` enabled. No device or emulator was available, so the update from a
   released build is still unproven on a launcher.

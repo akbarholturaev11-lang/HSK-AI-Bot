@@ -63,6 +63,13 @@ internal object StreakMoments {
     /** Letter-by-letter typing speed of the panda's line (`TYPE_MS`). */
     const val TYPE_MS = 42L
 
+    /** The room in dp the lit first day needs: words, week and buttons, the time line, and larger letters. */
+    fun litHeight(fontScale: Float, timed: Boolean): Float =
+        576f + (if (timed) 48f else 0f) + 170f * (fontScale - 1f).coerceIn(0f, 1f)
+
+    /** The flame's size on a screen with [room] dp where [needed] are wanted. */
+    fun flameScale(room: Float, needed: Float): Float = ((220f - (needed - room)) / 196f).coerceIn(0.4f, 1f)
+
     private val KEY = Regex("""^ignite:\d{4}-\d{2}-\d{2}$""")
     private val MILESTONE_KEY = Regex("""^(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}$""")
     private val FREEZE_KEY = Regex("""^freeze-used:\d{4}-\d{2}-\d{2}$""")

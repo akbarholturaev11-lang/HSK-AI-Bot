@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Largest message text of the 4x2 card without a count. In dp: "boshlaymizmi?" must stay whole at any font size. -->
+<resources>
+    <dimen name="presence_message_text">19dp</dimen>
+</resources>

@@ -18,7 +18,9 @@ from app.db.models.smart_reminder import SmartReminderAttempt, SmartReminderJob,
 from app.db.models.user import User
 from app.services.smart_reminder_policy import APPROVED_HABIT_CALIBRATION, HabitCalibration, PolicyContext, VerifiedStudy, day_window
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
-from app.services.smart_widget_context import WidgetContextRequest, project_widget, widget_cache_reason
+from app.services.smart_widget_context import (
+    WIDGET_CLOCK_SLACK, WidgetContextRequest, project_widget, widget_cache_reason,
+)
 from app.services.smart_widget_context_service import SmartWidgetContextService
 from tests import test_android_course_api as legacy
 from tests import test_smart_reminder_policy as fixtures
@@ -115,7 +117,9 @@ class WidgetGoldenTests(unittest.TestCase):
             ({"local_day":"2026-10-30"}, "widget_context_changed"),
             ({"minimum_revision":value.revision+1}, "widget_context_replayed"),
             ({"last_generated_at":value.generated_at+timedelta(seconds=1)}, "widget_context_replayed"),
-            ({"now":value.generated_at-timedelta(seconds=1)}, "widget_context_future"),
+            # A phone clock a little behind the server's still shows a fresh answer.
+            ({"now":value.generated_at-WIDGET_CLOCK_SLACK}, "widget_context_current"),
+            ({"now":value.generated_at-WIDGET_CLOCK_SLACK-timedelta(seconds=1)}, "widget_context_future"),
             ({"now":value.valid_until}, "widget_context_expired"),
         )
         for changes, expected in cases:

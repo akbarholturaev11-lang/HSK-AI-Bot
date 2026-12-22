@@ -261,6 +261,17 @@ adb shell wm density reset
 Bu yerda tekshirilmaydi: Telegram Mini App va iPhone PWA (ularning avtomatik testlari CI'da yuradi,
 haqiqiy telefonda egasi ko'radi) va server push eslatmasining o'zi (lab'da push yo'q).
 
+**5.5 X-xatolardan keyingi qayta sinov** (hisobotdagi raqamlar, har biriga o'tdi / yiqildi):
+
+| № | Nima tuzatildi | Qanday sinaladi | Kutilgan |
+|---|---|---|---|
+| X-1 | Telefon soati serverdan 10 daqiqagacha orqada bo'lsa ham karta ishlaydi | Avto-soatni o'chir, soatni 5 daqiqa orqaga qo'y, ilovani och; keyin 15 daqiqa orqaga | 5 daqiqada: seriya va holat ikonkasi ko'rinadi. 15 daqiqada: "Yangilab olamizmi?" |
+| X-2 | 4×2 kartada kunlar va Panda kenglikni bo'lishadi, 2×1 da balandlikni. Shrift fayllari qat'iy qalinlikda | API 28 odatiy launcher; API 36 da 5×5 to'r, 480 va 540 dpi, shrift 2.0; uch til | Bugungi kun va matn Panda ortida emas, so'z o'rtasidan bo'linmagan, API 28 da harflar qalin |
+| X-4 | Birinchi kun ekrani kichik telefonda siqilmaydi | 320×568 dp, shrift 1.0, 1.3, 2.0, uch til | Doiralar dumaloq, "kun ketma-ket!" va hafta to'liq; 2.0 da yuqori qismi suriladi |
+| X-7 | To'liq ekranli oynalar tizim chizig'i ostiga tushmaydi | 1080×2400, API 35+: yangi panda ochilgan ekran; bosh ekrandan ochilgan seriya, hafta/oy xulosasi, yil yakuni | Pastki tugma to'liq ko'rinadi, tepada kulrang chiziq yo'q |
+
+X-3, X-5 va X-6 o'zgartirilmadi. Avtomatik: `WidgetLookUnlockScreenTest`, `StreakMomentScreenTest`, `HomePresenceLauncherTest`.
+
 ## 6. Natija
 
 `docs/smart-reminders/panda-widgets-icons/DEVICE_QA_REPORT.md` yoz va PR branchiga alohida commit qil:
