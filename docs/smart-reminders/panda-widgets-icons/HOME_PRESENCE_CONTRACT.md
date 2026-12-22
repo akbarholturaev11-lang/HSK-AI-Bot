@@ -302,6 +302,7 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 | Today's lesson is done, here or elsewhere | a study reminder still in the shade is removed at the next redraw | `ReminderDecision.answeredToday` in `WidgetCoordinator.render`; needs a fresh snapshot of the current local day |
 | Reminder on a day a freeze covers | the reminder speaks about the same living streak the card shows, never about a break | `smart_reminder_messages.load_facts` uses `visible_streak`; copy that says "yesterday" is left out |
 | Install offer | shown while no widget is placed; a following icon does not count | `hasWidgets` (placed widgets) vs `followsLearner` (refresh jobs) |
+| Icon switch, or any other change to the app's components | for a moment the card's first look: Panda and "HSK AI — Panda", no count, line or calendar; then the redraw | Android drops the drawn views of every placed widget on `PACKAGE_CHANGED` and shows `initialLayout`; the app cannot prevent it. `test_the_first_look_is_a_calm_card_without_empty_parts` |
 | Two widgets of one size | identical frames | stable pick by install key, date and state |
 | Cold tap | opens the action's destination; `resume_lesson` returns to the saved step | lesson resume point kept by `AppSettings` |
 | Warm tap on a widget or a study reminder with a lesson open | the lesson stays; a review reminder still opens Practice | `DestinationRequest.keepsOpenLesson` |

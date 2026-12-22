@@ -6,8 +6,18 @@ Maqsad: ikki ishni bitta PR'da birga sinash.
 2. **Dars vaqti (ALR-31):** birinchi kun ekrani ertangi vaqtni taklif qiladi, o'quvchi uni o'zgartira
    oladi, vidjet esa shu vaqtga darhol moslanadi.
 
-Bu ishlar shu paytgacha **hech qanday qurilma yoki emulyatorda ishga
-tushirilmagan**: faqat unit testlar, lint, build va layoutlib galereyasi o'tgan.
+Birinchi sinov API 36 da o'tdi va ikkita xato topdi. Ikkalasi tuzatildi, endi **avval shularni qayta
+tekshir** (branchni yangilab, APK'ni qayta yig'ib):
+
+| № | Qadam | Kutilgan |
+|---|---|---|
+| T1 ★ | HSK 1, 3-qism «Takrorlash»ni och, oxirigacha ishla | 14 ta karta: 11 ta dars + 3 ta yakuniy savol. Yakunlansa, 4-qism ochiladi. UZ, RU, TJ da |
+| T2 ★ | Ikonka almashadigan holatga o'tkaz (3-bo'lim), uy ekranini videoga ol | Bir lahza bo'sh qolip emas, Panda va "HSK AI — Panda" ko'rinadi, keyin odatdagi karta. Bir lahzalik almashishning o'zi Android qoidasi, uni o'chirib bo'lmaydi |
+| T3 | HSK 3.0, HSK 1, 27-qism, juftlash kartasi: 星期日 va 星期天 | Ikkalasining tarjimasi bir xil; qaysi birini bossang ham to'g'ri |
+| T4 | Tojikcha, HSK 3.0, HSK 2, 34-qism, 1-bo'limdagi 7-karta: ikki marta «давидан» | Ikkalasi ham to'g'ri, bosilgani yashil bo'ladi |
+
+T3 va T4 da darslarni ochish uchun lab hisobida HSK 3.0 yoqilgan bo'lishi kerak; yoqa olmasang,
+"bajarilmadi" deb yoz: bu ikkisi avtomatik testlarda o'tgan.
 
 O'qish tartibi: `CLAUDE.md`, `AGENTS.md`, `ANDROID_CONTEXT.md`, `android/README.md` ("Lab" bo'limi),
 [`HOME_PRESENCE_CONTRACT.md`](HOME_PRESENCE_CONTRACT.md) (holatlar jadvali §5, ikonka §10, xavflar §12),

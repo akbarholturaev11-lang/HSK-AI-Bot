@@ -37,6 +37,7 @@
 - [x] 6.3 Apply the later reference findings W1–W9 (design table): the one-day no-repeat pick and a redraw on device language change; verify `test_one_day_never_shows_the_same_panda_or_line_twice` and the Kotlin `day_path` golden test.
 - [x] 6.4 Self-review fixes: shipped launcher component name, alias names in suffixed builds, repair before a paused lesson, freeze until the evening step, recovery refresh for a stale card, 4.5:1 text contrast, free text band in the 2×1 snow; verify `tests/test_home_presence.py`, `LauncherIconsTest`, `WidgetRecoverTest` and the gallery.
 - [x] 6.5 One story with the Smart reminder: refresh the cards after a handled push, remove a reminder about a finished day, keep an open lesson on a reminder tap, and tell a frozen streak as alive; verify `ReminderDecisionTest`, `NavigationSessionTest` and `tests/test_smart_reminder_messages.py`.
+- [x] 6.6 Emulator finding: an icon switch showed both cards as an empty template for about a second; the first look is now the Panda and the app name. Verify `test_the_first_look_is_a_calm_card_without_empty_parts` and the gallery's `first_look`; the launcher itself is re-checked in 5.3.
 
 ## Workflow follow-up
 
