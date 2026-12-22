@@ -286,6 +286,7 @@
     <string name="hsk_course_friends_is_friend" formatted="false">Do\'stingiz</string>
     <string name="hsk_course_friends_limit_friends" formatted="false">Do\'stlar ro\'yxati to\'lgan</string>
     <string name="hsk_course_friends_limit_requests" formatted="false">Bugunga so\'rovlar tugadi</string>
+    <string name="hsk_course_friends_link_only" formatted="false">Do\'stni kod yoki QR bilan qo\'shing</string>
     <string name="hsk_course_friends_load_error" formatted="false">Do\'stlar yuklanmadi</string>
     <string name="hsk_course_friends_more" formatted="false">Yana</string>
     <string name="hsk_course_friends_no" formatted="false">Yo\'q</string>

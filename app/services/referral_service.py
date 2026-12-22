@@ -24,6 +24,7 @@ from app.services.ai_usage_budget_service import AIUsageBudgetService, REFERRAL_
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.discount_service import DiscountService
+from app.services.learner_age import is_child
 from app.services.referral_notify_service import ReferralNotifyService
 from app.services.subscription_progress_service import SubscriptionProgressService
 
@@ -174,6 +175,7 @@ class ReferralService:
                 CourseProgress.level,
                 CourseProgress.completed_lessons_count,
                 func.coalesce(weekly.c.weekly_xp, 0),
+                User.child_until,
             )
             .join(User, referral_user_join("invited"))
             .outerjoin(CourseMiniAppProfile, CourseMiniAppProfile.user_id == User.id)
@@ -202,7 +204,10 @@ class ReferralService:
             course_level,
             completed_lessons_count,
             weekly_xp,
+            child_until,
         ) in enumerate(result.all(), 1):
+            if is_child(child_until):
+                username = None  # The name is known by the invitation; a chat with a child is not offered.
             items.append(
                 {
                     "rank": index,

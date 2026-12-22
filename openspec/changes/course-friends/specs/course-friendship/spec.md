@@ -186,6 +186,53 @@ The blocker SHALL see their own block list and SHALL be able to unblock. Unblock
 - **WHEN** a learner unblocks someone
 - **THEN** they are not friends, and the blocker can send a new request at once; the other person can when a request they sent meanwhile has expired
 
+### Requirement: The age is found without asking
+
+The learner SHALL NOT be asked their age or country. While Friends is open, the server SHALL read the age from the birth date a Telegram profile shows the bot, and the country from the time zone of the learner's device. It SHALL keep only until when a learner is protected, never the birth date or the country. When the age is unknown, nothing SHALL change for the learner. A protected learner SHALL NOT be able to lift the rule by editing their profile.
+
+#### Scenario: A birth date with a year
+
+- **WHEN** a learner of 11 lets the bot see their birth date
+- **THEN** within the hourly passes they are protected, and the birth date is stored nowhere
+
+#### Scenario: Nothing is known
+
+- **WHEN** a learner signs in with Google, or their Telegram profile has no birth year
+- **THEN** Friends and the rating work for them as for an adult
+
+#### Scenario: Friends is closed
+
+- **WHEN** Friends is off for everyone
+- **THEN** no profile is read
+
+### Requirement: Younger learners are protected
+
+A learner under 13, or under the age of digital consent in their country, SHALL be reachable only by their exact code or invite link, or by people connected with them by an invitation. A request from the rating SHALL look sent and SHALL NOT reach them. They SHALL NOT add anybody from the rating. No surface SHALL offer a chat with them. The protection SHALL end by itself.
+
+#### Scenario: From the rating
+
+- **WHEN** someone adds a child from the rating
+- **THEN** it looks like any request without an answer, and the child gets nothing
+
+#### Scenario: With the code
+
+- **WHEN** the same person then uses the child's code
+- **THEN** the request reaches the child
+
+#### Scenario: A child in the rating
+
+- **WHEN** a child opens someone's rating profile
+- **THEN** there is a way to enter a code instead of "add friend"
+
+### Requirement: Younger learners have another name in public
+
+In the rating, in challenges and in messages about them, other learners SHALL see an ordinary first name that is not theirs and is always the same. The learner SHALL see their own name. Friends, and people connected by a code or an invitation, SHALL see the own name on the Friends screen.
+
+#### Scenario: The rating
+
+- **WHEN** another learner opens the rating on any client
+- **THEN** a child's row has the other name and no username
+
 ### Requirement: A learner can switch Friends off
 
 A learner SHALL be able to switch Friends off and on. While it is off, no friend SHALL see them, no request SHALL reach them, and they SHALL see no friend data. To others a request to them SHALL look sent and unanswered. Friendships SHALL be kept and SHALL return when it is on again. Friends SHALL NOT be told. The switch SHALL be on by default and SHALL NOT change the rating, the invite menu for new people, or study reminders.

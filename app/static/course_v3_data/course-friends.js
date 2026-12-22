@@ -108,7 +108,7 @@
       if (action === "add") celebrate(answer.person);
       return null;
     }).catch(function (error) {
-      var known = { friend_limit: "limitFriends", friend_request_limit: "limitRequests", friend_self: "codeOwn" }[error.code];
+      var known = { friend_limit: "limitFriends", friend_request_limit: "limitRequests", friend_self: "codeOwn", friend_link_only: "linkOnly" }[error.code];
       root.toast(msg(known || "actionError"), 2400);
       if (!known) report("save_unconfirmed", error);
       if (/^friend/.test(error.code || "") && !known) return load(true); // the other side changed meanwhile
@@ -187,8 +187,8 @@
     var asks = people("asks_you"), friends = people("friend"), sent = people("asked");
     var invited = people("none").filter(function (p) { return p.invite; });
     var empty = asks.length || friends.length || sent.length ? "" : '<div class="fr-box"><div class="fr-art" aria-hidden="true">'
-      + (root.HSKCharacters ? root.HSKCharacters.render("panda", "idle") : "") + "</div><h2>" + esc(msg("empty")) + "</h2><p>" + esc(msg("emptyHint")) + "</p>"
-      + button("", "rating", msg("openRating"), "ti-trophy") + "</div>";
+      + (root.HSKCharacters ? root.HSKCharacters.render("panda", "idle") : "") + "</div><h2>" + esc(msg("empty")) + "</h2><p>" + esc(msg(data.rating_add ? "emptyHint" : "linkOnly")) + "</p>"
+      + (data.rating_add ? button("", "rating", msg("openRating"), "ti-trophy") : "") + "</div>";
     return empty
       + section(msg("requests"), asks.map(function (p) {
         return row(p, "", button("pri sm", "add", msg("acceptShort"), "", refAttr(p)) + iconButton("remove", msg("decline"), "ti-x", refAttr(p)));
@@ -231,6 +231,8 @@
         + button("pri", "add", msg("accept"), "", extra) + "</div>";
     }
     if (p.state === "blocked") return button("", "unblock", msg("unblock"), "", extra);
+    // The age rule: such a learner adds only by a code or an invitation.
+    if (!data.rating_add && !p.invite) return '<p class="fr-note">' + esc(msg("linkOnly")) + "</p>" + button("", "code", msg("enterCode"));
     return button("pri", "add", msg("add"), "ti-user-plus", extra);
   }
   function renderPerson() {

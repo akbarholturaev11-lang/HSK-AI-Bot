@@ -39,7 +39,8 @@ The only checklist for this work. A checkbox records verified evidence, not inte
   Evidence (2026-12-22): four notice rules in `tests/test_course_friends_service.py`, on SQLite and PostgreSQL; `InboxViewModelTest`; the PWA inbox in a browser. Installed versions: design.md, "Stage 2: clients".
 - [x] 2.6 Admin numbers and client failure reports. Verify: a chain test from a request to the Admin number, and the coverage checker.
   Evidence (2026-12-22): `test_admin_counts_*` and `test_the_admin_course_view_shows_friends_for_all_platforms_together_only`, from the action to the Admin view, on SQLite and PostgreSQL; `check_analytics_coverage.py --base origin/main` valid.
-- [ ] 2.7 `/privacy` paragraph after the owner answers question 4; answers to questions 5 and 7 recorded.
+- [x] 2.7 The owner's age rule (question 4), found without asking the learner, and `/privacy`. Verify: every scenario of "Younger learners are protected" on SQLite and PostgreSQL, both web hosts, Android unit tests.
+  Evidence (2026-12-22): the age rule tests in `tests/test_course_friends_service.py`, on SQLite and PostgreSQL; the migration up and down on PostgreSQL; `test_a_protected_learner_adds_by_code_instead_of_the_rating` on both hosts in Chromium; `/privacy` in `tests/test_public_site.py`. Telegram's real answer was not read here. **Waits for the owner:** questions 5, 7, 13 and 14.
 - [ ] 2.8 Draft PR with screenshots; stop. Opening is the owner's step.
 
 ## 3. Friend quest and its reminder (blocked)

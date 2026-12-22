@@ -19,6 +19,7 @@ from app.services.course_notification_service import (
     notification_copy,
 )
 from app.services.course_gamification_service import CourseGamificationService
+from app.services.learner_age import public_identity
 from app.services.notification_i18n import notification_message
 from app.services.notification_template_service import (
     CAPTION_MAX,
@@ -266,6 +267,7 @@ class MotivationReminderService:
         name = (above_user.full_name or "").strip() or (
             f"@{above_user.username}" if above_user.username else "Bir o'quvchi"
         )
+        name, _ = public_identity(above_user.id, name, "", getattr(above_user, "child_until", None))
         my_wx = members[current_rank - 1][2]
         xp_gap = self._xp_gap_to_above(above_wx, my_wx)
         league = CourseGamificationService.league_for_xp(profile.xp_total)

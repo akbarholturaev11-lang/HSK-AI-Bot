@@ -11,7 +11,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from app.public_site.account_deletion_render import render_account_deletion
-from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
+from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, FRIENDS_DISCLOSURE, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     BOT_URL,
     GOOGLE_SIGNIN_RU_ALIAS,
@@ -21,6 +21,7 @@ from app.public_site.render import (
     render_page,
     render_reference_page,
 )
+from app.services.course_friends_service import open_to_everyone
 from app.services.public_site_analytics_service import (
     PublicSiteAnalyticsService,
     normalize_public_site_source,
@@ -272,7 +273,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 <p>The public website may count visits to the home or download pages by campaign source (for example Instagram or YouTube) in aggregate daily totals, without a visitor cookie or account identifier in those counts. Ordinary network requests may still generate technical hosting or security logs.</p>
 <h2>Microphone, photos and notifications</h2>
 <p>The microphone is used when you choose pronunciation practice or AI Voice. Photos and audio are submitted only when you initiate a feature that needs them; the feature may send them through HSK AI servers to an AI or speech-processing provider. Android may ask for notification permission for optional study reminders, account updates or payment status. You can change app reminder settings and revoke microphone or notification permission in Android settings.</p>
-<h2>Service providers and sharing</h2>
+__FRIENDS_DISCLOSURE__<h2>Service providers and sharing</h2>
 <p>We do not sell personal data. To operate the service, necessary information may be processed by Google, Apple or Telegram for your selected sign-in method; by cloud hosting, database, storage, security and delivery providers; by AI or speech-processing providers for features you initiate; and by push notification services such as Firebase Cloud Messaging when enabled. Support staff may review user-submitted bug reports, payment receipts and AI-response reports. Information may also be disclosed where legally required or necessary to prevent abuse. These providers may process information in other countries. We do not use the daily aggregated website source counts to identify individual visitors.</p>
 <h2 id="security">Security</h2>
 <p>HSK AI uses HTTPS for supported network connections, access controls and account-bound authentication to limit access to user information. Provider account identifiers are protected through keyed hashing where supported by the account integration. No internet service can guarantee absolute security.</p>
@@ -286,6 +287,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 <p>We may revise this policy as the application changes. The effective date at the top identifies this version; material changes will be reflected here and communicated through the service when appropriate.</p>
 <nav class="legal-links" aria-label="HSK AI legal and support links"><a href="/">HSK AI</a><a href="/privacy">Privacy Policy</a><a href="/privacy#security">Security</a><a href="/account-deletion">Account Deletion</a><a href="/privacy/google-sign-in/">Google Sign-In Privacy</a><a href="/terms">Terms of Use</a><a href="https://t.me/hskai_support_bot">Support</a></nav>
 </main></body></html>"""
+        body = body.replace("__FRIENDS_DISCLOSURE__", FRIENDS_DISCLOSURE if open_to_everyone(settings_obj) else "")
         body = body.replace("__AUTOMATIC_DIAGNOSTICS_DISCLOSURE__", html_escape(AUTOMATIC_DIAGNOSTICS_DISCLOSURE))
         return HTMLResponse(_legal_canonical(body, origin, "/privacy"), headers={
             "Cache-Control": "public, max-age=300",

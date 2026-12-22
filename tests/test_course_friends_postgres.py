@@ -191,7 +191,7 @@ class FriendsTransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(set(accepted["person"]), rules.FRIEND_KEYS)
         for uid in (1, 2, 3):
             overview = await self.ok(uid, "overview")
-            self.assertEqual(set(overview), {"ok", "enabled", "friends_on", "invite", "people"})
+            self.assertEqual(set(overview), {"ok", "enabled", "friends_on", "rating_add", "invite", "people"})
             self.assertEqual([row["state"] for row in overview["people"]], ["friend", "friend"])
         for uid in (1, 2, 3):
             self.assertEqual(await self.ok(uid, "settings", {"friends_on": False}), {"ok": True, "friends_on": False})
@@ -259,6 +259,8 @@ class FriendsMigrationTests(unittest.IsolatedAsyncioTestCase):
                                 k["options"].get("ondelete")) for k in seen.get_foreign_keys(migration.TABLE)),
                 "switch": [(c["name"], str(c["type"]), c["nullable"], c["default"])
                            for c in seen.get_columns(migration.PROFILES) if c["name"] == "friends_enabled"],
+                "age": sorted((c["name"], str(c["type"]), c["nullable"]) for c in seen.get_columns("users")
+                              if c["name"] in dict(migration.AGE)),
             }
 
         def exercise(connection):
@@ -268,6 +270,8 @@ class FriendsMigrationTests(unittest.IsolatedAsyncioTestCase):
                 from_model = shape(connection)
                 migration.downgrade()  # the empty ORM schema becomes its predecessor
                 self.assertFalse(inspect(connection).has_table(migration.TABLE))
+                self.assertFalse(dict(migration.AGE).keys()
+                                 & {c["name"] for c in inspect(connection).get_columns("users")})
                 before = connection.execute(text(profiles)).all()
                 self.assertEqual(len(before), 2)
                 migration.upgrade()
@@ -283,6 +287,11 @@ class FriendsMigrationTests(unittest.IsolatedAsyncioTestCase):
                     with self.assertRaisesRegex(RuntimeError, "Refusing populated"):
                         migration.downgrade()
                     friendship.rollback()
+                with connection.begin_nested() as child:
+                    connection.execute(text("UPDATE users SET child_until = '2030-01-01' WHERE id = 1"))
+                    with self.assertRaisesRegex(RuntimeError, "age rule"):
+                        migration.downgrade()
+                    child.rollback()
                 migration.downgrade()
                 self.assertEqual(connection.execute(text(profiles)).all(), before)
                 migration.upgrade()

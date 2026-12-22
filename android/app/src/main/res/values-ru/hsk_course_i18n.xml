@@ -286,6 +286,7 @@
     <string name="hsk_course_friends_is_friend" formatted="false">В друзьях</string>
     <string name="hsk_course_friends_limit_friends" formatted="false">Список друзей заполнен</string>
     <string name="hsk_course_friends_limit_requests" formatted="false">Заявки на сегодня закончились</string>
+    <string name="hsk_course_friends_link_only" formatted="false">Добавьте друга по коду или QR</string>
     <string name="hsk_course_friends_load_error" formatted="false">Друзья не загрузились</string>
     <string name="hsk_course_friends_more" formatted="false">Ещё</string>
     <string name="hsk_course_friends_no" formatted="false">Нет</string>

@@ -41,7 +41,7 @@ On 2026-12-22 the owner reviewed the plan twice and then said to simplify it and
 | D-F10 | Remove or block any time, silently. No "leave quest" button | Working |
 | D-F11 | Deleting an account deletes its friendships, requests and blocks | Working |
 | D-F12 | All plans, no gating | Working |
-| D-F13 | One "Friends" switch now, a "friend quests" switch in stage 3. HSK AI stores no age data | Working; **the age rule is open and needed before opening** |
+| D-F13 | One "Friends" switch now, a "friend quests" switch in stage 3. Age rule as the owner wrote it: under 13 or the country's age of digital consent, a learner is reached only by code or link, gets no free text and has a random name in the rating. The app finds the age and the country itself; nobody is asked | Switch: working. Age rule: **Decided** on 2026-12-22 |
 
 ## Capabilities
 
@@ -52,18 +52,18 @@ On 2026-12-22 the owner reviewed the plan twice and then said to simplify it and
 
 ### Modified Capabilities
 
-None. Referrals, challenges and Smart reminders keep their behavior.
+None. Referrals, challenges and Smart reminders keep their behavior; the rating, challenges and one reminder show a protected learner under another first name.
 
 ## Impact
 
-- **Server:** new `app/services/course_friends_service.py`, `app/api/course_friends.py`, one model, one additive migration (one table, one profile column); small edits in `user_repo._delete_account`, `config.py`, the hourly cleanup, the monitoring catalog and the coverage registry.
+- **Server:** new `app/services/course_friends_service.py`, `app/api/course_friends.py`, one model, one additive migration (one table, one profile column, two `users` columns); `app/services/learner_age.py`, used by the rating, challenges, the invited list and the "overtaken" reminder; small edits in `user_repo._delete_account`, `config.py`, the hourly cleanup, the monitoring catalog and the coverage registry.
 - **Clients, bot and public site:** stage 2 only.
 - **Untouched:** `referrals`, `course_challenges`, payments, Pro rights, lesson progress, XP and streak rules.
 
 ## Risks
 
 - **Few pairs.** Most learners will have no friend for a while. Success is friendships per active learner and friends who studied on the same day, not quest completions.
-- **Requests from strangers.** Anyone in the rating can ask. Agreement stays necessary, and there are limits, a silent decline, a block and an off switch. The age rule is open.
+- **Requests from strangers.** Anyone in the rating can ask. Agreement stays necessary, and there are limits, a silent decline, a block and an off switch. A child cannot be reached from the rating. The rule reaches only learners whose Telegram profile shows a birth year; the others' age is unknown.
 - **The QR cannot always finish the job.** On an iPhone with the Home Screen app no link can open it; one more tap or the typed code remains.
 
 ## Rollback

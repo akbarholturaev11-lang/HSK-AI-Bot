@@ -408,7 +408,9 @@ fun RatingUserScreen(
                 }
             }
             if (friend != null && friendsActions != null) {
-                item { FriendActionsBlock(friend, busy = friends.sending, actions = friendsActions) }
+                item {
+                    FriendActionsBlock(friend, friends.sending, friendsActions, canAdd = friends.canAdd(friend))
+                }
             } else if (friends != null && friends.data == null && !friends.failed && !user.isCurrentUser) {
                 item { HskSkeletonBlock(Modifier.fillMaxWidth().height(48.dp), RoundedCornerShape(14.dp)) }
             }

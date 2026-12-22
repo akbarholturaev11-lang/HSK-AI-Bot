@@ -95,6 +95,7 @@ class ApiErrorMappingTest {
             "friend_self" to com.pomp.hskai.R.string.hsk_course_friends_code_own,
             "friend_limit" to com.pomp.hskai.R.string.hsk_course_friends_limit_friends,
             "friend_request_limit" to com.pomp.hskai.R.string.hsk_course_friends_limit_requests,
+            "friend_link_only" to com.pomp.hskai.R.string.hsk_course_friends_link_only,
             "friends_off" to com.pomp.hskai.R.string.hsk_course_friends_off_title,
             "friends_disabled" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
         ).forEach { (code, text) ->

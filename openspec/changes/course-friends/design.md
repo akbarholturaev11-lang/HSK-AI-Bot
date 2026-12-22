@@ -15,7 +15,7 @@ Found in the code, and not in the handoff pack:
 
 1. **An existing learner can become a referral today.** `cmd_start` attaches the code of an invite link to any Telegram learner who has no inviter and no approved payment, not only to new ones (`can_attach_start_referral`, `onboarding_service.py:28`). The download page tells people the opposite. Read, not run. Adding a friend must therefore never go through a plain `?start=<code>` link.
 2. **No link opens the learner's own app yet.** The invite link opens the download page. Android has a custom scheme but no HTTPS app links. On iPhone a link cannot open an installed Home Screen app ([compatibility notes](https://firt.dev/notes/pwa-ios/); to be checked on a real iPhone).
-3. **No age data.** No model, migration or public text has it. `/privacy` does not mention what one learner sees of another.
+3. **No age data before this change.** No model, migration or public text had it, and `/privacy` did not mention what one learner sees of another.
 4. **The quests hub copy still differs in two places** ("first name and weekly XP only", "able to leave"). This plan follows `FRIENDS_CONTEXT.md`.
 
 ## Goals / Non-Goals
@@ -63,7 +63,31 @@ The invite code is the existing `users.referral_code`. It is permanent and may b
 
 **D-F11, deletion.** An explicit delete in `user_repo._delete_account` plus `ON DELETE CASCADE`. In stage 1, because the table must never exist without it. HSK AI has no learner data export today; one built later should include friends.
 
-**D-F13, switch and age.** Friends is on by default, because nothing happens without the learner's own tap. Off hides the learner from friends and stops requests; friendships are kept. HSK AI cannot tell a child's account. A stranger can now ask, so the owner's age rule is needed before opening. What lowers the risk: agreement, no chat, no free text except the display name the rating already shows.
+**D-F13, switch and age.** Friends is on by default, because nothing happens without the learner's own tap. Off hides the learner from friends and stops requests; friendships are kept. The owner's age rule is below.
+
+### The age rule (question 4, decided by the owner on 2026-12-22)
+
+The owner's words: as in Duolingo, 13 years or the country's age of digital consent. A younger learner is found only by an exact username or an invite link, is not recommended to adults, gets no free text, and appears in the rating under a random name.
+
+| Part of the rule | In HSK AI |
+|---|---|
+| Who is protected | Under 13, or under the consent age of the learner's country (`app/services/learner_age.py`) |
+| Exact username or link | The invite code, link or QR, and people already connected by an invitation. HSK AI has no username of its own, and a Telegram one would open a chat |
+| Not recommended | HSK AI recommends nobody. The rating is the only place to pick a person, so it never reaches a child: the request looks sent and stays unanswered, as with a block. A child cannot add from the rating either |
+| No free text | HSK AI has no chat. The Mini App's "write" button opens Telegram by username, so a child's username is never sent |
+| Random name in the rating | An ordinary first name, always the same one for that learner. The rating, challenges, the bot's challenge messages and "you were overtaken" use it, on every client. The learner sees their own name |
+
+- **Nobody is asked** (the owner, the same day: "the app finds the country and the age itself"). An hourly pass, `protect_children`, reads what is already there:
+  - **Age:** the birth date in the learner's Telegram profile, when it has a year and Telegram shows it to the bot (`getChat`, field `birthdate`).
+  - **Country:** the device time zone the clients already save for reminders (`smart_reminder_preferences.timezone_name`). It names a country well enough, because only the consent age is needed. An unknown zone means 13.
+- **Nothing else says how old a learner is.** Google, Apple and email sign-in give no age, a browser and a phone neither. For these learners, and for Telegram learners without a visible birth year, the age stays unknown and nothing changes: they appear in the rating as today and can be added from it. So the rule protects only some of the children. How many is not known; it can be counted after the first pass (`child_until`, `age_checked_at`).
+- **Google Play's Age Signals** is the one other source found ([documentation](https://developer.android.com/google/play/age-signals/use-age-signals-api)). It returns an age range to an app installed from Play after Google's own prompt to the learner, was announced for all users from 2026-12-11, and needs a new library and the owner's agreement in Play Console. Not built (question 14).
+- **What is kept.** `users.age_checked_at` and `users.child_until`: the first day of the month after the birthday that ends the protection. Not the birth date and not the country. The protection ends by itself, at most a month late.
+- **Not lifted by editing the profile.** A protected learner is not read again. Correction is through support: `UPDATE users SET age_checked_at = NULL, child_until = NULL WHERE id = …` reads the profile again. Admin has no button for it.
+- **When.** Up to 200 profiles an hour, the most recently active first; an empty answer is read again after 30 days. Requests from the rating that waited for a child disappear when they are found; a friendship both sides had agreed to stays. While Friends is closed nothing is read; while it is tested, only testers.
+- **Why an ordinary name.** "Panda 4821" next to real names would point at the children. A made-up first name does not.
+- **Consent ages** come from secondary sources read as search excerpts on 2026-12-22 ([gdprlocal](https://gdprlocal.com/digital-age-of-consent-under-the-gdpr/), [privacydesign](https://privacydesign.ch/kb/ages/), [alphabetaminds](https://alphabetaminds.com/articles/digital-age-of-consent-europe), [sporty.plus](https://www.sporty.plus/blog/age-of-digital-consent-by-country), [FPF on China](https://fpf.org/wp-content/uploads/2022/06/ABLI-FPF-Consent-Project-China-Jurisdiction-Report.pdf)). Where they disagree the higher age is used. **Not found, so 13:** Uzbekistan, Tajikistan, Russia, Kazakhstan, Kyrgyzstan. **Entered without reading a source:** South Korea 14. A lawyer has not looked at the list, and whether parental consent is needed for the account itself is outside this change.
+- **Compared with Duolingo.** Its [privacy policy](https://www.duolingo.com/privacy) defines child users the same way. The random name and the exact-username search were not found there; they follow the owner's words.
 
 **Stage 3 (D-F6, D-F7, D-F9), to be confirmed when the hub is on `main`:**
 
@@ -103,7 +127,7 @@ A request is open for 14 days after `requested_at`; no job changes a status. The
 
 | Path | Body | Answer |
 |---|---|---|
-| `overview` | – | `enabled`, `friends_on`, `invite` (code, link, QR as rows of 0 and 1), `people[]` |
+| `overview` | – | `enabled`, `friends_on`, `rating_add` (false for a child), `invite` (code, link, QR as rows of 0 and 1), `people[]` |
 | `person` | who | one person |
 | `action` | who, and `add`, `remove`, `block` or `unblock` | the person after it |
 | `settings` | `friends_on` | `friends_on` |
@@ -116,7 +140,7 @@ A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `week
 - When a friend has Friends off, they leave the caller's list. In the rating they look like someone the caller is not friends with; asking again looks sent. The friendship is kept underneath.
 - An account blocked by the admin gets the same answer as a closed feature.
 - At most 50 people per state in one answer, because incoming requests have no limit of their own.
-- Refusals: `friend_not_found`, `friend_self`, `friend_limit` (never says whose list), `friend_request_limit`, `friend_blocked_by_you`, `friends_off`.
+- Refusals: `friend_not_found`, `friend_self`, `friend_limit` (never says whose list), `friend_request_limit`, `friend_blocked_by_you`, `friends_off`, `friend_link_only` (a child who adds from the rating).
 
 ### Consistency
 
@@ -173,11 +197,11 @@ Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go throu
 
 ## Migration Plan
 
-1. Migration `0180_course_friendships`: one empty table and one profile column with a constant default. It takes short locks on `users` and `course_miniapp_profiles` and sets `lock_timeout`, so it fails cleanly instead of waiting.
+1. Migration `0180_course_friendships`: one empty table, one profile column with a constant default and two empty `users` columns. It takes short locks on `users` and `course_miniapp_profiles` and sets `lock_timeout`, so it fails cleanly instead of waiting.
 2. Checked on a scratch PostgreSQL: up, down, up again, existing rows unchanged. `EXPECTED_HEAD` and the table list in `scripts/qa_standalone_bootstrap.py` updated.
-3. Test: `COURSE_FRIENDS_ALLOWLIST` with user ids. Open to everyone: `COURSE_FRIENDS_ENABLED=true`, after stage 2, the age rule and the Android release.
+3. Test: `COURSE_FRIENDS_ALLOWLIST` with user ids. Open to everyone: `COURSE_FRIENDS_ENABLED=true`, after stage 2 and the Android release. The `/privacy` paragraph then appears by itself; the policy's effective date is set by hand in the same release.
 
-**Rollback.** Settings off: keeps the data. Older code ignores the table and the column, and cascade keeps account deletion correct. `downgrade` refuses while the table has rows, so nobody can delete learners' friendships by accident; emptying it is a separate, deliberate step.
+**Rollback.** Settings off: keeps the data. Older code ignores the table and the column, and cascade keeps account deletion correct. `downgrade` refuses while the table has rows or a learner is protected by the age rule, so nobody can delete learners' friendships by accident; emptying it is a separate, deliberate step.
 
 ## Open Questions
 
@@ -185,11 +209,12 @@ For the owner. Numbers are kept from the first version.
 
 | № | Question | My recommendation | Needed |
 |---|---|---|---|
-| 4 | Who is the app for by age, and is there a minimum age for friends? | Owner's rule, then the privacy text | before opening |
 | 5 | Should a block also stop challenges? | Yes, as a separate small change | stage 2 |
 | 7 | Play Console: the SHA-256 of the Play signing key, and the answers about audience and user content | Owner reads both | stage 2 |
 | 10 | How many learners can Telegram, PWA push and Android reach? | Owner-run aggregate read | stage 3 |
 | 11 | An XP boost for both after a first friendship? | Not in the first release | after four weeks of data |
+| 13 | What should happen with learners whose age is unknown? | Leave them as today; most are adults | before opening |
+| 14 | Add Google Play's Age Signals to the Play version? Google then shows the learner its own prompt | After opening, if the first numbers show that few ages are known | after opening |
 | 12 | In the bot an existing learner can become someone's referral (finding 1), while our page says they cannot. Which is right? | Not touched here; decide separately | any time |
 
 **Not verified:** production data after 2026-12-22, push reachability, Play Console content, any device, the live quests hub, and whether the QR opens the app on real phones.

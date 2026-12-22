@@ -667,8 +667,10 @@ async def _desktop_auth_retention_scheduler() -> None:
             from app.services.course_review_evidence import cleanup_review_evidence_retention
             await cleanup_review_evidence_retention(async_session_maker)
             # Old friend requests keep 30 days; same isolation as above.
-            from app.services.course_friends_service import cleanup_friends_retention
+            from app.services.course_friends_service import cleanup_friends_retention, protect_children
             await cleanup_friends_retention(async_session_maker)
+            # The age rule of Friends; reads nothing while Friends is closed.
+            await protect_children(async_session_maker, bot, settings)
             if getattr(settings, "ADMIN_PWA_ENABLED", False):
                 # Required 30-day private screenshot deletion; bounded to at
                 # most 1000 expired reports per hour, independent of Push.

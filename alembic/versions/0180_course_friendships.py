@@ -1,8 +1,8 @@
-"""Course friends: one row per pair of learners, and the Friends switch.
+"""Course friends: one row per pair of learners, the Friends switch, the age rule.
 
-A new empty table and one ``course_miniapp_profiles`` column with a constant
-default, so no existing row is read or rewritten. Creating the foreign keys
-needs a short lock on ``users``; ``lock_timeout`` makes the migration fail
+A new empty table, one ``course_miniapp_profiles`` column with a constant
+default and two empty ``users`` columns, so no existing row is read or
+rewritten. This needs a short lock on ``users``; ``lock_timeout`` makes the migration fail
 cleanly instead of queueing every sign-in behind a long transaction.
 
 The feature stays closed: ``COURSE_FRIENDS_ENABLED`` is off by default.
@@ -17,6 +17,7 @@ depends_on = None
 
 TABLE = "course_friendships"
 PROFILES = "course_miniapp_profiles"
+AGE = (("age_checked_at", sa.DateTime(timezone=True)), ("child_until", sa.Date()))
 
 
 def _set_lock_timeout(value: str) -> None:
@@ -56,6 +57,10 @@ def upgrade():
     columns = {column["name"] for column in sa.inspect(op.get_bind()).get_columns(PROFILES)}
     if "friends_enabled" not in columns:
         op.add_column(PROFILES, sa.Column("friends_enabled", sa.Boolean(), nullable=False, server_default=sa.true()))
+    columns = {column["name"] for column in sa.inspect(op.get_bind()).get_columns("users")}
+    for name, kind in AGE:
+        if name not in columns:
+            op.add_column("users", sa.Column(name, kind, nullable=True))
     # Later migrations of the same transaction keep the server's own limit.
     _set_lock_timeout("DEFAULT")
 
@@ -68,6 +73,10 @@ def downgrade():
         op.execute(sa.text(f"LOCK TABLE {TABLE} IN ACCESS EXCLUSIVE MODE"))
     if bind.scalar(sa.text(f"SELECT 1 FROM {TABLE} LIMIT 1")):
         raise RuntimeError("Refusing populated course friendships downgrade; it would delete learners' friends")
+    if bind.scalar(sa.text("SELECT 1 FROM users WHERE child_until IS NOT NULL LIMIT 1")):
+        raise RuntimeError("Refusing to forget which learners the age rule protects")
+    for name, _kind in AGE:
+        op.drop_column("users", name)
     op.drop_column(PROFILES, "friends_enabled")
     op.drop_table(TABLE)
     _set_lock_timeout("DEFAULT")

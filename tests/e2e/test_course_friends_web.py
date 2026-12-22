@@ -53,8 +53,8 @@ class Web:
     """One course page of one host with a small stateful friends server."""
 
     def __init__(self, playwright, host, *, lang="uz", width=390, people=None, open_=True,
-                 friends_on=True, query=""):
-        self.host, self.lang, self.open, self.friends_on = host, lang, open_, friends_on
+                 friends_on=True, child=False, query=""):
+        self.host, self.lang, self.open, self.friends_on, self.child = host, lang, open_, friends_on, child
         self.people = full() if people is None else people
         self.fail, self.hold, self.held = set(), set(), []
         self.calls, self.errors = [], []
@@ -155,7 +155,7 @@ class Web:
             answer = {"ok": True, "enabled": self.open}
             if self.open:
                 order = {state: at for at, state in enumerate(("asks_you", "friend", "asked", "blocked", "none"))}
-                answer.update(friends_on=self.friends_on, invite={"code": CODE, "link": LINK, "qr": qr_rows()},
+                answer.update(friends_on=self.friends_on, rating_add=not self.child, invite={"code": CODE, "link": LINK, "qr": qr_rows()},
                               people=sorted(self.people, key=lambda p: order[p["state"]]) if self.friends_on else [])
             return route.fulfill(json=answer)
         if command == "settings":
@@ -458,6 +458,26 @@ def test_every_screen_fits_in_every_language(web, lang, width):
         w.back()
     heading = {"uz": "Do'stlar", "ru": "Друзья", "tj": "Дӯстон"}[lang]
     assert page.locator("#s-rating h1").inner_text() == heading
+
+
+@hosts
+def test_a_protected_learner_adds_by_code_instead_of_the_rating(web, host):
+    w = web(host, people=[], child=True)
+    page = w.page
+    w.open_friends()
+    page.locator("#s-rating .fr-art").wait_for()
+    assert page.locator("#s-rating .fr-box p").inner_text() == "Do'stni kod yoki QR bilan qo'shing"
+    assert page.locator('#s-rating [data-fr="rating"]').count() == 0
+    w.open_rating()
+    w.rated(2)
+    w.fits()
+    w.shot("person-child")
+    assert page.locator('#upov-friend [data-fr="add"]').count() == 0
+    page.locator('#upov-friend [data-fr="code"]').click()
+    page.locator("#fr-code").fill("aaaaaaa2")
+    page.locator('.fr-sheet [data-fr="find"]').click()
+    page.locator('.fr-sheet [data-fr="addfound"]').click()
+    page.locator("#upov-friend .fr-is.wait").wait_for()
 
 
 @hosts

@@ -157,6 +157,7 @@ sealed interface ApiError {
                 "friend_self" -> R.string.hsk_course_friends_code_own
                 "friend_limit" -> R.string.hsk_course_friends_limit_friends
                 "friend_request_limit" -> R.string.hsk_course_friends_limit_requests
+                "friend_link_only" -> R.string.hsk_course_friends_link_only
                 "friends_off" -> R.string.hsk_course_friends_off_title
                 "friend_blocked_by_you",
                 "friends_disabled",

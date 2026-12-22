@@ -7,21 +7,26 @@ rows are only read, to show who came by whose invitation.
 
 What the other person must not learn is never an error: a declined request, a
 block and a switched-off Friends all look like a request nobody answered yet.
+So does a request from the rating to a child (`learner_age`): only an exact code
+or an invitation reaches one.
 """
 from __future__ import annotations
 
+import asyncio
 import hmac
 import logging
 from functools import lru_cache
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import segno
-from sqlalchemy import and_, delete, func, or_, select
+from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramForbiddenError
+from sqlalchemy import and_, delete, func, or_, select, update
 
 from app.db.models.course_friendship import CourseFriendship as Pair
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.referral import Referral
+from app.db.models.smart_reminder import SmartReminderPreference
 from app.db.models.user import User
 from app.repositories.referral_repo import referral_owner_clause, referral_user_join
 from app.repositories.user_repo import UserRepository
@@ -30,6 +35,7 @@ from app.services.course_miniapp_profile_service import CourseMiniAppProfileServ
 from app.services.course_notification_service import (
     KEY_FRIEND_ACCEPTED, KEY_FRIEND_REQUEST, CourseNotificationService, local_day_dedupe,
 )
+from app.services.learner_age import alias, is_child, protected_until
 from app.services.learner_ref import challenge_ref
 from app.services.learning_signals import LEARNING_ACTIVITY_TYPES
 from app.services.monitoring.backend import report_server_failure
@@ -49,6 +55,8 @@ REQUEST_WINDOW = timedelta(hours=24)
 ENDED_RETENTION = timedelta(days=30)
 # People of one state in one answer: incoming requests have no limit of their own.
 MAX_PEOPLE_PER_STATE = 50
+# How long after an empty answer a Telegram profile is looked at again.
+AGE_RECHECK = timedelta(days=30)
 # Newest invited people, as in the invite list of the clients.
 MAX_INVITED = 30
 
@@ -160,6 +168,7 @@ class CourseFriendsService:
         on = await self._friends_on(user.id)
         return {
             "ok": True, "enabled": True, "friends_on": on,
+            "rating_add": not self._child(user),
             # The invite menu is for new people too, so it stays while Friends is off.
             "invite": {"code": user.referral_code, "link": link, "qr": list(qr_rows(link))},
             "people": await self._people(user) if on else [],
@@ -168,7 +177,7 @@ class CourseFriendsService:
     async def person(self, user, *, person_ref: str | None = None, code: str | None = None) -> dict:
         await self._require_on(user)
         other_id = await self._resolve(user, person_ref=person_ref, code=code)
-        return {"ok": True, "person": await self._person(user.id, other_id)}
+        return {"ok": True, "person": await self._person(user, other_id, by_code=bool(code))}
 
     async def action(self, user, *, action: str, person_ref: str | None = None, code: str | None = None) -> dict:
         self._require_open(user)
@@ -182,12 +191,13 @@ class CourseFriendsService:
         pair = await self._pair(me, other_id, lock=True)
         other_on = await self._friends_on(other_id)
         if action == "add":
-            await self._add(pair, me, other_id, other_on=other_on, source="link" if code else "rating")
+            await self._add(pair, user, other_id, other_on=other_on,
+                            source="link" if code or other_id in await self._invites(user) else "rating")
         elif pair is not None or action == "block":
             {"remove": self._remove, "block": self._block, "unblock": self._unblock}[action](
                 pair, me, other_id, other_on=other_on)
         await self.session.flush()
-        return {"ok": True, "person": await self._person(me, other_id)}
+        return {"ok": True, "person": await self._person(user, other_id, by_code=bool(code))}
 
     async def set_friends_on(self, user, friends_on: bool) -> dict:
         self._require_open(user)
@@ -200,16 +210,25 @@ class CourseFriendsService:
 
     # --------------------------------------------------------- transitions
 
-    async def _add(self, pair: Pair | None, me: int, other_id: int, *, other_on: bool, source: str) -> None:
-        now = self.clock()
+    async def _add(self, pair: Pair | None, user, other_id: int, *, other_on: bool, source: str) -> None:
+        now, me = self.clock(), user.id
         state = state_for(pair, me, other_on=other_on, now=now)
         if state == BLOCKED:
             raise FriendsError("friend_blocked_by_you")
-        if state in (FRIEND, ASKED):
+        # A child is reached only by a code or an invitation, or by answering one.
+        linked = source == "link" or (pair is not None and pair.requested_by_id == other_id
+                                      and pair.source == "link" and _request_open(pair, now))
+        to_child = await self._is_child(other_id)
+        # An earlier request from the rating never reached the child; this one does.
+        first_link = (linked and to_child and pair is not None and pair.status != FRIENDS
+                      and pair.requested_by_id == me and pair.source == "rating")
+        if state == FRIEND or state == ASKED and not first_link:
             return
+        if not linked and self._child(user):
+            raise FriendsError("friend_link_only")
         if await self._count_friends(me) >= MAX_FRIENDS:
             raise FriendsError("friend_limit")
-        reachable = other_on and not (pair is not None and pair.blocked_by(other_id))
+        reachable = other_on and not (pair is not None and pair.blocked_by(other_id)) and (linked or not to_child)
         if (pair is not None and reachable and pair.status == PENDING
                 and pair.requested_by_id == other_id and _request_open(pair, now)):
             # They asked first, also when this learner had declined it.
@@ -220,7 +239,7 @@ class CourseFriendsService:
             return
         # Asking again after a cancel is the same request: it neither wakes a
         # declined one nor counts as a new one.
-        same = (pair is not None and pair.status == ENDED and pair.requested_by_id == me
+        same = (not first_link and pair is not None and pair.status == ENDED and pair.requested_by_id == me
                 and pair.accepted_at is None and _request_open(pair, now))
         if await self._count_requests(me, status=PENDING, since=now - REQUEST_LIFETIME) >= MAX_OPEN_REQUESTS or (
                 not same and await self._count_requests(me, since=now - REQUEST_WINDOW) >= MAX_REQUESTS_PER_DAY):
@@ -303,7 +322,8 @@ class CourseFriendsService:
                 states[state].append(pair.other_id(me))
         known = {uid for ids in states.values() for uid in ids}
         states[NONE] = [uid for uid in invites if uid not in known and enabled_for(self.settings, uid)]
-        cards = await self._cards(me, {uid: state for state, ids in states.items() for uid in ids}, now)
+        linked = {pair.other_id(me) for pair in pairs if pair.source == "link"} | set(invites)
+        cards = await self._cards(me, {uid: state for state, ids in states.items() for uid in ids}, now, linked)
         people = []
         for state, ids in states.items():
             rows = [{**cards[uid], **({"invite": invites[uid]} if uid in invites else {})}
@@ -329,37 +349,45 @@ class CourseFriendsService:
         found.pop(user.id, None)
         return found
 
-    async def _person(self, me: int, other_id: int) -> dict:
-        now = self.clock()
+    async def _person(self, user, other_id: int, *, by_code: bool) -> dict:
+        now, me, linked = self.clock(), user.id, by_code
         if other_id == me:
             state = SELF
         else:
-            state = state_for(await self._pair(me, other_id), me,
-                              other_on=await self._friends_on(other_id), now=now)
-        cards = await self._cards(me, {other_id: state}, now)
+            pair = await self._pair(me, other_id)
+            state = state_for(pair, me, other_on=await self._friends_on(other_id), now=now)
+            linked = (linked or pair is not None and pair.source == "link"
+                      or other_id in await self._invites(user))
+        cards = await self._cards(me, {other_id: state}, now, {other_id} if linked else set())
         if other_id not in cards:
             raise FriendsError("friend_not_found", 404)
         return cards[other_id]
 
-    async def _cards(self, me: int, states: dict[int, str], now: datetime) -> dict[int, dict]:
-        """The whole public payload of a person; a friend also gets study facts."""
+    async def _cards(self, me: int, states: dict[int, str], now: datetime, linked: set[int]) -> dict[int, dict]:
+        """The whole public payload of a person; a friend also gets study facts.
+
+        `linked` people met the caller by a code or an invitation. Everybody else
+        sees a child under the name the rating shows.
+        """
         if not states:
             return {}
         rows = (await self.session.execute(
-            select(User.id, User.telegram_id, User.full_name, Profile)
+            select(User.id, User.telegram_id, User.full_name, User.child_until, Profile)
             .outerjoin(Profile, Profile.user_id == User.id)
             .where(User.id.in_({me, *states}))
         )).all()
-        profiles = {user_id: profile for user_id, _, _, profile in rows}
+        profiles = {row[0]: row[-1] for row in rows}
         friends = {uid: profiles.get(uid) for uid, state in states.items() if state == FRIEND}
         weekly, studied = await self._study_facts(friends, profiles.get(me), now) if friends else ({}, set())
         cards = {}
-        for user_id, telegram_id, full_name, profile in rows:
+        for user_id, telegram_id, full_name, child_until, profile in rows:
             if user_id not in states:
                 continue
             # Never the username: the learner may not know others can see it.
             name = str(getattr(profile, "display_name", "") or "").strip() or next(
                 iter(str(full_name or "").split()), "")
+            if is_child(child_until, now) and user_id not in linked and states[user_id] not in (FRIEND, SELF):
+                name = alias(user_id)
             card = {
                 "person_ref": challenge_ref(telegram_id, self.secret, user_id=user_id),
                 "name": name[:40],
@@ -439,6 +467,12 @@ class CourseFriendsService:
         value = await self.session.scalar(select(Profile.friends_enabled).where(Profile.user_id == user_id))
         return value is not False
 
+    def _child(self, user) -> bool:
+        return is_child(user.child_until, self.clock())
+
+    async def _is_child(self, user_id: int) -> bool:
+        return is_child(await self.session.scalar(select(User.child_until).where(User.id == user_id)), self.clock())
+
     async def _count_friends(self, user_id: int) -> int:
         return int(await self.session.scalar(
             select(func.count()).select_from(Pair).where(self._mine(user_id), Pair.status == FRIENDS)) or 0)
@@ -495,4 +529,57 @@ async def cleanup_friends_retention(session_factory, *, now: datetime | None = N
     except Exception:
         logger.warning("Course friends retention unavailable")
         report_server_failure("friends", "server_exception", "friends_retention")
+        return None
+
+
+async def protect_children(session_factory, bot, settings_obj, *, now: datetime | None = None,
+                           limit: int = 200, pause: float = .05) -> int | None:
+    """Find learners the age rule protects, without asking anybody.
+
+    One bounded pass from the hourly loop, only while Friends is open or being
+    tested. Telegram gives the bot the birth date a person lets it see; the
+    country is the time zone their device already reported. A protected learner
+    is not read again, so editing the profile does not lift the rule.
+    """
+    if not link_open(settings_obj):
+        return 0
+    now = now or datetime.now(timezone.utc)
+    query = (
+        select(User.id, User.telegram_id, SmartReminderPreference.timezone_name)
+        .join(Profile, Profile.user_id == User.id)
+        .outerjoin(SmartReminderPreference, SmartReminderPreference.user_id == User.id)
+        .where(User.telegram_id > 0, User.child_until.is_(None),
+               or_(User.age_checked_at.is_(None), User.age_checked_at < now - AGE_RECHECK))
+        .order_by(User.age_checked_at.is_not(None), User.last_active_at.desc(), User.id).limit(limit))
+    if not open_to_everyone(settings_obj):
+        query = query.where(User.id.in_(_allowlist(settings_obj)))
+    found: dict[int, date | None] = {}
+    try:
+        async with session_factory() as session:
+            people = (await session.execute(query)).all()
+        for user_id, telegram_id, zone in people:
+            try:
+                birthday = (await bot.get_chat(telegram_id)).birthdate
+            except (TelegramBadRequest, TelegramForbiddenError):
+                birthday = None
+            except TelegramAPIError:
+                break  # Telegram is busy or away: the next hour goes on from here.
+            found[user_id] = protected_until(birthday, zone, now.date())
+            await asyncio.sleep(pause)
+        children = {user_id: until for user_id, until in found.items() if until}
+        async with session_factory() as session, session.begin():
+            # The lock order of every friends change.
+            await session.execute(select(User.id).where(User.id.in_(found)).order_by(User.id)
+                                  .with_for_update(key_share=True))
+            await session.execute(update(User).where(User.id.in_(found)).values(age_checked_at=now))
+            for user_id, until in children.items():
+                await session.execute(update(User).where(User.id == user_id).values(child_until=until))
+                # Requests that already came from the rating stop here; the senders cannot tell.
+                await session.execute(update(Pair).where(
+                    CourseFriendsService._mine(user_id), Pair.status == PENDING, Pair.requested_by_id != user_id,
+                    Pair.source == "rating", Pair.declined_at.is_(None)).values(declined_at=now, updated_at=now))
+        return len(children)
+    except Exception:
+        logger.warning("Course friends age check unavailable")
+        report_server_failure("friends", "server_exception", "friends_age")
         return None

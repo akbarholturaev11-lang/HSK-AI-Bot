@@ -60,6 +60,9 @@ data class FriendsUiState(
     /** The learner's own switch, once known. */
     val on: Boolean get() = data?.let { it.enabled && it.friendsOn } == true
 
+    /** Under the age rule a learner adds only by a code or an invitation. */
+    fun canAdd(person: FriendPersonDto): Boolean = data?.ratingAdd != false || person.invite != null
+
     val requestCount: Int get() = if (on) people(FriendState.ASKS_YOU).size else 0
 
     fun people(state: String): List<FriendPersonDto> = data?.people.orEmpty().filter { it.state == state }
@@ -257,7 +260,7 @@ class FriendsViewModel(
         val CODE_AT_END = Regex("([0-9a-f]{8})/?\\s*$", RegexOption.IGNORE_CASE)
 
         /** Refusals with words of their own; every other one says "try again". */
-        val EXPLAINED = setOf("friend_limit", "friend_request_limit", "friend_self")
+        val EXPLAINED = setOf("friend_limit", "friend_request_limit", "friend_self", "friend_link_only")
     }
 }
 

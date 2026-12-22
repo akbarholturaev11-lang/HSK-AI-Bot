@@ -286,6 +286,7 @@
     <string name="hsk_course_friends_is_friend" formatted="false">Дӯсти шумо</string>
     <string name="hsk_course_friends_limit_friends" formatted="false">Рӯйхати дӯстон пур аст</string>
     <string name="hsk_course_friends_limit_requests" formatted="false">Дархостҳои имрӯза тамом шуданд</string>
+    <string name="hsk_course_friends_link_only" formatted="false">Дӯстро бо рамз ё QR илова кунед</string>
     <string name="hsk_course_friends_load_error" formatted="false">Дӯстон бор нашуданд</string>
     <string name="hsk_course_friends_more" formatted="false">Боз</string>
     <string name="hsk_course_friends_no" formatted="false">Не</string>

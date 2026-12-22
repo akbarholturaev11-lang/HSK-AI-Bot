@@ -6,11 +6,13 @@ tests/test_course_friends_postgres.py.
 import shutil
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+from aiogram.exceptions import TelegramBadRequest, TelegramNetworkError
+from aiogram.types import Birthdate
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
@@ -24,12 +26,15 @@ from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_user_notification import CourseUserNotification
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.referral import Referral
+from app.db.models.smart_reminder import SmartReminderPreference
 from app.db.models.user import User
 from app.repositories.user_repo import UserRepository
 from app.services import course_friends_service as friends
 from app.services.course_friends_service import CourseFriendsService, FriendsError
 from app.services.course_notification_service import CourseNotificationService
+from app.services.course_challenge_service import CourseChallengeService
 from app.services.course_gamification_service import CourseGamificationService
+from app.services.learner_age import ALIASES, alias
 from app.services.learner_ref import challenge_ref
 
 NOW = datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)  # a Wednesday
@@ -398,6 +403,151 @@ class FriendsRules:
             (await db.get(User, ALI)).status = "blocked"
         self.assertEqual(await self.call(ALI, "overview"), {"ok": True, "enabled": False})
         await self.refused_action("friends_disabled", ALI, "add", BEK, status=404)
+
+    # --------------------------------------------------------------- age rule
+
+    async def make_child(self, *ids):
+        async with self.sessions() as db, db.begin():
+            for uid in ids:
+                (await db.get(User, uid)).child_until = NOW.date() + timedelta(days=700)
+
+    async def look_up(self, profiles, *, settings_obj=None, now=NOW, **kwargs):
+        """The hourly pass; `profiles` is {Telegram id: birth date, None or an error}. Returns who was read."""
+        async def get_chat(telegram_id):
+            answer = profiles.get(telegram_id)
+            if isinstance(answer, Exception):
+                raise answer
+            return SimpleNamespace(birthdate=answer)
+
+        bot = SimpleNamespace(get_chat=AsyncMock(side_effect=get_chat))
+        count = await friends.protect_children(self.sessions, bot, settings_obj or settings(), now=now, pause=0, **kwargs)
+        return count, sorted(call.args[0] for call in bot.get_chat.await_args_list)
+
+    async def until(self, uid):
+        async with self.sessions() as db:
+            return (await db.get(User, uid)).child_until
+
+    async def test_the_age_comes_from_telegram_and_the_country_from_the_device(self):
+        async with self.sessions() as db, db.begin():
+            db.add_all([SmartReminderPreference(user_id=uid, timezone_name=zone) for uid, zone in
+                        ((ALI, "Asia/Tashkent"), (CORA, "Europe/Berlin"), (DINA, "Asia/Shanghai"))])
+        birthday = Birthdate(day=30, month=12, year=2013)  # 13 in a week
+        self.assertEqual(await self.look_up({1001: birthday, 1003: birthday, 1004: birthday}),
+                         (3, [1001, 1003, 1004]))  # BEK has no Telegram, NO_PROFILE is not in the rating
+        # The month after the birthday: the birth date itself is nowhere.
+        self.assertEqual([await self.until(uid) for uid in (ALI, CORA, DINA, BEK)],
+                         [date(2027, 1, 1), date(2030, 1, 1), date(2028, 1, 1), None])
+
+    async def test_no_year_no_birthday_or_a_grown_up_changes_nothing_and_is_read_again_later(self):
+        profiles = {1001: Birthdate(day=1, month=2), 1003: Birthdate(day=1, month=2, year=1990),
+                    1004: TelegramBadRequest(method=None, message="chat not found")}
+        self.assertEqual(await self.look_up(profiles), (0, [1001, 1003, 1004]))
+        self.assertEqual([await self.until(uid) for uid in (ALI, CORA, DINA)], [None] * 3)
+        self.assertEqual(await self.look_up(profiles, now=NOW + timedelta(days=29)), (0, []))
+        self.assertEqual((await self.look_up(profiles, now=NOW + timedelta(days=31)))[1], [1001, 1003, 1004])
+
+    async def test_a_protected_learner_cannot_lift_the_rule_by_editing_the_profile(self):
+        await self.look_up({1004: Birthdate(day=1, month=2, year=2018)})
+        self.assertEqual(await self.until(DINA), date(2031, 3, 1))
+        _, read = await self.look_up({1004: Birthdate(day=1, month=2, year=1990)}, now=NOW + timedelta(days=60))
+        self.assertNotIn(1004, read)
+        self.assertEqual(await self.until(DINA), date(2031, 3, 1))
+
+    async def test_nothing_is_read_while_closed_and_only_testers_while_testing(self):
+        closed = settings(COURSE_FRIENDS_ENABLED=False)
+        self.assertEqual(await self.look_up({}, settings_obj=closed), (0, []))
+        testers = settings(COURSE_FRIENDS_ENABLED=False, COURSE_FRIENDS_ALLOWLIST="1,2")
+        self.assertEqual(await self.look_up({}, settings_obj=testers), (0, [1001]))
+
+    async def test_a_busy_telegram_stops_the_pass_and_the_next_one_goes_on(self):
+        away = TelegramNetworkError(method=None, message="away")
+        self.assertEqual((await self.look_up({1001: away, 1003: away, 1004: away}))[0], 0)
+        self.assertEqual(len((await self.look_up({}, limit=2))[1]), 2)
+        self.assertEqual(len((await self.look_up({}))[1]), 1)
+
+    async def test_a_failed_pass_is_reported_without_details(self):
+        with patch.object(friends, "report_server_failure") as report, \
+                self.assertLogs(friends.logger, "WARNING") as logs:
+            self.assertIsNone((await self.look_up({1001: RuntimeError("private detail")}))[0])
+        report.assert_called_once_with("friends", "server_exception", "friends_age")
+        self.assertNotIn("private", "".join(logs.output))
+
+    async def test_the_rule_ends_by_itself(self):
+        async with self.sessions() as db, db.begin():
+            (await db.get(User, ALI)).child_until = NOW.date()
+        self.assertTrue((await self.call(ALI, "overview"))["rating_add"])
+        await self.befriend(BEK, ALI)
+
+    async def test_a_child_is_never_reached_from_the_rating_and_the_other_one_cannot_tell(self):
+        await self.make_child(DINA)
+        self.assertEqual(await self.act(ALI, "add", DINA), "asked")
+        self.assertEqual(await self.states(ALI), {DINA: "asked"})
+        self.assertEqual(await self.states(DINA), {})
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseUserNotification)), 0)
+        # The rating row is only a name that is not theirs, here too.
+        person = (await self.call(ALI, "person", person_ref=self.ref(DINA)))["person"]
+        self.assertEqual((person["name"], set(person)), (alias(DINA), PUBLIC_KEYS))
+        self.assertIn(alias(DINA), ALIASES)
+
+    async def test_a_code_reaches_a_child_also_after_a_try_from_the_rating(self):
+        await self.make_child(DINA)
+        await self.act(ALI, "add", DINA)
+        self.assertEqual((await self.call(ALI, "person", code="c0de0004"))["person"]["name"], "Dina")
+        self.assertEqual((await self.call(ALI, "action", action="add", code="c0de0004"))["person"]["name"], "Dina")
+        self.assertEqual(await self.states(DINA), {ALI: "asks_you"})
+        self.assertEqual(await self.act(DINA, "add", ALI), "friend")
+        self.assertEqual([row["name"] for row in (await self.call(ALI, "overview"))["people"]], ["Dina"])
+
+    async def test_a_declined_code_request_stays_declined_for_a_child(self):
+        await self.make_child(DINA)
+        await self.call(ALI, "action", action="add", code="c0de0004")
+        await self.act(DINA, "remove", ALI)
+        await self.call(ALI, "action", action="add", code="c0de0004")
+        self.assertEqual(await self.states(DINA), {})
+
+    async def test_a_child_adds_only_by_a_code_or_an_invitation(self):
+        await self.make_child(DINA, CORA)
+        self.assertFalse((await self.call(DINA, "overview"))["rating_add"])
+        for other in (ALI, CORA):
+            await self.refused_action("friend_link_only", DINA, "add", other)
+        self.assertEqual(await self.rows(), [])
+        self.assertEqual((await self.call(DINA, "action", action="add", code="c0de0001"))["person"]["state"], "asked")
+        async with self.sessions() as db, db.begin():
+            db.add(Referral(referrer_user_id=DINA, invited_user_id=BEK, status="active", created_at=NOW))
+        self.assertEqual(await self.act(DINA, "add", BEK), "asked")
+        self.assertEqual(await self.states(BEK), {DINA: "asks_you"})
+
+    async def test_requests_from_the_rating_vanish_when_a_child_is_found(self):
+        await self.act(ALI, "add", DINA)
+        await self.call(BEK, "action", action="add", code="c0de0004")
+        self.assertEqual(await self.states(DINA), {BEK: "asks_you", ALI: "asks_you"})
+        await self.look_up({1004: Birthdate(day=1, month=2, year=2018)})
+        self.assertEqual(await self.states(DINA), {BEK: "asks_you"})
+        self.assertEqual(await self.states(ALI), {DINA: "asked"})
+
+    async def test_the_rating_and_challenges_show_a_child_under_another_name(self):
+        async with self.sessions() as db, db.begin():
+            dina = await db.get(User, DINA)
+            dina.username, dina.child_until = "dina_private", datetime.now(timezone.utc).date() + timedelta(days=9)
+            (await db.get(Profile, await db.scalar(select(Profile.id).where(
+                Profile.user_id == DINA)))).display_name = "Dinochka"
+        for viewer, shown in ((ALI, (alias(DINA), "")), (DINA, ("Dinochka", "dina_private"))):
+            with self.subTest(viewer=viewer):
+                async with self.sessions() as db:
+                    me, dina = await db.get(User, viewer), await db.get(User, DINA)
+                    service = CourseGamificationService(db)
+                    board = (await service.leaderboard(me))["leaderboard"]
+                    near = (await service.rank_window(me, neighbours=True))[1]
+                    challenge = CourseChallengeService._user_payload(dina, me)
+                rows = [row for row in board + near if row["user_id"] == DINA]
+                self.assertTrue(rows)
+                self.assertEqual({(row["name"], row["username"]) for row in rows}, {shown})
+                self.assertEqual((challenge["name"], challenge["username"]),
+                                 shown if viewer == ALI else ("Dina", "dina_private"))
+        async with self.sessions() as db:
+            self.assertEqual(CourseChallengeService._public_name(await db.get(User, DINA), "User"), alias(DINA))
+            self.assertEqual(CourseChallengeService._public_name(await db.get(User, ALI), "User"), "Ali Valiyev")
 
     # ------------------------------------------------------------ invitations
 

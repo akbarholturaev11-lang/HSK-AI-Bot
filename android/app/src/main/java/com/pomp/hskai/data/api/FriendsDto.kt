@@ -46,6 +46,8 @@ data class FriendsOverviewResponse(
     @SerialName("ok") val ok: Boolean = false,
     @SerialName("enabled") val enabled: Boolean = false,
     @SerialName("friends_on") val friendsOn: Boolean = false,
+    /** False under the age rule: friends come only by a code or an invitation. */
+    @SerialName("rating_add") val ratingAdd: Boolean = true,
     @SerialName("invite") val invite: FriendInviteDto? = null,
     @SerialName("people") val people: List<FriendPersonDto> = emptyList(),
 )

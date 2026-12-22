@@ -222,6 +222,10 @@ class FriendsScreenTest {
         compose.onNodeWithText("Farhod").assertIsDisplayed()
         compose.onNodeWithText(text(R.string.hsk_course_friends_turn_on)).performClick()
         compose.runOnIdle { assertEquals(listOf("retry", true), sent) }
+        // Under the age rule the rating is not offered.
+        set(FriendsUiState(data = list.copy(ratingAdd = false, people = emptyList())))
+        compose.onNodeWithText(text(R.string.hsk_course_friends_link_only)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.hsk_course_friends_open_rating)).assertDoesNotExist()
     }
 
     @Test fun theInvitationSharesTheFriendLinkAndACodeCanBeTyped() {
@@ -256,6 +260,11 @@ class FriendsScreenTest {
         compose.onNodeWithContentDescription(text(R.string.hsk_course_friends_more)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.hsk_course_friends_add)).assertHeightIsAtLeast(48.dp).performClick()
         compose.runOnIdle { assertEquals(listOf(FriendAction.ADD to "Aziza"), sent) }
+
+        // Under the age rule the profile leads to the code instead.
+        set(FriendsUiState(data = list.copy(ratingAdd = false, people = emptyList())))
+        compose.onNodeWithText(text(R.string.hsk_course_friends_add)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.hsk_course_friends_link_only)).assertIsDisplayed()
 
         set(FriendsUiState(data = list))
         compose.onNodeWithText(text(R.string.hsk_course_friends_is_friend)).assertIsDisplayed()

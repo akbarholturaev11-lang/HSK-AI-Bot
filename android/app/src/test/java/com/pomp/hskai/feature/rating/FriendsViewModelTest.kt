@@ -241,6 +241,20 @@ class FriendsViewModelTest {
         assertEquals(R.string.hsk_course_friends_action_error, f.state.notice?.textRes)
     }
 
+    @Test fun `under the age rule only a code or an invitation adds`() = friendsTest { f ->
+        val dana = FriendPersonDto("d".repeat(32), "Dana")
+        loaded(f)
+        assertTrue(f.state.canAdd(dana))
+        f.vm.refresh(); runCurrent()
+        f.ok(list.copy(ratingAdd = false)); runCurrent()
+        assertFalse(f.state.canAdd(dana))
+        assertTrue(f.state.canAdd(chen)) // came by an invitation
+        // The rule may have begun after the list was read.
+        f.vm.act(FriendAction.ADD, dana); runCurrent()
+        f.refuse(409, "friend_link_only"); runCurrent()
+        assertEquals(R.string.hsk_course_friends_link_only, f.state.notice?.textRes)
+    }
+
     @Test fun `the server can close friends after the map was read`() = friendsTest { f ->
         loaded(f, FriendsOverviewResponse(ok = true, enabled = false))
         assertTrue(f.state.closed)

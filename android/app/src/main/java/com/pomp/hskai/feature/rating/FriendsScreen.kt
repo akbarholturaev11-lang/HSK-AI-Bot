@@ -186,13 +186,16 @@ private fun LazyListScope.friendsLists(
     val asks = state.people(FriendState.ASKS_YOU)
     val friends = state.people(FriendState.FRIEND)
     val sent = state.people(FriendState.ASKED)
+    val byRating = state.data?.ratingAdd != false
     val open = { person: FriendPersonDto -> onOpenUser(person.asRatingEntry()) }
     if (asks.isEmpty() && friends.isEmpty() && sent.isEmpty()) {
         item {
             FriendsMessage(
                 title = stringResource(R.string.hsk_course_friends_empty),
-                body = stringResource(R.string.hsk_course_friends_empty_hint),
-                button = stringResource(R.string.hsk_course_friends_open_rating),
+                body = stringResource(
+                    if (byRating) R.string.hsk_course_friends_empty_hint else R.string.hsk_course_friends_link_only
+                ),
+                button = if (byRating) stringResource(R.string.hsk_course_friends_open_rating) else null,
                 icon = Icons.Filled.EmojiEvents,
                 panda = true,
                 onClick = onOpenRating,
@@ -419,7 +422,7 @@ private fun FriendCloseButton(@StringRes label: Int, enabled: Boolean, onClick: 
 @Composable
 private fun FriendsMessage(
     title: String,
-    button: String,
+    button: String?,
     onClick: () -> Unit,
     body: String? = null,
     icon: ImageVector? = null,
@@ -449,8 +452,10 @@ private fun FriendsMessage(
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(16.dp))
-        FriendButton(button, onClick, Modifier.fillMaxWidth(), icon = icon, enabled = enabled)
+        if (button != null) {
+            Spacer(Modifier.height(16.dp))
+            FriendButton(button, onClick, Modifier.fillMaxWidth(), icon = icon, enabled = enabled)
+        }
     }
 }
 
@@ -534,7 +539,12 @@ internal fun FriendRequestBadge(requests: Int, modifier: Modifier = Modifier) {
 
 /** What the learner may do with this person, under the head of their rating profile. */
 @Composable
-internal fun FriendActionsBlock(person: FriendPersonDto, busy: Boolean, actions: FriendsActions) {
+internal fun FriendActionsBlock(
+    person: FriendPersonDto,
+    busy: Boolean,
+    actions: FriendsActions,
+    canAdd: Boolean = true,
+) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         when (person.state) {
             FriendState.FRIEND, FriendState.ASKED -> {
@@ -549,13 +559,7 @@ internal fun FriendActionsBlock(person: FriendPersonDto, busy: Boolean, actions:
                 }
             }
             FriendState.ASKS_YOU -> {
-                Text(
-                    text = stringResource(R.string.hsk_course_friends_asks_you),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = PompColors.InkSecondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                ActionNote(R.string.hsk_course_friends_asks_you)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FriendButton(
                         stringResource(R.string.hsk_course_friends_decline),
@@ -578,16 +582,36 @@ internal fun FriendActionsBlock(person: FriendPersonDto, busy: Boolean, actions:
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !busy,
             )
-            else -> FriendButton(
-                stringResource(R.string.hsk_course_friends_add),
-                onClick = { actions.act(FriendAction.ADD, person) },
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Filled.PersonAdd,
-                primary = true,
-                enabled = !busy,
-            )
+            else -> if (canAdd) {
+                FriendButton(
+                    stringResource(R.string.hsk_course_friends_add),
+                    onClick = { actions.act(FriendAction.ADD, person) },
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = Icons.Filled.PersonAdd,
+                    primary = true,
+                    enabled = !busy,
+                )
+            } else {
+                ActionNote(R.string.hsk_course_friends_link_only)
+                FriendButton(
+                    stringResource(R.string.hsk_course_friends_enter_code),
+                    onClick = { actions.show(FriendsSheet.EnterCode) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun ActionNote(@StringRes text: Int) {
+    Text(
+        text = stringResource(text),
+        style = MaterialTheme.typography.bodySmall,
+        color = PompColors.InkSecondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /** "Your friend" or "Request sent": said, not a button. */
