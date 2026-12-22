@@ -99,6 +99,8 @@ jobs:
           tests/test_course_knowledge_collection_adapters.py
           tests/test_course_learning_loop_results.py
           tests/test_course_learning_loop_result_adapters.py
+          tests/test_course_friends_service.py
+          tests/test_course_friends_postgres.py
           tests/test_course_word_mastery_service.py
           tests/test_course_review_evidence.py
           tests/test_course_review_evidence_postgres.py

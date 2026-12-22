@@ -72,6 +72,8 @@ data class CourseMapDto(
     @SerialName("bot_username") val botUsername: String? = null,
     /** Home presence switches; absent from older servers, which keeps the brand icon. */
     @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
+    /** Course friends are open for this learner; without it nothing about them is asked or shown. */
+    @SerialName("friends") val friends: Boolean = false,
 )
 
 @Serializable

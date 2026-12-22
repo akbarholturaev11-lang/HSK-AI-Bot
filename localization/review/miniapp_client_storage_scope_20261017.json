@@ -105,6 +105,17 @@
       ],
       "category": "ephemeral_pwa_telegram_link_request_cleanup",
       "account_data_review": true
+    },
+    {
+      "source": "course",
+      "storage": "localStorage",
+      "key": "hsk_friend_code",
+      "expected_operations": [
+        "getItem",
+        "removeItem"
+      ],
+      "category": "one_time_friend_invite_code_from_install_page",
+      "account_data_review": false
     }
   ],
   "dynamic_key_contracts": [

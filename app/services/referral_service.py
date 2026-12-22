@@ -24,6 +24,7 @@ from app.services.ai_usage_budget_service import AIUsageBudgetService, REFERRAL_
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.discount_service import DiscountService
+from app.services.learner_age import is_child
 from app.services.referral_notify_service import ReferralNotifyService
 from app.services.subscription_progress_service import SubscriptionProgressService
 
@@ -57,12 +58,21 @@ def normalize_referral_code(referral_code: Optional[str]) -> str:
     return code
 
 
+def _site_origin(settings_obj) -> str:
+    known = getattr(settings_obj, "PUBLIC_SITE_URL", "") or getattr(settings_obj, "MINI_APP_BASE_URL", "")
+    return public_origin(settings_obj if known else settings)
+
+
 def public_apps_url(settings_obj, code: str, *, trial: bool = False) -> str:
     if not code:
         return ""
     suffix = "&mode=trial" if trial else ""
-    origin_settings = settings_obj if getattr(settings_obj, "PUBLIC_SITE_URL", "") or getattr(settings_obj, "MINI_APP_BASE_URL", "") else settings
-    return f"{public_origin(origin_settings)}/apps?ref={code}{suffix}"
+    return f"{_site_origin(settings_obj)}/apps?ref={code}{suffix}"
+
+
+def public_friend_url(settings_obj, code: str) -> str:
+    """The short address behind the friend link and QR; `app/api/friend_link.py`."""
+    return f"{_site_origin(settings_obj)}/i/{code}" if code else ""
 
 
 REFERRAL_TRIAL_REQUIRED_ACTIVE = 5
@@ -165,6 +175,7 @@ class ReferralService:
                 CourseProgress.level,
                 CourseProgress.completed_lessons_count,
                 func.coalesce(weekly.c.weekly_xp, 0),
+                User.child_until,
             )
             .join(User, referral_user_join("invited"))
             .outerjoin(CourseMiniAppProfile, CourseMiniAppProfile.user_id == User.id)
@@ -193,7 +204,10 @@ class ReferralService:
             course_level,
             completed_lessons_count,
             weekly_xp,
+            child_until,
         ) in enumerate(result.all(), 1):
+            if is_child(child_until):
+                username = None  # The name is known by the invitation; a chat with a child is not offered.
             items.append(
                 {
                     "rank": index,

@@ -5,18 +5,21 @@ from datetime import datetime, timezone
 from math import ceil
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
-from sqlalchemy import or_, select
+from sqlalchemy import and_, or_, select
 
 from app.bot.utils.course_miniapp import course_study_miniapp_url, normalize_miniapp_lang
-from app.db.models.course_challenge import CourseChallenge
+from app.config import settings
+from app.db.models.course_challenge import HIDDEN, CourseChallenge
 from app.db.models.user import User
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.user_repo import UserRepository
 from app.services.account_identity import actual_telegram_id
+from app.services.course_friends_service import blocked_ids, has_blocked
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_practice_service import CourseMiniAppPracticeService
 from app.services.course_mistake_service import CourseMistakeService
 from app.services.course_question_material import shuffle_question_options
+from app.services.learner_age import public_identity
 
 
 CHALLENGE_QUESTION_COUNT = 10
@@ -27,8 +30,9 @@ CHALLENGE_COOLDOWN_SECONDS = 15 * 60
 
 
 class CourseChallengeService:
-    def __init__(self, session):
+    def __init__(self, session, settings_obj=settings):
         self.session = session
+        self.settings = settings_obj
         self.user_repo = UserRepository(session)
         self.gamification = CourseGamificationService(session)
         self.mistakes = CourseMistakeService(session)
@@ -47,15 +51,19 @@ class CourseChallengeService:
         return "hsk4" if str(value or "").startswith("hsk4") else str(value or "hsk1")
 
     @staticmethod
-    def _user_payload(user: User | None) -> dict:
+    def _user_payload(user: User | None, viewer: User) -> dict:
         if not user:
             return {"id": None, "name": "HSK AI", "username": ""}
-        return {
-            "id": int(user.id),
-            "telegram_id": actual_telegram_id(user),
-            "name": str(user.full_name or user.username or "HSK Student").strip()[:40],
-            "username": str(user.username or "").strip().lstrip("@")[:32],
-        }
+        name, username = public_identity(
+            user.id, str(user.full_name or user.username or "HSK Student").strip()[:40], user.username,
+            None if user is viewer or user.id == viewer.id else getattr(user, "child_until", None),
+        )
+        return {"id": int(user.id), "telegram_id": actual_telegram_id(user), "name": name, "username": username}
+
+    @staticmethod
+    def _public_name(user: User, fallback: str) -> str:
+        return public_identity(getattr(user, "id", 0), user.full_name or user.username or fallback, "",
+                               getattr(user, "child_until", None))[0]
 
     @staticmethod
     def _payload_map(challenge: CourseChallenge) -> dict:
@@ -146,6 +154,11 @@ class CourseChallengeService:
         await self.session.flush()
         return questions
 
+    @staticmethod
+    def _visible_status(challenge: CourseChallenge) -> str:
+        """A blocked challenger must see an ordinary challenge nobody answered."""
+        return "pending" if challenge.status == HIDDEN else challenge.status
+
     def _challenge_payload(self, challenge: CourseChallenge, viewer: User, users: dict[int, User]) -> dict:
         challenger = users.get(int(challenge.challenger_user_id))
         opponent = users.get(int(challenge.opponent_user_id))
@@ -155,14 +168,14 @@ class CourseChallengeService:
         opponent_score = challenge.opponent_score if viewer_role == "challenger" else challenge.challenger_score
         return {
             "id": int(challenge.id),
-            "status": challenge.status,
+            "status": self._visible_status(challenge),
             "level": challenge.level,
             "lang": challenge.lang,
             "mode": challenge.mode,
             "viewer_role": viewer_role,
-            "challenger": self._user_payload(challenger),
-            "opponent": self._user_payload(opponent),
-            "other_user": self._user_payload(opponent_user),
+            "challenger": self._user_payload(challenger, viewer),
+            "opponent": self._user_payload(opponent, viewer),
+            "other_user": self._user_payload(opponent_user, viewer),
             "viewer_level": self._level(getattr(viewer, "level", None)),
             "other_level": self._level(getattr(opponent_user, "level", None)),
             "viewer_done": viewer_score is not None,
@@ -251,14 +264,23 @@ class CourseChallengeService:
         user = (telegram_id if isinstance(telegram_id, User) else await self.user_repo.get_by_telegram_id(telegram_id))
         if not user:
             return {"ok": False, "error": "access_start_first"}
+        # People this learner blocked are gone from the list; a blocked one sees no change.
+        blocked = await blocked_ids(self.session, self.settings, int(user.id))
         result = await self.session.execute(
             select(CourseChallenge)
             .where(
                 or_(
-                    CourseChallenge.challenger_user_id == int(user.id),
-                    CourseChallenge.opponent_user_id == int(user.id),
+                    and_(
+                        CourseChallenge.challenger_user_id == int(user.id),
+                        CourseChallenge.opponent_user_id.not_in(blocked),
+                        CourseChallenge.status.in_(("pending", "accepted", "completed", HIDDEN)),
+                    ),
+                    and_(
+                        CourseChallenge.opponent_user_id == int(user.id),
+                        CourseChallenge.challenger_user_id.not_in(blocked),
+                        CourseChallenge.status.in_(("pending", "accepted", "completed")),
+                    ),
                 ),
-                CourseChallenge.status.in_(("pending", "accepted", "completed")),
             )
             .order_by(CourseChallenge.updated_at.desc())
             .limit(20)
@@ -296,6 +318,10 @@ class CourseChallengeService:
                 "error": "challenge_cooldown",
                 "retry_after_seconds": retry_after_seconds,
             }
+        # Read under the challenger's row lock, which blocking takes too.
+        if await has_blocked(self.session, self.settings, int(challenger.id), int(opponent.id)):
+            return {"ok": False, "error": "challenge_blocked_by_you"}
+        hidden = await has_blocked(self.session, self.settings, int(opponent.id), int(challenger.id))
 
         # Challenge ham Course/QA bilan bir xil manbadan yuradi: botdagi user.level
         # va user.language. Client payload faqat eski URLlar uchun kelishi mumkin.
@@ -318,13 +344,17 @@ class CourseChallengeService:
                 {"challenger": challenger_questions, "opponent": []},
                 ensure_ascii=False,
             ),
-            status="pending",
+            status=HIDDEN if hidden else "pending",
         )
         self.session.add(challenge)
         await self.session.flush()
-        notification_sent = bool(
-            bot and await self.notify_invite(bot, challenge, challenger, opponent)
-        )
+        if hidden:
+            # Nothing is sent, and the answer is the one an ordinary challenge gets.
+            notification_sent = bool(bot) and actual_telegram_id(opponent) is not None
+        else:
+            notification_sent = bool(
+                bot and await self.notify_invite(bot, challenge, challenger, opponent)
+            )
         return {
             "ok": True,
             "notification_sent": notification_sent,
@@ -380,7 +410,7 @@ class CourseChallengeService:
         if not user or not challenge:
             return {"ok": False, "error": "challenge_not_found"}
         role = "challenger" if int(user.id) == int(challenge.challenger_user_id) else "opponent"
-        if challenge.status == "pending":
+        if self._visible_status(challenge) == "pending":
             return {"ok": False, "error": "challenge_pending"}
         if challenge.status not in {"accepted", "completed"}:
             return {"ok": False, "error": f"challenge_{challenge.status}"}
@@ -408,7 +438,7 @@ class CourseChallengeService:
         if not user or not challenge:
             return {"ok": False, "error": "challenge_not_found"}
         if challenge.status not in {"accepted", "completed"}:
-            return {"ok": False, "error": f"challenge_{challenge.status}"}
+            return {"ok": False, "error": f"challenge_{self._visible_status(challenge)}"}
         role = "challenger" if int(user.id) == int(challenge.challenger_user_id) else "opponent"
         if role == "challenger" and challenge.challenger_score is not None:
             return await self._duplicate_submit_response(user, challenge, role)
@@ -641,7 +671,7 @@ class CourseChallengeService:
 
     @staticmethod
     def invite_text(challenge: CourseChallenge, challenger: User, lang: str) -> str:
-        name = challenger.full_name or challenger.username or "HSK Student"
+        name = CourseChallengeService._public_name(challenger, "HSK Student")
         title = bot_locale_map('inline.services.course_challenge_service.invite_text.copy1.case1', name=name).get(lang)
         body = bot_locale_map('inline.services.course_challenge_service.invite_text.copy2.case1', CHALLENGE_WIN_XP=CHALLENGE_WIN_XP, CHALLENGE_COMPLETE_XP=CHALLENGE_COMPLETE_XP).get(lang)
         return f"{title}\n\n{body}\n\nLevel: {CourseChallengeService._level_label(challenge.level)}"
@@ -687,7 +717,7 @@ class CourseChallengeService:
         if telegram_id is None:
             return
         lang = normalize_miniapp_lang(challenger.language)
-        name = opponent.full_name or opponent.username or "User"
+        name = self._public_name(opponent, "User")
         if accepted:
             text = bot_locale_map('inline.services.course_challenge_service.notify_response.copy1.case1', name=name).get(lang)
         else:
@@ -704,7 +734,7 @@ class CourseChallengeService:
     async def notify_submit(self, bot, challenge: CourseChallenge, user: User, users: dict[int, User]) -> None:
         other_id = int(challenge.opponent_user_id) if int(user.id) == int(challenge.challenger_user_id) else int(challenge.challenger_user_id)
         other = users.get(other_id)
-        if not other:
+        if not other or await has_blocked(self.session, self.settings, other_id, int(user.id)):
             return
         telegram_id = actual_telegram_id(other)
         if telegram_id is None:
@@ -713,7 +743,7 @@ class CourseChallengeService:
         role = "challenger" if int(user.id) == int(challenge.challenger_user_id) else "opponent"
         score = challenge.challenger_score if role == "challenger" else challenge.opponent_score
         total = challenge.challenger_total if role == "challenger" else challenge.opponent_total
-        name = user.full_name or user.username or "User"
+        name = self._public_name(user, "User")
         score_text = f"{score}/{total}" if score is not None and total else ""
         if challenge.status == "completed":
             challenger_score = f"{challenge.challenger_score}/{challenge.challenger_total}" if challenge.challenger_total else "-"

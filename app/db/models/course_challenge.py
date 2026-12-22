@@ -6,6 +6,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
+# A challenge from someone the opponent has blocked. The challenger keeps seeing
+# an unanswered one ("pending"); the opponent never sees it, also after an unblock.
+HIDDEN = "hidden"
+
 
 class CourseChallenge(Base):
     __tablename__ = "course_challenges"

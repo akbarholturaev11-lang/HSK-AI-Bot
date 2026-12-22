@@ -23,7 +23,7 @@ MONITORING_ONLY_FEATURES = {
 # Analytics flow IDs used by monitoring, plus the monitoring-only IDs.
 FEATURES = frozenset({
     "assessments", "chat_ai", "checkout_payments", "client_activity", "course_ads",
-    "course_track_selection", "distribution_handoff", "feedback", "foundation",
+    "course_track_selection", "distribution_handoff", "feedback", "foundation", "friends",
     "learning_rewards", "lessons", "mistake_review", "notifications",
     "onboarding_activation", "practice", "pwa_pro_checkout", "referrals",
     "subscription_entries", "voice_practice",
@@ -147,6 +147,8 @@ CLIENT_SITES = frozenset({
     # learner web pages
     "course_v3", "li_onboarding", "memorize", "mistakes", "pwa_onboarding", "pronunciation",
     "recognition", "test", "voice", "pwa_handoff", "pwa_login", "pwa_voice", "checkout",
+    # course friends: the web module and the native screens
+    "friends",
     # Mini App onboarding (mirrors the Inbox technical explanation codes)
     "onboarding_save", "onboarding_timeout", "onboarding_placement", "tts_fallback", "mic_unavailable",
     # live voice client-side reasons (server-sent codes are never reported)
@@ -155,7 +157,7 @@ CLIENT_SITES = frozenset({
     # self-checks
     "queue", "backend_writer",
 })
-INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline", "v3_loop_plan", "v3_loop_next", "srs_review_evidence"})
+INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline", "v3_loop_plan", "v3_loop_next", "srs_review_evidence", "friends_retention", "friends_age"})
 
 # Exact learner route path -> (feature_code, site_code). Generated once from the
 # source inventory (task 1.1) and reviewed; each new learner route adds one line.
@@ -188,6 +190,18 @@ ROUTE_MAP = {
     "/api/v3/quests/chest": ("learning_rewards", "v3_quests_chest"),
     "/api/v3/pwa/quests/chest": ("learning_rewards", "v3_quests_chest"),
     "/api/v3/android/quests/chest": ("learning_rewards", "v3_quests_chest"),
+    "/api/v3/friends/overview": ("friends", "v3_friends_overview"),
+    "/api/v3/friends/person": ("friends", "v3_friends_person"),
+    "/api/v3/friends/action": ("friends", "v3_friends_action"),
+    "/api/v3/friends/settings": ("friends", "v3_friends_settings"),
+    "/api/v3/pwa/friends/overview": ("friends", "v3_friends_overview"),
+    "/api/v3/pwa/friends/person": ("friends", "v3_friends_person"),
+    "/api/v3/pwa/friends/action": ("friends", "v3_friends_action"),
+    "/api/v3/pwa/friends/settings": ("friends", "v3_friends_settings"),
+    "/api/v3/android/friends/overview": ("friends", "v3_friends_overview"),
+    "/api/v3/android/friends/person": ("friends", "v3_friends_person"),
+    "/api/v3/android/friends/action": ("friends", "v3_friends_action"),
+    "/api/v3/android/friends/settings": ("friends", "v3_friends_settings"),
 
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),

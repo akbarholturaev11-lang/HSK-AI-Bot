@@ -173,6 +173,11 @@
     <string name="hsk_course_download_page_feature_update" formatted="false">Автоматические обновления</string>
     <string name="hsk_course_download_page_footer" formatted="false">Курс — в центре. AI — помощник.</string>
     <string name="hsk_course_download_page_free_download" formatted="false">Бесплатная загрузка</string>
+    <string name="hsk_course_download_page_friend_app" formatted="false">Открыть в приложении</string>
+    <string name="hsk_course_download_page_friend_code" formatted="false">Код для приложения</string>
+    <string name="hsk_course_download_page_friend_site" formatted="false">Открыть на сайте</string>
+    <string name="hsk_course_download_page_friend_telegram" formatted="false">Открыть в Telegram</string>
+    <string name="hsk_course_download_page_friend_title" formatted="false">Уже есть HSK AI?</string>
     <string name="hsk_course_download_page_guide_eyebrow" formatted="false">Установка</string>
     <string name="hsk_course_download_page_guide_title" formatted="false">Готово за три шага</string>
     <string name="hsk_course_download_page_ios_download" formatted="false">Открыть HSK AI PWA</string>
@@ -252,6 +257,60 @@
     <string name="hsk_course_foundation_written_form" formatted="false">на письме</string>
     <string name="hsk_course_foundation_zero_title" formatted="false">Основы с нуля</string>
     <string name="hsk_course_friends" formatted="false">Друзья</string>
+    <string name="hsk_course_friends_accept" formatted="false">Принять</string>
+    <string name="hsk_course_friends_accept_short" formatted="false">Принять</string>
+    <string name="hsk_course_friends_action_error" formatted="false">Не получилось. Попробуйте ещё раз</string>
+    <string name="hsk_course_friends_add" formatted="false">Добавить в друзья</string>
+    <string name="hsk_course_friends_add_short" formatted="false">Добавить</string>
+    <string name="hsk_course_friends_age_hint" formatted="false">Для друзей, другим не виден</string>
+    <string name="hsk_course_friends_age_title" formatted="false">Ваш год рождения?</string>
+    <string name="hsk_course_friends_asked" formatted="false">Заявка отправлена</string>
+    <string name="hsk_course_friends_asks_you" formatted="false">Хочет добавить вас в друзья</string>
+    <string name="hsk_course_friends_block" formatted="false">Заблокировать</string>
+    <string name="hsk_course_friends_block_ask" formatted="false">Заблокировать?</string>
+    <string name="hsk_course_friends_block_hint" formatted="false">Заявки и вызовы от этого человека не придут, и он об этом не узнает. Рейтинг не изменится.</string>
+    <string name="hsk_course_friends_blocked_list" formatted="false">Заблокированные</string>
+    <string name="hsk_course_friends_by_invite" formatted="false">По приглашению</string>
+    <string name="hsk_course_friends_cancel_request" formatted="false">Отменить заявку</string>
+    <string name="hsk_course_friends_code" formatted="false">Код</string>
+    <string name="hsk_course_friends_code_own" formatted="false">Это ваш код</string>
+    <string name="hsk_course_friends_code_title" formatted="false">Код друга</string>
+    <string name="hsk_course_friends_code_unknown" formatted="false">Такого кода нет</string>
+    <string name="hsk_course_friends_copy_code" formatted="false">Скопировать код</string>
+    <string name="hsk_course_friends_decline" formatted="false">Отклонить</string>
+    <string name="hsk_course_friends_empty" formatted="false">Друзей пока нет</string>
+    <string name="hsk_course_friends_empty_hint" formatted="false">Выберите в рейтинге или покажите QR.</string>
+    <string name="hsk_course_friends_enter_code" formatted="false">Ввести код</string>
+    <string name="hsk_course_friends_find" formatted="false">Найти</string>
+    <string name="hsk_course_friends_invite" formatted="false">Пригласить</string>
+    <string name="hsk_course_friends_invite_status" formatted="false">приглашение: {status}</string>
+    <string name="hsk_course_friends_invited_you" formatted="false">Вы пришли по приглашению</string>
+    <string name="hsk_course_friends_is_friend" formatted="false">В друзьях</string>
+    <string name="hsk_course_friends_limit_friends" formatted="false">Список друзей заполнен</string>
+    <string name="hsk_course_friends_limit_requests" formatted="false">Заявки на сегодня закончились</string>
+    <string name="hsk_course_friends_link_only" formatted="false">Добавьте друга по коду или QR</string>
+    <string name="hsk_course_friends_load_error" formatted="false">Друзья не загрузились</string>
+    <string name="hsk_course_friends_more" formatted="false">Ещё</string>
+    <string name="hsk_course_friends_no" formatted="false">Нет</string>
+    <string name="hsk_course_friends_now_friends" formatted="false">{name} теперь в друзьях</string>
+    <string name="hsk_course_friends_off_hint" formatted="false">Друзья вас не видят, заявки не приходят. Список сохранён.</string>
+    <string name="hsk_course_friends_off_title" formatted="false">Друзья выключены</string>
+    <string name="hsk_course_friends_open_rating" formatted="false">Открыть рейтинг</string>
+    <string name="hsk_course_friends_remove" formatted="false">Удалить из друзей</string>
+    <string name="hsk_course_friends_remove_ask" formatted="false">Удалить из друзей?</string>
+    <string name="hsk_course_friends_remove_hint" formatted="false">Уведомление не придёт.</string>
+    <string name="hsk_course_friends_remove_yes" formatted="false">Удалить</string>
+    <string name="hsk_course_friends_requests" formatted="false">Заявки</string>
+    <string name="hsk_course_friends_scan_hint" formatted="false">Друг откроет камерой телефона</string>
+    <string name="hsk_course_friends_sent" formatted="false">Отправленные</string>
+    <string name="hsk_course_friends_share" formatted="false">Поделиться</string>
+    <string name="hsk_course_friends_studied_today" formatted="false">Сегодня занимается</string>
+    <string name="hsk_course_friends_switch_hint" formatted="false">Если выключить, друзья вас не увидят и заявки не придут.</string>
+    <string name="hsk_course_friends_turn_on" formatted="false">Включить</string>
+    <string name="hsk_course_friends_unblock" formatted="false">Разблокировать</string>
+    <string name="hsk_course_friends_waiting" formatted="false">Ждём ответа</string>
+    <string name="hsk_course_friends_waiting_show" formatted="false">Посмотреть, кто это</string>
+    <string name="hsk_course_friends_week_xp" formatted="false">XP за неделю</string>
     <string name="hsk_course_goal" formatted="false">Дневная цель</string>
     <string name="hsk_course_grammar" formatted="false">Грамматика</string>
     <string name="hsk_course_grammar_tutor_done" formatted="false">Понятно</string>

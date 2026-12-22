@@ -280,6 +280,8 @@ data class CourseMap(
     val botUsername: String? = null,
     /** Home presence switches for this learner; null from an older server. */
     val homePresence: HomePresenceDto? = null,
+    /** Course friends are open for this learner. */
+    val friends: Boolean = false,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

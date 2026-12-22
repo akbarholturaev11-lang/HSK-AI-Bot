@@ -19,6 +19,13 @@ AUTOMATIC_DIAGNOSTICS_DISCLOSURE = (
     "with advertisers or other third parties for their own use; our hosting providers process them to operate HSK AI."
 )
 
+# /privacy shows it while course friends is open to everyone (openspec/changes/course-friends).
+FRIENDS_DISCLOSURE = """<h2 id="friends">Friends and younger learners</h2>
+<p>Friends is optional. Another learner becomes your friend only after both of you agree. A friend sees your name, avatar, streak, weekly XP and whether you studied today. Friendship does not show them your email address, Telegram account or payments. The weekly rating is separate: it shows every learner a name, avatar, XP, level and Pro mark, and in the Telegram Mini App also a Telegram username if there is one. You can remove or block a person, or switch Friends off, at any time. A person you blocked can no longer send you requests or challenges and is not told about it.</p>
+<p>We protect learners who are under 13 or under the age of digital consent in their country. If your Telegram profile shows our bot your date of birth, we use it only to work out your age, and we take the country from your device's time zone. If we do not know your age, we ask for your year of birth once, when you first add someone from the rating or when someone from there asks you. You can close the question; until you answer, only those two things wait. We do not keep the date or year itself; we keep the time of the check and whether the protection applies and, for a protected learner, the month when it ends. Other learners never see any of this. If a learner has not told us their age, we do not know that they are younger.</p>
+<p>A protected learner can be added only with their exact invite code or link and is not suggested to anyone, and HSK AI gives other learners no way to write to them. In the rating and in challenges other learners see a different first name; the learner's own name is shown only to friends and to people connected with them by an invitation or a code. A learner, parent or guardian can ask us through support to correct this or to delete the account.</p>
+"""
+
 GOOGLE_SIGNIN_PRIVACY_PAGES = {
     "/privacy/google-sign-in/uz/": {
         "lang": "uz",

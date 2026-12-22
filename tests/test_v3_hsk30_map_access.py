@@ -28,6 +28,7 @@ from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.user_repo import UserRepository
 from app.services.course_access_policy_service import CourseAccessPolicyService
+from app.services.course_friends_service import is_open as friends_open
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_track_service import CourseTrackService
 from app.services.entitlements.lesson_access import LessonAccessService
@@ -52,7 +53,7 @@ def signed_init_data():
     return urlencode(values)
 
 
-def map_handler(session_factory):
+def map_handler(session_factory, **flags):
     # Compile the actual endpoint alone: importing app.main starts unrelated
     # bot/router configuration. Access, profile and progress services are real.
     source = Path("app/main.py").read_text(encoding="utf-8")
@@ -72,7 +73,7 @@ def map_handler(session_factory):
     namespace = dict(globals())
     namespace.update({
         "async_session_maker": session_factory,
-        "settings": SimpleNamespace(BOT_TOKEN=BOT_TOKEN),
+        "settings": SimpleNamespace(BOT_TOKEN=BOT_TOKEN, **flags),
         "_course_v3_user_level": lambda user: user.level,
         "_course_v3_user_lang": lambda user: user.language,
         "_course_v3_level": lambda level: level,
@@ -205,6 +206,13 @@ class Hsk30MapAccessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("nhsk1", data["level"])
         self.assertFalse(data["user"]["is_paid"])
         self.assertNotEqual("pro", data["user"]["plan"])
+        # Course friends: both web hosts learn from this one flag, absent while closed.
+        self.assertNotIn("friends", data)
+        app = FastAPI()
+        app.get("/api/v3/map")(map_handler(self.sessions, COURSE_FRIENDS_ALLOWLIST="1"))
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="https://map.test") as tester:
+            opened = await tester.get("/api/v3/map", headers={"X-Telegram-Init-Data": signed_init_data()})
+        self.assertIs(opened.json()["friends"], True)
 
         async with self.sessions() as session:
             user = await UserRepository(session).get_by_telegram_id(7100)
