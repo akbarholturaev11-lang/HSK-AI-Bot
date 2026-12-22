@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The end of a lesson, drill, test or mistakes review in the shared card shell.
+     The web holds the same lines in hsk-result.js; a test compares them. -->
+<resources>
+    <string name="result_trophy">Урок без ошибок!</string>
+    <string name="result_kick">Ни одной ошибки!</string>
+    <string name="result_dance">Отлично идёте!</string>
+    <string name="result_drum">Урок завершён!</string>
+    <string name="result_bamboo">Вкусный получился урок!</string>
+    <string name="result_rocket">Быстро, как ракета!</string>
+    <string name="result_skate">Какая ловкость!</string>
+    <string name="result_barbell">Было трудно, вы справились!</string>
+    <string name="result_tea">Терпение помогло!</string>
+    <string name="result_record">%1$d подряд, рекорд!</string>
+    <string name="result_drill_trophy">Без ошибок!</string>
+    <string name="result_drill_drum">Тренировка завершена!</string>
+    <string name="result_drill_bamboo">Вкусная тренировка!</string>
+    <string name="result_fixed">Ошибки исправлены!</string>
+    <string name="result_acc_0">Идеально</string>
+    <string name="result_acc_1">Отлично</string>
+    <string name="result_acc_2">Здорово</string>
+    <string name="result_acc_3">Хорошо</string>
+    <string name="result_time_0">Молния</string>
+    <string name="result_time_1">Быстро</string>
+    <string name="result_time_2">Хорошо</string>
+    <string name="result_time_3">Терпеливо</string>
+    <string name="result_score">Верно</string>
+    <string name="result_claim">Забрать XP</string>
+    <string name="result_done">Готово</string>
+</resources>

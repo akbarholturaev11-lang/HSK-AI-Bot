@@ -122,6 +122,7 @@ jobs:
               tests/e2e/test_pwa_layer_cover.py
               tests/e2e/test_learner_flat_utility_icons.py
               tests/e2e/test_card_shell.py
+              tests/e2e/test_result_scenes.py
           - suite: learning
             files: >-
               tests/e2e/test_pwa_learning_parity.py

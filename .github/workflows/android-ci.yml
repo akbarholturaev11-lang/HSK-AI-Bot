@@ -171,6 +171,9 @@ jobs:
       - name: Check the canonical Panda pose drawables (ALR-28)
         working-directory: .
         run: node scripts/sync_panda_pose_drawables.mjs --check
+      - name: Check the Panda result scenes are the web's own
+        working-directory: .
+        run: node scripts/build_panda_result_scenes.mjs --check
 
       # The dictionary draws from the bundled data, so a character the Mini App
       # has and the APK does not is a blank card on a phone with no signal.

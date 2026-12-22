@@ -1170,6 +1170,16 @@ private fun CompletionSummaryShell(
     val advance: () -> Unit = {
         if (outcome.hasStreakEvent) streakStep = true else onDone()
     }
+    if (LocalCardShell.current) {
+        PracticeResultPage(
+            outcome = outcome,
+            primary = stringResource(if (outcome.hasStreakEvent) R.string.hsk_common_action_continue else R.string.practice_back_to_tools),
+            onPrimary = advance,
+            text = body.takeIf { outcome.kind == PracticeCompletionKind.HSK_EXAM }.orEmpty(),
+            bottomInset = LocalMainBottomInset.current,
+        ) { extra() }
+        return
+    }
     PracticeCompletionClip(outcome = outcome) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

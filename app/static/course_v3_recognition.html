@@ -433,7 +433,7 @@ function finish(){
   /* Bayram belgisi (✓ doira) olib tashlandi: endi uning o'rnida personaj
      turibdi va ikkalasi bir xil narsani aytardi. Limit ekranidagi `.st`
      (qulf) joyida qoladi — u boshqa holat va unda personaj yo'q. */
-  if(window.PracticeCoach&&PracticeCoach.result&&PracticeCoach.result(document.getElementById("body"),{lang:LANG,kind:"drill",correct:score,graded:quiz.length,buttons:[[(window.HSKResult?HSKResult.copy(LANG).done:""),goBack],[L.again,replay]]})){beep([523,659,784,1046]);haptic(true);return}document.getElementById("body").innerHTML='<div class="done"><h3>'+score+' / '+quiz.length+' '+L.done+'</h3><button style="margin-top:20px" onclick="replay()"><i class="ti ti-refresh"></i> '+L.again+'</button></div>';
+  document.getElementById("body").innerHTML="";if(window.PracticeCoach&&PracticeCoach.result&&PracticeCoach.result(document.getElementById("body"),{lang:LANG,kind:"drill",correct:score,graded:quiz.length,buttons:[[(window.HSKResult?HSKResult.copy(LANG).done:""),goBack],[L.again,replay]]})){beep([523,659,784,1046]);haptic(true);return}document.getElementById("body").innerHTML='<div class="done"><h3>'+score+' / '+quiz.length+' '+L.done+'</h3><button style="margin-top:20px" onclick="replay()"><i class="ti ti-refresh"></i> '+L.again+'</button></div>';
   if(window.PracticeCoach)PracticeCoach.finish(score,quiz.length,L.doneSub);
   beep([523,659,784,1046]);haptic(true);
 }

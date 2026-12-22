@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The end of a lesson, drill, test or mistakes review in the shared card shell.
+     The web holds the same lines in hsk-result.js; a test compares them. -->
+<resources>
+    <string name="result_trophy">Xatosiz dars!</string>
+    <string name="result_kick">Bitta ham xato yo\'q!</string>
+    <string name="result_dance">Zo\'r ketyapsiz!</string>
+    <string name="result_drum">Dars tugadi!</string>
+    <string name="result_bamboo">Mazali dars bo\'ldi!</string>
+    <string name="result_rocket">Raketadek tez!</string>
+    <string name="result_skate">Juda epchil!</string>
+    <string name="result_barbell">Og\'ir edi, uddaladingiz!</string>
+    <string name="result_tea">Sabr bilan yetdingiz!</string>
+    <string name="result_record">%1$d ketma-ket, rekord!</string>
+    <string name="result_drill_trophy">Xatosiz!</string>
+    <string name="result_drill_drum">Mashq tugadi!</string>
+    <string name="result_drill_bamboo">Mazali mashq bo\'ldi!</string>
+    <string name="result_fixed">Xatolar tuzatildi!</string>
+    <string name="result_acc_0">Mukammal</string>
+    <string name="result_acc_1">Ajoyib</string>
+    <string name="result_acc_2">Zo\'r</string>
+    <string name="result_acc_3">Yaxshi</string>
+    <string name="result_time_0">Chaqqon</string>
+    <string name="result_time_1">Tez</string>
+    <string name="result_time_2">Yaxshi</string>
+    <string name="result_time_3">Sabrli</string>
+    <string name="result_score">To\'g\'ri</string>
+    <string name="result_claim">XP olish</string>
+    <string name="result_done">Tayyor</string>
+</resources>

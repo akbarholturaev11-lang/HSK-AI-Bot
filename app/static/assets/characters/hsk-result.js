@@ -136,6 +136,7 @@ function page(host, o) {
   if (old) old.parentNode.removeChild(old);
   node.className = "rs rs-page" + (h.calm ? " calm" : "") + (o.extra ? " rs-long" : "");
   node.setAttribute("style", h.vars);
+  node.setAttribute("role", "dialog"); node.setAttribute("aria-modal", "true"); node.setAttribute("aria-label", title);
   node.innerHTML = '<div class="rs-scroll">' + h.html + '<h2 class="rs-h" tabindex="-1">' + esc(title) + "</h2>" + (o.text ? '<p class="rs-p">' + esc(o.text) + "</p>" : "")
     + cards([
       count(o.xp) > 0 ? card("g", "bolt", "+" + count(o.xp), "XP") : "",

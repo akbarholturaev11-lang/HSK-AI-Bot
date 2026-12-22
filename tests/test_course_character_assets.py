@@ -29,6 +29,8 @@ CARD_SHELL_ASSETS = {
     "hsk-lesson-shell.css": "text/css",
     "hsk-lesson-shell.js": "application/javascript",
     "hsk-panda-scenes.js": "application/javascript",
+    "hsk-panda-results.js": "application/javascript",
+    "hsk-result.js": "application/javascript",
 }
 
 # The dock the standalone practice pages share. Serving these is allowlisted
@@ -185,7 +187,11 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
         for reaction in ("PracticeCoach.answer", "PracticeCoach.show", "PracticeCoach.celebrate", "PracticeCoach.finish"):
             self.assertNotIn(reaction, exam)
         self.assertNotIn("PracticeCoach", body("exPick"))
-        self.assertNotIn("PracticeCoach", body("renderExamResult"))
+        # The exam is over here: the shared card shell ends it like a lesson
+        # (owner, 2026-12-22). Nothing else of the coach belongs to it.
+        ending = body("renderExamResult")
+        self.assertIn("PracticeCoach.result(", ending)
+        self.assertEqual(set(re.findall(r"PracticeCoach\.(\w+)", ending)), {"result"})
 
         placement = body("pRender")
         self.assertIn("PracticeCoach.init(", placement)

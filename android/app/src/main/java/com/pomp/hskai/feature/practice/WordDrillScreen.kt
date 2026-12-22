@@ -110,7 +110,8 @@ fun WordDrillScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding(),
+                // The shared shell's ending runs under the status bar.
+                .then(if (state.finished && LocalCardShell.current) Modifier else Modifier.statusBarsPadding()),
         ) {
             // The result opens with its own clip and has no bar over it.
             if (!state.finished) PracticeStageTopBar(progress = state.progress, onClose = requestClose)
@@ -452,6 +453,10 @@ private fun DrillSummary(mode: DrillMode, correct: Int, total: Int, onDone: () -
         correct = correct,
         total = total,
     )
+    if (LocalCardShell.current) {
+        PracticeResultPage(outcome = outcome, primary = stringResource(R.string.result_done), onPrimary = onDone, modifier = Modifier.navigationBarsPadding())
+        return
+    }
     PracticeCompletionClip(outcome = outcome) {
         Column(
             modifier = Modifier

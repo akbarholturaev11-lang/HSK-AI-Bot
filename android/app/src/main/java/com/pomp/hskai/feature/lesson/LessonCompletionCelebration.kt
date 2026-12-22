@@ -86,7 +86,16 @@ import com.pomp.hskai.core.design.components.HskStageInkOn
 import com.pomp.hskai.core.design.components.HskStageTile
 import com.pomp.hskai.core.design.components.HskStageTileBorder
 import com.pomp.hskai.core.design.components.HskStreakCelebration
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.hskPlayCue
+import com.pomp.hskai.feature.moments.ResultFigure
+import com.pomp.hskai.feature.moments.ResultPage
+import com.pomp.hskai.feature.moments.ResultRules
+import com.pomp.hskai.feature.moments.ResultTone
+import com.pomp.hskai.feature.moments.accuracyFigure
+import com.pomp.hskai.feature.moments.rememberResultScene
+import com.pomp.hskai.feature.moments.timeFigure
+import com.pomp.hskai.feature.moments.xpFigure
 import kotlinx.coroutines.delay
 
 data class LessonRankUp(
@@ -210,6 +219,10 @@ internal fun LessonCompletionCelebration(
     // pedestal under the rays, in the result's own colour and pose.
     if (scene == CelebrationScene.COMPLETE) {
         LaunchedEffect(sceneIndex) { revealedIndex = sceneIndex }
+        if (LocalCardShell.current) {
+            ShellResult(outcome = outcome, isLast = sceneIndex >= scenes.lastIndex, onNext = advance)
+            return
+        }
         HybridResult(
             outcome = outcome,
             isCheckpoint = isCheckpoint,
@@ -387,6 +400,66 @@ private val LessonOutcome.Completed.hasLearningDetail: Boolean
     get() = learningResult != null || learningLoop?.mission != null
 
 /**
+ * The result in the shared card shell: a Panda scene that fits this lesson and
+ * three real numbers. The chain after it (detail, streak, rank) is unchanged.
+ */
+@Composable
+private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNext: () -> Unit) {
+    val xp = if (outcome.duplicate) 0 else outcome.gamification.awardedXp.coerceAtLeast(0)
+    val accuracy = ResultRules.accuracy(outcome.correct, outcome.graded)
+    val newWords = outcome.learningLoop?.newWords
+    val cue = "lesson-${outcome.seed()}"
+    val scene = rememberResultScene(cue, ResultRules.group(outcome.correct, outcome.graded, outcome.elapsedSeconds))
+    val words = newWords?.let { ResultFigure(ResultTone.Blue, null, "+$it", stringResource(R.string.hsk_course_learning_loop_tile_words)) }
+    ResultPage(
+        scene = scene,
+        cue = cue,
+        title = stringResource(scene.title),
+        figures = listOfNotNull(
+            xpFigure(xp),
+            if (accuracy >= 0) accuracyFigure(accuracy) else null,
+            words ?: if (outcome.elapsedSeconds > 0) timeFigure(outcome.elapsedSeconds) else null,
+        ),
+        primary = stringResource(if (xp > 0) R.string.result_claim else nextActionLabel(outcome, isLast)),
+        onPrimary = onNext,
+        // The celebration queue plays this scene's sound.
+        sound = false,
+        modifier = Modifier.navigationBarsPadding(),
+    ) {
+        DailyGoalBeat.figures(outcome.gamification, outcome.duplicate)?.let { figures ->
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { HskReveal(delayMillis = 1610) { GoalBeatRow(figures) } }
+        }
+    }
+}
+
+/** ALR-21: today's goal reached by this lesson (the Mini App's goal beat). */
+@Composable
+private fun GoalBeatRow(figures: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .background(StoryLook.GOLD.soft, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            .testTag("daily-goal-beat"),
+    ) {
+        Text(
+            text = stringResource(R.string.moments_goal_beat),
+            style = MaterialTheme.typography.bodyMedium,
+            color = HybridLooks.Ink,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = figures,
+            style = MaterialTheme.typography.bodySmall,
+            color = StoryLook.GOLD.ink,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+/**
  * ALR-29: the result on white under the hybrid hero. The title, the
  * motivation line, the tiles in the result's own soft colour, today's goal
  * beat and the league line; the button stays at the bottom.
@@ -504,29 +577,7 @@ private fun CompletionScene(
         // ALR-21: today's goal reached by this lesson (the Mini App's goal beat).
         DailyGoalBeat.figures(gamification, outcome.duplicate)?.let { figures ->
             HskReveal(delayMillis = 300) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier
-                        .padding(top = 12.dp)
-                        .background(StoryLook.GOLD.soft, RoundedCornerShape(16.dp))
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-                        .testTag("daily-goal-beat"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.moments_goal_beat),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = HybridLooks.Ink,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = figures,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = StoryLook.GOLD.ink,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                Box(Modifier.padding(top = 12.dp)) { GoalBeatRow(figures) }
             }
         }
         if (gamification.league.isNotBlank()) {
