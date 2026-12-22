@@ -1,9 +1,12 @@
 package com.pomp.hskai.core.design.components
 
 import android.os.Build
+import android.view.View
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 
@@ -17,6 +20,11 @@ import androidx.compose.ui.window.DialogWindowProvider
 @Composable
 internal fun FullScreenDialogInsets() {
     val view = LocalView.current
+    val configuration = LocalConfiguration.current
+    // The window is measured once; a turned phone has to ask for it again.
+    LaunchedEffect(configuration.orientation) {
+        generateSequence(view as View?) { it.parent as? View }.forEach(View::requestLayout)
+    }
     DisposableEffect(view) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             (view.parent as? DialogWindowProvider)?.window?.let { window ->
