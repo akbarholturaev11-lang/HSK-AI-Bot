@@ -262,11 +262,13 @@
     <string name="hsk_course_friends_action_error" formatted="false">Bajarilmadi. Qayta urinib ko\'ring</string>
     <string name="hsk_course_friends_add" formatted="false">Do\'st qo\'shish</string>
     <string name="hsk_course_friends_add_short" formatted="false">Qo\'shish</string>
+    <string name="hsk_course_friends_age_hint" formatted="false">Do\'stlar uchun, boshqalarga ko\'rinmaydi</string>
+    <string name="hsk_course_friends_age_title" formatted="false">Tug\'ilgan yilingiz?</string>
     <string name="hsk_course_friends_asked" formatted="false">So\'rov yuborildi</string>
     <string name="hsk_course_friends_asks_you" formatted="false">Sizni do\'st qilmoqchi</string>
     <string name="hsk_course_friends_block" formatted="false">Bloklash</string>
     <string name="hsk_course_friends_block_ask" formatted="false">Bloklansinmi?</string>
-    <string name="hsk_course_friends_block_hint" formatted="false">Undan so\'rov kelmaydi va u buni bilmaydi. Reyting va belashuv o\'zgarmaydi.</string>
+    <string name="hsk_course_friends_block_hint" formatted="false">Undan so\'rov ham, belashuv ham kelmaydi va u buni bilmaydi. Reyting o\'zgarmaydi.</string>
     <string name="hsk_course_friends_blocked_list" formatted="false">Bloklanganlar</string>
     <string name="hsk_course_friends_by_invite" formatted="false">Taklif orqali</string>
     <string name="hsk_course_friends_cancel_request" formatted="false">So\'rovni bekor qilish</string>
@@ -307,6 +309,7 @@
     <string name="hsk_course_friends_turn_on" formatted="false">Yoqish</string>
     <string name="hsk_course_friends_unblock" formatted="false">Blokdan chiqarish</string>
     <string name="hsk_course_friends_waiting" formatted="false">Javob kutilmoqda</string>
+    <string name="hsk_course_friends_waiting_show" formatted="false">Kim ekanini ko\'rish</string>
     <string name="hsk_course_friends_week_xp" formatted="false">Hafta XP</string>
     <string name="hsk_course_goal" formatted="false">Kunlik maqsad</string>
     <string name="hsk_course_grammar" formatted="false">Grammatika</string>

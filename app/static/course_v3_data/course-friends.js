@@ -11,7 +11,7 @@
   var doc = root.document;
   var FRESH_MS = 60000;
   var data = null, failed = false, loadedAt = 0, owner = "", pending = null, sending = false;
-  var invitedPending = null, person = null, found = null, confirmed = null;
+  var invitedPending = null, person = null, found = null, confirmed = null, ageFor = null, ageAsked = false;
 
   function msg(key, values) {
     var text = root.courseMessage("friends." + key, "");
@@ -55,7 +55,7 @@
   }
   function load(force) {
     var scope = root.localUserScope();
-    if (owner !== scope) { owner = scope; data = null; failed = false; pending = null; }
+    if (owner !== scope) { owner = scope; data = null; failed = false; pending = null; ageAsked = false; }
     if (pending) return pending;
     if (data && !force && Date.now() - loadedAt < FRESH_MS) return Promise.resolve(data);
     var request = post("overview").then(function (answer) {
@@ -88,6 +88,8 @@
   function byRef(ref) {
     return (data && data.people || []).filter(function (p) { return p.person_ref === ref; })[0] || null;
   }
+  /* Requests from the rating that show who asked once the age is known. */
+  function waitingCount() { return data && data.age_needed ? Number(data.waiting || 0) : 0; }
   function keep(answer) {
     var before = byRef(answer.person_ref);
     if (before && before.invite) answer.invite = before.invite;
@@ -108,12 +110,21 @@
       if (action === "add") celebrate(answer.person);
       return null;
     }).catch(function (error) {
+      // This page did not know yet that the age is needed.
+      if (error.code === "friend_age_needed") { openAge(who.ref); return null; }
       var known = { friend_limit: "limitFriends", friend_request_limit: "limitRequests", friend_self: "codeOwn", friend_link_only: "linkOnly" }[error.code];
       root.toast(msg(known || "actionError"), 2400);
       if (!known) report("save_unconfirmed", error);
       if (/^friend/.test(error.code || "") && !known) return load(true); // the other side changed meanwhile
       return null;
     }).then(function () { sending = false; paint(); });
+  }
+  /* From the rating the age rule needs a birth year, asked once and only here;
+     an invitation or an answer to a visible request does not. */
+  function add(ref) {
+    var p = byRef(ref);
+    if (data && data.age_needed && !(p && (p.invite || p.state === "asks_you"))) openAge(ref);
+    else act("add", { ref: ref });
   }
   function celebrate(p) {
     if (p.state !== "friend") { root.toast(msg("asked")); return; }
@@ -182,15 +193,16 @@
       return '<div class="fr-box"><h2>' + esc(msg("offTitle")) + "</h2><p>" + esc(msg("offHint")) + "</p>"
         + button("", "on", msg("turnOn")) + "</div>" + invitedFallback();
     }
-    var asks = people("asks_you"), friends = people("friend"), sent = people("asked");
+    var asks = people("asks_you"), friends = people("friend"), sent = people("asked"), waiting = waitingCount();
     var invited = people("none").filter(function (p) { return p.invite; });
-    var empty = asks.length || friends.length || sent.length ? "" : '<div class="fr-box"><span class="fr-glyph han" lang="zh" aria-hidden="true">友</span><h2>'
+    var empty = asks.length || friends.length || sent.length || waiting ? "" : '<div class="fr-box"><span class="fr-glyph han" lang="zh" aria-hidden="true">友</span><h2>'
       + esc(msg("empty")) + "</h2><p>" + esc(msg(data.rating_add ? "emptyHint" : "linkOnly")) + "</p>"
       + (data.rating_add ? button("", "rating", msg("openRating"), "ti-trophy") : "") + "</div>";
     return empty
-      + section(msg("requests"), asks.map(function (p) {
+      + section(msg("requests"), (waiting ? '<div class="fr-row"><button type="button" class="fr-tap" data-fr="age"><span class="fr-av" aria-hidden="true">?</span><span class="fr-nm">'
+        + esc(msg("waitingShow")) + "</span>" + icon("ti-chevron-right") + "</button></div>" : "") + asks.map(function (p) {
         return row(p, "", button("pri sm", "add", msg("acceptShort"), "", refAttr(p)) + iconButton("remove", msg("decline"), "ti-x", refAttr(p)));
-      }).join(""))
+      }).join(""), waiting ? String(waiting + asks.length) : "")
       + section(root.rl().friends, friends.map(friendRow).join(""), msg("weekXp"))
       + section(msg("sent"), sent.map(function (p) {
         return row(p, esc(msg("waiting")), iconButton("remove", msg("cancelRequest"), "ti-x", refAttr(p)));
@@ -243,6 +255,9 @@
     if (!data.friends_on) { host.innerHTML = ""; return; }
     var p = byRef(person) || { person_ref: person, state: "none" };
     host.innerHTML = personActions(p);
+    // Between two people with a block there are no challenges and no chat.
+    var duel = $("#upov .upacts");
+    if (duel) duel.style.display = p.state === "blocked" ? "none" : "";
     heroAvatar(p);
     if (p.state === "friend" && badges) {
       badges.insertAdjacentHTML("beforeend", (p.streak ? '<span class="bg fr-chip fr-streak">' + icon("ti-flame") + Number(p.streak) + "</span>" : "")
@@ -332,6 +347,55 @@
     var link = data.invite.link, text = root.courseMessage("rating.inviteFallbackShare", "");
     if (root.HskPwaInvite) root.HskPwaInvite.shareLink(link, text); else root.tgShareLink(link, text);
   }
+  /* One small window with a year wheel. It starts at a year nobody chose, so the
+     button waits for the first turn (or a tap on that year). */
+  var YEAR_ROW = 48, YOUNGEST = 3, OLDEST = 110, YEAR_START = 20;
+  function yearAt() { return Math.round($("#fr-year").scrollTop / YEAR_ROW); }
+  function yearRow(year) { return year - (new Date().getFullYear() - OLDEST); }
+  function showYear(chosen) {
+    var wheel = $("#fr-year"), at = yearAt(), now = wheel.querySelector(".on"), next = wheel.children[at];
+    if (!next) return;
+    if (now !== next) { if (now) now.classList.remove("on"); next.classList.add("on"); }
+    wheel.setAttribute("aria-valuenow", next.textContent);
+    if (chosen) $('.fr-sheet [data-fr="tellage"]').disabled = false;
+  }
+  function pickYear(at) {
+    var wheel = $("#fr-year"), calm = root.matchMedia && root.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    at = Math.max(0, Math.min(wheel.children.length - 1, at));
+    // A tap or a key is an answer, also when it ends on the year the wheel began with.
+    showYear(true);
+    wheel.scrollTo({ top: at * YEAR_ROW, behavior: calm ? "auto" : "smooth" });
+  }
+  function openAge(ref) {
+    var last = new Date().getFullYear(), pack = root.HSKCharacters, years = "", start = yearRow(last - YEAR_START);
+    ageFor = ref || null; ageAsked = true;
+    for (var year = last - OLDEST; year <= last - YOUNGEST; year++) years += '<span data-fr="year">' + year + "</span>";
+    sheet('<div class="fr-panda" aria-hidden="true">' + (pack && pack.pandaWardrobe ? pack.pandaWardrobe("guide", "wave", true) : "") + "</div>"
+      + title(msg("ageTitle")) + '<p class="fr-hint" id="fr-year-hint">' + esc(msg("ageHint")) + '</p><div class="fr-wheel"><div class="fr-year" id="fr-year" role="spinbutton" tabindex="0" aria-label="'
+      + esc(msg("ageTitle")) + '" aria-describedby="fr-year-hint" aria-valuemin="' + (last - OLDEST) + '" aria-valuemax="' + (last - YOUNGEST) + '">' + years
+      + '</div></div><p class="fr-error" id="fr-year-error" role="alert"></p>'
+      + button("pri", "tellage", root.commonMessage("action.continue", ""), "", " disabled"), "friends-confirm");
+    var wheel = $("#fr-year");
+    wheel.scrollTop = start * YEAR_ROW;
+    showYear(false);
+    wheel.addEventListener("scroll", function () { showYear(yearAt() !== start); }, { passive: true });
+  }
+  function tellAge() {
+    var wheel = $("#fr-year"), error = $("#fr-year-error"), submit = $('.fr-sheet [data-fr="tellage"]'), ref = ageFor;
+    if (submit.disabled) return;
+    submit.disabled = true; error.textContent = "";
+    post("settings", { birth_year: Number(wheel.children[yearAt()].textContent) }).then(function (answer) {
+      if (submit.isConnected) root.App.closeSheet();
+      if (data) { data.age_needed = false; data.rating_add = answer.rating_add; }
+      return load(true).then(function () {
+        if (!answer.rating_add) root.toast(msg("linkOnly"), 2600);
+        else if (ref) act("add", { ref: ref });
+      });
+    }).catch(function (problem) {
+      report("save_unconfirmed", problem);
+      if (submit.isConnected) { submit.disabled = false; error.textContent = msg("actionError"); }
+    });
+  }
   function openCodeSheet() {
     sheet(title(msg("codeTitle")) + '<input class="fr-input" id="fr-code" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="'
       + esc(msg("codeTitle")) + '" aria-describedby="fr-code-error"><p class="fr-error" id="fr-code-error" role="alert"></p>' + button("pri", "find", msg("find")));
@@ -407,7 +471,7 @@
 
   /* ---------- wiring ---------- */
   function badge() {
-    var count = data && data.friends_on ? people("asks_you").length : 0;
+    var count = data && data.friends_on ? people("asks_you").length + waitingCount() : 0;
     doc.querySelectorAll("[data-fr-count]").forEach(function (el) {
       el.hidden = !count;
       el.textContent = count > 9 ? "9+" : String(count);
@@ -418,6 +482,8 @@
       if (!root.MAP.friends) { root._renderRatingContent(); return; }
       renderScreen();
       if (!pending && (failed && !data || data && !data.friends_on)) loadInvited();
+      // Somebody waits: asked at once, but by itself only the first time.
+      if (waitingCount() && !ageAsked && !layerOpen("sheet") && !layerOpen("upov")) openAge();
     }
     renderPerson();
     badge();
@@ -425,7 +491,10 @@
   var ACTIONS = {
     open: function (el) { openPerson(el.dataset.ref); },
     invited: function (el) { person = null; root.openRatingUser(Number(el.dataset.index), "referrals"); },
-    add: function (el) { act("add", { ref: el.dataset.ref }); },
+    add: function (el) { add(el.dataset.ref); },
+    age: function () { openAge(); },
+    year: function (el) { pickYear(yearRow(Number(el.textContent))); },
+    tellage: tellAge,
     remove: function (el) { act("remove", { ref: el.dataset.ref }); },
     unblock: function (el) {
       var again = $("#sheet").classList.contains("friends-settings");
@@ -455,6 +524,11 @@
   }, true); // the sheet keeps its clicks from bubbling
   doc.addEventListener("keydown", function (event) {
     if (event.key === "Enter" && event.target.id === "fr-code") { event.preventDefault(); find(); }
+    if (event.target.id === "fr-year") {
+      var by = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 }[event.key];
+      if (by) { event.preventDefault(); pickYear(yearAt() + by); }
+      if (event.key === "Enter") { event.preventDefault(); tellAge(); }
+    }
   });
 
   root.HskFriends = Object.freeze({

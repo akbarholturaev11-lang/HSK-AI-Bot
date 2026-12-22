@@ -18,14 +18,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -70,6 +74,8 @@ class FriendsScreenTest {
         override fun addFound(found: FriendsSheet.Found) { sent += found.code }
         override fun setFriendsOn(on: Boolean) { sent += on }
         override fun findCode(input: String) { sent += input }
+        override fun tellBirthYear(year: Int) { sent += "year $year" }
+        override fun askWhoWaits() { sent += "who waits" }
         override fun show(sheet: FriendsSheet) { state.value = state.value.copy(sheet = sheet) }
         override fun closeSheet() { state.value = state.value.copy(sheet = null) }
         override fun noticeShown() { state.value = state.value.copy(notice = null) }
@@ -241,6 +247,46 @@ class FriendsScreenTest {
         compose.onNodeWithText(text(R.string.hsk_course_friends_find)).performClick()
         compose.runOnIdle { assertEquals("7F3A9C21", sent.last()) }
         shot("friends-sheet", "code")
+    }
+
+    @Test fun anUnknownAgeIsAskedWithOneWheel() {
+        showFriends()
+        set(FriendsUiState(data = list.copy(people = emptyList(), ageNeeded = true, waiting = 2)))
+        compose.onNodeWithText(text(R.string.hsk_course_friends_empty)).assertDoesNotExist()
+        compose.runOnIdle { assertEquals(listOf<Any>("who waits"), sent); sent.clear() }
+        shot("friends-surface", "waiting")
+        compose.onNodeWithText(text(R.string.hsk_course_friends_waiting_show)).performClick()
+        compose.onNodeWithText(text(R.string.hsk_course_friends_age_title)).assertIsDisplayed()
+        // The year it opens with is nobody's answer.
+        val next = compose.onNodeWithText(text(R.string.hsk_common_action_continue))
+        next.assertIsNotEnabled()
+        compose.onNodeWithTag("birth-year").performScrollToNode(hasText("1995"))
+        compose.onNodeWithText("1995").performClick()
+        compose.waitForIdle()
+        shot("friends-sheet", "year")
+        next.assertIsEnabled().performClick()
+        compose.runOnIdle { assertEquals(listOf<Any>("year 1995"), sent) }
+    }
+
+    @Test fun aBlockedPersonHasNoChallengeButton() {
+        val blocked = aziza.copy(state = FriendState.BLOCKED)
+        compose.setContent {
+            Localized {
+                RatingUserScreen(
+                    user = RatingEntryDto(rank = 2, name = "Aziza", xp = 860, challengeRef = aziza.personRef),
+                    league = "vermilion", currentWeeklyXp = 180, isChallengeBusy = false,
+                    challengeDelivery = null, challengeError = null, onChallenge = {}, onMessage = {}, onBack = {},
+                    friends = state.value, friendsActions = actions,
+                )
+            }
+        }
+        set(FriendsUiState(data = list))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text(R.string.challenge_invite_send)))
+        compose.onNodeWithText(text(R.string.challenge_invite_send)).assertIsDisplayed()
+        set(FriendsUiState(data = list.copy(people = listOf(blocked))))
+        compose.onNodeWithText(text(R.string.challenge_invite_send)).assertDoesNotExist()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text(R.string.hsk_course_friends_unblock)))
+        compose.onNodeWithText(text(R.string.hsk_course_friends_unblock)).assertIsDisplayed()
     }
 
     @Test fun aRatingProfileAddsAFriendAndRemovalIsAskedFirst() {

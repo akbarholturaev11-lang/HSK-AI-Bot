@@ -61,6 +61,16 @@ html.hsk-web #s-rating .fr-head :is(.rating-title,.rating-friends-heading){flex:
 .fr-who{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;overflow-wrap:anywhere}
 #sheet.friends-confirm{align-items:center;padding:16px}#sheet.friends-confirm>.si{border-radius:24px;padding:24px 18px 18px}
 #sheet.friends-confirm .grip,#sheet.friends-confirm .sx{display:none}#sheet.friends-confirm .fr-title{margin:12px 0 0}#sheet.friends-confirm .fr-hint{margin:8px 0 16px}
+/* the birth year: a small window over a soft background, with a wheel of years */
+#sheet.friends-confirm:has(.fr-year){background:rgba(20,17,13,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet.friends-confirm:has(.fr-year)>.si{max-width:320px;margin:auto}#sheet.friends-confirm:has(.fr-year) .sx{display:flex}
+.fr-panda{width:92px;height:104px;margin:0 auto}.fr-panda svg{display:block;width:100%;height:100%}
+#sheet.friends-confirm .fr-panda+.fr-title{margin-top:4px}#sheet.friends-confirm .fr-panda~.fr-hint{margin:4px 0 10px;text-wrap:balance}.fr-wheel~.fr-error:empty{min-height:0;margin:0 0 14px}
+.fr-wheel{position:relative;width:168px;margin:0 auto}.fr-wheel::before{content:"";position:absolute;inset:48px 0;border-radius:14px;background:color-mix(in srgb,var(--cin) 10%,var(--card))}
+.fr-year{position:relative;height:144px;padding:48px 0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;border-radius:14px;-webkit-mask:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask:linear-gradient(transparent,#000 40%,#000 60%,transparent)}
+.fr-year::-webkit-scrollbar{display:none}.fr-year:focus{outline:0}.fr-wheel:has(.fr-year:focus-visible)::before{outline:2px solid var(--cin2);outline-offset:2px}
+.fr-year span{display:flex;align-items:center;justify-content:center;height:48px;scroll-snap-align:center;font-size:20px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;cursor:pointer;transition:font-size .12s}
+.fr-year .on{font-size:28px;font-weight:700;color:var(--ink)}
 .toast:has(.fr-av){display:flex;align-items:center;gap:10px;width:max-content}.toast .fr-av{width:32px;height:32px;border-radius:10px}
 @media (max-width:350px){.fr-two .fr-btn{font-size:14px}.fr-two .fr-btn .ti{display:none}.fr-code b{font-size:16px;letter-spacing:.05em}}
-@media (prefers-reduced-motion:reduce){.fr-sk{animation:none}}
+@media (prefers-reduced-motion:reduce){.fr-sk{animation:none}.fr-year span{transition:none}}

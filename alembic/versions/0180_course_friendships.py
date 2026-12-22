@@ -73,7 +73,8 @@ def downgrade():
         op.execute(sa.text(f"LOCK TABLE {TABLE} IN ACCESS EXCLUSIVE MODE"))
     if bind.scalar(sa.text(f"SELECT 1 FROM {TABLE} LIMIT 1")):
         raise RuntimeError("Refusing populated course friendships downgrade; it would delete learners' friends")
-    if bind.scalar(sa.text("SELECT 1 FROM users WHERE child_until IS NOT NULL LIMIT 1")):
+    # 1970-01-01 only says that a grown-up's age is known (`learner_age.GROWN_UP`).
+    if bind.scalar(sa.text("SELECT 1 FROM users WHERE child_until > '1970-01-01' LIMIT 1")):
         raise RuntimeError("Refusing to forget which learners the age rule protects")
     for name, _kind in AGE:
         op.drop_column("users", name)

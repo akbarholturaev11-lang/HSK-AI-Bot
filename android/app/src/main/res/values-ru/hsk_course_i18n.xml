@@ -262,11 +262,13 @@
     <string name="hsk_course_friends_action_error" formatted="false">Не получилось. Попробуйте ещё раз</string>
     <string name="hsk_course_friends_add" formatted="false">Добавить в друзья</string>
     <string name="hsk_course_friends_add_short" formatted="false">Добавить</string>
+    <string name="hsk_course_friends_age_hint" formatted="false">Для друзей, другим не виден</string>
+    <string name="hsk_course_friends_age_title" formatted="false">Ваш год рождения?</string>
     <string name="hsk_course_friends_asked" formatted="false">Заявка отправлена</string>
     <string name="hsk_course_friends_asks_you" formatted="false">Хочет добавить вас в друзья</string>
     <string name="hsk_course_friends_block" formatted="false">Заблокировать</string>
     <string name="hsk_course_friends_block_ask" formatted="false">Заблокировать?</string>
-    <string name="hsk_course_friends_block_hint" formatted="false">Заявки от этого человека не придут, и он об этом не узнает. Рейтинг и вызовы не изменятся.</string>
+    <string name="hsk_course_friends_block_hint" formatted="false">Заявки и вызовы от этого человека не придут, и он об этом не узнает. Рейтинг не изменится.</string>
     <string name="hsk_course_friends_blocked_list" formatted="false">Заблокированные</string>
     <string name="hsk_course_friends_by_invite" formatted="false">По приглашению</string>
     <string name="hsk_course_friends_cancel_request" formatted="false">Отменить заявку</string>
@@ -307,6 +309,7 @@
     <string name="hsk_course_friends_turn_on" formatted="false">Включить</string>
     <string name="hsk_course_friends_unblock" formatted="false">Разблокировать</string>
     <string name="hsk_course_friends_waiting" formatted="false">Ждём ответа</string>
+    <string name="hsk_course_friends_waiting_show" formatted="false">Посмотреть, кто это</string>
     <string name="hsk_course_friends_week_xp" formatted="false">XP за неделю</string>
     <string name="hsk_course_goal" formatted="false">Дневная цель</string>
     <string name="hsk_course_grammar" formatted="false">Грамматика</string>

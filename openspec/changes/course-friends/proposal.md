@@ -41,7 +41,7 @@ On 2026-12-22 the owner reviewed the plan twice and then said to simplify it and
 | D-F10 | Remove or block any time, silently. No "leave quest" button | Working |
 | D-F11 | Deleting an account deletes its friendships, requests and blocks | Working |
 | D-F12 | All plans, no gating | Working |
-| D-F13 | One "Friends" switch now, a "friend quests" switch in stage 3. Age rule as the owner wrote it: under 13 or the country's age of digital consent, a learner is reached only by code or link, gets no free text and has a random name in the rating. The app finds the age and the country itself; nobody is asked | Switch: working. Age rule: **Decided** on 2026-12-22 |
+| D-F13 | One "Friends" switch now, a "friend quests" switch in stage 3. Age rule as the owner wrote it: under 13 or the country's age of digital consent, a learner is reached only by code or link, gets no free text and has a random name in the rating. The app finds the age and the country itself where it can; otherwise the birth year is asked once, only when somebody from the rating is added or has asked. A block also stops challenges | Switch: working. Age rule: **Decided** on 2026-12-22 |
 
 ## Capabilities
 
@@ -63,7 +63,7 @@ None. Referrals, challenges and Smart reminders keep their behavior; the rating,
 ## Risks
 
 - **Few pairs.** Most learners will have no friend for a while. Success is friendships per active learner and friends who studied on the same day, not quest completions.
-- **Requests from strangers.** Anyone in the rating can ask. Agreement stays necessary, and there are limits, a silent decline, a block and an off switch. A child cannot be reached from the rating. The rule reaches only learners whose Telegram profile shows a birth year; the others' age is unknown.
+- **Requests from strangers.** Anyone in the rating can ask. Agreement stays necessary, and there are limits, a silent decline, a block and an off switch. A child cannot be reached from the rating. While an age is unknown, requests to and from the rating wait for the learner's birth year. A false year cannot be noticed.
 - **The QR cannot always finish the job.** On an iPhone with the Home Screen app no link can open it; one more tap or the typed code remains.
 
 ## Rollback

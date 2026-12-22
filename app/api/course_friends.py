@@ -37,8 +37,23 @@ class ActionRequest(PersonRequest):
 
 
 class SettingsRequest(BaseModel):
+    """One of the learner's own settings: the Friends switch, or the birth year the age rule asks for once."""
+
     model_config = ConfigDict(extra="forbid", strict=True)
-    friends_on: bool
+    friends_on: bool | None = None
+    birth_year: int | None = Field(default=None, ge=1900, le=2100)
+
+    @model_validator(mode="after")
+    def one_setting(self):
+        if (self.friends_on is None) == (self.birth_year is None):
+            raise ValueError("exactly one of friends_on and birth_year is required")
+        return self
+
+
+def _change_setting(service, user, body):
+    if body["birth_year"] is not None:
+        return service.tell_birth_year(user, body["birth_year"])
+    return service.set_friends_on(user, body["friends_on"])
 
 
 def create_course_friends_router(*, session_factory, settings_obj, service_factory=None):
@@ -49,7 +64,7 @@ def create_course_friends_router(*, session_factory, settings_obj, service_facto
         "overview": (OverviewRequest, lambda service, user, body: service.overview(user), True),
         "person": (PersonRequest, lambda service, user, body: service.person(user, **body), False),
         "action": (ActionRequest, lambda service, user, body: service.action(user, **body), True),
-        "settings": (SettingsRequest, lambda service, user, body: service.set_friends_on(user, **body), True),
+        "settings": (SettingsRequest, _change_setting, True),
     }
 
     def endpoint(command, surface):

@@ -151,6 +151,7 @@ sealed interface ApiError {
                 "challenge_opponent_not_found",
                 "challenge_user_not_found",
                 "challenge_self_not_allowed",
+                "challenge_blocked_by_you",
                 -> R.string.error_challenge_opponent
 
                 "friend_not_found" -> R.string.hsk_course_friends_code_unknown
@@ -159,6 +160,8 @@ sealed interface ApiError {
                 "friend_request_limit" -> R.string.hsk_course_friends_limit_requests
                 "friend_link_only" -> R.string.hsk_course_friends_link_only
                 "friends_off" -> R.string.hsk_course_friends_off_title
+                "friend_age_invalid",
+                "friend_age_needed",
                 "friend_blocked_by_you",
                 "friends_disabled",
                 "friends_unavailable",

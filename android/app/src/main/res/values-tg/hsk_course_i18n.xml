@@ -262,11 +262,13 @@
     <string name="hsk_course_friends_action_error" formatted="false">Нашуд. Аз нав кӯшиш кунед</string>
     <string name="hsk_course_friends_add" formatted="false">Илова ба дӯстон</string>
     <string name="hsk_course_friends_add_short" formatted="false">Илова</string>
+    <string name="hsk_course_friends_age_hint" formatted="false">Барои дӯстон, дигарон намебинанд</string>
+    <string name="hsk_course_friends_age_title" formatted="false">Соли таваллудатон?</string>
     <string name="hsk_course_friends_asked" formatted="false">Дархост фиристода шуд</string>
     <string name="hsk_course_friends_asks_you" formatted="false">Мехоҳад бо шумо дӯст шавад</string>
     <string name="hsk_course_friends_block" formatted="false">Масдуд кардан</string>
     <string name="hsk_course_friends_block_ask" formatted="false">Масдуд карда шавад?</string>
-    <string name="hsk_course_friends_block_hint" formatted="false">Аз ӯ дархост намеояд ва ӯ инро намедонад. Рейтинг ва мубориза тағйир намеёбанд.</string>
+    <string name="hsk_course_friends_block_hint" formatted="false">Аз ӯ на дархост меояд, на мубориза, ва ӯ инро намедонад. Рейтинг тағйир намеёбад.</string>
     <string name="hsk_course_friends_blocked_list" formatted="false">Масдудшудагон</string>
     <string name="hsk_course_friends_by_invite" formatted="false">Бо даъват</string>
     <string name="hsk_course_friends_cancel_request" formatted="false">Бекор кардани дархост</string>
@@ -307,6 +309,7 @@
     <string name="hsk_course_friends_turn_on" formatted="false">Фаъол кардан</string>
     <string name="hsk_course_friends_unblock" formatted="false">Аз масдудӣ баровардан</string>
     <string name="hsk_course_friends_waiting" formatted="false">Мунтазири ҷавоб</string>
+    <string name="hsk_course_friends_waiting_show" formatted="false">Дидан, ки кист</string>
     <string name="hsk_course_friends_week_xp" formatted="false">XP-и ҳафта</string>
     <string name="hsk_course_goal" formatted="false">Ҳадафи рӯзона</string>
     <string name="hsk_course_grammar" formatted="false">Грамматика</string>

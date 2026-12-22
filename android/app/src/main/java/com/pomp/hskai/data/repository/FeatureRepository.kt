@@ -243,8 +243,12 @@ class FeatureRepository(
     suspend fun friendAction(request: FriendActionRequest): ApiResult<FriendPersonResponse> =
         authorized(DiagTags.FRIENDS) { api.friendAction(it, request) }
 
+    suspend fun tellBirthYear(year: Int): ApiResult<FriendsSettingsResponse> = authorized(DiagTags.FRIENDS) {
+        api.friendsSettings(it, FriendsSettingsRequest(birthYear = year))
+    }
+
     suspend fun setFriendsOn(on: Boolean): ApiResult<FriendsSettingsResponse> = authorized(DiagTags.FRIENDS) {
-        api.friendsSettings(it, FriendsSettingsRequest(on))
+        api.friendsSettings(it, FriendsSettingsRequest(friendsOn = on))
     }
 
     /** One row per word/sentence the learner got wrong (`view=targets`). */

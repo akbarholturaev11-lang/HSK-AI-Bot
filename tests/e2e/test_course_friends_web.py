@@ -53,10 +53,12 @@ class Web:
     """One course page of one host with a small stateful friends server."""
 
     def __init__(self, playwright, host, *, lang="uz", width=390, people=None, open_=True,
-                 friends_on=True, child=False, query="", alias=None):
+                 friends_on=True, child=False, query="", alias=None, waiting=None):
         self.host, self.lang, self.open, self.friends_on, self.child = host, lang, open_, friends_on, child
         self.people = full() if people is None else people
         self.alias = alias or {}  # the rating's name of a protected learner
+        # Who asked from the rating while this learner's age is unknown; None: it is known.
+        self.waiting = waiting
         self.fail, self.hold, self.held = set(), set(), []
         self.calls, self.errors = [], []
         self.browser = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
@@ -156,9 +158,15 @@ class Web:
             answer = {"ok": True, "enabled": self.open}
             if self.open:
                 order = {state: at for at, state in enumerate(("asks_you", "friend", "asked", "blocked", "none"))}
-                answer.update(friends_on=self.friends_on, rating_add=not self.child, invite={"code": CODE, "link": LINK, "qr": qr_rows()},
+                answer.update(friends_on=self.friends_on, rating_add=not self.child,
+                              age_needed=self.waiting is not None, waiting=len(self.waiting or []), invite={"code": CODE, "link": LINK, "qr": qr_rows()},
                               people=sorted(self.people, key=lambda p: order[p["state"]]) if self.friends_on else [])
             return route.fulfill(json=answer)
+        if command == "settings" and "birth_year" in body:
+            self.child = body["birth_year"] > 2013
+            self.people += [] if self.child else self.waiting
+            self.waiting = None
+            return route.fulfill(json={"ok": True, "age_needed": False, "rating_add": not self.child})
         if command == "settings":
             self.friends_on = body["friends_on"]
             return route.fulfill(json={"ok": True, "friends_on": self.friends_on})
@@ -171,6 +179,9 @@ class Web:
         if command == "action":
             if body["action"] in self.fail:
                 return route.fulfill(status=409, json={"ok": False, "error": "friend_limit"})
+            linked = "code" in body or was.get("invite") or was["state"] == "asks_you"
+            if self.waiting is not None and body["action"] == "add" and not linked:
+                return route.fulfill(status=409, json={"ok": False, "error": "friend_age_needed"})
             state = {"add": "friend" if was["state"] == "asks_you" else "asked", "remove": "none", "block": "blocked",
                      "unblock": "none"}[body["action"]]
             self.people = [p for p in self.people if p is not was]
@@ -457,6 +468,18 @@ def test_every_screen_fits_in_every_language(web, lang, width):
         w.shot(f"{action}-{tag}")
         w.back()
         w.back()
+    # Somebody asked while the age is unknown: the row, and the window with the wheel.
+    w.waiting = [card(8, "asks_you")]
+    page.evaluate("HskFriends.refresh()")
+    page.locator("#fr-year").wait_for()
+    w.fits()
+    box = page.locator("#sheet.on .si").bounding_box()
+    assert box["y"] >= 0 and box["y"] + box["height"] <= page.viewport_size["height"]
+    w.shot(f"year-{tag}")
+    w.back()
+    page.locator('#s-rating [data-fr="age"]').wait_for()
+    w.fits()
+    w.shot(f"waiting-{tag}")
     heading = {"uz": "Do'stlar", "ru": "Друзья", "tj": "Дӯстон"}[lang]
     assert page.locator("#s-rating h1").inner_text() == heading
 
@@ -479,6 +502,150 @@ def test_a_protected_learner_adds_by_code_instead_of_the_rating(web, host):
     page.locator('.fr-sheet [data-fr="find"]').click()
     page.locator('.fr-sheet [data-fr="addfound"]').click()
     page.locator("#upov-friend .fr-is.wait").wait_for()
+
+
+def turn(page, year):
+    """Turns the wheel like a finger does and waits until it rests on the year."""
+    page.evaluate("""year => { const w = document.getElementById('fr-year');
+        w.scrollTop = [...w.children].findIndex(el => el.textContent === String(year)) * w.children[0].offsetHeight }""", year)
+    page.wait_for_function("year => document.querySelector('#fr-year .on').textContent === String(year)", arg=year)
+
+
+@hosts
+def test_an_unknown_age_is_asked_once_where_it_is_needed(web, host):
+    w = web(host, people=[], waiting=[])
+    page = w.page
+    w.open_friends()
+    page.locator("#s-rating .fr-glyph").wait_for()
+    assert page.locator("#sheet.on").count() == 0  # nobody waits, nothing is asked
+    w.open_rating()
+    w.rated(2)
+    page.locator('#upov-friend [data-fr="add"]').click()
+    page.locator("#fr-year").wait_for()
+    # One small window in the middle: the Panda, a title, the wheel and one button.
+    box = page.locator("#sheet.on .si").bounding_box()
+    height = page.viewport_size["height"]
+    assert abs(box["y"] + box["height"] / 2 - height / 2) < 8 and box["height"] < height * .6
+    assert page.locator(".fr-sheet .fr-panda svg").is_visible()
+    assert page.locator(".fr-sheet button").count() == 1
+    w.fits()
+    w.shot("year")
+    # The year it opens with is nobody's answer.
+    go = page.locator('.fr-sheet [data-fr="tellage"]')
+    assert go.is_disabled()
+    page.locator("#fr-year").press("Enter")
+    # Closing the question sends nothing; the next tap asks again.
+    page.locator("#sheet .sx").click()
+    assert w.count("action") == w.count("settings") == 0
+    page.locator('#upov-friend [data-fr="add"]').click()
+    turn(page, 1995)
+    assert page.locator("#fr-year").get_attribute("aria-valuenow") == "1995"
+    page.locator("#fr-year").press("ArrowDown")
+    page.wait_for_function("document.querySelector('#fr-year .on').textContent === '1996'")
+    page.locator("#fr-year").evaluate("""el => { for (let i = 0; i < 2; i++)
+        el.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true})) }""")
+    page.locator("#upov-friend .fr-is.wait").wait_for()  # the tapped person was asked
+    assert [body for name, body in w.calls if name == "settings"] == [{"birth_year": 1996}]
+
+
+@hosts
+def test_somebody_who_waits_opens_the_question_once(web, host):
+    w = web(host, people=[], waiting=[card(8, "asks_you")])
+    page = w.page
+    w.open_friends()
+    page.locator("#fr-year").wait_for()  # no step in between
+    page.locator("#sheet .sx").click()
+    # Closed: one row stays, without a name, and the screen does not ask by itself again.
+    assert page.locator('#s-rating [data-fr="age"]').inner_text().strip().endswith("Kim ekanini ko'rish")
+    assert NAMES[8] not in page.locator("#s-rating").inner_text()
+    assert page.locator("#s-rating .fr-glyph").count() == 0
+    w.fits()
+    w.shot("waiting")
+    w.open_rating()
+    w.open_friends()
+    page.locator('#s-rating [data-fr="age"]').wait_for()
+    page.wait_for_timeout(200)
+    assert page.locator("#sheet.on").count() == 0
+    page.locator('#s-rating [data-fr="age"]').click()
+    # The year in the middle is picked by a tap too.
+    page.locator("#fr-year .on").click()
+    page.locator('.fr-sheet [data-fr="tellage"]').click()
+    page.locator('#s-rating [data-fr="add"][data-ref="r8"]').wait_for()  # the one who waited has a name
+    assert page.locator('#s-rating [data-fr="age"]').count() == 0
+
+
+@hosts
+def test_a_child_who_tells_the_year_is_led_to_the_code(web, host):
+    w = web(host, people=[], waiting=[card(8, "asks_you")])
+    page = w.page
+    w.open_friends()
+    page.locator("#fr-year").wait_for()
+    turn(page, 2016)
+    page.locator('.fr-sheet [data-fr="tellage"]').click()
+    page.locator("#s-rating .fr-glyph").wait_for()
+    assert page.locator("#s-rating .fr-box p").inner_text() == "Do'stni kod yoki QR bilan qo'shing"
+    assert NAMES[8] not in page.locator("#s-rating").inner_text()
+    assert w.count("action") == 0
+
+
+@hosts
+def test_a_year_that_was_not_saved_can_be_sent_again(web, host):
+    w = web(host, people=[], waiting=[card(8, "asks_you")])
+    page = w.page
+    w.fail.add("settings")
+    w.open_friends()
+    turn(page, 1995)
+    go = page.locator('.fr-sheet [data-fr="tellage"]')
+    go.click()
+    page.wait_for_function("document.getElementById('fr-year-error').textContent")
+    w.fail.clear()
+    go.click()
+    page.locator('#s-rating [data-fr="add"][data-ref="r8"]').wait_for()
+
+
+@hosts
+def test_a_page_opened_before_the_rule_asks_when_the_server_does(web, host):
+    w = web(host, people=[])
+    page = w.page
+    w.open_rating()
+    w.rated(2)
+    w.waiting = []
+    page.locator('#upov-friend [data-fr="add"]').click()
+    page.locator("#fr-year").wait_for()
+    turn(page, 1995)
+    page.locator('.fr-sheet [data-fr="tellage"]').click()
+    page.locator("#upov-friend .fr-is.wait").wait_for()
+
+
+@hosts
+def test_a_code_or_an_invitation_needs_no_age(web, host):
+    w = web(host, people=[card(9, "none", invite="pending")], waiting=[])
+    page = w.page
+    w.open_friends()
+    page.locator('#s-rating [data-fr="add"][data-ref="r9"]').click()
+    page.locator('#s-rating [data-fr="remove"][data-ref="r9"]').wait_for()
+    page.locator('#s-rating [data-fr="code"]').click()
+    page.locator("#fr-code").fill("aaaaaaa2")
+    page.locator('.fr-sheet [data-fr="find"]').click()
+    page.locator('.fr-sheet [data-fr="addfound"]').click()
+    page.locator('#s-rating [data-fr="remove"][data-ref="r2"]').wait_for()
+    assert w.count("settings") == 0
+
+
+def test_a_blocked_person_cannot_be_challenged(web):
+    """The Mini App profile has the challenge and the chat; the PWA has neither."""
+    w = web("telegram")
+    page = w.page
+    w.open_rating()
+    w.rated(1)
+    assert page.locator("#upov .upacts").is_visible()
+    w.back()
+    w.rated(4)
+    page.locator('#upov-friend [data-fr="unblock"]').wait_for()
+    assert not page.locator("#upov .upacts").is_visible()
+    page.locator('#upov-friend [data-fr="unblock"]').click()
+    page.locator('#upov-friend [data-fr="add"]').wait_for()
+    assert page.locator("#upov .upacts").is_visible()
 
 
 @hosts

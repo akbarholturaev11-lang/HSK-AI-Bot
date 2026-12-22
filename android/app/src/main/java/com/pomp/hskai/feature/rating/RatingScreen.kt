@@ -449,7 +449,10 @@ fun RatingUserScreen(
                         opponentXp = user.xp,
                     )
                 }
-                if (user.challengeRef.isNotBlank() || user.username.isNotBlank()) {
+                // Between two people with a block there are no challenges and no chat.
+                if (friend?.state != FriendState.BLOCKED &&
+                    (user.challengeRef.isNotBlank() || user.username.isNotBlank())
+                ) {
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

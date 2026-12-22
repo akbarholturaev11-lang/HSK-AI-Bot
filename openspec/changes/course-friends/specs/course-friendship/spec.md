@@ -165,12 +165,22 @@ Either learner SHALL be able to remove a friend at any time. Both lists SHALL lo
 
 ### Requirement: Blocking is silent
 
-A learner SHALL be able to block a friend or the sender of a request. Blocking SHALL end the friendship and any open request between the two. While a block exists, no request or nudge SHALL work between them in either direction. The blocked learner SHALL NOT be able to tell: a new request looks sent and stays unanswered.
+A learner SHALL be able to block a friend or the sender of a request. Blocking SHALL end the friendship and any open request between the two. While a block exists, no request, nudge or challenge SHALL work between them in either direction, and a challenge that waits for an answer SHALL end. The blocked learner SHALL NOT be able to tell: a new request or challenge looks sent and stays unanswered.
 
 #### Scenario: Blocked learner tries again
 
 - **WHEN** a blocked learner taps "add friend" on the person who blocked them, in the rating or through the link
 - **THEN** they see the request as sent, and the other person sees nothing
+
+#### Scenario: Blocked learner challenges
+
+- **WHEN** a blocked learner challenges the person who blocked them
+- **THEN** they see the challenge as sent, and the other person gets no message and sees nothing, also after unblocking
+
+#### Scenario: The blocker challenges
+
+- **WHEN** a learner looks at someone they blocked
+- **THEN** there is no challenge or chat button, and the server refuses a challenge to that person
 
 #### Scenario: Blocked from a request
 
@@ -179,31 +189,69 @@ A learner SHALL be able to block a friend or the sender of a request. Blocking S
 
 ### Requirement: Unblocking and the reach of a block
 
-The blocker SHALL see their own block list and SHALL be able to unblock. Unblocking SHALL NOT restore the friendship. A request that was open when the block was set SHALL NOT come back. A block SHALL NOT change the rating or challenges, and the screen SHALL say so.
+The blocker SHALL see their own block list and SHALL be able to unblock. Unblocking SHALL NOT restore the friendship. A request that was open when the block was set SHALL NOT come back. A block SHALL NOT change the rating, and the screen SHALL say so. A challenge that was played before the block SHALL keep its result.
 
 #### Scenario: Unblocked
 
 - **WHEN** a learner unblocks someone
 - **THEN** they are not friends, and the blocker can send a new request at once; the other person can when a request they sent meanwhile has expired
 
-### Requirement: The age is found without asking
+### Requirement: The age is found first
 
-The learner SHALL NOT be asked their age or country. While Friends is open, the server SHALL read the age from the birth date a Telegram profile shows the bot, and the country from the time zone of the learner's device. It SHALL keep only until when a learner is protected, never the birth date or the country. When the age is unknown, nothing SHALL change for the learner. A protected learner SHALL NOT be able to lift the rule by editing their profile.
+While Friends is open, the server SHALL read the age from the birth date a Telegram profile shows the bot, and the country from the time zone of the learner's device. It SHALL keep only that the age is known and until when a learner is protected, never the birth date, the year or the country. A changed profile SHALL NOT lift the rule.
 
 #### Scenario: A birth date with a year
 
 - **WHEN** a learner of 11 lets the bot see their birth date
 - **THEN** within the hourly passes they are protected, and the birth date is stored nowhere
 
-#### Scenario: Nothing is known
-
-- **WHEN** a learner signs in with Google, or their Telegram profile has no birth year
-- **THEN** Friends and the rating work for them as for an adult
-
 #### Scenario: Friends is closed
 
 - **WHEN** Friends is off for everyone
 - **THEN** no profile is read
+
+### Requirement: An unknown age is asked once, where it matters
+
+When the age is unknown, the learner SHALL be asked for the birth year only when they add somebody from the rating, or open the Friends screen while a request from the rating waits. Until they answer, they SHALL NOT add from the rating, and requests from it SHALL wait. Everything else SHALL work without an answer. The first answer SHALL count.
+
+#### Scenario: Nothing is known
+
+- **WHEN** a learner signs in with Google, or their Telegram profile has no birth year
+- **THEN** nothing is asked while they study, look at the rating or add a friend by a code
+
+#### Scenario: The right moment
+
+- **WHEN** that learner taps "add friend" on a person in the rating
+- **THEN** they are asked for the birth year once, and an adult's request is then sent without a second tap
+
+#### Scenario: Somebody asked first
+
+- **WHEN** a person from the rating asks a learner whose age is unknown
+- **THEN** the Friends screen asks for the year at once, and shows who it is after a year that is not a child's
+
+#### Scenario: A child answers
+
+- **WHEN** the year is a protected learner's
+- **THEN** they are led to the invite code, the waiting requests never appear, and no other learner is told
+
+#### Scenario: A second answer
+
+- **WHEN** a learner whose age is known sends another year
+- **THEN** nothing changes
+
+### Requirement: The birth year window
+
+The question SHALL be one small window with a wheel of years and one button, without a step before it. The year the wheel starts with SHALL NOT count until the learner chooses it. The window SHALL NOT say which age leads where. On the Friends screen it SHALL open by itself once, and after that only by a tap.
+
+#### Scenario: Continue without choosing
+
+- **WHEN** the window has just opened
+- **THEN** the button cannot be used until the wheel was turned or a year was tapped
+
+#### Scenario: The question is closed
+
+- **WHEN** the learner closes the window
+- **THEN** nothing is sent or stored, and the Friends screen keeps one row that says somebody waits, without a name
 
 ### Requirement: Younger learners are protected
 

@@ -98,6 +98,9 @@ class ApiErrorMappingTest {
             "friend_link_only" to com.pomp.hskai.R.string.hsk_course_friends_link_only,
             "friends_off" to com.pomp.hskai.R.string.hsk_course_friends_off_title,
             "friends_disabled" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
+            "friend_age_invalid" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
+            "friend_age_needed" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
+            "challenge_blocked_by_you" to com.pomp.hskai.R.string.error_challenge_opponent,
         ).forEach { (code, text) ->
             assertEquals(ApiError.Server(code, text), failure(409, """{"ok":false,"error":"$code"}""").toApiError())
         }

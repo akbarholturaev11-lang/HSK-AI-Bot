@@ -135,6 +135,74 @@ class FriendsViewModelTest {
         assertNull(f.state.notice)
     }
 
+    private val dilya = FriendPersonDto("d".repeat(32), "Dilya")
+
+    @Test fun `an unknown age is asked before a stranger from the rating and only then`() = friendsTest { f ->
+        loaded(f, list.copy(ageNeeded = true, waiting = 2))
+        assertEquals(3, f.state.requestCount) // Bek, and two who are not named yet
+        // Bek asked by a link and Chen came by an invitation: nothing is asked.
+        f.vm.act(FriendAction.ADD, bek); runCurrent()
+        assertEquals("friendAction", f.calls.last().first)
+        f.ok(FriendPersonResponse(true, bek.copy(state = FriendState.FRIEND))); runCurrent()
+
+        f.vm.act(FriendAction.ADD, dilya); runCurrent()
+        assertEquals(FriendsSheet.BirthYear(dilya), f.state.sheet)
+        assertEquals(2, f.calls.size)
+
+        f.vm.tellBirthYear(1995); f.vm.tellBirthYear(1995); runCurrent()
+        assertEquals("friendsSettings" to FriendsSettingsRequest(birthYear = 1995), f.calls.last())
+        assertEquals(3, f.calls.size)
+        f.ok(FriendsSettingsResponse(true, ratingAdd = true)); runCurrent()
+        assertNull(f.state.sheet)
+        // The list is read again for the hidden requests, and the tapped person is asked.
+        assertEquals(
+            setOf("friendsOverview", "friendAction"), f.calls.drop(3).map { it.first }.toSet(),
+        )
+        assertTrue(FriendActionRequest("add", personRef = dilya.personRef) in f.calls.map { it.second })
+    }
+
+    @Test fun `a protected learner is led to the code and a failed answer can be repeated`() = friendsTest { f ->
+        loaded(f, list.copy(ageNeeded = true, waiting = 1))
+        f.vm.show(FriendsSheet.BirthYear(dilya))
+        f.vm.tellBirthYear(2016); runCurrent()
+        f.refuse(503, "friends_unavailable"); runCurrent()
+        assertEquals(R.string.hsk_course_friends_action_error, f.state.codeError)
+        assertEquals(FriendsSheet.BirthYear(dilya), f.state.sheet)
+        assertFalse(f.state.sending)
+
+        f.vm.tellBirthYear(2016); runCurrent()
+        f.ok(FriendsSettingsResponse(true, ratingAdd = false)); runCurrent()
+        assertNull(f.state.sheet)
+        assertEquals(FriendsNotice(R.string.hsk_course_friends_link_only), f.state.notice)
+        assertFalse(f.state.canAdd(dilya))
+        assertEquals(0, f.state.waiting)
+        assertEquals("friendsOverview", f.calls.last().first)
+        assertFalse(f.calls.any { it.first == "friendAction" })
+    }
+
+    @Test fun `the Friends screen asks by itself once and only when somebody waits`() = friendsTest { f ->
+        f.vm.askWhoWaits()
+        assertNull(f.state.sheet)
+        loaded(f, list.copy(ageNeeded = true, waiting = 0))
+        f.vm.askWhoWaits()
+        assertNull(f.state.sheet)
+        f.vm.refresh(); runCurrent()
+        f.ok(list.copy(ageNeeded = true, waiting = 1)); runCurrent()
+        f.vm.askWhoWaits()
+        assertEquals(FriendsSheet.BirthYear(), f.state.sheet)
+        f.vm.closeSheet(); f.vm.askWhoWaits()
+        assertNull(f.state.sheet)
+        assertEquals(2, f.calls.size)
+    }
+
+    @Test fun `closing the question asks and stores nothing`() = friendsTest { f ->
+        loaded(f, list.copy(ageNeeded = true))
+        f.vm.act(FriendAction.ADD, dilya)
+        f.vm.closeSheet(); runCurrent()
+        assertNull(f.state.sheet)
+        assertEquals(1, f.calls.size)
+    }
+
     @Test fun `asking keeps the invitation and says only that the request was sent`() = friendsTest { f ->
         loaded(f)
         f.vm.act(FriendAction.ADD, chen); runCurrent()

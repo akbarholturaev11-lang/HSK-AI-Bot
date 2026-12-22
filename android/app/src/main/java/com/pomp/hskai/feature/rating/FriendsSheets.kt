@@ -99,6 +99,8 @@ fun FriendsSheets(
     val sheet = state.sheet
     if (sheet is FriendsSheet.Confirm) {
         ConfirmQuestion(sheet, state.sending, actions)
+    } else if (sheet is FriendsSheet.BirthYear) {
+        BirthYearQuestion(state, actions)
     } else if (sheet != null) {
         AssistantModalBottomSheet(
             onDismissRequest = actions::closeSheet,
@@ -122,7 +124,7 @@ fun FriendsSheets(
                     FriendsSheet.Settings -> SettingsSheet(state, actions)
                     is FriendsSheet.Found -> FoundSheet(sheet, state.sending, actions)
                     is FriendsSheet.More -> MoreSheet(sheet.person, actions)
-                    is FriendsSheet.Confirm -> Unit
+                    is FriendsSheet.Confirm, is FriendsSheet.BirthYear -> Unit
                 }
             }
         }

@@ -21,6 +21,7 @@ import app.db.models  # noqa: F401  (register every table)
 from app.admin_api.pwa_analytics_cache import AnalyticsRequest, section_projection
 from app.admin_api.pwa_analytics_friends import friends_metrics
 from app.db.base import Base
+from app.db.models.course_challenge import CourseChallenge
 from app.db.models.course_friendship import CourseFriendship as Pair
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_user_notification import CourseUserNotification
@@ -34,7 +35,7 @@ from app.services.course_friends_service import CourseFriendsService, FriendsErr
 from app.services.course_notification_service import CourseNotificationService
 from app.services.course_challenge_service import CourseChallengeService
 from app.services.course_gamification_service import CourseGamificationService
-from app.services.learner_age import ALIASES, alias
+from app.services.learner_age import ALIASES, GROWN_UP, alias
 from app.services.learner_ref import challenge_ref
 
 NOW = datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)  # a Wednesday
@@ -52,8 +53,9 @@ def settings(**kwargs):
 
 
 def learner(uid, telegram_id=None, **kwargs):
+    """A grown-up whose age is known, unless the test says otherwise."""
     return User(id=uid, telegram_id=telegram_id, status="free", referral_code=f"c0de{uid:04x}",
-                created_at=NOW - timedelta(days=90), **kwargs)
+                created_at=NOW - timedelta(days=90), **{"child_until": GROWN_UP, **kwargs})
 
 
 async def seed(sessions):
@@ -406,10 +408,16 @@ class FriendsRules:
 
     # --------------------------------------------------------------- age rule
 
-    async def make_child(self, *ids):
+    async def set_age(self, until, *ids):
         async with self.sessions() as db, db.begin():
             for uid in ids:
-                (await db.get(User, uid)).child_until = NOW.date() + timedelta(days=700)
+                (await db.get(User, uid)).child_until = until
+
+    async def make_child(self, *ids):
+        await self.set_age(NOW.date() + timedelta(days=700), *ids)
+
+    async def forget_age(self, *ids):
+        await self.set_age(None, *(ids or (ALI, BEK, CORA, DINA, NO_PROFILE)))
 
     async def look_up(self, profiles, *, settings_obj=None, now=NOW, **kwargs):
         """The hourly pass; `profiles` is {Telegram id: birth date, None or an error}. Returns who was read."""
@@ -428,6 +436,7 @@ class FriendsRules:
             return (await db.get(User, uid)).child_until
 
     async def test_the_age_comes_from_telegram_and_the_country_from_the_device(self):
+        await self.forget_age()
         async with self.sessions() as db, db.begin():
             db.add_all([SmartReminderPreference(user_id=uid, timezone_name=zone) for uid, zone in
                         ((ALI, "Asia/Tashkent"), (CORA, "Europe/Berlin"), (DINA, "Asia/Shanghai"))])
@@ -438,15 +447,17 @@ class FriendsRules:
         self.assertEqual([await self.until(uid) for uid in (ALI, CORA, DINA, BEK)],
                          [date(2027, 1, 1), date(2030, 1, 1), date(2028, 1, 1), None])
 
-    async def test_no_year_no_birthday_or_a_grown_up_changes_nothing_and_is_read_again_later(self):
+    async def test_an_unknown_age_is_read_again_later_and_a_grown_up_leaves_no_date(self):
+        await self.forget_age()
         profiles = {1001: Birthdate(day=1, month=2), 1003: Birthdate(day=1, month=2, year=1990),
                     1004: TelegramBadRequest(method=None, message="chat not found")}
         self.assertEqual(await self.look_up(profiles), (0, [1001, 1003, 1004]))
-        self.assertEqual([await self.until(uid) for uid in (ALI, CORA, DINA)], [None] * 3)
+        self.assertEqual([await self.until(uid) for uid in (ALI, CORA, DINA)], [None, GROWN_UP, None])
         self.assertEqual(await self.look_up(profiles, now=NOW + timedelta(days=29)), (0, []))
-        self.assertEqual((await self.look_up(profiles, now=NOW + timedelta(days=31)))[1], [1001, 1003, 1004])
+        self.assertEqual((await self.look_up(profiles, now=NOW + timedelta(days=31)))[1], [1001, 1004])
 
     async def test_a_protected_learner_cannot_lift_the_rule_by_editing_the_profile(self):
+        await self.forget_age()
         await self.look_up({1004: Birthdate(day=1, month=2, year=2018)})
         self.assertEqual(await self.until(DINA), date(2031, 3, 1))
         _, read = await self.look_up({1004: Birthdate(day=1, month=2, year=1990)}, now=NOW + timedelta(days=60))
@@ -454,18 +465,21 @@ class FriendsRules:
         self.assertEqual(await self.until(DINA), date(2031, 3, 1))
 
     async def test_nothing_is_read_while_closed_and_only_testers_while_testing(self):
+        await self.forget_age()
         closed = settings(COURSE_FRIENDS_ENABLED=False)
         self.assertEqual(await self.look_up({}, settings_obj=closed), (0, []))
         testers = settings(COURSE_FRIENDS_ENABLED=False, COURSE_FRIENDS_ALLOWLIST="1,2")
         self.assertEqual(await self.look_up({}, settings_obj=testers), (0, [1001]))
 
     async def test_a_busy_telegram_stops_the_pass_and_the_next_one_goes_on(self):
+        await self.forget_age()
         away = TelegramNetworkError(method=None, message="away")
         self.assertEqual((await self.look_up({1001: away, 1003: away, 1004: away}))[0], 0)
         self.assertEqual(len((await self.look_up({}, limit=2))[1]), 2)
         self.assertEqual(len((await self.look_up({}))[1]), 1)
 
     async def test_a_failed_pass_is_reported_without_details(self):
+        await self.forget_age()
         with patch.object(friends, "report_server_failure") as report, \
                 self.assertLogs(friends.logger, "WARNING") as logs:
             self.assertIsNone((await self.look_up({1001: RuntimeError("private detail")}))[0])
@@ -519,12 +533,141 @@ class FriendsRules:
         self.assertEqual(await self.states(BEK), {DINA: "asks_you"})
 
     async def test_requests_from_the_rating_vanish_when_a_child_is_found(self):
+        await self.forget_age(DINA)
         await self.act(ALI, "add", DINA)
         await self.call(BEK, "action", action="add", code="c0de0004")
-        self.assertEqual(await self.states(DINA), {BEK: "asks_you", ALI: "asks_you"})
+        self.assertEqual(await self.waiting(DINA), (True, True, 1))
         await self.look_up({1004: Birthdate(day=1, month=2, year=2018)})
+        self.assertEqual(await self.waiting(DINA), (False, False, 0))
         self.assertEqual(await self.states(DINA), {BEK: "asks_you"})
         self.assertEqual(await self.states(ALI), {DINA: "asked"})
+
+    # ------------------------------------------------------------ unknown age
+
+    async def waiting(self, uid):
+        answer = await self.call(uid, "overview")
+        return answer["age_needed"], answer["rating_add"], answer["waiting"]
+
+    async def test_an_unknown_age_shows_that_somebody_asked_but_not_who(self):
+        await self.forget_age(DINA)
+        self.assertEqual(await self.act(ALI, "add", DINA), "asked")
+        self.assertEqual(await self.waiting(DINA), (True, True, 1))
+        self.assertEqual((await self.call(DINA, "overview"))["people"], [])
+        self.assertEqual(await self.state(DINA, ALI), "none")  # also not on their rating profile
+        async with self.sessions() as db:  # the usual notice, which names nobody
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseUserNotification)), 1)
+        self.assertEqual(await self.call(DINA, "tell_birth_year", 2000),
+                         {"ok": True, "age_needed": False, "rating_add": True})
+        self.assertEqual((await self.waiting(DINA), await self.states(DINA)), ((False, True, 0), {ALI: "asks_you"}))
+        self.assertEqual(await self.act(DINA, "add", ALI), "friend")
+
+    async def test_a_child_who_tells_the_year_is_protected_and_the_asker_cannot_tell(self):
+        await self.forget_age(DINA)
+        await self.act(ALI, "add", DINA)
+        self.assertEqual(await self.call(DINA, "tell_birth_year", 2016),
+                         {"ok": True, "age_needed": False, "rating_add": False})
+        self.assertEqual((await self.waiting(DINA), await self.states(DINA)), ((False, False, 0), {}))
+        self.assertEqual(await self.states(ALI), {DINA: "asked"})
+
+    async def test_adding_from_the_rating_needs_an_age_and_a_code_does_not(self):
+        await self.forget_age(ALI)
+        await self.refused_action("friend_age_needed", ALI, "add", BEK)
+        self.assertEqual(await self.rows(), [])
+        self.assertEqual((await self.call(ALI, "action", action="add", code="c0de0002"))["person"]["state"], "asked")
+        # A request by a code or an invitation is seen and answered at once.
+        await self.forget_age(BEK)
+        self.assertEqual(await self.states(BEK), {ALI: "asks_you"})
+        self.assertEqual(await self.act(BEK, "add", ALI), "friend")
+        self.assertIsNone(await self.until(ALI))
+
+    async def test_only_the_first_answer_counts_and_the_year_is_not_kept(self):
+        async with self.sessions() as db, db.begin():
+            db.add(SmartReminderPreference(user_id=CORA, timezone_name="Europe/Berlin"))
+        await self.forget_age(ALI, CORA, DINA)
+        for uid, year, until in ((ALI, 1998, GROWN_UP), (DINA, 2013, date(2027, 1, 1)),
+                                 (CORA, 2013, date(2030, 1, 1))):
+            for told in (year, 1980):  # the second try changes nothing
+                await self.call(uid, "tell_birth_year", told)
+            self.assertEqual(await self.until(uid), until)
+        # Neither does the hourly pass, whatever the Telegram profile says.
+        self.assertEqual(await self.look_up({1001: Birthdate(day=1, month=1, year=2018)}), (0, []))
+
+    async def test_an_impossible_year_is_refused_and_can_be_corrected(self):
+        await self.forget_age(ALI)
+        for year in (1900, 2025, 2040):
+            await self.refused("friend_age_invalid", ALI, "tell_birth_year", year, status=422)
+        self.assertIsNone(await self.until(ALI))
+        await self.refused("friends_disabled", ALI, "tell_birth_year", 1990, status=404,
+                           settings_obj=settings(COURSE_FRIENDS_ENABLED=False))
+
+    # ------------------------------------------------------- block and challenges
+
+    async def challenge(self, me, method, *args, settings_obj=None, bot=None, **kwargs):
+        """The challenge service with ten ready questions; one hour later than the last call."""
+        async def questions(_self, _user):
+            return [{"id": f"q{n}", "options": ["a", "b"], "answer_index": 0} for n in range(10)]
+
+        async with self.sessions() as db:
+            for row in (await db.execute(select(CourseChallenge))).scalars():
+                row.created_at -= timedelta(hours=1)
+            service = CourseChallengeService(db, settings_obj or settings())
+            with patch.object(CourseChallengeService, "_generate_questions_for", questions):
+                if method == "create":
+                    kwargs = {"opponent_telegram_id": await db.get(User, args[0]), "level": "", "lang": ""}
+                    args = ()
+                extra = {} if method in ("start", "list_for_user") else {"bot": bot}
+                result = await getattr(service, method)(await db.get(User, me), *args, **extra, **kwargs)
+            await db.commit()
+            return result
+
+    async def challenges(self, me, **kwargs):
+        result = await self.challenge(me, "list_for_user", **kwargs)
+        return [(row["viewer_role"], row["status"]) for row in result["items"]]
+
+    async def test_a_challenge_from_a_blocked_learner_looks_sent_and_reaches_nobody(self):
+        await self.act(ALI, "block", DINA)
+        bot = SimpleNamespace(send_message=AsyncMock())
+        answer = await self.challenge(DINA, "create", ALI, bot=bot)
+        self.assertEqual((answer["ok"], answer["notification_sent"], answer["challenge"]["status"]),
+                         (True, True, "pending"))
+        bot.send_message.assert_not_awaited()
+        sent = answer["challenge"]["id"]
+        self.assertEqual((await self.challenges(DINA), await self.challenges(ALI)), ([("challenger", "pending")], []))
+        self.assertEqual((await self.challenge(DINA, "start", sent))["error"], "challenge_pending")
+        self.assertEqual((await self.challenge(DINA, "submit", sent, []))["error"], "challenge_pending")
+        self.assertEqual((await self.challenge(ALI, "respond", sent, "accept"))["error"], "challenge_already_resolved")
+        # The blocker cannot challenge either, and an unblock brings nothing back.
+        self.assertEqual((await self.challenge(ALI, "create", DINA))["error"], "challenge_blocked_by_you")
+        await self.act(ALI, "unblock", DINA)
+        self.assertEqual((await self.challenges(DINA), await self.challenges(ALI)), ([("challenger", "pending")], []))
+        self.assertTrue((await self.challenge(DINA, "create", ALI))["ok"])
+        self.assertEqual(await self.challenges(ALI), [("opponent", "pending")])
+
+    async def test_a_block_ends_waiting_challenges_of_both_sides_silently(self):
+        await self.challenge(DINA, "create", ALI)
+        await self.challenge(ALI, "create", DINA)
+        await self.challenge(CORA, "create", ALI)  # somebody else's stays
+        await self.act(ALI, "block", DINA)
+        self.assertEqual(await self.challenges(ALI), [("opponent", "pending")])
+        self.assertEqual(await self.challenges(DINA), [("challenger", "pending")])
+
+    async def test_an_agreed_round_can_be_finished_but_tells_the_blocker_nothing(self):
+        sent = (await self.challenge(DINA, "create", ALI))["challenge"]["id"]
+        await self.challenge(ALI, "respond", sent, "accept")
+        await self.act(ALI, "block", DINA)
+        self.assertEqual((await self.challenges(ALI), await self.challenges(DINA)), ([], [("challenger", "accepted")]))
+        bot = SimpleNamespace(send_message=AsyncMock())
+        answers = [{"question_id": f"q{n}", "selected_index": 0} for n in range(10)]
+        with patch("app.services.course_mistake_service.CourseMistakeService.record_items", AsyncMock()), \
+                patch.object(CourseGamificationService, "award", AsyncMock(return_value={})):
+            self.assertEqual((await self.challenge(DINA, "submit", sent, answers, bot=bot))["score"], 10)
+        bot.send_message.assert_not_awaited()
+
+    async def test_a_block_changes_no_challenge_while_friends_is_closed(self):
+        await self.act(ALI, "block", DINA)
+        closed = settings(COURSE_FRIENDS_ENABLED=False)
+        self.assertTrue((await self.challenge(DINA, "create", ALI, settings_obj=closed))["ok"])
+        self.assertEqual(await self.challenges(ALI, settings_obj=closed), [("opponent", "pending")])
 
     async def test_the_rating_and_challenges_show_a_child_under_another_name(self):
         async with self.sessions() as db, db.begin():

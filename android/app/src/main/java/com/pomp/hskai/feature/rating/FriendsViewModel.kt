@@ -27,6 +27,8 @@ sealed interface FriendsSheet {
     data object Invite : FriendsSheet
     data object EnterCode : FriendsSheet
     data object Settings : FriendsSheet
+    /** Asked once, before adding [person] from the rating or to see who asked from there. */
+    data class BirthYear(val person: FriendPersonDto? = null) : FriendsSheet
     /** The learner behind a typed or scanned [code]. */
     data class Found(val person: FriendPersonDto, val code: String) : FriendsSheet
     data class More(val person: FriendPersonDto) : FriendsSheet
@@ -63,7 +65,14 @@ data class FriendsUiState(
     /** Under the age rule a learner adds only by a code or an invitation. */
     fun canAdd(person: FriendPersonDto): Boolean = data?.ratingAdd != false || person.invite != null
 
-    val requestCount: Int get() = if (on) people(FriendState.ASKS_YOU).size else 0
+    /** The age rule needs an answer first; an invitation or a visible request does not. */
+    fun needsAge(person: FriendPersonDto): Boolean =
+        data?.ageNeeded == true && person.invite == null && person.state != FriendState.ASKS_YOU
+
+    /** Requests from the rating that show who asked once the age is known. */
+    val waiting: Int get() = data?.takeIf { on && it.ageNeeded }?.waiting ?: 0
+
+    val requestCount: Int get() = if (on) people(FriendState.ASKS_YOU).size + waiting else 0
 
     fun people(state: String): List<FriendPersonDto> = data?.people.orEmpty().filter { it.state == state }
 
@@ -82,6 +91,9 @@ interface FriendsActions {
     fun addFound(found: FriendsSheet.Found)
     fun setFriendsOn(on: Boolean)
     fun findCode(input: String)
+    fun tellBirthYear(year: Int)
+    /** The Friends screen is open: opens the question once if somebody waits for its answer. */
+    fun askWhoWaits()
     fun show(sheet: FriendsSheet)
     fun closeSheet()
     fun noticeShown()
@@ -102,6 +114,7 @@ class FriendsViewModel(
     private var loading = false
     private var loadedAt = 0L
     private var answered = 0
+    private var ageAsked = false
 
     /** Called whenever a screen that shows friends or their count opens. */
     override fun ensureLoaded() {
@@ -141,8 +154,13 @@ class FriendsViewModel(
         }
     }
 
-    override fun act(action: FriendAction, person: FriendPersonDto) =
-        send(action, FriendActionRequest(action.code, personRef = person.personRef))
+    override fun act(action: FriendAction, person: FriendPersonDto) {
+        if (action == FriendAction.ADD && _state.value.needsAge(person)) {
+            show(FriendsSheet.BirthYear(person))
+        } else {
+            send(action, FriendActionRequest(action.code, personRef = person.personRef))
+        }
+    }
 
     /** By the code, so the server knows this friendship began with a link. */
     override fun addFound(found: FriendsSheet.Found) =
@@ -196,6 +214,37 @@ class FriendsViewModel(
         }
     }
 
+    override fun askWhoWaits() {
+        if (ageAsked || _state.value.waiting == 0 || _state.value.sheet != null) return
+        show(FriendsSheet.BirthYear())
+    }
+
+    /** After the answer the tapped person is added, if the age rule allows that. */
+    override fun tellBirthYear(year: Int) {
+        val sheet = _state.value.sheet as? FriendsSheet.BirthYear ?: return
+        if (_state.value.sending) return
+        _state.update { it.copy(sending = true, codeError = null) }
+        viewModelScope.launch {
+            val result = repository.tellBirthYear(year)
+            if (result is ApiResult.Success) {
+                answered++
+                val mayAdd = result.value.ratingAdd
+                _state.update {
+                    it.copy(
+                        data = it.data?.copy(ageNeeded = false, ratingAdd = mayAdd),
+                        sheet = null,
+                        sending = false,
+                        notice = if (mayAdd) it.notice else FriendsNotice(R.string.hsk_course_friends_link_only),
+                    )
+                }
+                load()
+                if (mayAdd && sheet.person != null) act(FriendAction.ADD, sheet.person)
+            } else {
+                _state.update { it.copy(sending = false, codeError = R.string.hsk_course_friends_action_error) }
+            }
+        }
+    }
+
     /** A typed code, or a pasted link that ends with it. */
     override fun findCode(input: String) {
         val code = CODE_AT_END.find(input)?.groupValues?.get(1)?.lowercase()
@@ -237,7 +286,10 @@ class FriendsViewModel(
         }
     }
 
-    override fun show(sheet: FriendsSheet) = _state.update { it.copy(sheet = sheet, codeError = null) }
+    override fun show(sheet: FriendsSheet) {
+        if (sheet is FriendsSheet.BirthYear) ageAsked = true
+        _state.update { it.copy(sheet = sheet, codeError = null) }
+    }
 
     override fun closeSheet() = _state.update { it.copy(sheet = null, codeError = null) }
 

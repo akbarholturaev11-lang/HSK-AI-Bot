@@ -71,6 +71,20 @@ class FriendsPostgresTests(rules.FriendsRules, unittest.IsolatedAsyncioTestCase)
                                  ({other: "friend"}, {me: "friend"}))
         self.assertEqual(len(await self.rows()), 2)
 
+    async def test_a_challenge_sent_at_the_moment_of_a_block_never_stays_visible(self):
+        sent, _ = await self.together(self.challenge(DINA, "create", ALI), self.act(ALI, "block", DINA))
+        self.assertTrue(sent["ok"])
+        self.assertEqual((await self.challenges(ALI), await self.challenges(DINA)), ([], [("challenger", "pending")]))
+        await self.act(ALI, "unblock", DINA)
+        self.assertEqual(await self.challenges(ALI), [])
+
+    async def test_two_answers_about_the_age_at_once_keep_one(self):
+        await self.forget_age(DINA)
+        await self.act(ALI, "add", DINA)
+        told = await self.together(*[self.call(DINA, "tell_birth_year", year) for year in (2016, 1990)])
+        self.assertEqual(told[0], told[1])
+        self.assertEqual(await self.states(DINA), {ALI: "asks_you"} if told[0]["rating_add"] else {})
+
     async def test_double_taps_make_one_request(self):
         self.assertEqual(await self.together(*[self.act(ALI, "add", BEK) for _ in range(4)]), ["asked"] * 4)
         self.assertEqual(len(await self.rows()), 1)
@@ -191,8 +205,13 @@ class FriendsTransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(set(accepted["person"]), rules.FRIEND_KEYS)
         for uid in (1, 2, 3):
             overview = await self.ok(uid, "overview")
-            self.assertEqual(set(overview), {"ok", "enabled", "friends_on", "rating_add", "invite", "people"})
+            self.assertEqual(set(overview), {"ok", "enabled", "friends_on", "rating_add", "age_needed", "waiting",
+                                             "invite", "people"})
             self.assertEqual([row["state"] for row in overview["people"]], ["friend", "friend"])
+            self.assertTrue(overview["age_needed"])
+            self.assertEqual(await self.ok(uid, "settings", {"birth_year": 1995}),
+                             {"ok": True, "age_needed": False, "rating_add": True})
+            self.assertFalse((await self.ok(uid, "overview"))["age_needed"])
         for uid in (1, 2, 3):
             self.assertEqual(await self.ok(uid, "settings", {"friends_on": False}), {"ok": True, "friends_on": False})
             self.assertEqual((await self.post(uid, "person", {"code": "c0de0001"})).status_code, 409)
@@ -210,7 +229,9 @@ class FriendsTransportTests(unittest.IsolatedAsyncioTestCase):
                           {"action": "add", "person_ref": "2"}, {"action": "add", "code": "a b"}):
                 self.assertEqual((await self.post(uid, "action", wrong)).status_code, 422)
             self.assertEqual((await self.post(uid, "overview", {"user_id": 2})).status_code, 422)
-            self.assertEqual((await self.post(uid, "settings", {"friends_on": "yes"})).status_code, 422)
+            for wrong in ({}, {"friends_on": "yes"}, {"birth_year": "1995"}, {"birth_year": 95},
+                          {"friends_on": True, "birth_year": 1995}):
+                self.assertEqual((await self.post(uid, "settings", wrong)).status_code, 422)
         prefix, auth = self.surfaces[2]
         self.assertEqual((await self.post(2, "action", body, headers={**auth, "X-HSK-PWA-CSRF": "wrong"})).status_code,
                          403)
@@ -222,7 +243,7 @@ class FriendsTransportTests(unittest.IsolatedAsyncioTestCase):
         for uid in (1, 2, 3):
             self.assertEqual(await self.ok(uid, "overview"), {"ok": True, "enabled": False})
             for command, body in (("person", {"code": "c0de0002"}), ("action", {"action": "add", "code": "c0de0002"}),
-                                  ("settings", {"friends_on": False})):
+                                  ("settings", {"friends_on": False}), ("settings", {"birth_year": 1995})):
                 response = await self.post(uid, command, body)
                 self.assertEqual((response.status_code, response.json()),
                                  (404, {"ok": False, "error": "friends_disabled"}))
@@ -287,6 +308,8 @@ class FriendsMigrationTests(unittest.IsolatedAsyncioTestCase):
                     with self.assertRaisesRegex(RuntimeError, "Refusing populated"):
                         migration.downgrade()
                     friendship.rollback()
+                # That a grown-up's age is known may be forgotten.
+                connection.execute(text("UPDATE users SET child_until = '1970-01-01' WHERE id = 2"))
                 with connection.begin_nested() as child:
                     connection.execute(text("UPDATE users SET child_until = '2030-01-01' WHERE id = 1"))
                     with self.assertRaisesRegex(RuntimeError, "age rule"):

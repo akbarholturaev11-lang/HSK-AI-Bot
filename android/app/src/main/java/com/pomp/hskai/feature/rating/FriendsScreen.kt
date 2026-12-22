@@ -3,6 +3,8 @@ package com.pomp.hskai.feature.rating
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +102,7 @@ fun FriendsScreen(
     AssistantScreen(friendsAssistantContext(state), bottomBar = true)
     BackHandler(enabled = onBack != null) { onBack?.invoke() }
     LaunchedEffect(Unit) { actions.ensureLoaded() }
+    LaunchedEffect(state.waiting > 0) { if (state.waiting > 0) actions.askWhoWaits() }
     val data = state.data
     HskSceneSurface(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(
@@ -188,7 +193,7 @@ private fun LazyListScope.friendsLists(
     val sent = state.people(FriendState.ASKED)
     val byRating = state.data?.ratingAdd != false
     val open = { person: FriendPersonDto -> onOpenUser(person.asRatingEntry()) }
-    if (asks.isEmpty() && friends.isEmpty() && sent.isEmpty()) {
+    if (asks.isEmpty() && friends.isEmpty() && sent.isEmpty() && state.waiting == 0) {
         item {
             FriendsMessage(
                 title = stringResource(R.string.hsk_course_friends_empty),
@@ -202,7 +207,15 @@ private fun LazyListScope.friendsLists(
             )
         }
     }
-    peopleSection(R.string.hsk_course_friends_requests, asks) { person ->
+    if (state.waiting > 0) {
+        item {
+            Column {
+                FriendsSectionTitle(stringResource(R.string.hsk_course_friends_requests), state.requestCount.toString())
+                WaitingRow(onClick = { actions.show(FriendsSheet.BirthYear()) })
+            }
+        }
+    }
+    peopleSection(R.string.hsk_course_friends_requests.takeIf { state.waiting == 0 }, asks) { person ->
         FriendPersonRow(person, { open(person) }) {
             FriendButton(
                 stringResource(R.string.hsk_course_friends_accept_short),
@@ -249,13 +262,13 @@ private fun LazyListScope.friendsLists(
 }
 
 private fun LazyListScope.peopleSection(
-    @StringRes title: Int,
+    @StringRes title: Int?,
     people: List<FriendPersonDto>,
     @StringRes right: Int? = null,
     row: @Composable (FriendPersonDto) -> Unit,
 ) {
     if (people.isEmpty()) return
-    item { FriendsSectionTitle(stringResource(title), right?.let { stringResource(it) }) }
+    if (title != null) item { FriendsSectionTitle(stringResource(title), right?.let { stringResource(it) }) }
     people.forEachIndexed { index, person ->
         item(key = person.personRef) {
             Column {
@@ -263,6 +276,31 @@ private fun LazyListScope.peopleSection(
                 if (index != people.lastIndex) HorizontalDivider(color = PompColors.Divider)
             }
         }
+    }
+}
+
+/** Requests that show who asked once the age is known. */
+@Composable
+private fun WaitingRow(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier.size(42.dp).padding(1.dp).background(PompColors.PaperRaised, CircleShape)
+                .border(1.dp, PompColors.Divider, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("?", style = MaterialTheme.typography.titleMedium, color = PompColors.InkSecondary)
+        }
+        Text(
+            text = stringResource(R.string.hsk_course_friends_waiting_show),
+            style = MaterialTheme.typography.bodyLarge,
+            color = PompColors.Ink,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = PompColors.InkSecondary)
     }
 }
 

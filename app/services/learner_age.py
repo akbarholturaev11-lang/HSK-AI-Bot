@@ -4,10 +4,12 @@ A younger learner can become a friend only through an exact code or an invite
 link. In the rating and in challenges others see an ordinary first name that is
 not theirs, and no Telegram username, so nobody can open a chat with them.
 
-Nobody is asked anything (owner, same day). The age comes from the birth date a
-Telegram profile shows the bot, the country from the time zone of the learner's
-device; see `course_friends_service.protect_children`. Only the month when the
-protection ends is kept. Where neither source says anything, nothing changes.
+The age comes from the birth date a Telegram profile shows the bot, the country
+from the time zone of the learner's device; see `course_friends_service`. Where
+Telegram says nothing, the learner is asked for the birth year once, and only when
+it is needed: to add somebody from the rating or to see who asked them from there
+(owner, same day). `users.child_until` keeps only when the protection ends,
+`GROWN_UP` for an age that needs none, and NULL while the age is unknown.
 """
 from __future__ import annotations
 
@@ -34,6 +36,10 @@ CONSENT_AGE = {
         "Europe/Zagreb"), 16),
 }
 
+# "The age is known and needs no protection". A fixed day, so it tells nothing
+# about the birth date of a grown-up learner.
+GROWN_UP = date(1970, 1, 1)
+
 # Ordinary names on purpose: a special one would point at a child.
 ALIASES = (
     "Aziz", "Malika", "Timur", "Dilnoza", "Rustam", "Nigora", "Jasur", "Kamola",
@@ -43,16 +49,14 @@ ALIASES = (
 )
 
 
-def protected_until(birthday, zone: str | None, today: date) -> date | None:
+def protected_until(year: int, zone: str | None, today: date, *, month: int = 12) -> date:
     """The first day without protection: the month after the birthday, so the birth date itself is not kept.
 
-    `birthday` is Telegram's `Birthdate`; without a year it says nothing about the age.
+    With a year alone the birthday counts as December, so nobody is let out early.
     """
-    if birthday is None or not birthday.year:
-        return None
-    years, month = divmod(birthday.month, 12)
-    end = date(birthday.year + CONSENT_AGE.get(zone, DEFAULT_CONSENT_AGE) + years, month + 1, 1)
-    return end if end > today else None
+    years, month = divmod(month, 12)
+    end = date(year + CONSENT_AGE.get(zone, DEFAULT_CONSENT_AGE) + years, month + 1, 1)
+    return end if end > today else GROWN_UP
 
 
 def is_child(child_until: date | None, now: datetime | None = None) -> bool:

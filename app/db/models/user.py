@@ -165,7 +165,8 @@ class User(Base):
     daily_practice_last_day: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
     # Age rule (app/services/learner_age.py): when the Telegram birth date was
-    # last looked for, and until when the learner is protected. Never the date itself.
+    # last looked for, and until when the learner is protected (1970-01-01: a grown-up,
+    # NULL: unknown). Never the birth date or year itself.
     age_checked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     child_until: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
