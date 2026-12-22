@@ -10,21 +10,21 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 
 ## 1. Server
 
-- [ ] 1.1 `first` and `all` replace the chest per task and the XP goal chest; both together with one task.
-- [ ] 1.2 A locked or ad task does not hold `all` back.
-- [ ] 1.3 Yesterday's waiting chest.
-- [ ] 1.4 The week with the Panda and the weekly chest.
-- [ ] 1.5 The month: points, at most two a day, the badge once.
-- [ ] 1.6 SQLite and PostgreSQL tests: replay, two requests at once, midnight and time zone, plan rebuilt during the day, locked task, reserve full, flag off.
-- [ ] 1.7 Analytics and monitoring registries.
+- [x] 1.1 `first` and `all` replace the chest per task and the XP goal chest; both together with one task.
+- [x] 1.2 A locked or ad task does not hold `all` back.
+- [x] 1.3 Yesterday's waiting chest.
+- [x] 1.4 The week with the Panda and the weekly chest.
+- [x] 1.5 The month: points, at most two a day, the badge once.
+- [x] 1.6 SQLite and PostgreSQL tests: replay, two requests at once, midnight and time zone, plan rebuilt during the day, locked task, reserve full, flag off.
+- [x] 1.7 Analytics and monitoring registries.
 
 ## 2. Mini App and PWA, together
 
-- [ ] 2.1 The card: ready chest, one main button, also after the plan is finished.
-- [ ] 2.2 The reward screen and the badge screen.
-- [ ] 2.3 The Quests page: month and week only.
-- [ ] 2.4 The tile, the 2026 badge under it, the free column.
-- [ ] 2.5 Texts in UZ, RU and TJ in the canonical catalogs.
+- [x] 2.1 The card: ready chest, one main button, also after the plan is finished.
+- [x] 2.2 The reward screen and the badge screen.
+- [x] 2.3 The Quests page: month and week only.
+- [x] 2.4 The tile, the 2026 badge under it, the free column.
+- [x] 2.5 Texts in UZ, RU and TJ in the canonical catalogs.
 - [ ] 2.6 Chromium and WebKit on both hosts, 320 and 390 px; the tile covers no node, label or Panda; flag off looks as today.
 
 ## 3. Android
@@ -35,7 +35,7 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 
 ## 4. Close-out
 
-- [ ] 4.1 `PROJECT_MEMORY.md` topic line.
+- [x] 4.1 `PROJECT_MEMORY.md` topic line.
 - [ ] 4.2 Owner's check on a real phone.
 - [ ] 4.3 Merge and the flag, each with the owner's permission.
 
