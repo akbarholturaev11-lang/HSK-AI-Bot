@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets two learners who know each other connect by mutual consent and see a small, fixed set of each other's study facts, with limits, silent removal, blocking and full deletion.
+Lets two learners connect by mutual consent and see a small, fixed set of each other's study facts, with limits, silent removal, blocking and full deletion.
 
 Verified today: HSK AI has no friendship. A screen named "Friends" exists on all three clients and lists people the learner *invited* (referrals). Everything below is requested behavior, not current behavior.
 
@@ -10,83 +10,111 @@ Verified today: HSK AI has no friendship. A screen named "Friends" exists on all
 
 ### Requirement: Friendship needs both people
 
-A friendship SHALL exist only after one learner sent an invite and the other learner explicitly confirmed it. It SHALL be symmetric: when it exists, each is the other's friend. Opening a link, entering a code or joining through a referral SHALL NOT create one by itself.
+A friendship SHALL exist only after one learner asked and the other agreed. It SHALL be symmetric: when it exists, each is the other's friend. When both learners asked each other, that SHALL count as agreement. Opening a link, scanning a QR or joining through a referral SHALL NOT create a friendship by itself.
 
-#### Scenario: Confirmed
+#### Scenario: Accepted
 
-- **WHEN** a learner enters a valid friend code, sees who sent it and confirms
-- **THEN** both learners see each other in their friend list
+- **WHEN** a learner taps "add friend" and the other learner accepts
+- **THEN** both see each other in their friend list
 
-#### Scenario: Opened but not confirmed
+#### Scenario: Both asked
 
-- **WHEN** a learner opens a friend link and closes the confirmation without confirming
-- **THEN** no friendship exists and the code can still be used
+- **WHEN** a learner taps "add friend" on someone whose request to them is still open, even one they declined before
+- **THEN** exactly one friendship exists at once and neither sees an error
 
-#### Scenario: Confirmed twice
+#### Scenario: Accepted twice
 
-- **WHEN** the same learner confirms the same code again, or both learners invited each other and both confirm
-- **THEN** exactly one friendship exists and neither sees an error
+- **WHEN** the same learner accepts the same request again
+- **THEN** exactly one friendship exists and they see the friend, not an error
 
-### Requirement: Invites are one-time codes
+### Requirement: Adding from the rating
 
-A learner SHALL be able to create a friend code and share it as text, as a link or as a QR of that link. A code SHALL work for one person, SHALL expire 14 days after creation, and SHALL be cancellable by its creator. A code that is wrong, expired, used, cancelled or blocked SHALL give one and the same answer. The code SHALL work when typed on the Telegram Mini App, the learner PWA and Android. The product SHALL NOT offer search by name or username, or contact upload.
+A learner SHALL be able to add a person directly from that person's sheet in the rating, on the Telegram Mini App, the learner PWA and Android. The sheet SHALL show one state: add, request sent, accept, or friend. A person SHALL be named only by the opaque reference in the row, and the server SHALL accept it only for people the learner's own rating or invited list shows. The product SHALL NOT offer search by name or username, or contact upload.
 
-#### Scenario: Second person uses the code
+#### Scenario: From the rating
 
-- **WHEN** a code was already used by one learner and another learner enters it
-- **THEN** no friendship is created and the answer is the same as for a wrong code
+- **WHEN** a learner opens a person in the rating and taps "add friend"
+- **THEN** the sheet shows that the request was sent, and the other person finds it on their Friends screen
 
-#### Scenario: Code from another surface
+#### Scenario: Unknown reference
 
-- **WHEN** a code is created in the Mini App and typed in the PWA or on Android
-- **THEN** it works in the same way
+- **WHEN** a request carries a reference that is not in the learner's own rating or invited list
+- **THEN** it is refused as not found and nothing about any learner is returned
 
-#### Scenario: QR
+### Requirement: Answering a request
 
-- **WHEN** a sender shows the invite as a QR
-- **THEN** the code itself is readable on the same screen, so a person whose app the link does not open can type it
-
-#### Scenario: Own code
-
-- **WHEN** a learner enters their own code
-- **THEN** no friendship is created and they are told it is their own code
-
-#### Scenario: Before confirming
-
-- **WHEN** a learner enters a valid code
-- **THEN** they see only the sender's name and avatar before they decide
-
-### Requirement: A friend invite is not a referral
-
-Creating, sharing, accepting or declining a friend invite SHALL NOT create, change or activate a referral, and SHALL NOT change a trial, a discount or any reward. A friend link opened in the Telegram bot SHALL never be read as a referral code, even when it is malformed.
-
-#### Scenario: New person opens a friend link
-
-- **WHEN** someone without an account opens a friend link in the Telegram bot
-- **THEN** they go through the normal start with no referrer recorded, and can use the code after they have an account
-
-#### Scenario: Counters stay
-
-- **WHEN** two learners become friends
-- **THEN** both learners' referral counts, trial progress and discount progress are the same as before
-
-### Requirement: A request to someone the learner invited
-
-A learner SHALL be able to send a friend request to a person who joined through their referral and is active, without a code. The person SHALL accept or decline it. The sender SHALL NOT be told about a decline and SHALL NOT be able to ask the same person again until the request's 14 days have passed. No request SHALL be possible to any other learner, including leaderboard rows.
+The recipient SHALL see the sender's name and avatar and SHALL be able to accept or decline. A request SHALL expire after 14 days, and the sender SHALL be able to cancel it. The sender SHALL NOT be told about a decline and SHALL NOT be able to ask the same person again until those 14 days have passed. New requests SHALL give the recipient at most one inbox notice per local day and no push.
 
 #### Scenario: Declined
 
-- **WHEN** the invited person declines
-- **THEN** the sender still sees the request as waiting until it expires, and cannot send a new one before that
+- **WHEN** the recipient declines
+- **THEN** the sender still sees the request as sent until it expires, and cannot send a new one before that
 
-#### Scenario: Not an invited person
+#### Scenario: Many requests in a day
 
-- **WHEN** a request names a learner who is not the sender's own active referral
-- **THEN** it is refused and nothing about that learner is returned
+- **WHEN** five learners ask the same person on one day
+- **THEN** that person gets one notice and sees all five on the Friends screen
+
+### Requirement: One invite menu
+
+There SHALL be one invite menu, the existing one, with one permanent code per learner. It SHALL show the link, a QR of the same link and the code. A learner with an account who opens the link, scans the QR or types the code SHALL see the inviter's name and avatar and one "add friend" button, which sends a request. A wrong code SHALL get a plain "not found".
+
+#### Scenario: A learner scans the QR
+
+- **WHEN** a learner with an account scans a friend's QR and taps "add friend"
+- **THEN** the friend gets a request to accept
+
+#### Scenario: Typed code
+
+- **WHEN** a learner types a code on the Friends screen of any client
+- **THEN** it works the same as the link
+
+#### Scenario: Own link
+
+- **WHEN** a learner opens their own link
+- **THEN** no request is created and they are told it is their own
+
+#### Scenario: Each person once
+
+- **WHEN** an invited person is also a friend
+- **THEN** the Friends screen shows them once, among friends, with their invite status
+
+### Requirement: The link opens the app the person uses
+
+The link and the QR SHALL be a web address of HSK AI, not a Telegram link. When the phone can open the person's HSK AI directly, it SHALL open at "add friend". Otherwise the page SHALL offer the ways that work on that phone and SHALL show the code. The page SHALL NOT show the inviter's name and SHALL NOT create an account by itself.
+
+#### Scenario: Android app installed
+
+- **WHEN** a learner with an app version that supports friends scans the QR with the phone's camera
+- **THEN** the app opens at "add friend", without Telegram and without the download page
+
+#### Scenario: Signed in on the web
+
+- **WHEN** a learner signed in to HSK AI in Safari opens the link there
+- **THEN** HSK AI opens at "add friend"
+
+#### Scenario: The phone cannot open it
+
+- **WHEN** a learner uses the iPhone Home Screen app and scans the QR
+- **THEN** the page offers Safari and Telegram and shows the code they can type in the app
+
+### Requirement: Referrals are counted as before
+
+A new account that joins through the invite link SHALL be counted as a referral exactly as today. A learner who already has an account SHALL NOT become a referral by adding a friend, even when nobody invited them before. Sending, accepting or declining a request and removing a friend SHALL NOT change a referral, a trial, a discount or any reward.
+
+#### Scenario: New person
+
+- **WHEN** someone without an account joins through the link
+- **THEN** the referral is recorded as today, and they see who invited them with an "add friend" button
+
+#### Scenario: Existing learner without an inviter
+
+- **WHEN** a learner whom nobody invited adds a friend through the link, also through the Telegram bot
+- **THEN** no referral is created and the inviter's counters stay the same
 
 ### Requirement: What a friend sees
 
-A friend list item SHALL contain only: display name, avatar, this week's XP, current streak, whether they studied today, and an opaque reference. No friend response SHALL contain another learner's user id, Telegram id, username, email, plan, payment state, level, phone, device or language. The name SHALL be the name the learner chose in the app, otherwise the first word of their account name, otherwise a neutral label. It SHALL never fall back to a username.
+A friend list item SHALL contain only: display name, avatar, this week's XP, current streak, whether they studied today, and opaque references. No friend response SHALL contain another learner's user id, Telegram id, username, email, plan, payment state, level, phone, device or language. The name SHALL be the name the learner chose in the app, otherwise the first word of their account name, otherwise a neutral label. It SHALL never fall back to a username.
 
 #### Scenario: Learner without a chosen name
 
@@ -110,21 +138,21 @@ A friend list item SHALL contain only: display name, avatar, this week's XP, cur
 
 ### Requirement: Limits
 
-The server SHALL enforce at most 50 friends per learner, 20 open invites and requests per sender, and 20 new invites and requests per sender in 24 hours. The limits SHALL hold when requests arrive at the same moment. Reaching a limit SHALL be an ordinary answer, not an error report.
+The server SHALL enforce at most 50 friends per learner, 20 open requests per sender, and 20 new requests per sender in 24 hours. The limits SHALL hold when requests arrive at the same moment. Reaching a limit SHALL be an ordinary answer, not an error report.
 
 #### Scenario: Friend list is full
 
-- **WHEN** either learner already has 50 friends and the other confirms
-- **THEN** no friendship is created, the code stays unused, and the learner is told the list is full without being told whose list it is
+- **WHEN** either learner already has 50 friends and a request is accepted
+- **THEN** no friendship is created, the request stays open, and the learner is told the list is full without being told whose list it is
 
-#### Scenario: Two confirmations at once
+#### Scenario: Two accepts at once
 
-- **WHEN** a learner with 49 friends confirms two different codes at the same moment
-- **THEN** they end with 50 friends and one confirmation is refused
+- **WHEN** a learner with 49 friends accepts two requests at the same moment
+- **THEN** they end with 50 friends and one accept is refused
 
 ### Requirement: Removing a friend is silent
 
-Either learner SHALL be able to remove a friend at any time. Both lists SHALL lose the other person. The other learner SHALL NOT be notified and SHALL NOT be given a reason. Becoming friends again SHALL need a new invite.
+Either learner SHALL be able to remove a friend at any time. Both lists SHALL lose the other person. The other learner SHALL NOT be notified and SHALL NOT be given a reason. Becoming friends again SHALL need a new request.
 
 #### Scenario: Removed
 
@@ -133,12 +161,12 @@ Either learner SHALL be able to remove a friend at any time. Both lists SHALL lo
 
 ### Requirement: Blocking is silent
 
-A learner SHALL be able to block a friend or the sender of a request. Blocking SHALL end the friendship and any open request between the two. While a block exists, no invite, request or nudge SHALL work between them in either direction, and the blocked learner SHALL get only the answers that a wrong code or a missing person gives.
+A learner SHALL be able to block a friend or the sender of a request. Blocking SHALL end the friendship and any open request between the two. While a block exists, no request or nudge SHALL work between them in either direction. The blocked learner SHALL NOT be able to tell: a new request looks sent and stays unanswered.
 
 #### Scenario: Blocked learner tries again
 
-- **WHEN** a blocked learner enters a code created by the person who blocked them
-- **THEN** they get the same answer as for a wrong code
+- **WHEN** a blocked learner taps "add friend" on the person who blocked them, in the rating or through the link
+- **THEN** they see the request as sent, and the other person sees nothing
 
 #### Scenario: Blocked from a request
 
@@ -152,11 +180,11 @@ The blocker SHALL see their own block list and SHALL be able to unblock. Unblock
 #### Scenario: Unblocked
 
 - **WHEN** a learner unblocks someone
-- **THEN** they are not friends, and a new invite can be used
+- **THEN** they are not friends, and either can send a new request
 
 ### Requirement: A learner can switch Friends off
 
-A learner SHALL be able to switch Friends off and on. While it is off, no friend SHALL see them, their codes SHALL answer like a wrong code, no request SHALL reach them, and they SHALL see no friend data. Friendships SHALL be kept and SHALL return when it is on again. Friends SHALL NOT be told. The switch SHALL be on by default and SHALL NOT change the rating, referrals or study reminders.
+A learner SHALL be able to switch Friends off and on. While it is off, no friend SHALL see them, no request SHALL reach them, and they SHALL see no friend data. To others a request to them SHALL look sent and unanswered. Friendships SHALL be kept and SHALL return when it is on again. Friends SHALL NOT be told. The switch SHALL be on by default and SHALL NOT change the rating, the invite menu for new people, or study reminders.
 
 #### Scenario: Switched off
 
@@ -166,16 +194,16 @@ A learner SHALL be able to switch Friends off and on. While it is off, no friend
 #### Scenario: Switched on again
 
 - **WHEN** the learner switches Friends on again
-- **THEN** the same friendships are back without a new invite, except those the learner had removed before
+- **THEN** the same friendships are back without a new request, except those the learner had removed before
 
 ### Requirement: Account deletion removes every trace
 
-Deleting an account SHALL delete the learner's friendships, sent and received invites and requests, and blocks in both directions, in the same step as the rest of the account. No name of the deleted learner SHALL remain in a notice stored for another learner by this feature.
+Deleting an account SHALL delete the learner's friendships, sent and received requests, and blocks in both directions, in the same step as the rest of the account. No name of the deleted learner SHALL remain in a notice stored for another learner by this feature.
 
-#### Scenario: Deleted while an invite is open
+#### Scenario: Deleted while a request is open
 
-- **WHEN** a learner with one friend, one open code and one block deletes the account
-- **THEN** the friend's list no longer contains them, the code stops working, and no friend, invite or block row for them remains
+- **WHEN** a learner with one friend, one open request and one block deletes the account
+- **THEN** the friend's list no longer contains them, their link adds nobody, and no friend, request or block row for them remains
 
 ### Requirement: Same feature on every client and every plan
 
@@ -183,7 +211,7 @@ The feature SHALL behave the same on the Telegram Mini App, the learner PWA and 
 
 #### Scenario: No Telegram account
 
-- **WHEN** a learner who signed in with Google on Android and a Telegram learner exchange a code
+- **WHEN** a learner who signed in with Google on Android and a Telegram learner find each other in the rating
 - **THEN** they become friends in the same way
 
 #### Scenario: Client sends an id
@@ -198,9 +226,9 @@ With the server flag off, no friend data SHALL be created or returned and every 
 #### Scenario: Flag off
 
 - **WHEN** the flag is off and a learner opens the existing Friends tab
-- **THEN** they see today's invited-people list and nothing new
+- **THEN** they see today's invited-people list and invite link, and nothing new, also in the rating
 
 #### Scenario: Friend service fails
 
 - **WHEN** the friend list cannot be loaded
-- **THEN** the invited-people list still shows, the friend section offers a retry, and the failure is reported to monitoring without personal data
+- **THEN** the invited-people list and the invite menu still show, the friend section offers a retry, and the failure is reported to monitoring without personal data
