@@ -243,6 +243,9 @@ def test_the_look_changes_only_between_lessons(browser):
 @pytest.mark.parametrize("shell", [True, False])
 def test_practice_pages_take_the_look_from_the_course(browser, shell):
     fixture, page = opened(browser, "pwa", shell=shell)
+    # Closing a practice page may ask for feedback; on a slow machine that sheet
+    # comes when the next page is already open and takes its clicks.
+    page.route("**/api/v3/pwa/feedback/**", lambda route: route.fulfill(json={"ok": False}))
     for kind in ("recognition", "pronunciation", "mistakes"):
         page.evaluate("k => RESOURCE.openPractice('/course_v3_' + k + '.html?lang=uz&level=hsk1')", kind)
         frame = child(page, kind)

@@ -211,7 +211,7 @@ def test_without_the_shell_every_ending_is_the_previous_one(browser):
     frame = child(page, "recognition")
     frame.wait_for_function(READY["recognition"])
     frame.evaluate("qi = quiz.length; score = 7; render()")
-    assert frame.locator(".done h3").inner_text().startswith("7 / ")
+    frame.wait_for_function("((document.querySelector('.done h3') || {}).innerText || '').startsWith('7 / ')")
     assert frame.locator(".rs-page").count() == 0
     assert not any(name in path for path in fixture.requests for name in ("hsk-result.js", "hsk-panda-results.js"))
     assert page.failures == []
