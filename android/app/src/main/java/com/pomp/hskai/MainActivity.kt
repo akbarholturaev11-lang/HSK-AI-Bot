@@ -1835,6 +1835,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
                                         StreakMomentScreen(
                                             moment = idleMoment,
                                             onDone = { idleMomentClosed = idleMoment.key },
@@ -1867,6 +1868,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
                                         YearReviewScreen(
                                             review = review,
                                             report = { action, card ->
@@ -1899,6 +1901,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        com.pomp.hskai.core.design.components.HskFullScreenDialogWindow()
                                         RecapScreen(
                                             moment = recapOffer,
                                             report = { action, card ->
