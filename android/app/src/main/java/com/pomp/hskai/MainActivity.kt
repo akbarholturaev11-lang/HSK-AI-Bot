@@ -172,11 +172,15 @@ import com.pomp.hskai.data.api.ChallengeDto
 import com.pomp.hskai.data.api.RatingEntryDto
 import com.pomp.hskai.feature.rating.ChallengeRunScreen
 import com.pomp.hskai.feature.rating.ChallengeRunViewModel
+import com.pomp.hskai.feature.rating.FriendsScreen
+import com.pomp.hskai.feature.rating.FriendsSheets
+import com.pomp.hskai.feature.rating.FriendsViewModel
 import com.pomp.hskai.feature.rating.RatingChallengesScreen
 import com.pomp.hskai.feature.rating.RatingScreen
 import com.pomp.hskai.feature.rating.RatingTab
 import com.pomp.hskai.feature.rating.RatingUserScreen
 import com.pomp.hskai.feature.rating.RatingViewModel
+import com.pomp.hskai.feature.rating.placedIn
 import com.pomp.hskai.feature.voice.VoiceScreen
 import com.pomp.hskai.feature.voice.VoiceV8Actions
 import com.pomp.hskai.feature.voice.VoiceV8Prefs
@@ -276,6 +280,11 @@ class MainActivity : ComponentActivity() {
             return
         }
         requestedDestination.value = DeepLinkRouter.resolve(raw)?.let { destination ->
+            // Someone without an account came by an invitation: the code fills the
+            // sign-up field, as with today's referral link. Ignored when signed in.
+            if (destination is AppDestination.Friend) {
+                (application as HskAiApplication).authRepository.updateSignupReferralCode(destination.code)
+            }
             DestinationRequest(
                 id = UUID.randomUUID().toString(),
                 destination = destination,
@@ -542,6 +551,13 @@ private fun AppRoot(
                 factory = RatingViewModel.Factory(app.featureRepository),
             )
             val ratingState by ratingViewModel.state.collectAsStateWithLifecycle()
+            val friendsViewModel: FriendsViewModel = viewModel(
+                viewModelStoreOwner = sessionOwner,
+                factory = FriendsViewModel.Factory(app.featureRepository),
+            )
+            val friendsState by friendsViewModel.state.collectAsStateWithLifecycle()
+            // Off for this learner: every screen stays as it was and nothing is asked.
+            val hasFriends = courseState.map?.friends == true && !friendsState.closed
             val inboxViewModel: InboxViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
                 factory = InboxViewModel.Factory(app.featureRepository),
@@ -986,6 +1002,12 @@ private fun AppRoot(
                 },
             )
 
+            LaunchedEffect(selectedTab, offline, hasFriends) {
+                // The number of requests on the Rating toolbar and in the profile.
+                if (hasFriends && !offline && (selectedTab == MainTab.RATING || selectedTab == MainTab.PROFILE)) {
+                    friendsViewModel.ensureLoaded()
+                }
+            }
             // Course refreshes server flags on return; secondary tabs keep
             // their existing lazy-load policy.
             LaunchedEffect(
@@ -1352,6 +1374,12 @@ private fun AppRoot(
                         // external checkout or payment CTA in that binary.
                         onDestinationConsumed()
                     }
+                    is AppDestination.Friend -> {
+                        deepLinkRefreshGate.reset()
+                        ratingViewModel.selectTab(RatingTab.FRIENDS)
+                        friendsViewModel.openCode(destination.code)
+                        onDestinationConsumed()
+                    }
                     // `toTab()` above has already moved to Mashq; this opens the
                     // named tool inside it, which the link used to lose.
                     is AppDestination.Practice -> {
@@ -1429,7 +1457,7 @@ private fun AppRoot(
                 )
             } else if (ratingUserOpen != null) {
                 RatingUserScreen(
-                    user = checkNotNull(ratingUserOpen),
+                    user = checkNotNull(ratingUserOpen).placedIn(ratingState.rating),
                     league = ratingState.rating?.league.orEmpty(),
                     currentWeeklyXp = ratingState.rating?.weeklyXp ?: 0,
                     isChallengeBusy = ratingState.isChallengeBusy,
@@ -1445,6 +1473,8 @@ private fun AppRoot(
                         ratingViewModel.clearChallengeFeedback()
                         ratingUserOpen = null
                     },
+                    friends = friendsState.takeIf { hasFriends },
+                    friendsActions = friendsViewModel,
                 )
             } else if (inboxOpen && openChallenge == null) {
                 InboxScreen(
@@ -2021,7 +2051,23 @@ private fun AppRoot(
                                 modifier = contentModifier,
                             )
 
-                            MainTab.RATING -> if (offline) OfflineRequired(contentModifier) else RatingScreen(
+                            MainTab.RATING -> if (offline) {
+                                OfflineRequired(contentModifier)
+                            } else if (hasFriends && ratingState.tab == RatingTab.FRIENDS) {
+                                FriendsScreen(
+                                    state = friendsState,
+                                    actions = friendsViewModel,
+                                    invited = ratingState.referral?.items.orEmpty(),
+                                    onOpenUser = { user ->
+                                        ratingViewModel.clearChallengeFeedback()
+                                        ratingUserOpen = user
+                                    },
+                                    onOpenRating = { ratingViewModel.selectTab(RatingTab.LEAGUE) },
+                                    onBack = { ratingViewModel.selectTab(RatingTab.LEAGUE) }
+                                        .takeIf { ratingState.friendsFromLeague },
+                                    modifier = contentModifier,
+                                )
+                            } else RatingScreen(
                                 state = ratingState,
                                 hints = hints,
                                 onDismissHint = hintsViewModel::dismiss,
@@ -2036,6 +2082,8 @@ private fun AppRoot(
                                 },
                                 onRetry = ratingViewModel::load,
                                 modifier = contentModifier,
+                                onOpenFriends = ratingViewModel::openFriendsFromLeague.takeIf { hasFriends },
+                                friendRequests = friendsState.requestCount,
                             )
 
                             MainTab.PROFILE -> if (offline) OfflineRequired(contentModifier) else ProfileScreen(
@@ -2095,6 +2143,7 @@ private fun AppRoot(
                                     ?: if (currentLevel.startsWith("nhsk")) "hsk30" else "hsk20",
                                 hsk30Enabled = courseState.map?.hsk30?.access?.featureEnabled == true,
                                 hsk30IsNew = courseState.map?.hsk30?.newBadge?.isNew == true,
+                                friendRequests = if (hasFriends) friendsState.requestCount else 0,
                                 hsk30LiveLevels = courseState.map?.hsk30?.liveLevels.orEmpty(),
                                 hsk30 = courseState.map?.hsk30,
                                 onOpenApps = {
@@ -2262,6 +2311,14 @@ private fun AppRoot(
                     }
                 } }
             }
+
+            // Also while the flag is still loading: a scanned code may be answered first.
+            FriendsSheets(
+                state = friendsState,
+                actions = friendsViewModel,
+                referral = ratingState.referral,
+                onShare = { text -> shareText(context, text) },
+            )
 
             if (courseState.isSwitchingTrack) {
                 LessonEntryOverlay(

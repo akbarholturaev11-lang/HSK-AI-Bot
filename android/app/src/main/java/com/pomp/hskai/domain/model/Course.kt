@@ -242,6 +242,8 @@ data class CourseMap(
     val lessonLimit: CourseLessonLimit? = null,
     /** The bot a shared moment links to; null when the server did not send it. */
     val botUsername: String? = null,
+    /** Course friends are open for this learner. */
+    val friends: Boolean = false,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

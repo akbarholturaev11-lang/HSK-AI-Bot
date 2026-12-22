@@ -21,6 +21,7 @@ enum class DiagFeature(val code: String) {
     CHECKOUT_PAYMENTS(code = "checkout_payments"),
     MONITORING(code = "monitoring"),
     NOTIFICATIONS(code = "notifications"),
+    FRIENDS(code = "friends"),
 }
 
 enum class DiagFailure(val code: String) {
@@ -45,6 +46,7 @@ enum class DiagSite(val code: String) {
     SUBSCRIPTION(code = "subscription"),
     PAYMENT(code = "payment"),
     HANDOFF(code = "handoff"),
+    FRIENDS(code = "friends"),
 
     // Process, crash buckets and self-checks
     APP(code = "app"),
@@ -83,6 +85,7 @@ object DiagTags {
     val SUBSCRIPTION = DiagTag(DiagFeature.SUBSCRIPTION_ENTRIES, DiagSite.SUBSCRIPTION)
     val HANDOFF = DiagTag(DiagFeature.SUBSCRIPTION_ENTRIES, DiagSite.HANDOFF)
     val PAYMENT = DiagTag(DiagFeature.CHECKOUT_PAYMENTS, DiagSite.PAYMENT)
+    val FRIENDS = DiagTag(DiagFeature.FRIENDS, DiagSite.FRIENDS)
 }
 
 /**

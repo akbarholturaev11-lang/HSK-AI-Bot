@@ -83,6 +83,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="${pompDeepLinkScheme}" />
             </intent-filter>
+
+            <!-- Friend link and QR. Android checks /.well-known/assetlinks.json at
+                 install; until it names this app, the link opens the website. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="hskai.app" android:pathPrefix="/i/" />
+            </intent-filter>
         </activity>
         <!-- ALR-30: the recap's ready share image, read by the chosen app through a one-shot grant. -->
         <provider

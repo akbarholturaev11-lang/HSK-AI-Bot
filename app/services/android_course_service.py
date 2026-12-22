@@ -118,6 +118,9 @@ class AndroidCourseService(DesktopCourseService):
         result["foundation"] = foundation
         from app.services.subscription_expiry_notice import subscription_expiry_payload
         result.update(await subscription_expiry_payload(self.session, context.user))
+        from app.services.course_friends_service import is_open as friends_open
+        if friends_open(self.settings, context.user):
+            result["friends"] = True
 
         track_status = await CourseTrackService(self.session).status(context.user)
         hsk30_track = (track_status.get("tracks") or {}).get("hsk30") or {}

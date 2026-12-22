@@ -38,6 +38,8 @@ sealed interface AppDestination {
     data object Profile : AppDestination
     data object Subscription : AppDestination
     data object WidgetSetup : AppDestination
+    /** "Add friend" for the owner of this code: a scanned QR or a shared link. */
+    data class Friend(val code: String) : AppDestination
     /**
      * Mashq. A null [tool] is the section's own home — `practice` with no tail,
      * which is the link the release-feedback "try it" button sends.
@@ -68,6 +70,10 @@ object DeepLinkRouter {
      * `app/api/desktop_course.py` (`lesson_order: int = Field(ge=1, le=500)`).
      */
     val LESSON_ORDER_RANGE = 1..500
+
+    /** The web address behind a friend link and its QR (`app/api/friend_link.py`). */
+    private const val FRIEND_LINK = "https://hskai.app/i/"
+    private val FRIEND_CODE = Regex("^[0-9a-f]{8}$")
 
     /** Digits only, no leading zero and no sign, so `01`/`+5` are rejected. */
     private val LESSON_ORDER_FORMAT = Regex("^[1-9][0-9]{0,2}$")
@@ -101,6 +107,10 @@ object DeepLinkRouter {
     fun resolve(raw: String?): AppDestination? {
         val value = raw?.trim().orEmpty()
         val prefix = "$SCHEME://"
+        if (value.startsWith(FRIEND_LINK, ignoreCase = true)) {
+            val code = value.substring(FRIEND_LINK.length).substringBefore('?').substringBefore('#')
+            return friend(code.removeSuffix("/"))
+        }
         if (!value.startsWith(prefix, ignoreCase = true)) return null
         val body = value.substring(prefix.length)
             .substringBefore('?')
@@ -125,6 +135,8 @@ object DeepLinkRouter {
                 tail.size == 1 && tail[0] == "widget" -> AppDestination.WidgetSetup
                 else -> null
             }
+
+            "friend" -> tail.singleOrNull()?.let(::friend)
 
             "lesson" -> when {
                 tail.size != 1 -> null
@@ -153,11 +165,15 @@ object DeepLinkRouter {
         AppDestination.Profile -> "$SCHEME://profile"
         AppDestination.Subscription -> "$SCHEME://subscription"
         AppDestination.WidgetSetup -> "$SCHEME://profile/widget"
+        is AppDestination.Friend -> "$SCHEME://friend/${destination.code}"
         is AppDestination.Lesson -> "$SCHEME://lesson/${destination.order}"
         is AppDestination.Practice -> destination.tool
             ?.let { "$SCHEME://practice/${it.slug}" }
             ?: "$SCHEME://practice"
     }
+
+    private fun friend(code: String): AppDestination? =
+        code.lowercase().takeIf(FRIEND_CODE::matches)?.let { AppDestination.Friend(it) }
 
     private fun lessonOrder(segment: String): Int? =
         segment.takeIf(LESSON_ORDER_FORMAT::matches)

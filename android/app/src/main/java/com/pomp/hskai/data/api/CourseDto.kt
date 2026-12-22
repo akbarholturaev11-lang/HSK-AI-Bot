@@ -68,6 +68,8 @@ data class CourseMapDto(
     @SerialName("pro_expiry_title") val proExpiryTitle: String? = null,
     /** The bot a shared moment links to (`https://t.me/<bot>`), as the Mini App uses. */
     @SerialName("bot_username") val botUsername: String? = null,
+    /** Course friends are open for this learner; without it nothing about them is asked or shown. */
+    @SerialName("friends") val friends: Boolean = false,
 )
 
 @Serializable

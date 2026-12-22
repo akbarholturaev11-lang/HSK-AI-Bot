@@ -25,6 +25,8 @@ enum class ChallengeDelivery { TELEGRAM_SENT, APP_ONLY }
 data class RatingUiState(
     val isLoading: Boolean = true,
     val tab: RatingTab = RatingTab.LEAGUE,
+    /** Friends were opened from the league, so Back returns to it. */
+    val friendsFromLeague: Boolean = false,
     val rating: RatingResponse? = null,
     val referral: ReferralOverviewResponse? = null,
     /** Duels this learner is part of: waiting on them, or on the other side. */
@@ -68,7 +70,11 @@ class RatingViewModel(
     }
 
     fun selectTab(tab: RatingTab) {
-        _state.update { it.copy(tab = tab) }
+        _state.update { it.copy(tab = tab, friendsFromLeague = false) }
+    }
+
+    fun openFriendsFromLeague() {
+        _state.update { it.copy(tab = RatingTab.FRIENDS, friendsFromLeague = true) }
     }
 
     fun load() {

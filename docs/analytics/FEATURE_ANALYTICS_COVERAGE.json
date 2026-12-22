@@ -5075,8 +5075,10 @@
         "id": "friends",
         "platforms": {
           "android": {
-            "status": "not_applicable",
-            "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
+            "status": "covered",
+            "reporter": "android/app/src/main/java/com/pomp/hskai/core/diagnostics/DiagnosticReporter.kt",
+            "client_test": "android/app/src/test/java/com/pomp/hskai/core/diagnostics/ApiCallDiagnosticsTest.kt",
+            "chain_test": "tests/test_monitoring_android_chain.py::AndroidMonitoringChainTests::test_android_api_failures_reach_inbox"
           },
           "iphone_pwa": {
             "status": "covered",

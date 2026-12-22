@@ -153,6 +153,16 @@ sealed interface ApiError {
                 "challenge_self_not_allowed",
                 -> R.string.error_challenge_opponent
 
+                "friend_not_found" -> R.string.hsk_course_friends_code_unknown
+                "friend_self" -> R.string.hsk_course_friends_code_own
+                "friend_limit" -> R.string.hsk_course_friends_limit_friends
+                "friend_request_limit" -> R.string.hsk_course_friends_limit_requests
+                "friends_off" -> R.string.hsk_course_friends_off_title
+                "friend_blocked_by_you",
+                "friends_disabled",
+                "friends_unavailable",
+                -> R.string.hsk_course_friends_action_error
+
                 "practice_questions_not_found" -> R.string.error_challenge_questions
 
                 "android_challenge_unavailable" -> R.string.error_challenge_unavailable

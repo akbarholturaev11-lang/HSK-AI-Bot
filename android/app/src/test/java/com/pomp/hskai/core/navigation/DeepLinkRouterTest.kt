@@ -181,6 +181,24 @@ class DeepLinkRouterTest {
         )
     }
 
+    /** The QR carries the web address; the invite page opens the app by its own scheme. */
+    @Test
+    fun `friend links open add friend only for an exact code`() {
+        val friend = AppDestination.Friend("7f3a9c21")
+        listOf(
+            "https://hskai.app/i/7f3a9c21", "https://hskai.app/i/7F3A9C21/", "https://hskai.app/i/7f3a9c21?x=1#y",
+            "${DeepLinkRouter.SCHEME}://friend/7f3a9c21", "${DeepLinkRouter.SCHEME}://friend/7F3A9C21",
+        ).forEach { assertEquals(it, friend, DeepLinkRouter.resolve(it)) }
+        listOf(
+            "https://hskai.app/i/", "https://hskai.app/i/7f3a9c2", "https://hskai.app/i/7f3a9c211",
+            "https://hskai.app/i/7f3a9c21/x", "https://hskai.app/i/zzzzzzzz", "https://hskai.app/apps?ref=7f3a9c21",
+            "http://hskai.app/i/7f3a9c21", "https://hskai.app.evil/i/7f3a9c21", "https://evil/https://hskai.app/i/7f3a9c21",
+            "${DeepLinkRouter.SCHEME}://friend", "${DeepLinkRouter.SCHEME}://friend/7f3a9c21/x",
+            "${DeepLinkRouter.SCHEME}://friend/../7f3a9c21",
+        ).forEach { assertNull(it, DeepLinkRouter.resolve(it)) }
+        assertEquals(MainTab.RATING, friend.toTab())
+    }
+
     @Test
     fun `every destination round trips through its uri`() {
         val destinations = listOf(
@@ -194,6 +212,7 @@ class DeepLinkRouterTest {
             AppDestination.Rating,
             AppDestination.Profile,
             AppDestination.WidgetSetup,
+            AppDestination.Friend("7f3a9c21"),
         ) + PracticeTool.entries.map { AppDestination.Practice(it) }
 
         destinations.forEach { destination ->

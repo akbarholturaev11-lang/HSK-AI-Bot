@@ -131,6 +131,7 @@ import com.pomp.hskai.feature.assistant.profileAssistantContext
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottomSheet
 import com.pomp.hskai.feature.course.GoalRing
 import com.pomp.hskai.feature.hint.SectionHint
+import com.pomp.hskai.feature.rating.FriendRequestBadge
 import com.pomp.hskai.widget.WidgetScheduler
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -173,6 +174,8 @@ fun ProfileScreen(
     courseTrack: String = "hsk20",
     hsk30Enabled: Boolean = false,
     hsk30IsNew: Boolean = false,
+    /** Friend requests that wait for an answer; 0 while the learner has no course friends. */
+    friendRequests: Int = 0,
     hsk30LiveLevels: List<String> = listOf("nhsk1"),
     hsk30: CourseHsk30? = null,
     onOpenApps: () -> Unit = {},
@@ -314,7 +317,7 @@ fun ProfileScreen(
                     }
                 }
                 item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
-                item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
+                item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends, friendRequests) }
                 if (paidPro) item(key = "profile-promo") { promo() }
                 item {
                     Achievements(
@@ -672,7 +675,7 @@ private fun StatMetric(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun ProfileFriendsLink(onOpenFriends: () -> Unit) {
+private fun ProfileFriendsLink(onOpenFriends: () -> Unit, friendRequests: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
         shape = RoundedCornerShape(12.dp),
@@ -688,6 +691,7 @@ private fun ProfileFriendsLink(onOpenFriends: () -> Unit) {
             Spacer(Modifier.width(9.dp))
             Text(stringResource(R.string.profile_friends), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                 color = PompColors.Ink, modifier = Modifier.weight(1f))
+            FriendRequestBadge(friendRequests)
             SettingsChevron()
         }
     }
