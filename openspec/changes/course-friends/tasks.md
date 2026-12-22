@@ -20,7 +20,8 @@ The only checklist for this work. A checkbox records verified evidence, not inte
   Evidence (2026-12-22): `test_account_deletion_removes_every_row_of_that_learner_only`, `test_an_answer_never_revives_a_deleted_account`.
 - [x] 1.5 Referral rows and counters unchanged by every action, also for a learner without an inviter. Verify: test.
   Evidence (2026-12-22): `test_no_action_touches_referrals_or_xp`.
-- [ ] 1.6 Monitoring feature `friends`, analytics registry entry. Verify: the coverage checker, and a server failure reaching the Admin Inbox on PostgreSQL.
+- [x] 1.6 Monitoring feature `friends`, analytics registry entry. Verify: the coverage checker, and a server failure reaching the Admin Inbox on PostgreSQL.
+  Evidence (2026-12-22): `check_analytics_coverage.py` valid; `test_course_friends_failures_reach_inbox_without_private_content` for a failed list and a failed cleanup.
 - [ ] 1.7 Full local test run compared with `main`; draft PR; stop.
 
 ## 2. Clients, then opening
