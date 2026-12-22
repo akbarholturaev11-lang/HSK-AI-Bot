@@ -209,29 +209,29 @@
       "examples": [
         {
           "zh": "我也觉得左边的比右边的好看。",
-          "pinyin": "",
+          "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Menimcha ham chapdagisi o‘ngdagisidan chiroyliroq.",
+            "ru": "Мне тоже кажется, что левый красивее правого.",
+            "tj": "Ба назари ман ҳам чапаш аз росташ зеботар аст."
           }
         },
         {
           "zh": "今天比昨天冷。",
-          "pinyin": "",
+          "pinyin": "Jīntiān bǐ zuótiān lěng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugun kechagidan sovuqroq.",
+            "ru": "Сегодня холоднее, чем вчера.",
+            "tj": "Имрӯз назар ба дирӯз хунуктар аст."
           }
         },
         {
           "zh": "他觉得踢足球比打篮球有意思。",
-          "pinyin": "",
+          "pinyin": "Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U futbol o‘ynashni basketbol o‘ynashdan qiziqroq deb hisoblaydi.",
+            "ru": "Он считает, что играть в футбол интереснее, чем в баскетбол.",
+            "tj": "Ӯ фикр мекунад, ки футбол бозӣ кардан аз баскетбол ҷолибтар аст."
           }
         }
       ]
@@ -252,29 +252,29 @@
       "examples": [
         {
           "zh": "我看网上说这个电影比那个爱情片更有意思。",
-          "pinyin": "",
+          "pinyin": "Wǒ kàn wǎngshang shuō zhège diànyǐng bǐ nàge àiqíngpiàn gèng yǒu yìsi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Internetda bu film o‘sha romantik filmdan qiziqroq deb yozilganini ko‘rdim.",
+            "ru": "Я вижу, в интернете пишут, что этот фильм интереснее того романтического.",
+            "tj": "Дар интернет хондам, ки ин филм аз он филми ошиқона ҷолибтар аст."
           }
         },
         {
           "zh": "今天比昨天更热。",
-          "pinyin": "",
+          "pinyin": "Jīntiān bǐ zuótiān gèng rè.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugun kechagidan ham issiqroq.",
+            "ru": "Сегодня ещё жарче, чем вчера.",
+            "tj": "Имрӯз назар ба дирӯз боз ҳам гармтар аст."
           }
         },
         {
           "zh": "我觉得奶茶比牛奶还好喝。",
-          "pinyin": "",
+          "pinyin": "Wǒ juéde nǎichá bǐ niúnǎi hái hǎohē.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Menimcha, sutli choy sutdan ham mazaliroq.",
+            "ru": "По-моему, молочный чай даже вкуснее молока.",
+            "tj": "Ба фикрам, чойи ширӣ аз шир ҳам болаззаттар аст."
           }
         }
       ]
@@ -295,29 +295,29 @@
       "examples": [
         {
           "zh": "虽然你忘了，但是我记得。",
-          "pinyin": "",
+          "pinyin": "Suīrán nǐ wàng le, dànshì wǒ jìde.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen unutgan bo‘lsang ham, men eslayman.",
+            "ru": "Хотя ты уже не помнишь, я помню.",
+            "tj": "Гарчанде ту фаромӯш кардӣ, ман дар хотир дорам."
           }
         },
         {
           "zh": "外边下雪了，但是不太冷。",
-          "pinyin": "",
+          "pinyin": "Wàibian xià xuě le, dànshì bú tài lěng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tashqarida qor yog‘yapti, lekin unchalik sovuq emas.",
+            "ru": "На улице идёт снег, но не очень холодно.",
+            "tj": "Дар берун барф меборад, аммо он қадар хунук нест."
           }
         },
         {
           "zh": "虽然觉得有点儿累，我还是走回家了。",
-          "pinyin": "",
+          "pinyin": "Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Biroz charchagan bo‘lsam ham, baribir uyga piyoda qaytdim.",
+            "ru": "Несмотря на небольшую усталость, мне всё же удалось дойти до дома пешком.",
+            "tj": "Гарчанде каме хаста шудам, ба ҳар ҳол пиёда ба хона баргаштам."
           }
         }
       ]
@@ -599,9 +599,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«U futbol o‘ynashni basketbol o‘ynashdan qiziqroq deb hisoblaydi.» — xitoychada qaysi biri?",
+            "ru": "«Он считает, что играть в футбол интереснее, чем в баскетбол.» — какое предложение по-китайски?",
+            "tj": "«Ӯ фикр мекунад, ки футбол бозӣ кардан аз баскетбол ҷолибтар аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -616,9 +616,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "他觉得踢足球比打篮球有意思。 — ",
-            "ru": "他觉得踢足球比打篮球有意思。 — ",
-            "tj": "他觉得踢足球比打篮球有意思。 — "
+            "uz": "他觉得踢足球比打篮球有意思。 — Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
+            "ru": "他觉得踢足球比打篮球有意思。 — Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi.",
+            "tj": "他觉得踢足球比打篮球有意思。 — Tā juéde tī zúqiú bǐ dǎ lánqiú yǒu yìsi."
           }
         },
         {

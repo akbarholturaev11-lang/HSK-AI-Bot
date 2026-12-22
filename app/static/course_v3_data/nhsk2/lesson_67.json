@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "你一个人在这儿多没意思啊！",
-          "pinyin": "",
+          "pinyin": "Nǐ yí ge rén zài zhèr duō méi yìsi a!",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu yerda yolg‘iz qolish naqadar zerikarli!",
+            "ru": "Как же скучно здесь в одиночестве!",
+            "tj": "Танҳо будан дар ин ҷо чӣ қадар дилгир аст!"
           }
         },
         {
           "zh": "我们一起去多好啊！",
-          "pinyin": "",
+          "pinyin": "Wǒmen yìqǐ qù duō hǎo a!",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Birga borsak, juda yaxshi bo‘lardi!",
+            "ru": "Как было бы здорово пойти вместе!",
+            "tj": "Якҷо рафтан чӣ қадар хуб мебуд!"
           }
         },
         {
           "zh": "多好看呀！买这件吧。",
-          "pinyin": "",
+          "pinyin": "Duō hǎokàn ya! Mǎi zhè jiàn ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qanday chiroyli! Shuni olaylik.",
+            "ru": "Как красиво! Давай купим эту.",
+            "tj": "Чӣ қадар зебо! Ҳаминашро харем."
           }
         }
       ]
@@ -519,29 +519,29 @@
             "examples": [
               {
                 "zh": "你一个人在这儿多没意思啊！",
-                "pinyin": "",
+                "pinyin": "Nǐ yí ge rén zài zhèr duō méi yìsi a!",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu yerda yolg‘iz qolish naqadar zerikarli!",
+                  "ru": "Как же скучно здесь в одиночестве!",
+                  "tj": "Танҳо будан дар ин ҷо чӣ қадар дилгир аст!"
                 }
               },
               {
                 "zh": "我们一起去多好啊！",
-                "pinyin": "",
+                "pinyin": "Wǒmen yìqǐ qù duō hǎo a!",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Birga borsak, juda yaxshi bo‘lardi!",
+                  "ru": "Как было бы здорово пойти вместе!",
+                  "tj": "Якҷо рафтан чӣ қадар хуб мебуд!"
                 }
               },
               {
                 "zh": "多好看呀！买这件吧。",
-                "pinyin": "",
+                "pinyin": "Duō hǎokàn ya! Mǎi zhè jiàn ba.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Qanday chiroyli! Shuni olaylik.",
+                  "ru": "Как красиво! Давай купим эту.",
+                  "tj": "Чӣ қадар зебо! Ҳаминашро харем."
                 }
               }
             ]
@@ -550,9 +550,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Birga borsak, juda yaxshi bo‘lardi!",
+            "ru": "Как было бы здорово пойти вместе!",
+            "tj": "Якҷо рафтан чӣ қадар хуб мебуд!"
           },
           "tokens": [
             "多",
@@ -573,17 +573,17 @@
             "啊"
           ],
           "explanation": {
-            "uz": "我们一起去多好啊！",
-            "ru": "我们一起去多好啊！",
-            "tj": "我们一起去多好啊！"
+            "uz": "我们一起去多好啊！ — Wǒmen yìqǐ qù duō hǎo a!",
+            "ru": "我们一起去多好啊！ — Wǒmen yìqǐ qù duō hǎo a!",
+            "tj": "我们一起去多好啊！ — Wǒmen yìqǐ qù duō hǎo a!"
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Birga borsak, juda yaxshi bo‘lardi!» — xitoychada qaysi biri?",
+            "ru": "«Как было бы здорово пойти вместе!» — какое предложение по-китайски?",
+            "tj": "«Якҷо рафтан чӣ қадар хуб мебуд!» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -597,9 +597,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "我们一起去多好啊！ — ",
-            "ru": "我们一起去多好啊！ — ",
-            "tj": "我们一起去多好啊！ — "
+            "uz": "我们一起去多好啊！ — Wǒmen yìqǐ qù duō hǎo a!",
+            "ru": "我们一起去多好啊！ — Wǒmen yìqǐ qù duō hǎo a!",
+            "tj": "我们一起去多好啊！ — Wǒmen yìqǐ qù duō hǎo a!"
           }
         }
       ]

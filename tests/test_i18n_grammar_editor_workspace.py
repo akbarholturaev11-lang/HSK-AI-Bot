@@ -8,18 +8,19 @@ import unittest
 from scripts.i18n_grammar_editor_workspace import prepare_grammar_editor_workspace
 from scripts.i18n_editor_translation_draft import validate_editor_draft
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class GrammarEditorWorkspaceTests(unittest.TestCase):
     def test_real_nhsk2_lesson_16_six_blank_grammar_examples(self):
-        source_path = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+        source_path = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
         before = source_path.read_bytes()
         with tempfile.TemporaryDirectory() as top:
             dest = Path(top) / "editor_worksheet"
             status = prepare_grammar_editor_workspace(
-                "nhsk2", 16, dest, root=ROOT
+                "nhsk2", 16, dest, root=ORIGINAL_ROOT
             )
             self.assertEqual(status["pending_display_maps"], 6)
             self.assertEqual(status["pending_locale_values"], 18)

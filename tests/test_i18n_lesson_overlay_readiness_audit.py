@@ -8,6 +8,7 @@ from scripts.i18n_lesson_overlay_readiness_audit import (
     audit_sampled_lessons, _display_field_counts,
 )
 from scripts.i18n_legacy_lesson_content_risk_audit import TRACKS
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 COUNTS = (63, 72, 109, 181, 103, 73, 145)
@@ -15,7 +16,7 @@ COUNTS = (63, 72, 109, 181, 103, 73, 145)
 
 class LessonOverlayReadinessAuditTests(unittest.TestCase):
     def test_all_seven_tracks_first_and_last_source_lessons(self):
-        report = audit_sampled_lessons(ROOT)
+        report = audit_sampled_lessons(ORIGINAL_ROOT)
         self.assertEqual(report["tracks"], list(TRACKS))
         self.assertEqual(report["lesson_source_counts"], dict(zip(TRACKS, COUNTS)))
         self.assertEqual(report["totals"]["sampled_source_lessons"], 14)
@@ -36,7 +37,7 @@ class LessonOverlayReadinessAuditTests(unittest.TestCase):
             )
 
     def test_known_nhsk2_final_lesson_empty_grammar_locales_are_blocked(self):
-        report = audit_sampled_lessons(ROOT)
+        report = audit_sampled_lessons(ORIGINAL_ROOT)
         blocked = [row for row in report["samples"]
                    if row["status"] == "BLOCKED_INCOMPLETE_SOURCE_LOCALES"]
         self.assertEqual(len(blocked), 1)

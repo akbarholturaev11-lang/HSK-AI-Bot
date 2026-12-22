@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "你怎么一下课就往外跑？",
-          "pinyin": "",
+          "pinyin": "Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Nega dars tugashi bilan tashqariga yugurasan?",
+            "ru": "Почему ты сразу после урока выбегаешь на улицу?",
+            "tj": "Чаро ҳамин ки дарс тамом мешавад, ба берун медавӣ?"
           }
         },
         {
           "zh": "我一到家，妈妈就打来电话了。",
-          "pinyin": "",
+          "pinyin": "Wǒ yí dào jiā, māma jiù dǎlái diànhuà le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uyga kelishim bilan oyim telefon qildi.",
+            "ru": "Стоило мне прийти домой, как мама позвонила.",
+            "tj": "Ҳамин ки ба хона расидам, модарам занг зад."
           }
         },
         {
           "zh": "一到星期六，陈天中就跟同学去打篮球。",
-          "pinyin": "",
+          "pinyin": "Yí dào Xīngqīliù, Chén Tiānzhōng jiù gēn tóngxué qù dǎ lánqiú.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Shanba kelishi bilan Chen Tianzhong sinfdoshlari bilan basketbol o‘ynagani boradi.",
+            "ru": "Как только наступает суббота, Чэнь Тяньчжун идёт играть в баскетбол с одноклассниками.",
+            "tj": "Ҳамин ки шанбе мешавад, Чэн Тянҷун бо ҳамсинфонаш ба баскетболбозӣ меравад."
           }
         }
       ]
@@ -421,29 +421,29 @@
             "examples": [
               {
                 "zh": "你怎么一下课就往外跑？",
-                "pinyin": "",
+                "pinyin": "Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Nega dars tugashi bilan tashqariga yugurasan?",
+                  "ru": "Почему ты сразу после урока выбегаешь на улицу?",
+                  "tj": "Чаро ҳамин ки дарс тамом мешавад, ба берун медавӣ?"
                 }
               },
               {
                 "zh": "我一到家，妈妈就打来电话了。",
-                "pinyin": "",
+                "pinyin": "Wǒ yí dào jiā, māma jiù dǎlái diànhuà le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Uyga kelishim bilan oyim telefon qildi.",
+                  "ru": "Стоило мне прийти домой, как мама позвонила.",
+                  "tj": "Ҳамин ки ба хона расидам, модарам занг зад."
                 }
               },
               {
                 "zh": "一到星期六，陈天中就跟同学去打篮球。",
-                "pinyin": "",
+                "pinyin": "Yí dào Xīngqīliù, Chén Tiānzhōng jiù gēn tóngxué qù dǎ lánqiú.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Shanba kelishi bilan Chen Tianzhong sinfdoshlari bilan basketbol o‘ynagani boradi.",
+                  "ru": "Как только наступает суббота, Чэнь Тяньчжун идёт играть в баскетбол с одноклассниками.",
+                  "tj": "Ҳамин ки шанбе мешавад, Чэн Тянҷун бо ҳамсинфонаш ба баскетболбозӣ меравад."
                 }
               }
             ]
@@ -452,9 +452,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Nega dars tugashi bilan tashqariga yugurasan?",
+            "ru": "Почему ты сразу после урока выбегаешь на улицу?",
+            "tj": "Чаро ҳамин ки дарс тамом мешавад, ба берун медавӣ?"
           },
           "tokens": [
             "打",
@@ -479,17 +479,17 @@
             "跑"
           ],
           "explanation": {
-            "uz": "你怎么一下课就往外跑？",
-            "ru": "你怎么一下课就往外跑？",
-            "tj": "你怎么一下课就往外跑？"
+            "uz": "你怎么一下课就往外跑？ — Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
+            "ru": "你怎么一下课就往外跑？ — Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
+            "tj": "你怎么一下课就往外跑？ — Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?"
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Nega dars tugashi bilan tashqariga yugurasan?» — xitoychada qaysi biri?",
+            "ru": "«Почему ты сразу после урока выбегаешь на улицу?» — какое предложение по-китайски?",
+            "tj": "«Чаро ҳамин ки дарс тамом мешавад, ба берун медавӣ?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -503,9 +503,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "你怎么一下课就往外跑？ — ",
-            "ru": "你怎么一下课就往外跑？ — ",
-            "tj": "你怎么一下课就往外跑？ — "
+            "uz": "你怎么一下课就往外跑？ — Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
+            "ru": "你怎么一下课就往外跑？ — Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
+            "tj": "你怎么一下课就往外跑？ — Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?"
           }
         }
       ]

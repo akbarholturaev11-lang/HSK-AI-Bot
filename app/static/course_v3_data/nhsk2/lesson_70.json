@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "我想去中国，虽然去过一次，但是很想再去一次。",
-          "pinyin": "",
+          "pinyin": "Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Xitoyga borishni xohlayman. Bir marta borgan bo‘lsam ham, yana borishni juda istayman.",
+            "ru": "Я хочу поехать в Китай. Хотя мне уже довелось побывать там один раз, очень хочется съездить ещё.",
+            "tj": "Ман мехоҳам ба Чин равам. Гарчанде як бор он ҷо рафтаам, бисёр мехоҳам боз биравам."
           }
         },
         {
           "zh": "安妮去过一次北京。",
-          "pinyin": "",
+          "pinyin": "Ānnī qùguo yí cì Běijīng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Annie Pekinga bir marta borgan.",
+            "ru": "Энни один раз ездила в Пекин.",
+            "tj": "Энни як бор ба Пекин рафтааст."
           }
         },
         {
           "zh": "李文见了杨同乐两次。",
-          "pinyin": "",
+          "pinyin": "Lǐ Wén jiànle Yáng Tónglè liǎng cì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Li Wen Yang Tongleni ikki marta ko‘rdi.",
+            "ru": "Ли Вэнь дважды видел Ян Тунлэ.",
+            "tj": "Ли Вэн Ян Тунлэро ду бор дид."
           }
         }
       ]
@@ -519,29 +519,29 @@
             "examples": [
               {
                 "zh": "我想去中国，虽然去过一次，但是很想再去一次。",
-                "pinyin": "",
+                "pinyin": "Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Xitoyga borishni xohlayman. Bir marta borgan bo‘lsam ham, yana borishni juda istayman.",
+                  "ru": "Я хочу поехать в Китай. Хотя мне уже довелось побывать там один раз, очень хочется съездить ещё.",
+                  "tj": "Ман мехоҳам ба Чин равам. Гарчанде як бор он ҷо рафтаам, бисёр мехоҳам боз биравам."
                 }
               },
               {
                 "zh": "安妮去过一次北京。",
-                "pinyin": "",
+                "pinyin": "Ānnī qùguo yí cì Běijīng.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Annie Pekinga bir marta borgan.",
+                  "ru": "Энни один раз ездила в Пекин.",
+                  "tj": "Энни як бор ба Пекин рафтааст."
                 }
               },
               {
                 "zh": "李文见了杨同乐两次。",
-                "pinyin": "",
+                "pinyin": "Lǐ Wén jiànle Yáng Tónglè liǎng cì.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Li Wen Yang Tongleni ikki marta ko‘rdi.",
+                  "ru": "Ли Вэнь дважды видел Ян Тунлэ.",
+                  "tj": "Ли Вэн Ян Тунлэро ду бор дид."
                 }
               }
             ]
@@ -550,9 +550,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Xitoyga borishni xohlayman. Bir marta borgan bo‘lsam ham, yana borishni juda istayman.» — xitoychada qaysi biri?",
+            "ru": "«Я хочу поехать в Китай. Хотя мне уже довелось побывать там один раз, очень хочется съездить ещё.» — какое предложение по-китайски?",
+            "tj": "«Ман мехоҳам ба Чин равам. Гарчанде як бор он ҷо рафтаам, бисёр мехоҳам боз биравам.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -566,9 +566,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "我想去中国，虽然去过一次，但是很想再去一次。 — ",
-            "ru": "我想去中国，虽然去过一次，但是很想再去一次。 — ",
-            "tj": "我想去中国，虽然去过一次，但是很想再去一次。 — "
+            "uz": "我想去中国，虽然去过一次，但是很想再去一次。 — Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.",
+            "ru": "我想去中国，虽然去过一次，但是很想再去一次。 — Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.",
+            "tj": "我想去中国，虽然去过一次，但是很想再去一次。 — Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì."
           }
         }
       ]

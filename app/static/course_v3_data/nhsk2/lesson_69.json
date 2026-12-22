@@ -165,29 +165,29 @@
       "examples": [
         {
           "zh": "你家楼下站着一个人。",
-          "pinyin": "",
+          "pinyin": "Nǐ jiā lóuxià zhànzhe yí ge rén.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uyingiz pastida bir odam turibdi.",
+            "ru": "Внизу у вашего дома стоит человек.",
+            "tj": "Поёни хонаи шумо як нафар истодааст."
           }
         },
         {
           "zh": "爸爸手里拿着一杯咖啡。",
-          "pinyin": "",
+          "pinyin": "Bàba shǒulǐ názhe yì bēi kāfēi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Dadam qo‘lida bir finjon qahva ushlab turibdi.",
+            "ru": "Папа держит в руке чашку кофе.",
+            "tj": "Падар дар дасташ як пиёла қаҳва дорад."
           }
         },
         {
           "zh": "那间教室里坐着不少学生。",
-          "pinyin": "",
+          "pinyin": "Nà jiān jiàoshì lǐ zuòzhe bù shǎo xuésheng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Anavi sinfxonada ancha talaba o‘tiribdi.",
+            "ru": "В той аудитории сидит немало студентов.",
+            "tj": "Дар он синфхона донишҷӯёни зиёд нишастаанд."
           }
         }
       ]
@@ -208,29 +208,29 @@
       "examples": [
         {
           "zh": "你一个人在这儿多没意思啊！",
-          "pinyin": "",
+          "pinyin": "Nǐ yí ge rén zài zhèr duō méi yìsi a!",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu yerda yolg‘iz qolish naqadar zerikarli!",
+            "ru": "Как же скучно здесь в одиночестве!",
+            "tj": "Танҳо будан дар ин ҷо чӣ қадар дилгир аст!"
           }
         },
         {
           "zh": "我们一起去多好啊！",
-          "pinyin": "",
+          "pinyin": "Wǒmen yìqǐ qù duō hǎo a!",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Birga borsak, juda yaxshi bo‘lardi!",
+            "ru": "Как было бы здорово пойти вместе!",
+            "tj": "Якҷо рафтан чӣ қадар хуб мебуд!"
           }
         },
         {
           "zh": "多好看呀！买这件吧。",
-          "pinyin": "",
+          "pinyin": "Duō hǎokàn ya! Mǎi zhè jiàn ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qanday chiroyli! Shuni olaylik.",
+            "ru": "Как красиво! Давай купим эту.",
+            "tj": "Чӣ қадар зебо! Ҳаминашро харем."
           }
         }
       ]
@@ -251,56 +251,56 @@
       "examples": [
         {
           "zh": "她经常跑上来找我玩。",
-          "pinyin": "",
+          "pinyin": "Tā jīngcháng pǎo shànglái zhǎo wǒ wán.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U tez-tez yuqoriga yugurib chiqib, men bilan o‘ynaydi.",
+            "ru": "Она часто прибегает наверх поиграть со мной.",
+            "tj": "Ӯ зуд-зуд ба боло давида омада, бо ман бозӣ мекунад."
           }
         },
         {
           "zh": "楼不高，我们走上去吧。",
-          "pinyin": "",
+          "pinyin": "Lóu bù gāo, wǒmen zǒu shàngqù ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bino baland emas, yuqoriga piyoda chiqaylik.",
+            "ru": "Здание невысокое, давай поднимемся пешком.",
+            "tj": "Бино баланд нест, биёед пиёда боло бароем."
           }
         },
         {
           "zh": "一听到老师叫他的名字，他就站起来了。",
-          "pinyin": "",
+          "pinyin": "Yì tīngdào lǎoshī jiào tā de míngzi, tā jiù zhàn qǐlái le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "O‘qituvchi ismini aytganini eshitishi bilan u o‘rnidan turdi.",
+            "ru": "Услышав, как учитель назвал его имя, он сразу встал.",
+            "tj": "Ҳамин ки шунид муаллим номашро гуфт, ӯ аз ҷояш хест."
           }
         },
         {
           "zh": "同学们都走出教室去了。",
-          "pinyin": "",
+          "pinyin": "Tóngxuémen dōu zǒuchū jiàoshì qù le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Barcha sinfdoshlar sinfxonadan chiqib ketishdi.",
+            "ru": "Все ученики вышли из класса.",
+            "tj": "Ҳамаи ҳамсинфон аз синфхона баромада рафтанд."
           }
         },
         {
           "zh": "妈妈让我买回来一些菜来。",
-          "pinyin": "",
+          "pinyin": "Māma ràng wǒ mǎi huílái yìxiē cài lái.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oyim mendan biroz sabzavot sotib olib kelishimni so‘radi.",
+            "ru": "Мама попросила меня купить овощей и принести домой.",
+            "tj": "Модар аз ман хоҳиш кард, ки каме сабзавот харида биёрам."
           }
         },
         {
           "zh": "白家月从书包里找出来一个漂亮的本子。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè cóng shūbāo lǐ zhǎo chūlái yí ge piàoliang de běnzi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue ryukzagidan chiroyli daftar topib oldi.",
+            "ru": "Бай Цзяюэ нашла и достала из рюкзака красивую тетрадь.",
+            "tj": "Бай Ҷяюэ аз ҷузвдонаш як дафтари зеборо ёфта баровард."
           }
         }
       ]
@@ -756,9 +756,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«U tez-tez yuqoriga yugurib chiqib, men bilan o‘ynaydi.» — xitoychada qaysi biri?",
+            "ru": "«Она часто прибегает наверх поиграть со мной.» — какое предложение по-китайски?",
+            "tj": "«Ӯ зуд-зуд ба боло давида омада, бо ман бозӣ мекунад.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -773,9 +773,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "她经常跑上来找我玩。 — ",
-            "ru": "她经常跑上来找我玩。 — ",
-            "tj": "她经常跑上来找我玩。 — "
+            "uz": "她经常跑上来找我玩。 — Tā jīngcháng pǎo shànglái zhǎo wǒ wán.",
+            "ru": "她经常跑上来找我玩。 — Tā jīngcháng pǎo shànglái zhǎo wǒ wán.",
+            "tj": "她经常跑上来找我玩。 — Tā jīngcháng pǎo shànglái zhǎo wǒ wán."
           }
         },
         {

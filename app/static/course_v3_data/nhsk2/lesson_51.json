@@ -187,29 +187,29 @@
       "examples": [
         {
           "zh": "我的书包你看见了吗？",
-          "pinyin": "",
+          "pinyin": "Wǒ de shūbāo nǐ kànjiàn le ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ryukzagimni ko‘rdingmi?",
+            "ru": "Тебе не попадался мой рюкзак?",
+            "tj": "Ту ҷузвдони маро дидӣ?"
           }
         },
         {
           "zh": "弟弟手很小。",
-          "pinyin": "",
+          "pinyin": "Dìdi shǒu hěn xiǎo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ukamning qo‘llari kichkina.",
+            "ru": "У младшего брата маленькие руки.",
+            "tj": "Дастони додарам хурданд."
           }
         },
         {
           "zh": "这件事他知道。",
-          "pinyin": "",
+          "pinyin": "Zhè jiàn shì tā zhīdào.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu ishni u biladi.",
+            "ru": "Об этом он знает.",
+            "tj": "Ӯ аз ин кор хабар дорад."
           }
         }
       ]
@@ -230,29 +230,29 @@
       "examples": [
         {
           "zh": "妈妈，是您准备考试还是我准备考试？",
-          "pinyin": "",
+          "pinyin": "Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oyi, imtihonga siz tayyorlanyapsizmi yoki menmi?",
+            "ru": "Мама, к экзамену готовитесь вы или я?",
+            "tj": "Оча, ба имтиҳон шумо тайёр мешавед ё ман?"
           }
         },
         {
           "zh": "你更喜欢打篮球、踢足球还是游泳？",
-          "pinyin": "",
+          "pinyin": "Nǐ gèng xǐhuan dǎ lánqiú, tī zúqiú háishi yóuyǒng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen ko‘proq nimani yoqtirasan: basketbol o‘ynashnimi, futbol o‘ynashnimi yoki suzishnimi?",
+            "ru": "Что тебе больше нравится: играть в баскетбол, играть в футбол или плавать?",
+            "tj": "Кадомашро бештар дӯст медорӣ: баскетбол, футбол ё шиновариро?"
           }
         },
         {
           "zh": "我们什么时候去看电影？今天还是明天？",
-          "pinyin": "",
+          "pinyin": "Wǒmen shénme shíhou qù kàn diànyǐng? Jīntiān háishi míngtiān?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kinoga qachon boramiz? Bugunmi yoki ertagami?",
+            "ru": "Когда пойдём в кино? Сегодня или завтра?",
+            "tj": "Кай ба тамошои филм меравем? Имрӯз ё пагоҳ?"
           }
         }
       ]
@@ -273,29 +273,29 @@
       "examples": [
         {
           "zh": "饭菜快要做好了。",
-          "pinyin": "",
+          "pinyin": "Fàncài kuàiyào zuòhǎo le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ovqat tayyor bo‘lay deb qoldi.",
+            "ru": "Еда уже почти готова.",
+            "tj": "Хӯрок қариб тайёр шуд."
           }
         },
         {
           "zh": "火车快开了。",
-          "pinyin": "",
+          "pinyin": "Huǒchē kuài kāi le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Poyezd jo‘nay deb qoldi.",
+            "ru": "Поезд вот-вот отправится.",
+            "tj": "Қатор ба зудӣ ба роҳ мебарояд."
           }
         },
         {
           "zh": "我们下星期就要考试了。",
-          "pinyin": "",
+          "pinyin": "Wǒmen xià xīngqī jiù yào kǎoshì le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kelasi haftadayoq imtihon topshiramiz.",
+            "ru": "Уже на следующей неделе у нас будет экзамен.",
+            "tj": "Ҳафтаи оянда аллакай имтиҳон месупорем."
           }
         }
       ]
@@ -716,9 +716,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Ovqat tayyor bo‘lay deb qoldi.» — xitoychada qaysi biri?",
+            "ru": "«Еда уже почти готова.» — какое предложение по-китайски?",
+            "tj": "«Хӯрок қариб тайёр шуд.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -733,9 +733,9 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "饭菜快要做好了。 — ",
-            "ru": "饭菜快要做好了。 — ",
-            "tj": "饭菜快要做好了。 — "
+            "uz": "饭菜快要做好了。 — Fàncài kuàiyào zuòhǎo le.",
+            "ru": "饭菜快要做好了。 — Fàncài kuàiyào zuòhǎo le.",
+            "tj": "饭菜快要做好了。 — Fàncài kuàiyào zuòhǎo le."
           }
         },
         {

@@ -7,13 +7,14 @@ import unittest
 
 from scripts.i18n_editor_source_staging import stage_private_grammar_lessons
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _draft(number: int):
     relative = f"app/static/course_v3_data/nhsk2/lesson_{number:02d}.json"
-    original_bytes = (ROOT / relative).read_bytes()
+    original_bytes = (ORIGINAL_ROOT / relative).read_bytes()
     original = json.loads(original_bytes)
     entries = []
     for gi, group in enumerate(original["grammar"]):
@@ -44,7 +45,7 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
 
     def test_real_lesson16_staged_with_grammar_mirror_only(self):
         relative = "app/static/course_v3_data/nhsk2/lesson_16.json"
-        source_file = ROOT / relative
+        source_file = ORIGINAL_ROOT / relative
         raw = source_file.read_bytes()
         source = json.loads(raw)
         with tempfile.TemporaryDirectory() as t:
@@ -52,11 +53,11 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
             source_dir = base / "input"
             draft = self._seed(source_dir, 16)
             with self.assertRaisesRegex(ValueError, "full lesson candidate coverage"):
-                stage_private_grammar_lessons(source_dir, base / "no", root=ROOT)
+                stage_private_grammar_lessons(source_dir, base / "no", root=ORIGINAL_ROOT)
             self.assertFalse((base / "no").exists())
             staged = base / "staged"
             result = stage_private_grammar_lessons(
-                source_dir, staged, root=ROOT, require_complete=False,
+                source_dir, staged, root=ORIGINAL_ROOT, require_complete=False,
             )
             self.assertEqual(result["original_lessons_staged"], 1)
             self.assertEqual(result["original_grammar_display_maps_staged"], 6)
@@ -87,7 +88,7 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
             src = base / "drafts"
             self._seed(src, 20)
             result = stage_private_grammar_lessons(
-                src, base / "output", root=ROOT, require_complete=False,
+                src, base / "output", root=ORIGINAL_ROOT, require_complete=False,
             )
             self.assertEqual(result["original_grammar_display_maps_staged"], 12)
             self.assertEqual(result["mirrored_grammar_display_maps_staged"], 0)
@@ -102,7 +103,7 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
             (folder / "lesson_16.json").write_text(json.dumps(draft))
             with self.assertRaises(ValueError):
                 stage_private_grammar_lessons(
-                    folder, base / "output", root=ROOT, require_complete=False,
+                    folder, base / "output", root=ORIGINAL_ROOT, require_complete=False,
                 )
             self.assertFalse((base / "output").exists())
 
@@ -112,12 +113,12 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
             folder = base / "input"
             self._seed(folder, 16)
             for destination in (
-                ROOT / "app/static/course_v3_data/nhsk2/preview",
+                ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/preview",
                 folder / "nested", folder,
             ):
                 with self.assertRaises(ValueError):
                     stage_private_grammar_lessons(
-                        folder, destination, root=ROOT, require_complete=False,
+                        folder, destination, root=ORIGINAL_ROOT, require_complete=False,
                     )
             self.assertFalse((folder / "nested").exists())
 
@@ -129,7 +130,7 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
             (folder / "alias.json").symlink_to(folder / "lesson_16.json")
             with self.assertRaises(ValueError):
                 stage_private_grammar_lessons(
-                    folder, base / "output", root=ROOT, require_complete=False,
+                    folder, base / "output", root=ORIGINAL_ROOT, require_complete=False,
                 )
             self.assertFalse((base / "output").exists())
 
@@ -140,7 +141,7 @@ class PrivateGrammarSourceStagingTests(unittest.TestCase):
             folder.mkdir()
             with self.assertRaisesRegex(ValueError, "no valid lesson grammar"):
                 stage_private_grammar_lessons(
-                    folder, base / "output", root=ROOT, require_complete=False,
+                    folder, base / "output", root=ORIGINAL_ROOT, require_complete=False,
                 )
             self.assertFalse((base / "output").exists())
 

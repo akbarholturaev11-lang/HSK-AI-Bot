@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "我看网上说这个电影比那个爱情片更有意思。",
-          "pinyin": "",
+          "pinyin": "Wǒ kàn wǎngshang shuō zhège diànyǐng bǐ nàge àiqíngpiàn gèng yǒu yìsi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Internetda bu film o‘sha romantik filmdan qiziqroq deb yozilganini ko‘rdim.",
+            "ru": "Я вижу, в интернете пишут, что этот фильм интереснее того романтического.",
+            "tj": "Дар интернет хондам, ки ин филм аз он филми ошиқона ҷолибтар аст."
           }
         },
         {
           "zh": "今天比昨天更热。",
-          "pinyin": "",
+          "pinyin": "Jīntiān bǐ zuótiān gèng rè.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugun kechagidan ham issiqroq.",
+            "ru": "Сегодня ещё жарче, чем вчера.",
+            "tj": "Имрӯз назар ба дирӯз боз ҳам гармтар аст."
           }
         },
         {
           "zh": "我觉得奶茶比牛奶还好喝。",
-          "pinyin": "",
+          "pinyin": "Wǒ juéde nǎichá bǐ niúnǎi hái hǎohē.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Menimcha, sutli choy sutdan ham mazaliroq.",
+            "ru": "По-моему, молочный чай даже вкуснее молока.",
+            "tj": "Ба фикрам, чойи ширӣ аз шир ҳам болаззаттар аст."
           }
         }
       ]
@@ -579,29 +579,29 @@
             "examples": [
               {
                 "zh": "我看网上说这个电影比那个爱情片更有意思。",
-                "pinyin": "",
+                "pinyin": "Wǒ kàn wǎngshang shuō zhège diànyǐng bǐ nàge àiqíngpiàn gèng yǒu yìsi.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Internetda bu film o‘sha romantik filmdan qiziqroq deb yozilganini ko‘rdim.",
+                  "ru": "Я вижу, в интернете пишут, что этот фильм интереснее того романтического.",
+                  "tj": "Дар интернет хондам, ки ин филм аз он филми ошиқона ҷолибтар аст."
                 }
               },
               {
                 "zh": "今天比昨天更热。",
-                "pinyin": "",
+                "pinyin": "Jīntiān bǐ zuótiān gèng rè.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bugun kechagidan ham issiqroq.",
+                  "ru": "Сегодня ещё жарче, чем вчера.",
+                  "tj": "Имрӯз назар ба дирӯз боз ҳам гармтар аст."
                 }
               },
               {
                 "zh": "我觉得奶茶比牛奶还好喝。",
-                "pinyin": "",
+                "pinyin": "Wǒ juéde nǎichá bǐ niúnǎi hái hǎohē.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Menimcha, sutli choy sutdan ham mazaliroq.",
+                  "ru": "По-моему, молочный чай даже вкуснее молока.",
+                  "tj": "Ба фикрам, чойи ширӣ аз шир ҳам болаззаттар аст."
                 }
               }
             ]
@@ -610,9 +610,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugun kechagidan ham issiqroq.",
+            "ru": "Сегодня ещё жарче, чем вчера.",
+            "tj": "Имрӯз назар ба дирӯз боз ҳам гармтар аст."
           },
           "tokens": [
             "热",
@@ -631,17 +631,17 @@
             "热"
           ],
           "explanation": {
-            "uz": "今天比昨天更热。",
-            "ru": "今天比昨天更热。",
-            "tj": "今天比昨天更热。"
+            "uz": "今天比昨天更热。 — Jīntiān bǐ zuótiān gèng rè.",
+            "ru": "今天比昨天更热。 — Jīntiān bǐ zuótiān gèng rè.",
+            "tj": "今天比昨天更热。 — Jīntiān bǐ zuótiān gèng rè."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Bugun kechagidan ham issiqroq.» — xitoychada qaysi biri?",
+            "ru": "«Сегодня ещё жарче, чем вчера.» — какое предложение по-китайски?",
+            "tj": "«Имрӯз назар ба дирӯз боз ҳам гармтар аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -655,9 +655,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "今天比昨天更热。 — ",
-            "ru": "今天比昨天更热。 — ",
-            "tj": "今天比昨天更热。 — "
+            "uz": "今天比昨天更热。 — Jīntiān bǐ zuótiān gèng rè.",
+            "ru": "今天比昨天更热。 — Jīntiān bǐ zuótiān gèng rè.",
+            "tj": "今天比昨天更热。 — Jīntiān bǐ zuótiān gèng rè."
           }
         }
       ]

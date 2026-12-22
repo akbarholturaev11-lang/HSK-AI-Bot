@@ -74,6 +74,9 @@ def verify(order: int) -> dict[str, int]:
         assert point["title_zh"] and point["rule_zh"] and point["examples"]
         for lang in ("uz", "ru", "tj"):
             assert point.get(f"title_{lang}") and point.get(f"rule_{lang}")
+        for example in point["examples"]:
+            for field in ("zh", "pinyin", "uz", "ru", "tj"):
+                assert example.get(field), f"lesson {order}: missing {field} for {example['zh']}"
 
     return {
         "vocab": len(vocab),

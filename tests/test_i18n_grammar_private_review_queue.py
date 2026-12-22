@@ -9,6 +9,7 @@ from scripts.i18n_grammar_private_review_queue import (
     assemble_private_review_queue, prepare_private_context_review,
 )
 from scripts.i18n_editor_translation_draft import validate_editor_draft
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
@@ -47,9 +48,9 @@ def save(root, track, n, data):
 
 class PrivateGrammarReviewQueueTests(unittest.TestCase):
     def test_real_complete_inventory_and_prior_lesson20_reuse(self):
-        source = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+        source = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
         original = source.read_bytes()
-        queue, drafts = assemble_private_review_queue(ROOT)
+        queue, drafts = assemble_private_review_queue(ORIGINAL_ROOT)
         self.assertEqual(queue["source_lessons_scanned"], 746)
         self.assertEqual(queue["affected_lessons"], 48)
         self.assertEqual(queue["missing_original_maps"], 272)
@@ -77,7 +78,7 @@ class PrivateGrammarReviewQueueTests(unittest.TestCase):
     def test_private_files_permissions_and_blank_drafts_unapproved(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "review"
-            status = prepare_private_context_review(folder, root=ROOT)
+            status = prepare_private_context_review(folder, root=ORIGINAL_ROOT)
             self.assertEqual(status["unique_exact_contexts"], 136)
             self.assertEqual(stat.S_IMODE(folder.stat().st_mode), 0o700)
             self.assertEqual(stat.S_IMODE((folder / "drafts").stat().st_mode), 0o700)
@@ -90,7 +91,7 @@ class PrivateGrammarReviewQueueTests(unittest.TestCase):
             for path in paths:
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
                 draft = json.loads(path.read_text(encoding="utf-8"))
-                raw = (ROOT / draft["source_file"]).read_bytes()
+                raw = (ORIGINAL_ROOT / draft["source_file"]).read_bytes()
                 with self.assertRaises(ValueError):
                     validate_editor_draft(raw, draft)
                 self.assertTrue(all(
@@ -98,7 +99,7 @@ class PrivateGrammarReviewQueueTests(unittest.TestCase):
                     for x in draft["translations"]
                 ))
             with self.assertRaisesRegex(ValueError, "must not exist"):
-                prepare_private_context_review(folder, root=ROOT)
+                prepare_private_context_review(folder, root=ORIGINAL_ROOT)
 
     def test_exact_context_duplicates_and_protected_answers_not_copied(self):
         with tempfile.TemporaryDirectory() as tmp:

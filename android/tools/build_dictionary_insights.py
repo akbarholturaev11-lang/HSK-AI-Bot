@@ -39,6 +39,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATIC = ROOT / "app" / "static"
 COURSE = STATIC / "course_v3_data"
+# nhsk2 examples that were untranslated until 2026-12-22. The published dictionary
+# (web file, Android copy, recorded audio) keeps the examples it already has.
+LATER_TRANSLATED = frozenset(json.loads(
+    (ROOT / "localization/baselines/reviewed_nhsk2_grammar_examples.json").read_text(encoding="utf-8")
+)["examples"])
 ASSETS = ROOT / "android" / "app" / "src" / "main" / "assets"
 SOURCES = Path(__file__).resolve().parent / "dictionary_insights"
 EXAMPLES_ASSET = ASSETS / "hsk-examples.json"
@@ -124,10 +129,14 @@ def course_sentences() -> dict[str, tuple[str, list[str], int]]:
                 add(line.get("zh"), line.get("pinyin"), line.get("text"), level)
         for grammar in data.get("grammar") or []:
             for example in grammar.get("examples") or []:
+                if example.get("zh") in LATER_TRANSLATED:
+                    continue
                 add(example.get("zh"), example.get("pinyin"), example.get("translation"), level)
         for section in data.get("sections") or []:
             for card in section.get("cards") or []:
                 for example in (card.get("g") or {}).get("examples") or []:
+                    if example.get("zh") in LATER_TRANSLATED:
+                        continue
                     add(example.get("zh"), example.get("pinyin"), example.get("translation"), level)
     return found
 

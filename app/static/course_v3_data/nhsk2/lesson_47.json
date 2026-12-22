@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "我的书包你看见了吗？",
-          "pinyin": "",
+          "pinyin": "Wǒ de shūbāo nǐ kànjiàn le ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ryukzagimni ko‘rdingmi?",
+            "ru": "Тебе не попадался мой рюкзак?",
+            "tj": "Ту ҷузвдони маро дидӣ?"
           }
         },
         {
           "zh": "弟弟手很小。",
-          "pinyin": "",
+          "pinyin": "Dìdi shǒu hěn xiǎo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ukamning qo‘llari kichkina.",
+            "ru": "У младшего брата маленькие руки.",
+            "tj": "Дастони додарам хурданд."
           }
         },
         {
           "zh": "这件事他知道。",
-          "pinyin": "",
+          "pinyin": "Zhè jiàn shì tā zhīdào.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu ishni u biladi.",
+            "ru": "Об этом он знает.",
+            "tj": "Ӯ аз ин кор хабар дорад."
           }
         }
       ]
@@ -569,29 +569,29 @@
             "examples": [
               {
                 "zh": "我的书包你看见了吗？",
-                "pinyin": "",
+                "pinyin": "Wǒ de shūbāo nǐ kànjiàn le ma?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Ryukzagimni ko‘rdingmi?",
+                  "ru": "Тебе не попадался мой рюкзак?",
+                  "tj": "Ту ҷузвдони маро дидӣ?"
                 }
               },
               {
                 "zh": "弟弟手很小。",
-                "pinyin": "",
+                "pinyin": "Dìdi shǒu hěn xiǎo.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Ukamning qo‘llari kichkina.",
+                  "ru": "У младшего брата маленькие руки.",
+                  "tj": "Дастони додарам хурданд."
                 }
               },
               {
                 "zh": "这件事他知道。",
-                "pinyin": "",
+                "pinyin": "Zhè jiàn shì tā zhīdào.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu ishni u biladi.",
+                  "ru": "Об этом он знает.",
+                  "tj": "Ӯ аз ин кор хабар дорад."
                 }
               }
             ]
@@ -600,9 +600,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ryukzagimni ko‘rdingmi?",
+            "ru": "Тебе не попадался мой рюкзак?",
+            "tj": "Ту ҷузвдони маро дидӣ?"
           },
           "tokens": [
             "你",
@@ -625,17 +625,17 @@
             "吗"
           ],
           "explanation": {
-            "uz": "我的书包你看见了吗？",
-            "ru": "我的书包你看见了吗？",
-            "tj": "我的书包你看见了吗？"
+            "uz": "我的书包你看见了吗？ — Wǒ de shūbāo nǐ kànjiàn le ma?",
+            "ru": "我的书包你看见了吗？ — Wǒ de shūbāo nǐ kànjiàn le ma?",
+            "tj": "我的书包你看见了吗？ — Wǒ de shūbāo nǐ kànjiàn le ma?"
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Ukamning qo‘llari kichkina.» — xitoychada qaysi biri?",
+            "ru": "«У младшего брата маленькие руки.» — какое предложение по-китайски?",
+            "tj": "«Дастони додарам хурданд.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -649,9 +649,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "弟弟手很小。 — ",
-            "ru": "弟弟手很小。 — ",
-            "tj": "弟弟手很小。 — "
+            "uz": "弟弟手很小。 — Dìdi shǒu hěn xiǎo.",
+            "ru": "弟弟手很小。 — Dìdi shǒu hěn xiǎo.",
+            "tj": "弟弟手很小。 — Dìdi shǒu hěn xiǎo."
           }
         }
       ]
