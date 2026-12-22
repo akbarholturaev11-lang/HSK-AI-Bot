@@ -21,12 +21,14 @@ from app.admin_api.pwa_analytics_friends import friends_metrics
 from app.db.base import Base
 from app.db.models.course_friendship import CourseFriendship as Pair
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
+from app.db.models.course_user_notification import CourseUserNotification
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.referral import Referral
 from app.db.models.user import User
 from app.repositories.user_repo import UserRepository
 from app.services import course_friends_service as friends
 from app.services.course_friends_service import CourseFriendsService, FriendsError
+from app.services.course_notification_service import CourseNotificationService
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.learner_ref import challenge_ref
 
@@ -440,6 +442,64 @@ class FriendsRules:
         self.assertEqual(sorted(rows), [("active", None, False), ("active", None, False), ("pending", None, False)])
 
     # ---------------------------------------------------- referrals, cleanup
+
+    # ------------------------------------------------------------- notices
+
+    async def notices(self, uid):
+        async with self.sessions() as db:
+            return await CourseNotificationService(db).list_for_user(await db.get(User, uid))
+
+    async def test_requests_give_one_nameless_notice_a_local_day_and_no_push(self):
+        with patch("app.services.learner_pwa_push.enqueue_event", new=AsyncMock()) as push:
+            await self.act(ALI, "add", BEK)
+            await self.act(CORA, "add", BEK)
+            await self.act(DINA, "add", ALI)
+            (notice,) = await self.notices(BEK)
+            self.assertEqual((notice["key"], notice["action"]), ("friend_request", "rating"))
+            self.assertEqual(len(await self.notices(ALI)), 1)
+            # 18:00 in Tashkent; Bek is in China, where the next day has begun.
+            self.now = NOW + timedelta(hours=7)
+            await self.act(DINA, "add", BEK)
+            self.assertEqual(len(await self.notices(BEK)), 2)
+            push.assert_not_awaited()
+        async with self.sessions() as db:
+            rows = (await db.execute(select(CourseUserNotification))).scalars().all()
+        for row in rows:
+            stored = " ".join(str(getattr(row, column.name)) for column in row.__table__.columns)
+            for private in ("Ali", "Cora", "cora", "Dina", self.ref(ALI), self.ref(CORA), self.ref(DINA)):
+                self.assertNotIn(private, stored)
+
+    async def test_the_asker_learns_of_an_agreement_but_never_of_a_refusal(self):
+        await self.act(ALI, "add", BEK)
+        await self.act(BEK, "remove", ALI)
+        await self.act(ALI, "add", CORA)
+        self.assertEqual(await self.notices(ALI), [])
+        await self.act(CORA, "add", ALI)
+        (notice,) = await self.notices(ALI)
+        self.assertEqual((notice["key"], notice["title"]), ("friend_accepted", "Дархости шумо қабул шуд"))
+
+    async def test_a_request_nobody_will_see_gives_no_notice(self):
+        await self.act(BEK, "block", ALI)
+        await self.act(ALI, "add", BEK)
+        await self.call(CORA, "set_friends_on", False)
+        await self.act(ALI, "add", CORA)
+        await self.act(ALI, "add", DINA)
+        await self.act(ALI, "remove", DINA)
+        self.now += timedelta(days=1)
+        await self.act(ALI, "add", DINA)  # the same request again, not a new one
+        self.assertEqual([len(await self.notices(uid)) for uid in (BEK, CORA, DINA)], [0, 0, 1])
+
+    async def test_a_notice_follows_the_language_the_reader_uses_now(self):
+        await self.act(ALI, "add", BEK)
+        shown = []
+        for language in ("ru", "uz", "tj"):
+            async with self.sessions() as db, db.begin():
+                (await db.get(User, BEK)).language = language
+            shown.append([(row["title"], row["body"]) for row in await self.notices(BEK)])
+        self.assertEqual(shown, [
+            [("Новая заявка в друзья", "Ответьте в разделе «Друзья».")],
+            [("Yangi do'stlik so'rovi", "Do'stlar bo'limida javob bering.")],
+            [("Дархости нави дӯстӣ", "Дар бахши «Дӯстон» ҷавоб диҳед.")]])
 
     # --------------------------------------------------------------- admin
 

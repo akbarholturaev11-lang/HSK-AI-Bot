@@ -95,6 +95,15 @@ class Web:
         elif path == "/api/v3/invite":
             self.calls.append(("invite", parse_qs(url.query)))
             route.fulfill(json=self.referrals(), headers=owner)
+        elif path == "/api/v3/notifications":
+            route.fulfill(json={"ok": True, "notifications": [
+                {"id": 2, "key": "friend_request", "title": "Yangi do'stlik so'rovi", "action": "rating",
+                 "body": "Do'stlar bo'limida javob bering.", "created_at": "2026-12-22T10:00:00+00:00"},
+                {"id": 1, "key": "rating_overtaken", "title": "Reytingda o'zib ketishdi", "action": "rating",
+                 "body": "Bitta dars yetadi.", "created_at": "2026-12-21T10:00:00+00:00"}]}, headers=owner)
+        elif path == "/api/v3/account-notices":
+            route.fulfill(json={"ok": True, "notices": [], "payment_reviews": [], "payment_action": None},
+                          headers=owner)
         elif path.startswith("/api/v3/friends/"):
             self.friends(route, path.rsplit("/", 1)[1])
         elif path.startswith("/api/"):
@@ -300,6 +309,16 @@ def test_friends_screen_answers_requests_and_goes_back_one_step(web, host):
     page.locator("#s-rating .rating-podium").wait_for()
     w.back()
     page.wait_for_function("() => SCREEN === 'course'")
+
+
+def test_a_friend_notice_opens_friends_and_another_one_the_rating(web):
+    page = web("pwa").page
+    page.evaluate("() => HskPwaInbox.open()")
+    page.locator(".hsk-pwa-notice-row", has_text="Yangi do'stlik so'rovi").click()
+    page.locator('#s-rating .fr-screen [data-fr="add"][data-ref="r8"]').wait_for()
+    page.evaluate("() => HskPwaInbox.open()")
+    page.locator(".hsk-pwa-notice-row", has_text="Reytingda o'zib ketishdi").click()
+    page.locator("#s-rating .rating-podium").wait_for()
 
 
 @hosts

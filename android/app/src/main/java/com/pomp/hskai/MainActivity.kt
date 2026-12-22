@@ -1491,6 +1491,10 @@ private fun AppRoot(
                         when (action) {
                             "course" -> selectedTab = MainTab.COURSE
                             "rating" -> selectedTab = MainTab.RATING
+                            "friends" -> {
+                                ratingViewModel.selectTab(RatingTab.FRIENDS)
+                                selectedTab = MainTab.RATING
+                            }
                             "profile" -> selectedTab = MainTab.PROFILE
                             "subscription", "hsk30_subscription" -> if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED) {
                                 checkoutOrigin = if (action == "hsk30_subscription") "hsk30_content" else "profile_subscription"

@@ -27,9 +27,13 @@ from app.repositories.referral_repo import referral_owner_clause, referral_user_
 from app.repositories.user_repo import UserRepository
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_notification_service import (
+    KEY_FRIEND_ACCEPTED, KEY_FRIEND_REQUEST, CourseNotificationService, local_day_dedupe,
+)
 from app.services.learner_ref import challenge_ref
 from app.services.learning_signals import LEARNING_ACTIVITY_TYPES
 from app.services.monitoring.backend import report_server_failure
+from app.services.notification_i18n import notification_message
 from app.services.referral_service import public_friend_url
 from app.services.user_access_state_service import UserAccessState, UserAccessStateService
 
@@ -211,6 +215,7 @@ class CourseFriendsService:
             if await self._count_friends(other_id) >= MAX_FRIENDS:
                 raise FriendsError("friend_limit")
             pair.status, pair.accepted_at, pair.declined_at = FRIENDS, now, None
+            await self._notify(other_id, KEY_FRIEND_ACCEPTED, now)
             return
         # Asking again after a cancel is the same request: it neither wakes a
         # declined one nor counts as a new one.
@@ -230,6 +235,20 @@ class CourseFriendsService:
         pair.status, pair.accepted_at = PENDING, None
         if not reachable:
             pair.declined_at = pair.declined_at or now
+        elif not same:
+            await self._notify(other_id, KEY_FRIEND_REQUEST, now)
+
+    async def _notify(self, user_id: int, key: str, now: datetime) -> None:
+        """One inbox notice of a kind per local day: no push, and nothing about the other learner."""
+        user, offset = (await self.session.execute(
+            select(User, Profile.timezone_offset_minutes)
+            .outerjoin(Profile, Profile.user_id == User.id).where(User.id == user_id))).one()
+        lang = user.language if user.language in ("uz", "ru", "tj") else "ru"
+        await CourseNotificationService(self.session).record(
+            user, key=key, lang=lang, source="course_friends", pwa_push_suppressed=True,
+            title=notification_message("course.title." + key, lang),
+            body=notification_message("course.body." + key, lang),
+            dedupe_key=local_day_dedupe(key, CourseGamificationService._local_day(offset or 0, now)))
 
     def _remove(self, pair: Pair, me: int, _other_id: int, *, other_on: bool) -> None:
         """Cancel, decline or remove: whichever the caller currently sees."""
