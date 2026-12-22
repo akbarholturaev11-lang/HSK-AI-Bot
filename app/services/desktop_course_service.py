@@ -369,6 +369,8 @@ class DesktopCourseService:
         # lekin ma'lumot bir joydan kelgani uchun ikkinchi personalizatsiya
         # tizimi qurilmaydi (ARCHITECTURE_DECISION.md).
         access_policy = await CourseAccessPolicyService(self.session).get_policy()
+        quests = CourseQuestsService(self.session, self.settings)
+        await quests.keep_last_plan(user, profile=profile, progress=progress)
         today = await CourseTodayService(self.session).payload(
             user,
             profile=profile,
@@ -380,11 +382,9 @@ class DesktopCourseService:
         if today:
             data["today"] = today
             # Quests adds only chests to this same plan; absent = today's app.
-            quests = await CourseQuestsService(self.session, self.settings).payload(
-                user, profile=profile, today=today,
-            )
-            if quests:
-                data["quests"] = quests
+            quests_view = await quests.payload(user, profile=profile, today=today)
+            if quests_view:
+                data["quests"] = quests_view
         data["notifications"] = await CourseNotificationService(self.session).list_for_user(user)
         data["admin_contact"] = await get_admin_contact_url(self.session)
         # Mayda tushuntirish blokchalari — Mini App bilan AYNI manba va ayni

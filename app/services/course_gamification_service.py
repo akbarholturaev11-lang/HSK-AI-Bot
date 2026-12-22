@@ -333,6 +333,8 @@ class CourseGamificationService:
             .where(
                 CourseXpEvent.user_id == user.id,
                 CourseXpEvent.week_start == week_start,
+                # A quest chest can be opened on a day without study.
+                CourseXpEvent.activity_type != "quest_chest",
             )
             .distinct()
             .order_by(CourseXpEvent.activity_date)

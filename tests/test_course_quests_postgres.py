@@ -5,7 +5,7 @@ Run with ANALYTICS_TEST_DATABASE_URL pointing at a disposable loopback `*_test` 
 import asyncio
 import json
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
@@ -14,7 +14,6 @@ from sqlalchemy import select
 
 import app.main as main
 from app.api.course_quests import create_course_quests_router
-from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_xp_event import CourseXpEvent as Xp
 from app.services.course_quests_service import CourseQuestsService
 from app.services.monitoring import backend
@@ -34,16 +33,24 @@ class QuestsPostgresTests(rules.QuestsRules, unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(context.__aexit__, None, None, None)
         await rules.seed(self.sessions)
 
-    async def test_two_taps_at_the_same_moment_give_one_reward(self):
-        await self.studied(xp=30, parts=5)
-        for chest, value in (("continue_lesson", 5), ("goal", 0)):
+    async def test_requests_at_the_same_moment_give_one_reward(self):
+        await self.plan(rules.PLAN[:1])
+        await self.studied(xp=250, parts=5)
+        await self.quests()
+        monday = date(2026, 12, 21)
+        for chest, day in (("both", rules.DAY), ("week", monday)):
             with self.subTest(chest=chest):
-                results = await asyncio.wait_for(asyncio.gather(*(self.open(chest) for _ in range(4))), 20)
-                self.assertEqual(sorted(result["duplicate"] for result in results), [False, True, True, True])
-                self.assertEqual(len({json.dumps(result["reward"]) for result in results}), 1)
-        self.assertEqual([xp for _, xp in await self.chest_rows()], [5, 0])
+                # Four taps and two maps: the map writes the same marks the chest clears.
+                results = await asyncio.wait_for(asyncio.gather(
+                    *(self.open(chest, day=day) for _ in range(4)), *(self.quests() for _ in range(2))), 20)
+                opened = results[:4]
+                self.assertEqual(sorted(result["duplicate"] for result in opened), [False, True, True, True])
+                self.assertEqual(len({json.dumps(result["rewards"]) for result in opened}), 1)
+        self.assertEqual(await self.chest_rows(), [("2026-12-22:first", 5), ("2026-12-22:all", 0),
+                                                   ("2026-12-21:week", 20)])
         profile = await self.profile()
-        self.assertEqual((profile.xp_total, profile.streak_freezes), (235, 2))
+        self.assertEqual((profile.xp_total, profile.streak_freezes), (475, 2))
+        self.assertIsNone(await self.chest())
 
 
 @needs_postgres
@@ -77,34 +84,38 @@ class QuestsSurfacesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(answer.status_code, 200, answer.text)
         return answer.json()
 
-    async def open(self, uid, chest, **kwargs):
+    async def open(self, uid, body, **kwargs):
         _, path, headers = self.surfaces[uid]
-        return await self.client.post(path, headers={**headers, **kwargs.pop("headers", {})},
-                                      json=kwargs.pop("json", {"chest": chest}))
+        return await self.client.post(path, headers={**headers, **kwargs.pop("headers", {})}, json=body)
 
     async def test_every_surface_shows_and_opens_the_same_chests(self):
         for uid in self.surfaces:
             with self.subTest(uid=uid):
                 first = await self.map(uid)
-                self.assertEqual(list(first["quests"]["chests"]), ["goal", *(t["type"] for t in first["today"]["tasks"])])
-                self.assertEqual(first["quests"]["ready"], 0)
-                refused = await self.open(uid, "continue_lesson")
+                day = first["quests"]["local_day"]
+                self.assertEqual(set(first["quests"]), {"local_day", "chest", "week", "month"})
+                self.assertIsNone(first["quests"]["chest"])
+                refused = await self.open(uid, {"chest": "first", "day": day})
                 self.assertEqual((refused.status_code, refused.json()),
                                  (409, {"ok": False, "error": "quest_chest_not_ready"}))
                 async with self.sessions() as db, db.begin():
-                    day = date.fromisoformat(first["quests"]["local_day"])
                     progress = await db.scalar(select(platforms.CourseProgress).where(
                         platforms.CourseProgress.user_id == uid))
                     progress.completed_lessons_count = 1
-                    db.add(Xp(user_id=uid, activity_type="lesson", activity_ref="lesson:1", xp=10, activity_date=day,
-                              week_start=day))
-                self.assertEqual((await self.map(uid))["quests"]["ready"], 1)
-                opened = await self.open(uid, "continue_lesson")
-                self.assertEqual((opened.status_code, opened.json()["reward"], opened.headers["cache-control"]),
-                                 (200, {"type": "xp", "value": 5}, "no-store"))
-                after = await self.map(uid)
-                self.assertEqual((after["quests"], after["today"]["done_xp"]),
-                                 ({**opened.json()["quests"], "seconds_left": after["quests"]["seconds_left"]}, 15))
+                    local = date.fromisoformat(day)
+                    db.add(Xp(user_id=uid, activity_type="lesson", activity_ref="lesson:1", xp=10, activity_date=local,
+                              week_start=local - timedelta(days=local.weekday())))
+                self.assertEqual((await self.map(uid))["quests"]["chest"],
+                                 {"day": day, "chest": "first", "yesterday": False})
+                opened = await self.open(uid, {"chest": "first", "day": day})
+                self.assertEqual((opened.status_code, opened.json()["rewards"], opened.headers["cache-control"]),
+                                 (200, [{"type": "xp", "value": 5}], "no-store"))
+                after, told = (await self.map(uid)), opened.json()["quests"]
+                for view in (after["quests"], told):
+                    for part in ("week", "month"):
+                        view[part].pop("seconds_left")
+                self.assertEqual((after["quests"], after["today"]["done_xp"]), (told, 15))
+                self.assertEqual((told["chest"], told["month"]["opened"], told["week"]["me"]), (None, 1, 15))
 
     async def test_a_closed_learner_sees_the_old_map(self):
         with patch.object(self.settings, "COURSE_QUESTS_ENABLED", False), \
@@ -114,16 +125,19 @@ class QuestsSurfacesTests(unittest.IsolatedAsyncioTestCase):
                     answer = await self.map(uid)
                     self.assertNotIn("quests", answer)
                     self.assertTrue(answer["today"]["tasks"])
-                    self.assertEqual((await self.open(uid, "goal")).status_code, 404)
+                    closed = await self.open(uid, {"chest": "first", "day": answer["today"]["local_day"]})
+                    self.assertEqual(closed.status_code, 404)
 
     async def test_a_request_without_the_right_sign_in_or_body_is_refused(self):
+        good = {"chest": "first", "day": "2026-12-22"}
         for uid, (_, path, headers) in self.surfaces.items():
             with self.subTest(uid=uid):
-                for body in ({}, {"chest": "reward_chest"}, {"chest": "goal", "user_id": 3}):
-                    self.assertEqual((await self.open(uid, None, json=body)).status_code, 422)
+                for body in ({}, {"chest": "first"}, {**good, "chest": "reward_chest"}, {**good, "day": "yesterday"},
+                             {**good, "user_id": 3}):
+                    self.assertEqual((await self.open(uid, body)).status_code, 422)
                 bare = AsyncClient(transport=ASGITransport(app=self.learner), base_url=platforms.pwa.ORIGIN)
                 async with bare:
-                    self.assertIn((await bare.post(path, json={"chest": "goal"})).status_code, (401, 403))
+                    self.assertIn((await bare.post(path, json=good)).status_code, (401, 403))
 
     async def test_a_failed_chest_reaches_the_inbox_without_private_content(self):
         from tests.test_monitoring_server_chain import reporter_for
@@ -139,7 +153,7 @@ class QuestsSurfacesTests(unittest.IsolatedAsyncioTestCase):
                     with patch.object(CourseQuestsService, "open_chest",
                                       AsyncMock(side_effect=RuntimeError("private name"))):
                         response = await client.post("/api/v3/quests/chest", headers=self.telegram_headers(),
-                                                     json={"chest": "goal"})
+                                                     json={"chest": "first", "day": "2026-12-22"})
                 self.assertEqual((response.status_code, response.json()),
                                  (503, {"ok": False, "error": "quests_unavailable"}))
 

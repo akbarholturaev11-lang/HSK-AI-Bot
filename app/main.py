@@ -2985,6 +2985,8 @@ async def _course_v3_map_for_user(
     # shunda Desktop/Android map javobi ayni blokni kod o'zgartirmasdan
     # oladi. Reja qurilmasa (xato) blok umuman qo'shilmaydi va ekran
     # bugungidek qoladi.
+    quests = CourseQuestsService(session, settings)
+    await quests.keep_last_plan(user, profile=profile, progress=progress)
     today = await CourseTodayService(session).payload(
         user,
         profile=profile,
@@ -2996,9 +2998,9 @@ async def _course_v3_map_for_user(
     if today:
         data["today"] = today
         # Quests adds only chests to this same plan; absent = today's app.
-        quests = await CourseQuestsService(session, settings).payload(user, profile=profile, today=today)
-        if quests:
-            data["quests"] = quests
+        quests_view = await quests.payload(user, profile=profile, today=today)
+        if quests_view:
+            data["quests"] = quests_view
 
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(

@@ -4,8 +4,8 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 
 ## 0. Owner decisions
 
-- [ ] 0.1 The mock is approved.
-- [ ] 0.2 The proposals in `design.md` are approved or changed (pace, week goal, weekly chest, midnight).
+- [x] 0.1 The mock is approved (owner, 2026-12-22).
+- [x] 0.2 The proposals in `design.md` are approved with the mock (pace, week goal, weekly chest, midnight).
 - [x] 0.3 The daily plan change (`28e20c066`) leaves this branch and becomes its own draft PR.
 
 ## 1. Server

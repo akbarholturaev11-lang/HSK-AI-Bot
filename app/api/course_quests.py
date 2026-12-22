@@ -1,6 +1,7 @@
 """Quests on the three learner surfaces: opening a chest. The page itself is drawn from the course map."""
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Request
@@ -15,10 +16,11 @@ from app.services.pwa_auth_service import PwaAuthError
 
 
 class ChestRequest(BaseModel):
-    """`goal` or a task type of the plan (daily_plan_service.TASK_TYPES)."""
+    """`day`: the day the chest was earned; for the week, its Monday."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
-    chest: Literal["goal", "continue_lesson", "mistake_review", "skill_drill", "mock_exam", "voice_dialog"]
+    chest: Literal["first", "all", "both", "week"]
+    day: date
 
 
 def create_course_quests_router(*, session_factory, settings_obj):
@@ -30,7 +32,8 @@ def create_course_quests_router(*, session_factory, settings_obj):
                 payload = await _payload(request, ChestRequest)
                 async with session_factory() as session:
                     user = await authenticated_course_user(session, request, surface, settings_obj)
-                    result = await CourseQuestsService(session, settings_obj).open_chest(user, payload.chest)
+                    result = await CourseQuestsService(session, settings_obj).open_chest(
+                        user, payload.chest, payload.day)
                     await session.commit()
                 return JSONResponse(result, headers=HEADERS)
             except (QuestsError, _RequestError, PwaAuthError, DesktopAuthError) as exc:
