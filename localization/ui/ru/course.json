@@ -1185,12 +1185,19 @@
     "learningLoop.refresh": "Обновить",
     "learningLoop.nextLearn": "В этой части вы научитесь",
     "quests.tile": "Задания",
-    "quests.title": "Задания",
-    "quests.day": "План на сегодня",
-    "quests.goal": "Набрать {n} XP",
+    "quests.title": "Задания {month}",
+    "quests.months": "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря",
+    "quests.monthGoal": "Откройте {n} сундуков",
+    "quests.badge": "Значок {month}!",
+    "quests.week": "Задание недели",
+    "quests.weekGoal": "Наберите с Пандой {n} XP",
+    "quests.panda": "Панда",
+    "quests.pace": "{n} XP каждый день",
+    "quests.days": "{n} день|дня|дней",
     "quests.hours": "{n} ч",
     "quests.minutes": "{n} мин",
     "quests.open": "Открыть сундук",
+    "quests.yesterday": "Вчерашний сундук",
     "quests.opened": "Сундук открыт"
   }
 }

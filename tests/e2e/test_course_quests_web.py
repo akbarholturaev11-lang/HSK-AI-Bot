@@ -1,9 +1,10 @@
 """Quests on both learner web hosts, with the real page and a mocked server.
 
-The same steps run in the Telegram Mini App and in the PWA: the tile on the
-Course map, the plan of the day with its chests, opening a chest, Back, the
-new day. Closed or unreachable, the map has to stay what it was. No account
-data, no production request. `QUESTS_REVIEW_DIR` keeps the screenshots.
+The same steps run in the Telegram Mini App and in the PWA: the chest of the
+plan card, its opening, the tile on the Course map, the month and the week
+behind it, Back, the end of a week. Closed or unreachable, the map has to stay
+what it was. No account data, no production request. `QUESTS_REVIEW_DIR`
+keeps the screenshots.
 """
 import json
 import mimetypes
@@ -21,22 +22,26 @@ ORIGIN = "http://hsk-ai.local"
 PATHS = {"telegram": "/course-v3.html", "pwa": "/iphone-pwa/course"}
 PLAN = (("continue_lesson", None, True), ("skill_drill", "characters", False), ("voice_dialog", None, False),
         ("mistake_review", None, False))
+DAY, MONDAY = "2026-12-22", "2026-12-21"
+FIRST = {"day": DAY, "chest": "first", "yesterday": False}
+XP = {"first": 5, "all": 10, "week": 20}
 
 
 class Web:
     """One course page of one host with a small stateful quests server."""
 
-    def __init__(self, playwright, host, *, lang="uz", width=390, open_=True, badge=False, plan=PLAN, done_xp=20,
-                 seconds=12 * 3600 + 600, states=None, locked=(), theme=None, asset=True):
+    def __init__(self, browser, host, *, lang="uz", width=390, open_=True, badge=False, plan=PLAN, chest=FIRST,
+                 week="locked", opened=12, month="2026-12", full=False, locked=(), theme=None, asset=True,
+                 week_seconds=5 * 86400 + 3600, foundation=None, motion="reduce"):
         self.host, self.lang, self.open, self.badge, self.plan = host, lang, open_, badge, plan
-        self.done_xp, self.seconds, self.locked, self.asset = done_xp, seconds, locked, asset
-        self.chests = {"goal": "ready" if done_xp >= 50 else "locked",
-                       **{kind: "ready" if done else "locked" for kind, _, done in plan}, **(states or {})}
-        self.reply, self.map_fails, self.calls, self.maps, self.errors = None, False, [], 0, []
-        self.browser = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
-        self.page = page = self.browser.new_page(
+        self.chest, self.opened, self.full, self.locked, self.asset = chest, opened, full, locked, asset
+        self.month, self.foundation, self.week_seconds, self.xp = month, foundation, week_seconds, 20
+        self.week = {"start": MONDAY, "goal": 390, "me": 290 if week != "locked" else 165, "panda": 100, "pace": 20,
+                     "chest": week}
+        self.reply, self.map_fails, self.calls, self.maps, self.errors, self.assets = None, False, [], 0, [], []
+        self.page = page = browser.new_page(
             viewport={"width": width, "height": 568 if width == 320 else 844}, is_mobile=True, has_touch=True,
-            reduced_motion="reduce", device_scale_factor=int(os.getenv("QUESTS_REVIEW_SCALE", "1")))
+            reduced_motion=motion, device_scale_factor=int(os.getenv("QUESTS_REVIEW_SCALE", "1")))
         page.set_default_timeout(15000)
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.route("**/*", self.serve)
@@ -44,7 +49,7 @@ class Web:
         page.wait_for_function("() => typeof MAP !== 'undefined' && MAP && MAP.units")
         if theme:
             page.evaluate("theme => { document.documentElement.dataset.hskTheme = theme }", theme)
-        if open_ and asset:
+        if open_ and asset and not foundation:
             page.locator(".qst").wait_for()
 
     def serve(self, route):
@@ -68,17 +73,20 @@ class Web:
             else:
                 route.fulfill(json=self.map(), headers=owner)
         elif path == "/api/v3/quests/chest":
-            chest = json.loads(route.request.post_data)["chest"]
-            self.calls.append((chest, url.path))
+            asked = json.loads(route.request.post_data)
+            self.calls.append((asked["chest"], asked["day"], url.path))
             if self.reply:
                 route.fulfill(status=self.reply[0], json={"ok": False, "error": self.reply[1]})
             else:
-                route.fulfill(json=self.give(chest))
+                route.fulfill(json=self.give(asked["chest"], asked["day"]))
         elif path.startswith("/api/"):
             route.fulfill(status=404, json={"ok": False, "error": "not_mocked"})
         elif "course-quests" in path and not self.asset:
+            self.assets.append(path)
             route.abort()
         else:
+            if "course-quests" in path:
+                self.assets.append(path)
             file = (STATIC / path.lstrip("/")).resolve()
             if file.is_file() and file.is_relative_to(STATIC.resolve()):
                 route.fulfill(path=str(file), content_type=mimetypes.guess_type(file)[0] or "application/octet-stream")
@@ -86,31 +94,40 @@ class Web:
                 route.fulfill(status=404, body="")
 
     def quests(self):
-        return {"local_day": "2026-12-22", "seconds_left": self.seconds, "chests": dict(self.chests),
-                "ready": list(self.chests.values()).count("ready")}
+        return {"local_day": DAY, "chest": self.chest, "week": {**self.week, "seconds_left": self.week_seconds},
+                "month": {"month": self.month, "opened": self.opened, "goal": 20, "seconds_left": 9 * 86400 + 3600}}
 
-    def give(self, chest):
-        freeze, first = chest == "goal", self.chests[chest] == "ready"
-        self.chests[chest] = "opened"
-        self.done_xp += 5 if first and not freeze else 0
-        return {"ok": True, "chest": chest, "duplicate": not first, "awarded_xp": 5 if first and not freeze else 0,
-                "reward": {"type": "freeze", "value": 1} if freeze else {"type": "xp", "value": 5},
-                "xp": 2351 + self.done_xp, "daily_xp": self.done_xp, "weekly_xp": self.done_xp, "quests": self.quests()}
+    def give(self, chest, day):
+        parts = {"both": ("first", "all")}.get(chest, (chest,))
+        rewards = [{"type": "freeze", "value": 1} if part == "all" and not self.full else {"type": "xp", "value": XP[part]}
+                   for part in parts]
+        if chest == "week":
+            self.week["chest"] = "opened"
+        else:
+            self.chest, self.opened = None, self.opened + len(parts)
+        self.xp += sum(r["value"] for r in rewards if r["type"] == "xp")
+        return {"ok": True, "chest": chest, "day": day, "duplicate": False, "rewards": rewards,
+                "awarded_xp": sum(r["value"] for r in rewards if r["type"] == "xp"),
+                "badge": self.month if chest != "week" and self.opened - len(parts) < 20 <= self.opened else None,
+                "xp": 2351 + self.xp, "daily_xp": self.xp, "weekly_xp": self.xp, "quests": self.quests()}
 
     def map(self):
-        payload = json.loads((STATIC / "course_v3_data/hsk4.json").read_text(encoding="utf-8"))
+        level = "hsk1" if self.foundation else "hsk4"
+        payload = json.loads((STATIC / f"course_v3_data/{level}.json").read_text(encoding="utf-8"))
         done = sum(ok for _, _, ok in self.plan)
-        payload.update(ok=True, authenticated=True, level="hsk4", user={
+        payload.update(ok=True, authenticated=True, level=level, user={
             "name": "Akbar", "avatar": "阿", "language": self.lang, "is_paid": True, "state": "TRIAL_ACTIVE",
             "onboarding_completed": True})
-        payload["progress"] = {**payload.get("progress", {}), "xp": 2351 + self.done_xp, "streak": 12, "completed": 18,
-                               "daily_xp": self.done_xp, "local_date": "2026-12-22", "week_start": "2026-12-21"}
+        payload["progress"] = {**payload.get("progress", {}), "xp": 2351 + self.xp, "streak": 12, "completed": 18,
+                               "daily_xp": self.xp, "local_date": DAY, "week_start": MONDAY}
+        if self.foundation:
+            payload["foundation"] = self.foundation
         if self.badge:
             payload["progress"]["recap_badge"] = {"kind": "year", "key": "year:2026", "days": 120, "lessons": 90,
                                                   "xp": 4200, "words": 600, "longest_streak": 21, "year": 2026}
         payload["today"] = {
-            "goal_xp": 50, "done_xp": self.done_xp, "streak": 12, "total": len(self.plan), "done": done,
-            "complete": done == len(self.plan), "level": "hsk4", "local_day": "2026-12-22",
+            "goal_xp": 50, "done_xp": self.xp, "streak": 12, "total": len(self.plan), "done": done,
+            "complete": done == len(self.plan), "level": level, "local_day": DAY,
             "tasks": [{"type": kind, "ref": "hsk4:19" if kind == "continue_lesson" else None, "skill": skill,
                        "role": None, "done": ok, "access": "locked" if kind in self.locked else "open",
                        "available": kind not in self.locked} for kind, skill, ok in self.plan]}
@@ -121,12 +138,19 @@ class Web:
     # ---- steps
     def open_page(self):
         self.page.locator(".qst").click()
-        self.page.locator("#quests .qs-row").first.wait_for()
+        self.page.locator("#quests .qs-week").wait_for()
 
-    def rows(self):
-        return self.page.eval_on_selector_all("#quests .qs-row", """rows => rows.map(r => [
-            r.dataset.chest, r.className.split(' ')[1], r.querySelector('.qs-name').innerText.trim(),
-            r.querySelector('.qs-bar > span').innerText, r.tagName])""")
+    def button(self):
+        """The main button of the plan card, or the line that stands there."""
+        return self.page.locator(".tplan :is(.tgo,.tdone)").inner_text().strip()
+
+    def opened_text(self):
+        self.page.locator("#qs-over .qs-btn").wait_for()
+        return self.page.eval_on_selector_all("#qs-over .qs-txt b", "all => all.map(e => e.innerText)")
+
+    def steps(self):
+        return self.page.eval_on_selector_all(".tplan .tnode", """all => all.map(e => e.classList.contains('gift')
+            ? 'chest' : [...e.classList].find(c => /^(done|now|next|lock)$/.test(c)))""")
 
     def shot(self, name):
         folder = os.getenv("QUESTS_REVIEW_DIR")
@@ -136,21 +160,23 @@ class Web:
 
     def close(self):
         assert self.errors == []
-        self.browser.close()
+        self.page.close()
 
 
 @pytest.fixture(scope="module")
-def playwright():
-    with sync_playwright() as instance:
+def browser():
+    with sync_playwright() as playwright:
+        instance = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
         yield instance
+        instance.close()
 
 
 @pytest.fixture(params=list(PATHS))
-def web(request, playwright):
+def web(request, browser):
     made = []
 
     def make(**kwargs):
-        made.append(Web(playwright, request.param, **kwargs))
+        made.append(Web(browser, request.param, **kwargs))
         return made[-1]
 
     yield make
@@ -158,162 +184,291 @@ def web(request, playwright):
         item.close()
 
 
+def done(*kinds, plan=PLAN):
+    return tuple((kind, skill, kind in kinds) for kind, skill, _ in plan)
+
+
+EVERY = done(*(kind for kind, _, _ in PLAN))
 TEXTS = {
-    "uz": ("Vazifa", "Vazifalar", "Bugungi reja", "12 soat", "50 XP to'plang", "Qism 19", "Ieroglif", "Suhbat", "Xatolar"),
-    "ru": ("Задания", "Задания", "План на сегодня", "12 ч", "Набрать 50 XP", "Часть 19", "Иероглифы", "Диалог", "Ошибки"),
-    "tj": ("Вазифа", "Вазифаҳо", "Нақшаи имрӯз", "12 соат", "50 XP ҷамъ кунед", "Қисм 19", "Ҳарфҳо", "Гуфтугӯ", "Хатоҳо"),
+    "uz": ("Sandiqni ochish", "Kechagi sandiq", "Vazifa", "Dekabr vazifalari", "9 kun", "20 ta sandiq oching",
+           "Hafta vazifasi", "5 kun", "Panda bilan 390 XP to'plang", "Siz", "har kuni 20 XP", "Dekabr nishoni!"),
+    "ru": ("Открыть сундук", "Вчерашний сундук", "Задания", "Задания декабря", "9 дней", "Откройте 20 сундуков",
+           "Задание недели", "5 дней", "Наберите с Пандой 390 XP", "Вы", "20 XP каждый день", "Значок декабря!"),
+    "tj": ("Кушодани сандуқ", "Сандуқи дирӯза", "Вазифа", "Вазифаҳои декабр", "9 рӯз", "20 сандуқ кушоед",
+           "Вазифаи ҳафта", "5 рӯз", "Бо Панда 390 XP ҷамъ кунед", "Шумо", "ҳар рӯз 20 XP", "Нишони декабр!"),
 }
 
 
 @pytest.mark.parametrize("lang", list(TEXTS))
-def test_the_page_is_the_plan_of_the_map_with_chests(web, lang):
-    it, (tile, title, day, left, goal, *names) = web(lang=lang), TEXTS[lang]
-    assert it.page.locator(".qst b").inner_text() == tile
-    assert it.page.locator(".qst-n").inner_text() == "1"
-    card = it.page.eval_on_selector_all(".tplan .tlbl", "all => all.map(e => e.textContent)")
+def test_the_chest_waits_on_the_finished_step_and_the_page_holds_only_month_and_week(web, lang):
+    it, texts = web(lang=lang), TEXTS[lang]
+    assert it.page.locator(".qst b").inner_text() == texts[2]
+    assert it.page.locator(".qst-n").count() == 0  # the card itself calls for the day's chest
+    assert it.steps() == ["chest", "next", "next", "next"]
+    assert it.page.locator(".tplan .tgo").count() == 1 and it.button() == texts[0]
+    names = it.page.eval_on_selector_all(".tplan .tlbl", "all => all.map(e => e.textContent)")
     it.shot("map")
     it.open_page()
-    assert it.page.locator("#quests h1").inner_text() == title
-    assert it.page.locator("#quests h2").text_content() == day
-    assert it.page.locator(".qs-time").text_content() == left
-    assert it.rows() == [
-        ["goal", "locked", goal, "20 / 50", "DIV"], ["continue_lesson", "ready", names[0], "1 / 1", "BUTTON"],
-        ["skill_drill", "locked", names[1], "0 / 1", "BUTTON"], ["voice_dialog", "locked", names[2], "0 / 1", "BUTTON"],
-        ["mistake_review", "locked", names[3], "0 / 1", "BUTTON"]]
-    assert card == names
+    page = it.page.locator("#quests")
+    assert page.locator("h1").inner_text() == texts[3]
+    assert page.locator(".qs-time").evaluate_all("all => all.map(e => e.textContent)") == [texts[4], texts[7]]
+    assert page.locator(".qs-goal").all_inner_texts() == [texts[5], texts[8]]
+    assert page.locator("h2").text_content() == texts[6]
+    assert page.locator("[role=progressbar]").evaluate_all(
+        "all => all.map(e => [e.firstElementChild.nextElementSibling.tagName, e.getAttribute('aria-valuenow'), e.getAttribute('aria-valuemax')])"
+    ) == [["SPAN", "12", "20"], ["I", "265", "390"]]
+    shares = page.locator(".qs-share").all_inner_texts()
+    assert texts[9] in shares[0] and "165 XP" in shares[0]
+    assert texts[10] in shares[1] and "100 XP" in shares[1]
+    # The day's tasks and the day's XP live in the card only.
+    text = page.inner_text()
+    assert not [name for name in names if name in text] and "/ 50" not in text
+    assert page.locator(".qs-btn").count() == 0
     it.shot("page")
 
 
-def test_a_chest_opens_once_and_the_numbers_follow_everywhere(web):
+def test_the_chest_opens_once_and_the_card_goes_on(web):
     it = web()
-    it.open_page()
-    it.page.locator('[data-chest="continue_lesson"]').click()
-    it.page.locator("#levelup.on").wait_for()
-    assert it.calls == [("continue_lesson", "/api/v3/pwa/quests/chest" if it.host == "pwa" else "/api/v3/quests/chest")]
-    assert "+5 XP" in it.page.locator("#levelup").inner_text()
-    it.shot("chest")
-    it.page.locator("#lu-cta").click()
-    it.page.wait_for_function("() => !document.querySelector('#levelup.on')")
-    assert it.rows()[0][3] == "25 / 50"
-    assert it.rows()[1][1:] == ["opened", "Qism 19", "1 / 1", "DIV"]
-    it.shot("opened")
-    it.page.evaluate("HskQuests.close()")
-    assert it.page.locator(".qst-n").count() == 0
+    it.page.locator(".tplan .tgo").click()
+    assert it.opened_text() == ["+5 XP"]
+    assert it.calls == [("first", DAY, "/api/v3/pwa/quests/chest" if it.host == "pwa" else "/api/v3/quests/chest")]
+    it.shot("chest-xp")
+    it.page.locator("#qs-over .qs-btn").click()
+    assert it.page.locator("#qs-over").count() == 0 and it.page.locator("#quests").count() == 0
+    assert it.steps() == ["done", "now", "next", "next"]
     assert it.page.locator(".tplan-h b").inner_text() == "25"
-
-
-def test_the_goal_chest_shows_the_freeze(web):
-    it = web(done_xp=55)
+    assert "2" in it.page.locator('#s-course [data-progress="xp"]').inner_text()
+    it.shot("after")
+    # The same button now leads to the next task.
+    assert it.page.locator(".tplan .tgo").get_attribute("onclick") == it.page.evaluate("todayTaskAction(MAP.today.tasks[1])")
     it.open_page()
-    assert it.rows()[0] == ["goal", "ready", "50 XP to'plang", "50 / 50", "BUTTON"]
-    it.page.locator('[data-chest="goal"]').click()
-    it.page.locator("#levelup.on").wait_for()
-    text = it.page.locator("#chestxp").inner_text()
-    assert text and "XP" not in text
+    assert it.page.locator("[role=progressbar]").first.get_attribute("aria-valuenow") == "13"
 
 
-def test_a_task_goes_where_the_card_goes_and_a_locked_one_nowhere(web):
-    it = web(locked=("voice_dialog",))
-    it.page.evaluate("() => { window.__went = []; App.openMistakes = () => __went.push('mistakes') }")
+def test_the_chest_on_the_step_does_the_same(web):
+    it = web(plan=done("continue_lesson", "skill_drill"))
+    assert it.steps() == ["done", "chest", "next", "next"]
+    it.page.locator(".tnode.gift").click()
+    assert it.opened_text() == ["+5 XP"]
+
+
+@pytest.mark.parametrize("full,text", [(False, "freeze"), (True, "+10 XP")])
+def test_a_finished_plan_still_offers_its_chest(web, full, text):
+    it = web(plan=EVERY, chest={**FIRST, "chest": "all"}, full=full)
+    assert it.steps() == ["done", "done", "done", "chest"]
+    assert it.button() == TEXTS["uz"][0]
+    it.shot("all-ready")
+    it.page.locator(".tplan .tgo").click()
+    assert it.opened_text() == [it.page.evaluate("chestT().freeze") if text == "freeze" else text]
+    assert it.page.locator("#qs-over").get_attribute("class") == ("ice" if text == "freeze" else "")
+    it.shot(f"chest-{text.strip('+ ').split()[0]}")
+    it.page.locator("#qs-over .qs-btn").click()
+    assert it.page.locator(".tplan .tdone").count() == 1 and it.page.locator(".tplan .tgo").count() == 0
+
+
+def test_a_plan_of_one_task_gives_both_in_one_opening(web):
+    it = web(plan=(("continue_lesson", None, True),), chest={**FIRST, "chest": "both"})
+    it.page.locator(".tplan .tgo").click()
+    assert it.opened_text() == ["+5 XP", it.page.evaluate("chestT().freeze")]
+    it.shot("chest-both")
+    assert it.calls[0][0] == "both"
+
+
+def test_a_locked_task_does_not_hide_the_chest(web):
+    it = web(plan=done("continue_lesson", "skill_drill"), locked=("voice_dialog", "mistake_review"),
+             chest={**FIRST, "chest": "all"})
+    assert it.steps() == ["done", "chest", "lock", "lock"]
+    it.page.locator(".tplan .tgo").click()
+    it.opened_text()
+    assert it.calls[0][:2] == ("all", DAY)
+
+
+@pytest.mark.parametrize("lang", list(TEXTS))
+def test_yesterdays_chest_is_only_a_button(web, lang):
+    it = web(lang=lang, plan=done(), chest={"day": "2026-12-21", "chest": "all", "yesterday": True})
+    assert it.steps() == ["next"] * 4
+    assert it.button() == TEXTS[lang][1]
+    it.shot("yesterday")
+    it.page.locator(".tplan .tgo").click()
+    it.opened_text()
+    assert it.calls[0][:2] == ("all", "2026-12-21")
+    it.page.locator("#qs-over .qs-btn").click()
+    assert it.steps() == ["now", "next", "next", "next"]
+
+
+@pytest.mark.parametrize("lang", list(TEXTS))
+def test_the_twentieth_chest_brings_the_month_badge(web, lang):
+    it = web(lang=lang, opened=19)
+    it.page.locator(".tplan .tgo").click()
+    assert it.opened_text() == ["+5 XP"]
+    it.page.locator("#qs-over .qs-btn").click()
+    assert it.opened_text() == [TEXTS[lang][11]]
+    assert it.page.locator("#qs-over .qs-medal.earned text").text_content() == "十二月"
+    it.shot("badge")
+    it.page.locator("#qs-over .qs-btn").click()
+    assert it.page.locator("#qs-over").count() == 0
     it.open_page()
-    assert it.rows()[3][4] == "DIV"
-    it.page.locator('[data-chest="mistake_review"]').click()
-    assert it.page.evaluate("__went") == ["mistakes"]
-    assert it.page.locator("#quests").count() == 0
+    assert it.page.locator("#quests .qs-medal.earned").count() == 1
+    it.shot("page-badge")
 
 
-def test_back_closes_the_page_and_the_map_is_usable_again(web):
-    it = web()
+def test_the_week_chest_calls_from_the_tile_and_opens_on_the_page(web):
+    it = web(week="ready", chest=None)
+    assert it.page.locator(".qst-n").inner_text() == "1"
+    it.shot("map-week")
+    it.open_page()
+    it.shot("page-week")
+    it.page.locator("#quests .qs-btn").click()
+    assert it.opened_text() == ["+20 XP"]
+    assert it.calls[0][:2] == ("week", MONDAY)
+    it.page.locator("#qs-over .qs-btn").click()
+    assert it.page.locator("#quests .qs-end.opened").count() == 1 and it.page.locator("#quests .qs-btn").count() == 0
+    assert it.page.locator("[role=progressbar]").first.get_attribute("aria-valuenow") == "12"  # not a month chest
+    it.shot("page-week-opened")
+    it.page.evaluate("NavBack.goBack()")
+    assert it.page.locator("#quests").count() == 0 and it.page.locator(".qst-n").count() == 0
+
+
+def test_back_closes_one_layer_at_a_time(web):
+    it = web(week="ready")
     before = it.page.evaluate("scrollY")
+
+    def back():
+        if it.host == "telegram":
+            assert it.page.evaluate("Telegram.WebApp.BackButton.isVisible") is True
+            it.page.evaluate("Telegram.WebApp.BackButton.press()")
+        else:
+            it.page.go_back()
+
     it.open_page()
-    if it.host == "telegram":
-        assert it.page.evaluate("Telegram.WebApp.BackButton.isVisible") is True
-        it.page.evaluate("Telegram.WebApp.BackButton.press()")
-    else:
-        it.page.go_back()
+    it.page.locator("#quests .qs-btn").click()
+    it.opened_text()
+    assert it.page.evaluate("document.activeElement.className") == "qs-btn"
+    assert it.page.evaluate("[document.querySelector('#quests').inert, document.querySelector('#nav').inert]") == [True, True]
+    back()
+    it.page.locator("#qs-over").wait_for(state="detached")
+    assert it.page.locator("#quests").count() == 1
+    back()
     it.page.locator("#quests").wait_for(state="detached")
     assert it.page.evaluate("[scrollY, SCREEN, document.querySelector('#s-course').inert]") == [before, "course", False]
     it.open_page()
     it.page.keyboard.press("Escape")
     it.page.locator("#quests").wait_for(state="detached")
-    it.open_page()
-    it.page.evaluate("HskQuests.close()")
     assert it.page.evaluate("document.activeElement.className") == "qst"
 
 
-@pytest.mark.parametrize("status,code", [(409, "quest_day_over"), (404, "quests_closed")])
+def test_the_closed_chest_shakes_while_the_server_answers(web):
+    it = web(motion="no-preference")
+    it.page.locator(".tplan .tgo").click()
+    it.page.locator("#qs-over .qs-shake").wait_for()
+    it.page.evaluate("NavBack.goBack()")  # nothing to leave to before the answer
+    assert it.page.locator("#qs-over .qs-shake").count() == 1
+    assert it.opened_text() == ["+5 XP"] and len(it.calls) == 1
+
+
+@pytest.mark.parametrize("status,code", [(409, "quest_chest_not_ready"), (404, "quests_closed")])
 def test_an_answer_that_the_day_changed_reloads_the_map(web, status, code):
     it = web()
-    it.open_page()
-    it.reply, it.chests, it.open = (status, code), dict.fromkeys(it.chests, "locked"), status == 409
+    it.reply, it.chest, it.open = (status, code), None, status == 409
     maps = it.maps
-    it.page.locator('[data-chest="continue_lesson"]').click()
-    if status == 409:
-        it.page.locator("#quests .continue_lesson, #quests [data-chest=continue_lesson].locked").wait_for()
-    else:
-        it.page.locator("#quests").wait_for(state="detached")
-        assert it.page.locator(".qst").count() == 0
-    assert it.maps == maps + 1
-    assert it.page.locator("#levelup.on").count() == 0
+    it.page.locator(".tplan .tgo").click()
+    it.page.wait_for_function("() => !document.querySelector('.tgo-chest, #qs-over')")
+    assert it.maps == maps + 1 and it.steps() == ["done", "now", "next", "next"]
+    assert it.page.locator(".qst").count() == (1 if status == 409 else 0)
 
 
-def test_a_failed_chest_stays_ready_and_says_so(web):
+def test_a_failed_opening_keeps_the_chest_and_says_so(web):
     it = web()
-    it.open_page()
     it.reply = (503, "quests_unavailable")
-    it.page.locator('[data-chest="continue_lesson"]').click()
+    it.page.locator(".tplan .tgo").click()
     it.page.locator("#toast.on").wait_for()
-    assert it.rows()[1][1] == "ready"
+    assert it.page.locator("#qs-over").count() == 0 and it.steps()[0] == "chest"
     it.reply = None
-    it.page.locator('[data-chest="continue_lesson"]').click()
-    it.page.locator("#levelup.on").wait_for()
+    it.page.locator(".tplan .tgo").click()
+    assert it.opened_text() == ["+5 XP"]
 
 
-def test_after_midnight_the_page_asks_for_the_new_plan(web):
-    it = web(seconds=2)
+def test_when_the_week_ends_the_page_asks_what_is_true(web):
+    it = web(week_seconds=2)
     it.page.wait_for_timeout(2100)
-    maps, it.seconds = it.maps, 86400
+    maps, it.week_seconds = it.maps, 7 * 86400 - 60
     it.page.locator(".qst").click()
-    it.page.wait_for_function("() => document.querySelector('.qs-time') && /24/.test(document.querySelector('.qs-time').textContent)")
+    it.page.wait_for_function("() => /6/.test((document.querySelector('.qs-sec .qs-time') || {}).textContent)")
     assert it.maps == maps + 1
 
 
-def test_a_failed_plan_offers_the_same_retry_as_the_card(web):
-    it = web()
+@pytest.mark.parametrize("lang,texts", [
+    ("uz", ["10 daqiqa", "23 soat", "1 kun", "2 kun"]), ("ru", ["10 мин", "23 ч", "1 день", "2 дня"]),
+    ("tj", ["10 дақиқа", "23 соат", "1 рӯз", "2 рӯз"])])
+def test_the_time_left_reads_right(web, lang, texts):
+    it = web(lang=lang)
     it.open_page()
-    it.map_fails = True
-    it.page.evaluate("refreshCourseProgress()")
-    it.page.locator("#quests .tplan-retry").wait_for()
-    it.map_fails = False
-    it.page.locator("#quests .tplan-retry").click()
-    it.page.locator("#quests .qs-row").first.wait_for()
+    for seconds, text in zip((600, 86399, 86400 + 9, 2 * 86400 + 9), texts):
+        it.page.evaluate("left => { MAP.quests.week.seconds_left = left; MAP.quests.seenAt = Date.now(); HskQuests.refresh() }", seconds)
+        assert it.page.locator(".qs-sec .qs-time").text_content() == text
 
 
-def test_the_recap_badge_moves_below_the_tile(web):
-    it = web(badge=True)
-    it.page.locator(".rcb").wait_for()
-    it.shot("badge")
-    tile, badge = it.page.locator(".qst").bounding_box(), it.page.locator(".rcb").bounding_box()
-    assert badge["y"] >= tile["y"] + tile["height"] + 8 and badge["x"] == tile["x"]
-    # The path's own Panda stands clear of both.
-    assert it.page.locator(".pmasc-bub").first.bounding_box()["y"] >= badge["y"] + badge["height"]
-
-
-@pytest.mark.parametrize("kwargs", [{"open_": False}, {"asset": False}])
-def test_closed_or_unreachable_the_map_is_as_before(web, kwargs):
+@pytest.mark.parametrize("kwargs", [{"open_": False}, {"asset": False}, {"foundation": {"status": "required", "completed": False}}])
+def test_closed_or_unreachable_everything_is_as_before(web, kwargs):
+    """The card, the map, the menu and the 2026 block equal the ones of a map without quests."""
+    look = """() => { const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) };
+        const course = document.querySelector('#s-course').cloneNode(true);
+        return { html: course.innerHTML, nav: document.querySelector('#nav').innerHTML,
+            boxes: [...document.querySelectorAll('#s-course :is(.tplan-c,.tnode,.tgo,.uban,.node,.nlabel,.pmasc,.rcb,.decor),#nav button')].map(box) } }"""
+    before = web(badge=True, open_=False, chest=None, foundation=kwargs.get("foundation"))
     it = web(badge=True, **kwargs)
-    it.page.locator(".rcb").wait_for()
-    it.page.wait_for_timeout(300)
-    assert it.page.locator(".qst").count() == 0
+    for one in (before, it):
+        one.page.locator(".rcb").wait_for()
+        one.page.wait_for_timeout(400)
+    assert it.page.locator(".qst, .qst-dock, .qst-side, .tgo-chest, .tnode.gift").count() == 0
+    assert it.page.evaluate(look) == before.page.evaluate(look)
+    assert before.assets == [] and (it.assets == [] or not it.asset)
     dock = it.page.locator(".rcb-dock").bounding_box()
     assert round(it.page.locator(".rcb").bounding_box()["y"] - dock["y"]) == 54
 
 
-@pytest.mark.parametrize("width", [320, 430, 1100])
-def test_nothing_is_cut_off(web, width):
-    it = web(width=width, lang="ru", theme="dark" if width == 430 else None)
+CLEAR = """() => {
+    const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } };
+    const column = box(document.querySelector('.qst')).r, width = document.documentElement.clientWidth, bad = [];
+    document.querySelectorAll('.qst-side :is(.uban,.node,.nlabel,.pmasc,.pmasc-bub,.decor,.bubble)').forEach(e => {
+        const b = box(e);
+        if (b.l < column) bad.push(['under the tile', e.className, b.l]);
+        if (b.r > width) bad.push(['cut off', e.className, b.r]);
+    });
+    document.querySelectorAll('.qst-side .prow').forEach(row => {
+        const panda = row.querySelector('.pmasc'), node = row.querySelector('.node'), label = row.querySelector('.nlabel');
+        [node, label].forEach(e => { if (panda && e) { const p = box(panda), b = box(e);
+            if (p.l < b.r && b.l < p.r && p.t < b.b && b.t < p.b) bad.push(['panda over', e.className, row.innerText]) } });
+    });
+    return bad }"""
+
+
+@pytest.mark.parametrize("width,lang", [(320, "uz"), (320, "ru"), (320, "tj"), (390, "uz"), (430, "ru")])
+def test_the_tile_and_2026_cover_nothing_of_the_path(web, width, lang):
+    it = web(width=width, lang=lang, badge=True)
+    it.page.locator(".rcb").wait_for()
+    it.shot(f"2026-{width}")
+    tile, badge = it.page.locator(".qst").bounding_box(), it.page.locator(".rcb").bounding_box()
+    assert badge["y"] >= tile["y"] + tile["height"] + 8 and badge["x"] == tile["x"]
+    assert it.page.evaluate(CLEAR) == []
+    assert it.page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
+@pytest.mark.parametrize("width,theme,lang", [
+    (320, None, "uz"), (320, None, "ru"), (320, None, "tj"), (390, "dark", "ru"), (1100, None, "uz")])
+def test_nothing_is_cut_off(web, width, theme, lang):
+    it = web(width=width, lang=lang, theme=theme, week="ready")
+    if width == 1100:  # the wide course shows the plan in its side rail
+        assert it.page.locator(".rl-card .tgo-chest").inner_text().strip() == TEXTS[lang][0]
     it.shot(f"map-{width}")
     it.open_page()
     it.shot(f"page-{width}")
-    assert it.page.evaluate("""() => { const p = document.querySelector('#quests');
-        return [p.scrollWidth <= p.clientWidth, [...p.querySelectorAll("button")].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)] }""") == [True, True]
+    fits = """selector => { const p = document.querySelector(selector); return [p.scrollWidth <= p.clientWidth,
+        [...p.querySelectorAll("button")].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)] }"""
+    assert it.page.evaluate(fits, "#quests") == [True, True]
+    it.page.locator("#quests .qs-btn").click()
+    it.opened_text()
+    it.shot(f"reward-{width}")
+    assert it.page.evaluate("""() => { const o = document.querySelector('#qs-over'), box = s => o.querySelector(s).getBoundingClientRect();
+        const text = box('.qs-txt b'), art = box('.qs-art'), button = box('.qs-btn');
+        return text.top >= 0 && text.bottom <= art.top + 1 && art.bottom <= button.top && button.bottom <= innerHeight }""")

@@ -83,6 +83,8 @@ def map_handler(session_factory):
         "ADMIN_CONTACT_KEY": "admin_contact",
         "CourseGamificationService": lambda session: SimpleNamespace(snapshot=AsyncMock(return_value=snapshot)),
         "CourseNotificationService": lambda session: SimpleNamespace(list_for_user=AsyncMock(return_value=[])),
+        "CourseQuestsService": lambda session, settings: SimpleNamespace(
+            keep_last_plan=AsyncMock(), payload=AsyncMock(return_value=None)),
         "CourseTodayService": lambda session: SimpleNamespace(payload=AsyncMock(return_value=None)),
         "MiniAppHintService": lambda session: SimpleNamespace(hints_for=AsyncMock(return_value=[])),
         "CourseMiniAppAnalyticsService": lambda session: SimpleNamespace(record_server_event=AsyncMock()),

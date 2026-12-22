@@ -1185,12 +1185,19 @@
     "learningLoop.refresh": "Навсозӣ",
     "learningLoop.nextLearn": "Дар ин қисм меомӯзед",
     "quests.tile": "Вазифа",
-    "quests.title": "Вазифаҳо",
-    "quests.day": "Нақшаи имрӯз",
-    "quests.goal": "{n} XP ҷамъ кунед",
+    "quests.title": "Вазифаҳои {month}",
+    "quests.months": "январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр",
+    "quests.monthGoal": "{n} сандуқ кушоед",
+    "quests.badge": "Нишони {month}!",
+    "quests.week": "Вазифаи ҳафта",
+    "quests.weekGoal": "Бо Панда {n} XP ҷамъ кунед",
+    "quests.panda": "Панда",
+    "quests.pace": "ҳар рӯз {n} XP",
+    "quests.days": "{n} рӯз",
     "quests.hours": "{n} соат",
     "quests.minutes": "{n} дақиқа",
     "quests.open": "Кушодани сандуқ",
+    "quests.yesterday": "Сандуқи дирӯза",
     "quests.opened": "Сандуқ кушода шуд"
   }
 }
