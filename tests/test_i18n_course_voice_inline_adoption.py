@@ -50,7 +50,7 @@ class CourseVoiceInlineAdoptionTests(unittest.TestCase):
     def test_preload_static_catalog_before_voice_and_keep_original_runtime(self):
         html, main, live = source_parts()
         self.assertLess(
-            html.index("hsk-course-i18n.js?v=20261125-8dc71eb81bcb"),
+            html.index("hsk-course-i18n.js?v=20261125-dc3fcf962eda"),
             html.index("var VOICE=(function(){"),
         )
         self.assertIn('messages["courseVoiceInline."+key]', html)

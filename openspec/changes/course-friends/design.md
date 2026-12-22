@@ -74,7 +74,7 @@ The owner's words: as in Duolingo, 13 years or the country's age of digital cons
 | Who is protected | Under 13, or under the consent age of the learner's country (`app/services/learner_age.py`) |
 | Exact username or link | The invite code, link or QR, and people already connected by an invitation. HSK AI has no username of its own, and a Telegram one would open a chat |
 | Not recommended | HSK AI recommends nobody. The rating is the only place to pick a person, so it never reaches a child: the request looks sent and stays unanswered, as with a block. A child cannot add from the rating either |
-| No free text | HSK AI has no chat. The Mini App's "write" button opens Telegram by username, so a child's username is never sent |
+| No free text | HSK AI has no chat. The Mini App's "write" button opens Telegram by username, so a child's username is never sent. The Mini App rating still carries Telegram ids, for everybody; the owner's branch `fix/miniapp-rating-ids-20261222` removes them and should be merged before opening |
 | Random name in the rating | An ordinary first name, always the same one for that learner. The rating, challenges, the bot's challenge messages and "you were overtaken" use it, on every client. The learner sees their own name |
 
 - **Nobody is asked** (the owner, the same day: "the app finds the country and the age itself"). An hourly pass, `protect_children`, reads what is already there:

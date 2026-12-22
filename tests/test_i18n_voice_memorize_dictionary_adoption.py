@@ -10,8 +10,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("uz", "ru", "tj")
-VERSION = "hsk-course-i18n.js?v=20261125-8dc71eb81bcb"
-DICTIONARY_VERSION = "hsk-course-i18n.js?v=20261125-8dc71eb81bcb"
+VERSION = "hsk-course-i18n.js?v=20261125-dc3fcf962eda"
+DICTIONARY_VERSION = "hsk-course-i18n.js?v=20261125-dc3fcf962eda"
 KEY_RE = re.compile(r"([{,]\s*)([A-Za-z_]\w*)(\s*:)")
 
 
