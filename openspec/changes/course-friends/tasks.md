@@ -28,6 +28,7 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 ## 2. Clients, then opening
 
 - [ ] 2.1 HTML prototype of the rating sheet, the Friends screen and the invite menu with the QR, in UZ, RU and TJ. Done when the owner approves it.
+  Built (2026-12-22), waits for the owner: `docs/learning-retention/course-friends/prototype/friends-stage2.html`. 21 screens and states in UZ, RU and TJ at 320, 390 and 430 px, light and dark: no overflow, no control under 44 px, no wrapped title or button. The main path was clicked through and the QR decoded. Browser only, no real device. Tajik text needs a native reader.
 - [ ] 2.2 Mini App and PWA: rating sheet, Friends screen, invite menu, block, switch; `challenge_ref` on rating and invited rows. Verify: parity guard, asset and i18n checks, both hosts in a browser with the feature on, off and failing.
 - [ ] 2.3 Android: the same, plus the HTTPS app link. Verify: unit tests, lint, both flavours.
 - [ ] 2.4 `/i/<code>`, `assetlinks.json`, the QR matrix, the bot's `fr_` payload. Verify: a test for each row of the table in design.md; a decoder test for the QR; an existing learner without an inviter gets no referral; the owner scans it with an Android phone, an iPhone and Telegram, and each result is written here.
