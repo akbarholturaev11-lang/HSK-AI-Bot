@@ -29,6 +29,7 @@ One ready answer on the main button, the choice one tap away. Four times cover a
 - **A Telegram write needs fresh signed data** (24 hours), as the Smart preferences endpoint requires.
 - **Settings read the time in use on opening the sheet** (`show`), because the habit is computed from study days and does not belong in every map load. The row keeps its height and shows the value when it arrives.
 - **The soft save is its own request**, apart from the moment's report. The server refuses a request as a whole, so an unknown phone zone would otherwise also lose the report.
+- **The home cards hear about it at once.** The Android widgets count the day from the same time, so a change the server confirmed asks for one widget refresh, and only when a widget or a following icon exists. The web needs nothing: it draws no card.
 - **Android has no «O'qish» sheet.** Its Settings show the study group on the first page, so the row stands there, before the daily goal.
 - **The goal question keeps its place.** When the streak goal is still to be chosen, the button saves the time and then opens the goal step, as «Ertagacha!» does today.
 

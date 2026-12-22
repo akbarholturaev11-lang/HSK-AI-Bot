@@ -61,4 +61,15 @@ internal fun interface StudyTimeGate {
     suspend fun send(change: StudyTimeChangeDto): StudyTimeDto?
 }
 
+/**
+ * The home cards count the day from this time, so a saved change reaches them
+ * at once, not with the next hourly refresh. A read, or a change the server did
+ * not confirm, moves nothing.
+ */
+internal fun StudyTimeGate.telling(home: () -> Unit) = StudyTimeGate { change ->
+    send(change).also { state ->
+        if (change.mode != "show" && StudyTimes.saved(change, state)) home()
+    }
+}
+
 internal val LocalStudyTimeGate = staticCompositionLocalOf<StudyTimeGate?> { null }

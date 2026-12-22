@@ -231,7 +231,9 @@ DB=postgresql+asyncpg://postgres@127.0.0.1:55439/hsk_android_lab
 - `presence --telegram-id 990000001 --state frozen --zone Asia/Tashkent` gives
   a lab account the server facts of one home presence state (kept, secured,
   frozen, repairable, broken, away-week/month/season, empty); `--study-time`
-  moves the day's steps. The device pass that uses it:
+  moves the day's steps, and `--study-time none` makes the first-day streak
+  screen ask for one (start `serve` with `SMART_REMINDER_ENABLED=true`).
+  The device pass that uses it:
   `docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md`.
 
 **4. Accounts.** Sign the QA build in through Telegram with the approver,

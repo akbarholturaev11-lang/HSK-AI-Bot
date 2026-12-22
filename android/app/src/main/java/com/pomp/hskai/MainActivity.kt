@@ -162,6 +162,8 @@ import com.pomp.hskai.feature.ad.AdScreen
 import com.pomp.hskai.feature.ad.AdViewModel
 import com.pomp.hskai.feature.hint.HintsViewModel
 import com.pomp.hskai.feature.limit.rememberLimitGate
+import com.pomp.hskai.feature.studytime.StudyTimeGate
+import com.pomp.hskai.feature.studytime.telling
 import com.pomp.hskai.feature.subscription.SubscriptionCheckoutHost
 import com.pomp.hskai.feature.update.MandatoryUpdateGate
 import com.pomp.hskai.feature.update.UpdateInstallMonitor
@@ -219,7 +221,11 @@ open class MainActivity : ComponentActivity() {
         // application's scope so a report outlives the screen that sent it.
         val streakMoments = StreakMomentEnvironment(
             scope = app.applicationScope,
-            studyTime = { change -> (app.studyPreferencesRepository.studyTime(change) as? ApiResult.Success)?.value },
+            studyTime = StudyTimeGate { change ->
+                (app.studyPreferencesRepository.studyTime(change) as? ApiResult.Success)?.value
+            }.telling {
+                if (WidgetScheduler.followsLearner(app)) app.applicationScope.launch { app.widgetCoordinator.refresh() }
+            },
         ) { key, action, days ->
             (app.studyPreferencesRepository.reportMoment(key, action, days) as? ApiResult.Success)?.value
         }

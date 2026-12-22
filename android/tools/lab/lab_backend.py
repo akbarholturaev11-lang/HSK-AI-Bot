@@ -21,7 +21,9 @@ Four commands, all run from the repository root with the project virtualenv:
               review and the personal review have something to ask.
     presence  Gives a lab account the streak days, freeze, repair window, long
               break and study time of one home presence state, so the widgets
-              and the state icon can be seen with the server's own answer
+              and the state icon can be seen with the server's own answer.
+              ``--study-time none`` leaves the time unknown and forgets the
+              day's shown moments, so the first-day streak screen asks for it
               (docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md).
 
 Only synthetic Telegram ids in LAB_ID_RANGE are accepted. The database must
@@ -188,7 +190,7 @@ PRESENCE_STATES = {
 }
 
 
-async def _presence(telegram_id: int, state: str, zone_name: str, study_time: str) -> str:
+async def _presence(telegram_id: int, state: str, zone_name: str, study_time: str | None) -> str:
     from datetime import datetime, time, timedelta, timezone
     from zoneinfo import ZoneInfo
 
@@ -231,11 +233,15 @@ async def _presence(telegram_id: int, state: str, zone_name: str, study_time: st
                  "start": now if pro else None, "end": now + timedelta(days=2) if pro else None})
             await session.execute(text(
                 "insert into smart_reminder_preferences (user_id, master_enabled, time_mode, manual_time_local, "
-                "timezone_name, revision) values (:u, true, 'manual_locked', :at, :zone, 1) "
-                "on conflict (user_id) do update set master_enabled = true, time_mode = 'manual_locked', "
-                "manual_time_local = :at, timezone_name = :zone, quiet_start = null, quiet_end = null, "
-                "pause_until = null, revision = smart_reminder_preferences.revision + 1"),
-                {"u": user_id, "at": time.fromisoformat(study_time), "zone": zone_name})
+                "timezone_name, revision) values (:u, true, :mode, :at, :zone, 1) "
+                "on conflict (user_id) do update set master_enabled = true, time_mode = :mode, "
+                "manual_time_local = :at, legacy_time_local = null, timezone_name = :zone, quiet_start = null, "
+                "quiet_end = null, pause_until = null, revision = smart_reminder_preferences.revision + 1"),
+                {"u": user_id, "mode": "manual_locked" if study_time else "auto",
+                 "at": time.fromisoformat(study_time) if study_time else None, "zone": zone_name})
+            if study_time is None:
+                await session.execute(text(
+                    "update course_miniapp_profiles set moment_state = null where user_id = :u"), {"u": user_id})
             if state != "empty":
                 user = await session.get(User, user_id)
                 done = await CourseMiniAppProfileService(session).complete_foundation(
@@ -244,14 +250,15 @@ async def _presence(telegram_id: int, state: str, zone_name: str, study_time: st
                 if not done["ok"]:
                     raise SystemExit(f"foundation: {done['error']}")
             await session.commit()
-            return f"{telegram_id} is now '{state}' on {today} {zone_name}, study time {study_time}"
+            return f"{telegram_id} is now '{state}' on {today} {zone_name}, study time {study_time or 'unknown'}"
     finally:
         await engine.dispose()
 
 
 def presence(args: argparse.Namespace) -> None:
     _configure(args.database_url, args.signing_secret.read_text().strip())
-    print(asyncio.run(_presence(_lab_account(args.telegram_id), args.state, args.zone, args.study_time)))
+    study_time = None if args.study_time == "none" else args.study_time
+    print(asyncio.run(_presence(_lab_account(args.telegram_id), args.state, args.zone, study_time)))
 
 
 async def _approve(telegram_id: int, full_name: str) -> str:
@@ -331,7 +338,7 @@ def main() -> None:
     presence_args.add_argument("--telegram-id", type=int, required=True)
     presence_args.add_argument("--state", choices=sorted(PRESENCE_STATES), required=True)
     presence_args.add_argument("--zone", required=True, help="the emulator's time zone, e.g. Asia/Tashkent")
-    presence_args.add_argument("--study-time", default="19:00", help="personal study time, HH:MM")
+    presence_args.add_argument("--study-time", default="19:00", help="personal study time, HH:MM, or none")
     args = parser.parse_args()
     if not args.database_url:
         parser.error("--database-url or LAB_DATABASE_URL is required")

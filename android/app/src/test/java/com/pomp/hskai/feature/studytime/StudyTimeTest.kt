@@ -129,6 +129,24 @@ class StudyTimeTest {
         assertTrue(refused.studyTime(StudyTimes.auto(StudyTimes.SETTINGS)) is ApiResult.Failure)
     }
 
+    @Test
+    fun onlyASavedChangeMovesTheHomeCards() = runTest {
+        var moved = 0
+        fun gate(answer: StudyTimeDto?) = StudyTimeGate { answer }.telling { moved++ }
+        val fixed = StudyTimeDto("fixed", "fixed", "08:00")
+
+        assertEquals(fixed, gate(fixed).send(StudyTimes.fix("08:00", StudyTimes.SETTINGS)))
+        assertEquals(1, moved)
+        gate(StudyTimeDto("auto", "saved", "19:40")).send(StudyTimes.keep("19:40"))
+        gate(StudyTimeDto("auto", "habit", "07:30")).send(StudyTimes.auto(StudyTimes.SETTINGS))
+        assertEquals(3, moved)
+
+        gate(fixed).send(StudyTimes.show())
+        assertNull(gate(null).send(StudyTimes.fix("08:00", StudyTimes.SETTINGS)))
+        gate(fixed).send(StudyTimes.fix("09:00", StudyTimes.SETTINGS))
+        assertEquals(3, moved)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun theStreakButtonKeepsTheTimeSoftlyAndALostRequestHarmsNothing() = runTest {

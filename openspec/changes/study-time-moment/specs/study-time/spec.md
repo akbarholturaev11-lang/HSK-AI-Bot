@@ -82,6 +82,20 @@ The study settings SHALL have a «Dars vaqti» row that shows the time in use, o
 - **WHEN** nothing is known about the learner's time
 - **THEN** the row says that Panda chooses it
 
+### Requirement: The Android home widgets follow a changed study time
+
+After the server confirms a kept, picked or automatic study time, the Android app SHALL refresh the home widgets and a following launcher icon once, without waiting for the hourly refresh. It SHALL NOT ask for that refresh when nothing on the home screen follows the learner, when the time was only read, or when the change was not confirmed.
+
+#### Scenario: Time changed in Settings
+
+- **WHEN** a learner with a placed widget picks a study time that has already passed today
+- **THEN** the card leaves the calm look for the waiting one as soon as the refresh returns
+
+#### Scenario: Change refused or offline
+
+- **WHEN** the server does not confirm the change
+- **THEN** the widgets keep their state and no refresh is asked for
+
 ### Requirement: Only the verified owner can read or change a study time
 
 The `study_time` field SHALL be accepted only on the existing authenticated preferences calls, for the caller's own account. A Telegram change SHALL require signed data at most 24 hours old. An unknown zone, a malformed time or an unknown mode SHALL be refused and change nothing.

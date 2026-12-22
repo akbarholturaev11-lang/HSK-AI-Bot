@@ -17,7 +17,8 @@ ALR-31. Owner approval of the drawn place and look: 2026-12-22. A checkbox recor
 ## 3. Android
 
 - [x] 3.1 The same button and sheet on the streak screen.
-- [x] 3.2 «Dars vaqti» in the study settings. Evidence for 3.1 – 3.2: `StudyTimeTest` (7 JVM tests), all unit tests and lint for the Direct and Play builds. The screen itself (`StreakMomentScreenTest`) is compiled, not run: no emulator here.
+- [x] 3.2 «Dars vaqti» in the study settings. Evidence for 3.1 – 3.2: `StudyTimeTest` (8 JVM tests), all unit tests and lint for the Direct and Play builds. The screen itself (`StreakMomentScreenTest`) is compiled, not run: no emulator here.
+- [x] 3.3 A confirmed change refreshes the home widgets (`panda-home-presence`). Evidence: `onlyASavedChangeMovesTheHomeCards`, and the lab server on PostgreSQL: the widget context moved from the 21:00 default to the kept 16:50, the fixed 08:00 and back.
 
 ## 4. Records
 
@@ -25,5 +26,5 @@ ALR-31. Owner approval of the drawn place and look: 2026-12-22. A checkbox recor
 
 ## 5. Acceptance
 
-- [ ] 5.1 Real devices: Telegram, iPhone PWA, Android.
+- [ ] 5.1 Real devices: Telegram, iPhone PWA, Android. Android steps: `docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md`, section 5.
 - [ ] 5.2 Next-day return of learners who were offered a time, read from existing events.
