@@ -320,7 +320,10 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
             settings.COURSE_CARD_SHELL_ROLLOUT_PERCENT = 0
             off = await AndroidCourseService(session, settings).course_map(token)
         self.assertEqual(2, on["card_shell"])
+        self.assertEqual({"n": 0, "best": 0}, on["run"])
         self.assertNotIn("card_shell", off)
+        # Without it an app reports no run, so an older server never sees one.
+        self.assertNotIn("run", off)
 
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:

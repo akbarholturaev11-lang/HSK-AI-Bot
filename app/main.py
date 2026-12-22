@@ -332,6 +332,7 @@ from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_today_service import CourseTodayService
 from app.services.course_lesson_plan_service import card_shell_fields
+from app.services.course_moments import run_view
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
 from app.bot.keyboards.subscription import subscription_miniapp_keyboard
@@ -2993,7 +2994,7 @@ async def _course_v3_map_for_user(
     )
     if today:
         data["today"] = today
-    data.update(card_shell_fields(settings, user.id))
+    data.update(card_shell_fields(settings, user.id, run=run_view(profile, gamification.get("local_date"))))
 
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(
@@ -3645,6 +3646,8 @@ async def _v3_complete_lesson_for_canonical_actor(
         base_xp=20,
         level=resolved_level,
     )
+    if payload.get("run") is not None:
+        await gamification.record_run(user, snapshot, payload["run"])
 
     rank_after = 0
     rank_up_board = []
@@ -3825,7 +3828,7 @@ async def pwa_v3_course_lesson_complete(request: Request):
         if (not isinstance(payload, dict) or
                 set(payload) - {
                     "lesson_id", "lesson_order", "level", "lang",
-                    "session_id", "completion_proof", "mistakes",
+                    "session_id", "completion_proof", "mistakes", "run",
                 }):
             raise ValueError("invalid_lesson_payload")
         lesson_order = int(payload.get("lesson_id") or payload.get("lesson_order") or 0)

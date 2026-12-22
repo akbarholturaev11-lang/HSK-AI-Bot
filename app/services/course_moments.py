@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from app.services.course_streak_freeze import streak_start
 from app.services.smart_reminder_messages import LONG_BREAK_AFTER_DAYS
@@ -85,6 +85,51 @@ def claim_daily_goal_beat(profile, day: date) -> bool:
     state["daily_goal_day"] = day.isoformat()
     _store(profile, state)
     return True
+
+
+# The run of correct answers inside lessons (`run` = {n, day}, `best_run`).
+# It grants nothing, so a client's own count is enough once it is bounded.
+RUN_CARDS_MAX = 300
+# A record is worth a beat only over a best that was already long.
+RUN_RECORD_FROM = 10
+
+
+def run_view(profile, local_date: str | None) -> dict:
+    """The run the next lesson continues (today's only) and the learner's best."""
+    state = _state(profile)
+    run = state.get("run") if isinstance(state.get("run"), dict) else {}
+    return {"n": _count(run.get("n")) if local_date and run.get("day") == local_date else 0,
+            "best": _count(state.get("best_run"))}
+
+
+def record_run(profile, day: date, reported: object) -> dict | None:
+    """Keep a completed lesson's run. A value the lesson cannot have is ignored.
+
+    `reported` is ``{graded, max, end}``. The run may have begun in the day's
+    earlier lessons, so it can be longer than this lesson by what they left.
+    """
+    if not isinstance(reported, dict):
+        return None
+    graded, longest, end = (reported.get(key) for key in ("graded", "max", "end"))
+    if any(type(value) is not int for value in (graded, longest, end)) or not 0 <= graded <= RUN_CARDS_MAX:
+        return None
+    state = _state(profile)
+    run = state.get("run") if isinstance(state.get("run"), dict) else {}
+    # A lesson can start before midnight and end after it.
+    recent = {day.isoformat(), (day - timedelta(days=1)).isoformat()}
+    carried = _count(run.get("n")) if run.get("day") in recent else 0
+    if not 0 <= end <= longest <= graded + carried:
+        return None
+    best = _count(state.get("best_run"))
+    state["run"] = {"n": end, "day": day.isoformat()}
+    state["best_run"] = max(best, longest)
+    _store(profile, state)
+    return {"n": end, "best": state["best_run"],
+            "record": longest if best >= RUN_RECORD_FROM and longest > best else 0}
+
+
+def _count(value: object) -> int:
+    return value if type(value) is int and value > 0 else 0
 
 
 def _goal(profile) -> int | None:

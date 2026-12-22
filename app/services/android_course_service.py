@@ -405,6 +405,7 @@ class AndroidCourseService(DesktopCourseService):
         access_ref: str = "",
         expected_level: str | None = None,
         learning_loop_capability: str | None = None,
+        run: dict[str, int] | None = None,
     ) -> dict[str, Any]:
         await self._require_foundation_complete(access_token)
         context = await self._context(access_token)
@@ -417,6 +418,7 @@ class AndroidCourseService(DesktopCourseService):
             mistakes=mistakes,
             access_ref=access_ref,
             expected_level=expected_level,
+            run=run,
         )
         if bool(result.get("duplicate")):
             rank_after = rank_before

@@ -681,11 +681,15 @@ def enabled_for(settings_obj, user_id: int, *, prefix: str = "COURSE_LESSON_PLAN
 CARD_SHELL_VERSION = 2
 
 
-def card_shell_fields(settings_obj, user_id: int) -> dict:
-    """Course map field for the shared card look. Empty = the previous look."""
-    if enabled_for(settings_obj, user_id, prefix="COURSE_CARD_SHELL", salt="course-card-shell"):
-        return {"card_shell": CARD_SHELL_VERSION}
-    return {}
+def card_shell_fields(settings_obj, user_id: int, *, run: dict | None = None) -> dict:
+    """Course map fields for the shared card look. Empty = the previous look.
+
+    `run` is the learner's run of correct answers (`course_moments.run_view`);
+    a client reports a lesson's run only when the map carries it.
+    """
+    if not enabled_for(settings_obj, user_id, prefix="COURSE_CARD_SHELL", salt="course-card-shell"):
+        return {}
+    return {"card_shell": CARD_SHELL_VERSION, **({"run": run} if run is not None else {})}
 
 
 async def lesson_plan_for(session, settings_obj, *, user_id: int, level: str,
