@@ -28,7 +28,7 @@
 
 - [x] 5.1 Move the launcher entry to nine aliases with only the default one enabled, under the shipped name `.MainActivity`; verify `LauncherIconsTest` and `test_manifest_has_one_enabled_launcher_entry`.
 - [x] 5.2 Keep an open lesson on a widget tap; verify `NavigationSessionTest`.
-- [ ] 5.3 Device pass on Pixel, Samsung and Xiaomi: place both widgets, cold and warm tap, midnight, reboot, app update with widgets placed, account switch, offline, icon switch in background; verify a recorded home → widget/icon → lesson → result → home run.
+- [ ] 5.3 Device pass on Pixel, Samsung and Xiaomi: place both widgets, cold and warm tap, midnight, reboot, app update with widgets placed, account switch, offline, icon switch in background; verify a recorded home → widget/icon → lesson → result → home run. Steps and tools: `docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md`, `HomePresenceLauncherTest`.
 
 ## 6. Integration
 
