@@ -1,0 +1,68 @@
+# Tasks
+
+The only checklist for this work. A checkbox records verified evidence, not intent. Each stage is one draft PR from the latest `main`, names the decisions (D-F…) it used, and stops for the owner's review. Device, production and Play Console checks are the owner's.
+
+## 1. F0: plan (this PR)
+
+- [x] 1.1 Re-check the evidence pack against the code at `origin/main` `0d083b604` and record the differences in design.md.
+  Evidence (2026-12-22): `main` is at the same commit; ten differences or gaps listed. Read only: no test, database or device run.
+- [x] 1.2 Write proposal, specs, design and this list, with an answer to D-F1…D-F13.
+  Evidence (2026-12-22): `openspec validate course-friends` (CLI 2.0.0, the version CI pins) passes.
+- [ ] 1.3 Owner review: confirm or change D-F1…D-F13, and answer open questions 2 and 3. Done when the answers are written in proposal.md as "Decided".
+
+## 2. F1: server (flag off)
+
+- [ ] 2.1 Re-check the migration head and the files named in design.md on the current `main`; note any change in the PR.
+- [ ] 2.2 Models and one additive migration for `course_friendships`, `course_friend_invites`, `course_friend_blocks`. Verify: up, down and up again on a scratch PostgreSQL with `DATABASE_URL` asserted, and existing tables unchanged; `EXPECTED_HEAD`, the bootstrap table list and its test updated.
+- [ ] 2.3 `CourseFriendsService`: create, cancel, preview, accept, request, decline, remove, list, with limits, one-time codes and the lock order. Verify: SQLite and PostgreSQL tests, including the three concurrency cases in design.md.
+- [ ] 2.4 Account deletion of all three tables on both sides, in `user_repo._delete_account`. Verify: a deletion test on SQLite and PostgreSQL; the other learner's rows and referrals stay.
+- [ ] 2.5 Endpoints for the three surfaces from one factory, and the flag settings. Verify: exact key lists for every response, no id, username, plan or email; flag off gives `enabled: false` or 404; a body with a user id is refused; accounts without Telegram work.
+- [ ] 2.6 Interface for the quests hub: `are_friends`, `list_friends`, `friend_card`. Verify: tests that an ended friendship returns `None` and the query count does not grow with the number of friends.
+- [ ] 2.7 Invite cleanup in the existing hourly retention loop. Verify: a test that only rows 30 days past expiry go, and that a failure does not stop the other cleanups.
+- [ ] 2.8 Analytics: server events, the `friends` flow in the registry, the Admin reader. Verify: `scripts/check_analytics_coverage.py` and a chain test from route to Admin number.
+- [ ] 2.9 Monitoring: the `friends` feature code, `ROUTE_MAP` lines, server failure reports. Verify: the coverage contract tests and one failure reaching the Admin Inbox in a test.
+- [ ] 2.10 Referral safety. Verify: referral rows, trial and discount counts are the same before and after every friend action.
+- [ ] 2.11 Run the full suite locally, open the draft PR, stop.
+
+## 3. F2: clients
+
+- [ ] 3.1 HTML prototype of the Friends screen, invite, code entry and confirmation, in UZ, RU and TJ, with our Panda and tokens. Done when the owner approves it and answers open question 1.
+- [ ] 3.2 Bot: `/start fr_…` handled before the referral path, failing closed. Verify: tests with a valid, malformed and 8-hex-character payload, and a new user with no referrer recorded.
+- [ ] 3.3 Mini App and PWA on the existing Friends tab. Verify: the parity guard, asset and i18n checks, a new service-worker token when an `iphone-pwa-*` file changes, and browser checks in both hosts with the flag on, off and failing.
+- [ ] 3.4 Android on `RatingTab.FRIENDS`, with the `friend` link. Verify: unit tests, lint and both flavours build in CI; an unknown or disabled answer keeps today's screen.
+- [ ] 3.5 Text in `localization/` for the three languages. Verify: `python3 scripts/i18n_build_all_catalogs.py --check` reports 0 stale.
+- [ ] 3.6 Inbox notices for a request and an acceptance, without a name and without a push. Verify: stored rows contain no name; how installed Android versions draw them is written down.
+- [ ] 3.7 Client events and failure reports, registry updated for each surface. Verify: the coverage checker.
+- [ ] 3.8 Draft PR with screenshots from both web hosts; stop. Device check is with the owner.
+
+## 4. F3: safety, before opening
+
+- [ ] 4.1 Block and unblock: service, endpoints and screens on the three clients. Verify: both directions, the same answer as a wrong code, no restored friendship after unblock.
+- [ ] 4.2 Abuse review of the limits and answers. Verify: tests that no answer reveals a block, a decline, whose list is full, or whether a code ever existed.
+- [ ] 4.3 Friends paragraph on `/privacy`, after the owner answers open question 4. Verify: the public page tests; the owner approves the wording.
+- [ ] 4.4 Owner's answers to open questions 5, 6 and 7 recorded in proposal.md.
+- [ ] 4.5 Draft PR; stop. Opening the flag (allowlist, then everyone) is the owner's step.
+
+## 5. F4: friend quest (blocked)
+
+Blocked until the owner says the quests hub is on `main` and friendships are visible in production.
+
+- [ ] 5.1 Compare the interface in design.md with the hub's real code and settle the week window with the owner.
+- [ ] 5.2 Read-only aggregate SQL for weekly study XP per learner; the owner runs it. Done when the floor, cap and factor are confirmed.
+- [ ] 5.3 `course_friend_quests` with its migration and deletion. Verify: as in 2.2 and 2.4.
+- [ ] 5.4 Offer, accept, decline with the 7-day pause, leave, frozen goal, derived progress, `friend_quest`. Verify: replay, time zones, chest XP ignored, one-sided progress, the partner leaving midweek.
+- [ ] 5.5 Partner picker and progress inside the hub's card on the three clients, events and monitoring. Verify: as in stage F2.
+- [ ] 5.6 Draft PR; stop.
+
+## 6. F5: nudge
+
+- [ ] 6.1 Owner confirms D-F7 and D-F8 and approves the preset lines in three languages; the owner-run reachability read (open question 10) is recorded.
+- [ ] 6.2 Mute: two columns, endpoint and switch. Verify: the sender is never told.
+- [ ] 6.3 Nudge through the existing inbox and delivery services, once per partner per local day. Verify: quiet hours, notifications off, three hours around a Smart reminder, unreachable partner, no name in stored rows, no change to Smart's jobs.
+- [ ] 6.4 Android version gate, so no friend push goes to an app that cannot show it. Verify: tests with an old and a new version.
+- [ ] 6.5 Draft PR; stop. Real delivery on a device is the owner's check.
+
+## Workflow follow-up
+
+- Each merge is a production deploy and needs the owner's approval.
+- Archive this change only after the owner has accepted the stages that ship.
