@@ -3,6 +3,7 @@
    Order on every card: settings + bar + hearts, one instruction, the Panda with
    the question, the answers, one main button that never moves. */
 html.hsk-shell{
+  --sh-jade:#248557; /* white text on it is 4.6:1; the brand jade gives 3.3:1 */
   --sh-blue:var(--blue,#2E86C1);--sh-blue-edge:#1F5F8E;--sh-slot:calc(16px + env(safe-area-inset-bottom,0px));
   --sh-han:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
 }
@@ -194,14 +195,14 @@ html.hsk-shell .flow .fbar.no .fmsg::before{content:"✕";background:var(--cin)}
 html.hsk-shell .flow .fbar:not(.ok):not(.no) .fmsg::before{display:none}
 html.hsk-shell .flow .fbar.ok .fmsg{color:var(--jade-ink)}
 html.hsk-shell .flow .fmsg small{margin-top:3px;font-size:16px;line-height:1.35;font-weight:600;color:inherit;max-height:32vh;overflow-y:auto}
-html.hsk-shell .flow .fbar.ok .fbtn{background:var(--jade);box-shadow:0 5px 0 #1F7A4E;color:#fff}
+html.hsk-shell .flow .fbar.ok .fbtn{background:var(--sh-jade);box-shadow:0 5px 0 #175B3A;color:#fff}
 html.hsk-shell .flow.sh-bar .fbody{padding-bottom:150px}
 
 /* repair, encouragement, beginner lesson */
 html.hsk-shell .flow .foundation-note,html.hsk-shell .flow .guided-card,html.hsk-shell .flow .foundation-part,html.hsk-shell .flow .tone-btn{border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;background:var(--card)}
 html.hsk-shell .flow .foundation-note>b,html.hsk-shell .flow .guided-card b{font-size:22px;line-height:1.3;font-weight:700}
 html.hsk-shell .flow .foundation-note,html.hsk-shell .flow .guided-card p{font-size:16px;line-height:1.4}
-html.hsk-shell .flow .guided-card button{background:var(--jade);box-shadow:0 5px 0 #1F7A4E}
+html.hsk-shell .flow .guided-card button{background:var(--sh-jade);box-shadow:0 5px 0 #175B3A}
 html.hsk-shell .flow .foundation-hero .py{color:var(--ink2)}
 html.hsk-shell .flow .foundation-audio{border-radius:20px;background:var(--sh-blue);box-shadow:0 5px 0 var(--sh-blue-edge);color:#fff}
 html.hsk-shell .flow .cheer .cpd{width:170px;height:187px}
@@ -278,7 +279,7 @@ html.hsk-shell.hsk-pwa-practice .rv-fb b i{font-size:30px}
 html.hsk-shell.hsk-pwa-practice .rv-fb.ok{color:var(--jade-ink,#175B3A)}
 html.hsk-shell.hsk-pwa-practice .rv-fb .ex{color:inherit}
 html.hsk-shell.hsk-pwa-practice .rv-body:has(.rv-fb){padding-bottom:170px}
-html.hsk-shell.hsk-pwa-practice .rv:not([hidden]):has(.rv-fb.ok) .rv-foot button{background:var(--jade);box-shadow:0 5px 0 #1F7A4E}
+html.hsk-shell.hsk-pwa-practice .rv:not([hidden]):has(.rv-fb.ok) .rv-foot button{background:var(--sh-jade);box-shadow:0 5px 0 #175B3A}
 html.hsk-shell.hsk-pwa-practice .pl .ghost{min-height:48px;border:0;font-size:16px;font-weight:800}
 
 /* speaking drill */

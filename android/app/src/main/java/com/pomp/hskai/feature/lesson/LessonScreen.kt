@@ -77,7 +77,11 @@ import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskBubbleText
+import com.pomp.hskai.core.design.components.HskDepthButton
 import com.pomp.hskai.core.design.components.HskSceneBackground
+import com.pomp.hskai.core.design.components.HskStageHeading
+import com.pomp.hskai.core.design.components.HskStageProgress
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.rememberExitGuard
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.ChoiceCard
@@ -160,6 +164,9 @@ fun LessonScreen(
     settingsSheet: @Composable (onExit: () -> Unit) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    // A switch changed on the server waits for the next lesson.
+    val live = LocalCardShell.current
+    val shell = remember(state.lesson?.let { it.level to it.order }) { live }
     val outcome = state.outcome
     // Mid-lesson, Settings → Exit and the phone's Back ask before leaving; Back
     // used to close the whole app from here. Loaders, errors, the limit block
@@ -173,6 +180,7 @@ fun LessonScreen(
         body = R.string.lesson_exit_body,
         onExit = onExit,
     )
+    CompositionLocalProvider(LocalCardShell provides shell) {
     Box(modifier = modifier.fillMaxSize()) {
         Surface(modifier = Modifier.fillMaxSize(), color = PompColors.Paper) {
             when {
@@ -265,6 +273,7 @@ fun LessonScreen(
             )
         }
     }
+    }
     settingsSheet(requestExit)
 }
 
@@ -302,7 +311,7 @@ private fun Centered(content: @Composable () -> Unit) {
 
 /** One instruction, stated once by the compact coach on every lesson step. */
 @Composable
-private fun lessonHeading(card: LessonCard, section: String): String = when (card) {
+internal fun lessonHeading(card: LessonCard, section: String): String = when (card) {
     is ChoiceCard -> card.title.ifBlank {
         if (card.kind == ChoiceKind.LISTENING) stringResource(R.string.lesson_listen_and_choose) else section
     }
@@ -428,7 +437,8 @@ private fun LessonBody(
                 else -> LessonCharacterMood.Wrong
             }
             val reactionKey = state.cardIndex to checked?.isCorrect
-            val heading = lessonHeading(card, state.currentSectionTitle)
+            val shell = LocalCardShell.current
+            val heading = if (shell) shellHeading(card, state.currentSectionTitle) else lessonHeading(card, state.currentSectionTitle)
             val coachReady = !entryVisible
 
             // The question and its answers form one reading group. Never use
@@ -444,9 +454,18 @@ private fun LessonBody(
                                 .verticalScroll(rememberScrollState())
                                 .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(PompSpacing.XLarge),
+                            verticalArrangement = Arrangement.spacedBy(if (shell) PompSpacing.Large else PompSpacing.XLarge),
                         ) {
-                            LessonCoach(
+                            // Inside the scroll: large type must never push the answers out.
+                            if (shell) HskStageHeading(heading, inset = false)
+                            if (shell) ShellQuestion(
+                                compact = viewport < SHELL_COMPACT_VIEWPORT,
+                                card = card,
+                                state = state,
+                                pinyin = pinyin,
+                                showCharacter = coachReady,
+                                onPlayAudio = onPlayAudio,
+                            ) else LessonCoach(
                                 character = coachCharacter,
                                 pandaGesture = pandaGesture,
                                 mood = coachMood,
@@ -460,7 +479,7 @@ private fun LessonBody(
                             }
                             when (card) {
                                 is ChoiceCard -> {
-                                    LessonChoiceMaterial(
+                                    if (!shell) LessonChoiceMaterial(
                                         card = card,
                                         isAudioLoading = state.isAudioLoading,
                                         onPlayAudio = onPlayAudio,
@@ -474,7 +493,7 @@ private fun LessonBody(
                                     LessonCardErrors(state)
                                 }
                                 is PronunciationCard -> {
-                                    PronunciationCardView(
+                                    if (!shell) PronunciationCardView(
                                         card = card,
                                         pinyin = pinyin,
                                         isAudioLoading = state.isAudioLoading,
@@ -496,10 +515,11 @@ private fun LessonBody(
                                         onPlayAudio = onPlayAudio,
                                         onRevealed = { newWordOpen = true },
                                     )
+                                    if (shell && coachReady && viewport >= SHELL_COMPACT_VIEWPORT) ShellPanda(card, state, Modifier.size(width = 150.dp, height = 165.dp))
                                     LessonCardErrors(state)
                                 }
                                 is GrammarCard -> {
-                                    GrammarCardView(card, pinyin)
+                                    if (shell) ShellGrammarBody(card, pinyin, state.isAudioLoading, onPlayAudio) else GrammarCardView(card, pinyin)
                                     LessonCardErrors(state)
                                 }
                                 is SentenceBuilderCard -> {
@@ -571,6 +591,7 @@ private fun LessonBody(
                     onSpeakPicture = onSpeakPicture,
                     onSkipPicture = onSkipPicture,
                     onContinuePicture = onContinuePicture,
+                    onOpenWriter = writeTarget?.takeIf { shell && card is NewWordCard }?.let { { onOpenWriter(it) } },
                 )
             }
         }
@@ -620,6 +641,9 @@ private fun LessonCardErrors(state: LessonUiState) {
     }
 }
 
+/** Below this the Panda under a word or a phrase would be cut by the footer. */
+private val SHELL_COMPACT_VIEWPORT = 400.dp
+
 /** Between the Mini App's 250 ms (listening) and 350 ms (say-after-me). */
 private const val VOICE_CARD_SPEAK_DELAY_MILLIS = 300L
 
@@ -631,6 +655,7 @@ internal fun LessonTopBar(
     counter: String? = null,
     onOpenWriter: (() -> Unit)? = null,
 ) {
+    val shell = LocalCardShell.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -642,7 +667,7 @@ internal fun LessonTopBar(
         IconButton(onClick = onOpenPinyinSettings, modifier = Modifier.size(48.dp)) {
             Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_gear), stringResource(R.string.hsk_course_lesson_settings_title), tint = PompColors.InkSecondary)
         }
-        LinearProgressIndicator(
+        if (shell) HskStageProgress(progress, Modifier.weight(1f).padding(end = PompSpacing.Medium)) else LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
             color = PompColors.Cinnabar,
             trackColor = PompColors.Divider,
@@ -650,10 +675,12 @@ internal fun LessonTopBar(
             gapSize = 0.dp,
             drawStopIndicator = {},
         )
-        if (counter != null) {
+        if (counter != null && !shell) {
             Text(counter, style = MaterialTheme.typography.labelLarge, color = PompColors.InkSecondary, maxLines = 1, softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true))
         }
-        if (onOpenWriter != null) {
+        if (shell) {
+            Unit // The pencil stands beside the main button there.
+        } else if (onOpenWriter != null) {
             IconButton(onClick = onOpenWriter, modifier = Modifier.size(48.dp)) {
                 Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_pencil_simple), stringResource(R.string.lesson_writer_replay), tint = PompColors.InkSecondary)
             }
@@ -674,6 +701,18 @@ internal fun LessonActionButton(
     contentColor: Color = PompColors.OnCinnabar,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalCardShell.current) {
+        HskDepthButton(
+            text = text,
+            color = color,
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            loading = loading,
+            contentColor = contentColor,
+        )
+        return
+    }
     Surface(
         onClick = onClick,
         enabled = enabled && !loading,
@@ -790,6 +829,8 @@ private fun FooterBar(
     onSpeakPicture: () -> Unit,
     onSkipPicture: () -> Unit,
     onContinuePicture: () -> Unit,
+    /** Shared card shell: stroke practice, beside the button of a new word. */
+    onOpenWriter: (() -> Unit)? = null,
 ) {
     val answer = state.answer
     if (answer is AnswerState.Checked) {
@@ -831,12 +872,13 @@ private fun FooterBar(
                 enabled = builderReady,
             )
         }
-        card is NewWordCard || card is GrammarCard -> Box(modifier = footer) {
+        card is NewWordCard || card is GrammarCard -> ShellFooterRow(footer, onOpenWriter) { beside ->
             LessonActionButton(
                 text = stringResource(R.string.hsk_common_action_continue),
                 color = PompColors.Cinnabar,
                 onClick = onAcknowledge,
                 enabled = acknowledgeReady,
+                modifier = beside,
             )
         }
     }
@@ -862,6 +904,7 @@ internal fun FeedbackPanel(
     val accent = if (answer.isCorrect) PompColors.Jade else PompColors.Flame
     val statusInk = if (answer.isCorrect) PompColors.JadeInk else PompColors.FlameInk
     val actionInk = if (answer.isCorrect) PompColors.OnJade else PompColors.OnFlame
+    val shell = LocalCardShell.current
     // A pronunciation score is not an answer the chat can explain.
     Surface(
         color = if (answer.isCorrect) PompColors.JadeSoft else PompColors.FlameSoft,
@@ -908,16 +951,17 @@ internal fun FeedbackPanel(
             } else if (answer.explanation.isNotBlank()) {
                 Text(
                     text = answer.explanation,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    color = PompColors.InkSecondary,
+                    fontSize = if (shell) 16.sp else 14.sp,
+                    lineHeight = if (shell) 22.sp else 20.sp,
+                    fontWeight = if (shell) FontWeight.SemiBold else null,
+                    color = if (shell) statusInk else PompColors.InkSecondary,
                     modifier = Modifier.padding(top = PompSpacing.Small),
                 )
             }
             }
             Spacer(Modifier.height(PompSpacing.Large))
             LessonActionButton(
-                text = stringResource(R.string.hsk_common_action_continue),
+                text = stringResource(if (shell && !answer.isCorrect) R.string.hsk_course_grammar_tutor_done else R.string.hsk_common_action_continue),
                 color = accent,
                 onClick = onAdvance,
                 enabled = !submitting,

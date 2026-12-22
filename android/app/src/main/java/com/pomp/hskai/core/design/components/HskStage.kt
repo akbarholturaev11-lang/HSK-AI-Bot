@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
@@ -66,6 +68,17 @@ import com.pomp.hskai.core.design.PompTextStyles
  * same layout, for the reason the cast moved (`HskCharacters.kt`): two copies
  * of one screen style drift apart the moment one of them is retouched.
  */
+
+/**
+ * One look for every lesson, practice and test card (server `card_shell`).
+ *
+ * False draws the previous cards. A screen reads it once per lesson, so a
+ * switch changed on the server never repaints an open lesson.
+ */
+internal val LocalCardShell = staticCompositionLocalOf { false }
+
+/** Jade under white text: 4.6:1, where the brand jade gives 3.3:1. */
+internal val ShellJade = Color(0xFF248557)
 
 /** Which side the bubble's tail points to: at the coach beside it, or down at the coach under it. */
 internal enum class HskBubbleTail { Start, Bottom }
@@ -150,7 +163,7 @@ internal fun HskSpeechBubble(
 
 /** The instruction, as the screen's heading. */
 @Composable
-internal fun HskStageHeading(text: String, modifier: Modifier = Modifier) {
+internal fun HskStageHeading(text: String, modifier: Modifier = Modifier, /** False inside a column that is already padded. */ inset: Boolean = true) {
     if (text.isBlank()) return
     Text(
         text = text,
@@ -158,7 +171,7 @@ internal fun HskStageHeading(text: String, modifier: Modifier = Modifier) {
         lineHeight = 28.sp,
         fontWeight = FontWeight.Bold,
         color = PompColors.Ink,
-        modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp),
+        modifier = modifier.fillMaxWidth().then(if (inset) Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp) else Modifier),
     )
 }
 
@@ -193,7 +206,8 @@ internal fun HskStageCoach(
     ) {
         if (showCharacter) {
             HskCharacterStage(
-                character = character,
+                // One Panda everywhere in the shared shell.
+                character = if (LocalCardShell.current) HskCharacter.Panda else character,
                 mood = mood,
                 reaction = reaction,
                 reactionKey = reactionKey,
@@ -243,6 +257,11 @@ internal fun HskDepthButton(
 ) {
     val shape = PompShapes.Medium
     val live = enabled || loading
+    // The shared shell writes white on the red and the (one step darker) jade
+    // button, as the web does; amber keeps its dark ink, white would not read.
+    val shell = LocalCardShell.current && !PompColors.IsDark
+    val fill = if (shell && color == PompColors.Jade) ShellJade else color
+    val ink = if (shell && (fill == ShellJade || fill == PompColors.Cinnabar)) Color.White else contentColor
     Box(modifier = modifier.fillMaxWidth().padding(bottom = if (live) 4.dp else 0.dp)) {
         if (live) {
             Box(
@@ -250,17 +269,17 @@ internal fun HskDepthButton(
                     .matchParentSize()
                     .offset(y = 4.dp)
                     .clip(shape)
-                    .background(lerp(color, Color.Black, 0.22f)),
+                    .background(lerp(fill, Color.Black, 0.22f)),
             )
         }
         Surface(
             onClick = onClick,
             enabled = enabled && !loading,
-            color = if (live) color else PompColors.Divider,
+            color = if (live) fill else PompColors.Divider,
             shape = shape,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().then(if (LocalCardShell.current) Modifier.heightIn(min = 54.dp).padding(horizontal = 12.dp, vertical = 6.dp) else Modifier.height(52.dp))) {
                 if (loading) {
                     HskBrandLoader(compact = true)
                 } else {
@@ -269,7 +288,7 @@ internal fun HskDepthButton(
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
-                        color = if (live) contentColor else PompColors.InkDisabled,
+                        color = if (live) ink else if (LocalCardShell.current) PompColors.InkSecondary else PompColors.InkDisabled,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -395,7 +414,11 @@ internal fun HskAnswerOption(
                 Text(
                     text = text,
                     style = if (text.hasHanzi()) {
-                        PompTextStyles.hanziMedium.copy(fontSize = hanziSize, lineHeight = hanziSize * 1.34f)
+                        PompTextStyles.hanziMedium.copy(
+                            fontSize = hanziSize,
+                            lineHeight = hanziSize * 1.34f,
+                            fontFamily = if (LocalCardShell.current) FontFamily.SansSerif else PompTextStyles.hanziMedium.fontFamily,
+                        )
                     } else {
                         MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp)
                     },

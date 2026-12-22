@@ -1,5 +1,6 @@
 package com.pomp.hskai
 
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.PompSpacing
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +45,7 @@ import com.pomp.hskai.core.design.components.HskModalSecondaryButton
 import com.pomp.hskai.core.design.components.HskModalTertiaryButton
 import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -482,6 +484,8 @@ private fun AppRoot(
             )
             val courseState by courseViewModel.state.collectAsStateWithLifecycle()
             val streakMomentEnvironment = LocalStreakMoments.current
+            // One look for lesson, practice and test cards (server `card_shell`).
+            val cardShell = courseState.map?.cardShell == true
             LaunchedEffect(courseState.map?.botUsername) {
                 streakMomentEnvironment?.botUsername = courseState.map?.botUsername
             }
@@ -1196,7 +1200,7 @@ private fun AppRoot(
                 if (onboardingLaunch.foundationRequired || map.foundation?.mustComeFirst == true) {
                     onboardingAutoStartHandled = true
                     onboardingFirstLessonFinished = true
-                    context.startActivity(Intent(context, FoundationActivity::class.java))
+                    context.startActivity(FoundationActivity.intent(context, map.cardShell))
                     return@LaunchedEffect
                 }
 
@@ -1511,6 +1515,7 @@ private fun AppRoot(
                 LaunchedEffect(accessActive) {
                     if (accessActive) drillViewModel.onAccessChanged()
                 }
+                CompositionLocalProvider(LocalCardShell provides cardShell) {
                 WordDrillScreen(
                     state = drillState,
                     limit = limitGate,
@@ -1524,6 +1529,7 @@ private fun AppRoot(
                         courseViewModel.load()
                     },
                 )
+                }
             } else if (skipTestLesson != null) {
                 // The skip test is its own screen, beside the lesson and the
                 // drill rather than inside the map: it runs the lesson's own
@@ -1565,7 +1571,7 @@ private fun AppRoot(
                             courseViewModel.load()
                         },
                     )
-                } else SkipTestScreen(
+                } else CompositionLocalProvider(LocalCardShell provides cardShell) { SkipTestScreen(
                     state = skipTestState,
                     pinyin = pinyin,
                     onStart = { skipTestViewModel.start(locked.order) },
@@ -1583,7 +1589,7 @@ private fun AppRoot(
                         skipTestLesson = null
                         if (skipTestState.unlocked) courseViewModel.load()
                     },
-                )
+                ) }
             } else if (phrasebookOpen) {
                 ReadyPhrasesScreen(
                     language = currentLanguage,
@@ -1644,6 +1650,7 @@ private fun AppRoot(
                     ),
                 )
             } else if (launch != null) {
+                CompositionLocalProvider(LocalCardShell provides cardShell) {
                 LessonHost(
                     app = app,
                     viewModelStoreOwner = sessionOwner,
@@ -1675,6 +1682,7 @@ private fun AppRoot(
                         }
                     },
                 )
+                }
             } else {
                 // The AI Voice V8 conversation takes the whole screen, as the
                 // PWA page does: no tabs there, Back or Close leaves it.
@@ -1955,7 +1963,7 @@ private fun AppRoot(
                                 }
                             }
 
-                            MainTab.PRACTICE -> PracticeScreen(
+                            MainTab.PRACTICE -> CompositionLocalProvider(LocalCardShell provides cardShell) { PracticeScreen(
                                 state = practiceState,
                                 level = currentLevel,
                                 language = currentLanguage,
@@ -2002,7 +2010,7 @@ private fun AppRoot(
                                 hsk30Locked = hsk30ContentLocked(),
                                 onUnlockHsk30 = ::openHsk30ContentGate,
                                 modifier = contentModifier,
-                            )
+                            ) }
 
                             MainTab.VOICE -> if (offline) OfflineRequired(contentModifier) else VoiceScreen(
                                 state = voiceState,

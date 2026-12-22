@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.MainActivity
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.auth.AuthState
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompHskAiTheme
@@ -54,14 +56,24 @@ class FoundationActivity : ComponentActivity() {
                     startActivity(Intent(this, MainActivity::class.java).setData(android.net.Uri.parse(uri)))
                     finish()
                 }) {
+                  CompositionLocalProvider(LocalCardShell provides intent.getBooleanExtra(EXTRA_CARD_SHELL, false)) {
                   FoundationActivityContent(
                     app = app,
                     onClose = ::finish,
                     onCompleted = ::returnToFreshCourse,
                 )
                 }
+                }
             }
         }
+    }
+
+    companion object {
+        private const val EXTRA_CARD_SHELL = "card_shell"
+
+        /** The course map decides the card look; this screen has no map of its own. */
+        fun intent(context: android.content.Context, cardShell: Boolean): Intent =
+            Intent(context, FoundationActivity::class.java).putExtra(EXTRA_CARD_SHELL, cardShell)
     }
 
     private fun returnToFreshCourse() {

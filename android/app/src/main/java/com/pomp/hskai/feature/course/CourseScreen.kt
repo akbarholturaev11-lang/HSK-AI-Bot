@@ -265,7 +265,7 @@ fun CourseScreen(
                             ) {
                                 if (foundationVisible) {
                                     item {
-                                        map.foundation?.let { FoundationEntry(it) }
+                                        map.foundation?.let { FoundationEntry(it, cardShell = map.cardShell) }
                                     }
                                 }
                                 items(rows) { row ->

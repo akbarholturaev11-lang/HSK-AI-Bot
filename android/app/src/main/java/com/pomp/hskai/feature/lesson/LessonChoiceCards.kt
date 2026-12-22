@@ -45,6 +45,7 @@ import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.design.components.HskAnswerOption
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.HskBubbleText
 import com.pomp.hskai.core.design.components.HskOptionState
 import com.pomp.hskai.core.design.components.hskOptionState
@@ -238,6 +239,16 @@ internal fun LessonAnswerOption(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    if (LocalCardShell.current) {
+        HskAnswerOption(
+            text = text,
+            state = state,
+            enabled = enabled,
+            onClick = onClick,
+            hanziSize = shellTextSize(text).let { if (it.value > 24f) 24.sp else it },
+        )
+        return
+    }
     val selected = state == LessonOptionState.SELECTED
     val border = when (state) {
         LessonOptionState.IDLE -> PompColors.InkSecondary

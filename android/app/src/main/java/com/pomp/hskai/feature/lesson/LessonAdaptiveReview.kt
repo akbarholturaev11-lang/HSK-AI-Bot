@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.core.design.components.pandaSceneArt
+import com.pomp.hskai.core.design.components.PandaScene
+import com.pomp.hskai.core.design.components.LocalCardShell
+import com.pomp.hskai.core.design.components.HskStageHeading
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.data.api.MistakeReviewQuestionDto
@@ -31,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
@@ -99,6 +104,7 @@ internal fun LessonAdaptiveReview(
         )
     }
 
+    val shell = LocalCardShell.current
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val feedbackMaxHeight = maxHeight * 0.55f
         HskSceneBackground(Modifier.fillMaxSize())
@@ -108,6 +114,7 @@ internal fun LessonAdaptiveReview(
                 onOpenPinyinSettings = onOpenPinyinSettings,
                 counter = "${state.cardIndex + 1} / ${state.totalCards}",
             )
+            if (shell) HskStageHeading(question.prompt)
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val viewport = maxHeight
                 Column(
@@ -115,9 +122,12 @@ internal fun LessonAdaptiveReview(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
-                    verticalArrangement = Arrangement.spacedBy(PompSpacing.XLarge),
+                    verticalArrangement = Arrangement.spacedBy(if (shell) PompSpacing.Large else PompSpacing.XLarge),
                 ) {
-                    LessonCoach(
+                    if (shell) {
+                        AdaptiveLabel()
+                        AdaptiveAsk(question, state.isAudioLoading, feedback?.correct) { onPlayAudio(question.audioText) }
+                    } else LessonCoach(
                         character = mistakeCharacterFor(question.category),
                         mood = practiceMoodFor(feedback?.correct),
                         reaction = feedback?.let { hskReactionFor(correct = it.correct) },
@@ -125,8 +135,8 @@ internal fun LessonAdaptiveReview(
                     ) {
                         Text(question.prompt, style = MaterialTheme.typography.titleMedium, color = PompColors.Ink)
                     }
-                    AdaptiveLabel()
-                    if (question.audioText.isNotBlank() || question.sentence.isNotBlank() || question.pinyin.isNotBlank()) {
+                    if (!shell) AdaptiveLabel()
+                    if (!shell && (question.audioText.isNotBlank() || question.sentence.isNotBlank() || question.pinyin.isNotBlank())) {
                         LessonAdaptiveMaterial(
                             question = question,
                             isAudioLoading = state.isAudioLoading,
@@ -194,6 +204,25 @@ internal fun LessonAdaptiveReview(
     }
 }
 
+/** The review question in the shared shell; a listening one never shows what is said. */
+@Composable
+private fun AdaptiveAsk(question: MistakeReviewQuestionDto, isAudioLoading: Boolean, correct: Boolean?, onSpeak: () -> Unit) {
+    val listening = question.format in AdaptiveListening
+    val sentence = question.sentence.takeIf { it.isNotBlank() && (!listening || it != question.audioText) }.orEmpty()
+    val pinyin = if (listening) "" else question.pinyin
+    val art = if (question.isBuilder) pandaSceneArt(PandaScene.Write) else if (question.audioText.isNotBlank()) ShellListens else ShellThinks
+    ShellAsk(
+        panda = { ShellPandaPose(art, correct, question.id, it) },
+        isAudioLoading = isAudioLoading,
+        onSpeak = onSpeak.takeIf { question.audioText.isNotBlank() },
+        bubble = if (sentence.isBlank() && pinyin.isBlank()) null else {
+            { if (sentence.isBlank()) ShellPhrase(pinyin) else ShellPhrase(shellGapText(sentence), pinyin) }
+        },
+    )
+}
+
+private val AdaptiveListening = setOf("listening_choice", "listening_pinyin", "sentence_listening", "listen_builder")
+
 /** Why this question is here: one quiet line, not a badge. */
 @Composable
 private fun AdaptiveLabel() {
@@ -213,7 +242,7 @@ private fun LessonAdaptiveMaterial(
     audioError: ApiError?,
     onSpeak: () -> Unit,
 ) {
-    val listening = question.format in setOf("listening_choice", "listening_pinyin", "sentence_listening", "listen_builder")
+    val listening = question.format in AdaptiveListening
     Column(verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
         if (question.audioText.isNotBlank()) {
             Surface(
@@ -252,10 +281,12 @@ private fun LessonAdaptiveTokens(
     tokens: List<String>, laid: List<Int>, enabled: Boolean,
     onLay: (Int) -> Unit, onLift: (Int) -> Unit,
 ) {
+    val shell = LocalCardShell.current
     Column(verticalArrangement = Arrangement.spacedBy(PompSpacing.Large)) {
         Surface(
-            shape = PompShapes.Medium, color = PompColors.PaperRaised,
-            border = BorderStroke(1.dp, PompColors.Divider), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            shape = PompShapes.Medium, color = if (shell) Color.Transparent else PompColors.PaperRaised,
+            border = if (shell) null else BorderStroke(1.dp, PompColors.Divider),
+            modifier = Modifier.fillMaxWidth().then(if (shell) Modifier.shellLines() else Modifier.heightIn(min = 64.dp)),
         ) {
             FlowRow(modifier = Modifier.padding(PompSpacing.Small)) {
                 laid.forEachIndexed { position, index ->
@@ -263,9 +294,10 @@ private fun LessonAdaptiveTokens(
                 }
             }
         }
-        FlowRow {
-            tokens.indices.filterNot { it in laid }.forEach { index ->
-                LessonTokenTile(tokens[index], enabled) { onLay(index) }
+        FlowRow(horizontalArrangement = if (shell) Arrangement.Center else Arrangement.Start, modifier = Modifier.fillMaxWidth()) {
+            tokens.indices.filterNot { !shell && it in laid }.forEach { index ->
+                if (index in laid) ShellTile(tokens[index], enabled = false, ghost = true) {}
+                else LessonTokenTile(tokens[index], enabled) { onLay(index) }
             }
         }
     }

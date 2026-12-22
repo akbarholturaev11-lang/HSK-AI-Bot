@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import com.pomp.hskai.feature.lesson.LessonEntryOverlay
 import com.pomp.hskai.core.design.components.HskAnswerOption
 import com.pomp.hskai.core.design.components.HskBubbleTail
+import com.pomp.hskai.core.design.components.HskCharacter
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.HskCharacterStage
 import com.pomp.hskai.core.design.components.HskSceneBackground
 import com.pomp.hskai.core.design.components.HskSpeechBubble
@@ -176,7 +178,7 @@ private fun DrillQuestionBody(
 ) {
     val recognition = state.mode == DrillMode.RECOGNITION
     var picked by remember(state.index) { mutableStateOf<String?>(null) }
-    val character = drillCharacterFor(state.mode)
+    val character = if (LocalCardShell.current) HskCharacter.Panda else drillCharacterFor(state.mode)
     val mood = practiceMoodFor(if (state.isAnswered) state.wasCorrect else null)
     val reaction = if (state.isAnswered) {
         hskReactionFor(correct = state.wasCorrect, streak = state.answerStreak)

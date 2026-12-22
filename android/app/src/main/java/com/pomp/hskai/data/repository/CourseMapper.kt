@@ -173,6 +173,7 @@ object CourseMapper {
                 )
             },
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
+            cardShell = dto.cardShell == 2,
         )
     }
 
