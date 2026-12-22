@@ -12,36 +12,37 @@ What shapes the approach:
 - Each learner has their own local day and week (`CourseGamificationService._local_day`, `_week_start`).
 - Android changes reach learners only with a release.
 
-### Differences from the evidence pack
+### Not in the corrected pack
 
-`main` is still at the pack's commit, so no file moved. These points are missing from the pack or differ:
+The pack was corrected on 2026-12-22 after the first version of this plan. The points it now covers are removed here. These still shape the plan and are not in it, or still differ:
 
-1. **A "Friends" screen already exists.** Mini App and PWA: `App.openFriends()` and the Rating tab `friends` (`course-v3.html:3691`, `8345`). Android: `RatingTab.FRIENDS`. It lists *invited people* with referral progress. The pack says only that Rating is a natural place.
-2. **The Mini App league payload** (marked unverified): `GET /api/miniapp/gamification` returns every learner's `telegram_id`, `user_id`, `username` and `is_paid`. `GET /api/v3/invite` returns the same for invited people. The page needs `telegram_id` for a challenge. This is current behavior and outside this change; friends will not reuse these shapes (open question 8).
-3. **PWA routes.** The page calls `POST /api/v3/pwa/gamification` and `GET /api/v3/pwa/invite`, not the `/api/v3/desktop/*` routes in the pack's table.
-4. **Referral threshold.** The code says 5 (`REFERRAL_TRIAL_REQUIRED_ACTIVE`, `referral_service.py:68`); the pack quotes the owner's rule as 6. Not touched here (open question 9).
-5. **A ready delivery service.** `NotificationDeliveryService` already routes Android → Telegram → PWA push and has `reachable(user)`, which is what D-F9 needs. The pack names only the separate transports.
-6. **Android refuses unknown notices.** `AccountNoticePolicy.kt`: the Play build shows only the daily-limit notice; the Direct build opens the subscription screen for an unknown action. A friend notice sent to today's app would be lost or land on a paywall.
-7. **A bare code is unsafe in `/start`.** `cmd_start` treats any unknown payload as a referral code.
-8. **An installed iPhone PWA cannot be opened by a link**, and Android has a custom scheme but no HTTPS app links. A typed code is the only way that works everywhere.
-9. **No age data.** Neither the models nor the migrations have an age, birth date or guardian column. The `/privacy` page (effective 3 November 2026) does not mention age, children, or what one learner sees of another.
-10. **The quests-hub copy differs from the defaults:** it allows invites by username and shares only first name and weekly XP. This design follows D-F2 and D-F4; the owner settles it (open question 3).
+1. **A bare code is unsafe in `/start`.** `cmd_start` treats any unknown payload as a referral code.
+2. **Links do not reach every client.** An installed iPhone PWA cannot be opened by a link, and Android has a custom scheme but no HTTPS app links. A typed code is the only way that works everywhere.
+3. **No age data (the D-F13 question).** Neither the models nor the migrations have an age, birth date or guardian column. The `/privacy` page (effective 3 November 2026) does not mention age, children, or what one learner sees of another.
+4. **`GET /api/v3/invite` has the same raw shape as the league.** It returns Telegram ids, usernames and paid state of invited people. It belongs to the owner's separate fix.
+5. **The hub copy is only partly updated.** Its `tasks.md` now defers to this change, but its `design.md` and `course-quests-hub` spec still say "first name and weekly XP only" and "able to leave". This plan follows D-F4 and D-F10 in `FRIENDS_CONTEXT.md`.
+6. **Three things the new values touch do not exist on `main`:** a QR generator, a learner data export, and the shared XP boost.
+7. **No switch for social messages.** `course_miniapp_profiles.notifications_enabled` turns off motivational messages and the study reminder together; Smart's own preferences cover only the study reminder.
 
 ## Goals / Non-Goals
 
 **Goals:** the smallest model that gives consent, narrow visibility, limits, silent exit and full deletion; one server implementation for three clients; an interface the quests hub can use without reading friend tables.
 
-**Non-Goals:** a social graph, feeds, suggestions, chat; changing the rating, referrals or challenges; choosing the F2 layout (a prototype does that); building the quest card or its reward.
+**Non-Goals:** a social graph, feeds, suggestions, chat; changing the rating, referrals (including their known threshold defect) or challenges; choosing the F2 layout (a prototype does that); building the quest card or its reward.
 
 ## Decisions (D-F1 … D-F13)
 
-**Every answer here is proposed unless it says decided.**
+**Every answer here is proposed unless it says decided.** The working values and their basis are in [FRIENDS_CONTEXT.md](../../../docs/learning-retention/course-friends/FRIENDS_CONTEXT.md) §7. Where this plan differs from them, the text says so and why.
 
 **D-F1, relationship. Proposed: mutual only.** Creating a code is the sender's consent, confirming is the other side's. No third step, because a code works once and the sender can remove the person silently. *Alternative:* the sender approves each acceptance. Safer if a code leaks, but every friendship then waits for a second visit, and there are few pairs already.
 
-**D-F2, finding each other. Proposed: a 10-character one-time code, or a link that carries it.** Crockford base32, shown as `XXXXX-XXXXX`, accepted in any case. That is 50 bits: with 10,000 open codes a guess hits once in about 10¹¹ tries, so no failed-attempt table is needed. The Telegram link is `?start=fr_<code>`. *Alternatives:* a permanent personal code is simpler to share but once posted publicly it admits everyone; username search conflicts with "never show a username".
+**D-F2, finding each other. Proposed: a 10-character one-time code, a link that carries it, and a QR of that link.** Crockford base32, shown as `XXXXX-XXXXX`, accepted in any case. That is 50 bits: with 10,000 open codes a guess hits once in about 10¹¹ tries, so no failed-attempt table is needed. The Telegram link is `?start=fr_<code>`. *Alternatives:* a permanent personal code is simpler to share but once posted publicly it admits everyone; username search conflicts with "never show a username".
 
-**D-F3, referrals. Proposed: separate.** The server may list the caller's own *active* referrals as people they can ask. The name is one the caller already sees today. The invited person must accept. The reverse (showing the inviter's name to the invited) is not included, because some referral links are posted publicly. *Why keep this at all:* 90 active referral pairs are the only existing seed.
+- *QR (new).* It is for two people in one room. It carries the Telegram link, because that is the only link that opens the app today. So it helps Telegram learners only: someone who uses HSK AI through Google and scans it would land in the bot and could start a second account. The code therefore stays the main element, with the QR below it. The server returns the QR as a matrix and each client draws it: one small server library, no camera permission, no in-app scanner.
+
+**D-F3, referrals. Proposed: separate.** The server may list the caller's own *active* referrals as people they can ask. The name is one the caller already sees today. The invited person must accept. *Differs from the working value:* it lets the app offer "add as friend" when a referral is accepted. Here the inviter starts it, because the offer would show the inviter's name to everyone who joins through a publicly posted referral link. *Why keep this at all:* 90 active referral pairs are the only existing seed.
+
+- *First-friend XP boost (owner's option, not planned).* Recommendation: not in the first release. The main metric is friendships per active learner, and a reward would make it impossible to tell real pairs from pairs made for the reward. Decide after four weeks of data, and only with the shared XP boost, once it is on `main`.
 
 **D-F4, what a friend sees. Proposed: name, avatar, weekly XP, streak, "studied today".**
 
@@ -50,23 +51,27 @@ What shapes the approach:
 - Streak: `visible_streaks_for_users` (one query).
 - Studied today: an XP event of a type in `LEARNING_ACTIVITY_TYPES` on the friend's local day, so a chest does not count.
 
-**D-F5, limits. Proposed: 50 friends, 20 open, 14 days, plus 20 new per 24 hours.** The daily number is added because cancel-and-recreate would otherwise pass the "20 open" limit. Counted from invite rows, like the challenge cooldown.
+**D-F5, limits. Proposed: one friend-quest partner at a time, 50 friends, 20 open, 14 days, plus 20 new per 24 hours.** The daily number is added because cancel-and-recreate would otherwise pass the "20 open" limit. Counted from invite rows, like the challenge cooldown.
 
-**D-F6, quest goal. Proposed:** `goal = clamp(round10(1.1 × (wA + wB) × days_left / 7), 150, 800)`, where `w` is a partner's average weekly study XP over the last four completed weeks they studied in, or 100 with no history. The floor is three median study days (about 50 XP each) shared by the two. The cap is roughly two learners studying five days at the upper quartile (85). **These are estimates from three quartiles, not a calibration**; F4 starts with an owner-run aggregate read.
+**D-F6, quest goal. Proposed:** `goal = clamp(round10(1.1 × (wA + wB) × days_left / 7), 150, 800)`, where `w` is a partner's average weekly study XP over the last four completed weeks they studied in, or 100 with no history. The floor is three median study days (about 50 XP each) shared by the two. The cap is roughly two learners studying five days at the upper quartile (85). **These are estimates from three quartiles, not a calibration**; F4 starts with an owner-run aggregate read. Separate difficulty tiers are not planned: the formula already grows with the pair, and tiers need a history of finished quests that does not exist yet.
 
-**D-F7, nudge. Proposed: one preset line per partner per the recipient's local day.** The notice always goes to the in-app inbox. The push part is skipped, never queued, when notifications are off, in quiet hours, or within three hours of a Smart reminder. Quiet hours come from `SmartReminderPreference` when set, otherwise 22:00–08:00. *Rejected:* "no push on a day with a Smart reminder". Smart targets exactly the learners who have not studied, so nudges would almost never be pushed.
+**D-F7, nudge. Proposed: one preset line per partner per the recipient's local day, with its own "reminders from friends" switch.** With that switch off no nudge is offered at all. It is separate from `notifications_enabled`, so a learner can stop friends' reminders in one tap and keep the study reminder. Muting one friend stays as well, because the next week's partner is someone else. The notice always goes to the in-app inbox. The push part is skipped, never queued, when notifications are off, in quiet hours, or within three hours of a Smart reminder. Quiet hours come from `SmartReminderPreference` when set, otherwise 22:00–08:00. *Rejected:* "no push on a day with a Smart reminder". Smart targets exactly the learners who have not studied, so nudges would almost never be pushed.
 
-**D-F8, gift. Proposed: none in the first release.** No gems is **decided**. An XP gift would need its own economy decision.
+**D-F8, gift. Proposed: none in the first release.** No gems is **decided**. A later gift would reuse the shared XP boost.
 
-**D-F9, delivery. Proposed: `NotificationDeliveryService` and `CourseNotificationService` only.** The server returns one `can_nudge` value with no reason. Android is used only for app versions that know friend notices.
+**D-F9, delivery. Proposed: `NotificationDeliveryService` and `CourseNotificationService` only.** The in-app item is always written; Telegram, PWA push or Android is added when allowed. When none of those can reach the partner the nudge is hidden: an item they see only after opening the app cannot call them back. The server returns one `can_nudge` value with no reason. Android is used only for app versions that know friend notices.
 
-**D-F10, leaving. Proposed: any time, silent.** A removed friend simply disappears from the list. A block also ends open invites and answers like a wrong code.
+**D-F10, leaving. Proposed: remove or block any time, silently; no "leave quest" button.** *Changed to the working value.* A quest ends on its own with the week and takes nothing away when it fails, so most people need no button. Someone who wants out midweek can switch friend quests off, remove the friend or block; the ordinary weekly quest then returns. A removed friend simply disappears from the list. A block also ends open invites and answers like a wrong code.
 
-**D-F11, deletion. Proposed: explicit deletes in `user_repo._delete_account`, plus `ON DELETE CASCADE`.** This is the pattern for referrals and challenges. It moves from F3 to **F1**: the tables must never exist without deletion. Notices from this feature carry no friend's name, so nothing about a deleted person stays in someone else's inbox.
+**D-F11, deletion. Proposed: explicit deletes in `user_repo._delete_account`, plus `ON DELETE CASCADE`.** This is the pattern for referrals and challenges. It moves from F3 to **F1**: the tables must never exist without deletion. Notices from this feature carry no friend's name, so nothing about a deleted person stays in someone else's inbox. Data export: the app has no learner export today, so there is nothing to extend; an export built later should include the friend list.
 
 **D-F12, plans. Proposed: everyone.** The owner confirms.
 
-**D-F13, age. Proposed: no age question in F1–F2, and the flag stays closed to the public until the owner sets a rule.** Checked: no such data exists. Needed from the owner: the intended audience, and whether learners under some age should be excluded. HSK AI cannot tell a child's account today. What lowers the risk: no search, no chat, no free text except the display name, which the rating already shows. F3 adds a friends paragraph to `/privacy`. This is an engineering reading, not legal advice.
+**D-F13, age and consent. Proposed: a "Friends" switch and a "friend quests" switch, no age question for now, and the flag stays closed to the public until the owner sets an age rule.**
+
+- *Friends switch (new).* Off means: no friend sees you, you see no friend list, your codes stop working and no request reaches you. Friendships are kept and return when it is on again. It gives one tap instead of removing people one by one, and an age rule could later set it off by default. On by default, because nothing happens without the learner's own confirmation.
+- *Friend quests switch (new, F4).* Off means no offers, and a running friend quest ends for both without a penalty. Declining already pauses one person for 7 days, but a learner may have many friends.
+- *Age.* Checked: no such data exists. Needed from the owner: the intended audience, and whether learners under some age should be excluded. HSK AI cannot tell a child's account today. What lowers the risk: no search, no chat, no free text except the display name, which the rating already shows. F3 adds a friends paragraph to `/privacy`. This is an engineering reading, not legal advice.
 
 ## New pieces, and why existing ones do not fit
 
@@ -77,9 +82,10 @@ What shapes the approach:
 | `course_friend_blocks` | a block must outlive the friendship | a status on the friendship row: the row is deleted on removal, and a request can be blocked before any friendship exists |
 | `CourseFriendsService` | one place for consent, limits and the narrow payload | `ReferralService` and `CourseChallengeService` return Telegram ids and usernames |
 | `app/api/course_friends.py` | one contract on three surfaces | extending `invite` or `gamification` would tie friends to payloads that expose ids |
+| `friends_enabled`, later `friend_quests_enabled` and `friend_reminders_enabled` on `course_miniapp_profiles` | the three switches | `notifications_enabled` on the same table: one switch for all motivational messages. A settings table: not needed for three values on a row that already holds preferences and is already deleted with the account |
 | `course_friend_quests` (**F4**) | an accepted offer with a frozen goal and window | per-learner profile JSON (quests-hub decision 1) cannot hold a shared state; the hub plan itself says stage 5b is where a table is first needed |
 
-**Not added:** a sender, a scheduler, a rate-limit table, a nudge table (the inbox's unique `(user_id, key, dedupe_key)` already gives "once per day"), a notification setting, a public web page.
+**Not added:** a sender, a scheduler, a rate-limit table, a nudge table (the inbox's unique `(user_id, key, dedupe_key)` already gives "once per day"), a settings table, a public web page.
 
 ### Tables (F1)
 
@@ -91,7 +97,9 @@ All in one additive migration. The head is `0179_portfolio_category_and_owner_ti
 
 Invite rows are deleted 30 days after `expires_at` by the existing hourly retention loop in `app/main.py`, next to the other cleanups. Until then a declined request keeps the pair from being asked again (D-F3) without any extra field.
 
-**Mute moves from F3 to F5.** It only affects nudges; a mute button before nudges exist would do nothing. F5 adds its two columns.
+The same migration adds **`course_miniapp_profiles.friends_enabled`** (`NOT NULL`, server default true), the way `0171` added `streak_freezes`. The other two switches come with F4 and F5, when they start to have an effect.
+
+**Mute moves from F3 to F5.** It only affects nudges; a mute button before nudges exist would do nothing. F5 adds its two columns next to the reminder switch.
 
 ### References
 
@@ -103,8 +111,9 @@ One factory registers each path for `/api/v3/friends/…` (Telegram), `/api/v3/p
 
 | Path | Body | Answer |
 |---|---|---|
-| `overview` | – | `enabled`, `friends[]`, `requests[]`, `invites[]`, `suggestions[]`, `limits` |
-| `invite` | – | `code`, `telegram_url`, `expires_at`, `ref` |
+| `overview` | – | `enabled`, `settings`, `friends[]`, `requests[]`, `invites[]`, `suggestions[]`, `limits` |
+| `settings` | `friends` (F4, F5: `quests`, `reminders`) | `settings` |
+| `invite` | – | `code`, `telegram_url`, `qr`, `expires_at`, `ref` |
 | `request` | `person_ref` | `ok` |
 | `cancel` | `invite_ref` | `ok` |
 | `preview` | `code` | `name`, `avatar_key` |
@@ -113,13 +122,14 @@ One factory registers each path for `/api/v3/friends/…` (Telegram), `/api/v3/p
 | `remove` | `friend_ref` | `ok` |
 | `block`, `unblock` (F3) | `friend_ref` or `request_ref`; `block_ref` | `ok` |
 
-With the flag off, `overview` answers `{"enabled": false}` and the rest answer 404.
+With the flag off, `overview` answers `{"enabled": false}` and the rest answer 404. With the learner's own switch off, `overview` answers `enabled` and `settings` only.
 
 ### Consistency
 
 - `accept` reads the invite, locks both `users` rows in id order, then locks and re-reads the invite before checking blocks, limits and the pair. Account deletion takes the `users` lock first too, so the two cannot deadlock and an accept cannot recreate a relation for a deleted account.
 - Creating an invite locks the sender's `users` row, so the limits hold under double taps. The challenge service uses the same lock.
 - A repeated accept by the same person returns the existing friendship.
+- A friendship counts only while both people have Friends on; every read goes through that one rule. A hidden friend still counts toward the 50, so switching back on cannot exceed the limit.
 - `overview` uses a fixed number of queries whatever the friend count (friends with profiles, weekly XP, studied today, invites), and it does not delay the current list.
 
 ### Clients (F2)
@@ -138,9 +148,9 @@ The hub calls the service in-process and never reads friend tables.
 
 | Call | Returns |
 |---|---|
-| `are_friends(user_id, other_user_id)` | `bool` |
+| `are_friends(user_id, other_user_id)` | `bool`; false while either has Friends off |
 | `list_friends(user)` | the D-F4 items: `ref`, `name`, `avatar_key`, `weekly_xp`, `streak`, `studied_today` |
-| `friend_card(user, ref)` | one item, or `None` when the friendship ended |
+| `friend_card(user, ref)` | one item, or `None` when the friendship ended or is hidden |
 | `friend_quest(user)` (F4) | `None`, or `ref`, `friend_ref`, `state`, `goal_xp`, `my_xp`, `partner_xp`, `starts_at`, `ends_at`, `can_nudge` |
 
 - The hub may store `ref` as plain text with no foreign key. `None` means "show the ordinary weekly quest", without a penalty.
@@ -154,7 +164,7 @@ The hub calls the service in-process and never reads friend tables.
 New behavior, so new measurement; it lands in the same PR as the behavior (F1 server, F2 clients).
 
 - **Source of truth:** the friend tables and `course_xp_events`. Main metrics: friendships formed per active learner; friend pairs where both studied on the same day; invites created → accepted. The denominator is learners active in 30 days on that surface. A pair is counted once and is not split by platform.
-- **Events** in `course_miniapp_events`, written by the server after commit, with the actor's own surface: `friend_invite_created` (code or request), `friend_invite_accepted`, `friend_invite_declined`, `friend_removed`, `friend_blocked`. From clients: `friends_section_shown`. F4: `friend_quest_started`, `friend_quest_completed`, `friend_quest_ended`. F5: `friend_nudge_sent`. No event carries the other learner's id, name or a code.
+- **Events** in `course_miniapp_events`, written by the server after commit, with the actor's own surface: `friend_invite_created` (code or request), `friend_invite_accepted`, `friend_invite_declined`, `friend_removed`, `friend_blocked`, `friends_switch_changed` (which switch, on or off). From clients: `friends_section_shown`. F4: `friend_quest_started`, `friend_quest_completed`, `friend_quest_ended`. F5: `friend_nudge_sent`. No event carries the other learner's id, name or a code.
 - **Registry:** a new flow `friends` in `FEATURE_ANALYTICS_COVERAGE.json`, Desktop `not_applicable` (frozen), and an Admin reader for the counts with its chain test. An event without the reader does not count as done.
 - **Unchanged:** `referrals` stays `not_instrumented`; friend numbers are never shown as referral conversion. Removals and blocks are reported as totals only.
 
@@ -169,6 +179,7 @@ New behavior, so new measurement; it lands in the same PR as the behavior (F1 se
 ## Risks / Trade-offs
 
 - **[Few pairs form]** → The friend list has value alone, and the hub always has the Panda quest. If friendships per active learner stay near zero four weeks after opening, stop before F4 and ask the owner.
+- **[An idle partner costs the other the weekly reward]** → Without a "leave" button the way out is less visible. What the hub shows beside a friend quest is settled at F4, so that nobody misses the weekly reward only because of a partner.
 - **[A code is posted publicly]** → One use, 14 days, cancel, silent removal, block.
 - **[Unwanted requests]** → Only to the sender's own active referrals; a decline blocks repeats until expiry.
 - **[Display names are free text]** → The rating already shows them to everyone. Whether a report button is required for friends is not checked (open question 7).
@@ -179,17 +190,17 @@ New behavior, so new measurement; it lands in the same PR as the behavior (F1 se
 
 ## Migration Plan
 
-1. **Deploy F1 with the flag off.** The migration only creates three empty tables and changes no existing row. The foreign keys take a short lock on `users`, so it sets a `lock_timeout` and fails cleanly instead of waiting.
-2. **Before the PR:** on a scratch PostgreSQL over TCP, with `DATABASE_URL` asserted first: `create_all` without the new tables, stamp 0179, `upgrade head`, `downgrade -1`, `upgrade head`. Compare `users`, `referrals`, `course_challenges`, payments and course progress before and after.
+1. **Deploy F1 with the flag off.** The migration creates three empty tables and one profile column with a constant default; no existing value changes. The new column and the foreign keys take a short lock on `course_miniapp_profiles` and `users`, so it sets a `lock_timeout` and fails cleanly instead of waiting.
+2. **Before the PR:** on a scratch PostgreSQL over TCP, with `DATABASE_URL` asserted first: `create_all` without the new tables, stamp 0179, `upgrade head`, `downgrade -1`, `upgrade head`. Compare `users`, `referrals`, `course_challenges`, payments, profiles and course progress before and after.
 3. **Update with the new head:** `EXPECTED_HEAD` and the table list in `scripts/qa_standalone_bootstrap.py`, `tests/test_qa_standalone_bootstrap.py`, the model registry.
 4. **Test on production:** the existing flag pattern, `COURSE_FRIENDS_ENABLED`, `COURSE_FRIENDS_ALLOWLIST` (user ids) and `COURSE_FRIENDS_ROLLOUT_PERCENT`, with the percent default **0**, so turning the flag on reaches only the allowlist.
 5. **Open to everyone** (percent 100) only after F3, the D-F13 answer and the Android release. Values between 0 and 100 are not used: a random part of learners would rarely include both friends.
 
-**Rollback.** Flag off: immediate, keeps the data. Code rollback: older code ignores the tables, and cascade keeps account deletion correct. `downgrade` drops the tables and **deletes friendships for good**, so it needs the owner's word once real data exists.
+**Rollback.** Flag off: immediate, keeps the data. Code rollback: older code ignores the tables and the column (it has a server default), and cascade keeps account deletion correct. `downgrade` drops them and **deletes friendships for good**, so it needs the owner's word once real data exists.
 
 ## Testing
 
-- **Service (SQLite and PostgreSQL):** consent, one-time use, expiry, limits, silent decline, removal, block in both directions, name fallback, "studied today", Telegram-less accounts, deletion.
+- **Service (SQLite and PostgreSQL):** consent, one-time use, expiry, limits, silent decline, removal, block in both directions, the Friends switch from both sides, name fallback, "studied today", Telegram-less accounts, deletion.
 - **PostgreSQL only:** two accepts of one code, two accepts at 49 friends, accept against deletion.
 - **Privacy:** each response is compared with an exact key list on all three surfaces.
 - **Referral safety:** referral rows and counters are identical before and after; malformed `fr_` payloads never reach the referral path.
@@ -198,19 +209,18 @@ New behavior, so new measurement; it lands in the same PR as the behavior (F1 se
 
 ## Open Questions
 
-For the owner. None blocks F1; each says when it is needed.
+For the owner. Only question 2 is needed to approve F0. Numbers are kept from the first version.
 
 | № | Question | My recommendation | Needed |
 |---|---|---|---|
 | 1 | "Friends" already means invited people. Two sections on one screen, or rename one? | Two sections; decide on the prototype | F2 |
-| 2 | Is a one-time code with no second approval by the sender enough? | Yes | F1 review |
-| 3 | The hub plan shares only first name and weekly XP. Are avatar, streak and "studied today" fine too? | Yes | F1 review |
+| 2 | Is a one-time code with no second approval by the sender enough? | Yes | F0 approval |
 | 4 | Who is the app for by age, and is there a minimum age for friends? | Owner's rule, then the privacy text | before opening |
 | 5 | Should a block also stop challenges? | Yes, as a separate small change | F3 |
-| 6 | All plans, including free? | Yes | before opening |
 | 7 | What do the Google Play answers for this app say about audience and user content? I could not check them | Owner checks in Play Console | before the Android release |
-| 8 | Mini App rating and invite responses expose Telegram ids, usernames and paid state of other learners. Fix separately? | Yes, a separate task | any time |
-| 9 | Referral threshold: code 5, stated rule 6. Which is right? | Not touched here | any time |
 | 10 | How many learners can Telegram, PWA push and Android reach? | Owner-run aggregate read | F5 |
+| 11 | An XP boost for both after a first friendship? | Not in the first release (D-F3) | after four weeks of data |
 
-**Not verified:** production data after 2026-12-22, push reachability, Play Console content, any device, the live quests hub (only its copy was read), and how installed Android versions draw an inbox notice with an unknown key.
+**Closed:** 3 (shared fields) and 6 (plans) are now part of approving D-F4 and D-F12. 8 (ids in rating and invite responses) is the owner's separate fix. 9 (referral threshold) is a known defect outside this work.
+
+**Not verified:** production data after 2026-12-22, push reachability, Play Console content, any device, the live quests hub (only its copy was read), how well the QR scans on real phones, and how installed Android versions draw an inbox notice with an unknown key.

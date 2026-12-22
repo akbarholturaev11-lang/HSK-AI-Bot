@@ -10,25 +10,39 @@ Nothing here exists today. It is built only after the quests hub is on `main` (s
 
 ### Requirement: Both friends agree to a quest
 
-A friend quest SHALL start only after one friend offered it and the other accepted. Both SHALL have studied in the current quest week, they SHALL be friends, and neither SHALL be in another friend quest. A learner SHALL be in at most one friend quest at a time. A decline SHALL NOT be shown to the person who offered, and the same person SHALL NOT be asked again by them for 7 days.
+A friend quest SHALL start only after one friend offered it and the other accepted. Both SHALL have studied in the current quest week, they SHALL be friends, and neither SHALL be in another friend quest. A learner SHALL be in at most one friend quest at a time. A decline SHALL NOT be shown to the person who offered, and the same person SHALL NOT be asked again by them for 7 days. A learner SHALL be able to switch friend quests off; while off, no friend can offer them one.
 
 #### Scenario: Declined
 
 - **WHEN** a friend declines an offer
 - **THEN** the sender sees only that no quest started, and cannot offer one to that friend for 7 days
 
+#### Scenario: Friend quests switched off
+
+- **WHEN** a learner switched friend quests off
+- **THEN** friends do not see them as a possible partner, and no reason is shown
+
 #### Scenario: Partner already busy
 
 - **WHEN** a learner looks for a partner and a friend is already in a quest or did not study this week
 - **THEN** that friend is not offered, and no reason is shown
 
+### Requirement: A quest ends by itself
+
+A friend quest SHALL end with its week, and an unfinished one SHALL cost nothing. There SHALL be no separate "leave" action. It SHALL end early for both, without a reason shown, when either partner removes or blocks the other, switches Friends or friend quests off, or deletes the account.
+
+#### Scenario: Not finished
+
+- **WHEN** the week ends before the goal is reached
+- **THEN** the quest closes and neither loses XP, streak or anything already given
+
 ### Requirement: The hub works without friends
 
 A learner without a friend, without an accepted offer, or whose friend quest ended early SHALL still get the weekly quest the hub gives everyone. The friend feature SHALL NOT make a friend a condition for any reward.
 
-#### Scenario: Partner leaves midweek
+#### Scenario: Quest ends midweek
 
-- **WHEN** the partner leaves, removes the friendship, blocks, or deletes the account
+- **WHEN** a friend quest ends early for any reason
 - **THEN** the friend quest ends for both without a loss of XP, streak or reward already given, and the hub shows its ordinary weekly quest
 
 ### Requirement: One week, the same for both
@@ -70,7 +84,7 @@ Progress SHALL be the sum of both partners' XP from study activities inside the 
 
 ### Requirement: One nudge a day
 
-A learner SHALL be able to send the quest partner at most one nudge per the partner's local day, chosen from preset lines with no free text. It SHALL be offered only when the partner can be reached, has not studied today, has not muted the sender and is not blocked. When it is not offered, the screen SHALL NOT say why.
+A learner SHALL be able to send the quest partner at most one nudge per the partner's local day, chosen from preset lines with no free text. It SHALL be offered only when the partner can be reached, has not studied today, has not switched reminders from friends off, has not muted the sender and is not blocked. When it is not offered, the screen SHALL NOT say why.
 
 #### Scenario: Second nudge
 
@@ -84,7 +98,7 @@ A learner SHALL be able to send the quest partner at most one nudge per the part
 
 ### Requirement: A nudge respects the person who gets it
 
-A nudge SHALL appear in the partner's in-app notices. It SHALL also be sent as a push or Telegram message only when that person's notifications are on, it is outside their quiet hours, and no study reminder was sent to them or is due within three hours of it. A nudge SHALL NOT be stored for a later push. The recipient SHALL be able to mute a friend, and the friend SHALL NOT be told. A nudge SHALL NOT change the study reminder.
+A nudge SHALL appear in the partner's in-app notices. It SHALL also be sent as a push or Telegram message only when that person's notifications are on, it is outside their quiet hours, and no study reminder was sent to them or is due within three hours of it. A nudge SHALL NOT be stored for a later push. A nudge SHALL NOT change the study reminder.
 
 #### Scenario: Quiet hours
 
@@ -95,6 +109,15 @@ A nudge SHALL appear in the partner's in-app notices. It SHALL also be sent as a
 
 - **WHEN** the recipient's study reminder went out an hour ago or is due in an hour
 - **THEN** the nudge appears only in the app and the study reminder is unchanged
+
+### Requirement: Reminders from friends have their own switch
+
+A learner SHALL be able to switch all reminders from friends off separately from study reminders, and to mute one friend. The friend SHALL NOT be told about either. The switch SHALL be on by default.
+
+#### Scenario: Friends' reminders off, study reminder on
+
+- **WHEN** a learner switches reminders from friends off
+- **THEN** no friend can nudge them, and their study reminder still comes
 
 #### Scenario: Muted
 

@@ -29,7 +29,7 @@ A friendship SHALL exist only after one learner sent an invite and the other lea
 
 ### Requirement: Invites are one-time codes
 
-A learner SHALL be able to create a friend code and share it as text or as a link. A code SHALL work for one person, SHALL expire 14 days after creation, and SHALL be cancellable by its creator. A code that is wrong, expired, used, cancelled or blocked SHALL give one and the same answer. The code SHALL work when typed on the Telegram Mini App, the learner PWA and Android. The product SHALL NOT offer search by name or username, or contact upload.
+A learner SHALL be able to create a friend code and share it as text, as a link or as a QR of that link. A code SHALL work for one person, SHALL expire 14 days after creation, and SHALL be cancellable by its creator. A code that is wrong, expired, used, cancelled or blocked SHALL give one and the same answer. The code SHALL work when typed on the Telegram Mini App, the learner PWA and Android. The product SHALL NOT offer search by name or username, or contact upload.
 
 #### Scenario: Second person uses the code
 
@@ -40,6 +40,11 @@ A learner SHALL be able to create a friend code and share it as text or as a lin
 
 - **WHEN** a code is created in the Mini App and typed in the PWA or on Android
 - **THEN** it works in the same way
+
+#### Scenario: QR
+
+- **WHEN** a sender shows the invite as a QR
+- **THEN** the code itself is readable on the same screen, so a person whose app the link does not open can type it
 
 #### Scenario: Own code
 
@@ -148,6 +153,20 @@ The blocker SHALL see their own block list and SHALL be able to unblock. Unblock
 
 - **WHEN** a learner unblocks someone
 - **THEN** they are not friends, and a new invite can be used
+
+### Requirement: A learner can switch Friends off
+
+A learner SHALL be able to switch Friends off and on. While it is off, no friend SHALL see them, their codes SHALL answer like a wrong code, no request SHALL reach them, and they SHALL see no friend data. Friendships SHALL be kept and SHALL return when it is on again. Friends SHALL NOT be told. The switch SHALL be on by default and SHALL NOT change the rating, referrals or study reminders.
+
+#### Scenario: Switched off
+
+- **WHEN** a learner with friends switches Friends off
+- **THEN** they disappear from their friends' lists without a message
+
+#### Scenario: Switched on again
+
+- **WHEN** the learner switches Friends on again
+- **THEN** the same friendships are back without a new invite, except those the learner had removed before
 
 ### Requirement: Account deletion removes every trace
 
