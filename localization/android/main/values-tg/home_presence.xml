@@ -14,17 +14,17 @@
     <string name="presence_line_hanzi_waiting">Иероглифҳо шуморо интизоранд</string>
     <string name="presence_line_one_word">Аз як калима сар мекунем?</string>
     <string name="presence_line_fresh_start">Аз нав оғоз мекунем?</string>
-    <string name="presence_line_repair">%1$d рӯзро барқарор кунем?</string>
+    <string name="presence_line_repair">%1$d рӯзро баргардонем?</string>
     <string name="presence_line_resume">Дарсро идома медиҳем?</string>
     <string name="presence_line_wake_panda">Пандаро бо дарс бедор мекунем?</string>
     <string name="presence_line_tea_ready">Чой тайёр. Сар мекунем?</string>
     <string name="presence_line_waiting_in_rain">Дар борон ҳам мунтазирам</string>
     <string name="presence_line_knock">Тақ-тақ! Як дарс?</string>
-    <string name="presence_line_looking_for_you">Шуморо меҷӯям!</string>
+    <string name="presence_line_looking_for_you">Шуморо мекобам!</string>
     <string name="presence_line_still_here">Ман дар ин ҷоям!</string>
     <!-- Shorter lines for the 2x1 card, where the full line does not fit. -->
     <string name="presence_line_frozen_short">Яхкунӣ наҷот дод!</string>
-    <string name="presence_line_first_day_short">Рӯзи аввал!</string>
+    <string name="presence_line_first_day_short">Якум рӯз!</string>
     <string-array name="presence_weekdays">
         <item>Дш</item>
         <item>Сш</item>
