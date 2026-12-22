@@ -196,16 +196,32 @@ The stage 3 prototype is `docs/learning-retention/course-friends/prototype/frien
 - Android: `InitialsAvatar(name, avatarKey)`, which every friend row, sheet and message uses.
 - Stage 3: the silhouettes of the quest picture, and the letters in the reminder and on the start and finish screens.
 
-**The way into Quests (owner, 2026-12-22).** Quests is not a bottom tab, and the Practice tab stays as it is. Quests opens from a tile on the Course map. The tile takes the place of the year badge (`.rcb-dock` on the web, `RecapBadge` on Android), and the badge moves down below it. This replaces "Quests second, Practice behind it" in the hub plan (`reference/quests-hub/design.md`, section 5). The hub builds the tile. It must also keep the path's own Panda clear of the lower badge.
+**The way into Quests (owner, 2026-12-22).** Quests is not a bottom tab, and the Practice tab stays as it is. Quests opens from a tile on the Course map. The tile takes the place of the recap badge (`.rcb-dock` on the web, `RecapBadge` on Android), and the badge moves down below it. That badge is the year in review or the month's recap and shows only in its window, so most days the tile stands alone. This replaces "Quests second, Practice behind it" in the hub plan (`reference/quests-hub/design.md`, section 5). The hub builds the tile. It must also keep the path's own Panda clear of the lower badge.
 
 **One plan for the day (owner, 2026-12-22).** The plan card on the Course map and Quests must never disagree. The card already is a set of daily quests: `DailyPlanService` picks one to four tasks once per local day, `CourseTodayService` freezes them and marks them done from confirmed activity, and the Mini App, the PWA, Android and the study reminder read the same plan. The hub plan does not mention it and would pick a second set (`reference/quests-hub`, design sections 1 and 2, spec `course-daily-quests`). So, for the hub:
 
 - The daily part of Quests is `today` from the course map: the same tasks, order, names, done marks, actions and `done_xp` / `goal_xp`. There is no second picker and no counter of its own, such as "2 lessons" or "30 XP".
 - The hub adds only what the plan does not have: a chest for a finished task and the points for the month.
 - If new or returning learners need fewer tasks, that becomes a rule in `DailyPlanService`, so the card follows.
-- A chest is given once per learner, local day and task type, because the plan is rebuilt when the learner changes level.
+- A chest is given once per learner, local day and task type, because the plan is rebuilt when the learner changes level, goal, daily minutes or focus.
 - XP from a chest is a decision for the hub: today it would count towards `done_xp`, because the plan adds up all XP of the day.
 - The card stays on the map as the short view with its button. The tile shows a number only for what the card cannot show: an invitation to a friend quest or an unopened chest.
+
+**Connected places, read in the code on 2026-12-22.**
+
+| Place | What it reads | What stage 3 or the hub must do |
+|---|---|---|
+| Plan card on the map, the side column on wide web screens, Android `TodayPlanCard`, Desktop | `today` | Nothing |
+| Goal ring, XP page, "goal reached" moment | The same XP sum and the same goal | Nothing |
+| Hint after a lesson, Android assistant context | `today` | Nothing |
+| Android widget and on-phone reminder, Smart reminder | `today` or the stored plan | Nothing now. The hub's planned "quests left" must be the unfinished tasks of the plan |
+| Links to Practice from reminders, push and the practice pages | `tab=mashq` | Nothing, because the Practice tab stays |
+| Task that is locked or needs an ad | `available`, `access` | Show the same state as the card. A locked task must not make the day's reward impossible |
+| No plan: Starter 0 comes first, or the plan failed to load | The card is hidden or offers a retry | The daily part does the same |
+| Place of the tile | `--rcb-top` is measured only when the recap badge exists | Measure it for the tile too, on the web and on Android, and check wide screens |
+| Weekly XP of a friend in Friends and Rating | All XP of the calendar week | A quest share counts study XP since the start, so the numbers can differ. Settle in 3.1 how the screen says so |
+| Friend's reminder or invitation that opens Quests | `PUSH_TARGETS` in `iphone-pwa-sw.js` knows notices and Practice; Android opens the course, Practice, the subscription or the profile | A new target on the PWA, Android and Telegram |
+| Invitation in the notices and on the tile | Friend notices exist | One answer clears both |
 
 ## Stage 3: interface to the quests hub
 
