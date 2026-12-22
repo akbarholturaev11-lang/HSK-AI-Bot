@@ -1,5 +1,8 @@
 # Yo'l xaritasi: tartib, qarorlar va cheklovlar
 
+> **2026-12-22 yangilanishi.** Bu rejaning bajarilishini egasi o'zi (mahalliy sessiyada) olib boradi. Bulutdagi agentga faqat **14-qadam, do'stlar** beriladi: branch `planning/course-friends-handoff-20261222`, papka `docs/learning-retention/course-friends/`. §3 (bulut cheklovlari) faqat shu agentga tegishli. Qolgan qadamlar va ularning qarorlari shu fayldagidek qoladi.
+
+
 **Holat:** 2026-12-22. Egasi rejani aniqlashtirishni va bulutdagi agentga topshirishni so'radi. Bu fayl **uchta OpenSpec reja uchun yagona tartib va qarorlar manbai**. Alohida progress fayli yuritilmaydi: bajarilgan ishlar faqat har rejaning `tasks.md` da belgilanadi.
 
 | Reja | Mazmuni | Ustuvorlik |
@@ -29,7 +32,7 @@ Har qadam **alohida PR**, eng yangi `main` dan, qoralama (draft) holatida. Bog'l
 | 11 | Vazifalar tabi va Amaliyot | quests-hub Stage 4 | 1 ning 14 kunlik natijasi, 9 | Server bayrog'i, default o'chiq |
 | 12 | Yozish va tinglash formatlari (F4, F5), keyin F3 | lesson-formats §2–4 | 3 | |
 | 13 | Panda bilan haftalik vazifa | quests-hub Stage 5a | 9 | |
-| 14 | `course-friends` rejasi, keyin do'st vazifasi | quests-hub Stage 5b | 13 | Qaror qilingan: do'stlar qilinadi |
+| 14 | `course-friends` rejasi, keyin do'st vazifasi | quests-hub Stage 5b | 13 | Qaror qilingan: do'stlar qilinadi. **Bulutdagi agentga beriladi** (alohida branch, qarang yuqorida) |
 | 15 | 50 kundan keyingi maqsadlar | engagement Stage 5 | 7 | |
 | 16 | Qaytgan o'quvchi | engagement Stage 6 | 4 | |
 | 17 | Bog'lanishlar (vidjet maydonlari, Smart qatori) | quests-hub Stage 6 | 9 | Vidjetni chizish vidjet agentida |

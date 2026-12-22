@@ -1,5 +1,8 @@
 # Bulutdagi agent uchun topshiriq matni
 
+> **ESKIRGAN (2026-12-22).** Egasi bu ishni o'zi bajaradi. Bulutdagi agentga **faqat do'stlar** beriladi: branch `planning/course-friends-handoff-20261222`, papka `docs/learning-retention/course-friends/`. Bu fayldagi matnni agentga **bermang**. Quyida faqat tarix uchun saqlangan.
+
+
 Quyidagi blokni agentga to'liq nusxalab bering.
 
 ```text

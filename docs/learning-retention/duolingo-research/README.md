@@ -1,6 +1,6 @@
 # Duolingo 6.109.5 → HSK AI: tadqiqot to'plami (bulutdagi agent uchun kirish nuqtasi)
 
-**Holat:** 2026-12-22 da yakunlandi va topshirildi. Bu papka va `openspec/changes/course-engagement-mechanics`, `course-quests-hub`, `course-lesson-formats` bulutdagi agentga **Duolingo'ni qayta tadqiq qilmasdan** ishni boshlash uchun yetarli bo'lishi kerak.
+**Holat:** 2026-12-22 da yakunlandi. Egasi ishni o'zi davom ettiradi; bulutdagi agentga faqat do'stlar beriladi (`planning/course-friends-handoff-20261222`). Bu papka va `openspec/changes/course-engagement-mechanics`, `course-quests-hub`, `course-lesson-formats` **Duolingo'ni qayta tadqiq qilmasdan** ishni davom ettirish uchun yetarli.
 
 ## Avval shularni o'qing (shu tartibda)
 
