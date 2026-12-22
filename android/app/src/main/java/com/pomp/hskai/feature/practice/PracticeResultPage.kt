@@ -17,9 +17,9 @@ import com.pomp.hskai.feature.moments.xpFigure
 
 /** Which scenes fit: a test that did not pass is encouraged, never celebrated. */
 internal fun PracticeCompletionOutcome.resultGroup(): ResultGroup = when (kind) {
-    PracticeCompletionKind.HSK_EXAM -> if (passed == false) ResultGroup.Calm else if (percent >= 100) ResultGroup.Perfect else ResultGroup.Good
+    PracticeCompletionKind.HSK_EXAM -> if (passed == false) ResultGroup.CALM else if (percent >= 100) ResultGroup.PERFECT else ResultGroup.GOOD
     // A level, not a mark: few right answers are no failure here.
-    PracticeCompletionKind.PLACEMENT -> ResultGroup.Good
+    PracticeCompletionKind.PLACEMENT -> ResultGroup.GOOD
     else -> ResultRules.group(score, total)
 }
 
@@ -40,7 +40,7 @@ internal fun PracticeResultPage(
     val cue = "practice-${outcome.kind}-${outcome.score}-${outcome.total}"
     val scene = rememberResultScene(cue, group)
     val exam = outcome.kind == PracticeCompletionKind.HSK_EXAM
-    val failed = group == ResultGroup.Calm
+    val failed = group == ResultGroup.CALM
     ResultPage(
         scene = scene,
         cue = cue,
@@ -62,7 +62,7 @@ internal fun PracticeResultPage(
         primary = primary,
         onPrimary = onPrimary,
         modifier = modifier,
-        sound = group != ResultGroup.Calm && group != ResultGroup.Hard,
+        sound = group != ResultGroup.CALM && group != ResultGroup.HARD,
         bottomInset = bottomInset,
         long = exam || outcome.wrongItems.isNotEmpty(),
         frozenAt = frozenAt,

@@ -410,7 +410,7 @@ private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNex
     val newWords = outcome.learningLoop?.newWords
     val cue = "lesson-${outcome.seed()}"
     val scene = rememberResultScene(cue, ResultRules.group(outcome.correct, outcome.graded, outcome.elapsedSeconds))
-    val words = newWords?.let { ResultFigure(ResultTone.Blue, null, "+$it", stringResource(R.string.hsk_course_learning_loop_tile_words)) }
+    val words = newWords?.let { ResultFigure(ResultTone.BLUE, null, "+$it", stringResource(R.string.hsk_course_learning_loop_tile_words)) }
     ResultPage(
         scene = scene,
         cue = cue,

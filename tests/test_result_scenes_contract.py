@@ -72,7 +72,7 @@ class ResultScenesContractTests(unittest.TestCase):
 
     def test_groups_colours_and_rules_match(self):
         for group, scenes in self.web["groups"].items():
-            listed = re.search(rf"\b{group.capitalize()}\(((?:ResultScene\.\w+(?:, )?)+)\)", self.kotlin).group(1)
+            listed = re.search(rf"\b{group.upper()}\(((?:ResultScene\.\w+(?:, )?)+)\)", self.kotlin).group(1)
             self.assertEqual([name.lower() for name in re.findall(r"ResultScene\.(\w+)", listed)], scenes)
         looks = dict(re.findall(r"(?m)^    (\w+)\(StoryLook\.(\w+),", self.kotlin))
         self.assertEqual({k.lower(): v.lower() for k, v in looks.items()}, self.web["looks"])

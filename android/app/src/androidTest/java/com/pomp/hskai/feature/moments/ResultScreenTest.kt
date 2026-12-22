@@ -60,7 +60,7 @@ class ResultScreenTest {
     private val base = InstrumentationRegistry.getInstrumentation().targetContext
     private val evidence = File(base.getExternalFilesDir(null), "result-qa").apply { mkdirs() }
 
-    private var scene by mutableStateOf(ResultScene.Dance)
+    private var scene by mutableStateOf(ResultScene.DANCE)
     private var frame by mutableStateOf<Float?>(2.9f)
     private var locale by mutableStateOf("uz")
     private var width by mutableStateOf(390)
@@ -84,7 +84,7 @@ class ResultScreenTest {
                     else key(scene, locale, width) {
                         ResultPage(
                             scene = scene, cue = scene.name, title = config.text(scene.title),
-                            figures = listOf(xpFigure(37), accuracyFigure(if (scene in ResultGroup.Hard.scenes) 60 else 92), timeFigure(334)),
+                            figures = listOf(xpFigure(37), accuracyFigure(if (scene in ResultGroup.HARD.scenes) 60 else 92), timeFigure(334)),
                             primary = config.text(R.string.result_claim), onPrimary = { pressed++ }, sound = false, frozenAt = frame,
                         )
                     }

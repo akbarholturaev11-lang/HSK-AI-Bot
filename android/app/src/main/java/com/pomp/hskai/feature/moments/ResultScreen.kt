@@ -79,29 +79,29 @@ internal enum class ResultScene(
     /** The same scene after a drill, where the headline says «lesson» otherwise. */
     @StringRes val drillTitle: Int = title,
 ) {
-    Trophy(StoryLook.GOLD, R.string.result_trophy, R.string.result_drill_trophy),
-    Kick(StoryLook.INDIGO, R.string.result_kick),
-    Dance(StoryLook.JADE, R.string.result_dance),
-    Drum(StoryLook.JADE, R.string.result_drum, R.string.result_drill_drum),
-    Bamboo(StoryLook.JADE, R.string.result_bamboo, R.string.result_drill_bamboo),
-    Rocket(StoryLook.BLUE, R.string.result_rocket),
-    Skate(StoryLook.BLUE, R.string.result_skate),
-    Barbell(StoryLook.FLAME, R.string.result_barbell),
-    Tea(StoryLook.ICE, R.string.result_tea),
-    Record(StoryLook.VIOLET, R.string.result_record),
-    Encourage(StoryLook.ICE, R.string.exam_result_failed);
+    TROPHY(StoryLook.GOLD, R.string.result_trophy, R.string.result_drill_trophy),
+    KICK(StoryLook.INDIGO, R.string.result_kick),
+    DANCE(StoryLook.JADE, R.string.result_dance),
+    DRUM(StoryLook.JADE, R.string.result_drum, R.string.result_drill_drum),
+    BAMBOO(StoryLook.JADE, R.string.result_bamboo, R.string.result_drill_bamboo),
+    ROCKET(StoryLook.BLUE, R.string.result_rocket),
+    SKATE(StoryLook.BLUE, R.string.result_skate),
+    BARBELL(StoryLook.FLAME, R.string.result_barbell),
+    TEA(StoryLook.ICE, R.string.result_tea),
+    RECORD(StoryLook.VIOLET, R.string.result_record),
+    ENCOURAGE(StoryLook.ICE, R.string.exam_result_failed);
 
     val file: String get() = name.lowercase()
 }
 
 internal enum class ResultGroup(vararg val scenes: ResultScene) {
-    Record(ResultScene.Record),
-    Perfect(ResultScene.Trophy, ResultScene.Kick),
-    Hard(ResultScene.Barbell, ResultScene.Tea),
-    Fast(ResultScene.Rocket, ResultScene.Skate),
-    Good(ResultScene.Dance, ResultScene.Drum, ResultScene.Bamboo),
+    RECORD(ResultScene.RECORD),
+    PERFECT(ResultScene.TROPHY, ResultScene.KICK),
+    HARD(ResultScene.BARBELL, ResultScene.TEA),
+    FAST(ResultScene.ROCKET, ResultScene.SKATE),
+    GOOD(ResultScene.DANCE, ResultScene.DRUM, ResultScene.BAMBOO),
     /** A test that did not pass: encouragement, never a celebration. */
-    Calm(ResultScene.Encourage),
+    CALM(ResultScene.ENCOURAGE),
 }
 
 internal object ResultRules {
@@ -128,11 +128,11 @@ internal object ResultRules {
     fun group(correct: Int, graded: Int, seconds: Int = 0, record: Int = 0): ResultGroup {
         val accuracy = accuracy(correct, graded)
         return when {
-            record > 0 -> ResultGroup.Record
-            graded >= 5 && accuracy == 100 -> ResultGroup.Perfect
-            graded > 0 && accuracy < 70 -> ResultGroup.Hard
-            seconds > 0 && timeBand(seconds) == 0 -> ResultGroup.Fast
-            else -> ResultGroup.Good
+            record > 0 -> ResultGroup.RECORD
+            graded >= 5 && accuracy == 100 -> ResultGroup.PERFECT
+            graded > 0 && accuracy < 70 -> ResultGroup.HARD
+            seconds > 0 && timeBand(seconds) == 0 -> ResultGroup.FAST
+            else -> ResultGroup.GOOD
         }
     }
 
@@ -167,10 +167,10 @@ internal fun rememberResultScene(cue: Any, group: ResultGroup): ResultScene {
 }
 
 internal enum class ResultTone(val edge: Color, val ink: Color, val label: Color = Color.White) {
-    Gold(Color(0xFFE9A916), Color(0xFFA56F00), Color(0xFF3D2A00)),
-    Jade(Color(0xFF248557), Color(0xFF248557)),
-    Blue(Color(0xFF2A7AB0), Color(0xFF2A7AB0)),
-    Stone(Color(0xFF6F6557), Color(0xFF6F6557)),
+    GOLD(Color(0xFFE9A916), Color(0xFFA56F00), Color(0xFF3D2A00)),
+    JADE(Color(0xFF248557), Color(0xFF248557)),
+    BLUE(Color(0xFF2A7AB0), Color(0xFF2A7AB0)),
+    STONE(Color(0xFF6F6557), Color(0xFF6F6557)),
 }
 
 /** The web's own four glyphs (`ICONS` in hsk-result.js). */
@@ -196,25 +196,25 @@ internal data class ResultFigure(val tone: ResultTone, val icon: ImageVector?, v
 
 @Composable
 internal fun xpFigure(xp: Int, sign: Boolean = false) =
-    ResultFigure(ResultTone.Gold, ResultIcons.Bolt, if (sign) "+$xp" else "$xp", "XP", stringResource(R.string.hsk_course_level_stats_xp))
+    ResultFigure(ResultTone.GOLD, ResultIcons.Bolt, if (sign) "+$xp" else "$xp", "XP", stringResource(R.string.hsk_course_level_stats_xp))
 
 @Composable
 internal fun accuracyFigure(accuracy: Int, label: String? = null) = ResultFigure(
-    if (accuracy < 70) ResultTone.Stone else ResultTone.Jade, ResultIcons.Target, "$accuracy%",
+    if (accuracy < 70) ResultTone.STONE else ResultTone.JADE, ResultIcons.Target, "$accuracy%",
     label ?: stringResource(listOf(R.string.result_acc_0, R.string.result_acc_1, R.string.result_acc_2, R.string.result_acc_3)[ResultRules.accuracyBand(accuracy)]),
     stringResource(R.string.hsk_course_level_stats_acc),
 )
 
 @Composable
 internal fun timeFigure(seconds: Int) = ResultFigure(
-    ResultTone.Blue, ResultIcons.Clock, "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}",
+    ResultTone.BLUE, ResultIcons.Clock, "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}",
     stringResource(listOf(R.string.result_time_0, R.string.result_time_1, R.string.result_time_2, R.string.result_time_3)[ResultRules.timeBand(seconds)]),
     stringResource(R.string.hsk_course_level_stats_time),
 )
 
 @Composable
 internal fun scoreFigure(correct: Int, graded: Int) =
-    ResultFigure(ResultTone.Blue, ResultIcons.Check, "$correct/$graded", stringResource(R.string.result_score))
+    ResultFigure(ResultTone.BLUE, ResultIcons.Check, "$correct/$graded", stringResource(R.string.result_score))
 
 /**
  * Colour and rays above, white below in both themes, like every congratulation
@@ -263,8 +263,8 @@ internal fun ResultPage(
                     toWhite = true,
                     pandaBottom = 0.dp,
                     modifier = Modifier.fillMaxWidth().height(hero),
-                    rays = scene != ResultScene.Encourage,
-                    pedestal = scene != ResultScene.Rocket,
+                    rays = scene != ResultScene.ENCOURAGE,
+                    pedestal = scene != ResultScene.ROCKET,
                     stage = {
                         PandaReelStage(
                             name = scene.file,
