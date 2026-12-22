@@ -408,13 +408,14 @@ private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNex
     val xp = if (outcome.duplicate) 0 else outcome.gamification.awardedXp.coerceAtLeast(0)
     val accuracy = ResultRules.accuracy(outcome.correct, outcome.graded)
     val newWords = outcome.learningLoop?.newWords
+    val record = if (outcome.duplicate) 0 else outcome.gamification.run?.record ?: 0
     val cue = "lesson-${outcome.seed()}"
-    val scene = rememberResultScene(cue, ResultRules.group(outcome.correct, outcome.graded, outcome.elapsedSeconds))
+    val scene = rememberResultScene(cue, ResultRules.group(outcome.correct, outcome.graded, outcome.elapsedSeconds, record))
     val words = newWords?.let { ResultFigure(ResultTone.BLUE, null, "+$it", stringResource(R.string.hsk_course_learning_loop_tile_words)) }
     ResultPage(
         scene = scene,
         cue = cue,
-        title = stringResource(scene.title),
+        title = stringResource(scene.title, record),
         figures = listOfNotNull(
             xpFigure(xp),
             if (accuracy >= 0) accuracyFigure(accuracy) else null,

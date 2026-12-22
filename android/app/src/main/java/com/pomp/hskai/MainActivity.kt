@@ -161,6 +161,8 @@ import com.pomp.hskai.feature.lesson.LessonEntryOverlay
 import com.pomp.hskai.feature.lesson.LearningLoopLeaseGuard
 import com.pomp.hskai.feature.lesson.LessonScreen
 import com.pomp.hskai.feature.lesson.LessonViewModel
+import com.pomp.hskai.feature.lesson.RhythmHalfSwitch
+import com.pomp.hskai.feature.lesson.RhythmStart
 import com.pomp.hskai.feature.ad.AdScreen
 import com.pomp.hskai.feature.ad.AdViewModel
 import com.pomp.hskai.feature.hint.HintsViewModel
@@ -1659,6 +1661,7 @@ private fun AppRoot(
                     level = courseState.map?.level.orEmpty(),
                     language = state.account.language,
                     pinyin = pinyin,
+                    map = courseState.map,
                     limit = limitGate,
                     accessChanged = accessActive,
                     showTodayPlanHint = !courseState.isStale && courseState.map?.today?.tasks?.any {
@@ -2375,6 +2378,8 @@ private fun LessonHost(
     level: String,
     language: com.pomp.hskai.core.i18n.AppLanguage,
     pinyin: PinyinVisibility,
+    /** Read once per attempt, for the run of correct answers this lesson continues. */
+    map: com.pomp.hskai.domain.model.CourseMap?,
     limit: LimitGate,
     accessChanged: Boolean,
     showTodayPlanHint: Boolean,
@@ -2408,9 +2413,13 @@ private fun LessonHost(
     }
     val scope = rememberCoroutineScope()
     var pinyinSheetOpen by remember { mutableStateOf(false) }
+    val halfCard by app.appSettings.lessonHalfCard.collectAsStateWithLifecycle(initialValue = true)
 
     LaunchedEffect(launch.attemptKey) {
-        model.beginAttempt(launch.attemptKey)
+        model.beginAttempt(
+            launch.attemptKey,
+            RhythmStart.of(map, lesson, LocalDate.now(), half = app.appSettings.lessonHalfCard.first()),
+        )
     }
     LaunchedEffect(accessChanged, launch.attemptKey) {
         if (accessChanged) model.load()
@@ -2458,6 +2467,8 @@ private fun LessonHost(
         onContinueAdaptive = model::continueAdaptive,
         onAnswerLearningLoop = model::answerLearningLoop,
         onContinueLearningLoop = model::continueLearningLoop,
+        onSkipListening = model::skipListening,
+        onContinueHalf = model::continueHalf,
         onSpeakLearningLoop = model::speakLearningLoopLine,
         settingsSheet = { guardedExit ->
             if (pinyinSheetOpen) {
@@ -2469,6 +2480,11 @@ private fun LessonHost(
                     },
                     onDismiss = { pinyinSheetOpen = false },
                     onExit = { pinyinSheetOpen = false; guardedExit() },
+                    halfCard = halfCard.takeIf { lessonState.rhythm != null },
+                    onHalfCard = { value ->
+                        model.setHalfCard(value)
+                        scope.launch { app.appSettings.setLessonHalfCard(value) }
+                    },
                 )
             }
         },
@@ -2494,6 +2510,9 @@ internal fun PinyinPicker(
     onPick: (PinyinVisibility) -> Unit,
     onDismiss: () -> Unit,
     onExit: (() -> Unit)? = null,
+    /** The Panda card in the middle of the lesson; null hides the switch. */
+    halfCard: Boolean? = null,
+    onHalfCard: (Boolean) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = onExit != null)
     ModalBottomSheet(
@@ -2557,6 +2576,7 @@ internal fun PinyinPicker(
                     }
                 }
             }
+            if (halfCard != null) RhythmHalfSwitch(halfCard, onHalfCard)
             if (onExit != null) {
                 androidx.compose.material3.HorizontalDivider(Modifier.padding(top = PompSpacing.Small), color = PompColors.Divider)
                 androidx.compose.material3.TextButton(

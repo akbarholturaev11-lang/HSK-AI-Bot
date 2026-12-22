@@ -102,7 +102,7 @@ function harness({ scope = "u1", now = Date.UTC(2026, 10, 17), shell = null } = 
     renderFlowCard: () => rendered.push(Flow.i),
     flowDone: () => rendered.push("done"),
     renderCheer() {}, trackSectionCompleted() {}, saveLessonMastery() {},
-    skipN1PilotRechecks: (i) => i,
+    skipFlowCards: (i) => i, rhythmMiddle: () => false,
     _apiPost(url, body) {
       posts.push({ url, body: JSON.parse(JSON.stringify(body)) });
       const kind = url.endsWith("/plan") ? "plan" : "answer";

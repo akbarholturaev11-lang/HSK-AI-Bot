@@ -74,7 +74,9 @@ internal class PandaReel private constructor(
     private val matrix = Matrix()
     private val cells = FloatArray(9)
 
-    fun draw(canvas: Canvas, width: Float, height: Float, at: Float) {
+    /** [crop] shows a part of the scene (x, y, width, height), the web's `viewBox`. */
+    fun draw(canvas: Canvas, width: Float, height: Float, at: Float, crop: List<Float>? = null) {
+        val box = crop ?: this.box
         val time = (at * fps).coerceIn(0f, (frames - 1).toFloat())
         val frame = floor(time).toInt()
         val run = runs.last { it.from <= frame }
@@ -197,6 +199,7 @@ internal fun PandaReelStage(
     modifier: Modifier = Modifier,
     /** A still frame for screenshots and tests. */
     frozenAt: Float? = null,
+    crop: List<Float>? = null,
     onMissing: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -216,6 +219,6 @@ internal fun PandaReelStage(
         while (time < reel.seconds) withFrameNanos { time = (it - begun) / 1_000_000_000f }
     }
     Canvas(modifier) {
-        drawIntoCanvas { reel.draw(it.nativeCanvas, size.width, size.height, time) }
+        drawIntoCanvas { reel.draw(it.nativeCanvas, size.width, size.height, time, crop) }
     }
 }

@@ -44,6 +44,8 @@ data class CourseGamificationDto(
     @SerialName("freeze_used") val freezeUsed: Int = 0,
     /** ALR-05: 1 when this completion earned a freeze (a 7-day run). */
     @SerialName("freeze_earned") val freezeEarned: Int = 0,
+    /** The run of correct answers after this lesson; a record only when the server confirms one. */
+    @SerialName("run") val run: CourseRunDto? = null,
     /** ALR-21: set only on the award that first took today's XP to the daily goal. */
     @SerialName("daily_goal_reached") val dailyGoalReached: DailyGoalReachedDto? = null,
 )

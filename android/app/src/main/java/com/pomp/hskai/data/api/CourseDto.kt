@@ -70,6 +70,24 @@ data class CourseMapDto(
     @SerialName("bot_username") val botUsername: String? = null,
     /** 2 while the shared card shell is switched on for this learner; absent = the previous cards. */
     @SerialName("card_shell") val cardShell: Int? = null,
+    /** The run of correct answers the next lesson continues; sent with [cardShell]. */
+    @SerialName("run") val run: CourseRunDto? = null,
+)
+
+/** Today's run of correct answers and the learner's best; [record] only after a lesson that beat it. */
+@Serializable
+data class CourseRunDto(
+    @SerialName("n") val n: Int = 0,
+    @SerialName("best") val best: Int = 0,
+    @SerialName("record") val record: Int = 0,
+)
+
+/** A finished lesson's run, sent only when the course map carried one. */
+@Serializable
+data class CourseRunReportDto(
+    @SerialName("graded") val graded: Int,
+    @SerialName("max") val max: Int,
+    @SerialName("end") val end: Int,
 )
 
 @Serializable
@@ -224,6 +242,7 @@ data class CourseProgressDto(
     @SerialName("league") val league: String = "",
     @SerialName("week_activity_dates") val weekActivityDates: List<String> = emptyList(),
     @SerialName("local_date") val localDate: String? = null,
+    @SerialName("last_activity_date") val lastActivityDate: String? = null,
     @SerialName("week_start") val weekStart: String? = null,
     @SerialName("reward_chest") val rewardChest: RewardChestDto? = null,
     /** ALR-15: a moment still pending, e.g. a streak started in the bot or by voice. */
@@ -300,6 +319,8 @@ data class CourseCompleteRequest(
     @SerialName("mistakes") val mistakes: List<CourseMistakeDto> = emptyList(),
     /** Present only for a lesson an ad opened; the server checks its record. */
     @SerialName("access_ref") val accessRef: String = "",
+    /** Never sent to a server whose map had no `run`: an older one refuses unknown fields. */
+    @SerialName("run") val run: CourseRunReportDto? = null,
 )
 
 @Serializable

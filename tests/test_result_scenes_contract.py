@@ -94,7 +94,8 @@ class ResultScenesContractTests(unittest.TestCase):
     def test_every_scene_is_the_canonical_panda(self):
         pack = (CHARACTERS / "hsk-character-pack.js").read_text(encoding="utf-8")
         numbers = lambda text: re.findall(r"-?\d+(?:\.\d+)?", text)
-        self.assertEqual(sorted(self.web["names"]), sorted(self.web["looks"]))
+        # `half` and `stay` belong to the middle of a lesson and to leaving it.
+        self.assertEqual(sorted(set(self.web["names"]) - {"half", "stay"}), sorted(self.web["looks"]))
         # Body shadow, body, head shadow and nose, written with SVG's shorter commands.
         canonical = ("M31 96 q-6 -28 9 -39 h22 q16 10 9 39 q-20 9 -40 0z", "M28 94 q-4 -26 9 -35 h26 q13 9 9 35 q-22 8 -44 0z",
                      "M62 14 q17 13 16 28 q-2 18 -19 25 q12 -18 3 -53z", "M46 49 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4z")

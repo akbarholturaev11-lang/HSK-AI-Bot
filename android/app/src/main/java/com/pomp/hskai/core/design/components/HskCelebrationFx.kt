@@ -200,6 +200,12 @@ internal suspend fun hskPlayCue(context: Context, cue: HskCue) {
     if (ringer == AudioManager.RINGER_MODE_NORMAL && cue.notes.isNotEmpty()) hskTone(cue.notes)
 }
 
+/** A few short notes with no vibration; silent and vibrating phones stay silent. */
+internal suspend fun hskPlayNotes(context: Context, notes: IntArray) {
+    val ringer = runCatching { context.getSystemService(AudioManager::class.java)?.ringerMode }.getOrNull()
+    if (ringer == AudioManager.RINGER_MODE_NORMAL) hskTone(notes)
+}
+
 private fun hskVibrate(context: Context, cue: HskCue) {
     runCatching {
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rhythm of a lesson in the shared card shell.
+     The web holds the same lines in hsk-lesson-rhythm.js; a test compares them. -->
+<resources>
+    <string name="rhythm_beat">%1$d пайдарпай!</string>
+    <string name="rhythm_record">Рекорди нав</string>
+    <string name="rhythm_lost">%1$d пайдарпай буд. Аз нав сар мекунем.</string>
+    <string name="rhythm_calm">Хато кардан ҳам омӯзиш аст.</string>
+    <string name="rhythm_half">Нисфаш тамом, олӣ!</string>
+    <string name="rhythm_left">Ҳамагӣ %1$d дақиқа монд!</string>
+    <string name="rhythm_mute">Ҳоло гӯш карда наметавонам</string>
+    <string name="rhythm_setting">Панда дар миёнаи дарс</string>
+</resources>

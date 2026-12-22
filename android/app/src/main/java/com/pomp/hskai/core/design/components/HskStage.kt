@@ -35,11 +35,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -311,7 +313,12 @@ internal fun HskDepthButton(
  * so it reads as a filled tube rather than a flat stripe.
  */
 @Composable
-internal fun HskStageProgress(progress: Float, modifier: Modifier = Modifier) {
+internal fun HskStageProgress(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    /** 0–3: how warm the run of correct answers makes the bar. */
+    heat: Int = 0,
+) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = tween(durationMillis = 300),
@@ -325,7 +332,7 @@ internal fun HskStageProgress(progress: Float, modifier: Modifier = Modifier) {
                 .fillMaxWidth(animated)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(8.dp))
-                .background(PompColors.Cinnabar),
+                .background(hskHeatBrush(heat)),
         ) {
             if (animated > 0.06f) {
                 Box(
@@ -339,6 +346,14 @@ internal fun HskStageProgress(progress: Float, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** The web's `.fpbar[data-heat]` colours: gold, flame, burning. */
+private fun hskHeatBrush(heat: Int): Brush = when (heat) {
+    1 -> SolidColor(Color(0xFFF2B01E))
+    2 -> SolidColor(Color(0xFFFF7A1A))
+    3 -> Brush.horizontalGradient(0f to Color(0xFFFFC93C), 0.55f to Color(0xFFFF7A1A), 1f to Color(0xFFE0342B))
+    else -> SolidColor(PompColors.Cinnabar)
 }
 
 /** How an answer is lit. */

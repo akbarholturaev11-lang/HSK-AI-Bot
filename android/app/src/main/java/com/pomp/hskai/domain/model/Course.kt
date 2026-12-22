@@ -2,6 +2,7 @@ package com.pomp.hskai.domain.model
 
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.data.api.CourseRunDto
 import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakRepairDto
 import com.pomp.hskai.data.api.WidgetLooksDto
@@ -96,6 +97,8 @@ data class CourseProgress(
     /** ALR-22: the widget panda looks and the widget's special state, as the server sent them. */
     val widgetLooks: WidgetLooksDto? = null,
     val widgetSpecial: WidgetSpecialDto? = null,
+    /** The learner's last day with XP, for the calm line after a long break. */
+    val lastActivityDate: String? = null,
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }
@@ -244,6 +247,8 @@ data class CourseMap(
     val botUsername: String? = null,
     /** The shared look of lesson, practice and test cards (server `card_shell`). */
     val cardShell: Boolean = false,
+    /** The run of correct answers the next lesson continues; null without [cardShell]. */
+    val run: CourseRunDto? = null,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 
