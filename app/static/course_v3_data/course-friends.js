@@ -12,6 +12,7 @@
   var FRESH_MS = 60000;
   var data = null, failed = false, loadedAt = 0, owner = "", pending = null, sending = false;
   var invitedPending = null, person = null, found = null, confirmed = null, ageFor = null, ageAsked = false;
+  var justNow = ""; // whose card changed a moment ago: it lands once
 
   function msg(key, values) {
     var text = root.courseMessage("friends." + key, "");
@@ -127,9 +128,15 @@
     else act("add", { ref: ref });
   }
   function celebrate(p) {
-    if (p.state !== "friend") { root.toast(msg("asked")); return; }
-    root.toast(msg("nowFriends", { name: name(p) }), 2600);
-    $("#toast").insertAdjacentHTML("afterbegin", avatar(p));
+    justNow = p.person_ref;
+    setTimeout(function () { if (justNow === p.person_ref) justNow = ""; }, 700);
+    if (p.state !== "friend") { root.momentCue("ask"); root.toast(msg("asked")); return; }
+    // Two avatars step towards each other and meet with the sound.
+    var me = root.PROF || {};
+    root.momentCue("friends");
+    root.toast(msg("nowFriends", { name: name(p) }), 3000);
+    $("#toast").insertAdjacentHTML("afterbegin", '<span class="fr-met" aria-hidden="true">'
+      + avatar({ name: me.avatar || "学", avatar_key: me.avatar_key }) + avatar(p) + "<i></i><i></i><i></i><i></i><i></i></span>");
   }
 
   /* ---------- parts ---------- */
@@ -144,6 +151,7 @@
   function iconButton(action, label, glyph, extra) {
     return '<button type="button" class="fr-ib" data-fr="' + action + '" aria-label="' + esc(label) + '"' + (extra || "") + ">" + icon(glyph) + "</button>";
   }
+  function landed(p) { return p.person_ref && p.person_ref === justNow ? " fr-new" : ""; }
   function refAttr(p) { return ' data-ref="' + esc(p.person_ref) + '"'; }
   function section(title, rows, right) {
     return rows ? '<section><h2 class="fr-sec"><span>' + esc(title) + "</span>" + (right ? "<span>" + esc(right) + "</span>" : "") + "</h2>" + rows + "</section>" : "";
@@ -153,7 +161,7 @@
     return p.invite === "inviter" ? msg("invitedYou") : p.invite === "active" ? r.active : r.pending;
   }
   function row(p, small, tail) {
-    return '<div class="fr-row"><button type="button" class="fr-tap" data-fr="open"' + refAttr(p) + ">" + avatar(p)
+    return '<div class="fr-row' + landed(p) + '"><button type="button" class="fr-tap" data-fr="open"' + refAttr(p) + ">" + avatar(p)
       + '<span class="fr-nm">' + esc(name(p)) + (small ? "<small>" + small + "</small>" : "") + "</span></button>" + (tail || "") + "</div>";
   }
   function facts(p) {
@@ -232,9 +240,9 @@
   /* ---------- a person's sheet (today's rating profile) ---------- */
   function personActions(p) {
     var extra = refAttr(p);
-    if (p.state === "friend") return '<div class="fr-is">' + icon("user-check") + esc(msg("isFriend")) + "</div>";
+    if (p.state === "friend") return '<div class="fr-is' + landed(p) + '">' + icon("user-check") + esc(msg("isFriend")) + "</div>";
     if (p.state === "asked") {
-      return '<div class="fr-is wait">' + icon("ti-clock") + esc(msg("asked")) + "</div>" + button("", "remove", msg("cancelRequest"), "", extra);
+      return '<div class="fr-is wait' + landed(p) + '">' + icon("ti-clock") + esc(msg("asked")) + "</div>" + button("", "remove", msg("cancelRequest"), "", extra);
     }
     if (p.state === "asks_you") {
       return '<p class="fr-note">' + esc(msg("asksYou")) + '</p><div class="fr-two">' + button("", "remove", msg("decline"), "", extra)
@@ -355,7 +363,10 @@
   function showYear(chosen) {
     var wheel = $("#fr-year"), at = yearAt(), now = wheel.querySelector(".on"), next = wheel.children[at];
     if (!next) return;
-    if (now !== next) { if (now) now.classList.remove("on"); next.classList.add("on"); }
+    if (now !== next) {
+      if (now) { now.classList.remove("on"); root.momentCue("tick"); }
+      next.classList.add("on");
+    }
     wheel.setAttribute("aria-valuenow", next.textContent);
     if (chosen) $('.fr-sheet [data-fr="tellage"]').disabled = false;
   }
@@ -405,10 +416,18 @@
     var field = $("#fr-code"), error = $("#fr-code-error"), submit = $('.fr-sheet [data-fr="find"]');
     // A pasted link works too: the code is its last part.
     var match = /([0-9a-f]{8})\/?\s*$/i.exec(field.value);
-    if (!match) { error.textContent = msg("codeUnknown"); return; }
+    function say(problem) {
+      error.textContent = problem || "";
+      if (!problem) return;
+      root.momentCue("no");
+      field.classList.remove("shake");
+      void field.offsetWidth; // the same mistake shakes again
+      field.classList.add("shake");
+    }
+    if (!match) { say(msg("codeUnknown")); return; }
     submit.disabled = true;
     lookUp(match[1].toLowerCase()).then(function (problem) {
-      if (submit.isConnected) { submit.disabled = false; error.textContent = problem || ""; }
+      if (submit.isConnected) { submit.disabled = false; say(problem); }
     });
   }
   /* Opens "add friend" for a code; resolves with a text when there is nobody to add. */
@@ -416,6 +435,7 @@
     return post("person", { code: code }).then(function (answer) {
       if (answer.person.state === "self") return msg("codeOwn");
       found = { person: answer.person, code: code };
+      root.momentCue("found");
       sheet('<div class="fr-found">' + avatar(answer.person) + title(name(answer.person)) + "</div>" + foundAction());
       return "";
     }, function (error) {
@@ -446,6 +466,7 @@
   function switchFriends(on) {
     if (sending) return;
     sending = true;
+    root.momentCue("tick");
     var inSheet = $("#sheet").classList.contains("friends-settings");
     post("settings", { friends_on: on }).then(function () { return load(true); }).catch(function (error) {
       root.toast(msg("actionError"), 2400); report("save_unconfirmed", error);
@@ -514,7 +535,7 @@
     invite: function () { root.openInviteSheet(); },
     code: openCodeSheet,
     find: find,
-    copy: function () { root.copyText(data.invite.code.toUpperCase()); },
+    copy: function () { root.momentCue("tick"); root.copyText(data.invite.code.toUpperCase()); },
     share: share,
     rating: function () { root.App.show("rating"); }
   };
@@ -531,6 +552,7 @@
     }
   });
 
+  root.loadCues(); // the first press must already sound
   root.HskFriends = Object.freeze({
     screen: screen, attach: attach, named: named, invite: openInvite, openCode: openCode,
     counts: function () { load(); badge(); },
