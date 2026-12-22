@@ -25,13 +25,15 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 - [x] 2.3 The Quests page: month and week only.
 - [x] 2.4 The tile, the 2026 badge under it, the free column.
 - [x] 2.5 Texts in UZ, RU and TJ in the canonical catalogs.
-- [ ] 2.6 Chromium and WebKit on both hosts, 320 and 390 px; the tile covers no node, label or Panda; flag off looks as today.
+- [x] 2.6 Chromium and WebKit on both hosts, 320 and 390 px; the tile covers no node, label or Panda; flag off looks as today.
+  Evidence (2026-12-22, PR 481, `266477f5`): `tests/e2e/test_course_quests_web.py` in both engines in CI. With the flag off the Course page and the menu equal PR 473's, element by element, on both hosts at 320, 390 and 1100 px (Chromium). No real iPhone.
 
 ## 3. Android
 
-- [ ] 3.1 The same card, page, reward and tile.
-- [ ] 3.2 JVM and Compose tests; Direct and Play build and lint in CI.
-- [ ] 3.3 Flag off looks as today.
+- [x] 3.1 The same card, page, reward and tile.
+- [x] 3.2 JVM and Compose tests; Direct and Play build and lint in CI.
+- [x] 3.3 Flag off looks as today.
+  Evidence (2026-12-22, PR 481, `266477f5`, Android CI run 51088109433): unit tests and lint of both flavours, the emulator lists (Direct 205, Play 161, no failure) with `CourseQuestsScreenTest`, debug and release builds. Not tried with a live server or on a phone: `docs/learning-retention/course-quests/DEVICE_QA_TASK.md`.
 
 ## 4. Close-out
 
