@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -270,6 +271,7 @@ internal fun StreakMomentScreen(
     var clock by remember(moment) { mutableStateOf(moment.studyTime?.time) }
     var picked by remember(moment) { mutableStateOf(false) }
     var choosing by remember(moment) { mutableStateOf(false) }
+    var kept by remember(moment) { mutableIntStateOf(0) }
     var heat by remember(moment) { mutableFloatStateOf(0f) }
     val heatShown by animateFloatAsState(heat, tween(500), label = "moment-heat")
 
@@ -319,6 +321,7 @@ internal fun StreakMomentScreen(
                     moment = moment,
                     asksTime = asksTime,
                     clock = clock.takeIf { asksTime },
+                    kept = kept,
                     room = maxHeight,
                     onOtherTime = { choosing = true },
                     onFinish = finishLit,
@@ -334,6 +337,7 @@ internal fun StreakMomentScreen(
                 picked = true
                 clock = if (state.mode == "fixed") StudyTimes.clock(state.time) else null
                 choosing = false
+                kept++
             },
             onDismiss = { choosing = false },
             dark = true,
@@ -346,6 +350,8 @@ private fun IgniteScene(
     moment: StreakMoment,
     asksTime: Boolean,
     clock: String?,
+    /** Counts the choices kept in the sheet; each one lands on the button. */
+    kept: Int,
     room: Dp,
     onOtherTime: () -> Unit,
     onFinish: () -> Unit,
@@ -372,6 +378,17 @@ private fun IgniteScene(
             else -> R.string.moments_back
         },
     )
+    val landing = remember(moment) { Animatable(1f) }
+    val turn = remember(moment) { Animatable(0f) }
+    LaunchedEffect(kept) {
+        if (kept == 0 || !motion) return@LaunchedEffect
+        launch {
+            turn.snapTo(0f)
+            turn.animateTo(360f, tween(600))
+        }
+        landing.snapTo(.94f)
+        landing.animateTo(1f, keyframes { durationMillis = 450; 1.05f at 200 })
+    }
     val timeText = clock?.let { stringResource(R.string.hsk_course_study_time_cta).replace("{time}", it) }
     val shareText = if (moment.isIgnite) {
         stringResource(R.string.moments_share_text)
@@ -571,7 +588,7 @@ private fun IgniteScene(
             }
         }
         if (lit && asksTime) {
-            OtherTimeButton(enabled = ready, onClick = onOtherTime)
+            OtherTimeButton(enabled = ready, turn = { turn.value }, onClick = onOtherTime)
         }
         Row(
             modifier = Modifier
@@ -603,7 +620,10 @@ private fun IgniteScene(
                 text = (timeText ?: ctaText).uppercase(),
                 onClick = { if (ready) onFinish() },
                 enabled = ready,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).graphicsLayer {
+                    scaleX = landing.value
+                    scaleY = landing.value
+                },
             )
         }
     }
@@ -614,13 +634,16 @@ private val TIMED_SCENE_HEIGHT = 624.dp
 
 /** ALR-31: «Boshqa vaqt», a small text button above the screen's own one. */
 @Composable
-private fun OtherTimeButton(enabled: Boolean, onClick: () -> Unit) {
+private fun OtherTimeButton(enabled: Boolean, turn: () -> Float, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.alpha(if (enabled) 1f else 0f).testTag("moment-other-time"),
     ) {
-        Icon(Icons.Filled.Schedule, contentDescription = null, tint = MomentGrey, modifier = Modifier.size(18.dp))
+        Icon(
+            Icons.Filled.Schedule, contentDescription = null, tint = MomentGrey,
+            modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn() },
+        )
         Spacer(Modifier.width(7.dp))
         Text(
             text = stringResource(R.string.hsk_course_study_time_other),

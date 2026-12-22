@@ -258,6 +258,8 @@
     "#mo-ts .st-save{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:16px;background:#E04A40;color:#160C09;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 4px 0 #A8332C}",
     "#mo-ts .st-save:disabled{background:#37464F;color:#52656D;box-shadow:none}",
     "#mo-ts .st-auto{display:block;min-height:44px;margin:8px auto 0;padding:0 18px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
+    /* The kept time lands on the button; the clock beside it turns once. */
+    ".mo-timed .lu-cta.mo-kept{animation:moKept .45s ease-out}#mo-time.kept path{transform-origin:12px 12px;animation:moClock .6s cubic-bezier(.3,.9,.4,1)}@keyframes moKept{0%{transform:scale(.94)}45%{transform:scale(1.05)}100%{transform:none}}@keyframes moClock{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}",
     ".levelup.mo-timed .lu-stage{min-height:0}.levelup.mo-mode.mo-timed .lu-cta{padding-left:8px;padding-right:8px;white-space:nowrap}",
     "@media (max-width:359px){.mo-week{gap:4px}.levelup.mo-mode.mo-timed .lu-cta{font-size:15px;letter-spacing:.02em}}",
     /* A small phone or a short WebView: the flame gives its room to the button. */
@@ -300,7 +302,7 @@
     ".mo-lv .mo-yr-pd{width:190px;height:200px;margin-top:30px}",
     "#mo-beat{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:10050;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 16px;border-radius:16px;background:#131F24;border:2px solid #37464F;color:#F1F7FB;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.28);animation:moUp .3s ease-out both}",
     "#mo-beat small{font-size:13px;font-weight:800;color:#FFC800;white-space:nowrap}",
-    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat,#mo-ts,#mo-ts *,.mo-st *,.rcb{animation:none!important;transition:none!important}}",
+    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat,#mo-ts,#mo-ts *,.lu-cta.mo-kept,#mo-time path,.mo-st *,.rcb{animation:none!important;transition:none!important}}",
     /* ALR-30: story cards — hybrid (colour and shine on top, white below), the
        canonical Panda centred on a pedestal, changed by a vertical swipe. */
     "#levelup.mo-st-on{background:#fff}#levelup.mo-st-on .lu-rays,#levelup.mo-st-on .lu-sky,#levelup.mo-st-on .lu-cine,#levelup.mo-st-on .lu-panda{display:none}",
@@ -655,6 +657,9 @@
         mine.offer.picked = true;
         mine.offer.clock = state.mode === "fixed" ? state.time : null;
         el("lu-cta").textContent = tomorrowText();
+        el("lu-cta").classList.add("mo-kept");
+        el("mo-time").classList.add("kept");
+        setTimeout(function () { ["lu-cta", "mo-time"].forEach(function (id) { if (el(id)) el(id).classList.remove("mo-kept", "kept"); }); }, 700);
         el("lu-cta").focus({ preventScroll: true });
       }
     });

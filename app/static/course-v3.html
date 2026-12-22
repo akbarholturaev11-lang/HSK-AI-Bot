@@ -946,7 +946,7 @@ html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-
 .daily-xp-options .opt-row{min-height:48px}
 .st-sheet .opt-row{min-height:52px;justify-content:space-between;cursor:pointer}.st-sheet .opt-row small{font-size:15px;color:var(--ink2)}.st-sheet .opt-row.on small{color:inherit}
 .st-own input{border:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:right;padding:0;min-width:0;max-width:60%}.st-own input:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
-.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}
+.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}.st-kept{animation:stKept .42s ease-out;transform-origin:100% 50%}.st-list [data-time].on small{animation:stKept .3s ease-out}@keyframes stKept{0%{transform:scale(.7);opacity:.3}55%{transform:scale(1.16);opacity:1}100%{transform:none}}@media(prefers-reduced-motion:reduce){.st-kept,.st-list [data-time].on small{animation:none}}
 .st-sheet .st-auto{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:var(--ink2);font-family:inherit;font-size:15px;font-weight:600}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
 .goalring svg{width:100%;height:100%;display:block}
@@ -3000,7 +3000,7 @@ function nearestStudyTime(clock){
   function minutes(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
   return STUDY_TIMES.map(function(row){var gap=Math.abs(minutes(row[1])-minutes(clock));return [Math.min(gap,1440-gap),row[1]]}).sort(function(a,b){return a[0]-b[0]})[0][1];
 }
-function studyTimeRows(rowClass){
+var CUES_JS="/course_v3_data/hsk-cues.js?v=20261223-de42541780b5",CUES_ASKED=false;function loadCues(){if(CUES_ASKED||window.HSKCues)return;CUES_ASKED=true;var el=document.createElement("script");el.src=CUES_JS;el.onerror=function(){CUES_ASKED=false;el.remove()};document.head.appendChild(el)}function momentCue(name){if(window.HSKCues){if(name==="tick")HSKCues.tick();else HSKCues.cue(name)}else{loadCues();haptic({set:"ok",no:"no"}[name]||"light")}} function studyTimeRows(rowClass){
   return '<div class="st-list" role="radiogroup" aria-label="'+esc(courseMessage("studyTime.title",""))+'">'
     +STUDY_TIMES.map(function(row){return '<button type="button" class="'+rowClass+'" role="radio" aria-checked="false" data-time="'+row[1]+'"><span>'+esc(courseMessage("studyTime."+row[0],""))+'</span><small>'+row[1]+'</small></button>'}).join("")
     +'<label class="'+rowClass+' st-own"><span>'+esc(courseMessage("studyTime.own",""))+'</span><input type="time" aria-label="'+esc(courseMessage("studyTime.other",""))+'"></label></div>';
@@ -3020,13 +3020,13 @@ function bindStudyTime(box,o){
     savePreferences({study_time:Object.assign({place:o.place},change)}).then(function(j){
       var state=j&&j.ok&&j.study_time;
       if(!state||(change.mode==="fixed"?state.source!=="fixed"||state.time!==change.time:state.mode!=="auto"))throw new Error("study_time");
-      if(box.isConnected){haptic("ok");o.saved(state)}
+      if(box.isConnected){momentCue("set");o.saved(state)}
     }).catch(function(){busy=false;fields.forEach(function(f){f.disabled=false});mark(picked);err.textContent=o.error});
   }
-  box.querySelectorAll("[data-time]").forEach(function(b){b.addEventListener("click",function(){haptic("light");mark(b.getAttribute("data-time"))})});
+  box.querySelectorAll("[data-time]").forEach(function(b){b.addEventListener("click",function(){momentCue("tick");mark(b.getAttribute("data-time"))})});
   own.addEventListener("input",function(){mark(own.value)});
   own.parentNode.addEventListener("click",function(){if(!own.disabled&&typeof own.showPicker==="function")try{own.showPicker()}catch(e){}});
-  save.addEventListener("click",function(){if(picked)send({mode:"fixed",time:picked,timezone:deviceZone()})});
+  loadCues(); save.addEventListener("click",function(){if(picked)send({mode:"fixed",time:picked,timezone:deviceZone()})});
   auto.addEventListener("click",function(){send({mode:"auto"})});
   mark(o.selected);
 }
@@ -3946,7 +3946,7 @@ var App={
       +'<button type="button" class="st-auto">'+esc(courseMessage("studyTime.auto",""))+'</button></div>');
     bindStudyTime($("#sheet .st-sheet"),{place:"settings",error:serverSaveErrorText(),
       selected:STUDY_TIME&&(STUDY_TIME.source==="fixed"||STUDY_TIME.source==="saved")?STUDY_TIME.time:"",
-      saved:function(){App.closeSheet();pwaReturnToStudySheet()}});
+      saved:function(){App.closeSheet();pwaReturnToStudySheet();var v=$('#sheet [onclick="App.pwaStudyTimeSheet()"] .sv');if(v)v.classList.add("st-kept")}});
   },
   pwaNotifSheet:function(noRefresh){
     var info=window.HskPwaInbox&&HskPwaInbox.pushInfo?HskPwaInbox.pushInfo():{supported:false};
@@ -11528,7 +11528,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261222-78b77f86e24e"></script>
+<script src="/course_v3_data/course-moments.js?v=20261223-0533316bba54"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261222-63b6a9f8a683"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261222-124634978e34"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
