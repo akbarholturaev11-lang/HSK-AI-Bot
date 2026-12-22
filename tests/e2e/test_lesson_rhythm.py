@@ -85,6 +85,8 @@ def test_a_new_learners_first_mistake_is_calm_once_and_the_lesson_goes_on(browse
     page.wait_for_selector(".rh-pd svg.hsk-panda-scene")
     page.click("#f-barbtn")
     assert page.evaluate("Flow.i") == 6 and page.locator("#f-body .cheer").count() == 0
+    # The same bar serves the personal review: the line does not stay in it.
+    assert page.locator("#f-bar .rh-calm").count() == 0
     assert reply(page, ok=False)["calm"] == ""
 
 
@@ -197,7 +199,7 @@ def test_a_skip_test_warms_but_carries_nothing_and_a_challenge_stays_quiet(brows
     assert [reply(page)["heat"] for _ in range(5)] == [0, 0, 1, 1, 2]
     page.evaluate("App.requestExitFlow()")
     assert page.locator("#sheet .rh-quit").count() == 0
-    page.evaluate("() => { App.closeSheet(); Flow.test = null; Flow.challenge = {id: 1, answers: []}; Flow.rhythm = null; HSKLessonRhythm.heat(0); Flow.i = 0; Flow.streak = 4; renderFlowCard(); }")
+    page.evaluate("() => { App.closeSheet(); Flow.test = null; Flow.challenge = {id: 1, answers: []}; rhythmEnd(); Flow.i = 0; Flow.streak = 4; renderFlowCard(); }")
     page.wait_for_function("!document.querySelector('.rh-beat')")
     seen = reply(page)
     assert (seen["heat"], seen["beat"], seen["combo"]) == (0, "", False)

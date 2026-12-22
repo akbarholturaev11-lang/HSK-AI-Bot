@@ -94,10 +94,11 @@ function heat(run) {
 }
 var beatTimer = 0;
 function drop(selector) { var old = doc.querySelector("#f-bar " + selector); if (old) old.parentNode.removeChild(old); }
-function clearBeat() { global.clearTimeout(beatTimer); drop(".rh-beat"); }
+/* The bar is shared with the personal review and the scenes: nothing of ours stays in it. */
+function clear() { global.clearTimeout(beatTimer); drop(".rh-beat"); drop(".rh-calm"); }
 /* Draws one answer: the bar's heat, the beat above the feedback, the extra line in it. */
 function show(out, lang) {
-  clearBeat(); drop(".rh-calm");
+  clear();
   heat(out.run);
   var bar = doc.getElementById("f-bar"), msg = doc.getElementById("f-msg");
   if (!bar || !msg) return;
@@ -106,7 +107,7 @@ function show(out, lang) {
     beat.className = "rh-beat"; beat.setAttribute("role", "status");
     beat.innerHTML = (out.record ? "<small>" + esc(copy(lang).record) + "</small>" : "") + "<b>" + esc(line(lang, "beat", out.beat)) + "</b>";
     bar.appendChild(beat);
-    beatTimer = global.setTimeout(clearBeat, BEAT_MS);
+    beatTimer = global.setTimeout(function () { drop(".rh-beat"); }, BEAT_MS);
   }
   if (out.calm) {
     var calm = doc.createElement("div");
@@ -135,6 +136,6 @@ function quitHtml(lang, n, fallback) {
 
 global.HSKLessonRhythm = {
   start: start, answer: answer, level: level, notes: notes, halfDue: halfDue, tick: tick, minutes: minutes, report: report,
-  heat: heat, show: show, clearBeat: clearBeat, scene: scene, halfHtml: halfHtml, quitHtml: quitHtml, copy: copy, locales: COPY
+  heat: heat, show: show, clear: clear, scene: scene, halfHtml: halfHtml, quitHtml: quitHtml, copy: copy, locales: COPY
 };
 })(window);

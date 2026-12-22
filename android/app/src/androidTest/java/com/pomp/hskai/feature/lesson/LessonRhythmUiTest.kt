@@ -187,6 +187,8 @@ class LessonRhythmUiTest {
         assertEquals(1, continued)
         // Six cards left at the default 20 seconds.
         ui = lesson(LessonRhythm())
+        compose.waitForIdle()
+        assertTrue("the lesson's curtain came back after the middle card", compose.onAllNodesWithText(text(R.string.lesson_entry_title)).fetchSemanticsNodes().isEmpty())
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntil(6_000) { seen("rhythm-quit") }
         compose.onNodeWithText(text(R.string.rhythm_left, 2)).assertIsDisplayed()

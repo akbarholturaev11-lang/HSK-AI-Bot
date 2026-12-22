@@ -171,6 +171,8 @@ fun LessonScreen(
     // A switch changed on the server waits for the next lesson.
     val live = LocalCardShell.current
     val shell = remember(state.lesson?.let { it.level to it.order }) { live }
+    // With the rhythm a lesson lifts its curtain once, not again after the card in the middle.
+    val curtain = remember(state.lesson?.let { it.level to it.order }) { mutableStateOf(true) }
     val outcome = state.outcome
     // Mid-lesson, Settings → Exit and the phone's Back ask before leaving; Back
     // used to close the whole app from here. Loaders, errors, the limit block
@@ -257,6 +259,8 @@ fun LessonScreen(
                         onShowWriterCharacter = onShowWriterCharacter,
                         onCloseWriter = onCloseWriter,
                         onAskAssistant = onAskAssistant,
+                        curtain = curtain.value || state.rhythm == null,
+                        onCurtainLifted = { curtain.value = false },
                     )
                 }
             }
@@ -357,6 +361,8 @@ private fun LessonBody(
     onShowWriterCharacter: (Int) -> Unit,
     onCloseWriter: () -> Unit,
     onAskAssistant: ((question: String, readyAnswer: String) -> Unit)?,
+    curtain: Boolean,
+    onCurtainLifted: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -386,18 +392,20 @@ private fun LessonBody(
 
     val motionOff = hskMotionOff(LocalContext.current)
     val lessonEntryKey = state.lesson?.let { it.level to it.order }
-    var entryVisible by remember(lessonEntryKey) { mutableStateOf(true) }
+    var entryVisible by remember(lessonEntryKey) { mutableStateOf(curtain) }
     val entryAlpha = remember(lessonEntryKey) { Animatable(1f) }
     LaunchedEffect(lessonEntryKey) {
-        if (lessonEntryKey == null) return@LaunchedEffect
+        if (lessonEntryKey == null || !entryVisible) return@LaunchedEffect
         if (motionOff) {
             entryAlpha.snapTo(0f)
             entryVisible = false
+            onCurtainLifted()
             return@LaunchedEffect
         }
         delay(720)
         entryAlpha.animateTo(0f, tween(durationMillis = 360))
         entryVisible = false
+        onCurtainLifted()
     }
 
     // A voice card speaks as it arrives, the way the Mini App's `cardChoice`

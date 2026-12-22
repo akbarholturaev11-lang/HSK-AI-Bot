@@ -227,6 +227,21 @@ class LessonRhythmTest {
     }
 
     @Test
+    fun `the last cards can all be listening ones after the middle card`() = runTest(dispatcher) {
+        val api = DeckApi(List(5) { HAN } + List(5) { HEAR })
+        val model = model(api, RhythmStart(saved = true))
+        advanceUntilIdle()
+        repeat(5) { model.answer(); model.advance() }
+        assertTrue(model.state.value.halfCard)
+        model.continueHalf()
+        model.skipListening()
+        advanceUntilIdle()
+        assertFalse(model.state.value.halfCard)
+        assertTrue(model.state.value.outcome is LessonOutcome.Completed)
+        assertEquals(CourseRunReportDto(graded = 5, max = 5, end = 5), api.completions.single().run)
+    }
+
+    @Test
     fun `without the shell nothing is counted, shown or sent`() = runTest(dispatcher) {
         val api = DeckApi(List(10) { HAN })
         val model = model(api, null)

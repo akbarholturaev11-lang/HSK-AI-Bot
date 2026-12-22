@@ -956,6 +956,10 @@ class LessonViewModel(
     fun advance() {
         // The review's own Continue clears it; nothing advances behind it.
         if (_state.value.adaptive != null || _state.value.learningLoop != null || _state.value.halfCard) return
+        moveOn()
+    }
+
+    private fun moveOn() {
         stopPronunciation()
         stopPicture()
         val current = _state.value
@@ -984,9 +988,10 @@ class LessonViewModel(
         if (next >= current.totalCards) {
             if (loop != null) {
                 loopFinishAfter = true
-                _state.update { it.copy(answer = AnswerState.Unanswered, learningLoop = loop) }
+                _state.update { it.copy(answer = AnswerState.Unanswered, learningLoop = loop, halfCard = false) }
                 return
             }
+            if (current.halfCard) _state.update { it.copy(halfCard = false) }
             finish()
             return
         }
@@ -1007,6 +1012,7 @@ class LessonViewModel(
                 pictureDeck = deckFor(current.cards.getOrNull(next)),
                 adaptive = review,
                 learningLoop = loop,
+                halfCard = false,
                 rhythm = it.rhythm?.spent(spent)?.copy(cue = null),
             )
         }
@@ -1031,9 +1037,8 @@ class LessonViewModel(
 
     /** The middle card's own Continue. */
     fun continueHalf() {
-        if (!_state.value.halfCard) return
-        _state.update { it.copy(halfCard = false) }
-        advance()
+        // One step: the answered card behind it must not come back for a frame.
+        if (_state.value.halfCard) moveOn()
     }
 
     /** "I can't listen now": not a mistake, and only for this lesson. */
