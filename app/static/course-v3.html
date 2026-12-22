@@ -5147,28 +5147,6 @@ Foundation.next=function(){
   }
   Foundation.save();Foundation.render();
 };
-/* One reader for every study award the server returns: a finished part and Starter 0. */
-function applyStudyAward(d){
-  window._pendingStreak=null;window._pendingXpFly=0;var g=d&&d.gamification;if(!g||!MAP||!MAP.progress)return;
-  if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
-  var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
-  /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
-     uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
-     taqqoslash fallback qoladi. */
-  var duplicate=!!(d.duplicate||g.duplicate);
-  var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
-  if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-    local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
-  if(extended&&g.moment&&g.moment.trigger==="first")window._pendingLessonEndAd=0; /* the very first finished lesson ends with the day-1 streak, never an ad */
-  window._pendingXpFly=Number(g.awarded_xp||0);
-  ["xp","streak","daily_xp","longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
-    if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
-  });
-  if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;
-  if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
-  ratingLoaded=false;
-}
-
 Foundation.finish=function(){
   if(!foundationRequiredMastered()||Foundation.finishing)return;
   Foundation.finishing=true;Foundation.cancelMic();Foundation.stopAudio();
@@ -7772,6 +7750,28 @@ function learningResultReviewHtml(review){
   return plan&&!plan.complete&&todayPlanNextIdx(plan)>=0
     ?'<div class="lu-result-note">'+esc(courseMessage("learningResult.nextHint",""))+'</div>':"";
 }
+/* One reader for every study award the server returns: a finished part and Starter 0. */
+function applyStudyAward(d){
+  window._pendingStreak=null;window._pendingXpFly=0;var g=d&&d.gamification;if(!g||!MAP||!MAP.progress)return;
+  if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
+  var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
+  /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
+     uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
+     taqqoslash fallback qoladi. */
+  var duplicate=!!(d.duplicate||g.duplicate);
+  var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
+  if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
+    local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
+  if(extended&&g.moment&&g.moment.trigger==="first")window._pendingLessonEndAd=0; /* the very first finished lesson ends with the day-1 streak, never an ad */
+  window._pendingXpFly=Number(g.awarded_xp||0);
+  ["xp","streak","daily_xp","longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
+    if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
+  });
+  if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;
+  if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
+  ratingLoaded=false;
+}
+
 function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
