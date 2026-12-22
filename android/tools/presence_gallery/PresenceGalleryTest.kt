@@ -123,6 +123,19 @@ class PresenceGalleryTest(private val locale: String) {
             paparazzi.snapshot(row, name)
             cards.forEach { (size, card) -> inspect(name, size, card) }
         }
+        // What the system shows between an icon switch and the redraw (`initialLayout`).
+        val first = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#2B3A4A"))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        val looks = listOf(Triple(PresenceSize.MEDIUM, 359, 169), Triple(PresenceSize.SMALL, 172, 104)).map { (size, w, h) ->
+            val card = android.view.LayoutInflater.from(ctx).inflate(size.layout, first, false)
+            first.addView(card, LinearLayout.LayoutParams(dp(w), dp(h)).apply { bottomMargin = dp(12) })
+            size.name.lowercase() to card
+        }
+        paparazzi.snapshot(first, "first_look")
+        looks.forEach { (size, card) -> inspect("first_look", size, card) }
         File(System.getProperty("user.dir"), "build/gallery-report-$locale.tsv").writeText(report.toString())
     }
 

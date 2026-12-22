@@ -248,6 +248,14 @@ card), today secured (orange), freeze (ice blue), repair (gold), none (transluce
 Launcher cell sizes differ by OEM; autosize and `maxLines` keep text inside the card at the measured
 size. See [§ Gallery](#gallery) for the rendered proof and its limits.
 
+Seen on the emulator (API 36, Pixel launcher, 2026-12-22):
+
+- The 4×2 card is about 359×223 dp there, 54 dp taller than the reference. Every part stays in place, but the
+  middle is empty, most of all on the cards without a count. The owner saw a fuller look drawn for this
+  height and kept the current one (2026-12-22).
+- A launcher does not load an app's own font, so the cards use the phone's font. The gallery sheets show
+  `widget_round`; the same 915 texts were also rendered with the system font at the measured size, and all fit.
+
 ## Gallery
 
 `python3 android/tools/render_presence_gallery.py` renders every golden case and every other look of the catalog through the real
@@ -302,6 +310,7 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 | Today's lesson is done, here or elsewhere | a study reminder still in the shade is removed at the next redraw | `ReminderDecision.answeredToday` in `WidgetCoordinator.render`; needs a fresh snapshot of the current local day |
 | Reminder on a day a freeze covers | the reminder speaks about the same living streak the card shows, never about a break | `smart_reminder_messages.load_facts` uses `visible_streak`; copy that says "yesterday" is left out |
 | Install offer | shown while no widget is placed; a following icon does not count | `hasWidgets` (placed widgets) vs `followsLearner` (refresh jobs) |
+| Icon switch, or any other change to the app's components | for a moment the card's first look: Panda and "HSK AI — Panda", no count, line or calendar; then the redraw | Android drops the drawn views of every placed widget on `PACKAGE_CHANGED` and shows `initialLayout`; the app cannot prevent it. `test_the_first_look_is_a_calm_card_without_empty_parts` |
 | Two widgets of one size | identical frames | stable pick by install key, date and state |
 | Cold tap | opens the action's destination; `resume_lesson` returns to the saved step | lesson resume point kept by `AppSettings` |
 | Warm tap on a widget or a study reminder with a lesson open | the lesson stays; a review reminder still opens Practice | `DestinationRequest.keepsOpenLesson` |

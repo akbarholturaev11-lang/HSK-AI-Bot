@@ -5,6 +5,8 @@
   line 18 sp at 62-78 dp; five 36 dp day columns from 17 dp, labels at 104 dp, 27 dp circles
   centred at 139 dp; the panda centred near 279 dp and cut by the bottom edge.
   Layers stay separate: background, panda, weather, flame, text and calendar.
+  First look (`initialLayout`): the panda and the name, no count, line or calendar. The system shows it
+  whenever it drops the drawn views, as after an icon switch, until the redraw a moment later.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -25,7 +27,7 @@
          autosize keeps "1000 kun" on one line. -->
     <LinearLayout android:id="@+id/presence_head_row" android:layout_width="match_parent" android:layout_height="44dp"
         android:layout_marginStart="17dp" android:layout_marginTop="12dp" android:layout_marginEnd="17dp"
-        android:orientation="horizontal" android:gravity="center_vertical">
+        android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
         <ImageView android:id="@+id/presence_flame" android:layout_width="22dp" android:layout_height="26dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="9dp"
             android:src="@drawable/widget_streak_flame_calm" android:importantForAccessibility="no" />
@@ -42,7 +44,7 @@
         android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 500"
         android:includeFontPadding="false" android:maxLines="2" android:gravity="top|start"
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp"
-        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" />
+        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
 
     <!-- Without a count there is no calendar either: the message is the headline, up to three lines. -->
     <TextView android:id="@+id/presence_message" android:layout_width="match_parent" android:layout_height="112dp"
@@ -50,11 +52,11 @@
         android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
         android:includeFontPadding="false" android:maxLines="3" android:gravity="top|start"
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="22sp"
-        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
+        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:text="@string/widget_name" />
 
     <LinearLayout android:id="@+id/presence_calendar" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="bottom|start" android:layout_marginStart="17dp" android:layout_marginBottom="17dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal" android:visibility="gone">
         <LinearLayout android:layout_width="36dp" android:layout_height="wrap_content"
             android:orientation="vertical" android:gravity="center_horizontal">
             <TextView android:id="@+id/presence_day0_label" android:layout_width="wrap_content" android:layout_height="wrap_content"

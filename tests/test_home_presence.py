@@ -325,6 +325,26 @@ class HomePresenceTests(unittest.TestCase):
                     self.assertNotIn("MainActivity::class", path.read_text(encoding="utf-8").replace(
                         "may start `MainActivity::class.java`", ""))
 
+    def test_the_first_look_is_a_calm_card_without_empty_parts(self):
+        """Android drops the drawn views of every widget when the launcher icon
+        switches (PACKAGE_CHANGED) and shows this layout until the redraw."""
+        ns = "{http://schemas.android.com/apk/res/android}"
+        for name, hidden in {"small": {"presence_count_row", "presence_line", "presence_badge"},
+                             "medium": {"presence_head_row", "presence_line", "presence_badge",
+                                        "presence_calendar"}}.items():
+            info = ET.parse(ROOT / f"android/app/src/main/res/xml/presence_widget_{name}_info.xml").getroot()
+            self.assertEqual(info.get(ns + "initialLayout"), f"@layout/presence_widget_{name}")
+            parts = {(part.get(ns + "id") or "").rpartition("/")[2]: part
+                     for part in ET.parse(ROOT / f"android/app/src/main/res/layout/presence_widget_{name}.xml").iter()}
+            gone = {key for key, part in parts.items() if part.get(ns + "visibility") == "gone"}
+            self.assertEqual(gone, hidden, name)
+            self.assertEqual(parts["presence_message"].get(ns + "text"), "@string/widget_name")
+            self.assertTrue(parts["presence_panda"].get(ns + "src"))
+        # Every redraw sets each part's visibility itself, so nothing stays hidden.
+        views = (WIDGETS / "HomePresenceWidgets.kt").read_text(encoding="utf-8")
+        for part in ("count_row", "head_row", "line", "calendar", "message", "badge"):
+            self.assertRegex(views, rf"setViewVisibility\(R\.id\.presence_{part}, ")
+
     def test_redraw_origins_and_install_offer_stay_separate(self):
         android = "{http://schemas.android.com/apk/res/android}"
         app = ET.parse(MANIFEST).getroot().find("application")

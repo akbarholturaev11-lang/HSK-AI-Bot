@@ -3,6 +3,8 @@
   Home presence 2x1 card. Measured from the reference card (Pixel 8, 172x104 dp):
   flame and count centred, 10-27 dp from the top; line centred at 33-45 dp, 16 sp;
   the panda centred, from 51 dp down and cut by the bottom edge.
+  First look (`initialLayout`): the panda and the name, no count, line or calendar. The system shows it
+  whenever it drops the drawn views, as after an icon switch, until the redraw a moment later.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
@@ -19,7 +21,7 @@
 
     <LinearLayout android:id="@+id/presence_count_row" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal" android:layout_marginTop="6dp"
-        android:orientation="horizontal" android:gravity="center_vertical">
+        android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
         <ImageView android:id="@+id/presence_flame" android:layout_width="15dp" android:layout_height="18dp"
             android:layout_marginEnd="5dp" android:src="@drawable/widget_streak_flame_calm" android:importantForAccessibility="no" />
         <TextView android:id="@+id/presence_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -33,7 +35,7 @@
         android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 500"
         android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp"
-        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:text="@string/widget_name" />
+        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
 
     <!-- Without a count the message takes the count's place, up to two lines. -->
     <TextView android:id="@+id/presence_message" android:layout_width="match_parent" android:layout_height="38dp"
@@ -41,5 +43,5 @@
         android:fontFamily="@font/widget_round" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
         android:gravity="center" android:includeFontPadding="false" android:maxLines="2"
         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp"
-        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
+        android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:text="@string/widget_name" />
 </FrameLayout>

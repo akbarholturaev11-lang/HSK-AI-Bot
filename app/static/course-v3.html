@@ -6624,12 +6624,12 @@ Flow.pick=function(el,k){
     el.classList.add("sel");beep([523,659]);haptic("light");
     showBar(true,chL().answerSaved,chL().answerSavedSub);return;
   }
-  var ok=k===c.correct_index;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;
+  /* two options may read the same: either is right, as on the server */var ok=k===c.correct_index||!!c.options&&optText(c.options[k])===optText(c.options[c.correct_index]),rightK=ok?k:c.correct_index;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;
   if(Flow.challenge&&c.id){
     Flow.challenge.answers=Flow.challenge.answers||[];
     Flow.challenge.answers.push({question_id:c.id,selected_index:k});
   }
-  document.querySelectorAll("#f-body .opt").forEach(function(o){if(+o.dataset.k===c.correct_index)o.classList.add("sel")});
+  document.querySelectorAll("#f-body .opt").forEach(function(o){if(+o.dataset.k===rightK)o.classList.add("sel")});
   if(!ok)el.classList.add("bad");
   if(!ok)rememberLessonMistake(c,{selected_index:k,selected_answer:optText(c.options&&c.options[k])});
   beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");
@@ -6686,13 +6686,13 @@ function cardMatch(c){
   var left=pairs.map(function(p){return p[0]}),right=pairs.map(function(p){return tr(p[1])});
   var ri=right.map(function(x,i){return i}).sort(function(){return Math.random()-.5});
   $("#f-body").innerHTML='<div class="qq">'+courseMessage("matchPairs",T().matchPairs)+'</div><div class="pairs"><div class="col" id="mL"></div><div class="col" id="mR"></div></div>';
-  var selL=null,matchedPairs=new Set();
+  var selL=null,matchedPairs=new Set(),matchedRight=new Set();
   function draw(){
     $("#mL").innerHTML=left.map(function(x,i){return '<button class="pcell han" type="button" aria-pressed="false" data-i="'+i+'" onclick="window._mL('+i+')">'+esc(x)+'</button>'}).join("");
     $("#mR").innerHTML=ri.map(function(idx){return '<button class="pcell sm" type="button" aria-pressed="false" data-i="'+idx+'" onclick="window._mR('+idx+')">'+esc(right[idx])+'</button>'}).join("");
   }
   window._mL=function(i){if(Flow.answered||matchedPairs.has(i))return;selL=i;document.querySelectorAll("#mL .pcell").forEach(function(b){var selected=+b.dataset.i===i&&!b.classList.contains("ok");b.classList.toggle("sel",selected);b.setAttribute("aria-pressed",String(selected||b.classList.contains("ok")))})};
-  window._mR=function(i){if(Flow.answered||selL===null||matchedPairs.has(i))return;if(i===selL){matchedPairs.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;beep([660,880]);if(matchedPairs.size===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
+  window._mR=function(i){if(Flow.answered||selL===null||matchedRight.has(i))return;/* two words may share one meaning: either cell is right */if(i===selL||right[i]===right[selL]){matchedPairs.add(selL);matchedRight.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===selL){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;beep([660,880]);if(matchedPairs.size===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
   draw();
 }
 function initData(){return (tg&&tg.initData)?tg.initData:""}
