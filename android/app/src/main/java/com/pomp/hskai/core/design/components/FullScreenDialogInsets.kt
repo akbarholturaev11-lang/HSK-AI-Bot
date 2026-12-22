@@ -23,6 +23,8 @@ internal fun FullScreenDialogInsets() {
                 window.attributes = window.attributes.apply {
                     setFitInsetsTypes(0)
                     layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    // The window grows under the status bar at once instead of sliding there.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) setCanPlayMoveAnimation(false)
                 }
             }
         }
