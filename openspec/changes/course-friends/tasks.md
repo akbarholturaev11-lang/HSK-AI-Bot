@@ -47,9 +47,9 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 
 Blocked until the owner says the quests hub is on `main` and friendships are visible in production.
 
-- [ ] 3.0 HTML prototype of the quest card, offer, reminder sheet, start, finish and switches, in UZ, RU and TJ. Done when the owner approves it.
-  Drawn (2026-12-22): `docs/learning-retention/course-friends/prototype/friends-stage3.html`, 17 screens at 320 and 390 px, light and dark, redrawn closer to the owner's frames, with the Course map tile that opens Quests. No product code.
-- [ ] 3.1 Settle with the owner, against the hub's real code: the calls, the week window, an idle partner, the goal numbers (owner-run read), the preset lines, reachability.
+- [x] 3.0 HTML prototype of the quest card, offer, reminder sheet, start, finish and switches, in UZ, RU and TJ. Done when the owner approves it.
+  Drawn (2026-12-22): `docs/learning-retention/course-friends/prototype/friends-stage3.html`, 17 screens at 320 and 390 px, light and dark, redrawn closer to the owner's frames, with the Course map tile that opens Quests. No product code. The owner approved it the same day and asked that the day's plan and Quests never disagree; the daily part now draws the same plan as the Course map.
+- [ ] 3.1 Settle with the owner, against the hub's real code: one plan for the day (`design.md`), the calls, the week window, an idle partner, the goal numbers (owner-run read), the preset lines, reachability.
 - [ ] 3.2 Server: `course_friend_quests`, the two switches, offer, accept, decline, progress, reminder. Verify: every scenario of course-friend-quest.
 - [ ] 3.3 Clients inside the hub's card. Verify: as in stage 2.
 - [ ] 3.4 Draft PR; stop.

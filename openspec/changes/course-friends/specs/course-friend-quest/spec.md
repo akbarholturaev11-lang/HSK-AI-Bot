@@ -82,6 +82,20 @@ Progress SHALL be the sum of both partners' XP from study activities inside the 
 - **WHEN** one partner reaches the whole goal and the other has not studied
 - **THEN** the quest is not complete, and it completes when the other makes a first contribution inside the window
 
+### Requirement: The friend quest does not change the day's plan
+
+The friend quest SHALL NOT add, remove or rename a task of the learner's daily plan and SHALL NOT have a daily goal of its own. Where today's tasks or today's XP are shown next to it, they SHALL be the same daily plan that the Course map shows.
+
+#### Scenario: The same day in two places
+
+- **WHEN** a learner finishes a task of today's plan and opens Quests
+- **THEN** the Course map and Quests show the same tasks, the same done marks and the same XP for today
+
+#### Scenario: A new friend quest
+
+- **WHEN** a friend quest starts in the middle of the day
+- **THEN** today's plan stays as it was
+
 ### Requirement: One nudge a day
 
 A learner SHALL be able to send the quest partner at most one nudge per the partner's local day, chosen from preset lines with no free text. It SHALL be offered only when the partner can be reached, has not studied today, has not switched reminders from friends off and is not blocked. When it is not offered, the screen SHALL NOT say why.

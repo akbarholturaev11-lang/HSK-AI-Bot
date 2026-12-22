@@ -187,7 +187,7 @@ The twelve frames in `docs/learning-retention/course-friends/evidence/screenshot
 | K114–K116 | Quests tab around the card | The owner's quests hub |
 | K105 | Streak after a lesson | Not part of this work |
 
-The stage 3 prototype is `docs/learning-retention/course-friends/prototype/friends-stage3.html`: the frames' layout (K49, K133, K48, K143) with our own drawings, colours and lines. There is no gift button (D-F8). The month and the daily quests around the quest only stand in for the hub. It proposes three things the spec leaves open: the preset lines are short Chinese phrases with pinyin and meaning, an unanswered offer can be withdrawn, and a full goal with an idle partner says that one lesson is enough.
+The stage 3 prototype is `docs/learning-retention/course-friends/prototype/friends-stage3.html`: the frames' layout (K49, K133, K48, K143) with our own drawings, colours and lines. There is no gift button (D-F8). The month and the chests only stand in for the hub; the daily part is the app's own plan. It proposes three things the spec leaves open: the preset lines are short Chinese phrases with pinyin and meaning, an unanswered offer can be withdrawn, and a full goal with an idle partner says that one lesson is enough.
 
 **People and the Panda (owner, 2026-12-22).** Learners will make their own avatar later; the maker is separate work. Friends screens show people, not the Panda. The Panda stays only where it is the partner itself: the hub's weekly quest of a learner without a friend quest. The new-friend message shows the friend's avatar, and the empty list shows 友, like the invite card. The avatar maker needs to change only this:
 
@@ -197,6 +197,15 @@ The stage 3 prototype is `docs/learning-retention/course-friends/prototype/frien
 - Stage 3: the silhouettes of the quest picture, and the letters in the reminder and on the start and finish screens.
 
 **The way into Quests (owner, 2026-12-22).** Quests is not a bottom tab, and the Practice tab stays as it is. Quests opens from a tile on the Course map. The tile takes the place of the year badge (`.rcb-dock` on the web, `RecapBadge` on Android), and the badge moves down below it. This replaces "Quests second, Practice behind it" in the hub plan (`reference/quests-hub/design.md`, section 5). The hub builds the tile. It must also keep the path's own Panda clear of the lower badge.
+
+**One plan for the day (owner, 2026-12-22).** The plan card on the Course map and Quests must never disagree. The card already is a set of daily quests: `DailyPlanService` picks one to four tasks once per local day, `CourseTodayService` freezes them and marks them done from confirmed activity, and the Mini App, the PWA, Android and the study reminder read the same plan. The hub plan does not mention it and would pick a second set (`reference/quests-hub`, design sections 1 and 2, spec `course-daily-quests`). So, for the hub:
+
+- The daily part of Quests is `today` from the course map: the same tasks, order, names, done marks, actions and `done_xp` / `goal_xp`. There is no second picker and no counter of its own, such as "2 lessons" or "30 XP".
+- The hub adds only what the plan does not have: a chest for a finished task and the points for the month.
+- If new or returning learners need fewer tasks, that becomes a rule in `DailyPlanService`, so the card follows.
+- A chest is given once per learner, local day and task type, because the plan is rebuilt when the learner changes level.
+- XP from a chest is a decision for the hub: today it would count towards `done_xp`, because the plan adds up all XP of the day.
+- The card stays on the map as the short view with its button. The tile shows a number only for what the card cannot show: an invitation to a friend quest or an unopened chest.
 
 ## Stage 3: interface to the quests hub
 
