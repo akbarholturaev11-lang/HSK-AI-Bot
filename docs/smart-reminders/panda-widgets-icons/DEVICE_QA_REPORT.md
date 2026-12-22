@@ -24,6 +24,7 @@ Bu emulyator natijasi. Samsung va Xiaomi launcherlari sinalmagan, OpenSpec 5.3 o
 | Qo'shimcha AVD | `hsk_presence_33` (API 33, Pixel Launcher), `hsk_presence_28` (API 28, AOSP Launcher3) |
 | Jonli sinov (3-, 4-, 5-bo'lim) va API 36 avtomatik sinov | mahsulot kodi `0458651d4` |
 | T1–T4, API 28, API 33 (vidjet va ikonka testi) | mahsulot kodi `4088ba732`, shu branchning keyingi holati |
+| `StreakMomentScreenTest`, 1080×2400 va 320×568 dp | mahsulot kodi `5af04fa01` ("Yuqoriga suring" joyi tuzatilgan), 6 / 6 |
 | Eski ilova | `origin/main` `671c32ca1`, 1.7.37 (68) |
 | Server | lokal lab, `127.0.0.1`, bo'sh Postgres, sun'iy hisoblar 990000001 va 990000002 |
 
@@ -225,5 +226,7 @@ Video va xom loglar commit qilinmagan. Ular sinov kompyuteridagi vaqtinchalik pa
 - `presence --study-time none` endi kursni boshidan boshlaydi: takroriy dars XP bermaydi va ekran chiqmaydi. Shu kuni ikkinchi marta
   ko'rish uchun ilova jarayonini ham yopish kerak.
 - Kichik ekran testi: `-e momentShots true` (streak ekrani), `-e momentShots device` (oyna, har til va shrift uchun alohida).
+- `StreakMomentScreenTest` o'zbekcha matnni kutadi: tizim tili boshqa bo'lsa, avval
+  `cmd locale set-app-locales com.pomp.hskai.qa --locales uz`.
 - Emulyatorda avto-mintaqani o'chir (`settings put global auto_time_zone 0`) va har `reboot`dan keyin mintaqani qayta qo'y.
 - X-1 tuzatilmaguncha emulyator soatini solishtir: u orqada bo'lsa, hamma karta neytral chiqadi va bu boshqa xatoga o'xshaydi.
