@@ -43,6 +43,17 @@
     {
       "source": "course",
       "storage": "localStorage",
+      "key": "hsk_v3_half",
+      "expected_operations": [
+        "getItem",
+        "setItem"
+      ],
+      "category": "ui_display_preference",
+      "account_data_review": false
+    },
+    {
+      "source": "course",
+      "storage": "localStorage",
       "key": "hsk_v3_setup_asked",
       "expected_operations": [
         "getItem",

@@ -480,7 +480,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         expected_counts = {
             # 2026-12-22: the shared card shell labels its main button with "cont".
-            "unit": 1, "lessons": 1, "cont": 7, "repeat": 1,
+            "unit": 1, "lessons": 1, "cont": 8, "repeat": 1,
             "stage": 1, "completeOf": 1,
         }
         for key, count in expected_counts.items():
