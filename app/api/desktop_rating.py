@@ -88,6 +88,30 @@ def challenge_ref(telegram_id: Any, secret: str, *, user_id: Any = None) -> str:
     return digest[:32]
 
 
+def rows_without_ids(rows: Any, *, secret: str) -> list[dict[str, Any]]:
+    """Learner rows for the web page: a signed reference instead of the ids."""
+
+    return [
+        {key: value for key, value in row.items() if key not in {"telegram_id", "user_id"}}
+        | {"challenge_ref": challenge_ref(row.get("telegram_id"), secret, user_id=row.get("user_id"))}
+        for row in rows or [] if isinstance(row, dict)
+    ]
+
+
+def visible_row(rows: Any, reference: str, *, secret: str) -> dict[str, Any] | None:
+    """The row a reference stands for, only among rows the caller can see."""
+
+    if not reference:
+        return None
+    return next((
+        row for row in rows or [] if isinstance(row, dict)
+        and hmac.compare_digest(
+            challenge_ref(row.get("telegram_id"), secret, user_id=row.get("user_id")).encode("utf-8"),
+            reference.encode("utf-8", "replace"),
+        )
+    ), None)
+
+
 def _public_entry(entry: dict[str, Any], *, secret: str = "") -> dict[str, Any]:
     """Strip personal identifiers the desktop UI does not render."""
 

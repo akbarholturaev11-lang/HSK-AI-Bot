@@ -52,7 +52,6 @@ class CourseChallengeService:
             return {"id": None, "name": "HSK AI", "username": ""}
         return {
             "id": int(user.id),
-            "telegram_id": actual_telegram_id(user),
             "name": str(user.full_name or user.username or "HSK Student").strip()[:40],
             "username": str(user.username or "").strip().lstrip("@")[:32],
         }
