@@ -122,6 +122,8 @@ fun PracticeScreen(
     onSpeakReview: (String) -> Unit,
     onStartExam: (String) -> Unit,
     onOpenDrill: (DrillMode) -> Unit,
+    /** Mistakes and the test centre open inside this screen; the host records them. */
+    onSectionOpened: (PracticeSection) -> Unit = {},
     onSelectExamOption: (Int) -> Unit,
     onAdvanceExam: (String) -> Unit,
     onResetExam: () -> Unit,
@@ -211,7 +213,11 @@ fun PracticeScreen(
                 onOpenDictionary = onOpenDictionary,
                 onOpenReadyPhrases = onOpenReadyPhrases,
                 onStartPractice = onStartPractice,
-                onOpenMistakes = { mistakesOpen = true },
+                onOpenMistakes = {
+                    if (!mistakesOpen) onSectionOpened(PracticeSection.MISTAKES)
+                    mistakesOpen = true
+                },
+                onSectionOpened = onSectionOpened,
                 onStartExam = onStartExam,
                 onOpenDrill = onOpenDrill,
                 request = request,
@@ -326,6 +332,7 @@ private fun PracticeHome(
     onOpenMistakes: () -> Unit,
     onStartExam: (String) -> Unit,
     onOpenDrill: (DrillMode) -> Unit,
+    onSectionOpened: (PracticeSection) -> Unit,
     request: PracticeRequest?,
     onRequestConsumed: () -> Unit,
     offline: Boolean,
@@ -333,6 +340,11 @@ private fun PracticeHome(
     onUnlockHsk30: () -> Unit,
 ) {
     var openGroup by rememberSaveable { mutableStateOf<PracticeGroup?>(null) }
+    val openTests = {
+        // HSK 3.0 only has a "coming soon" card here, which is not the section.
+        if (openGroup == null && !level.lowercase().startsWith("nhsk")) onSectionOpened(PracticeSection.TESTS)
+        openGroup = PracticeGroup.TEST
+    }
     // The dictionary is in the APK; every other tool asks the server first.
     val toolsEnabled = !state.isStarting && !offline && !hsk30Locked
     val placementTool = remember {
@@ -354,7 +366,7 @@ private fun PracticeHome(
             when (request) {
                 PracticeRequest.MISTAKES -> { openGroup = null; onOpenMistakes() }
                 PracticeRequest.RECOGNITION -> { openGroup = null; onOpenDrill(DrillMode.RECOGNITION) }
-                PracticeRequest.TESTS -> openGroup = PracticeGroup.TEST
+                PracticeRequest.TESTS -> openTests()
                 PracticeRequest.PRONUNCIATION -> { openGroup = null; onOpenDrill(DrillMode.PRONUNCIATION) }
             }
         }
@@ -410,7 +422,7 @@ private fun PracticeHome(
                     Column {
                         GroupLabel(stringResource(R.string.practice_group_test_short))
                         ToolGroup {
-                            ToolRow(null, Icons.Filled.WorkspacePremium, TintCinnabar, stringResource(R.string.hsk_course_test_center), stringResource(R.string.practice_test_center_body), toolsEnabled) { openGroup = PracticeGroup.TEST }
+                            ToolRow(null, Icons.Filled.WorkspacePremium, TintCinnabar, stringResource(R.string.hsk_course_test_center), stringResource(R.string.practice_test_center_body), toolsEnabled, onClick = openTests)
                             ToolDivider()
                             ToolRow(null, Icons.Filled.WarningAmber, TintCinnabar, stringResource(R.string.hsk_course_mistakes_page_title), stringResource(R.string.practice_mistakes_body, total), toolsEnabled, state.isLoadingMistakes && !offline, onClick = onOpenMistakes)
                         }

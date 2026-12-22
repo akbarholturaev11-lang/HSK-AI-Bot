@@ -252,6 +252,7 @@ def create_miniapp_entitlements_router(
     @router.post("/api/v3/pwa/event")
     async def pwa_course_event(request: Request):
         from app.services.course_miniapp_analytics_service import ATTRIBUTED_CLIENT_EVENTS, CourseMiniAppAnalyticsService
+        from app.services.practice_section_opens import EVENT_NAME as PRACTICE_OPEN_EVENT, record_practice_open
 
         try:
             require_same_origin(request, settings_obj)
@@ -265,12 +266,21 @@ def create_miniapp_entitlements_router(
                 "foundation_started", "card_seen", "interaction_completed",
                 "section_started", "section_completed", "lesson_started",
                 "test_started", "training_started", "mistake_review_started",
+                PRACTICE_OPEN_EVENT,
             } or {"user_id", "telegram_id", "initData"} & payload.keys():
                 raise PwaAuthError("pwa_request_invalid", status_code=422)
             async with session_factory() as session:
                 user, _ = await PwaAuthService(session, settings_obj).mutation_actor(
                     request.cookies.get(PWA_SESSION_COOKIE), request.headers.get("X-HSK-PWA-CSRF"),
                 )
+                if event_name == PRACTICE_OPEN_EVENT:
+                    result = await record_practice_open(
+                        session, user=user, client="iphone_pwa", section=payload.get("section"),
+                        entry=payload.get("entry"), opening_id=payload.get("event_id"),
+                    )
+                    if result.get("ok"):
+                        await session.commit()
+                    return _private_content_response(result)
                 service = CourseMiniAppAnalyticsService(session)
                 try:
                     lesson_order = int(payload.get("lesson_order") or payload.get("lesson_id") or 0)

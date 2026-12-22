@@ -177,7 +177,7 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
     suspend fun enqueue(event: AndroidWidgetEvent) = mutex.withLock {
         change {
             if (!it.linked || it.events.any { queued -> queued.event_id == event.event_id }) it
-            else it.copy(events = (it.events + event).takeLast(WidgetPolicy.MAX_PENDING_EVENTS))
+            else it.copy(events = WidgetPolicy.boundedEvents(it.events + event))
         }
     }
 

@@ -145,6 +145,8 @@ COURSE_MINIAPP_EVENT_NAMES = (
     # from the preferences acknowledgement, so every platform counts alike).
     "moment_shown",
     "moment_completed",
+    # Quests hub Stage 1: a Practice section was opened (never a start or result).
+    "practice_section_opened",
 )
 
 CLIENT_COURSE_MINIAPP_EVENT_NAMES = (

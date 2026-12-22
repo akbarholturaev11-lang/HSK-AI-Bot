@@ -486,6 +486,11 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                                       payload_json=payload,created_at=datetime.now(timezone.utc)-timedelta(hours=hours)))
         # ALR-01 UI half: SRS review evidence as CourseWordMasteryService writes it;
         # tests/test_course_review_evidence*.py prove the writer and the reader.
+        # Quests hub Stage 1: two visitors of Practice, one of whom opened the dictionary on two days.
+        for uid,section,entry,days in ((1,'hub','tab',1),(2,'hub','tab',1),(1,'dictionary','hub',1),(1,'dictionary','hub',2)):
+            db.add(CourseMiniAppEvent(user_id=uid,event_name='practice_section_opened',source='practice_telegram',
+                dedupe_key=uuid4().hex,created_at=datetime.now(timezone.utc)-timedelta(days=days),
+                payload_json=json.dumps({'section':section,'entry':entry},separators=(',',':'))))
         from app.db.models.course_word_review_daily import CourseWordReviewDaily
         yesterday=(datetime.now(timezone.utc)-timedelta(days=1)).date()
         for uid,source,box,timing,correct,wrong in ((1,'practice',1,'due',3,1),(2,'voice',2,'due',1,0),(1,'practice',0,'new',2,1)):
@@ -1157,6 +1162,12 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(lifecycle.locator('tbody tr')).to_have_count(6)
                         await expect(lifecycle.locator('tbody tr').first.locator('td').first).to_have_text(labels['analyticsLifecyclenew'])
                         await expect(lifecycle.locator('.stat-info-row',has_text=labels['analyticsStickiness'])).to_have_count(1)
+                        practice=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsPracticeSections']))
+                        await expect(practice.locator('tbody tr')).to_have_count(9)
+                        await expect(practice.locator('tbody tr').nth(0).locator('td')).to_have_text([labels['analyticsPracticehub'],'2','2','0','—'])
+                        await expect(practice.locator('tbody tr').nth(1).locator('td')).to_have_text([labels['analyticsPracticedictionary'],'1','2','1','50%'])
+                        await expect(practice.locator('tbody tr').last.locator('td').last).to_have_text('—')
+                        await practice.screenshot(path=str(output/f'practice-sections-{width}.png'))
                         for key in ('analyticsReturnD14','analyticsReturnD30'):
                             await expect(page.locator('.analytics-panel tr',has_text=labels[key])).to_have_count(1)
                     if section=='funnel':

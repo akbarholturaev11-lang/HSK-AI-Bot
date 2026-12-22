@@ -90,8 +90,11 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         }
     }
 
-    suspend fun event(name: String, id: String = java.util.UUID.randomUUID().toString()) {
-        app.widgetStore.enqueue(AndroidWidgetEvent(name, id))
+    suspend fun event(name: String, id: String = java.util.UUID.randomUUID().toString()) =
+        event(AndroidWidgetEvent(name, id))
+
+    suspend fun event(event: AndroidWidgetEvent) {
+        app.widgetStore.enqueue(event)
         flushEvents()
     }
 

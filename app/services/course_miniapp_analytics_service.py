@@ -49,6 +49,9 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     # A moment follows the activity that earned it; seeing it is not activity.
     "moment_shown",
     "moment_completed",
+    # The app open already refreshed the learner; keeping an opened section
+    # passive leaves every activity number as it was.
+    "practice_section_opened",
 })
 
 

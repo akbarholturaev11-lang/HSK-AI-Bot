@@ -669,6 +669,9 @@ function categorizedStatsView(){
     }
     const featureRows=(m.features||[]).map(r=>[t('analyticsFeature'+r.key),number(r.paid),number(r.free),...(den?[percent(den.paid?100*r.paid/den.paid:null),percent(den.free?100*r.free/den.free:null)]:[])]);
     body+=analyticPanel('analyticsFeatureUse',(m.features?analyticTable(['analyticsFeature','analyticsPaidNow','analyticsFreeNow',...(den?['analyticsPaidRate','analyticsFreeRate']:[])],featureRows):stateBlock('features'))+sinceLine(m,'features')+sinceLine(m,'features_lessons','analyticsFeaturelessons'),'analyticsFeaturesNote');
+    // Quests hub Stage 1: opened Practice sections; sections nobody opened stay listed as 0.
+    const practice=m.practice_sections;
+    body+=analyticPanel('analyticsPracticeSections',practice?analyticTable(['analyticsPracticeSection','analyticsPracticeLearners','analyticsPracticeOpens','analyticsPracticeReturned','analyticsPracticeHubShare'],practice.sections.map(r=>[t('analyticsPractice'+r.key),number(r.learners),number(r.opens),number(r.returned),percent(r.hub_percent)]))+analyticRows([['analyticsPracticeSince',dateOnly(practice.collected_since)]]):stateBlock('practice_sections'),'analyticsPracticeNote');
     body+=`<p class="source-note">${esc(t('analyticsDetailWindow'))}: ${esc(date(m.detail_since))}${m.detail_limited?' · '+esc(t('analyticsDetailLimited')):''}</p>`;
   }else if(tab==='platform')body=platformAnalytics(m);
   else if(tab==='funnel'){
