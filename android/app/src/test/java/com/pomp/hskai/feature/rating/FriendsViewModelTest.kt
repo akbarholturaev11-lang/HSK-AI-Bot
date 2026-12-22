@@ -256,6 +256,8 @@ class FriendsViewModelTest {
         f.vm.show(FriendsSheet.EnterCode)
         f.vm.findCode("Anna")
         assertEquals(R.string.hsk_course_friends_code_unknown, f.state.codeError)
+        f.vm.findCode("Anna")
+        assertEquals("the same mistake is felt again", 2, f.state.codeMisses)
         assertEquals(1, f.calls.size)
         f.vm.findCode(" https://hskai.app/i/7F3A9C21/ "); runCurrent()
         assertEquals("friendByCode" to FriendCodeRequest("7f3a9c21"), f.calls.last())
@@ -263,6 +265,7 @@ class FriendsViewModelTest {
         f.ok(FriendPersonResponse(true, dana)); runCurrent()
         val found = FriendsSheet.Found(dana, "7f3a9c21")
         assertEquals(found, f.state.sheet)
+        assertEquals(2, f.state.codeMisses)
         f.vm.addFound(found); runCurrent()
         assertNull(f.state.sheet)
         assertEquals(FriendActionRequest("add", code = "7f3a9c21"), f.calls.last().second)
@@ -278,6 +281,7 @@ class FriendsViewModelTest {
         f.vm.findCode("00000000"); runCurrent()
         f.refuse(404, "friend_not_found"); runCurrent()
         assertEquals(R.string.hsk_course_friends_code_unknown, f.state.codeError)
+        assertEquals(2, f.state.codeMisses)
         assertFalse(f.state.finding)
     }
 

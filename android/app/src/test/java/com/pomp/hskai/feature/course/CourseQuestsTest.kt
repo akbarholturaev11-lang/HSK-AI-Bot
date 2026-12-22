@@ -136,6 +136,25 @@ class CourseQuestsTest {
     }
 
     @Test
+    fun `a connection lost after the chest does not bring it back`() = runTest(dispatcher) {
+        val server = Server(map(quests()), null)
+        server.answer = {
+            Response.success(QuestChestResponse(
+                ok = true, rewards = listOf(QuestRewardDto("xp", 5)), xp = 2376, dailyXp = 25, weeklyXp = 25,
+                quests = quests(chest = null, opened = 13)))
+        }
+        runCurrent()
+        server.model.openQuestChest()
+        runCurrent()
+        val state = server.model.state.value
+        assertTrue("the learner still sees that the map is an old one", state.isStale)
+        assertNull(state.map!!.quests!!.chest)
+        assertEquals(13, state.map!!.quests!!.month.opened)
+        assertEquals(2376, state.map!!.progress.xp)
+        assertEquals(25, state.map!!.today!!.doneXp)
+    }
+
+    @Test
     fun `one task gives both rewards and the twentieth chest shows its badge after them`() = runTest(dispatcher) {
         val server = Server(map(quests(first.copy(chest = "both"))), map(quests(null)))
         server.answer = {

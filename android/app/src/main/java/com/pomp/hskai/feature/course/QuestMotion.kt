@@ -11,7 +11,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -115,12 +114,12 @@ private fun DrawScope.star(index: Int, reach: Float, scale: Float, alpha: Float)
 @Composable
 internal fun QuestSparkle(stage: QuestStage, coins: Int, at: () -> Float, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
-    val drift by rememberInfiniteTransition(label = "quest-stars")
+    val drift = if (stage != QuestStage.CLOSED) null else rememberInfiniteTransition(label = "quest-stars")
         .animateFloat(0f, 1f, infiniteRepeatable(tween(1_800, easing = LinearEasing)), label = "quest-stars-drift")
     Canvas(modifier) {
-        if (stage == QuestStage.CLOSED) {
+        if (drift != null) {
             for (index in 0 until 12) {
-                val part = (drift + index * .228f) % 1f
+                val part = (drift.value + index * .228f) % 1f
                 star(index, 9f + 8f * EaseOut.transform(part), part, hskTrack(DriftShown, part))
             }
             return@Canvas

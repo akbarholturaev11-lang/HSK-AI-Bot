@@ -45,6 +45,7 @@ import com.pomp.hskai.feature.assistant.ScreenRegistry
 import com.pomp.hskai.feature.limit.LimitGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -194,6 +195,20 @@ class CourseQuestsScreenTest {
         compose.waitForIdle()
         compose.onAllNodesWithTag(QUESTS_PAGE_TAG).assertCountEquals(0)
         assertEquals(1, left)
+    }
+
+    /** On a phone with a camera cutout the window once started lower than it was measured, and the only button left the screen. */
+    @Test fun theButtonOfTheOpeningStaysOnTheScreen() {
+        compose.setContent { PompHskAiTheme { QuestOpeningDialog(QuestOpening(rewards = listOf(QuestReward.Xp(5))), onContinue = {}) } }
+        compose.mainClock.advanceTimeBy(5_000)
+        val button = compose.onNodeWithText(context.getString(R.string.hsk_common_action_continue), ignoreCase = true).fetchSemanticsNode()
+        val display = android.util.DisplayMetrics().also {
+            @Suppress("DEPRECATION")
+            context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                .getDisplay(android.view.Display.DEFAULT_DISPLAY).getRealMetrics(it)
+        }.heightPixels
+        val bottom = button.positionOnScreen.y + button.size.height
+        assertTrue("the button ends at $bottom of $display", bottom <= display)
     }
 
     @Test fun theChestCanBeLeftOnlyAfterTheServerAnswered() {
