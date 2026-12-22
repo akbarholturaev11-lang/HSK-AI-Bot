@@ -52,7 +52,7 @@ Owner brief 2026-12-22: model the Quests section on the reference app in full, i
 
 - 5a: a weekly quest with the Panda as partner and a community weekly goal. No friend is needed.
 - 5b: a real friend quest. **Owner decision 2026-12-22: friends are built, not deferred.** It needs a friendship model (two-sided confirmation, privacy, blocking, account deletion) and its own OpenSpec change `course-friends` written first.
-- Nudge and gift belong to 5b, each with a cool-down, and go through Smart's sole sender.
+- Nudge and gift belong to 5b, each with a cool-down. They are social messages, like the existing «you were overtaken» message: Smart does not send them (D38 covers study reminders only), but they must not collide with Smart's own reminder. The exact delivery rule is decided in the `course-friends` change.
 - 5a ships first because today only one referral pair studied in the same week; 5b then adds real partners without waiting for 5a to prove itself.
 
 **Stage 6 — connections.** The server fields the widget and the app icon read (`quests_left`, `month_badge_progress`), one extra line in Smart's streak reminder, and the lesson-end line inside the existing daily streak moment. The widget and icon rendering stay with the widget workstream.

@@ -78,7 +78,7 @@ Working defaults for every decision below are in `docs/learning-retention/duolin
 
 - [ ] 6.1 Write the `course-friends` OpenSpec change first: the friendship model (invite by link or username, two-sided consent, shared fields limited to first name and weekly XP, leave, block and mute), the table design, a migration tested up and down on a scratch PostgreSQL, privacy and account-deletion handling, and how an accepted `referrals` invite may pre-fill a friend request (an invite is not consent by itself).
 - [ ] 6.1b Weekly pairing rules: both learners studied this week, neither is already in a quest, a learner can decline or leave without the other seeing why.
-- [ ] 6.2 The nudge and the gift with cool-downs, and the push preferences in Smart's sole sender.
+- [ ] 6.2 The nudge and the gift with cool-downs. They are social messages outside Smart (D38 covers study reminders only): define quiet hours, a per-day cap and a per-recipient mute, and make sure they never collide with Smart's reminder for the same learner.
 
 ## 7. Stage 6 — connections
 
