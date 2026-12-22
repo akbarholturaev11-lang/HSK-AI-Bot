@@ -22,7 +22,8 @@ The only checklist for this work. A checkbox records verified evidence, not inte
   Evidence (2026-12-22): `test_no_action_touches_referrals_or_xp`.
 - [x] 1.6 Monitoring feature `friends`, analytics registry entry. Verify: the coverage checker, and a server failure reaching the Admin Inbox on PostgreSQL.
   Evidence (2026-12-22): `check_analytics_coverage.py` valid; `test_course_friends_failures_reach_inbox_without_private_content` for a failed list and a failed cleanup.
-- [ ] 1.7 Full local test run compared with `main`; draft PR; stop.
+- [x] 1.7 Full local test run compared with `main`; draft PR; stop.
+  Evidence (2026-12-22): all test modules, 6875 passed, 875 skipped, 15 failed. The same 15 fail on `main` `0d083b604` (`test_native_account_rehearsal.py`, `test_admin_legacy_freeze.py`). The owner then said to start the stage 2 prototype.
 
 ## 2. Clients, then opening
 
