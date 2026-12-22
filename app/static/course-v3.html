@@ -8340,7 +8340,7 @@ function ratingPodiumHtml(memberCount){
 /* Course friends (course-friends.js, openspec/changes/course-friends): one module for both web hosts,
    loaded only when the verified map says this learner has Friends. Without it every screen is as before. */
 var FRIENDS_MODULE=null,FRIENDS_BACK=false;
-var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261222-c17f08a3d117",FRIENDS_CSS="/course_v3_data/course-friends.css?v=20261222-bd75d6854990";
+var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261222-9a5d64f8ba60",FRIENDS_CSS="/course_v3_data/course-friends.css?v=20261222-bd75d6854990";
 function friendsReady(){return !!(MAP&&MAP.friends&&window.HskFriends)}
 function friendsModule(){
   if(!MAP||!MAP.friends)return Promise.reject(new Error("friends_closed"));
@@ -8675,7 +8675,7 @@ function openInviteLink(){
 	function openRatingUser(i,src){
 	  src=src==="referrals"?"referrals":"rating";
 	  var list=socialUsers(src),u=list[i],t=T(),r=rl();
-	  if(!u)return;
+	  if(!u)return;if(friendsReady())u=HskFriends.named(u);
 	  var myXp=currentUserWeeklyXp();
 	  var userXp=ratingScore(u);
 	  var lvlLbl=courseMessage("rating.levelLabel",LANG==="ru"?"уровень":LANG==="tj"?"сатҳ":"daraja");

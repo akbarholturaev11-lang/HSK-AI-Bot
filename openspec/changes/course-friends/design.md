@@ -173,6 +173,19 @@ A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `week
 - **Notices** use the existing course notices (`course_user_notifications`): one for new requests and one for accepted requests, each at most once per local day of the reader. No push, no name, nothing for a request the reader will never see, and nothing for a decline.
 - **Installed Android versions** draw a notice as title and text, and its stored action `rating` opens the Rating tab. They cannot answer there: the learner answers in the Mini App, the PWA or the new version. The Mini App has no inbox; it shows the number of waiting requests on the Friends button and in the profile.
 
+### The owner's reference frames
+
+The twelve frames in `docs/learning-retention/course-friends/evidence/screenshots/` are a sample of layout only: no art, colour or text is taken. **None of them shows a friend list, a friend's profile or a QR**; those screens follow the written facts in `EVIDENCE_DUOLINGO.md` §9 and HSK AI's own design.
+
+| Frame | What it shows | Here |
+|---|---|---|
+| K49 | Pair quest: shared bar, both shares, remind button | Stage 3, not built |
+| K133, K134 | Reminder sheet: preset line, four pictures, one button | Stage 3, not built |
+| K135 | Gift for gems | Not planned (D-F8) |
+| K143–K145 | A switch per friend feature | One Friends switch now; the pair quest and its reminder get theirs in stage 3 |
+| K48, K114–K116 | Quests tab around the card | The owner's quests hub |
+| K105 | Streak after a lesson | Not part of this work |
+
 ## Stage 3: interface to the quests hub
 
 The hub calls the friends service in-process and never reads its table. Friends own pairing, goal, shared progress and the reminder; the hub owns the card, its place, the reward and its dedupe key. Progress is a sum over `course_xp_events`, so nothing is counted twice. "No friend quest" always means the hub shows its ordinary weekly quest. The exact calls, and the end of the week for two time zones, are settled against the hub's real code. No calls are written before there is a caller.
@@ -215,6 +228,7 @@ For the owner. Numbers are kept from the first version.
 | 11 | An XP boost for both after a first friendship? | Not in the first release | after four weeks of data |
 | 13 | What should happen with learners whose age is unknown? | Leave them as today; most are adults | before opening |
 | 14 | Add Google Play's Age Signals to the Play version? Google then shows the learner its own prompt | After opening, if the first numbers show that few ages are known | after opening |
+| 15 | Should a friend request also reach the phone (Telegram message, push)? Now it is only a notice and a badge inside the app, so a learner who does not open it never knows | Yes, one a day outside quiet hours, with its own switch as in K144 | after the first test |
 | 12 | In the bot an existing learner can become someone's referral (finding 1), while our page says they cannot. Which is right? | Not touched here; decide separately | any time |
 
 **Not verified:** production data after 2026-12-22, push reachability, Play Console content, any device, the live quests hub, and whether the QR opens the app on real phones.

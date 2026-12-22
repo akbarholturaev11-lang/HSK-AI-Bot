@@ -277,6 +277,11 @@ class FriendsScreenTest {
         compose.onNodeWithText(text(R.string.hsk_course_friends_remove_yes)).performClick()
         compose.runOnIdle { assertEquals(FriendAction.REMOVE to "Aziza", sent.last()) }
 
+        // The rating shows a protected friend under another name; the profile keeps the known one.
+        set(FriendsUiState(data = list))
+        compose.runOnIdle { shown.value = rival.copy(name = "Malika") }
+        compose.onNodeWithText("Malika").assertDoesNotExist()
+
         // A friend outside this rating has nothing to compare with.
         set(FriendsUiState(data = list))
         compose.runOnIdle { shown.value = aziza.asRatingEntry() }

@@ -288,6 +288,16 @@ class FriendsViewModelTest {
         assertSame(entry, entry.placedIn(null))
     }
 
+    @Test fun `a protected friend keeps the name of the Friends list`() {
+        val state = FriendsUiState(data = list)
+        val row = RatingEntryDto(rank = 2, name = "Malika", challengeRef = anna.personRef)
+        assertEquals("Anna", state.knownName(row))
+        // An ordinary friend's rating name only adds the surname.
+        assertNull(state.knownName(row.copy(name = "Anna Petrova")))
+        assertNull(state.knownName(row.copy(challengeRef = "d".repeat(32))))
+        assertNull(state.knownName(row.copy(isCurrentUser = true)))
+    }
+
     @Test fun `QR rows become runs of dark squares`() {
         assertEquals(listOf(0..1, 3..3, 5..6), qrRuns("1101011"))
         assertTrue(qrRuns("000").isEmpty())

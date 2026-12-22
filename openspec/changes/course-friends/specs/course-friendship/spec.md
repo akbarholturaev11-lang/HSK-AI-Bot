@@ -226,12 +226,17 @@ A learner under 13, or under the age of digital consent in their country, SHALL 
 
 ### Requirement: Younger learners have another name in public
 
-In the rating, in challenges and in messages about them, other learners SHALL see an ordinary first name that is not theirs and is always the same. The learner SHALL see their own name. Friends, and people connected by a code or an invitation, SHALL see the own name on the Friends screen.
+In the rating, in challenges and in messages about them, other learners SHALL see an ordinary first name that is not theirs and is always the same. The learner SHALL see their own name. Friends, and people connected by a code or an invitation, SHALL see the own name on the Friends screen and in the profile opened from it or from the rating.
 
 #### Scenario: The rating
 
 - **WHEN** another learner opens the rating on any client
 - **THEN** a child's row has the other name and no username
+
+#### Scenario: A friend opens the profile
+
+- **WHEN** a friend opens a child's profile from the Friends screen or from the rating
+- **THEN** both show the name the friend knows
 
 ### Requirement: A learner can switch Friends off
 

@@ -53,9 +53,10 @@ class Web:
     """One course page of one host with a small stateful friends server."""
 
     def __init__(self, playwright, host, *, lang="uz", width=390, people=None, open_=True,
-                 friends_on=True, child=False, query=""):
+                 friends_on=True, child=False, query="", alias=None):
         self.host, self.lang, self.open, self.friends_on, self.child = host, lang, open_, friends_on, child
         self.people = full() if people is None else people
+        self.alias = alias or {}  # the rating's name of a protected learner
         self.fail, self.hold, self.held = set(), set(), []
         self.calls, self.errors = [], []
         self.browser = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
@@ -125,7 +126,7 @@ class Web:
         return payload
 
     def rows(self):
-        return [{"rank": i + 1, "name": name, "telegram_id": 9000 + i, "username": "", "xp": 980 - i * 85,
+        return [{"rank": i + 1, "name": self.alias.get(i, name), "telegram_id": 9000 + i, "username": "", "xp": 980 - i * 85,
                  "league_points": 980 - i * 85, "total_xp": 5400 - i * 300, "course_level": "hsk1",
                  "completed_lessons": 12, "is_paid": i in (0, 3), "is_current_user": i == ME, "league": "Silver",
                  **({"challenge_ref": f"r{i}"} if self.open else {})} for i, name in enumerate(NAMES)]
@@ -478,6 +479,26 @@ def test_a_protected_learner_adds_by_code_instead_of_the_rating(web, host):
     page.locator('.fr-sheet [data-fr="find"]').click()
     page.locator('.fr-sheet [data-fr="addfound"]').click()
     page.locator("#upov-friend .fr-is.wait").wait_for()
+
+
+@hosts
+def test_a_protected_friend_keeps_one_name(web, host):
+    """The rating names Sherzod "Aziz" to everybody; a friend opens Sherzod from both places."""
+    w = web(host, alias={1: "Aziz"})
+    page = w.page
+    name = page.locator("#upov .nm, #upov .uptop > span, #upov .riv .vn:first-of-type span:last-child")
+    w.open_friends()
+    page.locator('[data-fr="open"][data-ref="r1"]').click()
+    page.locator("#upov .riv").wait_for()
+    assert name.all_inner_texts() == ["Sherzod"] * 3
+    w.back()
+    w.open_rating()
+    assert "Aziz" in page.locator("#s-rating").inner_text()
+    w.rated(1)
+    assert name.all_inner_texts() == ["Sherzod"] * 3
+    w.back()
+    w.rated(2)  # nobody this learner knows: the rating's own name
+    assert name.all_inner_texts() == ["Дилноза"] * 3
 
 
 @hosts

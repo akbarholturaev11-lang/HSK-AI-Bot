@@ -259,6 +259,13 @@
     load();
     renderPerson();
   }
+  /* A younger friend stands in the rating under another name (the age rule);
+     their profile keeps the name this learner knows from the Friends list. */
+  function named(row) {
+    var p = row.ref && !row.me ? byRef(row.ref) : null;
+    if (!p || !p.name || row.n.indexOf(p.name) === 0) return row;
+    return Object.assign({}, row, { n: p.name, a: Array.from(p.name)[0].toUpperCase() });
+  }
   function indexOf(ref) {
     root.sortRatingUsers();
     return root.ratingUsers.findIndex(function (u) { return u.ref === ref; });
@@ -453,7 +460,7 @@
   });
 
   root.HskFriends = Object.freeze({
-    screen: screen, attach: attach, invite: openInvite, openCode: openCode,
+    screen: screen, attach: attach, named: named, invite: openInvite, openCode: openCode,
     counts: function () { load(); badge(); },
     refresh: function () { return load(true).then(function () { return !failed; }); }
   });

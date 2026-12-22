@@ -331,7 +331,9 @@ fun RatingUserScreen(
 ) {
     AssistantScreen(ratingUserAssistantContext(user, league, currentWeeklyXp), bottomBar = false, priority = 10)
     BackHandler(onBack = onBack)
-    val name = user.name.ifBlank {
+    // A younger friend stands in the rating under another name (the age rule);
+    // their profile keeps the name this learner knows from the Friends list.
+    val name = friends?.knownName(user) ?: user.name.ifBlank {
         user.username.ifBlank { stringResource(R.string.rating_unnamed) }
     }
     val level = ratingLevelLabel(user.courseLevel)

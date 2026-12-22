@@ -652,6 +652,11 @@ internal fun FriendMoreButton(person: FriendPersonDto, actions: FriendsActions) 
     )
 }
 
+/** The name from the Friends list, when the rating shows this person under another one. */
+internal fun FriendsUiState.knownName(user: RatingEntryDto): String? =
+    if (user.isCurrentUser || user.challengeRef.isBlank()) null
+    else person(user.challengeRef)?.name?.takeIf { it.isNotBlank() && !user.name.startsWith(it) }
+
 /** Enough to open the person's rating profile at once; their row fills the rest. */
 internal fun FriendPersonDto.asRatingEntry() =
     RatingEntryDto(name = name, avatarKey = avatarKey, xp = weeklyXp, challengeRef = personRef)
