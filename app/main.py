@@ -2515,6 +2515,8 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-lesson-shell.css": "text/css",
     "hsk-lesson-shell.js": "application/javascript",
     "hsk-panda-scenes.js": "application/javascript",
+    "hsk-panda-results.js": "application/javascript",
+    "hsk-result.js": "application/javascript",
 }
 
 

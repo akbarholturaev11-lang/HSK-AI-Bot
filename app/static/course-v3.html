@@ -1727,7 +1727,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 <link href="/course_v3_data/profile-carousel.css?v=20261121-ae83ad0561d3" rel="stylesheet">
 <link href="/course_v3_data/rating-podium.css?v=20261105-1" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-1e9c556ca4e4"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261213-29f751b09e04"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b">
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-65535cb6108e"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261213-29f751b09e04"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b">
 </head>
 <body class="hsk-scene-page">
 <div id="hsk-launch-splash" class="is-playing" role="img" aria-label="HSK AI">
@@ -3343,7 +3343,7 @@ var App={
     /* ALR-29 (owner 2026-12-15): no hanzi emblem and no dragon. The canonical
        Panda stands in the centre of a hybrid screen (colour and shine on top,
        white below) in this result's own pose; a flawless lesson is gold. */
-    var hy=window.HSKMoments&&HSKMoments.hero?HSKMoments.hero(t0==="checkpoint"||t0==="level"||t0==="xp"?t0:(Flow&&Flow.graded&&acc===100?"perfect":"lesson")):null;
+    var rs=(t0==="lesson"||t0==="checkpoint")&&window.HSKLessonShell&&HSKLessonShell.on()&&window.HSKResult&&window.HSKPandaResults&&window.HSKMoments&&HSKMoments.hybrid?HSKResult.lesson({lang:LANG,correct:Flow&&Flow.correct,graded:Flow&&Flow.graded,seconds:Flow&&Flow.startedAt?Math.max(1,spent):0,xp:awardedXp,tile:loopTile,names:statLbl}):null;var hy=rs?rs:window.HSKMoments&&HSKMoments.hero?HSKMoments.hero(t0==="checkpoint"||t0==="level"||t0==="xp"?t0:(Flow&&Flow.graded&&acc===100?"perfect":"lesson")):null;
     var resultPanda=$("#lu-panda");
     var confirmed=t0==="lesson"&&data&&data.ok===true&&!data.duplicate&&!g.duplicate;
     var presented=!hy&&pandaPresentation(resultPanda,confirmed?
@@ -3356,21 +3356,21 @@ var App={
       /* Bir ekranda bitta fikr (egasi, 2026-12-07): 1-qadam — bayram va natija plitkalari;
          o'rganilgan narsa (vazifa yoki mavzu va xato tahlili) bo'lsa, u alohida 2-qadamda. */
       var detail=learningLesson||loopMission?topic+review:"";
-      var body='<h2>'+heading+'</h2>'+(detail?'':'<p>'+V.p+'</p>')+rewards;
-      $("#lu-stage").innerHTML=hy?'<div class="mo-hy lu-hy'+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html+body+'</div>':body;
+      var body='<h2>'+heading+'</h2>'+(detail?'':'<p>'+V.p+'</p>')+rewards;if(rs)body='<h2>'+(t0==="checkpoint"?V.h:esc(rs.title))+'</h2>'+(t0==="checkpoint"&&!detail?'<p>'+V.p+'</p>':'')+rs.cards;
+      $("#lu-stage").innerHTML=hy?'<div class="mo-hy lu-hy'+(rs?' rs-lu':'')+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html+body+'</div>':body;if(rs)HSKResult.start($("#lu-stage"),rs.scene);
       if(hy)HSKMoments.hybrid(true);
       /* A completed part whose next part is ready ends on that part's sheet. */
       var toNextPart=!firstCp&&t0!=="level"&&typeof window._pendingCheckpointNextIdx==="number";
       var finalClick=(showStreak?"event.stopPropagation();":"")+(firstCp?(showStreak?"App.showStreakScreen('checkpoint')":"App.openCheckpointNext()"):toNextPart?(showStreak?"App.showStreakScreen('next')":"App.openCheckpointNext()"):(showStreak?"App.showStreakScreen()":"App.closeLevelUp()"));
       var nextLabel=courseMessage("nextLessonOpen",LANG==="ru"?"Открыть следующий урок":LANG==="tj"?"Кушодани дарси оянда":"Keyingi darsni ochish");
-      var continueLabel=learningLesson?esc(courseMessage("learningResult.continue",lu.cont)):lu.cont;
+      var continueLabel=rs&&rs.claim?esc(rs.claim):learningLesson?esc(courseMessage("learningResult.continue",lu.cont)):lu.cont;
       var loopQ=loopFrame&&toNextPart?loopNextQuestion(loopFrame):"";
       var finalCta='<i class="ti ti-arrow-right"></i> '+(loopQ?'<span class="lu-cta-txt"><span>'+continueLabel+'</span><small>'+esc(loopQ)+'</small></span>':(firstCp&&!showStreak?nextLabel:continueLabel));
       window._luDetail=detail?{html:detail,click:finalClick,cta:finalCta}:null;
       $("#lu-cta").setAttribute("onclick",detail?"event.stopPropagation();App.luDetail()":finalClick);
       $("#lu-cta").innerHTML=detail?'<i class="ti ti-arrow-right"></i> '+continueLabel:finalCta;
       $("#levelup").classList.add("on");
-      if(!fxOff())luRain();beep([523,659,784,1046]);haptic("ok");
+      if(!fxOff()&&!rs)luRain();beep([523,659,784,1046]);haptic("ok");
     }
     // Render the real next action immediately. The Panda never waits for a timer.
     if(hy||presented)renderResult();
@@ -4485,7 +4485,7 @@ function rememberLimitText(d){
     : (d.lesson_limit&&typeof d.lesson_limit.limit_text==="string"?d.lesson_limit.limit_text:"");
   if(text)LIMIT_TEXT=text;
   if(d.units)cardShellSync(d);return d;
-}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261222-18b6ece84ca8","/assets/characters/hsk-panda-scenes.js?v=20261222-ce85928760d0","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2"],CARD_SHELL_LOAD=null;function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}function shellArrange(c){if(!shellOn()||!c)return;var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))}
+}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261222-9f3fc25eb8d6","/assets/characters/hsk-panda-scenes.js?v=20261222-2f29279c8d5f","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2"],CARD_RESULT_ASSETS=["/assets/characters/hsk-panda-results.js?v=20261222-74872027da00","/assets/characters/hsk-result.js?v=20261222-5294eb47bfd3"],CARD_SHELL_LOAD=null,CARD_RESULT_LOAD=null;/* The ending loads while a lesson runs and is never waited for: until it is there the previous result is drawn. */ function cardResultLoad(){if(CARD_RESULT_LOAD||!shellOn())return;CARD_RESULT_LOAD=CARD_RESULT_ASSETS.map(function(src){var el=document.createElement("script");el.async=false;el.src=src;el.onerror=function(){CARD_RESULT_LOAD=null};document.head.appendChild(el);return el})}function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}function shellArrange(c){if(!shellOn()||!c)return;cardResultLoad();var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))}
 function serverSaveErrorText(code,serverText){
   if(code==="free_feature_limit_reached"){
     var limit=(typeof serverText==="string"&&serverText)?serverText:LIMIT_TEXT;
@@ -11425,7 +11425,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261220-eb39cacc2b30"></script>
+<script src="/course_v3_data/course-moments.js?v=20261222-3afd93ddc277"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

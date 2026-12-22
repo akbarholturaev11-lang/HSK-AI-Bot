@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talaffuz mashqi</title>
 <link rel="icon" href="/assets/hsk-ai-logo-256.png" type="image/png">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-1e9c556ca4e4"></script>
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-65535cb6108e"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
 <script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script>
 <script defer src="/audio/words/index.js?v=20261014-offline-1"></script>
@@ -85,9 +85,9 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
-<script defer src="/assets/characters/hsk-practice-coach.js?v=20261222-7a1f27ff6b54"></script>
+<script defer src="/assets/characters/hsk-practice-coach.js?v=20261222-b495c8cd0f0f"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261222-55024c887704"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261222-7b6d71c14856"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -524,7 +524,7 @@ function skipWord(){
 function finish(){
   /* Reklama bilan kirilgan sessiya: oxirida majburiy yakuniy reklama. */
   document.getElementById('ctrl').style.display='none';document.getElementById('prog').style.width='100%';
-  document.getElementById('dh').textContent=okCount+' / '+list.length+' '+L.done;document.getElementById('dp').textContent=L.doneSub;document.getElementById('db').textContent=L.again;
+  if(window.PracticeCoach&&PracticeCoach.result&&PracticeCoach.result(document.body,{lang:LANG,kind:"drill",correct:okCount,graded:list.length,buttons:[[(window.HSKResult?HSKResult.copy(LANG).done:""),goBack],[L.again,replay]]})){beep([523,659,784,1046]);haptic(true);reportResults();return}document.getElementById('dh').textContent=okCount+' / '+list.length+' '+L.done;document.getElementById('dp').textContent=L.doneSub;document.getElementById('db').textContent=L.again;
   document.getElementById('done').classList.add('on');beep([523,659,784,1046]);haptic(true);
   if(window.PracticeCoach)PracticeCoach.finish(okCount,list.length,L.doneSub);
   reportResults();}

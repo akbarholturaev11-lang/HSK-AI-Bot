@@ -126,7 +126,7 @@ Player.prototype.paint = function (t) {
 };
 
 /* Draws `name` in `host`. opts.seconds — how long it moves (default 7);
-   opts.still — one pose. Returns stop(). A host plays one scene at a time. */
+   opts.smooth — every frame; opts.still — one pose, taken at opts.rest. A host plays one scene at a time. */
 var playing = typeof WeakMap === "function" ? new WeakMap() : null;
 function stop(host) {
   var job = playing && playing.get(host);
@@ -136,16 +136,17 @@ function play(host, name, opts) {
   opts = opts || {};
   if (!host || !SCENES[name]) return false;
   stop(host);
-  var player = new Player(host, name, opts.box), job = { dead: false, frame: 0 }, begun = 0, last = 0, limit = opts.seconds || 7;
-  player.paint(0);
-  if (opts.still || reduced() || !playing || !global.requestAnimationFrame) return true;
+  var player = new Player(host, name, opts.box), job = { dead: false, frame: 0 }, begun = 0, last = 0, limit = opts.seconds || 7, gap = opts.smooth ? 12 : 30;
+  var calm = opts.still || reduced() || !playing || !global.requestAnimationFrame;
+  player.paint(calm ? opts.rest || 0 : 0);
+  if (calm) return true;
   playing.set(host, job);
   function tick(now) {
     if (job.dead) return;
     if (!host.isConnected || !host.firstChild || host.firstChild.getAttribute("data-scene") !== name) { stop(host); return; }
     if (!begun) begun = last = now;
-    // 30 frames a second is enough for a calm pose and halves the work.
-    if (now - last >= 30) { last = now; player.paint((now - begun) / 1000); }
+    // 30 frames a second is enough for a calm pose and halves the work; a jump asks for more.
+    if (now - last >= gap) { last = now; player.paint((now - begun) / 1000); }
     if (now - begun < limit * 1000) job.frame = global.requestAnimationFrame(tick);
     else stop(host);
   }
@@ -153,5 +154,8 @@ function play(host, name, opts) {
   return true;
 }
 
-global.HSKPandaScenes = { names: Object.keys(SCENES), svg: svg, play: play, stop: stop };
+/* Another file's scenes (hsk-panda-results.js), drawn by the same player. */
+function add(more) { Object.keys(more).forEach(function (name) { if (!SCENES[name]) SCENES[name] = more[name]; }); }
+
+global.HSKPandaScenes = { names: Object.keys(SCENES), svg: svg, play: play, stop: stop, add: add };
 })(window);

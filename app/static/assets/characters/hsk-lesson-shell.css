@@ -302,3 +302,55 @@ html.hsk-shell.hsk-pwa-practice .chips button{min-height:40px;border:2px solid v
 html.hsk-shell.hsk-pwa-practice .chips button.on{border-color:var(--cin)}
 @media (max-width:350px),(max-height:700px){html.hsk-shell.hsk-pwa-practice .pcoach-dock:not(.hero) .pcoach{width:86px;height:96px}html.hsk-shell.hsk-pwa-practice .tile .h{font-size:44px}html.hsk-shell.hsk-pwa-practice .rv-opt,html.hsk-shell.hsk-pwa-practice .pl .opt{min-height:50px}}
 @media (prefers-reduced-motion:reduce){html.hsk-shell.hsk-pwa-practice .rv-fb{animation:none}}
+
+/* The ending: colour and rays above, white below, the Panda on its pedestal.
+   hsk-result.js draws it over a lesson (inside #levelup) and on the practice
+   pages (.rs-page). White in both themes, like every congratulation screen. */
+.rs-top{position:relative;align-self:stretch;flex:none;height:min(50vh,430px);overflow:hidden;background:linear-gradient(180deg,var(--rs-a),var(--rs-m) 66%,#fff)}
+.rs-rays{position:absolute;left:50%;top:58%;width:1300px;height:1300px;margin:-650px 0 0 -650px;background:repeating-conic-gradient(rgba(255,255,255,.17) 0 11deg,transparent 11deg 30deg);-webkit-mask:radial-gradient(circle,#000 0 20%,transparent 44%);mask:radial-gradient(circle,#000 0 20%,transparent 44%);animation:rsRays 1.4s cubic-bezier(.2,.8,.3,1) both}
+.rs-glow{position:absolute;left:50%;top:57%;width:330px;height:330px;margin:-165px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,.3) 48%,transparent 70%)}
+.rs-ped{position:absolute;left:50%;bottom:6%;width:232px;height:52px;margin-left:-116px;border-radius:50%;background:var(--rs-d)}
+.rs-ped::after{content:"";position:absolute;inset:-7px 0 9px;border-radius:50%;background:var(--rs-p)}
+.rs-sn{position:absolute;left:50%;bottom:calc(6% + 6px);height:81%;aspect-ratio:190/170;transform:translateX(-50%)}
+.rs-sn svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes rsRays{from{opacity:0;transform:rotate(-24deg)}to{opacity:1;transform:none}}
+@keyframes rsUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rs-h{margin:10px 18px 0;font-size:clamp(25px,8.2vw,32px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:var(--rs-k);text-align:center;overflow-wrap:anywhere;outline:0;animation:rsUp .3s ease-out 1.05s both}
+.rs-p{margin:9px auto 0;padding:0 24px;max-width:340px;font-size:16px;line-height:1.4;font-weight:500;color:#665D50;text-align:center;animation:rsUp .3s ease-out 1.12s both}
+.rs-cards{display:flex;gap:12px;width:100%;max-width:430px;margin:20px auto 0;padding:0 20px;box-sizing:border-box}
+.rs-c{flex:1 1 0;min-width:0;padding:0 3px 3px;border:0;border-radius:18px;background:var(--rs-c);text-align:center;animation:rsUp .3s ease-out 1.19s both}
+.rs-c:nth-child(2){animation-delay:1.33s}.rs-c:nth-child(3){animation-delay:1.47s}
+.rs-c small{display:block;padding:7px 2px 6px;font-size:14px;line-height:1.2;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.rs-c b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px;border-radius:15px;background:#fff;font-size:24px;line-height:1.1;font-weight:800;color:var(--rs-ct)}
+.rs-c svg{width:27px;height:27px}
+/* A label is at least 4.5:1 on its edge: white, and dark on gold. */
+.rs-g{--rs-c:#E9A916;--rs-ct:#A56F00}.rs-g small,#levelup.mo-hy-on .rs-lu .rs-g small{color:#3D2A00}.rs-j{--rs-c:#248557;--rs-ct:#248557}.rs-b{--rs-c:#2A7AB0;--rs-ct:#2A7AB0}.rs-o{--rs-c:#6F6557;--rs-ct:#6F6557}
+.rs.calm *,.rs-lu.calm *{animation:none!important}
+
+/* over a lesson: #levelup keeps its button and its chain */
+#levelup.mo-hy-on .rs-lu h2{margin:10px 18px 0;font-size:clamp(25px,8.2vw,32px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:var(--rs-k);overflow-wrap:anywhere;animation:rsUp .3s ease-out 1.05s both}
+#levelup.mo-hy-on .rs-lu p{margin:9px auto 0}
+#levelup.mo-hy-on .rs-lu .rs-cards{flex-wrap:nowrap;padding:0 20px}
+#levelup.mo-hy-on .rs-lu .rs-c{min-width:0;padding:0 3px 3px;border-radius:18px;background:var(--rs-c)}
+#levelup.mo-hy-on .rs-lu .rs-c b{font-size:24px;color:var(--rs-ct)}
+#levelup.mo-hy-on .rs-lu .rs-c small{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;color:#fff;opacity:1}
+
+html.hsk-shell #levelup.mo-hy-on .lu-cta{min-height:54px;font-size:17px;letter-spacing:.03em;text-transform:uppercase}
+html.hsk-shell #levelup.mo-hy-on .lu-cta i{display:none}
+html.hsk-shell #levelup.mo-hy-on .lu-cta small{letter-spacing:0;text-transform:none}
+
+/* on a practice page: the ending is a page of its own */
+.rs-page{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#fff;color:#211D17;text-align:center}
+.rs-scroll{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding-bottom:16px}
+.rs-foot{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+.rs-foot .rs-main,.rs-foot .rs-ghost{width:100%;min-height:54px;margin:0;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.rs-foot .rs-main{margin-bottom:5px;background:#E04A40;box-shadow:0 5px 0 #B23530;color:#fff}
+.rs-foot .rs-main:active{transform:translateY(3px);box-shadow:0 2px 0 #B23530}
+.rs-foot .rs-ghost{min-height:44px;background:none;color:#665D50;font-size:16px;letter-spacing:0;text-transform:none}
+.rs-long .rs-top{height:min(36vh,300px)}
+.rs-extra{width:100%;max-width:430px;margin-top:18px;padding:0 20px;box-sizing:border-box;text-align:left;animation:rsUp .3s ease-out 1.5s both}
+@media (max-height:640px){.rs-top{height:42vh}.rs-long .rs-top{height:32vh}.rs-cards{margin-top:14px}.rs-c b{min-height:66px}}
+@media (max-width:340px){.rs-cards,#levelup.mo-hy-on .rs-lu .rs-cards{gap:8px;padding:0 12px}.rs-c small{font-size:12px}.rs-c b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.rs-top *,.rs-h,.rs-p,.rs-c,.rs-extra,#levelup.mo-hy-on .rs-lu h2{animation:none!important}}
+.rs-extra .rs-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:#665D50}
+.rs-extra .mrow .ml{width:auto;min-width:96px}

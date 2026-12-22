@@ -27,7 +27,13 @@
           el.onload = done; el.onerror = fail;
           document.head.appendChild(el);
         });
-      })).then(function () { document.documentElement.classList.add("hsk-shell"); }, function () {});
+      })).then(function () {
+        document.documentElement.classList.add("hsk-shell");
+        // The ending (hsk-result.js) comes after the look and holds nothing up.
+        (course.CARD_RESULT_ASSETS || []).forEach(function (src) {
+          var el = document.createElement("script"); el.async = false; el.src = src; document.head.appendChild(el);
+        });
+      }, function () {});
     }
   } catch (_) {}
   // Telegram: the course's BackButton is the only Back (owner, 2026-12-20).

@@ -236,6 +236,14 @@
     return picked;
   }
 
+  /** The shared card shell ends a session like a lesson (hsk-result.js). False:
+   *  the shell is off or the ending has not loaded, and the page draws its own. */
+  function result(target, options) {
+    if (!shell() || !global.HSKResult || !global.HSKResult.page(target, options)) return false;
+    hide();
+    return true;
+  }
+
   function hide() {
     if (dock) dock.classList.remove("on", "beside", "hero");
     // The exam rebuilds its screen, so the dock may already be out of the page.
@@ -259,6 +267,7 @@
     init: init,
     idle: idle,
     say: say,
+    result: result,
     beside: beside,
     answer: answer,
     show: show,
