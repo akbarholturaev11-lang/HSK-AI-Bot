@@ -192,15 +192,17 @@ internal enum class HskCue(
  * Presentation only — a missing vibrator or a busy audio output is ignored.
  */
 internal suspend fun hskPlayCue(context: Context, cue: HskCue) {
-    val ringer = runCatching {
-        context.getSystemService(AudioManager::class.java)?.ringerMode
-    }.getOrNull() ?: AudioManager.RINGER_MODE_NORMAL
+    val ringer = hskRinger(context)
     if (ringer == AudioManager.RINGER_MODE_SILENT) return
-    hskVibrate(context, cue)
+    hskVibrate(context, cue.timings, cue.amplitudes)
     if (ringer == AudioManager.RINGER_MODE_NORMAL && cue.notes.isNotEmpty()) hskTone(cue.notes)
 }
 
-private fun hskVibrate(context: Context, cue: HskCue) {
+internal fun hskRinger(context: Context): Int = runCatching {
+    context.getSystemService(AudioManager::class.java)?.ringerMode
+}.getOrNull() ?: AudioManager.RINGER_MODE_NORMAL
+
+internal fun hskVibrate(context: Context, timings: LongArray, amplitudes: IntArray) {
     runCatching {
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -208,7 +210,7 @@ private fun hskVibrate(context: Context, cue: HskCue) {
             context.getSystemService(Vibrator::class.java)
         }
         if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createWaveform(cue.timings, cue.amplitudes, -1))
+            vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
         }
     }
 }
@@ -219,8 +221,10 @@ private const val TONE_LENGTH = 0.18
 private const val TONE_PEAK = 0.12
 private const val TONE_FLOOR = 0.0001
 
-private suspend fun hskTone(notes: IntArray) {
-    val pcm = withContext(Dispatchers.Default) { hskSynth(notes) }
+private suspend fun hskTone(notes: IntArray) =
+    hskPlayPcm(withContext(Dispatchers.Default) { hskSynth(notes) }, TONE_RATE)
+
+internal suspend fun hskPlayPcm(pcm: ShortArray, rate: Int) {
     val track = runCatching {
         AudioTrack.Builder()
             .setAudioAttributes(
@@ -232,7 +236,7 @@ private suspend fun hskTone(notes: IntArray) {
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(TONE_RATE)
+                    .setSampleRate(rate)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build(),
             )
@@ -244,7 +248,7 @@ private suspend fun hskTone(notes: IntArray) {
         if (track.write(pcm, 0, pcm.size) != pcm.size) return
         if (track.state != AudioTrack.STATE_INITIALIZED) return
         track.play()
-        delay(pcm.size * 1000L / TONE_RATE + 80L)
+        delay(pcm.size * 1000L / rate + 80L)
     } catch (ignored: IllegalStateException) {
         // No output right now: the clip simply plays on without its sound.
     } finally {

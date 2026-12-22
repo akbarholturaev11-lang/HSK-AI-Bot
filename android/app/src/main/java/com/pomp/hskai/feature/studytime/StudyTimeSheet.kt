@@ -32,9 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,7 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.HskPrimaryButton
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.data.api.StudyTimeChangeDto
 import com.pomp.hskai.data.api.StudyTimeDto
 import kotlinx.coroutines.launch
@@ -95,7 +95,7 @@ internal fun StudyTimeSheet(
 ) {
     val gate = LocalStudyTimeGate.current
     val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
     val scope = rememberCoroutineScope()
     val look = if (dark) DarkLook else SheetLook(
         sheet = PompColors.PaperRaised, ink = PompColors.Ink, muted = PompColors.InkSecondary,
@@ -107,7 +107,7 @@ internal fun StudyTimeSheet(
     var failed by remember { mutableStateOf(false) }
 
     fun pick(clock: String) {
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        cues.tick()
         picked = clock
         failed = false
     }
@@ -119,7 +119,12 @@ internal fun StudyTimeSheet(
         scope.launch {
             val state = gate?.send(change)
             saving = false
-            if (state != null && StudyTimes.saved(change, state)) onSaved(state) else failed = true
+            if (state != null && StudyTimes.saved(change, state)) {
+                cues.play(HskMoment.SET)
+                onSaved(state)
+            } else {
+                failed = true
+            }
         }
     }
 

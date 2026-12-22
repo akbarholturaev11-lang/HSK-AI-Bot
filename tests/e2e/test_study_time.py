@@ -12,6 +12,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.e2e.test_pwa_learning_parity import LearningPage
+from tests.test_hsk_cues_contract import ROOT
 
 KEY = "ignite:2026-12-22"
 COPY = {
@@ -77,6 +78,13 @@ def browser():
             yield engine
         finally:
             engine.close()
+
+
+# Every sound is one buffer, so its length in ms says which one was played.
+SOUNDS = """(() => { const names = {86: "tick", 810: "set", 370: "no"}; window.PLAYED = [];
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function () {
+    PLAYED.push(names[Math.round(this.buffer.duration * 1000)] || "?"); return start.apply(this, arguments); }; })()"""
 
 
 def light(page):
@@ -198,6 +206,42 @@ def test_the_goal_question_still_follows(browser):
     expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
     assert [(t["mode"], t["time"]) for t in fixture.times()] == [("keep", "19:40")]
     assert fixture.sent[-1] == {"moment": {"key": KEY, "action": "goal"}, "streak_target_days": 7}
+
+
+def test_the_choice_ticks_and_the_kept_time_rings_once(browser):
+    fixture = StudyTimePage(lang="uz")
+    page = fixture.open(browser, 390)
+    page.evaluate(SOUNDS)
+    light(page)
+    assert not page.evaluate("!!window.HSKCues"), "loaded only for the screen that needs it"
+    page.locator("#mo-time").click()
+    page.wait_for_function("window.HSKCues")
+    sheet = page.locator("#mo-ts")
+    sheet.locator('[data-time="08:00"]').click()
+    page.wait_for_function("PLAYED.length === 1")
+    fixture.fail = True
+    sheet.locator(".st-save").click()
+    expect(sheet.locator(".st-err")).not_to_be_empty()
+    assert page.evaluate("PLAYED") == ["tick"], "a failed save never rings"
+    fixture.fail = False
+    sheet.locator(".st-save").click()
+    expect(page.locator("#lu-cta")).to_have_text("Ertaga 08:00 da!")
+    assert page.evaluate("PLAYED") == ["tick", "set"]
+
+
+def test_the_page_makes_the_sounds_of_the_android_app(browser):
+    kotlin = (ROOT / "android/app/src/test/java/com/pomp/hskai/core/design/components/HskCuesTest.kt").read_text()
+    rows = re.findall(r"Golden\(HskMoment\.(\w+), (\d+), listOf\(([^)]*)\)\)", kotlin)
+    page = StudyTimePage(lang="uz").open(browser, 390)
+    page.add_script_tag(url="/course_v3_data/hsk-cues.js")
+    made = page.evaluate("""() => Object.entries(HSKCues.score).map(([name, cue]) => {
+        const pcm = HSKCues.render(cue), sums = [0, 0, 0, 0];
+        pcm.forEach((v, i) => { sums[Math.min(3, Math.floor(i * 4 / pcm.length))] += Math.abs(v) * 32767; });
+        return [name.toUpperCase(), pcm.length, sums.map(sum => sum / (pcm.length / 4))];
+    })""")
+    assert [(name, int(size)) for name, size, _ in rows] == [(name, size) for name, size, _ in made]
+    for (name, _, quarters), (_, _, sizes) in zip(rows, made):
+        assert sizes == pytest.approx([float(v) for v in quarters.split(",")], abs=0.06), name
 
 
 @pytest.mark.parametrize("lang", ["uz", "ru", "tj"])

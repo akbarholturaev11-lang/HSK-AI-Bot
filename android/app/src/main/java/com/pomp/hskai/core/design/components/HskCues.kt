@@ -1,0 +1,166 @@
+package com.pomp.hskai.core.design.components
+
+import android.content.Context
+import android.media.AudioManager
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/*
+ * The sounds of the small moments: the score of the web module
+ * (`course_v3_data/hsk-cues.js`), row for row, and the same arithmetic.
+ * tests/test_hsk_cues_contract.py compares the rows, HskCuesTest the sound.
+ *
+ * Every sound is made here from these rows, there is no recording. The rhythm
+ * follows the owner's reference; the notes are ours, the five tones of the
+ * Chinese scale.
+ */
+
+internal enum class HskVoice { Pluck, Thud, Swell, Noise }
+
+/** One sound: when it starts, how its tone moves, how loud and how long it is. */
+internal class HskNote(val at: Int, val voice: HskVoice, val from: Int, val to: Int, val loud: Double, val length: Int)
+
+/** One pulse in the hand; [strength] is 1-255. */
+internal class HskBuzz(val at: Int, val length: Int, val strength: Int)
+
+internal enum class HskMoment(val notes: List<HskNote>, val buzz: List<HskBuzz>) {
+    /** A finger on a choice, one step of a wheel. */
+    TICK(
+        listOf(HskNote(0, HskVoice.Thud, 900, 700, 0.07, 26), HskNote(0, HskVoice.Noise, 3000, 3000, 0.05, 14)),
+        listOf(HskBuzz(0, 10, 70)),
+    ),
+
+    /** A time is set: the clock ticks twice and rings. */
+    SET(
+        listOf(
+            HskNote(0, HskVoice.Thud, 900, 700, 0.07, 26), HskNote(120, HskVoice.Thud, 900, 700, 0.07, 26),
+            HskNote(240, HskVoice.Pluck, 784, 784, 0.14, 240), HskNote(330, HskVoice.Pluck, 1047, 1047, 0.14, 420),
+        ),
+        listOf(HskBuzz(0, 15, 90), HskBuzz(120, 15, 90), HskBuzz(240, 40, 200)),
+    ),
+
+    /** No: a code that belongs to nobody. */
+    NO(
+        listOf(HskNote(0, HskVoice.Pluck, 233, 233, 0.16, 170), HskNote(90, HskVoice.Pluck, 185, 185, 0.16, 220)),
+        listOf(HskBuzz(0, 30, 160), HskBuzz(80, 30, 160)),
+    ),
+    ;
+
+    val lengthMillis: Int get() = notes.maxOf { it.at + it.length }
+}
+
+internal const val HSK_CUE_RATE = 24_000
+private const val FLOOR = 0.0001
+private const val TAIL_MILLIS = 60
+
+/** Loudness falls evenly to silence, noise is a fixed sequence: the web module's numbers. */
+private fun FloatArray.add(note: HskNote) {
+    val start = (note.at * HSK_CUE_RATE / 1000.0).roundToInt()
+    val size = (note.length * HSK_CUE_RATE / 1000.0).roundToInt()
+    val attack = 0.004 * HSK_CUE_RATE
+    val turn = 2 * PI * note.from / HSK_CUE_RATE
+    val alpha = sin(turn) / 2
+    val b0 = alpha / (1 + alpha)
+    val a1 = -2 * cos(turn) / (1 + alpha)
+    val a2 = (1 - alpha) / (1 + alpha)
+    var phase = 0.0
+    var seed = 1L
+    var x1 = 0.0
+    var x2 = 0.0
+    var y1 = 0.0
+    var y2 = 0.0
+    for (i in 0 until min(size, this.size - start)) {
+        val part = i / size.toDouble()
+        val gain = if (note.voice == HskVoice.Swell) {
+            note.loud * part * min(1.0, (size - i) / (0.03 * HSK_CUE_RATE))
+        } else {
+            note.loud * min(1.0, i / attack) * (FLOOR / note.loud).pow(part)
+        }
+        val value = if (note.voice == HskVoice.Noise) {
+            seed = seed * 16_807 % 2_147_483_647
+            val x = seed / 1_073_741_823.5 - 1
+            val y = b0 * (x - x2) - a1 * y1 - a2 * y2
+            x2 = x1; x1 = x; y2 = y1; y1 = y
+            y * 3
+        } else {
+            phase += 2 * PI * note.from * (note.to / note.from.toDouble()).pow(part) / HSK_CUE_RATE
+            sin(phase) + when (note.voice) {
+                HskVoice.Pluck -> 0.3 * (1 - part).pow(6) * sin(4 * phase)
+                HskVoice.Swell -> 0.3 * sin(2 * phase)
+                else -> 0.0
+            }
+        }
+        this[start + i] += (gain * value).toFloat()
+    }
+}
+
+/** The moment as sound; [millis] cuts it to an exact length for a loop. */
+internal fun HskMoment.pcm(millis: Int = lengthMillis + TAIL_MILLIS): ShortArray {
+    val mix = FloatArray((millis * HSK_CUE_RATE / 1000.0).roundToInt())
+    notes.forEach(mix::add)
+    return ShortArray(mix.size) { (mix[it].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt().toShort() }
+}
+
+/** The pulses as a `VibrationEffect.createWaveform` pattern, pauses included. */
+internal fun List<HskBuzz>.waveform(): Pair<LongArray, IntArray> {
+    val timings = mutableListOf<Long>()
+    val strengths = mutableListOf<Int>()
+    var now = 0
+    for (beat in this) {
+        if (beat.at > now) { timings += (beat.at - now).toLong(); strengths += 0 }
+        timings += beat.length.toLong(); strengths += beat.strength
+        now = beat.at + beat.length
+    }
+    return timings.toLongArray() to strengths.toIntArray()
+}
+
+/** Plays a moment the way the phone is set: silent is silent, vibrate only vibrates. */
+internal suspend fun hskPlay(context: Context, moment: HskMoment) {
+    val ringer = hskRinger(context)
+    if (ringer == AudioManager.RINGER_MODE_SILENT) return
+    moment.buzz.waveform().let { (timings, strengths) -> hskVibrate(context, timings, strengths) }
+    if (ringer == AudioManager.RINGER_MODE_NORMAL) {
+        hskPlayPcm(withContext(Dispatchers.Default) { moment.pcm() }, HSK_CUE_RATE)
+    }
+}
+
+/** Outlives the screen it was tapped on: a moment rings on while its sheet closes. */
+private val cueScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+/** For taps: plays without waiting, and a wheel turned fast does not rattle. */
+internal class HskCuePlayer(private val context: Context) {
+    private var ticked = 0L
+
+    fun play(moment: HskMoment) {
+        cueScope.launch { hskPlay(context, moment) }
+    }
+
+    fun tick() {
+        val now = System.nanoTime() / 1_000_000
+        if (now - ticked < TICK_GAP_MILLIS) return
+        ticked = now
+        play(HskMoment.TICK)
+    }
+
+    private companion object {
+        const val TICK_GAP_MILLIS = 45
+    }
+}
+
+@Composable
+internal fun rememberHskCues(): HskCuePlayer {
+    val context = LocalContext.current.applicationContext
+    return remember(context) { HskCuePlayer(context) }
+}
