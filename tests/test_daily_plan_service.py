@@ -166,6 +166,49 @@ class GoalWeightingTests(unittest.TestCase):
         )
 
 
+class GoalKeepsAPlaceTests(unittest.TestCase):
+    """Bitta xato o'quvchi tanlagan maqsadni rejadan chiqarib yubormaydi."""
+
+    GOAL_TASK = {
+        "hsk_exam": TASK_MOCK_EXAM,
+        "daily_communication": TASK_VOICE_DIALOG,
+        "travel": TASK_VOICE_DIALOG,
+        "work_china": TASK_VOICE_DIALOG,
+    }
+    ONE_WORD = {"word": 1, "grammar": 0, "character": 0, "pronunciation": 0, "listening": 0}
+
+    def test_one_free_place_alternates_between_mistakes_and_the_goal(self):
+        for goal, goal_task in self.GOAL_TASK.items():
+            sample = signals(goal=goal, plan_size=2, mistakes_total=1, weakness=self.ONE_WORD)
+            previous, seen = [], []
+            for day in range(4):
+                previous = DailyPlanService.build(sample, seed=f"u1|{day}", previous=previous)
+                self.assertEqual(previous[0]["t"], TASK_CONTINUE_LESSON)
+                seen.append(previous[1]["t"])
+            self.assertEqual(seen, [TASK_SKILL_DRILL, goal_task] * 2, goal)
+
+    def test_two_free_places_always_hold_the_goal(self):
+        both = {"word": 5, "grammar": 5, "character": 0, "pronunciation": 0, "listening": 0}
+        for goal, goal_task in self.GOAL_TASK.items():
+            tasks = types(DailyPlanService.build(signals(goal=goal, weakness=both), seed="u1"))
+            self.assertEqual(len(tasks), 3)
+            self.assertEqual(tasks[-1], goal_task, goal)
+            self.assertTrue({TASK_SKILL_DRILL, TASK_MISTAKE_REVIEW} & set(tasks), goal)
+
+    def test_a_locked_goal_task_leaves_the_mistakes_in_place(self):
+        sample = signals(goal="travel", plan_size=2, mistakes_total=1, weakness=self.ONE_WORD)
+        access = {"voice": ACCESS_LOCKED}
+        first = DailyPlanService.build(sample, access=access, seed="u1|1")
+        second = DailyPlanService.build(sample, access=access, seed="u1|2", previous=first)
+        self.assertEqual(types(second), [TASK_CONTINUE_LESSON, TASK_SKILL_DRILL])
+
+    def test_the_shortest_day_is_still_only_the_lesson(self):
+        tasks = DailyPlanService.build(
+            signals(plan_size=1), seed="u1", previous=[{"t": TASK_CONTINUE_LESSON}]
+        )
+        self.assertEqual(types(tasks), [TASK_CONTINUE_LESSON])
+
+
 class WeaknessTests(unittest.TestCase):
     def test_the_weakest_measure_picks_the_drill_skill(self):
         tasks = DailyPlanService.build(
