@@ -2,7 +2,8 @@
 
 The one place that decides who is a friend (openspec/changes/course-friends).
 A learner is named to clients only by `challenge_ref`, resolved among people
-the caller may see. Nothing here reads or writes referrals, challenges or XP.
+the caller may see. Nothing here changes a referral, a challenge or XP: referral
+rows are only read, to show who came by whose invitation.
 
 What the other person must not learn is never an error: a declined request, a
 block and a switched-off Friends all look like a request nobody answered yet.
@@ -11,20 +12,25 @@ from __future__ import annotations
 
 import hmac
 import logging
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 
+import segno
 from sqlalchemy import and_, delete, func, or_, select
 
 from app.db.models.course_friendship import CourseFriendship as Pair
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_xp_event import CourseXpEvent
+from app.db.models.referral import Referral
 from app.db.models.user import User
+from app.repositories.referral_repo import referral_owner_clause, referral_user_join
 from app.repositories.user_repo import UserRepository
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.learner_ref import challenge_ref
 from app.services.learning_signals import LEARNING_ACTIVITY_TYPES
 from app.services.monitoring.backend import report_server_failure
+from app.services.referral_service import public_friend_url
 from app.services.user_access_state_service import UserAccessState, UserAccessStateService
 
 logger = logging.getLogger(__name__)
@@ -39,11 +45,15 @@ REQUEST_WINDOW = timedelta(hours=24)
 ENDED_RETENTION = timedelta(days=30)
 # People of one state in one answer: incoming requests have no limit of their own.
 MAX_PEOPLE_PER_STATE = 50
+# Newest invited people, as in the invite list of the clients.
+MAX_INVITED = 30
 
 PENDING, FRIENDS, ENDED = "pending", "friends", "ended"
 # What the caller sees of another learner, in the order of the list.
 NONE, ASKED, ASKS_YOU, FRIEND, BLOCKED, SELF = "none", "asked", "asks_you", "friend", "blocked", "self"
 LIST_ORDER = (ASKS_YOU, FRIEND, ASKED, BLOCKED)
+# How a person is connected to the caller by an invitation; next to the state.
+INVITER = "inviter"
 
 
 class FriendsError(RuntimeError):
@@ -68,6 +78,37 @@ def open_to_everyone(settings_obj) -> bool:
 
 def enabled_for(settings_obj, user_id: int) -> bool:
     return open_to_everyone(settings_obj) or int(user_id) in _allowlist(settings_obj)
+
+
+def is_open(settings_obj, user) -> bool:
+    """Whether this learner has Friends at all; False looks like today's app."""
+    return (enabled_for(settings_obj, user.id)
+            and UserAccessStateService.classify(user) != UserAccessState.BLOCKED)
+
+
+def link_open(settings_obj) -> bool:
+    """Whether anybody can use a friend link: opened, or being tested."""
+    return open_to_everyone(settings_obj) or bool(_allowlist(settings_obj))
+
+
+def add_rating_refs(result: dict, user, settings_obj) -> dict:
+    """Name the people of a web rating for the friends commands.
+
+    Without the feature the payload stays exactly as it was. Android rows have
+    carried the same reference since challenges.
+    """
+    if is_open(settings_obj, user):
+        secret = str(getattr(settings_obj, "DESKTOP_AUTH_SIGNING_SECRET", "") or "")
+        for row in result.get("leaderboard") or []:
+            row["challenge_ref"] = challenge_ref(row.get("telegram_id"), secret, user_id=row.get("user_id"))
+    return result
+
+
+@lru_cache(maxsize=512)
+def qr_rows(text: str) -> tuple[str, ...]:
+    """A QR code as rows of 0 and 1, without the quiet zone; each client draws it."""
+    code = segno.make(text, error="m", micro=False, boost_error=False)
+    return tuple("".join(str(int(bool(cell))) for cell in row) for row in code.matrix)
 
 
 def _request_open(pair: Pair, now: datetime) -> bool:
@@ -106,16 +147,18 @@ class CourseFriendsService:
 
     # ------------------------------------------------------------- commands
 
-    def is_open(self, user) -> bool:
-        return (enabled_for(self.settings, user.id)
-                and UserAccessStateService.classify(user) != UserAccessState.BLOCKED)
-
     async def overview(self, user) -> dict:
-        if not self.is_open(user):
+        if not is_open(self.settings, user):
             return {"ok": True, "enabled": False}
-        if not await self._friends_on(user.id):
-            return {"ok": True, "enabled": True, "friends_on": False, "people": []}
-        return {"ok": True, "enabled": True, "friends_on": True, "people": await self._people(user.id)}
+        await UserRepository(self.session).ensure_referral_code(user)
+        link = public_friend_url(self.settings, user.referral_code)
+        on = await self._friends_on(user.id)
+        return {
+            "ok": True, "enabled": True, "friends_on": on,
+            # The invite menu is for new people too, so it stays while Friends is off.
+            "invite": {"code": user.referral_code, "link": link, "qr": list(qr_rows(link))},
+            "people": await self._people(user) if on else [],
+        }
 
     async def person(self, user, *, person_ref: str | None = None, code: str | None = None) -> dict:
         await self._require_on(user)
@@ -216,9 +259,10 @@ class CourseFriendsService:
 
     # --------------------------------------------------------------- reads
 
-    async def _people(self, me: int) -> list[dict]:
-        """Every person the learner has a relation with, in a fixed number of queries."""
-        now = self.clock()
+    async def _people(self, user) -> list[dict]:
+        """Friends, requests, blocks and invitations, each person once, in a fixed number of queries."""
+        me, now = user.id, self.clock()
+        invites = await self._invites(user)
         pairs = (await self.session.execute(
             select(Pair).where(self._mine(me), or_(
                 Pair.status != ENDED,
@@ -226,27 +270,44 @@ class CourseFriendsService:
                 and_(Pair.user_high_id == me, Pair.high_blocked_at.is_not(None)),
             )).order_by(Pair.requested_at.desc(), Pair.id.desc())
         )).scalars().all()
-        if not pairs:
-            return []
         switched_off = set((await self.session.execute(
             select(Profile.user_id).where(
                 Profile.user_id.in_([pair.other_id(me) for pair in pairs]), Profile.friends_enabled.is_(False))
-        )).scalars())
-        states: dict[str, list[int]] = {state: [] for state in LIST_ORDER}
+        )).scalars()) if pairs else set()
+        states: dict[str, list[int]] = {state: [] for state in (*LIST_ORDER, NONE)}
         for pair in pairs:
             if not enabled_for(self.settings, pair.other_id(me)):
                 continue
             state = state_for(pair, me, other_on=pair.other_id(me) not in switched_off, now=now)
-            if state in states and len(states[state]) < MAX_PEOPLE_PER_STATE:
+            if state in LIST_ORDER and len(states[state]) < MAX_PEOPLE_PER_STATE:
                 states[state].append(pair.other_id(me))
+        known = {uid for ids in states.values() for uid in ids}
+        states[NONE] = [uid for uid in invites if uid not in known and enabled_for(self.settings, uid)]
         cards = await self._cards(me, {uid: state for state, ids in states.items() for uid in ids}, now)
         people = []
-        for state in LIST_ORDER:
-            rows = [cards[uid] for uid in states[state] if uid in cards]
+        for state, ids in states.items():
+            rows = [{**cards[uid], **({"invite": invites[uid]} if uid in invites else {})}
+                    for uid in ids if uid in cards]
             if state == FRIEND:
                 rows.sort(key=lambda row: (-row["weekly_xp"], row["name"], row["person_ref"]))
             people += rows
         return people
+
+    async def _invites(self, user) -> dict[int, str]:
+        """Who invited the caller, and whom the caller invited: `active` or `pending`."""
+        inviter = await self.session.scalar(
+            select(User.id).join(Referral, referral_user_join("referrer"))
+            .where(referral_owner_clause("invited", user)).limit(1))
+        invited = (await self.session.execute(
+            select(User.id, Referral.status).join(Referral, referral_user_join("invited"))
+            .where(referral_owner_clause("referrer", user))
+            .order_by(Referral.created_at.desc(), User.id).limit(MAX_INVITED)
+        )).all()
+        found = {uid: "active" if status == "active" else "pending" for uid, status in invited}
+        if inviter is not None:
+            found.setdefault(inviter, INVITER)
+        found.pop(user.id, None)
+        return found
 
     async def _person(self, me: int, other_id: int) -> dict:
         now = self.clock()
@@ -382,7 +443,7 @@ class CourseFriendsService:
             raise FriendsError("friend_not_found", 404)
 
     def _require_open(self, user) -> None:
-        if not self.is_open(user):
+        if not is_open(self.settings, user):
             raise FriendsError("friends_disabled", 404)
 
     async def _require_on(self, user) -> None:

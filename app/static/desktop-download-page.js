@@ -28,6 +28,9 @@
   var referralCode = /^[0-9a-f]{8}$/.test(String(params.get("ref") || ""))
     ? String(params.get("ref")) : "";
   var referralMode = params.get("mode") === "trial" ? "trial" : "discount";
+  // Set by /i/<code> only while Friends is open: this visitor may already
+  // study here, and then the code adds a friend instead of a new account.
+  var friendCode = params.get("friend") === "1" ? referralCode : "";
   // The copy keys are prefixed per platform; `macos` is historically "mac".
   var COPY_KEY = { ios: "ios", macos: "mac", android: "android", windows: "windows" };
   // The quick guide keeps one step list per platform in the DOM; the prefix
@@ -42,6 +45,11 @@
 
   var COPY = {
     uz: {
+      friendTitle: "HSK AI sizda bormi?",
+      friendApp: "Ilovada ochish",
+      friendSite: "Saytda ochish",
+      friendTelegram: "Telegramda ochish",
+      friendCode: "Ilovadagi kod",
       referralAndroidTitle: "Taklif bilan hisob ochish",
       referralAndroidBody: "APK’ni o‘rnating. Yangi hisob ochishdan oldin taklif kodini kiriting, so‘ng Google, Apple yoki Telegram bilan kiring. Taklif ilovadagi kirish va qurilma tekshiruvidan keyin hisoblanadi.",
       referralAndroidButton: "Telegram orqali davom etish",
@@ -178,6 +186,11 @@
       footer: "Kurs markazda. AI yordamchi sifatida."
     },
     ru: {
+      friendTitle: "Уже есть HSK AI?",
+      friendApp: "Открыть в приложении",
+      friendSite: "Открыть на сайте",
+      friendTelegram: "Открыть в Telegram",
+      friendCode: "Код для приложения",
       referralAndroidTitle: "Создайте аккаунт по приглашению",
       referralAndroidBody: "Установите APK. Перед созданием аккаунта введите код приглашения, затем войдите через Google, Apple или Telegram. Приглашение засчитается после входа и проверки устройства в приложении.",
       referralAndroidButton: "Продолжить в Telegram",
@@ -314,6 +327,11 @@
       footer: "Курс — в центре. AI — помощник."
     },
     tj: {
+      friendTitle: "HSK AI доред?",
+      friendApp: "Кушодан дар барнома",
+      friendSite: "Кушодан дар сайт",
+      friendTelegram: "Кушодан дар Telegram",
+      friendCode: "Рамз барои барнома",
       referralAndroidTitle: "Ҳисобро бо даъват созед",
       referralAndroidBody: "APK-ро насб кунед. Пеш аз сохтани ҳисоб рамзи даъватро ворид карда, бо Google, Apple ё Telegram ворид шавед. Даъват пас аз воридшавӣ ва санҷиши дастгоҳ дар барнома ҳисоб мешавад.",
       referralAndroidButton: "Идома дар Telegram",
@@ -841,8 +859,39 @@
     }
   }
 
+  /* Two ways that work on this device, and the code to type in the app. */
+  function renderFriend() {
+    var block = document.querySelector("[data-friend-guide]");
+    if (!block) return;
+    block.hidden = !friendCode;
+    if (!friendCode) return;
+    var localized = copy();
+    var android = detectedPlatform() === "android";
+    setText("[data-friend-title]", localized.friendTitle);
+    setText("[data-friend-open]", android ? localized.friendApp : localized.friendSite);
+    setText("[data-friend-telegram]", localized.friendTelegram);
+    setText("[data-friend-code-label]", localized.friendCode);
+    setText("[data-friend-copy]", localized.referralCopy);
+    document.querySelector("[data-friend-code]").value = friendCode.toUpperCase();
+    document.querySelector("[data-friend-open]").href =
+      android ? "pomp-hsk-ai://friend/" + friendCode : pwaLaunchUrl();
+    document.querySelector("[data-friend-telegram]").href = BOT_URL + "?start=fr_" + friendCode;
+  }
+
+  /* The code never travels to sign-in or onboarding in the address. The
+     signed-in course page reads it here, once and only for an hour. */
+  function rememberFriendCode() {
+    try {
+      localStorage.setItem("hsk_friend_code", JSON.stringify({ code: friendCode, at: Date.now() }));
+    } catch (error) { /* The code on the page still works. */ }
+  }
+
   function copyReferralCode() {
-    var field = document.querySelector("[data-referral-code]");
+    copyCodeField("[data-referral-code]", "[data-referral-copy-status]");
+  }
+
+  function copyCodeField(fieldSelector, statusSelector) {
+    var field = document.querySelector(fieldSelector);
     if (!field || !field.value) return;
     var value = field.value;
     var promise;
@@ -853,11 +902,11 @@
       promise = Promise.reject(error);
     }
     Promise.resolve(promise).then(function () {
-      setText("[data-referral-copy-status]", copy().copied);
+      setText(statusSelector, copy().copied);
     }).catch(function () {
       field.focus();
       field.select();
-      setText("[data-referral-copy-status]", copy().referralManual);
+      setText(statusSelector, copy().referralManual);
     });
   }
 
@@ -876,6 +925,7 @@
 
   function renderRelease() {
     var localized = copy();
+    renderFriend();
     renderReferral();
     var button = document.querySelector("[data-download-button]");
     var status = document.querySelector("[data-download-status]");
@@ -1139,6 +1189,14 @@
 
     var referralCopyButton = document.querySelector("[data-referral-copy]");
     if (referralCopyButton) referralCopyButton.addEventListener("click", copyReferralCode);
+    var friendOpen = document.querySelector("[data-friend-open]");
+    if (friendOpen) friendOpen.addEventListener("click", rememberFriendCode);
+    var friendCopy = document.querySelector("[data-friend-copy]");
+    if (friendCopy) {
+      friendCopy.addEventListener("click", function () {
+        copyCodeField("[data-friend-code]", "[data-friend-copy-status]");
+      });
+    }
 
     var copyButton = document.querySelector("[data-copy-link]");
     if (copyButton) {

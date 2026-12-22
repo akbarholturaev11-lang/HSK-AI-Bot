@@ -112,6 +112,8 @@ from app.api.course_adaptive import create_course_adaptive_router
 from app.api.shop_learner import create_shop_learner_router
 from app.api.course_exercise_receipts import create_course_exercise_receipts_router
 from app.api.course_friends import create_course_friends_router
+from app.api.friend_link import create_friend_link_router
+from app.services.course_friends_service import add_rating_refs, is_open as friends_open
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import create_desktop_rating_router
 from app.api.desktop_referral import create_desktop_referral_router
@@ -1069,6 +1071,9 @@ app.include_router(create_course_exercise_receipts_router(
 ))
 # Course friends: closed until COURSE_FRIENDS_ENABLED (or a tester's user id).
 app.include_router(create_course_friends_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+app.include_router(create_friend_link_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 # Bepul limit darvozalari. `app/main.py` dan ajratildi, chunki bu yerdagi
@@ -2634,6 +2639,9 @@ async def course_v3_data_file(filename: str):
         "iphone-pwa-fx.js": "application/javascript",
         # ALR-15: once-only full-screen moments shared by Telegram and the PWA.
         "course-moments.js": "application/javascript",
+        # Course friends: loaded by course-v3.html only for learners who have it.
+        "course-friends.js": "application/javascript",
+        "course-friends.css": "text/css",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
@@ -2976,6 +2984,8 @@ async def _course_v3_map_for_user(
         "enabled": bool(getattr(profile, "notifications_enabled", True)),
     }
     data["notifications"] = await CourseNotificationService(session).list_for_user(user)
+    if friends_open(settings, user):
+        data["friends"] = True
     data["admin_contact"] = admin_contact_url(await BotSettingRepository(session).get(ADMIN_CONTACT_KEY))
     access_policy = await CourseAccessPolicyService(session).get_policy()
     data["access_policy"] = access_policy.public_payload()
@@ -6297,6 +6307,7 @@ async def miniapp_gamification(request: Request):
             user, timezone_offset_minutes=tz_offset
         )
         await session.commit()
+        add_rating_refs(result, user, settings)
     return {"ok": True, **result}
 
 

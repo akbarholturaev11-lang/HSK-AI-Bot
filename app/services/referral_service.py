@@ -57,12 +57,21 @@ def normalize_referral_code(referral_code: Optional[str]) -> str:
     return code
 
 
+def _site_origin(settings_obj) -> str:
+    known = getattr(settings_obj, "PUBLIC_SITE_URL", "") or getattr(settings_obj, "MINI_APP_BASE_URL", "")
+    return public_origin(settings_obj if known else settings)
+
+
 def public_apps_url(settings_obj, code: str, *, trial: bool = False) -> str:
     if not code:
         return ""
     suffix = "&mode=trial" if trial else ""
-    origin_settings = settings_obj if getattr(settings_obj, "PUBLIC_SITE_URL", "") or getattr(settings_obj, "MINI_APP_BASE_URL", "") else settings
-    return f"{public_origin(origin_settings)}/apps?ref={code}{suffix}"
+    return f"{_site_origin(settings_obj)}/apps?ref={code}{suffix}"
+
+
+def public_friend_url(settings_obj, code: str) -> str:
+    """The short address behind the friend link and QR; `app/api/friend_link.py`."""
+    return f"{_site_origin(settings_obj)}/i/{code}" if code else ""
 
 
 REFERRAL_TRIAL_REQUIRED_ACTIVE = 5

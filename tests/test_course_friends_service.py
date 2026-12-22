@@ -38,6 +38,7 @@ FRIEND_KEYS = PUBLIC_KEYS | {"weekly_xp", "streak", "studied_today"}
 
 def settings(**kwargs):
     return SimpleNamespace(**{"COURSE_FRIENDS_ENABLED": True, "COURSE_FRIENDS_ALLOWLIST": "",
+                              "PUBLIC_SITE_URL": "https://hskai.app",
                               "DESKTOP_AUTH_SIGNING_SECRET": SECRET, **kwargs})
 
 
@@ -238,8 +239,9 @@ class FriendsRules:
     async def test_switched_off_hides_the_learner_and_keeps_the_friendship(self):
         await self.befriend(ALI, BEK)
         self.assertEqual(await self.call(BEK, "set_friends_on", False), {"ok": True, "friends_on": False})
-        self.assertEqual(await self.call(BEK, "overview"),
-                         {"ok": True, "enabled": True, "friends_on": False, "people": []})
+        off = await self.call(BEK, "overview")
+        self.assertEqual((off["enabled"], off["friends_on"], off["people"]), (True, False, []))
+        self.assertEqual(off["invite"]["code"], "c0de0002")  # new people can still be invited
         await self.refused("friends_off", BEK, "person", person_ref=self.ref(ALI))
         await self.refused_action("friends_off", BEK, "add", CORA)
         # To the friend it looks like a removal, and a new request looks sent.
@@ -392,6 +394,48 @@ class FriendsRules:
             (await db.get(User, ALI)).status = "blocked"
         self.assertEqual(await self.call(ALI, "overview"), {"ok": True, "enabled": False})
         await self.refused_action("friends_disabled", ALI, "add", BEK, status=404)
+
+    # ------------------------------------------------------------ invitations
+
+    async def test_the_invite_is_one_short_link_with_its_qr(self):
+        async with self.sessions() as db, db.begin():
+            (await db.get(User, CORA)).referral_code = None
+        invite = (await self.call(CORA, "overview"))["invite"]
+        self.assertRegex(invite["code"], r"^[0-9a-f]{8}$")
+        self.assertEqual((await self.call(CORA, "overview"))["invite"], invite)
+        self.assertEqual(invite["link"], f"https://hskai.app/i/{invite['code']}")
+        rows = invite["qr"]
+        self.assertTrue(21 <= len(rows) <= 33 and all(len(row) == len(rows) and set(row) <= {"0", "1"} for row in rows))
+        finder = ["1111111", "1000001", "1011101", "1011101", "1011101", "1000001", "1111111"]
+        self.assertEqual([row[:7] for row in rows[:7]], finder)
+        self.assertEqual([row[-7:] for row in rows[:7]], finder)
+        self.assertEqual([row[:7] for row in rows[-7:]], finder)
+
+    async def test_people_of_an_invitation_are_listed_once_and_only_read(self):
+        async with self.sessions() as db, db.begin():
+            db.add_all([
+                Referral(referrer_user_id=ALI, invited_user_id=BEK, status="active", created_at=NOW),
+                Referral(referrer_telegram_id=1001, invited_user_telegram_id=1003, status="pending",
+                         created_at=NOW - timedelta(days=1)),  # a row from before canonical ids
+                Referral(referrer_user_id=DINA, invited_user_id=ALI, status="active", created_at=NOW),
+            ])
+
+        async def invited(me):
+            by_ref = {self.ref(uid): uid for uid in (ALI, BEK, CORA, DINA)}
+            return {by_ref[row["person_ref"]]: (row["state"], row["invite"])
+                    for row in (await self.call(me, "overview"))["people"]}
+
+        everyone = {BEK: ("none", "active"), CORA: ("none", "pending"), DINA: ("none", "inviter")}
+        self.assertEqual(await invited(ALI), everyone)
+        self.assertEqual(await invited(BEK), {ALI: ("none", "inviter")})
+        await self.befriend(ALI, BEK)  # an invitation is not a friendship; adding still asks
+        self.assertEqual(await invited(ALI), {**everyone, BEK: ("friend", "active")})
+        testers = settings(COURSE_FRIENDS_ENABLED=False, COURSE_FRIENDS_ALLOWLIST="1,2")
+        people = (await self.call(ALI, "overview", settings_obj=testers))["people"]
+        self.assertEqual([row["person_ref"] for row in people], [self.ref(BEK)])
+        async with self.sessions() as db:
+            rows = (await db.execute(select(Referral.status, Referral.activated_at, Referral.bonus_granted))).all()
+        self.assertEqual(sorted(rows), [("active", None, False), ("active", None, False), ("pending", None, False)])
 
     # ---------------------------------------------------- referrals, cleanup
 

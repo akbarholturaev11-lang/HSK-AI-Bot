@@ -1876,7 +1876,7 @@ var finishHskLaunchSplash=(function(){
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-8dc71eb81bcb"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2557,6 +2557,8 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/preferences":"/api/v3/pwa/preferences","/api/v3/year-review":"/api/v3/pwa/year-review",
   "/api/v3/hints/dismiss":"/api/v3/pwa/hints/dismiss",
   "/api/v3/notify":"/api/v3/pwa/notify",
+  "/api/v3/friends/overview":"/api/v3/pwa/friends/overview","/api/v3/friends/person":"/api/v3/pwa/friends/person",
+  "/api/v3/friends/action":"/api/v3/pwa/friends/action","/api/v3/friends/settings":"/api/v3/pwa/friends/settings",
   "/api/v3/pwa/profile":"/api/v3/pwa/profile",
   "/api/miniapp/mistakes/review/start":"/api/v3/pwa/mistakes/review/start",
   "/api/miniapp/mistakes/review/answer":"/api/v3/pwa/mistakes/review/answer",
@@ -3034,7 +3036,7 @@ function refreshCourseProgress(afterWrite){
       return updated;
     });
   return PROGRESS_REFRESH;
-}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
+}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"&&friendsReady())return HskFriends.refresh();  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
 function notifTimesHtml(){var legacy={uz:{head:"Bot quyidagi holatlarda xabar yuboradi:",items:["Reytingda kimdir sizdan o'zib ketsa","Kun tugayotganda darsni hali bajarmagan bo'lsangiz","Ketma-ket kunlar seriyangiz uzilish xavfida bo'lsa"]},ru:{head:"Бот пришлёт уведомление, когда:",items:["кто-то обгоняет вас в рейтинге","день заканчивается, а урок ещё не пройден","ваша серия дней под угрозой"]},tj:{head:"Бот вақте огоҳӣ мефиристад, ки:",items:["касе дар рейтинг аз шумо пеш меравад","рӯз ба охир мерасаду дарс иҷро нашудааст","силсилаи рӯзҳои пайдарпайи шумо дар хатар аст"]}}[LANG]||{head:"",items:[]};var c={head:courseMessage("notifTimes.head",legacy.head),items:[courseMessage("notifTimes.item0",legacy.items[0]),courseMessage("notifTimes.item1",legacy.items[1]),courseMessage("notifTimes.item2",legacy.items[2])]};return '<b style="color:var(--ink);font-weight:500">'+esc(c.head)+'</b>'+c.items.map(function(x){return '<div style="margin-top:3px">• '+esc(x)+'</div>'}).join("");}
 var SHEET_RETURN_FOCUS=null;
 function setSheetBackgroundInert(value){
@@ -3152,7 +3154,7 @@ var App={
   },
   setLang:function(l){if(!I18N[l])return;LANG=l;syncDocumentLanguage();renderAll()},
   show:function(s,ratingSource){if(!MAP||PWA_COURSE_LOAD_FAILED){if(PWA_COURSE_LOAD_FAILED)s="course";var allow=["course","mashq","voice","rating","profile"];if(allow.indexOf(s)<0)s="course";if(!PWA_COURSE_LOAD_FAILED)PWA_PREBOOT_TAB=s;SCREEN=s;document.querySelectorAll(".scr").forEach(function(el){el.classList.toggle("on",el.id==="s-"+s)});document.querySelectorAll("#nav button").forEach(function(btn){var yes=btn.dataset.s===s;btn.classList.toggle("on",yes);if(yes)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});return;}
-    if(s==="rating")ratingTabCur=ratingSource==="friends"?"friends":"league";
+    if(s==="rating"){ratingTabCur=ratingSource==="friends"?"friends":"league";FRIENDS_BACK=false}
     syncCourseTelegramChrome();
     if(s==="mashq"&&isHsk30Level((MAP&&MAP.level)||getSelectedLevel())){
       var status=COURSE_TRACK_STATE,access=status&&status.tracks&&status.tracks.hsk30&&status.tracks.hsk30.access;
@@ -3208,10 +3210,10 @@ var App={
       if(SIGNIN_STATE.busy&&!SIGNIN_PENDING){SIGNIN_STATE.generation++;SIGNIN_STATE.busy=""}
     }else if(SIGNIN_PENDING&&!signInPollTimer){pollSignInLink(SIGNIN_PENDING,SIGNIN_PENDING.deadline)}
     if(s==="course"&&window._pendingXpFly){var fx=window._pendingXpFly;window._pendingXpFly=0;setTimeout(function(){flyXp(fx)},350)}},
-  openSheet:function(html){var sheet=$("#sheet");if(!sheet.classList.contains("on"))SHEET_RETURN_FOCUS=document.activeElement;sheet.classList.remove("hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pwa-settings-sheet","pro-expiry-sheet");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");$("#sheet-body").innerHTML=html;var title=sheet.querySelector("#sheet-body h1,#sheet-body h2,#sheet-body h3,#sheet-body [role='heading'],#sheet-body .shead .tr");if(title){if(!title.id)title.id="hsk-sheet-title";sheet.setAttribute("aria-labelledby",title.id)}else{sheet.setAttribute("aria-label",courseMessage("sheet.dialogLabel",LANG==="ru"?"Диалог HSK AI":LANG==="tj"?"Муколамаи HSK AI":"HSK AI oynasi"))}var close=sheet.querySelector(".sx");if(close)close.setAttribute("aria-label",courseMessage("sheet.closeLabel",LANG==="ru"?"Закрыть":LANG==="tj"?"Пӯшидан":"Yopish"));sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.classList.add("on");setSheetBackgroundInert(true);focusSheetStart(sheet);startSheetPromo("#sheet")},
+  openSheet:function(html){var sheet=$("#sheet");if(!sheet.classList.contains("on"))SHEET_RETURN_FOCUS=document.activeElement;sheet.classList.remove("hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pwa-settings-sheet","pro-expiry-sheet","friends-settings","friends-confirm");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");$("#sheet-body").innerHTML=html;var title=sheet.querySelector("#sheet-body h1,#sheet-body h2,#sheet-body h3,#sheet-body [role='heading'],#sheet-body .shead .tr");if(title){if(!title.id)title.id="hsk-sheet-title";sheet.setAttribute("aria-labelledby",title.id)}else{sheet.setAttribute("aria-label",courseMessage("sheet.dialogLabel",LANG==="ru"?"Диалог HSK AI":LANG==="tj"?"Муколамаи HSK AI":"HSK AI oynasi"))}var close=sheet.querySelector(".sx");if(close)close.setAttribute("aria-label",courseMessage("sheet.closeLabel",LANG==="ru"?"Закрыть":LANG==="tj"?"Пӯшидан":"Yopish"));sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.classList.add("on");setSheetBackgroundInert(true);focusSheetStart(sheet);startSheetPromo("#sheet")},
   closeSheet:function(){
     SETTINGS_SHEET=SCREEN==="settings";
-    var sheet=$("#sheet");sheet.classList.remove("on","hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pro-expiry-sheet");sheet.removeAttribute("role");sheet.removeAttribute("aria-modal");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");sheet.removeAttribute("tabindex");stopSheetPromo();setSheetBackgroundInert(false);var returnFocus=SHEET_RETURN_FOCUS;SHEET_RETURN_FOCUS=null;if(returnFocus&&returnFocus.isConnected&&typeof returnFocus.focus==="function")returnFocus.focus({preventScroll:true});
+    var sheet=$("#sheet");sheet.classList.remove("on","hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pro-expiry-sheet","friends-settings","friends-confirm");sheet.removeAttribute("role");sheet.removeAttribute("aria-modal");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");sheet.removeAttribute("tabindex");stopSheetPromo();setSheetBackgroundInert(false);var returnFocus=SHEET_RETURN_FOCUS;SHEET_RETURN_FOCUS=null;if(returnFocus&&returnFocus.isConnected&&typeof returnFocus.focus==="function")returnFocus.focus({preventScroll:true});
     var revealUnlock=!!window._pendingUnlockAfterSheet;window._pendingUnlockAfterSheet=false;
     var afterLessonSheet=window._afterLessonSheetClose;window._afterLessonSheetClose=null;
     if(typeof afterLessonSheet==="function")setTimeout(afterLessonSheet,revealUnlock?260:0);
@@ -3688,7 +3690,7 @@ var App={
     try{if(tg&&tg.openLink){tg.openLink(c);return}}catch(e){}
     try{location.href=c}catch(e){}},
   openVoiceCall:function(role){if(RESOURCE.openVoice(role))return;VOICE.open(role)},
-  openFriends:function(){App.show("rating","friends")},
+  openFriends:function(){var back=friendsReady()&&SCREEN==="rating"&&ratingTabCur!=="friends";App.show("rating","friends");FRIENDS_BACK=back},
   /* HSK AI rasmiy sahifasini tashqarida ochadi. URL ro'yxatdan olinadi —
      klient hech qachon ixtiyoriy manzil ochmaydi. */
   openSettings:function(){
@@ -8189,7 +8191,8 @@ function ratingCountdownText(){
 	    level:u.course_level||"",
 	    league:u.league||"",
 	    completedLessons:u.completed_lessons||0,
-	    refStatus:u.status||""
+	    refStatus:u.status||"",
+	    ref:u.challenge_ref||""
 	  };
 	}
 	function ratingScore(u){return Number(u&&u.weeklyXp||0)}
@@ -8334,11 +8337,43 @@ function ratingPodiumHtml(memberCount){
     +' <span aria-hidden="true">·</span><i class="ti ti-clock" aria-hidden="true"></i> '+esc(ratingCountdownText())+' '+esc(r.left)+'</div></div>';
 }
 
+/* Course friends (course-friends.js, openspec/changes/course-friends): one module for both web hosts,
+   loaded only when the verified map says this learner has Friends. Without it every screen is as before. */
+var FRIENDS_MODULE=null,FRIENDS_BACK=false;
+var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261222-6f39907e3343",FRIENDS_CSS="/course_v3_data/course-friends.css?v=20261222-bd75d6854990";
+function friendsReady(){return !!(MAP&&MAP.friends&&window.HskFriends)}
+function friendsModule(){
+  if(!MAP||!MAP.friends)return Promise.reject(new Error("friends_closed"));
+  if(!FRIENDS_MODULE)FRIENDS_MODULE=Promise.all([["link",{rel:"stylesheet",href:FRIENDS_CSS}],["script",{src:FRIENDS_JS}]].map(function(part){
+    return new Promise(function(resolve,reject){
+      var el=Object.assign(document.createElement(part[0]),part[1]);
+      el.onload=resolve;el.onerror=function(){reject(new Error("friends_asset"))};document.head.appendChild(el);
+    });
+  })).catch(function(error){FRIENDS_MODULE=null;throw error});
+  return FRIENDS_MODULE;
+}
+/* The code of a friend's QR: from the link, or left once by the install page of the same browser. */
+function takeFriendCode(sp){
+  var code=sp.get("friend")||"";
+  try{
+    var kept=JSON.parse(localStorage.getItem("hsk_friend_code")||"null");localStorage.removeItem("hsk_friend_code");
+    if(!code&&kept&&Date.now()-Number(kept.at)<3600000)code=String(kept.code);
+    if(sp.has("friend")){sp.delete("friend");history.replaceState(history.state,"",location.pathname+(sp.toString()?"?"+sp.toString():"")+location.hash)}
+  }catch(e){}
+  return /^[0-9a-f]{8}$/i.test(code)?code.toLowerCase():"";
+}
+
 function _renderRatingContent(){
+  if(ratingTabCur==="friends"&&MAP&&MAP.friends){
+    if(friendsReady()){HskFriends.screen();return}
+    $("#s-rating").innerHTML='<h1 class="rating-friends-heading">'+esc(rl().friends)+'</h1>'+ratingLoadingHtml();
+    friendsModule().catch(function(){if(MAP)MAP.friends=false}).then(function(){if(SCREEN==="rating")_renderRatingContent()});return;
+  }
   var t=T(),r=rl();
   sortRatingUsers();
   var memberCount=Number(ratingMeta.leagueSize||ratingUsers.length||0);
   var h=ratingTabCur==="friends"?'<h1 class="rating-friends-heading">'+esc(r.friends)+'</h1>':'<h1 class="section-title rating-title">'+esc(commonMessage("navigation.rating",LANG==="ru"?"Рейтинг":LANG==="tj"?"Рейтинг":"Reyting"))+'</h1>';
+  if(ratingTabCur!=="friends"&&friendsReady())h='<div class="fr-head">'+h+'<button type="button" class="fr-ib" onclick="App.openFriends()" aria-label="'+esc(r.friends)+'"><i class="ti ti-users" aria-hidden="true"></i><b class="fr-count" data-fr-count hidden></b></button></div>';
   if(ratingTabCur!=="friends"&&ratingMeta.loading){
     $("#s-rating").innerHTML=h+ratingLoadingHtml();return;
   }
@@ -8384,6 +8419,7 @@ function _renderRatingContent(){
 	    h+='<button type="button" class="lr'+(u.me?' me':'')+'" onclick="openRatingUser('+i+',\'rating\')">'+rk+'<span class="av'+(u.me?' han':'')+'">'+esc(u.a)+'</span><span class="nm">'+esc(u.n)+pm+'</span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
 	  });
   var ratingRoot=$("#s-rating"),settling=!!ratingRoot.querySelector("[aria-busy=true]");ratingRoot.innerHTML=h;if(settling){ratingRoot.classList.add("pwa-rating-settle");setTimeout(function(){ratingRoot.classList.remove("pwa-rating-settle")},220)}
+  if(friendsReady())HskFriends.counts();
 }
 
 
@@ -8619,7 +8655,8 @@ function renderInviteSheet(d){
     +'<div class="tmpl">'+esc((d.share_text||"")+" "+(d.link||""))+'</div>'
     +'<button class="scta" onclick="tgShareLink(_invitePayload.link,_invitePayload.share_text)"><i class="ti ti-brand-telegram"></i> '+sendLbl+'</button>');
 }
-function openInviteSheet(){
+function openInviteSheet(){if(friendsReady())HskFriends.invite(openInviteLink);else openInviteLink()}
+function openInviteLink(){
   var loading=courseMessage("rating.inviteLoading",LANG==="ru"?"Готовим ссылку…":LANG==="tj"?"Силка омода мешавад…":"Link tayyorlanyapti…");
 	  App.openSheet('<div class="shead"><div class="zh han" style="font-size:34px">友</div><div class="tr">'+loading+'</div></div>');
 	  if(INIT_DATA||PWA_COURSE_HOST){
@@ -8642,7 +8679,7 @@ function openInviteSheet(){
 	  var myXp=currentUserWeeklyXp();
 	  var userXp=ratingScore(u);
 	  var lvlLbl=courseMessage("rating.levelLabel",LANG==="ru"?"уровень":LANG==="tj"?"сатҳ":"daraja");
-	  var isHan=/[一-鿿]/.test(u.a);
+	  var isHan=/[一-鿿]/.test(u.a),befriend=!!u.ref&&!u.me&&friendsReady();
 	  var uLevel=ratingLevelLabel(u.level||((MAP&&MAP.level)||"hsk1"));
 
   /* rivalry bar */
@@ -8672,12 +8709,12 @@ function openInviteSheet(){
   /* NXT-019: the learner's own league glyph on both hosts. */var leagueGlyph=RATING_GLYPHS[RATING_LEAGUES.indexOf(u.league)];
   $("#upov").innerHTML=
     '<div class="uptop"><button class="upx hsk-native-back-duplicate" onclick="closeUserProfile()"><i class="ti ti-arrow-left"></i></button>'
-    +'<span style="font-size:14px;font-weight:500">'+esc(u.n)+'</span><div style="width:34px"></div></div>'
+    +'<span style="font-size:14px;font-weight:500">'+esc(u.n)+'</span>'+(befriend?'<div id="upov-more"></div>':'<div style="width:34px"></div>')+'</div>'
     +'<div class="uphero"><div class="av'+(isHan?" han":"")+'">'+esc(u.a)+(u.p?'<span class="cr"><i class="ti ti-crown" style="font-size:11px"></i></span>':'')+'</div>'
     +'<div class="nm">'+esc(u.n)+'</div><div class="un">'+esc(courseMessage("league",t.league))+'</div>'
 	    +'<div class="badges"><span class="bg bg-lv"><i class="ti ti-bolt" style="font-size:10px"></i> '+esc(uLevel)+'</span>'
 	    +(leagueGlyph?'<span class="bg bg-lg han" style="font-size:12px">'+leagueGlyph+'</span>':'')
-	    +(u.p?'<span class="bg" style="background:var(--goldbg);color:var(--gold)"><i class="ti ti-crown" style="font-size:10px"></i> Premium</span>':'')+'</div></div>'
+	    +(u.p?'<span class="bg" style="background:var(--goldbg);color:var(--gold)"><i class="ti ti-crown" style="font-size:10px"></i> Premium</span>':'')+'</div></div>'+(befriend?'<div id="upov-friend"></div>':'')
 	    +'<div class="stats" style="margin:14px 0 0">'
 	    +'<div class="stat"><b style="color:var(--cin)">'+userXp.toLocaleString("ru")+'</b><small>'+courseMessage("xp",t.xp)+'</small></div>'
     +'<div class="stat"><b style="color:var(--gold)">#'+(i+1)+'</b><small>'+r.weekRank+'</small></div>'
@@ -8685,6 +8722,7 @@ function openInviteSheet(){
     +rivHtml+acts;
   $("#upov").classList.add("on");
   $("#upov").scrollTop=0;
+  if(window.HskFriends)HskFriends.attach(befriend?u.ref:"");
 }
 
 /* ---------- Profile ---------- */
@@ -9102,7 +9140,7 @@ function renderProfile(){
   var access=profileAccess(),paid=access.paid,trialActive=access.trialActive,temporaryActive=access.temporaryActive;PROFILE_RENDERED_PAID=paid;
   /* Karusel: Pro bo'lmaganga ism ostida birinchi (Pro kartasidan), Pro obunachiga pastda (egasi, 2026-12-07). */
   var promoFirst=!paid,promo='<div id="hsk-profile-promo-root">'+(PWA_COURSE_HOST?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_subscription\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(paid?p.renew:c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')+'</div>';
-  var nickname=esc(PROF.display_name||PROF.name||courseMessage("you",t.you));var friendsLink='<button type="button" class="profile-friends-link" onclick="App.openFriends()"><i class="ti ti-users" aria-hidden="true"></i><span>'+esc(courseMessage("friends",t.friends))+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
+  var nickname=esc(PROF.display_name||PROF.name||courseMessage("you",t.you));var friendsLink='<button type="button" class="profile-friends-link" onclick="App.openFriends()"><i class="ti ti-users" aria-hidden="true"></i><span>'+esc(courseMessage("friends",t.friends))+'</span>'+(MAP&&MAP.friends?'<b class="fr-count" data-fr-count hidden></b>':'')+'<i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
   $("#s-profile").innerHTML='<div class="htop profile-head"><h1 class="profile-title">'+esc(courseMessage("nav.profile",LANG==="ru"?"Профиль":LANG==="tj"?"Профил":"Profil"))+'</h1><div class="profile-head-actions">'
     +(PWA_COURSE_HOST?'<button class="pwa-notices-button" type="button" aria-label="'+esc(commonMessage("desktopA11y.notifications",""))+'" onclick="window.HskPwaInbox&&window.HskPwaInbox.open()"><i class="ti ti-bell" aria-hidden="true"></i></button>':'')
     +'<button class="profile-settings" type="button" aria-label="'+esc(p.settings)+'" onclick="App.openSettings()"><i class="ti ti-settings" aria-hidden="true"></i></button></div></div>'
@@ -9126,6 +9164,7 @@ function renderProfile(){
   if(window.HskProfileCarousel){if(promoFirst&&!PROFILE_PROMO_PRO_SHOWN&&HskProfileCarousel.select){PROFILE_PROMO_PRO_SHOWN=true;HskProfileCarousel.select("pro")}window.HskProfileCarousel.mount()}
   if(window.PompDesktopDownload&&window.PompDesktopDownload.renderProfile)window.PompDesktopDownload.renderProfile();
   loopWordsMount();
+  if(friendsReady())HskFriends.counts();
 }
 
 /* ---------- sales_value_v1 outcome bridge + paywall ---------- */
@@ -11112,16 +11151,18 @@ window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App
         }else openLessonSheet(idx);
       },80);
     }
-    var challengeId=Number(sp.get("challenge_id")||0);
-    function launchBootIntents(skipAppOpenAd){PRO_EXPIRY_BOOT_READY=true;if(initialLesson>0||challengeId>0||sp.get("tour")==="1")PRO_EXPIRY_DEFER_UNTIL=Date.now()+800;
+    var challengeId=Number(sp.get("challenge_id")||0),friendCode=MAP.friends?takeFriendCode(sp):"";
+    if(MAP.friends)friendsModule().then(function(){if(SCREEN==="rating"&&ratingTabCur!=="friends")_renderRatingContent();if(SCREEN==="profile")HskFriends.counts()}).catch(function(){});
+    function launchBootIntents(skipAppOpenAd){PRO_EXPIRY_BOOT_READY=true;if(initialLesson>0||challengeId>0||friendCode||sp.get("tour")==="1")PRO_EXPIRY_DEFER_UNTIL=Date.now()+800;
       openInitialLesson();
       if(challengeId>0)setTimeout(function(){openChallengeById(challengeId)},180);
+      if(friendCode)friendsModule().then(function(){HskFriends.openCode(friendCode)}).catch(function(){});
       if(sp.get("tour")==="1"){var td=false;try{td=!!localStorage.getItem("hsk_v3_tour")}catch(e){}if(!td)setTimeout(function(){App.runTour()},500)}
       if(skipAppOpenAd){HSK30_PROMO_PENDING=true;flushPendingCenterAd();return}
       var requestedTab=sp.get("tab"),tourRequested=sp.get("tour")==="1";
-      var hasBootIntent=initialLesson>0||challengeId>0||tourRequested||!!(requestedTab&&requestedTab!=="course");
+      var hasBootIntent=initialLesson>0||challengeId>0||tourRequested||!!friendCode||!!(requestedTab&&requestedTab!=="course");
       var setupPending=!!(STUDY_SETUP&&STUDY_SETUP.pending&&studySetupPending());
-      var adContext={lesson:initialLesson,challenge:challengeId,tour:tourRequested};if(!hasBootIntent&&!setupPending&&maybeShowProExpiryNotice())return;
+      var adContext={lesson:initialLesson,challenge:challengeId,tour:tourRequested,friend:!!friendCode};if(!hasBootIntent&&!setupPending&&maybeShowProExpiryNotice())return;
       if(hasBootIntent||setupPending){HSK30_PROMO_PENDING=true;maybeShowAppOpenAd(adContext);return}
       /* Markaziy HSK 3.0 eslatmasi reklama bilan bir vaqtda ochilmasin.
          Eslatma ko'rsatilsa app-open reklama shu ochilishda o'tkaziladi. */
@@ -11150,7 +11191,7 @@ function maybeShowAppOpenAd(ctx){
      yuborilardi, va bu ko'rinmay qolishning asosiy sababi edi: profildagi
      tugma Mini App'ni `resume=1` bilan ochadi, ya'ni har doim darsga tushadi
      va markazdagi reklama hech qachon chiqmasdi. Endi u kechiktiriladi. */
-  if(ctx&&(ctx.lesson>0||ctx.challenge>0||ctx.tour)){CENTER_AD_PENDING=true;return}
+  if(ctx&&(ctx.lesson>0||ctx.challenge>0||ctx.tour||ctx.friend)){CENTER_AD_PENDING=true;return}
   setTimeout(function(){try{CourseAds.playScreenCenter()}catch(e){}},600);
 }
 /* Kechiktirilgan markaz reklamasi — o'quvchi varaqni yopib xaritaga
@@ -11193,6 +11234,7 @@ var NavBack={
     {id:"sheet",   close:function(){App.closeSheet()}},
     {id:"upov",    close:function(){closeUserProfile()}},
     {id:"writeov", close:function(){App.closeWriter()}},
+    {id:"rating-friends",target:function(){return FRIENDS_BACK&&SCREEN==="rating"?$("#s-rating"):null},close:function(){App.show("rating")}},
     {id:"resourceov",close:function(){RESOURCE.back()}},
     {id:"secov",  close:function(){if(SECTION&&SECTION.close)SECTION.close()}},
     {id:"flow",    close:function(){App.requestExitFlow()}}
@@ -11435,6 +11477,6 @@ window.addEventListener("pageshow",function(ev){
   HskPwaFeedback.openRelease({canOpen:function(){return SCREEN==="course"&&document.visibilityState==="visible"&&!NavBack.blocked()&&!NavBack.top()&&
     !document.querySelector("#hsk-launch-splash:not(.is-done),#hsk-pwa-notice-root:not([hidden]),#tour.on,#sheet.on,#flow.on")}});
 },6000)},{once:true});</script>
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261105-f6bf81e66fe4";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261222-be6686a780a8";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
 </body>
 </html>

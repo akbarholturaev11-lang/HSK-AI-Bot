@@ -168,10 +168,16 @@ class FriendsTransportTests(unittest.IsolatedAsyncioTestCase):
         response = await self.post(uid, command, body)
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.headers["cache-control"], "no-store")
+        answer = response.json()
+        # The caller's own code, link and QR are theirs to show; nobody else's code is there.
+        invite = answer.get("invite")
+        if invite:
+            self.assertEqual((set(invite), invite["code"]), ({"code", "link", "qr"}, f"c0de{uid:04x}"))
+        said = json.dumps({key: value for key, value in answer.items() if key != "invite"}, ensure_ascii=False)
         for private in ("telegram", "username", "email", "user_id", "is_paid", "level", "Existing learner", "1001",
                         "1003", "c0de"):
-            self.assertNotIn(private, response.text)
-        return response.json()
+            self.assertNotIn(private, said)
+        return answer
 
     async def test_every_surface_can_ask_accept_see_and_switch_off(self):
         # Telegram asks PWA, PWA asks Android, Android asks Telegram; each other side accepts.
@@ -185,7 +191,7 @@ class FriendsTransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(set(accepted["person"]), rules.FRIEND_KEYS)
         for uid in (1, 2, 3):
             overview = await self.ok(uid, "overview")
-            self.assertEqual(set(overview), {"ok", "enabled", "friends_on", "people"})
+            self.assertEqual(set(overview), {"ok", "enabled", "friends_on", "invite", "people"})
             self.assertEqual([row["state"] for row in overview["people"]], ["friend", "friend"])
         for uid in (1, 2, 3):
             self.assertEqual(await self.ok(uid, "settings", {"friends_on": False}), {"ok": True, "friends_on": False})

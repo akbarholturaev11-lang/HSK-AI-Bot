@@ -5079,12 +5079,16 @@
             "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
           },
           "iphone_pwa": {
-            "status": "not_applicable",
-            "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
+            "status": "covered",
+            "reporter": "app/static/course_v3_data/hsk-diagnostics.js",
+            "client_test": "tests/test_hsk_diagnostics.js",
+            "chain_test": "tests/test_monitoring_pwa_chain.py::PwaMonitoringChainTests::test_pwa_priority_failures_reach_inbox_as_verified_browser_owner"
           },
           "telegram": {
-            "status": "not_applicable",
-            "reason": "No client calls the friends commands yet; stage 2 of openspec/changes/course-friends adds the screen with its own failure report."
+            "status": "covered",
+            "reporter": "app/static/course_v3_data/hsk-diagnostics.js",
+            "client_test": "tests/test_hsk_diagnostics.js",
+            "chain_test": "tests/test_monitoring_telegram_chain.py::TelegramMonitoringChainTests::test_signed_web_report_reaches_inbox_without_a_message_or_kpi_event"
           },
           "server": {
             "status": "covered",

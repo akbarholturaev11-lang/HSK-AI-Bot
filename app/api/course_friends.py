@@ -44,9 +44,9 @@ class SettingsRequest(BaseModel):
 def create_course_friends_router(*, session_factory, settings_obj, service_factory=None):
     router = APIRouter(tags=["course-friends"])
     make_service = service_factory or (lambda session: CourseFriendsService(session, settings_obj))
-    # command -> (body, call, whether it changes data)
+    # command -> (body, call, whether it may write)
     commands = {
-        "overview": (OverviewRequest, lambda service, user, body: service.overview(user), False),
+        "overview": (OverviewRequest, lambda service, user, body: service.overview(user), True),
         "person": (PersonRequest, lambda service, user, body: service.person(user, **body), False),
         "action": (ActionRequest, lambda service, user, body: service.action(user, **body), True),
         "settings": (SettingsRequest, lambda service, user, body: service.set_friends_on(user, **body), True),

@@ -1,0 +1,457 @@
+/* Course friends: one module for the Telegram Mini App and the learner PWA.
+ *
+ * course-v3.html loads it only when the verified map says this learner has
+ * Friends; without that every screen stays as it was. The server decides who
+ * is what (`state`); this file draws the answer and sends one of four commands.
+ * A person is named only by the opaque reference the server gave.
+ */
+(function (root) {
+  "use strict";
+  if (!root || root.HskFriends) return;
+  var doc = root.document;
+  var FRESH_MS = 60000;
+  var data = null, failed = false, loadedAt = 0, owner = "", pending = null, sending = false;
+  var invitedPending = null, person = null, found = null, confirmed = null;
+
+  function msg(key, values) {
+    var text = root.courseMessage("friends." + key, "");
+    Object.keys(values || {}).forEach(function (name) { text = text.split("{" + name + "}").join(values[name]); });
+    return text;
+  }
+  function esc(value) { return root.esc(value == null ? "" : value); }
+  // Tabler 3.30.0 (MIT) icons that the pages' icon font (hsk-pwa-icons.css) does not hold.
+  var DRAWN = {
+    "qrcode": "M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM7 17l0 .01M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM7 7l0 .01M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM17 7l0 .01M14 14l3 0M20 14l0 .01M14 14l0 3M14 20l3 0M17 17l3 0M20 17l0 3",
+    "user-check": "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h4M15 19l2 2l4 -4",
+    "user-x": "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h3.5M22 22l-5 -5M17 22l5 -5",
+    "ban": "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M5.7 5.7l12.6 12.6"
+  };
+  function icon(name) {
+    return DRAWN[name] ? '<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="' + DRAWN[name] + '"/></svg>'
+      : '<i class="ti ti-' + name + '" aria-hidden="true"></i>';
+  }
+  function $(selector) { return doc.querySelector(selector); }
+  function screenOpen() { return root.SCREEN === "rating" && root.ratingTabCur === "friends"; }
+  function layerOpen(id) { var el = doc.getElementById(id); return !!(el && el.classList.contains("on")); }
+
+  /* ---------- data ---------- */
+  function post(command, body) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var request = root._apiPost("/api/v3/friends/" + command, body || {}, controller ? { signal: controller.signal } : {})
+      .then(function (response) {
+        return response.json().then(function (answer) {
+          if (response.ok && answer && answer.ok) return answer;
+          var error = new Error("friends");
+          error.status = response.status;
+          error.code = String(answer && answer.error || "");
+          throw error;
+        }, function (error) { error.status = response.status; throw error; });
+      });
+    return root.boundedSectionRequest(request, controller);
+  }
+  function report(failure, error) {
+    if (root.HskDiag) root.HskDiag.report("friends", failure, "friends", error && error.status >= 400 ? error.status : error);
+  }
+  function load(force) {
+    var scope = root.localUserScope();
+    if (owner !== scope) { owner = scope; data = null; failed = false; pending = null; }
+    if (pending) return pending;
+    if (data && !force && Date.now() - loadedAt < FRESH_MS) return Promise.resolve(data);
+    var request = post("overview").then(function (answer) {
+      if (pending !== request) return;
+      data = answer; failed = false; loadedAt = Date.now();
+    }, function (error) {
+      if (pending !== request) return;
+      failed = true; report("load_failed", error);
+    }).then(function () {
+      if (pending !== request) return data;
+      pending = null;
+      if (data && data.enabled === false) root.MAP.friends = false; // closed while this page was open
+      paint();
+      return data;
+    });
+    pending = request;
+    return request;
+  }
+  /* The invited people of today's screen, for when there is no friend data. */
+  function loadInvited() {
+    if (root.referralMeta.loaded || invitedPending) return invitedPending || Promise.resolve();
+    invitedPending = root.loadReferrals().catch(function () { root.referralUsers = []; }).then(function () {
+      invitedPending = null; paint();
+    });
+    return invitedPending;
+  }
+  function people(state) {
+    return (data && data.people || []).filter(function (p) { return p.state === state; });
+  }
+  function byRef(ref) {
+    return (data && data.people || []).filter(function (p) { return p.person_ref === ref; })[0] || null;
+  }
+  function keep(answer) {
+    var before = byRef(answer.person_ref);
+    if (before && before.invite) answer.invite = before.invite;
+    data.people = data.people.filter(function (p) { return p !== before; });
+    if (answer.state !== "none" || answer.invite) data.people.push(answer);
+    data.people.sort(function (a, b) {
+      return a.state === "friend" && b.state === "friend" ? b.weekly_xp - a.weekly_xp : 0;
+    });
+  }
+  function act(action, who) {
+    if (sending) return;
+    sending = true;
+    var body = { action: action };
+    if (who.code) body.code = who.code; else body.person_ref = who.ref;
+    post("action", body).then(function (answer) {
+      if (!data) return load(true);
+      keep(answer.person);
+      if (action === "add") celebrate(answer.person);
+      return null;
+    }).catch(function (error) {
+      var known = { friend_limit: "limitFriends", friend_request_limit: "limitRequests", friend_self: "codeOwn" }[error.code];
+      root.toast(msg(known || "actionError"), 2400);
+      if (!known) report("save_unconfirmed", error);
+      if (/^friend/.test(error.code || "") && !known) return load(true); // the other side changed meanwhile
+      return null;
+    }).then(function () { sending = false; paint(); });
+  }
+  function celebrate(p) {
+    if (p.state !== "friend") { root.toast(msg("asked")); return; }
+    root.toast(msg("nowFriends", { name: name(p) }), 2600);
+    if (root.HSKCharacters) {
+      $("#toast").insertAdjacentHTML("afterbegin", '<span class="fr-toast-art">' + root.HSKCharacters.render("panda", "celebrate") + "</span>");
+    }
+  }
+
+  /* ---------- parts ---------- */
+  function name(p) { return p.name || "HSK Student"; }
+  function avatar(p) {
+    return '<span class="fr-av' + (p.avatar_key ? " art" : "") + '">'
+      + (p.avatar_key ? root.pwaAvatarArt(p.avatar_key) : esc(Array.from(name(p))[0].toUpperCase())) + "</span>";
+  }
+  function button(cls, action, label, glyph, extra) {
+    return '<button type="button" class="fr-btn ' + cls + '" data-fr="' + action + '"' + (extra || "") + ">" + (glyph ? icon(glyph) : "") + esc(label) + "</button>";
+  }
+  function iconButton(action, label, glyph, extra) {
+    return '<button type="button" class="fr-ib" data-fr="' + action + '" aria-label="' + esc(label) + '"' + (extra || "") + ">" + icon(glyph) + "</button>";
+  }
+  function refAttr(p) { return ' data-ref="' + esc(p.person_ref) + '"'; }
+  function section(title, rows, right) {
+    return rows ? '<section><h2 class="fr-sec"><span>' + esc(title) + "</span>" + (right ? "<span>" + esc(right) + "</span>" : "") + "</h2>" + rows + "</section>" : "";
+  }
+  function inviteLabel(p) {
+    var r = root.rl();
+    return p.invite === "inviter" ? msg("invitedYou") : p.invite === "active" ? r.active : r.pending;
+  }
+  function row(p, small, tail) {
+    return '<div class="fr-row"><button type="button" class="fr-tap" data-fr="open"' + refAttr(p) + ">" + avatar(p)
+      + '<span class="fr-nm">' + esc(name(p)) + (small ? "<small>" + small + "</small>" : "") + "</span></button>" + (tail || "") + "</div>";
+  }
+  function facts(p) {
+    return (p.streak ? '<span class="fr-streak">' + icon("flame") + Number(p.streak) + "</span>" : "")
+      + (p.studied_today ? '<span class="fr-today">' + icon("check") + esc(msg("studiedToday")) + "</span>" : "");
+  }
+  function friendRow(p) {
+    var invited = p.invite && p.invite !== "inviter" ? "<span>" + esc(msg("inviteStatus", { status: inviteLabel(p) })) + "</span>" : "";
+    return row(p, facts(p) + invited, '<span class="fr-xp">' + Number(p.weekly_xp || 0).toLocaleString("ru") + "</span>");
+  }
+  function invitedFallback() {
+    if (!root.referralMeta.loaded) return "";
+    var r = root.rl();
+    return section(msg("byInvite"), root.referralUsers.map(function (u, index) {
+      return '<div class="fr-row"><button type="button" class="fr-tap" data-fr="invited" data-index="' + index + '"><span class="fr-av">' + esc(u.a)
+        + '</span><span class="fr-nm">' + esc(u.n) + "<small>" + esc(u.refStatus === "active" ? r.active : r.pending) + "</small></span></button></div>";
+    }).join(""));
+  }
+  function skeletonRows() {
+    return [132, 96, 150, 110].map(function (width) {
+      return '<div class="fr-row"><span class="fr-av fr-sk"></span><span class="fr-nm"><span class="fr-sk" style="width:' + width + 'px;height:15px"></span>'
+        + '<small><span class="fr-sk" style="width:74px;height:11px"></span></small></span><span class="fr-sk" style="width:34px;height:14px"></span></div>';
+    }).join("");
+  }
+
+  /* ---------- the Friends screen ---------- */
+  function body() {
+    if (!data && !failed) {
+      return '<div role="status" aria-busy="true" aria-label="' + esc(root.commonMessage("state.loading", "")) + '">'
+        + section(root.rl().friends, skeletonRows(), msg("weekXp")) + "</div>";
+    }
+    if (!data) {
+      return '<div class="fr-box" role="alert"><h2>' + esc(msg("loadError")) + "</h2>"
+        + button("", "retry", root.ratingRetryText(), "refresh") + "</div>" + invitedFallback();
+    }
+    if (!data.friends_on) {
+      return '<div class="fr-box"><h2>' + esc(msg("offTitle")) + "</h2><p>" + esc(msg("offHint")) + "</p>"
+        + button("", "on", msg("turnOn")) + "</div>" + invitedFallback();
+    }
+    var asks = people("asks_you"), friends = people("friend"), sent = people("asked");
+    var invited = people("none").filter(function (p) { return p.invite; });
+    var empty = asks.length || friends.length || sent.length ? "" : '<div class="fr-box"><div class="fr-art" aria-hidden="true">'
+      + (root.HSKCharacters ? root.HSKCharacters.render("panda", "idle") : "") + "</div><h2>" + esc(msg("empty")) + "</h2><p>" + esc(msg("emptyHint")) + "</p>"
+      + button("", "rating", msg("openRating"), "trophy") + "</div>";
+    return empty
+      + section(msg("requests"), asks.map(function (p) {
+        return row(p, "", button("pri sm", "add", msg("acceptShort"), "", refAttr(p)) + iconButton("remove", msg("decline"), "x", refAttr(p)));
+      }).join(""))
+      + section(root.rl().friends, friends.map(friendRow).join(""), msg("weekXp"))
+      + section(msg("sent"), sent.map(function (p) {
+        return row(p, esc(msg("waiting")), iconButton("remove", msg("cancelRequest"), "x", refAttr(p)));
+      }).join(""))
+      + section(msg("byInvite"), invited.map(function (p) {
+        return row(p, esc(inviteLabel(p)), button("sm", "add", msg("addShort"), "", refAttr(p)));
+      }).join(""));
+  }
+  function renderScreen() {
+    var host = $("#s-rating"), settling = !!host.querySelector("[aria-busy=true]");
+    var off = data && !data.friends_on;
+    host.innerHTML = '<div class="fr-head"><h1 class="rating-friends-heading">' + esc(root.rl().friends) + "</h1>"
+      + iconButton("settings", root.pl().settings, "settings", data ? "" : " disabled") + "</div>"
+      + '<div class="fr-screen"><div class="fr-two">' + button("pri", "invite", msg("invite"), "qrcode")
+      + (off ? "" : button("", "code", msg("enterCode"))) + "</div>" + body() + "</div>";
+    if (settling && data) {
+      host.classList.add("pwa-rating-settle");
+      setTimeout(function () { host.classList.remove("pwa-rating-settle"); }, 220);
+    }
+  }
+  function screen() {
+    load(true);
+    renderScreen();
+    if (failed || data && !data.friends_on) loadInvited();
+  }
+
+  /* ---------- a person's sheet (today's rating profile) ---------- */
+  function personActions(p) {
+    var extra = refAttr(p);
+    if (p.state === "friend") return '<div class="fr-is">' + icon("user-check") + esc(msg("isFriend")) + "</div>";
+    if (p.state === "asked") {
+      return '<div class="fr-is wait">' + icon("clock") + esc(msg("asked")) + "</div>" + button("", "remove", msg("cancelRequest"), "", extra);
+    }
+    if (p.state === "asks_you") {
+      return '<p class="fr-note">' + esc(msg("asksYou")) + '</p><div class="fr-two">' + button("", "remove", msg("decline"), "", extra)
+        + button("pri", "add", msg("accept"), "", extra) + "</div>";
+    }
+    if (p.state === "blocked") return button("", "unblock", msg("unblock"), "", extra);
+    return button("pri", "add", msg("add"), "user-plus", extra);
+  }
+  function renderPerson() {
+    var host = $("#upov-friend");
+    if (!person || !host || !layerOpen("upov")) return;
+    var more = $("#upov-more"), badges = $("#upov .badges");
+    if (badges) badges.querySelectorAll(".fr-chip").forEach(function (chip) { chip.remove(); });
+    more.innerHTML = "";
+    if (!data) { host.innerHTML = failed ? "" : '<span class="fr-sk fr-act-sk" aria-hidden="true"></span>'; return; }
+    if (!data.friends_on) { host.innerHTML = ""; return; }
+    var p = byRef(person) || { person_ref: person, state: "none" };
+    host.innerHTML = personActions(p);
+    heroAvatar(p);
+    if (p.state === "friend" && badges) {
+      badges.insertAdjacentHTML("beforeend", (p.streak ? '<span class="bg fr-chip fr-streak">' + icon("flame") + Number(p.streak) + "</span>" : "")
+        + (p.studied_today ? '<span class="bg fr-chip fr-today">' + icon("check") + esc(msg("studiedToday")) + "</span>" : ""));
+    }
+    if (p.state === "friend" || p.state === "asks_you") more.innerHTML = iconButton("more", msg("more"), "dots");
+  }
+  /* course-v3.html calls this after it drew the profile of a rating row. */
+  function attach(ref) {
+    person = ref || null;
+    if (!person) return;
+    load();
+    renderPerson();
+  }
+  function indexOf(ref) {
+    root.sortRatingUsers();
+    return root.ratingUsers.findIndex(function (u) { return u.ref === ref; });
+  }
+  /* The learner's chosen Panda replaces the letter, in the same box. */
+  function heroAvatar(p) {
+    var hero = $("#upov .uphero .av");
+    if (!p.avatar_key || !hero || hero.classList.contains("fr-art-av")) return;
+    hero.classList.remove("han");
+    hero.classList.add("fr-art-av");
+    hero.firstChild.replaceWith(doc.createRange().createContextualFragment(root.pwaAvatarArt(p.avatar_key)));
+  }
+  function openPerson(ref) {
+    var p = byRef(ref), index = indexOf(ref);
+    if (index >= 0) { root.openRatingUser(index, "rating"); return; }
+    if (!p) return;
+    // The weekly facts of the same sheet come with the rating.
+    $("#upov").innerHTML = '<div class="uptop"><button type="button" class="upx hsk-native-back-duplicate" onclick="closeUserProfile()" aria-label="' + esc(root.commonMessage("action.back", "")) + '">'
+      + icon("arrow-left") + '</button><span></span><div id="upov-more"></div></div><div class="uphero"><div class="av">' + esc(Array.from(name(p))[0].toUpperCase())
+      + '</div><div class="nm">' + esc(name(p)) + '</div><div class="badges"></div></div><div id="upov-friend"></div><div id="upov-rest" class="fr-rest" aria-hidden="true"><span class="fr-sk"></span><span class="fr-sk"></span></div>';
+    $("#upov").classList.add("on");
+    $("#upov").scrollTop = 0;
+    attach(ref);
+    root.loadLatestRating().then(function () { return indexOf(ref); }, function () { return -1; }).then(function (at) {
+      if (person !== ref || !layerOpen("upov")) return;
+      if (at >= 0) root.openRatingUser(at, "rating");
+      else if ($("#upov-rest")) $("#upov-rest").remove();
+    });
+  }
+
+  /* ---------- sheets ---------- */
+  function sheet(html, cls) {
+    root.App.openSheet('<div class="fr-sheet">' + html + "</div>");
+    if (cls) $("#sheet").classList.add(cls);
+  }
+  function title(text) { return '<h2 class="fr-title">' + esc(text) + "</h2>"; }
+  function qr(rows) {
+    var size = rows.length, path = "";
+    rows.forEach(function (line, y) {
+      for (var x = 0; x < size; x++) if (line[x] === "1") path += "M" + (x + 2) + " " + (y + 2) + "h1v1h-1z";
+    });
+    return '<svg viewBox="0 0 ' + (size + 4) + " " + (size + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR"><path d="' + path + '"/></svg>';
+  }
+  function inviteStats() {
+    var meta = root.referralMeta, joined = root.courseMessage("rating.referralJoined", ""), active = root.courseMessage("rating.referralActive", "");
+    return meta.loaded && !meta.error ? "<span><b>" + Number(meta.joined || 0) + "</b> " + esc(joined) + "</span><span><b>"
+      + Number(meta.active || 0) + "/" + Number(meta.required || 0) + "</b> " + esc(active) + "</span>" : "";
+  }
+  function openInvite(fallback) {
+    if (!data) {
+      // The sheet is there at once, in its final size; without an answer today's sheet takes its place.
+      sheet(title(msg("invite")) + '<div class="fr-qr" aria-busy="true"><span class="fr-sk"></span></div>');
+      load().then(function () {
+        if (!layerOpen("sheet") || !$(".fr-qr[aria-busy]")) return;
+        if (data && data.enabled) openInvite(fallback); else fallback();
+      });
+      return;
+    }
+    var invite = data.invite;
+    sheet(title(msg("invite")) + '<div class="fr-qr">' + qr(invite.qr) + "<span>" + esc(invite.link.replace(/^https:\/\//, "")) + "</span></div>"
+      + '<p class="fr-hint">' + esc(msg("scanHint")) + '</p><div class="fr-code"><span>' + esc(msg("code")) + "</span><b>" + esc(invite.code.toUpperCase()) + "</b>"
+      + iconButton("copy", msg("copyCode"), "copy") + "</div>" + button("pri", "share", msg("share"), "share") + '<div class="fr-stats">' + inviteStats() + "</div>");
+    loadInvited().then(function () { var stats = $(".fr-stats"); if (stats) stats.innerHTML = inviteStats(); });
+  }
+  function share() {
+    var link = data.invite.link, text = root.courseMessage("rating.inviteFallbackShare", "");
+    if (root.HskPwaInvite) root.HskPwaInvite.shareLink(link, text); else root.tgShareLink(link, text);
+  }
+  function openCodeSheet() {
+    sheet(title(msg("codeTitle")) + '<input class="fr-input" id="fr-code" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="'
+      + esc(msg("codeTitle")) + '" aria-describedby="fr-code-error"><p class="fr-error" id="fr-code-error" role="alert"></p>' + button("pri", "find", msg("find")));
+    $("#fr-code").focus({ preventScroll: true });
+  }
+  function find() {
+    var field = $("#fr-code"), error = $("#fr-code-error"), submit = $('.fr-sheet [data-fr="find"]');
+    // A pasted link works too: the code is its last part.
+    var match = /([0-9a-f]{8})\/?\s*$/i.exec(field.value);
+    if (!match) { error.textContent = msg("codeUnknown"); return; }
+    submit.disabled = true;
+    lookUp(match[1].toLowerCase()).then(function (problem) {
+      if (submit.isConnected) { submit.disabled = false; error.textContent = problem || ""; }
+    });
+  }
+  /* Opens "add friend" for a code; resolves with a text when there is nobody to add. */
+  function lookUp(code) {
+    return post("person", { code: code }).then(function (answer) {
+      if (answer.person.state === "self") return msg("codeOwn");
+      found = { person: answer.person, code: code };
+      sheet('<div class="fr-found">' + avatar(answer.person) + title(name(answer.person)) + "</div>" + foundAction());
+      return "";
+    }, function (error) {
+      if (error.code === "friends_off") { load(true); return msg("offTitle"); }
+      if (error.code === "friend_not_found") return msg("codeUnknown");
+      report("load_failed", error);
+      return msg("actionError");
+    });
+  }
+  function foundAction() {
+    var state = found.person.state;
+    if (state === "friend" || state === "asked") return personActions(found.person).replace(/<button.*$/, "");
+    if (state === "blocked") return button("", "unblock", msg("unblock"), "", refAttr(found.person));
+    return button("pri", "addfound", msg(state === "asks_you" ? "accept" : "add"), "user-plus");
+  }
+  function openCode(code) {
+    root.App.show("rating", "friends");
+    lookUp(code).then(function (problem) { if (problem) root.toast(problem, 2600); });
+  }
+  function openSettings() {
+    var blocked = people("blocked");
+    sheet(title(root.pl().settings) + '<button type="button" class="fr-set" role="switch" aria-checked="' + !!data.friends_on + '" data-fr="' + (data.friends_on ? "off" : "on")
+      + '"><span>' + esc(root.rl().friends) + "<small>" + esc(msg("switchHint")) + '</small></span><span class="toggle' + (data.friends_on ? " on" : "") + '"></span></button>'
+      + section(msg("blockedList"), blocked.map(function (p) {
+        return '<div class="fr-row">' + avatar(p) + '<span class="fr-nm">' + esc(name(p)) + "</span>" + button("sm", "unblock", msg("unblock"), "", refAttr(p)) + "</div>";
+      }).join("")), "friends-settings");
+  }
+  function switchFriends(on) {
+    if (sending) return;
+    sending = true;
+    var inSheet = $("#sheet").classList.contains("friends-settings");
+    post("settings", { friends_on: on }).then(function () { return load(true); }).catch(function (error) {
+      root.toast(msg("actionError"), 2400); report("save_unconfirmed", error);
+    }).then(function () {
+      sending = false;
+      if (data && !data.friends_on) loadInvited();
+      if (inSheet && $("#sheet").classList.contains("friends-settings")) openSettings();
+    });
+  }
+  function more() {
+    var p = byRef(person);
+    if (!p) return;
+    sheet(title(name(p)) + (p.state === "friend" ? '<button type="button" class="fr-set" data-fr="askremove">' + icon("user-x") + "<span>" + esc(msg("remove")) + "</span></button>" : "")
+      + '<button type="button" class="fr-set danger" data-fr="askblock">' + icon("ban") + "<span>" + esc(msg("block")) + "</span></button>");
+  }
+  function confirm(action) {
+    var p = byRef(person);
+    if (!p) return;
+    confirmed = { action: action, ref: person };
+    sheet('<div class="fr-who">' + avatar(p) + "<span>" + esc(name(p)) + "</span></div>" + title(msg(action + "Ask")) + '<p class="fr-hint">' + esc(msg(action + "Hint")) + "</p>"
+      + '<div class="fr-two">' + button("", "close", msg("no")) + button("pri", "confirm", msg(action === "block" ? "block" : "removeYes")) + "</div>", "friends-confirm");
+  }
+
+  /* ---------- wiring ---------- */
+  function badge() {
+    var count = data && data.friends_on ? people("asks_you").length : 0;
+    doc.querySelectorAll("[data-fr-count]").forEach(function (el) {
+      el.hidden = !count;
+      el.textContent = count > 9 ? "9+" : String(count);
+    });
+  }
+  function paint() {
+    if (screenOpen()) {
+      if (!root.MAP.friends) { root._renderRatingContent(); return; }
+      renderScreen();
+      if (!pending && (failed && !data || data && !data.friends_on)) loadInvited();
+    }
+    renderPerson();
+    badge();
+  }
+  var ACTIONS = {
+    open: function (el) { openPerson(el.dataset.ref); },
+    invited: function (el) { person = null; root.openRatingUser(Number(el.dataset.index), "referrals"); },
+    add: function (el) { act("add", { ref: el.dataset.ref }); },
+    remove: function (el) { act("remove", { ref: el.dataset.ref }); },
+    unblock: function (el) {
+      var again = $("#sheet").classList.contains("friends-settings");
+      act("unblock", { ref: el.dataset.ref });
+      if (again || layerOpen("sheet")) root.App.closeSheet();
+    },
+    addfound: function () { root.App.closeSheet(); act("add", { code: found.code }); },
+    confirm: function () { root.App.closeSheet(); act(confirmed.action, { ref: confirmed.ref }); },
+    askremove: function () { confirm("remove"); },
+    askblock: function () { confirm("block"); },
+    more: more,
+    close: function () { root.App.closeSheet(); },
+    retry: function () { failed = false; renderScreen(); load(true); },
+    on: function () { switchFriends(true); },
+    off: function () { switchFriends(false); },
+    settings: openSettings,
+    invite: function () { root.openInviteSheet(); },
+    code: openCodeSheet,
+    find: find,
+    copy: function () { root.copyText(data.invite.code.toUpperCase()); },
+    share: share,
+    rating: function () { root.App.show("rating"); }
+  };
+  doc.addEventListener("click", function (event) {
+    var el = event.target.closest && event.target.closest("[data-fr]");
+    if (el && ACTIONS[el.dataset.fr]) ACTIONS[el.dataset.fr](el);
+  }, true); // the sheet keeps its clicks from bubbling
+  doc.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && event.target.id === "fr-code") { event.preventDefault(); find(); }
+  });
+
+  root.HskFriends = Object.freeze({
+    screen: screen, attach: attach, invite: openInvite, openCode: openCode,
+    counts: function () { load(); badge(); },
+    refresh: function () { return load(true).then(function () { return !failed; }); }
+  });
+})(window);

@@ -172,6 +172,9 @@ class Settings(BaseSettings):
     # and they can only find each other.
     COURSE_FRIENDS_ENABLED: bool = False
     COURSE_FRIENDS_ALLOWLIST: str = ""
+    # SHA-256 fingerprints (AA:BB:…, comma-separated) of the certificates that
+    # sign the published Android app. They let the app open /i/<code> itself.
+    ANDROID_APP_LINK_SHA256: str = ""
     # Observes existing Smart shadow reservations only; grants no delivery.
     SMART_REMINDER_SHADOW_ENABLED: bool = False
     # D25 ordinary runtime with the automatic four-stage rollout and admission.

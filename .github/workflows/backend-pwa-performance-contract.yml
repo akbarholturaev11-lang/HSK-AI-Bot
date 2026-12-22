@@ -134,6 +134,7 @@ jobs:
               tests/e2e/test_pwa_pull_refresh.py
               tests/e2e/test_pwa_session_back.py
               tests/e2e/test_learning_loop_renderers.py
+              tests/e2e/test_course_friends_web.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

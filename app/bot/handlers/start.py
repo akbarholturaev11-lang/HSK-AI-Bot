@@ -7,6 +7,7 @@ from aiogram.fsm.context import FSMContext
 
 from app.bot.handlers.android_app import send_android_app
 from app.bot.fsm.onboarding import OnboardingStates, QA_MODE_LEVEL_CHOICE_KEY
+from app.bot.keyboards.course_miniapp import friend_miniapp_keyboard
 from app.bot.keyboards.onboarding import (
     course_mode_entry_keyboard,
     daily_practice_check_keyboard,
@@ -17,10 +18,12 @@ from app.bot.keyboards.onboarding import (
 from app.bot.utils.i18n import bot_locale_map, t
 from app.bot.utils.menu_bar import send_menu_bar
 from app.bot.utils.qa_entry import send_qa_entry
+from app.config import settings
 from app.repositories.referral_repo import ReferralRepository
 from app.repositories.user_repo import UserRepository
 from app.services.conversion_funnel_service import ConversionFunnelService
 from app.services.course_engine_service import CourseEngineService
+from app.services.course_friends_service import is_open as friends_open
 from app.services.daily_practice_service import DailyPracticeService
 from app.services.referral_service import (
     discount_platform_from_payload,
@@ -34,6 +37,23 @@ from app.services.onboarding_service import (
 
 
 router = Router()
+
+FRIEND_START_PREFIX = "fr_"
+
+
+async def _open_friend(message: Message, state: FSMContext, session, user, code: str) -> bool:
+    """A friend link opened by somebody who already studies here.
+
+    Only opens "add friend" in the Mini App. It never attaches a referral,
+    also when nobody invited this learner before.
+    """
+    if not friends_open(settings, user) or onboarding_stage(user) or not (user.language and user.level):
+        return False
+    await state.clear()
+    await message.answer(
+        t("bot.friends.openText", user.language), reply_markup=friend_miniapp_keyboard(user.language, code),
+    )
+    return True
 
 
 async def _send_android_referral_apk(
@@ -229,6 +249,13 @@ async def cmd_start(
         if re.fullmatch(r"shop_signin_[A-Za-z0-9_-]{43}",start_payload):
             await begin_shop_signin(message,state,session)
         return
+    if start_payload and start_payload.startswith(FRIEND_START_PREFIX):
+        code = re.fullmatch(r"fr_([0-9a-f]{8})", start_payload)
+        known = await UserRepository(session).get_by_telegram_id(message.from_user.id)
+        if code and known is not None and await _open_friend(message, state, session, known, code.group(1)):
+            return
+        # Only a new account can become a referral through a friend link.
+        start_payload = code.group(1) if code and known is None else None
     if not start_payload and await UserRepository(session).get_by_telegram_id(message.from_user.id) is None:
         if str(message.chat.type) != "private" or message.chat.id != message.from_user.id:
             return
@@ -239,7 +266,6 @@ async def cmd_start(
     service = OnboardingService(session)
     first_name = message.from_user.first_name if message.from_user and message.from_user.first_name else "Friend"
 
-    start_payload = command.args.strip() if command and command.args else None
     website_apk = re.fullmatch(
         r"apk_web(?:_(ra|rt)_([0-9a-f]{8}))?", start_payload or ""
     )

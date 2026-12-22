@@ -186,6 +186,7 @@ def course_v3_miniapp_url(
     resume: bool = False,
     tab: str | None = None,
     focus_desktop_download: bool = False,
+    friend: str | None = None,
 ) -> str:
     base_url = _miniapp_base_url_for_file("course-v3.html")
     separator = "&" if "?" in base_url else "?"
@@ -194,6 +195,9 @@ def course_v3_miniapp_url(
         params["tab"] = _course_v3_tab(tab)
     if focus_desktop_download:
         params["desktop_download"] = 1
+    if friend:
+        # Opens "add friend" for this invite code once the learner's map is loaded.
+        params["friend"] = str(friend)
     if resume:
         # Mini App server progresidan (/api/v3/map) foydalanuvchining JORIY
         # qismini topib, o'sha darsni darhol ochadi — bir bosishda davom.

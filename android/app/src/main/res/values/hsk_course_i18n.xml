@@ -173,6 +173,11 @@
     <string name="hsk_course_download_page_feature_update" formatted="false">Avtomatik yangilanish</string>
     <string name="hsk_course_download_page_footer" formatted="false">Kurs markazda. AI yordamchi sifatida.</string>
     <string name="hsk_course_download_page_free_download" formatted="false">Bepul yuklash</string>
+    <string name="hsk_course_download_page_friend_app" formatted="false">Ilovada ochish</string>
+    <string name="hsk_course_download_page_friend_code" formatted="false">Ilovadagi kod</string>
+    <string name="hsk_course_download_page_friend_site" formatted="false">Saytda ochish</string>
+    <string name="hsk_course_download_page_friend_telegram" formatted="false">Telegramda ochish</string>
+    <string name="hsk_course_download_page_friend_title" formatted="false">HSK AI sizda bormi?</string>
     <string name="hsk_course_download_page_guide_eyebrow" formatted="false">O‘rnatish</string>
     <string name="hsk_course_download_page_guide_title" formatted="false">Uch qadamda tayyor</string>
     <string name="hsk_course_download_page_ios_download" formatted="false">HSK AI PWA’ni ochish</string>
@@ -252,6 +257,56 @@
     <string name="hsk_course_foundation_written_form" formatted="false">yozilishi</string>
     <string name="hsk_course_foundation_zero_title" formatted="false">0 dan asoslar</string>
     <string name="hsk_course_friends" formatted="false">Do\'stlar</string>
+    <string name="hsk_course_friends_accept" formatted="false">Qabul qilish</string>
+    <string name="hsk_course_friends_accept_short" formatted="false">Qabul</string>
+    <string name="hsk_course_friends_action_error" formatted="false">Bajarilmadi. Qayta urinib ko\'ring</string>
+    <string name="hsk_course_friends_add" formatted="false">Do\'st qo\'shish</string>
+    <string name="hsk_course_friends_add_short" formatted="false">Qo\'shish</string>
+    <string name="hsk_course_friends_asked" formatted="false">So\'rov yuborildi</string>
+    <string name="hsk_course_friends_asks_you" formatted="false">Sizni do\'st qilmoqchi</string>
+    <string name="hsk_course_friends_block" formatted="false">Bloklash</string>
+    <string name="hsk_course_friends_block_ask" formatted="false">Bloklansinmi?</string>
+    <string name="hsk_course_friends_block_hint" formatted="false">Undan so\'rov kelmaydi va u buni bilmaydi. Reyting va belashuv o\'zgarmaydi.</string>
+    <string name="hsk_course_friends_blocked_list" formatted="false">Bloklanganlar</string>
+    <string name="hsk_course_friends_by_invite" formatted="false">Taklif orqali</string>
+    <string name="hsk_course_friends_cancel_request" formatted="false">So\'rovni bekor qilish</string>
+    <string name="hsk_course_friends_code" formatted="false">Kod</string>
+    <string name="hsk_course_friends_code_own" formatted="false">Bu sizning kodingiz</string>
+    <string name="hsk_course_friends_code_title" formatted="false">Do\'st kodi</string>
+    <string name="hsk_course_friends_code_unknown" formatted="false">Bunday kod yo\'q</string>
+    <string name="hsk_course_friends_copy_code" formatted="false">Kodni nusxalash</string>
+    <string name="hsk_course_friends_decline" formatted="false">Rad etish</string>
+    <string name="hsk_course_friends_empty" formatted="false">Hali do\'st yo\'q</string>
+    <string name="hsk_course_friends_empty_hint" formatted="false">Reytingdan tanlang yoki QR ko\'rsating.</string>
+    <string name="hsk_course_friends_enter_code" formatted="false">Kod kiritish</string>
+    <string name="hsk_course_friends_find" formatted="false">Topish</string>
+    <string name="hsk_course_friends_invite" formatted="false">Do\'st chaqirish</string>
+    <string name="hsk_course_friends_invite_status" formatted="false">taklif: {status}</string>
+    <string name="hsk_course_friends_invited_you" formatted="false">Sizni chaqirgan</string>
+    <string name="hsk_course_friends_is_friend" formatted="false">Do\'stingiz</string>
+    <string name="hsk_course_friends_limit_friends" formatted="false">Do\'stlar ro\'yxati to\'lgan</string>
+    <string name="hsk_course_friends_limit_requests" formatted="false">Bugunga so\'rovlar tugadi</string>
+    <string name="hsk_course_friends_load_error" formatted="false">Do\'stlar yuklanmadi</string>
+    <string name="hsk_course_friends_more" formatted="false">Yana</string>
+    <string name="hsk_course_friends_no" formatted="false">Yo\'q</string>
+    <string name="hsk_course_friends_now_friends" formatted="false">{name} endi do\'stingiz</string>
+    <string name="hsk_course_friends_off_hint" formatted="false">Do\'stlar sizni ko\'rmaydi, so\'rov kelmaydi. Ro\'yxat saqlanadi.</string>
+    <string name="hsk_course_friends_off_title" formatted="false">Do\'stlar o\'chirilgan</string>
+    <string name="hsk_course_friends_open_rating" formatted="false">Reytingni ochish</string>
+    <string name="hsk_course_friends_remove" formatted="false">Do\'stlardan o\'chirish</string>
+    <string name="hsk_course_friends_remove_ask" formatted="false">O\'chirilsinmi?</string>
+    <string name="hsk_course_friends_remove_hint" formatted="false">Unga xabar bormaydi.</string>
+    <string name="hsk_course_friends_remove_yes" formatted="false">O\'chirish</string>
+    <string name="hsk_course_friends_requests" formatted="false">So\'rovlar</string>
+    <string name="hsk_course_friends_scan_hint" formatted="false">Do\'stingiz telefon kamerasi bilan ochsin</string>
+    <string name="hsk_course_friends_sent" formatted="false">Yuborilgan</string>
+    <string name="hsk_course_friends_share" formatted="false">Ulashish</string>
+    <string name="hsk_course_friends_studied_today" formatted="false">Bugun o\'qidi</string>
+    <string name="hsk_course_friends_switch_hint" formatted="false">O\'chirsangiz, do\'stlar sizni ko\'rmaydi va so\'rov kelmaydi.</string>
+    <string name="hsk_course_friends_turn_on" formatted="false">Yoqish</string>
+    <string name="hsk_course_friends_unblock" formatted="false">Blokdan chiqarish</string>
+    <string name="hsk_course_friends_waiting" formatted="false">Javob kutilmoqda</string>
+    <string name="hsk_course_friends_week_xp" formatted="false">Hafta XP</string>
     <string name="hsk_course_goal" formatted="false">Kunlik maqsad</string>
     <string name="hsk_course_grammar" formatted="false">Grammatika</string>
     <string name="hsk_course_grammar_tutor_done" formatted="false">Tushundim</string>

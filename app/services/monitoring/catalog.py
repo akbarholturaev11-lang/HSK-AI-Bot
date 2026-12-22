@@ -147,6 +147,8 @@ CLIENT_SITES = frozenset({
     # learner web pages
     "course_v3", "li_onboarding", "memorize", "mistakes", "pwa_onboarding", "pronunciation",
     "recognition", "test", "voice", "pwa_handoff", "pwa_login", "pwa_voice", "checkout",
+    # course friends: the web module and the native screens
+    "friends",
     # Mini App onboarding (mirrors the Inbox technical explanation codes)
     "onboarding_save", "onboarding_timeout", "onboarding_placement", "tts_fallback", "mic_unavailable",
     # live voice client-side reasons (server-sent codes are never reported)
