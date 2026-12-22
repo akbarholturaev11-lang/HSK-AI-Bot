@@ -34,7 +34,7 @@ from app.api.desktop_course import (
     validated_course_payload,
 )
 from app.api.miniapp_preferences import MomentAck
-from app.services.android_course_service import AndroidCourseService
+from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services.course_v3_dictionary import (
     dictionary_for_language,
@@ -349,21 +349,7 @@ def _legacy_n1_lesson_payload(result: dict, *, supports_transfer: bool) -> dict:
         return result
     # This is an outward-only projection; never modify stored/static
     # course JSON or the server-authoritative mistake material references.
-    new_lesson = {**lesson, "sections": stripped}
-    total_cards = sum(
-        len(section.get("cards") or []) for section in stripped
-        if isinstance(section, dict)
-    )
-    return {
-        **result,
-        "lesson": new_lesson,
-        "total_cards": total_cards,
-        "preview_card_limit": (
-            max(1, total_cards // 2)
-            if result.get("preview_half")
-            else total_cards
-        ),
-    }
+    return with_android_card_count({**result, "lesson": {**lesson, "sections": stripped}})
 
 
 def create_android_course_router(

@@ -34,7 +34,7 @@ from app.db.models.course_mistake import CourseMistake
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.user import User
 from app.repositories.course_progress_repo import CourseProgressRepository
-from app.services.android_course_service import AndroidCourseService
+from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.services.course_access_policy_service import (
     COURSE_ACCESS_MODE_ADS,
@@ -465,6 +465,33 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("current", opened["status"])
         self.assertTrue(opened["completion_allowed"])
         self.assertNotIn("locked_premium", opened)
+
+    async def test_a_checkpoints_closing_questions_are_in_the_card_total(self):
+        """HSK 1 part 3 is the only lesson with an exit ticket. The app counts its
+        three questions too and refused the whole lesson on any other total."""
+        async with self.sessions() as session:
+            token = await self._token(session)
+            await self._lesson_limit(session, 9)
+            service = AndroidCourseService(session, _settings())
+            for order in (1, 2):
+                await service.complete(token, lesson_order=order, event_id=f"android:ticket{order:030d}")
+            result = await service.lesson(token, lesson_order=3)
+
+        sections = sum(len(section["cards"]) for section in result["lesson"]["sections"])
+        self.assertEqual((11, 3), (sections, len(result["lesson"]["exit_ticket"]["cards"])))
+        self.assertEqual((14, 14), (result["total_cards"], result["preview_card_limit"]))
+        self.assertTrue(result["completion_allowed"])
+
+    def test_every_lesson_tells_android_the_cards_it_parses(self):
+        """The same sum as `CourseContentContractTest` checks against the app's parser."""
+        files = sorted(Path("app/static/course_v3_data").glob("*hsk*/lesson_*.json"))
+        self.assertGreater(len(files), 700)
+        for path in files:
+            lesson = json.loads(path.read_text(encoding="utf-8"))
+            expected = sum(len(section["cards"]) for section in lesson["sections"])
+            expected += len((lesson.get("exit_ticket") or {}).get("cards", []))
+            answer = with_android_card_count({"lesson": lesson, "total_cards": 0})
+            self.assertEqual((expected, expected), (answer["total_cards"], answer["preview_card_limit"]), path)
 
     async def test_utc_plus_zero_timezone_is_stored_not_swallowed(self):
         async with self.sessions() as session:
