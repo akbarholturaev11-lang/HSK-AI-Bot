@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "那你在这儿坐着。",
-          "pinyin": "",
+          "pinyin": "Nà nǐ zài zhèr zuòzhe.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Unda shu yerda o‘tirib tur.",
+            "ru": "Тогда посиди здесь.",
+            "tj": "Пас ҳамин ҷо нишаста ист."
           }
         },
         {
           "zh": "教室的门开着。",
-          "pinyin": "",
+          "pinyin": "Jiàoshì de mén kāizhe.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfxonaning eshigi ochiq turibdi.",
+            "ru": "Дверь в класс открыта.",
+            "tj": "Дари синфхона кушода аст."
           }
         },
         {
           "zh": "教室的门没开着。",
-          "pinyin": "",
+          "pinyin": "Jiàoshì de mén méi kāizhe.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfxonaning eshigi ochiq emas.",
+            "ru": "Дверь в класс не открыта.",
+            "tj": "Дари синфхона кушода нест."
           }
         }
       ]
@@ -491,29 +491,29 @@
             "examples": [
               {
                 "zh": "那你在这儿坐着。",
-                "pinyin": "",
+                "pinyin": "Nà nǐ zài zhèr zuòzhe.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Unda shu yerda o‘tirib tur.",
+                  "ru": "Тогда посиди здесь.",
+                  "tj": "Пас ҳамин ҷо нишаста ист."
                 }
               },
               {
                 "zh": "教室的门开着。",
-                "pinyin": "",
+                "pinyin": "Jiàoshì de mén kāizhe.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sinfxonaning eshigi ochiq turibdi.",
+                  "ru": "Дверь в класс открыта.",
+                  "tj": "Дари синфхона кушода аст."
                 }
               },
               {
                 "zh": "教室的门没开着。",
-                "pinyin": "",
+                "pinyin": "Jiàoshì de mén méi kāizhe.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sinfxonaning eshigi ochiq emas.",
+                  "ru": "Дверь в класс не открыта.",
+                  "tj": "Дари синфхона кушода нест."
                 }
               }
             ]
@@ -522,9 +522,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Unda shu yerda o‘tirib tur.",
+            "ru": "Тогда посиди здесь.",
+            "tj": "Пас ҳамин ҷо нишаста ист."
           },
           "tokens": [
             "你",
@@ -545,17 +545,17 @@
             "着"
           ],
           "explanation": {
-            "uz": "那你在这儿坐着。",
-            "ru": "那你在这儿坐着。",
-            "tj": "那你在这儿坐着。"
+            "uz": "那你在这儿坐着。 — Nà nǐ zài zhèr zuòzhe.",
+            "ru": "那你在这儿坐着。 — Nà nǐ zài zhèr zuòzhe.",
+            "tj": "那你在这儿坐着。 — Nà nǐ zài zhèr zuòzhe."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Sinfxonaning eshigi ochiq turibdi.» — xitoychada qaysi biri?",
+            "ru": "«Дверь в класс открыта.» — какое предложение по-китайски?",
+            "tj": "«Дари синфхона кушода аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -569,9 +569,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "教室的门开着。 — ",
-            "ru": "教室的门开着。 — ",
-            "tj": "教室的门开着。 — "
+            "uz": "教室的门开着。 — Jiàoshì de mén kāizhe.",
+            "ru": "教室的门开着。 — Jiàoshì de mén kāizhe.",
+            "tj": "教室的门开着。 — Jiàoshì de mén kāizhe."
           }
         }
       ]
@@ -610,9 +610,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfxonaning eshigi ochiqmi?",
+            "ru": "Дверь в класс открыта?",
+            "tj": "Дари синфхона кушода аст?"
           },
           "tokens": [
             "开",
@@ -633,9 +633,9 @@
             "吗"
           ],
           "explanation": {
-            "uz": "教室的门开着吗？",
-            "ru": "教室的门开着吗？",
-            "tj": "教室的门开着吗？"
+            "uz": "教室的门开着吗？ — Jiàoshì de mén kāizhe ma?",
+            "ru": "教室的门开着吗？ — Jiàoshì de mén kāizhe ma?",
+            "tj": "教室的门开着吗？ — Jiàoshì de mén kāizhe ma?"
           }
         },
         {

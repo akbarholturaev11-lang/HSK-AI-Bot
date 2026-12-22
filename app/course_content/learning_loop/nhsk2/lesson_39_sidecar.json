@@ -62,11 +62,11 @@
       "nhsk2.prefer_left_watch_appearance.v1.probe.2",
       "nhsk2.prefer_left_watch_appearance.v1.probe.3"
     ],
-    "source_sha": "2b8932b8180615cb9fc7ba520eb24f7dcf595498915ec6f0ed513f0a972bb188",
+    "source_sha": "b33d7814e79c0f9fe951124583fed94428d17dc2c1a479d953e75b086b93193b",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "b69e52a0ec9fd0ebc042b5eeb7e5d57e5b86b92583b9ff1e42b239db399c41cf",
+  "digest": "0ef777695671eaa4ec55e4c32259f42c6519f9ca0e280c3301f30c073d7da372",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

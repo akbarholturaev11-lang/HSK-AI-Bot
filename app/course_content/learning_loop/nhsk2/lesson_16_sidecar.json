@@ -54,7 +54,7 @@
       "tj": "Набудани таҷрибаи пешинаро чӣ тавр мегӯед?",
       "uz": "Oldingi tajriba yo‘qligini qanday aytasiz?"
     },
-    "next_source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+    "next_source_sha": "42dd46075cdaec4667dc0004126cfab25c7da253da9dca8460291fe85f45599b",
     "next_task_id": "nhsk2.deny_previous_mall_visit.v1.mission",
     "probe_task_ids": [
       "nhsk2.deny_previous_mall_visit.v1.probe.0",
@@ -62,11 +62,11 @@
       "nhsk2.deny_previous_mall_visit.v1.probe.2",
       "nhsk2.deny_previous_mall_visit.v1.probe.3"
     ],
-    "source_sha": "d01e8749745f5546ae7d094fc7ba9fecc54ca05143ac64f0f31d45599efaaa9e",
+    "source_sha": "7a26513a23bb0e97f7d3ed756b7fd7d20debcecfa9aeb4c3b1712c9a69d5905e",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "2ccf162efa94fa701c05b8e41b4e5a20537aa28b14ef033eaecfc010c3dbc1d7",
+  "digest": "b1eb30df211dd6b2ac6f400e5af4eb9107b37251d74f6f2806a6639d09797327",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

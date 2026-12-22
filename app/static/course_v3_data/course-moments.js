@@ -29,6 +29,7 @@
   /* ALR-05: a freeze kept the streak; decided by the award like the ignition. */
   var FREEZE_KEY = /^freeze-used:\d{4}-\d{2}-\d{2}$/;
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  var CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
   var COPY = {
     uz: {
@@ -245,6 +246,23 @@
     ".mo-opt[aria-checked=true]{border-color:#3F8EC0;background:#1B2B33;color:#49C0F8}",
     ".mo-opt[aria-checked=true] small{color:#49C0F8}",
     ".mo-opt:disabled{opacity:.6}",
+    /* ALR-31: tomorrow's study time on the first-day screen, and the choice. */
+    "#mo-time{flex-shrink:0;align-self:center;position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0 0 8px;padding:0 18px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
+    ".mo-nocta #mo-time{visibility:hidden}",
+    "#mo-ts{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(0,0,0,.55);animation:moFade .2s both}",
+    "#mo-ts .mo-ts-box{width:100%;max-height:calc(100% - var(--safe-t,0px) - 12px);overflow-y:auto;box-sizing:border-box;padding:22px 20px calc(14px + var(--safe-b,0px));border-radius:24px 24px 0 0;background:#131F24;animation:moRise .28s cubic-bezier(.2,.9,.3,1) both}",
+    "#mo-ts h2{margin:0 0 16px;font-size:23px;line-height:1.25;font-weight:800;text-align:center;color:#F1F7FB}",
+    "#mo-ts .st-list{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:0 auto}#mo-ts .mo-opt{min-height:52px;padding:12px 18px;cursor:pointer}",
+    "#mo-ts .mo-opt.on{border-color:#3F8EC0;background:#1B2B33;color:#49C0F8}#mo-ts .mo-opt.on small{color:#49C0F8}",
+    "#mo-ts .st-own input{color-scheme:dark}#mo-ts .st-err{min-height:20px;margin-top:8px;font-size:14px;color:#FF7A7A;text-align:center}",
+    "#mo-ts .st-save{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:16px;background:#E04A40;color:#160C09;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 4px 0 #A8332C}",
+    "#mo-ts .st-save:disabled{background:#37464F;color:#52656D;box-shadow:none}",
+    "#mo-ts .st-auto{display:block;min-height:44px;margin:8px auto 0;padding:0 18px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
+    ".levelup.mo-timed .lu-stage{min-height:0}.levelup.mo-mode.mo-timed .lu-cta{padding-left:8px;padding-right:8px;white-space:nowrap}",
+    "@media (max-width:359px){.mo-week{gap:4px}.levelup.mo-mode.mo-timed .lu-cta{font-size:15px;letter-spacing:.02em}}",
+    /* A small phone or a short WebView: the flame gives its room to the button. */
+    "@media (max-height:640px){.mo-timed .mo{padding-top:8px}.mo-timed .mo.lit .mo-hero{margin-top:4px;margin-bottom:-60px;transform:scale(.7);transform-origin:50% 0}.mo-timed .mo-week{margin-top:12px}#mo-ts .mo-ts-box{padding-top:16px}#mo-ts h2{margin-bottom:12px;font-size:21px}#mo-ts .st-list{gap:8px}#mo-ts .mo-opt{min-height:48px;padding:8px 18px}}",
+    "@keyframes moFade{0%{opacity:0}100%{opacity:1}}@keyframes moRise{0%{transform:translateY(60px)}100%{transform:none}}",
     ".mo-err{min-height:20px;margin-top:10px;font-size:14px;color:#FF7A7A;text-align:center}",
     ".mo-later{display:none;margin-top:2px;padding:8px 16px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
     ".mo-goal.failed .mo-later,.mo-goal.mo-next .mo-later{display:inline-block}",
@@ -282,7 +300,7 @@
     ".mo-lv .mo-yr-pd{width:190px;height:200px;margin-top:30px}",
     "#mo-beat{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:10050;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 16px;border-radius:16px;background:#131F24;border:2px solid #37464F;color:#F1F7FB;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.28);animation:moUp .3s ease-out both}",
     "#mo-beat small{font-size:13px;font-weight:800;color:#FFC800;white-space:nowrap}",
-    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat,.mo-st *,.rcb{animation:none!important;transition:none!important}}",
+    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat,#mo-ts,#mo-ts *,.mo-st *,.rcb{animation:none!important;transition:none!important}}",
     /* ALR-30: story cards — hybrid (colour and shine on top, white below), the
        canonical Panda centred on a pedestal, changed by a vertical swipe. */
     "#levelup.mo-st-on{background:#fff}#levelup.mo-st-on .lu-rays,#levelup.mo-st-on .lu-sky,#levelup.mo-st-on .lu-cine,#levelup.mo-st-on .lu-panda{display:none}",
@@ -575,6 +593,95 @@
     ov.classList.add("mo-share");
   }
 
+  /* ALR-31: the first-day screen names tomorrow's study time when the server
+     does not know the learner's time yet. The button keeps it softly (the habit
+     replaces it later); a time picked in the sheet is fixed. */
+  function message(key, fallback) { return typeof root.courseMessage === "function" ? root.courseMessage(key, fallback) : fallback; }
+  function timeOffer(moment) {
+    var offer = moment && moment.study_time;
+    if (!offer || typeof offer !== "object" || typeof root.bindStudyTime !== "function") return null;
+    if (!root.deviceZone() || !message("studyTime.cta", "")) return null;
+    return { clock: CLOCK.test(String(offer.time || "")) ? offer.time : null, picked: false };
+  }
+  function tomorrowText() {
+    var offer = active && active.offer;
+    return offer && offer.clock ? message("studyTime.cta", "").replace("{time}", offer.clock) : copy().tomorrow;
+  }
+  function showTime(on) {
+    var ov = el("levelup"), btn = el("mo-time"), sheet = el("mo-ts");
+    on = !!(on && active && active.offer);
+    if (sheet) sheet.remove();
+    if (ov) ov.classList[on ? "add" : "remove"]("mo-timed");
+    if (!on) { if (btn) btn.remove(); return; }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "mo-time";
+      btn.onclick = function (event) { event.stopPropagation(); openTimeSheet(); };
+      ov.insertBefore(btn, el("lu-cta"));
+    }
+    btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>'
+      + "<span>" + esc(message("studyTime.other", "")) + "</span>";
+  }
+  function openTimeSheet() {
+    var ov = el("levelup"), mine = active;
+    if (!mine || !mine.offer || el("mo-ts")) return;
+    haptic("light");
+    var behind = Array.from(ov.children), sheet = document.createElement("div");
+    sheet.id = "mo-ts";
+    sheet.innerHTML = '<div class="mo-ts-box" role="dialog" aria-modal="true" aria-labelledby="mo-ts-h"><h2 id="mo-ts-h" tabindex="-1">'
+      + esc(message("studyTime.title", "")) + "</h2>" + root.studyTimeRows("mo-opt")
+      + '<div class="st-err" role="status"></div><button type="button" class="st-save">' + esc(message("studyTime.save", "")) + "</button>"
+      + '<button type="button" class="st-auto">' + esc(message("studyTime.auto", "")) + "</button></div>";
+    function close() {
+      sheet.remove();
+      behind.forEach(function (node) { node.inert = false; });
+    }
+    behind.forEach(function (node) { node.inert = true; });
+    ov.appendChild(sheet);
+    sheet.addEventListener("click", function (event) {
+      event.stopPropagation();
+      if (event.target === sheet) { close(); el("mo-time").focus({ preventScroll: true }); }
+    });
+    sheet.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { close(); el("mo-time").focus({ preventScroll: true }); }
+    });
+    root.bindStudyTime(sheet.firstChild, {
+      place: "streak", error: copy().error,
+      selected: mine.offer.picked && mine.offer.clock ? mine.offer.clock : root.nearestStudyTime(mine.offer.clock),
+      saved: function (state) {
+        close();
+        if (active !== mine) return;
+        mine.offer.picked = true;
+        mine.offer.clock = state.mode === "fixed" ? state.time : null;
+        el("lu-cta").textContent = tomorrowText();
+        el("lu-cta").focus({ preventScroll: true });
+      }
+    });
+    sheet.querySelector("h2").focus({ preventScroll: true });
+  }
+  /* The learner has already left the screen, so a lost request is sent once more
+     for the same account; the server keeps a time only once. */
+  function keepTime(clock) {
+    if (typeof root.savePreferences !== "function") return;
+    var scope = typeof root.localUserScope === "function" ? root.localUserScope() : "";
+    var body = { study_time: { mode: "keep", time: clock, timezone: root.deviceZone(), place: "streak" } };
+    root.savePreferences(body).then(function (j) {
+      if (j) return;
+      setTimeout(function () {
+        if (typeof root.localUserScope !== "function" || root.localUserScope() === scope) root.savePreferences(body);
+      }, 4000);
+    });
+  }
+  function seeYou() {
+    if (!active) return;
+    var offer = active.offer;
+    /* Its own request: a refused time must never cost the moment's report. */
+    if (offer && offer.clock && !offer.picked) keepTime(offer.clock);
+    if (active.moment.ask_goal) renderGoal();
+    else finish("close");
+  }
+
   function igniteHtml(c, from, to, label, lit) {
     return '<div class="mo' + (lit ? " lit" : "") + '">'
       + '<div class="mo-say"><div class="mo-bubble" aria-live="polite"></div></div>'
@@ -601,7 +708,7 @@
     ensureStyle();
     markHandled(moment.key);
     pending = null;
-    active = { moment: moment, done: ctx.done, source: ctx.source, lit: false, goal: 0, saving: false };
+    active = { moment: moment, done: ctx.done, source: ctx.source, lit: false, goal: 0, saving: false, offer: timeOffer(moment) };
     report(moment.key, "shown");
     var c = copy();
     ov.classList.remove("cine", "flying", "sales-bridge");
@@ -609,7 +716,7 @@
     hybridOn(false); /* the ignition keeps the dark Duolingo layout */
     stage.innerHTML = igniteHtml(c, 0, 1, c.day, false);
     stage.scrollTop = 0;
-    setCta(c.tomorrow, function () {}, true);
+    setCta(tomorrowText(), function () {}, true);
     ov.classList.add("on");
     var hero = stage.querySelector(".mo-hero");
     bindSwipe(stage.querySelector(".mo"), hero);
@@ -653,7 +760,8 @@
       if (!active || !box.isConnected) return;
       box.classList.remove("firing");
       box.classList.add("lit");
-      play(box, line, c.tomorrow, moment.ask_goal ? renderGoal : function () { finish("close"); });
+      showTime(true);
+      play(box, line, tomorrowText(), seeYou);
     }
     if (calm()) {
       light();
@@ -721,6 +829,7 @@
       ? GOALS.filter(function (n) { return moment.goal.choices.indexOf(n) >= 0; }) : GOALS;
     var current = moment.goal && offered.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
     showShare(false);
+    showTime(false);
     hybridOn(false); /* the goal step keeps the dark Duolingo layout */
     var embers = [[38, "#FF9600", 0], [70, "#FF4B4B", 0.8], [226, "#FFC800", 1.4], [252, "#FF4B4B", 0.4]].map(function (e) {
       return '<i class="mo-ember-fall" style="left:' + e[0] + "px;background:" + e[1] + ";animation-delay:" + e[2] + 's"></i>';
@@ -797,6 +906,7 @@
   function cleanup() {
     var ov = el("levelup"), cta = el("lu-cta");
     showShare(false);
+    showTime(false);
     if (ov) {
       ov.classList.remove("mo-mode", "mo-nocta", "mo-yr-on", "mo-hy-on");
       ov.style.removeProperty("--mo-heat");

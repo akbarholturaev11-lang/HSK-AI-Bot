@@ -7,6 +7,7 @@ import unittest
 from scripts.i18n_grammar_translation_reuse_audit import (
     _blank_original_grammar_maps, audit_repeated_grammar_translations,
 )
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
@@ -32,7 +33,7 @@ def fake(number=1, track="nhsk2", *, context="STANDARD", chinese="秘密中文")
 
 class GrammarTranslationReuseTests(unittest.TestCase):
     def test_real_746_sources_and_lesson20_exact_repeated_examples(self):
-        data = audit_repeated_grammar_translations(ROOT)
+        data = audit_repeated_grammar_translations(ORIGINAL_ROOT)
         self.assertEqual(data["total_scanned_lessons"], 746)
         self.assertEqual(data["source_lesson_counts"], dict(zip(
             TRACKS, (63, 72, 109, 181, 103, 73, 145),

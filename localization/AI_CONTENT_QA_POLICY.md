@@ -58,8 +58,9 @@ It is the agent's responsibility to perform and document the actual QA.
 - `过` experiential aspect is not mechanically the past tense; `着`
   sustained state is not a completed action. Avoid asserting gender or
   completed actions that Chinese does not encode.
-- The original 136 Chinese grammar examples have no source pinyin; do not
-  fabricate a purported original reading, especially for proper names.
+- The original 136 Chinese grammar examples have no source pinyin. Their pinyin
+  in the nhsk2 seeds (2026-12-22, owner request) is the standard reading in the
+  spelling of the course dialogues; never present it as printed in the textbook.
 - Repeated display fields in `_grammar` are not separate translator tasks.
   Any migration must maintain exact mirror parity while keeping graded
   answer fields untouched.
@@ -416,3 +417,23 @@ this narrow fix does not make publicly served lesson JSON private.
   source-bound regressions in
   `tests/test_i18n_canonical_grammar_catalog.py` cover the corrected meanings;
   the full canonical audit still verifies all original and mirror targets.
+
+## Example text moved from the overlay into the lessons (2026-12-22)
+
+- **Cause:** the P3 overlay translated only the grammar example and its card.
+  Cards the generator builds from the same example kept the blank text: 48
+  quizzes asked about an empty `«»`, 35 sentence builders had no task, and no
+  example had pinyin. `verify_nhsk2_source.py` never checked examples.
+- **Fix:** pinyin and UZ/RU/TJ of all 136 examples now live in
+  `scripts/hsk30/seed_nhsk2_lesson_*.py`, and nhsk2 is generated from them. The
+  overlay finds nothing blank and stays idle. The reviewed P3 texts were read
+  again and corrected where the lesson dialogue contradicts them: `G007` is a
+  mother telling her daughter to try the colour, `G030` answers "what will you
+  draw?", Tajik names follow the course (`Чэн Тянҷун`, `Бай Ҷяюэ`).
+- **Unchanged:** lesson ids, card order, options, answers. The examples stay out
+  of `reverse_builder` cards, because a new card would shift saved positions.
+- **Prevention:** the generator stops on a sentence without pinyin or one of the
+  three languages; `tests/test_course_example_text.py` checks all seven levels;
+  `scripts/course_nhsk2_example_review.py` proves that removing the text gives
+  back the frozen lesson bytes. When a sentence also appears in a dialogue, read
+  the dialogue before translating it.

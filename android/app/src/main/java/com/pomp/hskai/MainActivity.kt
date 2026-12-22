@@ -217,7 +217,10 @@ open class MainActivity : ComponentActivity() {
 
         // ALR-15: moments report through the study-preferences call, in the
         // application's scope so a report outlives the screen that sent it.
-        val streakMoments = StreakMomentEnvironment(app.applicationScope) { key, action, days ->
+        val streakMoments = StreakMomentEnvironment(
+            scope = app.applicationScope,
+            studyTime = { change -> (app.studyPreferencesRepository.studyTime(change) as? ApiResult.Success)?.value },
+        ) { key, action, days ->
             (app.studyPreferencesRepository.reportMoment(key, action, days) as? ApiResult.Success)?.value
         }
 

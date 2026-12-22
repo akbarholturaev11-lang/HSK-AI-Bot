@@ -17,6 +17,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.MomentGoalDto
+import com.pomp.hskai.data.api.StudyTimeChangeDto
+import com.pomp.hskai.data.api.StudyTimeDto
+import com.pomp.hskai.data.api.StudyTimeOfferDto
 import com.pomp.hskai.feature.profile.weekCalendarMeta
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.MainScope
@@ -39,6 +42,7 @@ class StreakMomentScreenTest {
     val compose = createComposeRule()
 
     private val reports = mutableListOf<Triple<String, String, Int?>>()
+    private val times = mutableListOf<StudyTimeChangeDto>()
     private val done = AtomicInteger()
 
     @Before
@@ -48,7 +52,13 @@ class StreakMomentScreenTest {
     fun tearDown() = MomentLedger.clearForTest()
 
     private fun show(moment: StreakMoment) {
-        val environment = StreakMomentEnvironment(MainScope()) { key, action, days ->
+        val environment = StreakMomentEnvironment(
+            scope = MainScope(),
+            studyTime = { change ->
+                synchronized(times) { times += change }
+                StudyTimeDto(if (change.mode == "fixed") "fixed" else "auto", if (change.mode == "fixed") "fixed" else "saved", change.time)
+            },
+        ) { key, action, days ->
             synchronized(reports) { reports += Triple(key, action, days) }
             days
         }
@@ -186,4 +196,35 @@ class StreakMomentScreenTest {
         }
     }
 
+
+    /** ALR-31: the button names tomorrow's time, and another one can be fixed. */
+    @Test
+    fun theFirstDayButtonNamesTheStudyTimeAndAnotherOneCanBePicked() {
+        show(
+            StreakMoment(
+                kind = StreakMoment.Kind.IGNITE,
+                key = "ignite:2026-12-22",
+                trigger = "first",
+                askGoal = false,
+                goalCurrent = null,
+                goalXp = emptyMap(),
+                from = 0,
+                to = 1,
+                week = weekCalendarMeta("2026-12-21", listOf("2026-12-22"), "2026-12-22"),
+                studyTime = StudyTimeOfferDto("19:40"),
+            ),
+        )
+        compose.onNode(hasContentDescription("Suring", substring = true, ignoreCase = true) and hasClickAction())
+            .performClick()
+        waitForText("Ertaga 19:40 da!")
+        tapEnabled("Boshqa vaqt")
+        compose.onNodeWithTag("study-time-sheet").assertIsDisplayed()
+        compose.onNode(hasText("Ertalab") and hasClickAction()).performClick()
+        compose.onNodeWithTag("study-time-save").performClick()
+        waitForText("Ertaga 08:00 da!")
+        tapEnabled("Ertaga 08:00 da!")
+        compose.waitUntil(timeoutMillis = 4_000) { done.get() == 1 }
+        // A picked time is fixed; the button then sends no second, soft one.
+        assertEquals(listOf("fixed" to "08:00"), times.map { it.mode to it.time })
+    }
 }

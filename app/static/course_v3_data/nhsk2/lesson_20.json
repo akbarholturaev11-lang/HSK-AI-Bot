@@ -209,56 +209,56 @@
       "examples": [
         {
           "zh": "她去过中国。",
-          "pinyin": "",
+          "pinyin": "Tā qùguo Zhōngguó.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U Xitoyda bo‘lgan.",
+            "ru": "Она бывала в Китае.",
+            "tj": "Ӯ дар Чин будааст."
           }
         },
         {
           "zh": "我吃过饺子，很好吃。",
-          "pinyin": "",
+          "pinyin": "Wǒ chīguo jiǎozi, hěn hǎochī.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men chuchvara yeb ko‘rganman, juda mazali ekan.",
+            "ru": "Мне доводилось есть цзяоцзы, они очень вкусные.",
+            "tj": "Ман тушбера хӯрдаам, хеле болаззат аст."
           }
         },
         {
           "zh": "她没去过中国。",
-          "pinyin": "",
+          "pinyin": "Tā méi qùguo Zhōngguó.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U Xitoyda hech qachon bo‘lmagan.",
+            "ru": "Она никогда не была в Китае.",
+            "tj": "Ӯ ҳеҷ гоҳ ба Чин нарафтааст."
           }
         },
         {
           "zh": "我们来过这家商场吗？",
-          "pinyin": "",
+          "pinyin": "Wǒmen láiguo zhè jiā shāngchǎng ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Biz bu savdo markaziga oldin kelganmizmi?",
+            "ru": "Мы уже бывали в этом торговом центре?",
+            "tj": "Мо пештар ба ин маркази савдо омада будем?"
           }
         },
         {
           "zh": "陈天中吃过饺子没有？",
-          "pinyin": "",
+          "pinyin": "Chén Tiānzhōng chīguo jiǎozi méiyǒu?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chen Tianzhong chuchvara yeganmi?",
+            "ru": "Чэнь Тяньчжун ел цзяоцзы?",
+            "tj": "Чэн Тянҷун тушбера хӯрдааст ё не?"
           }
         },
         {
           "zh": "你看没看过那个电影？",
-          "pinyin": "",
+          "pinyin": "Nǐ kàn méi kànguo nàge diànyǐng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen o‘sha filmni ko‘rganmisan?",
+            "ru": "Тебе доводилось смотреть тот фильм?",
+            "tj": "Ту он филмро дидаӣ?"
           }
         }
       ]
@@ -279,29 +279,29 @@
       "examples": [
         {
           "zh": "就是因为没穿过，所以要试试啊！",
-          "pinyin": "",
+          "pinyin": "Jiù shì yīnwèi méi chuānguo, suǒyǐ yào shìshi a!",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Aynan kiymaganing uchun sinab ko‘rishing kerak!",
+            "ru": "Вот именно потому, что не носила, и нужно попробовать!",
+            "tj": "Маҳз барои он ки напӯшидаӣ, бояд санҷида бинӣ!"
           }
         },
         {
           "zh": "因为我生病了，今天没去上班。",
-          "pinyin": "",
+          "pinyin": "Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kasal bo‘lganim uchun bugun ishga bormadim.",
+            "ru": "Сегодня из-за болезни не удалось пойти на работу.",
+            "tj": "Азбаски бемор шудам, имрӯз ба кор нарафтам."
           }
         },
         {
           "zh": "我没去过他家，所以让他来车站接我。",
-          "pinyin": "",
+          "pinyin": "Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men uning uyiga hech qachon bormaganman, shuning uchun undan meni bekatda kutib olishni so‘radim.",
+            "ru": "Мне ещё не доводилось бывать у него дома, поэтому я прошу его встретить меня на станции.",
+            "tj": "Ман ҳеҷ гоҳ ба хонаи ӯ нарафтаам, бинобар ин аз ӯ хоҳиш кардам, ки маро дар истгоҳ пешвоз гирад."
           }
         }
       ]
@@ -322,29 +322,29 @@
       "examples": [
         {
           "zh": "红色的、绿色的、黑色的，你想买哪个？",
-          "pinyin": "",
+          "pinyin": "Hóngsè de, lǜsè de, hēisè de, nǐ xiǎng mǎi nǎge?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qizili, yashili, qorasi — qaysinisini olmoqchisan?",
+            "ru": "Красный, зелёный, чёрный — какой хочешь купить?",
+            "tj": "Сурх, сабз, сиёҳ — кадомашро харидан мехоҳӣ?"
           }
         },
         {
           "zh": "这个面包是爸爸买的，妈妈买的在那儿。",
-          "pinyin": "",
+          "pinyin": "Zhège miànbāo shì bàba mǎi de, māma mǎi de zài nàr.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu nonni dadam sotib olgan, oyim sotib olgani esa ana u yerda.",
+            "ru": "Этот хлеб купил папа, а тот, что купила мама, лежит вон там.",
+            "tj": "Ин нонро падар харидааст, нони харидаи модар бошад, ана он ҷост."
           }
         },
         {
           "zh": "这件衣服太贵了，还是买那件便宜的吧。",
-          "pinyin": "",
+          "pinyin": "Zhè jiàn yīfu tài guì le, háishi mǎi nà jiàn piányi de ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu kiyim juda qimmat, yaxshisi anavi arzonini olaylik.",
+            "ru": "Эта одежда слишком дорогая, давай лучше купим ту, подешевле.",
+            "tj": "Ин либос хеле қимат аст, беҳтараш он арзонашро харем."
           }
         }
       ]
@@ -591,9 +591,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Men uning uyiga hech qachon bormaganman, shuning uchun undan meni bekatda kutib olishni so‘radim.» — xitoychada qaysi biri?",
+            "ru": "«Мне ещё не доводилось бывать у него дома, поэтому я прошу его встретить меня на станции.» — какое предложение по-китайски?",
+            "tj": "«Ман ҳеҷ гоҳ ба хонаи ӯ нарафтаам, бинобар ин аз ӯ хоҳиш кардам, ки маро дар истгоҳ пешвоз гирад.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -608,9 +608,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "我没去过他家，所以让他来车站接我。 — ",
-            "ru": "我没去过他家，所以让他来车站接我。 — ",
-            "tj": "我没去过他家，所以让他来车站接我。 — "
+            "uz": "我没去过他家，所以让他来车站接我。 — Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ.",
+            "ru": "我没去过他家，所以让他来车站接我。 — Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ.",
+            "tj": "我没去过他家，所以让他来车站接我。 — Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ."
           }
         },
         {

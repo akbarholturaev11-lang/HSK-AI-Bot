@@ -10,6 +10,7 @@ from scripts.i18n_editor_grammar_mirror_integrity import (
     verify_mirrored_grammar_preview,
 )
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,7 +56,7 @@ def source_and_draft(mirrors=True):
 
 class GrammarMirrorIntegrityTests(unittest.TestCase):
     def test_real_nhsk2_lesson_16_source_main_and_six_mirror_copies(self):
-        lesson = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+        lesson = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
         raw = lesson.read_bytes()
         before = bytes(raw)
         doc = json.loads(raw)

@@ -22,6 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -95,6 +97,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
@@ -103,6 +106,10 @@ import com.pomp.hskai.core.design.components.HskPrimaryButton
 import com.pomp.hskai.core.design.components.hskPlayCue
 import com.pomp.hskai.feature.onboarding.LiPanda
 import com.pomp.hskai.feature.onboarding.LiPandaPose
+import com.pomp.hskai.feature.studytime.LocalStudyTimeGate
+import com.pomp.hskai.feature.studytime.StudyTimeGate
+import com.pomp.hskai.feature.studytime.StudyTimeSheet
+import com.pomp.hskai.feature.studytime.StudyTimes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -118,6 +125,8 @@ import kotlinx.coroutines.launch
  */
 internal class StreakMomentEnvironment(
     private val scope: CoroutineScope,
+    /** ALR-31: the study time on the same call; Settings uses it too. */
+    val studyTime: StudyTimeGate = StudyTimeGate { null },
     private val reporter: suspend (key: String, action: String, streakTargetDays: Int?) -> Int?,
 ) {
     var botUsername by mutableStateOf<String?>(null)
@@ -131,6 +140,19 @@ internal class StreakMomentEnvironment(
             } catch (_: Exception) {
                 // Best effort, as on the web: the server keeps the moment
                 // pending and the next completion reports it again.
+            }
+        }
+    }
+
+    /** ALR-31: keeps the time the learner agreed to with the screen's own button. */
+    fun keepTime(clock: String) {
+        scope.launch {
+            try {
+                studyTime.send(StudyTimes.keep(clock))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Best effort: an unsaved time stays unknown and is offered again.
             }
         }
     }
@@ -158,7 +180,11 @@ internal val LocalStreakMoments = staticCompositionLocalOf<StreakMomentEnvironme
 
 @Composable
 internal fun ProvideStreakMoments(environment: StreakMomentEnvironment, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalStreakMoments provides environment, content = content)
+    CompositionLocalProvider(
+        LocalStreakMoments provides environment,
+        LocalStudyTimeGate provides environment.studyTime,
+        content = content,
+    )
 }
 
 /* Duolingo's dark streak palette (owner 2026-12-15); only the bottom button
@@ -239,6 +265,11 @@ internal fun StreakMomentScreen(
 ) {
     val environment = LocalStreakMoments.current
     var goalStep by remember(moment) { mutableStateOf(false) }
+    // ALR-31: tomorrow's time on the button, and whether the learner chose it.
+    val asksTime = moment.studyTime != null && environment != null
+    var clock by remember(moment) { mutableStateOf(moment.studyTime?.time) }
+    var picked by remember(moment) { mutableStateOf(false) }
+    var choosing by remember(moment) { mutableStateOf(false) }
     var heat by remember(moment) { mutableFloatStateOf(0f) }
     val heatShown by animateFloatAsState(heat, tween(500), label = "moment-heat")
 
@@ -263,6 +294,7 @@ internal fun StreakMomentScreen(
                 .background(Brush.verticalGradient(0f to MomentHeat, 0.46f to MomentHeat.copy(alpha = 0f))),
         )
         val finishLit = {
+            clock?.takeIf { asksTime && !picked }?.let { environment?.keepTime(it) }
             when {
                 moment.key == null -> onDone()
                 moment.askGoal -> goalStep = true
@@ -282,13 +314,42 @@ internal fun StreakMomentScreen(
         } else if (hybrid) {
             HybridLitScene(moment = moment, onFinish = finishLit)
         } else {
-            IgniteScene(moment = moment, onFinish = finishLit)
+            BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
+                IgniteScene(
+                    moment = moment,
+                    asksTime = asksTime,
+                    clock = clock.takeIf { asksTime },
+                    room = maxHeight,
+                    onOtherTime = { choosing = true },
+                    onFinish = finishLit,
+                )
+            }
         }
+    }
+    if (choosing) {
+        StudyTimeSheet(
+            place = StudyTimes.STREAK,
+            selected = if (picked && clock != null) clock else StudyTimes.nearest(clock),
+            onSaved = { state ->
+                picked = true
+                clock = if (state.mode == "fixed") StudyTimes.clock(state.time) else null
+                choosing = false
+            },
+            onDismiss = { choosing = false },
+            dark = true,
+        )
     }
 }
 
 @Composable
-private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
+private fun IgniteScene(
+    moment: StreakMoment,
+    asksTime: Boolean,
+    clock: String?,
+    room: Dp,
+    onOtherTime: () -> Unit,
+    onFinish: () -> Unit,
+) {
     val environment = LocalStreakMoments.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -311,6 +372,7 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
             else -> R.string.moments_back
         },
     )
+    val timeText = clock?.let { stringResource(R.string.hsk_course_study_time_cta).replace("{time}", it) }
     val shareText = if (moment.isIgnite) {
         stringResource(R.string.moments_share_text)
     } else {
@@ -375,6 +437,10 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
     val heroRest = if (lit) 0.dp else 130.dp + with(density) { drag.coerceIn(-44.dp.toPx(), 0f).toDp() }
     val heroY by animateDpAsState(heroRest, spring(dampingRatio = 0.6f, stiffness = 260f), label = "moment-hero")
 
+    // ALR-31: on a small phone the lit flame gives its room to the time line.
+    val tight = lit && asksTime && room < TIMED_SCENE_HEIGHT
+    val heroScale = if (tight) ((220.dp - (TIMED_SCENE_HEIGHT - room)) / 196.dp).coerceIn(0.5f, 1f) else 1f
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -404,7 +470,7 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (tight) 8.dp else 18.dp))
             SpeechBubble(
                 text = line.take(typed),
                 visible = bubbleIn,
@@ -412,8 +478,15 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
             Box(
                 modifier = Modifier
                     .padding(top = 14.dp)
+                    .height(196.dp * heroScale)
+                    .wrapContentHeight(Alignment.Top, unbounded = true)
                     .size(width = 210.dp, height = 196.dp)
-                    .graphicsLayer { translationY = heroY.toPx() }
+                    .graphicsLayer {
+                        translationY = heroY.toPx()
+                        scaleX = heroScale
+                        scaleY = heroScale
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+                    }
                     .then(
                         if (lit) Modifier else Modifier
                             .semantics { contentDescription = swipeText }
@@ -493,9 +566,12 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
                     labels = weekLabels.toList(),
                     visible = weekIn,
                     todayOn = todayOn,
-                    modifier = Modifier.padding(top = 26.dp),
+                    modifier = Modifier.padding(top = if (tight) 12.dp else 26.dp),
                 )
             }
+        }
+        if (lit && asksTime) {
+            OtherTimeButton(enabled = ready, onClick = onOtherTime)
         }
         Row(
             modifier = Modifier
@@ -524,12 +600,34 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             HskPrimaryButton(
-                text = ctaText.uppercase(),
+                text = (timeText ?: ctaText).uppercase(),
                 onClick = { if (ready) onFinish() },
                 enabled = ready,
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+/** The lit ignition with the time line needs this much; below it the flame shrinks. */
+private val TIMED_SCENE_HEIGHT = 624.dp
+
+/** ALR-31: «Boshqa vaqt», a small text button above the screen's own one. */
+@Composable
+private fun OtherTimeButton(enabled: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.alpha(if (enabled) 1f else 0f).testTag("moment-other-time"),
+    ) {
+        Icon(Icons.Filled.Schedule, contentDescription = null, tint = MomentGrey, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = stringResource(R.string.hsk_course_study_time_other),
+            color = MomentGrey,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

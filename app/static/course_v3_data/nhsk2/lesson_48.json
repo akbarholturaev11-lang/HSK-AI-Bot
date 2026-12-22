@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "妈妈，是您准备考试还是我准备考试？",
-          "pinyin": "",
+          "pinyin": "Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oyi, imtihonga siz tayyorlanyapsizmi yoki menmi?",
+            "ru": "Мама, к экзамену готовитесь вы или я?",
+            "tj": "Оча, ба имтиҳон шумо тайёр мешавед ё ман?"
           }
         },
         {
           "zh": "你更喜欢打篮球、踢足球还是游泳？",
-          "pinyin": "",
+          "pinyin": "Nǐ gèng xǐhuan dǎ lánqiú, tī zúqiú háishi yóuyǒng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen ko‘proq nimani yoqtirasan: basketbol o‘ynashnimi, futbol o‘ynashnimi yoki suzishnimi?",
+            "ru": "Что тебе больше нравится: играть в баскетбол, играть в футбол или плавать?",
+            "tj": "Кадомашро бештар дӯст медорӣ: баскетбол, футбол ё шиновариро?"
           }
         },
         {
           "zh": "我们什么时候去看电影？今天还是明天？",
-          "pinyin": "",
+          "pinyin": "Wǒmen shénme shíhou qù kàn diànyǐng? Jīntiān háishi míngtiān?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kinoga qachon boramiz? Bugunmi yoki ertagami?",
+            "ru": "Когда пойдём в кино? Сегодня или завтра?",
+            "tj": "Кай ба тамошои филм меравем? Имрӯз ё пагоҳ?"
           }
         }
       ]
@@ -609,29 +609,29 @@
             "examples": [
               {
                 "zh": "妈妈，是您准备考试还是我准备考试？",
-                "pinyin": "",
+                "pinyin": "Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Oyi, imtihonga siz tayyorlanyapsizmi yoki menmi?",
+                  "ru": "Мама, к экзамену готовитесь вы или я?",
+                  "tj": "Оча, ба имтиҳон шумо тайёр мешавед ё ман?"
                 }
               },
               {
                 "zh": "你更喜欢打篮球、踢足球还是游泳？",
-                "pinyin": "",
+                "pinyin": "Nǐ gèng xǐhuan dǎ lánqiú, tī zúqiú háishi yóuyǒng?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sen ko‘proq nimani yoqtirasan: basketbol o‘ynashnimi, futbol o‘ynashnimi yoki suzishnimi?",
+                  "ru": "Что тебе больше нравится: играть в баскетбол, играть в футбол или плавать?",
+                  "tj": "Кадомашро бештар дӯст медорӣ: баскетбол, футбол ё шиновариро?"
                 }
               },
               {
                 "zh": "我们什么时候去看电影？今天还是明天？",
-                "pinyin": "",
+                "pinyin": "Wǒmen shénme shíhou qù kàn diànyǐng? Jīntiān háishi míngtiān?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Kinoga qachon boramiz? Bugunmi yoki ertagami?",
+                  "ru": "Когда пойдём в кино? Сегодня или завтра?",
+                  "tj": "Кай ба тамошои филм меравем? Имрӯз ё пагоҳ?"
                 }
               }
             ]
@@ -661,9 +661,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Oyi, imtihonga siz tayyorlanyapsizmi yoki menmi?» — xitoychada qaysi biri?",
+            "ru": "«Мама, к экзамену готовитесь вы или я?» — какое предложение по-китайски?",
+            "tj": "«Оча, ба имтиҳон шумо тайёр мешавед ё ман?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -677,9 +677,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "妈妈，是您准备考试还是我准备考试？ — ",
-            "ru": "妈妈，是您准备考试还是我准备考试？ — ",
-            "tj": "妈妈，是您准备考试还是我准备考试？ — "
+            "uz": "妈妈，是您准备考试还是我准备考试？ — Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?",
+            "ru": "妈妈，是您准备考试还是我准备考试？ — Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?",
+            "tj": "妈妈，是您准备考试还是我准备考试？ — Māma, shì nín zhǔnbèi kǎoshì háishi wǒ zhǔnbèi kǎoshì?"
           }
         }
       ]

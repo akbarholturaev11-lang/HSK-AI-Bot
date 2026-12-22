@@ -48,14 +48,14 @@
       "tj": "Ҳайратро аз воқеаи наздик чӣ тавр баён мекунед?",
       "uz": "Yaqin voqeaga hayratni qanday bildirasiz?"
     },
-    "next_source_sha": "009147643b093564abf6a896c946451482e148842d6344eeeef548c6712c0fec",
+    "next_source_sha": "f879026c2041ea27066708568524090024b00a7cd2f1f80f57d2dcb13ff5296c",
     "next_task_id": "nhsk2.react_to_imminent_school_start.v1.mission",
     "probe_task_ids": [],
     "source_sha": "6d7ecd11f65b1d794f5197e1c8e57b2aca26651d149b72464116837bbfd41bcc",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "2c8633f4bae9aa4add6fdc5e3bded44beaf62a5469df4aaa6c183781e2f87588",
+  "digest": "5cde7b2999f81b5344975fd466a27d715ac6903eff93e1f89c1060b358b0e215",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
+  "review_sha": "5c3d05719ea7cc2a01b59782b0fd9e6747d609278f8817a6a746dff2581b3449"
 }

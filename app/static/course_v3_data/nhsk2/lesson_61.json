@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "王老师喜欢花，就送给她花吧。",
-          "pinyin": "",
+          "pinyin": "Wáng lǎoshī xǐhuan huā, jiù sòng gěi tā huā ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ustoz Wang gullarni yoqtiradi, unga gul sovg‘a qilaylik.",
+            "ru": "Преподаватель Ван любит цветы, давай подарим ей цветы.",
+            "tj": "Устод Ван гулро дӯст медорад, барояш гул тӯҳфа кунем."
           }
         },
         {
           "zh": "她拿给我一杯水。",
-          "pinyin": "",
+          "pinyin": "Tā ná gěi wǒ yì bēi shuǐ.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U menga bir stakan suv uzatdi.",
+            "ru": "Она подала мне стакан воды.",
+            "tj": "Ӯ ба ман як истакон об дод."
           }
         },
         {
           "zh": "他卖给我一本中文书。",
-          "pinyin": "",
+          "pinyin": "Tā mài gěi wǒ yì běn Zhōngwén shū.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U menga bitta xitoycha kitob sotdi.",
+            "ru": "Он продал мне книгу на китайском языке.",
+            "tj": "Ӯ ба ман як китоби чинӣ фурӯхт."
           }
         }
       ]
@@ -559,29 +559,29 @@
             "examples": [
               {
                 "zh": "王老师喜欢花，就送给她花吧。",
-                "pinyin": "",
+                "pinyin": "Wáng lǎoshī xǐhuan huā, jiù sòng gěi tā huā ba.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Ustoz Wang gullarni yoqtiradi, unga gul sovg‘a qilaylik.",
+                  "ru": "Преподаватель Ван любит цветы, давай подарим ей цветы.",
+                  "tj": "Устод Ван гулро дӯст медорад, барояш гул тӯҳфа кунем."
                 }
               },
               {
                 "zh": "她拿给我一杯水。",
-                "pinyin": "",
+                "pinyin": "Tā ná gěi wǒ yì bēi shuǐ.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U menga bir stakan suv uzatdi.",
+                  "ru": "Она подала мне стакан воды.",
+                  "tj": "Ӯ ба ман як истакон об дод."
                 }
               },
               {
                 "zh": "他卖给我一本中文书。",
-                "pinyin": "",
+                "pinyin": "Tā mài gěi wǒ yì běn Zhōngwén shū.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U menga bitta xitoycha kitob sotdi.",
+                  "ru": "Он продал мне книгу на китайском языке.",
+                  "tj": "Ӯ ба ман як китоби чинӣ фурӯхт."
                 }
               }
             ]
@@ -590,9 +590,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U menga bir stakan suv uzatdi.",
+            "ru": "Она подала мне стакан воды.",
+            "tj": "Ӯ ба ман як истакон об дод."
           },
           "tokens": [
             "一",
@@ -615,17 +615,17 @@
             "水"
           ],
           "explanation": {
-            "uz": "她拿给我一杯水。",
-            "ru": "她拿给我一杯水。",
-            "tj": "她拿给我一杯水。"
+            "uz": "她拿给我一杯水。 — Tā ná gěi wǒ yì bēi shuǐ.",
+            "ru": "她拿给我一杯水。 — Tā ná gěi wǒ yì bēi shuǐ.",
+            "tj": "她拿给我一杯水。 — Tā ná gěi wǒ yì bēi shuǐ."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Ustoz Wang gullarni yoqtiradi, unga gul sovg‘a qilaylik.» — xitoychada qaysi biri?",
+            "ru": "«Преподаватель Ван любит цветы, давай подарим ей цветы.» — какое предложение по-китайски?",
+            "tj": "«Устод Ван гулро дӯст медорад, барояш гул тӯҳфа кунем.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -639,9 +639,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "王老师喜欢花，就送给她花吧。 — ",
-            "ru": "王老师喜欢花，就送给她花吧。 — ",
-            "tj": "王老师喜欢花，就送给她花吧。 — "
+            "uz": "王老师喜欢花，就送给她花吧。 — Wáng lǎoshī xǐhuan huā, jiù sòng gěi tā huā ba.",
+            "ru": "王老师喜欢花，就送给她花吧。 — Wáng lǎoshī xǐhuan huā, jiù sòng gěi tā huā ba.",
+            "tj": "王老师喜欢花，就送给她花吧。 — Wáng lǎoshī xǐhuan huā, jiù sòng gěi tā huā ba."
           }
         }
       ]

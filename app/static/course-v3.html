@@ -944,6 +944,10 @@ html #hsk-pwa-settings-rows .settings-section .srow>i.ti:first-child,html #sheet
 html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}
 [data-settings-course-row]:empty{display:none}
 .daily-xp-options .opt-row{min-height:48px}
+.st-sheet .opt-row{min-height:52px;justify-content:space-between;cursor:pointer}.st-sheet .opt-row small{font-size:15px;color:var(--ink2)}.st-sheet .opt-row.on small{color:inherit}
+.st-own input{border:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:right;padding:0;min-width:0;max-width:60%}.st-own input:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}
+.st-sheet .st-auto{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:var(--ink2);font-family:inherit;font-size:15px;font-weight:600}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
 .goalring svg{width:100%;height:100%;display:block}
 .goalring .gr-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--cin)}
@@ -1876,7 +1880,7 @@ var finishHskLaunchSplash=(function(){
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-4285341c5ce7"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2979,10 +2983,52 @@ function adoptStudySetup(d){
 function savePreferences(body,opts){var preferenceMap=MAP,preferenceOwner=PWA_COURSE_USER_ID;
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve(null);
   return _apiPost("/api/v3/preferences",body,opts).then(function(r){return r.json()}).then(function(j){if(PWA_COURSE_HOST&&(MAP!==preferenceMap||PWA_COURSE_USER_ID!==preferenceOwner))return null;
-      if(j&&j.ok&&j.profile){STUDY_SETUP=j.profile;if(Number(j.profile.daily_goal_xp)>0)dailyGoal=Number(j.profile.daily_goal_xp)}
+      if(j&&j.ok&&j.study_time)STUDY_TIME=j.study_time;
+      if(j&&j.ok&&j.profile&&!(body.study_time&&body.study_time.mode==="show")){STUDY_SETUP=j.profile;if(Number(j.profile.daily_goal_xp)>0)dailyGoal=Number(j.profile.daily_goal_xp)}
       return j;
     }).catch(function(){return null});
 }
+/* ALR-31: the learner's study time. One choice for the streak screen
+   (course-moments.js) and Settings; the server keeps it and says which time is
+   in use. A time is a clock on this device, so its zone goes with it. */
+var STUDY_TIME=null,STUDY_TIMES=[["morning","08:00"],["noon","13:00"],["evening","19:00"],["night","22:00"]],STUDY_CLOCK=/^([01]\d|2[0-3]):[0-5]\d$/;
+function deviceZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return ""}}
+function nearestStudyTime(clock){
+  if(!STUDY_CLOCK.test(clock||""))return "";
+  function minutes(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
+  return STUDY_TIMES.map(function(row){var gap=Math.abs(minutes(row[1])-minutes(clock));return [Math.min(gap,1440-gap),row[1]]}).sort(function(a,b){return a[0]-b[0]})[0][1];
+}
+function studyTimeRows(rowClass){
+  return '<div class="st-list" role="radiogroup" aria-label="'+esc(courseMessage("studyTime.title",""))+'">'
+    +STUDY_TIMES.map(function(row){return '<button type="button" class="'+rowClass+'" role="radio" aria-checked="false" data-time="'+row[1]+'"><span>'+esc(courseMessage("studyTime."+row[0],""))+'</span><small>'+row[1]+'</small></button>'}).join("")
+    +'<label class="'+rowClass+' st-own"><span>'+esc(courseMessage("studyTime.own",""))+'</span><input type="time" aria-label="'+esc(courseMessage("studyTime.other",""))+'"></label></div>';
+}
+/* o: place ("streak"/"settings"), selected ("HH:MM" or ""), error (text), saved(state). */
+function bindStudyTime(box,o){
+  var own=box.querySelector(".st-own input"),save=box.querySelector(".st-save"),auto=box.querySelector(".st-auto"),err=box.querySelector(".st-err"),picked="",busy=false;
+  function mark(time){
+    var listed=false;picked=STUDY_CLOCK.test(time||"")?time:"";
+    box.querySelectorAll("[data-time]").forEach(function(b){var on=b.getAttribute("data-time")===picked;listed=listed||on;b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on))});
+    own.parentNode.classList.toggle("on",!!picked&&!listed);if(picked&&!listed)own.value=picked;
+    save.disabled=!picked;err.textContent="";
+  }
+  function send(change){
+    if(busy)return;busy=true;err.textContent="";
+    var fields=[save,auto,own].concat(Array.from(box.querySelectorAll("[data-time]")));fields.forEach(function(f){f.disabled=true});
+    savePreferences({study_time:Object.assign({place:o.place},change)}).then(function(j){
+      var state=j&&j.ok&&j.study_time;
+      if(!state||(change.mode==="fixed"?state.source!=="fixed"||state.time!==change.time:state.mode!=="auto"))throw new Error("study_time");
+      if(box.isConnected){haptic("ok");o.saved(state)}
+    }).catch(function(){busy=false;fields.forEach(function(f){f.disabled=false});mark(picked);err.textContent=o.error});
+  }
+  box.querySelectorAll("[data-time]").forEach(function(b){b.addEventListener("click",function(){haptic("light");mark(b.getAttribute("data-time"))})});
+  own.addEventListener("input",function(){mark(own.value)});
+  own.parentNode.addEventListener("click",function(){if(!own.disabled&&typeof own.showPicker==="function")try{own.showPicker()}catch(e){}});
+  save.addEventListener("click",function(){if(picked)send({mode:"fixed",time:picked,timezone:deviceZone()})});
+  auto.addEventListener("click",function(){send({mode:"auto"})});
+  mark(o.selected);
+}
+function studyTimeValue(){return STUDY_TIME?STUDY_TIME.time||courseMessage("studyTime.byPanda",""):""}
 function syncNotify(){if(MAP&&MAP.notify&&typeof MAP.notify.enabled==="boolean")notifOn=MAP.notify.enabled}
 /* Refresh server-confirmed daily progress without replacing active lesson/section
    objects. A completion arriving during a refresh queues one newer read. */
@@ -3881,9 +3927,24 @@ var App={
     pwaOpenSettingsSheet(pwaSheetHead(courseMessage("pwaSettings.sectionStudy",""))+'<div class="pwa-sheet-list">'
       +pwaSettingsRow("flag",courseMessage("pwaSettings.studyGoal",""),goal,"App.pwaStudyEdit('goal')")
       +pwaSettingsRow("clock",courseMessage("pwaSettings.dailyTime",""),minutes,"App.pwaStudyEdit('time')")
+      +pwaSettingsRow("alarm",courseMessage("pwaSettings.studyTime",""),studyTimeValue(),"App.pwaStudyTimeSheet()")
       +pwaSettingsRow("focus-2",courseMessage("pwaSettings.focus",""),focus,"App.pwaStudyEdit('focus')")
       +pwaSettingsRow("target",p.goalSet,dailyGoal+" XP","PWA_XP_FROM_SHEET=true;App.goalPicker()")
       +'</div>');
+    /* The time in use may be learned from study days, so it is read here, not in every map. */
+    savePreferences({study_time:{mode:"show"}}).then(function(j){
+      var value=j&&j.ok&&$('#sheet.on [onclick="App.pwaStudyTimeSheet()"] .sv');
+      if(value)value.innerHTML=esc(studyTimeValue())+' <i class="ti ti-chevron-right"></i>';
+    });
+  },
+  /* ALR-31: the same choice as on the streak screen. */
+  pwaStudyTimeSheet:function(){
+    pwaOpenSettingsSheet(pwaSheetHead(courseMessage("studyTime.title",""))+'<div class="st-sheet">'+studyTimeRows("opt-row")
+      +'<div class="st-err" role="status"></div><button type="button" class="scta st-save">'+esc(courseMessage("studyTime.save",""))+'</button>'
+      +'<button type="button" class="st-auto">'+esc(courseMessage("studyTime.auto",""))+'</button></div>');
+    bindStudyTime($("#sheet .st-sheet"),{place:"settings",error:serverSaveErrorText(),
+      selected:STUDY_TIME&&(STUDY_TIME.source==="fixed"||STUDY_TIME.source==="saved")?STUDY_TIME.time:"",
+      saved:function(){App.closeSheet();pwaReturnToStudySheet()}});
   },
   pwaNotifSheet:function(noRefresh){
     var info=window.HskPwaInbox&&HskPwaInbox.pushInfo?HskPwaInbox.pushInfo():{supported:false};
@@ -11425,7 +11486,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261220-eb39cacc2b30"></script>
+<script src="/course_v3_data/course-moments.js?v=20261222-78b77f86e24e"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

@@ -661,6 +661,7 @@
     <string name="hsk_course_pwa_settings_section_study" formatted="false">Учёба</string>
     <string name="hsk_course_pwa_settings_study_goal" formatted="false">Цель обучения</string>
     <string name="hsk_course_pwa_settings_study_reminders" formatted="false">Напоминания об уроках</string>
+    <string name="hsk_course_pwa_settings_study_time" formatted="false">Время занятий</string>
     <string name="hsk_course_rank" formatted="false">место</string>
     <string name="hsk_course_rating_challenge_cooldown" formatted="false">Дуэль можно отправлять раз в 15 минут. Попробуйте через {minutes} мин.</string>
     <string name="hsk_course_rating_challenge_not_allowed" formatted="false">Этому пользователю нельзя бросить вызов</string>
@@ -737,6 +738,17 @@
     <string name="hsk_course_streak_display_few" formatted="false">дня в ударе!</string>
     <string name="hsk_course_streak_display_many" formatted="false">дней в ударе!</string>
     <string name="hsk_course_streak_display_one" formatted="false">день в ударе!</string>
+    <string name="hsk_course_study_time_auto" formatted="false">Пусть Панда подберёт</string>
+    <string name="hsk_course_study_time_by_panda" formatted="false">Подберёт Панда</string>
+    <string name="hsk_course_study_time_cta" formatted="false">Завтра в {time}!</string>
+    <string name="hsk_course_study_time_evening" formatted="false">Вечером</string>
+    <string name="hsk_course_study_time_morning" formatted="false">Утром</string>
+    <string name="hsk_course_study_time_night" formatted="false">Перед сном</string>
+    <string name="hsk_course_study_time_noon" formatted="false">В обед</string>
+    <string name="hsk_course_study_time_other" formatted="false">Другое время</string>
+    <string name="hsk_course_study_time_own" formatted="false">Другое время…</string>
+    <string name="hsk_course_study_time_save" formatted="false">В это время!</string>
+    <string name="hsk_course_study_time_title" formatted="false">Когда удобнее учиться?</string>
     <string name="hsk_course_subscribe" formatted="false">Получить HSK AI Pro ⭐️</string>
     <string name="hsk_course_subscription_nested_benefit0_description" formatted="false">Быстрые ответы по вопросам и упражнениям.</string>
     <string name="hsk_course_subscription_nested_benefit0_title" formatted="false">AI-помощник</string>

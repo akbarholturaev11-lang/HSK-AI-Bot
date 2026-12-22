@@ -10,6 +10,7 @@ from scripts.i18n_editor_translation_batch import audit_translation_draft_batch
 from scripts.i18n_editor_translation_draft import validate_editor_draft
 from scripts.i18n_editor_translation_reuse import prepare_translation_reuse
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,7 +44,7 @@ def seeds(base, nums):
     paths = []
     for n in nums:
         path = folder / f"lesson_{n}.json"
-        path.write_text(json.dumps(sample(ROOT, n)), encoding="utf-8")
+        path.write_text(json.dumps(sample(ORIGINAL_ROOT, n)), encoding="utf-8")
         paths.append(path)
     return folder, paths
 
@@ -51,7 +52,7 @@ def seeds(base, nums):
 class PrivateBulkReuseTests(unittest.TestCase):
     def test_real_three_origins_generate_one_full_lesson20_draft(self):
         before = {
-            n: (ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json").read_bytes()
+            n: (ORIGINAL_ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json").read_bytes()
             for n in (16, 17, 18, 20)
         }
         with tempfile.TemporaryDirectory() as tmp:
@@ -59,7 +60,7 @@ class PrivateBulkReuseTests(unittest.TestCase):
             source, original_files = seeds(base, (16, 17, 18))
             original_seed_bytes = [p.read_bytes() for p in original_files]
             destination = base / "output"
-            result = prepare_private_reuse_batch(source, destination, root=ROOT)
+            result = prepare_private_reuse_batch(source, destination, root=ORIGINAL_ROOT)
             self.assertEqual(result["candidate_unique_contexts"], 12)
             self.assertEqual(result["additional_original_maps_reused"], 12)
             self.assertEqual(result["additional_locale_values_reused"], 36)
@@ -80,7 +81,7 @@ class PrivateBulkReuseTests(unittest.TestCase):
                 validate_editor_draft(before[20], candidate)["validated_display_maps"], 12
             )
             self.assertEqual(
-                audit_translation_draft_batch(destination, root=ROOT)["validated_display_maps"],
+                audit_translation_draft_batch(destination, root=ORIGINAL_ROOT)["validated_display_maps"],
                 12,
             )
             self.assertEqual([p.read_bytes() for p in original_files], original_seed_bytes)
@@ -90,7 +91,7 @@ class PrivateBulkReuseTests(unittest.TestCase):
                 self.assertNotIn(forbidden, display)
         for n, original in before.items():
             self.assertEqual(
-                (ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json").read_bytes(),
+                (ORIGINAL_ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json").read_bytes(),
                 original,
             )
 
@@ -99,7 +100,7 @@ class PrivateBulkReuseTests(unittest.TestCase):
             base = Path(tmp)
             source, _ = seeds(base, (16,))
             output = base / "drafts"
-            report = prepare_private_reuse_batch(source, output, root=ROOT)
+            report = prepare_private_reuse_batch(source, output, root=ORIGINAL_ROOT)
             self.assertEqual(report["candidate_unique_contexts"], 6)
             self.assertEqual(report["additional_original_maps_reused"], 6)
             self.assertEqual(report["original_source_maps_still_missing"], 260)
@@ -112,7 +113,7 @@ class PrivateBulkReuseTests(unittest.TestCase):
             source, _ = seeds(base, (16, 20))
             dest = base / "output"
             with self.assertRaisesRegex(ValueError, "conflicting"):
-                prepare_private_reuse_batch(source, dest, root=ROOT)
+                prepare_private_reuse_batch(source, dest, root=ORIGINAL_ROOT)
             self.assertFalse(dest.exists())
 
     def test_empty_stale_and_partial_candidates_do_not_create_output(self):
@@ -121,20 +122,20 @@ class PrivateBulkReuseTests(unittest.TestCase):
             empty = base / "empty"
             empty.mkdir()
             with self.assertRaisesRegex(ValueError, "no validated"):
-                prepare_private_reuse_batch(empty, base / "out-empty", root=ROOT)
+                prepare_private_reuse_batch(empty, base / "out-empty", root=ORIGINAL_ROOT)
             self.assertFalse((base / "out-empty").exists())
             source, paths = seeds(base, (16,))
             draft = json.loads(paths[0].read_text())
             draft["source_git_blob_sha1"] = "f" * 40
             paths[0].write_text(json.dumps(draft))
             with self.assertRaises(ValueError):
-                prepare_private_reuse_batch(source, base / "out-stale", root=ROOT)
+                prepare_private_reuse_batch(source, base / "out-stale", root=ORIGINAL_ROOT)
             self.assertFalse((base / "out-stale").exists())
-            draft = sample(ROOT, 16)
+            draft = sample(ORIGINAL_ROOT, 16)
             draft["translations"][0]["values"]["tj"] = ""
             paths[0].write_text(json.dumps(draft))
             with self.assertRaises(ValueError):
-                prepare_private_reuse_batch(source, base / "out-partial", root=ROOT)
+                prepare_private_reuse_batch(source, base / "out-partial", root=ORIGINAL_ROOT)
             self.assertFalse((base / "out-partial").exists())
 
     def test_no_remaining_repeated_locations_is_safe_error(self):
@@ -143,11 +144,11 @@ class PrivateBulkReuseTests(unittest.TestCase):
             source, files = seeds(base, (16, 17, 18))
             # Valid lesson20 reuse agrees with the three original suggestions,
             # unlike an independently invented lesson20 candidate.
-            target, _ = prepare_translation_reuse(files, "nhsk2", 20, root=ROOT)
+            target, _ = prepare_translation_reuse(files, "nhsk2", 20, root=ORIGINAL_ROOT)
             (source / "lesson_20.json").write_text(json.dumps(target))
             dest = base / "finished"
             with self.assertRaisesRegex(ValueError, "no remaining"):
-                prepare_private_reuse_batch(source, dest, root=ROOT)
+                prepare_private_reuse_batch(source, dest, root=ORIGINAL_ROOT)
             self.assertFalse(dest.exists())
 
     def test_output_boundaries_and_symlinked_input_fail(self):
@@ -156,19 +157,19 @@ class PrivateBulkReuseTests(unittest.TestCase):
             source, paths = seeds(base, (16,))
             with self.assertRaises(ValueError):
                 prepare_private_reuse_batch(
-                    source, ROOT / "localization" / "private-output", root=ROOT
+                    source, ORIGINAL_ROOT / "localization" / "private-output", root=ORIGINAL_ROOT
                 )
             with self.assertRaisesRegex(ValueError, "inside"):
-                prepare_private_reuse_batch(source, source / "nested", root=ROOT)
+                prepare_private_reuse_batch(source, source / "nested", root=ORIGINAL_ROOT)
             with self.assertRaisesRegex(ValueError, "must not exist"):
-                prepare_private_reuse_batch(source, source, root=ROOT)
+                prepare_private_reuse_batch(source, source, root=ORIGINAL_ROOT)
             other = base / "already"
             other.mkdir()
             with self.assertRaisesRegex(ValueError, "must not exist"):
-                prepare_private_reuse_batch(source, other, root=ROOT)
+                prepare_private_reuse_batch(source, other, root=ORIGINAL_ROOT)
             (source / "alias.json").symlink_to(paths[0])
             with self.assertRaises(ValueError):
-                prepare_private_reuse_batch(source, base / "bad", root=ROOT)
+                prepare_private_reuse_batch(source, base / "bad", root=ORIGINAL_ROOT)
             self.assertFalse((base / "bad").exists())
 
     def test_nonpublisher_static_guard(self):

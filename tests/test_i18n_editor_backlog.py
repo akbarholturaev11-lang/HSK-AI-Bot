@@ -9,6 +9,7 @@ import unittest
 from scripts.i18n_editor_backlog import prepare_editor_backlog
 from scripts.i18n_editor_translation_draft import validate_editor_draft
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
@@ -42,7 +43,7 @@ def setup_three(temp):
     seed.mkdir()
     for n in (16, 17, 18):
         (seed / f"seed_{n}.json").write_text(
-            json.dumps(real_candidate(ROOT, n), ensure_ascii=False), encoding="utf-8"
+            json.dumps(real_candidate(ORIGINAL_ROOT, n), ensure_ascii=False), encoding="utf-8"
         )
     return seed
 
@@ -52,7 +53,7 @@ class EditorBacklogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             dest = root / "review"
-            result = prepare_editor_backlog(dest, root=ROOT)
+            result = prepare_editor_backlog(dest, root=ORIGINAL_ROOT)
             self.assertEqual(result["total_unique_contexts"], 136)
             self.assertEqual(result["contexts_needing_candidate"], 136)
             self.assertEqual(result["independent_locale_values_to_author"], 408)
@@ -67,9 +68,9 @@ class EditorBacklogTests(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(f.stat().st_mode), 0o600)
                 draft = json.loads(f.read_text())
                 with self.assertRaises(ValueError):
-                    validate_editor_draft((ROOT / draft["source_file"]).read_bytes(), draft)
+                    validate_editor_draft((ORIGINAL_ROOT / draft["source_file"]).read_bytes(), draft)
             with self.assertRaisesRegex(ValueError, "must not exist"):
-                prepare_editor_backlog(dest, root=ROOT)
+                prepare_editor_backlog(dest, root=ORIGINAL_ROOT)
 
     def test_real_12_existing_context_candidates_124_to_author(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -77,8 +78,8 @@ class EditorBacklogTests(unittest.TestCase):
             seed = setup_three(root)
             dest = root / "backlog"
             original_seed = [f.read_bytes() for f in sorted(seed.iterdir())]
-            before_20 = (ROOT / "app/static/course_v3_data/nhsk2/lesson_20.json").read_bytes()
-            counts = prepare_editor_backlog(dest, candidate_dir=seed, root=ROOT)
+            before_20 = (ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_20.json").read_bytes()
+            counts = prepare_editor_backlog(dest, candidate_dir=seed, root=ORIGINAL_ROOT)
             self.assertEqual(counts["contexts_with_candidate_unapproved"], 12)
             self.assertEqual(counts["contexts_needing_candidate"], 124)
             self.assertEqual(counts["independent_locale_values_to_author"], 372)
@@ -101,7 +102,7 @@ class EditorBacklogTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE((dest / "editor_backlog.json").stat().st_mode), 0o600)
             self.assertEqual([f.read_bytes() for f in sorted(seed.iterdir())], original_seed)
             self.assertEqual(
-                (ROOT / "app/static/course_v3_data/nhsk2/lesson_20.json").read_bytes(),
+                (ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_20.json").read_bytes(),
                 before_20,
             )
 
@@ -109,11 +110,11 @@ class EditorBacklogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             seed = setup_three(root)
-            d = real_candidate(ROOT, 20)
+            d = real_candidate(ORIGINAL_ROOT, 20)
             (seed / "lesson20_conflict.json").write_text(json.dumps(d))
             target = root / "out"
             with self.assertRaisesRegex(ValueError, "conflicting"):
-                prepare_editor_backlog(target, candidate_dir=seed)
+                prepare_editor_backlog(target, candidate_dir=seed, root=ORIGINAL_ROOT)
             self.assertFalse(target.exists())
 
     def test_stale_revision_or_incomplete_locale_rejected_before_mkdir(self):
@@ -126,13 +127,13 @@ class EditorBacklogTests(unittest.TestCase):
             file.write_text(json.dumps(draft))
             target = root / "out"
             with self.assertRaises(ValueError):
-                prepare_editor_backlog(target, candidate_dir=seed)
+                prepare_editor_backlog(target, candidate_dir=seed, root=ORIGINAL_ROOT)
             self.assertFalse(target.exists())
-            draft = real_candidate(ROOT, 16)
+            draft = real_candidate(ORIGINAL_ROOT, 16)
             draft["translations"][0]["values"]["tj"] = ""
             file.write_text(json.dumps(draft))
             with self.assertRaises(ValueError):
-                prepare_editor_backlog(target, candidate_dir=seed)
+                prepare_editor_backlog(target, candidate_dir=seed, root=ORIGINAL_ROOT)
             self.assertFalse(target.exists())
 
     def test_private_checkout_symlinks_and_bad_destinations(self):
@@ -140,23 +141,23 @@ class EditorBacklogTests(unittest.TestCase):
             root = Path(temp)
             seed = setup_three(root)
             with self.assertRaises(ValueError):
-                prepare_editor_backlog(ROOT / "localization" / "private-output",
-                                       candidate_dir=seed)
+                prepare_editor_backlog(ORIGINAL_ROOT / "localization" / "private-output",
+                                       candidate_dir=seed, root=ORIGINAL_ROOT)
             with self.assertRaisesRegex(ValueError, "inside candidate"):
-                prepare_editor_backlog(seed / "inside", candidate_dir=seed)
+                prepare_editor_backlog(seed / "inside", candidate_dir=seed, root=ORIGINAL_ROOT)
             with self.assertRaisesRegex(ValueError, "must not exist"):
-                prepare_editor_backlog(seed, candidate_dir=seed)
+                prepare_editor_backlog(seed, candidate_dir=seed, root=ORIGINAL_ROOT)
             (seed / "bad.json").symlink_to(seed / "seed_16.json")
             dest = root / "failed"
             with self.assertRaises(ValueError):
-                prepare_editor_backlog(dest, candidate_dir=seed)
+                prepare_editor_backlog(dest, candidate_dir=seed, root=ORIGINAL_ROOT)
             self.assertFalse(dest.exists())
 
     def test_review_all_source_revisions_without_rewriting(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             dest = root / "private"
-            result = prepare_editor_backlog(dest, root=ROOT)
+            result = prepare_editor_backlog(dest, root=ORIGINAL_ROOT)
             queue = json.loads((dest / "editor_backlog.json").read_text())
             self.assertEqual(queue["original_source_maps"], 272)
             self.assertEqual(queue["original_locale_cells"], 816)

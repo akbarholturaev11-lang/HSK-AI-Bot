@@ -43,6 +43,7 @@ from app.services.course_v3_dictionary import (
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
 from app.services.desktop_course_service import DesktopCourseError
 from app.services.smart_reminder_preferences import SmartReminderError
+from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
 
@@ -127,6 +128,8 @@ class AndroidStudyPreferencesRequest(BaseModel):
     moment: MomentAck | None = None
     # ALR-05: the Pro learner's explicit monthly streak repair.
     streak_repair: bool = False
+    # ALR-31: the learner's own study time, as in the Mini App and the PWA.
+    study_time: StudyTimeChange | None = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -138,6 +141,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
             and self.streak_target_days is None
             and self.moment is None
             and not self.streak_repair
+            and self.study_time is None
         ):
             raise ValueError("at least one study preference is required")
         return self
@@ -745,6 +749,7 @@ def create_android_course_router(
                     streak_target_days=payload.streak_target_days,
                     moment=payload.moment,
                     streak_repair=payload.streak_repair,
+                    study_time=payload.study_time,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

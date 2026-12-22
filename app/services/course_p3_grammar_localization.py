@@ -3,6 +3,10 @@
 The canonical UZ/RU/TJ source is validated once per process. No new HTTP
 endpoint, no public bundle, no per-string network fetch and no changes to
 grades, Pro, auth or the original lesson files.
+
+Since 2026-12-22 the nhsk2 lessons carry their own example text (from
+scripts/hsk30/seed_nhsk2_lesson_*.py), so nothing is overlaid any more. The
+overlay stays for a lesson revision whose examples are still blank.
 """
 from __future__ import annotations
 
@@ -37,6 +41,14 @@ def _source_pinned_drafts() -> dict[str, dict[str, Any]]:
     return drafts
 
 
+def _has_untranslated_example(lesson: dict[str, Any]) -> bool:
+    return any(
+        not all((example.get("translation") or {}).values())
+        for grammar in lesson.get("grammar") or []
+        for example in grammar.get("examples") or []
+    )
+
+
 def apply_native_grammar_locales(
     lesson: dict[str, Any], *, level: str, lesson_order: int,
     course_data_root: Path | None = None,
@@ -55,6 +67,8 @@ def apply_native_grammar_locales(
     filename = f"lesson_{lesson_order:02d}.json"
     relative = f"app/static/course_v3_data/nhsk2/{filename}"
     try:
+        if not _has_untranslated_example(lesson):
+            return lesson
         draft = _source_pinned_drafts().get(relative)
         if draft is None:
             return lesson  # No original localization gap for this lesson.
@@ -92,11 +106,13 @@ def miniapp_reserved_grammar_patch(
     filename = f"lesson_{lesson_order:02d}.json"
     relative = f"app/static/course_v3_data/nhsk2/{filename}"
     try:
+        path = (course_data_root or (ROOT / "app/static/course_v3_data")) / "nhsk2" / filename
+        original_bytes = path.read_bytes()
+        if not _has_untranslated_example(json.loads(original_bytes)):
+            return None
         draft = _source_pinned_drafts().get(relative)
         if not draft:
             return None
-        path = (course_data_root or (ROOT / "app/static/course_v3_data")) / "nhsk2" / filename
-        original_bytes = path.read_bytes()
         original, preview, sha, original_count, mirror_count = (
             _approved_mirrored_preview(original_bytes, draft)
         )
