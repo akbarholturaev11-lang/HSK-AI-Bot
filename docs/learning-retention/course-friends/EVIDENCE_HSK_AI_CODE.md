@@ -5,7 +5,7 @@ Read at `origin/main` commit `0d083b604` (2026-12-21). Re-check before relying o
 ## 1. Referrals are not friendships [CODE]
 
 - `app/db/models/referral.py`, table `referrals`: `referrer_user_id`, `invited_user_id` (unique), `status` (`pending`/`active`), `bonus_granted`, `counts_for_discount`, `discount_platform`, `discount_qualified_at`, `activated_at`. One row per invited learner, so a person can be invited once.
-- It carries reward bookkeeping (discount and trial). The owner's rule: referral needs **6** activations, not 5. **A friend invite must not feed this table or these counters** (proposed D-F3).
+- It carries reward bookkeeping (discount and trial). The trial threshold is the constant `REFERRAL_TRIAL_REQUIRED_ACTIVE = 5` (`app/services/referral_service.py`), but the reward arrives on the **6th** activation, because the first falls outside its own counting window (`tests/test_referral_trial_contract.py::test_the_first_activation_does_not_count_toward_its_own_window` pins this). A known defect, not an owner's rule, and not part of this work. **A friend invite must not feed this table or these counters** (proposed D-F3).
 - `app/repositories/referral_repo.py` still keys several methods on Telegram ids (`referrer_telegram_id`). Native accounts without Telegram are covered through `referrer_user_id`.
 - Invite links: Telegram `https://t.me/<bot>?start=<referral_code>` (`app/api/desktop_referral.py:_invite_link`) and a public app URL from `public_apps_url(settings, code, trial=True)`. The code lives in `users.referral_code` (unique).
 - Overview endpoints: `GET /api/v3/desktop/referral/overview` (`app/api/desktop_referral.py`) and `GET /api/v3/android/referral/overview` (`app/api/android_features.py:1705`). The public item strips ids and returns `name`, `avatar_key`, `status`, `joined_at`, `activated_at`, `course_level`, `completed_lessons`, `is_paid`.
@@ -26,7 +26,7 @@ Read at `origin/main` commit `0d083b604` (2026-12-21). Re-check before relying o
 ## 4. What the leaderboard already exposes about other learners [CODE]
 
 - League rows (`_leaderboard_row`) carry `user_id`, `telegram_id`, `username`, `name`, `avatar_key`, weekly and total XP, `course_level`, `completed_lessons`, `is_paid`. The **desktop public entry strips `user_id` and `telegram_id`** and keeps `username` and `is_paid` (`app/api/desktop_rating.py:_public_entry`). The Android referral item adds `username`, XP and a `challenge_ref` on top of the referral row (`app/api/android_features.py:_public_android_referral_item`, line 593).
-- **[UNVERIFIED]** what the Mini App's own league payload returns. Check before reusing any row shape for friends: a friend payload must be narrower (proposed D-F4: no username, no payment status).
+- **[CODE, verified 2026-12-22]** the Mini App league endpoint `GET /api/miniapp/gamification` (`app/main.py:6269`) returns the **whole league** in the raw `_leaderboard_row` shape, including `telegram_id`, `user_id`, `username` and `is_paid` of every learner. The league is every learner with a profile (`_league_query`). The learner PWA route (`app/api/pwa_auth.py:2844`) removes `telegram_id` and `username` but keeps `user_id` and `is_paid`. **Never reuse this row shape for friends**; a friend payload is much narrower (D-F4). This is a pre-existing finding, reported to the owner as a separate fix; it is not part of this work.
 - `challenge_ref(telegram_id, secret, user_id=...)` (`app/api/desktop_rating.py:65`) is an HMAC over the id with the server secret: it names a row without revealing who is behind it, and is only resolved against a row the caller can already see. **Reuse this idea for friend references** instead of inventing another one. Note it falls back to `user:<id>` for accounts with no Telegram id.
 
 ## 5. The challenge feature: the closest existing social flow [CODE]
@@ -40,21 +40,21 @@ Read at `origin/main` commit `0d083b604` (2026-12-21). Re-check before relying o
 ## 6. Notifications and the Smart boundary [CODE]
 
 - `openspec/changes/smart-reminder-sole-sender/proposal.md`: Smart is the only **study** reminder. The «you were overtaken» message, the weekly report and transactional messages stay outside Smart. **A friend nudge is a social message and stays outside Smart, but it must not collide with Smart's reminder for the same learner** (same day, same hour). The collision rule is yours to design.
-- Existing transports: `app/services/learner_pwa_push.py` and `learner_pwa_push_copy.py` (PWA web push), `app/services/android_push_service.py` and `android_realtime_push_service.py` (Android), Telegram via the bot. Reuse them; do not add a sender. Admin-editable notice templates live in `app/services/notification_template_service.py`.
+- Existing transports: `app/services/learner_pwa_push.py` and `learner_pwa_push_copy.py` (PWA web push), `app/services/android_push_service.py` and `android_realtime_push_service.py` (Android), Telegram via the bot. `app/services/notification_delivery_service.py` already routes a notice across them and has `reachable(user)`. Reuse it; do not add a sender. Android's `AccountNoticePolicy.kt` does not know a friend notice today: Play hides it and Direct opens the subscription screen, so app versions must be checked before one is sent. Admin-editable notice templates live in `app/services/notification_template_service.py`.
 
 ## 7. Client surfaces that exist [CODE]
 
 | Surface | Profile | Rating | Referral | Challenge |
 |---|---|---|---|---|
 | Mini App | `/api/miniapp/profile`, `/api/v3/profile` | in the course page | in the bot and page | `/api/miniapp/challenges*` |
-| Learner PWA | `/api/v3/pwa/profile` | `/api/v3/desktop/rating/leaderboard` | `/api/v3/desktop/referral/overview` | via the shared page |
+| Learner PWA | `/api/v3/pwa/profile` | `/api/v3/pwa/gamification` | `/api/v3/pwa/invite` | via the shared page |
 | Android | `/api/v3/android/profile` | `/api/v3/android/rating/leaderboard` | `/api/v3/android/referral/overview` | `/api/v3/android/challenges*` |
 
 Android screens: `android/app/src/main/java/com/pomp/hskai/feature/rating/` (`RatingScreen.kt`, `RatingViewModel.kt`); main tabs are `COURSE, PRACTICE, VOICE, RATING, PROFILE`. The learner web page is `app/static/course-v3.html` (88 mentions of referral or challenge). Every new route must be added to `app/services/monitoring/catalog.py`.
 
 ## 7b. Where friends would show up [PROPOSED, not decided]
 
-The Rating tab is the natural place for a friends list (it already shows people), and a quest card belongs in the owner's Quests tab. Do not decide the layout in F0; propose it in a prototype.
+A **Friends** view already exists and lists *invited people* with referral progress: `App.openFriends()` opens the Rating tab `friends` in `course-v3.html`, and Android has `RatingTab.FRIENDS`. A real friends list extends that view. A quest card belongs in the owner's Quests tab. Do not decide the layout in F0; propose it in a prototype.
 
 ## 8. Production numbers [OWNER-RUN READS]
 
@@ -63,6 +63,5 @@ Aggregates only, 2026-12-21/22, in `sql/referral-pairs-and-activity.sql`: 191 ac
 ## 9. Not verified in this pack
 
 - Age and guardian data on `users` (D-F13).
-- The Mini App league payload (see §4).
 - How many accounts are reachable by each push transport (this decides how often a nudge can be delivered).
-- Whether a Telegram Mini App user can receive a web push at all.
+- Whether a Telegram Mini App user can receive a web push at all. The course page registers its service worker under `/iphone-pwa/`; nothing shows push working inside Telegram. Assume **no** and deliver to Telegram-only accounts through the bot, as challenges do.

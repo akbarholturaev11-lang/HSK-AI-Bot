@@ -16,7 +16,7 @@ ALR-43. Owner brief 2026-12-22, a separate workstream from `course-engagement-me
 Working defaults for every decision below are in `docs/learning-retention/duolingo-research/ROADMAP.md` §2. Work proceeds on the defaults; a box is ticked only when the owner confirms, and each PR states which decision it used.
 
 
-- [ ] 0.1 D1 the first quest set: 1 lesson, 2 lessons, 20 XP (proposed from the data: 61 % of active days have two or more lessons).
+- [ ] 0.1 D1 the first quests: slots by learner type as in the reference app (new 1, second day 2, regular 3, returning 1). A new learner's first quest is «1 lesson» (51 % of learners study on one day only, so the smallest goal first). Replaces the earlier «1 lesson, 2 lessons, 20 XP» set. Basis: `docs/learning-retention/duolingo-research/OPEN_DECISIONS_DUOLINGO_BASIS.md` §2.
 - [ ] 0.2 D2 monthly threshold: 20 points, one point per quest.
 - [x] 0.3 D3 real friend quest (Stage 5b): **decided yes by the owner, 2026-12-22.** The first step is the `course-friends` OpenSpec change (6.1).
 - [ ] 0.4 D4 chest reward mix: XP, freeze while below maximum, tomorrow's reward.
@@ -76,7 +76,7 @@ Working defaults for every decision below are in `docs/learning-retention/duolin
 
 ## 6. Stage 5b — friend quest (decided)
 
-- [ ] 6.1 Write the `course-friends` OpenSpec change first: the friendship model (invite by link or username, two-sided consent, shared fields limited to first name and weekly XP, leave, block and mute), the table design, a migration tested up and down on a scratch PostgreSQL, privacy and account-deletion handling, and how an accepted `referrals` invite may pre-fill a friend request (an invite is not consent by itself).
+- [ ] 6.1 Write the `course-friends` OpenSpec change first: the friendship model (invite by link or code, two-sided consent, minimal shared fields as settled in `course-friends`, leave, block and mute), the table design, a migration tested up and down on a scratch PostgreSQL, privacy and account-deletion handling, and how an accepted `referrals` invite may pre-fill a friend request (an invite is not consent by itself).
 - [ ] 6.1b Weekly pairing rules: both learners studied this week, neither is already in a quest, a learner can decline or leave without the other seeing why.
 - [ ] 6.2 The nudge and the gift with cool-downs. They are social messages outside Smart (D38 covers study reminders only): define quiet hours, a per-day cap and a per-recipient mute, and make sure they never collide with Smart's reminder for the same learner.
 

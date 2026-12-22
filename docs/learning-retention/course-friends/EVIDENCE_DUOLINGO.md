@@ -75,3 +75,26 @@ Leaderboard session-end screens that name a friend (`leaderboardPassedFriend`, `
 ## 8. Visual references
 
 `evidence/screenshots/`: K49 (the quest card), K133 (nudge sheet), K134 (after declining), K135 (gift sheet), K105 (session-end streak nudge, a different feature), K48 and K114–K116 (the Quests tab around the card). Names of other people are blurred or absent. These are references for layout and rhythm only: the HSK AI screens use our Panda and our colours.
+
+## 9. Settings, privacy and discovery (observed live 2026-12-22; nothing was changed or sent)
+
+| Fact | Evidence |
+|---|---|
+| **Learning preferences** have separate switches for **«Pair quests»** and **«Friend streaks»** (next to sound, vibration, animation, motivating tips, listening and post-lesson event screens). All were on | [KUZ] K143 |
+| **Notifications** have five categories: reminders (practice and streak), friends (new followers and friends' achievements), rankings (league place), **reminders from friends**, announcements | [KUZ] K144 |
+| **Reminders from friends** has **three separate switches** (friend streaks, pair quest, family), each with a per-channel (phone) icon | [KUZ] K145 |
+| **Privacy** screen holds only data collection (ad tracking) and speech-sample sharing. The social switches are not there; they are in learning preferences | [KUZ] K142 |
+| Server-sent privacy flags on the user: `AGE_RESTRICTED`, `COPPA_WAIVED`, `DISABLE_SOCIAL`, `DISABLE_FRIENDS_QUESTS`, `DISABLE_LEADERBOARDS`, `DISABLE_SHARED_STREAK`, `DISABLE_FEED_CARD_PUBLIC_VISIBILITY`, `DISABLE_EVENTS`, `CHINA_SOCIAL_RESTRICTED` | [KOD] `com.duolingo.data.settings.PrivacySetting` |
+| Strings say: «Allows others to find your profile and follow you. Disabling this also disables leaderboards» and «to keep your private account safe, we won't show your profile to others» | [RES] `allow_profile_and_follow_disables_leaderboards`, `compete_with_other_learners_to_keep_your_private_account_saf…` |
+| **Friends tab** is a news feed with **five friend-streak slots** (empty «+»), a line about sending and receiving gifts every day through friend streaks, and feed items (avatar updates, likes) | [KUZ] (not stored: other people's names) |
+| **Find friends** screen: search by name, a link to your profile, «people you may know» cards with the reason «mutual friend» and a Follow button, dismiss (×) on each | [KUZ] (not stored) |
+| **Own profile:** username handle, following and followers counts, an **Add friends** button and a **QR code** button, a friend-streaks section | [KUZ] (not stored) |
+| **Account settings:** «Export data» and «Delete account» | [KUZ] (not stored: account data) |
+| Quest card after two days: partner shown with their share of XP; the nudge and gift buttons stay on the card | [KUZ] (that later frame is not stored; K49 shows the same card two days earlier) |
+
+## 10. Why this matters for the working values in `FRIENDS_CONTEXT.md` §7
+
+- Friend features are **opt-out per feature**, not one global switch, and the reminders from friends are a separate notification category. That supports D-F7, D-F9, D-F13.
+- Discovery in the reference app is wide (name search, suggestions, contacts, QR). Our narrower first release (link, code, QR) is a deliberate privacy choice, not a gap.
+- Nothing in the client reveals the nudge or gift cooldown, the quest goal formula or the suggestion ranking. Those are ours to decide and to measure.
+

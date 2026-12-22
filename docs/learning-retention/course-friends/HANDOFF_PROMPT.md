@@ -1,5 +1,13 @@
 # Text for the cloud agent
 
+**If the agent has already started** (draft PR 470), do not give it the full task again. Give it this:
+
+```text
+The handoff pack on planning/course-friends-handoff-20261222 was corrected and extended. Pull it into your branch (merge, do not force-push). Read FRIENDS_CONTEXT.md §0 first, then §7, then EVIDENCE_DUOLINGO.md §9 and §10. The mistakes you reported are fixed there. Compare the new input for D-F2, D-F3, D-F5, D-F7 and D-F13 with your plan, change only what you agree is better, and write in PR 470 what you kept and why. Remove the differences that no longer exist from design.md, and close open question 9 (the threshold is a known defect outside this work). Still docs only: do not start F1 until the owner approves F0.
+```
+
+The full task, for an agent that has not started:
+
 Give the block below to the agent as its task.
 
 ```text
@@ -20,7 +28,7 @@ READ FIRST, in this order
 
 FIRST DELIVERABLE (stage F0, no owner decision needed)
 Create the OpenSpec change openspec/changes/course-friends/ (proposal.md, design.md, specs/<capability>/spec.md, tasks.md). Docs only. It must:
-- answer every decision D-F1 … D-F13 in FRIENDS_CONTEXT.md §7, each marked "proposed" or "decided" (only the owner can decide);
+- answer every decision D-F1 … D-F13 in FRIENDS_CONTEXT.md §7, each marked "proposed" or "decided" (only the owner can decide). The working values there already rest on Duolingo evidence (EVIDENCE_DUOLINGO.md §9, §10); keep them unless the code or the owner contradicts them, and say why when you change one;
 - state, in design.md, why each new table, service or endpoint is needed and which existing one was considered (reuse the challenge_ref idea, the existing push transports, the deletion pattern in user_repo);
 - define the narrow interface to the quests hub (FRIENDS_CONTEXT.md §4);
 - state the Analytics Impact and the monitoring coverage;
