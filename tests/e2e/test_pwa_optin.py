@@ -280,6 +280,34 @@ def test_the_push_switch_of_settings_shows_the_way_on_a_refused_phone(browser, p
     assert fixture.faults == []
 
 
+@pytest.mark.parametrize("asks", [True, False], ids=["asks-open", "asks-closed"])
+@pytest.mark.parametrize("phone", ["denied", "silent"])
+def test_the_push_switch_is_off_while_the_phone_blocks_an_old_subscription(browser, phone, asks):
+    """The server still has this phone, but iOS settings have switched it off (owner's iPhone, 2026-12-23)."""
+    fixture = OptinPage(permission="granted", answer="silent")
+    fixture.enabled, fixture.subscribed = asks, True
+    fixture.paint()
+    page = fixture.open(browser)
+    page.evaluate("PHONE.subscription = true; App.pwaNotifSheet()")
+    switch = page.locator("#sheet .pwa-sheet-row[role=switch]").first
+    expect(switch).to_have_attribute("aria-checked", "true")
+    # Switched off in iOS settings with the sheet open; a new start of the app calls that «default».
+    back = "document.dispatchEvent(new Event('visibilitychange'))"
+    page.evaluate(f"PHONE.set('{'denied' if phone == 'denied' else 'default'}'); {back}")
+    expect(switch).to_have_attribute("aria-checked", "false")
+    switch.click()
+    expect(page.locator("#hsk-optin[data-optin=steps] h2")).to_have_text(COPY["uz"]["steps"])
+    assert "revoke" not in fixture.push, "a tap to turn it on must not turn it off"
+    page.evaluate(f"PHONE.set('granted'); {back}")
+    expect(page.locator("#hsk-optin")).to_have_count(0)
+    expect(switch).to_have_attribute("aria-checked", "true")
+    # On again, one tap turns it off as before.
+    switch.click()
+    until(page, lambda: fixture.push[-1:] == ["revoke"], "the switch no longer turns it off")
+    expect(switch).to_have_attribute("aria-checked", "false")
+    assert fixture.faults == []
+
+
 def test_a_refused_phone_is_not_told_as_askable_at_every_start(browser):
     fixture = no_sheet(OptinPage(answer="silent"))
     page = fixture.open(browser)
