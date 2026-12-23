@@ -263,7 +263,9 @@ class SmartReminderAndroidService:
             if review is None: return denied("android_admission_unavailable")
             return denied("android_claim_required") | {"job_id": row["id"],
                 "preference_revision": row["preference_revision"], "grant_epoch": row["grant_epoch"],
-                "capability_generation": cap["generation"]}
+                "capability_generation": cap["generation"],
+                # The phone reserves this day: its own calendar may be wrong.
+                "local_day": row["local_day"].isoformat()}
 
     async def _cancel(self, row, reason, state="cancelled"):
         await self.session.execute(update(ATTEMPT).where(ATTEMPT.c.job_id == row["id"],

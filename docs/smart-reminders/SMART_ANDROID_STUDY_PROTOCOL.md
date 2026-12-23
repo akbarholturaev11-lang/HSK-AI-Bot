@@ -13,6 +13,16 @@ Execution evidence is in the [Master Plan](SMART_REMINDER_MASTER_PLAN.md).
 > account owner, and phones are destinations only for a native (`held`) owner.
 > All claim checks below are unchanged.
 
+> **Phone clock fix (2026-12-24, ALR-14 d, same OpenSpec change).** The phone
+> compared the grant with its own wall clock. One second behind the server made
+> the grant look issued in the future; the phone declined it and the day closed
+> without a reminder. The wall clock no longer takes part anywhere on this path:
+> the deadline is the time since boot (`age < ttl`), the local day is
+> `issued_at + age` in the grant's zone, and the day a request reserves is the
+> server's own (`local_day`, now also in the `due` answer; without it the grant
+> brings the day). One grant, one reminder and every other check are unchanged.
+> The phone's chosen zone must still be the grant's zone.
+
 > **Current production status (2026-11-05, Master Plan §17.96–§17.99).** The
 > production runtime wires the real admission reader and delivery factory, and
 > its automatic admission calls `review_android`/`refresh` for accounts whose
@@ -64,7 +74,7 @@ notice routing is independent.
 A per-link durable journal reserves the request before HTTP and records a
 possible unknown outcome before OS IO. The current auth generation, epoch,
 local OFF, observed completed goal, OS study permission, strict version/types,
-job/fence/target binding, day/zone, wall expiry and elapsed-time deadline are
+job/fence/target binding, server day/zone and the elapsed-time deadline are
 rechecked before notify. A persisted grant is historical evidence and cannot
 be replayed. Lost responses, crashes, notify exceptions and receipt failures
 never restore the request/day or create another posting attempt. Receipts use

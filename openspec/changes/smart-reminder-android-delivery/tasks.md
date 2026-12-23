@@ -13,6 +13,8 @@ Implements D34/D38 for Android (catalog ALR-14 b, NXT-016). Found by a read-only
 
 - [x] 1.4 Telegram keeps a working path; phones are destinations only for a native owner.
   Evidence: `tests/test_smart_reminder_rollout.py::AdmissionChecks::test_telegram_owner_with_a_reporting_phone_is_still_served_on_telegram` (phone with consent, FCM token and a 36-hour report; production-like runtime with the native admission reader): the owner stays Telegram and one Telegram message is sent. Without the destination rule the day ends `personal_time_passed`.
+- [x] 1.5 The phone's wall clock takes no part in accepting a grant (2026-12-24, ALR-14 d).
+  Evidence: `SmartStudyBridgeTest` — `a phone clock wrong by any amount still shows the reminder` (0 s to 400 days, both ways; the test machine's own clock plays the phone), the deadline to the millisecond, the learner's midnight, a zone changed while waiting, and a server without `local_day`. `tests/test_smart_reminder_android.py` checks `local_day` in the `due` answer.
 
 ## 2. Acceptance
 
@@ -20,3 +22,4 @@ Implements D34/D38 for Android (catalog ALR-14 b, NXT-016). Found by a read-only
 - [ ] 2.2 Pull request with required CI green.
 - [ ] 2.3 After deployment (read-only): Android Smart jobs, grants and `client_posted_unverified` receipts appear for held Android accounts.
 - [ ] 2.4 Owner check on a real Android phone (held account): the reminder arrives at the personal time.
+- [ ] 2.5 The same on a phone whose clock is set one and twenty minutes behind and ahead.
