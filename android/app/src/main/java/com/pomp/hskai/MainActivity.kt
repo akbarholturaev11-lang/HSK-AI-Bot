@@ -108,6 +108,10 @@ import com.pomp.hskai.feature.moments.MomentLedger
 import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.streakMoments
+import com.pomp.hskai.feature.optin.CourseHomeAsks
+import com.pomp.hskai.feature.optin.LocalReminderOptin
+import com.pomp.hskai.feature.optin.ProvideReminderOptin
+import com.pomp.hskai.feature.optin.band
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
@@ -231,11 +235,13 @@ open class MainActivity : ComponentActivity() {
                     val destination by requestedDestination.collectAsStateWithLifecycle()
                     com.pomp.hskai.feature.assistant.AssistantHost(app, ::deliverDestination) {
                         ProvideStreakMoments(streakMoments) {
-                            AppRoot(
-                                app = app,
-                                requestedDestination = destination,
-                                onDestinationConsumed = { requestedDestination.value = null },
-                            )
+                            ProvideReminderOptin(app) {
+                                AppRoot(
+                                    app = app,
+                                    requestedDestination = destination,
+                                    onDestinationConsumed = { requestedDestination.value = null },
+                                )
+                            }
                         }
                     }
                 }
@@ -786,15 +792,23 @@ private fun AppRoot(
             val notificationPermission = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
             ) { granted ->
+                app.applicationScope.launch { app.appSettings.setNotificationWindowSeen() }
                 val requestedEpoch = studyPermissionEpoch
                 studyPermissionEpoch = null
                 if (granted && requestedEpoch != null)
                     settingsViewModel.setStudyNotifications(true, requestedEpoch)
             }
 
+            // The map says whether the reminder asks are open. They replace the
+            // automatic system window below, so it waits for that word.
+            val freshMap = courseState.map?.takeIf { !courseState.isStale }
+            val optin = LocalReminderOptin.current
+            val asksKnown = freshMap != null
+            LaunchedEffect(freshMap?.optin, asksKnown) { optin?.due(freshMap?.optin) }
+
             val notificationsOn = widgetSession.studyNotificationsEnabled
-            LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen) {
-                if (widgetSession.linked && !notificationPrimerSeen) {
+            LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen, asksKnown, freshMap?.optin == null) {
+                if (widgetSession.linked && !notificationPrimerSeen && asksKnown && freshMap?.optin == null) {
                     app.appSettings.setNotificationPrimerSeen()
                     if (notificationsOn && android.os.Build.VERSION.SDK_INT >= 33 &&
                         !StudyNotifications.canPost(context)) {
@@ -920,6 +934,7 @@ private fun AppRoot(
                 onboardingState.completed,
                 notificationPrimerSeen,
                 widgetSession.reminderEnabled,
+                optin?.open,
                 adsUnlockedAfterLimit,
                 limitOverlayVisible,
                 courseState.map?.hsk30?.promo?.eligible,
@@ -935,7 +950,7 @@ private fun AppRoot(
                     !courseState.isClaimingHsk30Promo &&
                     !courseState.hsk30PromoVisible &&
                     onboardingState.completed &&
-                    (notificationPrimerSeen || widgetSession.reminderEnabled)
+                    (notificationPrimerSeen || widgetSession.reminderEnabled || optin?.open == true)
                 ) {
                     screenCenterAdAsked = true
                     delay(SCREEN_CENTER_AD_DELAY_MS)
@@ -1782,6 +1797,7 @@ private fun AppRoot(
                         topNotice = reconnect?.let { retry ->
                             { OfflineBanner(retrying = retry.retrying, onRetry = retry::retryNow) }
                         },
+                        topBand = optin?.takeIf { selectedTab == MainTab.COURSE && !offline }?.band(),
                     ) { tab, contentModifier ->
                         when (tab) {
                             MainTab.COURSE -> {
@@ -1863,7 +1879,8 @@ private fun AppRoot(
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
                                     !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
                                     nextPartSheet == null && pendingNextPart == null &&
-                                    expirySheetToken == null && feedbackState.prompt == null
+                                    expirySheetToken == null && feedbackState.prompt == null &&
+                                    optin?.openSheet == null
                                 val homeMoment = courseState.map?.progress?.moment
                                 val handledAtEntry = rememberHomeMomentHistory(homeMoment?.key, momentIdle)
                                 val idleMoment = courseState.map?.progress?.let { progress ->
@@ -2011,6 +2028,12 @@ private fun AppRoot(
                                         onDone = { lookClosed = lookKey },
                                     )
                                 }
+                                // The reminder asks of the course home, after every other moment.
+                                if (optin != null) CourseHomeAsks(
+                                    optin,
+                                    quiet = momentIdle && idleMoment == null && yearKey == null && recapOffer == null &&
+                                        repairOffer == null && lookOffer == null && !bugReportOpen && !bugReportIntroVisible,
+                                )
                                 // One sheet at a time: onboarding/study prompts
                                 // first, then the next part waits on the map.
                                 nextPartSheet?.let { offer ->

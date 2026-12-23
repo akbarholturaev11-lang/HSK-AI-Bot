@@ -74,6 +74,8 @@ data class CourseMapDto(
     @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
     /** Course friends are open for this learner; without it nothing about them is asked or shown. */
     @SerialName("friends") val friends: Boolean = false,
+    /** The reminder asks are open for this learner; absent leaves the app as it was. */
+    @SerialName("optin") val optin: CourseOptinDto? = null,
 )
 
 @Serializable
@@ -346,6 +348,8 @@ data class CourseCompleteResponse(
     @SerialName("learning_result") private val learningResultPayload: JsonElement? = null,
     /** Learning Loop (3.4): sent only to a client that declared the capability. */
     @SerialName("learning_loop_result") private val learningLoopPayload: JsonElement? = null,
+    /** At most one reminder ask for the end of this lesson. */
+    @SerialName("optin") val optin: LessonOptinDto? = null,
 ) {
     /** Read leniently, like [learningResult]: a bad frame hides only its own lines. */
     val learningLoopResult: LearningLoopResult?

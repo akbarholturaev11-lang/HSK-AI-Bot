@@ -1,0 +1,325 @@
+package com.pomp.hskai.feature.optin
+
+import com.pomp.hskai.core.network.ApiError
+import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.notify.ReminderPermission
+import com.pomp.hskai.core.notify.ReminderPermission.ASKABLE
+import com.pomp.hskai.core.notify.ReminderPermission.BLOCKED
+import com.pomp.hskai.core.notify.ReminderPermission.GRANTED
+import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
+import com.pomp.hskai.data.api.CourseCompleteResponse
+import com.pomp.hskai.data.api.CourseMapDto
+import com.pomp.hskai.data.api.CourseOptinDto
+import com.pomp.hskai.data.api.LessonAskDto
+import com.pomp.hskai.data.api.LessonOptinDto
+import com.pomp.hskai.data.api.OptinReportDto
+import com.pomp.hskai.data.api.OptinScreenDto
+import com.pomp.hskai.data.api.StudyPreferencesRequestDto
+import com.pomp.hskai.data.api.StudyPreferencesResponseDto
+import com.pomp.hskai.data.repository.CourseMapper
+import com.pomp.hskai.data.repository.StudyPreferencesRepository
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import retrofit2.Response
+
+/** The reminder asks on Android: the server decides, the phone adds its own permission. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReminderOptinTest {
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private val due = CourseOptinDto(banner = OptinScreenDto("banner:1"), sheet = OptinScreenDto("sheet:1"))
+    private val ask = LessonOptinDto(LessonAskDto("lesson_end:1:streak", "streak", "19:40"))
+    private val sent = mutableListOf<OptinReportDto>()
+    private var windows = 0
+    private var settings = 0
+    private var granted = 0
+
+    /** The server's next answer; the same block again unless a test says otherwise. */
+    private var reply: ApiResult<CourseOptinDto?> = ApiResult.Success(due)
+
+    private fun TestScope.optin(
+        permission: ReminderPermission? = ASKABLE,
+        wanted: Boolean = true,
+        owner: String? = "one",
+        block: CourseOptinDto? = due,
+    ) = ReminderOptin(this) { sent += it; reply }.apply {
+        openWindow = { windows++ }
+        openPhoneSettings = { settings++; true }
+        onGranted = { granted++ }
+        phone(owner, wanted, permission)
+        due(block)
+    }
+
+    private fun told() = sent.map { it.key + " " + it.action + (it.permission?.let { state -> " $state" } ?: "") }
+
+    @Test
+    fun thePermissionIsWhatTheSystemSaysNow() {
+        fun now(canPost: Boolean, sdk: Int = 34, held: Boolean = false, asked: Boolean = false) =
+            ReminderPermission.of(canPost, sdk, held, asked)
+        assertEquals(GRANTED, now(canPost = true, held = true, asked = true))
+        assertEquals(ASKABLE, now(canPost = false))
+        // One refusal is enough: the button leads to the settings from then on.
+        assertEquals(BLOCKED, now(canPost = false, asked = true))
+        // The app may post, but its reminder channel is muted: no window can help.
+        assertEquals(BLOCKED, now(canPost = false, held = true))
+        // Before Android 13 there is no window at all.
+        assertEquals(BLOCKED, now(canPost = false, sdk = 32, held = true))
+        assertEquals(listOf("granted", "askable", "blocked"), ReminderPermission.entries.map { it.wire })
+    }
+
+    @Test
+    fun withoutTheServersBlockNothingChanges() = runTest {
+        val optin = optin(block = null)
+        assertFalse(optin.open)
+        assertNull(optin.banner)
+        assertNull(optin.sheet)
+        // An open block with nothing due still keeps other prompts away.
+        optin.due(CourseOptinDto())
+        assertTrue(optin.open)
+        assertNull(optin.banner)
+    }
+
+    @Test
+    fun nobodyIsAskedWhoAllowedTurnedOffOrIsNotKnownYet() = runTest {
+        for (quiet in listOf(
+            optin(permission = GRANTED), optin(permission = null), optin(wanted = false), optin(owner = null),
+        )) {
+            assertNull(quiet.banner)
+            assertNull(quiet.sheet)
+            assertNull(quiet.ask(ask))
+        }
+        for (state in listOf(ASKABLE, BLOCKED)) {
+            val optin = optin(permission = state)
+            assertEquals("banner:1", optin.banner)
+            assertEquals("sheet:1", optin.sheet)
+            assertEquals(ask.ask, optin.ask(ask))
+        }
+    }
+
+    @Test
+    fun aReasonThisVersionCannotDrawIsNotAsked() = runTest {
+        val optin = optin()
+        assertNull(optin.ask(LessonOptinDto(LessonAskDto("lesson_end:1:friend", "friend"))))
+        assertNull(optin.ask(LessonOptinDto()))
+        assertNull(optin.ask(null))
+        for (reason in listOf("streak", "freeze", "league")) {
+            assertNotNull(optin.ask(LessonOptinDto(LessonAskDto("lesson_end:1:$reason", reason))))
+        }
+    }
+
+    @Test
+    fun aScreenIsCountedOnce() = runTest {
+        val optin = optin()
+        assertFalse(optin.seen("banner:1"))
+        optin.shown("banner:1")
+        optin.shown("banner:1")
+        runCurrent()
+        assertTrue(optin.seen("banner:1"))
+        assertEquals(listOf("banner:1 shown"), told())
+    }
+
+    @Test
+    fun theSystemWindowOpensOnlyFromTheButton() = runTest {
+        val optin = optin()
+        optin.shown("banner:1")
+        optin.openSheet("sheet:1")
+        assertEquals(0, windows)
+        optin.accept("banner:1")
+        assertEquals(1, windows)
+        // A second tap before the answer opens nothing more.
+        optin.accept("banner:1")
+        assertEquals(1, windows)
+        assertEquals(0, settings)
+    }
+
+    @Test
+    fun allowingItInTheWindowTurnsRemindersOnAndEndsEveryAsk() = runTest {
+        val optin = optin()
+        optin.accept("lesson_end:1:streak")
+        assertNull(optin.finished)
+        optin.answered(GRANTED)
+        runCurrent()
+        assertEquals("lesson_end:1:streak", optin.finished)
+        assertEquals(1, granted)
+        // The screen takes the answer away with it.
+        optin.closed()
+        assertNull(optin.finished)
+        assertEquals(listOf("lesson_end:1:streak accept", "lesson_end:1:streak result granted"), told())
+        assertNull(optin.banner)
+        assertNull(optin.sheet)
+    }
+
+    @Test
+    fun refusingItInTheWindowPutsTheBannerAwayForNow() = runTest {
+        reply = ApiResult.Success(CourseOptinDto())
+        val optin = optin()
+        optin.accept("banner:1")
+        optin.answered(BLOCKED)
+        assertNull(optin.banner)
+        runCurrent()
+        assertEquals(0, granted)
+        assertEquals(listOf("banner:1 accept", "banner:1 result blocked", "banner:1 close"), told())
+        assertTrue(optin.open)
+    }
+
+    @Test
+    fun afterARefusalTheSameButtonLeadsToTheSettings() = runTest {
+        val optin = optin(permission = BLOCKED)
+        optin.accept("sheet:1")
+        assertEquals(0, windows)
+        assertEquals(1, settings)
+        optin.returned(GRANTED)
+        runCurrent()
+        assertEquals(1, granted)
+        assertEquals("sheet:1", optin.finished)
+        assertEquals(listOf("sheet:1 accept", "sheet:1 result granted"), told())
+        assertNull(optin.banner)
+    }
+
+    @Test
+    fun comingBackFromTheSettingsWithoutItIsNoSystemAnswer() = runTest {
+        val optin = optin(permission = BLOCKED)
+        optin.accept("lesson_end:2:league")
+        optin.returned(BLOCKED)
+        runCurrent()
+        assertEquals(0, granted)
+        assertEquals("lesson_end:2:league", optin.finished)
+        assertEquals(listOf("lesson_end:2:league accept"), told())
+    }
+
+    @Test
+    fun aReturnToTheAppAloneOnlyReadsThePermission() = runTest {
+        val optin = optin(permission = BLOCKED)
+        optin.returned(GRANTED)
+        assertNull(optin.banner)
+        optin.returned(BLOCKED)
+        assertEquals("banner:1", optin.banner)
+        // The window of our own Settings switch is not one of these asks.
+        optin.answered(BLOCKED)
+        runCurrent()
+        assertNull(optin.finished)
+        assertEquals(0, granted)
+        assertTrue(sent.isEmpty())
+    }
+
+    @Test
+    fun aPhoneWithoutThatSettingsPageStillLeavesTheScreen() = runTest {
+        val optin = optin(permission = BLOCKED)
+        optin.openPhoneSettings = { false }
+        optin.accept("lesson_end:1:streak")
+        assertEquals("lesson_end:1:streak", optin.finished)
+    }
+
+    @Test
+    fun theSheetAnswersOnceAndStaysAway() = runTest {
+        for ((action, key) in listOf("never" to "sheet:1", "close" to "sheet:1")) {
+            sent.clear()
+            val optin = optin()
+            optin.openSheet(key)
+            assertEquals(key, optin.openSheet)
+            optin.answerSheet(key, action)
+            runCurrent()
+            assertNull(optin.openSheet)
+            // Even if the server could not be told, this visit does not ask again.
+            assertNull(optin.sheet)
+            assertEquals(listOf("$key shown", "$key $action"), told())
+        }
+    }
+
+    @Test
+    fun theNewestAnswerWinsAndReportsGoInOrder() = runTest {
+        val first = CompletableDeferred<ApiResult<CourseOptinDto?>>()
+        val order = mutableListOf<String>()
+        val optin = ReminderOptin(this) {
+            order += it.action
+            if (it.action == "shown") first.await() else ApiResult.Success(CourseOptinDto(sheet = OptinScreenDto("sheet:1")))
+        }
+        optin.phone("one", true, ASKABLE)
+        optin.due(due)
+        optin.shown("banner:1")
+        optin.closeBanner("banner:1")
+        runCurrent()
+        assertEquals(listOf("shown"), order)
+        first.complete(ApiResult.Success(due))
+        runCurrent()
+        assertEquals(listOf("shown", "close"), order)
+        // The late answer still held the banner the learner has just put away.
+        assertNull(optin.banner)
+        assertEquals("sheet:1", optin.sheet)
+    }
+
+    @Test
+    fun anotherAccountStartsCleanAndGetsNoLateAnswer() = runTest {
+        val late = CompletableDeferred<ApiResult<CourseOptinDto?>>()
+        val optin = ReminderOptin(this) { sent += it; late.await() }
+        optin.phone("one", true, ASKABLE)
+        optin.due(CourseOptinDto(banner = OptinScreenDto("banner:1")))
+        optin.shown("banner:1")
+        optin.openSheet("sheet:1")
+        optin.phone("two", true, ASKABLE)
+        optin.due(CourseOptinDto())
+        late.complete(ApiResult.Success(due))
+        runCurrent()
+        assertNull(optin.banner)
+        assertNull(optin.openSheet)
+        assertFalse(optin.seen("banner:1"))
+    }
+
+    @Test
+    fun aChangedPermissionIsToldAndAFailureIsNotTakenForSaved() = runTest {
+        val optin = optin(permission = GRANTED)
+        assertTrue(optin.tellPermission(GRANTED))
+        assertEquals(listOf("state changed granted"), told())
+        reply = ApiResult.Failure(ApiError.Unknown)
+        assertFalse(optin.tellPermission(BLOCKED))
+        assertTrue(optin.open)
+    }
+
+    @Test
+    fun theServersAnswersAreReadAsSent() {
+        val open = json.decodeFromString<CourseMapDto>("""{"optin":{"banner":{"key":"banner:3"},"sheet":null}}""")
+        assertEquals("banner:3", CourseMapper.toDomain(open).optin?.banner?.key)
+        assertNull(CourseMapper.toDomain(open).optin?.sheet)
+        assertEquals(CourseOptinDto(), json.decodeFromString<CourseMapDto>("""{"optin":{"banner":null,"sheet":null}}""").optin)
+        // The feature is closed, or the server is older.
+        assertNull(CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("{}")).optin)
+
+        val end = json.decodeFromString<CourseCompleteResponse>(
+            """{"ok":true,"optin":{"ask":{"key":"lesson_end:2:freeze","reason":"freeze"},"widget":null}}""",
+        )
+        assertEquals(LessonAskDto("lesson_end:2:freeze", "freeze", null), end.optin?.ask)
+        assertNull(json.decodeFromString<CourseCompleteResponse>("""{"ok":true}""").optin)
+    }
+
+    @Test
+    fun aReportCarriesOnlyItsOwnField() = runTest {
+        val bodies = mutableListOf<StudyPreferencesRequestDto>()
+        fun repository(answer: StudyPreferencesResponseDto) = StudyPreferencesRepository(
+            api = object : AndroidStudyPreferencesApi {
+                override suspend fun setStudyPreferences(
+                    authorization: String,
+                    body: StudyPreferencesRequestDto,
+                ): Response<StudyPreferencesResponseDto> {
+                    bodies += body
+                    return Response.success(answer)
+                }
+            },
+            accessToken = { ApiResult.Success("token") },
+        )
+        val saved = repository(StudyPreferencesResponseDto(ok = true, optin = due))
+            .reportOptin(OptinReportDto("banner:1", "result", "granted"))
+        assertEquals(ApiResult.Success(due), saved)
+        assertEquals("""{"optin":{"key":"banner:1","action":"result","permission":"granted"}}""", json.encodeToString(bodies.single()))
+        assertTrue(repository(StudyPreferencesResponseDto(ok = false)).reportOptin(OptinReportDto("banner:1", "shown")) is ApiResult.Failure)
+    }
+}

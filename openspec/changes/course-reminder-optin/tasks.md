@@ -11,7 +11,7 @@ Owner task and approval of the drawn screens: 2026-12-23. A checkbox records ver
 
 ## 2. Reminder screens (Android and iPhone PWA)
 
-- [ ] 2.1 E7 and the iPhone steps, E8–E10, E12; the automatic windows closed where the feature is open.
+- [x] 2.1 E7 and the iPhone steps, E8–E10, E12; the automatic windows closed where the feature is open. Evidence: `tests/e2e/test_pwa_optin.py` (Chromium, the server's own rules behind the page), `ReminderOptinTest.kt`, layoutlib pictures of the Android screens in UZ/RU/TJ at 320, 390 and 430 dp, dark theme and 1.6 font. No real phone and no WebKit yet: 6.1.
 
 ## 3. Onboarding (Android and iPhone PWA)
 

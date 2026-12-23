@@ -183,6 +183,7 @@ object CourseMapper {
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
             homePresence = dto.homePresence,
             friends = dto.friends,
+            optin = dto.optin,
         )
     }
 

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -151,6 +153,11 @@ fun MainScaffold(
      * The tab is laid out below it, not under it, so nothing is covered.
      */
     topNotice: (@Composable () -> Unit)? = null,
+    /**
+     * A coloured band that is the top of the screen itself: it draws the
+     * status bar's place too, and the tab starts right under it.
+     */
+    topBand: (@Composable () -> Unit)? = null,
     content: @Composable (MainTab, Modifier) -> Unit,
 ) {
     val tabs = remember { MainTab.visible }
@@ -175,9 +182,17 @@ fun MainScaffold(
                 // One layout with or without the notice, so the tab underneath
                 // keeps its state (scroll, open lists) when the notice comes
                 // and goes.
-                Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                    topNotice?.invoke()
-                    content(selectedTab, Modifier.fillMaxWidth().weight(1f))
+                Column(Modifier.fillMaxSize()) {
+                    topBand?.invoke()
+                    Column(
+                        Modifier.fillMaxWidth().weight(1f).then(
+                            if (topBand == null) Modifier.statusBarsPadding()
+                            else Modifier.consumeWindowInsets(WindowInsets.statusBars),
+                        ),
+                    ) {
+                        topNotice?.invoke()
+                        content(selectedTab, Modifier.fillMaxWidth().weight(1f))
+                    }
                 }
             }
 

@@ -19,6 +19,25 @@ While the feature is open for a learner, the PWA and Android course maps and les
 - **WHEN** the account's reminders, or this Android phone's reminders, were turned off by the learner in our settings
 - **THEN** no ask and no offer is sent
 
+### Requirement: The system window opens only from our button
+
+A client SHALL read the permission from the system at every opening. The system window SHALL open only from the learner's tap on an ask. Where it cannot open any more, the same button SHALL open the phone's notification settings on Android and show the two steps on the installed iPhone app. While the feature is open the older automatic windows SHALL stay closed.
+
+#### Scenario: Refused once
+
+- **WHEN** the learner refused the system window and taps «Yoqish» on the banner
+- **THEN** Android opens the app's notification settings, and the iPhone app shows the way there
+
+#### Scenario: Allowed in the settings
+
+- **WHEN** the learner comes back from the settings with notifications allowed
+- **THEN** reminders are on and every ask is gone
+
+#### Scenario: Only the reminder channel is muted
+
+- **WHEN** the app may post on Android but its reminder channel is off
+- **THEN** the phone counts as not allowing reminders, and the button opens that channel
+
 ### Requirement: The course banner
 
 The banner SHALL be allowed only for an account older than 48 hours, at most once a local day for the first seven viewings and once in seven days after them. A viewing SHALL last 60 minutes and count once. Closing it SHALL hide it for one hour.

@@ -66,12 +66,15 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.data.api.LearningLoopGoal
 import com.pomp.hskai.data.api.LearningLoopMission
+import com.pomp.hskai.data.api.LessonAskDto
 import com.pomp.hskai.feature.moments.HybridLooks
 import com.pomp.hskai.feature.moments.StoryHero
 import com.pomp.hskai.feature.moments.StoryLook
 import com.pomp.hskai.feature.moments.StoryPal
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakMoments
+import com.pomp.hskai.feature.optin.LessonEndAsk
+import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
@@ -165,6 +168,8 @@ internal fun LessonCompletionCelebration(
     val revealed = revealedIndex == sceneIndex
     var rain by remember(outcome) { mutableStateOf(0) }
     val context = LocalContext.current
+    val optin = LocalReminderOptin.current
+    var reminderAsk by remember(outcome) { mutableStateOf<LessonAskDto?>(null) }
 
     // What each scene sounds like once it opens (`luRain()`, `beep()`, `haptic()`).
     LaunchedEffect(sceneIndex, revealed) {
@@ -194,8 +199,15 @@ internal fun LessonCompletionCelebration(
             // simply replaces the result on the same stage.
             if (scenes[sceneIndex] == CelebrationScene.DETAIL) revealedIndex = sceneIndex
         } else {
-            onExit()
+            // One reminder ask at most, after everything the lesson earned.
+            val due = optin?.ask(outcome.optin)
+            if (due != null) reminderAsk = due else onExit()
         }
+    }
+
+    reminderAsk?.let { due ->
+        if (optin != null) LessonEndAsk(optin, due, onDone = onExit)
+        return
     }
 
     // On the streak's day the moment replaces the flame screen rather than

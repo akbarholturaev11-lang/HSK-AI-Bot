@@ -4,7 +4,9 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
 import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
+import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.MomentAckDto
+import com.pomp.hskai.data.api.OptinReportDto
 import com.pomp.hskai.data.api.StudyPreferencesRequestDto
 import com.pomp.hskai.data.api.StudyTimeChangeDto
 import com.pomp.hskai.data.api.StudyTimeDto
@@ -85,6 +87,27 @@ class StudyPreferencesRepository(
         val state = payload.studyTime
         if (!payload.ok || state == null) return ApiResult.Failure(ApiError.Unknown)
         return ApiResult.Success(state)
+    }
+
+    /** Reports a reminder ask; the answer is what the server lets this phone show next. */
+    suspend fun reportOptin(report: OptinReportDto): ApiResult<CourseOptinDto?> {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return result
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall {
+            api.setStudyPreferences(
+                authorization = "Bearer $token",
+                body = StudyPreferencesRequestDto(optin = report),
+            )
+        }
+        if (result is ApiResult.Failure) {
+            if (result.error is ApiError.SessionExpired) onSessionExpired()
+            return result
+        }
+        val payload = (result as ApiResult.Success).value
+        if (!payload.ok) return ApiResult.Failure(ApiError.Unknown)
+        return ApiResult.Success(payload.optin)
     }
 
     /**

@@ -43,6 +43,11 @@ One lesson end brings at most one ask and one offer.
 - **A failing decision is no decision.** It runs in a savepoint, reports a bounded monitoring code and leaves the block out. The map and the lesson are never lost to it.
 - **The onboarding screens are the client's**, since they show in a fixed place and once; the server only counts them (`onboarding:1`, `widget_onboarding:1`).
 
+- **One permission per phone, three answers.** Android: `granted` means a study reminder would really be shown (app switch, permission and the reminder channel); `askable` only until the system window was once opened on this phone; everything else is `blocked`, and the button opens the switch that is off. iPhone: `Notification.permission`; allowed but not subscribed is the learner's own OFF.
+- **The banner is the top of the screen.** It takes the status bar's place and colour, and the course starts under it. On Android it is the scaffold's `topBand`; an open sheet, a moment or a lesson keeps every other ask away.
+- **Only the newest answer of the server is applied**, so a late one cannot bring back a banner that was just put away. Android sends its reports one after another.
+- **The next automatic system window waits for the map.** Android's old window after sign-in and the iPhone app's first-tap window open only once a fresh map without `optin` says the feature is closed.
+
 ## Risks
 
 - **More asks may make more learners switch reminders off.** 14 days after the switch-on the share of permissions, next-day return and own OFF are compared; a rise in OFF stops it.
