@@ -55,7 +55,8 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
   Evidence (2026-12-23): `tests/test_course_quests_service.py`, `tests/test_course_quests_postgres.py` (three lessons at the same moment, one doubled; the real routes of the three surfaces).
 - [x] 5.2 Mini App and PWA: the row on the Quests page, «2×» on the lesson step of the card, the lesson result.
   Evidence (2026-12-23): `tests/e2e/test_course_friend_quests_web.py` on both hosts in Chromium.
-- [ ] 5.3 Android: the same places. Verify: unit and screen tests of both flavours in CI.
+- [x] 5.3 Android: the same places. Verify: unit and screen tests of both flavours in CI.
+  Evidence (2026-12-23): Android CI, https://github.com/akbarholturaev11-lang/HSK-AI-Bot/actions/runs/51302042768, commit 07902c8d0: `CourseQuestsTest`, `CourseQuestsScreenTest`, `LessonStreakCelebrationTest`. No real phone.
 - [ ] 5.4 The owner sees it on a real phone, two days in a row.
 
 The friend quest in the weekly place is in `course-friends`, stage 3.

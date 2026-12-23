@@ -59,7 +59,8 @@ Quests and Friends are on `main` (2026-12-23). The owner lifted the stop the sam
   Evidence (2026-12-23): `tests/test_course_friend_quests.py` on SQLite and PostgreSQL; `tests/test_course_friend_quests_postgres.py` with the migration up and down, both people acting at once and the three signed-in surfaces.
 - [x] 3.3 Mini App and PWA inside the hub's card. Verify: as in stage 2.
   Evidence (2026-12-23): `tests/e2e/test_course_friend_quests_web.py` and the two switches in `tests/e2e/test_course_friends_web.py`, on both hosts in Chromium: every state of the approved prototype in three languages at 320 and 390 px, light and dark, a failed and a slow answer. WebKit in CI. No real iPhone.
-- [ ] 3.4 Android: the same. Verify: unit and screen tests, lint, both flavours in CI.
+- [x] 3.4 Android: the same. Verify: unit and screen tests, lint, both flavours in CI.
+  Evidence (2026-12-23): Android CI, https://github.com/akbarholturaev11-lang/HSK-AI-Bot/actions/runs/51302042768, commit 07902c8d0: unit tests and lint of Play and Direct, and `CourseQuestsScreenTest` and `FriendsScreenTest` on the emulator in both flavours. No real phone.
 - [ ] 3.5 Draft PR with screenshots; stop. Opening is the owner's step.
 - [ ] 3.6 Two real phones: ask, accept, remind, open the shared chest (`docs/learning-retention/course-quests/DEVICE_QA_TASK.md`, 3b). The Tajik texts need a native reader.
 
