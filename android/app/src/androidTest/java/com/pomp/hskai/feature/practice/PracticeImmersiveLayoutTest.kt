@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -124,14 +125,13 @@ class PracticeImmersiveLayoutTest {
         )))
         val next = context.getString(R.string.lesson_next)
         compose.onNodeWithText(next).performScrollTo().assertIsDisplayed().performClick()
-        compose.waitUntil(timeoutMillis = 15_000) {
-            runCatching {
-                compose.onNodeWithText(context.getString(R.string.lesson_streak_days)).assertIsDisplayed()
-            }.isSuccess
-        }
+        // The day's flame has one way out, and its button wakes after the scene.
+        val leave = compose.onNodeWithText(context.getString(R.string.moments_back), ignoreCase = true)
+        compose.waitUntil(timeoutMillis = 15_000) { runCatching { leave.assertIsEnabled() }.isSuccess }
+        compose.onNodeWithTag("moment-line").assertIsDisplayed()
         assertImmersive()
         capture("streak")
-        compose.onNodeWithText(next).assertIsDisplayed().performClick()
+        leave.performClick()
         compose.onNodeWithText(context.getString(R.string.nav_profile)).assertIsDisplayed()
         compose.runOnIdle { assertTrue(registry.current!!.showsButton) }
         capture("return-home")
