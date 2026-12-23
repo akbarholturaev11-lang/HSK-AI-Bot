@@ -1724,7 +1724,7 @@
   function freshHtml(key, side) {
     var word = typeof root.courseMessage === "function" ? root.courseMessage("newLabel", "") : "";
     if (!word || told[key] === freshDay() || Number(freshCounts()[key]) >= FRESH.times) return "";
-    return '<i class="nw' + (side ? " " + side : "") + '" data-nw="' + esc(key) + '" aria-hidden="true"><b>' + esc(word) + "</b></i>";
+    return '<i class="hsk-ntag' + (side ? " " + side : "") + '" data-ntag="' + esc(key) + '" aria-hidden="true"><b>' + esc(word) + "</b></i>";
   }
   function freshInSight(el) {
     var host = el.closest("button") || el.parentNode, box = host.getBoundingClientRect();
@@ -1733,7 +1733,7 @@
   }
   function freshWatch(el, tries) {
     setTimeout(function () {
-      var key = el.dataset.nw;
+      var key = el.dataset.ntag;
       if (!el.isConnected || !el.getClientRects().length || told[key] === freshDay()) return;
       if (telling || !freshInSight(el)) { if (tries < FRESH.tries) freshWatch(el, tries + 1); return; }
       telling = true;
@@ -1752,7 +1752,7 @@
   }
   /* The label's own tiny animation starts whenever it comes on the screen, so no screen has to call. */
   if (root.document && root.document.addEventListener) root.document.addEventListener("animationstart", function (event) {
-    if (event.animationName === "nwHere") freshWatch(event.target, 0);
+    if (event.animationName === "hskNtagHere") freshWatch(event.target, 0);
   });
 
   root.HSKMoments = {

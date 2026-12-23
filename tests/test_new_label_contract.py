@@ -52,6 +52,12 @@ class NewLabelContractTests(unittest.TestCase):
             messages = json.loads((ROOT / f"localization/ui/{locale}/course.json").read_text(encoding="utf-8"))["messages"]
             self.assertTrue(0 < len(messages["newLabel"]) <= 6, locale)
 
+    def test_the_label_shares_its_class_name_with_nothing(self):
+        # As `.nw` it once took over the lesson's new-word card and hid the character.
+        page = WEB[0].read_text(encoding="utf-8").split("\n")
+        self.assertEqual(sum("hsk-ntag" in line for line in page), 1, "only the label's own rule in the page")
+        self.assertIn('<i class="hsk-ntag', MODULE.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

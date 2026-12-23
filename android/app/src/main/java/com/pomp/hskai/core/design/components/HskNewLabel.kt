@@ -49,7 +49,7 @@ import kotlinx.coroutines.sync.withLock
 internal class NewLabels(
     private val count: suspend (String) -> Int,
     private val add: suspend (String) -> Unit,
-    private val told: MutableMap<String, String> = HashMap(),
+    private val told: MutableMap<String, String> = mutableMapOf(),
     private val today: () -> String = { LocalDate.now().toString() },
 ) {
     private val turn = Mutex()

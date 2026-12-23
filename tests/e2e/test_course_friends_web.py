@@ -233,7 +233,7 @@ class Web:
               if (r.height < 43.5) bad.push('low ' + r.height + ' ' + el.outerHTML.slice(0, 90));
               if (r.left < 0 || r.right > innerWidth + .5) bad.push('outside ' + el.outerHTML.slice(0, 90));
             }
-            for (const el of box.querySelectorAll('*')) if (!el.closest('svg') && !el.closest('.nw') /* «Yangi» waits out of sight */ && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
+            for (const el of box.querySelectorAll('*')) if (!el.closest('svg') && !el.closest('.hsk-ntag') /* «Yangi» waits out of sight */ && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
               bad.push('clipped ' + el.outerHTML.slice(0, 90));
           }
           return bad; }""")
@@ -715,7 +715,7 @@ def test_the_new_label_is_told_once_wherever_the_entry_stands(web, host):
     told(page, "friends")
     page.evaluate("App.show('profile')")
     page.locator(".profile-friends-link").wait_for()
-    assert page.locator("[data-nw=friends]").count() == 0
+    assert page.locator("[data-ntag=friends]").count() == 0
     page.evaluate("App.pwaStudySheet()")
     told(page, "study-time")
     assert page.evaluate(COUNTS) == {"friends": 1, "study-time": 1}

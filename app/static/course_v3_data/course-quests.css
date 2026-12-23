@@ -3,7 +3,7 @@
 [data-hsk-theme=dark] :is(#s-course,#quests,#qs-over){--qs-band:#7A2A2C}
 .qst-dock{position:sticky;top:calc(var(--safe-t,0px) + var(--rcb-top,12px));height:0;z-index:4}
 .qst{position:absolute;left:8px;top:0;width:64px;height:80px;padding:0;border:0;border-radius:18px;font:inherit;cursor:pointer;background:linear-gradient(180deg,#FFF0CB,#F4B92E);box-shadow:0 4px 0 #8E2620,0 8px 18px rgba(33,29,23,.22)}
-.qst:active{transform:translateY(3px);box-shadow:0 1px 0 #8E2620} .qst .nw{top:auto;bottom:0} /* beside the name */
+.qst:active{transform:translateY(3px);box-shadow:0 1px 0 #8E2620} .qst .hsk-ntag{top:auto;bottom:0} /* beside the name */
 .qst-in{position:absolute;inset:0;border-radius:18px;overflow:hidden}
 .qst-in>svg{position:absolute;left:7px;top:7px;width:50px;height:44px}
 .qst-in>b{position:absolute;left:0;right:0;bottom:0;height:24px;padding:0 2px;line-height:24px;background:#B5322B;color:#fff;font-size:12px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden}

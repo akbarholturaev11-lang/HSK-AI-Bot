@@ -5,13 +5,13 @@ from tests.e2e import test_course_quests_web as quests
 from tests.e2e.test_course_quests_web import browser  # noqa: F401
 
 COUNTS = "JSON.parse(Object.entries(localStorage).filter(([key]) => key.startsWith('hsk_new_label_v1:')).map(([, v]) => v)[0] || '{}')"
-OUT = "[...document.querySelectorAll('.nw.on')].filter(e => e.getClientRects().length).map(e => e.dataset.nw)"
+OUT = "[...document.querySelectorAll('.hsk-ntag.on')].filter(e => e.getClientRects().length).map(e => e.dataset.ntag)"
 
 
 def told(page, key, times=1):
     """The word has come out (it is counted only while it is out) and has gone back in."""
     page.wait_for_function(f"([key, times]) => ({COUNTS})[key] === times", arg=[key, times], timeout=20000)
-    page.wait_for_function("key => !document.querySelector(`[data-nw='${key}']`)", arg=key)
+    page.wait_for_function("key => !document.querySelector(`[data-ntag='${key}']`)", arg=key)
 
 
 @pytest.fixture(params=["pwa", "telegram"])
@@ -30,23 +30,23 @@ def test_a_new_tile_speaks_on_two_openings_and_then_stays_quiet(course):
     page = course.page
     told(page, "quests")
     page.evaluate("renderCourse()")
-    assert page.locator("[data-nw]").count() == 0, "once each time the app is opened"
+    assert page.locator("[data-ntag]").count() == 0, "once each time the app is opened"
     reopen(course)
     told(page, "quests", times=2)
     assert page.evaluate(COUNTS) == {"quests": 2}
     reopen(course)
     page.wait_for_timeout(1500)
-    assert page.locator("[data-nw]").count() == 0
+    assert page.locator("[data-ntag]").count() == 0
 
 
 def test_the_word_is_beside_the_tile_on_the_screen_and_takes_no_tap(course):
     page = course.page
     page.wait_for_function(f"{OUT}.length === 1", timeout=9000)
     page.wait_for_timeout(500)
-    tile, word = (page.locator(selector).bounding_box() for selector in (".qst", ".qst .nw b"))
+    tile, word = (page.locator(selector).bounding_box() for selector in (".qst", ".qst .hsk-ntag b"))
     assert word["x"] >= tile["x"] + tile["width"] and word["x"] + word["width"] <= 390
     assert tile["y"] <= word["y"] and word["y"] + word["height"] <= tile["y"] + tile["height"] + 1
-    assert page.locator(".qst .nw").get_attribute("aria-hidden") == "true"
+    assert page.locator(".qst .hsk-ntag").get_attribute("aria-hidden") == "true"
     course.open_page()
 
 
@@ -71,5 +71,5 @@ def test_a_calm_phone_shows_the_word_without_moving_it(browser):  # noqa: F811
 @pytest.mark.parametrize("lang, word", [("uz", "Yangi"), ("ru", "Новое"), ("tj", "Нав")])
 def test_the_word_speaks_the_learners_language(browser, lang, word):  # noqa: F811
     web = quests.Web(browser, "pwa", lang=lang, width=320)
-    assert web.page.locator("[data-nw=quests] b").text_content() == word
+    assert web.page.locator("[data-ntag=quests] b").text_content() == word
     web.close()
