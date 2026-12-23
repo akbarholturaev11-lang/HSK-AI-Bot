@@ -41,7 +41,13 @@ One lesson end brings at most one ask and one offer.
 - **An account's own OFF is the account switch or the old motivation switch; Android adds this phone's own switch.** The other phones and the web did not say so and keep their asks. A client also checks the switch it shows.
 - **A repeated completion gets today's decision.** The block is outside the stored answer; an answer of an earlier day brings nothing.
 - **A failing decision is no decision.** It runs in a savepoint, reports a bounded monitoring code and leaves the block out. The map and the lesson are never lost to it.
-- **The onboarding screens are the client's**, since they show in a fixed place and once; the server only counts them (`onboarding:1`, `widget_onboarding:1`).
+- **The onboarding screens are the client's**, since they show in a fixed place and once; the server only opens and counts them (`onboarding:1`, `widget_onboarding:1`).
+- **They stand after the daily minutes and before the focus.** The learner has just promised a time, so a reminder of it makes sense, and the progress bar stays on that question. They are in the Li onboarding only; the older forms keep their old order.
+- **`"optin": true` in the onboarding answers opens them.** A guest has no account yet, so only the switch for everyone does it; the allowlist works for an account that has not finished its questions. The web also needs a configured web push: without it nothing could be sent.
+- **E1 is shown only where the system window can really open**: Android before its first answer, the installed iPhone app with the permission never asked. Any answer goes on, and an answered screen does not return. Back leads to the minutes; without an answer the screen stays due.
+- **E2 is shown only without any of our widgets and where the launcher takes a request.** It goes on when the widget lands, when the launcher's sheet closes, or when nothing opens. Xiaomi drops the request until its own permission is on, so there the known explanation stands above the button with «Davom etish» below it: the only addition to the drawing.
+- **What happened there is kept on the phone** and told after sign-in, one report after another, until the server has it. The permission itself needs no report: Android turns the reminder on when a session starts with it, and the iPhone app subscribes then. A widget placed by a guest is an `android_widget_pinned` of the account that follows.
+- **After E2 the old widget window does not come on the same day**, so nobody is asked twice.
 
 - **One permission per phone, three answers.** Android: `granted` means a study reminder would really be shown (app switch, permission and the reminder channel); `askable` only until the system window was once opened on this phone; everything else is `blocked`, and the button opens the switch that is off. iPhone: `Notification.permission`; allowed but not subscribed is the learner's own OFF.
 - **The banner is the top of the screen.** It takes the status bar's place and colour, and the course starts under it. On Android it is the scaffold's `topBand`; an open sheet, a moment or a lesson keeps every other ask away.
@@ -51,4 +57,5 @@ One lesson end brings at most one ask and one offer.
 ## Risks
 
 - **More asks may make more learners switch reminders off.** 14 days after the switch-on the share of permissions, next-day return and own OFF are compared; a rise in OFF stops it.
+- **An allowlisted tester does not see E1 and E2 as a guest**, since a guest has no account to look up. They are tested with a signed-in account whose onboarding is not finished.
 - **A reported screen can be lost offline.** Then the same screen comes once more; it is never skipped and never counted twice.

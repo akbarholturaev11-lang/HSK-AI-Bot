@@ -38,6 +38,30 @@ A client SHALL read the permission from the system at every opening. The system 
 - **WHEN** the app may post on Android but its reminder channel is off
 - **THEN** the phone counts as not allowing reminders, and the button opens that channel
 
+### Requirement: Two screens among the onboarding questions
+
+While the feature is open, the onboarding SHALL ask for the reminder permission once, after the daily minutes and before the focus, and on Android then offer the home-screen widget. The other pages, their order and their texts SHALL NOT change. Each screen SHALL be shown only where the phone can open the system's own window, SHALL have one button, and SHALL let the questions go on after any answer. An answered screen SHALL NOT return in the same onboarding. What was answered before sign-in SHALL be told to the account that follows.
+
+#### Scenario: The learner refuses the reminder
+
+- **WHEN** the learner taps «Eslatib tur» and refuses in the system window
+- **THEN** Android goes on to the widget and the iPhone app to the focus
+
+#### Scenario: The launcher's sheet is closed
+
+- **WHEN** the learner closes the launcher's sheet without adding the widget
+- **THEN** the focus question follows, and the older widget window does not come that day
+
+#### Scenario: Nothing to ask
+
+- **WHEN** notifications are already allowed and one of the app's widgets is installed
+- **THEN** the focus follows the daily minutes as before
+
+#### Scenario: A phone that blocks the request
+
+- **WHEN** a Xiaomi phone drops the widget request because of its own permission
+- **THEN** the screen says so, opens that permission from the button, and also lets the learner go on
+
 ### Requirement: The course banner
 
 The banner SHALL be allowed only for an account older than 48 hours, at most once a local day for the first seven viewings and once in seven days after them. A viewing SHALL last 60 minutes and count once. Closing it SHALL hide it for one hour.

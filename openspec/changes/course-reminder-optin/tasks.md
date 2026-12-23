@@ -15,7 +15,7 @@ Owner task and approval of the drawn screens: 2026-12-23. A checkbox records ver
 
 ## 3. Onboarding (Android and iPhone PWA)
 
-- [ ] 3.1 E1; E2 on Android.
+- [x] 3.1 E1; E2 on Android. Evidence: `tests/e2e/test_li_onboarding_optin.py` and `tests/e2e/test_pwa_optin.py` (Chromium), `OnboardingViewModelTest.kt`, `ReminderOptinTest.kt`, `WidgetPinTest.kt`, `WidgetStoreTest.kt`, layoutlib pictures in UZ/RU/TJ at 320, 390 and 430 dp, dark theme and 1.6 font beside the approved drawing (`docs/learning-retention/opt-in-screens/onboarding-asks-uz.jpg`). No real phone, launcher or WebKit yet: 6.1.
 
 ## 4. Widget offers (Android)
 
