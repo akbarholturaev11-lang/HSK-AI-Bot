@@ -936,9 +936,8 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .sk-weekgoal.done{border-color:rgba(233,169,22,.55);box-shadow:0 0 24px rgba(233,169,22,.18)}
 @keyframes skWeekFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .sk-panda{position:absolute;right:-52px;bottom:-8px;width:86px;height:86px}
-/* course header: plain figures and, while the lesson limit counts, the crown (server `lesson_limit.icon`) */
-.htop .p45-progress-chip{padding:6px 2px;border:0;background:none;font-size:16px;font-weight:800}.htop .p45-progress-chip .ti{font-size:21px}.limicon{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-6px;padding:0;border:0;background:none;cursor:pointer}.limicon svg{height:29px}
-.limicon:focus-visible,.settings-section .srow:focus-visible,.daily-xp-options .opt-row:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
+/* settings rows */
+.settings-section .srow:focus-visible,.daily-xp-options .opt-row:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
 html .settings-section .srow{min-height:48px;white-space:normal;text-align:start}
 html #hsk-pwa-settings-rows .settings-section .srow>i.ti:first-child,html #sheet .settings-section .srow>i.ti:first-child,html #sheet.pwa-settings-sheet .pwa-sheet-row>i.ti{background:transparent}
 html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -949,6 +948,12 @@ html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-
 .st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}.st-kept{animation:stKept .42s ease-out;transform-origin:100% 50%}.st-list [data-time].on small{animation:stKept .3s ease-out}@keyframes stKept{0%{transform:scale(.7);opacity:.3}55%{transform:scale(1.16);opacity:1}100%{transform:none}}@media(prefers-reduced-motion:reduce){.st-kept,.st-list [data-time].on small{animation:none}}.hsk-ntag{position:absolute;z-index:5;top:50%;left:100%;height:24px;margin-top:-12px;padding:0 5px;overflow:hidden;pointer-events:none;font-style:normal;animation:hskNtagHere 1ms}.hsk-ntag>b{display:block;height:24px;padding:0 10px;border-radius:12px;background:#1F7A4E;color:#fff;font-size:12px;font-weight:800;line-height:24px;white-space:nowrap;visibility:hidden;transform:translateX(-115%);transition:transform .34s cubic-bezier(.5,0,.75,0),visibility 0s .34s}.hsk-ntag.left{left:auto;right:100%}.hsk-ntag.left>b{transform:translateX(115%)}.hsk-ntag.on>b{visibility:visible;transform:none;transition:transform .42s cubic-bezier(.2,1.1,.4,1),visibility 0s}.hsk-ntag.row{position:relative;display:inline-block;top:auto;left:auto;flex:none;margin:0;vertical-align:middle}@keyframes hskNtagHere{from{outline-color:transparent}to{outline-color:transparent}}
 .st-sheet .st-auto{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:var(--ink2);font-family:inherit;font-size:15px;font-weight:600}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
+/* course header: plain figures and, while the lesson limit counts, the crown (server `lesson_limit.icon`) */
+.htop .p45-progress-chip{padding:6px 2px;border:0;background:none;font-size:16px;font-weight:800}
+.htop .p45-progress-chip .ti{font-size:21px}
+.limicon{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-6px;padding:0;border:0;background:none;cursor:pointer}
+.limicon svg{height:29px}
+.limicon:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
 .xpfly{position:fixed;z-index:60;font-size:15px;font-weight:800;color:var(--gold);pointer-events:none;transition:transform .9s cubic-bezier(.3,.1,.3,1),opacity .9s;text-shadow:0 1px 6px rgba(233,169,22,.4)}
 /* chest opening */
 .chest-fig{position:relative;width:150px;height:130px;margin-bottom:10px}
@@ -6182,18 +6187,12 @@ function courseRailHtml(){
   return '<div class="crail">'+blocks+'</div>';
 }
 /* The crown: a green bar under it is a free lesson left today, a grey one is used, red means none is left. A long allowance is one bar. */
-function limitBars(left,limit){
-  var bar=function(x,w,fill){return '<rect x="'+x+'" y="48" width="'+w+'" height="9" rx="4.5" fill="'+fill+'"/>'},off=left?"#E2D8C5":"#E04A40",on="#2FA06A",n=limit>4?1:Math.max(1,limit),w=(49-3*n)/n,out="";for(var i=0;i<n;i++)out+=bar(9+i*(w+3),w,limit<=4&&i<left?on:off);
-  return limit>4&&left?out+bar(9,Math.max(9,46*Math.min(1,left/limit)),on):out;}
-function limitIconHtml(){
-  var l=MAP.lesson_limit||{},left=Math.max(0,Number(l.remaining)||0);try{localStorage.setItem("hsk_v3_crown",l.icon?"1":"")}catch(e){}
-  return l.icon?'<button type="button" id="limicon" class="limicon" aria-label="'+esc(courseMessage(left?"proOffer.left":"proOffer.title","").replace("{count}",left))+'" onclick="limitIconTap()"><svg viewBox="0 0 64 60" aria-hidden="true"><defs><linearGradient id="limg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F6C945"/><stop offset=".55" stop-color="#E9A916"/><stop offset="1" stop-color="#E88A1C"/></linearGradient></defs><path d="M6 12l13 11L32 4l13 19 13-11-5 30H11z" fill="url(#limg)" stroke="#B9820A" stroke-width="3" stroke-linejoin="round"/>'+limitBars(left,Number(l.limit)||0)+'</svg></button>':"";
-}
-function limitIconTap(late){
-  if(window.HskProOffer&&HskProOffer.open({icon:true}))return;
+function limitBars(left,limit){var bar=function(x,w,fill){return '<rect x="'+x+'" y="48" width="'+w+'" height="9" rx="4.5" fill="'+fill+'"/>'},off=left?"#E2D8C5":"#E04A40",on="#2FA06A",n=limit>4?1:Math.max(1,limit),w=(49-3*n)/n,out="";for(var i=0;i<n;i++)out+=bar(9+i*(w+3),w,limit<=4&&i<left?on:off);return limit>4&&left?out+bar(9,Math.max(9,46*Math.min(1,left/limit)),on):out;}
+function limitIconHtml(){var l=MAP.lesson_limit||{},left=Math.max(0,Number(l.remaining)||0);try{localStorage.setItem("hsk_v3_crown",l.icon?"1":"")}catch(e){}
+  return l.icon?'<button type="button" id="limicon" class="limicon" aria-label="'+esc(courseMessage(left?"proOffer.left":"proOffer.title","").replace("{count}",left))+'" onclick="limitIconTap()"><svg viewBox="0 0 64 60" aria-hidden="true"><defs><linearGradient id="limg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F6C945"/><stop offset=".55" stop-color="#E9A916"/><stop offset="1" stop-color="#E88A1C"/></linearGradient></defs><path d="M6 12l13 11L32 4l13 19 13-11-5 30H11z" fill="url(#limg)" stroke="#B9820A" stroke-width="3" stroke-linejoin="round"/>'+limitBars(left,Number(l.limit)||0)+'</svg></button>':"";}
+function limitIconTap(late){if(window.HskProOffer&&HskProOffer.open({icon:true}))return;
   if(!late&&!window.HskProOffer&&MAP.lesson_limit.offer)return void moduleAssets(PRO_OFFER_CSS,PRO_OFFER_JS).catch(function(){}).then(function(){if(SCREEN==="course")limitIconTap(true)});
-  App.openPaywall("lockedLesson");
-}
+  App.openPaywall("lockedLesson");}
 /* Dars tugagach kurs ekraniga qaytganda XP raqamlari sarlavhadagi olmosga "uchib" boradi */
 function flyXp(xp){
   if(!xp)return;
@@ -6212,6 +6211,7 @@ function flyXp(xp){
     setTimeout(function(){s.remove()},1250+i*150);
   })(i)}
   setTimeout(function(){
+    /* the daily goal was reached with this lesson */
     if(!wasFull&&dailyXpVal()>=dailyGoal)haptic("heavy");
   },1300);
 }
