@@ -258,8 +258,7 @@ def _advance_to_profile(page, *, chosen_track="hsk20", guest=False):
     page.locator(".choices .lv").nth(1).click()  # 10m
     page.locator("#footer .cta").click()  # focus
     page.locator(".choices .lv").nth(0).click()  # speaking
-    page.locator("#footer .cta").click()  # ready
-    page.locator("#footer .cta").click()  # real lesson track readiness
+    page.locator("#footer .cta").click()  # real lesson track readiness, no slide in between
     page.locator("#stage .center").wait_for(state="visible")  # habit
     page.locator("#footer .cta").click()  # streak
     page.locator(".choices .lv").nth(1).click()  # 14 days

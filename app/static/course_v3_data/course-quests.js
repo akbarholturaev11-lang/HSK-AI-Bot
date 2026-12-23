@@ -244,7 +244,7 @@
     if (points && !page && !root.fxOff()) {
       plus = true; // the month's tile takes the chest
       root.setTimeout(function () { plus = false; paintCourse(); }, 1100);
-      root.momentCue("point");
+      root.momentCue("gain");
     }
     points = false;
     root.renderCourse(); // the card, the chips and the tile follow the answer
@@ -290,7 +290,7 @@
     texts.forEach(function (text, index) { if (/ XP$/.test(text)) over.querySelectorAll(".qs-txt b")[index].setAttribute("data-xp", ""); });
     root.momentCue("open");
     if (coins && !root.fxOff()) count(xp, coins);
-    if (coins) root.setTimeout(root.momentCue, wait, coins > 5 ? "treasure" : "coins");
+    if (coins) root.setTimeout(root.momentCue, wait, coins > 5 ? "treasure" : "pour");
     if (freeze) root.setTimeout(root.momentCue, wait + (coins ? 420 : 0), "ice");
   }
   var COIN_MS = 320, STAMP_MS = 170, KNOCK_MS = 850, HOLD_MS = 50;

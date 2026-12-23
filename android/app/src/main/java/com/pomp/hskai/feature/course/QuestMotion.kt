@@ -51,7 +51,7 @@ internal object QuestMotion {
     /** Five coins for a small prize, nine for a big one. */
     fun coins(xp: Int): Int = if (xp > 5) 9 else if (xp > 0) 5 else 0
 
-    fun coinSound(xp: Int): HskMoment = if (coins(xp) > 5) HskMoment.TREASURE else HskMoment.COINS
+    fun coinSound(xp: Int): HskMoment = if (coins(xp) > 5) HskMoment.TREASURE else HskMoment.POUR
 
     /** What the number says [at] ms: it climbs with every coin that reaches it. */
     fun counted(xp: Int, at: Float): Int {

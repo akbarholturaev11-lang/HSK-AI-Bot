@@ -4845,6 +4845,7 @@ def test_hsk30_onboarding_requires_access_before_course_entry(page, grant):
             lesson["status"] = "current" if allowed and lesson["n"] == 1 else "locked"
     sent = []
     page.route("**/api/**", lambda route: json_response(route, {"ok": True}))
+    mock_private_lesson_routes(page, level="nhsk1")
     page.route("**/api/v3/course-tracks", lambda route: json_response(route, tracks))
     page.route(re.compile(r".*/api/v3/map(\?.*)?$"), lambda route: json_response(
         route, data if allowed else {"ok": False, "error": "hsk30_unlock_required", "hsk30_access": access},
@@ -4868,16 +4869,22 @@ def test_hsk30_onboarding_requires_access_before_course_entry(page, grant):
     page.wait_for_url(re.compile(r"course-v3\.html"), wait_until="networkidle")
     assert sent[0]["level"] == "nhsk1"
     query = parse_qs(urlparse(page.url).query)
-    assert query["tab"] == ["course"] and "autostart" not in query and "lesson" not in query
+    assert query["tab"] == ["course"] and query["lesson"] == ["1"]
     expect(page.locator("#s-course")).not_to_contain_text("Kursni bot ichidan oching")
     expect(page.locator("#paywall")).not_to_have_class(re.compile(r"\bon\b"))
     if allowed:
+        # The lesson the server named opens by itself, as with HSK 2.0.
+        expect(page.locator("#flow")).to_have_class(re.compile(r"\bon\b"))
+        assert page.evaluate("Flow.lessonIdx") == 0 and "autostart" not in query
+        page.evaluate("App.exitFlow()")
         expect(page.locator('#s-course .node[data-lesson-order="1"]')).to_be_visible()
         expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
         page.locator('#s-course .node[data-lesson-order="1"]').click()
         expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
         expect(page.locator("#sheet-body")).not_to_contain_text("$1.08")
     else:
+        # The server refuses the level: the unlock sheet, and no lesson.
+        expect(page.locator("#flow")).not_to_have_class(re.compile(r"\bon\b"))
         expect(page.locator('#s-course .node')).to_have_count(0)
         expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
         expect(page.locator("#sheet-body")).to_contain_text("$1.08")

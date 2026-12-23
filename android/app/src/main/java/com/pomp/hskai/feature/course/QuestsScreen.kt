@@ -192,7 +192,7 @@ internal fun questsTaking(month: QuestMonth, calm: Boolean, seen: QuestsSeen): I
         seen.opened = month.month to month.opened
         if (before?.first == month.month && month.opened > before.second && questMotionOn()) {
             taking++
-            cues.play(HskMoment.POINT)
+            cues.play(HskMoment.GAIN)
         }
     }
     return taking

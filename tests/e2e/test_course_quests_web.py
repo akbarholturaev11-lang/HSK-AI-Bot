@@ -374,17 +374,17 @@ def test_a_chest_knocks_opens_and_pours_then_the_tile_takes_it(web):
     it.page.locator(".tplan .tgo").click()
     wait_heard(it.page, "rattle")
     assert it.page.locator("#qs-over.wait .qs-star").count() == 12
-    wait_heard(it.page, "rattle", "open", "coins")
+    wait_heard(it.page, "rattle", "open", "pour")
     assert it.page.evaluate("STOPPED") == ["rattle"], "the knocking ends with the lid"
     assert it.page.locator("#qs-over.go .qs-coin").count() == 5
     it.page.locator("#qs-over .qs-btn").click()
     it.page.locator(".qst.bump .qst-plus").wait_for()
-    assert heard(it.page) == ["rattle", "open", "coins", "point"]
+    assert heard(it.page) == ["rattle", "open", "pour", "gain"]
     it.page.locator(".qst-plus").wait_for(state="hidden")  # a passing thought, nothing stays on the tile
 
 
 @pytest.mark.parametrize("chest,badge,sounds", [
-    ("all", False, ["rattle", "open", "ice"]), ("first", True, ["rattle", "open", "coins", "badge"])])
+    ("all", False, ["rattle", "open", "ice"]), ("first", True, ["rattle", "open", "pour", "badge"])])
 def test_ice_and_the_badge_have_their_own_sound(web, chest, badge, sounds):
     it = web(motion="no-preference", chest={**FIRST, "chest": chest}, opened=19 if badge else 12)
     listen(it.page)
@@ -424,7 +424,7 @@ def test_calm_phones_get_the_prize_at_once(web):
     listen(it.page)
     it.page.locator(".tplan .tgo").click()
     assert it.opened_text() == ["+5 XP"]
-    wait_heard(it.page, "open", "coins")
+    wait_heard(it.page, "open", "pour")
     assert it.page.locator("#qs-over .qs-fx").count() == 0
 
 

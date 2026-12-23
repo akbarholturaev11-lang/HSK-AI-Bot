@@ -2,7 +2,7 @@ package com.pomp.hskai.feature.onboarding
 
 /** Live PWA content order. Metadata refresh never becomes an onboarding screen. */
 internal enum class LiOnboardingScene {
-    Hello, Intro, Version, Level, Goal, Time, Focus, Ready,
+    Hello, Intro, Version, Level, Goal, Time, Focus,
     Habit, Streak, Profile, ProIntro;
 
     val question: Int get() = when (this) {

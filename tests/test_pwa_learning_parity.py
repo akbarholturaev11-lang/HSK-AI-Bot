@@ -70,6 +70,8 @@ class PwaLearningParityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.headers['x-hsk-pwa-user-id'], '1')
         self.assertTrue(response.json()['foundation']['completed'])
+        award = response.json()['gamification']
+        self.assertEqual((award['streak'], award['awarded_xp'], award['moment']['trigger']), (1, 25, 'first'))
         started = await self.client.post('/api/v3/pwa/lesson/start', headers=headers,
             json={'lesson_id': 1, 'level': 'hsk1'})
         self.assertEqual(started.status_code, 200, started.text)
@@ -83,6 +85,7 @@ class PwaLearningParityTests(unittest.IsolatedAsyncioTestCase):
         telegram = await self.client.post('/api/v3/lesson/foundation/complete',
             headers=self.telegram_headers(), json={**payload, 'event_id': 'telegram:finish'})
         self.assertTrue(telegram.json()['duplicate'], telegram.text)
+        self.assertEqual((telegram.json()['gamification']['awarded_xp'], telegram.json()['gamification']['xp']), (0, 25))
         async with self.sessions() as db:
             service = CourseMiniAppProfileService(db)
             native = await service.complete_foundation(await db.get(User, 1),

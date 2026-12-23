@@ -1,10 +1,11 @@
 # Vidjet, ikonka va dars vaqtini emulyatorda sinash: lokal agent uchun vazifa
 
-Maqsad: ikki ishni bitta PR'da birga sinash.
+Maqsad: uch ishni bitta PR'da birga sinash.
 
 1. **Vidjet va ikonka:** 2×1 va 4×2 vidjetlar, 9 ta launcher ikonkasi, vidjetdan darsga qaytish.
 2. **Dars vaqti (ALR-31):** birinchi kun ekrani ertangi vaqtni taklif qiladi, o'quvchi uni o'zgartira
    oladi, vidjet esa shu vaqtga darhol moslanadi.
+3. **Birinchi o'qish kuni:** birinchi dars o'zi ochiladi, Starter 0 esa birinchi kun hisoblanadi (5.6-bo'lim).
 
 Birinchi sinov API 36 da o'tdi va ikkita xato topdi. Ikkalasi tuzatildi, endi **avval shularni qayta
 tekshir** (branchni yangilab, APK'ni qayta yig'ib):
@@ -271,6 +272,18 @@ haqiqiy telefonda egasi ko'radi) va server push eslatmasining o'zi (lab'da push 
 | X-7 | To'liq ekranli oynalar tizim chizig'i ostiga tushmaydi | 1080×2400, API 35+: yangi panda ochilgan ekran; bosh ekrandan ochilgan seriya, hafta/oy xulosasi, yil yakuni | Pastki tugma to'liq ko'rinadi, tepada kulrang chiziq yo'q |
 
 X-3, X-5 va X-6 o'zgartirilmadi. Avtomatik: `WidgetLookUnlockScreenTest`, `StreakMomentScreenTest`, `HomePresenceLauncherTest`.
+
+**5.6 Birinchi o'qish kuni** (PR 482 shu branchga qo'shildi; yangi, hali hech narsa ko'rmagan lab hisobi bilan):
+
+| № | Qadam | Kutilgan |
+|---|---|---|
+| B1 ★ | Onboarding, daraja "0 dan" | «Ajoyib! Birinchi darsingizga kirishamiz!» sahifasi yo'q. Starter 0 o'zi ochiladi |
+| B2 ★ | Starter 0 ni oxirigacha ishla | 1-kun seriya ekrani chiqadi, birinchi dars uning ortida hali ochilmagan. «Yuqoriga suring» olovning ostida, ekran tubida emas |
+| B3 ★ | 4×2 vidjet turgan holda: surib yoq → "Ertaga SS:DD da!" | Vidjet bir necha soniyada "bugun o'qildi". Birinchi dars o'zi ochiladi. Sozlamalar → "Dars vaqti"da shu vaqt turadi |
+| B4 | Yangi hisobda B2 → "Boshqa vaqt" → "Ertalab" → "Shu vaqtda!" | Tugma "Ertaga 08:00 da!" ga o'zgaradi, server jurnalida bitta `mode: fixed` |
+| B5 | B3 dan keyin birinchi darsni tugat | Seriya ekrani qayta chiqmaydi, kun ikki marta sanalmaydi |
+| B6 | Yangi hisob, daraja "0 dan" emas (HSK 2 yoki HSK 3.0) | Server tanlagan dars o'zi ochiladi. Uning oxirida 1-kun ekrani, undan keyin reklama ham, vidjet taklifi ham yo'q |
+| B7 | Starter 0 ning oxirgi kartasida samolyot rejimi → "Qayta saqlash" (tarmoq bilan) | Seriya ekrani bir marta chiqadi |
 
 ## 6. Natija
 

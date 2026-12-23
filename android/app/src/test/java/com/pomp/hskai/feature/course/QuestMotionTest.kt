@@ -12,7 +12,7 @@ class QuestMotionTest {
         assertEquals(5, QuestMotion.coins(5))
         assertEquals(9, QuestMotion.coins(20))
         assertEquals(0, QuestMotion.coins(0))
-        assertEquals(HskMoment.COINS, QuestMotion.coinSound(5))
+        assertEquals(HskMoment.POUR, QuestMotion.coinSound(5))
         assertEquals(HskMoment.TREASURE, QuestMotion.coinSound(10))
         assertEquals(0, QuestMotion.counted(5, 319f))
         assertEquals(1, QuestMotion.counted(5, 320f))

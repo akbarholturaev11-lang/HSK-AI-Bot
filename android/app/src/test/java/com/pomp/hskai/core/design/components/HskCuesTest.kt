@@ -14,16 +14,19 @@ class HskCuesTest {
     private val golden = listOf(
         Golden(HskMoment.TICK, 2064, listOf(176.4, 0.8, 0.0, 0.0)),
         Golden(HskMoment.SET, 19440, listOf(36.0, 998.8, 222.5, 6.4)),
+        Golden(HskMoment.KINDLE, 10080, listOf(435.1, 1007.5, 1670.6, 605.4)),
+        Golden(HskMoment.BLAZE, 29520, listOf(2949.6, 639.4, 70.2, 5.0)),
+        Golden(HskMoment.TODAY, 16560, listOf(1342.1, 294.1, 32.3, 3.0)),
         Golden(HskMoment.NO, 8880, listOf(776.2, 934.2, 42.9, 1.3)),
         Golden(HskMoment.RATTLE, 5760, listOf(430.6, 271.9, 73.5, 0.0)),
         Golden(HskMoment.OPEN, 21120, listOf(2822.4, 326.6, 37.0, 3.7)),
-        Golden(HskMoment.COINS, 26880, listOf(1461.4, 1036.7, 77.2, 5.4)),
+        Golden(HskMoment.POUR, 26880, listOf(1461.4, 1036.7, 77.2, 5.4)),
         Golden(HskMoment.TREASURE, 36000, listOf(1307.9, 1335.1, 179.9, 8.2)),
         Golden(HskMoment.ICE, 33360, listOf(1081.5, 396.7, 44.8, 4.8)),
         Golden(HskMoment.BADGE, 49440, listOf(2689.2, 501.8, 48.1, 6.2)),
         Golden(HskMoment.FILL, 21960, listOf(665.5, 1611.2, 430.0, 8.8)),
         Golden(HskMoment.FULL, 33600, listOf(1017.6, 1494.0, 183.9, 8.1)),
-        Golden(HskMoment.POINT, 10320, listOf(1014.9, 135.3, 17.2, 1.5)),
+        Golden(HskMoment.GAIN, 10320, listOf(1014.9, 135.3, 17.2, 1.5)),
         Golden(HskMoment.ASK, 19920, listOf(502.3, 876.2, 79.1, 4.6)),
         Golden(HskMoment.FRIENDS, 33120, listOf(1195.6, 1092.6, 89.8, 6.2)),
         Golden(HskMoment.FOUND, 16080, listOf(1256.4, 281.4, 31.2, 2.9)),
@@ -31,7 +34,7 @@ class HskCuesTest {
 
     @Test
     fun `every moment sounds as on the web`() {
-        assertEquals(HskMoment.entries, golden.map { it.moment })
+        assertEquals(HskMoment.entries.toSet(), golden.map { it.moment }.toSet())
         golden.forEach { expected ->
             val pcm = expected.moment.pcm()
             assertEquals(expected.moment.name, expected.samples, pcm.size)

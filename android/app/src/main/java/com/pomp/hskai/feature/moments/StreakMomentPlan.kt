@@ -215,6 +215,14 @@ internal object StreakMoments {
         )
     }
 
+    /**
+     * The very first finished lesson of a learner, by the server's own word.
+     * It ends with the day-1 streak alone: no widget offer until the next one.
+     */
+    fun isFirstStudy(gamification: CourseGamificationDto): Boolean =
+        gamification.streakUpdated && !gamification.duplicate &&
+            valid(gamification.moment) && gamification.moment?.trigger == "first"
+
     /** The ignition's line: what started this streak. */
     fun igniteLine(trigger: String?): MomentLine = when (trigger) {
         "restart" -> MomentLine.RESTART

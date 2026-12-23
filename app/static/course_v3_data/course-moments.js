@@ -302,7 +302,9 @@
     ".mo-lv .mo-yr-pd{width:190px;height:200px;margin-top:30px}",
     "#mo-beat{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:10050;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 16px;border-radius:16px;background:#131F24;border:2px solid #37464F;color:#F1F7FB;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.28);animation:moUp .3s ease-out both}",
     "#mo-beat small{font-size:13px;font-weight:800;color:#FFC800;white-space:nowrap}",
-    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat,#mo-ts,#mo-ts *,.lu-cta.mo-kept,#mo-time path,.mo-st *,.rcb{animation:none!important;transition:none!important}}",
+    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat,#mo-ts,#mo-ts *,.lu-cta.mo-kept,#mo-time path,.mo-st *,.rcb{animation:none!important;transition:none!important}"
+      /* the flame and the panda are revealed by an animation, so show them as it ends */
+      + ".mo.lit .mo-lit,.mo-pd.in{opacity:1;transform:none}}",
     /* ALR-30: story cards — hybrid (colour and shine on top, white below), the
        canonical Panda centred on a pedestal, changed by a vertical swipe. */
     "#levelup.mo-st-on{background:#fff}#levelup.mo-st-on .lu-rays,#levelup.mo-st-on .lu-sky,#levelup.mo-st-on .lu-cine,#levelup.mo-st-on .lu-panda{display:none}",
@@ -428,6 +430,11 @@
   function el(id) { return document.getElementById(id); }
   function calm() { try { return typeof root.fxOff === "function" && !!root.fxOff(); } catch (e) { return false; } }
   function haptic(kind) { try { if (typeof root.haptic === "function") root.haptic(kind); } catch (e) {} }
+  /* The shared score (hsk-cues.js) once it is there; until then, and on pages without it, today's plain tones. */
+  function cue(name, kind, seq) {
+    if (root.HSKCues && typeof root.momentCue === "function") root.momentCue(name);
+    else { haptic(kind); if (seq) beep(seq); }
+  }
   function beep(seq) { try { if (typeof root.beep === "function") root.beep(seq); } catch (e) {} }
   function later(fn, ms) {
     var mine = active;
@@ -723,6 +730,7 @@
     stage.scrollTop = 0;
     setCta(tomorrowText(), function () {}, true);
     ov.classList.add("on");
+    if (typeof root.loadCues === "function") root.loadCues(); // the first touch must already sound
     var hero = stage.querySelector(".mo-hero");
     bindSwipe(stage.querySelector(".mo"), hero);
     hero.addEventListener("click", ignite);
@@ -773,7 +781,7 @@
       return;
     }
     box.classList.add("firing");
-    haptic("light");
+    cue("kindle", "light");
     setTimeout(light, 360);
   }
 
@@ -781,8 +789,7 @@
      count roll, label, the panda arrives and types its line, the week, then
      share and the button. */
   function play(box, line, ctaLabel, onCta) {
-    haptic("heavy");
-    beep([392, 523, 659, 784]);
+    cue("blaze", "heavy", [392, 523, 659, 784]);
     later(function () { box.querySelector(".mo-count").classList.add("roll"); }, 450);
     later(function () { box.querySelector(".mo-label").classList.add("in"); }, 650);
     later(arrive, 950);
@@ -804,7 +811,7 @@
       box.querySelector(".mo-week").classList.add("in");
       later(function () {
         var dot = box.querySelector(".mo-dot.today");
-        if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+        if (dot) { dot.classList.add("on", "pop"); cue("today", "light", [784, 1046]); }
         later(finishIgnite, 450);
       }, 300);
     }
@@ -990,12 +997,11 @@
   /* The lit sequence of the hybrid layout: count roll, label, line, week,
      today's dot, then share and the button. Reduced motion shows it at once. */
   function playLit(box, ctaLabel, onCta) {
-    haptic("heavy");
-    beep([392, 523, 659, 784]);
+    cue("blaze", "heavy", [392, 523, 659, 784]);
     function show(sel) { var n = box.querySelector(sel); if (n) n.classList.add(sel === ".mo-count" ? "roll" : "in"); }
     function today() {
       var dot = box.querySelector(".mo-dot.today");
-      if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+      if (dot) { dot.classList.add("on", "pop"); cue("today", "light", [784, 1046]); }
     }
     function ready() {
       el("levelup").classList.remove("mo-nocta");
@@ -1025,18 +1031,24 @@
     return [c.d0, c.d1, c.d2b, c.d3][n % 4];
   }
 
-  function renderDaily(streak, next) {
+  /* Where a streak screen leads: the lesson result's own path, or `then` when
+     no result screen is open under it (Starter 0). */
+  function leave(next, then) {
+    return function () {
+      if (typeof then === "function") { closeOverlay(); then(); }
+      else if (next === "checkpoint" || next === "next") root.App.openCheckpointNext();
+      else root.App.closeLevelUp();
+    };
+  }
+
+  function renderDaily(streak, done) {
     var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
     if (!ov || !stage || !cta) return false;
-    var n = Number(streak.now), c = copy(), App = root.App, label = dayLabel(n);
+    var n = Number(streak.now), c = copy(), label = dayLabel(n);
     ensureStyle();
     active = {
       moment: { kind: "daily", key: null }, source: streak, lit: true, goal: 0, saving: false,
-      shareText: fill(c.shareDay, { n: n, label: label }),
-      done: function () {
-        if (next === "checkpoint" || next === "next") App.openCheckpointNext();
-        else App.closeLevelUp();
-      }
+      shareText: fill(c.shareDay, { n: n, label: label }), done: done
     };
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
@@ -1131,8 +1143,7 @@
         box.querySelector(".mo-later").remove();
         var pd = box.querySelector(".mo-st-pd");
         if (pd) pd.innerHTML = hyPanda(HY.repaired);
-        haptic("heavy");
-        beep([392, 523, 659, 784]);
+        cue("blaze", "heavy", [392, 523, 659, 784]);
         box.querySelector(".mo-line").textContent = c.repaired;
         setCta(c.back, function () { finish(null); });
       }).catch(function () {
@@ -1718,45 +1729,26 @@
     levelUp: levelUp,
     /* Called by showStreakScreen. Draws the ignition in place of that day's
        flame screen and keeps its `next` path; false leaves the old screen. */
-    takeOver: function (next, streak) {
+    takeOver: function (next, streak, then) {
       var moment = candidate();
       if (!moment || !streak || Number(streak.now) !== 1) return false;
-      var App = root.App;
-      return render(moment, {
-        source: streak,
-        done: function () {
-          if (next === "checkpoint" || next === "next") App.openCheckpointNext();
-          else App.closeLevelUp();
-        }
-      });
+      return render(moment, { source: streak, done: leave(next, then) });
     },
     /* ALR-16b: every other day the streak grows uses the same layout, lit at
        once, with no swipe and nothing reported to the server. */
-    daily: function (next, streak) {
+    daily: function (next, streak, then) {
       if (!streak || !streak.extended || !(Number(streak.now) > 0)) return false;
-      var App = root.App, reached = milestone();
+      var reached = milestone();
       /* ALR-18: the day the goal is reached or a record is set replaces the day's line. */
       if (reached && Number(reached.streak) === Number(streak.now)) {
-        return renderMilestone(reached, {
-          source: streak,
-          done: function () {
-            if (next === "checkpoint" || next === "next") App.openCheckpointNext();
-            else App.closeLevelUp();
-          }
-        });
+        return renderMilestone(reached, { source: streak, done: leave(next, then) });
       }
       /* ALR-05: the day a freeze kept the streak replaces the day's line. */
       var kept = freezeMoment();
       if (kept && Number(kept.streak) === Number(streak.now)) {
-        return renderFreeze(kept, {
-          source: streak,
-          done: function () {
-            if (next === "checkpoint" || next === "next") App.openCheckpointNext();
-            else App.closeLevelUp();
-          }
-        });
+        return renderFreeze(kept, { source: streak, done: leave(next, then) });
       }
-      return renderDaily(streak, next);
+      return renderDaily(streak, leave(next, then));
     },
     /* Course home, idle only: a streak started elsewhere (voice, practice,
        the bot) is still marked once. Never during a lesson or a sheet. */
