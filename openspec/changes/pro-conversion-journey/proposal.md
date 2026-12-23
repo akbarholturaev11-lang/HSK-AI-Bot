@@ -2,7 +2,7 @@
 
 ## Why
 
-Owner task 2026-12-23. A learner who runs out of free lessons sees only prices. A free Trial exists, but the limit window does not mention them, and it does not say when the free lessons come back. The server already sends that time and the web ignores it.
+Owner task 2026-12-23. A learner who runs out of free lessons sees only prices. A free Trial exists, but the limit window does not mention it, and it does not say when the free lessons come back. The server already sends that time and the web ignores it.
 
 Each screen also decides on its own when to sell, so every new Pro feature brings its own rule. The owner wants one place on the server that decides, and clients that only draw the answer.
 
