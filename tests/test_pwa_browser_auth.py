@@ -258,6 +258,33 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("user_id", payload)
             self.assertNotIn("unlocked_at", str(payload))
 
+    async def test_the_onboarding_reminder_screen_opens_only_with_its_switch_and_a_web_push(self):
+        from datetime import datetime, timezone
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+
+        guest, signed = "/api/v3/pwa/onboarding/public-tracks", "/api/v3/pwa/onboarding/status"
+
+        async def opened(path):
+            return (await self.client.get(path)).json().get("optin")
+
+        await self.callback(await self.begin())
+        for path in (guest, signed):
+            self.assertIsNone(await opened(path))
+        self.settings.COURSE_REMINDER_OPTIN_ENABLED = True
+        for path in (guest, signed):
+            self.assertIsNone(await opened(path), "nothing could be sent, so nothing is asked")
+        with patch("app.services.learner_pwa_push.subscription_config", return_value=("key", None)):
+            for path in (guest, signed):
+                self.assertIs(await opened(path), True)
+            self.settings.COURSE_REMINDER_OPTIN_ENABLED = False
+            self.settings.COURSE_REMINDER_OPTIN_ALLOWLIST = "1"
+            self.assertIsNone(await opened(guest))
+            self.assertIs(await opened(signed), True)
+            async with self.sessions() as db:
+                db.add(CourseMiniAppProfile(user_id=1, onboarding_completed_at=datetime.now(timezone.utc)))
+                await db.commit()
+            self.assertIsNone(await opened(signed))
+
     async def test_browser_trial_status_uses_verified_user_and_risk_without_grant(self):
         from app.services.pro_trial_service import ProTrialService
         from app.services.trial_risk_service import TrialRiskService

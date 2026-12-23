@@ -23,8 +23,8 @@ class AllLocalCatalogTests(unittest.TestCase):
         outputs = output_files()
         # ALR-30 adds the moments_story.xml bundle in UZ/RU/TJ (+3); home presence adds
         # home_presence.xml in UZ/RU/TJ (+3) and the endings of the shared card shell
-        # result.xml (+3) and the lesson rhythm.xml (+3, 2026-12-22).
-        self.assertEqual(len(outputs), 109)
+        # result.xml (+3) and the lesson rhythm.xml (+3, 2026-12-22), and the widget's widget_scenes.xml (+3).
+        self.assertEqual(len(outputs), 112)
         self.assertEqual(generate(check=True), [])
         for path in outputs:
             self.assertTrue(path.startswith(("android/", "desktop/", "app/")))
@@ -40,7 +40,7 @@ class AllLocalCatalogTests(unittest.TestCase):
 
     def test_build_is_deterministic_and_reports_output_drift(self):
         root = self.fixture()
-        self.assertEqual(len(generate(root, check=False)), 109)
+        self.assertEqual(len(generate(root, check=False)), 112)
         self.assertEqual(generate(root, check=True), [])
         target = root / "app/bot/generated/bot_i18n.py"
         target.write_text("stale")

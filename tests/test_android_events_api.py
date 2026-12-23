@@ -76,7 +76,7 @@ class AndroidEventsApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_each_supported_event_and_revoked_token(self):
         token = await self.token()
-        for name in ("android_widget_onboarding_viewed", "android_widget_pin_requested", "android_widget_pinned", "android_widget_opened", "android_widget_daily_prompt_viewed", "android_notification_opened"):
+        for name in ("android_widget_onboarding_viewed", "android_widget_pin_requested", "android_widget_pinned", "android_widget_opened", "android_widget_daily_prompt_viewed", "android_widget_removed", "android_notification_opened"):
             response = await self.post(token, {"event_name": name, "event_id": str(uuid4())})
             self.assertEqual(200, response.status_code, response.text)
         async with self.sessions() as session:

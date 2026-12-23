@@ -9,7 +9,7 @@
   "gate_counts": {
     "app/static/course-v3.html": {
       "PWA_COURSE_HOST": 133,
-      "/iphone-pwa": 45,
+      "/iphone-pwa": 47,
       "hsk-pwa-browser": 9
     },
     "app/static/course_v3_li_onboarding.html": {
@@ -108,6 +108,9 @@
     "app/static/course_v3_data/profile-carousel.css": {
       "hsk-pwa-browser": 29
     }
+  },
+  "gate_reasons": {
+    "app/static/course-v3.html: /iphone-pwa 45 -> 47 (iphone-pwa-optin.js, iphone-pwa-optin.css)": "Platform exception (Push): the reminder permission asks of the installed iPhone app. Telegram has no system notification permission of ours; its reminders are bot messages with their own switch. The server sends the `optin` block only to the PWA and Android (app/services/course_optin.py)."
   },
   "pwa_only_assets": {
     "app/static/iphone-pwa-voice.html": "Shared (NXT-019 package 4): AI Voice V8 for both web hosts. The PWA serves it at /iphone-pwa/practice/voice; Telegram at /course_v3_ai_voice.html (app/main.py), where it uses Telegram's own signed voice routes.",

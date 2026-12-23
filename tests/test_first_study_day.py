@@ -115,7 +115,7 @@ class FirstStudyDayChecks:
         self.assertIsNone(second["moment"])
         self.assertEqual(second["week_activity_dates"], [DAY.isoformat()])
         # The day's next lesson is where the first widget look is announced.
-        self.assertEqual(second["widget_looks"]["moment_key"], "widget-look:2026-12-21")
+        self.assertEqual(second["widget_looks"]["moment_key"], "widget-look:2026-12-21:4")
         tomorrow = await self.award(DAY + timedelta(days=1), "v3-part:hsk1:2:complete")
         self.assertEqual((tomorrow["streak"], tomorrow["moment"]), (2, None))
 

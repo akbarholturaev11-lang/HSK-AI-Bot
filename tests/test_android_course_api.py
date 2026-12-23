@@ -306,18 +306,19 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as session:
             token = await self._token(session)
             profile = await CourseMiniAppProfileService(session).get_or_create(1)
-            course_moments._store(profile, {"widget": {"n": 3, "day": "2026-12-16"}})
+            course_moments._store(profile, {"widget": {"n": 3, "new": 6, "got": {"6": "2026-12-16"}}})
             await session.commit()
             android = AndroidCourseService(session, _settings())
             day = datetime(2026, 12, 16).date()
             with patch.object(CourseGamificationService, "_local_day", return_value=day):
                 before = await android.course_map(token)
                 await android.set_study_preferences(
-                    token, moment=SimpleNamespace(key="widget-look:2026-12-16", action="shown"))
+                    token, moment=SimpleNamespace(key="widget-look:2026-12-16:6", action="shown"))
                 after = await android.course_map(token)
 
-        self.assertEqual({"unlocked": 3, "total": 19, "newest_day": "2026-12-16",
-                          "moment_key": "widget-look:2026-12-16"}, before["progress"]["widget_looks"])
+        self.assertEqual({"unlocked": 3, "total": 20, "open": {"4": None, "5": None, "6": "2026-12-16"},
+                          "newest": 6, "newest_day": "2026-12-16", "moment_key": "widget-look:2026-12-16:6"},
+                         before["progress"]["widget_looks"])
         self.assertIsNone(before["progress"]["widget_special"])
         self.assertIsNone(after["progress"]["widget_looks"]["moment_key"])
 
@@ -1379,6 +1380,10 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
         with patch("app.api.android_course.Hsk30FeatureService.is_enabled", new=AsyncMock(return_value=True)), \
              patch("app.api.android_course.Hsk30FeatureService.live_levels", new=AsyncMock(return_value=("nhsk1",))):
             preview = await self.client.get(path)
+            self.settings.COURSE_REMINDER_OPTIN_ENABLED = True
+            asking = await self.client.get(path)
+            self.settings.COURSE_REMINDER_OPTIN_ENABLED = False
+        self.assertEqual({**preview.json(), "optin": True}, asking.json())
         self.assertEqual("no-store", preview.headers["cache-control"])
         self.assertEqual({
             "ok": True, "li_enabled": True,

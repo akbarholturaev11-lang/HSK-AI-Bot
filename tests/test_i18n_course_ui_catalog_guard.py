@@ -13,9 +13,9 @@ class CourseUICatalogGuardTests(unittest.TestCase):
     def test_existing_three_locale_1019_key_contract(self):
         result = review_sources(ROOT)
         self.assertEqual(result["status"], "SOURCE_CONTRACT_VALID_RUNTIME_NOT_TESTED")
-        self.assertEqual(result["message_keys"], 1267)
+        self.assertEqual(result["message_keys"], 1298)
         self.assertEqual(result["locales"], list(LOCALES))
-        self.assertEqual(result["placeholder_keys"], 61)
+        self.assertEqual(result["placeholder_keys"], 63)
         self.assertEqual(len(result["sources"]), 3)
         for locale in LOCALES:
             source = json.loads(
@@ -53,6 +53,7 @@ class CourseUICatalogGuardTests(unittest.TestCase):
                 "quests.title", "quests.monthGoal", "quests.badge", "quests.weekGoal",
                 "quests.pace", "quests.days", "quests.hours", "quests.minutes",
                 "friends.nowFriends", "friends.inviteStatus",
+                "optinIphone.step1", "optinIphone.step2",
             })
         self.assertNotIn("HSK AI Pro открыт", str(result))
 
