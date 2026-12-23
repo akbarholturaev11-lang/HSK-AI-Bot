@@ -116,7 +116,7 @@ from app.api.course_quests import create_course_quests_router
 from app.api.friend_link import create_friend_link_router
 from app.services.course_friends_service import add_rating_refs, is_open as friends_open
 from app.api.miniapp_preferences import create_miniapp_preferences_router
-from app.api.desktop_rating import create_desktop_rating_router
+from app.api.desktop_rating import challenge_ref, create_desktop_rating_router, rows_without_ids, visible_row
 from app.api.desktop_referral import create_desktop_referral_router
 from app.api.desktop_update import create_desktop_update_router
 from app.api.android_update import create_android_update_router
@@ -371,6 +371,10 @@ lava_runtime = LavaRuntime(
     on_approved=_lava_on_approved,
 )
 _study_ai_tasks = set()
+
+
+def _challenge_ref_secret() -> str:
+    return settings.DESKTOP_AUTH_SIGNING_SECRET or settings.BOT_TOKEN
 
 
 def _positive_int(value) -> int | None:
@@ -3192,7 +3196,7 @@ async def v3_invite_payload(request: Request, lang: str = "uz"):
             "joined_count": int(joined_count),
             "active_count": int(active_count),
             "required": REFERRAL_TRIAL_REQUIRED_ACTIVE,
-            "referrals": referrals,
+            "referrals": rows_without_ids(referrals, secret=_challenge_ref_secret()),
         })
 
 
@@ -6327,6 +6331,7 @@ async def miniapp_gamification(request: Request):
         )
         await session.commit()
         add_rating_refs(result, user, settings)
+    result["leaderboard"] = rows_without_ids(result["leaderboard"], secret=_challenge_ref_secret())
     return {"ok": True, **result}
 
 
@@ -6388,13 +6393,32 @@ async def miniapp_challenge_create(request: Request):
         payload = await request.json()
     except ValueError:
         return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_challenge_payload"})
-    opponent_telegram_id = _positive_int(payload.get("opponent_telegram_id"))
-    if not opponent_telegram_id:
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_challenge_payload"})
+    # The page names a learner by the signed reference of a row it was shown.
+    # `opponent_telegram_id` stays for pages opened before that change. Either
+    # way the opponent must be in the caller's own league or invited friends.
+    secret = _challenge_ref_secret()
+    reference = str(payload.get("opponent_ref") or "")[:64]
+    if not reference:
+        reference = challenge_ref(_positive_int(payload.get("opponent_telegram_id")), secret)
+    if not reference:
         return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_challenge_opponent"})
     async with async_session_maker() as session:
+        user_repo = UserRepository(session)
+        user = await user_repo.get_by_telegram_id(telegram_id)
+        if not user:
+            return JSONResponse(status_code=404, content={"ok": False, "error": "access_start_first"})
+        board = await CourseGamificationService(session).leaderboard(user)
+        row = visible_row(board["leaderboard"], reference, secret=secret) or visible_row(
+            await ReferralService(session).list_miniapp_referrals(user), reference, secret=secret,
+        )
+        if not row:
+            return JSONResponse(status_code=400, content={"ok": False, "error": "challenge_user_not_found"})
+        opponent = _positive_int(row.get("telegram_id")) or await user_repo.get_by_user_id(int(row["user_id"]))
         result = await CourseChallengeService(session).create(
             telegram_id,
-            opponent_telegram_id=opponent_telegram_id,
+            opponent_telegram_id=opponent,
             level=str(payload.get("level") or ""),
             lang=str(payload.get("lang") or ""),
             bot=bot,

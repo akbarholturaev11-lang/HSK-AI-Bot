@@ -8248,7 +8248,7 @@ function ratingCountdownText(){
 	    weeklyXp:Number(u.xp||u.league_points||0),
 	    p:u.is_paid?1:0,
 	    username:u.username||"",
-	    tgId:u.telegram_id||0,
+	    /* No ids of other learners: a row is named by its signed reference (ref). */
 	    level:u.course_level||"",
 	    league:u.league||"",
 	    completedLessons:u.completed_lessons||0,
@@ -8265,7 +8265,7 @@ function ratingCountdownText(){
 	function sortRatingUsers(){
 	  ratingUsers.sort(function(x,y){
 	    if((x.rank||0)&&(y.rank||0))return (x.rank||0)-(y.rank||0);
-	    return ratingScore(y)-ratingScore(x)||((x.tgId||0)-(y.tgId||0));
+	    return ratingScore(y)-ratingScore(x);
 	  });
 	}
 function currentRatingRank(){
@@ -8528,14 +8528,14 @@ function toast(msg,dur){
 	function friendChallenge(i,src){
 	  var r=rl();
 	  var u=(typeof i==="number")?socialUsers(src)[i]:null;
-  if(!u||!u.tgId||u.me){
+  if(!u||!u.ref||u.me){
     toast(courseMessage("rating.challengeNotAllowed",LANG==="ru"?"Этому пользователю нельзя бросить вызов":LANG==="tj"?"Ба ин корбар даъват фиристодан мумкин нест":"Bu foydalanuvchiga chaqiruv yuborib bo'lmaydi"),2400);
     return;
   }
   if(!INIT_DATA){toast(r.chDone);return}
 	  if(challengeSending)return;
 	  challengeSending=true;
-  _apiPost("/api/miniapp/challenges",{opponent_telegram_id:u.tgId,level:MAP&&MAP.level||"hsk1",lang:LANG})
+  _apiPost("/api/miniapp/challenges",{opponent_ref:u.ref,level:MAP&&MAP.level||"hsk1",lang:LANG})
     .then(function(rs){return rs.json()}).then(function(d){
 	      challengeSending=false;
 	      if(d&&d.ok){toast(r.chDone);return}

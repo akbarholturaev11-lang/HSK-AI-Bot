@@ -58,7 +58,7 @@ class CourseChallengeService:
             user.id, str(user.full_name or user.username or "HSK Student").strip()[:40], user.username,
             None if user is viewer or user.id == viewer.id else getattr(user, "child_until", None),
         )
-        return {"id": int(user.id), "telegram_id": actual_telegram_id(user), "name": name, "username": username}
+        return {"id": int(user.id), "name": name, "username": username}
 
     @staticmethod
     def _public_name(user: User, fallback: str) -> str:
