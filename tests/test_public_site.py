@@ -200,6 +200,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                 page = (await client.get("/privacy")).text
             self.assertEqual("Friends and younger learners" in page, shown)
             self.assertNotIn("__FRIENDS", page)
+            self.assertIn(f"Effective date: {'23 December 2026' if shown else '3 November 2026'}<", page)
 
     async def test_account_deletion_request_is_accessible_outside_app(self):
         page = await self.client.get("/account-deletion")

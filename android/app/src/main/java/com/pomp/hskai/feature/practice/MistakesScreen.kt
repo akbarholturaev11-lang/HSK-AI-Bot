@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Trophy
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.filled.WifiOff
@@ -83,15 +82,11 @@ import com.pomp.hskai.core.design.components.HskCoachBeside
 import com.pomp.hskai.core.design.components.HskPrimaryButton
 import com.pomp.hskai.core.design.components.hskReactionFor
 import com.pomp.hskai.core.design.PompTextStyles
-import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.data.api.MistakeTargetDto
 import com.pomp.hskai.data.api.MistakeReviewAnswerResponse
-import com.pomp.hskai.data.api.MistakeReviewCompleteResponse
 import com.pomp.hskai.data.api.MistakeReviewQuestionDto
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
 
 private const val MISTAKES_VISIBLE_PAGE = 30
 
@@ -824,86 +819,6 @@ internal fun ReviewMaterial(
             fontSize = 13.sp,
             color = PompColors.Cinnabar,
             modifier = Modifier.padding(top = 3.dp),
-        )
-    }
-}
-
-@Composable
-internal fun MistakesReviewResult(
-    result: MistakeReviewCompleteResponse,
-    onDone: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val awardedXp = result.reward?.get("awarded_xp")?.jsonPrimitive?.intOrNull ?: 0
-    if (LocalCardShell.current) {
-        val left = if (result.remaining > 0) "${stringResource(R.string.mistakes_result_remaining)}: ${result.remaining}" else stringResource(R.string.mistakes_result_all)
-        PracticeResultPage(
-            outcome = result.toCompletionOutcome(),
-            primary = stringResource(R.string.mistakes_done),
-            onPrimary = onDone,
-            title = if (result.cleared > 0) stringResource(R.string.result_fixed) else null,
-            text = if (result.cleared > 0) stringResource(R.string.mistakes_result_cleared, result.cleared) + " · " + left else left,
-            bottomInset = LocalMainBottomInset.current,
-            modifier = modifier,
-        )
-        return
-    }
-
-    Column(modifier = modifier.fillMaxSize().background(PompColors.Paper)) {
-        Box(Modifier.weight(1f)) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 40.dp),
-            ) {
-                Surface(color = PompColors.JadeSoft, shape = RoundedCornerShape(24.dp), modifier = Modifier.size(88.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Trophy, contentDescription = null, tint = PompColors.Jade, modifier = Modifier.size(42.dp))
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.mistakes_result_title),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = PompColors.Ink,
-                    modifier = Modifier.padding(top = 18.dp, bottom = 8.dp),
-                )
-                Text(
-                    text = "${result.score} / ${result.total}",
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PompColors.Cinnabar,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-                Text(text = stringResource(R.string.mistakes_result_score_label), fontSize = 13.sp, color = PompColors.InkSecondary)
-                if (awardedXp > 0) {
-                    Surface(color = PompColors.GoldSoft, shape = RoundedCornerShape(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                        Text(
-                            text = "+$awardedXp XP",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = PompColors.GoldInk,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        )
-                    }
-                }
-                Text(
-                    text = if (result.remaining > 0) {
-                        "${stringResource(R.string.mistakes_result_remaining)}: ${result.remaining}"
-                    } else {
-                        stringResource(R.string.mistakes_result_all)
-                    },
-                    fontSize = 14.sp,
-                    color = PompColors.InkSecondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-            }
-        }
-
-        HskPrimaryButton(
-            text = stringResource(R.string.mistakes_done),
-            onClick = onDone,
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp),
         )
     }
 }
