@@ -5,6 +5,7 @@ Run with ANALYTICS_TEST_DATABASE_URL pointing at a disposable loopback `*_test` 
 import asyncio
 import json
 import unittest
+from contextlib import nullcontext
 from datetime import date, timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -38,6 +39,10 @@ class QuestsPostgresTests(rules.QuestsRules, unittest.IsolatedAsyncioTestCase):
         await self.studied(xp=250, parts=5)
         await self.quests()
         monday = date(2026, 12, 21)
+        # The day is held once for all of them: patches that overlap put each other's day back
+        # and leave it to the tests that run after.
+        self.enterContext(self.at(rules.NOW))
+        self.enterContext(patch.object(self, "at", lambda now: nullcontext()))
         for chest, day in (("both", rules.DAY), ("week", monday)):
             with self.subTest(chest=chest):
                 # Four taps and two maps: the map writes the same marks the chest clears.
