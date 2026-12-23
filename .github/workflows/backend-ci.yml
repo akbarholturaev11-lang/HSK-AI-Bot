@@ -549,6 +549,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # Quests beside miniapp-ui, not inside it: eleven minutes that pushed that job past its limit.
+  quests-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      PWA_E2E_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install pytest playwright
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify Quests and the week with a friend in Telegram and PWA
+        run: python -m pytest -q tests/e2e/test_course_quests_web.py tests/e2e/test_course_friend_quests_web.py
+
   miniapp-ui:
     runs-on: ubuntu-24.04
     # A cold Ubuntu runner used almost 14 minutes before WebKit tests started.
@@ -589,10 +611,6 @@ jobs:
           python -m pytest -q tests/e2e/test_course_moments_ignition.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py tests/e2e/test_study_time.py
           PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_study_time.py -k "not telegram"
           PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py -k "pwa and not telegram"
-      - name: Verify Quests in Telegram and PWA, Chromium and WebKit
-        run: |
-          python -m pytest -q tests/e2e/test_course_quests_web.py tests/e2e/test_course_friend_quests_web.py
-          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_course_quests_web.py tests/e2e/test_course_friend_quests_web.py
       - name: Verify PWA first paint and the cross-engine learner profile
         run: |
           python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
