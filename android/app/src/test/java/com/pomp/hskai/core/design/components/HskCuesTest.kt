@@ -14,6 +14,9 @@ class HskCuesTest {
     private val golden = listOf(
         Golden(HskMoment.TICK, 2064, listOf(176.4, 0.8, 0.0, 0.0)),
         Golden(HskMoment.SET, 19440, listOf(36.0, 998.8, 222.5, 6.4)),
+        Golden(HskMoment.KINDLE, 10080, listOf(435.1, 1007.5, 1670.6, 605.4)),
+        Golden(HskMoment.BLAZE, 29520, listOf(2949.6, 639.4, 70.2, 5.0)),
+        Golden(HskMoment.TODAY, 16560, listOf(1342.1, 294.1, 32.3, 3.0)),
         Golden(HskMoment.NO, 8880, listOf(776.2, 934.2, 42.9, 1.3)),
     )
 

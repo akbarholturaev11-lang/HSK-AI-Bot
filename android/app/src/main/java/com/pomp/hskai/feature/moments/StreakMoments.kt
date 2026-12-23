@@ -102,9 +102,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
-import com.pomp.hskai.core.design.components.HskCue
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.HskPrimaryButton
-import com.pomp.hskai.core.design.components.hskPlayCue
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.feature.onboarding.LiPanda
 import com.pomp.hskai.feature.onboarding.LiPandaPose
 import com.pomp.hskai.feature.studytime.LocalStudyTimeGate
@@ -359,6 +359,7 @@ private fun IgniteScene(
     val environment = LocalStreakMoments.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
     val density = LocalDensity.current
     val motion = remember { motionEnabled() }
     val scope = rememberCoroutineScope()
@@ -418,7 +419,7 @@ private fun IgniteScene(
     fun ignite() {
         if (lit || firing) return
         firing = true
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        cues.play(HskMoment.KINDLE)
         scope.launch {
             if (motion) spark.animateTo(1f, tween(380))
             lit = true
@@ -428,8 +429,7 @@ private fun IgniteScene(
 
     LaunchedEffect(lit) {
         if (!lit) return@LaunchedEffect
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        launch { hskPlayCue(context, HskCue.STREAK) }
+        cues.play(HskMoment.BLAZE)
         if (!motion) {
             rolled = true; labelIn = true; pandaIn = true; bubbleIn = true
             typed = line.length; weekIn = true; todayOn = true; ready = true
@@ -446,7 +446,7 @@ private fun IgniteScene(
         }
         delay(200); weekIn = true
         delay(300); todayOn = true
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        cues.play(HskMoment.TODAY)
         delay(450); ready = true
     }
 
@@ -671,6 +671,7 @@ private fun HybridLitScene(moment: StreakMoment, onFinish: () -> Unit) {
     val environment = LocalStreakMoments.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
     val motion = remember { motionEnabled() }
     val look = HybridLooks.streak(moment.kind)
 
@@ -704,8 +705,7 @@ private fun HybridLitScene(moment: StreakMoment, onFinish: () -> Unit) {
     }
 
     LaunchedEffect(moment) {
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        launch { hskPlayCue(context, HskCue.STREAK) }
+        cues.play(HskMoment.BLAZE)
         if (!motion) {
             rolled = true; labelIn = true; lineIn = true; weekIn = true; todayOn = true; ready = true
             return@LaunchedEffect
@@ -715,7 +715,7 @@ private fun HybridLitScene(moment: StreakMoment, onFinish: () -> Unit) {
         delay(170); lineIn = true
         delay(180); weekIn = true
         delay(300); todayOn = true
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        cues.play(HskMoment.TODAY)
         delay(350); ready = true
     }
 
@@ -1185,8 +1185,8 @@ private fun GoalScene(
     onDone: () -> Unit,
 ) {
     val environment = LocalStreakMoments.current
-    val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
     val motion = remember { motionEnabled() }
     val scope = rememberCoroutineScope()
     var selected by remember(moment) { mutableIntStateOf(moment.goalCurrent ?: 0) }
@@ -1239,8 +1239,7 @@ private fun GoalScene(
             val ok = environment?.saveGoal(momentKey, days) == true
             if (ok) {
                 burst = true
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                launch { hskPlayCue(context, HskCue.STREAK) }
+                cues.play(HskMoment.BLAZE)
                 if (motion) delay(350)
                 burst = false
                 if (motion) delay(400)
