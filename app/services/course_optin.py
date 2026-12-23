@@ -199,7 +199,9 @@ def sheet(kept: dict, facts: Facts) -> dict | None:
     last = _time(part.get("at"))
     if part.get("never") or last is not None and facts.now - last <= SHEET_EVERY:
         return None
-    if not (_rested(kept.get("on"), facts.day, SHEET_AFTER_ASK_DAYS)
+    # The account's first day is its onboarding, asked there or not.
+    if not ((facts.day - facts.opened_day).days >= SHEET_AFTER_ASK_DAYS
+            and _rested(kept.get("on"), facts.day, SHEET_AFTER_ASK_DAYS)
             and _rested(_part(kept, "end").get("day"), facts.day, SHEET_AFTER_ASK_DAYS)):
         return None
     return {"key": f"sheet:{_count(part) + 1}"}

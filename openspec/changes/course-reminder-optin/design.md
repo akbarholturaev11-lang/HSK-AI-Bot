@@ -25,7 +25,7 @@ So a decision means "may be shown". A phone that has the permission shows no ask
 | --- | --- |
 | E7 | Account older than 48 hours. A viewing goes on for 60 minutes and counts once. Fewer than 7 viewings: one a day. From 7: once in 7 days. Closed: hidden for 1 hour. |
 | E8–E11 | Not on the day the account was opened, not after the very first lesson. Reasons turn: friend, freeze (reserve ≥ 1), streak (always), league (XP this week). Each at most 2, all at most 8. Gap 2 days while fewer than 4 were shown, then 7, from the sixth 14. |
-| E12 | Until «Kerak emas». More than 5 days after the last one, at least 3 days after the onboarding question and the last lesson-end ask. |
+| E12 | Until «Kerak emas». More than 5 days after the last one, at least 3 days after the onboarding (the account's first day, or the question there) and the last lesson-end ask. |
 | E3 / E4 / E5 | Streak exactly 1 / 2 / 3, once a day. |
 | Reward | Streak ≥ 8, at most 3, 7 days apart, 3 days after any other offer, not yet received. Closed until the 2× XP mechanism exists. |
 | E6 | Reminders off, not after the very first lesson, nothing asked today, at most 2, 4 days apart, 3 days after any other offer. |

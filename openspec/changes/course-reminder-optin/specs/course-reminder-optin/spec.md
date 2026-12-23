@@ -44,7 +44,7 @@ An ask at a lesson's end SHALL NOT come on the day the account was opened, nor a
 
 ### Requirement: The sheet
 
-The sheet SHALL come more than five days after the last one and at least three days after the onboarding question and the last lesson-end ask. «Kerak emas» SHALL end it for good; closing it another way SHALL NOT.
+The sheet SHALL come more than five days after the last one and at least three days after the onboarding and the last lesson-end ask. «Kerak emas» SHALL end it for good; closing it another way SHALL NOT.
 
 #### Scenario: Tap outside
 

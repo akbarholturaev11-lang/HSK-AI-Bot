@@ -165,6 +165,11 @@ class SheetTests(unittest.TestCase):
                 self.assertIsNone(optin.sheet(phone.kept, at(6)))
                 self.assertEqual(optin.sheet(phone.kept, at(7)), {"key": "sheet:1"})
 
+    def test_three_days_after_the_account_was_opened_even_if_nothing_was_asked_there(self):
+        self.assertIsNone(optin.sheet({}, at(0)))
+        self.assertIsNone(optin.sheet({}, at(2)))
+        self.assertEqual(optin.sheet({}, at(3)), {"key": "sheet:1"})
+
     def test_not_needed_is_never_again_and_a_tap_outside_is_only_later(self):
         phone = Phone()
         phone.report("sheet:1", "shown", at(4))
