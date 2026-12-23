@@ -29,6 +29,7 @@ class AndroidEventRequest(BaseModel):
         "android_widget_pinned",
         "android_widget_opened",
         "android_widget_daily_prompt_viewed",
+        "android_widget_removed",
         "android_notification_opened",
         "practice_section_opened",
     ]

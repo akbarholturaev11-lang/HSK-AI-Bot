@@ -334,6 +334,7 @@ from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services import course_optin
 from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.services.course_lesson_plan_service import card_shell_fields
@@ -2673,6 +2674,9 @@ async def course_v3_data_file(filename: str):
         "course-quests.js": "application/javascript",
         "course-quests.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
+        # Reminder asks: loaded by course-v3.html only in the installed iPhone app.
+        "iphone-pwa-optin.js": "application/javascript",
+        "iphone-pwa-optin.css": "text/css",
         "desktop-download.css": "text/css",
         "desktop-download.js": "application/javascript",
         "profile-carousel.css": "text/css",
@@ -3036,6 +3040,12 @@ async def _course_v3_map_for_user(
         quests_view = await quests.payload(user, profile=profile, today=today)
         if quests_view:
             data["quests"] = quests_view
+    if default_source != "course_v3":
+        # Only the installed web app has a system permission; Telegram has none.
+        optin = await course_optin.safely(session, course_optin.home(
+            session, user, profile, settings, channel="pwa"), "v3_pwa_map")
+        if optin is not None:
+            data["optin"] = optin
     data.update(card_shell_fields(settings, user.id, run=run_view(profile, gamification.get("local_date"))))
 
     _apply_course_v3_progress_marks(data, completed=completed)
@@ -3567,6 +3577,16 @@ async def _v3_unlock_lesson_for_user(
     )
 
 
+async def _course_v3_optin_at_end(session, user, gamification, snapshot: dict, analytics_client: str) -> dict:
+    """The reminder ask after a finished lesson, for the installed web app only."""
+    if analytics_client != "iphone_pwa":
+        return {}
+    profile = await gamification.profiles.get_or_create(user.id)
+    optin = await course_optin.safely(session, course_optin.lesson_end(
+        session, user, profile, settings, channel="pwa", gamification=snapshot), "v3_pwa_lesson_complete")
+    return {} if optin is None else {"optin": optin}
+
+
 async def _v3_complete_lesson_for_canonical_actor(
     session, user, payload: dict, *, lesson_order: int,
     lesson_session_id: str | None, lesson_mistakes: list[dict],
@@ -3627,11 +3647,13 @@ async def _v3_complete_lesson_for_canonical_actor(
                 session,
                 resolved_level,
             )
+        optin = await _course_v3_optin_at_end(session, user, gamification, snapshot, analytics_client)
         await session.commit()
         return JSONResponse(
             content={
                 "ok": True,
                 "duplicate": True,
+                **optin,
                 "completed_lesson": lesson_order,
                 "completed_lessons_count": completed,
                 "next_level": next_level,
@@ -3776,6 +3798,7 @@ async def _v3_complete_lesson_for_canonical_actor(
             lesson_id=getattr(lesson, "id", None),
             lesson_order=lesson_order,
         )
+    optin = await _course_v3_optin_at_end(session, user, gamification, snapshot, analytics_client)
     await session.commit()
     result = {
         "ok": True,
@@ -3788,6 +3811,7 @@ async def _v3_complete_lesson_for_canonical_actor(
         "rank_before": rank_before,
         "rank_after": rank_after,
         "rank_up_board": rank_up_board,
+        **optin,
     }
     if include_learning_result and lesson_order == 1:
         result["learning_result"] = CourseLessonMistakeMaterialService.learning_result(

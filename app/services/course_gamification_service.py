@@ -176,14 +176,15 @@ class CourseGamificationService:
         profile.longest_streak = max(int(profile.longest_streak or 0), streak)
         profile.last_activity_date = day
         # ALR-16: only this transition knows that a streak just (re)started.
+        now = study_time.local_now(profile.timezone_offset_minutes)
         plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
                          previous_activity_date=resumed_from,
-                         first_activity_today=first_activity_today,
-                         clock=study_time.offered_clock(study_time.local_now(profile.timezone_offset_minutes)))
-        # ALR-22: each streak day unlocks the next widget panda look.
+                         first_activity_today=first_activity_today, clock=study_time.offered_clock(now))
+        # ALR-22: each streak day opens the next widget panda scene, a special lesson its own one.
         widget_looks.unlock_on_award(profile, day=day, streak=streak, previous_longest=previous_longest,
                                      previous_activity_date=resumed_from,
-                                     first_activity_today=first_activity_today)
+                                     first_activity_today=first_activity_today,
+                                     hour=now.hour, after_freeze=bool(frozen_days))
         freeze_earned = freezes.earn_for_streak(profile, streak=streak, first_activity_today=first_activity_today)
         plan_freeze_used(profile, day=day, streak=streak, days=len(frozen_days),
                          remaining=freezes.reserve(profile))
