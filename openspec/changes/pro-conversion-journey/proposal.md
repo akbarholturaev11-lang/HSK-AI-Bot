@@ -15,7 +15,7 @@ Each screen also decides on its own when to sell, so every new Pro feature bring
 - **One offer centre on the server.** One file with a list of doors and one function. A feature adds one record and never its own selling rule.
 - **1. Limit window.** An unused Trial gives «Bepul olish». Otherwise prices, as today. Both get «Ertaga bepul davom etaman».
 - **2. Last Trial days.** The two existing notices and the existing expiry sheet speak about the learner's own result.
-- **3. The plans screen** in the sample's layout, with one line above the pay button that says whether the payment repeats.
+- **3. The plans screen** in the sample's layout, with the country choice above the button.
 - **4. Shared caps and pauses** for offers nobody asked for. The old limit places move to the centre one by one.
 - **5. Quiet Trial offer after a good result** (ALR-26), as a ready door.
 - **6. Pro ending notice** with the learner's own result, 3 days and 1 day before.
@@ -30,7 +30,7 @@ Every item is its own draft PR with its own switch, off by default.
 ### New Capabilities
 
 - `pro-offer-center`: who sees which Pro offer, when, and what stays free. Items 1, 4, 5 and 7.
-- `pro-price-clarity`: the line beside the price. Item 3.
+- `pro-plans-screen`: the plans, the country and one button. Item 3.
 - `pro-ending-messages`: the learner's result when Trial or Pro ends. Items 2 and 6.
 
 ### Modified Capabilities

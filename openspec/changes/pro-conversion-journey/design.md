@@ -17,7 +17,7 @@ Checked in code at `047317e9`. Where the owner's task and the code differ, the c
 | Pro ending notice | One, a day before. It also goes to learners whose payment repeats by itself, for whom it is untrue |
 | Trial offers of today | **Not in the task:** before a purchase (`beforePurchase`) and once at the first start of the installed iPhone app (`trialAfterBoot`) |
 | 20% offer | Once per account, ever. Shown to a learner with an unused Trial it is spent too early |
-| Renewal line | **Conflict:** `PWA_INLINE_PRO_CONTEXT.md` (2026-11-29) removed renewal text from the plans, and tests hold it. Item 3 needs a new owner decision |
+| Renewal line | `PWA_INLINE_PRO_CONTEXT.md` (2026-11-29) removed renewal text from the plans, and tests hold it. The owner kept that decision on 2026-12-23, so item 3 of the task loses its line |
 | Shared cap on offers | None |
 | Trial length in texts | **Not in the task:** the length is a server setting the owner changes in the admin PWA, but «7 kun» is written by hand in the course page, `ads.js`, the web catalogs, the bot texts and the Android strings. After a change they would promise the wrong length |
 
@@ -101,7 +101,7 @@ Owner instruction 2026-12-23: the layout, the order and the buttons are taken fr
 | --- | --- | --- |
 | Limit | Bottom sheet over the dimmed page, three cards, Pro selected, one button, one text button | The other two cards are the free practice and the opening time; there are no gems |
 | Play at the limit | The same sheet without the Pro card | No selling on Play |
-| Plans | Dark screen, plan cards, the longest plan first with its real saving, one line, button, «all plans» | The country choice stays, because prices depend on it |
+| Plans | Dark screen, plan cards, the longest plan first with its real saving, button, «all plans» | The country choice stands directly above the button and its list opens upwards; no renewal line (owner, 2026-12-23) |
 | `locked_tap` | One headline, one large picture, one button | — |
 | Free Pro after a good result | Headline with one word in colour, bubble, character with a bell, clouds, one line, two buttons | No card, so the line says it ends by itself; no date, because it is a setting |
 | Last Trial day | The result screen with three numbers | Only the learner's real counts |
@@ -120,7 +120,7 @@ Panda gets six new states: flying with a bell, foam finger, sitting with teary e
 
 ### Items 2, 3 and 6 are not doors
 
-They speak to a learner who already has Trial or Pro, or about a price already on screen. Item 3 also gives the plans screen its new layout, for every place that opens it. They reuse the existing notices and the sheet's payment steps; the number of messages does not grow except the new 3-day notice of item 6. Words come from `course_year_review.period_facts`. A learner without study gets an invitation to one lesson and no selling. Item 6 leaves out payments that repeat by themselves.
+They speak to a learner who already has Trial or Pro, or about a price already on screen. Item 3 is now only the new layout of the plans screen, for every place that opens it. They reuse the existing notices and the sheet's payment steps; the number of messages does not grow except the new 3-day notice of item 6. Words come from `course_year_review.period_facts`. A learner without study gets an invitation to one lesson and no selling. Item 6 leaves out payments that repeat by themselves.
 
 ### Item 4: caps and pauses, only for `after_success`
 
@@ -186,7 +186,7 @@ For the owner; the numbers follow the owner's list.
 6. Two gift days? Stage 7 waits.
 7. Free Pro without a card on Play? The Play part of 1 and 5 waits.
 8. One free try of a new Pro feature? Waits only for the first such feature.
-9. Renewal line beside the price, against the decision of 2026-11-29? Stage 3 waits.
+9. Renewal line beside the price? **Answered 2026-12-23: no.** The country choice moves above the button.
 10. The limit sheet closes without the 20% offer, and only the X of the plans screen brings it? Stage 1 waits.
 11. The automatic Trial offer at the first start of the iPhone app: keep or move under the quiet rule? Stage 4 waits.
 

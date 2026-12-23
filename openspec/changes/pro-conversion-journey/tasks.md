@@ -28,10 +28,10 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [ ] 2.2 The result screen the notice opens, web and Android.
 - [ ] 2.3 Evidence: Russian number forms, a learner without study, one message per day as before.
 
-## 3. The line beside the price (question 9)
+## 3. The plans screen
 
-- [ ] 3.1 The plans screen's layout and the line for one-time and repeating payment, web and Android Direct; the tests of the 2026-11-29 decision change only with the owner's answer.
-- [ ] 3.2 Evidence: the line follows the selected plan; prices stay visible at 320 × 568.
+- [ ] 3.1 The new layout with the country choice above the button, web and Android Direct. No renewal text; the tests of the 2026-11-29 decision stay.
+- [ ] 3.2 Evidence: every country, its list open at the bottom, plans and button visible at 320 × 568.
 
 ## 4. Shared caps, and the old places move in (questions 5, 11)
 
