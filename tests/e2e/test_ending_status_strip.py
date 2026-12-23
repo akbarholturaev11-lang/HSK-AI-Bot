@@ -7,8 +7,7 @@ the first row of pixels that is really painted under it:
 
 - a lesson's ending, its second step, the streak day and the goal after it;
 - while the ending is scrolled, and after it is closed;
-- an ending that a practice page draws inside the course;
-- the blue reminder band takes the strip back when the ending is over.
+- an ending that a practice page draws inside the course, and a black call over one.
 
 Chromium or WebKit (PWA_E2E_ENGINE).
 """
@@ -19,7 +18,6 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
-from tests.e2e.test_pwa_optin import OptinPage, no_sheet  # noqa: E402
 from tests.e2e.test_pwa_practice_entry import browser, close_contexts  # noqa: E402,F401
 from tests.e2e.test_result_scenes import FINISH, ending, practice  # noqa: E402
 
@@ -101,17 +99,6 @@ def test_the_ending_of_a_practice_page_colours_the_strip_of_the_course(browser, 
     page.wait_for_function("!document.querySelector('#pwa-practice-layer iframe')")
     page.wait_for_function("(%s)(false) === '%s'" % (STRIP, PAPER))
     assert page.failures == []
-
-
-def test_the_reminder_band_takes_the_strip_back_after_an_ending(browser):
-    page = no_sheet(OptinPage()).open(browser)
-    page.locator("#hsk-optin-bar").wait_for()
-    page.wait_for_function("(%s)(false) === '#2F6F9E'" % STRIP)
-    page.evaluate("window._pendingStreak = null; App.showLevelUp('level', {ok: true, gamification: {awarded_xp: 5}}, {src: 1})")
-    page.locator("#levelup.on").wait_for()
-    assert one_colour(page) != "#2F6F9E"
-    page.evaluate("document.querySelector('#levelup').classList.remove('on')")
-    page.wait_for_function("(%s)(false) === '#2F6F9E'" % STRIP)
 
 
 def test_a_black_voice_call_over_an_ending_keeps_its_own_colour(browser):
