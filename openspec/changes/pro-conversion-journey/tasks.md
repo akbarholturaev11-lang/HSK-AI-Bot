@@ -1,0 +1,59 @@
+# Tasks
+
+Nothing here starts before the owner's «ha». Each stage is its own draft PR, closed by its switch. A checkbox records verified local evidence only.
+
+## 0. Before the first code
+
+- [x] 0.1 Check the task's claims against the code; the table is in `design.md`.
+- [x] 0.2 Draw every new or changed screen in UZ, RU and TJ at 390 and 320 px: `mockups/`.
+- [ ] 0.3 The owner's answers to the open questions and approval of the drawings.
+- [ ] 0.4 The owner's own reading of the starting numbers; no number goes into the repository.
+- [ ] 0.5 PR 489 is in `main`; compare the lesson end and `moment_state` once more.
+
+## 1. The centre with one door, and the limit window (questions 1, 2, 7, 10)
+
+- [ ] 1.1 `pro_offer.py`: `Door`, `DOORS` with `lesson_limit`, `decide()`, the switch and the test list. Evidence: rule tests for every step of the order, reset today, tomorrow and never.
+- [ ] 1.2 `offer` in the course map's `lesson_limit` and in the refused lesson start; the report field on the preferences calls of Telegram, PWA and Android.
+- [ ] 1.3 The door as the Trial source on every start route, checked against `DOORS`.
+- [ ] 1.4 Web limit sheet: three cards, free second button, return to the lesson. The three tests that forbid the Trial change here.
+- [ ] 1.5 The same sheet in Android Direct; in Play without the Pro card.
+- [ ] 1.6 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
+- [ ] 1.7 Evidence: both web hosts in Chromium and WebKit, UZ/RU/TJ, 390 and 320 px; switch off = today's window; Android JVM tests and lint for Direct and Play.
+
+## 2. Last Trial days
+
+- [ ] 2.1 New text of the two notices and of the expiry sheet's Trial kind, with real counts and the «no study» text.
+- [ ] 2.2 The result screen the notice opens, web and Android.
+- [ ] 2.3 Evidence: Russian number forms, a learner without study, one message per day as before.
+
+## 3. The line beside the price (question 9)
+
+- [ ] 3.1 The plans screen's layout and the line for one-time and repeating payment, web and Android Direct; the tests of the 2026-11-29 decision change only with the owner's answer.
+- [ ] 3.2 Evidence: the line follows the selected plan; prices stay visible at 320 × 568.
+
+## 4. Shared caps, and the old places move in (questions 5, 11)
+
+- [ ] 4.1 Quiet time, the daily cap and growing pauses in `decide()`, counted for the account.
+- [ ] 4.2 The other seven limit places, one record each; `learning_pro_eligible` goes away in both routes; the `WAITING` list shrinks with each.
+- [ ] 4.3 Evidence: two devices, two time zones, a refusal at the limit, a day that goes back.
+
+## 5. Quiet Trial offer after a good result (questions 4, 7)
+
+- [ ] 5.1 The owner's result of `sales_value_v1`.
+- [ ] 5.2 The `lesson_success` door with the finished lesson; the screen on web and Android.
+- [ ] 5.3 Evidence: never together with a reminder ask or a widget offer, after every other screen.
+
+## 6. Pro ending notice
+
+- [ ] 6.1 3 days and 1 day before, once per end date; repeating payments left out.
+- [ ] 6.2 Evidence: 10-day plan, extension between the two notices, a learner without study.
+
+## 7. Only with the owner's yes (questions 3, 6)
+
+- [ ] 7.1 The free week instead of 20% for an unused Trial.
+- [ ] 7.2 Two gift days: 5 study days in a week, Trial ended over 30 days ago, once in 60 days.
+
+## 8. Acceptance
+
+- [ ] 8.1 Real devices for each opened stage: Telegram, iPhone PWA, Android Direct and Play.
+- [ ] 8.2 Per door and client after 14 days: seen, Trial, payment; and that next-day return and finished lessons did not fall.
