@@ -6070,8 +6070,12 @@
         "reason": "2026-12-21 (Unified Admin §11.6 parent half): server-to-server intake of the Shop's EdDSA-signed catalog snapshot; not a learner surface, no learner client or platform. The signature authenticates the Shop; refusals return a stable JSON error. OFF until SHOP_P7_* is valid."
       },
       {
+        "target": "/api/v3/invite",
+        "reason": "2026-12-22 (rating privacy): the learner rows drop other learners' Telegram and database ids and carry the signed challenge_ref Android already uses. Same reader, same authentication and error paths, no new event, metric or incident category; server monitoring of this route stays partial. tests/test_miniapp_rating_ids.py covers it."
+      },
+      {
         "target": "/api/miniapp/gamification",
-        "reason": "2026-12-22 (course-friends stage 2): while Friends is open for the learner, each leaderboard row also carries the opaque reference Android and Desktop rows already have (course_friends_service.add_rating_refs); without the feature the payload is unchanged. No XP, streak or league behavior, failure path or metric changes; friends failures have their own covered feature `friends`. tests/test_course_friends_postgres.py covers both cases."
+        "reason": "2026-12-22 (rating privacy): the learner rows drop other learners' Telegram and database ids and carry the signed challenge_ref Android already uses. Same reader, same authentication and error paths, no new event, metric or incident category; server monitoring of this route stays partial. tests/test_miniapp_rating_ids.py covers it. Previous review. 2026-12-22 (course-friends stage 2): while Friends is open for the learner, each leaderboard row also carries the opaque reference Android and Desktop rows already have (course_friends_service.add_rating_refs); without the feature the payload is unchanged. No XP, streak or league behavior, failure path or metric changes; friends failures have their own covered feature `friends`. tests/test_course_friends_postgres.py covers both cases."
       },
       {
         "target": "/api/v3/pwa/gamification",

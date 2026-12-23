@@ -2666,7 +2666,7 @@ def test_rating_profile_opens_exact_user_chat_and_shows_challenge_cooldown(page)
           ratingUsers = [{
             rank: 2, me: false, a: 'A', n: 'Abush', xp: 100,
             totalXp: 100, weeklyXp: 100, p: 0, username: 'abush',
-            tgId: 22, level: 'hsk1', completedLessons: 1, refStatus: 'active'
+            ref: 'a'.repeat(32), level: 'hsk1', completedLessons: 1, refStatus: 'active'
           }];
           openRatingUser(0, 'rating');
         }"""
