@@ -38,6 +38,11 @@ def look_key(day: date) -> str:
     return "widget-look:" + day.isoformat()
 
 
+def first_lesson_ended(profile) -> bool:
+    """The last award was the learner's very first: it ends with the day-1 streak alone."""
+    return bool(_widget(_state(profile)).get("wait"))
+
+
 def unlocked(profile) -> int:
     """Looks unlocked so far; legacy learners are seeded from their longest streak."""
     stored = _widget(_state(profile)).get("n")

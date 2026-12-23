@@ -4116,6 +4116,13 @@
             "android_widget_pinned",
             "android_widget_opened",
             "android_widget_daily_prompt_viewed",
+            "android_widget_removed",
+            "optin_shown",
+            "optin_answered",
+            "optin_system_result",
+            "reminder_state_changed",
+            "widget_offer_shown",
+            "widget_offer_answered",
             "android_notification_opened",
             "motivation_lesson_unfinished_sent",
             "d1_recovery_assigned",
@@ -4127,7 +4134,7 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "Authenticated widget/notification events exist; no V10 delivery or conversion KPI has a chain test."
+          "reason": "Authenticated widget/notification events exist, and since 2026-12-23 the reminder asks and widget offers are server-recorded with screen, reason, number and channel (tests/test_course_optin.py). They are passive and closed behind COURSE_REMINDER_OPTIN_ENABLED; no V10 delivery or conversion KPI has a chain test."
         },
         "telegram": {
           "status": "partial",
@@ -4135,7 +4142,7 @@
         },
         "iphone_pwa": {
           "status": "not_instrumented",
-          "reason": "Owned PWA push notices and delivery attempts exist, but there is no V10 engagement metric or trusted return proof for them."
+          "reason": "Owned PWA push notices and delivery attempts exist, but there is no V10 engagement metric or trusted return proof for them. The PWA reminder asks (2026-12-23) are stored as passive server events with channel=pwa behind COURSE_REMINDER_OPTIN_ENABLED; no projection reads them yet."
         },
         "macos": {
           "status": "not_instrumented",

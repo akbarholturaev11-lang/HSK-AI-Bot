@@ -2454,6 +2454,13 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     chosen["study_time"] = await apply_study_time(
                         db, actor, SmartReminderActor(actor.id, "pwa", device_id=login.device_id,
                                                       session_id=login.id), payload.study_time)
+                if payload.optin is not None:
+                    from app.services import course_optin
+
+                    fresh = await course_optin.record(db, actor, profile, settings_obj, payload.optin,
+                                                      channel="pwa", device_id=login.device_id)
+                    if fresh is not None:
+                        chosen["optin"] = fresh
                 await db.commit()
                 return JSONResponse(
                     {"ok": True, "profile": course_preferences_payload(profile), **chosen},

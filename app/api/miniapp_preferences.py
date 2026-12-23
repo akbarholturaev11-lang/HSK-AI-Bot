@@ -30,6 +30,7 @@ from app.services.course_miniapp_profile_service import (
     CourseMiniAppProfileService,
 )
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
+from app.services.course_optin import OptinReport
 from app.services.study_time import StudyTimeChange
 from app.services.telegram_webapp_auth import (
     extract_fresh_verified_webapp_user_id, extract_verified_webapp_user_id,
@@ -101,6 +102,8 @@ class CoursePreferencesUpdate(BaseModel):
     streak_repair: bool = False
     # ALR-31: the learner's own study time (streak screen and Settings).
     study_time: Optional[StudyTimeChange] = None
+    # What happened to a reminder ask on this phone (the installed web app only).
+    optin: Optional[OptinReport] = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -114,6 +117,7 @@ class CoursePreferencesUpdate(BaseModel):
             and self.moment is None
             and not self.streak_repair
             and self.study_time is None
+            and self.optin is None
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -281,6 +285,9 @@ def create_miniapp_preferences_router(
     async def miniapp_preferences(request: Request):
         try:
             payload = await validated_preferences_payload(request, PreferencesRequest)
+            if payload.optin is not None:
+                # Telegram has no system permission of ours to ask for.
+                raise PreferencesError("preferences_request_invalid", status_code=422)
             telegram_id = _telegram_id(request, payload)
             async with session_factory() as session:
                 user = await UserRepository(session).get_by_telegram_id(telegram_id)
