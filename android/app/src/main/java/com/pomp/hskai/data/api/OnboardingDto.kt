@@ -36,6 +36,8 @@ data class AndroidOnboardingStatusDto(
     @SerialName("level") val level: String = "",
     @SerialName("profile") val profile: AndroidOnboardingProfileDto = AndroidOnboardingProfileDto(),
     @SerialName("hsk30") val hsk30: AndroidHsk30OnboardingDto = AndroidHsk30OnboardingDto(),
+    /** The reminder and widget asks may stand among the questions; absent while they are closed. */
+    @SerialName("optin") val optin: Boolean = false,
 )
 
 @Serializable

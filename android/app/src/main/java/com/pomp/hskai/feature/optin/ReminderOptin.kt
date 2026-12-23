@@ -42,6 +42,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /**
  * Reminder asks (openspec `course-reminder-optin`), the Android half of the
@@ -52,6 +54,9 @@ import kotlinx.coroutines.sync.withLock
  * window opens from a tap on our button, never by itself; where it cannot open
  * any more, the same button leads to the phone's settings. A learner who
  * turned study reminders off in our own settings is asked nothing.
+ *
+ * E1 and E2 stand among the onboarding questions, where there may be no account
+ * yet: what happened there is kept on the phone and told after sign-in.
  */
 @Stable
 internal class ReminderOptin(
@@ -84,6 +89,7 @@ internal class ReminderOptin(
     var openWindow: () -> Unit = {}
     var openPhoneSettings: () -> Boolean = { false }
     var onGranted: () -> Unit = {}
+    var keep: (OptinReportDto) -> Unit = {}
 
     /** The asks are open for this learner, so nothing else may ask by itself. */
     val open: Boolean get() = block != null
@@ -187,8 +193,13 @@ internal class ReminderOptin(
     suspend fun tellPermission(now: ReminderPermission): Boolean =
         deliver(OptinReportDto("state", "changed", now.wire))
 
+    /** One kept answer of the onboarding; true once the server has it. */
+    suspend fun tell(kept: OptinReportDto): Boolean = deliver(kept)
+
     private fun report(key: String, action: String, permission: ReminderPermission? = null) {
-        scope.launch(start = CoroutineStart.UNDISPATCHED) { deliver(OptinReportDto(key, action, permission?.wire)) }
+        val body = OptinReportDto(key, action, permission?.wire)
+        if (key == ONBOARDING_REMINDER || key == ONBOARDING_WIDGET) keep(body)
+        else scope.launch(start = CoroutineStart.UNDISPATCHED) { deliver(body) }
     }
 
     /** One report at a time and in order, as the server counts them. */
@@ -202,6 +213,28 @@ internal class ReminderOptin(
         }
         return true
     }
+}
+
+/** E1 and E2: the server counts each of them once. */
+internal const val ONBOARDING_REMINDER = "onboarding:1"
+internal const val ONBOARDING_WIDGET = "widget_onboarding:1"
+
+/** The onboarding's answers on the phone: one report a line, in order, each once. */
+internal object KeptReports {
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    fun first(kept: String?): OptinReportDto? = lines(kept).firstOrNull()?.let(::read)
+
+    fun add(kept: String?, body: OptinReportDto): String =
+        (lines(kept) + json.encodeToString(body)).distinct().joinToString("\n")
+
+    fun drop(kept: String?, body: OptinReportDto): String? =
+        lines(kept).filterNot { read(it) == body }.joinToString("\n").ifEmpty { null }
+
+    /** A line this version cannot read is left out rather than kept for ever. */
+    private fun lines(kept: String?) = kept?.lines().orEmpty().filter { read(it) != null }
+
+    private fun read(line: String) = runCatching { json.decodeFromString<OptinReportDto>(line) }.getOrNull()
 }
 
 internal val LocalReminderOptin = staticCompositionLocalOf<ReminderOptin?> { null }
@@ -230,7 +263,11 @@ internal fun ProvideReminderOptin(app: HskAiApplication, content: @Composable ()
     }
     optin.openPhoneSettings = { StudyNotifications.openSettings(context) }
     val epoch = session.epoch
+    // Without an account this changes nothing: the permission itself turns the reminder on after sign-in.
     optin.onGranted = { app.applicationScope.launch { app.setStudyReminder(true, epoch) } }
+    optin.keep = { body ->
+        app.applicationScope.launch { app.appSettings.editOnboardingOptin { KeptReports.add(it, body) } }
+    }
 
     LaunchedEffect(session.epoch, session.linked, session.studyNotificationsEnabled, asked) {
         optin.phone(
@@ -256,6 +293,14 @@ internal fun ProvideReminderOptin(app: HskAiApplication, content: @Composable ()
         val mark = session.epoch + ":" + current.wire
         if (app.appSettings.reminderPermissionTold() != mark && optin.tellPermission(current)) {
             app.appSettings.setReminderPermissionTold(mark)
+        }
+    }
+    // The onboarding's answers, one after another, once the account can have them.
+    LaunchedEffect(optin.open, session.epoch, returns) {
+        if (!optin.open || !session.linked) return@LaunchedEffect
+        app.appSettings.onboardingOptin.collect { kept ->
+            val body = KeptReports.first(kept) ?: return@collect
+            if (optin.tell(body)) app.appSettings.editOnboardingOptin { KeptReports.drop(it, body) }
         }
     }
     // Allowed while the app is open: the reminder and the push token do not wait for the next start.

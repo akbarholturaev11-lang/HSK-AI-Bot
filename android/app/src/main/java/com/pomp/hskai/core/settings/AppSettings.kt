@@ -228,6 +228,15 @@ class AppSettings(context: Context) : LessonResumeStore {
         appContext.settingsDataStore.edit { it[REMINDER_PERMISSION_TOLD_KEY] = mark }
     }
 
+    /** What was answered on the onboarding's asks, until the account's server has it (feature/optin). */
+    val onboardingOptin: Flow<String?> = appContext.settingsDataStore.data.map { it[ONBOARDING_OPTIN_KEY] }
+
+    suspend fun editOnboardingOptin(change: (String?) -> String?) {
+        appContext.settingsDataStore.edit { prefs ->
+            change(prefs[ONBOARDING_OPTIN_KEY])?.let { prefs[ONBOARDING_OPTIN_KEY] = it } ?: prefs.remove(ONBOARDING_OPTIN_KEY)
+        }
+    }
+
     suspend fun unlockAdsAfterLimit() {
         appContext.settingsDataStore.edit { it[ADS_UNLOCKED_AFTER_LIMIT_KEY] = true }
     }
@@ -444,6 +453,7 @@ class AppSettings(context: Context) : LessonResumeStore {
         val NOTIFICATION_PRIMER_SEEN_KEY = booleanPreferencesKey("notification_primer_seen")
         val NOTIFICATION_WINDOW_SEEN_KEY = booleanPreferencesKey("notification_window_seen:v1")
         val REMINDER_PERMISSION_TOLD_KEY = stringPreferencesKey("reminder_permission_told:v1")
+        val ONBOARDING_OPTIN_KEY = stringPreferencesKey("onboarding_optin:v1")
         val ADS_UNLOCKED_AFTER_LIMIT_KEY = booleanPreferencesKey("ads_unlocked_after_limit:v1")
         val PRO_EXPIRY_SEEN_KEY = stringSetPreferencesKey("pro_expiry_seen:v1")
         val PAYMENT_REGION_KEY = stringPreferencesKey("payment_region:v1")

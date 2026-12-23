@@ -11,7 +11,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -20,8 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,12 +54,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -70,7 +63,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -323,96 +315,64 @@ private fun SamplePhone(
     modifier: Modifier,
 ) {
     val dark = PompColors.IsDark
-    val rim = if (dark) PompColors.Divider else Color(0xFFF6C6BD)
-    val tile = if (dark) PompColors.CinnabarSoft else Color(0xFFFBDAD3)
-    val wall = if (dark) listOf(PompColors.PaperRaised, PompColors.Paper) else listOf(Color(0xFFFFEDE8), Color(0xFFFFF6F0), PompColors.Paper)
-    val edge = if (tight) 7.dp else 9.dp
-    val shape = RoundedCornerShape(topStart = if (tight) 38.dp else 46.dp, topEnd = if (tight) 38.dp else 46.dp)
     val fall = with(LocalDensity.current) { 70.dp.toPx() }
-    Box(
-        modifier
-            .widthIn(max = 400.dp)
-            .fillMaxSize()
-            .clearAndSetSemantics { }
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                // The phone fades out before the buttons begin.
-                val end = size.height.coerceAtMost(400.dp.toPx())
-                drawRect(
-                    Brush.verticalGradient(0.72f to Color.Black, 0.97f to Color.Transparent, endY = end),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-            .heightIn(max = 400.dp),
-        contentAlignment = Alignment.TopCenter,
+    DrawnPhone(
+        look = PhoneLook.PINK,
+        edge = if (tight) 7.dp else 9.dp,
+        corner = if (tight) 38.dp else 46.dp,
+        // The phone fades out before the buttons begin.
+        fade = 0.72f to 0.97f,
+        height = 400.dp,
+        modifier = modifier.widthIn(max = 400.dp).fillMaxSize(),
     ) {
-        Box(
+        Column(
             Modifier
-                .fillMaxWidth()
-                .height(400.dp)
-                .clip(shape)
-                .background(Brush.verticalGradient(wall))
-                .border(edge, rim, shape)
-                .padding(start = edge, end = edge, top = edge),
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .padding(horizontal = if (tight) 10.dp else 14.dp)
+                .padding(top = if (tight) 14.dp else 18.dp),
         ) {
-            Column(
+            Row(
                 Modifier
-                    .wrapContentHeight(Alignment.Top, unbounded = true)
-                    .padding(horizontal = if (tight) 10.dp else 14.dp)
-                    .padding(top = if (tight) 14.dp else 18.dp),
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        alpha = arrived().coerceIn(0f, 1f)
+                        translationY = (arrived() - 1f) * fall
+                    }
+                    .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = Color(0x40211D17), spotColor = Color(0x40211D17))
+                    .background(if (dark) PompColors.Divider else Color.White, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                horizontalArrangement = Arrangement.spacedBy(11.dp),
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            alpha = arrived().coerceIn(0f, 1f)
-                            translationY = (arrived() - 1f) * fall
-                        }
-                        .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = Color(0x40211D17), spotColor = Color(0x40211D17))
-                        .background(if (dark) PompColors.Divider else Color.White, RoundedCornerShape(20.dp))
-                        .padding(horizontal = 14.dp, vertical = 13.dp),
-                    horizontalArrangement = Arrangement.spacedBy(11.dp),
-                ) {
-                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFE04A40))) {
-                        Image(
-                            painterResource(R.drawable.ic_launcher_foreground),
-                            contentDescription = null,
-                            modifier = Modifier.requiredSize(57.dp).align(Alignment.Center),
-                        )
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("HSK AI", color = PompColors.InkSecondary, fontSize = 12.sp, lineHeight = 16.sp)
-                            Text(
-                                time ?: stringResource(R.string.hsk_course_optin_now),
-                                color = PompColors.InkSecondary, fontSize = 12.sp, lineHeight = 16.sp,
-                            )
-                        }
-                        Text(
-                            stringResource(reason.head),
-                            color = PompColors.Ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(reason.text),
-                            color = PompColors.Ink, fontSize = 14.5.sp, lineHeight = 20.sp,
-                        )
-                    }
+                Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFE04A40))) {
+                    Image(
+                        painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier.requiredSize(57.dp).align(Alignment.Center),
+                    )
                 }
-                val gap = if (tight) 12.dp else 16.dp
-                Column(
-                    Modifier.padding(start = 10.dp, end = 10.dp, top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(gap),
-                ) {
-                    repeat(4) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            repeat(3) {
-                                Spacer(Modifier.weight(1f).aspectRatio(1f).background(tile, RoundedCornerShape(24)))
-                            }
-                        }
+                Column(Modifier.weight(1f)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("HSK AI", color = PompColors.InkSecondary, fontSize = 12.sp, lineHeight = 16.sp)
+                        Text(
+                            time ?: stringResource(R.string.hsk_course_optin_now),
+                            color = PompColors.InkSecondary, fontSize = 12.sp, lineHeight = 16.sp,
+                        )
                     }
+                    Text(
+                        stringResource(reason.head),
+                        color = PompColors.Ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(reason.text),
+                        color = PompColors.Ink, fontSize = 14.5.sp, lineHeight = 20.sp,
+                    )
                 }
             }
+            PhoneTiles(
+                gap = if (tight) 12.dp else 16.dp,
+                rows = 4,
+                modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 16.dp),
+            )
         }
     }
 }

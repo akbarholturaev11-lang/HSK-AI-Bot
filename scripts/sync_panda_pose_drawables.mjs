@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { presenceIcons, presencePoses } from "./panda_presence_art.mjs";
+import { counterFlame, widgetScenes } from "./widget_scene_art.mjs";
 
 const repo = new URL("../", import.meta.url);
 const read = path => readFileSync(new URL(path, repo), "utf8");
@@ -71,7 +72,31 @@ function groups(t) {
   return list;
 }
 
+const argb = (hex, alpha) => {
+  const [, digits] = hex.match(/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/) || [];
+  if (!digits) throw new Error("Unsupported gradient colour " + hex);
+  const full = digits.length === 3 ? Array.from(digits, d => d + d).join("") : digits;
+  return "#" + Math.round(alpha * 255).toString(16).padStart(2, "0").toUpperCase() + full.toUpperCase();
+};
+/** The picture's gradients by id, as <gradient> rows; only user-space coordinates are understood. */
+function gradients(svg) {
+  const found = {};
+  for (const [, kind, raw, inner] of svg.matchAll(/<(linear|radial)Gradient\b([^>]*)>(.*?)<\/\1Gradient>/g)) {
+    const a = attrs(raw);
+    if (a.gradientUnits !== "userSpaceOnUse") throw new Error("Unsupported gradient units");
+    const where = kind === "linear"
+      ? { type: "linear", startX: fmt(a.x1), startY: fmt(a.y1), endX: fmt(a.x2), endY: fmt(a.y2) }
+      : { type: "radial", centerX: fmt(a.cx), centerY: fmt(a.cy), gradientRadius: fmt(a.r) };
+    const items = Array.from(inner.matchAll(/<stop\b([^>]*)\/>/g), m => attrs(m[1]))
+      .map(stop => "    <item " + out({ offset: fmt(stop.offset), color: argb(stop["stop-color"], +(stop["stop-opacity"] ?? 1)) }) + " />");
+    found[a.id] = ["<gradient " + out(where) + ">", ...items, "</gradient>"];
+  }
+  return found;
+}
+
 export function drawable(svg, name) {
+  const paints = gradients(svg);
+  svg = svg.replace(/<defs>.*?<\/defs>/gs, "");
   const view = (svg.match(/viewBox="([^"]+)"/) || [])[1];
   if (!view) throw new Error("No viewBox: " + name);
   const [minX, minY, w, h] = view.split(/\s+/).map(Number);
@@ -79,6 +104,7 @@ export function drawable(svg, name) {
     '<?xml version="1.0" encoding="utf-8"?>',
     "<!-- Generated from the HSK AI web character pack (ALR-28: one Panda). Run scripts/sync_panda_pose_drawables.mjs. -->",
     '<vector xmlns:android="http://schemas.android.com/apk/res/android" ' +
+      (Object.keys(paints).length ? 'xmlns:aapt="http://schemas.android.com/aapt" ' : "") +
       out({ width: fmt(w) + "dp", height: fmt(h) + "dp", viewportWidth: fmt(w), viewportHeight: fmt(h) }) + ">",
   ];
   let depth = 1;
@@ -113,7 +139,10 @@ export function drawable(svg, name) {
     const alpha = top.opacity * own * (a["fill-opacity"] ? +a["fill-opacity"] : 1);
     const fill = a.fill ?? top.fill ?? (a.stroke ? "none" : "#000000");
     const p = { pathData };
-    if (fill !== "none") {
+    const paint = paints[(fill.match(/^url\(#(\w+)\)$/) || [])[1]];
+    if (paint) {
+      if (alpha !== 1) p.fillAlpha = fmt(alpha);
+    } else if (fill !== "none") {
       if (!/^#[0-9A-Fa-f]{3,8}$/.test(fill)) throw new Error("Unsupported fill " + fill + " in " + name);
       p.fillColor = fill;
       if (alpha !== 1) p.fillAlpha = fmt(alpha);
@@ -127,7 +156,11 @@ export function drawable(svg, name) {
     }
     const moves = groups(a.transform);
     for (const g of moves) { rows.push(pad() + "<group " + out(g) + ">"); depth++; }
-    rows.push(pad() + "<path " + out(p) + " />");
+    if (paint) {
+      const inner = pad() + "    ";
+      rows.push(pad() + "<path " + out(p) + ">", inner + '<aapt:attr name="android:fillColor">',
+        ...paint.map(row => inner + "    " + row), inner + "</aapt:attr>", pad() + "</path>");
+    } else rows.push(pad() + "<path " + out(p) + " />");
     for (let i = 0; i < moves.length; i++) { depth--; rows.push(pad() + "</group>"); }
   }
   if (minX || minY) { depth--; rows.push(pad() + "</group>"); }
@@ -138,9 +171,13 @@ const check = process.argv.includes("--check");
 const stale = [];
 // Home presence (cards and launcher faces): the pack's Panda with stronger expressions.
 const art = Object.entries({ ...presencePoses(H), ...presenceIcons(H) }).map(([name, svg]) => [name, () => svg]);
-const outputs = Object.entries(POSES).concat(art);
+// The widget's scenes that Android draws today; the others join with their screens.
+const SCENES = [4, 8, 12, 20];
+const scenes = widgetScenes(H);
+const outputs = Object.entries(POSES).concat(art).map(([name, build]) => ["panda_pose_" + name, build])
+  .concat(SCENES.map(n => ["widget_scene_" + n, scenes[n]]), [["widget_scene_flame", counterFlame]]);
 for (const [name, build] of outputs) {
-  const file = new URL("android/app/src/main/res/drawable/panda_pose_" + name + ".xml", repo);
+  const file = new URL("android/app/src/main/res/drawable/" + name + ".xml", repo);
   const wanted = drawable(build(), name);
   if (check) {
     let have = "";
@@ -149,4 +186,4 @@ for (const [name, build] of outputs) {
   } else writeFileSync(file, wanted);
 }
 if (stale.length) { console.error("Outdated Panda artwork:\n" + stale.join("\n")); process.exit(1); }
-console.log((check ? "Checked " : "Wrote ") + outputs.length + " Panda pose drawables");
+console.log((check ? "Checked " : "Wrote ") + outputs.length + " Panda drawables");

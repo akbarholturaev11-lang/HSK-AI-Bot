@@ -40,6 +40,9 @@ internal class OnboardingViewModel(
     private var liRead: Job? = null
     private var liMetadataChecked = false
 
+    /** An ask that was answered does not return in this run, whatever the answer was. */
+    private val answeredAsks = mutableSetOf<LiOnboardingScene>()
+
     private var checkedGuestDraft = false
     private var claimingGuestDraft = false
 
@@ -138,6 +141,8 @@ internal class OnboardingViewModel(
                 hsk30PaymentEnabled = status.hsk30.paymentEnabled,
                 hsk30PriceTjs = status.hsk30.priceTjs.coerceAtLeast(0),
                 hsk30PriceDisplay = status.hsk30.priceDisplay,
+                // Once the questions are saved the server has nothing left to open here.
+                optin = status.optin || status.completed && ui.optin,
             ),
             error = if (status.ok) null else ApiError.Unknown,
         )
@@ -184,12 +189,17 @@ internal class OnboardingViewModel(
         ++statusGeneration
         liRead?.cancel()
         _state.update {
-            val previous = (it.ui.step - 1).coerceAtLeast(0)
+            val previous = when (it.ui.liScene.takeIf { _ -> it.ui.liEnabled }) {
+                // The way back is a question, never an ask.
+                LiOnboardingScene.Focus, in LI_ASKS -> LiOnboardingScene.Time.ordinal
+                else -> (it.ui.step - 1).coerceAtLeast(0)
+            }
             it.copy(error = null, ui = it.ui.copy(step = previous, error = false))
         }
     }
 
-    fun next() {
+    /** [asks] tells which asks fit this phone now; it is read only where they could stand. */
+    fun next(asks: () -> Set<LiOnboardingScene> = { emptySet() }) {
         val current = _state.value
         if (current.completed || current.ui.submitting || current.launch != null) return
         if (current.ui.liEnabled) {
@@ -198,6 +208,14 @@ internal class OnboardingViewModel(
                 LiOnboardingScene.Intro -> {
                     _state.update { it.copy(ui = it.ui.copy(step = LiOnboardingScene.Version.ordinal, error = false)) }
                     refreshLiTracks()
+                }
+                LiOnboardingScene.Time, LiOnboardingScene.Remind, LiOnboardingScene.Widget -> {
+                    val scene = current.ui.liScene
+                    if (scene in LI_ASKS) answeredAsks += scene
+                    val fitting = if (current.ui.optin) asks() else emptySet()
+                    val following = LI_ASKS.firstOrNull { it > scene && it in fitting && it !in answeredAsks }
+                        ?: LiOnboardingScene.Focus
+                    _state.update { it.copy(ui = it.ui.copy(step = following.ordinal, error = false)) }
                 }
                 LiOnboardingScene.Profile -> submit()
                 LiOnboardingScene.Streak -> {

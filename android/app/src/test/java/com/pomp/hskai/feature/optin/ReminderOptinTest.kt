@@ -322,4 +322,48 @@ class ReminderOptinTest {
         assertEquals("""{"optin":{"key":"banner:1","action":"result","permission":"granted"}}""", json.encodeToString(bodies.single()))
         assertTrue(repository(StudyPreferencesResponseDto(ok = false)).reportOptin(OptinReportDto("banner:1", "shown")) is ApiResult.Failure)
     }
+
+    @Test
+    fun theOnboardingsAnswersAreKeptForTheAccountThatFollows() = runTest {
+        val kept = mutableListOf<OptinReportDto>()
+        val optin = optin(owner = null, block = null).apply { keep = { kept += it } }
+        optin.shown(ONBOARDING_REMINDER)
+        optin.accept(ONBOARDING_REMINDER)
+        assertEquals(1, windows)
+        optin.answered(GRANTED)
+        optin.shown(ONBOARDING_WIDGET)
+        optin.answer(ONBOARDING_WIDGET, "accept")
+        runCurrent()
+        assertTrue(sent.isEmpty())
+        assertEquals(ONBOARDING_REMINDER, optin.finished)
+        assertEquals(
+            listOf(
+                OptinReportDto("onboarding:1", "shown"), OptinReportDto("onboarding:1", "accept"),
+                OptinReportDto("onboarding:1", "result", "granted"),
+                OptinReportDto("widget_onboarding:1", "shown"), OptinReportDto("widget_onboarding:1", "accept"),
+            ),
+            kept,
+        )
+        // Signed in: they go out like any other report.
+        optin.phone("one", true, GRANTED)
+        optin.due(due)
+        assertTrue(optin.tell(kept.first()))
+        assertEquals(listOf("onboarding:1 shown"), told())
+    }
+
+    @Test
+    fun keptAnswersLeaveInOrderAndEachOnce() {
+        val shown = OptinReportDto("onboarding:1", "shown")
+        val result = OptinReportDto("onboarding:1", "result", "blocked")
+        assertNull(KeptReports.first(null))
+        var kept: String? = KeptReports.add(null, shown)
+        kept = KeptReports.add(kept, result)
+        kept = KeptReports.add(kept, shown)
+        assertEquals(shown, KeptReports.first(kept))
+        kept = KeptReports.drop(kept, shown)
+        assertEquals(result, KeptReports.first(kept))
+        // A line nobody can read does not stand in the way for ever.
+        assertEquals(result, KeptReports.first("not json\n" + kept))
+        assertNull(KeptReports.drop("not json\n" + kept, result))
+    }
 }

@@ -17,14 +17,16 @@ class OnboardingViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     @Before fun setup() = Dispatchers.setMain(dispatcher)
     @After fun teardown() = Dispatchers.resetMain()
-    private class Fake(private var li: Boolean, private val completed: Boolean = false) : AndroidOnboardingApi {
+    private class Fake(private var li: Boolean, completed: Boolean = false) : AndroidOnboardingApi {
         var request: AndroidOnboardingRequestDto? = null
         var statusReads = 0
         var writeAuthorization: String? = null
         var writes = 0
         var disableOnSave = false
         var track = AndroidHsk30OnboardingDto()
-        fun status() = AndroidOnboardingStatusDto(ok = true, completed = completed, liEnabled = li, level = "hsk1", hsk30 = track)
+        var optin = false
+        var done = completed
+        fun status() = AndroidOnboardingStatusDto(ok = true, completed = done, liEnabled = li, level = "hsk1", hsk30 = track, optin = optin)
         override suspend fun status(authorization: String): Response<AndroidOnboardingStatusDto> {
             statusReads++; return Response.success(status())
         }
@@ -94,6 +96,47 @@ class OnboardingViewModelTest {
         vm.back(); vm.selectTrack("hsk30"); assertEquals("", vm.state.value.ui.selectedLevel)
         assertEquals(listOf("travel", "study_china"), vm.state.value.ui.selectedGoals)
         assertFalse(vm.state.value.ui.hsk30Allowed)
+    }
+    private fun TestScope.toMinutes(vm: OnboardingViewModel) {
+        toLevel(vm); vm.selectLevel("beginner"); vm.next(); vm.selectGoal("travel"); vm.next()
+        vm.selectDailyMinutes(20); assertEquals(LiOnboardingScene.Time, vm.state.value.ui.liScene)
+    }
+    private val both = { setOf(LiOnboardingScene.Remind, LiOnboardingScene.Widget) }
+    @Test fun theTwoAsksStandBetweenTheMinutesAndTheFocusOnce() = runTest(dispatcher) {
+        val vm = Fake(true).apply { optin = true }.model(); runCurrent(); toMinutes(vm)
+        vm.next(both); assertEquals(LiOnboardingScene.Remind, vm.state.value.ui.liScene)
+        assertEquals(4, vm.state.value.ui.liScene.question)
+        // Back without an answer leads to the question and leaves the ask due.
+        vm.back(); assertEquals(LiOnboardingScene.Time, vm.state.value.ui.liScene)
+        vm.next(both); assertEquals(LiOnboardingScene.Remind, vm.state.value.ui.liScene)
+        vm.next(both); assertEquals(LiOnboardingScene.Widget, vm.state.value.ui.liScene)
+        assertEquals(4, vm.state.value.ui.liScene.question)
+        vm.next(both); assertEquals(LiOnboardingScene.Focus, vm.state.value.ui.liScene)
+        // Answered asks do not return, and Back never lands on one.
+        vm.back(); assertEquals(LiOnboardingScene.Time, vm.state.value.ui.liScene)
+        vm.next(both); assertEquals(LiOnboardingScene.Focus, vm.state.value.ui.liScene)
+    }
+    @Test fun onlyAnAskThatFitsThePhoneIsShown() = runTest(dispatcher) {
+        for (fitting in LI_ASKS) {
+            val vm = Fake(true).apply { optin = true }.model(); runCurrent(); toMinutes(vm)
+            vm.next { setOf(fitting) }; assertEquals(fitting, vm.state.value.ui.liScene)
+            vm.next { setOf(fitting) }; assertEquals(LiOnboardingScene.Focus, vm.state.value.ui.liScene)
+        }
+        val vm = Fake(true).apply { optin = true }.model(); runCurrent(); toMinutes(vm)
+        vm.next(); assertEquals(LiOnboardingScene.Focus, vm.state.value.ui.liScene)
+    }
+    @Test fun withoutTheServersWordTheOnboardingIsAsItWas() = runTest(dispatcher) {
+        val vm = Fake(true).model(); runCurrent(); toMinutes(vm)
+        vm.next { error("The phone is not even asked") }
+        assertEquals(LiOnboardingScene.Focus, vm.state.value.ui.liScene)
+        vm.back(); assertEquals(LiOnboardingScene.Time, vm.state.value.ui.liScene)
+    }
+    @Test fun theOpenAsksAreRememberedAfterTheQuestionsAreSaved() = runTest(dispatcher) {
+        val fake = Fake(true).apply { optin = true }; val vm = fake.model(); runCurrent(); choosePlan(vm)
+        vm.next(); runCurrent(); assertTrue(vm.state.value.ui.optin)
+        fake.optin = false; fake.done = true
+        vm.loadStatus(showSplash = false); runCurrent()
+        assertTrue(vm.state.value.completed); assertTrue(vm.state.value.ui.optin)
     }
     @Test fun returningAccountSkipsDraftAndCannotResubmit() = runTest(dispatcher) {
         val fake = Fake(true, completed = true); val vm = fake.model(); runCurrent()

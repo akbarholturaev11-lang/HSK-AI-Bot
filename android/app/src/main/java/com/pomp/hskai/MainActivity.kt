@@ -127,6 +127,7 @@ import com.pomp.hskai.data.api.YearReviewDto
 import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.feature.onboarding.GuestLiDraft
 import com.pomp.hskai.feature.onboarding.LiGuestEntry
+import com.pomp.hskai.feature.onboarding.onboardingAsks
 import java.io.IOException
 import com.pomp.hskai.feature.onboarding.OnboardingScreen
 import com.pomp.hskai.feature.onboarding.OnboardingViewModel
@@ -602,6 +603,7 @@ private fun AppRoot(
             var phrasebookOpen by remember { mutableStateOf(false) }
             var adRequest by remember { mutableStateOf<AdRequest?>(null) }
             var screenCenterAdAsked by rememberSaveable { mutableStateOf(false) }
+            val optin = LocalReminderOptin.current
             val adsUnlockedAfterLimit by app.appSettings.adsUnlockedAfterLimit
                 .collectAsStateWithLifecycle(initialValue = false)
             var limitOverlayVisible by remember { mutableStateOf(false) }
@@ -659,6 +661,12 @@ private fun AppRoot(
                 ) return@LaunchedEffect
                 if (onboardingState.launch != null && !widgetOfferHandled && !widgetSetupOpen) {
                     val today = LocalDate.now().toString()
+                    if (onboardingState.ui.optin) {
+                        // E2 offered it among the questions: nothing asks again today.
+                        app.widgetStore.markInstallPromptShown(today)
+                        widgetOfferHandled = true
+                        return@LaunchedEffect
+                    }
                     val session = app.widgetStore.read()
                     val installed = WidgetScheduler.hasWidgets(localeHost)
                     if (
@@ -802,7 +810,6 @@ private fun AppRoot(
             // The map says whether the reminder asks are open. They replace the
             // automatic system window below, so it waits for that word.
             val freshMap = courseState.map?.takeIf { !courseState.isStale }
-            val optin = LocalReminderOptin.current
             val asksKnown = freshMap != null
             LaunchedEffect(freshMap?.optin, asksKnown) { optin?.due(freshMap?.optin) }
 
@@ -1475,7 +1482,7 @@ private fun AppRoot(
                         onFocus = onboardingViewModel::selectFocus,
                         onStreak = onboardingViewModel::selectStreak,
                         onBack = onboardingViewModel::back,
-                        onNext = onboardingViewModel::next,
+                        onNext = { onboardingViewModel.next { localeHost.onboardingAsks(optin) } },
                         onFinish = onboardingViewModel::finishIntro,
                         onTrial = profileViewModel::startTrial,
                         onRetryTrial = profileViewModel::loadTrial,
