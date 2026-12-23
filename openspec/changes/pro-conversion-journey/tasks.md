@@ -17,8 +17,10 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [ ] 1.3 The door as the Trial source on every start route, checked against `DOORS`.
 - [ ] 1.4 Web limit sheet: three cards, free second button, return to the lesson. The three tests that forbid the Trial change here.
 - [ ] 1.5 The same sheet in Android Direct; in Play without the Pro card.
-- [ ] 1.6 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
-- [ ] 1.7 Evidence: both web hosts in Chromium and WebKit, UZ/RU/TJ, 390 and 320 px; switch off = today's window; Android JVM tests and lint for Direct and Play.
+- [ ] 1.6 The hand-written «7 kun» goes from the existing web, bot and Android texts; a test stops a new one.
+- [ ] 1.7 Speed evidence: the same number of SQL statements for the map and the refused lesson with the door closed and open; the window opens with the network cut; the module's compressed size.
+- [ ] 1.8 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
+- [ ] 1.9 Evidence: both web hosts in Chromium and WebKit, UZ/RU/TJ, 390 and 320 px; switch off = today's window; Android JVM tests and lint for Direct and Play.
 
 ## 2. Last Trial days
 
@@ -50,7 +52,7 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 
 ## 7. Only with the owner's yes (questions 3, 6)
 
-- [ ] 7.1 The free week instead of 20% for an unused Trial.
+- [ ] 7.1 Free Pro instead of 20% for an unused Trial.
 - [ ] 7.2 Two gift days: 5 study days in a week, Trial ended over 30 days ago, once in 60 days.
 
 ## 8. Acceptance

@@ -19,6 +19,7 @@ Checked in code at `047317e9`. Where the owner's task and the code differ, the c
 | 20% offer | Once per account, ever. Shown to a learner with an unused Trial it is spent too early |
 | Renewal line | **Conflict:** `PWA_INLINE_PRO_CONTEXT.md` (2026-11-29) removed renewal text from the plans, and tests hold it. Item 3 needs a new owner decision |
 | Shared cap on offers | None |
+| Trial length in texts | **Not in the task:** the length is a server setting the owner changes in the admin PWA, but «7 kun» is written by hand in the course page, `ads.js`, the web catalogs, the bot texts and the Android strings. After a change they would promise the wrong length |
 
 ## Goals / Non-Goals
 
@@ -57,9 +58,9 @@ DOORS = {
 2. Quiet time → nothing. Only for `after_success`.
 3. The client may not sell → no price. Play stays without payment.
 4. The cap is full → nothing. Only for `after_success`.
-5. The Trial is unused → the free week. Otherwise the price.
+5. The Trial is unused → free Pro. Otherwise the price.
 
-The answer is `trial`, `price` or `none`, with its texts, `opens_at`, `free_path` and `back_to`. For a limit and a closed feature `opens_at` or `free_path` is always there, so `none` is never a dead end. «Ertaga» is written only for a daily window whose `reset_at` is the learner's next local day; otherwise the exact time, and for a one-time allowance the free way on.
+The answer is a short code, `trial`, `price` or `none`, with `opens_at`, `free_path` and `back_to`. The words live in the client's own catalog, so nothing waits for a text. For a limit and a closed feature `opens_at` or `free_path` is always there, so `none` is never a dead end. «Ertaga» is written only for a daily window whose `reset_at` is the learner's next local day; otherwise the exact time, and for a one-time allowance the free way on.
 
 ### The answer travels with the refusal
 
@@ -79,9 +80,22 @@ Stage 1 builds the centre with one door, `lesson_limit`. No caps, no pauses, no 
 | `learning_pro_eligible`, twice | the door's benefit | 4 |
 | `trialAfterBoot` | owner question 11 | 4 |
 
+### No settings inside the words
+
+Owner instruction 2026-12-23. The Trial length, the daily lesson count and the gift length are server settings, so no offer text names them. The button says «Bepul olish» / «Получить бесплатно» / «Ройгон гирифтан». The end date is shown once, after the Trial has started, from the answer of the start call. Notices are written on the server and may name real days left. The old hand-written «7 kun» goes from every existing text in stage 1, by the same rule.
+
+### Speed
+
+- The window opens on the tap, with no request: the answer came with the course map or with the refused lesson.
+- «Bepul olish» makes one call, the existing Trial start. The button answers at once and the lesson opens from that call's answer.
+- `shown`, `accept` and `later` are sent in the background and never hold a screen.
+- A closed door returns before any work. An open one reads the learner and the day counters the refusal has already loaded: no extra SQL.
+- The window and Panda's poses are one separate module, loaded after the course is ready. The poses are vector lines, about 3 KB compressed. No picture, video or library is added, and `course-v3.html` gains no line.
+- Motion uses only `transform` and `opacity` and stops with reduced motion.
+
 ### The look follows the owner's samples
 
-Owner instruction 2026-12-23: the layout, the order and the buttons are taken from the sample screens; only Panda and the colours are ours. The words are the owner's own table, not the sample's. Where an older line of the task says «the layout does not change» or lists benefits, this instruction wins.
+Owner instruction 2026-12-23: the layout, the order and the buttons are taken from the sample screens, and so is the character's state on each of them; only Panda and the colours are ours. The words are the owner's own table, not the sample's. Where an older line of the task says «the layout does not change» or lists benefits, this instruction wins.
 
 | Our screen | Layout of the sample | Kept different, and why |
 | --- | --- | --- |
@@ -89,14 +103,16 @@ Owner instruction 2026-12-23: the layout, the order and the buttons are taken fr
 | Play at the limit | The same sheet without the Pro card | No selling on Play |
 | Plans | Dark screen, plan cards, the longest plan first with its real saving, one line, button, «all plans» | The country choice stays, because prices depend on it |
 | `locked_tap` | One headline, one large picture, one button | — |
-| Free week after a good result | Headline with «7 kun» in colour, bubble, character with a bell, clouds, end date, two buttons | No card, so the line says it ends by itself |
+| Free Pro after a good result | Headline with one word in colour, bubble, character with a bell, clouds, one line, two buttons | No card, so the line says it ends by itself; no date, because it is a setting |
 | Last Trial day | The result screen with three numbers | Only the learner's real counts |
-| Trial ended, no study, gift | Small sheet, character, one sentence, one or two buttons | No tears and no red «lose» button |
+| Trial ended, no study, gift | Small sheet, character, one sentence, one or two buttons | No red «lose» button |
+
+Panda gets six new states: flying with a bell, foam finger, sitting with teary eyes, paws on the cheeks, clipboard with ticks, greeting. The head, the body, the colours and the proportions are those of the one model in `hsk-character-pack.js`; the states are added to that file's module family and to Android, not drawn as a second Panda.
 
 ### Item 1: the window
 
 - The Trial starts from the sheet with one tap. The start call names the door, checked against `DOORS`, and it is stored as the Trial source. Then the lesson the learner stopped at opens.
-- The practice card is shown only while a free practice is left today. The third card always says when the lessons open.
+- The practice card is shown only while a free practice is left today. The third card always says when the lessons open: «Ertaga», or the exact time the refusal carries.
 - A learner without a Trial sees Pro on the first card; the prices are one tap further, on the plans screen. Until stage 3 that is today's window.
 - The word «unlimited» is not used: a Trial has its own limits.
 - Like the sample, the sheet has no X. «Ertaga bepul davom etaman» closes it at once. The 20% offer stays on the X of the plans screen (question 10).
@@ -147,10 +163,10 @@ One code when a decision fails. The refusal, the lesson and the map are answered
 
 ## Risks / Trade-offs
 
-- [The free week replaces a first payment] → Compare payments within 14 days per door before opening the next one.
+- [Free Pro replaces a first payment] → Compare payments within 14 days per door before opening the next one.
 - [Android learns the channel late] → A call without the channel header counts as Play, the strict side, as `checkout_allowed_for` does today.
 - [The free tomorrow button lowers sales] → Next-day return and payments are read together; the button belongs to the same switch.
-- [A promise that is not kept] → The bubble says «5-kuni ilovada o'zim eslataman», because not everyone allows notifications. The in-app screen of item 2 must work before item 5 opens.
+- [A promise that is not kept] → The bubble says «Tugashidan oldin ilovada eslataman», because not everyone allows notifications. The in-app screen of item 2 must work before item 5 opens.
 - [Prices are one tap further at a limit] → Same as the sample. Payments started per limit are compared before and after.
 - [Several rules overlap at a lesson end] → One extra screen at most, decided on the server.
 
@@ -162,13 +178,13 @@ Stages 1 → 2 → 3 → 4 → 5 → 6 → 7. Each is merged closed, opened for 
 
 For the owner; the numbers follow the owner's list.
 
-1. Free week in the limit window? Stage 1 waits.
+1. Free Pro in the limit window? Stage 1 waits.
 2. «Ertaga bepul davom etaman»? Stage 1 waits.
-3. No 20% but the free week for a learner with an unused Trial? Stage 7 waits.
+3. No 20% but free Pro for a learner with an unused Trial? Stage 7 waits.
 4. Conditions and caps of the lesson-end offer? Stage 5 waits.
 5. Pauses 1, 3, 7, 30 days? Stage 4 waits.
 6. Two gift days? Stage 7 waits.
-7. Free week without a card on Play? The Play part of 1 and 5 waits.
+7. Free Pro without a card on Play? The Play part of 1 and 5 waits.
 8. One free try of a new Pro feature? Waits only for the first such feature.
 9. Renewal line beside the price, against the decision of 2026-11-29? Stage 3 waits.
 10. The limit sheet closes without the 20% offer, and only the X of the plans screen brings it? Stage 1 waits.

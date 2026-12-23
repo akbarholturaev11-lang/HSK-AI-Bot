@@ -27,12 +27,12 @@ The server SHALL decide every Pro offer from a list of doors. A door SHALL state
 
 ### Requirement: One answer per moment
 
-For one door the server SHALL return one of: the free week, the price, or nothing. It SHALL check in this order: active Pro, quiet time, what the client may sell, the cap, an unused Trial. Quiet time and the cap SHALL apply only to offers the learner did not ask for.
+For one door the server SHALL return one of: free Pro, the price, or nothing. It SHALL check in this order: active Pro, quiet time, what the client may sell, the cap, an unused Trial. Quiet time and the cap SHALL apply only to offers the learner did not ask for.
 
 #### Scenario: Unused Trial at a limit
 
 - **WHEN** a free learner who never used the Trial starts a lesson after the daily limit
-- **THEN** the sheet has the seven free days selected, the free practice and the opening time beside it, names the end date, says that no card is needed and that it ends by itself, and shows no price
+- **THEN** the sheet has free Pro selected, the free practice and the opening time beside it, says that no card is needed and that it ends by itself, and shows no price
 
 #### Scenario: Trial already used
 
@@ -68,14 +68,32 @@ When a learner is stopped, the window SHALL say when the free access returns or 
 - **WHEN** the used allowance never returns
 - **THEN** no return time is promised and a free way on is named
 
+### Requirement: Words do not repeat a setting
+
+No offer text SHALL name the Trial length, the daily lesson count or the gift length. A real date or a real number of days left SHALL come only from the server.
+
+#### Scenario: The owner changes the Trial length
+
+- **WHEN** the length is changed in the admin PWA
+- **THEN** every offer text stays true with no release, and the end date shown after the start follows the new length
+
+### Requirement: An offer never makes the learner wait
+
+The window SHALL open from an answer the client already has, with no request of its own. A closed door SHALL cost no database query, and a report SHALL NOT delay a screen.
+
+#### Scenario: Slow connection
+
+- **WHEN** the learner taps a stopped lesson after the course map has loaded and the connection is gone
+- **THEN** the window opens at once with its texts, and only the start of the Trial needs the connection
+
 ### Requirement: The learner returns to where they stopped
 
-After the free week starts or a payment is confirmed, the client SHALL open the place the learner stopped at. The Trial SHALL be granted only by the server.
+After free Pro starts or a payment is confirmed, the client SHALL open the place the learner stopped at. The Trial SHALL be granted only by the server.
 
 #### Scenario: Start from the limit window
 
-- **WHEN** the learner presses «7 kun bepul boshlash» on a stopped lesson and the server confirms
-- **THEN** that lesson opens, not the course home
+- **WHEN** the learner presses «Bepul olish» on a stopped lesson and the server confirms
+- **THEN** that lesson opens, not the course home, and the real end date is shown once
 
 #### Scenario: The start fails
 
@@ -108,7 +126,7 @@ An eligible learner SHALL be offered the Trial after a finished lesson with at l
 #### Scenario: Honest timeline
 
 - **WHEN** the offer is shown
-- **THEN** it names the end date, says that the app reminds on day 5, that no card is needed and that it ends by itself
+- **THEN** it says that the app reminds before the end, that no card is needed and that it ends by itself
 
 ### Requirement: Each door is measured alone
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-Owner task 2026-12-23. A learner who runs out of free lessons sees only prices. The seven free days exist, but the limit window does not mention them, and it does not say when the free lessons come back. The server already sends that time and the web ignores it.
+Owner task 2026-12-23. A learner who runs out of free lessons sees only prices. A free Trial exists, but the limit window does not mention them, and it does not say when the free lessons come back. The server already sends that time and the web ignores it.
 
 Each screen also decides on its own when to sell, so every new Pro feature brings its own rule. The owner wants one place on the server that decides, and clients that only draw the answer.
 
@@ -13,7 +13,7 @@ Each screen also decides on its own when to sell, so every new Pro feature bring
 ## What Changes
 
 - **One offer centre on the server.** One file with a list of doors and one function. A feature adds one record and never its own selling rule.
-- **1. Limit window.** An unused Trial gives «7 kun bepul boshlash». Otherwise prices, as today. Both get «Ertaga bepul davom etaman».
+- **1. Limit window.** An unused Trial gives «Bepul olish». Otherwise prices, as today. Both get «Ertaga bepul davom etaman».
 - **2. Last Trial days.** The two existing notices and the existing expiry sheet speak about the learner's own result.
 - **3. The plans screen** in the sample's layout, with one line above the pay button that says whether the payment repeats.
 - **4. Shared caps and pauses** for offers nobody asked for. The old limit places move to the centre one by one.
@@ -21,7 +21,7 @@ Each screen also decides on its own when to sell, so every new Pro feature bring
 - **6. Pro ending notice** with the learner's own result, 3 days and 1 day before.
 - **7. Discount exception and gift days.** Only if the owner agrees.
 
-The layout of every screen follows the owner's samples; Panda, colours and words are ours (`design.md`).
+The layout of every screen follows the owner's samples; Panda, colours and words are ours (`design.md`). No text names a length that the owner can change in the admin PWA, and no window waits for the server to open.
 
 Every item is its own draft PR with its own switch, off by default.
 
@@ -48,5 +48,5 @@ None under `openspec/specs/`.
 
 - **Data:** no migration, no new table, no new route.
 - **Not touched:** prices, discount size, Trial length, providers, plans, onboarding, lesson rules, energy or gems.
-- **Risks:** the free week may replace some first payments; more offers may tire learners. Both are measured per door before the next stage opens.
+- **Risks:** free Pro may replace some first payments; more offers may tire learners. Both are measured per door before the next stage opens.
 - **Rollback:** remove the door from the server switch. Every client then shows today's window without a release.
