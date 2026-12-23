@@ -419,15 +419,23 @@
       : !pushSupported() ? t.pushOff
       : !pushState || !pushState.enabled ? t.pushOff
         : Notification.permission === "denied" ? t.pushBlocked
-          : pushState.subscribed ? t.pushEnabled : t.pushOff;
+          : pushOn() ? t.pushEnabled : t.pushOff;
     node.textContent = value;
+  }
+  // On only while this phone really shows them: the server keeps a phone whose
+  // notifications were switched off in iOS settings.
+  function pushOn() {
+    return !!(pushState && pushState.subscribed) && pushSupported() && Notification.permission === "granted";
+  }
+  function pushChanged(failed) {
+    try { window.dispatchEvent(new CustomEvent("hsk-pwa-push-changed", {detail:{failed:failed}})); } catch (_) {}
   }
   function paintPushControl() {
     var t = labels();
     var supported = pushSupported();
     var enabled = !!(pushState && pushState.enabled);
     var denied = supported && Notification.permission === "denied";
-    var subscribed = !!(pushState && pushState.subscribed);
+    var subscribed = pushOn();
     var waiting = pushStatusPending && supported;
     var retry = pushStatusFailed && supported && !waiting;
     pushControl.hidden = activeMode !== "push";
@@ -511,12 +519,26 @@
     if (!response.ok || !data || data.ok !== true) throw new Error("pwa_push_change_rejected");
     return data;
   }
+  // A phone that refused before says "default" again after every start of the
+  // app, and then refuses at once without opening its window. No person answers
+  // a window that fast, so the caller can show the way to iOS settings instead.
+  var NO_WINDOW_MS = 700, refusedUnseen = false;
   async function changePushSubscription() {
+    refusedUnseen = false;
     if (pushBusy || !pushState) return;
+    var askedAt = Date.now();
+    // The learner decides here and now, so an older wait for iOS settings
+    // (iphone-pwa-optin.js) must not switch this phone on again later.
+    try { window.localStorage.removeItem("hsk_pwa_optin_wait"); } catch (_) {}
     // iOS Safari requires the permission request to start in the trusted
     // button gesture; do this before any network/session await.
-    var permissionPromise = !pushState.subscribed && Notification.permission === "default"
-      ? Notification.requestPermission()
+    // What the switch shows is what the tap turns round.
+    var wasOn = pushOn();
+    var permissionPromise = !wasOn && Notification.permission === "default"
+      ? Notification.requestPermission().then(function (answer) {
+          refusedUnseen = answer === "denied" && Date.now() - askedAt < NO_WINDOW_MS;
+          return answer;
+        })
       : Promise.resolve(Notification.permission);
     pushBusy = true;
     paintPushControl();
@@ -524,7 +546,7 @@
     try {
       var actor = await pwaCourseActor();
       if (actorId(actor) !== owner) throw new Error("pwa_actor_changed");
-      if (pushState.subscribed) {
+      if (wasOn) {
         await pushRequest("/api/v3/pwa/push/revoke", "POST",
           {subscription_id: pushState.subscription_id}, actor);
         var currentRegistration = await navigator.serviceWorker.getRegistration("/iphone-pwa/");
@@ -563,7 +585,7 @@
       failed = true;
     } finally {
       pushBusy = false;
-      try { window.dispatchEvent(new CustomEvent("hsk-pwa-push-changed", {detail:{failed:failed}})); } catch (_) {}
+      pushChanged(failed);
       if (activeMode === "push") {
         render();
         if (failed) pushStatus.textContent = labels().pushError;
@@ -751,6 +773,12 @@
   window.addEventListener("load", function () {
     window.setTimeout(armAutoPushPrompt, 2500);
   }, {once:true});
+  // Back from iOS settings, where the permission may have changed.
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || !pushState || pushBusy) return;
+    paintPushControl();
+    pushChanged(false);
+  });
   window.HskPwaInbox = {open:open,close:close,openPushSettings:openPushSettings,
     back:close,backTarget:function () { return overlay.hidden ? null : panel; },
     refreshPushStatus:refreshPushStatus,updateSettingsPushStatus:updateSettingsPushStatus,
@@ -758,8 +786,10 @@
     pushInfo:function () {
       var supported = !!pushSupported();
       return {supported:supported, enabled:!!(pushState && pushState.enabled),
-        subscribed:!!(pushState && pushState.subscribed), busy:pushBusy,
-        denied:supported && Notification.permission === "denied"};
+        subscribed:pushOn(), busy:pushBusy,
+        denied:supported && Notification.permission === "denied",
+        // The last request was refused by the phone itself, with no window.
+        refusedUnseen:refusedUnseen};
     },
     togglePush:function () { return changePushSubscription(); }};
   // Only the latest actionable rejected receipt may interrupt, once per

@@ -1,6 +1,7 @@
 /* Reminder asks of the installed iPhone app (openspec/changes/course-reminder-optin).
  *
- * course-v3.html loads it only when the verified map has an `optin` block;
+ * course-v3.html loads it when the verified map has an `optin` block, and for
+ * settingsGuide() when the Push switch of Settings meets a refused phone;
  * Telegram has no system permission of ours and never gets one. The server
  * says what may be shown now (app/services/course_optin.py) and counts it.
  * This module adds what only the phone knows: whether notifications are
@@ -11,7 +12,7 @@
   "use strict";
   if (!root || root.HskPwaOptin) return;
   var doc = root.document;
-  var SEEN = "hsk_pwa_optin_state:", WAIT = "hsk_pwa_optin_wait", ONBOARDING = "hsk_pwa_optin_onboarding";
+  var SEEN = "hsk_pwa_optin_state:", WAIT = "hsk_pwa_optin_wait", ONBOARDING = "hsk_pwa_optin_onboarding", SETTINGS = "settings";
   var BLUE = "#2F6F9E";
   var EVERY = 1500, TRIES = 40;
   var atLessonEnd = null, layer = null, lastFocus = null, theme = null;
@@ -64,8 +65,10 @@
   }
   /* A permission changed in iOS settings is one event, told once from this phone. */
   function tellState() {
-    var now = permission(), key = SEEN + root.PWA_COURSE_USER_ID;
-    if (!now || stored(key) === now) return;
+    var now = permission(), key = SEEN + root.PWA_COURSE_USER_ID, last = stored(key);
+    if (!root.MAP || !root.MAP.optin || !now || last === now) return;
+    // iOS says "default" at every start of an app it has refused: that is no news.
+    if (now === "askable" && last === "blocked") return;
     report("state", "changed", now).then(function (saved) { if (saved) stored(key, now); });
   }
 
@@ -79,12 +82,16 @@
         report(key, "result", permission());
         tellState();
         paint();
-        after();
+        // The phone refused by itself, with no window: a tap never ends in nothing.
+        if (push().refusedUnseen) guide(key, after); else after();
       });
       return;
     }
     // Refused before: only iOS settings can allow it, so the way there is shown.
     report(key, "accept");
+    guide(key, after);
+  }
+  function guide(key, after) {
     stored(WAIT, key);
     steps(after);
   }
@@ -131,7 +138,7 @@
       stored(WAIT, null);
       if (layer && layer.getAttribute("data-optin") === "steps") layer.querySelector("[data-optin-main]").click();
       if (!push().subscribed) inbox().togglePush();
-      report(key, "result", "granted");
+      if (key !== SETTINGS) report(key, "result", "granted");
       tellState();
       paint();
     });
@@ -319,6 +326,8 @@
       reason(ask, done);
       return true;
     },
+    /* The Push switch of Settings on a phone that refuses: for every learner, with or without the asks. */
+    settingsGuide: function () { guide(SETTINGS, function () {}); },
     backTarget: function () { return layer && layer._outside ? layer.querySelector(".oi-card") : null; },
     back: function () { if (layer && layer._outside) layer._outside(); }
   };

@@ -62,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -81,8 +82,12 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.navigation.DeepLinkRouter
+import com.pomp.hskai.core.notify.NO_WINDOW_MILLIS
+import com.pomp.hskai.core.notify.ReminderSwitchStep
 import com.pomp.hskai.core.notify.StudyNotifications
 import com.pomp.hskai.core.notify.StudyReminderScheduler
+import com.pomp.hskai.core.notify.openSettings
+import com.pomp.hskai.core.notify.permission
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRefreshGate
 import com.pomp.hskai.core.navigation.DestinationRequest
@@ -120,6 +125,7 @@ import com.pomp.hskai.feature.optin.ProvideReminderOptin
 import com.pomp.hskai.feature.optin.SettingsWidgetOffer
 import com.pomp.hskai.feature.optin.band
 import com.pomp.hskai.feature.optin.opensByItself
+import com.pomp.hskai.feature.optin.refusedNotifications
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
@@ -827,11 +833,18 @@ private fun AppRoot(
             val notificationPrimerSeen by app.appSettings.notificationPrimerSeen
                 .collectAsStateWithLifecycle(initialValue = true)
             var studyPermissionEpoch by rememberSaveable { mutableStateOf<String?>(null) }
+            // When the switch of Settings opened the system window; 0 while nothing of the learner's own waits.
+            var switchAskedAt by remember { mutableLongStateOf(0L) }
+            val notificationWindowSeen by app.appSettings.notificationWindowSeen
+                .collectAsStateWithLifecycle(initialValue = null)
             val notificationPermission = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
             ) { granted ->
                 app.applicationScope.launch { app.appSettings.setNotificationWindowSeen() }
                 val requestedEpoch = studyPermissionEpoch
+                val unseen = !granted && android.os.SystemClock.elapsedRealtime() - switchAskedAt < NO_WINDOW_MILLIS
+                // The switch goes on when the learner comes back with notifications allowed.
+                if (unseen && StudyNotifications.openSettings(context)) return@rememberLauncherForActivityResult
                 studyPermissionEpoch = null
                 if (granted && requestedEpoch != null)
                     settingsViewModel.setStudyNotifications(true, requestedEpoch)
@@ -841,12 +854,22 @@ private fun AppRoot(
             LaunchedEffect(freshMap?.optin, asksKnown) { optin?.due(freshMap?.optin) }
 
             val notificationsOn = widgetSession.studyNotificationsEnabled
+            // Read again at every return: the phone's own switch may have changed meanwhile.
+            val phoneShowsReminders = remember(widgetForegroundTick) { StudyNotifications.canPost(context) }
+            LaunchedEffect(widgetForegroundTick) {
+                val requestedEpoch = studyPermissionEpoch
+                if (requestedEpoch != null && StudyNotifications.canPost(context)) {
+                    studyPermissionEpoch = null
+                    settingsViewModel.setStudyNotifications(true, requestedEpoch)
+                }
+            }
             LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen, asksKnown, freshMap?.optin == null) {
                 if (widgetSession.linked && !notificationPrimerSeen && asksKnown && freshMap?.optin == null) {
                     app.appSettings.setNotificationPrimerSeen()
                     if (notificationsOn && android.os.Build.VERSION.SDK_INT >= 33 &&
                         !StudyNotifications.canPost(context)) {
                         studyPermissionEpoch = widgetSession.epoch
+                        switchAskedAt = 0L
                         notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
@@ -868,13 +891,21 @@ private fun AppRoot(
             }
 
             val toggleLocalReminder: (Boolean) -> Unit = { enabled ->
-                if (enabled && android.os.Build.VERSION.SDK_INT >= 33 && !StudyNotifications.canPost(context)) {
-                    studyPermissionEpoch = widgetSession.epoch
-                    notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                } else if (enabled && !StudyNotifications.canPost(context)) {
-                    android.widget.Toast.makeText(context, R.string.widget_setup_permission, android.widget.Toast.LENGTH_LONG).show()
-                } else {
-                    settingsViewModel.setStudyNotifications(enabled, widgetSession.epoch)
+                val permission = StudyNotifications.permission(
+                    context,
+                    askedBefore = notificationWindowSeen != false || context.refusedNotifications(),
+                )
+                studyPermissionEpoch = widgetSession.epoch.takeIf { enabled }
+                when (ReminderSwitchStep.of(enabled, permission)) {
+                    ReminderSwitchStep.SAVE -> {
+                        studyPermissionEpoch = null
+                        settingsViewModel.setStudyNotifications(enabled, widgetSession.epoch)
+                    }
+                    ReminderSwitchStep.ASK -> {
+                        switchAskedAt = android.os.SystemClock.elapsedRealtime()
+                        notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    ReminderSwitchStep.PHONE_SETTINGS -> StudyNotifications.openSettings(context)
                 }
             }
 
@@ -2260,7 +2291,7 @@ private fun AppRoot(
                                 },
                                 dailyXp = courseState.map?.progress?.dailyXp ?: 0,
                                 dailyGoal = dailyGoal,
-                                notificationsEnabled = notificationsOn,
+                                notificationsEnabled = notificationsOn && phoneShowsReminders,
                                 onOpenGoal = { goalPickerOpen = true },
                                 onOpenLanguage = { languagePickerOpen = true },
                                 onToggleNotifications = toggleLocalReminder,

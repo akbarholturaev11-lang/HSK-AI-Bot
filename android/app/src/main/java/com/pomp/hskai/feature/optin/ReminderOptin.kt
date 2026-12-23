@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
+import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.core.navigation.foregroundReturnObserver
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.notify.NO_WINDOW_MILLIS
 import com.pomp.hskai.core.notify.ReminderPermission
 import com.pomp.hskai.core.notify.StudyNotifications
 import com.pomp.hskai.core.notify.StudyReminderScheduler
@@ -177,12 +180,17 @@ internal class ReminderOptin(
         if (!inSettings) openWindow() else if (!openPhoneSettings()) finish(key)
     }
 
-    /** The system window closed with an answer. */
-    fun answered(now: ReminderPermission) {
+    /** The system window closed with an answer; [unseen] when the phone refused without opening it. */
+    fun answered(now: ReminderPermission, unseen: Boolean = false) {
         permission = now
         val key = waiting?.takeIf { !it.inSettings }?.key ?: return
         report(key, "result", now)
         if (now == ReminderPermission.GRANTED) onGranted()
+        // A tap never ends in nothing: the phone's settings are the only way left.
+        if (unseen && now == ReminderPermission.BLOCKED && openPhoneSettings()) {
+            waiting = Waiting(key, inSettings = true)
+            return
+        }
         finish(key)
     }
 
@@ -270,16 +278,21 @@ internal fun ProvideReminderOptin(app: HskAiApplication, content: @Composable ()
     // Null until read, so the first answer is never a guess.
     val asked by app.appSettings.notificationWindowSeen.collectAsStateWithLifecycle(initialValue = null)
     var returns by remember { mutableIntStateOf(0) }
+    var askedAt by remember { mutableLongStateOf(0L) }
+    var answeredAt by remember { mutableLongStateOf(0L) }
 
     fun now(askedBefore: Boolean): ReminderPermission =
         StudyNotifications.permission(context, askedBefore || context.refusedNotifications())
 
     val window = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         app.applicationScope.launch { app.appSettings.setNotificationWindowSeen() }
-        optin.answered(now(askedBefore = true))
+        val unseen = SystemClock.elapsedRealtime() - askedAt < NO_WINDOW_MILLIS
+        optin.answered(now(askedBefore = true), unseen)
+        answeredAt = SystemClock.elapsedRealtime()
     }
     optin.openWindow = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            askedAt = SystemClock.elapsedRealtime()
             window.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
@@ -302,7 +315,8 @@ internal fun ProvideReminderOptin(app: HskAiApplication, content: @Composable ()
     val latest by rememberUpdatedState { asked?.let { optin.returned(now(it)) } }
     DisposableEffect(lifecycle) {
         val observer = foregroundReturnObserver {
-            latest()
+            // The system window's own closing is not the way back from the phone's settings.
+            if (SystemClock.elapsedRealtime() - answeredAt >= NO_WINDOW_MILLIS) latest()
             returns++
         }
         lifecycle.addObserver(observer)
@@ -340,7 +354,7 @@ internal fun ProvideReminderOptin(app: HskAiApplication, content: @Composable ()
 }
 
 /** The system itself remembers one refusal; after it the button goes to the settings. */
-private fun Context.refusedNotifications(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+internal fun Context.refusedNotifications(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
     activity()?.let {
         ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
     } == true
