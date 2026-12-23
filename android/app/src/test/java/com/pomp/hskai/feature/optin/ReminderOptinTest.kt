@@ -282,6 +282,21 @@ class ReminderOptinTest {
     }
 
     @Test
+    fun aPhoneThatRefusesWithoutItsWindowOpensTheSettings() = runTest {
+        val optin = optin()
+        optin.accept("sheet:1")
+        assertEquals(1, windows)
+        optin.answered(BLOCKED, unseen = true)
+        assertEquals("the tap leads on to the phone's settings", 1, settings)
+        assertNull(optin.finished)
+        optin.returned(GRANTED)
+        runCurrent()
+        assertEquals(1, granted)
+        assertEquals("sheet:1", optin.finished)
+        assertEquals(listOf("sheet:1 accept", "sheet:1 result blocked", "sheet:1 result granted"), told())
+    }
+
+    @Test
     fun comingBackFromTheSettingsWithoutItIsNoSystemAnswer() = runTest {
         val optin = optin(permission = BLOCKED)
         optin.accept("lesson_end:2:league")

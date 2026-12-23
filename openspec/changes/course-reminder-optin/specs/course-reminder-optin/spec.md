@@ -38,6 +38,11 @@ A client SHALL read the permission from the system at every opening. The system 
 - **WHEN** any learner, with or without the asks, taps the Push switch on a phone that refuses notifications
 - **THEN** the same two steps open, and the phone is subscribed when the learner comes back with notifications allowed
 
+#### Scenario: Switched off in the phone's settings after it was on
+
+- **WHEN** the account still has this phone, but the phone itself no longer allows notifications
+- **THEN** the switch in Settings is off on both apps, a tap leads to the phone's settings, and the switch follows the permission at every return to the app
+
 #### Scenario: Allowed in the settings
 
 - **WHEN** the learner comes back from the settings with notifications allowed
