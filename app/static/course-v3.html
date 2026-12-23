@@ -6183,13 +6183,10 @@ function courseRailHtml(){
 }
 /* The crown: a green bar under it is a free lesson left today, a grey one is used, red means none is left. A long allowance is one bar. */
 function limitBars(left,limit){
-  var bar=function(x,w,fill){return '<rect x="'+x+'" y="48" width="'+w+'" height="9" rx="4.5" fill="'+fill+'"/>'},off=left?"#E2D8C5":"#E04A40",on="#2FA06A",n=limit>4?1:Math.max(1,limit),w=(49-3*n)/n,out="";
-  for(var i=0;i<n;i++)out+=bar(9+i*(w+3),w,limit<=4&&i<left?on:off);
-  return limit>4&&left?out+bar(9,Math.max(9,46*Math.min(1,left/limit)),on):out;
-}
+  var bar=function(x,w,fill){return '<rect x="'+x+'" y="48" width="'+w+'" height="9" rx="4.5" fill="'+fill+'"/>'},off=left?"#E2D8C5":"#E04A40",on="#2FA06A",n=limit>4?1:Math.max(1,limit),w=(49-3*n)/n,out="";for(var i=0;i<n;i++)out+=bar(9+i*(w+3),w,limit<=4&&i<left?on:off);
+  return limit>4&&left?out+bar(9,Math.max(9,46*Math.min(1,left/limit)),on):out;}
 function limitIconHtml(){
-  var l=MAP.lesson_limit||{},left=Math.max(0,Number(l.remaining)||0);
-  try{localStorage.setItem("hsk_v3_crown",l.icon?"1":"")}catch(e){}
+  var l=MAP.lesson_limit||{},left=Math.max(0,Number(l.remaining)||0);try{localStorage.setItem("hsk_v3_crown",l.icon?"1":"")}catch(e){}
   return l.icon?'<button type="button" id="limicon" class="limicon" aria-label="'+esc(courseMessage(left?"proOffer.left":"proOffer.title","").replace("{count}",left))+'" onclick="limitIconTap()"><svg viewBox="0 0 64 60" aria-hidden="true"><defs><linearGradient id="limg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F6C945"/><stop offset=".55" stop-color="#E9A916"/><stop offset="1" stop-color="#E88A1C"/></linearGradient></defs><path d="M6 12l13 11L32 4l13 19 13-11-5 30H11z" fill="url(#limg)" stroke="#B9820A" stroke-width="3" stroke-linejoin="round"/>'+limitBars(left,Number(l.limit)||0)+'</svg></button>':"";
 }
 function limitIconTap(late){
