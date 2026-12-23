@@ -226,6 +226,7 @@
     if (!quests()) { close(); return; } // closed for this learner while the page was open
     var held = doc.activeElement && page.contains(doc.activeElement);
     page.innerHTML = body();
+    root.courseStrip(); // its edge was a part of the page
     if (held) page.querySelector("#qs-title").focus({ preventScroll: true });
     if (!over) grow();
   }

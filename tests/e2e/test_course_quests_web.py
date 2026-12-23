@@ -16,6 +16,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from tests.e2e.sounds import heard, listen, wait_heard
+from tests.e2e.status_strip import behind_the_clock
 from tests.e2e.test_pwa_progressive_sections import pwa_document
 
 STATIC = Path(__file__).resolve().parents[2] / "app/static"
@@ -369,11 +370,13 @@ def test_what_is_above_the_page_has_the_colour_of_its_top(web):
     above("#FDF9F0")
     it.open_page()
     above("#B5322B")
+    assert behind_the_clock(it.page) == "#B5322B"
     assert it.page.evaluate("getComputedStyle(document.querySelector('.qs-band')).backgroundColor") == "rgb(181, 50, 43)"
     # The red part is scrolled away: the strip goes on with the page below it.
     it.page.evaluate("document.querySelector('#quests .qs-week').style.minHeight = '900px'")
     it.page.evaluate("document.querySelector('#quests').scrollTo(0, 400)")
     above("#FDF9F0")
+    assert behind_the_clock(it.page) == "#FDF9F0"
     it.page.evaluate("document.querySelector('#quests').scrollTo(0, 0)")
     above("#B5322B")
     if it.host == "telegram":  # coming back to the app sets the course's header again
@@ -382,11 +385,26 @@ def test_what_is_above_the_page_has_the_colour_of_its_top(web):
     it.page.locator("#quests .qs-btn").click()
     it.opened_text()
     above("#FFD873")
+    assert behind_the_clock(it.page) == "#FFD873"
     it.page.locator("#qs-over .qs-btn").click()
     above("#B5322B")
     it.page.locator("#quests .qs-back").dispatch_event("click")
     it.page.locator("#quests").wait_for(state="detached")
     above("#FDF9F0")
+    assert behind_the_clock(it.page) == "#FDF9F0"
+
+
+def test_a_swipe_back_shows_the_course_as_it_was(web):
+    """The swipe uncovered a red path without its header (owner's iPhone, 2026-12-23)."""
+    it = web()
+    it.page.evaluate("document.querySelector('.wrap').style.minHeight = '3000px'; scrollTo(0, 700)")
+    course = """() => { const top = document.querySelector('.ctop'), r = top.getBoundingClientRect();
+      return {scroll: scrollY, header: Math.round(r.top), ground: [document.documentElement, document.body, top].map(e => getComputedStyle(e).backgroundColor)} }"""
+    before = it.page.evaluate(course)
+    assert before["scroll"] == 700 and before["header"] == 0
+    it.open_page()
+    it.page.evaluate("document.querySelector('#quests').style.transform = 'translateX(200px)'")
+    assert it.page.evaluate(course) == before
 
 
 def test_the_closed_chest_shakes_while_the_server_answers(web):
