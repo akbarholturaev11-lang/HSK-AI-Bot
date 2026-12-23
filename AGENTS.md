@@ -383,6 +383,10 @@ linguistic signoff.** Structural tests are not semantic approval. Keep
 original answer/grade/Pro/auth data and source SHA guards intact;
 do not merge or release with unresolved content/safety failures.
 
+## Pro taklifi markazi
+
+**Pro taklifi faqat markazdan.** Yangi Pro yoki limitli funksiya: (1) limitni `entitlements/limits_config.py` ga yoz; (2) `pro_offer.py` dagi `DOORS` ga bitta yozuv qo'sh: moment, foyda (UZ/RU/TJ), bepul yo'l, qaytish joyi, platformalar; (3) klientda faqat serverdagi `offer` javobini ko'rsat, sotuv sharti yozma; (4) eshik `PRO_OFFER_DOORS` da yopiq qoladi, ochish va momentni o'zgartirish egasining ruxsati bilan. `tests/test_pro_offer_doors.py` ro'yxatdan tashqari joyni to'xtatadi. Google Play o‘z ekranida qoladi: faqat server `pro_in_browser` bergan joyda tugma brauzerdagi obuna oynasini ochadi.
+
 ## Selective OpenSpec planning (opt-in by risk)
 
 For high-risk/cross-platform features, auth, payments, entitlements, database schema changes, or substantial new modules, use the HSK AI planning skill at `.agents/skills/hsk-ai-openspec-planning/SKILL.md` and the project configuration `openspec/config.yaml` **before implementation**. Start from current source, tests, and authoritative scoped handoff documents. OpenSpec records a **proposed delta**, not a replacement for `AGENTS.md`, `AI_RULES.md`, `PROJECT_MEMORY.md`, localization policy, or existing product contracts.

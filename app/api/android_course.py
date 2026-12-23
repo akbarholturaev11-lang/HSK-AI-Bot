@@ -34,7 +34,9 @@ from app.api.desktop_course import (
     validated_course_payload,
 )
 from app.api.miniapp_preferences import MomentAck
+from app.services import pro_offer
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
+from app.services.pro_offer import OfferReport
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services.course_v3_dictionary import (
     dictionary_for_language,
@@ -130,11 +132,14 @@ class AndroidStudyPreferencesRequest(BaseModel):
     streak_repair: bool = False
     # ALR-31: the learner's own study time, as in the Mini App and the PWA.
     study_time: StudyTimeChange | None = None
+    # What the learner did with a Pro offer, as on the web clients.
+    pro_offer: OfferReport | None = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
         if (
             self.goal is None
+            and self.pro_offer is None
             and self.daily_minutes is None
             and self.preferred_focus is None
             and self.daily_goal_xp is None
@@ -221,6 +226,15 @@ def _timezone_offset(request: Request) -> int | None:
             status_code=422,
         )
     return offset
+
+
+def _offer_client(request: Request) -> dict:
+    """Which build asks and where the phone is; an app that sends neither gets no offer."""
+    zone = request.headers.get("X-HSK-Time-Zone")
+    if zone is None:
+        return {}
+    client = pro_offer.android_client(request.headers.get("X-HSK-Android-Channel"))
+    return {"offer_client": (client, zone[:64])}
 
 
 def _widget_request(request: Request) -> WidgetContextRequest | None:
@@ -385,7 +399,7 @@ def create_android_course_router(
                 result = await service_factory(session, settings_obj).course_map(
                     bearer_access_token(request),
                     timezone_offset_minutes=offset,
-                    **optional,
+                    **optional, **_offer_client(request),
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:
@@ -568,7 +582,7 @@ def create_android_course_router(
                     bearer_access_token(request),
                     lesson_order=lesson_order,
                     access_ref=access_ref,
-                    **_loop_capability(request),
+                    **_loop_capability(request), **_offer_client(request),
                 )
             result = _legacy_n1_lesson_payload(
                 result,
@@ -750,6 +764,8 @@ def create_android_course_router(
                     moment=payload.moment,
                     streak_repair=payload.streak_repair,
                     study_time=payload.study_time,
+                    **({"offer_report": payload.pro_offer, "offer_client": pro_offer.android_client(
+                        request.headers.get("X-HSK-Android-Channel"))} if payload.pro_offer else {}),
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

@@ -431,7 +431,7 @@
     <string name="ad_unavailable">Hozircha reklama yo‘q. Keyinroq urinib ko‘ring.</string>
     <!-- Reklama bilan davom etish OLIB TASHLANDI: reklama endi hech narsani
          ochmaydi. O'sha joyda bepul haftalik sinov turadi. -->
-    <string name="limit_try_trial">7 kun Pro\u2019ni bepul sinash</string>
+    <string name="limit_try_trial">Pro\u2019ni bepul olish</string>
     <string name="limit_screen_badge">HSK AI PRO ⭐</string>
     <string name="limit_benefit_lessons">HSK 2.0 va mavjud HSK 3.0 darslari</string>
     <string name="limit_benefit_practice">Cheksiz mashq va takrorlash</string>
@@ -527,16 +527,16 @@
     <string name="profile_referral_share">Ulashish</string>
     <string name="profile_referral_copied">Havola nusxalandi</string>
     <string name="limit_recheck_none">Akkaunt tekshirildi — obuna topilmadi. To‘lov qilgan bo‘lsangiz, biroz kutib qayta tekshiring.</string>
-    <string name="profile_trial_title">7 kun Pro bepul</string>
+    <string name="profile_trial_title">Pro bepul</string>
     <string name="profile_trial_body">Barcha asosiy imkoniyatlarni sinab ko‘rasiz. Avtomatik pul yechilmaydi.</string>
-    <string name="profile_trial_cta">7 kun bepul sinash</string>
+    <string name="profile_trial_cta">Bepul olish</string>
     <string name="profile_trial_active_title">Pro faol</string>
     <string name="profile_trial_active_body">Sinov davri davom etmoqda. Tugagach bepul rejimga qaytasiz — progressingiz joyida qoladi.</string>
     <string name="profile_trial_failed">Hozir ochib bo‘lmadi. Keyinroq urinib ko‘ring.</string>
     <string name="hint_close">Yopish</string>
     <string name="plan_choice_title">HSK AI Pro</string>
-    <string name="plan_choice_body">Barcha darslar, cheksiz mashq va AI Voice. Xohlasang avval 7 kun bepul sinab ko\u2018r.</string>
-    <string name="plan_choice_trial">7 kun bepul sinash</string>
+    <string name="plan_choice_body">Barcha darslar, cheksiz mashq va AI Voice. Xohlasang avval bepul sinab ko\u2018r.</string>
+    <string name="plan_choice_trial">Bepul olish</string>
     <string name="plan_choice_pay">Pro olish</string>
     <string name="plan_choice_later">Hozircha bepul davom etaman</string>
     <string name="hint_open">Tushuntirish</string>

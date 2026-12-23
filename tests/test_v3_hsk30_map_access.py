@@ -37,6 +37,7 @@ from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.entitlements.state import access_expires_at, resolve_state
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services.hsk30_unlock_service import Hsk30UnlockService
+from app.services import pro_offer
 from app.services.study_miniapp_service import StudyMiniAppService
 from app.services.telegram_webapp_auth import extract_verified_webapp_user_id
 
@@ -88,7 +89,8 @@ def map_handler(session_factory, **flags):
         "CourseNotificationService": lambda session: SimpleNamespace(list_for_user=AsyncMock(return_value=[])),
         "CourseQuestsService": lambda session, settings: SimpleNamespace(
             keep_last_plan=AsyncMock(), payload=AsyncMock(return_value=None)),
-        "CourseTodayService": lambda session: SimpleNamespace(payload=AsyncMock(return_value=None)),
+        "CourseTodayService": lambda session: SimpleNamespace(
+            payload=AsyncMock(return_value=None), practice_open=None),
         "MiniAppHintService": lambda session: SimpleNamespace(hints_for=AsyncMock(return_value=[])),
         "CourseMiniAppAnalyticsService": lambda session: SimpleNamespace(record_server_event=AsyncMock()),
         "CourseSalesExperimentService": lambda session: SimpleNamespace(resolve_offer=AsyncMock(return_value={})),

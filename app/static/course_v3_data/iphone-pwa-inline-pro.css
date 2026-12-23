@@ -308,3 +308,15 @@
 
 #hsk-inline-pro .hip-panda:has(.hpp){background:none}
 #hsk-inline-pro .hip-panda .hpp-figure svg{width:100%;height:100%}
+
+/* The 20% offer: a small sheet over the page the learner is leaving to. */
+#hsk-inline-pro[data-screen="exit"]{align-items:flex-end;background:rgba(20,14,10,.52)}
+#hsk-inline-pro[data-screen="exit"] .hip-sheet{height:auto;max-width:480px;padding:8px 0 var(--hip-safe-b);border-radius:24px 24px 0 0}
+#hsk-inline-pro[data-screen="exit"] .hip-sheet:before{content:"";flex:none;width:36px;height:5px;margin:0 auto 18px;border-radius:3px;background:var(--hip-line)}
+#hsk-inline-pro[data-screen="exit"] .hip-toolbar,#hsk-inline-pro[data-screen="exit"] .hip-body{display:none}
+#hsk-inline-pro[data-screen="exit"] .hip-header{margin:0;padding:0 24px 12px}
+#hsk-inline-pro[data-screen="exit"] .hip-panda{width:178px;height:178px;margin-bottom:14px}
+#hsk-inline-pro[data-screen="exit"] .hip-panda svg{width:150px;height:155px}
+#hsk-inline-pro[data-screen="exit"] .hip-title{font-size:22px;line-height:1.32;text-wrap:balance}
+#hsk-inline-pro[data-screen="exit"] .hip-actions{padding-inline:16px}
+@media(max-height:640px){#hsk-inline-pro[data-screen="exit"] .hip-panda{width:124px;height:124px}#hsk-inline-pro[data-screen="exit"] .hip-panda svg{width:112px;height:116px}#hsk-inline-pro[data-screen="exit"] .hip-title{font-size:20px}}

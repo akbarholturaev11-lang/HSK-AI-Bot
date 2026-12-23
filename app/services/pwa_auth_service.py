@@ -23,6 +23,7 @@ from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 from app.public_site.render import attribution, public_origin
 from app.public_site.content import HOME_PATHS, PAGES, REFERENCE_PAGES
+from app.services import pro_offer
 from app.services.desktop_app_promo_settings_service import get_desktop_app_promo_settings
 from app.services.desktop_auth_service import (
     MINIAPP_HANDOFF_FLOW, ANDROID_WEBSITE_HANDOFF_FLOW, BROWSER_HANDOFF_FLOWS,
@@ -40,6 +41,7 @@ PWA_OAUTH_AGE_SECONDS = 600
 # Telegram Mini App -> external browser. The secret is a bearer credential in
 # a URL fragment, so it lives just long enough for the browser to open.
 PWA_HANDOFF_TTL_SECONDS = 120
+PWA_CHECKOUT_PATH = "/iphone-pwa/checkout"
 PWA_HANDOFF_INIT_DATA_MAX_AGE_SECONDS = 3600
 PWA_HANDOFF_RATE_LIMIT_COUNT = 5
 PWA_HANDOFF_RATE_LIMIT_WINDOW_SECONDS = 600
@@ -243,7 +245,7 @@ class PwaAuthService:
                                    altchars=b"-_", validate=True).decode("ascii") if match else ""
         except (ValueError, UnicodeError):
             path = ""
-        if path not in PAGES and path not in REFERENCE_PAGES:
+        if path not in PAGES and path not in REFERENCE_PAGES and path != PWA_CHECKOUT_PATH:
             raise PwaAuthError("pwa_handoff_invalid")
         return path
 
@@ -261,9 +263,13 @@ class PwaAuthService:
             raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422) from None
         if any(ord(char) < 32 or ord(char) == 127 for char in destination):
             raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422)
+        # The subscription window opens this way only where the Pro offer is on.
+        pro = destination == PWA_CHECKOUT_PATH and pro_offer.is_open(self.settings, user.id)
         if (parsed.scheme or parsed.netloc or parsed.fragment
-                or (parsed.path not in PAGES and parsed.path not in REFERENCE_PAGES)):
+                or (parsed.path not in PAGES and parsed.path not in REFERENCE_PAGES and not pro)):
             raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422)
+        if pro:
+            await pro_offer.record_browser_opening(self.session, user.id)
         language = user.language if user.language in {"uz", "ru", "tj"} else "ru"
         path = (HOME_PATHS["tg" if language == "tj" else language]
                 if parsed.path == "/" else parsed.path)

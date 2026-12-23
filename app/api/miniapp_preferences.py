@@ -29,6 +29,7 @@ from app.services.course_miniapp_profile_service import (
     COURSE_DAILY_MINUTES,
     CourseMiniAppProfileService,
 )
+from app.services.pro_offer import OfferReport, record_report
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
 from app.services.study_time import StudyTimeChange
 from app.services.telegram_webapp_auth import (
@@ -101,6 +102,8 @@ class CoursePreferencesUpdate(BaseModel):
     streak_repair: bool = False
     # ALR-31: the learner's own study time (streak screen and Settings).
     study_time: Optional[StudyTimeChange] = None
+    # What the learner did with a Pro offer.
+    pro_offer: Optional[OfferReport] = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -114,6 +117,7 @@ class CoursePreferencesUpdate(BaseModel):
             and self.moment is None
             and not self.streak_repair
             and self.study_time is None
+            and self.pro_offer is None
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -292,6 +296,7 @@ def create_miniapp_preferences_router(
                     )
                 service = profile_service_factory(session)
                 profile = await apply_course_preferences(service, user.id, payload, user=user)
+                await record_report(session, settings_obj, profile, user.id, payload.pro_offer, client="telegram")
                 chosen = {}
                 if payload.study_time is not None:
                     chosen["study_time"] = await apply_study_time(

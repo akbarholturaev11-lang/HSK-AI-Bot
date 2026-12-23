@@ -51,12 +51,11 @@
       close:"Закрыть",back:"Назад",loading:"Загружаем тарифы…",unavailable:"Тарифы временно недоступны",
       retry:"Повторить",pending:"Оплата ожидает подтверждения",paying:"Проверяем оплату…",
       reopen:"Перейти к оплате",opening:"Открываем страницу оплаты…",paid:"Pro активирован",return:"Вернуться к обучению",
-      error:"Не удалось загрузить оплату. Попробуйте ещё раз.",exitTitle:"Специальная скидка 20%",
-      exitText:"Заберите скидку на первый платёж и продолжайте обучение",
-      accept:"Забрать скидку",decline:"Нет, спасибо",
+      error:"Не удалось загрузить оплату. Попробуйте ещё раз.",exitTitle:"Если оформите Pro сейчас, дадим скидку 20%",
+      accept:"Оформить сейчас",decline:"Позже",
       renewal:"Продление оплачивается по стандартной цене. Автопродление можно отменить.",
       comparison:"Ориентировочная цена для сравнения, не предыдущая цена",
-      saving:"Скидка 20% применена",normal:"Стоимость с учётом действующей скидки",
+      saving:"Скидка 20% на первый платёж",normal:"Стоимость с учётом действующей скидки",
       manualNoExit:"Скидка 20% действует только при онлайн-оплате картой",
       blocked:"Проверьте текущий платёж или действующую подписку",
       missingEmail:"Укажите действительный email",success:"Платёж подтверждён сервером"},
@@ -67,11 +66,11 @@
       close:"Yopish",back:"Orqaga",loading:"Tariflar yuklanmoqda…",unavailable:"Tariflar hozir mavjud emas",
       retry:"Qayta urinish",pending:"To‘lov tasdiqlanishi kutilmoqda",paying:"To‘lov tekshirilmoqda…",
       reopen:"To‘lovga o‘tish",opening:"To‘lov sahifasi ochilmoqda…",paid:"Pro faollashtirildi",return:"O‘qishga qaytish",
-      error:"To‘lov ma’lumotlari yuklanmadi. Qayta urinib ko‘ring.",exitTitle:"Maxsus 20% chegirma",
-      exitText:"Birinchi to‘lov uchun 20% chegirma oling",accept:"Chegirmani olish",decline:"Yo‘q, rahmat",
+      error:"To‘lov ma’lumotlari yuklanmadi. Qayta urinib ko‘ring.",exitTitle:"Agar hozir Pro olsang, 20% chegirma bilan beramiz",
+      accept:"Hozir olaman",decline:"Keyinroq",
       renewal:"Keyingi to‘lovlar oddiy narxda. Avtoyangilanishni bekor qilish mumkin.",
       comparison:"Taqqoslash uchun taxminiy narx, oldingi narx emas",
-      saving:"20% chegirma qo‘llandi",normal:"Amaldagi chegirmali narx",
+      saving:"Birinchi to‘lovga 20% chegirma",normal:"Amaldagi chegirmali narx",
       manualNoExit:"20% chegirma faqat karta orqali onlayn to‘lovga tegishli",
       blocked:"Joriy to‘lov yoki faol obunani tekshiring",
       missingEmail:"To‘g‘ri email kiriting",success:"To‘lov serverda tasdiqlandi"},
@@ -82,11 +81,11 @@
       close:"Пӯшидан",back:"Бозгашт",loading:"Тарифҳо бор шуда истодаанд…",unavailable:"Тарифҳо дастрас нестанд",
       retry:"Аз нав кӯшиш кунед",pending:"Пардохт интизори тасдиқ аст",paying:"Пардохт санҷида мешавад…",
       reopen:"Ба пардохт гузаштан",opening:"Саҳифаи пардохт кушода мешавад…",paid:"Pro фаъол шуд",return:"Бозгашт ба омӯзиш",
-      error:"Маълумоти пардохт дастрас нашуд. Аз нав кӯшиш кунед.",exitTitle:"20% тахфифи махсус",
-      exitText:"Барои пардохти аввал 20% тахфиф гиред",accept:"Гирифтани тахфиф",decline:"Не, ташаккур",
+      error:"Маълумоти пардохт дастрас нашуд. Аз нав кӯшиш кунед.",exitTitle:"Агар ҳозир Pro гиред, бо 20% тахфиф медиҳем",
+      accept:"Ҳозир мегирам",decline:"Баъдтар",
       renewal:"Пардохти навбатӣ бо нархи муқаррарӣ аст. Тамдиди худкорро бекор кардан мумкин.",
       comparison:"Нархи тахминӣ барои муқоиса, на нархи қаблӣ",
-      saving:"20% тахфиф татбиқ шуд",normal:"Нарх бо тахфифи воқеӣ",
+      saving:"20% тахфиф барои пардохти аввал",normal:"Нарх бо тахфифи воқеӣ",
       manualNoExit:"Тахфифи 20% танҳо барои пардохти онлайн бо корт аст",
       blocked:"Пардохти ҷорӣ ё обунаи фаъолро санҷед",
       missingEmail:"Email-и дуруст ворид кунед",success:"Пардохт аз тарафи сервер тасдиқ шуд"}
@@ -106,7 +105,7 @@
   // An open reuses the course's verified actor; an owner recheck fetches its own.
   var useHost = true;
   function txt(key) {
-    if (["exitTitle","exitText","supportTitle","supportText","supportButton"].indexOf(key)!==-1) {
+    if (["exitTitle","supportTitle","supportText","supportButton"].indexOf(key)!==-1) {
       return (inlineWords[state.lang]||inlineWords.ru)[key];
     }
     if (key==="more") return HSKSubscriptionPresentation.regionalLabel(state.lang,"more");
@@ -495,7 +494,7 @@
       return;
     }
     if (view==="exit") {
-      header("gift",txt("exitTitle"),txt("exitText"));
+      header("gift",txt("exitTitle"),"");
       actions.appendChild(btn(txt("accept"),"hip-primary",claimExit));
       actions.appendChild(btn(txt("decline"),"hip-secondary",function(){emit("pwa_pro_exit_declined");close()}));
       return;
@@ -742,6 +741,19 @@
       emit("pwa_pro_exit_offered");state.screen="exit";render();
     }).catch(function(){if(state&&current===run){emit("pwa_pro_dismissed");close()}});
   }
+  // The learner left the limit window itself (hsk-pro-offer.js), so the plans
+  // are not open. Asked quietly; shown only if the learner is still there.
+  function discount(opts) {
+    if (root&&!root.hidden) return Promise.resolve(false);
+    return session().then(function(a) {
+      return send(a,API.offer,{action:"view",source:opts.source});
+    }).then(function(r) {
+      return r.ok ? r.json() : null;
+    }).then(function(data) {
+      if (!data||!data.available||(root&&!root.hidden)||!opts.still()) return false;
+      return open(Object.assign({},opts,{exit:true}));
+    });
+  }
   function claimExit() {
     if (!state) return;
     var current=++run;
@@ -756,7 +768,7 @@
   function goBack() {
     if (!state) return;
     if (state.screen==="support")state.screen=state.supportFrom||"main";
-    else if (state.screen==="exit"){emit("pwa_pro_exit_declined");state.screen="main"}
+    else if (state.screen==="exit"){emit("pwa_pro_exit_declined");if(!state.data){close();return}state.screen="main"}
     else if (state.screen==="manual")state.screen=state.manualFrom||"main";
     else if (state.screen==="email")state.screen=state.emailFrom==="more"?"more":"main";
     else if (state.screen==="more")state.screen="main";
@@ -881,6 +893,10 @@
       }
       return true;
     }
+    if (opts.exit) {
+      state.exitAsked=true;state.screen="exit";
+      emit("pwa_pro_exit_offered");render();return true;
+    }
     emit("pwa_pro_opened");
     // Repeat open: the remembered overview at once; pay waits for the fresh one.
     // A prefetched one from this lesson is the fresh answer, used once.
@@ -918,7 +934,7 @@
     if(document.visibilityState==="visible")recheckOwner(true);
   });
   window.addEventListener("pageshow",function(e){if(e.persisted)recheckOwner(true);});
-  window.HSKPwaInlinePro={open:open,close:close,prefetch:prefetch,prefetched:prefetched,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
+  window.HSKPwaInlinePro={open:open,close:close,discount:discount,prefetch:prefetch,prefetched:prefetched,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
   // The provider returns to /iphone-pwa/course?pro_checkout=<id>&pro_return=…
   (function resumeFromProvider() {
     if (location.pathname!=="/iphone-pwa/course") return;

@@ -1,0 +1,245 @@
+"""The Pro offer at the lesson limit, in a real browser, on both web hosts.
+
+The server's `offer` alone opens it: without one the learner sees the Pro
+window that was there before. The same module serves the Telegram Mini App
+(`telegram`) and the learner PWA (`pwa`).
+"""
+import json
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import pytest
+
+from tests.e2e.test_miniapp_smoke import (
+    _mock_drill_environment, app_url, json_response, mock_course_map, mock_learning_audio, mock_price_preview,
+    mock_telegram_ready, route_static_files,
+)
+from tests.e2e.test_limit_and_release_regressions import _checkpoint_map, _promo_status
+from tests.e2e.test_pwa_installed_trial import browser  # noqa: F401  (fixture)
+from tests.e2e.test_pwa_screen_alignment import ScreenPage
+
+ROOT = Path(__file__).resolve().parents[2]
+SHEET = "#hsk-pro-offer .po-sheet"
+
+
+def words(lang):
+    return json.loads((ROOT / f"localization/ui/{lang}/course.json").read_text())["messages"]
+
+
+def offered(offer, *, practice=True, opens=None):
+    data = _checkpoint_map("hsk1", allowed=False)
+    opens = opens or datetime.now(timezone.utc) + timedelta(days=1)
+    data["lesson_limit"].update(error="free_feature_limit_reached", state="FREE", reset_at=opens.isoformat())
+    if offer:
+        data["lesson_limit"]["offer"] = {"door": "lesson_limit", "offer": offer, "opens_at": opens.isoformat(),
+                                         "free_path": "wait", "back_to": "lesson", "practice": practice}
+    return data
+
+
+class Host:
+    """One course page with a spent lesson limit and every new request recorded."""
+
+    def __init__(self, page, prefix, data, *, trial=200, discount=False):
+        self.page, self.prefix, self.data = page, prefix, data
+        self.trial, self.discount = trial, discount
+        self.reports, self.trials, self.discounts, self.starts, self.errors = [], [], [], [], []
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.route(re.compile(r".*/api/v3/(pwa/)?(preferences|trial/start|lesson/start)$"), self.serve)
+        page.route(re.compile(r".*/(exit-offer)$"), self.exit_offer)
+
+    def serve(self, route):
+        path, body = urlsplit(route.request.url).path, route.request.post_data_json or {}
+        assert path.startswith(self.prefix), path
+        if path.endswith("/preferences"):
+            if "pro_offer" in body:
+                self.reports.append((body["pro_offer"]["offer"], body["pro_offer"]["action"]))
+            route.fulfill(json={"ok": True})
+        elif path.endswith("/trial/start"):
+            self.trials.append(route.request.headers.get("x-hsk-offer-door"))
+            ends = (datetime.now(timezone.utc) + timedelta(days=5)).isoformat()
+            route.fulfill(status=self.trial, json={"ok": self.trial == 200, "ends_at": ends})
+        else:
+            self.starts.append(body)
+            route.fulfill(json={"ok": True, "allowed": True, "lesson_session_id": "qa"})
+
+    def exit_offer(self, route):
+        self.discounts.append(route.request.post_data_json)
+        route.fulfill(json={"ok": True, "available": self.discount, "accepted": True, "percent": 20})
+
+    def tap(self):
+        self.page.wait_for_function("!!window.HskProOffer")
+        self.page.locator('.node[data-lesson-order="3"]').click()
+        self.page.locator(SHEET).wait_for()
+        return self.page.locator("#hsk-pro-offer")
+
+
+class PwaCourse(ScreenPage):
+    data = None
+
+    def serve(self, route):
+        if urlsplit(route.request.url).path == "/api/v3/pwa/course/map":
+            route.fulfill(json=self.data)
+        else:
+            super().serve(route)
+
+
+@pytest.fixture(params=["telegram", "pwa"])
+def course(request, browser):  # noqa: F811
+    def build(data, lang="uz", width=390, **options):
+        data["user"]["language"] = lang
+        if request.param == "telegram":
+            page = browser.new_context(viewport={"width": width, "height": 844}, is_mobile=True,
+                                       reduced_motion="reduce").new_page()
+            page.set_default_timeout(12000)
+            route_static_files(page)
+            _mock_drill_environment(page, level="hsk1")
+            mock_telegram_ready(page, user_id=1001)
+            mock_price_preview(page)
+            mock_course_map(page, level="hsk1")
+            mock_learning_audio(page)
+            page.route("**/api/v3/course-tracks", lambda r: json_response(r, _promo_status()))
+            page.add_init_script("localStorage.setItem('hsk_v3_onb','1');")
+            page.route(re.compile(r".*/api/v3/map(\?.*)?$"), lambda r: json_response(r, data))
+            host = Host(page, "/api/v3/", data, **options)
+            page.goto(app_url(f"/course-v3.html?lang={lang}&level=hsk1&onboarded=1"), wait_until="networkidle")
+        else:
+            fixture = PwaCourse(lang, eligible=True)
+            fixture.data = data
+            opened = fixture.open(browser, width)
+            host = Host(opened, "/api/v3/pwa/", data, **options)
+        host.name = request.param
+        return host
+    return build
+
+
+def shot(host, name):
+    folder = os.getenv("HSK_QA_SCREENSHOT_DIR")
+    if folder:
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        host.page.screenshot(path=str(Path(folder) / f"{host.name}-{name}.png"))
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+@pytest.mark.parametrize("width", [390, 320])
+def test_the_free_pro_opens_and_leads_back_to_the_lesson(course, lang, width):
+    host, text = course(offered("trial"), lang, width), words(lang)
+    sheet = host.tap()
+    assert sheet.get_by_role("heading").inner_text() == text["proOffer.title"]
+    assert sheet.locator(".po-card").count() == 3
+    assert sheet.locator(".po-go").inner_text().lower() == text["proOffer.start"].lower()
+    assert sheet.locator(".po-later").inner_text().lower() == text["proOffer.laterTomorrow"].lower()
+    assert sheet.locator(".po-wait span").inner_text().lower() == text["proOffer.tomorrow"].lower()
+    # Every line of text stays inside its own card or button, and a card has the drawn size.
+    fit = sheet.evaluate("""node => [...node.querySelectorAll('.po-card, button')].filter(box => {
+        const outer = box.getBoundingClientRect(), text = new Range(); text.selectNodeContents(box);
+        return [...text.getClientRects()].some(r => r.width && (r.left < outer.left - 13 || r.right > outer.right + 13)) ||
+          [...box.querySelectorAll('b, span')].some(el => { text.selectNodeContents(el); const r = text.getBoundingClientRect();
+            return r.left < outer.left + 4 || r.right > outer.right - 4 || r.bottom > outer.bottom - 4; });
+      }).map(box => box.textContent)""")
+    assert fit == [], fit
+    widths = sheet.locator(".po-card").evaluate_all("cards => cards.map(card => Math.round(card.offsetWidth))")
+    assert max(widths) - min(widths) <= 1, widths
+    shot(host, f"trial-{lang}-{width}")
+    sheet.locator(".po-go").click()
+    host.page.locator("#hsk-pro-opened").wait_for()
+    shot(host, f"opened-{lang}-{width}")
+    assert sheet.count() == 0
+    assert host.trials == ["lesson_limit"]
+    host.page.wait_for_function("document.querySelector('#flow.on,#sheet.on')")
+    assert host.reports == [("trial", "shown"), ("trial", "accept")]
+    assert host.discounts == []
+    assert host.errors == []
+
+
+@pytest.mark.parametrize("way", ["button", "back", "escape", "outside"])
+def test_putting_it_off_closes_at_once_and_never_shows_the_discount_for_a_free_pro(course, way):
+    host = course(offered("trial", practice=False), discount=True)
+    sheet = host.tap()
+    assert sheet.locator(".po-card").count() == 2
+    assert host.page.evaluate("NavBack.top().id") == "hsk-pro-offer"
+    if way == "button":
+        sheet.locator(".po-later").click()
+    elif way == "back":
+        host.page.evaluate("NavBack.pop?NavBack.pop():history.back()")
+    elif way == "escape":
+        host.page.keyboard.press("Escape")
+    else:
+        host.page.mouse.click(200, 20)
+    host.page.wait_for_function("!document.querySelector('#hsk-pro-offer')")
+    host.page.wait_for_timeout(250)
+    assert host.reports == [("trial", "shown"), ("trial", "later")]
+    assert host.discounts == [] and host.starts == []
+    assert host.page.locator("#hsk-inline-pro:visible").count() == 0
+    # The next tap offers it again: putting it off ends nothing.
+    host.tap()
+    assert host.errors == []
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+def test_the_price_offer_brings_the_discount_only_after_it_is_put_off(course, lang):
+    host, text = course(offered("price"), lang, discount=True), words(lang)
+    sheet = host.tap()
+    assert sheet.locator(".po-go").inner_text().lower() == text["proOffer.buy"].lower()
+    shot(host, f"price-{lang}")
+    sheet.locator(".po-later").click()
+    root = host.page.locator("#hsk-inline-pro")
+    root.locator(".hip-primary").wait_for()
+    assert root.get_attribute("data-screen") == "exit"
+    mini = json.loads((ROOT / f"localization/ui/{lang}/miniapp.json").read_text())["messages"]
+    assert root.get_by_role("heading", name=mini["ui.subscription.inlinePro.exitTitle"]).is_visible()
+    assert host.discounts == [{"action": "view", "source": "v3_locked_lesson"}]
+    shot(host, f"discount-{lang}")
+    root.locator(".hip-secondary, .hip-actions button:not(.hip-primary)").first.click()
+    root.wait_for(state="hidden")
+    assert host.errors == []
+
+
+def test_a_word_is_never_broken_on_a_small_phone(course):
+    sheet = course(offered("trial"), "ru", 320).tap()
+    lines = sheet.locator(".po-card b").evaluate_all("""names => names.map(name => {
+        const text = new Range(); text.selectNodeContents(name);
+        return new Set([...text.getClientRects()].map(r => Math.round(r.top))).size - name.textContent.trim().split(' ').length; })""")
+    assert max(lines) <= 0, lines
+
+
+def test_buying_opens_the_existing_pro_window(course):
+    host = course(offered("price"))
+    host.tap().locator(".po-go").click()
+    host.page.locator("#hsk-inline-pro:visible").wait_for()
+    assert host.reports == [("price", "shown"), ("price", "accept")]
+    assert host.discounts == [] and host.errors == []
+
+
+def test_the_practice_card_opens_practice(course):
+    host = course(offered("trial"))
+    host.tap().locator(".po-practice").click()
+    host.page.wait_for_function("SCREEN==='mashq'&&!document.querySelector('#hsk-pro-offer')")
+    assert host.errors == []
+
+
+def test_a_refused_trial_turns_into_the_price(course):
+    host, text = course(offered("trial"), trial=409), words("uz")
+    sheet = host.tap()
+    sheet.locator(".po-go").click()
+    sheet.get_by_role("alert").wait_for()
+    assert sheet.locator(".po-go").inner_text().lower() == text["proOffer.buy"].lower()
+    assert host.starts == [] and host.errors == []
+
+
+@pytest.mark.parametrize("offer", [None, "none", "expired"])
+def test_without_an_offer_the_old_window_opens(course, offer):
+    past = datetime.now(timezone.utc) - timedelta(minutes=5)
+    data = offered("trial", opens=past) if offer == "expired" else offered(offer)
+    host = course(data)
+    if offer is None:
+        host.page.wait_for_timeout(300)
+        assert host.page.evaluate("!window.HskProOffer")
+    else:
+        host.page.wait_for_function("!!window.HskProOffer")
+    host.page.locator('.node[data-lesson-order="3"]').click()
+    host.page.locator("#hsk-inline-pro:visible, #paywall.on").first.wait_for()
+    assert host.page.locator("#hsk-pro-offer").count() == 0
+    assert host.reports == [] and host.errors == []

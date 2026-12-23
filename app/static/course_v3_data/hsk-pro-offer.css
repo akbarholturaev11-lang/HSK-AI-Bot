@@ -1,0 +1,31 @@
+/* The Pro offer at a limit (hsk-pro-offer.js) on both web hosts. */
+html.po-open,html.po-open body{overflow:hidden!important}
+#hsk-pro-offer{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;color:var(--ink);font-family:var(--hsk-font-ui)}
+.po-dim{position:absolute;inset:0;background:rgba(20,14,10,.52);animation:poDim .2s ease-out}
+.po-sheet{position:relative;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:30px 16px calc(12px + var(--safe-b,0px));border-radius:24px 24px 0 0;background:var(--paper);outline:none;animation:poUp .26s cubic-bezier(.2,.8,.3,1)}
+.po-sheet h2{margin:0 8px 28px;text-align:center;font-size:22px;line-height:1.32;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.po-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end;margin-bottom:22px}
+.po-cards.po-two{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 34px}
+.po-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;height:188px;padding:26px 4px 12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);color:inherit;font:inherit;text-align:center}
+button.po-card{cursor:pointer}
+.po-card i{height:50px;display:grid;place-items:center}.po-card i svg{display:block;height:46px}
+.po-card b{margin-top:auto;font-size:16px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+.po-card span{display:grid;place-items:center;min-height:31px;margin-top:6px;font-size:13px;line-height:1.2;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--blue)}
+.po-pro{height:216px;padding-top:44px;border:3px solid transparent;border-bottom-width:5px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(180deg,#E9A916,#E04A40) border-box}
+.po-pro:before{content:"PRO";position:absolute;left:-3px;right:-3px;top:-3px;height:30px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,#F6C945,#E9A916 45%,#E04A40);color:#fff;font-size:17px;font-weight:900;font-style:italic;line-height:31px;letter-spacing:.06em;text-shadow:0 1px 1px rgba(90,30,10,.35)}
+.po-pro span{color:var(--cin2)}
+.po-tick{display:grid;place-items:center;width:27px;height:27px;border:2px solid var(--paper);border-radius:50%;background:var(--cin)}.po-tick svg{width:14px;height:14px}
+.po-card .po-tick{position:absolute;right:-9px;top:-11px;z-index:1}
+.po-fine{margin:0 0 12px;text-align:center;font-size:14px;line-height:1.35;color:var(--ink2);text-wrap:balance}.po-fine.po-err{color:var(--cin2);font-weight:700}
+.po-go,.po-later{display:block;width:100%;border:0;font:inherit;font-size:15px;line-height:1.15;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.po-go{min-height:52px;padding:8px 12px;border-radius:16px;background:var(--cin);color:var(--cin-ink);box-shadow:0 4px 0 #B23530}
+.po-go:active{transform:translateY(3px);box-shadow:0 1px 0 #B23530}
+.po-go[aria-busy=true]{opacity:.6;pointer-events:none}
+.po-later{min-height:48px;margin-top:10px;padding:4px 8px;background:none;color:var(--cin2)}
+#hsk-pro-offer :is(button):focus-visible{outline:3px solid var(--cin2);outline-offset:2px}
+#hsk-pro-opened{position:fixed;left:16px;right:16px;bottom:calc(22px + var(--safe-b,0px));z-index:21000;display:flex;align-items:center;gap:14px;max-width:448px;margin:0 auto;padding:14px 16px;border:2px solid #E9A916;border-bottom-width:4px;border-radius:18px;background:var(--card);color:var(--ink);font-family:var(--hsk-font-ui);pointer-events:none;animation:poUp .3s ease-out,poDim .3s ease-in 3.3s reverse forwards}
+#hsk-pro-opened .po-tick{flex:none;width:30px;height:30px;border:0;background:var(--jade)}#hsk-pro-opened b{font-size:17px}#hsk-pro-opened p{margin:2px 0 0;font-size:15px;color:var(--ink2)}
+@keyframes poDim{from{opacity:0}}@keyframes poUp{from{transform:translateY(40px);opacity:0}}
+@media(max-height:640px){.po-sheet{padding-top:20px}.po-sheet h2{margin:0 0 20px;font-size:20px}.po-card{height:158px;padding:16px 3px 8px}.po-pro{height:184px;padding-top:36px}.po-card b{font-size:14px}.po-card span{font-size:11.5px;letter-spacing:0}.po-card i{height:42px}.po-card i svg{height:38px}.po-cards{margin-bottom:16px}}
+@media(max-width:350px){.po-card b{font-size:14px}.po-card span{font-size:11px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.po-dim,.po-sheet,#hsk-pro-opened{animation:none}}

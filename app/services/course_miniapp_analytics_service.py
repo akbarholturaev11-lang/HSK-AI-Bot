@@ -51,6 +51,9 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     "moment_completed",
     # Choosing a study time is a setting, not study.
     "study_time_saved",
+    # Seeing or answering a Pro offer is not study.
+    "pro_offer_shown",
+    "pro_offer_answered",
     # The app open already refreshed the learner; keeping an opened section
     # passive leaves every activity number as it was.
     "practice_section_opened",

@@ -54,9 +54,9 @@
     <string name="sub_renewal_confirm_body">Hozirgi muddat %1$s da tugaydi. %2$s tarifini qo‘shsangiz, yangi muddat %3$s gacha bo‘ladi.</string>
     <string name="sub_renewal_edit">Tarifni o‘zgartirish</string>
     <string name="sub_change_payment">To‘lov turini o‘zgartirish</string>
-    <string name="sub_trial_title">7 kun Pro bepul</string>
+    <string name="sub_trial_title">Pro bepul</string>
     <string name="sub_trial_body">Barcha asosiy imkoniyatlarni sinab ko‘rasiz. Avtomatik pul yechilmaydi.</string>
-    <string name="sub_trial_button">7 kun bepul sinash</string>
+    <string name="sub_trial_button">Bepul olish</string>
     <string name="sub_trial_failed">Hozir ochib bo‘lmadi.</string>
     <string name="sub_plan_fast">Sinab ko‘rish</string>
     <string name="sub_plan_best">Eng yaxshi tanlov</string>

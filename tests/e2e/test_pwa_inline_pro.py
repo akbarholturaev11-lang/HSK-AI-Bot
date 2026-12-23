@@ -83,7 +83,6 @@ def test_owner_header_support_email_and_exit_offer(lang, width):
         assert root.locator('[data-plan="12_months"]').get_attribute("aria-pressed")=="true"
         root.locator(".hip-close").click()
         root.get_by_role("heading",name=messages["ui.subscription.inlinePro.exitTitle"]).wait_for()
-        assert root.get_by_text(messages["ui.subscription.inlinePro.exitText"],exact=True).is_visible()
         assert root.locator(".hip-close").is_hidden()
         assert root.locator(".hip-actions .hip-small").count()==0
         shot("exit");root.locator(".hip-back").click()

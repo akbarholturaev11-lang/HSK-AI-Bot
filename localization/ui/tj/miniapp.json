@@ -258,7 +258,7 @@
     "ui.ads.I18N.copy1.loading": "Реклама бор мешавад...",
     "ui.ads.I18N.copy1.failed": "Видеои реклама бор нашуд",
     "ui.ads.I18N.copy1.failedNote": "Агар экран сиёҳ монад, видео бояд MP4 H.264/AAC бошад.",
-    "ui.ads.I18N.copy1.limitTrial": "Ё 7 рӯз ройгон санҷидан",
+    "ui.ads.I18N.copy1.limitTrial": "Ё ройгон гирифтан",
     "ui.ads.I18N.copy1.limitWhy": "Машқи ройгони имрӯза тамом шуд: «{s}» дар ҳолати ройгон рӯзе 1 маротиба кушода мешавад. Фардо боз ройгон — бо обуна бошад, ҳамин имрӯз бе маҳдудият идома медиҳӣ.",
     "ui.ads.I18N.copy1.limitWhyPlain": "Лимити ройгони имрӯза тамом шуд. Фардо боз ройгон — бо обуна бошад, ҳамин имрӯз бе маҳдудият идома медиҳӣ.",
     "ui.ads.I18N.copy1.psWrite": "Барои ҳамкорӣ нависед",
@@ -460,8 +460,7 @@
     "ui.subscription.regional.other": "Давлати дигар",
     "ui.subscription.regional.more": "Тарифҳои дигар",
     "ui.subscription.regional.comparison": "Нархи тахминӣ барои муқоиса, на нархи қаблӣ",
-    "ui.subscription.inlinePro.exitTitle": "Ҳозир Pro гиред",
-    "ui.subscription.inlinePro.exitText": "Агар ҳозир Pro гиред, барои пардохти аввал 20% тахфиф мегиред."
+    "ui.subscription.inlinePro.exitTitle": "Агар ҳозир Pro гиред, бо 20% тахфиф медиҳем"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {
@@ -2787,9 +2786,6 @@
       "object": {
         "exitTitle": {
           "message": "ui.subscription.inlinePro.exitTitle"
-        },
-        "exitText": {
-          "message": "ui.subscription.inlinePro.exitText"
         },
         "supportTitle": {
           "reference": {

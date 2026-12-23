@@ -735,10 +735,11 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertNotIn("v3_lesson_ad_offer", html)
         # NXT-019 (package 3): every course limit opens the shared inline Pro
         # sheet on both hosts; the course no longer calls the ads.js window.
-        # Trial remains an onboarding/profile action.
+        # The free Pro at a limit is the server's decision (pro_offer.py): its
+        # sheet opens only with an `offer`, otherwise this Pro sheet as before.
         self.assertNotIn("CourseAds.showLimitPromo(", html)
         self.assertIn("function openLimitPro(source,onLeave,onPaid){", html)
-        self.assertIn("if(openLimitPro(source))return;", html)
+        self.assertIn('if(ctx!=="pronLimit"&&window.HskProOffer&&HskProOffer.open(ctx)||openLimitPro(source))return;', html)
         self.assertIn("var cb=opts.onSubscribe||CFG.onSubscribe", limit_body)
         self.assertNotIn("trialStart(", limit_body)
         self.assertNotIn("opts.onTrial", limit_body)

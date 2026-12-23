@@ -258,7 +258,7 @@
     "ui.ads.I18N.copy1.loading": "Загрузка рекламы...",
     "ui.ads.I18N.copy1.failed": "Видео рекламы не загрузилось",
     "ui.ads.I18N.copy1.failedNote": "Если экран остаётся чёрным, нужен MP4 H.264/AAC.",
-    "ui.ads.I18N.copy1.limitTrial": "Или 7 дней бесплатно",
+    "ui.ads.I18N.copy1.limitTrial": "Или получить бесплатно",
     "ui.ads.I18N.copy1.limitWhy": "Бесплатная практика на сегодня закончилась: «{s}» в бесплатном режиме открывается 1 раз в день. Завтра снова бесплатно — а с подпиской продолжите без ограничений уже сегодня.",
     "ui.ads.I18N.copy1.limitWhyPlain": "Бесплатный лимит на сегодня исчерпан. Завтра снова бесплатно — а с подпиской продолжите без ограничений уже сегодня.",
     "ui.ads.I18N.copy1.psWrite": "Написать для сотрудничества",
@@ -460,8 +460,7 @@
     "ui.subscription.regional.other": "Другая страна",
     "ui.subscription.regional.more": "Другие тарифы",
     "ui.subscription.regional.comparison": "Ориентировочная цена для сравнения, не предыдущая цена",
-    "ui.subscription.inlinePro.exitTitle": "Оформите Pro сейчас",
-    "ui.subscription.inlinePro.exitText": "Оформите Pro сейчас и получите скидку 20% на первый платёж."
+    "ui.subscription.inlinePro.exitTitle": "Если оформите Pro сейчас, дадим скидку 20%"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {
@@ -2787,9 +2786,6 @@
       "object": {
         "exitTitle": {
           "message": "ui.subscription.inlinePro.exitTitle"
-        },
-        "exitText": {
-          "message": "ui.subscription.inlinePro.exitText"
         },
         "supportTitle": {
           "reference": {

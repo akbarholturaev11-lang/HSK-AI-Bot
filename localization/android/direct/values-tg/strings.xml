@@ -54,9 +54,9 @@
     <string name="sub_renewal_confirm_body">Муҳлати ҷорӣ %1$s анҷом меёбад. Агар тарифи «%2$s»-ро илова кунед, муҳлати нав то %3$s мешавад.</string>
     <string name="sub_renewal_edit">Тағйир додани тариф</string>
     <string name="sub_change_payment">Тағйир додани усули пардохт</string>
-    <string name="sub_trial_title">7 рӯз Pro ройгон</string>
+    <string name="sub_trial_title">Pro ройгон</string>
     <string name="sub_trial_body">Ҳамаи имкониятҳои асосиро месанҷед. Худкор пул гирифта намешавад.</string>
-    <string name="sub_trial_button">7 рӯз ройгон санҷидан</string>
+    <string name="sub_trial_button">Ройгон гирифтан</string>
     <string name="sub_trial_failed">Ҳозир нашуд.</string>
     <string name="sub_plan_fast">Санҷидан</string>
     <string name="sub_plan_best">Интихоби беҳтарин</string>

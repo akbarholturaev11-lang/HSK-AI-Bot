@@ -188,6 +188,11 @@ class Settings(BaseSettings):
     # and they can only find each other.
     COURSE_FRIENDS_ENABLED: bool = False
     COURSE_FRIENDS_ALLOWLIST: str = ""
+    # Pro offer doors (app/services/pro_offer.py), comma-separated names. Empty =
+    # every client keeps its previous Pro windows. Listed comma-separated user
+    # IDs have every door while it is still closed for the others.
+    PRO_OFFER_DOORS: str = ""
+    PRO_OFFER_ALLOWLIST: str = ""
     # SHA-256 fingerprints (AA:BB:…, comma-separated) of the certificates that
     # sign the published Android app. They let the app open /i/<code> itself.
     ANDROID_APP_LINK_SHA256: str = ""

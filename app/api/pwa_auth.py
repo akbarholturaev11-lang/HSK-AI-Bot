@@ -25,12 +25,14 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
+from app.services import pro_offer
 from app.services.course_friends_service import add_rating_refs
 from app.services.native_oauth_service import NativeOAuthError, available_providers
 from app.services.monitoring.backend import report_server_failure
 from app.services.identity_link_service import IdentityLinkError
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.pwa_auth_service import (
+    PWA_CHECKOUT_PATH,
     PWA_HANDOFF_INIT_DATA_MAX_AGE_SECONDS,
     PWA_HANDOFF_TTL_SECONDS,
     PWA_OAUTH_AGE_SECONDS,
@@ -99,7 +101,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261216-8fbb0bfe2e97\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261217-9cea92dfec0d\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261223-e9f4903c7c9e\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261223-6aa127ea2d58\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261217-9cea92dfec0d\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -784,7 +786,7 @@ def _error(exc: PwaAuthError) -> JSONResponse:
 _PURPOSE_COOKIE = "__Host-hskai-pwa-purpose"
 _SUBSCRIPTION_PATHS = {
     "trial": "/iphone-pwa/onboarding/li?offer=trial",
-    "pro": "/iphone-pwa/checkout",
+    "pro": PWA_CHECKOUT_PATH,
 }
 
 
@@ -1709,8 +1711,10 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                         {"ok": False, "error": REASON_NOT_APPLICABLE},
                         status_code=409, headers=_NO_STORE,
                     )
+                source = pro_offer.trial_source(
+                    settings_obj, actor.id, request.headers.get("X-HSK-Offer-Door"), "pwa_onboarding")
                 result = await ProTrialService(db).start(
-                    actor, source="pwa_onboarding", client="iphone_pwa",
+                    actor, source=source, client="iphone_pwa",
                 )
                 if not result.get("ok"):
                     return JSONResponse(result, status_code=409, headers=_NO_STORE)
@@ -2056,6 +2060,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     request.cookies.get(PWA_SESSION_COOKIE),
                     request.headers.get("X-HSK-PWA-CSRF"),
                 )
+                if not await pro_offer.discount_allowed(db, settings_obj, actor, payload.source):
+                    return JSONResponse({"ok": True, "available": False}, headers=_NO_STORE)
                 result = await PwaExitOfferService(db, settings_obj).action(
                     actor, action=payload.action,
                 )
@@ -2447,6 +2453,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 )
                 profile = await apply_course_preferences(
                     CourseMiniAppProfileService(db), actor.id, payload, user=actor)
+                await pro_offer.record_report(db, settings_obj, profile, actor.id, payload.pro_offer, client="pwa")
                 chosen = {}
                 if payload.study_time is not None:
                     from app.services.smart_reminder_preferences import SmartReminderActor
@@ -2712,6 +2719,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             # Inspect the purpose only after successful one-time redemption.
             match = re.fullmatch(r"(trial|pro)_[A-Za-z0-9_-]{43}", payload.token)
             intent = match[1] if match else None
+            if website_path == PWA_CHECKOUT_PATH:
+                # Android at a limit: the same resume as the Mini App's Pro transfer.
+                website_path, intent = None, "pro"
             result = {"ok": True, "status": "complete"}
             if website_path is not None:
                 result["website_path"] = website_path

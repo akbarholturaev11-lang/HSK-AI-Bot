@@ -48,7 +48,7 @@ DOORS = {
 }
 ```
 
-`PRO_OFFER_DOORS` (comma-separated, empty by default) opens doors. `PRO_OFFER_ALLOWLIST` opens the listed doors only for test accounts. One pair of settings serves every door.
+`PRO_OFFER_DOORS` (comma-separated, empty by default) opens doors. `PRO_OFFER_ALLOWLIST` holds the user IDs that have every registered door while it is still closed for the others. One pair of settings serves every door.
 
 ### One function, one answer
 
@@ -56,7 +56,7 @@ DOORS = {
 
 1. Pro is active → nothing.
 2. Quiet time → nothing. Only for `after_success`.
-3. The client may not sell → no price. Play may only give free Pro, and only in Tajikistan, Uzbekistan and Russia.
+3. The client may not sell → no offer. Play gets no offer at all; see «Play» below.
 4. The cap is full → nothing. Only for `after_success`.
 5. The Trial is unused → free Pro. Otherwise the price.
 
@@ -66,7 +66,7 @@ The answer is a short code, `trial`, `price` or `none`, with `opens_at`, `free_p
 
 The offer is an `offer` block beside the existing `paywall` block of the same refusal: `lesson_limit` in the course map and the refused lesson start. The window therefore opens with the right screen at once, with no extra request and no flicker. `after_success` comes with the finished lesson. An older client ignores the block and shows today's window.
 
-A client reports `shown`, `accept` or `later` through the existing preferences call, as moments and study time do. Counts live in `moment_state["pro_offer"]`, one count for all devices.
+A client reports `shown`, `accept` or `later` through the existing preferences call, as moments and study time do. Stage 1 stores only the two events; counts for caps (stage 4) will live in `moment_state["pro_offer"]`, one count for all devices.
 
 ### The smallest first step
 
@@ -89,7 +89,7 @@ Owner instruction 2026-12-23. The Trial length, the daily lesson count and the g
 - The window opens on the tap, with no request: the answer came with the course map or with the refused lesson.
 - «Bepul olish» makes one call, the existing Trial start. The button answers at once and the lesson opens from that call's answer.
 - `shown`, `accept` and `later` are sent in the background and never hold a screen.
-- A closed door returns before any work. An open one reads the learner and the day counters the refusal has already loaded: no extra SQL.
+- A closed door returns before any work. An open one reads the learner and the day counters the refusal has already loaded. Only a learner who may still take the Trial costs up to three small reads (the Trial setting and the AI budget).
 - The window and Panda's poses are one separate module, loaded after the course is ready. The poses are vector lines, about 3 KB compressed. No picture, video or library is added, and `course-v3.html` gains no line.
 - Motion uses only `transform` and `opacity` and stops with reduced motion.
 
@@ -118,7 +118,9 @@ Panda gets six new states: flying with a bell, foam finger, sitting with teary e
 - Like the sample, the sheet has no X.
 - **20% belongs to the limit only** (owner, 2026-12-23). A learner without an unused Trial who leaves a limit window sees it once, whether from the sheet or from the plans opened from it. The plans opened from anywhere else close at once. The server checks the place the request names, so an older client cannot bring it back. A learner who still has the Trial does not see it and keeps the discount for later (question 3).
 - **Words of the 20% sheet** (owner, 2026-12-23): «Agar hozir Pro olsang, 20% chegirma bilan beramiz», «Hozir olaman», «Keyinroq». The offer keeps today's rule: after «Keyinroq» it may come back within its 24 hours, so the button does not say that the discount is lost. With the old text gone, nothing says that the discount is for the first payment only: the next screen says just «20% chegirma qo'llandi». Proposed for that line: «Birinchi to'lovga 20% chegirma» / «Скидка 20% на первый платёж» / «20% тахфиф барои пардохти аввал» (question 12).
-- **Play** (owner, 2026-12-23). In Tajikistan, Uzbekistan and Russia an unused Trial gets the same sheet with free Pro. Everywhere else, and after the Trial is used, today's «cannot be bought here» screen stays unchanged. The place is the phone's time zone, sent with the request and decided on the server. The checkout's rule is not reused: it also compares the phone's language, so a phone in Dushanbe set to Russian would count as «other».
+- **Play** (owner, 2026-12-23, the later answer). Today's limit screen stays as it is, everywhere. Only its button changes, and only when the phone's time zone is in Tajikistan, Uzbekistan, Russia or China: «Check access» becomes «Get Pro». It opens the subscription window in the phone's browser, already signed in to the same account, through the existing one-use link `/api/v3/android-auth/website-handoff`. When the learner comes back, the app reads the access again, as it already does. No price, plan or payment form is inside the app. The server decides (`pro_offer.play_opens_browser`, field `pro_in_browser` of the course map) from the zone sent with the request; the checkout's own rule is not reused, because it also compares the phone's language, so a phone in Dushanbe set to Russian would count as «other».
+- **Risk of the Play button.** It changes the earlier rule «no way out of the app to pay» for this store version. Google's Payments policy is the owner's risk to accept; it was named to the owner before opening. The switch is closed by default and takes effect without a new app version.
+- **Direct** keeps the plan and the drawings: the three-card sheet.
 - Three tests forbid the Trial here on purpose. They change in the same PR, with the owner's answer to question 1 as the reason: `test_course_v3_static_data.py`, `test_profile_limit_ui_contract.py`, `test_trial_entry_points.py`.
 
 ### Items 2, 3 and 6 are not doors
@@ -181,18 +183,18 @@ Stages 1 → 2 → 3 → 4 → 5 → 6 → 7. Each is merged closed, opened for 
 
 For the owner; the numbers follow the owner's list.
 
-1. Free Pro in the limit window? Stage 1 waits.
-2. «Ertaga bepul davom etaman»? Stage 1 waits.
-3. No 20% but free Pro for a learner with an unused Trial? Stage 1 waits, because the 20% offer moves there.
+1. Free Pro in the limit window? **Answered: yes.**
+2. «Ertaga bepul davom etaman»? **Answered: yes.**
+3. No 20% but free Pro for a learner with an unused Trial? **Answered: yes.**
 4. Conditions and caps of the lesson-end offer? Stage 5 waits.
 5. Pauses 1, 3, 7, 30 days? Stage 4 waits.
 6. Two gift days? Stage 7 waits.
-7. Free Pro without a card on Play? **Answered: yes, only in Tajikistan, Uzbekistan and Russia.**
+7. What may Play do at a limit? **Answered: today's screen everywhere; in Tajikistan, Uzbekistan, Russia and China its button opens the subscription window in the browser, signed in to the same account.**
 8. One free try of a new Pro feature? **Answered: yes for a cheap one; ask each time for one that costs money on every use.**
 9. Renewal line beside the price? **Answered 2026-12-23: no.** The country choice moves above the button.
 10. Where does the 20% offer appear? **Answered: only at a limit.**
 11. The automatic Trial offer at the first start of the iPhone app? **Answered: under the common rule.**
-12. «Birinchi to'lovga 20% chegirma» on the screen after the discount is taken? Stage 1 waits.
+12. «Birinchi to'lovga 20% chegirma» on the screen after the discount is taken? **Answered: yes.**
 
 Also needed before stage 5: the owner's result of `sales_value_v1`, which tried this place in Telegram.
 

@@ -85,6 +85,7 @@ from app.services.desktop_subscription_service import DesktopSubscriptionError, 
 from app.services.entitlements.state import has_full_access, resolve_state
 from app.services.miniapp_hint_service import MiniAppHintService
 from app.services import mistake_drill_factory as drills
+from app.services import pro_offer
 from app.services.ad_placement_service import (
     AD_PLACEMENTS,
     AUDIENCE_FREE_ONLY,
@@ -943,8 +944,10 @@ def create_android_features_router(
                         content={"ok": False, "error": REASON_NOT_APPLICABLE},
                         headers={"Cache-Control": "no-store"},
                     )
+                source = pro_offer.trial_source(
+                    settings_obj, user.id, request.headers.get("X-HSK-Offer-Door"), "android_trial")
                 result = await ProTrialService(session).start(
-                    user, source="android_trial", client="android"
+                    user, source=source, client="android"
                 )
                 if not result.get("ok"):
                     return JSONResponse(

@@ -258,7 +258,7 @@
     "ui.ads.I18N.copy1.loading": "Reklama yuklanmoqda...",
     "ui.ads.I18N.copy1.failed": "Reklama videosi yuklanmadi",
     "ui.ads.I18N.copy1.failedNote": "Ekran qora qolsa, video MP4 H.264/AAC formatida bo'lishi kerak.",
-    "ui.ads.I18N.copy1.limitTrial": "Yoki 7 kun bepul sinash",
+    "ui.ads.I18N.copy1.limitTrial": "Yoki bepul olish",
     "ui.ads.I18N.copy1.limitWhy": "Bugungi bepul mashqing tugadi: «{s}» bepul rejimda kuniga 1 marta ochiladi. Ertaga yana bepul ochiladi — obuna bilan esa bugun ham cheklovsiz davom etasan.",
     "ui.ads.I18N.copy1.limitWhyPlain": "Bugungi bepul limiting tugadi. Ertaga yana bepul ochiladi — obuna bilan esa bugun ham cheklovsiz davom etasan.",
     "ui.ads.I18N.copy1.psWrite": "Hamkorlik uchun yozing",
@@ -1804,8 +1804,7 @@
     "ui.admin_pwa.lavaErr_invalid_promo_codes": "Промокодлар рўйхати нотўғри",
     "ui.admin_pwa.analyticsAndroidPro": "Android Pro йўли",
     "ui.admin_pwa.analyticsAndroidProNote": "Android Директ лимит ойнаси ва Lava тўлови. Қўлда тўловлар умумий тўлов йўлида; эски боғланмаган тўловлар алоҳида.",
-    "ui.subscription.inlinePro.exitTitle": "Hoziroq Pro oling",
-    "ui.subscription.inlinePro.exitText": "Hozir Pro olsangiz, birinchi to‘lov uchun 20% chegirmani qo‘lga kiritasiz.",
+    "ui.subscription.inlinePro.exitTitle": "Agar hozir Pro olsang, 20% chegirma bilan beramiz",
     "ui.admin_pwa.analyticsLoopPro": "Лернинг Луп · биринчи Pro хариди",
     "ui.admin_pwa.analyticsLoopProNote": "Фақат қўшилиш вақтида мос бўлган ҳисоблар ва 0–168 соатда тасдиқланган биринчи Pro хариди. Номаълум тарих ва тугамаган кузатув нол ҳисобланмайди. Пулни қайтариш ва тўловга эътироз асл харидни ўчирмайди. Эгаси номаълум ёзувлар алоҳида календар даври қайдлари, гуруҳ махражи эмас. Бу сотув ўсиши хулосаси эмас.",
     "ui.admin_pwa.analyticsLoopPurchaseEligible": "Биринчи харидга мос",
@@ -4298,9 +4297,6 @@
       "object": {
         "exitTitle": {
           "message": "ui.subscription.inlinePro.exitTitle"
-        },
-        "exitText": {
-          "message": "ui.subscription.inlinePro.exitText"
         },
         "supportTitle": {
           "reference": {

@@ -3957,6 +3957,42 @@
       }
     },
     {
+      "id": "pro_offers",
+      "description": "Pro offers shown at a moment the server chose (app/services/pro_offer.py): seen, accepted or put off, with the door, offer and client in the payload. Closed by default (PRO_OFFER_DOORS); a closed door writes nothing.",
+      "events": [
+        {
+          "store": "course_miniapp_events",
+          "role": "declared",
+          "names": [
+            "pro_offer_shown",
+            "pro_offer_answered"
+          ]
+        }
+      ],
+      "platforms": {
+        "android": {
+          "status": "partial",
+          "reason": "Direct reports shown/accept/later through the study-preferences call. Google Play keeps its own limit screen and has no shown count; the server records one accept a day when it issues the one-use link that opens the subscription window in the browser. A Trial started here keeps the door name in pro_trials.source; Direct payments keep their existing limit source. V10 has no section for these events yet."
+        },
+        "telegram": {
+          "status": "partial",
+          "reason": "Reported through the Mini App preferences call, once a local day for each door, offer and answer; a Trial started here keeps the door name as its source. V10 has no section for these events yet."
+        },
+        "iphone_pwa": {
+          "status": "partial",
+          "reason": "Reported through the session-authenticated PWA preferences call by the same module as the Mini App; a Trial started here keeps the door name as its source. V10 has no section for these events yet."
+        },
+        "macos": {
+          "status": "not_instrumented",
+          "reason": "Desktop remains frozen and shows no Pro offer door."
+        },
+        "windows": {
+          "status": "not_instrumented",
+          "reason": "Desktop remains frozen and shows no Pro offer door."
+        }
+      }
+    },
+    {
       "id": "subscription_entries",
       "description": "Paywall and subscription entry-source analytics; includes existing sales experiments.",
       "events": [

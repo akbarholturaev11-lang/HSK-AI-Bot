@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.bot.utils.i18n import t
 from app.repositories.user_repo import UserRepository
+from app.services import pro_offer
 from app.services.lava import events
 from app.services.lava.checkout import LavaCheckoutError, LavaCheckoutService
 from app.services.lava.terms import LAVA_PLAN_TYPES
@@ -77,9 +78,11 @@ class AndroidLavaContext(BaseModel):
     origin: str = Field(default="", max_length=40)
 
 
-class AndroidExitAction(BaseModel):
+class ExitAction(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal["view", "claim"]
+    # Where the learner stopped; the server decides by it (pro_offer.LIMIT_SOURCES).
+    source: str | None = Field(default=None, max_length=80)
 
 
 class LavaStatusBody(BaseModel):
@@ -261,13 +264,17 @@ def create_lava_router(*, runtime_getter, session_factory, settings_obj) -> APIR
     async def miniapp_exit_offer(request: Request):
         # NXT-019: the shared web checkout keeps one account-keyed exit offer
         # on every host; the discount itself is still re-resolved at start.
+        # Telegram never showed it (its request was refused), so it starts with the door.
         from app.db.models.user import User
         from app.services.pwa_exit_offer_service import PwaExitOfferService
         try:
             user = await _miniapp_user(request)
-            data = await _parse(request, AndroidExitAction, limit=512)
+            data = await _parse(request, ExitAction, limit=512)
             async with session_factory() as db:
                 actor = await db.get(User, user.id)
+                if not (pro_offer.is_open(settings_obj, user.id)
+                        and await pro_offer.discount_allowed(db, settings_obj, actor, data.source)):
+                    return JSONResponse({"ok": True, "available": False}, headers=_NO_STORE)
                 result = await PwaExitOfferService(db, settings_obj).action(actor, action=data.action)
                 await db.commit()
             return JSONResponse(result, headers=_NO_STORE)
@@ -436,9 +443,11 @@ def create_lava_router(*, runtime_getter, session_factory, settings_obj) -> APIR
         from app.services.pwa_exit_offer_service import PwaExitOfferService
         try:
             user = await _android_user(request)
-            data = await _parse(request, AndroidExitAction, limit=512)
+            data = await _parse(request, ExitAction, limit=512)
             async with session_factory() as db:
                 actor = await db.get(User, user.id)
+                if not await pro_offer.discount_allowed(db, settings_obj, actor, data.source):
+                    return JSONResponse({"ok": True, "available": False}, headers=_NO_STORE)
                 result = await PwaExitOfferService(db, settings_obj).action(actor, action=data.action)
                 await db.commit()
             return JSONResponse(result, headers=_NO_STORE)

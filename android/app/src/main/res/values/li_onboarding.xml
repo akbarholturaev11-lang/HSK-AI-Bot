@@ -95,8 +95,8 @@
     <string name="li_copy_optb" formatted="false">你好 nǐ hǎo</string>
     <string name="li_copy_optok" formatted="false">谢谢 xièxie</string>
     <string name="li_copy_probody" formatted="false">Barcha asosiy imkoniyatlarni sinab ko\'rasiz. Avtomatik pul yechilmaydi.</string>
-    <string name="li_copy_procta" formatted="false">7 kun bepul sinash</string>
-    <string name="li_copy_protitle" formatted="false">HSK AI Pro — 7 kun bepul</string>
+    <string name="li_copy_procta" formatted="false">Bepul olish</string>
+    <string name="li_copy_protitle" formatted="false">HSK AI Pro — bepul</string>
     <string name="li_copy_profile" formatted="false">Progressingizni yo\'qotmang! Keling, sizga profil ochamiz.</string>
     <string name="li_copy_q1" formatted="false">«Rahmat» xitoychada?</string>
     <string name="li_copy_signupsub" formatted="false">Yangi hisob ochish usulini tanlang</string>
@@ -111,7 +111,7 @@
     <string name="li_copy_t3s" formatted="false">Mashqlar va testlar orqali qayerda ekaningizni biling.</string>
     <string name="li_copy_timeq" formatted="false">Kuniga necha daqiqa vaqtingiz bor?</string>
     <string name="li_copy_timesub" formatted="false">Kunlik reja uzunligi shunga bog\'liq.</string>
-    <string name="li_copy_trialon" formatted="false">HSK AI Pro 7 kunga ochildi</string>
+    <string name="li_copy_trialon" formatted="false">HSK AI Pro ochildi</string>
     <string name="li_copy_versionhint" formatted="false">Tanlangan versiyaga mos darsliklardan boshlang.</string>
     <string name="li_copy_voiceme" formatted="false">Yaxshi, rahmat!</string>
     <string name="li_copy_voicetr" formatted="false">Salom! Ishlaring qalay?</string>
@@ -125,7 +125,7 @@
     <string name="li_progoal_travel_title" formatted="false">Safarda xitoycha muloqot qiling</string>
     <string name="li_progoal_work_china_subtitle" formatted="false">Ishdagi oddiy suhbatlar va muhim so‘zlarni mashq qiling.</string>
     <string name="li_progoal_work_china_title" formatted="false">Ish uchun xitoychangizni rivojlantiring</string>
-    <string name="li_trialoffer_activated" formatted="false">7 kunlik bepul foydalanish faollashtirildi</string>
+    <string name="li_trialoffer_activated" formatted="false">Bepul Pro ochildi</string>
     <string name="li_trialoffer_begin" formatted="false">Boshlaymiz 🔥</string>
     <string name="li_trialoffer_daily" formatted="false">Sizning sur’atingiz — kuniga {minutes} daqiqa.</string>
     <string name="li_trialoffer_streak" formatted="false">Seriya maqsadingiz — ketma-ket {days} kun.</string>

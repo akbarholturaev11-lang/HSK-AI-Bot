@@ -186,6 +186,7 @@ from app.services.course_miniapp_analytics_service import CourseMiniAppAnalytics
 from app.services.app_promo_decision_service import AppPromoDecisionService
 from app.services.user_device_inventory_service import UserDeviceInventoryService
 from app.services.course_notification_service import CourseNotificationService
+from app.services import pro_offer
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.entitlements.state import EntitlementState, access_expires_at, resolve_state
 from app.services.android_analytics_service import AndroidAnalyticsService
@@ -2672,6 +2673,9 @@ async def course_v3_data_file(filename: str):
         # Quests: loaded by course-v3.html only for learners who have it.
         "course-quests.js": "application/javascript",
         "course-quests.css": "text/css",
+        # The Pro offer at a limit: loaded only when a refusal carries it.
+        "hsk-pro-offer.js": "application/javascript",
+        "hsk-pro-offer.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
         "desktop-download.css": "text/css",
         "desktop-download.js": "application/javascript",
@@ -3022,7 +3026,8 @@ async def _course_v3_map_for_user(
     # bugungidek qoladi.
     quests = CourseQuestsService(session, settings)
     await quests.keep_last_plan(user, profile=profile, progress=progress)
-    today = await CourseTodayService(session).payload(
+    today_service = CourseTodayService(session)
+    today = await today_service.payload(
         user,
         profile=profile,
         progress=progress,
@@ -3041,6 +3046,11 @@ async def _course_v3_map_for_user(
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(
         data, user, level=resolved_level, completed=completed
+    )
+    await pro_offer.attach(
+        session, settings, user, data["lesson_limit"], "lesson_limit",
+        client=pro_offer.PWA if default_source == "pwa_course_v3" else pro_offer.TELEGRAM,
+        practice_open=today_service.practice_open,
     )
 
     # Mayda tushuntirish blokchalari. Ro'yxat bo'sh bo'lishi — normal
