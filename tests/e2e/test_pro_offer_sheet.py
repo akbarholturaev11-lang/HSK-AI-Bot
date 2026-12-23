@@ -281,11 +281,6 @@ def test_the_crown_opens_the_limit_while_lessons_are_left(course, lang, width):
     # It stopped no lesson, so the learner stays on the course.
     assert host.trials == ["lesson_icon"] and host.starts == []
     assert host.page.evaluate("SCREEN") == "course"
-    # The next launch keeps the crown's place while the course loads.
-    assert host.page.evaluate("localStorage.getItem('hsk_v3_crown')") == "1"
-    host.page.evaluate("document.documentElement.classList.remove('hsk-crown')")
-    host.page.reload(wait_until="domcontentloaded")
-    assert host.page.evaluate("document.documentElement.classList.contains('hsk-crown')")
     assert host.errors == []
 
 

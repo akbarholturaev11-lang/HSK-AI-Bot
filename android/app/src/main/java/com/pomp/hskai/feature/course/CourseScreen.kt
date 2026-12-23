@@ -932,7 +932,7 @@ private fun courseLevelLabel(level: String): String {
 /**
  * NXT-001 3.3: the first-ever Course open, before any map is cached, shows the
  * map's own frame at once instead of a centred loader. The header placeholder
- * has the real header's padding and 40 dp row (the goal ring), so the header
+ * has the real header's padding and 40 dp row (the crown), so the header
  * does not move when the map lands. The rows start 8 dp below it: halfway
  * between where today's plan card and the first unit sit, so the first row
  * moves at most 8 dp whichever comes first.
