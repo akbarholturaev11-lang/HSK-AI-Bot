@@ -27,7 +27,10 @@ Five commands, all run from the repository root with the project virtualenv:
               (docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md).
     quests    Puts a lab account where a Quests chest would take days to
               reach: a new day, a finished week, the month's last chest,
-              yesterday's chest or a full freeze reserve
+              yesterday's chest or a full freeze reserve. With ``--friend-id``
+              two lab accounts become friends and share the week: one waits
+              for an answer, the goal is full without the friend, or the
+              shared chest is ready
               (docs/learning-retention/course-quests/DEVICE_QA_TASK.md).
 
 Only synthetic Telegram ids in LAB_ID_RANGE are accepted. The database must
@@ -273,10 +276,48 @@ def presence(args: argparse.Namespace) -> None:
     print(asyncio.run(_presence(_lab_account(args.telegram_id), args.state, args.zone, study_time)))
 
 
-QUESTS_STATES = ("new-day", "week-ready", "month-last", "yesterday", "full-reserve")
+FRIEND_STATES = ("friend-asks", "friend-full", "friend-ready")
+QUESTS_STATES = ("new-day", "week-ready", "month-last", "yesterday", "full-reserve", *FRIEND_STATES)
 
 
-async def _quests(telegram_id: int, state: str) -> str:
+async def _friend_week(session, user, friend, state: str, study) -> None:
+    """The two are friends who studied this week; the offer and the answer go through the real service."""
+    from datetime import datetime, timezone
+
+    from sqlalchemy import delete
+
+    from app.config import settings
+    from app.db.models.course_friend_quest import CourseFriendQuest
+    from app.db.models.course_friendship import CourseFriendship
+    from app.services.course_friend_quest_service import FriendQuests
+
+    settings.COURSE_QUESTS_ENABLED = settings.COURSE_FRIENDS_ENABLED = True
+    low, high = sorted((user.id, friend.id))
+    for model in (CourseFriendQuest, CourseFriendship):
+        await session.execute(delete(model).where(model.user_low_id == low, model.user_high_id == high))
+    now = datetime.now(timezone.utc)
+    session.add(CourseFriendship(user_low_id=low, user_high_id=high, status="friends", requested_by_id=friend.id,
+                                 requested_at=now, accepted_at=now, source="link"))
+    study(user, "start", 10)
+    study(friend, "start", 10)
+    await session.flush()
+    quests = FriendQuests(session, settings)
+    ref = {user.id: friend, friend.id: user}
+
+    async def act(who, action: str) -> None:
+        people = await quests.friends.friend_cards(who.id, [ref[who.id].id])
+        await quests.act(who, action, person_ref=people[ref[who.id].id]["person_ref"])
+
+    await act(friend, "offer")
+    if state == "friend-asks":
+        return
+    await act(user, "accept")
+    study(user, "goal", 800)
+    if state == "friend-ready":
+        study(friend, "part", 40)
+
+
+async def _quests(telegram_id: int, state: str, friend_id: int | None = None) -> str:
     from datetime import date, datetime, timedelta, timezone
 
     from sqlalchemy import delete, select
@@ -301,9 +342,11 @@ async def _quests(telegram_id: int, state: str) -> str:
                 return CourseXpEvent(user_id=user.id, activity_type=kind, activity_ref=ref, xp=xp, activity_date=day,
                                      week_start=day - timedelta(days=day.weekday()))
 
+            friend = (await session.execute(select(User).where(User.telegram_id == friend_id))).scalar_one() if friend_id else None
             # Every state starts without chests, so a command can be repeated.
             await session.execute(delete(CourseXpEvent).where(
-                CourseXpEvent.user_id == user.id, CourseXpEvent.activity_type.in_((CHEST_TYPE, "lab_quests"))))
+                CourseXpEvent.user_id.in_([who.id for who in (user, friend) if who]),
+                CourseXpEvent.activity_type.in_((CHEST_TYPE, "lab_quests")) | CourseXpEvent.activity_ref.like("lab-friend:%")))
             _keep(profile, {})
             profile.streak_freezes = freezes.FREEZE_MAX if state == "full-reserve" else 0
             if state == "new-day":
@@ -322,6 +365,14 @@ async def _quests(telegram_id: int, state: str) -> str:
                 session.add_all(event(CHEST_TYPE, ref, XP[FIRST], first) for ref in refs)
             elif state == "yesterday":
                 _keep(profile, {(today - timedelta(days=1)).isoformat(): [ALL]})
+            elif state in FRIEND_STATES:
+                def study(who, name: str, xp: int) -> None:
+                    row = event("training", f"lab-friend:{name}:{monday}", xp, monday)
+                    row.user_id = who.id
+                    session.add(row)
+
+                await CourseMiniAppProfileService(session).get_or_create(friend.id)
+                await _friend_week(session, user, friend, state, study)
             await session.commit()
             return f"{telegram_id} is now '{state}' on {today}"
     finally:
@@ -330,7 +381,10 @@ async def _quests(telegram_id: int, state: str) -> str:
 
 def quests(args: argparse.Namespace) -> None:
     _configure(args.database_url, args.signing_secret.read_text().strip())
-    print(asyncio.run(_quests(_lab_account(args.telegram_id), args.state)))
+    if (args.state in FRIEND_STATES) != (args.friend_id is not None):
+        raise SystemExit("--friend-id goes with the friend-* states")
+    friend_id = None if args.friend_id is None else _lab_account(args.friend_id)
+    print(asyncio.run(_quests(_lab_account(args.telegram_id), args.state, friend_id)))
 
 
 async def _approve(telegram_id: int, full_name: str) -> str:
@@ -414,6 +468,7 @@ def main() -> None:
     quests_args = commands.add_parser("quests")
     quests_args.add_argument("--telegram-id", type=int, required=True)
     quests_args.add_argument("--state", choices=QUESTS_STATES, required=True)
+    quests_args.add_argument("--friend-id", type=int, help="the second lab account, for the friend-* states")
     args = parser.parse_args()
     if not args.database_url:
         parser.error("--database-url or LAB_DATABASE_URL is required")

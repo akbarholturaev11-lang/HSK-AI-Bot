@@ -327,7 +327,7 @@
       return true;
     },
     /* The Push switch of Settings on a phone that refuses: for every learner, with or without the asks. */
-    settingsGuide: function () { guide(SETTINGS, function () {}); },
+    settingsGuide: function () { guide(SETTINGS, function () {}); }, retint: retint, // for a layer that colours the status bar itself
     backTarget: function () { return layer && layer._outside ? layer.querySelector(".oi-card") : null; },
     back: function () { if (layer && layer._outside) layer._outside(); }
   };

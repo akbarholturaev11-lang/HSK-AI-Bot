@@ -296,6 +296,9 @@
     <string name="hsk_course_friends_off_hint" formatted="false">Do\'stlar sizni ko\'rmaydi, so\'rov kelmaydi. Ro\'yxat saqlanadi.</string>
     <string name="hsk_course_friends_off_title" formatted="false">Do\'stlar o\'chirilgan</string>
     <string name="hsk_course_friends_open_rating" formatted="false">Reytingni ochish</string>
+    <string name="hsk_course_friends_quest_switch_hint" formatted="false">O\'chirsangiz, do\'stlar sizni vazifaga chaqira olmaydi.</string>
+    <string name="hsk_course_friends_remind_switch" formatted="false">Do\'stlardan eslatma</string>
+    <string name="hsk_course_friends_remind_switch_hint" formatted="false">Dars eslatmasi o\'zgarmaydi.</string>
     <string name="hsk_course_friends_remove" formatted="false">Do\'stlardan o\'chirish</string>
     <string name="hsk_course_friends_remove_ask" formatted="false">O\'chirilsinmi?</string>
     <string name="hsk_course_friends_remove_hint" formatted="false">Unga xabar bormaydi.</string>
@@ -749,14 +752,44 @@
     <string name="hsk_course_pwa_settings_study_time" formatted="false">Dars vaqti</string>
     <string name="hsk_course_quests_badge" formatted="false">{month} nishoni!</string>
     <string name="hsk_course_quests_days" formatted="false">{n} kun</string>
+    <string name="hsk_course_quests_double_earn" formatted="false">Bugun dars o\'ting: ertaga 2× XP</string>
+    <string name="hsk_course_quests_double_locked" formatted="false">Ertangi birinchi dars: 2× XP</string>
+    <string name="hsk_course_quests_double_ready" formatted="false">Bugungi birinchi dars: 2× XP</string>
+    <string name="hsk_course_quests_double_tomorrow" formatted="false">Ertaga birinchi dars 2× XP</string>
+    <string name="hsk_course_quests_friend_began" formatted="false">Do\'st vazifasi boshlandi!</string>
+    <string name="hsk_course_quests_friend_calls" formatted="false">{name} sizni birga o\'qishga chaqiryapti</string>
+    <string name="hsk_course_quests_friend_cancel" formatted="false">Taklifni bekor qilish</string>
+    <string name="hsk_course_quests_friend_done" formatted="false">Birga uddaladingiz!</string>
+    <string name="hsk_course_quests_friend_full" formatted="false">Maqsad to\'ldi!</string>
+    <string name="hsk_course_quests_friend_goal" formatted="false">Birga {n} XP to\'plang</string>
+    <string name="hsk_course_quests_friend_left" formatted="false">{name} hali o\'qimadi. Bitta dars yetadi.</string>
+    <string name="hsk_course_quests_friend_not_now" formatted="false">Hozir bo\'lmaydi</string>
+    <string name="hsk_course_quests_friend_offer" formatted="false">Taklif qilish</string>
+    <string name="hsk_course_quests_friend_offered" formatted="false">Taklif yuborildi</string>
+    <string name="hsk_course_quests_friend_see" formatted="false">Vazifani ko\'rish</string>
+    <string name="hsk_course_quests_friend_start" formatted="false">Do\'st bilan boshlash</string>
+    <string name="hsk_course_quests_friend_till" formatted="false">Hafta oxirigacha {n} XP</string>
+    <string name="hsk_course_quests_friend_title" formatted="false">Do\'st vazifasi</string>
+    <string name="hsk_course_quests_friend_waits" formatted="false">{name}: javob kutilmoqda</string>
+    <string name="hsk_course_quests_friend_who" formatted="false">Kim bilan?</string>
+    <string name="hsk_course_quests_friend_your_turn" formatted="false">Endi siz bitta dars o\'ting.</string>
     <string name="hsk_course_quests_hours" formatted="false">{n} soat</string>
     <string name="hsk_course_quests_minutes" formatted="false">{n} daqiqa</string>
     <string name="hsk_course_quests_month_goal" formatted="false">{n} ta sandiq oching</string>
     <string name="hsk_course_quests_months" formatted="false">Yanvar|Fevral|Mart|Aprel|May|Iyun|Iyul|Avgust|Sentabr|Oktabr|Noyabr|Dekabr</string>
+    <string name="hsk_course_quests_nudge" formatted="false">Eslatish</string>
+    <string name="hsk_course_quests_nudge_later" formatted="false">Hozir emas</string>
+    <string name="hsk_course_quests_nudge_send" formatted="false">Yuborish</string>
+    <string name="hsk_course_quests_nudge_sent" formatted="false">Eslatma yuborildi</string>
+    <string name="hsk_course_quests_nudge_title" formatted="false">Do\'stga eslatma</string>
     <string name="hsk_course_quests_open" formatted="false">Sandiqni ochish</string>
     <string name="hsk_course_quests_opened" formatted="false">Sandiq ochilgan</string>
     <string name="hsk_course_quests_pace" formatted="false">har kuni {n} XP</string>
     <string name="hsk_course_quests_panda" formatted="false">Panda</string>
+    <string name="hsk_course_quests_say_go" formatted="false">Olg\'a!</string>
+    <string name="hsk_course_quests_say_great" formatted="false">Juda zo\'r!</string>
+    <string name="hsk_course_quests_say_together" formatted="false">Birga o\'qiymiz!</string>
+    <string name="hsk_course_quests_say_waiting" formatted="false">Sizni kutyapman</string>
     <string name="hsk_course_quests_tile" formatted="false">Vazifa</string>
     <string name="hsk_course_quests_title" formatted="false">{month} vazifalari</string>
     <string name="hsk_course_quests_week" formatted="false">Hafta vazifasi</string>

@@ -92,6 +92,7 @@ interface FriendsActions {
     fun act(action: FriendAction, person: FriendPersonDto)
     fun addFound(found: FriendsSheet.Found)
     fun setFriendsOn(on: Boolean)
+    fun setQuestSwitch(questsOn: Boolean? = null, remindersOn: Boolean? = null)
     fun findCode(input: String)
     fun tellBirthYear(year: Int)
     /** The Friends screen is open: opens the question once if somebody waits for its answer. */
@@ -213,6 +214,23 @@ class FriendsViewModel(
                 _state.update { it.copy(notice = FriendsNotice(R.string.hsk_course_friends_action_error)) }
             }
             _state.update { it.copy(sending = false) }
+        }
+    }
+
+    override fun setQuestSwitch(questsOn: Boolean?, remindersOn: Boolean?) {
+        if (_state.value.sending) return
+        _state.update { it.copy(sending = true) }
+        viewModelScope.launch {
+            val saved = repository.setQuestSwitch(questsOn, remindersOn) is ApiResult.Success
+            if (saved) answered++
+            _state.update {
+                it.copy(
+                    sending = false,
+                    data = if (!saved) it.data else it.data?.copy(
+                        questsOn = questsOn ?: it.data.questsOn, remindersOn = remindersOn ?: it.data.remindersOn),
+                    notice = if (saved) it.notice else FriendsNotice(R.string.hsk_course_friends_action_error),
+                )
+            }
         }
     }
 

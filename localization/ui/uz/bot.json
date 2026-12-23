@@ -693,7 +693,8 @@
     "shopCustomer.return": "O‘sha brauzerga qaytish",
     "shopCustomer.invalid": "So‘rov yaroqsiz yoki muddati tugagan. Do‘kondan qayta kirishni boshlang.",
     "friends.openText": "Do'st qo'shish uchun bosing.",
-    "friends.openButton": "Do'st qo'shish"
+    "friends.openButton": "Do'st qo'shish",
+    "friends.openQuest": "Vazifani ko'rish"
   },
   "namespace": "bot",
   "references": {

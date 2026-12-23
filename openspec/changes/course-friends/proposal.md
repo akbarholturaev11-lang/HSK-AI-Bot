@@ -18,7 +18,7 @@ Three stages. Everything is off for learners until the owner opens it.
 |---|---|---|
 | **1. Server** | One table, one service, four commands for the three surfaces. Add, accept, decline, remove, block, the Friends switch, limits, account deletion, monitoring | F1 and the server half of F3 |
 | **2. Clients** | "Add friend" in the rating, the Friends screen, the existing invite menu with a QR, block and the switch, on the Mini App, the PWA and Android together, in UZ, RU and TJ. Privacy text and Admin numbers. Then the owner opens it | F2 and the rest of F3 |
-| **3. Friend quest** | The shared weekly goal and one reminder a day inside it. **Blocked** until the owner says the quests hub is on `main` | F4 and F5 |
+| **3. Friend quest** | The shared weekly goal and one reminder a day inside it. Started on 2026-12-23 by the owner, after Quests came to `main` | F4 and F5 |
 
 **Not in scope:** Friend Streak, one-way follow, public profiles, search by name or username, contact sync, chat or free text between learners, gifts, a reward for making friends, a second invite menu or code, a new notification sender or scheduler, any change to how referrals are counted or to challenges, Desktop (frozen), and the owner's quests hub, lesson rhythm, lesson formats, widgets and icons.
 
@@ -34,8 +34,8 @@ On 2026-12-22 the owner reviewed the plan twice and then said to simplify it and
 | D-F3 | The same invite link: a new account is a referral exactly as today, an existing account can only become a friend. No reward for a friendship | Working |
 | D-F4 | A friend sees: name, avatar, weekly XP, streak, "studied today" | Working |
 | D-F5 | 50 friends, 20 open requests, 20 new requests a day, 14 days, one quest partner | Working |
-| D-F6 | Quest goal from both partners' last four weeks, floor 150, cap 800 | Open, stage 3: needs an owner-run read |
-| D-F7 | One preset reminder per partner per day, with its own switch; quiet hours silence the push | Open, stage 3 |
+| D-F6 | Quest goal from both partners' last four weeks, floor 150, cap 800 | Working: built with these numbers, to be checked after the first weeks |
+| D-F7 | One preset reminder per partner per day, with its own switch; quiet hours silence the push | Working |
 | D-F8 | No gift | Working |
 | D-F9 | Existing in-app notices and transports only | Working |
 | D-F10 | Remove or block any time, silently. No "leave quest" button | Working |

@@ -113,10 +113,7 @@ The owner's words: as in Duolingo, 13 years or the country's age of digital cons
 - **Consent ages** come from secondary sources read as search excerpts on 2026-12-22 ([gdprlocal](https://gdprlocal.com/digital-age-of-consent-under-the-gdpr/), [privacydesign](https://privacydesign.ch/kb/ages/), [alphabetaminds](https://alphabetaminds.com/articles/digital-age-of-consent-europe), [sporty.plus](https://www.sporty.plus/blog/age-of-digital-consent-by-country), [FPF on China](https://fpf.org/wp-content/uploads/2022/06/ABLI-FPF-Consent-Project-China-Jurisdiction-Report.pdf)). Where they disagree the higher age is used. **Not found, so 13:** Uzbekistan, Tajikistan, Russia, Kazakhstan, Kyrgyzstan. **Entered without reading a source:** South Korea 14. A lawyer has not looked at the list, and whether parental consent is needed for the account itself is outside this change.
 - **Compared with Duolingo.** Its [privacy policy](https://www.duolingo.com/privacy) defines child users the same way. The random name and the exact-username search were not found there; they follow the owner's words.
 
-**Stage 3 (D-F6, D-F7, D-F9), to be confirmed when the hub is on `main`:**
-
-- Goal `clamp(round10(1.1 × (wA + wB) × days_left / 7), 150, 800)`, where `w` is a partner's average weekly study XP over their last four active weeks, or 100. Estimates from three quartiles, not a calibration.
-- One preset line per partner per the recipient's local day. It always goes to the in-app notices; a push is added only outside quiet hours (their Smart setting, else 22:00–08:00) and not within three hours of a Smart reminder. Hidden when no push channel can reach the partner. It has its own switch, separate from study reminders.
+**Stage 3 (D-F6, D-F7, D-F9):** see "Stage 3 as built".
 
 ## New pieces, and why existing ones do not fit
 
@@ -180,21 +177,26 @@ A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `week
 - **The rating sheet** shows the person's state and one button. `challenge_ref`, which Android rows already have, is added to the Mini App and PWA rows.
 - **The link and the QR** carry `https://<our site>/i/<code>`:
 
-| Who opens it | What happens |
+| What opened it | Order of checks (owner, 2026-12-23) |
 |---|---|
-| Android with the new version | The app opens at "add friend" (HTTPS app link) |
-| iPhone, signed in to HSK AI in Safari | "Add friend" opens at once |
-| Learner in Telegram | The page's Telegram button; the bot answers with a button that opens "add friend" in the Mini App |
-| Nothing above fits | Today's invite page, with at most two buttons for people who already have HSK AI, and the code to type |
-| Someone without HSK AI | Today's invite page and today's referral, unchanged |
+| Android with the new version, any scanner | The app opens at "add friend" before any browser (HTTPS app link) |
+| A browser where the learner is signed in to HSK AI | "Add friend" opens at once |
+| Telegram's own browser, or a browser inside another Android app | The bot |
+| An Android browser | The app, if it is installed; otherwise the bot. The browser checks this itself (`intent:` address with a fallback) |
+| iPhone or iPad | The bot. Android is never checked. If HSK AI was open in this Safari before, the page stays and lets the learner choose |
+| A computer, a search engine, a link preview | The invite page |
 
+- The bot answers a learner with a button that opens "add friend" in the Mini App. A new person goes through the ordinary start with the invitation kept.
+- Going on happens once per tab, after the page is in the history, so Back returns to the page: two buttons for people who already have HSK AI, the code to type, and the ordinary invitation.
+- **What a page cannot know.** iOS tells no page whether an app is on the Home Screen, and a link cannot open that app. The nearest sign is `__Host-hskai-known`: the signed-in PWA course page leaves it for a year, with no identity in it and only while friend links are open. Which app scanned the code is visible only when that app opens its own browser.
+- The Android rules were read in Chromium's code (`ExternalNavigationHandler`, `RedirectHandler`), not tried on a phone.
 - The address only redirects. With the feature off it leads to today's page, so a shared link or a printed QR never breaks. The page shows no name.
 - The code reaches the PWA only in a signed-in session; the guest path to onboarding still carries nothing, as `AGENTS.md` requires.
-- App links need the certificate fingerprints of the app. The Play one is only in the owner's Play Console ([Android documentation](https://developer.android.com/training/app-links/configure-assetlinks)).
+- App links need the certificate fingerprints of the app ([Android documentation](https://developer.android.com/training/app-links/configure-assetlinks)). The default is the certificate every release is checked against (`RELEASE_CERT_SHA256` in `android-release.yml`), so the Direct APK is covered. It covers Google Play too if Play App Signing uses the same key, as our Play documents require; the owner sees that in Play Console → App integrity.
 - In the bot, `fr_<code>` is handled before the referral path. A malformed one stops there; a valid one counts as a referral only for a new account.
 - The QR comes from the server as a matrix; each client draws it.
 - The three clients learn that Friends is open from one field, `friends: true`, in the course map they already load. Without it nothing of Friends is loaded or asked.
-- `assetlinks.json` is empty until `ANDROID_APP_LINK_SHA256` (comma-separated certificate fingerprints) is set. Until then the address opens the page, not the Android app.
+- `ANDROID_APP_LINK_SHA256` (comma-separated) replaces that default. Android versions without the app link open the page, and the page opens the app.
 - **Notices** use the existing course notices (`course_user_notifications`): one for new requests and one for accepted requests, each at most once per local day of the reader. No push, no name, nothing for a request the reader will never see, and nothing for a decline.
 - **Installed Android versions** draw a notice as title and text, and its stored action `rating` opens the Rating tab. They cannot answer there: the learner answers in the Mini App, the PWA or the new version. The Mini App has no inbox; it shows the number of waiting requests on the Friends button and in the profile.
 
@@ -248,17 +250,38 @@ The stage 3 prototype is `docs/learning-retention/course-friends/prototype/frien
 | Friend's reminder or invitation that opens Quests | `PUSH_TARGETS` in `iphone-pwa-sw.js` knows notices and Practice; Android opens the course, Practice, the subscription or the profile | A new target on the PWA, Android and Telegram |
 | Invitation in the notices and on the tile | Friend notices exist | One answer clears both |
 
-## Stage 3: interface to the quests hub
+## Stage 3 as built (2026-12-23)
 
-The hub calls the friends service in-process and never reads its table. Friends own pairing, goal, shared progress and the reminder; the hub owns the card, its place, the reward and its dedupe key. Progress is a sum over `course_xp_events`, so nothing is counted twice. "No friend quest" always means the hub shows its ordinary weekly quest. The exact calls, and the end of the week for two time zones, are settled against the hub's real code. No calls are written before there is a caller.
+`CourseQuestsService` calls `FriendQuests` (`app/services/course_friend_quest_service.py`) in-process and never reads its table. Friends own pairing, goal, shared progress and the reminder; the hub owns the card, its place, the chest and its once-only key. "No friend quest" always means the learner's own week with the Panda.
+
+**One table, `course_friend_quests` (migration `0181`).** One row per pair and week, lower id first: the question, the "no", the running week and its end are states of that row. It holds the goal, the two moments (`accepted_at`, `ends_at`) and the day each was last reminded. It holds no XP: both shares are a sum over study rows of `course_xp_events` between the two moments, so nothing is counted twice and a failed write cannot make the shares differ. Two profile columns are the switches.
+
+**Settled against the hub's code (3.1):**
+
+| Topic | Decision |
+|---|---|
+| The week | From the acceptance to the earlier end of the two learners' own weeks: one moment for both. Nobody is asked with less than a day left |
+| Who can be asked | Both studied this week, neither shares a week or has filled or opened this week's own goal, both have Friends, Quests and the switch on. Others are only not in the list |
+| Goal | `clamp(round10(1.1 × (wA + wB) × time left / week), 150, 800)`; `w` is the average study XP of the last four weeks with study, or 100. Set at the acceptance; the question already shows the goal it would have |
+| An idle partner | The chest needs both to have studied. While only that is missing, the page says who, and the reminder is there. If the week ends so, the learner's own week with the Panda has been counting all along, and a full one waits for the same weekly chest like any finished week. So nobody loses the weekly reward because of a partner |
+| Chest | The hub's weekly chest, 20 XP, once per learner and week whichever way it was earned |
+| A "no" | The row keeps it; the sender still sees "waiting for an answer" until they take the question back or the week ends, and cannot ask that friend for 7 days |
+| Ending early | Removing, blocking, switching off or deleting ends the row for both; the page shows the Panda again |
+| Both ask each other | The second question is the acceptance |
+| Weekly XP in Friends and Rating | Stays all XP of the calendar week. The shared card names its own numbers only as shares of the goal, so the two are never side by side |
+| Reminder | One of four ready lines (加油, 一起学习吧, 太好了, 我等你) with its meaning, once per the friend's local day, only while they have not studied and can be reached. It names nobody. It always goes to the in-app notices; the phone or Telegram gets it only at once, outside quiet hours (their Smart setting, else 22:00–08:00) and with no study reminder within three hours. Nothing is kept for later |
+| The way into Quests | Notices of a friend quest open Quests on all three; the bot's button carries `quests=1`, used once. A phone push opens the app as other notices do |
+| Invitation in the notices and on the tile | The tile counts what the server says now, so one answer clears it; the notice stays as history |
+
+**Clients.** One route per surface, `…/quests/friend`, with one action: `partners`, `offer`, `cancel`, `accept`, `decline`, `nudge`. The answer carries the hub's whole state again, so no screen adds anything up. A map older than a minute is asked again when the page opens and friends are part of it.
 
 ## Analytics Impact
 
-The Admin Course view, Overall only, has a `friends` block read from the table (`app/admin_api/pwa_analytics_friends.py`): requests by entrance with the accepted share, friendships now, learners with a friend and their share of learners active in 30 days, and pairs where both studied on one day as friends. Requests are read for at most 30 days, because older refused ones are deleted. A pair is counted once and not split by platform. While nobody has used Friends the block says "no data", not zero. Friend numbers are never shown as referral conversion. No learner event was added. The birth year question has no event either: how many ages are known can be read from `users.child_until`. No Admin number reads challenges, so `hidden` ones change none.
+The Admin Course view, Overall only, has a `friends` block read from the table (`app/admin_api/pwa_analytics_friends.py`): requests by entrance with the accepted share, friendships now, learners with a friend and their share of learners active in 30 days, and pairs where both studied on one day as friends. Requests are read for at most 30 days, because older refused ones are deleted. A pair is counted once and not split by platform. While nobody has used Friends the block says "no data", not zero. Friend numbers are never shown as referral conversion. No learner event was added. The birth year question has no event either: how many ages are known can be read from `users.child_until`. No Admin number reads challenges, so `hidden` ones change none. A friend quest adds no event and no Admin number: its study is counted where it always was, and the chest is the `quest_chest` row of Quests. How many weeks were shared can be read from `course_friend_quests`.
 
 ## Monitoring Impact
 
-Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go through `report_server_failure`; the web module and Android report a failed or unreadable answer as `friends` too. Expected answers (limits, not found, off, the age question, 401, 403, offline) are not reported. No report has a code, a reference, a name or a year. A failed birth year is reported as the `friends` action that failed, without the year.
+Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go through `report_server_failure`; the web module and Android report a failed or unreadable answer as `friends` too. Expected answers (limits, not found, off, the age question, 401, 403, offline) are not reported. No report has a code, a reference, a name or a year. A failed birth year is reported as the `friends` action that failed, without the year. Friend quest commands belong to Quests: `learning_rewards` with the action `v3_quests_friend`; a reminder that could not be sent after the answer is `friends`, `friends_nudge`, and names nobody.
 
 ## Risks / Trade-offs
 
@@ -266,7 +289,7 @@ Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go throu
 - **[Unwanted requests]** → 20 a day per sender, one notice a day, a silent decline that also stops repeats for 14 days, block, and the switch.
 - **[An invite link is public]** → It only sends requests.
 - **[A friend link creates a referral by mistake]** → A separate payload, new accounts only, and a test with an existing learner who has no inviter.
-- **[An idle quest partner]** → Settled at stage 3 with the hub: nobody may miss the weekly reward only because of a partner.
+- **[An idle quest partner]** → The learner's own week keeps counting behind the shared one, so nobody misses the weekly reward because of a partner.
 - **[A blocked person still appears in the rating]** → Stated on the screen. They cannot ask or challenge.
 - **[A child tells a false year]** → Cannot be noticed. The neutral question gives no hint, the first answer counts, and blocking and the switch remain.
 - **[The question stops adults from adding]** → It is asked only at the tap that needs it, takes one turn of a wheel, and the request then goes out by itself. A code never needs it.
@@ -274,6 +297,7 @@ Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go throu
 
 ## Migration Plan
 
+1. Migration `0181_course_friend_quests` (stage 3): one empty table and two profile columns with a constant default. Its downgrade drops only weeks, which end by themselves; friendships stay.
 1. Migration `0180_course_friendships`: one empty table, one profile column with a constant default and two empty `users` columns. It takes short locks on `users` and `course_miniapp_profiles` and sets `lock_timeout`, so it fails cleanly instead of waiting.
 2. Checked on a scratch PostgreSQL: up, down, up again, existing rows unchanged. `EXPECTED_HEAD` and the table list in `scripts/qa_standalone_bootstrap.py` updated.
 3. Test: `COURSE_FRIENDS_ALLOWLIST` with user ids. Open to everyone: `COURSE_FRIENDS_ENABLED=true`, after stage 2 and the Android release. The `/privacy` paragraph then appears by itself; the policy's effective date is set by hand in the same release.
@@ -286,7 +310,7 @@ For the owner. Numbers are kept from the first version. Answered on 2026-12-22: 
 
 | № | Question | My recommendation | Needed |
 |---|---|---|---|
-| 7 | Play Console: the SHA-256 of the Play signing key, and the answers about audience and user content | Owner reads both | stage 2 |
+| 7 | Play Console: is the "App signing key certificate" SHA-256 the one in `ANDROID_APP_LINK_SHA256`? And the answers about audience and user content | Owner reads both | stage 2 |
 | 10 | How many learners can Telegram, PWA push and Android reach? | Owner-run aggregate read | stage 3 |
 | 11 | An XP boost for both after a first friendship? | Not in the first release | after four weeks of data |
 | 16 | Should any stranger in the rating be blockable, not only friends and people who asked? | Yes, small: the server allows it, only the button is missing | after the first test |

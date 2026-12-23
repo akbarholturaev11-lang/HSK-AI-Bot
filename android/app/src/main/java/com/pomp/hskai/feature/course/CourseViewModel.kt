@@ -1,16 +1,22 @@
 package com.pomp.hskai.feature.course
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.pomp.hskai.R
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.QuestChestResponse
+import com.pomp.hskai.data.api.QuestFriendRequest
+import com.pomp.hskai.data.api.QuestFriendResponse
 import com.pomp.hskai.data.repository.CourseMapSnapshot
 import com.pomp.hskai.data.repository.CourseMapper
 import com.pomp.hskai.data.repository.CourseRepository
 import com.pomp.hskai.domain.model.CourseMap
 import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestInvite
+import com.pomp.hskai.domain.model.QuestPerson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +39,8 @@ data class QuestOpening(
     /** The month badge this chest completed (`2026-12`); it has a screen of its own after the reward. */
     val badge: String? = null,
     val showsBadge: Boolean = false,
+    /** Whose week it was too: the chest of a shared week opens between the two. */
+    val friend: QuestPerson? = null,
 )
 
 data class CourseUiState(
@@ -49,6 +57,11 @@ data class CourseUiState(
     val questOpening: QuestOpening? = null,
     /** Why the last quest chest did not open; the host says it once. */
     val questError: ApiError? = null,
+    /** The week with a friend: what the page asks, a command under way, what it did, and a week that has just begun. */
+    val questSheet: QuestSheet? = null,
+    val questSending: Boolean = false,
+    @StringRes val questNotice: Int? = null,
+    val questBegan: QuestPerson? = null,
     val isSwitchingTrack: Boolean = false,
     val trackError: ApiError? = null,
     /** Published only after the fresh server map confirms the requested track. */
@@ -67,7 +80,7 @@ data class CourseUiState(
 class CourseViewModel(
     private val repository: CourseRepository,
     private val elapsedMillis: () -> Long = { System.nanoTime() / 1_000_000 },
-) : ViewModel() {
+) : ViewModel(), QuestFriendActions {
     /** Which Quests progress has already moved before the learner's eyes. */
     internal val questsSeen = QuestsSeen()
 
@@ -361,21 +374,21 @@ class CourseViewModel(
     /** Opens the chest of the week with the Panda. */
     fun openWeekChest() {
         val week = _state.value.map?.quests?.week?.takeIf { it.chest == QuestChestState.READY } ?: return
-        openQuest(WEEK_CHEST, week.start)
+        openQuest(WEEK_CHEST, week.start, week.mate?.person)
     }
 
     /**
      * The answer carries the new XP and chests, so they change at once; [load]
      * then brings the rest of the map in step.
      */
-    private fun openQuest(chest: String, day: String) {
+    private fun openQuest(chest: String, day: String, friend: QuestPerson? = null) {
         if (_state.value.questOpening != null) return
         // A saved map cannot open anything: ask for the live one instead.
         if (_state.value.isStale) {
             load()
             return
         }
-        _state.update { it.copy(questOpening = QuestOpening(), questError = null) }
+        _state.update { it.copy(questOpening = QuestOpening(friend = friend), questError = null) }
         viewModelScope.launch {
             val result = repository.openQuestChest(chest, day)
             if (result is ApiResult.Success && result.value.ok) {
@@ -387,6 +400,7 @@ class CourseViewModel(
                                 if (reward.type == "freeze") QuestReward.Freeze else QuestReward.Xp(reward.value)
                             },
                             badge = result.value.badge,
+                            friend = friend,
                         ),
                     )
                 }
@@ -417,6 +431,90 @@ class CourseViewModel(
         _state.update { it.copy(questError = null) }
     }
 
+    // ---------------------------------------------------- the week with a friend
+
+    override fun choosePartner() {
+        if (!friendQuest(QuestFriendRequest("partners")) { answer ->
+                val people = answer.people.map(CourseMapper::questPerson)
+                when {
+                    questSheet !is QuestSheet.Partners -> this // closed meanwhile
+                    people.isEmpty() -> copy(questSheet = null, questNotice = R.string.hsk_course_quests_friend_not_now)
+                    else -> copy(questSheet = QuestSheet.Partners(people))
+                }
+            }
+        ) return
+        _state.update { it.copy(questSheet = QuestSheet.Partners()) }
+    }
+
+    override fun offer(person: QuestPerson) {
+        friendQuest(QuestFriendRequest("offer", personRef = person.ref)) { answer ->
+            // They had asked first, so the week has begun.
+            if (answer.started != null) begun(answer) else copy(questSheet = null, questNotice = R.string.hsk_course_quests_friend_offered)
+        }
+    }
+
+    override fun cancelOffer() {
+        friendQuest(QuestFriendRequest("cancel")) { this }
+    }
+
+    override fun answer(invite: QuestInvite, accept: Boolean) {
+        friendQuest(QuestFriendRequest(if (accept) "accept" else "decline", personRef = invite.person.ref)) { begun(it) }
+    }
+
+    override fun askReminder() = _state.update { it.copy(questSheet = QuestSheet.Reminder) }
+
+    override fun remind(line: QuestLine) {
+        friendQuest(QuestFriendRequest("nudge", line = line.code)) {
+            copy(questSheet = null, questNotice = R.string.hsk_course_quests_nudge_sent)
+        }
+    }
+
+    override fun closeQuestSheet() = _state.update { it.copy(questSheet = null) }
+
+    override fun questNoticeShown() = _state.update { it.copy(questNotice = null) }
+
+    override fun questBeganSeen() = _state.update { it.copy(questBegan = null) }
+
+    private fun CourseUiState.begun(answer: QuestFriendResponse) =
+        copy(questSheet = null, questBegan = answer.started?.let(CourseMapper::questPerson))
+
+    /** One command at a time; [done] draws its answer. False when it was not sent. */
+    private fun friendQuest(request: QuestFriendRequest, done: CourseUiState.(QuestFriendResponse) -> CourseUiState): Boolean {
+        if (_state.value.questSending) return false
+        // A saved map says nothing about today's friends: ask for the live one instead.
+        if (_state.value.isStale) {
+            load()
+            return false
+        }
+        _state.update { it.copy(questSending = true, questError = null) }
+        viewModelScope.launch {
+            val result = repository.questFriend(request)
+            if (result is ApiResult.Success && result.value.ok) {
+                val quests = result.value.quests?.let(CourseMapper::quests)
+                _state.update {
+                    it.copy(
+                        questSending = false,
+                        snapshot = if (quests == null) it.snapshot else it.snapshot?.let { old -> old.copy(map = old.map.copy(quests = quests)) },
+                    ).done(result.value)
+                }
+                // A map that was asked for before this command would bring the old state back.
+                if (_state.value.isRefreshing) load()
+                return@launch
+            }
+            val error = (result as? ApiResult.Failure)?.error ?: ApiError.Unknown
+            // The friend is taken or the week is ending: the fresh map says what is true now.
+            val changed = error is ApiError.Server && error.code in FRIEND_CHANGED_CODES
+            _state.update {
+                it.copy(
+                    questSending = false, questSheet = null, questError = error.takeUnless { changed },
+                    questNotice = if (changed) R.string.hsk_course_quests_friend_not_now else it.questNotice,
+                )
+            }
+            if (changed) load()
+        }
+        return true
+    }
+
     private fun CourseMap.withQuestChest(answer: QuestChestResponse) = copy(
         quests = CourseMapper.quests(answer.quests),
         today = today?.copy(doneXp = answer.dailyXp),
@@ -443,6 +541,8 @@ class CourseViewModel(
         /** A map this young already is the server's answer to "show Course". */
         const val SHOW_REFRESH_WINDOW_MILLIS = 3_000L
         private val QUEST_OUTDATED_CODES = setOf("quest_chest_not_ready", "quests_closed")
+        private val FRIEND_CHANGED_CODES =
+            setOf("friend_quest_unavailable", "friend_nudge_unavailable", "friend_not_found", "friends_disabled", "quests_closed")
         private const val WEEK_CHEST = "week"
     }
 }

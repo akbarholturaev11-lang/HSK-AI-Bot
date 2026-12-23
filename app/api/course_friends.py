@@ -37,23 +37,27 @@ class ActionRequest(PersonRequest):
 
 
 class SettingsRequest(BaseModel):
-    """One of the learner's own settings: the Friends switch, or the birth year the age rule asks for once."""
+    """One of the learner's own settings: a switch, or the birth year the age rule asks for once."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
     friends_on: bool | None = None
+    quests_on: bool | None = None
+    reminders_on: bool | None = None
     birth_year: int | None = Field(default=None, ge=1900, le=2100)
 
     @model_validator(mode="after")
     def one_setting(self):
-        if (self.friends_on is None) == (self.birth_year is None):
-            raise ValueError("exactly one of friends_on and birth_year is required")
+        if len(self.model_dump(exclude_none=True)) != 1:
+            raise ValueError("exactly one setting is required")
         return self
 
 
 def _change_setting(service, user, body):
     if body["birth_year"] is not None:
         return service.tell_birth_year(user, body["birth_year"])
-    return service.set_friends_on(user, body["friends_on"])
+    if body["friends_on"] is not None:
+        return service.set_friends_on(user, body["friends_on"])
+    return service.set_quest_switch(user, quests_on=body["quests_on"], reminders_on=body["reminders_on"])
 
 
 def create_course_friends_router(*, session_factory, settings_obj, service_factory=None):

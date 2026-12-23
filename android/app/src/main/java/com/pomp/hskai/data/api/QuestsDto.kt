@@ -15,6 +15,55 @@ data class CourseQuestsDto(
     @SerialName("chest") val chest: QuestChestDto? = null,
     @SerialName("week") val week: QuestWeekDto = QuestWeekDto(),
     @SerialName("month") val month: QuestMonthDto = QuestMonthDto(),
+    /** A lesson today doubles the first lesson of tomorrow. */
+    @SerialName("double") val double: QuestDoubleDto? = null,
+    /** Only for a learner who has friends to study the week with. */
+    @SerialName("friends") val friends: QuestFriendsDto? = null,
+)
+
+@Serializable
+data class QuestDoubleDto(
+    /** `earn`, `locked` until tomorrow, or `ready`. */
+    @SerialName("state") val state: String = "",
+)
+
+/** A friend as Quests shows them; [personRef] is the only name of theirs that goes back to the server. */
+@Serializable
+data class QuestPersonDto(
+    @SerialName("person_ref") val personRef: String = "",
+    @SerialName("name") val name: String = "",
+    @SerialName("avatar_key") val avatarKey: String = "",
+    @SerialName("streak") val streak: Int = 0,
+    @SerialName("studied_today") val studiedToday: Boolean = false,
+    /** In a shared week: what they collected in it, and whether a reminder can go today. */
+    @SerialName("xp") val xp: Int = 0,
+    @SerialName("can_nudge") val canNudge: Boolean = false,
+    /** In a friend's question: the goal it would start with. */
+    @SerialName("goal") val goal: Int = 0,
+)
+
+@Serializable
+data class QuestFriendsDto(
+    @SerialName("can_offer") val canOffer: Boolean = false,
+    @SerialName("waiting") val waiting: QuestPersonDto? = null,
+    @SerialName("invites") val invites: List<QuestPersonDto> = emptyList(),
+)
+
+/** [action]: `partners`, `offer`, `cancel`, `accept`, `decline` or `nudge` with its [line]. */
+@Serializable
+data class QuestFriendRequest(
+    @SerialName("action") val action: String,
+    @SerialName("person_ref") val personRef: String? = null,
+    @SerialName("line") val line: String? = null,
+)
+
+/** `POST api/v3/android/quests/friend`: the people to ask, or the new state; [started] names a begun week's friend. */
+@Serializable
+data class QuestFriendResponse(
+    @SerialName("ok") val ok: Boolean = false,
+    @SerialName("people") val people: List<QuestPersonDto> = emptyList(),
+    @SerialName("started") val started: QuestPersonDto? = null,
+    @SerialName("quests") val quests: CourseQuestsDto? = null,
 )
 
 @Serializable
@@ -34,6 +83,9 @@ data class QuestWeekDto(
     @SerialName("pace") val pace: Int = 0,
     /** `locked`, `ready` or `opened`. */
     @SerialName("chest") val chest: String = "locked",
+    /** Who studies the week with the learner in the Panda's place, and the moment it ends for both. */
+    @SerialName("friend") val friend: QuestPersonDto? = null,
+    @SerialName("ends_at") val endsAt: String? = null,
 )
 
 @Serializable

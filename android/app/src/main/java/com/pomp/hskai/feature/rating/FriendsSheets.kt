@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.rating
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.EaseOut
@@ -399,30 +400,22 @@ private fun FoundSheet(found: FriendsSheet.Found, busy: Boolean, actions: Friend
 private fun SettingsSheet(state: FriendsUiState, actions: FriendsActions) {
     val cues = rememberHskCues()
     SheetTitle(stringResource(R.string.profile_mini_settings))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .toggleable(value = state.on, enabled = !state.sending, role = Role.Switch) {
-                cues.tick()
-                actions.setFriendsOn(it)
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.hsk_course_friends),
-                style = MaterialTheme.typography.bodyLarge,
-                color = PompColors.Ink,
-            )
-            Text(
-                stringResource(R.string.hsk_course_friends_switch_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = PompColors.InkSecondary,
-            )
+    SettingSwitch(R.string.hsk_course_friends, R.string.hsk_course_friends_switch_hint, state.on, enabled = !state.sending) {
+        cues.tick()
+        actions.setFriendsOn(it)
+    }
+    // Only for a learner who has Quests; both wait for the first switch.
+    state.data?.questsOn?.let { on ->
+        SettingSwitch(R.string.hsk_course_quests_friend_title, R.string.hsk_course_friends_quest_switch_hint, on && state.on, enabled = state.on && !state.sending) {
+            cues.tick()
+            actions.setQuestSwitch(questsOn = it)
         }
-        Switch(checked = state.on, onCheckedChange = null, enabled = !state.sending)
+    }
+    state.data?.remindersOn?.let { on ->
+        SettingSwitch(R.string.hsk_course_friends_remind_switch, R.string.hsk_course_friends_remind_switch_hint, on && state.on, enabled = state.on && !state.sending) {
+            cues.tick()
+            actions.setQuestSwitch(remindersOn = it)
+        }
     }
     val blocked = if (state.on) state.people(FriendState.BLOCKED) else emptyList()
     if (blocked.isEmpty()) return
@@ -446,6 +439,25 @@ private fun SettingsSheet(state: FriendsUiState, actions: FriendsActions) {
                 small = true,
             )
         }
+    }
+}
+
+@Composable
+private fun SettingSwitch(@StringRes title: Int, @StringRes hint: Int, on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge, color = PompColors.Ink)
+            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = PompColors.InkSecondary)
+        }
+        Switch(checked = on, onCheckedChange = null, enabled = enabled)
     }
 }
 

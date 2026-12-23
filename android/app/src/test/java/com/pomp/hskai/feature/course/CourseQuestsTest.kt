@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.course
 
+import com.pomp.hskai.R
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.AndroidCourseApi
@@ -13,7 +14,11 @@ import com.pomp.hskai.data.api.CourseUnitDto
 import com.pomp.hskai.data.api.QuestChestDto
 import com.pomp.hskai.data.api.QuestChestRequest
 import com.pomp.hskai.data.api.QuestChestResponse
+import com.pomp.hskai.data.api.QuestFriendRequest
+import com.pomp.hskai.data.api.QuestFriendResponse
+import com.pomp.hskai.data.api.QuestFriendsDto
 import com.pomp.hskai.data.api.QuestMonthDto
+import com.pomp.hskai.data.api.QuestPersonDto
 import com.pomp.hskai.data.api.QuestRewardDto
 import com.pomp.hskai.data.api.QuestWeekDto
 import com.pomp.hskai.data.local.CourseMapCacheEntity
@@ -23,6 +28,8 @@ import com.pomp.hskai.domain.model.QuestChest
 import com.pomp.hskai.domain.model.QuestMonth
 import com.pomp.hskai.domain.model.QuestWeek
 import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestMate
+import com.pomp.hskai.domain.model.QuestPerson
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.domain.model.TodayTaskAccess
 import java.io.IOException
@@ -71,12 +78,14 @@ class CourseQuestsTest {
         quests = quests,
     )
 
-    /** Answers map reads and chest openings from two lists; a `null` map is a lost connection. */
+    /** Answers map reads from a list and commands one by one; a `null` map is a lost connection. */
     private inner class Server(vararg answers: CourseMapDto?) {
         private val maps = ArrayDeque(answers.toList())
         val asked = mutableListOf<QuestChestRequest>()
         var mapCalls = 0
         var answer: () -> Response<QuestChestResponse> = { error("unexpected chest") }
+        val commands = mutableListOf<QuestFriendRequest>()
+        var command: () -> Response<QuestFriendResponse> = { error("unexpected command") }
 
         private val api = Proxy.newProxyInstance(
             AndroidCourseApi::class.java.classLoader, arrayOf(AndroidCourseApi::class.java),
@@ -89,6 +98,10 @@ class CourseQuestsTest {
                 "openQuestChest" -> {
                     asked += args!![1] as QuestChestRequest
                     answer()
+                }
+                "questFriend" -> {
+                    commands += args!![1] as QuestFriendRequest
+                    command()
                 }
                 else -> error("Unexpected API call: ${method.name}")
             }
@@ -108,7 +121,7 @@ class CourseQuestsTest {
         ))
     }
 
-    private fun refused(status: Int, code: String): Response<QuestChestResponse> =
+    private fun <T> refused(status: Int, code: String): Response<T> =
         Response.error(status, """{"ok":false,"error":"$code"}""".toResponseBody("application/json".toMediaType()))
 
     @Test
@@ -221,6 +234,143 @@ class CourseQuestsTest {
         server.model.openWeekChest()
         assertNull(server.model.state.value.questOpening)
         assertTrue(server.asked.isEmpty())
+    }
+
+    private val bek = QuestPersonDto(personRef = "b".repeat(32), name = "Bek", streak = 3)
+
+    /** The own week with friends beside it, or the shared one. */
+    private fun alone(friends: QuestFriendsDto = QuestFriendsDto(canOffer = true)) = quests(null).copy(friends = friends)
+    private fun shared(xp: Int = 190, nudge: Boolean = true, chest: String = "locked") = quests(null).copy(
+        week = QuestWeekDto(start = "2026-12-21", goal = 600, me = 215, chest = chest, friend = bek.copy(xp = xp, canNudge = nudge), endsAt = "2026-12-27T19:00:00+00:00"),
+    )
+
+    @Test
+    fun `a friend is chosen from the server's list and the question waits for an answer`() = runTest(dispatcher) {
+        val server = Server(map(alone()))
+        runCurrent()
+        server.command = { Response.success(QuestFriendResponse(ok = true, people = listOf(bek))) }
+        server.model.choosePartner()
+        assertEquals(QuestSheet.Partners(null), server.model.state.value.questSheet) // open before the answer
+        server.model.choosePartner() // one command at a time
+        runCurrent()
+        val person = (server.model.state.value.questSheet as QuestSheet.Partners).people!!.single()
+        assertEquals("Bek", person.name)
+
+        val waits = alone(QuestFriendsDto(waiting = bek))
+        server.command = { Response.success(QuestFriendResponse(ok = true, quests = waits)) }
+        server.model.offer(person)
+        runCurrent()
+        val state = server.model.state.value
+        assertEquals(listOf(QuestFriendRequest("partners"), QuestFriendRequest("offer", personRef = bek.personRef)), server.commands)
+        assertNull(state.questSheet)
+        assertEquals(R.string.hsk_course_quests_friend_offered, state.questNotice)
+        assertEquals("Bek", state.map!!.quests!!.friends!!.waiting!!.name)
+        assertEquals(1, server.mapCalls) // the answer carried the new state
+
+        server.command = { Response.success(QuestFriendResponse(ok = true, quests = alone())) }
+        server.model.cancelOffer()
+        runCurrent()
+        assertEquals(QuestFriendRequest("cancel"), server.commands.last())
+        assertTrue(server.model.state.value.map!!.quests!!.friends!!.canOffer)
+    }
+
+    @Test
+    fun `an accepted question begins the shared week and a refused one says nothing`() = runTest(dispatcher) {
+        val asks = alone(QuestFriendsDto(invites = listOf(bek.copy(goal = 600))))
+        val server = Server(map(asks))
+        runCurrent()
+        val invite = server.model.state.value.map!!.quests!!.friends!!.invites.single()
+        assertEquals(600, invite.goal)
+        server.command = { Response.success(QuestFriendResponse(ok = true, started = bek, quests = shared())) }
+        server.model.answer(invite, accept = true)
+        runCurrent()
+        assertEquals(QuestFriendRequest("accept", personRef = bek.personRef), server.commands.single())
+        assertEquals("Bek", server.model.state.value.questBegan!!.name)
+        val week = server.model.state.value.map!!.quests!!.week
+        assertEquals(190, week.mate!!.xp)
+        assertEquals("2026-12-27T19:00:00Z", Instant.ofEpochMilli(week.endsAtMillis(ZoneId.of("Asia/Tokyo"))!!).toString())
+        server.model.questBeganSeen()
+
+        server.command = { Response.success(QuestFriendResponse(ok = true, quests = alone())) }
+        server.model.answer(invite, accept = false)
+        runCurrent()
+        assertEquals("decline", server.commands.last().action)
+        assertNull(server.model.state.value.questBegan)
+        assertNull(server.model.state.value.questNotice)
+    }
+
+    @Test
+    fun `a reminder sends its line and what changed meanwhile asks for the map`() = runTest(dispatcher) {
+        val server = Server(map(shared()), map(alone()))
+        runCurrent()
+        server.command = { Response.success(QuestFriendResponse(ok = true, quests = shared(nudge = false))) }
+        server.model.askReminder()
+        assertEquals(QuestSheet.Reminder, server.model.state.value.questSheet)
+        server.model.remind(QuestLine.TOGETHER)
+        runCurrent()
+        assertEquals(QuestFriendRequest("nudge", line = "together"), server.commands.single())
+        assertNull(server.model.state.value.questSheet)
+        assertEquals(R.string.hsk_course_quests_nudge_sent, server.model.state.value.questNotice)
+        assertFalse(server.model.state.value.map!!.quests!!.week.mate!!.canNudge)
+        server.model.questNoticeShown()
+
+        server.command = { refused(409, "friend_nudge_unavailable") }
+        server.model.askReminder()
+        server.model.remind(QuestLine.GO)
+        runCurrent()
+        val state = server.model.state.value
+        assertEquals(R.string.hsk_course_quests_friend_not_now, state.questNotice)
+        assertNull(state.questError)
+        assertNull(state.questSheet)
+        assertEquals(2, server.mapCalls)
+        assertNull(state.map!!.quests!!.week.mate)
+    }
+
+    @Test
+    fun `a failed command keeps the page and an old map asks nobody`() = runTest(dispatcher) {
+        val server = Server(map(alone()), null, map(alone()))
+        runCurrent()
+        server.command = { refused(503, "quests_unavailable") }
+        server.model.choosePartner()
+        runCurrent()
+        assertNull(server.model.state.value.questSheet)
+        assertTrue(server.model.state.value.questError is ApiError)
+        assertTrue(server.model.state.value.map!!.quests!!.friends!!.canOffer)
+        assertEquals(1, server.mapCalls)
+        server.model.consumeQuestError()
+
+        server.model.load() // the connection is lost
+        runCurrent()
+        assertTrue(server.model.state.value.isStale)
+        server.model.choosePartner()
+        assertNull(server.model.state.value.questSheet)
+        runCurrent()
+        assertEquals(1, server.commands.size)
+        assertEquals(3, server.mapCalls)
+    }
+
+    @Test
+    fun `the chest of a shared week opens between the two`() = runTest(dispatcher) {
+        val server = Server(map(shared(chest = "ready")), map(shared(chest = "opened")))
+        runCurrent()
+        server.answer = { Response.success(QuestChestResponse(ok = true, rewards = listOf(QuestRewardDto("xp", 20)), quests = shared(chest = "opened"))) }
+        server.model.openWeekChest()
+        assertEquals("Bek", server.model.state.value.questOpening!!.friend!!.name)
+        runCurrent()
+        assertEquals("Bek", server.model.state.value.questOpening!!.friend!!.name)
+        assertEquals(listOf(QuestReward.Xp(20)), server.model.state.value.questOpening!!.rewards)
+    }
+
+    @Test
+    fun `a full goal says who still has to study`() {
+        val person = QuestPerson("b", "Bek", "", 0, false)
+        fun week(me: Int, mate: Int, chest: QuestChestState = QuestChestState.LOCKED) =
+            QuestWeek("2026-12-21", 600, me, 0, 0, chest, mate = QuestMate(person, mate, canNudge = false))
+        assertNull(sharedWeekWaitsFor(week(200, 0)))
+        assertEquals("Bek", sharedWeekWaitsFor(week(600, 0)))
+        assertEquals("", sharedWeekWaitsFor(week(0, 600)))
+        assertNull(sharedWeekWaitsFor(week(300, 300, QuestChestState.READY)))
+        assertNull(sharedWeekWaitsFor(QuestWeek("2026-12-21", 390, 400, 0, 20, QuestChestState.LOCKED)))
     }
 
     @Test

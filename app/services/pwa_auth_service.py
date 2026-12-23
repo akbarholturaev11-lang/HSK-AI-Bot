@@ -33,6 +33,10 @@ from app.services.user_access_state_service import UserAccessState, UserAccessSt
 
 PWA_PLATFORM = "pwa"
 PWA_SESSION_COOKIE = "__Host-hskai-pwa"
+# "HSK AI was opened in this browser". No identity and no right to anything: the
+# friend link reads it after the session has ended (app/api/friend_link.py).
+PWA_KNOWN_COOKIE = "__Host-hskai-known"
+PWA_KNOWN_AGE_SECONDS = 365 * 24 * 3600
 PWA_OAUTH_COOKIE = "__Host-hskai-pwa-oauth"
 PWA_TELEGRAM_COOKIE = "__Host-hskai-pwa-telegram"
 PWA_SESSION_AGE_SECONDS = 7 * 24 * 3600

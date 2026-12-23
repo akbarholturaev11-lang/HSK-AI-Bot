@@ -4,7 +4,7 @@
 
 Gives two friends one shared weekly study goal with both shares visible, and one gentle way to remind each other. It fills the partner slot of the owner's quests hub and never replaces the quest a learner without friends gets.
 
-Nothing here exists today. It is built only after the quests hub is on `main` (stage 3). The numbers are proposals until the owner confirms them.
+Nothing here exists today. The numbers are proposals until the owner confirms them.
 
 ## ADDED Requirements
 

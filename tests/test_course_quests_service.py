@@ -16,6 +16,7 @@ from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_progress import CourseProgress
 from app.db.models.course_xp_event import CourseXpEvent as Xp
 from app.db.models.user import User
+from app.services import course_double_xp as double_xp
 from app.services import course_year_review as year_review
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_quests_service import CourseQuestsService, QuestsError, is_open
@@ -322,6 +323,58 @@ class QuestsRules:
         self.assertEqual((state["shown"], sorted(state["quests"])[0], len(state["quests"])), ("x", "2026-12-06", 7))
 
     # ---- the week with the Panda ----
+
+    async def award(self, ref, kind="lesson", base=20):
+        async with self.sessions() as db, db.begin():
+            return await CourseGamificationService(db).award(
+                await db.get(User, ALI), activity_type=kind, activity_ref=ref, base_xp=base)
+
+    async def lesson(self, ref, day=DAY, settings=None, **kwargs):
+        with patch.object(CourseGamificationService, "_local_day", return_value=day), \
+                patch.object(double_xp, "settings", settings or OPEN):
+            return await self.award(ref, **kwargs)
+
+    async def test_a_lesson_today_doubles_only_the_first_lesson_of_tomorrow(self):
+        first = await self.lesson("part:5")
+        # 20 for the lesson, 5 for the day; the day before had no lesson.
+        self.assertEqual((first["awarded_xp"], first["double_xp"]), (25, {"xp": 0, "tomorrow": True}))
+        self.assertEqual((await self.quests())["double"], {"state": "locked", "seconds_left": 4 * 3600})
+        self.assertNotIn("double_xp", await self.lesson("part:6"))
+        tomorrow, later = DAY + timedelta(days=1), NOW + timedelta(days=1)
+        self.assertEqual((await self.quests(later))["double"]["state"], "ready")
+        # A drill does not use it up.
+        self.assertNotIn("double_xp", await self.lesson("drill", day=tomorrow, kind="training", base=10))
+        doubled = await self.lesson("part:7", day=tomorrow)
+        self.assertEqual((doubled["awarded_xp"], doubled["double_xp"], doubled["daily_xp"]),
+                         (40, {"xp": 20, "tomorrow": True}, 55))
+        again = await self.lesson("part:7", day=tomorrow)
+        self.assertEqual((again["awarded_xp"], again["duplicate"], "double_xp" in again), (0, True, False))
+        self.assertEqual((await self.quests(later))["double"]["state"], "locked")
+        self.assertEqual((await self.profile()).xp_total, 200 + 25 + 20 + 15 + 40)
+        async with self.sessions() as db:
+            told = [json.loads(row.payload_json) for row in (await db.scalars(select(CourseMiniAppEvent).where(
+                CourseMiniAppEvent.event_name == "xp_earned").order_by(CourseMiniAppEvent.id))).all()]
+        self.assertEqual([row["xp"] for row in told if row["activity_type"] == "tomorrow_reward"], [20])
+
+    async def test_a_missed_day_ends_it(self):
+        await self.lesson("part:5")
+        after = await self.lesson("part:6", day=DAY + timedelta(days=2))
+        self.assertEqual(after["double_xp"], {"xp": 0, "tomorrow": True})
+
+    async def test_the_first_lesson_ever_opens_tomorrows(self):
+        self.assertTrue((await self.lesson("foundation", kind="foundation", base=30))["double_xp"]["tomorrow"])
+        self.assertEqual((await self.lesson("part:1", day=DAY + timedelta(days=1)))["double_xp"]["xp"], 20)
+
+    async def test_the_second_half_can_reach_the_goal_of_the_day(self):
+        await self.studied(day=DAY - timedelta(days=1))
+        await self.change(daily_goal_xp=45)
+        self.assertEqual((await self.lesson("part:5"))["daily_goal_reached"], {"goal": 45, "xp": 45})
+
+    async def test_without_quests_no_lesson_is_doubled_or_asked_about(self):
+        await self.studied(day=DAY - timedelta(days=1))
+        with patch.object(double_xp, "state", side_effect=AssertionError("asked")):
+            closed = await self.lesson("part:5", settings=SimpleNamespace())
+        self.assertEqual((closed["awarded_xp"], "double_xp" in closed), (25, False))
 
     async def test_the_week_adds_the_learners_xp_to_the_pandas_pace(self):
         await self.studied(xp=100, day=DAY - timedelta(days=2))  # Sunday: another week

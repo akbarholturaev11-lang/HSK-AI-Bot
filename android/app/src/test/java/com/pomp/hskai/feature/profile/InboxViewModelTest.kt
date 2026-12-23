@@ -82,6 +82,12 @@ class InboxViewModelTest {
             inboxRows(feed, externalCheckout = false).sortedBy { it.id }.map { it.action })
     }
 
+    @Test fun friendQuestNoticesOpenQuests() {
+        val keys = listOf("friend_quest_offer", "friend_quest_started", "friend_nudge_go", "friend_nudge_waiting")
+        val feed = AndroidInboxResponse(true, notifications = keys.mapIndexed { index, key -> InboxNoticeDto(index + 1, key = key, action = "course") })
+        assertEquals(List(4) { "quests" }, inboxRows(feed, externalCheckout = false).map { it.action })
+    }
+
     @Test fun challengesLoadWithoutWakingLeaderboardOrReferral() = runTest(dispatcher) {
         val f = Fixture()
         val vm = RatingViewModel(f.repository)

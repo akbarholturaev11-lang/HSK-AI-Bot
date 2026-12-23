@@ -296,6 +296,9 @@
     <string name="hsk_course_friends_off_hint" formatted="false">Дӯстон шуморо намебинанд, дархост намеояд. Рӯйхат боқӣ мемонад.</string>
     <string name="hsk_course_friends_off_title" formatted="false">Дӯстон хомӯшанд</string>
     <string name="hsk_course_friends_open_rating" formatted="false">Кушодани рейтинг</string>
+    <string name="hsk_course_friends_quest_switch_hint" formatted="false">Агар хомӯш кунед, дӯстон шуморо ба вазифа даъват карда наметавонанд.</string>
+    <string name="hsk_course_friends_remind_switch" formatted="false">Ёдоварӣ аз дӯстон</string>
+    <string name="hsk_course_friends_remind_switch_hint" formatted="false">Ёдоварии дарс тағйир намеёбад.</string>
     <string name="hsk_course_friends_remove" formatted="false">Аз дӯстон хориҷ кардан</string>
     <string name="hsk_course_friends_remove_ask" formatted="false">Аз дӯстон хориҷ шавад?</string>
     <string name="hsk_course_friends_remove_hint" formatted="false">Ба ӯ хабар намеравад.</string>
@@ -749,14 +752,44 @@
     <string name="hsk_course_pwa_settings_study_time" formatted="false">Вақти дарс</string>
     <string name="hsk_course_quests_badge" formatted="false">Нишони {month}!</string>
     <string name="hsk_course_quests_days" formatted="false">{n} рӯз</string>
+    <string name="hsk_course_quests_double_earn" formatted="false">Имрӯз дарс гузаред: фардо 2× XP</string>
+    <string name="hsk_course_quests_double_locked" formatted="false">Дарси якуми фардо: 2× XP</string>
+    <string name="hsk_course_quests_double_ready" formatted="false">Дарси якуми имрӯз: 2× XP</string>
+    <string name="hsk_course_quests_double_tomorrow" formatted="false">Фардо дарси якум: 2× XP</string>
+    <string name="hsk_course_quests_friend_began" formatted="false">Вазифа бо дӯст оғоз шуд!</string>
+    <string name="hsk_course_quests_friend_calls" formatted="false">{name} шуморо ба хониши якҷоя даъват мекунад</string>
+    <string name="hsk_course_quests_friend_cancel" formatted="false">Бекор кардани таклиф</string>
+    <string name="hsk_course_quests_friend_done" formatted="false">Якҷоя уддаи кор баромадед!</string>
+    <string name="hsk_course_quests_friend_full" formatted="false">Ҳадаф пур шуд!</string>
+    <string name="hsk_course_quests_friend_goal" formatted="false">Якҷоя {n} XP ҷамъ кунед</string>
+    <string name="hsk_course_quests_friend_left" formatted="false">{name} ҳанӯз нахондааст. Як дарс кофист.</string>
+    <string name="hsk_course_quests_friend_not_now" formatted="false">Ҳоло намешавад</string>
+    <string name="hsk_course_quests_friend_offer" formatted="false">Таклиф кардан</string>
+    <string name="hsk_course_quests_friend_offered" formatted="false">Таклиф фиристода шуд</string>
+    <string name="hsk_course_quests_friend_see" formatted="false">Дидани вазифа</string>
+    <string name="hsk_course_quests_friend_start" formatted="false">Бо дӯст оғоз кардан</string>
+    <string name="hsk_course_quests_friend_till" formatted="false">То охири ҳафта {n} XP</string>
+    <string name="hsk_course_quests_friend_title" formatted="false">Вазифа бо дӯст</string>
+    <string name="hsk_course_quests_friend_waits" formatted="false">{name}: мунтазири ҷавоб</string>
+    <string name="hsk_course_quests_friend_who" formatted="false">Бо кӣ?</string>
+    <string name="hsk_course_quests_friend_your_turn" formatted="false">Акнун шумо як дарс гузаред.</string>
     <string name="hsk_course_quests_hours" formatted="false">{n} соат</string>
     <string name="hsk_course_quests_minutes" formatted="false">{n} дақиқа</string>
     <string name="hsk_course_quests_month_goal" formatted="false">{n} сандуқ кушоед</string>
     <string name="hsk_course_quests_months" formatted="false">январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр</string>
+    <string name="hsk_course_quests_nudge" formatted="false">Ёдоварӣ</string>
+    <string name="hsk_course_quests_nudge_later" formatted="false">Ҳоло не</string>
+    <string name="hsk_course_quests_nudge_send" formatted="false">Фиристодан</string>
+    <string name="hsk_course_quests_nudge_sent" formatted="false">Ёдоварӣ фиристода шуд</string>
+    <string name="hsk_course_quests_nudge_title" formatted="false">Ёдоварӣ ба дӯст</string>
     <string name="hsk_course_quests_open" formatted="false">Кушодани сандуқ</string>
     <string name="hsk_course_quests_opened" formatted="false">Сандуқ кушода шуд</string>
     <string name="hsk_course_quests_pace" formatted="false">ҳар рӯз {n} XP</string>
     <string name="hsk_course_quests_panda" formatted="false">Панда</string>
+    <string name="hsk_course_quests_say_go" formatted="false">Ба пеш!</string>
+    <string name="hsk_course_quests_say_great" formatted="false">Хеле хуб!</string>
+    <string name="hsk_course_quests_say_together" formatted="false">Биёед якҷоя мехонем!</string>
+    <string name="hsk_course_quests_say_waiting" formatted="false">Шуморо интизорам</string>
     <string name="hsk_course_quests_tile" formatted="false">Вазифа</string>
     <string name="hsk_course_quests_title" formatted="false">Вазифаҳои {month}</string>
     <string name="hsk_course_quests_week" formatted="false">Вазифаи ҳафта</string>

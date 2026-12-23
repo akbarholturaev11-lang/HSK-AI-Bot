@@ -1,5 +1,6 @@
 """The ways into "add friend" from outside: the short link, the bot and the rating rows."""
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
@@ -7,11 +8,11 @@ from urllib.parse import parse_qs, urlsplit
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api.friend_link import create_friend_link_router
+from app.api.friend_link import app_link_fingerprints, create_friend_link_router
 from app.bot.handlers import start
 from app.services.course_friends_service import add_rating_refs
 from app.services.learner_ref import challenge_ref
-from app.services.pwa_auth_service import PWA_SESSION_COOKIE, PwaAuthError, PwaAuthService
+from app.services.pwa_auth_service import PWA_KNOWN_COOKIE, PWA_SESSION_COOKIE, PwaAuthError, PwaAuthService
 
 CODE = "7f3a9c21"
 INVITE = f"/apps?ref={CODE}&mode=trial"
@@ -38,8 +39,10 @@ class FriendLinkTests(unittest.TestCase):
         self.sessions = session
         return TestClient(app, follow_redirects=False)
 
-    def goes(self, settings_obj, path, *, method="GET", actor=None):
+    def goes(self, settings_obj, path, *, method="GET", actor=None, known=False):
         client = self.client(settings_obj)
+        if known:
+            client.cookies.set(PWA_KNOWN_COOKIE, "1")
         if actor is not None:
             client.cookies.set(PWA_SESSION_COOKIE, "c" * 43)
         result = {"side_effect": actor} if isinstance(actor, Exception) else {"return_value": (actor, None)}
@@ -66,6 +69,10 @@ class FriendLinkTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.goes(settings_obj, f"/i/{CODE}", actor=actor), target)
         self.assertEqual(self.goes(opened, f"/i/{CODE.upper()}", method="HEAD"), invite)
+        # The session ended, but this browser had HSK AI: the page lets the learner choose.
+        self.assertEqual(self.goes(opened, f"/i/{CODE}", known=True), invite + "&known=1")
+        self.assertEqual(self.goes(opened, f"/i/{CODE}", actor=learner(), known=True), add)
+        self.assertEqual(self.goes(closed, f"/i/{CODE}", known=True), INVITE)
 
     def test_anything_that_is_not_a_code_goes_to_the_plain_page_without_a_read(self):
         for path in ("/i/7f3a9c2", "/i/7f3a9c210", "/i/zzzzzzzz", "/i/%22%3E%3Cscript%3E", "/i/7f3a9c21%0A"):
@@ -73,7 +80,16 @@ class FriendLinkTests(unittest.TestCase):
                 self.assertEqual(self.goes(settings(), path, actor=learner()), "/apps")
                 self.sessions.assert_not_called()
 
-    def test_android_opens_the_links_only_after_the_owner_names_the_certificate(self):
+    def test_the_certificate_is_the_one_every_release_is_checked_against(self):
+        from app.config import Settings
+        workflows = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        ours = Settings.model_fields["ANDROID_APP_LINK_SHA256"].default
+        self.assertEqual(app_link_fingerprints(SimpleNamespace(ANDROID_APP_LINK_SHA256=ours)), [ours])
+        for name in ("android-release.yml",):
+            with self.subTest(name):
+                self.assertIn(ours.replace(":", "").lower(), (workflows / name).read_text(encoding="utf-8").lower())
+
+    def test_android_opens_the_links_only_for_a_named_certificate(self):
         def links(value):
             return self.client(settings(ANDROID_APP_LINK_SHA256=value)).get("/.well-known/assetlinks.json").json()
 

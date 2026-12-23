@@ -251,6 +251,10 @@ class FeatureRepository(
         api.friendsSettings(it, FriendsSettingsRequest(friendsOn = on))
     }
 
+    /** Friend quests, or the reminders friends send; exactly one is given. */
+    suspend fun setQuestSwitch(questsOn: Boolean? = null, remindersOn: Boolean? = null): ApiResult<FriendsSettingsResponse> =
+        authorized(DiagTags.FRIENDS) { api.friendsSettings(it, FriendsSettingsRequest(questsOn = questsOn, remindersOn = remindersOn)) }
+
     /** One row per word/sentence the learner got wrong (`view=targets`). */
     suspend fun mistakes(
         category: String? = null,

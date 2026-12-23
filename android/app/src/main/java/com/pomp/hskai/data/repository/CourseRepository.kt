@@ -31,6 +31,8 @@ import com.pomp.hskai.data.api.NotificationsRequest
 import com.pomp.hskai.data.api.OkResponse
 import com.pomp.hskai.data.api.QuestChestRequest
 import com.pomp.hskai.data.api.QuestChestResponse
+import com.pomp.hskai.data.api.QuestFriendRequest
+import com.pomp.hskai.data.api.QuestFriendResponse
 import com.pomp.hskai.data.api.RewardChestOpenResponse
 import com.pomp.hskai.data.lesson.LessonParser
 import com.pomp.hskai.data.lesson.LessonPlan
@@ -680,6 +682,17 @@ class CourseRepository(
         val result = apiCall(DiagTags.QUESTS, token) {
             api.openQuestChest("Bearer $token", QuestChestRequest(chest = chest, day = day))
         }
+        if (result is ApiResult.Failure) notifySessionExpired(result.error)
+        return result
+    }
+
+    /** One command of the week with a friend; the answer carries the new state of Quests. */
+    suspend fun questFriend(request: QuestFriendRequest): ApiResult<QuestFriendResponse> {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return result
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall(DiagTags.QUESTS, token) { api.questFriend("Bearer $token", request) }
         if (result is ApiResult.Failure) notifySessionExpired(result.error)
         return result
     }

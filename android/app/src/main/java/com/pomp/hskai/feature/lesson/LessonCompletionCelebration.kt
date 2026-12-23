@@ -471,7 +471,7 @@ private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNex
         cue = cue,
         title = stringResource(scene.title, record),
         figures = listOfNotNull(
-            xpFigure(xp),
+            xpFigure(xp, doubled = outcome.doubled),
             if (accuracy >= 0) accuracyFigure(accuracy) else null,
             words ?: if (outcome.elapsedSeconds > 0) timeFigure(outcome.elapsedSeconds) else null,
         ),
@@ -482,7 +482,28 @@ private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNex
         DailyGoalBeat.figures(outcome.gamification, outcome.duplicate)?.let { figures ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { HskReveal(delayMillis = 1610) { GoalBeatRow(figures) } }
         }
+        if (outcome.doublesTomorrow) {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) { HskReveal(delayMillis = 1750) { TomorrowRow() } }
+        }
     }
+}
+
+/** ALR-39: the first lesson after a day with a lesson gave twice its XP. */
+private val LessonOutcome.Completed.doubled: Boolean get() = !duplicate && (gamification.doubleXp?.xp ?: 0) > 0
+
+/** ALR-39: the day's first lesson, so the first one of tomorrow doubles. */
+private val LessonOutcome.Completed.doublesTomorrow: Boolean get() = !duplicate && gamification.doubleXp?.tomorrow == true
+
+@Composable
+private fun TomorrowRow() {
+    Text(
+        text = stringResource(R.string.hsk_course_quests_double_tomorrow),
+        style = MaterialTheme.typography.bodyMedium,
+        color = Color(0xFF3A2C08),
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.background(Color(0xFFF4C95D), RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 9.dp).testTag("double-xp-tomorrow"),
+    )
 }
 
 /** ALR-21: today's goal reached by this lesson (the Mini App's goal beat). */
@@ -602,7 +623,7 @@ private fun CompletionScene(
         }
         HskReveal(delayMillis = 250) {
             val metrics = buildList {
-                add(Triple(stringResource(R.string.hsk_course_level_stats_xp), if (outcome.duplicate) "0" else "${gamification.awardedXp}", PompColors.Gold))
+                add(Triple(if (outcome.doubled) "2× XP" else stringResource(R.string.hsk_course_level_stats_xp), if (outcome.duplicate) "0" else "${gamification.awardedXp}", PompColors.Gold))
                 if (accuracy >= 0) add(Triple(stringResource(R.string.hsk_course_level_stats_acc), "$accuracy%", PompColors.Jade))
                 // Learning Loop: the words newly met in this part take the
                 // time tile's place, only when the server could compare.
@@ -632,6 +653,9 @@ private fun CompletionScene(
             HskReveal(delayMillis = 300) {
                 Box(Modifier.padding(top = 12.dp)) { GoalBeatRow(figures) }
             }
+        }
+        if (outcome.doublesTomorrow) {
+            HskReveal(delayMillis = 310) { Box(Modifier.padding(top = 12.dp)) { TomorrowRow() } }
         }
         if (gamification.league.isNotBlank()) {
             HskReveal(delayMillis = 320) {
