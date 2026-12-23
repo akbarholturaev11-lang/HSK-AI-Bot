@@ -215,11 +215,13 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         accepted
     }
 
-    internal suspend fun reserveStudy(epoch: String, job: String, day: String): SmartStudyOperation? = mutex.withLock {
+    /** [day] is the server's day of this job; an older server leaves it out and the grant brings it. */
+    internal suspend fun reserveStudy(epoch: String, job: String, day: String?): SmartStudyOperation? = mutex.withLock {
         var reserved: SmartStudyOperation? = null
         change { old ->
             if (!old.linked || old.epoch != epoch || !old.serverStudyOnly || !old.reminderEnabled ||
-                old.lastReminderDay == day || old.studyOperations.any { it.jobId == job || it.localDay == day }) old
+                old.studyOperations.any { it.jobId == job } ||
+                day != null && (old.lastReminderDay == day || old.studyOperations.any { it.localDay == day })) old
             else {
                 val op = SmartStudyOperation(jobId = job, localDay = day)
                 reserved = op
@@ -235,12 +237,13 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         val old = read()
         val op = old.studyOperations.find { it.requestId == request } ?: return@withLock
         if (!old.linked || old.epoch != epoch || !old.serverStudyOnly || op.grantId != null) return@withLock
-        val canPost = old.reminderEnabled && day == op.localDay && old.lastReminderDay != day &&
+        val canPost = old.reminderEnabled && day != null && (op.localDay == null || op.localDay == day) &&
+            old.lastReminderDay != day &&
             !(old.snapshot?.localDay == day && old.snapshot?.dayComplete == true) && valid()
         val initial = if (canPost) StudyPostOutcome.UNKNOWN else StudyPostOutcome.DECLINED_BEFORE_POST
         change { it.copy(lastReminderDay = if (canPost) day else it.lastReminderDay,
             studyOperations = it.studyOperations.map { item -> if (item.requestId == request)
-                item.copy(grantId = grant, outcome = initial.wire) else item }) }
+                item.copy(grantId = grant, outcome = initial.wire, localDay = item.localDay ?: day) else item }) }
         if (!canPost) return@withLock
         val outcome = if (!valid()) StudyPostOutcome.DECLINED_BEFORE_POST else try { post() }
             catch (cancel: CancellationException) { throw cancel }

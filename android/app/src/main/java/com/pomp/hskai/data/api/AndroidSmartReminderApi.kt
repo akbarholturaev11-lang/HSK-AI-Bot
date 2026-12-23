@@ -124,6 +124,8 @@ interface AndroidSmartReminderApi {
     @SerialName("preference_revision") val preferenceRevision: Int = -1,
     @SerialName("grant_epoch") val grantEpoch: Int = -1,
     @SerialName("capability_generation") val capabilityGeneration: Int = -1,
+    /** The learner's day this job belongs to, by the server's clock; older servers omit it. */
+    @SerialName("local_day") val localDay: String? = null,
 )
 @Serializable data class SmartStudyClaim(
     @EncodeDefault val version: Int = 1,

@@ -216,6 +216,7 @@ class AndroidChecks:
         before = await self.rows(JOB)
         due = await self.due()
         self.assertEqual(due['job_id'],self.job_id)
+        self.assertEqual(due['local_day'],before[0]['local_day'].isoformat())  # the phone's own calendar may be wrong
         self.assertFalse(due['dispatch_allowed'])
         self.assertNotIn('grant_id',due)
         self.assertEqual(await self.rows(JOB),before)

@@ -4,8 +4,8 @@ import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.widget.WidgetStore
-import java.time.ZonedDateTime
 import java.time.Instant
+import java.time.ZoneId
 import java.time.Duration
 import java.time.LocalDate
 import java.util.UUID
@@ -93,7 +93,8 @@ internal class SmartStudyBridge(
     private val receipt: suspend (String, String, SmartStudyReceipt) -> ApiResult<SmartStudyReceiptAck>,
     private val permission: () -> Boolean,
     private val post: (String, SmartStudyOpenHint?, SmartStudyMessage?) -> StudyPostOutcome,
-    private val clock: () -> ZonedDateTime = ZonedDateTime::now,
+    private val zone: () -> String = { ZoneId.systemDefault().id },
+    /** Time since boot, the only clock of this phone that takes part: its wall clock may be wrong by any amount. */
     private val elapsed: () -> Long,
 ) {
     enum class Result { LEGACY, DONE, RETRY }
@@ -131,15 +132,15 @@ internal class SmartStudyBridge(
         if (!cap.ok || cap.version != 1 || !cap.fresh || cap.protocolVersion != 1 ||
             cap.autonomousDisabled != true || cap.notificationsAllowed != true || cap.generation < 1 ||
             !store.read().reminderEnabled || !allowed) return@withLock Result.DONE
-        val now = clock()
-        if (hint != null && hint.localDay != now.toLocalDate().toString()) return@withLock Result.DONE
+        val startZone = zone()
         val selected = (due(bearer) as? ApiResult.Success)?.value ?: return@withLock Result.RETRY
         val job = selected.jobId
         if (!selected.ok || selected.version != 1 || selected.dispatchAllowed || !canonicalStudyUuid(job) ||
             selected.preferenceRevision < 0 || selected.grantEpoch < 0 || selected.capabilityGeneration != cap.generation ||
-            hint != null && hint.jobId != job) return@withLock Result.DONE
+            hint != null && (hint.jobId != job || selected.localDay != null && hint.localDay != selected.localDay))
+            return@withLock Result.DONE
         var operation: SmartStudyOperation? = null
-        if (!commitCurrent(proof.generation) { operation = store.reserveStudy(local.epoch, job!!, now.toLocalDate().toString()) }) return@withLock Result.DONE
+        if (!commitCurrent(proof.generation) { operation = store.reserveStudy(local.epoch, job!!, selected.localDay) }) return@withLock Result.DONE
         val op = operation ?: return@withLock Result.DONE
         val request = SmartStudyClaim(requestId=op.requestId, localEpoch=local.epoch,
             capabilityGeneration=cap.generation, preferenceRevision=selected.preferenceRevision, grantEpoch=selected.grantEpoch)
@@ -156,21 +157,24 @@ internal class SmartStudyBridge(
                     runCatching {
                         val issued = Instant.parse(grant.issuedAt)
                         val expires = Instant.parse(grant.expiresAt)
-                        val instant = clock()
                         val age = elapsed() - start
+                        // The server's own time, carried on by the time since boot. Never earlier
+                        // than the server's now: the request left before the grant was written.
+                        val moment = issued.plusMillis(age)
+                        val currentZone = zone()
                         val ttl = Duration.between(issued, expires).toMillis()
-                        val accepted = expires > issued && issued <= instant.toInstant() && instant.toInstant() < expires &&
-                            age >= 0 && age < ttl && instant.zone.id == now.zone.id &&
-                            instant.zone.id == grant.timezoneName && grant.localDay == instant.toLocalDate().toString() &&
+                        val sameDay = grant.localDay == moment.atZone(ZoneId.of(grant.timezoneName)).toLocalDate().toString()
+                        val accepted = expires > issued && age >= 0 && age < ttl &&
+                            currentZone == startZone && currentZone == grant.timezoneName && sameDay &&
                             (hint == null || hint.localDay == grant.localDay) &&
                             !grant.courseKey.isNullOrBlank() && (grant.lessonOrder ?: 0) > 0 && permission()
                         if (com.pomp.hskai.BuildConfig.QA_BUILD && !accepted) {
-                            android.util.Log.i("SmartStudyQA", "veto wall_age_ms="+
-                                Duration.between(issued,instant.toInstant()).toMillis()+
+                            android.util.Log.i("SmartStudyQA", "veto clock_off_ms="+
+                                Duration.between(moment, Instant.now()).toMillis()+
                                 " elapsed_ms="+age+" ttl_ms="+ttl+
-                                " same_zone="+(instant.zone.id==now.zone.id)+
-                                " grant_zone="+(instant.zone.id==grant.timezoneName)+
-                                " same_day="+(grant.localDay==instant.toLocalDate().toString())+
+                                " same_zone="+(currentZone==startZone)+
+                                " grant_zone="+(currentZone==grant.timezoneName)+
+                                " same_day="+sameDay+
                                 " target="+(!grant.courseKey.isNullOrBlank() && (grant.lessonOrder ?: 0)>0))
                         }
                         accepted
