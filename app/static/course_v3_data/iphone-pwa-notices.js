@@ -515,12 +515,24 @@
     if (!response.ok || !data || data.ok !== true) throw new Error("pwa_push_change_rejected");
     return data;
   }
+  // A phone that refused before says "default" again after every start of the
+  // app, and then refuses at once without opening its window. No person answers
+  // a window that fast, so the caller can show the way to iOS settings instead.
+  var NO_WINDOW_MS = 700, refusedUnseen = false;
   async function changePushSubscription() {
+    refusedUnseen = false;
     if (pushBusy || !pushState) return;
+    var askedAt = Date.now();
+    // The learner decides here and now, so an older wait for iOS settings
+    // (iphone-pwa-optin.js) must not switch this phone on again later.
+    try { window.localStorage.removeItem("hsk_pwa_optin_wait"); } catch (_) {}
     // iOS Safari requires the permission request to start in the trusted
     // button gesture; do this before any network/session await.
     var permissionPromise = !pushState.subscribed && Notification.permission === "default"
-      ? Notification.requestPermission()
+      ? Notification.requestPermission().then(function (answer) {
+          refusedUnseen = answer === "denied" && Date.now() - askedAt < NO_WINDOW_MS;
+          return answer;
+        })
       : Promise.resolve(Notification.permission);
     pushBusy = true;
     paintPushControl();
@@ -763,7 +775,9 @@
       var supported = !!pushSupported();
       return {supported:supported, enabled:!!(pushState && pushState.enabled),
         subscribed:!!(pushState && pushState.subscribed), busy:pushBusy,
-        denied:supported && Notification.permission === "denied"};
+        denied:supported && Notification.permission === "denied",
+        // The last request was refused by the phone itself, with no window.
+        refusedUnseen:refusedUnseen};
     },
     togglePush:function () { return changePushSubscription(); }};
   // Only the latest actionable rejected receipt may interrupt, once per
