@@ -233,7 +233,7 @@ class Web:
               if (r.height < 43.5) bad.push('low ' + r.height + ' ' + el.outerHTML.slice(0, 90));
               if (r.left < 0 || r.right > innerWidth + .5) bad.push('outside ' + el.outerHTML.slice(0, 90));
             }
-            for (const el of box.querySelectorAll('*')) if (!el.closest('svg') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
+            for (const el of box.querySelectorAll('*')) if (!el.closest('svg') && !el.closest('.nw') /* «Yangi» waits out of sight */ && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
               bad.push('clipped ' + el.outerHTML.slice(0, 90));
           }
           return bad; }""")

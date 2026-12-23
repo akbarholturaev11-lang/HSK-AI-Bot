@@ -72,6 +72,11 @@ class OptinPage(LearningPage):
         self.data["progress"].update(streak=0)
         self.paint()
 
+    @property
+    def faults(self):
+        """Page errors; WebKit also reports a request that the page itself left behind on a reload."""
+        return [error for error in self.errors if "due to access control checks" not in error]
+
     def facts(self, **values):
         return rules.Facts(now=self.now, day=self.now.date(), opened_at=self.opened, opened_day=self.opened.date(), **values)
 
@@ -195,7 +200,7 @@ def test_the_banner_asks_from_its_own_button_and_leaves_with_the_permission(brow
     assert page.locator('meta[name="theme-color"]').get_attribute("content") != "#2F6F9E"
     assert [row["event"] for row in fixture.events] == [
         "optin_shown", "optin_answered", "optin_system_result", "reminder_state_changed"]
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 def test_a_refused_phone_is_shown_the_way_and_everything_goes_when_it_is_allowed(browser):
@@ -215,7 +220,7 @@ def test_a_refused_phone_is_shown_the_way_and_everything_goes_when_it_is_allowed
     assert page.evaluate("PHONE.windows") == 0, "nothing but iOS settings was opened"
     assert ("reminder_state_changed", "blocked", "granted") in [
         (row["event"], row["payload"].get("previous"), row["payload"].get("state")) for row in fixture.events]
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 def test_a_refusal_or_a_swipe_puts_the_banner_away_for_an_hour(browser):
@@ -241,9 +246,10 @@ def test_a_refusal_or_a_swipe_puts_the_banner_away_for_an_hour(browser):
     expect(page.locator("#hsk-optin-bar")).to_have_count(0)
     swiped = no_sheet(OptinPage())
     page = swiped.open(browser)
-    page.evaluate("""() => { const bar = document.querySelector('#hsk-optin-bar'), touch = y => [new Touch({identifier: 1, target: bar, clientY: y})];
-        bar.dispatchEvent(new TouchEvent('touchstart', {touches: touch(60)}));
-        bar.dispatchEvent(new TouchEvent('touchend', {changedTouches: touch(10)})); }""")
+    # WebKit lets no page build a Touch, so the event only carries what the banner reads.
+    page.evaluate("""() => { const bar = document.querySelector('#hsk-optin-bar');
+        [['touchstart', 'touches', 60], ['touchend', 'changedTouches', 10]].forEach(([type, list, clientY]) =>
+            bar.dispatchEvent(Object.assign(new Event(type), {[list]: [{clientY}]}))); }""")
     expect(page.locator("#hsk-optin-bar")).to_have_count(0)
     until(page, lambda: ("banner:1", "close") in swiped.reports, "the swipe was not told")
 
@@ -271,7 +277,7 @@ def test_the_sheet_never_comes_back_only_after_its_own_words(browser, lang, widt
     until(page, lambda: ("sheet:2", "never") in fixture.reports, "the refusal was not told")
     fixture.now += timedelta(days=60)
     assert fixture.home()["sheet"] is None
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 @pytest.mark.parametrize("lang,width,height", [("uz", 390, 844), ("ru", 320, 568), ("tj", 430, 932), ("ru", 390, 640)])
@@ -304,7 +310,7 @@ def test_a_lesson_ends_with_one_reason_and_then_the_course(browser, lang, width,
     until(page, lambda: ("lesson_end:2:streak", "result", "blocked") in fixture.reports, "the answer was not told")
     assert page.evaluate("[PHONE.windows, PHONE.gestures]") == [1, [True]]
     expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 def test_the_hand_feels_the_sample_notification_land_and_nothing_sounds(browser):
@@ -319,7 +325,7 @@ def test_the_hand_feels_the_sample_notification_land_and_nothing_sounds(browser)
     expect(page.locator("#hsk-optin[data-optin=page] .oi-note")).to_be_visible()
     page.wait_for_function("FELT.includes('nudge')")
     assert "nudge" not in heard(page)
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 def test_the_new_lesson_ending_and_the_streak_come_before_the_reason(browser):
@@ -346,7 +352,7 @@ def test_the_new_lesson_ending_and_the_streak_come_before_the_reason(browser):
     expect(page.locator("#hsk-optin, #levelup.on")).to_have_count(0)
     expect(page.locator("#s-course")).to_have_class(re.compile(r"\bon\b"))
     assert page.evaluate("PHONE.windows") == 1
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 @pytest.mark.parametrize("state", ["allowed", "own_off", "turned_off", "not_installed", "closed"])
@@ -372,7 +378,7 @@ def test_nothing_is_asked_where_there_is_nothing_to_ask(browser, state):
         page.mouse.click(5, 400)
         page.wait_for_timeout(300)
         assert page.evaluate("PHONE.windows") == 0
-    assert fixture.errors == []
+    assert fixture.faults == []
 
 
 def test_the_module_is_the_page_the_course_names():

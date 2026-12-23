@@ -126,6 +126,8 @@ jobs:
               tests/e2e/test_lesson_rhythm.py
               tests/e2e/test_course_friends_web.py
               tests/e2e/test_new_label.py
+              tests/e2e/test_pwa_optin.py
+              tests/e2e/test_li_onboarding_optin.py
           - suite: learning
             files: >-
               tests/e2e/test_pwa_learning_parity.py
