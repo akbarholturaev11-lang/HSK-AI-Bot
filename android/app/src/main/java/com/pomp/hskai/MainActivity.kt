@@ -113,6 +113,7 @@ import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.streakMoments
 import com.pomp.hskai.feature.optin.CourseHomeAsks
 import com.pomp.hskai.feature.optin.HeldLook
+import com.pomp.hskai.feature.optin.HeldLooks
 import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.optin.NewScene
 import com.pomp.hskai.feature.optin.ProvideReminderOptin
@@ -2062,13 +2063,17 @@ private fun AppRoot(
                                 var lookClosed by remember { mutableStateOf<String?>(null) }
                                 val looks = courseState.map?.progress?.widgetLooks
                                 val looksHandledAtEntry = rememberHomeMomentHistory(looks?.momentKey, momentIdle)
-                                val lookOffer = looks
+                                val lookNow = looks
                                     ?.takeIf {
                                         WidgetScenes.new(it) != null && it.momentKey != lookClosed &&
                                             it.momentKey.orEmpty() !in looksHandledAtEntry &&
                                             idleMoment == null && yearKey == null && recapOffer == null &&
                                             repairOffer == null && momentIdle
                                     }
+                                // Once it is on the screen it stays until the learner leaves it: the course is
+                                // read again on the way back from the launcher's own window.
+                                val openLook = remember(widgetSession.epoch) { HeldLooks() }
+                                val lookOffer = openLook.of(lookNow, closed = lookClosed)
                                 val lookKey = lookOffer?.momentKey
                                 if (lookOffer != null && lookKey != null) {
                                     val heldLook = remember(lookKey) { HeldLook() }

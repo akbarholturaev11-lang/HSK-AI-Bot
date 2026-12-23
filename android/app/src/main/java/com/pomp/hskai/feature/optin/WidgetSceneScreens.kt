@@ -151,6 +151,16 @@ internal class HeldLook {
     fun of(now: String?): String? = held ?: now?.also { held = it }
 }
 
+/** The new scene that stands on the course home, until the learner closes it. */
+internal class HeldLooks {
+    private var held: WidgetLooksDto? = null
+    fun of(now: WidgetLooksDto?, closed: String?): WidgetLooksDto? {
+        if (held != null && held?.momentKey == closed) held = null
+        if (held == null) held = now
+        return held
+    }
+}
+
 /**
  * E14: the scene today's lesson opened. [offer] is the server's key where the
  * screen also offers the widget; [report] tells the once-only screen itself.

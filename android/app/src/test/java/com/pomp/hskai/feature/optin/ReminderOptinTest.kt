@@ -474,4 +474,15 @@ class ReminderOptinTest {
         // The report «shown» brings the next word: nothing more is due. The screen keeps its button.
         assertEquals("widget_look:2", held.of(null))
     }
+
+    @Test
+    fun aNewSceneStaysOnTheCourseHomeUntilTheLearnerLeavesIt() {
+        val scene = WidgetLooksDto(momentKey = "widget-look:2026-12-23:8")
+        val open = HeldLooks()
+        assertNull(open.of(null, closed = null))
+        assertEquals(scene, open.of(scene, closed = null))
+        assertEquals("the course is read again after the launcher's window", scene, open.of(null, closed = null))
+        assertNull(open.of(null, closed = scene.momentKey))
+        assertNull(open.of(null, closed = scene.momentKey))
+    }
 }
