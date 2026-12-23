@@ -77,10 +77,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.HskPrimaryButton
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.data.api.LessonAskDto
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Why a lesson's end asks; the friend's reason comes with the friends' streak. */
 internal enum class OptinReason(
@@ -104,6 +107,9 @@ private val BandBlue = Color(0xFF2F6F9E)
 private val BandInk = Color(0xFF235779)
 private val BellGold = Color(0xFFFFC83D)
 private val SWIPE_AWAY: Dp = 28.dp
+
+/** When the falling notification first reaches its place on the drawn phone. */
+private const val KNOCK_MILLIS = 150L
 
 /** E7: the banner on the course home. */
 @Composable
@@ -247,9 +253,11 @@ internal fun OptinReasonScreen(
 ) {
     val motion = remember { ValueAnimator.areAnimatorsEnabled() }
     val arrive = remember { Animatable(if (motion) 0f else 1f) }
+    val cues = rememberHskCues()
     LaunchedEffect(Unit) {
         if (!motion) return@LaunchedEffect
         delay(450)
+        launch { delay(KNOCK_MILLIS); cues.play(HskMoment.NUDGE) }
         arrive.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow))
     }
     BackHandler(onBack = onLater)

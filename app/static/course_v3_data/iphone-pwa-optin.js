@@ -193,6 +193,10 @@
       main: function () { accept(ask.key, leave); },
       no: function () { report(ask.key, "later"); leave(); }
     });
+    // The hand feels the notification land on the drawn phone (oiDrop); no sound asks for permission.
+    var note = layer.querySelector(".oi-note");
+    root.loadCues();
+    root.setTimeout(function () { if (note.isConnected && !root.fxOff()) root.momentCue("nudge"); }, 600);
     shown(ask.key);
   }
   /* E12. Outside or back is only "later"; the words are for good. */

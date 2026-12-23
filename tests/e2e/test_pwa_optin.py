@@ -15,6 +15,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from app.services import course_optin as rules
+from tests.e2e.sounds import heard, listen  # noqa: E402
 from tests.e2e.test_card_shell import START, cards
 from tests.e2e.test_pwa_learning_parity import LearningPage
 from tests.e2e.test_result_scenes import FINISH
@@ -303,6 +304,21 @@ def test_a_lesson_ends_with_one_reason_and_then_the_course(browser, lang, width,
     until(page, lambda: ("lesson_end:2:streak", "result", "blocked") in fixture.reports, "the answer was not told")
     assert page.evaluate("[PHONE.windows, PHONE.gestures]") == [1, [True]]
     expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
+    assert fixture.errors == []
+
+
+def test_the_hand_feels_the_sample_notification_land_and_nothing_sounds(browser):
+    """The reference app has a pulse and no sound where it asks for the permission."""
+    fixture = no_sheet(OptinPage(age=1))
+    page = fixture.open(browser)
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("loadCues()")
+    listen(page)
+    page.evaluate("() => { window.FELT = []; const cue = HSKCues.cue; HSKCues.cue = name => { FELT.push(name); cue(name); }; }")
+    fixture.finish(page, freezes=1)
+    expect(page.locator("#hsk-optin[data-optin=page] .oi-note")).to_be_visible()
+    page.wait_for_function("FELT.includes('nudge')")
+    assert "nudge" not in heard(page)
     assert fixture.errors == []
 
 

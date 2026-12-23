@@ -112,6 +112,7 @@ import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.streakMoments
 import com.pomp.hskai.feature.optin.CourseHomeAsks
+import com.pomp.hskai.feature.optin.HeldLook
 import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.optin.NewScene
 import com.pomp.hskai.feature.optin.ProvideReminderOptin
@@ -2070,7 +2071,8 @@ private fun AppRoot(
                                     }
                                 val lookKey = lookOffer?.momentKey
                                 if (lookOffer != null && lookKey != null) {
-                                    val lookAdds = remember(lookKey) { optin?.look?.takeIf { WidgetPin.fits(context) } }
+                                    val heldLook = remember(lookKey) { HeldLook() }
+                                    val lookAdds = heldLook.of(optin?.look?.takeIf { WidgetPin.fits(context) })
                                     androidx.compose.ui.window.Dialog(
                                         onDismissRequest = {},
                                         properties = androidx.compose.ui.window.DialogProperties(

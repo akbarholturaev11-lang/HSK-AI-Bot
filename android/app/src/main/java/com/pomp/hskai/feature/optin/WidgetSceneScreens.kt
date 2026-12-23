@@ -4,7 +4,10 @@ import android.animation.ValueAnimator
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.EaseIn
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -79,7 +82,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.components.HskKey
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.HskPrimaryButton
+import com.pomp.hskai.core.design.components.hskTrack
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.data.api.LessonWidgetDto
 import com.pomp.hskai.data.api.WidgetLooksDto
 import com.pomp.hskai.widget.SceneCard
@@ -135,6 +142,16 @@ private fun sceneCondition(scene: Int): Int = when (scene) {
 }
 
 /**
+ * The offer on a new scene that the course home shows. The server's word may
+ * come a moment after the scene itself; once it is there it stays, also when
+ * the next word says that nothing more is due.
+ */
+internal class HeldLook {
+    private var held: String? = null
+    fun of(now: String?): String? = held ?: now?.also { held = it }
+}
+
+/**
  * E14: the scene today's lesson opened. [offer] is the server's key where the
  * screen also offers the widget; [report] tells the once-only screen itself.
  */
@@ -154,10 +171,9 @@ internal fun NewScene(
         report("close")
         onDone()
     }
-    LaunchedEffect(looks.momentKey) {
-        report("shown")
-        if (offer != null) optin?.answer(offer, "shown")
-    }
+    LaunchedEffect(looks.momentKey) { report("shown") }
+    // On the course home the offer may join the screen a moment later.
+    LaunchedEffect(offer) { if (offer != null) optin?.answer(offer, "shown") }
     LaunchedEffect(pin.declined) { if (pin.declined) leave() }
     NewSceneScreen(
         scene = scene,
@@ -199,11 +215,16 @@ internal fun NewSceneScreen(
     modifier: Modifier = Modifier,
 ) {
     val motion = remember { ValueAnimator.areAnimatorsEnabled() }
-    val pop = remember { Animatable(if (motion) 0f else 1f) }
+    // The new picture is thrown up from its place in the row and lands on the stage; the buttons never wait.
+    val flight = remember { Animatable(if (motion) 0f else 1f) }
+    val landing = remember { Animatable(if (motion) 0f else 1f) }
+    val cues = rememberHskCues()
     LaunchedEffect(Unit) {
         if (!motion) return@LaunchedEffect
         delay(200)
-        pop.animateTo(1f, tween(700, easing = SCENE_POP))
+        cues.play(HskMoment.UNLOCK)
+        flight.animateTo(1f, tween(FLIGHT_MILLIS, easing = LinearEasing))
+        landing.animateTo(1f, tween(LANDING_MILLIS, easing = LinearEasing))
     }
     BackHandler(onBack = onDone)
 
@@ -246,12 +267,14 @@ internal fun NewSceneScreen(
                         Modifier
                             .size(card)
                             .graphicsLayer {
-                                val size = 0.55f + 0.45f * pop.value
-                                alpha = pop.value.coerceIn(0f, 1f)
-                                scaleX = size
-                                scaleY = size
+                                val size = hskTrack(FlightSize, flight.value)
+                                alpha = (flight.value * 8f).coerceIn(0f, 1f)
+                                translationY = hskTrack(FlightRise, flight.value) * this.size.height
+                                rotationZ = hskTrack(FlightTurn, flight.value)
+                                scaleX = size * hskTrack(LandWidth, landing.value)
+                                scaleY = size * hskTrack(LandHeight, landing.value)
                             }
-                            .rays()
+                            .rays { hskTrack(LandLight, landing.value) }
                             .clearAndSetSemantics { },
                     )
                     if (row) SceneReel(scene, open, tile)
@@ -290,12 +313,15 @@ internal fun NewSceneScreen(
 
 /** A soft golden light behind the new picture, a third wider than it on each side. */
 @Composable
-private fun Modifier.rays(): Modifier {
+private fun Modifier.rays(light: () -> Float): Modifier {
     val gold = PompColors.Gold
     return drawBehind {
-        val radius = size.width * 0.84f
+        // It lights up only when the picture has landed.
+        val lit = light()
+        if (lit <= 0f) return@drawBehind
+        val radius = size.width * 0.84f * lit
         drawCircle(
-            Brush.radialGradient(listOf(gold.copy(alpha = 0.34f), gold.copy(alpha = 0f)), center, radius),
+            Brush.radialGradient(listOf(gold.copy(alpha = 0.34f * lit.coerceAtMost(1.3f)), gold.copy(alpha = 0f)), center, radius),
             radius,
         )
     }
@@ -472,7 +498,15 @@ internal fun SceneDetail(scene: Int, openedOn: LocalDate?, onClose: () -> Unit, 
 
 private const val COUNT = "{n}"
 private const val DAY = "{d}"
-private val SCENE_POP = CubicBezierEasing(0.2f, 1.5f, 0.4f, 1f)
+/** The flight and the landing keep the times of [HskMoment.UNLOCK]. */
+private const val FLIGHT_MILLIS = 1100
+private const val LANDING_MILLIS = 520
+private val FlightRise = arrayOf(HskKey(0f, .78f, EaseOut), HskKey(.32f, -.2f, EaseInOut), HskKey(.66f, -.24f, EaseIn), HskKey(1f, 0f))
+private val FlightSize = arrayOf(HskKey(0f, .22f, EaseOut), HskKey(.32f, .62f, EaseInOut), HskKey(.66f, .68f, EaseIn), HskKey(1f, 1f))
+private val FlightTurn = arrayOf(HskKey(0f, -4f, EaseOut), HskKey(.32f, -9f, EaseInOut), HskKey(.66f, 7f, EaseIn), HskKey(1f, 0f))
+private val LandWidth = arrayOf(HskKey(0f, 1f, EaseOut), HskKey(.16f, 1.06f, EaseInOut), HskKey(.5f, .985f, EaseInOut), HskKey(1f, 1f))
+private val LandHeight = arrayOf(HskKey(0f, 1f, EaseOut), HskKey(.16f, .92f, EaseInOut), HskKey(.5f, 1.025f, EaseInOut), HskKey(1f, 1f))
+private val LandLight = arrayOf(HskKey(0f, 0f, EaseOut), HskKey(.3f, 1.25f, EaseInOut), HskKey(1f, 1f))
 
 /** Grey and a little lighter, as drawn. */
 private val LOCKED = ColorFilter.colorMatrix(ColorMatrix().apply {

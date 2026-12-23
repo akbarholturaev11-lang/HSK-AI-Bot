@@ -79,6 +79,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.components.HskMoment
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.feature.assistant.AssistantHidden
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
@@ -491,7 +493,9 @@ private fun PromptPanda(motion: Boolean, modifier: Modifier = Modifier) {
 @Composable
 fun WidgetPlacedNotice(onDone: () -> Unit) {
     val done by rememberUpdatedState(onDone)
+    val cues = rememberHskCues()
     LaunchedEffect(Unit) {
+        cues.play(HskMoment.TODAY)
         delay(WidgetInstallPromptPolicy.PLACED_NOTICE_MILLIS)
         done()
     }

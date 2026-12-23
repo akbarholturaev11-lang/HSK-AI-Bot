@@ -32,6 +32,8 @@ class HskCuesTest {
         Golden(HskMoment.OPEN, 21120, listOf(2822.4, 326.6, 37.0, 3.7)),
         Golden(HskMoment.POUR, 26880, listOf(1461.4, 1036.7, 77.2, 5.4)),
         Golden(HskMoment.TREASURE, 36000, listOf(1307.9, 1335.1, 179.9, 8.2)),
+        Golden(HskMoment.UNLOCK, 46560, listOf(1140.6, 9.0, 1205.4, 38.6)),
+        Golden(HskMoment.NUDGE, 1440, listOf(0.0, 0.0, 0.0, 0.0)),
         Golden(HskMoment.ICE, 33360, listOf(1081.5, 396.7, 44.8, 4.8)),
         Golden(HskMoment.BADGE, 49440, listOf(2689.2, 501.8, 48.1, 6.2)),
         Golden(HskMoment.FILL, 21960, listOf(665.5, 1611.2, 430.0, 8.8)),

@@ -465,4 +465,13 @@ class ReminderOptinTest {
         assertEquals(result, KeptReports.first("not json\n" + kept))
         assertNull(KeptReports.drop("not json\n" + kept, result))
     }
+
+    @Test
+    fun theWidgetIsOfferedOnANewSceneAlsoWhenTheServersWordComesAfterIt() {
+        val held = HeldLook()
+        assertNull("the scene is drawn first", held.of(null))
+        assertEquals("widget_look:2", held.of("widget_look:2"))
+        // The report «shown» brings the next word: nothing more is due. The screen keeps its button.
+        assertEquals("widget_look:2", held.of(null))
+    }
 }
