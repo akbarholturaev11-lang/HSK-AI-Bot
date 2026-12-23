@@ -15,7 +15,7 @@
   var BLUE = "#2F6F9E";
   var EVERY = 1500, TRIES = 40;
   var atLessonEnd = null, layer = null, lastFocus = null, theme = null;
-  var told = {}, reading = null, timer = 0, tries = 0, touchY = 0;
+  var told = {}, sent = 0, reading = null, timer = 0, tries = 0, touchY = 0;
 
   function msg(key, group) { return root.courseMessage((group || "optin") + "." + key, ""); }
   function esc(value) { return root.esc(value == null ? "" : value); }
@@ -38,10 +38,11 @@
   }
   function asking() { return push().enabled && (permission() === "askable" || permission() === "blocked"); }
   function report(key, action, state) {
-    var body = { key: key, action: action };
+    var body = { key: key, action: action }, turn = ++sent;
     if (state) body.permission = state;
     return root.savePreferences({ optin: body }).then(function (reply) {
-      if (reply && reply.ok && reply.optin && root.MAP) { root.MAP.optin = reply.optin; paint(); }
+      // Only the newest answer says what is due now: a late one would bring back a banner just put away.
+      if (turn === sent && reply && reply.ok && reply.optin && root.MAP) { root.MAP.optin = reply.optin; paint(); }
       return !!(reply && reply.ok);
     });
   }

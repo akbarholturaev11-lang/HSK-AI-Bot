@@ -224,6 +224,17 @@ def test_a_refusal_or_a_swipe_puts_the_banner_away_for_an_hour(browser):
     page.evaluate("renderAll()")
     page.wait_for_timeout(400)
     expect(page.locator("#hsk-optin-bar")).to_have_count(0)
+    # An answer that comes late still holds the banner the learner has put away.
+    late = no_sheet(OptinPage(answer="denied"))
+    page = late.open(browser)
+    expect(page.locator("#hsk-optin-bar")).to_have_count(1)
+    page.evaluate("""() => { const send = savePreferences;
+        savePreferences = (body, opts) => send(body, opts).then(reply => (body.optin || {}).action === 'accept'
+            ? new Promise(done => setTimeout(() => { window.lateAnswer = !!reply.optin.banner; done(reply); }, 900)) : reply); }""")
+    page.locator("#hsk-optin-bar button").click()
+    page.wait_for_function("window.lateAnswer === true")
+    page.wait_for_timeout(200)
+    expect(page.locator("#hsk-optin-bar")).to_have_count(0)
     swiped = no_sheet(OptinPage())
     page = swiped.open(browser)
     page.evaluate("""() => { const bar = document.querySelector('#hsk-optin-bar'), touch = y => [new Touch({identifier: 1, target: bar, clientY: y})];
