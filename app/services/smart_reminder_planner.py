@@ -17,6 +17,7 @@ from app.services.smart_reminder_android import SmartReminderAndroidService
 from app.services.smart_reminder_analysis import SmartReminderAnalysisObserver
 from app.services.smart_reminder_destination import PWA_POLICY_VERSION, SmartReminderDestinationService
 from app.services.smart_reminder_coordination import read_d1_scope
+from app.services.smart_reminder_platform import platform_choice_open
 from app.services.smart_reminder_policy import APPROVED_HABIT_CALIBRATION, _aware_utc, evaluate
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderPreferencesService, _utc, pwa_study_consent
 from app.services.smart_reminder_shadow_queue import ATTEMPT, JOB, QUEUE_VERSION, SmartReminderShadowQueue
@@ -87,8 +88,10 @@ class SmartReminderPlanner:
             return 'planner_review_unavailable'
         if row['state']=='pwa':
             from app.services.learner_pwa_push import sender_config
-            # A PWA-only owner (D34) serves Web Push only.
-            if (selected_channel not in {None,'pwa'} or row['telegram_binding']!=_pwa_binding(actor) or
+            # A PWA-only owner (D34) serves Web Push only; an opened account
+            # (D43) may have an Android phone in use as well.
+            served = {None,'pwa','android'} if platform_choice_open(actor.user_id) else {None,'pwa'}
+            if (selected_channel not in served or row['telegram_binding']!=_pwa_binding(actor) or
                     sender_config(self.settings) is None or
                     not await pwa_owner_ready(session,actor.user_id,pref,now)):
                 return 'planner_review_unavailable'
@@ -131,12 +134,15 @@ class SmartReminderPlanner:
             if refused := await self._reviewed(session,actor): return PlanningResult(refused,row['id'])
             selector = SmartReminderDestinationService(session,clock=self.clock,
                 telegram_ready=self.telegram._gate() is None)
-            native = await session.scalar(select(SmartReminderRouting.state).where(
-                SmartReminderRouting.user_id==actor.user_id))=='held'
-            choice = await selector.select(actor,job_id=row['id'],history_since=history_since,native_owner=native)
+            owner = await session.scalar(select(SmartReminderRouting.state).where(
+                SmartReminderRouting.user_id==actor.user_id))
+            native = owner=='held'
+            # D43. Without a working phone path Telegram keeps the day.
+            opened = not native and platform_choice_open(actor.user_id) and android._gate() is None
+            choice = await selector.select(actor,job_id=row['id'],history_since=history_since,
+                native_owner=native,platform_choice=opened)
             if choice.channel is None: return PlanningResult(choice.reason,row['id'])
-            if choice.channel!='pwa' and await session.scalar(select(SmartReminderRouting.state).where(
-                    SmartReminderRouting.user_id==actor.user_id))=='pwa':
+            if owner=='pwa' and choice.channel!='pwa' and not (opened and choice.channel=='android'):
                 return PlanningResult('planner_review_unavailable',row['id'])
             if choice.channel=='android':
                 if refused := android._gate(): return PlanningResult(refused['reason'],row['id'])
@@ -167,7 +173,8 @@ class SmartReminderPlanner:
                     return PlanningResult('pwa_study_unavailable',row['id'])
                 selected = actor
             # Privileged readers may take time. Never bind stale destination/review facts.
-            fresh = await selector.select(actor,job_id=row['id'],history_since=history_since,native_owner=native)
+            fresh = await selector.select(actor,job_id=row['id'],history_since=history_since,
+                native_owner=native,platform_choice=opened)
             context, refused = await self.queue._fresh(session,selected,row,self._now(),history_since)
             if refused: return PlanningResult(refused.reason,row['id'])
             if (fresh.channel,fresh.device_id,fresh.preference_revision,fresh.grant_epoch)!=(

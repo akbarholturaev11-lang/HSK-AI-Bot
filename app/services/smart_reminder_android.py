@@ -16,22 +16,26 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, StrictBool
-from sqlalchemy import insert, select, update
+from sqlalchemy import insert, or_, select, update
 
 from app.db.models.android_push import AndroidPushToken
 from app.db.models.course_progress import CourseProgress
 from app.db.models.desktop import DesktopDevice, DesktopSession
 from app.db.models.smart_reminder import SmartReminderAndroidGrant, SmartReminderCapability, SmartReminderRouting
+from app.db.models.user import User
 from app.services.course_reminder_service import reminder_tz_offset
 from app.services.notification_template_service import KEY_SMART_STUDY, NotificationTemplateService
 from app.services.smart_reminder_cadence import evaluate_cadence
 from app.services.smart_reminder_coordination import read_d1_scope
 from app.services.smart_reminder_messages import smart_study_content
+from app.services.smart_reminder_platform import platform_choice_open
 from app.services.smart_reminder_policy import APPROVED_HABIT_CALIBRATION, _aware_utc, day_window, evaluate, local_time_instants
 from app.services.smart_reminder_policy_context import SmartReminderPolicyContextService
 from app.services.smart_reminder_preferences import MAX_REVISION, SmartReminderError, SmartReminderPreferencesService, _utc
 from app.services.smart_reminder_shadow_queue import ATTEMPT, JOB, QUEUE_VERSION, SmartReminderShadowQueue
-from app.services.smart_reminder_telegram import _android_inventory, _android_binding, _read_routing, _with_learning
+from app.services.smart_reminder_telegram import (
+    _android_inventory, _android_binding, _binding, _pwa_binding, _read_routing, _with_learning,
+)
 
 GRANT = SmartReminderAndroidGrant.__table__
 CAP = SmartReminderCapability.__table__
@@ -99,12 +103,37 @@ def denied(reason):
     return {"ok": True, "version": 1, "dispatch_allowed": False, "reason": reason}
 
 
+async def _claim_fence(session, actor, routing, now):
+    """(inventory digest, deadline) fencing a grant under this reviewed owner.
+
+    `held` (native review): every active phone needs its own fresh report.
+    D43, an opened account whose reviewed owner is Telegram or PWA: that review
+    already fences every active phone against posting by itself, and only the
+    job's own phone can claim, with its own fresh report. So a second phone
+    left in a drawer does not silence the one in use.
+    """
+    if routing['state'] == 'held':
+        return await _android_inventory(session, actor.user_id, now)
+    if not platform_choice_open(actor.user_id) or routing['verified_until'] is None:
+        return None, now
+    if routing['state'] == 'telegram':
+        telegram_id = await session.scalar(select(User.telegram_id).where(User.id == actor.user_id))
+        owner = _binding(replace(actor, telegram_id=telegram_id))
+    else:
+        owner = _pwa_binding(actor)
+    if routing['telegram_binding'] != owner:
+        return None, now
+    inventory, unfenced = await _android_inventory(session, actor.user_id, now, native=False)
+    return inventory, _utc(routing['verified_until']) if unfenced is None else now
+
+
 async def read_android_admission(session, actor, job_id, now, *, history_window):
     """Read actual privileged native proof under User; no flush/commit/IO.
 
-    Only review_android's native binding is accepted. A capability or ordinary
-    hold cannot stand in for an external operator review. No factory registers
-    this callback automatically and it creates no posting authority.
+    review_android's native binding is accepted, and for an account opened by
+    D43 its reviewed Telegram or PWA owner (`_claim_fence`). A capability or
+    ordinary hold cannot stand in for an external operator review. No factory
+    registers this callback automatically and it creates no posting authority.
     """
     if not isinstance(history_window, timedelta) or history_window <= timedelta(0):
         raise ValueError('Explicit positive admission history window required')
@@ -113,8 +142,8 @@ async def read_android_admission(session, actor, job_id, now, *, history_window)
         return None
     with session.no_autoflush:
         pref, epoch, routing = await _read_routing(session, actor, android=True)
-        if (routing is None or routing['state'] != 'held' or
-                routing['telegram_binding'] != _android_binding(actor) or
+        if (routing is None or
+                routing['state'] == 'held' and routing['telegram_binding'] != _android_binding(actor) or
                 routing['preference_revision'] != pref['revision'] or routing['grant_epoch'] != epoch or
                 routing['verified_at'] is None or routing['verified_until'] is None or
                 not re.fullmatch(r'[0-9a-f]{64}', routing['evidence_sha256'] or '') or
@@ -134,7 +163,7 @@ async def read_android_admission(session, actor, job_id, now, *, history_window)
                      row['selected_device_id'] == actor.device_id) or
                 await session.scalar(select(ATTEMPT.c.id).where(ATTEMPT.c.job_id == job_id).limit(1))):
             return None
-        inventory, fenced_until = await _android_inventory(session, actor.user_id, now)
+        inventory, fenced_until = await _claim_fence(session, actor, routing, now)
         if inventory is None or inventory != routing['inventory_sha256'] or fenced_until is None:
             return None
         service = SmartReminderAndroidService(session, clock=lambda: now)
@@ -148,8 +177,8 @@ async def read_android_admission(session, actor, job_id, now, *, history_window)
         until = min(_utc(routing['verified_until']), fenced_until, _utc(cap['expires_at']),
             _utc(session_until), _utc(row['expires_at']), _utc(row['day_end_utc']))
         if until <= now: return None
-        # The native binding selects persisted review_android provenance. Its
-        # writer required all three attestations; no capability inferred them.
+        # The binding selects persisted review provenance. Every review writer
+        # required all three attestations; no capability inferred them.
         return AndroidAdmission(actor.user_id, job_id, actor.device_id, actor.session_id,
             routing['generation'], pref['revision'], epoch, _utc(routing['verified_at']), until,
             now-history_window, routing['evidence_sha256'], inventory, True, True, True)
@@ -208,12 +237,24 @@ class SmartReminderAndroidService:
         if row is None: raise SmartReminderError("android_study_job_not_found", 404)
         return row
 
+    async def _granted_job(self, actor, job_id):
+        """The job of a grant this phone holds, also after D43 passed the day to
+        Telegram: a repeated receipt must still get its first answer."""
+        if not isinstance(job_id, str) or not re.fullmatch(UUID_PATTERN, job_id):
+            raise SmartReminderError("smart_request_invalid", 422)
+        row = (await self.session.execute(select(JOB).where(JOB.c.id == job_id, JOB.c.user_id == actor.user_id,
+            or_((JOB.c.selected_channel == "android") & (JOB.c.selected_device_id == actor.device_id),
+                select(GRANT.c.id).where(GRANT.c.job_id == JOB.c.id, GRANT.c.device_id == actor.device_id,
+                    GRANT.c.receipt_id.is_not(None)).exists())).with_for_update())).mappings().one_or_none()
+        if row is None: raise SmartReminderError("android_study_job_not_found", 404)
+        return row
+
     async def _admission(self, actor, row):
         routing = (await self.session.execute(select(SmartReminderRouting.__table__).where(
             SmartReminderRouting.user_id == actor.user_id).with_for_update())).mappings().one_or_none()
         now = self._now()
-        if routing is None or routing["state"] != "held": return None
-        inventory, fenced_until = await _android_inventory(self.session, actor.user_id, now)
+        if routing is None: return None
+        inventory, fenced_until = await _claim_fence(self.session, actor, routing, now)
         if inventory is None or fenced_until is None or fenced_until <= now: return None
         review = await self.admission_reader(self.session, actor, row["id"], now)
         now = self._now()
@@ -428,7 +469,7 @@ class SmartReminderAndroidService:
     async def receipt(self, actor, job_id, body):
         with self.session.no_autoflush:
             await self._auth(actor)
-            row = await self._job(actor, job_id)
+            row = await self._granted_job(actor, job_id)
             grant = (await self.session.execute(select(GRANT).where(GRANT.c.id == body.grant_id,
                 GRANT.c.job_id == job_id, GRANT.c.user_id == actor.user_id,
                 GRANT.c.device_id == actor.device_id, GRANT.c.session_id == actor.session_id,
