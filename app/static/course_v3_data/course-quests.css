@@ -61,7 +61,7 @@ html.hsk-telegram-back-active .qs-top{margin-left:0}
 .qs-medal.earned .a{fill:#F4B92E}.qs-medal.earned .b{fill:#C23A32;stroke:#D9970F}.qs-medal.earned .c{fill:#FFE3A0}
 .qs-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px;color:var(--ink2);font-size:13.5px;line-height:1.3;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.qs-sec h2{margin:0;font:inherit}
 .qs-scene{height:138px;margin-bottom:16px;border-radius:18px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;gap:18px;background:#F9E9C6}[data-hsk-theme=dark] .qs-scene{background:#0B4C66}
-.qs-scene i{flex:none;width:112px;height:120px}.qs-scene svg{display:block;width:100%;height:100%}.qs-me{fill:var(--qs-me)}
+.qs-scene i{flex:none;width:112px;height:120px}.qs-scene svg{display:block;width:100%;height:100%}.qs-me{fill:var(--qs-me)}.qs-mate{fill:var(--qs-mate)}[data-hsk-theme=dark] .qs-mate{fill:#F4C95D}
 .qs-shares{margin-top:12px}
 .qs-share{display:flex;align-items:center;gap:10px;min-height:44px;font-size:17px}
 .qs-share u{flex:none;width:14px;height:14px;border-radius:50%}.qs-share .me{background:var(--qs-me)}.qs-share .mate{background:var(--qs-mate)}
@@ -76,6 +76,41 @@ html.hsk-telegram-back-active .qs-top{margin-left:0}
 @keyframes qsPlus{0%{transform:translateY(16px) scale(.6);opacity:0}25%{transform:translateY(0) scale(1.1);opacity:1}70%{transform:translateY(-12px);opacity:1}100%{transform:translateY(-24px);opacity:0}}
 .qs-btn{width:100%;min-height:50px;margin:14px 0 4px;padding:12px 18px;border:0;border-radius:14px;background:var(--cin);color:var(--cin-ink);box-shadow:0 4px 0 var(--cin2);font:700 16px/1.25 var(--hsk-font-ui);cursor:pointer}
 .qs-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cin2)}
+.qs-btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line)}.qs-btn.alt:active{box-shadow:0 1px 0 var(--line),inset 0 0 0 2px var(--line)}
+.qs-btn:has(.qs-ic){display:flex;align-items:center;justify-content:center;gap:8px}.qs-ic{display:flex;font-size:20px}.qs-ic svg{display:block;width:26px;height:26px}
+/* The week with a friend: a question, an answer awaited, both shares. */
+.qs-goal.wide{padding-right:0}.qs-goal small{display:block;margin-top:3px;font-size:15px;font-weight:500;color:var(--ink2)}
+.qs-two{display:flex;gap:10px}.qs-two .qs-btn{flex:1;min-width:0;padding-inline:6px;font-size:15px}
+.qs-share small.on{display:flex;align-items:center;gap:3px;color:var(--hsk-jade-ink);font-weight:600}
+.qs-share b{min-width:0;overflow-wrap:anywhere}
+.qs-lead{margin-top:4px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.qs-wait{display:flex;align-items:center;gap:8px;margin-top:14px;padding:2px 2px 2px 12px;border:2px solid var(--line);border-radius:14px;font-size:15px;color:var(--ink2)}.qs-wait .ti{font-size:20px}.qs-wait span{flex:1;min-width:0;overflow-wrap:anywhere}
+.qs-wait button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink2);cursor:pointer}
+/* A lesson today, twice the XP for the first lesson of tomorrow. */
+.qs-x2{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#F4C95D;color:#3A2C08;font-weight:800;line-height:1}
+.qs-double{display:flex;align-items:center;gap:12px;margin-top:22px;padding:12px 14px;border-radius:16px;background:var(--goldbg);color:var(--ink);font-size:15px;line-height:1.35;font-weight:600}
+.qs-double span{flex:1;min-width:0}.qs-double .qs-time{flex:none;color:var(--ink2)}.qs-double .qs-x2{flex:none;width:44px;height:44px;border-radius:14px;font-size:17px}
+.qs-double.earn .qs-x2{background:none;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold2)}
+.tnode .qs-x2{position:absolute;right:-17px;top:-2px;min-width:26px;height:18px;padding:0 4px;font-size:11.5px;box-shadow:0 0 0 2px #29241F}.rl-task .qs-x2{flex:none;margin-left:auto;min-width:30px;height:20px;font-size:12px}
+.lu-x2{width:max-content;max-width:calc(100% - 40px);margin:16px auto 0;padding:8px 16px;border-radius:14px;background:#F4C95D;color:#3A2C08;font-size:15px;line-height:1.3;font-weight:700;text-align:center}
+/* The sheets: whom to ask, and what the reminder says. */
+.qs-sheet h2{margin:10px 44px 14px;font-size:19px;line-height:1.25;text-align:center;overflow-wrap:anywhere}.qs-sheet h2:focus{outline:0}
+.qs-sheet button{font-family:inherit}.qs-sheet button:focus-visible{outline:2px solid var(--cin2);outline-offset:2px}
+.qs-av{flex:none;width:40px;height:40px;border-radius:12px;overflow:hidden;background:var(--line);color:var(--ink2);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.qs-av.art{background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--gold) 28%,var(--card)),var(--card) 76%)}.qs-av .pwa-avatar-art{display:block;width:88%;height:88%}.qs-av svg{display:block;width:100%;height:100%}
+.qs-pick{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font-size:16px;line-height:1.3;text-align:left;cursor:pointer}.qs-pick:last-child{border-bottom:0}
+.qs-pick>span:not(.qs-av){flex:1;min-width:0;overflow-wrap:anywhere}.qs-pick small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:3px;font-size:13px;color:var(--hsk-flame-ink)}.qs-pick small:empty{display:none}.qs-pick em{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-weight:600;color:var(--hsk-jade-ink)}
+.qs-pick>.ti{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink3);color:transparent;font-size:17px}.qs-pick[aria-checked=true]>.ti{background:var(--cin);box-shadow:none;color:var(--cin-ink)}
+.qs-sk{display:block;height:48px;margin:8px 0;border-radius:12px;background:var(--line);animation:qsWait 1.1s ease-in-out infinite alternate}@keyframes qsWait{to{opacity:.45}}
+#sheet:has(.qs-sheet.nudge) .sx{display:none}
+.qs-say{display:flex;align-items:center;gap:16px;margin:22px 0 24px}.qs-say .qs-av{width:74px;height:74px;border-radius:50%;font-size:28px;color:var(--ink);background-color:color-mix(in srgb,#EC6458 26%,var(--card))}
+.qs-bubble{position:relative;flex:1;min-width:0;min-height:90px;display:flex;align-items:center;gap:13px;padding:10px 13px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.qs-bubble:after{content:"";position:absolute;right:-9px;top:50%;width:14px;height:14px;border:2px solid var(--line);border-width:2px 2px 0 0;border-radius:0 4px 0 0;background:var(--card);transform:translateY(-50%) rotate(45deg)}
+.qs-bubble svg{flex:none;width:46px;height:46px}.qs-bubble div{min-width:0}.qs-bubble b{display:block;font-size:20px;line-height:1.25;font-weight:600}.qs-bubble i{display:block;margin-top:1px;font-style:normal;font-size:13.5px;color:var(--ink2)}.qs-bubble span{display:block;margin-top:2px;font-size:14.5px;line-height:1.3}
+.qs-lines{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.qs-lines button{aspect-ratio:1;padding:11px;border:0;border-radius:16px;background:var(--card);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);cursor:pointer}.qs-lines svg{display:block;width:100%;height:100%}
+.qs-lines button[aria-checked=true]{background:var(--cinbg);box-shadow:0 4px 0 var(--cin),inset 0 0 0 2px var(--cin)}
+.qs-later{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--cin2);font-size:15px;font-weight:600;cursor:pointer}
 .qs-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* The opening: the chest itself opens, the prize stands above it. */
@@ -95,6 +130,13 @@ html.hsk-telegram-back-active .qs-top{margin-left:0}
 #qs-over .qs-foot{position:relative;flex:1 1 18%;display:flex;flex-direction:column;justify-content:flex-end;padding:10px max(16px,calc(50% - var(--read) / 2 + 16px)) calc(18px + var(--safe-b))}
 #qs-over .qs-btn{margin:0 0 4px}
 #qs-over.red .qs-btn{background:#F4B92E;color:#211D17;box-shadow:0 4px 0 #A9740A}
+/* Two people stand by the chest of their week; the start of it is a quiet page, not the prize. */
+#qs-over .qs-duo{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;max-width:290px;margin:auto}.qs-duo>span{width:112px;text-align:center}
+.qs-duo .qs-av{width:84px;height:84px;margin:0 auto 6px;border-radius:50%;border:4px solid #fff;color:#211D17;font-size:32px;background-color:#F8C5BE}.qs-duo>span+span .qs-av{background-color:#F6E1AE}
+.qs-duo b{display:block;font-size:17px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+#qs-over.begin,[data-hsk-theme=dark] #qs-over.begin{background:var(--paper);color:var(--ink)}#qs-over.begin:before,[data-hsk-theme=dark] #qs-over.begin .qs-art:before{display:none}
+#qs-over.begin .qs-txt b{max-width:300px;font-size:28px;line-height:1.22;color:var(--cin2);text-wrap:balance}[data-hsk-theme=dark] #qs-over.begin .qs-txt b{color:#F4C95D}
+#qs-over.begin .qs-shake{animation:none}
 .qs-shake{transform-box:fill-box;transform-origin:50% 100%;animation:qsShake .4s ease-in-out infinite}
 /* The knocking gets harder, one still breath with the lid pressed down, then it flies up. */
 #qs-over.wait .qs-shake{animation:qsShake .4s ease-in-out,qsShakeHard .2s ease-in-out .4s infinite}
@@ -122,5 +164,5 @@ html.hsk-telegram-back-active .qs-top{margin-left:0}
 @keyframes qsDrift{0%{transform:rotate(var(--a)) translateY(calc(var(--far) * -9)) scale(0);opacity:0}35%{opacity:.95}70%{opacity:.75}100%{transform:rotate(var(--a)) translateY(calc(var(--far) * -17)) scale(1);opacity:0}}
 @keyframes qsBurst{0%{transform:rotate(var(--a)) translateY(0) scale(0);opacity:1}30%{transform:rotate(var(--a)) translateY(calc(var(--far) * -14)) scale(1.5);opacity:1}100%{transform:rotate(calc(var(--a) + 24deg)) translateY(calc(var(--far) * -21)) scale(0);opacity:0}}
 @keyframes qsCoin{0%{transform:translate(0,0) scale(.4);opacity:1}55%{transform:translate(calc(var(--x) * 9),-560%) scale(1.15);opacity:1}88%{opacity:1}100%{transform:translate(0,-760%) scale(.5);opacity:0}}
-@media(prefers-reduced-motion:reduce){.tnode.gift svg,.tnode.gift.arrive svg,.qs-end.ready svg,#qs-over .qs-txt b,.qs-shake{animation:none}}
+@media(prefers-reduced-motion:reduce){.tnode.gift svg,.tnode.gift.arrive svg,.qs-end.ready svg,#qs-over .qs-txt b,.qs-shake,.qs-sk{animation:none}}
 @media(max-width:359px){.qs-peek{right:6px}.qs-top h1{font-size:20px}.qs-top{padding-right:94px}}

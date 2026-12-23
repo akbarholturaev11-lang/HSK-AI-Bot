@@ -103,14 +103,14 @@ function card(tone, icon, value, label, name) {
 function cards(list) { list = list.filter(Boolean); return list.length ? '<div class="lu-rewards rs-cards">' + list.join("") + "</div>" : ""; }
 function accuracyCard(c, acc, name, label) { return acc < 0 ? "" : card(acc < 70 ? "o" : "j", "aim", acc + "%", label || c.acc[accuracyBand(acc)], name); }
 
-/* o: {lang, correct, graded, seconds, xp, record, names:{xp,acc,time}, tile:[value,label]} */
+/* o: {lang, correct, graded, seconds, xp, xpLabel, record, names:{xp,acc,time}, tile:[value,label]} */
 function lesson(o) {
   var c = copy(o.lang), scene = pick(group(o)), out = hero(scene), names = o.names || {}, acc = percent(count(o.correct), count(o.graded));
   out.scene = scene;
   out.title = c[scene].replace("{n}", count(o.record));
   out.claim = count(o.xp) > 0 ? c.claim : "";
   out.cards = cards([
-    card("g", "bolt", count(o.xp), "XP", names.xp), accuracyCard(c, acc, names.acc),
+    card("g", "bolt", count(o.xp), o.xpLabel || "XP", names.xp), accuracyCard(c, acc, names.acc),
     o.tile ? card("b", "", o.tile[0], o.tile[1]) : o.seconds > 0 ? card("b", "clock", clock(o.seconds), c.time[timeBand(o.seconds)], names.time) : ""
   ]);
   return out;

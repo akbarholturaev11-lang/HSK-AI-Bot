@@ -216,7 +216,7 @@
   }
   function putMessage(title, body, action, paymentStatus, payment, meta, cta) {
     var isAction = action === "course" || action === "subscription" ||
-      action === "rating" || action === "profile" || action === "friends";
+      action === "rating" || action === "profile" || action === "friends" || action === "quests";
     var row = document.createElement(isAction ? "button" : "div");
     row.className = "hsk-pwa-notice-row";
     if (paymentStatus === "approved" || paymentStatus === "rejected") {
@@ -255,6 +255,9 @@
     } else if (action === "friends") {
       close();
       if (window.App && typeof App.openFriends === "function") App.openFriends();
+    } else if (action === "quests") {
+      close();
+      if (typeof window.openQuests === "function") window.openQuests(true);
     } else if (action === "rating" || action === "profile" || action === "course") {
       close();
       if (window.App && typeof App.show === "function") App.show(action);
@@ -310,7 +313,8 @@
       }).forEach(function (row) {
         // The stored action is "rating", which apps without Friends open.
         var friends = row.key === "friend_request" || row.key === "friend_accepted";
-        putMessage(row.title, row.body, friends ? "friends" : row.action, row.paymentStatus, row.payment, row.meta, row.cta);
+        var quests = /^friend_(quest|nudge)/.test(row.key || "");
+        putMessage(row.title, row.body, friends ? "friends" : quests ? "quests" : row.action, row.paymentStatus, row.payment, row.meta, row.cta);
       });
       if (pending) {
         // A retry keeps what is already shown; the retried feed gets a row below.
