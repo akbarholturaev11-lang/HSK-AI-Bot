@@ -300,7 +300,7 @@ Feature code `friends`, one `ROUTE_MAP` line per route. Server failures go throu
 1. Migration `0181_course_friend_quests` (stage 3): one empty table and two profile columns with a constant default. Its downgrade drops only weeks, which end by themselves; friendships stay.
 1. Migration `0180_course_friendships`: one empty table, one profile column with a constant default and two empty `users` columns. It takes short locks on `users` and `course_miniapp_profiles` and sets `lock_timeout`, so it fails cleanly instead of waiting.
 2. Checked on a scratch PostgreSQL: up, down, up again, existing rows unchanged. `EXPECTED_HEAD` and the table list in `scripts/qa_standalone_bootstrap.py` updated.
-3. Test: `COURSE_FRIENDS_ALLOWLIST` with user ids. Open to everyone: `COURSE_FRIENDS_ENABLED=true`, after stage 2 and the Android release. The `/privacy` paragraph then appears by itself; the policy's effective date is set by hand in the same release.
+3. Test: `COURSE_FRIENDS_ALLOWLIST` with user ids. Open to everyone: `COURSE_FRIENDS_ENABLED=true`, after stage 2 and the Android release. The `/privacy` paragraph and the policy's new effective date (`public_site.py`) then appear by themselves.
 
 **Rollback.** Settings off: keeps the data. Older code ignores the table and the column, and cascade keeps account deletion correct. `downgrade` refuses while the table has rows or a learner is protected by the age rule, so nobody can delete learners' friendships by accident; emptying it is a separate, deliberate step.
 
