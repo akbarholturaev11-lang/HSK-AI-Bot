@@ -48,6 +48,8 @@ data class CourseGamificationDto(
     @SerialName("run") val run: CourseRunDto? = null,
     /** ALR-21: set only on the award that first took today's XP to the daily goal. */
     @SerialName("daily_goal_reached") val dailyGoalReached: DailyGoalReachedDto? = null,
+    /** ALR-22: the widget's Panda collection after this completion. */
+    @SerialName("widget_looks") val widgetLooks: WidgetLooksDto? = null,
 )
 
 /** ALR-21: the learner's daily goal and today's XP, both the server's. */

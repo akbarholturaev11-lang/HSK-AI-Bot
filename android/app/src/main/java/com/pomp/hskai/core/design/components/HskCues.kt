@@ -300,9 +300,30 @@ internal enum class HskMoment(val notes: List<HskNote>, val buzz: List<HskBuzz>)
         listOf(HskNote(0, HskVoice.Thud, 260, 130, 0.18, 150), HskNote(0, HskVoice.Pluck, 784, 784, 0.07, 260)),
         listOf(HskBuzz(0, 25, 160)),
     ),
+
+    /** A new Panda for the widget is thrown up from its place in the row and lands on the stage at 1100 ms. */
+    UNLOCK(
+        listOf(
+            HskNote(0, HskVoice.Swell, 262, 523, 0.06, 420), HskNote(0, HskVoice.Pluck, 523, 523, 0.12, 420),
+            HskNote(68, HskVoice.Pluck, 659, 659, 0.12, 460), HskNote(130, HskVoice.Pluck, 880, 880, 0.13, 640),
+            HskNote(1100, HskVoice.Thud, 160, 62, 0.3, 520), HskNote(1100, HskVoice.Noise, 620, 620, 0.1, 220),
+            HskNote(1170, HskVoice.Pluck, 1047, 1047, 0.12, 620), HskNote(1170, HskVoice.Pluck, 1319, 1319, 0.08, 680),
+            HskNote(1240, HskVoice.Pluck, 1568, 1568, 0.07, 640),
+        ),
+        listOf(
+            HskBuzz(0, 40, 110), HskBuzz(68, 30, 130), HskBuzz(130, 40, 160), HskBuzz(1100, 90, 235),
+            HskBuzz(1210, 60, 120),
+        ),
+    ),
+
+    /** A notification knocks on the drawn phone. Only the hand feels it: no sound asks for permission. */
+    NUDGE(
+        listOf(),
+        listOf(HskBuzz(0, 75, 230), HskBuzz(175, 250, 130)),
+    ),
     ;
 
-    val lengthMillis: Int get() = notes.maxOf { it.at + it.length }
+    val lengthMillis: Int get() = notes.maxOfOrNull { it.at + it.length } ?: 0
 }
 
 internal const val HSK_CUE_RATE = 24_000
@@ -376,7 +397,7 @@ internal suspend fun hskPlay(context: Context, moment: HskMoment) {
     val ringer = hskRinger(context)
     if (ringer == AudioManager.RINGER_MODE_SILENT) return
     moment.buzz.waveform().let { (timings, strengths) -> hskVibrate(context, timings, strengths) }
-    if (ringer == AudioManager.RINGER_MODE_NORMAL) {
+    if (ringer == AudioManager.RINGER_MODE_NORMAL && moment.notes.isNotEmpty()) {
         hskPlayPcm(withContext(Dispatchers.Default) { moment.pcm() }, HSK_CUE_RATE)
     }
 }

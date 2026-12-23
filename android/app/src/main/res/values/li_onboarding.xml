@@ -115,6 +115,13 @@
     <string name="li_copy_versionhint" formatted="false">Tanlangan versiyaga mos darsliklardan boshlang.</string>
     <string name="li_copy_voiceme" formatted="false">Yaxshi, rahmat!</string>
     <string name="li_copy_voicetr" formatted="false">Salom! Ishlaring qalay?</string>
+    <string name="li_optin_androidallow" formatted="false">Ruxsat berish</string>
+    <string name="li_optin_androiddeny" formatted="false">Rad etish</string>
+    <string name="li_optin_androidtext" formatted="false">HSK AI ilovasiga bildirishnoma yuborishga ruxsat berilsinmi?</string>
+    <string name="li_optin_cta" formatted="false">Eslatib tur</string>
+    <string name="li_optin_say" formatted="false">Eslatib turaman, odatga aylanadi!</string>
+    <string name="li_optin_widgetcta" formatted="false">Pandaga joy berish</string>
+    <string name="li_optin_widgetsay" formatted="false">Bosh ekrandan ham qo\'llab turaman!</string>
     <string name="li_progoal_daily_communication_subtitle" formatted="false">AI bilan gaplashing, tinglang va javob qaytarishni o‘rganing.</string>
     <string name="li_progoal_daily_communication_title" formatted="false">Xitoycha suhbatni mashq qiling</string>
     <string name="li_progoal_hsk_exam_subtitle" formatted="false">HSK savollari va testlar bilan bilimingizni tekshiring.</string>

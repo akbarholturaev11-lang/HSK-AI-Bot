@@ -172,6 +172,18 @@ body::before{content:"";position:fixed;inset:0;max-width:480px;margin:0 auto;z-i
 .cta:disabled{background:var(--hsk-divider);color:var(--hsk-ink-secondary);box-shadow:none}
 .cta.ghost{background:var(--hsk-paper-raised);color:var(--hsk-ink);border:1px solid var(--hsk-divider);box-shadow:0 2px 0 var(--hsk-divider)}
 
+/* E1: a copy of the system window with its "Allow" side lit and pointed at. */
+.ask-win{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 24px 48px}
+.ask-card{position:relative;width:100%;max-width:330px;background:var(--hsk-paper-raised);border:2px solid var(--hsk-divider);border-radius:22px;padding:22px 18px 16px;text-align:center}
+.ask-card>b{display:block;font-size:16px;line-height:1.35;font-weight:700;margin-bottom:6px;text-wrap:balance}
+.ask-card>p{font-size:13.5px;line-height:1.4;color:var(--hsk-ink-secondary);margin-bottom:14px}
+.ask-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask-two>span{min-height:46px;padding:8px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--hsk-card-surface);color:var(--hsk-ink-secondary);font-size:15px;line-height:1.25}
+.ask-two>.yes{background:var(--hsk-cinnabar-soft);color:var(--hsk-cinnabar-ink);font-weight:750}
+.ask-arrow{position:absolute;left:calc(75% - 10px);bottom:-46px;color:var(--hsk-cinnabar);transform:rotate(-90deg);animation:askNudge 1s ease-in-out infinite alternate}
+.ask-arrow .icon{width:28px;height:28px;stroke-width:3}
+@keyframes askNudge{from{transform:rotate(-90deg) translateX(-5px)}to{transform:rotate(-90deg) translateX(4px)}}
+@media(max-width:360px){.ask-win{padding-inline:16px}}
 /* Only the existing subtle mascot motion is reused. */
 .pd-breathe{animation:pdBreathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes pdBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.02) translateY(-1px)}}
@@ -424,7 +436,7 @@ html.li-trial-offer .li-pro-welcome-panda .hip-pd-blink{transform-box:fill-box;t
 <!-- Display first shell even when the optional character pack or Telegram SDK is delayed. -->
 <script src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
-<script src="/course_v3_data/hsk-li-onboarding-i18n.js?v=20261222-af33987190ba"></script>
+<script src="/course_v3_data/hsk-li-onboarding-i18n.js?v=20261223-0261e9ad743d"></script>
 <script>
 /* Copy in RU / UZ / TJ. Strings marked "existing" are taken from the repo catalogs;
    the rest is new demo copy that must go into the canonical catalogs before real use. */
@@ -484,7 +496,7 @@ function guidePanda(pose){
   return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("guide",pose||"write"):"";
 }
 /* Where the halo sits and which pose each screen uses. */
-var POSE={account:"think",login:"wave",signup:"wave",hello:"wave",intro:"point",loadCourse:"read",version:"point",level:"think",goal:"write",time:"write",focus:"think",loadLesson:"read",habit:"point",streak:"point",pro:"cheer",profile:"hug",end:"wave"};
+var POSE={account:"think",login:"wave",signup:"wave",hello:"wave",intro:"point",loadCourse:"read",version:"point",level:"think",goal:"write",time:"write",remind:"wave",focus:"think",loadLesson:"read",habit:"point",streak:"point",pro:"cheer",profile:"hug",end:"wave"};
 var HALO={intro:"halo--gold",loadCourse:"halo--gold",loadLesson:"halo--gold",profile:"halo--gold",end:"halo--jade",habit:"halo--gold",pro:"halo--gold"};
 function haloPanda(){return '<div class="halo '+(HALO[screen]||"")+'"><div class="panda">'+guidePanda(POSE[screen])+'</div></div>'}
 function flame(){
@@ -539,7 +551,7 @@ function topBar(){
   if(screen==="trialIntro"||screen==="end")return "";
   var bk='<button class="bk" type="button" aria-label="'+t("back")+'" onclick="back()">'+icon("back")+'</button>';
   if(screen==="login")return bk+'<div class="spacer"></div>'+lang;
-  var i=QUESTION_FLOW.indexOf(screen);
+  var i=QUESTION_FLOW.indexOf(screen==="remind"?"time":screen);
   if(i>=0)return bk+'<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+QUESTION_FLOW.length+'" aria-valuenow="'+(i+1)+'"><i style="width:'+((i+1)*100/QUESTION_FLOW.length)+'%"></i></div>';
   return bk+'<div class="spacer"></div>';
 }
@@ -623,6 +635,12 @@ function render(animate){
       html=guide(minutes?tr(find(TIMES,minutes).say):t("timeQ"))+'<div class="body"><p class="helper">'+t("timeSub")+'</p><div class="choices" role="group">'
         +TIMES.map(function(o){return row(String(o.k),o.k+' '+t("min"),"",'<span class="focus-icon">'+icon("clock")+'</span>',minutes===o.k,"pickTime")}).join("")+'</div></div>';
       foot=cta(t("cont")+icon("arrow"),"go('focus')",!minutes);break;
+    // E1 (openspec course-reminder-optin): a drawing of the system window that
+    // our one button opens. Only li-onboarding-runtime.js leads here.
+    case "remind":
+      html=guide(t("optin.say"))+'<div class="ask-win" aria-hidden="true"><div class="ask-card"><b>'+t("optin.iosTitle")+'</b><p>'+t("optin.iosText")+'</p>'
+        +'<div class="ask-two"><span>'+t("optin.iosDeny")+'</span><span class="yes">'+t("optin.iosAllow")+'</span></div><i class="ask-arrow">'+icon("arrow")+'</i></div></div>';
+      foot=cta(t("optin.cta"),"LiRuntime.remind()");break;
     case "focus":
       html=guide(focus?tr(find(FOCUS,focus).say):t("focusQ"))+'<div class="body"><p class="helper">'+t("focusSub")+'</p><div class="choices" role="group">'
         +FOCUS.map(function(o){return row(o.k,tr(o.hd),"",'<span class="focus-icon">'+icon(o.k)+'</span>',focus===o.k,"pickFocus")}).join("")+'</div></div>';
@@ -731,6 +749,6 @@ if(T[LANG]&&window.HSKCharacters&&typeof window.HSKCharacters.render==="function
 </script>
 <script src="/course_v3_data/hsk-common-i18n.js"></script>
 <script src="/course_v3_data/li-onboarding-install.js?v=20261114-b32fe2d0770a"></script>
-<script src="/course_v3_data/li-onboarding-runtime.js?v=20261222-69277330468b" onerror="liCriticalAssetFailed()"></script>
+<script src="/course_v3_data/li-onboarding-runtime.js?v=20261223-e0272fe986b9" onerror="liCriticalAssetFailed()"></script>
 </body>
 </html>

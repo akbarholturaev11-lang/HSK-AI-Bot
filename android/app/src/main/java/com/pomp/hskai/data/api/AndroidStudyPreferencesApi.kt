@@ -36,6 +36,8 @@ data class StudyPreferencesRequestDto(
     @SerialName("streak_repair") val streakRepair: Boolean? = null,
     /** ALR-31: the learner's study time, read or changed for the signed-in account. */
     @SerialName("study_time") val studyTime: StudyTimeChangeDto? = null,
+    /** A reminder ask shown or answered here, or a changed notification permission. */
+    @SerialName("optin") val optin: OptinReportDto? = null,
 )
 
 /**
@@ -77,4 +79,5 @@ data class StudyPreferencesResponseDto(
     @SerialName("study_setup") val studySetup: CourseStudySetupDto? = null,
     @SerialName("streak_target_days") val streakTargetDays: Int? = null,
     @SerialName("study_time") val studyTime: StudyTimeDto? = null,
+    @SerialName("optin") val optin: CourseOptinDto? = null,
 )

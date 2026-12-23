@@ -30,13 +30,11 @@ data class WidgetSnapshot(
     val personalContext: JsonElement? = null,
     /** Canonical game-streak day from the live server map, separate from goal completion. */
     val streakRecordedToday: Boolean = false,
-    /**
-     * ALR-22: panda looks the server says streak days unlocked. Null means a
-     * cache or server without the field, which keeps every drawing in play.
-     */
-    val looksUnlocked: Int? = null,
-    /** The local day the newest look was unlocked; the widget features it that day and the next. */
-    val newestLookDay: String? = null,
+    /** ALR-22: the open scenes ([WidgetScenes]); none for a cache or a server without them. */
+    val scenes: List<Int> = emptyList(),
+    /** The scene opened last; on its own day the widget draws exactly it. */
+    val newestScene: Int? = null,
+    val newestSceneDay: String? = null,
     /** ALR-22: the server's special state for today (`new_user`, `comeback`, `streak_broken`). */
     val special: String? = null,
     val specialStreak: Int = 0,

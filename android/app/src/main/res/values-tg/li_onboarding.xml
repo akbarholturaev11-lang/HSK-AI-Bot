@@ -115,6 +115,13 @@
     <string name="li_copy_versionhint" formatted="false">Китобҳо мувофиқи версияи интихобшуда иваз мешаванд.</string>
     <string name="li_copy_voiceme" formatted="false">Хуб, ташаккур!</string>
     <string name="li_copy_voicetr" formatted="false">Салом! Корҳо чӣ хел?</string>
+    <string name="li_optin_androidallow" formatted="false">Иҷозат додан</string>
+    <string name="li_optin_androiddeny" formatted="false">Рад кардан</string>
+    <string name="li_optin_androidtext" formatted="false">Ба HSK AI иҷозат медиҳед, ки огоҳинома фиристад?</string>
+    <string name="li_optin_cta" formatted="false">Ба ман ёдрас кун</string>
+    <string name="li_optin_say" formatted="false">Ёдрас мекунам, ки дарс одат шавад!</string>
+    <string name="li_optin_widgetcta" formatted="false">Ба Панда ҷой додан</string>
+    <string name="li_optin_widgetsay" formatted="false">Аз экрани асосӣ ҳам дастгирӣ мекунам!</string>
     <string name="li_progoal_daily_communication_subtitle" formatted="false">Бо AI суҳбат кунед, гӯш кунед ва ҷавоб доданро омӯзед.</string>
     <string name="li_progoal_daily_communication_title" formatted="false">Гуфтугӯи чиниро машқ кунед</string>
     <string name="li_progoal_hsk_exam_subtitle" formatted="false">Дониши худро бо саволҳо ва тестҳои HSK бисанҷед.</string>

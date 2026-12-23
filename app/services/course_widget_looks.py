@@ -1,16 +1,22 @@
-"""The Android widget's daily panda unlock and its special states (ALR-22).
+"""The Android widget's Panda collection and its special states (ALR-22).
 
-Owner reference 2026-12-15: after each streak day the learner unlocks a new
-panda look for the home-screen widget, sees it once in a carousel (unlocked
-looks in colour, locked ones in grey) and the widget really draws it.
+Owner task 2026-12-23: 20 drawn scenes, each kept with the day it was opened.
+The scenes are numbered as in ``scripts/widget_scene_art.mjs``.
 
-- The widget owns one base look per state; ``LOOKS_TOTAL`` more drawings are
-  unlocked one per streak day, in the order Android's ``WidgetArt`` keeps.
-  The two lists must stay the same length (tests on both sides).
-- A learner who already had streak days before this shipped starts with as
-  many looks as their longest streak, because they did earn those days.
-- The once-only unlock screen is keyed ``widget-look:<day>``; it lives beside
-  the other moments in ``moment_state`` and never blocks them.
+- 17 daily scenes, 4 to 20 in this order: one on each streak day.
+- 3 scenes for a special lesson: in the morning (1), in the evening (2) and on
+  the return after a day a freeze covered (3). They need a streak of four days
+  and a day that is no streak milestone. When several fit, one of them is
+  chosen at random. A special scene takes the place of the day's own one, which
+  then opens on the next streak day.
+- The widget draws these scenes once today's lesson is done: the newest one on
+  the day it was opened, all the open ones in turn afterwards. Its pictures for
+  waiting, late and danger are nobody's reward any more.
+- Before this there were 19 looks, one per streak day. Those days stay earned:
+  ``n`` of them open the first ``min(n, 17)`` daily scenes, without a date.
+  A learner without a count starts from the longest streak.
+- The once-only unlock screen is keyed ``widget-look:<day>:<scene>``; it lives
+  beside the other moments in ``moment_state`` and never blocks them.
 - A learner's very first finished lesson ends with the day-1 streak alone
   (owner 2026-12-23), so that day's screen waits for the day's next award.
 - The widget's named but unused specials get a server source:
@@ -21,11 +27,16 @@ looks in colour, locked ones in grey) and the widget really draws it.
 """
 from __future__ import annotations
 
+import random
 from datetime import date
 
-from app.services.course_moments import COMEBACK_AFTER_DAYS, _state, _store
+from app.services.course_moments import COMEBACK_AFTER_DAYS, _state, _store, widget_look_key
 
-LOOKS_TOTAL = 19
+LOOKS_TOTAL = 20
+MORNING, EVENING, AFTER_FREEZE = 1, 2, 3
+DAILY = tuple(range(4, LOOKS_TOTAL + 1))
+SPECIAL_FROM_STREAK = 4
+MILESTONES = frozenset({3, 7, 14, 30, 50})
 SPECIAL_BY_TRIGGER = {"first": "new_user", "comeback": "comeback"}
 
 
@@ -34,69 +45,115 @@ def _widget(state: dict) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-def look_key(day: date) -> str:
-    return "widget-look:" + day.isoformat()
+def _daily(widget: dict, longest_streak) -> int:
+    """How many daily scenes are open; ``longest_streak`` counts for a learner without a number."""
+    kept = widget.get("n")
+    count = kept if type(kept) is int else int(longest_streak or 0)
+    return max(0, min(len(DAILY), count))
 
 
-def unlocked(profile) -> int:
-    """Looks unlocked so far; legacy learners are seeded from their longest streak."""
-    stored = _widget(_state(profile)).get("n")
-    if isinstance(stored, int) and not isinstance(stored, bool):
-        return max(0, min(LOOKS_TOTAL, stored))
-    return max(0, min(LOOKS_TOTAL, int(getattr(profile, "longest_streak", 0) or 0)))
+def _dates(widget: dict) -> dict:
+    value = widget.get("got")
+    return value if isinstance(value, dict) else {}
+
+
+def opened(profile) -> dict[int, str | None]:
+    """The open scenes in their numbers' order, each with its day where it is known."""
+    widget = _widget(_state(profile))
+    dates = _dates(widget)
+    daily = DAILY[:_daily(widget, getattr(profile, "longest_streak", 0))]
+    return {scene: dates.get(str(scene)) for scene in range(1, LOOKS_TOTAL + 1)
+            if scene in daily or scene not in DAILY and str(scene) in dates}
+
+
+def first_lesson_ended(profile) -> bool:
+    """The last award was the learner's very first: it ends with the day-1 streak alone."""
+    return bool(_widget(_state(profile)).get("wait"))
+
+
+def is_milestone(streak: int) -> bool:
+    return streak in MILESTONES or streak > 0 and (streak % 100 == 0 or streak % 365 == 0)
+
+
+def _special_scenes(streak: int, hour: int | None, after_freeze: bool) -> list[int]:
+    """The special scenes this lesson fits, open already or not."""
+    if streak < SPECIAL_FROM_STREAK or is_milestone(streak):
+        return []
+    fits = {MORNING: hour is not None and 6 <= hour < 12, EVENING: hour is not None and hour >= 18,
+            AFTER_FREEZE: after_freeze}
+    return [scene for scene, fit in fits.items() if fit]
 
 
 def unlock_on_award(profile, *, day: date, streak: int, previous_longest: int,
-                    previous_activity_date: date | None, first_activity_today: bool) -> int | None:
-    """Unlock the next look on the award that counts a new streak day.
+                    previous_activity_date: date | None, first_activity_today: bool,
+                    hour: int | None = None, after_freeze: bool = False, choose=random.choice) -> int | None:
+    """Open the scene this award earned; returns its number, otherwise ``None``.
 
-    Returns the number unlocked after this award when a look was unlocked
-    now, otherwise ``None``. The ignition trigger of a streak that starts
-    today is kept for the widget's special state.
+    The day's own scene comes with the award that counts a new streak day, a
+    special one with any award it fits: ``hour`` is the learner's local hour,
+    ``after_freeze`` says that this very award came back after a covered day.
+    The ignition trigger of a streak that starts today is kept for the widget's
+    special state.
     """
     state = _state(profile)
-    widget = dict(_widget(state))
-    if not first_activity_today or int(streak or 0) <= 0:
-        if widget.pop("wait", None):
-            state["widget"] = widget
-            _store(profile, state)
-        return None
-    widget.pop("wait", None)
-    count = widget.get("n")
-    if not isinstance(count, int) or isinstance(count, bool):
-        # Seed before this award, so today's day is counted once.
-        count = max(0, min(LOOKS_TOTAL, int(previous_longest or 0)))
-    if int(streak) == 1:
+    before = _widget(state)
+    # ``day`` belonged to the 19 looks; a scene's day is in ``got``.
+    widget = {key: value for key, value in before.items() if key not in {"wait", "day"}}
+    streak = int(streak or 0)
+    new_day = first_activity_today and streak > 0
+    # Seeded before this award, so today's day is counted once.
+    daily, dates = _daily(before, previous_longest), _dates(before)
+    if new_day and streak == 1:
         gap = (day - previous_activity_date).days if previous_activity_date else None
         trigger = "first" if gap is None else "comeback" if gap >= COMEBACK_AFTER_DAYS else "restart"
         widget["ignite"] = {"d": day.isoformat(), "t": trigger}
         if trigger == "first":
             widget["wait"] = 1
-    gained = None
-    if count < LOOKS_TOTAL:
-        count += 1
-        widget["day"] = day.isoformat()
-        gained = count
-    widget["n"] = count
-    state["widget"] = widget
-    _store(profile, state)
-    return gained
+    special = [scene for scene in _special_scenes(streak, hour, after_freeze) if str(scene) not in dates]
+    scene = choose(special) if special else None
+    if scene is None and new_day and daily < len(DAILY):
+        scene = DAILY[daily]
+        daily += 1
+    if scene is not None:
+        widget |= {"new": scene, "got": {**dates, str(scene): day.isoformat()}}
+    if new_day or scene is not None:
+        widget["n"] = daily
+    if widget != before:
+        state["widget"] = widget
+        _store(profile, state)
+    return scene
+
+
+def screen_key(profile, day: date) -> str | None:
+    """The unlock screen that is still to be shown on ``day``: once, on the scene's own day."""
+    widget = _widget(_state(profile))
+    key = widget_look_key(widget)
+    if key is None or widget.get("wait") or widget.get("shown") == key:
+        return None
+    return key if _dates(widget)[str(widget["new"])] == day.isoformat() else None
+
+
+def cover_screen(profile) -> None:
+    """Another widget screen has already shown today's scene, so its own one is not needed."""
+    state = _state(profile)
+    widget = _widget(state)
+    key = widget_look_key(widget)
+    if key is not None and widget.get("shown") != key:
+        state["widget"] = {**widget, "shown": key}
+        _store(profile, state)
 
 
 def snapshot_fields(profile, day: date, *, display_streak: int) -> dict:
-    widget = _widget(_state(profile))
-    count = unlocked(profile)
-    new_today = widget.get("day") == day.isoformat()
-    key = look_key(day)
+    scenes = opened(profile)
+    newest = _widget(_state(profile)).get("new")
     looks = {
-        "unlocked": count,
+        "unlocked": len(scenes),
         "total": LOOKS_TOTAL,
-        # The day the newest look was unlocked; the widget features it that
-        # day and the next, so the learner really sees it on the home screen.
-        "newest_day": widget.get("day") if count > 0 and isinstance(widget.get("day"), str) else None,
-        # The unlock screen, once, on the day of the unlock.
-        "moment_key": key if new_today and count > 0 and not widget.get("wait")
-                      and widget.get("shown") != key else None,
+        "open": {str(scene): on for scene, on in scenes.items()},
+        # The scene opened last and its day: that day the widget draws exactly it.
+        "newest": newest if newest in scenes else None,
+        "newest_day": scenes.get(newest),
+        "moment_key": screen_key(profile, day),
     }
     return {"widget_looks": looks, "widget_special": special(profile, day, display_streak=display_streak)}
 

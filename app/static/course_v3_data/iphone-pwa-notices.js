@@ -635,7 +635,7 @@
   function canInterrupt() {
     if (document.visibilityState === "hidden" || !overlay.hidden) return false;
     // Never obscure lessons, other sheets, onboarding or browser restores.
-    if (document.querySelector("#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on,#levelup.on,#s-settings.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),html.qs-open")) return false;
+    if (document.querySelector("#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on,#levelup.on,#s-settings.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),#hsk-optin,html.qs-open")) return false;
     // A payment alert must never steal the iOS keyboard or a learner's input focus.
     if (document.activeElement && typeof document.activeElement.matches === "function" &&
         document.activeElement.matches('input,textarea,select,[contenteditable="true"]')) return false;
@@ -731,11 +731,15 @@
     catch (_) { return true; }
   }
   function armAutoPushPrompt() {
+    // With an `optin` block the server says when to ask, and iphone-pwa-optin.js
+    // asks from its own button. The system window never opens on a stray tap.
     if (autoPushAsked() || !pushSupported() || Notification.permission !== "default") return;
     refreshPushStatus().then(function () {
       if (!pushState || !pushState.enabled || pushState.subscribed) return;
       function onGesture() {
+        if (!window.MAP) return; // the map says which way of asking is open
         document.removeEventListener("pointerup", onGesture, true);
+        if (window.MAP.optin) return;
         if (autoPushAsked() || Notification.permission !== "default") return;
         if (!pushState || !pushState.enabled || pushState.subscribed) return;
         try { window.localStorage.setItem(AUTO_PUSH_KEY, "1"); } catch (_) { return; }

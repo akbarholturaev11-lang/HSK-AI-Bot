@@ -186,6 +186,7 @@ object CourseMapper {
             run = dto.run?.takeIf { dto.cardShell == 2 },
             homePresence = dto.homePresence,
             friends = dto.friends,
+            optin = dto.optin,
         )
     }
 

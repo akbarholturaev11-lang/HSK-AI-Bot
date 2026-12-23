@@ -78,6 +78,8 @@ data class CourseMapDto(
     @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
     /** Course friends are open for this learner; without it nothing about them is asked or shown. */
     @SerialName("friends") val friends: Boolean = false,
+    /** The reminder asks are open for this learner; absent leaves the app as it was. */
+    @SerialName("optin") val optin: CourseOptinDto? = null,
 )
 
 /** Today's run of correct answers and the learner's best; [record] only after a lesson that beat it. */
@@ -282,13 +284,16 @@ data class HomePresenceDto(
     @SerialName("dynamic_icon") val dynamicIcon: Boolean = false,
 )
 
-/** ALR-22: exact server counts; [newestDay] is when the newest look was unlocked. */
+/** ALR-22: the widget's Panda collection, exactly as the server keeps it. */
 @Serializable
 data class WidgetLooksDto(
-    @SerialName("unlocked") val unlocked: Int = 0,
     @SerialName("total") val total: Int = 0,
+    /** The open scenes by number, each with its day; null for the days before the dates were kept. */
+    @SerialName("open") val open: Map<String, String?> = emptyMap(),
+    /** The scene opened last and its day. */
+    @SerialName("newest") val newest: Int? = null,
     @SerialName("newest_day") val newestDay: String? = null,
-    /** The once-only unlock screen's report key (`widget-look:<day>`), or null. */
+    /** The once-only unlock screen's report key (`widget-look:<day>:<scene>`), or null. */
     @SerialName("moment_key") val momentKey: String? = null,
 )
 
@@ -369,6 +374,8 @@ data class CourseCompleteResponse(
     @SerialName("learning_result") private val learningResultPayload: JsonElement? = null,
     /** Learning Loop (3.4): sent only to a client that declared the capability. */
     @SerialName("learning_loop_result") private val learningLoopPayload: JsonElement? = null,
+    /** At most one reminder ask for the end of this lesson. */
+    @SerialName("optin") val optin: LessonOptinDto? = null,
 ) {
     /** Read leniently, like [learningResult]: a bad frame hides only its own lines. */
     val learningLoopResult: LearningLoopResult?

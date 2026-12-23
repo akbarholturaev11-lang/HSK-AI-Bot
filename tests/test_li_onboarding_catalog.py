@@ -41,6 +41,26 @@ class LiOnboardingCanonicalCatalogTests(unittest.TestCase):
                 self.assertTrue(sources[lang][key].strip(), (lang, key))
         self.assertEqual(len({k for k in sources["uz"] if k.startswith("copy.")}), 69)
 
+    def test_the_reminder_and_widget_screens_ship_only_what_each_phone_shows(self):
+        sources = li.read_sources()
+        files = li.output_files(sources)
+        web = files[li.OUTPUT]
+        android = "".join(text for path, text in files.items() if str(path).endswith(".xml"))
+        own = {"iphone": li.OPTIN_IPHONE_KEYS, "android": li.OPTIN_ANDROID_KEYS}
+        self.assertEqual({key for keys in own.values() for key in keys} | set(li.OPTIN_KEYS),
+                         {key for key in sources["uz"] if key.startswith("optin.")})
+        for lang in ("uz", "ru", "tj"):
+            for key in (*li.OPTIN_KEYS, *li.OPTIN_IPHONE_KEYS, *li.OPTIN_ANDROID_KEYS):
+                self.assertTrue(sources[lang][key].strip(), (lang, key))
+        for key in (*li.OPTIN_KEYS, *li.OPTIN_IPHONE_KEYS):
+            self.assertIn(json.dumps(sources["tj"][key], ensure_ascii=False), web)
+        for key in li.OPTIN_ANDROID_KEYS:
+            self.assertNotIn(json.dumps(sources["tj"][key], ensure_ascii=False), web)
+        for key in (*li.OPTIN_KEYS, *li.OPTIN_ANDROID_KEYS):
+            self.assertIn('"li_' + key.replace(".", "_").lower() + '"', android)
+        for key in li.OPTIN_IPHONE_KEYS:
+            self.assertNotIn('"li_' + key.replace(".", "_").lower() + '"', android)
+
     def test_telegram_handoff_landing_strings_are_canonical_in_three_languages(self):
         sources = li.read_sources()
         self.assertEqual(len(li.HANDOFF_KEYS), 6)

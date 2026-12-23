@@ -115,7 +115,7 @@
     var dock = $("#s-course .qst-dock"), q = quests(), ready = !!q && q.week.chest === "ready";
     if (dock) dock.innerHTML = !q ? "" : '<button type="button" class="qst' + (plus ? " bump" : "") + '" onclick="HskQuests.open()" aria-label="'
       + esc(msg("title", { month: month(q.month.month) }) + (ready ? ". " + msg("open") : "")) + '"><span class="qst-in" aria-hidden="true">' + CHEST + "<b>" + esc(msg("tile")) + "</b></span>"
-      + (ready ? '<span class="qst-n" aria-hidden="true">1</span>' : "") + (plus ? '<span class="qst-plus" aria-hidden="true">+1</span>' : "") + "</button>";
+      + (ready ? '<span class="qst-n" aria-hidden="true">1</span>' : "") + (plus ? '<span class="qst-plus" aria-hidden="true">+1</span>' : "") + root.newTag("quests") + "</button>";
     doc.querySelectorAll("#s-course .tgo-chest .qs-art").forEach(function (el) { el.innerHTML = CHEST; });
     var gift = $("#s-course .tnode.gift");
     var waits = q && q.chest ? q.chest.day + q.chest.chest : "";

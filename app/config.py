@@ -188,6 +188,10 @@ class Settings(BaseSettings):
     # and they can only find each other.
     COURSE_FRIENDS_ENABLED: bool = False
     COURSE_FRIENDS_ALLOWLIST: str = ""
+    # Reminder asks and widget offers (openspec/changes/course-reminder-optin).
+    # On = open to every learner. While off, only the listed user IDs have it.
+    COURSE_REMINDER_OPTIN_ENABLED: bool = False
+    COURSE_REMINDER_OPTIN_ALLOWLIST: str = ""
     # SHA-256 fingerprints (AA:BB:…, comma-separated) of the certificates that
     # sign the published Android app. They let the app open /i/<code> itself.
     ANDROID_APP_LINK_SHA256: str = ""

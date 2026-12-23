@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The flame and the streak days above a scene. The flame follows the row's height, the size of the
+     number is set with the widget's side (HskAiSmartWidget.sceneCounterViews). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center">
+    <ImageView android:layout_width="wrap_content" android:layout_height="match_parent"
+        android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/widget_scene_flame"
+        android:importantForAccessibility="no" />
+    <TextView android:id="@+id/widget_scene_days" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="4dp" android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800"
+        android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF"
+        android:shadowColor="#2E000000" android:shadowDy="2" android:shadowRadius="3" />
+</LinearLayout>

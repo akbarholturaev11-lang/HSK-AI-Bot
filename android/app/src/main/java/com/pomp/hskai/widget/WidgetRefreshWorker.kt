@@ -33,8 +33,10 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             return if (current.epoch == epoch && current.pendingStudyPreference != null) Result.retry()
                 else Result.success()
         }
-        inputData.getString("pin_event_id")?.let {
-            app.widgetStore.enqueue(AndroidWidgetEvent("android_widget_pinned", it))
+        WidgetInstallations.event(inputData)?.let { event ->
+            app.widgetStore.enqueue(event)
+            // The last widget may be gone, and with it the refresh that would send this.
+            if (event.event_name == WidgetInstallations.REMOVED_EVENT) app.widgetCoordinator.flushEvents()
         }
         if (inputData.getBoolean(WidgetScheduler.RENDER_ONLY, false)) {
             // A home presence boundary: the cache is redrawn against the clock, no network.

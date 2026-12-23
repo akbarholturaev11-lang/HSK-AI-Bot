@@ -115,6 +115,13 @@
     <string name="li_copy_versionhint" formatted="false">Выбранная версия определит учебники курса.</string>
     <string name="li_copy_voiceme" formatted="false">Хорошо, спасибо!</string>
     <string name="li_copy_voicetr" formatted="false">Привет! Как дела?</string>
+    <string name="li_optin_androidallow" formatted="false">Разрешить</string>
+    <string name="li_optin_androiddeny" formatted="false">Запретить</string>
+    <string name="li_optin_androidtext" formatted="false">Разрешить приложению HSK AI отправлять вам уведомления?</string>
+    <string name="li_optin_cta" formatted="false">Напоминай мне</string>
+    <string name="li_optin_say" formatted="false">Буду напоминать — и учёба войдёт в привычку!</string>
+    <string name="li_optin_widgetcta" formatted="false">Дать Панде место</string>
+    <string name="li_optin_widgetsay" formatted="false">И с главного экрана буду вас поддерживать!</string>
     <string name="li_progoal_daily_communication_subtitle" formatted="false">Общайтесь с ИИ, слушайте и учитесь отвечать.</string>
     <string name="li_progoal_daily_communication_title" formatted="false">Тренируйте разговорный китайский</string>
     <string name="li_progoal_hsk_exam_subtitle" formatted="false">Проверяйте свои знания с заданиями и тестами HSK.</string>
