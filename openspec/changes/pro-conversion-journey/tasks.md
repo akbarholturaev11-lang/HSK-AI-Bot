@@ -6,21 +6,21 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 
 - [x] 0.1 Check the task's claims against the code; the table is in `design.md`.
 - [x] 0.2 Draw every new or changed screen in UZ, RU and TJ at 390 and 320 px: `mockups/`.
-- [ ] 0.3 The owner's answers to the open questions and approval of the drawings.
+- [x] 0.3 The owner's answers to the open questions and approval of the drawings.
 - [ ] 0.4 The owner's own reading of the starting numbers; no number goes into the repository.
-- [ ] 0.5 PR 489 is in `main`; compare the lesson end and `moment_state` once more.
+- [x] 0.5 PR 489 is in `main`; compare the lesson end and `moment_state` once more.
 
 ## 1. The centre with one door, and the limit window (questions 1, 2, 3)
 
-- [ ] 1.1 `pro_offer.py`: `Door`, `DOORS` with `lesson_limit`, `decide()`, the switch and the test list. Evidence: rule tests for every step of the order, reset today, tomorrow and never.
-- [ ] 1.2 `offer` in the course map's `lesson_limit` and in the refused lesson start; the report field on the preferences calls of Telegram, PWA and Android.
-- [ ] 1.3 The door as the Trial source on every start route, checked against `DOORS`.
-- [ ] 1.4 Web limit sheet: three cards, free second button, return to the lesson. The three tests that forbid the Trial change here.
-- [ ] 1.5 The same sheet in Android Direct. In Play today's screen, with the browser button in the four countries. The 20% offer only on leaving a limit, on every client, with the owner's words and today's 24-hour rule.
-- [ ] 1.6 The hand-written «7 kun» goes from the existing web, bot and Android texts; a test stops a new one.
-- [ ] 1.7 Speed evidence: the same number of SQL statements for the map and the refused lesson with the door closed and open; the window opens with the network cut; the module's compressed size.
-- [ ] 1.8 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
-- [ ] 1.9 The crown in the course header (owner, 2026-12-23): the daily goal ring and the two cards beside it go; the `lesson_icon` door, web and Android.
+- [x] 1.1 `pro_offer.py`: `Door`, `DOORS` with `lesson_limit`, `decide()`, the switch and the test list. Evidence: rule tests for every step of the order, reset today, tomorrow and never. `tests/test_pro_offer_doors.py`.
+- [x] 1.2 `offer` in the course map's `lesson_limit` and in the refused lesson start; the report field on the preferences calls of Telegram, PWA and Android.
+- [x] 1.3 The door as the Trial source on every start route, checked against `DOORS`.
+- [x] 1.4 Web limit sheet: three cards, free second button, return to the lesson. The three tests that forbid the Trial change here. `tests/e2e/test_pro_offer_sheet.py`.
+- [x] 1.5 The same sheet in Android Direct. In Play today's screen, with the browser button in the four countries. The 20% offer only on leaving a limit, on every client, with the owner's words and today's 24-hour rule. JVM tests, and the real Compose screens drawn on the JVM at 390 and 320 dp.
+- [x] 1.6 The hand-written «7 kun» goes from the existing web, bot and Android texts; a test stops a new one.
+- [x] 1.7 Speed evidence: the same number of SQL statements for the map and the refused lesson with the door closed and open; the window opens with the network cut; the module's compressed size. A closed door adds no statement; an open one at most three, and only for a learner whose Trial is unused. The module is 3.9 KB and its styles 1.6 KB compressed.
+- [x] 1.8 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
+- [x] 1.9 The crown in the course header (owner, 2026-12-23): the daily goal ring and the two cards beside it go; the `lesson_icon` door, web and Android.
 - [ ] 1.10 Evidence: both web hosts in Chromium and WebKit, UZ/RU/TJ, 390 and 320 px; switch off = today's window; Android JVM tests and lint for Direct and Play.
 
 ## 2. Last Trial days

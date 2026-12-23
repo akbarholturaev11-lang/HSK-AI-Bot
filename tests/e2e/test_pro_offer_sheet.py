@@ -327,3 +327,11 @@ def test_without_the_servers_word_there_is_no_crown(course):
     assert host.page.locator("#s-course .htop [data-progress]").count() == 2
     assert host.page.locator("#limicon, #goalring").count() == 0
     assert host.errors == []
+
+
+def test_the_window_opens_without_a_network(course):
+    host = course(offered("trial"))
+    host.page.wait_for_function("!!window.HskProOffer")
+    host.page.context.set_offline(True)
+    host.page.unroute_all(behavior="ignoreErrors")
+    assert host.tap().locator(".po-card").count() == 3
