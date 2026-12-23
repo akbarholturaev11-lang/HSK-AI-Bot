@@ -2647,6 +2647,8 @@ async def course_v3_data_file(filename: str):
         "iphone-pwa-fx.js": "application/javascript",
         # ALR-15: once-only full-screen moments shared by Telegram and the PWA.
         "course-moments.js": "application/javascript",
+        # The sounds of the small moments, loaded on demand by course-v3.html.
+        "hsk-cues.js": "application/javascript",
         # Course friends: loaded by course-v3.html only for learners who have it.
         "course-friends.js": "application/javascript",
         "course-friends.css": "text/css",
