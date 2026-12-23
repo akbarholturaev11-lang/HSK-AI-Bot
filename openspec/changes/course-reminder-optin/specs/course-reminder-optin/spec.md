@@ -103,10 +103,43 @@ At a lesson's end on Android the first fitting offer SHALL be sent: streak day o
 - **WHEN** a new learner finishes the second lesson of the day
 - **THEN** the day-one offer is sent, and the same day's third lesson brings none
 
+#### Scenario: The launcher's sheet at a lesson's end
+
+- **WHEN** the learner taps «Vidjet qo‘shish» and adds the widget or closes the launcher's sheet
+- **THEN** the lesson ends, and no other offer follows
+
+#### Scenario: A widget of any size
+
+- **WHEN** any of the app's widgets is on the home screen, or the launcher takes no request
+- **THEN** nothing is offered at a lesson's end
+
 #### Scenario: No reward mechanism
 
 - **WHEN** the streak is eight days or more
 - **THEN** no reward is offered or promised
+
+### Requirement: The widget's own place
+
+While the feature is open and no widget is installed, Android's Settings SHALL show a card that opens the widget screen. It SHALL stay until a widget is installed and SHALL NOT count as an offer. The old widget windows that opened by themselves, after the onboarding and once a day, SHALL stay closed.
+
+#### Scenario: Reminders are on
+
+- **WHEN** a learner whose phone allows reminders opens the card
+- **THEN** the screen does not ask whether reminders are unwelcome
+
+#### Scenario: The feature is closed
+
+- **WHEN** the map has no `optin`
+- **THEN** Settings has the known widget row, and the daily window comes as before
+
+### Requirement: A removed widget is told
+
+Android SHALL record one `android_widget_removed` for each widget taken off the home screen, whatever its size, after its `android_widget_pinned`.
+
+#### Scenario: The last widget goes
+
+- **WHEN** the learner removes the only widget
+- **THEN** the event is sent without waiting for a refresh or the next opening
 
 ### Requirement: A screen counts once
 

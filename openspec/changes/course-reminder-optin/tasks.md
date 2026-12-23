@@ -19,7 +19,7 @@ Owner task and approval of the drawn screens: 2026-12-23. A checkbox records ver
 
 ## 4. Widget offers (Android)
 
-- [ ] 4.1 E3–E6, E13, `android_widget_removed`; the daily offer closed where the feature is open.
+- [x] 4.1 E3–E6, E13, `android_widget_removed`; the daily offer closed where the feature is open. E4 without the reward (5.2). Evidence: `ReminderOptinTest.kt`, `WidgetPinTest.kt`, `WidgetStoreTest.kt`, `tests/test_course_optin.py`, layoutlib pictures in UZ/RU/TJ at 320, 390 and 430 dp, dark theme and 1.6 font beside the approved drawing (`docs/learning-retention/opt-in-screens/widget-offers-uz.jpg`). No real phone or launcher yet: 6.1.
 
 ## 5. Later
 
