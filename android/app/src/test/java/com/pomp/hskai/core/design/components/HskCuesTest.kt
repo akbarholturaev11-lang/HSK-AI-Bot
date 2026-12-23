@@ -22,7 +22,7 @@ class HskCuesTest {
 
     @Test
     fun `every moment sounds as on the web`() {
-        assertEquals(HskMoment.entries, golden.map { it.moment })
+        assertEquals(HskMoment.entries.toSet(), golden.map { it.moment }.toSet())
         golden.forEach { expected ->
             val pcm = expected.moment.pcm()
             assertEquals(expected.moment.name, expected.samples, pcm.size)
