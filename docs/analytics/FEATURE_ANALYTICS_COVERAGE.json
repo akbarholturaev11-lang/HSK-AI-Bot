@@ -4164,6 +4164,8 @@
             "widget_offer_shown",
             "widget_offer_answered",
             "android_notification_opened",
+            "android_streak_countdown_shown",
+            "android_streak_countdown_opened",
             "motivation_lesson_unfinished_sent",
             "d1_recovery_assigned",
             "d1_recovery_sent",
@@ -4174,7 +4176,7 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "Authenticated widget/notification events exist, and since 2026-12-23 the reminder asks and widget offers are server-recorded with screen, reason, number and channel (tests/test_course_optin.py). They are passive and closed behind COURSE_REMINDER_OPTIN_ENABLED. Android writes android_widget_removed for each widget taken off the home screen, of any size, whether the asks are open or not (WidgetStoreTest). No V10 delivery or conversion KPI has a chain test."
+          "reason": "Authenticated widget/notification events exist, and since 2026-12-23 the reminder asks and widget offers are server-recorded with screen, reason, number and channel (tests/test_course_optin.py). They are passive and closed behind COURSE_REMINDER_OPTIN_ENABLED. Android writes android_widget_removed for each widget taken off the home screen, of any size, whether the asks are open or not (WidgetStoreTest). The streak countdown card (2026-12-23) writes android_streak_countdown_shown once when it is drawn and android_streak_countdown_opened beside android_notification_opened when it is tapped; both are passive, keep the reminder event one-to-one through a name-based id, and are closed behind ANDROID_STREAK_COUNTDOWN_ENABLED. No V10 delivery or conversion KPI has a chain test."
         },
         "telegram": {
           "status": "partial",

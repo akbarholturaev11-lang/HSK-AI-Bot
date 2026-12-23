@@ -9,7 +9,7 @@ and that the two namespaces cannot contaminate each other.
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -32,6 +32,7 @@ from app.db.models.course_lessons import CourseLesson
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
 from app.db.models.course_mistake import CourseMistake
 from app.db.models.course_xp_event import CourseXpEvent
+from app.db.models.smart_reminder import SmartReminderPreference
 from app.db.models.user import User
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
@@ -350,12 +351,29 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
                                                          "ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS": "*"})
             switched_off = await AndroidCourseService(session, flag_off).course_map(token)
 
-        self.assertEqual({"version": 1, "dynamic_icon": False}, off["home_presence"])
-        self.assertEqual({"version": 1, "dynamic_icon": True}, on["home_presence"])
+        self.assertEqual({"version": 1, "dynamic_icon": False, "countdown": False}, off["home_presence"])
+        self.assertEqual({"version": 1, "dynamic_icon": True, "countdown": False}, on["home_presence"])
         self.assertFalse(not_listed["home_presence"]["dynamic_icon"])
         self.assertFalse(switched_off["home_presence"]["dynamic_icon"])
         self.assertEqual(5, len(off["progress"]["recent_days"]))
         self.assertEqual(off["progress"]["local_date"], off["progress"]["recent_days"][-1]["date"])
+
+    async def test_map_opens_the_streak_countdown_only_for_a_listed_learner(self):
+        """Streak countdown: flag and allowlist first, then the learner's own rest and quiet time."""
+        listed = SimpleNamespace(**vars(_settings()), ANDROID_STREAK_COUNTDOWN_ENABLED=True,
+                                 ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS="7, 1")
+        other = SimpleNamespace(**vars(listed) | {"ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS": "7"})
+        async with self.sessions() as session:
+            token = await self._token(session)
+
+            async def countdown(settings):
+                return (await AndroidCourseService(session, settings).course_map(token))["home_presence"]["countdown"]
+
+            self.assertFalse(await countdown(other))
+            self.assertTrue(await countdown(listed))
+            await session.merge(SmartReminderPreference(user_id=1, quiet_start=time(22), quiet_end=time(7)))
+            await session.commit()
+            self.assertFalse(await countdown(listed))
 
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:

@@ -173,6 +173,27 @@ class HomePresenceTests(unittest.TestCase):
         self.assertIsNone(hp.project(facts(study_minute=None, minute=1380))["recompute_minute"])
         self.assertIsNone(hp.project(replace(before, secured=True))["recompute_minute"])
 
+    def test_the_last_hour_is_the_reminder_card_s_condition(self):
+        """One rule for the card and the widgets: whoever may see the clock sees it on both."""
+        tonight = facts(countdown=True, minute=1380)
+        self.assertEqual(hp.project(tonight)["state"], "last_hour")
+        for name, change in {"switched off": {"countdown": False}, "freeze": {"freezes": 1},
+                             "no streak": {"streak": 0}, "studied": {"secured": True}, "stale": {"access": "stale"},
+                             "rest": {"phase": "paused"}, "quiet": {"phase": "quiet"}, "early": {"minute": 1379}}.items():
+            with self.subTest(name=name):
+                frame = hp.project(replace(tonight, **change))
+                self.assertNotEqual(frame["state"], "last_hour")
+                self.assertFalse(frame["countdown"])
+        # Whatever the engine's own step is, the hour starts at 23:00 and is redrawn exactly then.
+        for state in hp.ENGINE_STATES[:-1]:
+            frame = hp.project(replace(tonight, state=state, lesson_in_progress=True))
+            self.assertEqual((frame["state"], frame["countdown"], frame["action"]), ("last_hour", True, "resume_lesson"))
+            self.assertEqual(hp.project(replace(tonight, state=state, minute=1200))["recompute_minute"], 1380)
+        self.assertIsNone(hp.project(tonight)["recompute_minute"])
+        self.assertIsNone(hp.project(replace(tonight, minute=1200, freezes=1))["recompute_minute"])
+        source = (WIDGETS / "HomePresence.kt").read_text(encoding="utf-8")
+        self.assertIn("const val LAST_HOUR_MINUTE = 23 * 60", source)
+
     def test_engine_and_reference_share_the_urgency_steps(self):
         engine = ENGINE.read_text(encoding="utf-8")
         self.assertIn("val URGENCY_STEPS = listOf(%s)" % ", ".join(str(step) for step in hp.URGENCY_STEPS), engine)
@@ -258,6 +279,9 @@ class HomePresenceTests(unittest.TestCase):
         Settings.ANDROID_DYNAMIC_APP_ICON_ENABLED = False
         self.assertFalse(hp.home_presence_flags(Settings, User)["dynamic_icon"])
         self.assertFalse(hp.home_presence_flags(object(), User)["dynamic_icon"])
+        # The countdown is another module's answer; it is only carried here.
+        self.assertFalse(hp.home_presence_flags(Settings, User)["countdown"])
+        self.assertTrue(hp.home_presence_flags(Settings, User, countdown=True)["countdown"])
 
     def test_manifest_has_one_enabled_launcher_entry(self):
         android = "{http://schemas.android.com/apk/res/android}"

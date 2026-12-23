@@ -59,6 +59,8 @@ class MessageFacts:
     study_days: tuple[date, ...] = ()
     # The streak lives only because the freeze reserve covers the missed days.
     frozen: bool = False
+    # The reserve itself: with one left, tonight cannot break the streak.
+    freezes: int = 0
 
 
 @dataclass(frozen=True)
@@ -70,10 +72,16 @@ class SmartStudyContent:
     content_key: str | None = None
     streak: int = 0
     due_words: int = 0
+    freezes: int = 0
 
     @property
     def opens_practice(self) -> bool:
         return opens_practice(self.content_key)
+
+    @property
+    def streak_ends_tonight(self) -> bool:
+        """The copy speaks of a streak and no freeze would cover today."""
+        return situation_of(self.content_key) == "streak" and self.streak > 0 and self.freezes <= 0
 
     def params(self, lesson):
         values = {"template_service": KEY_SMART_STUDY, "lesson": lesson}
@@ -188,7 +196,8 @@ async def load_facts(session, user_id: int, *, now: datetime) -> MessageFacts:
     return MessageFacts(today, row.last_activity_date, streak,
                         await due_word_count(session, user_id, today=today),
                         await study_days(session, user_id, today=today),
-                        frozen=bool(streak and coverable_gap(row, today)))
+                        frozen=bool(streak and coverable_gap(row, today)),
+                        freezes=max(0, int(row.streak_freezes or 0)))
 
 
 async def study_days(session, user_id: int, *, today: date) -> tuple[date, ...]:
@@ -253,7 +262,8 @@ async def smart_study_content(session, user_id: int, job, lang: str, *, now: dat
         await session.execute(update(JOB).where(
             JOB.c.id == job["id"], JOB.c.user_id == user_id, JOB.c.content_key.is_(None),
         ).values(content_key=key))  # Callers hold the job row lock.
-    return SmartStudyContent(text, **media, content_key=key, streak=facts.streak, due_words=facts.due_words)
+    return SmartStudyContent(text, **media, content_key=key, streak=facts.streak, due_words=facts.due_words,
+                             freezes=facts.freezes)
 
 
 async def resolve_for_feed(session, params: dict, lang: str) -> dict | None:

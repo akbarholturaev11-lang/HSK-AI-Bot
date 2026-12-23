@@ -422,8 +422,16 @@ class SmartReminderAndroidService:
         if not title.strip() or not body.strip():
             return None, params
         key = content.content_key
-        return {"situation": key.split(".", 1)[0] if key else None, "content_key": key,
-                "title": title, "body": body}, params
+        message = {"situation": key.split(".", 1)[0] if key else None, "content_key": key,
+                   "title": title, "body": body}
+        if content.streak_ends_tonight:
+            # The phone may draw this reminder as the running clock of tonight's
+            # streak. An older APK ignores the two fields and shows the copy.
+            from app.config import settings
+            from app.services.streak_countdown import open_tonight
+            if await open_tonight(self.session, settings, actor.user_id, now=now):
+                message |= {"countdown": True, "streak": content.streak}
+        return message, params
 
     async def receipt(self, actor, job_id, body):
         with self.session.no_autoflush:

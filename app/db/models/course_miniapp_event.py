@@ -129,6 +129,8 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "android_widget_daily_prompt_viewed",
     "android_widget_removed",
     "android_notification_opened",
+    "android_streak_countdown_shown",
+    "android_streak_countdown_opened",
     "android_checkout_opened",
     "android_play_purchase_verified",
     # The APK is handed out from the bot chat, so these two are the only

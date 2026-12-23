@@ -82,6 +82,10 @@ class Settings(BaseSettings):
     # until a live launcher pass on each device family approves the variants.
     ANDROID_DYNAMIC_APP_ICON_ENABLED: bool = False
     ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS: str = ""
+    # Streak countdown on Android: the evening reminder card and the widgets'
+    # last hour, for an explicit allowlist of internal user ids ("*" is everyone).
+    ANDROID_STREAK_COUNTDOWN_ENABLED: bool = False
+    ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS: str = ""
     PWA_VOICE_LIVE_ENABLED: bool = False
     # Learner iPhone Web Push stays independently disabled until explicit QA/release gates pass.
     PWA_PUSH_ENABLED: bool = False

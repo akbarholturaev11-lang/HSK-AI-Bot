@@ -92,6 +92,27 @@
       {"date": "2026-12-20", "kind": "studied"}, {"date": "2026-12-21", "kind": "freeze"}, {"date": "2026-12-22", "kind": "none"}]}},
     {"name": "repair_window_outranks_an_open_lesson", "changes": {"streak": 0, "repair_until": "2026-12-23",
       "repair_streak": 12, "lesson_in_progress": true}},
-    {"name": "long_break_outranks_an_open_lesson", "changes": {"streak": 0, "return_band": 2, "lesson_in_progress": true}}
+    {"name": "long_break_outranks_an_open_lesson", "changes": {"streak": 0, "return_band": 2, "lesson_in_progress": true}},
+    {"name": "last_hour_is_scheduled_from_any_state", "changes": {"freezes": 0, "countdown": true, "minute": 1200}},
+    {"name": "last_hour_comes_before_a_later_step", "changes": {"freezes": 0, "countdown": true, "state": "LATE",
+      "phase": "study_time_reached", "study_minute": 1200, "minute": 1360, "at_risk": true}},
+    {"name": "last_hour_starts_at_23", "changes": {"freezes": 0, "countdown": true, "state": "LATE",
+      "phase": "study_time_reached", "study_minute": 1200, "minute": 1380, "at_risk": true}},
+    {"name": "last_hour_needs_no_personal_time", "changes": {"freezes": 0, "countdown": true, "streak": 12, "minute": 1426}},
+    {"name": "last_hour_with_a_thousand_days", "changes": {"freezes": 0, "countdown": true, "streak": 1024, "minute": 1439}},
+    {"name": "last_hour_returns_to_the_open_lesson", "changes": {"freezes": 0, "countdown": true, "minute": 1400,
+      "lesson_in_progress": true}},
+    {"name": "last_hour_outranks_an_open_repair", "changes": {"freezes": 0, "countdown": true, "streak": 1, "minute": 1400,
+      "repair_until": "2026-12-22", "repair_streak": 12}},
+    {"name": "last_hour_is_not_for_a_freeze", "changes": {"freezes": 1, "countdown": true, "state": "CRITICAL",
+      "phase": "study_time_reached", "study_minute": 1140, "minute": 1400, "at_risk": true}},
+    {"name": "last_hour_ends_with_the_lesson", "changes": {"freezes": 0, "countdown": true, "state": "COMPLETED",
+      "phase": "completed", "minute": 1400, "secured": true, "streak": 5}},
+    {"name": "last_hour_never_breaks_quiet_time", "changes": {"freezes": 0, "countdown": true, "phase": "quiet", "minute": 1400}},
+    {"name": "last_hour_never_from_a_stale_cache", "changes": {"access": "stale", "freezes": 0, "countdown": true,
+      "minute": 1400}},
+    {"name": "last_hour_needs_a_streak", "changes": {"freezes": 0, "countdown": true, "streak": 0, "minute": 1400}},
+    {"name": "last_hour_switched_off", "changes": {"freezes": 0, "state": "CRITICAL", "phase": "study_time_reached",
+      "study_minute": 1140, "minute": 1400, "at_risk": true}}
   ]
 }

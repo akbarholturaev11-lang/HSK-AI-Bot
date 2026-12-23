@@ -245,6 +245,36 @@ class AndroidChecks:
         self.assertNotIn('<b>', message['title'] + message['body'])
         self.assertNotIn('{', message['title'] + message['body'])
 
+    async def seed_streak(self, freezes=0):
+        async with self.sessions.begin() as s:
+            day = (await self.rows(JOB))[0]['local_day']
+            await s.execute(delete(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id==1))
+            s.add(CourseMiniAppProfile(user_id=1,current_streak=9,timezone_offset_minutes=0,
+                streak_freezes=freezes,last_activity_date=day-timedelta(days=1)))
+
+    def countdown(self, users='1'):
+        return patch.multiple('app.config.settings',ANDROID_STREAK_COUNTDOWN_ENABLED=True,
+                              ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS=users)
+
+    async def test_a_streak_that_ends_tonight_may_run_a_clock(self):
+        await self.seed_streak()
+        with self.countdown():
+            message = (await self.claim())['message']
+        self.assertEqual((message['situation'],message['countdown'],message['streak']),('streak',True,9))
+
+    async def test_no_clock_while_closed_or_with_a_freeze_in_reserve(self):
+        for freezes,users in ((0,'2'),(0,''),(1,'1')):
+            with self.subTest(freezes=freezes,users=users):
+                await self.seed_streak(freezes)
+                async with self.sessions() as s:
+                    actor = SmartReminderActor(1,'android',device_id='device-1',session_id='session-1')
+                    row = (await self.rows(JOB))[0]
+                    with self.countdown(users):
+                        message,_ = await self.service(s)._message(actor,row,self.tick)
+                self.assertEqual(message['situation'],'streak')
+                self.assertNotIn('countdown',message)
+                self.assertNotIn('streak',message)
+
     async def seed_due_words(self):
         from datetime import datetime, timezone
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile

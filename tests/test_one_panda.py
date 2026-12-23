@@ -25,12 +25,18 @@ ALLOWED_IMAGES = {
     "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_sizes.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
     "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_tg.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
     "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_uz.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/streak_countdown.png": "layoutlib render of the countdown card (review), not shipped",
 }
 # Emulator screenshots of the app itself (home presence device report): the folder's name has "panda" in it.
 ALLOWED_IMAGES |= {f"docs/smart-reminders/panda-widgets-icons/device-qa/{name}.jpg": "emulator screenshot, not shipped" for name in (
     "01-looks-ru", "01-looks-tg", "01-looks-uz", "02-icons", "03-widget-list", "04-live-states", "05-day-steps",
     "06-upgrade-midnight", "08-first-day", "09-study-time-sheet", "10-study-time-widget", "11-widget-flash",
     "12-lessons-and-button", "13-sizes", "14-small-screen", "15-api28")}
+# The streak countdown's worried head and its three evening lights (owner-approved mock-up, 2026-12-23): the
+# same front-view head, painted, because a VectorDrawable has no blur for the light and RemoteViews no Compose rig.
+PAINTED = {f"android/app/src/main/res/drawable-nodpi/streak_panda_{name}.webp" for name in (
+    "card_1", "card_2", "card_3", "mark_1", "mark_2", "mark_3", "last_hour")}
+ALLOWED_IMAGES |= {name: "painted by scripts/streak_countdown_art.mjs" for name in PAINTED}
 WEB_DELEGATES = {
     "app/static/course-v3.html": 'return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("course",pose,anim):"";',
     "app/static/course_v3_li_onboarding.html": 'return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("guide",pose||"write"):"";',
@@ -53,13 +59,14 @@ class OnePandaTests(unittest.TestCase):
     def test_android_panda_drawables_are_generated_from_the_pack(self):
         names = [p for p in tracked() if re.search(r"android/app/src/[^/]+/res/drawable[^/]*/[^/]*panda", p)]
         self.assertTrue(names)
-        for name in names:
+        for name in sorted(set(names) - PAINTED):
             with self.subTest(name=name):
                 self.assertRegex(Path(name).name, r"^(panda_pose_[a-z]+|profile_avatar_panda_[a-z]+)\.xml$")
                 self.assertIn("Generated from the HSK AI web character pack", (ROOT / name).read_text(encoding="utf-8"))
 
     def test_generated_android_panda_is_current(self):
-        for script in ("scripts/sync_panda_pose_drawables.mjs", "scripts/sync_profile_avatar_drawables.mjs"):
+        for script in ("scripts/sync_panda_pose_drawables.mjs", "scripts/sync_profile_avatar_drawables.mjs",
+                       "scripts/streak_countdown_art.mjs"):
             with self.subTest(script=script):
                 done = subprocess.run(["node", script, "--check"], cwd=ROOT, capture_output=True, text=True)
                 self.assertEqual(done.returncode, 0, done.stderr)

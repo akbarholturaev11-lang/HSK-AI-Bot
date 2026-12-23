@@ -47,6 +47,7 @@ from app.services.home_presence import home_presence_flags
 from app.services.smart_reminder_preferences import (
     SmartReminderActor, SmartReminderError, SmartReminderPreferencesService,
 )
+from app.services.streak_countdown import open_tonight
 from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
@@ -210,7 +211,9 @@ class AndroidCourseService(DesktopCourseService):
         if loop is not None:
             result["learning_loop"] = loop
         # Home presence: what the Android home screen may follow for this learner.
-        result["home_presence"] = home_presence_flags(self.settings, context.user)
+        result["home_presence"] = home_presence_flags(
+            self.settings, context.user,
+            countdown=await open_tonight(self.session, self.settings, context.user.id))
         if widget_request is not None:
             current = await self._context(access_token)
             actor = SmartReminderActor(current.user.id, "android", device_id=current.device.id,
