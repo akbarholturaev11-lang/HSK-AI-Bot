@@ -34,6 +34,7 @@ class HomePresenceGoldenTest {
         },
         lessonInProgress = raw["lesson_in_progress"]?.jsonPrimitive?.booleanOrNull == true,
         studyMinute = raw["study_minute"].int(), phase = raw["phase"].str() ?: "neutral",
+        countdown = raw["countdown"]?.jsonPrimitive?.booleanOrNull == true,
     )
 
     private fun text(value: PresenceText?): JsonElement = if (value == null) JsonNull else buildJsonObject {
@@ -57,7 +58,7 @@ class HomePresenceGoldenTest {
     private fun encode(frame: PresenceFrame) = buildJsonObject {
         put("version", frame.version); put("state", frame.state)
         put("small", card(frame.small, medium = false)); put("medium", card(frame.medium, medium = true))
-        put("icon", frame.icon); put("action", frame.action)
+        put("icon", frame.icon); put("action", frame.action); put("countdown", frame.countdown)
         put("recompute_minute", frame.recomputeMinute?.let(::JsonPrimitive) ?: JsonNull)
     }
 

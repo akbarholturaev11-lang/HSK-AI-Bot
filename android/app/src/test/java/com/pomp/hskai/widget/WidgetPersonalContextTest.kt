@@ -206,6 +206,8 @@ class WidgetPersonalContextTest {
         assertEquals(1,calls)
         assertEquals("before_study",WidgetVisualResolver.resolve(store.read(),PersonalFixtures.now(raw)).personalPhase)
         assertTrue(store.read().reminderEnabled);assertTrue(store.read().events.isEmpty())
+        // The server's own time is compared with this phone's at the same answer.
+        assertEquals(0L, store.read().snapshot!!.clockSkewMillis)
     }
 
     @Test fun `late old session success and failure cannot affect the replacement account`() = runTest {
@@ -224,6 +226,25 @@ class WidgetPersonalContextTest {
             assertTrue(store.read().linked);assertNull(store.read().snapshot)
             assertNotEquals(epoch,store.read().epoch);assertEquals(0,invalidations)
         }
+    }
+
+    @Test fun `offline in the evening the running clock keeps its facts, and only then`() = runTest {
+        val day = PersonalFixtures.now().withHour(22).withMinute(10)
+        suspend fun left(error: ApiError, now: java.time.ZonedDateTime = day, change: WidgetSnapshot.() -> WidgetSnapshot = { this }): WidgetSnapshot? {
+            val store = WidgetStore(ContextPreferences()); store.linked()
+            val fetched = now.minusMinutes(40)
+            store.save(WidgetSnapshot(fetched.toInstant().toEpochMilli(), now.toLocalDate().toString(), now.zone.id, "hsk1", 6,
+                500, 7, false, false, countdown = true).change(), store.read().epoch)
+            WidgetRefreshBridge(store, { ApiResult.Success(AuthRepository.AuthenticatedSession("synthetic", 7)) },
+                { _, accept -> accept(); true }, {}, fetch = { _, _, _ -> ApiResult.Failure(error) }, clock = { now }).refresh()
+            return store.read().snapshot
+        }
+        assertEquals(7, left(ApiError.Offline)?.streak)
+        assertEquals(7, left(ApiError.Timeout)?.streak)
+        assertNull("the server spoke", left(ApiError.Unknown))
+        assertNull("the ordinary offline card is unchanged", left(ApiError.Offline) { copy(countdown = false) })
+        assertNull("a freeze keeps the streak, so there is no clock", left(ApiError.Offline) { copy(freezes = 1) })
+        assertNull("before the evening", left(ApiError.Offline, day.withHour(15)))
     }
 
     @Test fun `unlinked bridge has zero auth network and events and failed refresh is stale`() = runTest {

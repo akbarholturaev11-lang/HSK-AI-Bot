@@ -299,6 +299,10 @@ open class MainActivity : ComponentActivity() {
             else UUID.randomUUID().toString()
         lifecycleScope.launch { app.widgetCoordinator.event(name, id) }
         if (source == "notification") {
+            // The countdown card is measured apart from the ordinary reminder.
+            if (StudyNotifications.wasCard(app, id)) lifecycleScope.launch {
+                app.widgetCoordinator.event(COUNTDOWN_OPENED, countdownEventId(COUNTDOWN_OPENED, id))
+            }
             com.pomp.hskai.core.notify.SmartStudyOpenHint.parse(
                 intent?.getStringExtra(WidgetIntents.SMART_JOB),
                 intent?.getStringExtra(WidgetIntents.SMART_PROOF),

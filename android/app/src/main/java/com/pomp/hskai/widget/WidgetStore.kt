@@ -90,8 +90,9 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    internal suspend fun failedRefresh(ticket: WidgetRefreshTicket) = mutex.withLock {
-        change { old -> if (old.epoch == ticket.epoch && old.contextRequestGeneration == ticket.generation)
+    /** [keep] lets the facts of a failed refresh stay while they are still true without a network. */
+    internal suspend fun failedRefresh(ticket: WidgetRefreshTicket, keep: (WidgetSession) -> Boolean = { false }) = mutex.withLock {
+        change { old -> if (old.epoch == ticket.epoch && old.contextRequestGeneration == ticket.generation && !keep(old))
             old.copy(snapshot = null) else old }
     }
 
@@ -110,7 +111,8 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
                 !c.current(snapshot, ticket.epoch, clock()) -> old.copy(snapshot = null)
                 else -> {
                     saved = true
-                    old.copy(snapshot = snapshot.copy(personalContext = raw), contextBinding = c.binding,
+                    old.copy(snapshot = snapshot.copy(personalContext = raw,
+                                 clockSkewMillis = c.generatedMillis - snapshot.fetchedAtMillis), contextBinding = c.binding,
                              contextRevision = c.revision, contextGeneratedMillis = c.generatedMillis)
                 }
             }

@@ -49,6 +49,12 @@ data class WidgetSnapshot(
     val recentDays: List<WidgetRecentDay> = emptyList(),
     /** Server allowlist for the dynamic launcher icon; false keeps the brand icon. */
     val dynamicIcon: Boolean = false,
+    /** The server opens the streak countdown for this learner tonight ([com.pomp.hskai.core.notify.StreakCountdown]). */
+    val countdown: Boolean = false,
+    /** Server clock minus phone clock at the fetch; 0 while it was not told. */
+    val clockSkewMillis: Long = 0,
+    /** Time since boot at the fetch, to notice a clock moved by hand; 0 while unknown. */
+    val fetchedElapsedMillis: Long = 0,
 )
 
 /** One calendar day as the server kept it: `studied`, `freeze`, `repair` or `none`. */

@@ -11,6 +11,8 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -20,7 +22,9 @@ import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.data.api.SmartStudyMessage
+import com.pomp.hskai.widget.WidgetClockReceiver
 import com.pomp.hskai.widget.WidgetIntents
+import java.time.ZonedDateTime
 
 /**
  * Study reminders shown on the device itself.
@@ -35,6 +39,9 @@ object StudyNotifications {
     const val CHANNEL_ID = "study_reminders_alerts"
     private const val LEGACY_CHANNEL_ID = "study_reminders"
     private const val REMINDER_NOTIFICATION_ID = 4201
+    private const val STREAK_STATE = "com.pomp.hskai.streak_countdown"
+    private const val CARD_PREFS = "streak_countdown_card"
+    private const val CARD_EVENT = "event"
 
     /**
      * The channel must exist before the first post. Creating it again is a
@@ -114,16 +121,20 @@ object StudyNotifications {
         return runCatching { ContextCompat.getDrawable(context, art)?.toBitmap() }.getOrNull()
     }
 
+    fun postReminder(context: Context, reminder: Reminder, variant: Int = 0, streak: StreakReminder? = null): Boolean =
+        postReminderOutcome(context, reminder, variant, streak = streak) == StudyPostOutcome.POSTED_UNVERIFIED
+
     /**
      * Invoke notify with an explicit outcome. Success does not prove display.
      * A thrown notify call remains unknown, never a pre-call decline.
+     *
+     * [streak] is set only while the countdown is open for this learner: the
+     * reminder is, or may still become, its card.
      */
-    fun postReminder(context: Context, reminder: Reminder, variant: Int = 0): Boolean =
-        postReminderOutcome(context, reminder, variant) == StudyPostOutcome.POSTED_UNVERIFIED
-
     fun postReminderOutcome(context: Context, reminder: Reminder, variant: Int = 0,
                             openHint: SmartStudyOpenHint? = null,
-                            message: SmartStudyMessage? = null): StudyPostOutcome {
+                            message: SmartStudyMessage? = null,
+                            streak: StreakReminder? = null): StudyPostOutcome {
         if (reminder == Reminder.NONE) return StudyPostOutcome.DECLINED_BEFORE_POST
         // Repeated inline rather than delegated: this is the guard that keeps
         // the notify() call below legal, and it has to be visible right here.
@@ -163,8 +174,9 @@ object StudyNotifications {
         // link is not authorisation: the app still checks entitlement before
         // the screen renders.
         val destination = if (server?.opensPractice() == true) AppDestination.Practice() else null
+        val event = java.util.UUID.randomUUID().toString()
         val intent = WidgetIntents.open(context, "notification", destination = destination).apply {
-            putExtra(WidgetIntents.EVENT_ID, java.util.UUID.randomUUID().toString())
+            putExtra(WidgetIntents.EVENT_ID, event)
             // Explicit nulls also clear prior optional metadata when a legacy
             // notification replaces this PendingIntent. Never put proof in URI.
             putExtra(WidgetIntents.SMART_JOB, openHint?.jobId)
@@ -178,18 +190,10 @@ object StudyNotifications {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setLargeIcon(panda(localized, art))
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setAutoCancel(true)
-            .setContentIntent(pending)
-            .build()
+        val builder = { ordinary(context, channelId, title, body, pending) }
+        val shown = streak?.let { ShownStreakReminder(it.day, it.days, event, card = false) }
+        val notification = shown?.takeIf { streak.card }?.let { asCard(localized, builder(), it) }
+            ?: builder().setLargeIcon(panda(localized, art)).apply { shown?.let { addExtras(extras(it)) } }.build()
 
         return try {
             NotificationManagerCompat.from(context)
@@ -200,6 +204,115 @@ object StudyNotifications {
             StudyPostOutcome.UNKNOWN
         }
     }
+
+    private fun ordinary(context: Context, channelId: String, title: CharSequence, body: CharSequence,
+                         pending: PendingIntent) = NotificationCompat.Builder(context, channelId)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setContentTitle(title)
+        .setContentText(body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        .setAutoCancel(true)
+        .setContentIntent(pending)
+
+    /** A card that starts now, or null where it cannot be drawn: then the ordinary reminder speaks. */
+    private fun asCard(localized: Context, builder: NotificationCompat.Builder, fresh: ShownStreakReminder): Notification? =
+        card(localized, builder, StreakCountdown.after(fresh, StreakCountdown.Step.Card(0), ZonedDateTime.now(),
+            SystemClock.elapsedRealtime()))
+
+    /**
+     * The running clock over the same reminder. Its text stays the title and
+     * body, for a watch, a car and any reader that does not draw the card.
+     */
+    private fun card(localized: Context, builder: NotificationCompat.Builder, shown: ShownStreakReminder): Notification? {
+        val left = shown.midnight - SystemClock.elapsedRealtime()
+        if (left <= 0) return null
+        val folded = StreakCardViews.folded(localized, shown.stage, shown.midnight)
+        val open = StreakCardViews.open(localized, shown.stage, shown.midnight)
+        if (!StreakCardViews.proven(localized, folded, open)) return null
+        // Android 12 and newer keep their own frame around the card; older ones give it whole.
+        builder.setStyle(if (StreakCardViews.framed) NotificationCompat.DecoratedCustomViewStyle() else null)
+            .setCustomContentView(folded)
+            .setCustomBigContentView(open)
+            .setCustomHeadsUpContentView(folded)
+            // The system takes it away at midnight and wakes the widgets with it.
+            .setTimeoutAfter(left)
+            .setDeleteIntent(PendingIntent.getBroadcast(localized, REMINDER_NOTIFICATION_ID,
+                Intent(localized, WidgetClockReceiver::class.java).setAction(WidgetClockReceiver.STREAK_NIGHT_OVER),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .addExtras(extras(shown))
+        return builder.build().apply {
+            if (StreakCountdown.resistsClearAll(shown.days, Build.VERSION.SDK_INT, Build.MANUFACTURER))
+                flags = flags or Notification.FLAG_NO_CLEAR
+        }
+    }
+
+    /**
+     * Brings the reminder in the shade up to date: the ordinary one becomes the
+     * card in the evening, the card changes its light, and it leaves once today's
+     * lesson is done. Never makes a sound and never brings back a dismissed one.
+     * Returns what stands there now, or null.
+     */
+    fun followStreakReminder(context: Context, tonight: StreakCountdown.Tonight, now: ZonedDateTime,
+                             elapsed: Long): ShownStreakReminder? {
+        val current = standing(context) ?: return null
+        val shown = read(current) ?: return null
+        val step = StreakCountdown.step(shown, tonight, now, elapsed)
+        if (step == StreakCountdown.Step.Remove) { cancelReminder(context); return null }
+        if (step == StreakCountdown.Step.Keep) return shown
+        val localized = AppLocale.wrap(context)
+        val next = StreakCountdown.after(shown, step, now, elapsed)
+        val builder = ordinary(context, current.channelId,
+            current.extras.getCharSequence(Notification.EXTRA_TITLE) ?: return shown,
+            current.extras.getCharSequence(Notification.EXTRA_TEXT) ?: return shown,
+            // The same tap, with the reminder's own open report inside.
+            current.contentIntent ?: return shown)
+            .setOnlyAlertOnce(true)
+            .setWhen(current.`when`)
+        val notification = (if (next.card) card(localized, builder, next)
+            else builder.setLargeIcon(panda(localized, Reminder.STREAK_AT_RISK)).addExtras(extras(next)).build()) ?: return shown
+        return try {
+            NotificationManagerCompat.from(context).notify(REMINDER_NOTIFICATION_ID, notification)
+            next
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    fun shownStreakReminder(context: Context): ShownStreakReminder? = standing(context)?.let(::read)
+
+    private fun standing(context: Context): Notification? = runCatching {
+        context.getSystemService(NotificationManager::class.java)?.activeNotifications
+            ?.firstOrNull { it.id == REMINDER_NOTIFICATION_ID && it.tag == null }?.notification
+    }.getOrNull()
+
+    /** The reminder carries its own state, so it is gone together with it. No account, lesson or proof inside. */
+    private fun extras(shown: ShownStreakReminder) = Bundle().apply {
+        putBundle(STREAK_STATE, Bundle().apply {
+            putString("day", shown.day); putInt("days", shown.days); putString("event", shown.event)
+            putBoolean("card", shown.card); putInt("stage", shown.stage)
+            putLong("since", shown.since); putLong("midnight", shown.midnight)
+        })
+    }
+
+    private fun read(notification: Notification): ShownStreakReminder? = notification.extras?.getBundle(STREAK_STATE)?.let {
+        ShownStreakReminder(it.getString("day") ?: return null, it.getInt("days"), it.getString("event") ?: return null,
+            it.getBoolean("card"), it.getInt("stage"), it.getLong("since"), it.getLong("midnight"))
+    }
+
+    /** Remembers the reminder that was last drawn as the card; true the first time, so it is counted once. */
+    fun rememberCard(context: Context, event: String): Boolean {
+        val prefs = context.getSharedPreferences(CARD_PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(CARD_EVENT, null) == event) return false
+        prefs.edit().putString(CARD_EVENT, event).apply()
+        return true
+    }
+
+    /** Whether the tapped reminder was the countdown card; the tap itself is the same for both. */
+    fun wasCard(context: Context, event: String): Boolean =
+        context.getSharedPreferences(CARD_PREFS, Context.MODE_PRIVATE).getString(CARD_EVENT, null) == event
 
     /** Clears a pending reminder, used when reminders are switched off. */
     fun cancelReminder(context: Context) {

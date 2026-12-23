@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.glance.appwidget.AndroidRemoteViews
@@ -39,6 +40,7 @@ import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.i18n.AppLocale
+import com.pomp.hskai.core.notify.StreakCountdown
 import com.pomp.hskai.core.settings.AppThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -65,12 +67,19 @@ class HskAiSmartWidget : GlanceAppWidget() {
             val now by renderClock.collectAsState()
             val dark = theme == AppThemeMode.DARK || (theme == AppThemeMode.SYSTEM &&
                 context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
+            val access = WidgetStateResolver.resolve(session, now)
+            val visual = WidgetVisualResolver.resolve(session, now)
+            val elapsed = SystemClock.elapsedRealtime()
             WidgetContent(
                 context = AppLocale.wrap(context),
                 session = session,
-                access = WidgetStateResolver.resolve(session, now),
+                access = access,
                 dark = dark,
-                visual = WidgetVisualResolver.resolve(session, now),
+                visual = visual,
+                // One rule with the 2x1 and 4x2 cards, so the three can never tell different things.
+                lastHour = HomePresence.project(HomePresence.facts(session, access, visual, now, false, elapsed))
+                    .takeIf(PresenceFrame::countdown)
+                    ?.let { LastHour(it, StreakCountdown.midnightSinceBoot(now, System.currentTimeMillis(), elapsed)) },
             )
         }
     }
@@ -140,6 +149,7 @@ internal fun WidgetContent(
     access: WidgetAccess,
     dark: Boolean,
     visual: WidgetVisual = WidgetVisualResolver.resolve(session),
+    lastHour: LastHour? = null,
 ) {
     val size = LocalSize.current
     val compact = size.height < 110.dp
@@ -150,6 +160,16 @@ internal fun WidgetContent(
 
     // Every tap goes through CurrentLesson; MainActivity performs the fresh bearer/access check.
     val action = actionStartActivity(WidgetIntents.open(context, "widget"))
+    if (lastHour != null) {
+        Box(modifier = GlanceModifier.fillMaxSize().cornerRadius(20.dp).clickable(action)) {
+            AndroidRemoteViews(LastHourViews.build(context, lastHour, when {
+                compact -> LastHourViews.Size.SMALL
+                wide -> LastHourViews.Size.MEDIUM
+                else -> LastHourViews.Size.SQUARE
+            }, null), modifier = GlanceModifier.fillMaxSize())
+        }
+        return
+    }
     val scene = visual.scene?.let(WidgetScenes.ART::get)
     if (scene != null && !compact && !wide) {
         // Today's lesson is done: one scene of the collection fills the widget, without words.

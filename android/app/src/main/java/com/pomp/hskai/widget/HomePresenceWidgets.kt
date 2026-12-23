@@ -5,12 +5,14 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.navigation.AppDestination
+import com.pomp.hskai.core.notify.StreakCountdown
 import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 
@@ -34,6 +36,7 @@ internal object PresenceInk {
         "evening" to (0xFFFFFFFF.toInt() to 0xFFFFF0FA.toInt()),
         "late" to (0xFFFFFFFF.toInt() to 0xFFFFECEB.toInt()),
         "critical" to (0xFFFFDADD.toInt() to 0xFFFFDADD.toInt()),
+        "last_hour" to (0xFFFFE3E0.toInt() to 0xFFFFFFFF.toInt()),
         "sleep" to (0xFFFFFFFF.toInt() to 0xFFD8DEFF.toInt()),
         "away" to (0xFFFFFFFF.toInt() to 0xFFEDF1F7.toInt()),
         "desert" to (0xFFFFFFFF.toInt() to 0xFFFFFFFF.toInt()),
@@ -51,7 +54,10 @@ object HomePresenceViews {
     private val DAY_DOTS = intArrayOf(R.id.presence_day0_dot, R.id.presence_day1_dot, R.id.presence_day2_dot,
         R.id.presence_day3_dot, R.id.presence_day4_dot)
 
-    fun build(context: Context, frame: PresenceFrame, size: PresenceSize, tap: PendingIntent?): RemoteViews {
+    /** [midnight] is the end of the learner's day in time since boot, for the last hour's running clock. */
+    fun build(context: Context, frame: PresenceFrame, size: PresenceSize, tap: PendingIntent?, midnight: Long): RemoteViews {
+        if (frame.countdown) return LastHourViews.build(context, LastHour(frame, midnight),
+            if (size == PresenceSize.SMALL) LastHourViews.Size.SMALL else LastHourViews.Size.MEDIUM, tap)
         val card = if (size == PresenceSize.SMALL) frame.small else frame.medium
         val (headInk, lineInk) = PresenceInk.of(card.background)
         return RemoteViews(context.packageName, size.layout).apply {
@@ -131,24 +137,25 @@ object HomePresenceRenderer {
         val snapshot = session.snapshot
         val inProgress = access == WidgetAccess.ACTIVE && snapshot?.lessonOrder != null &&
             app.appSettings.lessonResumePoint(snapshot.level, snapshot.lessonOrder).index > 0
-        return HomePresence.project(HomePresence.facts(session, access, visual, now, inProgress))
+        return HomePresence.project(HomePresence.facts(session, access, visual, now, inProgress, SystemClock.elapsedRealtime()))
     }
 
     suspend fun renderAll(app: HskAiApplication, now: ZonedDateTime = ZonedDateTime.now()): PresenceFrame {
         val frame = frame(app, now)
         val localized = AppLocale.wrap(app)
         val manager = AppWidgetManager.getInstance(app)
+        val midnight = StreakCountdown.midnightSinceBoot(now, System.currentTimeMillis(), SystemClock.elapsedRealtime())
         for (size in PresenceSize.entries) {
             val ids = ids(app, size)
             if (ids.isEmpty()) continue
-            val views = HomePresenceViews.build(localized, frame, size, HomePresenceViews.tap(app, frame, size))
+            val views = HomePresenceViews.build(localized, frame, size, HomePresenceViews.tap(app, frame, size), midnight)
             ids.forEach { manager.updateAppWidget(it, views) }
         }
         val session = app.widgetStore.read()
         LauncherIcons.sync(app, if (session.linked && session.snapshot?.dynamicIcon == true) frame.icon else null)
         if (session.linked && frame.state == "offline") WidgetScheduler.recoverWhenOnline(app, now)
         // Last: a redraw that runs inside the boundary job replaces, so ends, its own job here.
-        WidgetScheduler.scheduleBoundary(app, frame.recomputeMinute, now)
+        WidgetScheduler.scheduleBoundary(app, frame.recomputeMinute, now, frame.countdown)
         return frame
     }
 }

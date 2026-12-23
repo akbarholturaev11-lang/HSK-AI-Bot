@@ -159,6 +159,9 @@ interface AndroidSmartReminderApi {
     @SerialName("content_key") val contentKey: String? = null,
     val title: String = "",
     val body: String = "",
+    /** The streak ends tonight and the server opens the running clock for this learner. */
+    val countdown: Boolean = false,
+    val streak: Int = 0,
 ) {
     /** Blank or oversized copy keeps the app's own reminder text. */
     fun usable(): Boolean = title.isNotBlank() && body.isNotBlank() &&

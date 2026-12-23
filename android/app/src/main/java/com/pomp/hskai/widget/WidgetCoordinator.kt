@@ -3,6 +3,7 @@ package com.pomp.hskai.widget
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.AppActivity
@@ -11,9 +12,12 @@ import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
 import com.pomp.hskai.core.notify.ReminderDecision
+import com.pomp.hskai.core.notify.StreakCardWork
+import com.pomp.hskai.core.notify.StreakCountdown
 import com.pomp.hskai.core.notify.StudyNotifications
 import com.pomp.hskai.data.repository.CourseMapSnapshot
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,12 +51,14 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
     private val bridge by lazy {
         WidgetRefreshBridge(app.widgetStore, app.authRepository::authenticatedSession,
             app.authRepository::withCurrentSession, app.authRepository::invalidateSessionIfCurrent,
-            fetch = { token, epoch, offset -> apiCall { eventsApi.widgetMap("Bearer $token", offset, 2, epoch) } })
+            fetch = { token, epoch, offset -> apiCall { eventsApi.widgetMap("Bearer $token", offset, 2, epoch) } },
+            elapsed = SystemClock::elapsedRealtime)
     }
 
     suspend fun publish(snapshot: CourseMapSnapshot, epoch: String) {
         if (snapshot.isStale) { render(); return }
-        app.widgetStore.save(widgetSnapshot(snapshot.map, snapshot.fetchedAtMillis, ZoneId.systemDefault().id), epoch)
+        app.widgetStore.save(widgetSnapshot(snapshot.map, snapshot.fetchedAtMillis, ZoneId.systemDefault().id,
+            SystemClock.elapsedRealtime() - (System.currentTimeMillis() - snapshot.fetchedAtMillis)), epoch)
         render()
     }
 
@@ -93,10 +99,34 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         // Home presence: the 2x1/4x2 cards and the launcher icon follow the same session.
         val session = app.widgetStore.read()
         if (ReminderDecision.answeredToday(session)) StudyNotifications.cancelReminder(app)
+        else followReminder()
         val followsIcon = session.linked && session.snapshot?.dynamicIcon == true
         WidgetScheduler.rememberDynamicIcon(app, followsIcon)
         if (followsIcon) WidgetScheduler.schedule(app)
         HomePresenceRenderer.renderAll(app)
+    }
+
+    /** The study reminder in the shade follows the evening: its card, its light, its end. Silent, and nothing without it. */
+    suspend fun followReminder() {
+        val session = app.widgetStore.read()
+        val now = ZonedDateTime.now()
+        val elapsed = SystemClock.elapsedRealtime()
+        val tonight = StreakCountdown.tonight(session, now, elapsed)
+        val shown = StudyNotifications.followStreakReminder(app, tonight, now, elapsed) ?: return
+        if (shown.card && StudyNotifications.rememberCard(app, shown.event))
+            app.widgetStore.enqueue(AndroidWidgetEvent(COUNTDOWN_SHOWN, countdownEventId(COUNTDOWN_SHOWN, shown.event)))
+        StreakCountdown.nextLook(shown, tonight, now, elapsed)?.let { StreakCardWork.schedule(app, it) }
+    }
+
+    /** One fresh look at the day while a reminder stands: the lesson may be done on another device. */
+    suspend fun refreshReminder() {
+        val session = app.widgetStore.read()
+        if (!session.linked) return
+        if (session.contextBinding != null || WidgetScheduler.followsLearner(app)) { refresh(); return }
+        when (val result = app.courseRepository.courseMap()) {
+            is ApiResult.Success -> { publish(result.value, session.epoch); flushEvents() }
+            is ApiResult.Failure -> render()
+        }
     }
 
     suspend fun event(name: String, id: String = java.util.UUID.randomUUID().toString()) =
@@ -129,6 +159,14 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         }
     }
 }
+
+/** The countdown card's own two facts, beside the notification's: it was drawn, and it was the one tapped. */
+const val COUNTDOWN_SHOWN = "android_streak_countdown_shown"
+const val COUNTDOWN_OPENED = "android_streak_countdown_opened"
+
+/** One reminder, one id for each fact: a repeated report is the same event. */
+internal fun countdownEventId(name: String, reminderEvent: String): String =
+    java.util.UUID.nameUUIDFromBytes("$name:$reminderEvent".toByteArray()).toString()
 
 object WidgetIntents {
     const val SOURCE = "native_entry_source"

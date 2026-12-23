@@ -282,6 +282,8 @@ data class HomePresenceDto(
     @SerialName("version") val version: Int = 0,
     /** The launcher icon may follow the learner's day (server allowlist, default off). */
     @SerialName("dynamic_icon") val dynamicIcon: Boolean = false,
+    /** The running clock of a streak that ends tonight (server allowlist, default off; never in quiet time). */
+    @SerialName("countdown") val countdown: Boolean = false,
 )
 
 /** ALR-22: the widget's Panda collection, exactly as the server keeps it. */

@@ -18,6 +18,7 @@ import androidx.work.WorkerParameters
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.core.notify.StudyReminderScheduler
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -40,6 +41,13 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
         }
         if (inputData.getBoolean(WidgetScheduler.RENDER_ONLY, false)) {
             // A home presence boundary: the cache is redrawn against the clock, no network.
+            val exact = inputData.getLong(WidgetScheduler.EXACT_AT, 0)
+            if (exact > 0) {
+                val left = exact - System.currentTimeMillis()
+                // Too early: only the next step, no redraw, so the look on the screen stays as it is.
+                if (left > WidgetScheduler.HOLD_MILLIS) { WidgetScheduler.approach(app, exact); return Result.success() }
+                delay(left)
+            }
             app.widgetCoordinator.render()
             return Result.success()
         }
@@ -94,18 +102,42 @@ object WidgetScheduler {
      * It is a single replaced job, never a polling loop; the hourly refresh
      * stays the safety net when Android delays it.
      */
-    fun scheduleBoundary(context: Context, minute: Int?, now: java.time.ZonedDateTime) {
+    fun scheduleBoundary(context: Context, minute: Int?, now: java.time.ZonedDateTime, countdown: Boolean = false) {
         if (!followsLearner(context)) return
         val today = now.toLocalDate()
         val at = if (minute != null) today.atStartOfDay(now.zone).plusMinutes(minute.toLong())
             else today.plusDays(1).atStartOfDay(now.zone)
-        val delay = java.time.Duration.between(now, at).toMillis().coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS
+        // The running clock starts and ends on its minute; the other looks may come a little late.
+        if (countdown || minute == HomePresence.LAST_HOUR_MINUTE)
+            approach(context, at.toInstant().toEpochMilli() + EXACT_SLACK_MILLIS)
+        else boundary(context, java.time.Duration.between(now, at).toMillis().coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS)
+    }
+
+    private fun boundary(context: Context, delay: Long, exactAt: Long = 0) {
         WorkManager.getInstance(context).enqueueUniqueWork(BOUNDARY_WORK, ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                .setInputData(workDataOf(RENDER_ONLY to true))
+                .setInputData(workDataOf(RENDER_ONLY to true, EXACT_AT to exactAt))
                 .build())
     }
+
+    /** One step nearer to a redraw that must come on its second. */
+    fun approach(context: Context, at: Long) = boundary(context, approachMillis(at - System.currentTimeMillis()), at)
+
+    const val EXACT_AT = "exact_at"
+
+    /** The last step waits this long at most inside the worker, for the exact second. */
+    const val HOLD_MILLIS = 3 * 60_000L
+    private const val EXACT_SLACK_MILLIS = 200L
+
+    /**
+     * How long until the next step towards an exact boundary; 0 means "start now
+     * and wait for it". Android may run a delayed job late by three quarters of
+     * its delay, so each step leaves room for that and none can overshoot. This
+     * needs no exact alarm permission.
+     */
+    internal fun approachMillis(left: Long): Long =
+        if (left <= HOLD_MILLIS) 0L else minOf(left - HOLD_MILLIS / 2, left * 4 / 7)
 
     /** The redraw lands just after the boundary, never on the minute before it. */
     const val BOUNDARY_SLACK_MILLIS = 30_000L
@@ -161,15 +193,20 @@ object WidgetScheduler {
  * follow the new language at once instead of at the next refresh.
  */
 class WidgetClockReceiver : BroadcastReceiver() {
+    companion object {
+        /** This app's own word, not in the manifest: the countdown card left the shade, at midnight or by a swipe. */
+        const val STREAK_NIGHT_OVER = "com.pomp.hskai.STREAK_NIGHT_OVER"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-                Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_LOCALE_CHANGED)) return
+                Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_LOCALE_CHANGED, STREAK_NIGHT_OVER)) return
         val pending = goAsync()
         val app = context.applicationContext as HskAiApplication
         app.applicationScope.launch {
             try {
                 app.widgetCoordinator.render()
-                if (intent.action == Intent.ACTION_LOCALE_CHANGED) return@launch
+                if (intent.action == Intent.ACTION_LOCALE_CHANGED || intent.action == STREAK_NIGHT_OVER) return@launch
                 WidgetScheduler.schedule(app)
                 if (app.widgetStore.read().reminderEnabled) StudyReminderScheduler.schedule(app)
                 if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) {

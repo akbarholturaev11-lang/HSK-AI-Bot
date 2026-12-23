@@ -1,5 +1,6 @@
 package com.pomp.hskai.widget
 
+import com.pomp.hskai.core.notify.StreakCountdown
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -36,6 +37,8 @@ data class PresenceFacts(
     val lessonInProgress: Boolean = false,
     val studyMinute: Int? = null,
     val phase: String = "neutral",
+    /** The server opens the running clock for this learner tonight, and this phone's clock can be trusted. */
+    val countdown: Boolean = false,
 )
 
 data class PresenceText(val key: String, val quantity: Int? = null, val args: List<Int> = emptyList())
@@ -61,12 +64,16 @@ data class PresenceFrame(
     val medium: PresenceCard,
     val icon: String,
     val action: String,
+    /** A clock that runs to local midnight stands in place of the line. */
+    val countdown: Boolean,
     val recomputeMinute: Int?,
 )
 
 object HomePresence {
     const val VERSION = 1
     private const val DAY_MINUTES = 24 * 60
+    /** The last hour before the learner's midnight, when the widgets count down. */
+    const val LAST_HOUR_MINUTE = 23 * 60
 
     /** One drawing of a state; [short] is the 2x1 line where the full one does not fit. */
     data class Look(val pose: String, val line: String, val short: String? = null)
@@ -97,6 +104,7 @@ object HomePresence {
         "evening" to listOf(Look("bored", "widget_duo_practice_now"), Look("keep", "widget_duo_save_streak")),
         "late" to listOf(Look("alarm", "widget_duo_getting_late"), Look("protect", "widget_duo_dont_break")),
         "final" to listOf(Look("hourglass", "widget_duo_last_chance"), Look("plead", "widget_duo_please_practice")),
+        "last_hour" to listOf(Look("last_hour", "streak_countdown_line")),
         "secured" to listOf(Look("complete", "widget_duo_great_job"), Look("laugh", "widget_duo_done_today"),
             Look("cheer", "widget_duo_streak_safe"), Look("hug", "widget_duo_see_tomorrow")),
         "new_streak" to listOf(Look("cheer", "widget_duo_new_user", "presence_line_first_day_short")),
@@ -109,7 +117,7 @@ object HomePresence {
         "start" to "early", "streak_broken" to "away", "inactive_1" to "sleep", "inactive_2" to "away",
         "inactive_3" to "desert", "repairable" to "away", "frozen" to "sleep", "lesson_paused" to "waiting",
         "calm" to "early", "waiting" to "waiting", "evening" to "evening", "late" to "late", "final" to "critical",
-        "secured" to "complete", "new_streak" to "complete", "comeback" to "complete", "milestone" to "complete",
+        "last_hour" to "last_hour", "secured" to "complete", "new_streak" to "complete", "comeback" to "complete", "milestone" to "complete",
     )
 
     private val SECURED = setOf("secured", "new_streak", "comeback", "milestone")
@@ -120,10 +128,17 @@ object HomePresence {
     /** The freeze is told until the engine's evening step; then today's own risk speaks. */
     private val FREEZE_TOLD = setOf("calm", "waiting")
     private val URGENCY_ICON = mapOf("calm" to "default", "waiting" to "waiting", "evening" to "evening",
-        "late" to "at_risk", "final" to "at_risk")
+        "late" to "at_risk", "final" to "at_risk", "last_hour" to "at_risk")
 
     /** The urgency states one unfinished day passes through, in clock order (no look repeats along it). */
     val DAY_PATH = listOf("calm", "waiting", "evening", "late", "final")
+
+    /**
+     * A streak that midnight breaks, and a clock that may run for it: the same
+     * condition as the reminder card. A rest or quiet time is never interrupted.
+     */
+    fun endsTonight(facts: PresenceFacts): Boolean = facts.access == "active" && facts.countdown && facts.streak > 0 &&
+        !facts.secured && facts.freezes <= 0 && facts.phase !in setOf("paused", "quiet", "unavailable")
 
     fun state(facts: PresenceFacts): String = when {
         facts.access == "unlinked" -> "signed_out"
@@ -136,6 +151,7 @@ object HomePresence {
             "new_user" -> "new_streak"
             else -> "secured"
         }
+        endsTonight(facts) && facts.minute >= LAST_HOUR_MINUTE -> "last_hour"
         facts.repairUntil != null && !facts.repairUntil.isBefore(facts.localDate) -> "repairable"
         facts.lessonInProgress && facts.returnBand <= 0 -> "lesson_paused"
         facts.streak > 0 && yesterday(facts) == "freeze" && urgency(facts) in FREEZE_TOLD -> "frozen"
@@ -161,8 +177,9 @@ object HomePresence {
         else -> URGENCY_ICON[state] ?: "default"
     }
 
-    fun action(state: String): String = when (state) {
+    fun action(state: String, facts: PresenceFacts): String = when (state) {
         "signed_out" -> "sign_in"
+        "last_hour" -> if (facts.lessonInProgress) "resume_lesson" else "open_lesson"
         "foundation" -> "start_foundation"
         "lesson_paused" -> "resume_lesson"
         in SECURED, "offline", "repairable" -> "open_course"
@@ -173,7 +190,7 @@ object HomePresence {
         state in COUNTLESS -> "none"
         state in SECURED -> "lit"
         state == "frozen" -> "frozen"
-        facts.atRisk && facts.streak > 0 -> "risk"
+        state == "last_hour" || facts.atRisk && facts.streak > 0 -> "risk"
         else -> "calm"
     }
 
@@ -188,10 +205,9 @@ object HomePresence {
     }
 
     fun recomputeMinute(state: String, facts: PresenceFacts): Int? {
-        val due = facts.studyMinute
-        if (state !in CLOCK || facts.access != "active" || due == null || due !in 0 until DAY_MINUTES) return null
-        val span = DAY_MINUTES - due
-        val marks = listOf(due) + WidgetVisualResolver.URGENCY_STEPS.map { due + ceil(span * it) }
+        val due = facts.studyMinute?.takeIf { state in CLOCK && facts.access == "active" && it in 0 until DAY_MINUTES }
+        val marks = (if (endsTonight(facts)) listOf(LAST_HOUR_MINUTE) else emptyList()) +
+            (due?.let { listOf(it) + WidgetVisualResolver.URGENCY_STEPS.map { step -> it + ceil((DAY_MINUTES - it) * step) } }.orEmpty())
         return marks.filter { facts.minute < it && it < DAY_MINUTES }.minOrNull()
     }
 
@@ -223,7 +239,8 @@ object HomePresence {
             medium = PresenceCard("medium.$state.$index", look.pose, badge, background, flame, count,
                 headline = headline, line = line, calendar = if (count != null) calendar(facts) else emptyList()),
             icon = icon(state, facts),
-            action = action(state),
+            action = action(state, facts),
+            countdown = state == "last_hour",
             recomputeMinute = recomputeMinute(state, facts),
         )
     }
@@ -272,6 +289,7 @@ object HomePresence {
         visual: WidgetVisual,
         now: ZonedDateTime,
         lessonInProgress: Boolean,
+        elapsed: Long? = null,
     ): PresenceFacts {
         val snapshot = session.snapshot
         val active = access == WidgetAccess.ACTIVE
@@ -313,6 +331,7 @@ object HomePresence {
             lessonInProgress = active && lessonInProgress,
             studyMinute = studyMinute,
             phase = visual.personalPhase ?: "neutral",
+            countdown = active && StreakCountdown.tonight(session, now, elapsed) == StreakCountdown.Tonight.RUNS,
         )
     }
 }

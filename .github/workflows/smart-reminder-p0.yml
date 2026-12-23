@@ -85,6 +85,7 @@ on:
       - "tests/test_smart_reminder_coordination.py"
       - "tests/test_smart_widget_context.py"
       - "tests/test_home_presence.py"
+      - "tests/test_streak_countdown.py"
       - "tests/test_smart_reminder_telegram.py"
       - "tests/test_smart_reminder_telegram_content.py"
       - "tests/e2e/smart_telegram_template_browser.py"
@@ -127,11 +128,13 @@ on:
       - "android/app/src/main/res/drawable/panda_pose_*.xml"
       - "scripts/panda_presence_art.mjs"
       - "scripts/widget_scene_art.mjs"
+      - "scripts/streak_countdown_art.*"
       - "scripts/sync_panda_pose_drawables.mjs"
       - "android/app/src/main/res/drawable/widget_bg_*.xml"
       - "android/app/src/main/res/**/widget_duolingo.xml"
       - "app/services/smart_widget_context*.py"
       - "app/services/home_presence.py"
+      - "app/services/streak_countdown.py"
       - "app/services/android_course_service.py"
       - "app/api/android_course.py"
       - "tests/test_desktop_course_api.py"
@@ -274,6 +277,7 @@ on:
       - "tests/test_smart_reminder_coordination.py"
       - "tests/test_smart_widget_context.py"
       - "tests/test_home_presence.py"
+      - "tests/test_streak_countdown.py"
       - "tests/test_smart_reminder_telegram.py"
       - "tests/test_smart_reminder_telegram_content.py"
       - "tests/e2e/smart_telegram_template_browser.py"
@@ -316,11 +320,13 @@ on:
       - "android/app/src/main/res/drawable/panda_pose_*.xml"
       - "scripts/panda_presence_art.mjs"
       - "scripts/widget_scene_art.mjs"
+      - "scripts/streak_countdown_art.*"
       - "scripts/sync_panda_pose_drawables.mjs"
       - "android/app/src/main/res/drawable/widget_bg_*.xml"
       - "android/app/src/main/res/**/widget_duolingo.xml"
       - "app/services/smart_widget_context*.py"
       - "app/services/home_presence.py"
+      - "app/services/streak_countdown.py"
       - "app/services/android_course_service.py"
       - "app/api/android_course.py"
       - "tests/test_desktop_course_api.py"
@@ -563,6 +569,7 @@ jobs:
             tests.test_smart_reminder_coordination \
             tests.test_smart_widget_context \
             tests.test_home_presence \
+            tests.test_streak_countdown \
             tests.test_smart_reminder_telegram \
             tests.test_smart_reminder_telegram_content \
             tests.test_course_notification_language \

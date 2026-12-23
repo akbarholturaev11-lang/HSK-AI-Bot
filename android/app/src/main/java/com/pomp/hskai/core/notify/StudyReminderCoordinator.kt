@@ -10,6 +10,7 @@ import com.pomp.hskai.core.settings.DailyGoal
 import com.pomp.hskai.widget.WidgetPolicy
 import java.time.ZonedDateTime
 import com.pomp.hskai.widget.WidgetScheduler
+import com.pomp.hskai.widget.widgetSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
@@ -30,7 +31,7 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         receipt = { bearer, job, body -> apiCall { api.receipt(bearer, job, body) } },
         permission = { StudyNotifications.canPost(app) },
         post = { day, hint, message -> StudyNotifications.postReminderOutcome(app, Reminder.DAILY_GOAL,
-            ReminderDecision.variant(day), hint, message) },
+            ReminderDecision.variant(day), hint, message, StreakReminder.from(message, day, ZonedDateTime.now())) },
         elapsed = SystemClock::elapsedRealtime)
 
     private val openReporter = SmartStudyOpenReporter(app.widgetStore,
@@ -41,7 +42,9 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
     suspend fun recordOpen(hint: SmartStudyOpenHint) = openReporter.run(hint)
 
     internal suspend fun receive(hint: SmartStudyHint): Outcome =
-        afterSmartHint(smart.run(hint), WidgetScheduler.followsLearner(app)) { app.widgetCoordinator.refresh() }
+        smart.run(hint).also { app.widgetCoordinator.followReminder() }.let { result ->
+            afterSmartHint(result, WidgetScheduler.followsLearner(app)) { app.widgetCoordinator.refresh() }
+        }
 
     enum class Outcome {
         DONE,
@@ -53,7 +56,10 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         val triggerEpoch = app.widgetStore.read().epoch
         app.smartPreferenceBridge.sync(triggerEpoch)
         when (smart.run(legacyHint = expectedLocalDay != null)) {
-            SmartStudyBridge.Result.DONE -> return Outcome.DONE
+            SmartStudyBridge.Result.DONE -> {
+                app.widgetCoordinator.followReminder()
+                return Outcome.DONE
+            }
             SmartStudyBridge.Result.RETRY -> return Outcome.RETRY
             SmartStudyBridge.Result.LEGACY -> Unit
         }
@@ -103,13 +109,13 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         )
         if (reminder == Reminder.NONE) return Outcome.DONE
 
+        // Judged on the map of this very moment, not on the widgets' older copy.
+        val streak = StreakReminder.from(reminder, session.copy(snapshot = widgetSnapshot(map, snapshot.fetchedAtMillis,
+            now.zone.id)), ZonedDateTime.now(), elapsed = null)
         app.widgetStore.remindOnce(session.epoch, day) {
-            StudyNotifications.postReminder(
-                app,
-                reminder,
-                ReminderDecision.variant(day),
-            )
+            StudyNotifications.postReminder(app, reminder, ReminderDecision.variant(day), streak)
         }
+        app.widgetCoordinator.followReminder()
         return Outcome.DONE
     }
 }
