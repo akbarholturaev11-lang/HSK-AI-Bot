@@ -147,6 +147,8 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "moment_completed",
     # ALR-31: the learner saved a study time (server-recorded on every client).
     "study_time_saved",
+    # Quests hub Stage 1: a Practice section was opened (never a start or result).
+    "practice_section_opened",
 )
 
 CLIENT_COURSE_MINIAPP_EVENT_NAMES = (

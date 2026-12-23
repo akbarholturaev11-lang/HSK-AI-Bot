@@ -3253,6 +3253,39 @@
           "reason": "Native Direct Pro attempts have their own Android namespace; other clients are excluded."
         }
       }
+    },
+    {
+      "section": "course",
+      "key": "practice_sections",
+      "kind": "metric",
+      "filters": [
+        "overall",
+        "android",
+        "telegram",
+        "iphone_pwa"
+      ],
+      "platforms": {
+        "android": {
+          "status": "partial",
+          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_android, written by the bearer Android event route; needs an app release. Counts from collected_since on; locked screens are not openings."
+        },
+        "telegram": {
+          "status": "partial",
+          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_telegram, written by the signed Mini App event route. Counts from collected_since on; locked screens are not openings."
+        },
+        "iphone_pwa": {
+          "status": "partial",
+          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_iphone_pwa, written by the PWA session event route. Counts from collected_since on; locked screens are not openings."
+        },
+        "macos": {
+          "status": "not_instrumented",
+          "reason": "Practice opens have no Desktop writer; Desktop remains frozen."
+        },
+        "windows": {
+          "status": "not_instrumented",
+          "reason": "Practice opens have no Desktop writer; Desktop remains frozen."
+        }
+      }
     }
   ],
   "flows": [
@@ -3581,7 +3614,7 @@
     },
     {
       "id": "practice",
-      "description": "Practice training and attempts, excluding quota-only storage from activity. Existing shared practice start and result writes accept the verified route's client without changing the result or dedupe.",
+      "description": "Practice training and attempts, excluding quota-only storage from activity. Existing shared practice start and result writes accept the verified route's client without changing the result or dedupe. Opened Practice sections are a separate passive fact, never a start or a result.",
       "events": [
         {
           "store": "course_miniapp_events",
@@ -3592,6 +3625,13 @@
             "practice_attempt_scored",
             "training_started",
             "training_completed"
+          ]
+        },
+        {
+          "store": "course_miniapp_events",
+          "role": "declared",
+          "names": [
+            "practice_section_opened"
           ]
         },
         {
@@ -3622,8 +3662,8 @@
           "reason": "Signed Mini App practice routes tag training starts and completions with the route-set client telegram; Course > Telegram features read them from attributed_since on. No route chain test."
         },
         "iphone_pwa": {
-          "status": "not_instrumented",
-          "reason": "No verified PWA-specific practice training writer feeding V10."
+          "status": "partial",
+          "reason": "PWA practice training has no V10 writer; opened Practice sections (practice_section_opened) are written by the PWA event route since quests hub Stage 1."
         },
         "macos": {
           "status": "not_instrumented",
@@ -4399,7 +4439,8 @@
     {
       "path": "app/api/android_events.py",
       "flows": [
-        "notifications"
+        "notifications",
+        "practice"
       ]
     },
     {
@@ -4701,6 +4742,12 @@
       "path": "app/services/course_friends_service.py",
       "flows": [
         "friends"
+      ]
+    },
+    {
+      "path": "app/services/practice_section_opens.py",
+      "flows": [
+        "practice"
       ]
     }
   ],
@@ -5914,7 +5961,7 @@
       },
       {
         "target": "/api/miniapp/event",
-        "reason": "The changed branches are diagnostic intake and the optional legacy diagnostic mirror only. They are tested by the signed Telegram chain and excluded from self-reporting; existing learner and KPI event behavior is unchanged."
+        "reason": "The changed branches are diagnostic intake and the optional legacy diagnostic mirror only. They are tested by the signed Telegram chain and excluded from self-reporting; existing learner and KPI event behavior is unchanged. 2026-12-22 (quests hub Stage 1): the route also accepts practice_section_opened (section and entry only) through one shared best-effort writer. Same authenticated actor, same validation failure path, no new incident category; a lost record never affects the learner and is visible as a missing count in the Admin table. app_shell server monitoring remains partial."
       },
       {
         "target": "/api/v3/android/subscription/checkout/overview",
@@ -6080,6 +6127,14 @@
       {
         "target": "/api/v3/pwa/gamification",
         "reason": "2026-12-22 (course-friends stage 2): while Friends is open for the learner, each leaderboard row also carries the opaque reference Android and Desktop rows already have (course_friends_service.add_rating_refs); without the feature the payload is unchanged. No XP, streak or league behavior, failure path or metric changes; friends failures have their own covered feature `friends`. tests/test_course_friends_postgres.py covers both cases."
+      },
+      {
+        "target": "/api/v3/android/events",
+        "reason": "2026-12-22 (quests hub Stage 1): the route also accepts practice_section_opened (section and entry only) through one shared best-effort writer. Same authenticated actor, same validation failure path, no new incident category; a lost record never affects the learner and is visible as a missing count in the Admin table. app_shell server monitoring remains partial."
+      },
+      {
+        "target": "/api/v3/pwa/event",
+        "reason": "2026-12-22 (quests hub Stage 1): the route also accepts practice_section_opened (section and entry only) through one shared best-effort writer. Same authenticated actor, same validation failure path, no new incident category; a lost record never affects the learner and is visible as a missing count in the Admin table. app_shell server monitoring remains partial."
       }
     ]
   }

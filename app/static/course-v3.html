@@ -2698,10 +2698,10 @@ CHECKOUT_NAVIGATING=false; if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP)return;
 var COURSE_SESSION_ID=(function(){try{if(window.crypto&&typeof crypto.randomUUID==="function")return crypto.randomUUID()}catch(e){}return "v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)})();var LESSON_COMPLETION_PROOF="";
 /* Learning Loop 3.3: this renderer declares the capability; arm, mode and admission stay server-owned. */
 var LOOP_CAPABLE=!!((INIT_DATA||PWA_COURSE_HOST)&&typeof window.createLearningLoopReceiptLease==="function"&&COURSE_SESSION_ID.indexOf("v3-")!==0);
-function loopHeaders(){return LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{}}
+function loopHeaders(){return LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{}}/* Quests hub Stage 1: one record per opened Practice section and where it was opened from. No learner content, and nothing waits for it. A second tap, a step back or a locked screen is not an opening. */var PRACTICE_TAB_SEEN="course",PRACTICE_FROM_LINK=false;function practiceOpened(section,entry){var id="";try{id=crypto.randomUUID()}catch(e){id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}trackCourseEvent("practice_section_opened",{event_id:id,section:section,entry:entry||{mashq:"hub",voice:"tab",course:"course",profile:"profile"}[SCREEN]||"other"})}
 function trackCourseEvent(event,payload,opts){
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve({ok:false,skipped:true});
-  if(PWA_COURSE_HOST&&["foundation_started","card_seen","interaction_completed","section_started","section_completed","lesson_started","test_started","training_started","mistake_review_started"].indexOf(event)<0)return Promise.resolve({ok:false,skipped:true});
+  if(PWA_COURSE_HOST&&["foundation_started","card_seen","interaction_completed","section_started","section_completed","lesson_started","test_started","training_started","mistake_review_started","practice_section_opened"].indexOf(event)<0)return Promise.resolve({ok:false,skipped:true});
   payload=payload||{};
   var body={};
   for(var k in payload)body[k]=payload[k];
@@ -3233,7 +3233,7 @@ var App={
     /* kurs ekrani: yo'lakcha boshidan emas, user turgan darsdan ochiladi */
     if(s==="course"){       /* Both web hosts paint the course tab before its trails. */if(typeof requestAnimationFrame==="function"){         requestAnimationFrame(function(){requestAnimationFrame(function(){           if(SCREEN!=="course")return;           drawTrails();scrollToCurrentNode();         })});       }else{drawTrails();scrollToCurrentNode()}     }else{window.scrollTo(0,0)}
     if(s==="course"&&previous!=="course"){refreshCourseProgress();queueHsk30PromoCheck()}
-    if(s==="mashq"){
+    if(PRACTICE_TAB_SEEN!==s){PRACTICE_TAB_SEEN=s;if(s==="mashq"&&!NAVBACK_SCREEN_CHANGE)practiceOpened("hub",PRACTICE_FROM_LINK?"link":"tab")}if(s==="mashq"){
       /* The bundled Practice cards do not depend on local preloads finishing.
          HSK 3.0 server access still gates the tab above this block. */
       if(!$("#s-mashq").firstElementChild||$("#s-mashq").querySelector(".pwa-initial-shell"))renderMashq();
@@ -9481,8 +9481,8 @@ var RESOURCE=(function(){
   } function coverStyle(l,t,r,w,h){return (l!=null?"left:"+l+"px;":"")+(r!=null?"right:"+r+"px;":"")+"top:"+t+"px;"+(w!=null?"width:"+w+"px;":"")+"height:"+h+"px"} function layerCover(k){var g=(PWA_COURSE_HOST?LAYER_COVER:LAYER_COVER_TG)[k],c=document.createElement("div"),h="",rows="",i,b,t; h+='<i class="resource-cover-field" style="'+coverStyle(g.field[0],g.field[1],g.field[2],null,g.field[3])+'"></i>'; if(g.count)h+='<i class="pwa-layout-ink" style="'+coverStyle(null,g.count[1],g.count[0],g.count[2],g.count[3])+'"></i>'; g.chips.forEach(function(p){h+='<i class="resource-cover-chip" style="'+coverStyle(p[0],p[1],null,p[2],44)+'"></i>'}); for(i=0;i<g.rows[3];i++)rows+='<i class="resource-cover-row is-'+g.row+'" style="'+coverStyle(16,g.rows[0]+i*(g.rows[1]+g.rows[2]),16,null,g.rows[1])+'"><i class="rc-a"></i><i class="rc-b"></i><i class="rc-c"></i><i class="rc-d"></i></i>'; c.className="resource-status resource-cover";c.setAttribute("role","status");c.setAttribute("aria-busy","true"); c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+h+'<div class="resource-cover-list">'+rows+'</div></div>'; c.firstChild.textContent=courseMessage("resourceFrame.loading",LANG==="ru"?"Загрузка…":LANG==="tj"?"Боргирӣ…":"Yuklanmoqda…"); if(g.back){b=document.createElement("button");b.type="button";b.className="resource-cover-back";b.style.cssText=coverStyle(g.back[0],g.back[1],null,44,44);b.textContent="←";b.setAttribute("aria-label",commonMessage("action.back",""));b.onclick=function(){back()};c.appendChild(b)} if(g.title){t=document.createElement("div");t.className="resource-cover-title";t.style.cssText=coverStyle(g.title[0],g.title[1],56,null,23);t.textContent=k==="dict"?courseMessage("dictionaryPage.title",resourceLabel(k)):resourceLabel(k);c.appendChild(t)} c._bars=setTimeout(function(){c.classList.add("is-bars")},150);return c} function layerDocument(frame){try{var d=frame.contentDocument;return !!(d&&d.getElementById("list"))}catch(e){return false}} function revealLayer(k){var s=STATE[k],c=pane(k)&&pane(k).querySelector(".resource-cover");s.painted=true;clearTimeout(s.timer);if(!c||c.hidden)return;clearTimeout(c._bars);var focused=c.contains(document.activeElement);c.hidden=true;if(focused&&s.frame)s.frame.focus({preventScroll:true})} function layerError(k){var c=pane(k)&&pane(k).querySelector(".resource-cover");if(!c||c.hidden||c.classList.contains("is-error"))return;clearTimeout(c._bars);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent=""; var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-layer-retry",k);r.onclick=function(){retryLayer(k)};e.append(p,r);c.appendChild(e)} function retryLayer(k){var s=STATE[k];if(s.frame){s.frame.remove();s.frame=null}ensure(k);var b=pane(k)&&pane(k).querySelector(".resource-cover-back");if(b&&ACTIVE===k)b.focus({preventScroll:true})} function layerPainted(child){if(!PWA_COURSE_HOST)return;if(PWA_CHECKOUT_FRAME&&PWA_CHECKOUT_FRAME.contentWindow===child){pwaCheckoutLoaded(PWA_CHECKOUT_FRAME);return}TYPES.forEach(function(k){var s=STATE[k];if(s.frame&&!s.painted&&s.frame.contentWindow===child){wireSwipe(s.frame);revealLayer(k)}})}
   function open(k){
     if(TYPES.indexOf(k)<0)return;
-    ACTIVE=k;
-    var box=host();if(!box)return;
+    var fresh=ACTIVE!==k;ACTIVE=k;
+    var box=host();if(!box)return;if(fresh)practiceOpened(k==="dict"?"dictionary":"phrases");
     TYPES.forEach(function(key){var p=pane(key);if(p)p.hidden=key!==k});var activePane=pane(k);if(activePane)activePane.setAttribute("aria-label",resourceLabel(k));
     box.classList.add("on");box.setAttribute("aria-hidden","false");
     ensure(k);
@@ -9591,7 +9591,7 @@ var RESOURCE=(function(){
       PWA_COURSE_ACTOR_PROMISE=null;CHECKOUT_LAYER_HOST.verify().then(function(){if(current.cover)practiceCoverError(current)}).catch(function(){});
     });
     target.searchParams.set("embedded","1");frame.src=target.href;
-    layer.append(entry,frame);wrap.appendChild(layer);
+    layer.append(entry,frame);wrap.appendChild(layer);practiceOpened(kind==="test"?"tests":kind);
     backButton.focus({preventScroll:true});NavBack.sync();
   }
   function openVoice(role){var target=new URL(CHECKOUT_LAYER_HOST.voice,location.origin);target.searchParams.set("lang",LANG);target.searchParams.set("level",(MAP&&MAP.level)||getSelectedLevel());if(role==="teacher_li")target.searchParams.set("topic","hsk");mountPracticeFrame(target,"AI Voice");return true}function openPractice(src){
@@ -11187,7 +11187,7 @@ window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App
       setTimeout(askPendingStudySetup,1200);
     if(typeof requestAnimationFrame==="function"){requestAnimationFrame(function(){setTimeout(function(){if(document.visibilityState!=="hidden"&&MAP)prefetchNearbyLessons()},0)})}else prefetchNearbyLessons();
     var sp=bootParams;
-    var tab=PWA_PREBOOT_TAB||sp.get("tab")||"course";PWA_PREBOOT_TAB=null;App.show(tab);
+    var tab=PWA_PREBOOT_TAB||sp.get("tab")||"course";PRACTICE_FROM_LINK=!PWA_PREBOOT_TAB&&tab!=="course";PWA_PREBOOT_TAB=null;App.show(tab);PRACTICE_FROM_LINK=false;
     finishHskLaunchSplash();
     if(pwaLaunchTiming)pwaLaunchTiming.ready();if(pwaWarmAfterLaunch)pwaWarmAfterLaunch();
     var initialLesson=Number(sp.get("lesson")||0);

@@ -145,7 +145,11 @@ import com.pomp.hskai.feature.offline.OfflineBanner
 import com.pomp.hskai.feature.offline.OfflineRequired
 import com.pomp.hskai.feature.offline.rememberOfflineReconnect
 import com.pomp.hskai.feature.practice.DrillMode
+import com.pomp.hskai.feature.practice.PracticeEntry
 import com.pomp.hskai.feature.practice.PracticeRequest
+import com.pomp.hskai.feature.practice.PracticeSection
+import com.pomp.hskai.feature.practice.practiceOpenEvent
+import com.pomp.hskai.feature.practice.section
 import com.pomp.hskai.feature.practice.ReadyPhrasesScreen
 import com.pomp.hskai.feature.practice.toRequest
 import com.pomp.hskai.feature.practice.PracticeScreen
@@ -956,6 +960,8 @@ private fun AppRoot(
             }
             var goalPickerOpen by remember { mutableStateOf(false) }
             var practiceRequest by remember { mutableStateOf<PracticeRequest?>(null) }
+            // Quests hub Stage 1: how Practice was reached, for the opened section's record.
+            var practiceEntry by remember { mutableStateOf(PracticeEntry.TAB) }
             var openDrill by remember { mutableStateOf<DrillLaunch?>(null) }
             var openChallenge by remember { mutableStateOf<ChallengeDto?>(null) }
             var ratingChallengesOpen by rememberSaveable { mutableStateOf(false) }
@@ -1183,8 +1189,22 @@ private fun AppRoot(
                 }
             }
 
-            fun openPracticeTab() {
+            fun openPracticeTab(entry: PracticeEntry = PracticeEntry.TAB) {
+                practiceEntry = entry
                 selectedTab = MainTab.PRACTICE
+            }
+
+            fun practiceOpened(section: PracticeSection, entry: PracticeEntry? = null) {
+                // A pending request opened it from outside; otherwise its row was tapped.
+                val from = entry ?: if (practiceRequest != null) practiceEntry else PracticeEntry.HUB
+                app.applicationScope.launch { app.widgetCoordinator.event(practiceOpenEvent(section, from)) }
+            }
+            LaunchedEffect(selectedTab) {
+                // A request goes straight to its section, so the home was not opened.
+                if (selectedTab == MainTab.PRACTICE && practiceRequest == null && !hsk30ContentLocked()) {
+                    practiceOpened(PracticeSection.HUB, practiceEntry)
+                }
+                if (selectedTab != MainTab.PRACTICE) practiceEntry = PracticeEntry.TAB
             }
 
             // Lessons report progress to the server, so offline they say so
@@ -1268,6 +1288,7 @@ private fun AppRoot(
                 // A drill is an attempt, not a reusable destination. A fresh
                 // key prevents a completed/result state from surviving into
                 // another mode or into a later run of the same mode.
+                if (openDrill == null) practiceOpened(mode.section)
                 openDrill = DrillLaunch(mode = mode)
             }
 
@@ -1288,12 +1309,12 @@ private fun AppRoot(
 
                     "mistake_review" -> {
                         practiceRequest = PracticeRequest.MISTAKES
-                        openPracticeTab()
+                        openPracticeTab(PracticeEntry.COURSE)
                     }
 
                     "mock_exam" -> {
                         practiceRequest = PracticeRequest.TESTS
-                        openPracticeTab()
+                        openPracticeTab(PracticeEntry.COURSE)
                     }
 
                     "skill_drill" -> {
@@ -1302,7 +1323,7 @@ private fun AppRoot(
                         } else {
                             PracticeRequest.RECOGNITION
                         }
-                        openPracticeTab()
+                        openPracticeTab(PracticeEntry.COURSE)
                     }
 
                     "voice_dialog" -> {
@@ -1410,6 +1431,7 @@ private fun AppRoot(
                         // Reset kept from the `else` branch this used to fall
                         // into, so a later lesson link can still claim the gate.
                         deepLinkRefreshGate.reset()
+                        practiceEntry = PracticeEntry.LINK
                         practiceRequest = destination.tool?.toRequest()
                         onDestinationConsumed()
                     }
@@ -2056,10 +2078,12 @@ private fun AppRoot(
                                 onDismissLimit = practiceViewModel::dismissLimit,
                                 onOpenDictionary = {
                                     phrasebookOpen = false
+                                    if (!dictionaryOpen) practiceOpened(PracticeSection.DICTIONARY)
                                     dictionaryOpen = true
                                 },
                                 onOpenReadyPhrases = {
                                     dictionaryOpen = false
+                                    if (!phrasebookOpen) practiceOpened(PracticeSection.PHRASES)
                                     phrasebookOpen = true
                                 },
                                 onStartPractice = { tool, level, language ->
@@ -2087,6 +2111,7 @@ private fun AppRoot(
                                 onAdvanceExam = practiceViewModel::advanceExam,
                                 onResetExam = practiceViewModel::resetExam,
                                 onOpenDrill = ::launchDrill,
+                                onSectionOpened = { practiceOpened(it) },
                                 request = practiceRequest,
                                 onRequestConsumed = { practiceRequest = null },
                                 offline = offline,
@@ -2104,6 +2129,7 @@ private fun AppRoot(
                                 onDismissHint = hintsViewModel::dismiss,
                                 onSelectRole = voiceViewModel::selectRole,
                                 onOpenVoice = {
+                                    if (voiceV8Topic == null) practiceOpened(PracticeSection.VOICE, PracticeEntry.TAB)
                                     voiceV8Topic = VoiceV8Topic.forRole(voiceState.selectedRole).id
                                 },
                                 onEndSession = voiceViewModel::endSession,
@@ -2157,7 +2183,7 @@ private fun AppRoot(
                                 courseUser = courseState.map?.user,
                                 onOpenMistakes = {
                                     practiceRequest = PracticeRequest.MISTAKES
-                                    openPracticeTab()
+                                    openPracticeTab(PracticeEntry.PROFILE)
                                 },
                                 onOpenFriends = {
                                     ratingViewModel.selectTab(RatingTab.FRIENDS)

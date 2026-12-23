@@ -7000,6 +7000,7 @@ async def subscription_miniapp_submit(request: Request):
 @app.post("/api/miniapp/event")
 async def miniapp_event(request: Request):
     from app.services.course_miniapp_analytics_service import ATTRIBUTED_CLIENT_EVENTS
+    from app.services.practice_section_opens import EVENT_NAME as PRACTICE_OPEN_EVENT, record_practice_open
 
     if request.headers.get("X-HSK-Diagnostic") == "diag.v1":
         from app.services.monitoring import catalog, miniapp as diagnostics
@@ -7113,6 +7114,16 @@ async def miniapp_event(request: Request):
 
         if event == "v2_lesson_completed":
             return {"ok": False, "error": "course_lesson_flow_required"}
+
+        if event == PRACTICE_OPEN_EVENT:
+            result = await record_practice_open(
+                session, user=await UserRepository(session).get_by_telegram_id(telegram_id),
+                client="telegram", section=payload.get("section"), entry=payload.get("entry"),
+                opening_id=payload.get("event_id"),
+            )
+            if result.get("ok"):
+                await session.commit()
+            return result
 
         if event == "foundation_completed":
             user = await UserRepository(session).get_by_telegram_id(telegram_id)

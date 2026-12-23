@@ -106,6 +106,8 @@ jobs:
           tests/test_course_review_evidence_postgres.py
           tests/test_learner_lifecycle.py
           tests/test_learner_lifecycle_postgres.py
+          tests/test_practice_section_opens.py
+          tests/test_practice_section_opens_postgres.py
           tests/test_learning_loop_content.py
           tests/test_course_lesson_plan_service.py
           tests/test_tts_service.py

@@ -6,7 +6,7 @@ from sqlalchemy.orm import aliased
 
 from app.admin_api.pwa_analytics_learning import (
     RETURN_LEARNING_EVENTS, activation_query, activation_values, bounded_rows, foundation_query,
-    foundation_summary, owner, ratio, returned_accounts, shift,
+    foundation_summary, owner, practice_section_use, ratio, returned_accounts, shift,
 )
 from app.admin_api.pwa_analytics_platforms import PWA_MAP_OPEN_PREFIX
 from app.admin_api.pwa_metrics import _window
@@ -293,4 +293,5 @@ async def course_platform_metrics(db, *, platform, since, now):
         completed = None if attributed is None else await _completed_lessons(
             db, Event.event_name.in_(COMPLETED), *attributed, since=since, now=now)
     return {**result, 'features': features, 'completed_user_lessons': completed,
+            'practice_sections': await practice_section_use(db, since=detail_since, now=now, platform=platform),
             'attributed_since': attributed_since, 'detail_since': detail_since.isoformat()}

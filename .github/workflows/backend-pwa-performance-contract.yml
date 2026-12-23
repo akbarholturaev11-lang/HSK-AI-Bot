@@ -133,6 +133,7 @@ jobs:
               tests/e2e/test_pwa_installed_trial.py
               tests/e2e/test_pwa_practice_entry.py
               tests/e2e/test_miniapp_practice_voice_layer.py
+              tests/e2e/test_practice_section_opens.py
               tests/e2e/test_pwa_pro_sheet.py
               tests/e2e/test_pwa_checkout_cover.py
               tests/e2e/test_pwa_pull_refresh.py
