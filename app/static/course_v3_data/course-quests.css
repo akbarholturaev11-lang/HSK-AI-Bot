@@ -76,7 +76,7 @@ html.hsk-telegram-back-active .qs-top{margin-left:0}
 @keyframes qsPlus{0%{transform:translateY(16px) scale(.6);opacity:0}25%{transform:translateY(0) scale(1.1);opacity:1}70%{transform:translateY(-12px);opacity:1}100%{transform:translateY(-24px);opacity:0}}
 .qs-btn{width:100%;min-height:50px;margin:14px 0 4px;padding:12px 18px;border:0;border-radius:14px;background:var(--cin);color:var(--cin-ink);box-shadow:0 4px 0 var(--cin2);font:700 16px/1.25 var(--hsk-font-ui);cursor:pointer}
 .qs-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cin2)}
-.qs-btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line)}.qs-btn.alt:active{box-shadow:0 1px 0 var(--line),inset 0 0 0 2px var(--line)}
+.qs-btn.light{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line)}.qs-btn.light:active{box-shadow:0 1px 0 var(--line),inset 0 0 0 2px var(--line)}
 .qs-btn:has(.qs-ic){display:flex;align-items:center;justify-content:center;gap:8px}.qs-ic{display:flex;font-size:20px}.qs-ic svg{display:block;width:26px;height:26px}
 /* The week with a friend: a question, an answer awaited, both shares. */
 .qs-goal.wide{padding-right:0}.qs-goal small{display:block;margin-top:3px;font-size:15px;font-weight:500;color:var(--ink2)}

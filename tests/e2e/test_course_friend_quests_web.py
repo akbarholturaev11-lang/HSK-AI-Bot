@@ -331,7 +331,7 @@ def test_nothing_of_the_shared_week_is_cut_off(two, width, theme, lang):
     it.page.evaluate("quests => { MAP.quests = quests; HskQuests.refresh() }", it.quests())
     assert it.page.evaluate(fits, "#quests") == [True] * 3
     it.shot(f"friend-week-{width}")
-    it.page.locator("#quests .qs-btn.alt").click()
+    it.page.locator("#quests .qs-btn.light").click()
     it.page.wait_for_timeout(300)
     it.shot(f"friend-remind-{width}")
     assert it.page.evaluate(fits, "#sheet") == [True] * 3

@@ -189,7 +189,7 @@
   function week(q) {
     var w = q.week, asks = invites(q)[0], friend = w.friend, offers = q.friends || {}, html = "", second;
     if (asks) return head(msg("friendTitle"), w) + scene() + '<p class="qs-goal wide">' + esc(msg("friendCalls", { name: nameOf(asks) })) + "<small>" + esc(msg("friendTill", { n: asks.goal })) + "</small></p>"
-      + '<div class="qs-two">' + button("decline", root.courseMessage("friends.decline", ""), "alt") + button("accept", root.courseMessage("friends.accept", "")) + "</div>";
+      + '<div class="qs-two">' + button("decline", root.courseMessage("friends.decline", ""), "light") + button("accept", root.courseMessage("friends.accept", "")) + "</div>";
     if (friend) {
       var full = w.me + friend.xp >= w.goal, done = w.chest !== "locked";
       html = head(msg("friendTitle"), w) + scene() + '<p class="qs-goal">' + esc(done ? msg("friendDone") : full ? msg("friendFull") : msg("friendGoal", { n: w.goal })) + "</p>";
@@ -202,7 +202,7 @@
     return html + '<div class="qs-line">' + bar([["me", Math.min(w.me, w.goal)], ["mate", friend ? friend.xp : w.panda]], w.goal) + '<span class="qs-end ' + w.chest + '">' + (friend ? FRIEND_CHEST : CHEST) + "</span></div>"
       + '<div class="qs-shares">' + share("me", root.courseMessage("you", ""), w.me) + second + "</div>"
       + (w.chest === "ready" ? button("openWeek", msg("open")) : w.chest === "opened" ? '<span class="qs-said">' + esc(msg("opened")) + "</span>" : "")
-      + (friend && friend.can_nudge ? button("remind", msg("nudge"), "alt", BELL) : "")
+      + (friend && friend.can_nudge ? button("remind", msg("nudge"), "light", BELL) : "")
       + (offers.waiting ? '<div class="qs-wait"><i class="ti ti-clock" aria-hidden="true"></i><span>' + esc(msg("friendWaits", { name: nameOf(offers.waiting) })) + '</span><button type="button" onclick="HskQuests.cancelOffer()" aria-label="' + esc(msg("friendCancel")) + '"><i class="ti ti-x" aria-hidden="true"></i></button></div>'
         : offers.can_offer ? button("choose", msg("friendStart"), "", '<i class="ti ti-users"></i>') : "");
   }
