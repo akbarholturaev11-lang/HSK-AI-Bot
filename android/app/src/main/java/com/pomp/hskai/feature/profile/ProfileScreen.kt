@@ -134,6 +134,8 @@ import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottom
 import com.pomp.hskai.feature.course.GoalRing
 import com.pomp.hskai.feature.hint.SectionHint
 import com.pomp.hskai.feature.rating.FriendRequestBadge
+import com.pomp.hskai.feature.optin.LocalReminderOptin
+import com.pomp.hskai.feature.optin.WidgetCard
 import com.pomp.hskai.feature.studytime.LocalStudyTimeGate
 import com.pomp.hskai.feature.studytime.StudyTimeSheet
 import com.pomp.hskai.feature.studytime.StudyTimes
@@ -235,11 +237,12 @@ fun ProfileScreen(
     var identitiesOpen by remember { mutableStateOf(false) }
     var avatarEditorOpen by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    var widgetInstalled by remember(context) { mutableStateOf(WidgetScheduler.hasWidgets(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        widgetInstalled = WidgetScheduler.hasWidgets(context)
         // A provider/browser round trip must not cancel the active link proof.
         if (identities.busyProvider == null) onLoadIdentities()
     }
-    var widgetInstalled by remember(context) { mutableStateOf(WidgetScheduler.hasWidgets(context)) }
     val appSettings = remember(context) { AppSettings(context) }
     val themeMode by appSettings.themeMode.collectAsState(initial = AppThemeMode.DEFAULT)
     val shakeToReport by appSettings.shakeToReport.collectAsState(initial = DEFAULT_SHAKE_TO_REPORT)
@@ -836,6 +839,8 @@ private fun ProfileSettingsScreen(
     var studyTime by remember { mutableStateOf<StudyTimeDto?>(null) }
     var choosingStudyTime by remember { mutableStateOf(false) }
     LaunchedEffect(studyTimeGate) { studyTime = studyTimeGate?.send(StudyTimes.show()) }
+    // E13: the widget has a card of its own until one is on the home screen.
+    val widgetCard = !widgetInstalled && LocalReminderOptin.current?.open == true
     // This is a normal child page of Profile, so it shares the Activity window
     // and its already-applied status bar inset instead of spawning a Dialog.
     BackHandler {
@@ -918,10 +923,18 @@ private fun ProfileSettingsScreen(
                                 ProfileSettingsItem(Icons.Filled.Notifications, stringResource(R.string.hsk_course_notif),
                                     stringResource(if (notificationsEnabled) R.string.profile_notifications_status_on else R.string.profile_notifications_status_off),
                                     true) { page = ProfileSettingsPage.NOTIFICATIONS }
-                                ProfileSettingsDivider()
-                                ProfileSettingsItem(Icons.Filled.Widgets, stringResource(R.string.profile_widgets),
-                                    stringResource(if (widgetInstalled) R.string.profile_widget_installed else R.string.profile_widget_not_installed),
-                                    true, onOpenWidget)
+                                if (!widgetCard) {
+                                    ProfileSettingsDivider()
+                                    ProfileSettingsItem(Icons.Filled.Widgets, stringResource(R.string.profile_widgets),
+                                        stringResource(if (widgetInstalled) R.string.profile_widget_installed else R.string.profile_widget_not_installed),
+                                        true, onOpenWidget)
+                                }
+                            }
+                        }
+                        if (widgetCard) item {
+                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                SettingsHeading(stringResource(R.string.profile_widgets))
+                                WidgetCard(onOpenWidget)
                             }
                         }
                         item {
@@ -1062,10 +1075,15 @@ private fun SettingsRows(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, color = PompColors.InkSecondary, style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(start = 14.dp))
+        SettingsHeading(title)
         SettingsRows(content)
     }
+}
+
+@Composable
+private fun SettingsHeading(title: String) {
+    Text(title, color = PompColors.InkSecondary, style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(start = 14.dp))
 }
 
 @Composable

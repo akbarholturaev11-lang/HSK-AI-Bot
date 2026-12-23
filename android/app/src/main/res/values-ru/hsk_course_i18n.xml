@@ -613,6 +613,14 @@
     <string name="hsk_course_optin_streak_head" formatted="false">Привет, это Панда! 👋</string>
     <string name="hsk_course_optin_streak_text" formatted="false">Готовы к китайскому?</string>
     <string name="hsk_course_optin_streak_title" formatted="false">С напоминаниями привычка крепче</string>
+    <string name="hsk_course_optin_widget_add" formatted="false">Добавить виджет</string>
+    <string name="hsk_course_optin_widget_day1" formatted="false">Пусть серия будет на главном экране!</string>
+    <string name="hsk_course_optin_widget_day2" formatted="false">Панда поможет! Добавьте её виджет</string>
+    <string name="hsk_course_optin_widget_day3" formatted="false">Пока Панда на главном экране, огонь не погаснет!</string>
+    <string name="hsk_course_optin_widget_later" formatted="false">Позже</string>
+    <string name="hsk_course_optin_widget_new" formatted="false">Новое</string>
+    <string name="hsk_course_optin_widget_quiet" formatted="false">Не любите напоминания? Попробуйте виджет!</string>
+    <string name="hsk_course_optin_widget_start" formatted="false">Начать</string>
     <string name="hsk_course_part_sections_d" formatted="false">Диалог</string>
     <string name="hsk_course_part_sections_p" formatted="false">Практика</string>
     <string name="hsk_course_part_sections_r" formatted="false">Повторение</string>

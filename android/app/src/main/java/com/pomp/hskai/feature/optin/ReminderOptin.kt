@@ -34,7 +34,9 @@ import com.pomp.hskai.core.notify.permission
 import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.LessonAskDto
 import com.pomp.hskai.data.api.LessonOptinDto
+import com.pomp.hskai.data.api.LessonWidgetDto
 import com.pomp.hskai.data.api.OptinReportDto
+import com.pomp.hskai.domain.model.CourseMap
 import com.pomp.hskai.widget.WidgetSession
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
@@ -105,6 +107,15 @@ internal class ReminderOptin(
     /** The last screen of a lesson's end; null when there is nothing to ask. */
     fun ask(due: LessonOptinDto?): LessonAskDto? =
         due?.ask?.takeIf { asking && it.key.isNotBlank() && OptinReason.of(it.reason) != null }
+
+    /**
+     * The widget offer after it, for a home screen without our widget. The
+     * learner's own OFF keeps it away too, and one of them is only for a phone
+     * that shows no reminders.
+     */
+    fun offer(due: LessonOptinDto?): LessonWidgetDto? = due?.widget?.takeIf {
+        WidgetOffer.of(it.key) != null && owner != null && wanted && (!it.withoutReminders || asking)
+    }
 
     /** The course map's word; null when the asks are closed or the map is an old copy. */
     fun due(value: CourseOptinDto?) {
@@ -236,6 +247,13 @@ internal object KeptReports {
 
     private fun read(line: String) = runCatching { json.decodeFromString<OptinReportDto>(line) }.getOrNull()
 }
+
+/**
+ * Whether the app may still open a window by itself, as before the asks. The
+ * map says so by having no block; without a connection its last copy counts.
+ */
+internal fun opensByItself(map: CourseMap?, stale: Boolean, offline: Boolean): Boolean =
+    map != null && (!stale || offline) && map.optin == null
 
 internal val LocalReminderOptin = staticCompositionLocalOf<ReminderOptin?> { null }
 

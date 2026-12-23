@@ -172,7 +172,7 @@ const stale = [];
 // Home presence (cards and launcher faces): the pack's Panda with stronger expressions.
 const art = Object.entries({ ...presencePoses(H), ...presenceIcons(H) }).map(([name, svg]) => [name, () => svg]);
 // The widget's scenes that Android draws today; the others join with their screens.
-const SCENES = [4, 8, 12, 20];
+const SCENES = [4, 5, 6, 8, 12, 18, 20];
 const scenes = widgetScenes(H);
 const outputs = Object.entries(POSES).concat(art).map(([name, build]) => ["panda_pose_" + name, build])
   .concat(SCENES.map(n => ["widget_scene_" + n, scenes[n]]), [["widget_scene_flame", counterFlame]]);

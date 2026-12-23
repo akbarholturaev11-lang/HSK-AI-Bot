@@ -266,6 +266,8 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
 
     private companion object {
         /** The rest describe a signed-in learner's widget and mean nothing without one. */
-        val GUEST_EVENTS = setOf("android_widget_pin_requested", "android_widget_pinned")
+        val GUEST_EVENTS = setOf(
+            "android_widget_pin_requested", WidgetInstallations.PINNED_EVENT, WidgetInstallations.REMOVED_EVENT,
+        )
     }
 }

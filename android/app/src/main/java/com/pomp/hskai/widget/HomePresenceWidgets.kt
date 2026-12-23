@@ -7,17 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.navigation.AppDestination
 import java.time.ZonedDateTime
-import java.util.UUID
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The two measured home presence sizes; the square Glance widget stays as it is. */
@@ -162,26 +156,14 @@ object HomePresenceRenderer {
 /** Shared provider: placement events, the existing schedule and a redraw through the coordinator. */
 abstract class PresenceWidgetReceiver : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        val prefs = context.getSharedPreferences("widget_installations", Context.MODE_PRIVATE)
         val actual = appWidgetManager.getAppWidgetIds(ComponentName(context, javaClass)).toSet()
-        val added = appWidgetIds.filter { it in actual && !prefs.contains(key(it)) }
-        if (added.isNotEmpty()) HskAiWidgetReceiver.placements.update { it + 1 }
-        added.forEach { id ->
-            val eventId = UUID.randomUUID().toString()
-            prefs.edit().putBoolean(key(id), true).apply()
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                "widget-pin-$eventId", ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("pin_event_id" to eventId)).build(),
-            )
-        }
+        WidgetInstallations.placed(context, appWidgetIds.filter { it in actual }.map(::key))
         WidgetScheduler.schedule(context)
         redraw(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val edit = context.getSharedPreferences("widget_installations", Context.MODE_PRIVATE).edit()
-        appWidgetIds.forEach { edit.remove(key(it)) }
-        edit.apply()
+        WidgetInstallations.removed(context, appWidgetIds.map(::key))
     }
 
     override fun onDisabled(context: Context) {

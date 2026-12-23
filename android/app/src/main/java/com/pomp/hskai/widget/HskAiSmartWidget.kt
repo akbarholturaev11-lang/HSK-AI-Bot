@@ -35,16 +35,11 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.settings.AppThemeMode
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -184,19 +179,8 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         HskAiSmartWidget.advanceClock()
-        // Only actual provider IDs mean "pinned". Dispatching a pin request is not success.
-        val prefs = context.getSharedPreferences("widget_installations", Context.MODE_PRIVATE)
         val actual = appWidgetManager.getAppWidgetIds(android.content.ComponentName(context, javaClass)).toSet()
-        val added = appWidgetIds.filter { it in actual && !prefs.contains(it.toString()) }
-        if (added.isNotEmpty()) placements.update { it + 1 }
-        added.forEach { id ->
-            val eventId = UUID.randomUUID().toString()
-            prefs.edit().putBoolean(id.toString(), true).apply()
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                "widget-pin-$eventId", ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("pin_event_id" to eventId)).build(),
-            )
-        }
+        WidgetInstallations.placed(context, appWidgetIds.filter { it in actual }.map(Int::toString))
         WidgetScheduler.schedule(context)
         super.onUpdate(context, appWidgetManager, appWidgetIds)
     }
@@ -208,9 +192,7 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val edit = context.getSharedPreferences("widget_installations", Context.MODE_PRIVATE).edit()
-        appWidgetIds.forEach { edit.remove(it.toString()) }
-        edit.apply()
+        WidgetInstallations.removed(context, appWidgetIds.map(Int::toString))
         super.onDeleted(context, appWidgetIds)
     }
 

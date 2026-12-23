@@ -613,6 +613,14 @@
     <string name="hsk_course_optin_streak_head" formatted="false">Salom, bu Panda! 👋</string>
     <string name="hsk_course_optin_streak_text" formatted="false">Xitoychaga tayyormisiz?</string>
     <string name="hsk_course_optin_streak_title" formatted="false">Eslatma bilan odat mustahkam bo‘ladi</string>
+    <string name="hsk_course_optin_widget_add" formatted="false">Vidjet qo‘shish</string>
+    <string name="hsk_course_optin_widget_day1" formatted="false">Seriyangiz bosh ekranda tursin!</string>
+    <string name="hsk_course_optin_widget_day2" formatted="false">Panda yordam beradi! Vidjetini qo‘shing</string>
+    <string name="hsk_course_optin_widget_day3" formatted="false">Panda bosh ekranda bo‘lsa, olov o‘chmaydi!</string>
+    <string name="hsk_course_optin_widget_later" formatted="false">Keyinroq</string>
+    <string name="hsk_course_optin_widget_new" formatted="false">Yangi</string>
+    <string name="hsk_course_optin_widget_quiet" formatted="false">Eslatma yoqmaydimi? Vidjetni sinab ko‘ring!</string>
+    <string name="hsk_course_optin_widget_start" formatted="false">Boshlash</string>
     <string name="hsk_course_part_sections_d" formatted="false">Dialog</string>
     <string name="hsk_course_part_sections_p" formatted="false">Mashq</string>
     <string name="hsk_course_part_sections_r" formatted="false">Takrorlash</string>

@@ -176,7 +176,7 @@ internal fun WidgetPicture(motion: Boolean, tight: Boolean) {
         look = PhoneLook.PLAIN, edge = if (tight) 7.dp else 8.dp, corner = 40.dp, fade = 0.78f to 1f,
         modifier = Modifier.testTag("li-ask-phone").widthIn(max = 290.dp).fillMaxWidth(),
     ) {
-        PhoneTiles(gap = gap, rows = 3, modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 26.dp)) {
+        PhoneTiles(PhoneLook.PLAIN, gap = gap, rows = 3, modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 26.dp)) {
             if (clock == null) SceneCard(SCENES.first(), SCENES.first() - DAYS_BEHIND)
             else SCENES.forEachIndexed { index, scene ->
                 SceneCard(scene, scene - DAYS_BEHIND, Modifier.graphicsLayer {

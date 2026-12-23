@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -253,7 +254,29 @@ internal fun OptinReasonScreen(
     }
     BackHandler(onBack = onLater)
 
-    BoxWithConstraints(modifier.fillMaxSize().background(PompColors.Paper).testTag("optin-reason")) {
+    OptinStage(
+        title = stringResource(reason.title),
+        modifier = modifier.testTag("optin-reason"),
+        phone = { tight, place -> SamplePhone(reason, time, arrived = { arrive.value }, tight = tight, modifier = place) },
+    ) {
+        HskPrimaryButton(
+            text = stringResource(R.string.hsk_course_optin_enable).uppercase(),
+            onClick = onEnable,
+            modifier = Modifier.fillMaxWidth().testTag("optin-enable"),
+        )
+        QuietButton(stringResource(R.string.hsk_course_optin_not_now).uppercase(), onLater, "optin-later")
+    }
+}
+
+/** The stage of an ask or an offer: two lines of title, a phone that fades out, the buttons. */
+@Composable
+internal fun OptinStage(
+    title: String,
+    modifier: Modifier = Modifier,
+    phone: @Composable (tight: Boolean, place: Modifier) -> Unit,
+    buttons: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(modifier.fillMaxSize().background(PompColors.Paper)) {
         val tight = maxWidth < 360.dp || maxHeight < 620.dp
         val foot = if (tight) 16.dp else 24.dp
         Column(
@@ -268,7 +291,7 @@ internal fun OptinReasonScreen(
                 contentAlignment = Alignment.TopCenter,
             ) {
                 Text(
-                    stringResource(reason.title),
+                    title,
                     color = PompColors.Ink,
                     textAlign = TextAlign.Center,
                     style = TextStyle(
@@ -277,15 +300,13 @@ internal fun OptinReasonScreen(
                         fontWeight = FontWeight.Bold,
                         lineBreak = LineBreak.Heading,
                     ),
-                    modifier = Modifier.semantics { heading() },
+                    // Narrow enough for two even lines, as drawn, also in the system's narrower font.
+                    modifier = Modifier.widthIn(max = with(LocalDensity.current) { 300.sp.toDp() }).semantics { heading() },
                 )
             }
-            SamplePhone(
-                reason = reason,
-                time = time,
-                arrived = { arrive.value },
-                tight = tight,
-                modifier = Modifier
+            phone(
+                tight,
+                Modifier
                     .weight(1f)
                     .padding(start = if (tight) 14.dp else 16.dp, end = if (tight) 14.dp else 16.dp, top = if (tight) 22.dp else 52.dp),
             )
@@ -293,14 +314,8 @@ internal fun OptinReasonScreen(
                 Modifier.fillMaxWidth().widthIn(max = 480.dp).padding(start = foot, end = foot, top = 6.dp, bottom = if (tight) 12.dp else 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                HskPrimaryButton(
-                    text = stringResource(R.string.hsk_course_optin_enable).uppercase(),
-                    onClick = onEnable,
-                    modifier = Modifier.fillMaxWidth().testTag("optin-enable"),
-                )
-                QuietButton(stringResource(R.string.hsk_course_optin_not_now).uppercase(), onLater, "optin-later")
-            }
+                content = buttons,
+            )
         }
     }
 }
@@ -369,6 +384,7 @@ private fun SamplePhone(
                 }
             }
             PhoneTiles(
+                PhoneLook.PINK,
                 gap = if (tight) 12.dp else 16.dp,
                 rows = 4,
                 modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 16.dp),
@@ -431,7 +447,7 @@ internal fun OptinSheetContent(onEnable: () -> Unit, onNever: () -> Unit) {
 }
 
 @Composable
-private fun QuietButton(text: String, onClick: () -> Unit, tag: String) {
+internal fun QuietButton(text: String, onClick: () -> Unit, tag: String) {
     TextButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag)) {
         Text(text, color = PompColors.CinnabarInk, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }

@@ -41,15 +41,22 @@ import androidx.compose.ui.unit.dp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 
-/** The colours of a drawn phone: the pink one of the offers and the plain one of the onboarding. */
-internal enum class PhoneLook(private val light: Long) {
-    PINK(0xFFF6C6BD), PLAIN(0xFF8A7E70);
+/** The colours of a drawn phone: pink for the offers, plain among the onboarding questions, grey for the quiet offer. */
+internal enum class PhoneLook(private val rimLight: Long, private val wallLight: List<Long>, private val tileLight: Long) {
+    PINK(0xFFF6C6BD, listOf(0xFFFFEDE8, 0xFFFFF6F0), 0xFFFBDAD3),
+    PLAIN(0xFF8A7E70, listOf(0xFFFFEDE8, 0xFFFFF6F0), 0xFFFBDAD3),
+    GREY(0xFFA9A196, listOf(0xFFF3EEE4), 0xFFE7DFD0);
 
-    val rim: Color @Composable get() = if (PompColors.IsDark) PompColors.Divider else Color(light)
+    val rim: Color @Composable get() = if (PompColors.IsDark) PompColors.Divider else Color(rimLight)
+    val wall: List<Color>
+        @Composable get() = (if (PompColors.IsDark) listOf(PompColors.PaperRaised) else wallLight.map(::Color)) + PompColors.Paper
+    val tile: Color
+        @Composable get() = when {
+            !PompColors.IsDark -> Color(tileLight)
+            this == GREY -> PompColors.Divider
+            else -> PompColors.CinnabarSoft
+        }
 }
-
-internal val PhoneTile: Color
-    @Composable get() = if (PompColors.IsDark) PompColors.CinnabarSoft else Color(0xFFFBDAD3)
 
 /**
  * The upper part of a phone that fades out towards the buttons. Decoration for
@@ -68,8 +75,7 @@ internal fun DrawnPhone(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val rim = look.rim
-    val wall = if (PompColors.IsDark) listOf(PompColors.PaperRaised, PompColors.Paper)
-        else listOf(Color(0xFFFFEDE8), Color(0xFFFFF6F0), PompColors.Paper)
+    val wall = look.wall
     val shape = RoundedCornerShape(topStart = corner, topEnd = corner)
     Box(
         modifier
@@ -101,10 +107,16 @@ internal fun DrawnPhone(
 
 /** Three columns of blank tiles; [first] stands in the first two of them, two rows high. */
 @Composable
-internal fun PhoneTiles(gap: Dp, rows: Int, modifier: Modifier = Modifier, first: (@Composable () -> Unit)? = null) {
+internal fun PhoneTiles(
+    look: PhoneLook,
+    gap: Dp,
+    rows: Int,
+    modifier: Modifier = Modifier,
+    first: (@Composable () -> Unit)? = null,
+) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val cell = (maxWidth - gap * 2) / 3
-        val tile = PhoneTile
+        val tile = look.tile
         @Composable fun Tile() = Spacer(Modifier.size(cell).background(tile, RoundedCornerShape(24)))
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             if (first != null) {
@@ -123,8 +135,11 @@ internal fun PhoneTiles(gap: Dp, rows: Int, modifier: Modifier = Modifier, first
 /** The approved scenes by number (`scripts/widget_scene_art.mjs`); this version draws these. */
 internal val WIDGET_SCENES = mapOf(
     4 to R.drawable.widget_scene_4,
+    5 to R.drawable.widget_scene_5,
+    6 to R.drawable.widget_scene_6,
     8 to R.drawable.widget_scene_8,
     12 to R.drawable.widget_scene_12,
+    18 to R.drawable.widget_scene_18,
     20 to R.drawable.widget_scene_20,
 )
 

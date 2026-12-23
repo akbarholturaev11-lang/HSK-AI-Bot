@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.work.workDataOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -190,12 +191,21 @@ class WidgetStoreTest {
         assertTrue(store.read().events.isEmpty())
     }
 
+    @Test fun `a placed and a removed widget are one event each`() {
+        val placed = WidgetInstallations.event(workDataOf("pin_event_id" to "one"))
+        val removed = WidgetInstallations.event(workDataOf("removed_event_id" to "two"))
+        assertEquals(AndroidWidgetEvent("android_widget_pinned", "one"), placed)
+        assertEquals(AndroidWidgetEvent("android_widget_removed", "two"), removed)
+        assertNull(WidgetInstallations.event(workDataOf("render_only" to true)))
+    }
+
     @Test fun `a widget placed before sign-in is told by the account that follows`() = runTest {
         val memory = MemoryPreferences()
         val store = WidgetStore(memory)
         val requested = AndroidWidgetEvent("android_widget_pin_requested")
         val pinned = AndroidWidgetEvent("android_widget_pinned")
-        store.enqueue(requested); store.enqueue(pinned); store.enqueue(pinned)
+        val removed = AndroidWidgetEvent("android_widget_removed")
+        store.enqueue(requested); store.enqueue(pinned); store.enqueue(pinned); store.enqueue(removed)
         // Everything else describes a signed-in learner's widget.
         store.enqueue(AndroidWidgetEvent("android_widget_opened"))
         assertFalse(store.read().linked)
@@ -203,7 +213,7 @@ class WidgetStoreTest {
         // Signing in clears the old projection first and then starts its own session.
         store.clear()
         store.linked(newSession = true)
-        assertEquals(listOf(requested, pinned), store.read().events)
+        assertEquals(listOf(requested, pinned, removed), store.read().events)
         // Told once: the next account starts with nothing.
         store.linked(newSession = true)
         assertTrue(store.read().events.isEmpty())

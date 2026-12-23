@@ -613,6 +613,14 @@
     <string name="hsk_course_optin_streak_head" formatted="false">Салом, ин Панда! 👋</string>
     <string name="hsk_course_optin_streak_text" formatted="false">Ба чинӣ тайёред?</string>
     <string name="hsk_course_optin_streak_title" formatted="false">Бо ёдрас одат мустаҳкам мешавад</string>
+    <string name="hsk_course_optin_widget_add" formatted="false">Илова кардани виҷет</string>
+    <string name="hsk_course_optin_widget_day1" formatted="false">Силсилаатон дар экрани асосӣ бошад!</string>
+    <string name="hsk_course_optin_widget_day2" formatted="false">Панда кӯмак мекунад! Виҷеташро илова кунед</string>
+    <string name="hsk_course_optin_widget_day3" formatted="false">Панда дар экрани асосӣ бошад, оташ хомӯш намешавад!</string>
+    <string name="hsk_course_optin_widget_later" formatted="false">Дертар</string>
+    <string name="hsk_course_optin_widget_new" formatted="false">Нав</string>
+    <string name="hsk_course_optin_widget_quiet" formatted="false">Ёдрасҳо маъқул нестанд? Виҷетро санҷед!</string>
+    <string name="hsk_course_optin_widget_start" formatted="false">Оғоз</string>
     <string name="hsk_course_part_sections_d" formatted="false">Гуфтугӯ</string>
     <string name="hsk_course_part_sections_p" formatted="false">Машқ</string>
     <string name="hsk_course_part_sections_r" formatted="false">Такрор</string>

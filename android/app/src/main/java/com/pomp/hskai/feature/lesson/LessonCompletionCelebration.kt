@@ -67,6 +67,7 @@ import com.pomp.hskai.R
 import com.pomp.hskai.data.api.LearningLoopGoal
 import com.pomp.hskai.data.api.LearningLoopMission
 import com.pomp.hskai.data.api.LessonAskDto
+import com.pomp.hskai.data.api.LessonWidgetDto
 import com.pomp.hskai.feature.moments.HybridLooks
 import com.pomp.hskai.feature.moments.StoryHero
 import com.pomp.hskai.feature.moments.StoryLook
@@ -74,6 +75,7 @@ import com.pomp.hskai.feature.moments.StoryPal
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.optin.LessonEndAsk
+import com.pomp.hskai.feature.optin.LessonEndOffer
 import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
@@ -90,6 +92,7 @@ import com.pomp.hskai.core.design.components.HskStageTile
 import com.pomp.hskai.core.design.components.HskStageTileBorder
 import com.pomp.hskai.core.design.components.HskStreakCelebration
 import com.pomp.hskai.core.design.components.hskPlayCue
+import com.pomp.hskai.widget.WidgetPin
 import kotlinx.coroutines.delay
 
 data class LessonRankUp(
@@ -170,6 +173,7 @@ internal fun LessonCompletionCelebration(
     val context = LocalContext.current
     val optin = LocalReminderOptin.current
     var reminderAsk by remember(outcome) { mutableStateOf<LessonAskDto?>(null) }
+    var widgetOffer by remember(outcome) { mutableStateOf<LessonWidgetDto?>(null) }
 
     // What each scene sounds like once it opens (`luRain()`, `beep()`, `haptic()`).
     LaunchedEffect(sceneIndex, revealed) {
@@ -192,6 +196,11 @@ internal fun LessonCompletionCelebration(
         }
     }
 
+    // The last word of a lesson: one widget offer, for a home screen without our widget.
+    val leave: () -> Unit = {
+        val due = optin?.offer(outcome.optin)?.takeIf { WidgetPin.fits(context) }
+        if (due != null) widgetOffer = due else onExit()
+    }
     val advance: () -> Unit = {
         if (sceneIndex < scenes.lastIndex) {
             sceneIndex++
@@ -201,12 +210,16 @@ internal fun LessonCompletionCelebration(
         } else {
             // One reminder ask at most, after everything the lesson earned.
             val due = optin?.ask(outcome.optin)
-            if (due != null) reminderAsk = due else onExit()
+            if (due != null) reminderAsk = due else leave()
         }
     }
 
+    widgetOffer?.let { due ->
+        if (optin != null) LessonEndOffer(optin, due, onDone = onExit)
+        return
+    }
     reminderAsk?.let { due ->
-        if (optin != null) LessonEndAsk(optin, due, onDone = onExit)
+        if (optin != null) LessonEndAsk(optin, due, onDone = leave)
         return
     }
 

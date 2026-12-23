@@ -12,6 +12,7 @@ import com.pomp.hskai.data.api.CourseMapDto
 import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.LessonAskDto
 import com.pomp.hskai.data.api.LessonOptinDto
+import com.pomp.hskai.data.api.LessonWidgetDto
 import com.pomp.hskai.data.api.OptinReportDto
 import com.pomp.hskai.data.api.OptinScreenDto
 import com.pomp.hskai.data.api.StudyPreferencesRequestDto
@@ -115,6 +116,56 @@ class ReminderOptinTest {
         for (reason in listOf("streak", "freeze", "league")) {
             assertNotNull(optin.ask(LessonOptinDto(LessonAskDto("lesson_end:1:$reason", reason))))
         }
+    }
+
+    private fun widget(key: String, withoutReminders: Boolean = false) =
+        LessonOptinDto(widget = LessonWidgetDto(key, withoutReminders))
+
+    @Test
+    fun theDaysOffersDoNotDependOnTheReminders() = runTest {
+        for (permission in listOf(ASKABLE, BLOCKED, GRANTED, null)) for (day in 1..3) {
+            assertEquals("widget_day:$day", optin(permission = permission).offer(widget("widget_day:$day"))?.key)
+        }
+        assertNull(optin().offer(null))
+        assertNull(optin().offer(ask))
+    }
+
+    @Test
+    fun theQuietOfferIsOnlyForAPhoneWithoutReminders() = runTest {
+        val quiet = widget("widget_quiet:1", withoutReminders = true)
+        for (permission in listOf(ASKABLE, BLOCKED)) assertNotNull(optin(permission = permission).offer(quiet))
+        for (permission in listOf(GRANTED, null)) assertNull(optin(permission = permission).offer(quiet))
+    }
+
+    @Test
+    fun nothingIsOfferedAfterTheLearnersOwnOffOrWithoutAnAccount() = runTest {
+        assertNull(optin(wanted = false).offer(widget("widget_day:1")))
+        assertNull(optin(owner = null).offer(widget("widget_day:1")))
+    }
+
+    @Test
+    fun anOfferThisVersionCannotDrawIsLeftOut() = runTest {
+        // The reward promises 2x XP, which nothing gives yet.
+        for (key in listOf("widget_reward:1", "widget_day:4", "widget_onboarding:1", "")) {
+            assertNull(key, optin().offer(widget(key)))
+        }
+        // Each offer has its own drawn scene, and a day's number is that day.
+        for (offer in WidgetOffer.entries) assertTrue(offer.name, offer.scene in WIDGET_SCENES)
+        assertEquals(listOf(1, 2, 3), (1..3).map { WidgetOffer.of("widget_day:$it")?.days })
+        assertEquals(WidgetOffer.QUIET, WidgetOffer.of("widget_quiet:2"))
+    }
+
+    @Test
+    fun windowsOpenByThemselvesOnlyWhileTheAsksAreClosed() {
+        val closed = CourseMapper.toDomain(CourseMapDto())
+        val open = CourseMapper.toDomain(CourseMapDto(optin = CourseOptinDto()))
+        assertTrue(opensByItself(closed, stale = false, offline = false))
+        assertFalse(opensByItself(open, stale = false, offline = false))
+        // An old copy may be from before the switch-on: online the fresh one is waited for.
+        assertFalse(opensByItself(closed, stale = true, offline = false))
+        assertTrue(opensByItself(closed, stale = true, offline = true))
+        assertFalse(opensByItself(open, stale = true, offline = true))
+        assertFalse(opensByItself(null, stale = false, offline = false))
     }
 
     @Test
@@ -299,6 +350,10 @@ class ReminderOptinTest {
         )
         assertEquals(LessonAskDto("lesson_end:2:freeze", "freeze", null), end.optin?.ask)
         assertNull(json.decodeFromString<CourseCompleteResponse>("""{"ok":true}""").optin)
+        val offer = json.decodeFromString<CourseCompleteResponse>(
+            """{"ok":true,"optin":{"ask":null,"widget":{"key":"widget_quiet:1","screen":"E6","reward":false,"without_reminders":true}}}""",
+        )
+        assertEquals(LessonOptinDto(widget = LessonWidgetDto("widget_quiet:1", withoutReminders = true)), offer.optin)
     }
 
     @Test

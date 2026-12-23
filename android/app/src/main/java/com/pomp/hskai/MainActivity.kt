@@ -111,7 +111,9 @@ import com.pomp.hskai.feature.moments.streakMoments
 import com.pomp.hskai.feature.optin.CourseHomeAsks
 import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.optin.ProvideReminderOptin
+import com.pomp.hskai.feature.optin.SettingsWidgetOffer
 import com.pomp.hskai.feature.optin.band
+import com.pomp.hskai.feature.optin.opensByItself
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
@@ -652,10 +654,17 @@ private fun AppRoot(
                 }
             }
 
+            // The map says whether the reminder asks are open. They replace every
+            // window that opened by itself: the system's one after sign-in and the
+            // widget offer of each day (E3-E6 come at a lesson's end instead). So
+            // those wait for that word.
+            val freshMap = courseState.map?.takeIf { !courseState.isStale }
+            val ownWindows = opensByItself(courseState.map, courseState.isStale, offline)
+
             // Onboarding uses the same full-screen widget prompt as the daily reminder.
             // The widget offer stays in this position; only the old Pro/trial
             // interruption after onboarding was removed.
-            LaunchedEffect(onboardingState.launch, hsk30PromoMustPrecedeWidget, onboardingFirstLessonFinished) {
+            LaunchedEffect(onboardingState.launch, hsk30PromoMustPrecedeWidget, onboardingFirstLessonFinished, ownWindows) {
                 if (hsk30PromoMustPrecedeWidget ||
                     (onboardingState.launch != null && !onboardingFirstLessonFinished)
                 ) return@LaunchedEffect
@@ -667,6 +676,7 @@ private fun AppRoot(
                         widgetOfferHandled = true
                         return@LaunchedEffect
                     }
+                    if (!ownWindows) return@LaunchedEffect
                     val session = app.widgetStore.read()
                     val installed = WidgetScheduler.hasWidgets(localeHost)
                     if (
@@ -718,8 +728,8 @@ private fun AppRoot(
             val onboardingUnknown = offline ||
                 (wasOffline && !onboardingState.completed && onboardingState.error != null)
 
-            // Existing learners who still have no widget see the same prompt
-            // once per local day when the app returns to the foreground.
+            // Existing learners who still have no widget see the same prompt once per
+            // local day when the app returns to the foreground, until the asks are open.
             LaunchedEffect(
                 widgetForegroundTick,
                 onboardingState.completed,
@@ -730,8 +740,9 @@ private fun AppRoot(
                 widgetSession.lastInstallPromptDay,
                 hsk30PromoMustPrecedeWidget,
                 onboardingFirstLessonFinished,
+                ownWindows,
             ) {
-                if (!onboardingState.completed || widgetSetupOpen || studySetupState.visible ||
+                if (!ownWindows || !onboardingState.completed || widgetSetupOpen || studySetupState.visible ||
                     hsk30PromoMustPrecedeWidget ||
                     (onboardingState.launch != null && !onboardingFirstLessonFinished)
                 ) {
@@ -807,9 +818,6 @@ private fun AppRoot(
                     settingsViewModel.setStudyNotifications(true, requestedEpoch)
             }
 
-            // The map says whether the reminder asks are open. They replace the
-            // automatic system window below, so it waits for that word.
-            val freshMap = courseState.map?.takeIf { !courseState.isStale }
             val asksKnown = freshMap != null
             LaunchedEffect(freshMap?.optin, asksKnown) { optin?.due(freshMap?.optin) }
 
@@ -2310,7 +2318,14 @@ private fun AppRoot(
                             // The prompt closes at once; the confirmation takes its place.
                             if (placed) widgetPlacedNotice = true
                         }
-                        WidgetInstallPromptScreen(
+                        // Decided when it opens: a widget that lands meanwhile ends the
+                        // offer, it does not turn into the other screen.
+                        val offered = remember { optin?.takeIf { it.open && !WidgetScheduler.hasWidgets(context) } }
+                        if (offered != null) SettingsWidgetOffer(
+                            offered,
+                            onLeave = { widgetSetupOpen = false },
+                            onPlaced = { finishWidgetPrompt(true) },
+                        ) else WidgetInstallPromptScreen(
                             onDismiss = {
                                 widgetSetupOpen = false
                                 if (widgetPromptFromOnboarding) {
