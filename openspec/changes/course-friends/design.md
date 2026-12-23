@@ -180,21 +180,26 @@ A person is `person_ref`, `name`, `avatar_key`, `state`; a friend also has `week
 - **The rating sheet** shows the person's state and one button. `challenge_ref`, which Android rows already have, is added to the Mini App and PWA rows.
 - **The link and the QR** carry `https://<our site>/i/<code>`:
 
-| Who opens it | What happens |
+| What opened it | Order of checks (owner, 2026-12-23) |
 |---|---|
-| Android with the new version | The app opens at "add friend" (HTTPS app link) |
-| iPhone, signed in to HSK AI in Safari | "Add friend" opens at once |
-| Learner in Telegram | The page's Telegram button; the bot answers with a button that opens "add friend" in the Mini App |
-| Nothing above fits | Today's invite page, with at most two buttons for people who already have HSK AI, and the code to type |
-| Someone without HSK AI | Today's invite page and today's referral, unchanged |
+| Android with the new version, any scanner | The app opens at "add friend" before any browser (HTTPS app link) |
+| A browser where the learner is signed in to HSK AI | "Add friend" opens at once |
+| Telegram's own browser, or a browser inside another Android app | The bot |
+| An Android browser | The app, if it is installed; otherwise the bot. The browser checks this itself (`intent:` address with a fallback) |
+| iPhone or iPad | The bot. Android is never checked. If HSK AI was open in this Safari before, the page stays and lets the learner choose |
+| A computer, a search engine, a link preview | The invite page |
 
+- The bot answers a learner with a button that opens "add friend" in the Mini App. A new person goes through the ordinary start with the invitation kept.
+- Going on happens once per tab, after the page is in the history, so Back returns to the page: two buttons for people who already have HSK AI, the code to type, and the ordinary invitation.
+- **What a page cannot know.** iOS tells no page whether an app is on the Home Screen, and a link cannot open that app. The nearest sign is `__Host-hskai-known`: the signed-in PWA course page leaves it for a year, with no identity in it and only while friend links are open. Which app scanned the code is visible only when that app opens its own browser.
+- The Android rules were read in Chromium's code (`ExternalNavigationHandler`, `RedirectHandler`), not tried on a phone.
 - The address only redirects. With the feature off it leads to today's page, so a shared link or a printed QR never breaks. The page shows no name.
 - The code reaches the PWA only in a signed-in session; the guest path to onboarding still carries nothing, as `AGENTS.md` requires.
-- App links need the certificate fingerprints of the app. The Play one is only in the owner's Play Console ([Android documentation](https://developer.android.com/training/app-links/configure-assetlinks)).
+- App links need the certificate fingerprints of the app ([Android documentation](https://developer.android.com/training/app-links/configure-assetlinks)). The default is the certificate every release is checked against (`RELEASE_CERT_SHA256` in `android-release.yml`), so the Direct APK is covered. It covers Google Play too if Play App Signing uses the same key, as our Play documents require; the owner sees that in Play Console → App integrity.
 - In the bot, `fr_<code>` is handled before the referral path. A malformed one stops there; a valid one counts as a referral only for a new account.
 - The QR comes from the server as a matrix; each client draws it.
 - The three clients learn that Friends is open from one field, `friends: true`, in the course map they already load. Without it nothing of Friends is loaded or asked.
-- `assetlinks.json` is empty until `ANDROID_APP_LINK_SHA256` (comma-separated certificate fingerprints) is set. Until then the address opens the page, not the Android app.
+- `ANDROID_APP_LINK_SHA256` (comma-separated) replaces that default. Android versions without the app link open the page, and the page opens the app.
 - **Notices** use the existing course notices (`course_user_notifications`): one for new requests and one for accepted requests, each at most once per local day of the reader. No push, no name, nothing for a request the reader will never see, and nothing for a decline.
 - **Installed Android versions** draw a notice as title and text, and its stored action `rating` opens the Rating tab. They cannot answer there: the learner answers in the Mini App, the PWA or the new version. The Mini App has no inbox; it shows the number of waiting requests on the Friends button and in the profile.
 
@@ -286,7 +291,7 @@ For the owner. Numbers are kept from the first version. Answered on 2026-12-22: 
 
 | № | Question | My recommendation | Needed |
 |---|---|---|---|
-| 7 | Play Console: the SHA-256 of the Play signing key, and the answers about audience and user content | Owner reads both | stage 2 |
+| 7 | Play Console: is the "App signing key certificate" SHA-256 the one in `ANDROID_APP_LINK_SHA256`? And the answers about audience and user content | Owner reads both | stage 2 |
 | 10 | How many learners can Telegram, PWA push and Android reach? | Owner-run aggregate read | stage 3 |
 | 11 | An XP boost for both after a first friendship? | Not in the first release | after four weeks of data |
 | 16 | Should any stranger in the rating be blockable, not only friends and people who asked? | Yes, small: the server allows it, only the button is missing | after the first test |

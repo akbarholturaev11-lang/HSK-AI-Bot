@@ -873,9 +873,47 @@
     setText("[data-friend-code-label]", localized.friendCode);
     setText("[data-friend-copy]", localized.referralCopy);
     document.querySelector("[data-friend-code]").value = friendCode.toUpperCase();
-    document.querySelector("[data-friend-open]").href =
-      android ? "pomp-hsk-ai://friend/" + friendCode : pwaLaunchUrl();
-    document.querySelector("[data-friend-telegram]").href = BOT_URL + "?start=fr_" + friendCode;
+    document.querySelector("[data-friend-open]").href = android ? friendAppUrl() : pwaLaunchUrl();
+    document.querySelector("[data-friend-telegram]").href = friendBotUrl();
+  }
+
+  function friendBotUrl() {
+    return BOT_URL + "?start=fr_" + friendCode;
+  }
+
+  /* The browser itself checks whether the Android app is installed: it opens
+     the app, or goes on to the bot when there is none. */
+  function friendAppUrl() {
+    return "intent://friend/" + friendCode + "#Intent;scheme=pomp-hsk-ai;package=com.pomp.hskai;" +
+      "S.browser_fallback_url=" + encodeURIComponent(friendBotUrl()) + ";end";
+  }
+
+  /* Where a friend link goes on by itself; empty: the learner chooses here.
+     First what opened it, then only the apps that can exist there. The learner
+     signed in to this browser never gets here: `/i/<code>` opened the course. */
+  function friendRoute() {
+    var agent = String(navigator.userAgent || "");
+    if (/Telegram/i.test(agent) || window.TelegramWebviewProxy || window.TelegramWebview) return friendBotUrl();
+    if (/Android/i.test(agent)) {
+      // A browser inside another app cannot open `intent:` addresses.
+      return /; wv\)/.test(agent) ? friendBotUrl() : friendAppUrl();
+    }
+    var ipad = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    if (!ipad && !/iPhone|iPad|iPod/i.test(agent)) return "";
+    // A page cannot see an app on the Home Screen. Where HSK AI was open in
+    // this Safari before, it is probably there: do not send that learner away.
+    return params.get("known") === "1" ? "" : friendBotUrl();
+  }
+
+  /* Once per tab, after the page is in the history: Back returns here. */
+  function followFriendRoute() {
+    var route = friendCode && friendRoute();
+    if (!route) return;
+    try {
+      if (sessionStorage.getItem("hsk_friend_route") === friendCode) return;
+      sessionStorage.setItem("hsk_friend_route", friendCode);
+    } catch (error) { return; }
+    window.setTimeout(function () { window.location.href = route; }, 0);
   }
 
   /* The code never travels to sign-in or onboarding in the address. The
@@ -1222,6 +1260,8 @@
     if (mobileTransfer) mobileTransfer.hidden = true;
     applyLanguage();
     loadRelease();
+    if (document.readyState === "complete") followFriendRoute();
+    else window.addEventListener("load", followFriendRoute);
   }
 
   init();
