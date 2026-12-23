@@ -1533,13 +1533,16 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         """
         try:
             require_pwa_enabled(settings_obj)
+            from app.services import course_optin
             from app.services.hsk30_feature_service import Hsk30FeatureService
             async with session_factory() as db:
                 feature = Hsk30FeatureService(db)
                 enabled = bool(await feature.is_enabled())
                 live_levels = await feature.live_levels() if enabled else []
+                asks = await course_optin.onboarding(db, None, None, settings_obj, channel="pwa")
             return JSONResponse({
                 "ok": True,
+                **({"optin": True} if asks else {}),
                 "tracks": {
                     "hsk20": {"track": "hsk20"},
                     "hsk30": {"track": "hsk30",
@@ -1555,6 +1558,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
     async def pwa_onboarding_status(request: Request):
         from sqlalchemy import select
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.services import course_optin
         from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
         from app.services.onboarding_goal_selection import read_onboarding_goals
 
@@ -1578,8 +1582,11 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     foundation_required = bool(
                         foundation["required"] and not foundation["completed"]
                     )
+                asks = not completed and await course_optin.safely(db, course_optin.onboarding(
+                    db, user, profile, settings_obj, channel="pwa"), "v3_pwa_onboarding_status")
                 return JSONResponse({
                     "ok": True, "saved": completed,
+                    **({"optin": True} if asks else {}),
                     **({"resume_subscription": True} if _purpose(request, request.cookies.get(PWA_SESSION_COOKIE)) else {}),
                     "level": str(user.level or "").strip().lower(),
                     "profile": ({

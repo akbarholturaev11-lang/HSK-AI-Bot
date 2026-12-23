@@ -155,6 +155,43 @@ function hideAuthWait(){
 
 function safeMessage(){return ERR[global.LANG]||ERR.ru}
 function retryMessage(){return TRY[global.LANG]||TRY.ru}
+/* E1 of openspec/changes/course-reminder-optin: the reminder permission, once,
+ * between the daily minutes and the focus. Only the installed iPhone app that
+ * was never asked can open the system window, and only from our button. The
+ * account may not exist yet, so what happened is kept on the phone;
+ * iphone-pwa-optin.js tells the server and subscribes after sign-in. */
+var REMIND_KEY="hsk_pwa_optin_onboarding",remindOpen=false,remindDone=false,reminding=false;
+function remindDue(){
+  if(!hostPwa||offerMode||remindDone||!(remindOpen||trackStatus&&trackStatus.optin===true))return false;
+  var nav=global.navigator;
+  var installed=nav.standalone===true||!!(global.matchMedia&&global.matchMedia("(display-mode: standalone)").matches);
+  return installed&&nav.vendor==="Apple Computer, Inc."&&global.isSecureContext===true&&"serviceWorker" in nav&&
+    !!global.PushManager&&!!global.Notification&&global.Notification.permission==="default";
+}
+function keepRemind(action,permission){
+  try{
+    var kept=JSON.parse(global.localStorage.getItem(REMIND_KEY)||"[]");
+    if(!Array.isArray(kept)||action==="shown")kept=[];
+    kept.push(permission?{key:"onboarding:1",action:action,permission:permission}:{key:"onboarding:1",action:action});
+    global.localStorage.setItem(REMIND_KEY,JSON.stringify(kept));
+  }catch(_){/* Private mode: only the count is lost. */}
+}
+function remind(){
+  if(reminding||global.screen!=="remind")return;
+  reminding=true;
+  // First of all, inside the tap: iOS opens its window only from a gesture.
+  var answer;
+  try{answer=global.Notification.requestPermission()}catch(_){answer=null}
+  keepRemind("accept");
+  Promise.resolve(answer).catch(function(){return null}).then(function(){
+    var now=global.Notification.permission;
+    keepRemind("result",now==="granted"?"granted":now==="denied"?"blocked":"askable");
+    reminding=false;remindDone=true;
+    if(global.screen!=="remind")return;
+    // Whatever the answer was, the questions go on; Back leads to the minutes.
+    global.screen="focus";saveDraft();global.render();
+  });
+}
 function pageCourse(){return hostPwa?"/iphone-pwa/course":"/course-v3.html"}
 function actorHeaders(){return hostPwa?{}:{"X-Telegram-Init-Data":initData}}
 function errorFromResponse(response){var error=new Error("server_status_"+response.status);error.status=response.status;return error}
@@ -966,6 +1003,7 @@ global.back=function(){
   if(hostPwa&&global.screen==="signup"&&telegramPendingId()){
     clearTelegramPending();telegramStatusKey=null;clearAuthHandoff();
   }
+  if(reminding)return;
   if(requestBusy){
     if(global.screen!=="loadCourse"&&global.screen!=="loadLesson")return;
     // A slow read must not trap the learner. The generation check prevents
@@ -978,6 +1016,7 @@ global.back=function(){
 };
 global.go=function(next){
   if(requestBusy)return;
+  if(next==="focus"&&global.screen==="time"&&remindDue()){progress("remind");keepRemind("shown");return}
   if(offerMode&&next==="end"){returnFromOffer(trialConfirmed);return;}
   if(next==="login"){
     if(!hostPwa&&identityKey){location.assign(pageCourse());return}
@@ -1011,7 +1050,7 @@ global.go=function(next){
   progress(next);
 };
 global.restart=toCourse;
-global.LiRuntime={authenticate:authenticate,
+global.LiRuntime={authenticate:authenticate,remind:remind,
   retryTrack:function(){window.go("loadCourse")}};
 ["pickLevel","toggleGoal","pickTime","pickFocus","pickStreak","setLang"].forEach(function(name){
   var method=global[name];
@@ -1073,6 +1112,7 @@ async function bootstrap(){
       status=reads[0];verifiedTrial=reads[1];
     }else status=await statusApi();
     identityKey=userKey();
+    remindOpen=status.optin===true;
     if(offerMode){
       if(!status.saved||!status.profile){renderError(bootstrap,function(){returnFromOffer(false)});return;}
       // Read the saved learner choices without posting onboarding again.

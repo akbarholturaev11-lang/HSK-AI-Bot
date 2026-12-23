@@ -382,6 +382,44 @@ class OptinFlowChecks:
         self.assertEqual([payload["channel"] for _, payload in events], ["android"] * 3 + ["pwa"] * 3)
         self.assertTrue({"screen": "E7", "times": 1}.items() <= events[0][1].items())
 
+    async def test_the_onboarding_screens_open_for_everyone_or_for_the_listed_account(self):
+        async def guest(channel="android"):
+            async with self.sessions() as session:
+                return await optin.onboarding(session, None, None, self.settings, channel=channel)
+
+        self.assertTrue(await guest())
+        self.assertTrue(await self.view("onboarding"))
+        # A web push that is not set up could remind of nothing, so the web does not ask.
+        self.assertFalse(await guest("pwa"))
+        self.assertFalse(await self.view("onboarding", "pwa"))
+        with patch("app.services.learner_pwa_push.subscription_config", return_value=("key", None)):
+            self.assertTrue(await guest("pwa"))
+            self.assertTrue(await self.view("onboarding", "pwa"))
+        # The list names accounts, and a guest is none yet.
+        self.settings.COURSE_REMINDER_OPTIN_ENABLED = False
+        self.settings.COURSE_REMINDER_OPTIN_ALLOWLIST = "1"
+        self.assertFalse(await guest())
+        self.assertTrue(await self.view("onboarding"))
+        self.assertFalse(await self.view("onboarding", uid=2))
+        async with self.sessions() as session:
+            session.add(SmartReminderPreference(user_id=1, master_enabled=False))
+            await session.commit()
+        self.assertFalse(await self.view("onboarding"), "their own OFF is never asked about")
+
+    async def test_the_onboardings_answers_come_after_sign_in_and_count_once(self):
+        steps = [("onboarding:1", "shown", None), ("onboarding:1", "accept", None), ("onboarding:1", "result", "blocked"),
+                 ("widget_onboarding:1", "shown", None), ("widget_onboarding:1", "accept", None)]
+        for _ in range(2):
+            for key, action, permission in steps:
+                fresh = await self.report("android", key, action, permission)
+        # Asked today: the sheet rests, and the widget is not offered again at a lesson's end.
+        self.assertEqual(fresh, {"banner": {"key": "banner:1"}, "sheet": None})
+        end = await self.view("lesson_end", gamification={"streak": 5})
+        self.assertIsNone(end["widget"])
+        self.assertEqual([(name, payload["screen"]) for name, payload in await self.events()], [
+            ("optin_shown", "E1"), ("optin_answered", "E1"), ("optin_system_result", "E1"),
+            ("widget_offer_shown", "E2"), ("widget_offer_answered", "E2")])
+
     async def test_telegram_has_nothing_to_ask(self):
         self.assertIsNone(await self.view("home", "telegram"))
         await self.send("telegram", {"optin": {"key": "banner:1", "action": "shown"}}, status=422)
@@ -539,6 +577,29 @@ class AndroidOptinTests(unittest.IsolatedAsyncioTestCase):
             retry = await service.complete(token, lesson_order=2, event_id=event_id[:-1] + "7")
             self.assertTrue(retry["duplicate"])
             self.assertEqual(retry["optin"], {"ask": None, "widget": None})
+
+    async def test_the_onboarding_status_opens_its_two_screens_until_it_is_done(self):
+        settings = android_api._settings()
+        async with self.sessions() as session:
+            token = await self._token(session)
+            service = AndroidCourseService(session, settings)
+            profile = await CourseMiniAppProfileService(session).get_or_create(1)
+            profile.onboarding_completed_at = None
+            await session.commit()
+            self.assertNotIn("optin", await service.onboarding_status(token))
+            settings.COURSE_REMINDER_OPTIN_ENABLED = True
+            self.assertIs((await service.onboarding_status(token))["optin"], True)
+            with patch("app.services.course_optin.turned_off", side_effect=RuntimeError("synthetic")), \
+                    patch("app.services.course_optin.report_server_failure") as told, \
+                    self.assertLogs("app.services.course_optin", "ERROR"):
+                status = await service.onboarding_status(token)
+            self.assertTrue(status["ok"], "a failed decision never costs the onboarding")
+            self.assertNotIn("optin", status)
+            told.assert_called_once_with("notifications", "server_exception", "v3_android_course_onboarding")
+            profile = await CourseMiniAppProfileService(session).get_or_create(1)
+            profile.onboarding_completed_at = datetime.now(timezone.utc)
+            await session.commit()
+            self.assertNotIn("optin", await service.onboarding_status(token))
 
 
 if __name__ == "__main__":

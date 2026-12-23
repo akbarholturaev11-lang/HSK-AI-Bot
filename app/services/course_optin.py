@@ -12,6 +12,7 @@ permission (or a widget) shows nothing.
 
 - ``banner`` (E7) and ``sheet`` (E12) come with the course map.
 - ``ask`` (E8-E11) and ``widget`` (E3-E6) come with a finished lesson.
+- E1 and E2 stand among the onboarding questions; ``onboarding`` only opens them.
 
 Counts live in ``moment_state["optin"][<channel>]``, so a new install or a
 second phone does not start again. Every decision carries a key with its
@@ -419,8 +420,24 @@ async def lesson_end(session, user, profile, settings_obj, *, channel: str, gami
     return {"ask": due, "widget": offer}
 
 
-async def safely(session, view, site: str) -> dict | None:
-    """An ask is never worth the map or a finished lesson: a failure means none."""
+async def onboarding(session, user, profile, settings_obj, *, channel: str, device_id: str | None = None) -> bool:
+    """Whether E1 and E2 may stand among the onboarding questions.
+
+    The client shows them in their one place; the counts come after sign-in. A
+    guest has no account yet, so only the switch for everyone opens them.
+    """
+    if channel == "pwa":
+        from app.services.learner_pwa_push import subscription_config
+
+        if subscription_config(settings_obj) is None:  # nothing could be sent, so nothing is asked
+            return False
+    if user is None:
+        return getattr(settings_obj, "COURSE_REMINDER_OPTIN_ENABLED", False) is True
+    return is_open(settings_obj, user.id) and not await turned_off(session, user.id, profile, channel, device_id)
+
+
+async def safely(session, view, site: str):
+    """An ask is never worth the map, a finished lesson or the onboarding: a failure means none."""
     try:
         async with session.begin_nested():
             return await view

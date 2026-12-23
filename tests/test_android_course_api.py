@@ -1363,6 +1363,10 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
         with patch("app.api.android_course.Hsk30FeatureService.is_enabled", new=AsyncMock(return_value=True)), \
              patch("app.api.android_course.Hsk30FeatureService.live_levels", new=AsyncMock(return_value=("nhsk1",))):
             preview = await self.client.get(path)
+            self.settings.COURSE_REMINDER_OPTIN_ENABLED = True
+            asking = await self.client.get(path)
+            self.settings.COURSE_REMINDER_OPTIN_ENABLED = False
+        self.assertEqual({**preview.json(), "optin": True}, asking.json())
         self.assertEqual("no-store", preview.headers["cache-control"])
         self.assertEqual({
             "ok": True, "li_enabled": True,

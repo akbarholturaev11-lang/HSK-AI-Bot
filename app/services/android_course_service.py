@@ -110,7 +110,7 @@ class AndroidCourseService(DesktopCourseService):
             raise DesktopCourseError(_FOUNDATION_REQUIRED_ERROR, status_code=403)
         return context
 
-    async def _optin(self, context, site: str, view, **facts) -> dict | None:
+    async def _optin(self, context, site: str, view, **facts):
         """The reminder ask and widget offer due now, for this phone."""
         if not course_optin.is_open(self.settings, context.user.id):
             return None
@@ -555,11 +555,14 @@ class AndroidCourseService(DesktopCourseService):
         )
         hsk30_track = (track_status.get("tracks") or {}).get("hsk30") or {}
         hsk30_access = hsk30_track.get("access") or {}
+        completed = profile.onboarding_completed_at is not None
+        optin = not completed and await self._optin(context, "v3_android_course_onboarding", course_optin.onboarding)
         await self.session.commit()
         return {
             "ok": True,
-            "completed": profile.onboarding_completed_at is not None,
+            "completed": completed,
             "li_enabled": bool(getattr(self.settings, "ANDROID_LI_ONBOARDING_ENABLED", False)),
+            **({"optin": True} if optin else {}),
             "level": str(getattr(context.user, "level", "") or ""),
             "profile": {
                 "goal": profile.goal,

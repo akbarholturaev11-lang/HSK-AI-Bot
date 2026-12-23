@@ -34,6 +34,7 @@ from app.api.desktop_course import (
     validated_course_payload,
 )
 from app.api.miniapp_preferences import MomentAck
+from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services.course_v3_dictionary import (
@@ -402,8 +403,9 @@ def create_android_course_router(
                 feature = Hsk30FeatureService(session)
                 enabled = bool(await feature.is_enabled())
                 levels = await feature.live_levels() if enabled else []
+                asks = await course_optin.onboarding(session, None, None, settings_obj, channel="android")
             return JSONResponse({
-                "ok": True, "li_enabled": True,
+                "ok": True, "li_enabled": True, **({"optin": True} if asks else {}),
                 "hsk30": {"enabled": enabled, "allowed": False, "live_levels": list(levels)},
             }, headers=headers)
         except Exception:

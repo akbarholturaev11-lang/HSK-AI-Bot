@@ -11,11 +11,11 @@
   "use strict";
   if (!root || root.HskPwaOptin) return;
   var doc = root.document;
-  var SEEN = "hsk_pwa_optin_state:", WAIT = "hsk_pwa_optin_wait";
+  var SEEN = "hsk_pwa_optin_state:", WAIT = "hsk_pwa_optin_wait", ONBOARDING = "hsk_pwa_optin_onboarding";
   var BLUE = "#2F6F9E";
   var EVERY = 1500, TRIES = 40;
   var atLessonEnd = null, layer = null, lastFocus = null, theme = null;
-  var told = {}, sent = 0, reading = null, timer = 0, tries = 0, touchY = 0;
+  var told = {}, telling = false, sent = 0, reading = null, timer = 0, tries = 0, touchY = 0;
 
   function msg(key, group) { return root.courseMessage((group || "optin") + "." + key, ""); }
   function esc(value) { return root.esc(value == null ? "" : value); }
@@ -87,6 +87,40 @@
     report(key, "accept");
     stored(WAIT, key);
     steps(after);
+  }
+  /* Allowed already, so no window opens. A refused attempt is made again at the learner's next tap. */
+  function subscribe(done) {
+    function attempt(again) {
+      if (push().subscribed) return done();
+      if (!push().enabled) return;
+      Promise.resolve(inbox().togglePush()).then(function () {
+        if (push().subscribed) return done();
+        if (again && permission() === "granted") doc.addEventListener("click", function () { attempt(false); }, { once: true, capture: true });
+      });
+    }
+    attempt(true);
+  }
+  /* E1 was shown before there was an account (li-onboarding-runtime.js): it is
+     told now, and a permission given there becomes a subscription. */
+  function fromOnboarding() {
+    var kept = null, left;
+    try { kept = JSON.parse(stored(ONBOARDING) || "null"); } catch (_) { /* unreadable: nothing to tell */ }
+    if (!Array.isArray(kept) || telling) return;
+    telling = true;
+    left = kept.slice(0, 3);
+    (function next() {
+      var item = left[0];
+      if (!item) {
+        if (permission() === "granted") return subscribe(function () { stored(ONBOARDING, null); tellState(); paint(); });
+        return stored(ONBOARDING, null);
+      }
+      report(String(item.key), String(item.action), item.permission).then(function (saved) {
+        if (!saved) { telling = false; return; } // the next opening tells it again
+        left.shift();
+        stored(ONBOARDING, JSON.stringify(left));
+        next();
+      });
+    })();
   }
   /* Back from iOS settings with the permission: subscribe without any window. */
   function resume() {
@@ -266,7 +300,7 @@
     home: function () {
       tries = 0;
       if (!doc.querySelector("#levelup.on,#flow.on")) atLessonEnd = null; // that lesson's end has passed
-      read().then(function (ready) { if (ready) { resume(); paint(); } else dropBanner(); });
+      read().then(function (ready) { if (ready) { fromOnboarding(); resume(); paint(); } else dropBanner(); });
     },
     /* A finished lesson's answer; the ask waits for the end of its celebrations. */
     lesson: function (reply) {

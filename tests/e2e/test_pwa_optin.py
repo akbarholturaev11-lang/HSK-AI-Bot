@@ -4,6 +4,7 @@ The page is the real course page and module; the fake server answers with
 ``app.services.course_optin`` itself, so a decision, a report and the next
 decision are the same as in production. Only the phone's permission is a stub.
 """
+import json
 import os
 import re
 from datetime import datetime, timedelta, timezone
@@ -333,3 +334,73 @@ def test_the_module_is_the_page_the_course_names():
     page = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
     assert page.count("paintOptin()") == 2 and page.count("HskPwaOptin.lessonEnd(") == 1
     assert "if(MAP&&MAP.optin)optinModule()" in page, "the server alone opens it, and never for Telegram"
+
+
+ASKED_EARLIER = [{"key": "onboarding:1", "action": "shown"}, {"key": "onboarding:1", "action": "accept"}]
+
+
+def after_onboarding(answer, **kwargs):
+    """The course right after an onboarding that asked (E1), before anything was told."""
+    view = OptinPage(age=0, permission={"granted": "granted", "blocked": "denied"}[answer], **kwargs)
+    kept = ASKED_EARLIER + [{"key": "onboarding:1", "action": "result", "permission": answer}]
+    view.phone += f"""; if (!localStorage.getItem('seeded')) {{ localStorage.setItem('seeded', '1');
+      localStorage.setItem('hsk_pwa_optin_onboarding', JSON.stringify({json.dumps(kept)})); }}"""
+    return view
+
+
+KEPT = "localStorage.getItem('hsk_pwa_optin_onboarding')"
+TOLD = [("onboarding:1", "shown"), ("onboarding:1", "accept")]
+
+
+def about_onboarding(view):
+    return [item for item in view.reports if item[0] == "onboarding:1"]
+
+
+def test_a_permission_given_in_the_onboarding_is_told_and_subscribed(browser):
+    view = after_onboarding("granted")
+    page = view.open(browser)
+    page.wait_for_function(f"{KEPT} === null")
+    assert about_onboarding(view) == TOLD + [("onboarding:1", "result", "granted")]
+    assert view.push == ["subscribe"] and page.evaluate("PHONE.windows") == 0
+    assert [event["event"] for event in view.events] == ["optin_shown", "optin_answered", "optin_system_result"]
+    page.reload(wait_until="networkidle")
+    assert len(about_onboarding(view)) == 3 and view.push == ["subscribe"], "once"
+    assert not view.errors, view.errors
+
+
+def test_a_refusal_in_the_onboarding_is_told_and_nothing_is_asked_the_same_day(browser):
+    view = after_onboarding("blocked")
+    page = view.open(browser)
+    page.wait_for_function(f"{KEPT} === null")
+    page.wait_for_timeout(2000)
+    assert about_onboarding(view) == TOLD + [("onboarding:1", "result", "blocked")]
+    assert view.push == [] and page.locator("#hsk-optin,#hsk-optin-bar").count() == 0
+    assert rules._kept(view.profile, "pwa")["on"] == view.now.date().isoformat()
+
+
+def test_a_refused_subscription_is_made_at_the_next_tap(browser):
+    view = after_onboarding("granted")
+    view.phone += """; { const manager = navigator.serviceWorker, first = manager.getRegistration;
+      let tries = 0; const real = PushManager;
+      manager.getRegistration = () => first().then(found => ({...found, pushManager: {...found.pushManager,
+        subscribe: () => tries++ ? found.pushManager.subscribe() : Promise.reject(new Error('gesture'))}}));
+      manager.register = manager.getRegistration; }"""
+    page = view.open(browser)
+    page.wait_for_timeout(800)
+    assert view.push == [] and page.evaluate(KEPT) == "[]"
+    page.locator("#s-course").click(position={"x": 4, "y": 200})
+    page.wait_for_function(f"{KEPT} === null")
+    assert view.push == ["subscribe"]
+
+
+def test_what_the_server_did_not_hear_is_told_at_the_next_opening(browser):
+    view = after_onboarding("granted")
+    down, serve = [True], view.serve
+    view.serve = lambda route: route.abort() if down[0] and "pwa/preferences" in route.request.url else serve(route)
+    page = view.open(browser)
+    page.wait_for_timeout(500)
+    assert view.reports == [] and len(page.evaluate(f"JSON.parse({KEPT})")) == 3
+    down[0] = False
+    page.reload(wait_until="networkidle")
+    page.wait_for_function(f"{KEPT} === null")
+    assert about_onboarding(view) == TOLD + [("onboarding:1", "result", "granted")] and view.push == ["subscribe"]
