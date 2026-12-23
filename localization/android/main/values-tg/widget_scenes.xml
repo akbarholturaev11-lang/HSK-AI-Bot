@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's Panda collection (E14, E15). {n} is the number in colour, {d} the day of the month. -->
+<resources>
+    <string name="widget_scene_morning">Дарси субҳ!</string>
+    <string name="widget_scene_evening">Дарси бегоҳ!</string>
+    <string name="widget_scene_freeze">Пас аз яхкунӣ баргаштед!</string>
+    <string name="widget_scene_daily">Оташ афзуда истодааст!</string>
+    <string name="widget_scene_opened">Барои виҷет пандаи нав кушода шуд</string>
+    <string name="widget_scene_add_to_see">Барои дидан виҷетро илова кунед</string>
+    <string name="widget_scenes_title">Пандаҳои виҷет</string>
+    <string name="widget_scenes_count">Аз %1$d-то {n}-тоаш кушода</string>
+    <string name="widget_scene_how_morning">Субҳ дарс кунед</string>
+    <string name="widget_scene_how_evening">Бегоҳ дарс кунед</string>
+    <string name="widget_scene_how_freeze">Пас аз яхкунӣ баргардед</string>
+    <string name="widget_scene_how_daily">Силсиларо идома диҳед</string>
+    <string name="widget_scene_opened_on">Кушода шуд: %1$s</string>
+    <string-array name="widget_scene_days">
+        <item>{d} январ</item>
+        <item>{d} феврал</item>
+        <item>{d} март</item>
+        <item>{d} апрел</item>
+        <item>{d} май</item>
+        <item>{d} июн</item>
+        <item>{d} июл</item>
+        <item>{d} август</item>
+        <item>{d} сентябр</item>
+        <item>{d} октябр</item>
+        <item>{d} ноябр</item>
+        <item>{d} декабр</item>
+    </string-array>
+</resources>

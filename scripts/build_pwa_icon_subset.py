@@ -72,6 +72,8 @@ CONTENT_ONLY = {
     "course_v3_data/course-moments.js",
     # Friends draws the icons the font lacks as inline SVG; "code" and "search" are its actions.
     "course_v3_data/course-friends.js",
+    # The reminder asks draw inline SVG only; "point" is a Panda pose.
+    "course_v3_data/iphone-pwa-optin.js",
 }
 SCRIPT_REF = re.compile(r"""["'(=](/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.js)""")
 ICON_CLASS = re.compile(r"\bti-([a-z0-9]+(?:-[a-z0-9]+)*)")
