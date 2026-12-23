@@ -9,7 +9,7 @@ is "100% ready" until [the open items](#open-items) have evidence.
 Plan: [`openspec/changes/panda-home-presence/`](../../../openspec/changes/panda-home-presence/proposal.md).
 Source research: [`README.md`](README.md), [`IMPLEMENTATION_PROMPT.md`](IMPLEMENTATION_PROMPT.md),
 [`references/duolingo-6.109.5/`](references/duolingo-6.109.5/). The research archive is for
-analysis only and never enters an app package.
+analysis only and never enters an app package; its pictures and the illustrated report stay with the owner.
 
 ## 1. Design boundary
 
@@ -278,7 +278,7 @@ phone's own. Output in [`gallery/`](gallery/):
 | [`home_presence_sizes.png`](gallery/home_presence_sizes.png) | six looks in Russian on seven cell sizes: the reference, a 5×5 grid, the API 28 launcher, a large screen; then 360 and 320 dp screens and the smallest cells |
 
 **Reference | HSK AI | difference.** The reference column is the research catalog itself
-([`Duolingo-Android-Widget-6.109.5.html`](references/duolingo-6.109.5/Duolingo-Android-Widget-6.109.5.html),
+(`Duolingo-Android-Widget-6.109.5.html`, kept by the owner outside this repository,
 §20, by state family in the variant registry above); no reference image is copied here.
 
 | Reference family | HSK AI state | Difference, on purpose |
