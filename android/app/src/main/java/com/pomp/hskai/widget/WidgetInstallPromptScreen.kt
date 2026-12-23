@@ -1,12 +1,7 @@
 package com.pomp.hskai.widget
 
 import android.animation.ValueAnimator
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -43,15 +38,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -76,9 +66,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -86,17 +76,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.feature.assistant.AssistantHidden
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * One shared, full-screen widget install experience.
@@ -111,96 +96,19 @@ fun WidgetInstallPromptScreen(
     onInstalled: () -> Unit = onDismiss,
     onPlaced: () -> Unit = onInstalled,
 ) {
-    val context = LocalContext.current
-    val app = context.applicationContext as HskAiApplication
-    val scope = rememberCoroutineScope()
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val windowInfo = LocalWindowInfo.current
-
     // Opened with a widget already on the home screen (from Profile), this is
     // a status screen and stays until closed. Otherwise a widget arriving is
     // the whole point, and the screen gets out of the way at once.
-    val startedInstalled = remember { WidgetScheduler.hasWidgets(context) }
-    var installed by remember { mutableStateOf(startedInstalled) }
-    var requesting by remember { mutableStateOf(false) }
-    var pinUnsupported by remember { mutableStateOf(false) }
-    var pinBlocked by remember { mutableStateOf(false) }
-    // Anything that covered the app after a request: the launcher's sheet,
-    // a system dialog. Its absence is what a silently dropped pin looks like.
-    var systemUiSeen by remember { mutableStateOf(false) }
+    val pin = rememberWidgetPin()
+    val installed = pin.installed
+    val requesting = pin.requesting
     val placed by rememberUpdatedState(onPlaced)
 
     AssistantHidden()
     BackHandler(onBack = onDismiss)
 
-    DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE) {
-                systemUiSeen = true
-            } else if (event == Lifecycle.Event.ON_RESUME) {
-                installed = WidgetScheduler.hasWidgets(context)
-                // Back from the permission screen: offer the pin again.
-                pinBlocked = false
-            }
-        }
-        lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer) }
-    }
-    LaunchedEffect(windowInfo) {
-        snapshotFlow { windowInfo.isWindowFocused }.collect { focused ->
-            if (!focused) systemUiSeen = true
-        }
-    }
-    LaunchedEffect(Unit) {
-        // A placement may already be the StateFlow's first value when this
-        // effect subscribes. Provider IDs, not skipping an event, decide truth.
-        HskAiWidgetReceiver.placements.collect {
-            installed = WidgetScheduler.hasWidgets(context)
-        }
-    }
     LaunchedEffect(installed) {
-        if (installed && !startedInstalled) placed()
-    }
-
-    val requestWidget: () -> Unit = {
-        if (installed) {
-            onInstalled()
-        } else if (pinBlocked) {
-            openPinPermission(context)
-        } else if (!requesting) {
-            requesting = true
-            pinUnsupported = false
-            systemUiSeen = false
-            scope.launch {
-                try {
-                    app.widgetStore.enqueue(AndroidWidgetEvent("android_widget_pin_requested"))
-                    val requested = GlanceAppWidgetManager(context)
-                        .requestPinGlanceAppWidget(
-                            receiver = HskAiWidgetReceiver::class.java,
-                            preview = HskAiSmartWidget(),
-                            previewState = androidx.datastore.preferences.core.emptyPreferences(),
-                        )
-                    pinUnsupported = !requested
-                    app.applicationScope.launch { app.widgetCoordinator.flushEvents() }
-                    if (requested) {
-                        scope.launch {
-                            delay(WidgetInstallPromptPolicy.PIN_BLOCK_CHECK_MILLIS)
-                            pinBlocked = WidgetInstallPromptPolicy.pinLooksBlocked(
-                                manufacturer = Build.MANUFACTURER,
-                                systemUiSeen = systemUiSeen,
-                                placed = installed,
-                            )
-                        }
-                    }
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    pinUnsupported = true
-                } finally {
-                    requesting = false
-                }
-            }
-        }
+        if (installed && !pin.startedInstalled) placed()
     }
 
     val background = Brush.verticalGradient(
@@ -212,8 +120,8 @@ fun WidgetInstallPromptScreen(
         )
     )
     val hint = when {
-        pinBlocked -> R.string.widget_prompt_blocked_hint
-        pinUnsupported && !installed -> R.string.widget_prompt_manual_hint
+        pin.blocked -> R.string.widget_prompt_blocked_hint
+        pin.unsupported && !installed -> R.string.widget_prompt_manual_hint
         else -> null
     }
 
@@ -297,7 +205,7 @@ fun WidgetInstallPromptScreen(
             }
 
             Button(
-                onClick = requestWidget,
+                onClick = { if (installed) onInstalled() else pin.request() },
                 enabled = !requesting,
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -322,7 +230,7 @@ fun WidgetInstallPromptScreen(
                         text = stringResource(
                             when {
                                 installed -> R.string.widget_setup_done
-                                pinBlocked -> R.string.widget_prompt_open_permission
+                                pin.blocked -> R.string.widget_prompt_open_permission
                                 else -> R.string.widget_prompt_install
                             }
                         ),
@@ -503,6 +411,12 @@ private fun PromptWidget(session: WidgetSession, modifier: Modifier = Modifier) 
     val access = WidgetStateResolver.resolve(session, now)
     val visual = WidgetVisualResolver.resolve(session, now)
     val copy = widgetCopy(context, session, access, visual)
+    visual.scene?.let { scene ->
+        Box(modifier.testTag("widget-install-preview").semantics { contentDescription = copy.message }) {
+            SceneCard(scene, session.snapshot?.streak ?: 0, Modifier.align(Alignment.Center))
+        }
+        return
+    }
     val shape = RoundedCornerShape(20.dp)
     val palette = WidgetPandaArt.palette(false, visual)
     // These shared backgrounds are Android <shape> gradients. Compose's
@@ -628,21 +542,6 @@ fun WidgetPlacedNotice(onDone: () -> Unit) {
     }
 }
 
-/** MIUI/HyperOS's own screen for the app's permissions, else the app's info page. */
-private fun openPinPermission(context: Context) {
-    val miui = Intent("miui.intent.action.APP_PERM_EDITOR")
-        .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
-        .putExtra("extra_pkgname", context.packageName)
-    val details = Intent(
-        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-        Uri.fromParts("package", context.packageName, null),
-    )
-    for (intent in listOf(miui, details)) {
-        if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (runCatching { context.startActivity(intent) }.isSuccess) return
-    }
-}
-
 /**
  * Auto-prompt rules are intentionally tiny and testable: once per local day,
  * and never when a real HSK AI widget is already present.
@@ -650,6 +549,9 @@ private fun openPinPermission(context: Context) {
 object WidgetInstallPromptPolicy {
     /** How long the launcher gets to show its add-widget sheet. */
     const val PIN_BLOCK_CHECK_MILLIS = 2_000L
+
+    /** A widget may land a moment after the launcher's sheet has closed. */
+    const val PIN_ARRIVAL_MILLIS = 700L
 
     /** How long "widget installed" stays in the middle of the screen. */
     const val PLACED_NOTICE_MILLIS = 1_500L

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's Panda collection (E14, E15). {n} is the number in colour, {d} the day of the month. -->
+<resources>
+    <string name="widget_scene_morning">Утренний урок!</string>
+    <string name="widget_scene_evening">Вечерний урок!</string>
+    <string name="widget_scene_freeze">Вы вернулись после заморозки!</string>
+    <string name="widget_scene_daily">Огонь разгорается!</string>
+    <string name="widget_scene_opened">Для виджета открыта новая Панда</string>
+    <string name="widget_scene_add_to_see">Чтобы её увидеть, добавьте виджет</string>
+    <string name="widget_scenes_title">Панды для виджета</string>
+    <string name="widget_scenes_count">Открыто {n} из %1$d</string>
+    <string name="widget_scene_how_morning">Урок утром</string>
+    <string name="widget_scene_how_evening">Урок вечером</string>
+    <string name="widget_scene_how_freeze">Вернитесь после заморозки</string>
+    <string name="widget_scene_how_daily">Продолжайте серию</string>
+    <string name="widget_scene_opened_on">Открыта %1$s</string>
+    <string-array name="widget_scene_days">
+        <item>{d} января</item>
+        <item>{d} февраля</item>
+        <item>{d} марта</item>
+        <item>{d} апреля</item>
+        <item>{d} мая</item>
+        <item>{d} июня</item>
+        <item>{d} июля</item>
+        <item>{d} августа</item>
+        <item>{d} сентября</item>
+        <item>{d} октября</item>
+        <item>{d} ноября</item>
+        <item>{d} декабря</item>
+    </string-array>
+</resources>

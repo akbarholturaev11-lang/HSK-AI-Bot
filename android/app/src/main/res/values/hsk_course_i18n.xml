@@ -596,6 +596,31 @@
     <string name="hsk_course_onboarding_notification_payments" formatted="false">To‘lov tasdiqlansa yoki rad etilsa xabar beramiz</string>
     <string name="hsk_course_onboarding_notification_title" formatted="false">Bildirishnomalarni yoqing</string>
     <string name="hsk_course_onboarding_notification_updates" formatted="false">Yangi versiya chiqqanda bir marta xabar beramiz</string>
+    <string name="hsk_course_optin_banner" formatted="false">Pandaning eslatmalari sizga yetmayapti!</string>
+    <string name="hsk_course_optin_enable" formatted="false">Eslatmani yoqish</string>
+    <string name="hsk_course_optin_freeze_head" formatted="false">Muzlatish qolmadi!</string>
+    <string name="hsk_course_optin_freeze_text" formatted="false">Bugun kiring, seriya saqlansin.</string>
+    <string name="hsk_course_optin_freeze_title" formatted="false">Muzlatish tugasa, Panda aytib tursinmi?</string>
+    <string name="hsk_course_optin_league_head" formatted="false">5‑o‘ringa tushdingiz!</string>
+    <string name="hsk_course_optin_league_text" formatted="false">Bitta dars bilan qaytaring.</string>
+    <string name="hsk_course_optin_league_title" formatted="false">Ligada o‘rningizni yo‘qotmang</string>
+    <string name="hsk_course_optin_not_now" formatted="false">Hozir emas</string>
+    <string name="hsk_course_optin_now" formatted="false">hozir</string>
+    <string name="hsk_course_optin_on" formatted="false">Yoqish</string>
+    <string name="hsk_course_optin_sheet_never" formatted="false">Kerak emas</string>
+    <string name="hsk_course_optin_sheet_text" formatted="false">Mashqni unutmasligingiz uchun eslatib turamiz.</string>
+    <string name="hsk_course_optin_sheet_title" formatted="false">Eslatmani yoqamizmi?</string>
+    <string name="hsk_course_optin_streak_head" formatted="false">Salom, bu Panda! 👋</string>
+    <string name="hsk_course_optin_streak_text" formatted="false">Xitoychaga tayyormisiz?</string>
+    <string name="hsk_course_optin_streak_title" formatted="false">Eslatma bilan odat mustahkam bo‘ladi</string>
+    <string name="hsk_course_optin_widget_add" formatted="false">Vidjet qo‘shish</string>
+    <string name="hsk_course_optin_widget_day1" formatted="false">Seriyangiz bosh ekranda tursin!</string>
+    <string name="hsk_course_optin_widget_day2" formatted="false">Panda yordam beradi! Vidjetini qo‘shing</string>
+    <string name="hsk_course_optin_widget_day3" formatted="false">Panda bosh ekranda bo‘lsa, olov o‘chmaydi!</string>
+    <string name="hsk_course_optin_widget_later" formatted="false">Keyinroq</string>
+    <string name="hsk_course_optin_widget_new" formatted="false">Yangi</string>
+    <string name="hsk_course_optin_widget_quiet" formatted="false">Eslatma yoqmaydimi? Vidjetni sinab ko‘ring!</string>
+    <string name="hsk_course_optin_widget_start" formatted="false">Boshlash</string>
     <string name="hsk_course_part_sections_d" formatted="false">Dialog</string>
     <string name="hsk_course_part_sections_p" formatted="false">Mashq</string>
     <string name="hsk_course_part_sections_r" formatted="false">Takrorlash</string>

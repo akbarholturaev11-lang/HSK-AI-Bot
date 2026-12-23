@@ -27,6 +27,8 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val key = stringPreferencesKey("session_v1")
+    /** A widget placed during the onboarding, before there is an account to tell it to. */
+    private val guestKey = stringPreferencesKey("guest_events_v1")
     private val mutex = Mutex()
     val state = dataStore.data.map { prefs ->
         prefs[key]?.let { runCatching { json.decodeFromString<WidgetSession>(it) }.getOrNull() }
@@ -36,16 +38,25 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
     suspend fun read() = state.first()
 
     private suspend fun change(transform: (WidgetSession) -> WidgetSession) {
-        dataStore.edit { prefs ->
-            val old = prefs[key]?.let {
-                runCatching { json.decodeFromString<WidgetSession>(it) }.getOrNull()
-            } ?: WidgetSession(epoch = "uninitialized")
-            prefs[key] = json.encodeToString(transform(old))
-        }
+        dataStore.edit { prefs -> prefs[key] = json.encodeToString(transform(session(prefs))) }
     }
 
+    private fun session(prefs: Preferences): WidgetSession = prefs[key]?.let {
+        runCatching { json.decodeFromString<WidgetSession>(it) }.getOrNull()
+    } ?: WidgetSession(epoch = "uninitialized")
+
+    private fun guestEvents(prefs: Preferences): List<AndroidWidgetEvent> = prefs[guestKey]?.let {
+        runCatching { json.decodeFromString<List<AndroidWidgetEvent>>(it) }.getOrNull()
+    }.orEmpty()
+
     suspend fun linked(newSession: Boolean = false) = mutex.withLock {
-        change { if (newSession || !it.linked) WidgetSession(linked = true) else it }
+        dataStore.edit { prefs ->
+            if (newSession || !session(prefs).linked) {
+                prefs[key] = json.encodeToString(WidgetSession(linked = true, events = guestEvents(prefs)))
+                prefs.remove(guestKey)
+            }
+        }
+        Unit
     }
 
     suspend fun clear() = mutex.withLock { change { WidgetSession() } }
@@ -175,10 +186,15 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
     }
 
     suspend fun enqueue(event: AndroidWidgetEvent) = mutex.withLock {
-        change {
-            if (!it.linked || it.events.any { queued -> queued.event_id == event.event_id }) it
-            else it.copy(events = WidgetPolicy.boundedEvents(it.events + event))
+        dataStore.edit { prefs ->
+            val old = session(prefs)
+            val queue = if (old.linked) old.events else guestEvents(prefs)
+            if (queue.any { it.event_id == event.event_id }) return@edit
+            val events = WidgetPolicy.boundedEvents(queue + event)
+            if (old.linked) prefs[key] = json.encodeToString(old.copy(events = events))
+            else if (event.event_name in GUEST_EVENTS) prefs[guestKey] = json.encodeToString(events)
         }
+        Unit
     }
 
     suspend fun acknowledge(epoch: String, eventId: String) = mutex.withLock {
@@ -246,5 +262,12 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         val posted = post()
         if (!posted) change { it.copy(lastReminderDay = current.lastReminderDay) }
         posted
+    }
+
+    private companion object {
+        /** The rest describe a signed-in learner's widget and mean nothing without one. */
+        val GUEST_EVENTS = setOf(
+            "android_widget_pin_requested", WidgetInstallations.PINNED_EVENT, WidgetInstallations.REMOVED_EVENT,
+        )
     }
 }

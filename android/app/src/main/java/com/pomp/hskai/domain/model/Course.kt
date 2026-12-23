@@ -2,6 +2,7 @@ package com.pomp.hskai.domain.model
 
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.CourseRunDto
 import com.pomp.hskai.data.api.HomePresenceDto
 import com.pomp.hskai.data.api.RecentDayDto
@@ -289,6 +290,8 @@ data class CourseMap(
     val homePresence: HomePresenceDto? = null,
     /** Course friends are open for this learner. */
     val friends: Boolean = false,
+    /** The reminder asks due now; null while they are closed, and nothing about them is shown. */
+    val optin: CourseOptinDto? = null,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

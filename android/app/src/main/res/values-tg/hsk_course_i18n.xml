@@ -596,6 +596,31 @@
     <string name="hsk_course_onboarding_notification_payments" formatted="false">Ҳангоми тасдиқ ё рад шудани пардохт хабар медиҳем</string>
     <string name="hsk_course_onboarding_notification_title" formatted="false">Огоҳиномаҳоро фаъол кунед</string>
     <string name="hsk_course_onboarding_notification_updates" formatted="false">Вақте версияи нав барояд, як бор хабар медиҳем</string>
+    <string name="hsk_course_optin_banner" formatted="false">Ёдрасҳои Панда ба шумо намерасанд!</string>
+    <string name="hsk_course_optin_enable" formatted="false">Фаъол кардани ёдрас</string>
+    <string name="hsk_course_optin_freeze_head" formatted="false">Яхкунӣ намонд!</string>
+    <string name="hsk_course_optin_freeze_text" formatted="false">Имрӯз дароед, силсила нигоҳ дошта шавад.</string>
+    <string name="hsk_course_optin_freeze_title" formatted="false">Яхкунӣ тамом шавад, Панда хабар диҳад?</string>
+    <string name="hsk_course_optin_league_head" formatted="false">Ба ҷои 5‑ум фаромадед!</string>
+    <string name="hsk_course_optin_league_text" formatted="false">Бо як дарс баргардонед.</string>
+    <string name="hsk_course_optin_league_title" formatted="false">Ҷои худро дар лига аз даст надиҳед</string>
+    <string name="hsk_course_optin_not_now" formatted="false">Ҳоло не</string>
+    <string name="hsk_course_optin_now" formatted="false">ҳоло</string>
+    <string name="hsk_course_optin_on" formatted="false">Фаъол</string>
+    <string name="hsk_course_optin_sheet_never" formatted="false">Лозим нест</string>
+    <string name="hsk_course_optin_sheet_text" formatted="false">Ёдрас мекунем, то машқро фаромӯш накунед.</string>
+    <string name="hsk_course_optin_sheet_title" formatted="false">Ёдрасро фаъол кунем?</string>
+    <string name="hsk_course_optin_streak_head" formatted="false">Салом, ин Панда! 👋</string>
+    <string name="hsk_course_optin_streak_text" formatted="false">Ба чинӣ тайёред?</string>
+    <string name="hsk_course_optin_streak_title" formatted="false">Бо ёдрас одат мустаҳкам мешавад</string>
+    <string name="hsk_course_optin_widget_add" formatted="false">Илова кардани виҷет</string>
+    <string name="hsk_course_optin_widget_day1" formatted="false">Силсилаатон дар экрани асосӣ бошад!</string>
+    <string name="hsk_course_optin_widget_day2" formatted="false">Панда кӯмак мекунад! Виҷеташро илова кунед</string>
+    <string name="hsk_course_optin_widget_day3" formatted="false">Панда дар экрани асосӣ бошад, оташ хомӯш намешавад!</string>
+    <string name="hsk_course_optin_widget_later" formatted="false">Дертар</string>
+    <string name="hsk_course_optin_widget_new" formatted="false">Нав</string>
+    <string name="hsk_course_optin_widget_quiet" formatted="false">Ёдрасҳо маъқул нестанд? Виҷетро санҷед!</string>
+    <string name="hsk_course_optin_widget_start" formatted="false">Оғоз</string>
     <string name="hsk_course_part_sections_d" formatted="false">Гуфтугӯ</string>
     <string name="hsk_course_part_sections_p" formatted="false">Машқ</string>
     <string name="hsk_course_part_sections_r" formatted="false">Такрор</string>

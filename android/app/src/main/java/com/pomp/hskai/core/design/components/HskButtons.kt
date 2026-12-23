@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompShapes
@@ -65,7 +66,8 @@ fun HskPrimaryButton(
             if (loading) {
                 HskBrandLoader(compact = true)
             } else {
-                Text(text = text, style = MaterialTheme.typography.labelLarge)
+                // With a large font the words may take two lines.
+                Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             }
         }
     }

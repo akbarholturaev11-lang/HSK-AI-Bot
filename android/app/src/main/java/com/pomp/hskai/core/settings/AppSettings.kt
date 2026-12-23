@@ -197,6 +197,14 @@ class AppSettings(context: Context) : LessonResumeStore {
         .map { it[NOTIFICATION_PRIMER_SEEN_KEY] ?: false }
 
     /**
+     * Whether the system's notification window was ever opened on this phone.
+     * After one answer the reminder asks lead to the phone's settings instead.
+     * [notificationPrimerSeen] counts too: that is how earlier versions asked.
+     */
+    val notificationWindowSeen: Flow<Boolean?> = appContext.settingsDataStore.data
+        .map { it[NOTIFICATION_WINDOW_SEEN_KEY] == true || it[NOTIFICATION_PRIMER_SEEN_KEY] == true }
+
+    /**
      * Ads stay completely silent until this account has actually hit a limit
      * screen once on this device. This is a product-timing gate only: the
      * server still decides which ad, audience and daily cap apply.
@@ -206,6 +214,27 @@ class AppSettings(context: Context) : LessonResumeStore {
 
     suspend fun setNotificationPrimerSeen() {
         appContext.settingsDataStore.edit { it[NOTIFICATION_PRIMER_SEEN_KEY] = true }
+    }
+
+    suspend fun setNotificationWindowSeen() {
+        appContext.settingsDataStore.edit { it[NOTIFICATION_WINDOW_SEEN_KEY] = true }
+    }
+
+    /** The last notification permission the server was told, with this sign-in's own id. */
+    suspend fun reminderPermissionTold(): String? =
+        appContext.settingsDataStore.data.first()[REMINDER_PERMISSION_TOLD_KEY]
+
+    suspend fun setReminderPermissionTold(mark: String) {
+        appContext.settingsDataStore.edit { it[REMINDER_PERMISSION_TOLD_KEY] = mark }
+    }
+
+    /** What was answered on the onboarding's asks, until the account's server has it (feature/optin). */
+    val onboardingOptin: Flow<String?> = appContext.settingsDataStore.data.map { it[ONBOARDING_OPTIN_KEY] }
+
+    suspend fun editOnboardingOptin(change: (String?) -> String?) {
+        appContext.settingsDataStore.edit { prefs ->
+            change(prefs[ONBOARDING_OPTIN_KEY])?.let { prefs[ONBOARDING_OPTIN_KEY] = it } ?: prefs.remove(ONBOARDING_OPTIN_KEY)
+        }
     }
 
     suspend fun unlockAdsAfterLimit() {
@@ -431,6 +460,9 @@ class AppSettings(context: Context) : LessonResumeStore {
         val VOICE_V8_TRANSLATION_KEY = booleanPreferencesKey("hsk_voice_translation")
         val VOICE_V8_BACKDROP_KEY = booleanPreferencesKey("hsk_voice_backdrop")
         val NOTIFICATION_PRIMER_SEEN_KEY = booleanPreferencesKey("notification_primer_seen")
+        val NOTIFICATION_WINDOW_SEEN_KEY = booleanPreferencesKey("notification_window_seen:v1")
+        val REMINDER_PERMISSION_TOLD_KEY = stringPreferencesKey("reminder_permission_told:v1")
+        val ONBOARDING_OPTIN_KEY = stringPreferencesKey("onboarding_optin:v1")
         val ADS_UNLOCKED_AFTER_LIMIT_KEY = booleanPreferencesKey("ads_unlocked_after_limit:v1")
         val PRO_EXPIRY_SEEN_KEY = stringSetPreferencesKey("pro_expiry_seen:v1")
         val PAYMENT_REGION_KEY = stringPreferencesKey("payment_region:v1")

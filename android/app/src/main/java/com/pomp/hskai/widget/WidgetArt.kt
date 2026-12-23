@@ -24,9 +24,11 @@ data class WidgetAsset(
 }
 
 /**
- * The 28 looks, and the only place a state turns into one. ALR-28: every
- * look is a pose of the one canonical Panda (`panda_pose_*`, generated from
- * the web character pack) on its state's own scene, never another panda.
+ * The 28 looks of the widget's states, and the only place a state turns into
+ * one. ALR-28: every look is a pose of the one canonical Panda (`panda_pose_*`,
+ * generated from the web character pack) on its state's own scene, never
+ * another panda. All of them are open to everybody; what a streak earns is the
+ * collection for a finished day, [WidgetScenes].
  *
  * Selection ([WidgetVisualResolver]), artwork (here) and layout
  * ([WidgetContent]) stay three separate concerns, so new art is a row in this
@@ -84,54 +86,6 @@ object WidgetArt {
         @DrawableRes image: Int,
         @StringRes text: Int,
     ) = WidgetAsset(state = state, variant = variant, image = image, text = text)
-
-    /**
-     * ALR-22: the order in which streak days unlock drawings. Variant 0 of
-     * every state is the base look and is always drawn; MORNING only dresses
-     * the access states, so none of its drawings is a reward. The length must
-     * be the server's `course_widget_looks.LOOKS_TOTAL` (19). Completed and
-     * day looks come first because those are the faces a learner sees on the
-     * day of the unlock and the morning after.
-     */
-    val UNLOCK_ORDER: List<Pair<WidgetVisualState, Int>> = listOf(
-        WidgetVisualState.COMPLETED to 1,
-        WidgetVisualState.DAY to 1,
-        WidgetVisualState.COMPLETED to 2,
-        WidgetVisualState.DAY to 2,
-        WidgetVisualState.COMPLETED to 3,
-        WidgetVisualState.WAITING to 1,
-        WidgetVisualState.COMPLETED to 4,
-        WidgetVisualState.WAITING to 2,
-        WidgetVisualState.EVENING to 1,
-        WidgetVisualState.WAITING to 3,
-        WidgetVisualState.EVENING to 2,
-        WidgetVisualState.LATE to 1,
-        WidgetVisualState.EVENING to 3,
-        WidgetVisualState.LATE to 2,
-        WidgetVisualState.CRITICAL to 1,
-        WidgetVisualState.LATE to 3,
-        WidgetVisualState.CRITICAL to 2,
-        WidgetVisualState.CRITICAL to 3,
-        WidgetVisualState.CRITICAL to 4,
-    )
-
-    /**
-     * The variants a render may pick for [state]. [unlocked] is the server's
-     * count; null (an older cache or server) keeps every drawing in play.
-     */
-    fun unlockedVariants(state: WidgetVisualState, unlocked: Int?): List<Int> {
-        if (unlocked == null) return (0 until state.variants).toList()
-        val earned = UNLOCK_ORDER.take(unlocked.coerceIn(0, UNLOCK_ORDER.size))
-            .filter { it.first == state }.map { it.second }
-        return (listOf(0) + earned).distinct().sorted()
-    }
-
-    /** The most recently unlocked look, or null before the first one. */
-    fun newestLook(unlocked: Int?): Pair<WidgetVisualState, Int>? =
-        unlocked?.takeIf { it > 0 }?.let { UNLOCK_ORDER.getOrNull(it.coerceAtMost(UNLOCK_ORDER.size) - 1) }
-
-    /** The unlockable looks in order, for the unlock screen's carousel. */
-    fun unlockLooks(): List<WidgetAsset> = UNLOCK_ORDER.map { (state, variant) -> variants(state)[variant] }
 
     /** Every drawing the widget owns. Nothing is drawn that is not in here. */
     fun catalog(): List<WidgetAsset> = CATALOG.values.flatten()

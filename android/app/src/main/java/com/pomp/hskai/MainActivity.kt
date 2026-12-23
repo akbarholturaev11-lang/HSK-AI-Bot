@@ -111,6 +111,13 @@ import com.pomp.hskai.feature.moments.MomentLedger
 import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.streakMoments
+import com.pomp.hskai.feature.optin.CourseHomeAsks
+import com.pomp.hskai.feature.optin.LocalReminderOptin
+import com.pomp.hskai.feature.optin.NewScene
+import com.pomp.hskai.feature.optin.ProvideReminderOptin
+import com.pomp.hskai.feature.optin.SettingsWidgetOffer
+import com.pomp.hskai.feature.optin.band
+import com.pomp.hskai.feature.optin.opensByItself
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
@@ -126,6 +133,7 @@ import com.pomp.hskai.data.api.YearReviewDto
 import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.feature.onboarding.GuestLiDraft
 import com.pomp.hskai.feature.onboarding.LiGuestEntry
+import com.pomp.hskai.feature.onboarding.onboardingAsks
 import java.io.IOException
 import com.pomp.hskai.feature.onboarding.OnboardingScreen
 import com.pomp.hskai.feature.onboarding.OnboardingViewModel
@@ -240,11 +248,13 @@ open class MainActivity : ComponentActivity() {
                     val destination by requestedDestination.collectAsStateWithLifecycle()
                     com.pomp.hskai.feature.assistant.AssistantHost(app, ::deliverDestination) {
                         ProvideStreakMoments(streakMoments) {
-                            AppRoot(
-                                app = app,
-                                requestedDestination = destination,
-                                onDestinationConsumed = { requestedDestination.value = null },
-                            )
+                            ProvideReminderOptin(app) {
+                                AppRoot(
+                                    app = app,
+                                    requestedDestination = destination,
+                                    onDestinationConsumed = { requestedDestination.value = null },
+                                )
+                            }
                         }
                     }
                 }
@@ -607,6 +617,7 @@ private fun AppRoot(
             var phrasebookOpen by remember { mutableStateOf(false) }
             var adRequest by remember { mutableStateOf<AdRequest?>(null) }
             var screenCenterAdAsked by rememberSaveable { mutableStateOf(false) }
+            val optin = LocalReminderOptin.current
             val adsUnlockedAfterLimit by app.appSettings.adsUnlockedAfterLimit
                 .collectAsStateWithLifecycle(initialValue = false)
             var limitOverlayVisible by remember { mutableStateOf(false) }
@@ -655,15 +666,29 @@ private fun AppRoot(
                 }
             }
 
+            // The map says whether the reminder asks are open. They replace every
+            // window that opened by itself: the system's one after sign-in and the
+            // widget offer of each day (E3-E6 come at a lesson's end instead). So
+            // those wait for that word.
+            val freshMap = courseState.map?.takeIf { !courseState.isStale }
+            val ownWindows = opensByItself(courseState.map, courseState.isStale, offline)
+
             // Onboarding uses the same full-screen widget prompt as the daily reminder.
             // The widget offer stays in this position; only the old Pro/trial
             // interruption after onboarding was removed.
-            LaunchedEffect(onboardingState.launch, hsk30PromoMustPrecedeWidget, onboardingFirstLessonFinished) {
+            LaunchedEffect(onboardingState.launch, hsk30PromoMustPrecedeWidget, onboardingFirstLessonFinished, ownWindows) {
                 if (hsk30PromoMustPrecedeWidget ||
                     (onboardingState.launch != null && !onboardingFirstLessonFinished)
                 ) return@LaunchedEffect
                 if (onboardingState.launch != null && !widgetOfferHandled && !widgetSetupOpen) {
                     val today = LocalDate.now().toString()
+                    if (onboardingState.ui.optin) {
+                        // E2 offered it among the questions: nothing asks again today.
+                        app.widgetStore.markInstallPromptShown(today)
+                        widgetOfferHandled = true
+                        return@LaunchedEffect
+                    }
+                    if (!ownWindows) return@LaunchedEffect
                     val session = app.widgetStore.read()
                     val installed = WidgetScheduler.hasWidgets(localeHost)
                     if (
@@ -715,8 +740,8 @@ private fun AppRoot(
             val onboardingUnknown = offline ||
                 (wasOffline && !onboardingState.completed && onboardingState.error != null)
 
-            // Existing learners who still have no widget see the same prompt
-            // once per local day when the app returns to the foreground.
+            // Existing learners who still have no widget see the same prompt once per
+            // local day when the app returns to the foreground, until the asks are open.
             LaunchedEffect(
                 widgetForegroundTick,
                 onboardingState.completed,
@@ -727,8 +752,9 @@ private fun AppRoot(
                 widgetSession.lastInstallPromptDay,
                 hsk30PromoMustPrecedeWidget,
                 onboardingFirstLessonFinished,
+                ownWindows,
             ) {
-                if (!onboardingState.completed || widgetSetupOpen || studySetupState.visible ||
+                if (!ownWindows || !onboardingState.completed || widgetSetupOpen || studySetupState.visible ||
                     hsk30PromoMustPrecedeWidget ||
                     (onboardingState.launch != null && !onboardingFirstLessonFinished)
                 ) {
@@ -797,15 +823,19 @@ private fun AppRoot(
             val notificationPermission = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
             ) { granted ->
+                app.applicationScope.launch { app.appSettings.setNotificationWindowSeen() }
                 val requestedEpoch = studyPermissionEpoch
                 studyPermissionEpoch = null
                 if (granted && requestedEpoch != null)
                     settingsViewModel.setStudyNotifications(true, requestedEpoch)
             }
 
+            val asksKnown = freshMap != null
+            LaunchedEffect(freshMap?.optin, asksKnown) { optin?.due(freshMap?.optin) }
+
             val notificationsOn = widgetSession.studyNotificationsEnabled
-            LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen) {
-                if (widgetSession.linked && !notificationPrimerSeen) {
+            LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen, asksKnown, freshMap?.optin == null) {
+                if (widgetSession.linked && !notificationPrimerSeen && asksKnown && freshMap?.optin == null) {
                     app.appSettings.setNotificationPrimerSeen()
                     if (notificationsOn && android.os.Build.VERSION.SDK_INT >= 33 &&
                         !StudyNotifications.canPost(context)) {
@@ -931,6 +961,7 @@ private fun AppRoot(
                 onboardingState.completed,
                 notificationPrimerSeen,
                 widgetSession.reminderEnabled,
+                optin?.open,
                 adsUnlockedAfterLimit,
                 limitOverlayVisible,
                 courseState.map?.hsk30?.promo?.eligible,
@@ -946,7 +977,7 @@ private fun AppRoot(
                     !courseState.isClaimingHsk30Promo &&
                     !courseState.hsk30PromoVisible &&
                     onboardingState.completed &&
-                    (notificationPrimerSeen || widgetSession.reminderEnabled)
+                    (notificationPrimerSeen || widgetSession.reminderEnabled || optin?.open == true)
                 ) {
                     screenCenterAdAsked = true
                     delay(SCREEN_CENTER_AD_DELAY_MS)
@@ -1489,7 +1520,7 @@ private fun AppRoot(
                         onFocus = onboardingViewModel::selectFocus,
                         onStreak = onboardingViewModel::selectStreak,
                         onBack = onboardingViewModel::back,
-                        onNext = onboardingViewModel::next,
+                        onNext = { onboardingViewModel.next { localeHost.onboardingAsks(optin) } },
                         onFinish = onboardingViewModel::finishIntro,
                         onTrial = profileViewModel::startTrial,
                         onRetryTrial = profileViewModel::loadTrial,
@@ -1816,6 +1847,7 @@ private fun AppRoot(
                         topNotice = reconnect?.let { retry ->
                             { OfflineBanner(retrying = retry.retrying, onRetry = retry::retryNow) }
                         },
+                        topBand = optin?.takeIf { selectedTab == MainTab.COURSE && !offline }?.band(),
                     ) { tab, contentModifier ->
                         when (tab) {
                             MainTab.COURSE -> {
@@ -1897,7 +1929,8 @@ private fun AppRoot(
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
                                     !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
                                     nextPartSheet == null && pendingNextPart == null &&
-                                    expirySheetToken == null && feedbackState.prompt == null
+                                    expirySheetToken == null && feedbackState.prompt == null &&
+                                    optin?.openSheet == null
                                 val homeMoment = courseState.map?.progress?.moment
                                 val handledAtEntry = rememberHomeMomentHistory(homeMoment?.key, momentIdle)
                                 val idleMoment = courseState.map?.progress?.let { progress ->
@@ -2020,31 +2053,52 @@ private fun AppRoot(
                                         },
                                     )
                                 }
-                                // ALR-22: the widget panda today's streak day unlocked, once,
-                                // idle only and after every other moment on the course home.
+                                // ALR-22: the widget scene opened today, once, idle only and after
+                                // every other moment; a lesson's end has usually shown it already.
                                 var lookClosed by remember { mutableStateOf<String?>(null) }
                                 val looks = courseState.map?.progress?.widgetLooks
                                 val looksHandledAtEntry = rememberHomeMomentHistory(looks?.momentKey, momentIdle)
                                 val lookOffer = looks
                                     ?.takeIf {
-                                        WidgetLookUnlockPlan.valid(it) && it.momentKey != lookClosed &&
+                                        WidgetScenes.new(it) != null && it.momentKey != lookClosed &&
                                             it.momentKey.orEmpty() !in looksHandledAtEntry &&
                                             idleMoment == null && yearKey == null && recapOffer == null &&
                                             repairOffer == null && momentIdle
                                     }
                                 val lookKey = lookOffer?.momentKey
                                 if (lookOffer != null && lookKey != null) {
-                                    WidgetLookUnlockScreen(
-                                        looks = lookOffer,
-                                        report = { action ->
-                                            if (action == "shown") MomentLedger.mark(lookKey)
-                                            app.applicationScope.launch {
-                                                app.studyPreferencesRepository.reportMoment(lookKey, action)
-                                            }
-                                        },
-                                        onDone = { lookClosed = lookKey },
-                                    )
+                                    val lookAdds = remember(lookKey) { optin?.look?.takeIf { WidgetPin.fits(context) } }
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        FullScreenDialogInsets()
+                                        NewScene(
+                                            looks = lookOffer,
+                                            days = courseState.map?.progress?.streak ?: 0,
+                                            offer = lookAdds,
+                                            optin = optin,
+                                            report = { action ->
+                                                if (action == "shown") MomentLedger.mark(lookKey)
+                                                app.applicationScope.launch {
+                                                    app.studyPreferencesRepository.reportMoment(lookKey, action)
+                                                }
+                                            },
+                                            onDone = { lookClosed = lookKey },
+                                        )
+                                    }
                                 }
+                                // The reminder asks of the course home, after every other moment.
+                                if (optin != null) CourseHomeAsks(
+                                    optin,
+                                    quiet = momentIdle && idleMoment == null && yearKey == null && recapOffer == null &&
+                                        repairOffer == null && lookOffer == null && !bugReportOpen && !bugReportIntroVisible,
+                                )
                                 // One sheet at a time: onboarding/study prompts
                                 // first, then the next part waits on the map.
                                 nextPartSheet?.let { offer ->
@@ -2318,7 +2372,14 @@ private fun AppRoot(
                             // The prompt closes at once; the confirmation takes its place.
                             if (placed) widgetPlacedNotice = true
                         }
-                        WidgetInstallPromptScreen(
+                        // Decided when it opens: a widget that lands meanwhile ends the
+                        // offer, it does not turn into the other screen.
+                        val offered = remember { optin?.takeIf { it.open && !WidgetScheduler.hasWidgets(context) } }
+                        if (offered != null) SettingsWidgetOffer(
+                            offered,
+                            onLeave = { widgetSetupOpen = false },
+                            onPlaced = { finishWidgetPrompt(true) },
+                        ) else WidgetInstallPromptScreen(
                             onDismiss = {
                                 widgetSetupOpen = false
                                 if (widgetPromptFromOnboarding) {

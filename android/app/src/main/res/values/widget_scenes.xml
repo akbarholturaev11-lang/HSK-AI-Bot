@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's Panda collection (E14, E15). {n} is the number in colour, {d} the day of the month. -->
+<resources>
+    <string name="widget_scene_morning">Ertalabki dars!</string>
+    <string name="widget_scene_evening">Kechki dars!</string>
+    <string name="widget_scene_freeze">Muzlatishdan keyin qaytdingiz!</string>
+    <string name="widget_scene_daily">Olov kuchayyapti!</string>
+    <string name="widget_scene_opened">Vidjetga yangi Panda ochildi</string>
+    <string name="widget_scene_add_to_see">Uni ko‘rish uchun vidjetni qo‘shing</string>
+    <string name="widget_scenes_title">Vidjet Pandalari</string>
+    <string name="widget_scenes_count">%1$d tadan {n} tasi ochiq</string>
+    <string name="widget_scene_how_morning">Ertalab dars qiling</string>
+    <string name="widget_scene_how_evening">Kechqurun dars qiling</string>
+    <string name="widget_scene_how_freeze">Muzlatishdan keyin qayting</string>
+    <string name="widget_scene_how_daily">Seriyani davom ettiring</string>
+    <string name="widget_scene_opened_on">Ochilgan: %1$s</string>
+    <string-array name="widget_scene_days">
+        <item>{d}-yanvar</item>
+        <item>{d}-fevral</item>
+        <item>{d}-mart</item>
+        <item>{d}-aprel</item>
+        <item>{d}-may</item>
+        <item>{d}-iyun</item>
+        <item>{d}-iyul</item>
+        <item>{d}-avgust</item>
+        <item>{d}-sentabr</item>
+        <item>{d}-oktabr</item>
+        <item>{d}-noyabr</item>
+        <item>{d}-dekabr</item>
+    </string-array>
+</resources>

@@ -125,6 +125,7 @@ import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.settings.AppThemeMode
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.data.api.StudyTimeDto
+import com.pomp.hskai.data.api.WidgetLooksDto
 import com.pomp.hskai.domain.model.CourseHsk30
 import com.pomp.hskai.domain.model.CourseProgress
 import com.pomp.hskai.domain.model.CourseUser
@@ -134,9 +135,13 @@ import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottom
 import com.pomp.hskai.feature.course.GoalRing
 import com.pomp.hskai.feature.hint.SectionHint
 import com.pomp.hskai.feature.rating.FriendRequestBadge
+import com.pomp.hskai.feature.optin.LocalReminderOptin
+import com.pomp.hskai.feature.optin.WidgetCard
+import com.pomp.hskai.feature.optin.WidgetScenesPage
 import com.pomp.hskai.feature.studytime.LocalStudyTimeGate
 import com.pomp.hskai.feature.studytime.StudyTimeSheet
 import com.pomp.hskai.feature.studytime.StudyTimes
+import com.pomp.hskai.widget.WidgetScenes
 import com.pomp.hskai.widget.WidgetScheduler
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -235,11 +240,12 @@ fun ProfileScreen(
     var identitiesOpen by remember { mutableStateOf(false) }
     var avatarEditorOpen by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    var widgetInstalled by remember(context) { mutableStateOf(WidgetScheduler.hasWidgets(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        widgetInstalled = WidgetScheduler.hasWidgets(context)
         // A provider/browser round trip must not cancel the active link proof.
         if (identities.busyProvider == null) onLoadIdentities()
     }
-    var widgetInstalled by remember(context) { mutableStateOf(WidgetScheduler.hasWidgets(context)) }
     val appSettings = remember(context) { AppSettings(context) }
     val themeMode by appSettings.themeMode.collectAsState(initial = AppThemeMode.DEFAULT)
     val shakeToReport by appSettings.shakeToReport.collectAsState(initial = DEFAULT_SHAKE_TO_REPORT)
@@ -376,6 +382,7 @@ fun ProfileScreen(
             onSetThemeMode = { mode -> scope.launch { appSettings.setThemeMode(mode) } },
             onToggleNotifications = onToggleNotifications,
             widgetInstalled = widgetInstalled,
+            looks = courseProgress?.widgetLooks,
             onOpenWidget = {
                 widgetInstalled = WidgetScheduler.hasWidgets(context)
                 setSettingsOpen(false)
@@ -793,7 +800,7 @@ private fun LevelLeaguePill(level: String, league: String) {
     }
 }
 
-private enum class ProfileSettingsPage { ROOT, APPEARANCE, NOTIFICATIONS, PRIVACY }
+private enum class ProfileSettingsPage { ROOT, APPEARANCE, NOTIFICATIONS, PRIVACY, WIDGETS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -812,6 +819,7 @@ private fun ProfileSettingsScreen(
     onSetThemeMode: (AppThemeMode) -> Unit,
     onToggleNotifications: (Boolean) -> Unit,
     widgetInstalled: Boolean,
+    looks: WidgetLooksDto?,
     onOpenWidget: () -> Unit,
     onOpenGoal: () -> Unit,
     onOpenSupport: (String) -> Unit,
@@ -836,6 +844,13 @@ private fun ProfileSettingsScreen(
     var studyTime by remember { mutableStateOf<StudyTimeDto?>(null) }
     var choosingStudyTime by remember { mutableStateOf(false) }
     LaunchedEffect(studyTimeGate) { studyTime = studyTimeGate?.send(StudyTimes.show()) }
+    // E13: the widget has a card of its own until one is on the home screen.
+    val widgetCard = !widgetInstalled && LocalReminderOptin.current?.open == true
+    // E15: the widget's row opens its Pandas; a server without them leaves the row as it was.
+    val scenes = looks?.takeIf(WidgetScenes::known)
+    LaunchedEffect(scenes == null) {
+        if (scenes == null && page == ProfileSettingsPage.WIDGETS) page = ProfileSettingsPage.ROOT
+    }
     // This is a normal child page of Profile, so it shares the Activity window
     // and its already-applied status bar inset instead of spawning a Dialog.
     BackHandler {
@@ -875,6 +890,7 @@ private fun ProfileSettingsScreen(
                             ProfileSettingsPage.APPEARANCE -> R.string.profile_appearance
                             ProfileSettingsPage.NOTIFICATIONS -> R.string.hsk_course_notif
                             ProfileSettingsPage.PRIVACY -> R.string.profile_privacy_security
+                            ProfileSettingsPage.WIDGETS -> R.string.widget_scenes_title
                         }),
                         color = PompColors.Ink,
                         fontSize = 21.sp,
@@ -885,7 +901,10 @@ private fun ProfileSettingsScreen(
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(PompColors.Divider))
             pageState.SaveableStateProvider(page) {
-                LazyColumn(
+                if (page == ProfileSettingsPage.WIDGETS) {
+                    if (scenes != null) WidgetScenesPage(scenes, canAdd = !widgetInstalled, onAdd = onOpenWidget,
+                        modifier = Modifier.weight(1f))
+                } else LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding()
                         .testTag("profile-settings-scroll"),
                     contentPadding = PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 28.dp),
@@ -918,10 +937,22 @@ private fun ProfileSettingsScreen(
                                 ProfileSettingsItem(Icons.Filled.Notifications, stringResource(R.string.hsk_course_notif),
                                     stringResource(if (notificationsEnabled) R.string.profile_notifications_status_on else R.string.profile_notifications_status_off),
                                     true) { page = ProfileSettingsPage.NOTIFICATIONS }
-                                ProfileSettingsDivider()
-                                ProfileSettingsItem(Icons.Filled.Widgets, stringResource(R.string.profile_widgets),
-                                    stringResource(if (widgetInstalled) R.string.profile_widget_installed else R.string.profile_widget_not_installed),
-                                    true, onOpenWidget)
+                                if (!widgetCard) {
+                                    ProfileSettingsDivider()
+                                    ProfileSettingsItem(Icons.Filled.Widgets, stringResource(R.string.profile_widgets),
+                                        stringResource(if (widgetInstalled) R.string.profile_widget_installed else R.string.profile_widget_not_installed),
+                                        true) { if (scenes != null) page = ProfileSettingsPage.WIDGETS else onOpenWidget() }
+                                }
+                            }
+                        }
+                        if (widgetCard) item {
+                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                SettingsHeading(stringResource(R.string.profile_widgets))
+                                WidgetCard(onOpenWidget)
+                                if (scenes != null) SettingsRows {
+                                    ProfileSettingsItem(Icons.Filled.Widgets, stringResource(R.string.widget_scenes_title),
+                                        "${WidgetScenes.open(scenes).size}/${WidgetScenes.ART.size}", true) { page = ProfileSettingsPage.WIDGETS }
+                                }
                             }
                         }
                         item {
@@ -1062,10 +1093,15 @@ private fun SettingsRows(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, color = PompColors.InkSecondary, style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(start = 14.dp))
+        SettingsHeading(title)
         SettingsRows(content)
     }
+}
+
+@Composable
+private fun SettingsHeading(title: String) {
+    Text(title, color = PompColors.InkSecondary, style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(start = 14.dp))
 }
 
 @Composable

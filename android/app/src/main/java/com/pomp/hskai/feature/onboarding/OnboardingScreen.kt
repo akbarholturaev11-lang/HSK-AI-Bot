@@ -111,6 +111,7 @@ data class OnboardingUiState(
     val hsk30PaymentEnabled: Boolean = false,
     val hsk30PriceTjs: Int = 0,
     val hsk30PriceDisplay: String = "",
+    val optin: Boolean = false,
     val submitting: Boolean = false,
     val error: Boolean = false,
 )

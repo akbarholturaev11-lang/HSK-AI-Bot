@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
@@ -27,6 +28,7 @@ import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.feature.auth.LanguageSwitch
 import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.data.repository.OnboardingRepository
+import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.profile.ProfileUiState
 
 private enum class GuestEntry { CHOOSE, QUESTIONS, SIGNUP, LOGIN }
@@ -52,6 +54,8 @@ internal fun LiGuestEntry(
         ),
     )
     val flow by model.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val optin = LocalReminderOptin.current
     when (entry) {
         GuestEntry.CHOOSE -> LiGuestStartScreen(language, onLanguageSelected,
             onFirstTime = { entry = GuestEntry.QUESTIONS },
@@ -63,7 +67,7 @@ internal fun LiGuestEntry(
             onMinutes = model::selectDailyMinutes, onFocus = model::selectFocus, onStreak = model::selectStreak,
             onTrack = model::selectTrack, onLevel = model::selectLevel,
             onBack = { if (flow.ui.liScene == LiOnboardingScene.Hello) entry = GuestEntry.CHOOSE else model.back() },
-            onNext = model::next, onFinish = {}, onTrial = {}, onRetryTrial = {}, guestEntry = true,
+            onNext = { model.next { context.onboardingAsks(optin) } }, onFinish = {}, onTrial = {}, onRetryTrial = {}, guestEntry = true,
         )
     }
 }
