@@ -20,11 +20,17 @@ import com.pomp.hskai.widget.PresenceFacts
 import java.time.ZonedDateTime
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The countdown card in a real shade: drawn, relit, handed back and never brought back (OpenSpec `streak-countdown`). */
+/**
+ * The countdown card in a real shade: drawn, relit, handed back and never brought back (OpenSpec `streak-countdown`).
+ *
+ * For a person's eyes, on a real phone: `showTheCardToAPerson` alone with `-e showCard true` (and
+ * `-e light 0|1|2`, `-e days 7`) leaves the card in the shade with this phone's own time to midnight.
+ */
 @RunWith(AndroidJUnit4::class)
 class StreakCardTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -40,7 +46,24 @@ class StreakCardTest {
         await("the shade is empty") { standing() == null }
     }
 
-    @After fun clean() = StudyNotifications.cancelReminder(context)
+    private val asked = InstrumentationRegistry.getArguments()
+    private val showing = asked.getString("showCard") == "true"
+
+    @After fun clean() { if (!showing) StudyNotifications.cancelReminder(context) }
+
+    @Test fun showTheCardToAPerson() {
+        assumeTrue("only when asked for", showing)
+        val today = ZonedDateTime.now()
+        val days = asked.getString("days")?.toIntOrNull() ?: 7
+        StudyNotifications.postReminderOutcome(context, Reminder.STREAK_AT_RISK,
+            streak = StreakReminder(today.toLocalDate().toString(), days, card = true))
+        await("the card stands") { StudyNotifications.shownStreakReminder(context)?.card == true }
+        val light = asked.getString("light")?.toIntOrNull() ?: 0
+        if (light > 0) StudyNotifications.followStreakReminder(context, StreakCountdown.Tonight.UNKNOWN,
+            // The light is brought forward, the time stays true.
+            today.plusMinutes(10L * light),
+            StudyNotifications.shownStreakReminder(context)!!.since + light * StreakCountdown.STAGE_MILLIS)
+    }
 
     private fun standing(): Notification? = manager.activeNotifications.firstOrNull { it.id == 4201 }?.notification
 

@@ -22,7 +22,7 @@
 ## 4. Texts, tests and documents
 
 - [x] 4.1 UZ, RU, TJ texts from the canonical source
-- [x] 4.2 Unit tests, golden cases, the layout gallery in three languages and font sizes
+- [x] 4.2 Unit tests, golden cases, an emulator test of the card for CI, the layout gallery in three languages and font sizes
 - [x] 4.3 Contracts and the project's context files
 
 ## 5. Acceptance (owner)

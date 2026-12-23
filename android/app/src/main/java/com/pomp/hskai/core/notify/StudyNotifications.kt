@@ -191,7 +191,8 @@ object StudyNotifications {
         )
 
         val builder = { ordinary(context, channelId, title, body, pending) }
-        val shown = streak?.let { ShownStreakReminder(it.day, it.days, event, card = false) }
+        val shown = streak?.let { ShownStreakReminder(it.day, it.days, event, card = false,
+            posted = System.currentTimeMillis()) }
         val notification = shown?.takeIf { streak.card }?.let { asCard(localized, builder(), it) }
             ?: builder().setLargeIcon(panda(localized, art)).apply { shown?.let { addExtras(extras(it)) } }.build()
 
@@ -294,12 +295,14 @@ object StudyNotifications {
             putString("day", shown.day); putInt("days", shown.days); putString("event", shown.event)
             putBoolean("card", shown.card); putInt("stage", shown.stage)
             putLong("since", shown.since); putLong("midnight", shown.midnight)
+            putLong("posted", shown.posted)
         })
     }
 
     private fun read(notification: Notification): ShownStreakReminder? = notification.extras?.getBundle(STREAK_STATE)?.let {
         ShownStreakReminder(it.getString("day") ?: return null, it.getInt("days"), it.getString("event") ?: return null,
-            it.getBoolean("card"), it.getInt("stage"), it.getLong("since"), it.getLong("midnight"))
+            it.getBoolean("card"), it.getInt("stage"), it.getLong("since"), it.getLong("midnight"),
+            it.getLong("posted"))
     }
 
     /** Remembers the reminder that was last drawn as the card; true the first time, so it is counted once. */

@@ -45,14 +45,22 @@ object StreakCountdown {
         UNKNOWN,
     }
 
-    /** [elapsed] is the time since boot; null where only the wall clock is known. */
-    fun tonight(session: WidgetSession, now: ZonedDateTime, elapsed: Long?): Tonight {
+    /**
+     * [elapsed] is the time since boot; null where only the wall clock is known.
+     * [since] is when a standing reminder was posted: the server's word came with
+     * it, so an older answer in the widgets' store cannot take its clock away.
+     */
+    fun tonight(session: WidgetSession, now: ZonedDateTime, elapsed: Long?, since: Long = 0): Tonight {
         if (ReminderDecision.answeredToday(session, now)) return Tonight.DONE
         val access = WidgetStateResolver.resolve(session, now)
         if (access == WidgetAccess.STALE || access == WidgetAccess.UNLINKED) return Tonight.UNKNOWN
         val snapshot = session.snapshot ?: return Tonight.UNKNOWN
         val ends = access == WidgetAccess.ACTIVE && snapshot.countdown && snapshot.streak > 0 && snapshot.freezes <= 0
-        return if (ends && clockHolds(snapshot, now, elapsed)) Tonight.RUNS else Tonight.NO_CLOCK
+        return when {
+            ends && clockHolds(snapshot, now, elapsed) -> Tonight.RUNS
+            snapshot.fetchedAtMillis < since -> Tonight.UNKNOWN
+            else -> Tonight.NO_CLOCK
+        }
     }
 
     /**
@@ -172,7 +180,7 @@ data class StreakReminder(val day: String, val days: Int, val card: Boolean) {
  * gone with all of this, so nothing can bring it back.
  *
  * [since] and [midnight] are times since boot: when the card appeared and when
- * its clock reaches zero.
+ * its clock reaches zero. [posted] is the wall time of the reminder itself.
  */
 data class ShownStreakReminder(
     val day: String,
@@ -182,4 +190,5 @@ data class ShownStreakReminder(
     val stage: Int = 0,
     val since: Long = 0,
     val midnight: Long = 0,
+    val posted: Long = 0,
 )

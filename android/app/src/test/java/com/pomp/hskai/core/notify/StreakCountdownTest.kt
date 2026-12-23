@@ -43,6 +43,16 @@ class StreakCountdownTest {
             StreakCountdown.tonight(session(at(23, 50, day = 22)), at(0, 5), 1_000 + 900_000L))
     }
 
+    @Test fun `an answer from before the reminder cannot take its clock away`() {
+        val fetched = session(at(20)) { copy(countdown = false) }
+        val posted = at(21).toInstant().toEpochMilli()
+        assertEquals(Tonight.UNKNOWN, StreakCountdown.tonight(fetched, at(21), 1_000 + 3_600_000L, since = posted))
+        assertEquals("a newer one can", Tonight.NO_CLOCK,
+            StreakCountdown.tonight(session(at(21, 5)) { copy(countdown = false) }, at(21, 6), 61_000, since = posted))
+        assertEquals("a lesson is a lesson", Tonight.DONE,
+            StreakCountdown.tonight(session(at(20)) { copy(streakRecordedToday = true) }, at(21), 1_000 + 3_600_000L, since = posted))
+    }
+
     @Test fun `a phone clock that is wrong or was moved shows no time`() {
         val slack = StreakCountdown.CLOCK_TOLERANCE_MILLIS
         assertEquals(Tonight.RUNS, tonight { copy(clockSkewMillis = -slack) })

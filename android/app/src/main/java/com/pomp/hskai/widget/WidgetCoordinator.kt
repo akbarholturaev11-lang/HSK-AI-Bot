@@ -108,10 +108,10 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
 
     /** The study reminder in the shade follows the evening: its card, its light, its end. Silent, and nothing without it. */
     suspend fun followReminder() {
-        val session = app.widgetStore.read()
+        val standing = StudyNotifications.shownStreakReminder(app) ?: return
         val now = ZonedDateTime.now()
         val elapsed = SystemClock.elapsedRealtime()
-        val tonight = StreakCountdown.tonight(session, now, elapsed)
+        val tonight = StreakCountdown.tonight(app.widgetStore.read(), now, elapsed, since = standing.posted)
         val shown = StudyNotifications.followStreakReminder(app, tonight, now, elapsed) ?: return
         if (shown.card && StudyNotifications.rememberCard(app, shown.event))
             app.widgetStore.enqueue(AndroidWidgetEvent(COUNTDOWN_SHOWN, countdownEventId(COUNTDOWN_SHOWN, shown.event)))
