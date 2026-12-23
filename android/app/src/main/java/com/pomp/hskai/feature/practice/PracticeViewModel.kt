@@ -135,10 +135,11 @@ data class PracticeUiState(
     val isPracticeRunning: Boolean get() = session != null && result == null
     val isReviewRunning: Boolean get() = reviewSession != null && reviewResult == null
     val isExamRunning: Boolean get() = examSession != null && examResult == null
+    /** The result of a drill, a review or an exam is on the screen. */
+    val isFinished: Boolean get() = result != null || reviewResult != null || examResult != null
     /** Attempts and their completion scenes own the whole learning surface. */
     val isImmersive: Boolean
-        get() = isStarting || isPracticeRunning || isReviewRunning || isExamRunning ||
-            result != null || reviewResult != null || examResult != null
+        get() = isStarting || isPracticeRunning || isReviewRunning || isExamRunning || isFinished
 }
 
 class PracticeViewModel(

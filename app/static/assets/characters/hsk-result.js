@@ -123,6 +123,24 @@ function start(root, scene) {
   return P.play(host, scene, { box: R.box, seconds: R.seconds, smooth: true, still: calm(), rest: R.rest(scene) });
 }
 
+/* .rs-top is painted from p[0] through p[1] at 66% to white: its colour `part` of the way down. */
+function shade(p, part) {
+  var low = part > .66, from = low ? p[1] : p[0], to = low ? "#FFFFFF" : p[1], share = low ? Math.min(1, (part - .66) / .34) : Math.max(0, part) / .66;
+  return "#" + [1, 3, 5].map(function (i) {
+    var a = parseInt(from.slice(i, i + 2), 16), b = parseInt(to.slice(i, i + 2), 16);
+    return ("0" + Math.round(a + (b - a) * share).toString(16)).slice(-2);
+  }).join("").toUpperCase();
+}
+/* The strip with the clock (installed iPhone app) and Telegram's header are outside this page: they go on
+   with the colour at its top. The course that holds the page paints them; a page of its own does it here. */
+function strip(colour) {
+  try { if (global.parent !== global && global.parent.RESOURCE) { global.parent.RESOURCE.tellPracticeTop(global, colour); return; } } catch (e) {}
+  try {
+    var meta = global.document.querySelector('meta[name="theme-color"]'), app = global.Telegram && global.Telegram.WebApp;
+    if (meta) meta.setAttribute("content", colour || "#FDF9F0");
+    if (app && app.initData) app.setHeaderColor(colour || "#FDF9F0");
+  } catch (e) {}
+}
 /* A whole ending for a practice page. o: {lang, kind: "drill"|"mistakes"|"exam"|
    "placement", correct, graded, xp, passed, title, text, percent, extra,
    buttons: [[label, run], …]} — the first button is the main one. */
@@ -147,11 +165,16 @@ function page(host, o) {
   (o.buttons || []).forEach(function (b, i) {
     var button = global.document.createElement("button");
     button.type = "button"; button.className = i ? "rs-ghost" : "rs-main"; button.textContent = b[0];
-    button.onclick = function () { if (node.parentNode) node.parentNode.removeChild(node); b[1](); };
+    button.onclick = function () { if (node.parentNode) node.parentNode.removeChild(node); strip(""); b[1](); };
     foot.appendChild(button);
   });
   host.appendChild(node);
   start(node, scene);
+  function tell() { if (node.parentNode) strip(shade(PAL[LOOK[scene]] || PAL.jade, box.scrollTop && box.scrollTop / box.firstChild.offsetHeight)); }
+  var box = node.querySelector(".rs-scroll");
+  box.addEventListener("scroll", tell, { passive: true });
+  global.addEventListener("pagehide", function () { strip(""); });
+  tell();
   try { node.querySelector(".rs-h").focus({ preventScroll: true }); } catch (e) {}
   return true;
 }

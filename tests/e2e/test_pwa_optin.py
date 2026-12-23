@@ -17,6 +17,7 @@ from playwright.sync_api import expect, sync_playwright
 from app.services import course_optin as rules
 from tests.e2e.sounds import heard, listen  # noqa: E402
 from tests.e2e.test_card_shell import START, cards
+from tests.e2e.test_ending_status_strip import one_colour
 from tests.e2e.test_pwa_learning_parity import LearningPage
 from tests.e2e.test_result_scenes import FINISH
 from tests.test_hsk_cues_contract import ROOT
@@ -231,6 +232,18 @@ def test_quests_take_the_status_bar_from_the_band_and_give_it_back(browser):
     page.evaluate("App.show('profile')")
     page.wait_for_function(tint, arg="#FDF9F0")
     assert fixture.faults == []
+
+
+def test_the_band_takes_the_status_bar_back_after_an_ending(browser):
+    page = no_sheet(OptinPage()).open(browser)
+    page.locator("#hsk-optin-bar").wait_for()
+    tint = "colour => document.querySelector('meta[name=theme-color]').content === colour"
+    page.wait_for_function(tint, arg="#2F6F9E")
+    page.evaluate("window._pendingStreak = null; App.showLevelUp('level', {ok: true, gamification: {awarded_xp: 5}}, {src: 1})")
+    page.locator("#levelup.on").wait_for()
+    assert one_colour(page) != "#2F6F9E"
+    page.evaluate("document.querySelector('#levelup').classList.remove('on')")
+    page.wait_for_function(tint, arg="#2F6F9E")
 
 
 def test_a_refused_phone_is_shown_the_way_and_everything_goes_when_it_is_allowed(browser):

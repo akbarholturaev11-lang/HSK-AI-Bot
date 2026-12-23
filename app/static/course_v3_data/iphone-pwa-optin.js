@@ -13,9 +13,9 @@
   if (!root || root.HskPwaOptin) return;
   var doc = root.document;
   var SEEN = "hsk_pwa_optin_state:", WAIT = "hsk_pwa_optin_wait", ONBOARDING = "hsk_pwa_optin_onboarding", SETTINGS = "settings";
-  var BLUE = "#2F6F9E";
+  var BLUE = "#2F6F9E", PAPER = "#FDF9F0"; // the band, and the course without it
   var EVERY = 1500, TRIES = 40;
-  var atLessonEnd = null, layer = null, lastFocus = null, theme = null;
+  var atLessonEnd = null, layer = null, lastFocus = null;
   var told = {}, telling = false, sent = 0, reading = null, timer = 0, tries = 0, touchY = 0;
 
   function msg(key, group) { return root.courseMessage((group || "optin") + "." + key, ""); }
@@ -235,9 +235,9 @@
   /* ---------- E7: the banner on the course home ---------- */
   function tint(on) {
     var meta = doc.querySelector('meta[name="theme-color"]');
-    if (!meta || on === (theme !== null)) return;
-    if (on) { theme = meta.getAttribute("content"); meta.setAttribute("content", BLUE); }
-    else { if (meta.getAttribute("content") === BLUE) meta.setAttribute("content", theme); theme = null; }
+    if (!meta) return;
+    if (on) meta.setAttribute("content", BLUE);
+    else if (meta.getAttribute("content") === BLUE) meta.setAttribute("content", PAPER);
   }
   function onCourse() { return root.SCREEN === "course" && !(root.NavBack && (root.NavBack.blocked() || root.NavBack.top())); }
   function retint() {
@@ -327,7 +327,7 @@
       return true;
     },
     /* The Push switch of Settings on a phone that refuses: for every learner, with or without the asks. */
-    settingsGuide: function () { guide(SETTINGS, function () {}); }, retint: retint, // for a layer that colours the status bar itself
+    settingsGuide: function () { guide(SETTINGS, function () {}); }, retint: retint, // courseStrip() asks again when it lets go of the strip
     backTarget: function () { return layer && layer._outside ? layer.querySelector(".oi-card") : null; },
     back: function () { if (layer && layer._outside) layer._outside(); }
   };

@@ -158,6 +158,11 @@ fun MainScaffold(
      * status bar's place too, and the tab starts right under it.
      */
     topBand: (@Composable () -> Unit)? = null,
+    /**
+     * An ending has its own colour at the very top: it draws the status bar's
+     * place too, and leaves room for the clock itself.
+     */
+    underStatusBar: Boolean = false,
     content: @Composable (MainTab, Modifier) -> Unit,
 ) {
     val tabs = remember { MainTab.visible }
@@ -186,8 +191,11 @@ fun MainScaffold(
                     topBand?.invoke()
                     Column(
                         Modifier.fillMaxWidth().weight(1f).then(
-                            if (topBand == null) Modifier.statusBarsPadding()
-                            else Modifier.consumeWindowInsets(WindowInsets.statusBars),
+                            when {
+                                topBand != null -> Modifier.consumeWindowInsets(WindowInsets.statusBars)
+                                underStatusBar && topNotice == null -> Modifier
+                                else -> Modifier.statusBarsPadding()
+                            },
                         ),
                     ) {
                         topNotice?.invoke()
