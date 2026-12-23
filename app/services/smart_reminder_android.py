@@ -95,6 +95,12 @@ class AndroidAdmission:
             raise ValueError("Explicit reviewed Android fencing required")
 
 
+def _wire_utc(value):
+    """UTC with a `Z`. Android 8-13 cannot read `+00:00` as an instant: apps
+    already installed there refused every grant written that way."""
+    return _aware_utc(value).isoformat().replace("+00:00", "Z")
+
+
 def denied(reason):
     return {"ok": True, "version": 1, "dispatch_allowed": False, "reason": reason}
 
@@ -393,7 +399,7 @@ class SmartReminderAndroidService:
                 return denied("android_expired_before_response")
             return {"ok": True, "version": 1, "dispatch_allowed": True, "reason": "android_grant_issued",
                 "job_id": job_id, "grant_id": grant_id, "local_epoch": body.local_epoch,
-                "issued_at": now.isoformat(), "expires_at": until.isoformat(),
+                "issued_at": _wire_utc(now), "expires_at": _wire_utc(until),
                 "preference_revision": row["preference_revision"], "grant_epoch": row["grant_epoch"],
                 "capability_generation": cap["generation"], "local_day": row["local_day"].isoformat(),
                 "timezone_name": row["timezone_name"], "course_key": row["course_key"], "lesson_order": row["lesson_order"],

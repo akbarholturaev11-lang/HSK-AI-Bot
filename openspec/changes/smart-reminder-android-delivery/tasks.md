@@ -15,6 +15,8 @@ Implements D34/D38 for Android (catalog ALR-14 b, NXT-016). Found by a read-only
   Evidence: `tests/test_smart_reminder_rollout.py::AdmissionChecks::test_telegram_owner_with_a_reporting_phone_is_still_served_on_telegram` (phone with consent, FCM token and a 36-hour report; production-like runtime with the native admission reader): the owner stays Telegram and one Telegram message is sent. Without the destination rule the day ends `personal_time_passed`.
 - [x] 1.5 The phone's wall clock takes no part in accepting a grant (2026-12-24, ALR-14 d).
   Evidence: `SmartStudyBridgeTest` — `a phone clock wrong by any amount still shows the reminder` (0 s to 400 days, both ways; the test machine's own clock plays the phone), the deadline to the millisecond, the learner's midnight, a zone changed while waiting, and a server without `local_day`. `tests/test_smart_reminder_android.py` checks `local_day` in the `due` answer.
+- [x] 1.6 The grant's times are written with `Z` and read in both forms: Android 8–13 refused `+00:00` (2026-12-24).
+  Evidence: the parse was run on Java 11 (refused) and Java 21 (read); `test_due_is_non_persisting_and_claim_commits_once_before_response` pins the wire form, `SmartStudyBridgeTest` the reading.
 
 ## 2. Acceptance
 

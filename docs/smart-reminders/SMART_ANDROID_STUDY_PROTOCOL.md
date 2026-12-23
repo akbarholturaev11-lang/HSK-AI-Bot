@@ -22,6 +22,12 @@ Execution evidence is in the [Master Plan](SMART_REMINDER_MASTER_PLAN.md).
 > server's own (`local_day`, now also in the `due` answer; without it the grant
 > brings the day). One grant, one reminder and every other check are unchanged.
 > The phone's chosen zone must still be the grant's zone.
+>
+> The same day a second cause was found: the grant's times were written with
+> `+00:00`, which `Instant.parse` reads only since Java 12 (Android 14). Android
+> 8–13 refused **every** grant, whatever their clock (checked on Java 11). The
+> server now writes `Z`, which also repairs the apps already installed, and the
+> app reads both forms.
 
 > **Current production status (2026-11-05, Master Plan §17.96–§17.99).** The
 > production runtime wires the real admission reader and delivery factory, and

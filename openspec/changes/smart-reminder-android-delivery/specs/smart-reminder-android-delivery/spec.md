@@ -46,3 +46,12 @@ The phone SHALL judge a live grant without its wall clock. The deadline SHALL be
 
 - **WHEN** more time since boot has passed than the grant's lifetime, or the learner's midnight has come by the server's time
 - **THEN** no reminder is shown and the phone reports `client_declined_before_post`
+
+### Requirement: Every supported Android version reads the grant's times
+
+The server SHALL write a grant's times in UTC with a `Z` suffix, and the app SHALL also read an explicit offset.
+
+#### Scenario: Android 8 to 13
+
+- **WHEN** a phone whose `Instant.parse` refuses `+00:00` receives a grant
+- **THEN** it reads the times and shows the reminder
