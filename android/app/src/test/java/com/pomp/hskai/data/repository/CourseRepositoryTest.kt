@@ -26,6 +26,8 @@ import com.pomp.hskai.data.api.LanguageRequest
 import com.pomp.hskai.data.api.NotificationsRequest
 import com.pomp.hskai.data.api.LocalizedText
 import com.pomp.hskai.data.api.OkResponse
+import com.pomp.hskai.data.api.QuestChestRequest
+import com.pomp.hskai.data.api.QuestChestResponse
 import com.pomp.hskai.data.api.RewardChestOpenResponse
 import com.pomp.hskai.data.api.LessonUnlockRequest
 import com.pomp.hskai.data.api.LessonUnlockResponse
@@ -193,6 +195,11 @@ private open class FakeCourseApi : AndroidCourseApi {
     ): Response<RewardChestOpenResponse> = Response.success(
         RewardChestOpenResponse(ok = true, rewardType = "xp", rewardValue = 10)
     )
+
+    override suspend fun openQuestChest(
+        authorization: String,
+        body: QuestChestRequest,
+    ): Response<QuestChestResponse> = throw NotImplementedError()
 
     override suspend fun setLanguage(
         authorization: String,

@@ -89,6 +89,24 @@ class ApiErrorMappingTest {
     }
 
     @Test
+    fun `friends refusals say what the learner can do`() {
+        mapOf(
+            "friend_not_found" to com.pomp.hskai.R.string.hsk_course_friends_code_unknown,
+            "friend_self" to com.pomp.hskai.R.string.hsk_course_friends_code_own,
+            "friend_limit" to com.pomp.hskai.R.string.hsk_course_friends_limit_friends,
+            "friend_request_limit" to com.pomp.hskai.R.string.hsk_course_friends_limit_requests,
+            "friend_link_only" to com.pomp.hskai.R.string.hsk_course_friends_link_only,
+            "friends_off" to com.pomp.hskai.R.string.hsk_course_friends_off_title,
+            "friends_disabled" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
+            "friend_age_invalid" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
+            "friend_age_needed" to com.pomp.hskai.R.string.hsk_course_friends_action_error,
+            "challenge_blocked_by_you" to com.pomp.hskai.R.string.error_challenge_opponent,
+        ).forEach { (code, text) ->
+            assertEquals(ApiError.Server(code, text), failure(409, """{"ok":false,"error":"$code"}""").toApiError())
+        }
+    }
+
+    @Test
     fun `an unparsable body falls back to the status code`() {
         assertEquals(ApiError.SessionExpired, failure(401, "<html>nope</html>").toApiError())
         assertEquals(ApiError.Unknown, failure(500, "").toApiError())

@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.assistant
 
+import com.pomp.hskai.data.api.FriendState
 import com.pomp.hskai.data.api.RatingEntryDto
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.GrammarCard
@@ -21,6 +22,7 @@ import com.pomp.hskai.feature.practice.WordDrillUiState
 import com.pomp.hskai.feature.profile.ProfileUiState
 import com.pomp.hskai.feature.rating.ChallengeRunUiState
 import com.pomp.hskai.feature.rating.RatingTab
+import com.pomp.hskai.feature.rating.FriendsUiState
 import com.pomp.hskai.feature.rating.RatingUiState
 import com.pomp.hskai.feature.voice.VoiceSpeaker
 import com.pomp.hskai.feature.voice.VoiceUiState
@@ -255,6 +257,14 @@ fun ratingAssistantContext(state: RatingUiState): ScreenContext {
     }
     return ScreenContext("rating", "Reyting", details.trim(), revision = "${state.tab}:${state.pendingChallenges.size}:${state.activeChallenges.size}")
 }
+
+/** Counts only: a friend's name and study facts are not the assistant's business. */
+fun friendsAssistantContext(state: FriendsUiState): ScreenContext = ScreenContext(
+    screen = "rating",
+    title = "Do'stlar",
+    details = "Friends screen. Friends: ${state.people(FriendState.FRIEND).size}, requests waiting: ${state.requestCount}.",
+    revision = "friends:${state.data?.people?.size ?: 0}:${state.requestCount}",
+)
 
 fun ratingUserAssistantContext(user: RatingEntryDto, league: String, currentWeeklyXp: Int): ScreenContext = ScreenContext(
     screen = "rating_user",

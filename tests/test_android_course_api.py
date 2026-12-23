@@ -235,6 +235,16 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({"7": 35, "14": 140, "30": 210, "50": 350}, moment["goal"]["xp"])
         self.assertTrue(after["bot_username"])
 
+    async def test_map_says_friends_only_when_they_are_open_for_the_learner(self):
+        async with self.sessions() as session:
+            token = await self._token(session)
+            closed = await AndroidCourseService(session, _settings()).course_map(token)
+            settings = _settings()
+            settings.COURSE_FRIENDS_ALLOWLIST = "1"
+            tester = await AndroidCourseService(session, settings).course_map(token)
+        self.assertNotIn("friends", closed)
+        self.assertIs(tester["friends"], True)
+
     async def test_study_preferences_refuse_an_unknown_streak_goal(self):
         async with self.sessions() as session:
             token = await self._token(session)

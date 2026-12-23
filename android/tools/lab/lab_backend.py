@@ -1,6 +1,6 @@
 """Local backend for the Android lab tests and measurements (NXT-001 3.2-3.7).
 
-Four commands, all run from the repository root with the project virtualenv:
+Five commands, all run from the repository root with the project virtualenv:
 
     serve     The real app.main routes over TLS for an emulator, without bot
               polling or schedulers, with a random unusable bot token and no
@@ -25,6 +25,10 @@ Four commands, all run from the repository root with the project virtualenv:
               ``--study-time none`` leaves the time unknown and forgets the
               day's shown moments, so the first-day streak screen asks for it
               (docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md).
+    quests    Puts a lab account where a Quests chest would take days to
+              reach: a new day, a finished week, the month's last chest,
+              yesterday's chest or a full freeze reserve
+              (docs/learning-retention/course-quests/DEVICE_QA_TASK.md).
 
 Only synthetic Telegram ids in LAB_ID_RANGE are accepted. The database must
 be a scratch Postgres on loopback; see android/README.md, "Lab".
@@ -269,6 +273,66 @@ def presence(args: argparse.Namespace) -> None:
     print(asyncio.run(_presence(_lab_account(args.telegram_id), args.state, args.zone, study_time)))
 
 
+QUESTS_STATES = ("new-day", "week-ready", "month-last", "yesterday", "full-reserve")
+
+
+async def _quests(telegram_id: int, state: str) -> str:
+    from datetime import date, datetime, timedelta, timezone
+
+    from sqlalchemy import delete, select
+
+    from app.db.models.course_xp_event import CourseXpEvent
+    from app.db.models.user import User
+    from app.db.session import async_session_maker, engine
+    from app.services import course_streak_freeze as freezes
+    from app.services.course_gamification_service import CourseGamificationService
+    from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+    from app.services.course_quests_service import (
+        ALL, CHEST_TYPE, FIRST, MONTH_CHESTS, PANDA_PACE, WEEK_DAYS, XP, _keep, chest_ref)
+
+    try:
+        async with async_session_maker() as session:
+            user = (await session.execute(select(User).where(User.telegram_id == telegram_id))).scalar_one()
+            profile = await CourseMiniAppProfileService(session).get_or_create(user.id)
+            today = CourseGamificationService._local_day(profile.timezone_offset_minutes, datetime.now(timezone.utc))
+            monday = today - timedelta(days=today.weekday())
+
+            def event(kind: str, ref: str, xp: int, day: date) -> CourseXpEvent:
+                return CourseXpEvent(user_id=user.id, activity_type=kind, activity_ref=ref, xp=xp, activity_date=day,
+                                     week_start=day - timedelta(days=day.weekday()))
+
+            # Every state starts without chests, so a command can be repeated.
+            await session.execute(delete(CourseXpEvent).where(
+                CourseXpEvent.user_id == user.id, CourseXpEvent.activity_type.in_((CHEST_TYPE, "lab_quests"))))
+            _keep(profile, {})
+            profile.streak_freezes = freezes.FREEZE_MAX if state == "full-reserve" else 0
+            if state == "new-day":
+                # Today has no activity yet; its plan becomes yesterday's, so the next map builds a new one.
+                await session.execute(delete(CourseXpEvent).where(
+                    CourseXpEvent.user_id == user.id, CourseXpEvent.activity_date == today))
+                head = str(profile.daily_plan_key or "").rpartition(":")[0]
+                profile.daily_plan_key = f"{head}:{today - timedelta(days=1)}" if head else None
+            elif state == "week-ready":
+                goal = 7 * PANDA_PACE + WEEK_DAYS * CourseMiniAppProfileService.resolve_daily_goal_xp(profile)
+                session.add(event("lab_quests", f"lab-quests:{monday}", goal, monday))
+            elif state == "month-last":
+                first = today.replace(day=1)
+                days = [day for back in range(28) if (day := first + timedelta(days=back)) != today]
+                refs = [chest_ref(day, chest) for day in days for chest in (FIRST, ALL)][:MONTH_CHESTS - 1]
+                session.add_all(event(CHEST_TYPE, ref, XP[FIRST], first) for ref in refs)
+            elif state == "yesterday":
+                _keep(profile, {(today - timedelta(days=1)).isoformat(): [ALL]})
+            await session.commit()
+            return f"{telegram_id} is now '{state}' on {today}"
+    finally:
+        await engine.dispose()
+
+
+def quests(args: argparse.Namespace) -> None:
+    _configure(args.database_url, args.signing_secret.read_text().strip())
+    print(asyncio.run(_quests(_lab_account(args.telegram_id), args.state)))
+
+
 async def _approve(telegram_id: int, full_name: str) -> str:
     from sqlalchemy import text
 
@@ -347,11 +411,14 @@ def main() -> None:
     presence_args.add_argument("--state", choices=sorted(PRESENCE_STATES), required=True)
     presence_args.add_argument("--zone", required=True, help="the emulator's time zone, e.g. Asia/Tashkent")
     presence_args.add_argument("--study-time", default="19:00", help="personal study time, HH:MM, or none")
+    quests_args = commands.add_parser("quests")
+    quests_args.add_argument("--telegram-id", type=int, required=True)
+    quests_args.add_argument("--state", choices=QUESTS_STATES, required=True)
     args = parser.parse_args()
     if not args.database_url:
         parser.error("--database-url or LAB_DATABASE_URL is required")
     {"serve": serve, "approver": approver, "seed-mistakes": seed_mistakes,
-     "presence": presence}[args.command](args)
+     "presence": presence, "quests": quests}[args.command](args)
 
 
 if __name__ == "__main__":

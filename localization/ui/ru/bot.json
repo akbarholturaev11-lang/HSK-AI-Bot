@@ -691,7 +691,9 @@
     "shopCustomer.confirm": "Подтвердите вход в HSK AI Shop, только если вы начали его сами. Это действие не записывает вас на курс.",
     "shopCustomer.approve": "Подтвердить",
     "shopCustomer.return": "Вернуться в тот же браузер",
-    "shopCustomer.invalid": "Запрос недействителен или истёк. Начните вход заново из магазина."
+    "shopCustomer.invalid": "Запрос недействителен или истёк. Начните вход заново из магазина.",
+    "friends.openText": "Нажмите, чтобы добавить друга.",
+    "friends.openButton": "Добавить в друзья"
   },
   "namespace": "bot",
   "references": {

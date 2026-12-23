@@ -263,6 +263,26 @@ private class FakeFeatureApi(
         channel: String,
     ): Response<com.pomp.hskai.data.api.AndroidInboxResponse> = error("unexpected call")
 
+    override suspend fun friendsOverview(
+        authorization: String,
+        body: com.pomp.hskai.data.api.FriendsOverviewRequest,
+    ): Response<com.pomp.hskai.data.api.FriendsOverviewResponse> = error("unexpected call")
+
+    override suspend fun friendByCode(
+        authorization: String,
+        body: com.pomp.hskai.data.api.FriendCodeRequest,
+    ): Response<com.pomp.hskai.data.api.FriendPersonResponse> = error("unexpected call")
+
+    override suspend fun friendAction(
+        authorization: String,
+        body: com.pomp.hskai.data.api.FriendActionRequest,
+    ): Response<com.pomp.hskai.data.api.FriendPersonResponse> = error("unexpected call")
+
+    override suspend fun friendsSettings(
+        authorization: String,
+        body: com.pomp.hskai.data.api.FriendsSettingsRequest,
+    ): Response<com.pomp.hskai.data.api.FriendsSettingsResponse> = error("unexpected call")
+
     override suspend fun sendBugReport(
         authorization: String,
         body: com.pomp.hskai.data.api.AndroidBugReportRequest,

@@ -1750,6 +1750,36 @@
     },
     {
       "section": "course",
+      "key": "friends",
+      "kind": "metric",
+      "filters": [
+        "overall"
+      ],
+      "platforms": {
+        "android": {
+          "status": "not_instrumented",
+          "reason": "Read from course_friendships by the Admin Course view. A pair is one row and belongs to no platform, so it is counted once, in Overall only."
+        },
+        "telegram": {
+          "status": "not_instrumented",
+          "reason": "Read from course_friendships by the Admin Course view. A pair is one row and belongs to no platform, so it is counted once, in Overall only."
+        },
+        "iphone_pwa": {
+          "status": "not_instrumented",
+          "reason": "Read from course_friendships by the Admin Course view. A pair is one row and belongs to no platform, so it is counted once, in Overall only."
+        },
+        "macos": {
+          "status": "not_instrumented",
+          "reason": "Read from course_friendships by the Admin Course view. A pair is one row and belongs to no platform, so it is counted once, in Overall only."
+        },
+        "windows": {
+          "status": "not_instrumented",
+          "reason": "Read from course_friendships by the Admin Course view. A pair is one row and belongs to no platform, so it is counted once, in Overall only."
+        }
+      }
+    },
+    {
+      "section": "course",
       "key": "session_seconds",
       "kind": "metric",
       "filters": [
@@ -3804,7 +3834,7 @@
     },
     {
       "id": "learning_rewards",
-      "description": "Existing XP, streak and league activity records.",
+      "description": "Existing XP, streak and league activity records. An opened quest chest is one `quest_chest` row in course_xp_events with the same xp_earned and league_points_earned events.",
       "events": [
         {
           "store": "course_miniapp_events",
@@ -3822,15 +3852,15 @@
       "platforms": {
         "android": {
           "status": "not_instrumented",
-          "reason": "No verified V10 Android XP/streak/league projection."
+          "reason": "No verified V10 Android XP/streak/league projection; quest chests opened in the app are the same account-wide course_xp_events rows."
         },
         "telegram": {
           "status": "partial",
-          "reason": "Shared gamification records exist; V10 has no dedicated XP/streak/league section metric."
+          "reason": "Shared gamification records exist, quest chests included; V10 has no dedicated XP/streak/league section metric."
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "Session-authenticated PWA lessons and the reward chest write the shared gamification records (the chest through CourseGamificationService, NXT-019); V10 has no PWA-scoped XP/streak/league metric."
+          "reason": "Session-authenticated PWA lessons and the reward chest write the shared gamification records (the chest through CourseGamificationService, NXT-019; the quest chests through CourseQuestsService); V10 has no PWA-scoped XP/streak/league metric."
         },
         "macos": {
           "status": "not_instrumented",
@@ -4218,6 +4248,33 @@
           "reason": "Existing Desktop offline/sync names remain declared; no new Desktop code, test, or CI is planned."
         }
       }
+    },
+    {
+      "id": "friends",
+      "description": "Mutual friendship requests and friendships; the course_friendships row is the only source, never a referral conversion.",
+      "events": [],
+      "platforms": {
+        "android": {
+          "status": "partial",
+          "reason": "The Admin Course view counts requests and friendships of every client from course_friendships; it does not split a pair by platform. Proven by tests/test_admin_friends_metrics.py."
+        },
+        "telegram": {
+          "status": "partial",
+          "reason": "The Admin Course view counts requests and friendships of every client from course_friendships; it does not split a pair by platform. Proven by tests/test_admin_friends_metrics.py."
+        },
+        "iphone_pwa": {
+          "status": "partial",
+          "reason": "The Admin Course view counts requests and friendships of every client from course_friendships; it does not split a pair by platform. Proven by tests/test_admin_friends_metrics.py."
+        },
+        "macos": {
+          "status": "not_applicable",
+          "reason": "Desktop is frozen and has no friends screen."
+        },
+        "windows": {
+          "status": "not_applicable",
+          "reason": "Desktop is frozen and has no friends screen."
+        }
+      }
     }
   ],
   "critical_paths": [
@@ -4417,7 +4474,8 @@
         "checkout_payments",
         "pwa_pro_checkout",
         "feedback",
-        "lessons"
+        "lessons",
+        "friends"
       ]
     },
     {
@@ -4456,7 +4514,8 @@
         "onboarding_activation",
         "course_track_selection",
         "foundation",
-        "lessons"
+        "lessons",
+        "friends"
       ]
     },
     {
@@ -4467,6 +4526,18 @@
     },
     {
       "path": "app/services/course_gamification_service.py",
+      "flows": [
+        "learning_rewards"
+      ]
+    },
+    {
+      "path": "app/services/course_quests_service.py",
+      "flows": [
+        "learning_rewards"
+      ]
+    },
+    {
+      "path": "app/api/course_quests.py",
       "flows": [
         "learning_rewards"
       ]
@@ -4586,7 +4657,8 @@
     {
       "path": "app/services/referral_service.py",
       "flows": [
-        "referrals"
+        "referrals",
+        "friends"
       ]
     },
     {
@@ -4617,6 +4689,18 @@
       "path": "app/services/course_learning_loop_result_service.py",
       "flows": [
         "lessons"
+      ]
+    },
+    {
+      "path": "app/api/course_friends.py",
+      "flows": [
+        "friends"
+      ]
+    },
+    {
+      "path": "app/services/course_friends_service.py",
+      "flows": [
+        "friends"
       ]
     }
   ],
@@ -4703,7 +4787,7 @@
     },
     {
       "path": "app/services/course_gamification_service.py",
-      "reason": "NXT-001 4.1 adds rank_window, which ranks the same weekly league in SQL and returns only the user's row or the user and two neighbours; leaderboard() now shares its league query and row builder. award(), snapshot(), the XP rules and the xp_earned, league_points_earned and streak_updated events are unchanged; tests/test_lesson_complete_rank_window.py and tests/test_course_gamification_service.py cover the rows and the rewards. 2026-12-15 (ALR-18, T4): award() also remembers the longest streak before this award and calls course_moments.plan_milestone, which only stores a pending goal_reached or record moment on the existing profile state (goal reached only when the goal XP was credited now). The XP rules, the goal bonus and the xp_earned, league_points_earned and streak_updated events are unchanged; the moment is reported later as the already-declared learning_rewards moment_shown / moment_completed. tests/test_course_moments.py and tests/test_course_moments_milestones_web.py cover it. T4/T5/T8: keep streak start through frozen and repaired gaps and store the daily goal crossing date in the existing profile. The same daily XP aggregate now runs under the learner lock before award, with the exact award and goal XP added for the snapshot. No new analytics events. Covered by tests/test_course_streak_freeze.py and tests/test_course_daily_goal_beat.py. 2026-12-15 (ALR-06): the learner snapshot's visible-streak rule (0 once a whole local day was missed, unless the ALR-05 freeze reserve covers the gap) moves into visible_streak/visible_streak_now so the old Admin Mini App user list and detail show the same course streak; award(), the snapshot fields and every event are unchanged; tests/test_course_gamification_service.py and tests/test_admin_course_streak_source.py cover it. 2026-12-17 (Admin A6, ALR-06): move the existing batched Admin SELECT next to visible_streak_now and reuse it for first-party Admin profiles. One read-only query; learner streak/XP, reward and freeze rules, snapshots, event names/writers/payloads, platform attribution and KPI definitions are unchanged. tests/test_admin_course_streak_source.py and tests/test_admin_pwa_read.py cover read-only parity and ownership. 2026-12-21 (home presence): snapshot() adds a read-only five-day `recent_days` calendar (studied, freeze, repair, none) for the Android widgets, read in the existing week activity query, so the snapshot stays at three reads. award(), the XP, streak, freeze, repair, goal and milestone rules and every learning_rewards event are unchanged; tests/test_course_gamification_service.py and tests/test_course_streak_freeze.py cover it."
+      "reason": "NXT-001 4.1 adds rank_window, which ranks the same weekly league in SQL and returns only the user's row or the user and two neighbours; leaderboard() now shares its league query and row builder. award(), snapshot(), the XP rules and the xp_earned, league_points_earned and streak_updated events are unchanged; tests/test_lesson_complete_rank_window.py and tests/test_course_gamification_service.py cover the rows and the rewards. 2026-12-15 (ALR-18, T4): award() also remembers the longest streak before this award and calls course_moments.plan_milestone, which only stores a pending goal_reached or record moment on the existing profile state (goal reached only when the goal XP was credited now). The XP rules, the goal bonus and the xp_earned, league_points_earned and streak_updated events are unchanged; the moment is reported later as the already-declared learning_rewards moment_shown / moment_completed. tests/test_course_moments.py and tests/test_course_moments_milestones_web.py cover it. T4/T5/T8: keep streak start through frozen and repaired gaps and store the daily goal crossing date in the existing profile. The same daily XP aggregate now runs under the learner lock before award, with the exact award and goal XP added for the snapshot. No new analytics events. Covered by tests/test_course_streak_freeze.py and tests/test_course_daily_goal_beat.py. 2026-12-15 (ALR-06): the learner snapshot's visible-streak rule (0 once a whole local day was missed, unless the ALR-05 freeze reserve covers the gap) moves into visible_streak/visible_streak_now so the old Admin Mini App user list and detail show the same course streak; award(), the snapshot fields and every event are unchanged; tests/test_course_gamification_service.py and tests/test_admin_course_streak_source.py cover it. 2026-12-17 (Admin A6, ALR-06): move the existing batched Admin SELECT next to visible_streak_now and reuse it for first-party Admin profiles. One read-only query; learner streak/XP, reward and freeze rules, snapshots, event names/writers/payloads, platform attribution and KPI definitions are unchanged. tests/test_admin_course_streak_source.py and tests/test_admin_pwa_read.py cover read-only parity and ownership. 2026-12-22 (course-friends age rule): only the name and Telegram username of a protected learner's rating row change (learner_age.public_identity); XP, streak, league, rank, rewards and their events are unchanged. tests/test_course_friends_service.py covers the rows. 2026-12-21 (home presence): snapshot() adds a read-only five-day `recent_days` calendar (studied, freeze, repair, none) for the Android widgets, read in the existing week activity query, so the snapshot stays at three reads. award(), the XP, streak, freeze, repair, goal and milestone rules and every learning_rewards event are unchanged; tests/test_course_gamification_service.py and tests/test_course_streak_freeze.py cover it."
     },
     {
       "path": "app/services/lava/checkout.py",
@@ -4763,7 +4847,7 @@
     },
     {
       "path": "app/services/motivation_reminder_service.py",
-      "reason": "2026-12-14 (D38): the D1 recovery, unfinished-lesson, daily-goal and streak senders are removed, so `motivation_lesson_unfinished_sent` and `d1_recovery_*` are no longer written. Their stored rows keep feeding the existing Admin experiment readout and Smart's 48-hour D1 holdout read, which ends with no new assignments. The rating message and its notification events are unchanged; Smart is the only study reminder."
+      "reason": "2026-12-14 (D38): the D1 recovery, unfinished-lesson, daily-goal and streak senders are removed, so `motivation_lesson_unfinished_sent` and `d1_recovery_*` are no longer written. Their stored rows keep feeding the existing Admin experiment readout and Smart's 48-hour D1 holdout read, which ends with no new assignments. The rating message and its notification events are unchanged; Smart is the only study reminder. 2026-12-22 (course-friends age rule): the overtaken message names a protected learner by the rating's name; who receives it, when, and the delivery events are unchanged. tests/test_motivation_reminder_service.py covers the name."
     },
     {
       "path": "app/static/course_v3_data/desktop-download.js",
@@ -5042,17 +5126,21 @@
             "reason": "Rating-tab crashes; Priority failure-to-Inbox chain evidence pending."
           },
           "iphone_pwa": {
-            "status": "not_instrumented",
-            "reason": "No feature-specific learner PWA failure signal is wired for this legacy pair."
+            "status": "covered",
+            "reporter": "app/static/course_v3_data/hsk-diagnostics.js",
+            "client_test": "tests/test_hsk_diagnostics.js",
+            "chain_test": "tests/test_monitoring_pwa_chain.py::PwaMonitoringChainTests::test_pwa_priority_failures_reach_inbox_as_verified_browser_owner"
           },
           "telegram": {
-            "status": "not_instrumented",
-            "reason": "No feature-specific signed Mini App chain is wired for this legacy pair."
+            "status": "covered",
+            "reporter": "app/static/course_v3_data/hsk-diagnostics.js",
+            "client_test": "tests/test_hsk_diagnostics.js",
+            "chain_test": "tests/test_monitoring_telegram_chain.py::TelegramMonitoringChainTests::test_signed_web_report_reaches_inbox_without_a_message_or_kpi_event"
           },
           "server": {
-            "status": "partial",
+            "status": "covered",
             "reporter": "app/services/monitoring/backend.py",
-            "reason": "Backend reporter records route 5xx and unhandled errors; Priority failure-to-Inbox chain evidence pending."
+            "chain_test": "tests/test_course_quests_postgres.py::QuestsSurfacesTests::test_a_failed_chest_reaches_the_inbox_without_private_content"
           }
         }
       },
@@ -5306,6 +5394,34 @@
             "status": "partial",
             "reporter": "app/services/monitoring/backend.py",
             "reason": "Backend reporter records route 5xx and unhandled errors; Priority failure-to-Inbox chain evidence pending."
+          }
+        }
+      },
+      {
+        "id": "friends",
+        "platforms": {
+          "android": {
+            "status": "covered",
+            "reporter": "android/app/src/main/java/com/pomp/hskai/core/diagnostics/DiagnosticReporter.kt",
+            "client_test": "android/app/src/test/java/com/pomp/hskai/core/diagnostics/ApiCallDiagnosticsTest.kt",
+            "chain_test": "tests/test_monitoring_android_chain.py::AndroidMonitoringChainTests::test_android_api_failures_reach_inbox"
+          },
+          "iphone_pwa": {
+            "status": "covered",
+            "reporter": "app/static/course_v3_data/hsk-diagnostics.js",
+            "client_test": "tests/test_hsk_diagnostics.js",
+            "chain_test": "tests/test_monitoring_pwa_chain.py::PwaMonitoringChainTests::test_pwa_priority_failures_reach_inbox_as_verified_browser_owner"
+          },
+          "telegram": {
+            "status": "covered",
+            "reporter": "app/static/course_v3_data/hsk-diagnostics.js",
+            "client_test": "tests/test_hsk_diagnostics.js",
+            "chain_test": "tests/test_monitoring_telegram_chain.py::TelegramMonitoringChainTests::test_signed_web_report_reaches_inbox_without_a_message_or_kpi_event"
+          },
+          "server": {
+            "status": "covered",
+            "reporter": "app/services/monitoring/backend.py",
+            "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_course_friends_failures_reach_inbox_without_private_content"
           }
         }
       }
@@ -5602,6 +5718,12 @@
       ],
       "android/app/src/direct/java/com/pomp/hskai/feature/subscription/ProCheckoutTelemetry.kt": [
         "checkout_payments:android"
+      ],
+      "app/api/course_friends.py": [
+        "friends:server"
+      ],
+      "app/services/course_friends_service.py": [
+        "friends:server"
       ]
     },
     "legacy_baseline": [
@@ -5691,11 +5813,11 @@
       },
       {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/rating",
-        "reason": "Rating bell moves into the general Profile inbox; a deduplicated challenge-only read reuses the same bearer challenge endpoint and existing respond/start operations. No XP, reward writer, scoring or new learning-rewards diagnostic behavior. InboxViewModelTest protects lazy challenge reads/retry and RatingNavigationTest protects the removed bell and existing leaderboard routes. 2026-12-16 (ALR-28, one Panda): art only. The Panda here is the canonical model's generated VectorDrawables (scripts/sync_panda_pose_drawables.mjs) or profile avatars in place of the sticker atlas and 3D images; no request, endpoint, diagnostic category or metric changes. tests/test_one_panda.py and the widget unit/instrumentation tests cover it."
+        "reason": "Rating bell moves into the general Profile inbox; a deduplicated challenge-only read reuses the same bearer challenge endpoint and existing respond/start operations. No XP, reward writer, scoring or new learning-rewards diagnostic behavior. InboxViewModelTest protects lazy challenge reads/retry and RatingNavigationTest protects the removed bell and existing leaderboard routes. 2026-12-16 (ALR-28, one Panda): art only. The Panda here is the canonical model's generated VectorDrawables (scripts/sync_panda_pose_drawables.mjs) or profile avatars in place of the sticker atlas and 3D images; no request, endpoint, diagnostic category or metric changes. tests/test_one_panda.py and the widget unit/instrumentation tests cover it. 2026-12-22 (course-friends stage 2): the Friends screen, sheets and FriendsViewModel live in this package because they replace the Rating tab's invited list. Their four calls report api_5xx and api_decode as the covered feature `friends` (DiagTags.FRIENDS); rating, challenge and reward requests are unchanged. 2026-12-22 (course-friends, owner): art only. The new-friend message shows the friend's avatar in place of the Panda and the empty friends list shows a character. No event, reader, XP or request changes; FriendsViewModelTest covers the message."
       },
       {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/profile",
-        "reason": "Profile adds a Website navigation row for both native distributions. The request, server failure and decoding failures use AuthRepository with the existing tagged auth_session/android LOGIN reporter and fixed server route catalog. The UI only reflects in-flight state and dispatches the requested public navigation; existing account/settings, notifications and app-shell failure signals are unchanged. ProfileSettingsUxTest and AuthRepositoryTest cover navigation and late responses. No broader app-shell monitoring coverage or new KPI is claimed. 2026-12-14: uses the identical bearer-authenticated profile save with a dedicated presentation sheet; existing user ownership, error display and submitted values remain unchanged. No new Android outbox, request or failure code. NXT-001. Removed the remote Telegram photo fallback. Local profile resources and existing error reporting remain. 2026-12-22 (ALR-31): Settings gains one «Dars vaqti» row that reads and changes the study time through the existing study preferences call; a failed read leaves the row without a value and a failed save shows the inline retry. No new endpoint, diagnostic category or metric."
+        "reason": "Profile adds a Website navigation row for both native distributions. The request, server failure and decoding failures use AuthRepository with the existing tagged auth_session/android LOGIN reporter and fixed server route catalog. The UI only reflects in-flight state and dispatches the requested public navigation; existing account/settings, notifications and app-shell failure signals are unchanged. ProfileSettingsUxTest and AuthRepositoryTest cover navigation and late responses. No broader app-shell monitoring coverage or new KPI is claimed. 2026-12-14: uses the identical bearer-authenticated profile save with a dedicated presentation sheet; existing user ownership, error display and submitted values remain unchanged. No new Android outbox, request or failure code. NXT-001. Removed the remote Telegram photo fallback. Local profile resources and existing error reporting remain. 2026-12-22 (course-friends stage 2): the Friends row shows the number of waiting requests that FriendsViewModel already read; the inbox opens Friends for a friend notice. The profile package makes no new request and its failure signals are unchanged. FriendsScreenTest, FriendsViewModelTest and InboxViewModelTest cover this. 2026-12-22 (ALR-31): Settings gains one «Dars vaqti» row that reads and changes the study time through the existing study preferences call; a failed read leaves the row without a value and a failed save shows the inline retry. No new endpoint, diagnostic category or metric."
       },
       {
         "target": "/api/v3/android/mistakes/review/start",
@@ -5770,15 +5892,15 @@
       },
       {
         "target": "app/static/course_v3_test.html",
-        "reason": "Website integration changes only the generated desktop-download script fingerprint. No test logic or assessment reporting changed. Previous review. Diagnostic precision (task 6.2) the adaptive lesson catalog (UIUX-007, 2026-11-17) and the picture review catalog (UIUX-008, 2026-11-17) and learning result catalog (2026-11-20) change only the content tokens of shared scripts on this page. Existing exam submission, grading and access behavior are unchanged; full assessment monitoring remains partial. Ready-phrase recovery (2026-11-21) changes only hsk-course-i18n.js from 20261113-50d161e8ed06 to 20261113-0fcc11745518; no handler, result, grading, quota or access code changes. XP/Streak catalog recovery (2026-11-21) changes only the shared course token to 20261113-efe520888dad; assessment handlers and monitoring coverage are unchanged. Incident identity (NXT-011, 2026-11-22) changes only the hsk-diagnostics.js token from 20261115-5408a5e8b789 to 20261122-34865dd3f1cf; page handlers are unchanged, and js_uncaught/js_rejection reports from this page now group by their allowlisted exception identity through the same authenticated intake. PR #357 (2026-11-25): only the shared hsk-course-i18n.js cache token changes from 20261113-efe520888dad to 20261125-bffb131a155e for the four Pro-expiry labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence. Existing partial coverage remains partial; content-addressed cache verification is in test_i18n_build_course_catalogs.py. 2026-11-29: only the generated hsk-miniapp-i18n.js cache token changes for the owner’s PWA Pro/support catalog. Token-normalized bytes equal main 455b6567; page handlers, result/grading, event and diagnostic writers are unchanged. Existing partial coverage remains partial. The catalog generator/current-artifact guard and actual limit/return browser tests cover this delivery-only change. Practice entry (NXT-001 2.8, 2026-11-23) changes only the PWA practice boot tokens on this page (iphone-pwa-practice-boot.js to 20261123-7e4dc8ee4edd, its CSS to 20261123-27c96c5b3c55): the boot shows its panda only after 300 ms and its 20 s fallback gains Retry. Exam start, submission, grading, quota, access and error reporting are unchanged; assessment monitoring remains partial. Owner swipe fixes (2026-11-30) change only the shared hsk-miniapp-i18n.js token (to 20261130-8f3016b41db1) and the PWA practice boot tokens (iphone-pwa-practice-boot.js to 20261130-4601d7fe6d67, its CSS to 20261130-a4a19be8ba15): in the course the hub's edge swipe becomes the course's NavBack drag and the exam's existing exit question is unchanged. Exam start, submission, grading, quota, access and error reporting are unchanged; assessment monitoring remains partial. Learning Loop 3.3 (2026-12-06): only the shared hsk-course-i18n.js cache token changes from 20261125-bffb131a155e to 20261125-e958ce88d332 for the course-only learningLoop.* labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence; existing partial coverage remains partial. Learning Loop screen redesign (2026-12-07): only the shared hsk-course-i18n.js cache token changes again, from 20261125-e958ce88d332 to 20261125-7f5961469fe1, for reworded course-only learningLoop.* labels and one new start-sheet label; this page's handlers, event writers, grading, access and monitoring are unchanged. 2026-12-14: adjusts only idle hub title and Back geometry; exam entry, in-progress cancellation, result and diagnostics are unchanged. 2026-12-13 (NXT-019): only the Shake Report asset version query was bumped; exam load/save and JS error diagnostics are unchanged; assessments PWA monitoring stays partial. NXT-001. Generated course catalog version only. The removed photo help key has no effect on assessment or review errors. 2026-12-15 Panda wardrobe: only the existing content-addressed character-pack URL changed; no assessment or mistake interaction, failure reporter or status changed (ALR-16b): changes only the hsk-miniapp-i18n.js content token, for the daily streak moment's fallback copy. Existing exam submission, grading and access behavior are unchanged; full assessment monitoring remains partial. NXT-019 package 1 (2026-12-16) changes only the icon stylesheet URL to the app's Tabler subset; exam submission, grading, access and reporting are unchanged. 2026-12-16 (NXT-019 package 2): exposes the existing placement test on PWA and maps its existing daily-gate request through the authenticated PWA adapter. No new endpoint, assessment grading, outcome writer or failure category is introduced: the same validated response, refusal and exam load/result paths are reused. tests/e2e/test_pwa_practice_entry.py exercises placement via the existing CSRF-protected gate and the private exam frame. Assessment diagnostic coverage remains partial; this narrow transport-parity review does not certify full assessment monitoring. 2026-12-17 (NXT-019 package 4): the page also runs inside the Telegram course's practice layer with the course's Telegram WebApp (signed initData), the shared boot (hub skeleton, 300 ms panda) and the course's Pro sheet at a limit; its existing Telegram gate, start, answer, report and analytics calls are unchanged, and the page opened on its own is unchanged. Covered by tests/e2e/test_miniapp_practice_voice_layer.py on Chromium and WebKit. 2026-12-20 (owner, single Telegram Back): the hub's Back arrow gains the hsk-native-back-duplicate class and hides inside the Telegram course layer while Telegram's BackButton is active (the PWA keeps it); practice boot tokens refreshed. Exam start, submission, grading, access, events and diagnostics are unchanged; assessment monitoring remains partial. 2026-12-22 (ALR-31): only the content token of the shared course catalog script changes, because the study-time texts were added to that catalog. This page does not use them; its markup, requests, diagnostics and failure handling are unchanged."
+        "reason": "Website integration changes only the generated desktop-download script fingerprint. No test logic or assessment reporting changed. Previous review. Diagnostic precision (task 6.2) the adaptive lesson catalog (UIUX-007, 2026-11-17) and the picture review catalog (UIUX-008, 2026-11-17) and learning result catalog (2026-11-20) change only the content tokens of shared scripts on this page. Existing exam submission, grading and access behavior are unchanged; full assessment monitoring remains partial. Ready-phrase recovery (2026-11-21) changes only hsk-course-i18n.js from 20261113-50d161e8ed06 to 20261113-0fcc11745518; no handler, result, grading, quota or access code changes. XP/Streak catalog recovery (2026-11-21) changes only the shared course token to 20261113-efe520888dad; assessment handlers and monitoring coverage are unchanged. Incident identity (NXT-011, 2026-11-22) changes only the hsk-diagnostics.js token from 20261115-5408a5e8b789 to 20261122-34865dd3f1cf; page handlers are unchanged, and js_uncaught/js_rejection reports from this page now group by their allowlisted exception identity through the same authenticated intake. PR #357 (2026-11-25): only the shared hsk-course-i18n.js cache token changes from 20261113-efe520888dad to 20261125-bffb131a155e for the four Pro-expiry labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence. Existing partial coverage remains partial; content-addressed cache verification is in test_i18n_build_course_catalogs.py. 2026-11-29: only the generated hsk-miniapp-i18n.js cache token changes for the owner’s PWA Pro/support catalog. Token-normalized bytes equal main 455b6567; page handlers, result/grading, event and diagnostic writers are unchanged. Existing partial coverage remains partial. The catalog generator/current-artifact guard and actual limit/return browser tests cover this delivery-only change. Practice entry (NXT-001 2.8, 2026-11-23) changes only the PWA practice boot tokens on this page (iphone-pwa-practice-boot.js to 20261123-7e4dc8ee4edd, its CSS to 20261123-27c96c5b3c55): the boot shows its panda only after 300 ms and its 20 s fallback gains Retry. Exam start, submission, grading, quota, access and error reporting are unchanged; assessment monitoring remains partial. Owner swipe fixes (2026-11-30) change only the shared hsk-miniapp-i18n.js token (to 20261130-8f3016b41db1) and the PWA practice boot tokens (iphone-pwa-practice-boot.js to 20261130-4601d7fe6d67, its CSS to 20261130-a4a19be8ba15): in the course the hub's edge swipe becomes the course's NavBack drag and the exam's existing exit question is unchanged. Exam start, submission, grading, quota, access and error reporting are unchanged; assessment monitoring remains partial. Learning Loop 3.3 (2026-12-06): only the shared hsk-course-i18n.js cache token changes from 20261125-bffb131a155e to 20261125-e958ce88d332 for the course-only learningLoop.* labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence; existing partial coverage remains partial. Learning Loop screen redesign (2026-12-07): only the shared hsk-course-i18n.js cache token changes again, from 20261125-e958ce88d332 to 20261125-7f5961469fe1, for reworded course-only learningLoop.* labels and one new start-sheet label; this page's handlers, event writers, grading, access and monitoring are unchanged. 2026-12-14: adjusts only idle hub title and Back geometry; exam entry, in-progress cancellation, result and diagnostics are unchanged. 2026-12-13 (NXT-019): only the Shake Report asset version query was bumped; exam load/save and JS error diagnostics are unchanged; assessments PWA monitoring stays partial. NXT-001. Generated course catalog version only. The removed photo help key has no effect on assessment or review errors. 2026-12-15 Panda wardrobe: only the existing content-addressed character-pack URL changed; no assessment or mistake interaction, failure reporter or status changed (ALR-16b): changes only the hsk-miniapp-i18n.js content token, for the daily streak moment's fallback copy. Existing exam submission, grading and access behavior are unchanged; full assessment monitoring remains partial. NXT-019 package 1 (2026-12-16) changes only the icon stylesheet URL to the app's Tabler subset; exam submission, grading, access and reporting are unchanged. 2026-12-16 (NXT-019 package 2): exposes the existing placement test on PWA and maps its existing daily-gate request through the authenticated PWA adapter. No new endpoint, assessment grading, outcome writer or failure category is introduced: the same validated response, refusal and exam load/result paths are reused. tests/e2e/test_pwa_practice_entry.py exercises placement via the existing CSRF-protected gate and the private exam frame. Assessment diagnostic coverage remains partial; this narrow transport-parity review does not certify full assessment monitoring. 2026-12-17 (NXT-019 package 4): the page also runs inside the Telegram course's practice layer with the course's Telegram WebApp (signed initData), the shared boot (hub skeleton, 300 ms panda) and the course's Pro sheet at a limit; its existing Telegram gate, start, answer, report and analytics calls are unchanged, and the page opened on its own is unchanged. Covered by tests/e2e/test_miniapp_practice_voice_layer.py on Chromium and WebKit. 2026-12-20 (owner, single Telegram Back): the hub's Back arrow gains the hsk-native-back-duplicate class and hides inside the Telegram course layer while Telegram's BackButton is active (the PWA keeps it); practice boot tokens refreshed. Exam start, submission, grading, access, events and diagnostics are unchanged; assessment monitoring remains partial. 2026-12-22 (course-friends stage 2): only the hsk-course-i18n.js content token changes, because the shared catalog gained the friends texts; no handler, result, grading, quota or access code changes. Quests (ALR-43, 2026-12-22): only the content token of the shared course texts changes. 2026-12-22 (ALR-31): only the content token of the shared course catalog script changes, because the study-time texts were added to that catalog. This page does not use them; its markup, requests, diagnostics and failure handling are unchanged."
       },
       {
         "target": "app/static/course_v3_mistakes.html",
-        "reason": "Website integration changes only the generated desktop-download script fingerprint. No mistakes UI or reporting changed. Previous review. Diagnostic precision (task 6.2) the adaptive lesson catalog (UIUX-007, 2026-11-17) and the picture review catalog (UIUX-008, 2026-11-17) and learning result catalog (2026-11-20) change only the content tokens of shared scripts on this page. Existing mistake-review behavior is unchanged; full mistake-review monitoring remains partial. Ready-phrase recovery (2026-11-21) changes only hsk-course-i18n.js from 20261113-50d161e8ed06 to 20261113-0fcc11745518; no handler, result, grading, quota or access code changes. XP/Streak catalog recovery (2026-11-21) changes only the shared course token to 20261113-efe520888dad; assessment handlers and monitoring coverage are unchanged. Owner-requested PWA-only list CSS now removes the fixed bottom padding band, matches the 64px root title row and keeps the existing optional helper on one line. Requests, mistake contents, review grading, result persistence, access and error handling are unchanged; no new failure signal is introduced. Mobile Chromium/WebKit regressions exercise actual rows, bottom reachability and return navigation. Incident identity (NXT-011, 2026-11-22) changes only the hsk-diagnostics.js token from 20261115-5408a5e8b789 to 20261122-34865dd3f1cf; page handlers are unchanged, and js_uncaught/js_rejection reports from this page now group by their allowlisted exception identity through the same authenticated intake. PR #357 (2026-11-25): only the shared hsk-course-i18n.js cache token changes from 20261113-efe520888dad to 20261125-bffb131a155e for the four Pro-expiry labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence. Existing partial coverage remains partial; content-addressed cache verification is in test_i18n_build_course_catalogs.py. 2026-11-29: only the generated hsk-miniapp-i18n.js cache token changes for the owner’s PWA Pro/support catalog. Token-normalized bytes equal main 455b6567; page handlers, result/grading, event and diagnostic writers are unchanged. Existing partial coverage remains partial. The catalog generator/current-artifact guard and actual limit/return browser tests cover this delivery-only change. Practice entry (NXT-001 2.8, 2026-11-23) changes the PWA practice boot tokens (iphone-pwa-practice-boot.js to 20261123-7e4dc8ee4edd, its CSS to 20261123-27c96c5b3c55) and, under PWA_MISTAKES_HOST only, replaces the list spinner and loading text with layout placeholders on first load and category change. Requests, mistake contents, review start, grading, result persistence, access and error handling are unchanged; Telegram keeps the spinner; mistake-review monitoring remains partial. Owner swipe fixes (2026-11-30) change only the shared hsk-miniapp-i18n.js token (to 20261130-8f3016b41db1) and the PWA practice boot tokens (iphone-pwa-practice-boot.js to 20261130-4601d7fe6d67, its CSS to 20261130-a4a19be8ba15): in the course the hub's edge swipe becomes the course's NavBack drag and the review's existing exit question is unchanged. Requests, mistake contents, review grading, result persistence, access and error handling are unchanged; mistake-review monitoring remains partial. Learning Loop 3.3 (2026-12-06): only the shared hsk-course-i18n.js cache token changes from 20261125-bffb131a155e to 20261125-e958ce88d332 for the course-only learningLoop.* labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence; existing partial coverage remains partial. Learning Loop screen redesign (2026-12-07): only the shared hsk-course-i18n.js cache token changes again, from 20261125-e958ce88d332 to 20261125-7f5961469fe1, for reworded course-only learningLoop.* labels and one new start-sheet label; this page's handlers, event writers, grading, access and monitoring are unchanged. 2026-12-14: adjusts only idle hub title and Back geometry; review scoring, session cancellation and diagnostics are unchanged. 2026-12-13 (NXT-019): the mistake review page sends local_grading on both web hosts and grades on the device; its existing hsk-diagnostics load/save/JS error reporting is unchanged; mistake_review PWA monitoring stays partial. NXT-001. Generated course catalog version only. The removed photo help key has no effect on assessment or review errors. 2026-12-15 Panda wardrobe: only the existing content-addressed character-pack URL changed; no assessment or mistake interaction, failure reporter or status changed (ALR-16b): changes only the hsk-miniapp-i18n.js content token, for the daily streak moment's fallback copy. Existing mistake-review behavior and reporting are unchanged; full mistake-review monitoring remains partial. NXT-019 package 1 (2026-12-16) changes only the icon stylesheet URL to the app's Tabler subset; mistake review, grading, access and reporting are unchanged. 2026-12-17 (NXT-019 package 4): the page also runs inside the Telegram course's practice layer with the course's Telegram WebApp (signed initData), the shared boot (hub skeleton, 300 ms panda) and the course's Pro sheet at a limit; its existing Telegram gate, start, answer, report and analytics calls are unchanged, and the page opened on its own is unchanged. Covered by tests/e2e/test_miniapp_practice_voice_layer.py on Chromium and WebKit. 2026-12-20 (owner, single Telegram Back): the page's Back arrow hides inside the Telegram course layer while Telegram's BackButton is active (the PWA keeps it), and the existing row skeleton replaces the spinner there while the same list request loads; practice boot tokens refreshed. Review start, answers, limits, events and diagnostics are unchanged; mistake-review monitoring remains partial. 2026-12-22 (ALR-31): only the content token of the shared course catalog script changes, because the study-time texts were added to that catalog. This page does not use them; its markup, requests, diagnostics and failure handling are unchanged."
+        "reason": "Website integration changes only the generated desktop-download script fingerprint. No mistakes UI or reporting changed. Previous review. Diagnostic precision (task 6.2) the adaptive lesson catalog (UIUX-007, 2026-11-17) and the picture review catalog (UIUX-008, 2026-11-17) and learning result catalog (2026-11-20) change only the content tokens of shared scripts on this page. Existing mistake-review behavior is unchanged; full mistake-review monitoring remains partial. Ready-phrase recovery (2026-11-21) changes only hsk-course-i18n.js from 20261113-50d161e8ed06 to 20261113-0fcc11745518; no handler, result, grading, quota or access code changes. XP/Streak catalog recovery (2026-11-21) changes only the shared course token to 20261113-efe520888dad; assessment handlers and monitoring coverage are unchanged. Owner-requested PWA-only list CSS now removes the fixed bottom padding band, matches the 64px root title row and keeps the existing optional helper on one line. Requests, mistake contents, review grading, result persistence, access and error handling are unchanged; no new failure signal is introduced. Mobile Chromium/WebKit regressions exercise actual rows, bottom reachability and return navigation. Incident identity (NXT-011, 2026-11-22) changes only the hsk-diagnostics.js token from 20261115-5408a5e8b789 to 20261122-34865dd3f1cf; page handlers are unchanged, and js_uncaught/js_rejection reports from this page now group by their allowlisted exception identity through the same authenticated intake. PR #357 (2026-11-25): only the shared hsk-course-i18n.js cache token changes from 20261113-efe520888dad to 20261125-bffb131a155e for the four Pro-expiry labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence. Existing partial coverage remains partial; content-addressed cache verification is in test_i18n_build_course_catalogs.py. 2026-11-29: only the generated hsk-miniapp-i18n.js cache token changes for the owner’s PWA Pro/support catalog. Token-normalized bytes equal main 455b6567; page handlers, result/grading, event and diagnostic writers are unchanged. Existing partial coverage remains partial. The catalog generator/current-artifact guard and actual limit/return browser tests cover this delivery-only change. Practice entry (NXT-001 2.8, 2026-11-23) changes the PWA practice boot tokens (iphone-pwa-practice-boot.js to 20261123-7e4dc8ee4edd, its CSS to 20261123-27c96c5b3c55) and, under PWA_MISTAKES_HOST only, replaces the list spinner and loading text with layout placeholders on first load and category change. Requests, mistake contents, review start, grading, result persistence, access and error handling are unchanged; Telegram keeps the spinner; mistake-review monitoring remains partial. Owner swipe fixes (2026-11-30) change only the shared hsk-miniapp-i18n.js token (to 20261130-8f3016b41db1) and the PWA practice boot tokens (iphone-pwa-practice-boot.js to 20261130-4601d7fe6d67, its CSS to 20261130-a4a19be8ba15): in the course the hub's edge swipe becomes the course's NavBack drag and the review's existing exit question is unchanged. Requests, mistake contents, review grading, result persistence, access and error handling are unchanged; mistake-review monitoring remains partial. Learning Loop 3.3 (2026-12-06): only the shared hsk-course-i18n.js cache token changes from 20261125-bffb131a155e to 20261125-e958ce88d332 for the course-only learningLoop.* labels. No changes to this page's handlers, event writers, grading, access, monitoring or result persistence; existing partial coverage remains partial. Learning Loop screen redesign (2026-12-07): only the shared hsk-course-i18n.js cache token changes again, from 20261125-e958ce88d332 to 20261125-7f5961469fe1, for reworded course-only learningLoop.* labels and one new start-sheet label; this page's handlers, event writers, grading, access and monitoring are unchanged. 2026-12-14: adjusts only idle hub title and Back geometry; review scoring, session cancellation and diagnostics are unchanged. 2026-12-13 (NXT-019): the mistake review page sends local_grading on both web hosts and grades on the device; its existing hsk-diagnostics load/save/JS error reporting is unchanged; mistake_review PWA monitoring stays partial. NXT-001. Generated course catalog version only. The removed photo help key has no effect on assessment or review errors. 2026-12-15 Panda wardrobe: only the existing content-addressed character-pack URL changed; no assessment or mistake interaction, failure reporter or status changed (ALR-16b): changes only the hsk-miniapp-i18n.js content token, for the daily streak moment's fallback copy. Existing mistake-review behavior and reporting are unchanged; full mistake-review monitoring remains partial. NXT-019 package 1 (2026-12-16) changes only the icon stylesheet URL to the app's Tabler subset; mistake review, grading, access and reporting are unchanged. 2026-12-17 (NXT-019 package 4): the page also runs inside the Telegram course's practice layer with the course's Telegram WebApp (signed initData), the shared boot (hub skeleton, 300 ms panda) and the course's Pro sheet at a limit; its existing Telegram gate, start, answer, report and analytics calls are unchanged, and the page opened on its own is unchanged. Covered by tests/e2e/test_miniapp_practice_voice_layer.py on Chromium and WebKit. 2026-12-20 (owner, single Telegram Back): the page's Back arrow hides inside the Telegram course layer while Telegram's BackButton is active (the PWA keeps it), and the existing row skeleton replaces the spinner there while the same list request loads; practice boot tokens refreshed. Review start, answers, limits, events and diagnostics are unchanged; mistake-review monitoring remains partial. 2026-12-22 (course-friends stage 2): only the hsk-course-i18n.js content token changes, because the shared catalog gained the friends texts; no handler, result, grading, quota or access code changes. Quests (ALR-43, 2026-12-22): only the content token of the shared course texts changes. 2026-12-22 (ALR-31): only the content token of the shared course catalog script changes, because the study-time texts were added to that catalog. This page does not use them; its markup, requests, diagnostics and failure handling are unchanged."
       },
       {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/assistant",
-        "reason": "UIUX-008 adds one line to the assistant's lesson-context text so the new picture card is described (no answer is included). Chat requests, prompts, quota and events are unchanged; chat monitoring remains not instrumented. 2026-12-04: ClearHistoryDialog adopts the shared HskCenteredModal UI wrapper; chat history clearing, requests, quota and error handling are unchanged. 2026-12-16 (ALR-28, one Panda): art only. The Panda here is the canonical model's generated VectorDrawables (scripts/sync_panda_pose_drawables.mjs) or profile avatars in place of the sticker atlas and 3D images; no request, endpoint, diagnostic category or metric changes. tests/test_one_panda.py and the widget unit/instrumentation tests cover it."
+        "reason": "UIUX-008 adds one line to the assistant's lesson-context text so the new picture card is described (no answer is included). Chat requests, prompts, quota and events are unchanged; chat monitoring remains not instrumented. 2026-12-04: ClearHistoryDialog adopts the shared HskCenteredModal UI wrapper; chat history clearing, requests, quota and error handling are unchanged. 2026-12-16 (ALR-28, one Panda): art only. The Panda here is the canonical model's generated VectorDrawables (scripts/sync_panda_pose_drawables.mjs) or profile avatars in place of the sticker atlas and 3D images; no request, endpoint, diagnostic category or metric changes. tests/test_one_panda.py and the widget unit/instrumentation tests cover it. 2026-12-22 (course-friends stage 2): adds the screen context of the Friends screen, two counts without a name. Chat requests, prompts, quota and events are unchanged; chat monitoring remains not instrumented."
       },
       {
         "target": "app/static/course_v3_data/iphone-pwa-inline-pro.js",
@@ -5787,8 +5909,8 @@
       },
       {
         "target": "app/services/android_course_service.py",
-        "sha256": "135f02c11e721f85e2cf8c6659480d8af69121a24c703651c7a928a33d714fa0",
-        "reason": "ALR-16/16b/17 and ALR-19 Android parity: set_study_preferences also saves the streak goal (one of the four allowed goals) and the moment acknowledgement through the same course_moments helpers as the Mini App preferences call, and the new read-only year_review method returns course_year_review.review_for for the signed-in learner (its route is mapped to lessons in the monitoring catalog). A request with only the goal or moment fields leaves the study answers untouched. No provider call, diagnostic category or metric is added; the android_request_invalid 422 path and session commit are unchanged, and moment events are recorded by course_moments. tests/test_android_daily_goal_sync.py, tests/test_course_moments.py and tests/test_course_year_review.py cover it on SQLite and PostgreSQL. Exact-source exemption is limited to these changes. 2026-12-15 (T5, ALR-05): the same call also accepts `streak_repair: true`, the paid learner's monthly streak repair through CourseGamificationService.repair_streak; an unavailable repair is a 409 `streak_repair_unavailable` before any write. Same actor, validation and moment acknowledgement; no new event writer, failure path or diagnostic category; tests/test_course_streak_freeze.py covers Pro, Free and the window on SQLite and PostgreSQL. 2026-12-21 (home presence): the course map adds a read-only `home_presence` block (dynamic launcher icon allowed, default off). No route, handler, failure path or diagnostic changes; icon switch and widget render failures stay on the device and are not instrumented. 2026-12-22 (ALR-31): set_study_preferences also passes an optional study_time to study_time.apply for the signed-in learner and returns the time in use; a refused change raises the service's existing course error. Course tracks, foundation, onboarding, provider calls, diagnostics and metrics are unchanged. tests/test_study_time.py covers the Android call through the real bearer. 2026-12-22 (ALR-31): set_study_preferences also passes an optional study_time to study_time.apply for the signed-in learner and returns the time in use; a refused change raises the existing AndroidCourseError path. Course tracks, foundation, onboarding, provider calls, diagnostics and metrics are unchanged. tests/test_study_time.py covers the Android call through the real bearer."
+        "sha256": "6268a02d784b40136f32aa409765d1db905053a564ed15926ffe7cb431b80333",
+        "reason": "ALR-16/16b/17 and ALR-19 Android parity: set_study_preferences also saves the streak goal (one of the four allowed goals) and the moment acknowledgement through the same course_moments helpers as the Mini App preferences call, and the new read-only year_review method returns course_year_review.review_for for the signed-in learner (its route is mapped to lessons in the monitoring catalog). A request with only the goal or moment fields leaves the study answers untouched. No provider call, diagnostic category or metric is added; the android_request_invalid 422 path and session commit are unchanged, and moment events are recorded by course_moments. tests/test_android_daily_goal_sync.py, tests/test_course_moments.py and tests/test_course_year_review.py cover it on SQLite and PostgreSQL. Exact-source exemption is limited to these changes. 2026-12-15 (T5, ALR-05): the same call also accepts `streak_repair: true`, the paid learner's monthly streak repair through CourseGamificationService.repair_streak; an unavailable repair is a 409 `streak_repair_unavailable` before any write. Same actor, validation and moment acknowledgement; no new event writer, failure path or diagnostic category; tests/test_course_streak_freeze.py covers Pro, Free and the window on SQLite and PostgreSQL. 2026-12-22 (course-friends stage 2): course_map adds `friends: true` for a learner who has Friends, read from settings and the loaded account without a query; for everybody else the map is unchanged. No failure path, diagnostic category or metric changes. tests/test_android_course_api.py covers both cases. 2026-12-21 (home presence): the course map adds a read-only `home_presence` block (dynamic launcher icon allowed, default off). No route, handler, failure path or diagnostic changes; icon switch and widget render failures stay on the device and are not instrumented. 2026-12-22 (ALR-31): set_study_preferences also passes an optional study_time to study_time.apply for the signed-in learner and returns the time in use; a refused change raises the service's existing course error. Course tracks, foundation, onboarding, provider calls, diagnostics and metrics are unchanged. tests/test_study_time.py covers the Android call through the real bearer. 2026-12-22 (ALR-31): set_study_preferences also passes an optional study_time to study_time.apply for the signed-in learner and returns the time in use; a refused change raises the existing AndroidCourseError path. Course tracks, foundation, onboarding, provider calls, diagnostics and metrics are unchanged. tests/test_study_time.py covers the Android call through the real bearer."
       },
       {
         "target": "/api/miniapp/event",
@@ -5946,6 +6068,14 @@
       {
         "target": "/api/shop/p7/catalog-snapshot",
         "reason": "2026-12-21 (Unified Admin §11.6 parent half): server-to-server intake of the Shop's EdDSA-signed catalog snapshot; not a learner surface, no learner client or platform. The signature authenticates the Shop; refusals return a stable JSON error. OFF until SHOP_P7_* is valid."
+      },
+      {
+        "target": "/api/miniapp/gamification",
+        "reason": "2026-12-22 (course-friends stage 2): while Friends is open for the learner, each leaderboard row also carries the opaque reference Android and Desktop rows already have (course_friends_service.add_rating_refs); without the feature the payload is unchanged. No XP, streak or league behavior, failure path or metric changes; friends failures have their own covered feature `friends`. tests/test_course_friends_postgres.py covers both cases."
+      },
+      {
+        "target": "/api/v3/pwa/gamification",
+        "reason": "2026-12-22 (course-friends stage 2): while Friends is open for the learner, each leaderboard row also carries the opaque reference Android and Desktop rows already have (course_friends_service.add_rating_refs); without the feature the payload is unchanged. No XP, streak or league behavior, failure path or metric changes; friends failures have their own covered feature `friends`. tests/test_course_friends_postgres.py covers both cases."
       }
     ]
   }

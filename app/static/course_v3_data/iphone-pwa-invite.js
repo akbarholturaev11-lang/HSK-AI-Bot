@@ -35,8 +35,10 @@
       '<button class="scta" type="button" onclick="window.HskPwaInvite.share()"><i class="ti ti-share"></i> '+
       esc(button)+'</button>');
   }
-  function share(){
-    var d=current;if(!d)return;
+  function share(){if(current)shareLink(current.link,current.text)}
+  /* Also the Friends invite sheet (course-friends.js). */
+  function shareLink(link,text){
+    var d={link:safeUrl(link),text:String(text||"")};if(!d.link)return;
     if(root.navigator.share){
       root.navigator.share({title:"HSK AI",text:d.text,url:d.link}).catch(function(){});
       return;
@@ -47,5 +49,5 @@
       }).catch(function(){});
     }
   }
-  root.HskPwaInvite=Object.freeze({open:open,share:share});
+  root.HskPwaInvite=Object.freeze({open:open,share:share,shareLink:shareLink});
 })(window);

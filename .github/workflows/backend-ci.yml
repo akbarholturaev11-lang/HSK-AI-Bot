@@ -589,6 +589,10 @@ jobs:
           python -m pytest -q tests/e2e/test_course_moments_ignition.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py tests/e2e/test_study_time.py
           PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_study_time.py -k "not telegram"
           PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py -k "pwa and not telegram"
+      - name: Verify Quests in Telegram and PWA, Chromium and WebKit
+        run: |
+          python -m pytest -q tests/e2e/test_course_quests_web.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_course_quests_web.py
       - name: Verify PWA first paint and the cross-engine learner profile
         run: |
           python -m pytest -q tests/e2e/test_pwa_progressive_shell.py

@@ -916,6 +916,16 @@ internal fun PandaLessonStage(
     }
 }
 
+/**
+ * The canonical Panda standing still, for a scene that puts it behind or beside
+ * its own drawing. [pose] moves the eyes; without one the everyday body is
+ * drawn, with folded arms for [HskCharacterMood.Proud].
+ */
+@Composable
+internal fun PandaStill(mood: HskCharacterMood, modifier: Modifier = Modifier, pose: PandaPose? = PandaPose()) {
+    Canvas(modifier) { drawPanda(mood, 0f, frame = pose) }
+}
+
 private fun CharPen.pandaEye(x: Float, pose: PandaPose, mood: HskCharacterMood, ink: Color, fur: Color) {
     val brow = if (mood == HskCharacterMood.Wrong) 3f else 0f
     val delta = if (x == 38f) -brow else brow

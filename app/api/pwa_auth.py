@@ -25,6 +25,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
+from app.services.course_friends_service import add_rating_refs
 from app.services.native_oauth_service import NativeOAuthError, available_providers
 from app.services.monitoring.backend import report_server_failure
 from app.services.identity_link_service import IdentityLinkError
@@ -2869,6 +2870,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     timezone_offset_minutes=payload.timezone_offset_minutes,
                 )
                 await db.commit()
+                add_rating_refs(result, actor, settings_obj)
             for member in result["leaderboard"]:
                 member.pop("telegram_id", None)
                 member.pop("username", None)

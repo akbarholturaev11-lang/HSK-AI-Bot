@@ -189,6 +189,30 @@ interface AndroidFeatureApi {
         @Body body: VoiceMessageRequest,
     ): Response<VoiceMessageResponse>
 
+    @POST("api/v3/android/friends/overview")
+    suspend fun friendsOverview(
+        @Header("Authorization") authorization: String,
+        @Body body: FriendsOverviewRequest,
+    ): Response<FriendsOverviewResponse>
+
+    @POST("api/v3/android/friends/person")
+    suspend fun friendByCode(
+        @Header("Authorization") authorization: String,
+        @Body body: FriendCodeRequest,
+    ): Response<FriendPersonResponse>
+
+    @POST("api/v3/android/friends/action")
+    suspend fun friendAction(
+        @Header("Authorization") authorization: String,
+        @Body body: FriendActionRequest,
+    ): Response<FriendPersonResponse>
+
+    @POST("api/v3/android/friends/settings")
+    suspend fun friendsSettings(
+        @Header("Authorization") authorization: String,
+        @Body body: FriendsSettingsRequest,
+    ): Response<FriendsSettingsResponse>
+
     @GET("api/v3/android/challenges")
     suspend fun challenges(
         @Header("Authorization") authorization: String,

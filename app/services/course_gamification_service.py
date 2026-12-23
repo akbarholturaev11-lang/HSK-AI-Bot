@@ -11,6 +11,7 @@ from app.services.course_miniapp_access_service import CourseMiniAppAccessServic
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services import course_streak_freeze as freezes
+from app.services.learner_age import public_identity
 from app.services import course_widget_looks as widget_looks
 from app.services import study_time
 from app.services.course_moments import (
@@ -265,6 +266,22 @@ class CourseGamificationService:
         snapshot["daily_goal_reached"] = beat
         return snapshot
 
+    async def grant_bonus(self, user, profile, *, activity_type: str, activity_ref: str, xp: int, day: date) -> None:
+        """Record a reward that is not study: it never starts, keeps or resumes a
+        streak. The caller holds the learner's row lock and has checked the ref."""
+        profile.xp_total = int(profile.xp_total or 0) + xp
+        self.session.add(CourseXpEvent(
+            user_id=user.id, activity_type=activity_type, activity_ref=activity_ref, xp=xp,
+            activity_date=day, week_start=self._week_start(day)))
+        await self.session.flush()
+        if not xp:
+            return
+        analytics = CourseMiniAppAnalyticsService(self.session)
+        for event_name, extra in (("xp_earned", {"streak_bonus": 0}), ("league_points_earned", {})):
+            await analytics.record_server_event(
+                event_name=event_name, telegram_id=user.telegram_id, user_id=user.id, level=None,
+                dedupe_key=activity_ref, payload={"activity_type": activity_type, "xp": xp, **extra})
+
     @staticmethod
     def daily_goal_crossed(profile, *, daily_xp: int, earned: int) -> dict | None:
         """ALR-21: ``{goal, xp}`` when this award took today's XP from below the
@@ -325,6 +342,8 @@ class CourseGamificationService:
                     CourseXpEvent.week_start == week_start,
                     CourseXpEvent.activity_date.between(recent_from, day),
                 ),
+                # A quest chest can be opened on a day without study.
+                CourseXpEvent.activity_type != "quest_chest",
             )
             .distinct()
             .order_by(CourseXpEvent.activity_date)
@@ -485,6 +504,7 @@ class CourseGamificationService:
                 CourseProgress.level,
                 CourseProgress.completed_lessons_count,
                 weekly_xp.label("weekly_xp"),
+                User.child_until,
             )
             .join(CourseMiniAppProfile, CourseMiniAppProfile.user_id == User.id)
             .outerjoin(CourseProgress, CourseProgress.user_id == User.id)
@@ -508,13 +528,19 @@ class CourseGamificationService:
             course_level,
             completed_lessons_count,
             weekly_xp,
-        ) = tuple(row)[:13]
+            child_until,
+        ) = tuple(row)[:14]
+        is_current_user = int(user_id) == int(user.id)
+        name, username = public_identity(
+            user_id, str(profile_display_name or full_name or "HSK Student").strip()[:40], username,
+            None if is_current_user else child_until,
+        )
         return {
             "rank": rank,
-            "name": str(profile_display_name or full_name or "HSK Student").strip()[:40],
+            "name": name,
             "telegram_id": int(telegram_id) if telegram_id else None,
             "user_id": int(user_id),
-            "username": str(username or "").strip().lstrip("@")[:32],
+            "username": username,
             "avatar_key": str(avatar_key or "").strip()[:32],
             "xp": int(weekly_xp or 0),
             "league_points": int(weekly_xp or 0),
@@ -524,7 +550,7 @@ class CourseGamificationService:
             "is_paid": CourseMiniAppAccessService.is_paid_user(
                 SimpleNamespace(status=status, payment_status=payment_status, end_date=end_date)
             ),
-            "is_current_user": int(user_id) == int(user.id),
+            "is_current_user": is_current_user,
         }
 
     async def open_reward_chest(self, user) -> dict:

@@ -84,7 +84,7 @@ jobs:
   android:
     name: Build, test and lint
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     defaults:
       run:
         working-directory: android
@@ -202,9 +202,9 @@ jobs:
       # ViewModel. Run the actual course and checkout screens before building.
       - name: Course, checkout and Voice emulator regressions
         uses: ./.github/actions/android-flow-regressions
-        # Two fresh AVD boots, builds and all 295 cases need a joint budget.
+        # Two fresh AVD boots, builds and all 360+ cases need a joint budget.
         # Per-test assertions/timeouts remain unchanged.
-        timeout-minutes: 40
+        timeout-minutes: 55
 
       - name: Assemble debug
         run: ./gradlew --no-daemon assemblePlayDebug assembleDirectDebug

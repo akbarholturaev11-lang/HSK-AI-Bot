@@ -33,7 +33,7 @@ jobs:
   release:
     name: Build, verify and publish
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
 
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +87,7 @@ jobs:
       - name: Course, checkout and Voice emulator regressions
         uses: ./.github/actions/android-flow-regressions
         # Match CI's budget for two fresh AVDs and the full Direct/Play suites.
-        timeout-minutes: 40
+        timeout-minutes: 55
 
       # Static MP3s must be live on R2 before publishing a slim APK.
       # This never invokes Edge/Gemini and only uploads pre-rendered assets.

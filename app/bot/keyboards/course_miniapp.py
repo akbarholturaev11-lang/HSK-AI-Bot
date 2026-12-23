@@ -17,6 +17,13 @@ def course_v3_miniapp_keyboard(lang: str) -> InlineKeyboardMarkup:
     )
 
 
+def friend_miniapp_keyboard(lang: str, code: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        text=t("bot.friends.openButton", lang),
+        web_app=WebAppInfo(url=course_v3_miniapp_url(lang=lang, friend=code)),
+    )]])
+
+
 def course_study_miniapp_keyboard(
     lang: str,
     *,

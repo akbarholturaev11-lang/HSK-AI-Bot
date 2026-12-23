@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompTextStyles
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -202,17 +203,17 @@ internal fun hskRinger(context: Context): Int = runCatching {
     context.getSystemService(AudioManager::class.java)?.ringerMode
 }.getOrNull() ?: AudioManager.RINGER_MODE_NORMAL
 
-internal fun hskVibrate(context: Context, timings: LongArray, amplitudes: IntArray) {
-    runCatching {
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-        } else {
-            context.getSystemService(Vibrator::class.java)
-        }
-        if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
-        }
+internal fun hskVibrator(context: Context): Vibrator? = runCatching {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+    } else {
+        context.getSystemService(Vibrator::class.java)
     }
+}.getOrNull()?.takeIf { it.hasVibrator() }
+
+/** [repeat] is the step the pattern starts again from; -1 plays it once. */
+internal fun hskVibrate(context: Context, timings: LongArray, amplitudes: IntArray, repeat: Int = -1) {
+    runCatching { hskVibrator(context)?.vibrate(VibrationEffect.createWaveform(timings, amplitudes, repeat)) }
 }
 
 private const val TONE_RATE = 44_100
@@ -224,7 +225,8 @@ private const val TONE_FLOOR = 0.0001
 private suspend fun hskTone(notes: IntArray) =
     hskPlayPcm(withContext(Dispatchers.Default) { hskSynth(notes) }, TONE_RATE)
 
-internal suspend fun hskPlayPcm(pcm: ShortArray, rate: Int) {
+/** [loop] repeats the sound until the coroutine ends. */
+internal suspend fun hskPlayPcm(pcm: ShortArray, rate: Int, loop: Boolean = false) {
     val track = runCatching {
         AudioTrack.Builder()
             .setAudioAttributes(
@@ -247,7 +249,9 @@ internal suspend fun hskPlayPcm(pcm: ShortArray, rate: Int) {
     try {
         if (track.write(pcm, 0, pcm.size) != pcm.size) return
         if (track.state != AudioTrack.STATE_INITIALIZED) return
+        if (loop) track.setLoopPoints(0, pcm.size, -1)
         track.play()
+        if (loop) awaitCancellation()
         delay(pcm.size * 1000L / rate + 80L)
     } catch (ignored: IllegalStateException) {
         // No output right now: the clip simply plays on without its sound.

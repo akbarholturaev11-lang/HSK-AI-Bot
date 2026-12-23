@@ -46,6 +46,8 @@ data class CourseMapDto(
     @SerialName("notify") val notify: CourseNotifyDto = CourseNotifyDto(),
     @SerialName("study_setup") val studySetup: CourseStudySetupDto? = null,
     @SerialName("today") val today: CourseTodayDto? = null,
+    /** Absent for a learner without Quests, and then nothing about them is shown. */
+    @SerialName("quests") val quests: CourseQuestsDto? = null,
     @SerialName("foundation") val foundation: CourseFoundationDto? = null,
     @SerialName("hsk30") val hsk30: CourseHsk30Dto? = null,
     /**
@@ -70,6 +72,8 @@ data class CourseMapDto(
     @SerialName("bot_username") val botUsername: String? = null,
     /** Home presence switches; absent from older servers, which keeps the brand icon. */
     @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
+    /** Course friends are open for this learner; without it nothing about them is asked or shown. */
+    @SerialName("friends") val friends: Boolean = false,
 )
 
 @Serializable

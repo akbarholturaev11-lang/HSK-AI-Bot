@@ -25,7 +25,11 @@ data class InboxRow(
 
 /** Different source tables can have the same numeric id. No unread count is inferred. */
 internal fun inboxRows(feed: AndroidInboxResponse, externalCheckout: Boolean): List<InboxRow> {
-    val rows = feed.notifications.map { InboxRow("course-${it.id}", it.createdAt, notice = it, action = it.action) } +
+    val rows = feed.notifications.map {
+        // The stored action is "rating", which versions without Friends open.
+        val friends = it.key == "friend_request" || it.key == "friend_accepted"
+        InboxRow("course-${it.id}", it.createdAt, notice = it, action = if (friends) "friends" else it.action)
+    } +
         feed.notices.map { InboxRow("account-${it.id}", it.createdAt, notice = it, action = it.action) }
     val payments = (feed.paymentReviews + listOfNotNull(feed.paymentAction)).distinctBy { it.paymentId }
         .filter { it.status == "approved" || it.status == "rejected" }
