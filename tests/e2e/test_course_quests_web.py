@@ -63,7 +63,7 @@ class Web:
         elif path.endswith("/telegram-web-app.js"):
             route.fulfill(content_type="application/javascript", body=(
                 "window.Telegram={WebApp:{initData:'query_id=quests',initDataUnsafe:{user:{id:31}},platform:'ios',"
-                "version:'8.0',ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},onEvent(){},offEvent(){},"
+                "version:'8.0',ready(){},expand(){},setHeaderColor(colour){this.header=colour},setBackgroundColor(){},onEvent(){},offEvent(){},"
                 "BackButton:{show(){this.isVisible=true},hide(){this.isVisible=false},onClick(f){this.press=f}}}};"))
         elif path == "/api/v3/pwa-auth/session":
             route.fulfill(json={"ok": True, "user_id": 31, "csrf": "test-csrf"})
@@ -356,6 +356,37 @@ def test_back_closes_one_layer_at_a_time(web):
     it.page.keyboard.press("Escape")
     it.page.locator("#quests").wait_for(state="detached")
     assert it.page.evaluate("document.activeElement.className") == "qst"
+
+
+def test_what_is_above_the_page_has_the_colour_of_its_top(web):
+    """The strip with the clock (installed app) and Telegram's header stayed cream over the red page (owner's iPhone, 2026-12-23)."""
+    it = web(week="ready", width=320)
+
+    def above(colour):
+        it.page.wait_for_function("""([colour, telegram]) => (telegram ? Telegram.WebApp.header
+            : document.querySelector('meta[name=theme-color]').content) === colour""", arg=[colour, it.host == "telegram"])
+
+    above("#FDF9F0")
+    it.open_page()
+    above("#B5322B")
+    assert it.page.evaluate("getComputedStyle(document.querySelector('.qs-band')).backgroundColor") == "rgb(181, 50, 43)"
+    # The red part is scrolled away: the strip goes on with the page below it.
+    it.page.evaluate("document.querySelector('#quests .qs-week').style.minHeight = '900px'")
+    it.page.evaluate("document.querySelector('#quests').scrollTo(0, 400)")
+    above("#FDF9F0")
+    it.page.evaluate("document.querySelector('#quests').scrollTo(0, 0)")
+    above("#B5322B")
+    if it.host == "telegram":  # coming back to the app sets the course's header again
+        it.page.evaluate("syncCourseTelegramChrome()")
+        above("#B5322B")
+    it.page.locator("#quests .qs-btn").click()
+    it.opened_text()
+    above("#FFD873")
+    it.page.locator("#qs-over .qs-btn").click()
+    above("#B5322B")
+    it.page.locator("#quests .qs-back").dispatch_event("click")
+    it.page.locator("#quests").wait_for(state="detached")
+    above("#FDF9F0")
 
 
 def test_the_closed_chest_shakes_while_the_server_answers(web):

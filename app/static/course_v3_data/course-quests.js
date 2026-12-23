@@ -13,6 +13,7 @@
   var doc = root.document;
   var page = null, over = null, opening = false, ticker = 0, after = null;
   var mate = null, sending = false, picked = "", said = 0; // the friend of the chest that opens, a command under way, the choice in a sheet
+  var PAPER = "#FDF9F0", strip = ""; // the course's own colour of the strip above the page, and ours while a layer is open
   var seen = {}, chestSeen = null, points = false, plus = false; // what the learner has already watched move
 
   function msg(key, values) {
@@ -254,6 +255,23 @@
     if (outdated()) root.refreshCourseProgress();
     else if (!over && quests()) refresh();
   }
+  /* The strip with the clock is outside the page on an installed iPhone, and the header is Telegram's own:
+     both take the colour that this screen has at its top, and the course gets its own colour back. */
+  function tint(again) {
+    var layer = over || page, band = page && page.querySelector(".qs-band"), colour = "";
+    if (layer) colour = root.getComputedStyle(layer).getPropertyValue(over ? "--qs-top" : band && band.getBoundingClientRect().bottom <= 0 ? "--paper" : "--qs-band").trim();
+    if (colour === strip && again !== true) return;
+    var optin = root.HskPwaOptin, meta = $('meta[name="theme-color"]');
+    if (!strip && colour && optin && optin.retint) optin.retint(); // the reminder band lets go of the strip first
+    strip = colour;
+    if (meta) meta.setAttribute("content", colour || PAPER);
+    doc.documentElement.style.setProperty("--qs-strip", colour || PAPER);
+    if (colour) { try { if (root.tg) root.tg.setHeaderColor(colour); } catch (_) {} }
+    else {
+      root.syncCourseTelegramChrome();
+      if (optin && optin.retint) optin.retint();
+    }
+  }
   function behindLayer() {
     [$("#s-course"), $("#nav")].forEach(function (el) { if (el) el.inert = !!(page || over); });
     if (page) page.inert = !!over;
@@ -261,6 +279,7 @@
     doc.removeEventListener("keydown", onKey);
     if (page || over) doc.addEventListener("keydown", onKey);
     root.NavBack.sync();
+    tint();
   }
   function onKey(event) {
     var top = root.NavBack.top();
@@ -273,6 +292,7 @@
     page = doc.createElement("section");
     page.id = "quests";
     page.setAttribute("aria-labelledby", "qs-title");
+    page.addEventListener("scroll", tint, { passive: true });
     doc.body.appendChild(page);
     behindLayer();
     ticker = root.setInterval(tick, 30000);
@@ -305,6 +325,7 @@
     over.innerHTML = '<div class="qs-txt">' + texts.map(function (text) { return "<b>" + esc(text) + "</b>"; }).join("") + '</div><div class="qs-art">' + (fx === undefined || root.fxOff() ? "" : around(fx)) + art + '</div><div class="qs-foot">'
       + (texts.length ? '<button type="button" class="qs-btn" onclick="HskQuests.back()">' + esc(root.chestT().cont) + "</button>" : "") + "</div>";
     over.setAttribute("aria-label", texts.join(", ") || msg("open"));
+    tint();
     if (texts.length) over.querySelector(".qs-btn").focus({ preventScroll: true });
   }
   function leave() {
@@ -499,7 +520,7 @@
   function answerWith(action, done) { var p = quests() && invites(quests())[0]; if (p) friend(action, { person_ref: p.person_ref }, done); }
 
   root.loadCues(); // the first press must already sound
-  root.HskQuests = { open: open, close: close, back: back, openChest: openChest, openWeek: openWeek, refresh: refresh, backTarget: function () { return sheetOpen() ? $("#sheet") : over || page; },
+  root.HskQuests = { open: open, close: close, back: back, openChest: openChest, openWeek: openWeek, refresh: refresh, tint: tint, backTarget: function () { return sheetOpen() ? $("#sheet") : over || page; },
     choose: choose, pick: pick, remind: remind, offer: function () { friend("offer", { person_ref: picked }, function (answer) { if (answer.started) { root.App.closeSheet(); begin(answer); } else settled(msg("friendOffered"))(); }); },
     nudge: function () { friend("nudge", { line: LINES[said][0] }, settled(msg("nudgeSent"))); }, cancelOffer: function () { friend("cancel", {}, settled("")); },
     decline: function () { answerWith("decline", settled("")); }, accept: function () { answerWith("accept", begin); } };

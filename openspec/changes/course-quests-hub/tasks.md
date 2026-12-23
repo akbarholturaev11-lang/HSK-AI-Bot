@@ -47,6 +47,7 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 
 - [x] 4.1 `PROJECT_MEMORY.md` topic line.
 - [ ] 4.2 Owner's check on a real phone.
+  Found on the owner's iPhone (2026-12-23): the strip with the clock stayed cream over the red page. Now it takes the colour that the page or the chest screen has at its top, and so does Telegram's header; `test_what_is_above_the_page_has_the_colour_of_its_top`, `test_quests_take_the_status_bar_from_the_band_and_give_it_back`. The phone itself has not shown it yet.
 - [ ] 4.3 Merge and the flag, each with the owner's permission.
 
 ## 5. Tomorrow's 2× XP (ALR-39; owner, 2026-12-23: finish it with the friend quest)
