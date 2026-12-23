@@ -39,6 +39,7 @@ import com.pomp.hskai.feature.foundation.FoundationActivity
 internal fun FoundationEntry(
     foundation: CourseFoundation,
     modifier: Modifier = Modifier,
+    cardShell: Boolean = false,
 ) {
     val done = foundation.completed
     val context = LocalContext.current
@@ -53,7 +54,7 @@ internal fun FoundationEntry(
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 18.dp)
             .clickable {
-                context.startActivity(Intent(context, FoundationActivity::class.java))
+                context.startActivity(FoundationActivity.intent(context, cardShell))
             },
     ) {
         Box(

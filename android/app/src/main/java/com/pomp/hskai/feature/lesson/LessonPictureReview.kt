@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -77,6 +78,7 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.hskMotionOff
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.PictureReviewCard
@@ -462,6 +464,11 @@ private fun PictureMicButton(
     onSpeak: () -> Unit,
     onPermissionResult: (denied: Boolean) -> Unit,
 ) {
+    // One microphone for the whole shared shell: the pronunciation card's.
+    if (LocalCardShell.current) {
+        LessonMicButton(enabled, isRecording, onSpeak, onPermissionResult)
+        return
+    }
     val context = LocalContext.current
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -544,9 +551,11 @@ internal fun LessonMicButton(
         onPermissionResult(!granted)
         if (granted) onSpeak()
     }
+    val shell = LocalCardShell.current
     val micShape = RoundedCornerShape(20.dp)
-    val micColor = if (isRecording) PompColors.CinnabarInk else PompColors.Cinnabar
+    val micColor = if (shell) (if (isRecording) PompColors.Cinnabar else PompColors.Blue) else if (isRecording) PompColors.CinnabarInk else PompColors.Cinnabar
     Box(modifier = Modifier.padding(bottom = PompSpacing.Small)) {
+        if (shell) Box(Modifier.matchParentSize().offset(y = 6.dp).clip(micShape).background(if (isRecording) PompColors.CinnabarInk else ShellBlueEdge))
         Surface(
             onClick = {
                 val granted = ContextCompat.checkSelfPermission(
@@ -569,7 +578,7 @@ internal fun LessonMicButton(
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_microphone),
                     contentDescription = stringResource(R.string.hsk_course_course_voice_inline_a11y_mic),
-                    tint = if (isRecording) PompColors.Paper else PompColors.OnCinnabar,
+                    tint = if (shell) Color.White else if (isRecording) PompColors.Paper else PompColors.OnCinnabar,
                     modifier = Modifier.size(36.dp),
                 )
             }

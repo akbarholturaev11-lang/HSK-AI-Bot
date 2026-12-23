@@ -40,10 +40,31 @@
     return row[lang] || row.ru || "Panda";
   }
 
+  /* The shared card shell (html.hsk-shell, set by iphone-pwa-practice-boot.js):
+     the line becomes the title, the question sits in the Panda's speech bubble
+     and the Panda is the only character. Without it nothing below changes. */
+  function shell() {
+    return !!global.HSKPandaScenes && document.documentElement.classList.contains("hsk-shell");
+  }
+  function titleEl() {
+    var before = dock && dock.previousElementSibling;
+    if (before && before.classList.contains("sh-ttl")) return before;
+    var title = document.createElement("h2");
+    title.className = "sh-ttl";
+    dock.parentNode.insertBefore(title, dock);
+    return title;
+  }
+
   /** What the coach is saying. Empty text collapses the bubble entirely. */
   function say(text) {
     if (!dock || !bubbleEl) return;
     var value = text == null ? "" : String(text);
+    if (shell()) {
+      if (!dock.parentNode) return;
+      titleEl().textContent = value.replace(/\s*[:：]$/, "");
+      dock.classList.add("mute");
+      return;
+    }
     bubbleEl.textContent = value;
     dock.classList.toggle("mute", value === "");
   }
@@ -122,13 +143,21 @@
     dock.classList.add("beside");
   }
 
-  /** Waiting for an answer. [text] is the question's own instruction. */
-  function idle(id, text) {
+  /** Waiting for an answer. [text] is the question's own instruction;
+      [pose] is the Panda's calm pose in the shared card shell. */
+  function idle(id, text, pose) {
     if (!dock || !host || !hasPack()) return;
     current = LABELS[id] ? id : "panda";
     dock.classList.add("on");
     dock.classList.remove("hero");
     if (arguments.length > 1) say(text);
+    if (shell()) {
+      current = "panda";
+      if (global.HSKCharacterMotion && global.HSKCharacterMotion.pandaStop) global.HSKCharacterMotion.pandaStop(host);
+      global.HSKPandaScenes.play(host, pose || "ask");
+      host.setAttribute("data-character", current);
+      return;
+    }
     global.HSKCharacters.mount(host, current, "idle");
     host.setAttribute("data-character", current);
   }
@@ -157,6 +186,16 @@
     // Only `finish` puts the coach centre stage; every other call is the
     // small aside beside a question, so drop the hero size on the way past.
     dock.classList.remove("hero");
+    if (shell()) {
+      // The title keeps the question; the answer itself is shown on the options.
+      global.HSKPandaScenes.stop(host);
+      if (reaction === "wrong" || reaction === "jump" || reaction === "celebrate") {
+        if (global.HSKCharacterMotion && global.HSKCharacterMotion.pandaScene &&
+            global.HSKCharacterMotion.pandaScene(host, { kind: reaction === "wrong" ? "wrong" : "correct", reset: true })) return;
+      }
+      global.HSKPandaScenes.play(host, "cheer");
+      return;
+    }
     if (arguments.length > 2) say(text);
     if (global.HSKCharacterMotion && global.HSKCharacterMotion.react) {
       global.HSKCharacterMotion.react(host, current, reaction);
@@ -187,7 +226,8 @@
   function finish(score, total, text) {
     var percent = total > 0 ? Math.round((score / total) * 100) : 0;
     var picked = finishFor(percent);
-    show(picked.id, picked.reaction, arguments.length > 2 ? text : "");
+    show(picked.id, shell() ? "done" : picked.reaction, arguments.length > 2 ? text : "");
+    if (shell()) say(arguments.length > 2 ? text : "");
     // After `show`, which clears it: the closing screen is the one place the
     // coach is the subject rather than an aside.
     // The closing screen has no question to stand beside.
@@ -196,8 +236,18 @@
     return picked;
   }
 
+  /** The shared card shell ends a session like a lesson (hsk-result.js). False:
+   *  the shell is off or the ending has not loaded, and the page draws its own. */
+  function result(target, options) {
+    if (!shell() || !global.HSKResult || !global.HSKResult.page(target, options)) return false;
+    hide();
+    return true;
+  }
+
   function hide() {
     if (dock) dock.classList.remove("on", "beside", "hero");
+    // The exam rebuilds its screen, so the dock may already be out of the page.
+    if (dock && dock.parentNode && shell()) { titleEl().textContent = ""; global.HSKPandaScenes.stop(host); }
     // The question that was standing next to the coach goes with it; leaving
     // it parked in the slot is how a stale card survives a screen change.
     if (slotEl) slotEl.innerHTML = "";
@@ -217,6 +267,7 @@
     init: init,
     idle: idle,
     say: say,
+    result: result,
     beside: beside,
     answer: answer,
     show: show,

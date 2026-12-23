@@ -38,6 +38,8 @@ import com.pomp.hskai.core.design.PompColors
  */
 @Composable
 fun HskSceneBackground(modifier: Modifier = Modifier) {
+    // The shared card shell stands on plain paper.
+    if (LocalCardShell.current) return
     val dark = PompColors.IsDark
     val ink = PompColors.Ink
     val sun = if (dark) PompColors.Gold else PompColors.Cinnabar

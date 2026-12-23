@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rhythm of a lesson in the shared card shell.
+     The web holds the same lines in hsk-lesson-rhythm.js; a test compares them. -->
+<resources>
+    <string name="rhythm_beat">%1$d ketma-ket!</string>
+    <string name="rhythm_record">Yangi rekord</string>
+    <string name="rhythm_lost">%1$d ta ketma-ket edi. Yana boshlaymiz.</string>
+    <string name="rhythm_calm">Xato qilish ham o\'rganish.</string>
+    <string name="rhythm_half">Yarmi tugadi, zo\'r!</string>
+    <string name="rhythm_left">Yana %1$d daqiqa qoldi!</string>
+    <string name="rhythm_mute">Hozir eshita olmayman</string>
+    <string name="rhythm_setting">Dars yarmida Panda</string>
+</resources>

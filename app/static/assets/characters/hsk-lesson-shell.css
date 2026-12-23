@@ -1,0 +1,382 @@
+/* One shell for every lesson card (owner, 2026-12-22). Scoped under
+   html.hsk-shell: without the server's `card_shell` nothing here applies.
+   Order on every card: settings + bar + hearts, one instruction, the Panda with
+   the question, the answers, one main button that never moves. */
+html.hsk-shell{
+  --sh-jade:#248557; /* white text on it is 4.6:1; the brand jade gives 3.3:1 */
+  --sh-blue:var(--blue,#2E86C1);--sh-blue-edge:#1F5F8E;--sh-slot:calc(16px + env(safe-area-inset-bottom,0px));
+  --sh-han:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+html.hsk-shell .flow::before{display:none!important}
+html.hsk-shell .flow .han{font-family:var(--sh-han);font-weight:600}
+html.hsk-shell .flow [hidden]{display:none!important}
+
+/* top */
+html.hsk-shell .flow .ftop{gap:12px;padding-bottom:4px}
+html.hsk-shell .flow .fgear{width:44px;flex-basis:44px;margin:0 -8px 0 -8px;font-size:25px;color:var(--ink3)}
+html.hsk-shell .flow .fpbar{height:16px;border-radius:9px}
+html.hsk-shell .flow .fpbar>i{position:relative;border-radius:9px;min-width:16px}
+html.hsk-shell .flow .fpbar>i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:3px;background:rgba(255,255,255,.35)}
+html.hsk-shell .flow .fheart{gap:4px;font-size:17px;font-weight:800;color:var(--cin)}
+html.hsk-shell .flow .fcount{display:none}
+html.hsk-shell .flow .fstage{display:block;padding:10px 20px 0;text-align:left;text-transform:none;color:var(--ink)}
+html.hsk-shell .flow .fstage:empty{display:none}
+html.hsk-shell .flow .sh-ttl{margin:0;font-size:clamp(20px,6.2vw,25px);line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+html.hsk-shell .flow .sh-chip{margin:0 0 6px;padding:0;background:none!important;color:#5A3FB0;font-size:14px;font-weight:800;letter-spacing:.02em}
+html.hsk-shell .flow .sh-chip i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#7C5CD6;color:#fff;font-size:13px}
+:root[data-hsk-theme="dark"].hsk-shell .flow .sh-chip{color:#C9B8FF}
+
+/* the Panda and the question */
+html.hsk-shell .flow .fcoach-dock.on{align-items:flex-end;gap:0;margin:0;padding:10px 16px 0;border-bottom:2px solid var(--line);flex:0 0 auto}
+html.hsk-shell .flow .fcoach-dock .fcoach{width:clamp(96px,31vw,126px);height:clamp(108px,35vw,142px);min-height:0;flex:0 0 auto;margin-bottom:-3px}
+html.hsk-shell .flow .fcoach svg,html.hsk-shell .flow .sh-peek svg,html.hsk-shell .flow .lesson-pron-character svg,html.hsk-shell .flow .teach-pd svg{overflow:visible;display:block;width:100%;height:100%}
+html.hsk-shell .flow .hsk-character{filter:none}
+html.hsk-shell .flow .fcoach-dock .fcoach-col{align-self:center;min-width:0;padding-bottom:10px;gap:0}
+html.hsk-shell .flow .fcoach-dock .fcoach-bubble{display:none}
+html.hsk-shell .flow .sh-bub{position:relative;display:inline-flex;align-items:center;gap:11px;max-width:100%;margin-left:11px!important;padding:12px 15px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-size:20px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+html.hsk-shell .flow .sh-bub::before{content:"";position:absolute;left:-8px;top:calc(50% - 7px);width:13px;height:13px;background:var(--card);border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html.hsk-shell .flow .sh-bub>span{min-width:0}
+html.hsk-shell .flow .sh-bub.md{font-size:18px}
+html.hsk-shell .flow .sh-bub.lg{font-size:16px;padding:10px 13px}
+html.hsk-shell .flow .sh-bub.xl{font-size:14.5px;line-height:1.3;padding:9px 12px}
+html.hsk-shell .flow .sh-ph{display:inline-flex;flex-direction:column;align-items:center;min-width:0}
+html.hsk-shell .flow .sh-ph b{font-size:27px;line-height:1.2}
+html.hsk-shell .flow .md .sh-ph b,html.hsk-shell .flow .md .sh-gap{font-size:22px}
+html.hsk-shell .flow .lg .sh-ph b,html.hsk-shell .flow .lg .sh-gap{font-size:18px;line-height:1.35}
+html.hsk-shell .flow .xl .sh-ph b,html.hsk-shell .flow .xl .sh-gap{font-size:16px;line-height:1.35}
+html.hsk-shell .sh-py{display:block;margin:0;font-size:13px;line-height:1.2;font-weight:500;color:var(--ink2);font-family:var(--hsk-font-ui)}
+html.hsk-shell .flow .sh-gap{font-size:27px;line-height:1.35}
+html.hsk-shell .flow .sh-gap u{display:inline-block;min-width:38px;height:1.05em;margin:0 4px;border-bottom:4px solid var(--sh-blue);color:transparent;text-decoration:none;vertical-align:baseline;overflow:hidden}
+html.hsk-shell .sh-au,html.hsk-shell .flow .teach-bub .au,html.hsk-shell .flow .dia .bub .au,html.hsk-shell .flow .say-bub .au,html.hsk-shell .flow .exrow .au,html.hsk-shell .flow .nw-info .wl-au{flex:none;display:inline-flex;align-items:center;justify-content:center;float:none;width:44px;height:42px;min-height:0;margin:0;padding:0;border:0;border-radius:13px;background:var(--sh-blue);box-shadow:0 3px 0 var(--sh-blue-edge);color:#fff;font-size:21px}
+html.hsk-shell .sh-au:active,html.hsk-shell .flow .teach-bub .au:active,html.hsk-shell .flow .dia .bub .au:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sh-blue-edge)}
+html.hsk-shell .flow .teach-bub .au.off{background:var(--line);box-shadow:none;color:var(--ink2)}
+html.hsk-shell .flow.pyoff .sh-py,html.hsk-shell .flow.pynew .sh-py{display:none}
+
+/* answers */
+html.hsk-shell .flow .fbody{display:flex;flex-direction:column;padding:12px 20px 20px;overscroll-behavior:contain}
+html.hsk-shell .flow .fbody>*{flex:0 0 auto;max-width:100%}
+html.hsk-shell .flow .opt{flex-direction:column;justify-content:center;gap:1px;min-height:58px;margin:0 0 12px;padding:9px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;box-shadow:none;background:var(--card);text-align:center;font-size:18px;line-height:1.25;font-weight:600;overflow-wrap:anywhere;transition:background .12s,border-color .12s}
+html.hsk-shell .flow .opt:active{transform:translateY(2px);border-bottom-width:2px;margin-bottom:14px;box-shadow:none}
+html.hsk-shell .flow .opt .k{display:none}
+html.hsk-shell .flow .opt.zh{font-family:var(--sh-han);font-size:24px}
+html.hsk-shell .flow .opt.t-md{font-size:17px}html.hsk-shell .flow .opt.zh.t-md{font-size:20px}
+html.hsk-shell .flow .opt.t-lg{font-size:16px}html.hsk-shell .flow .opt.zh.t-lg{font-size:17px;line-height:1.4}
+html.hsk-shell .flow .opt.t-xl{font-size:14.5px;text-align:left;align-items:flex-start}html.hsk-shell .flow .opt.zh.t-xl{font-size:15.5px;line-height:1.45}
+html.hsk-shell .flow .opt.sel{border-color:#8CCFA9;background:#EFFAF3;color:var(--jade-ink)}
+html.hsk-shell .flow .opt.bad{border-color:#F0A79F;background:#FFF3F1;color:var(--cin2)}
+:root[data-hsk-theme="dark"].hsk-shell .flow .opt.sel{border-color:var(--jade);background:var(--jadebg)}
+:root[data-hsk-theme="dark"].hsk-shell .flow .opt.bad{border-color:var(--hsk-danger,#FF8A80);background:var(--cinbg)}
+
+/* pairs */
+html.hsk-shell .flow .pairs{gap:14px;margin-top:26px}
+html.hsk-shell .flow .pairs .col{gap:14px;min-width:0}
+html.hsk-shell .flow .pcell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px;padding:7px 8px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:var(--card);font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+html.hsk-shell .flow .pcell.sm{font-size:16px;font-weight:600;line-height:1.25}
+html.hsk-shell .flow .pcell.sm.t-md{font-size:15px}html.hsk-shell .flow .pcell.sm.t-lg{font-size:13px;line-height:1.2;hyphens:auto}
+html.hsk-shell .flow .pcell.t-md:not(.sm){font-size:19px}html.hsk-shell .flow .pcell.t-lg:not(.sm){font-size:16px}
+html.hsk-shell .flow .pcell.sel{border-color:#8FC1E6;background:var(--bluebg,#E8F2FA);color:var(--sh-blue-edge)}
+html.hsk-shell .flow .pcell.ok{opacity:.38;border-color:var(--line);border-bottom-width:2px;background:var(--card);color:var(--ink)}
+:root[data-hsk-theme="dark"].hsk-shell .flow .pcell.sel{color:var(--ink)}
+
+/* tiles */
+html.hsk-shell .flow .tokens{align-content:flex-start;justify-content:flex-start;gap:8px;min-height:148px;margin:0 0 20px;padding:9px 0 0;border:0;background:repeating-linear-gradient(transparent 0 70px,var(--line) 70px 72px,transparent 72px 74px)}
+html.hsk-shell .flow .bank{gap:10px}
+html.hsk-shell .flow .tok{min-height:54px;padding:5px 15px;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;background:var(--card);font-size:18px;font-weight:600;line-height:1.2}
+html.hsk-shell .flow .tokens .tok{margin-bottom:12px}
+html.hsk-shell .flow .tok.han{font-family:var(--sh-han);font-size:23px}
+html.hsk-shell .flow .tok.ghost{border-style:solid;border-color:transparent;background:var(--line);opacity:.7}
+html.hsk-shell .flow .bank.sh-full .tok:not(.ghost){opacity:.45;pointer-events:none}
+
+/* new word */
+html.hsk-shell .flow .sh-word .nw-info{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;max-width:none;margin:6px 0 0;padding:18px 16px 20px;border:2px solid var(--line);border-bottom-width:5px;border-radius:24px;background:var(--card);opacity:1;transform:none}
+html.hsk-shell .flow .nw-info .py{font-size:22px;color:var(--ink2)}
+html.hsk-shell .flow .nw-info .pyrow,html.hsk-shell .flow .nw-info .mn,html.hsk-shell .flow .nw-info .wl-au{transition:opacity .24s}
+html.hsk-shell .flow .nw-info:not(.on) .pyrow,html.hsk-shell .flow .nw-info:not(.on) .mn,html.hsk-shell .flow .nw-info:not(.on) .wl-au{opacity:0}
+html.hsk-shell .flow .nw-info .pyrow{padding:0 52px}
+html.hsk-shell .flow .nw-card .big{font-size:clamp(54px,24vw,112px);line-height:1.16;overflow-wrap:anywhere}
+html.hsk-shell .flow .nw-card.w-md .big{font-size:clamp(46px,17vw,80px)}
+html.hsk-shell .flow .nw-card.w-lg .big{font-size:clamp(34px,11vw,50px)}
+html.hsk-shell .flow .nw-card.w-xl .big{font-size:clamp(28px,8vw,36px);line-height:1.3}
+html.hsk-shell .flow .nw-info .mn{margin-top:4px;font-size:22px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+html.hsk-shell .flow .nw-info .wl-au{position:absolute;right:12px;top:12px;font-size:0;gap:0}
+html.hsk-shell .flow .nw-info .wl-au i{font-size:22px}
+html.hsk-shell .flow .fbody>.sh-peek{flex:1 1 0;min-height:0!important;max-height:190px;margin:14px auto 0;width:180px}
+@media (max-height:640px){html.hsk-shell .flow .fbody>.sh-peek{display:none}}
+
+/* grammar and the beginner cards */
+html.hsk-shell .flow .kicker{display:none}
+html.hsk-shell .flow .teach{align-items:flex-end;gap:0;margin:0 -4px 14px;border-bottom:2px solid var(--line)}
+html.hsk-shell .flow .teach-pd{width:clamp(96px,31vw,126px);height:clamp(108px,35vw,142px);flex:0 0 auto;border-radius:0;background:none;overflow:visible;margin-bottom:-3px}
+html.hsk-shell .flow .teach-bub{align-self:center;flex:0 1 auto;margin:0 0 10px 14px;padding:12px 15px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+html.hsk-shell .flow .teach-bub::before{content:"";position:absolute;left:-8px;top:calc(50% - 7px);width:13px;height:13px;background:var(--card);border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html.hsk-shell .flow .teach-bub b{display:none}
+html.hsk-shell .flow .teach-bub .teach-say{font-size:16px;line-height:1.35;font-weight:600}
+html.hsk-shell .flow .gstep{padding:14px;border:0;border-radius:18px;background:var(--bluebg,#E8F2FA);text-align:center}
+html.hsk-shell .flow .gstep-lbl{margin:0 0 4px;padding:0;background:none;color:var(--sh-blue-edge)}
+html.hsk-shell .flow .gstep-lbl.neg{color:var(--cin2)}
+html.hsk-shell .flow .gformula{font-size:21px;font-weight:700;color:var(--sh-blue-edge)}
+html.hsk-shell .flow .gformula.neg{color:var(--cin2)}
+:root[data-hsk-theme="dark"].hsk-shell .flow .gformula,:root[data-hsk-theme="dark"].hsk-shell .flow .gstep-lbl{color:var(--ink)}
+html.hsk-shell .flow .gnote{font-size:15px;color:var(--ink2)}
+html.hsk-shell .flow .gsteps .exrow{grid-template-columns:44px minmax(0,1fr);border-top:0;padding:10px 0}
+html.hsk-shell .flow .gsteps .exrow .au{grid-column:1;grid-row:1/3;justify-self:start;align-self:center}
+html.hsk-shell .flow .gsteps .exrow .z2{grid-column:2}
+html.hsk-shell .flow .gsteps .exrow .z2+div{grid-column:2}
+html.hsk-shell .flow .gsteps .exrow .p2{font-size:14px}html.hsk-shell .flow .gsteps .exrow .t2{font-size:14px}
+html.hsk-shell .flow .fbody>.gnext{position:absolute;left:20px;right:20px;bottom:var(--sh-slot);z-index:3;width:auto;margin:0}
+
+/* dialogue */
+html.hsk-shell .flow .dia{padding-top:4px}
+html.hsk-shell .flow .dia .line{align-items:flex-end;gap:12px;margin-bottom:16px}
+html.hsk-shell .flow .dia .line .ava{position:relative;width:54px;height:58px;flex:none;border-radius:50%;background:#F1E9D8!important}
+html.hsk-shell .flow .dia .line.sh-me{flex-direction:row-reverse}
+html.hsk-shell .flow .dia .line:not(.sh-me){flex-direction:row}
+html.hsk-shell .flow .dia .line.sh-me .ava{background:#DCEBF7!important}
+html.hsk-shell .flow .sh-face{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+html.hsk-shell .flow .sh-face svg{display:block;width:100%;height:100%}
+html.hsk-shell .flow .sh-abc{position:absolute;right:-5px;bottom:-3px;min-width:20px;height:20px;border-radius:50%;border:2px solid var(--paper);background:var(--ink);color:var(--paper);font-size:11px;line-height:16px;font-weight:800;text-align:center}
+html.hsk-shell .flow .sh-me .sh-abc{right:auto;left:-5px}
+html.hsk-shell .flow .dia .line .bub{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center;max-width:calc(100% - 66px);padding:11px 14px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+html.hsk-shell .flow .dia .line .bub::before{content:"";position:absolute;left:-8px;bottom:18px;width:13px;height:13px;background:var(--card);border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html.hsk-shell .flow .dia .line.sh-me .bub::before{left:auto;right:-8px;border-width:2px 2px 0 0}
+html.hsk-shell .flow .dia .bub .au{grid-column:1;grid-row:1/5;align-self:center}
+html.hsk-shell .flow .dia .bub>div{grid-column:2}
+html.hsk-shell .flow .dia .bub>.sh-who{order:-2;font-size:12px;font-weight:700;color:var(--ink2)}
+html.hsk-shell .flow .dia .bub .p3{order:-1;margin:0;font-size:13px;color:var(--ink2)}
+html.hsk-shell .flow .dia .bub .z3{font-size:21px;line-height:1.35}
+html.hsk-shell .flow .dia .bub .t3{font-size:14px;margin-top:2px}
+html.hsk-shell .flow .cloze-gap{min-width:96px;height:30px;border-bottom:4px solid var(--sh-blue);color:transparent}
+
+/* speaking and picture review: one wide microphone */
+html.hsk-shell .flow .fbody.has-lesson-pron{padding-bottom:0}
+html.hsk-shell .flow .lesson-pron{min-height:0;flex:1 1 auto}
+html.hsk-shell .flow .fbody>.lesson-pron{flex:1 1 auto;min-height:0}
+html.hsk-shell .flow .lesson-pron-stage{gap:12px;justify-content:flex-start;min-height:0;padding:16px 0 8px}
+html.hsk-shell .flow .lesson-pron-phrase{flex:none}
+html.hsk-shell .flow .lesson-pron-phrase{position:relative;display:grid;grid-template-columns:auto auto;column-gap:12px;align-items:center;justify-content:center;width:auto;max-width:100%;padding:12px 16px;border:2px solid var(--line);border-radius:18px;background:var(--card);text-align:left}
+html.hsk-shell .flow .lesson-pron-phrase::before{content:"";position:absolute;left:calc(50% - 7px);bottom:-8px;width:13px;height:13px;background:var(--card);border:solid var(--line);border-width:0 2px 2px 0;transform:rotate(45deg)}
+html.hsk-shell .flow .lesson-pron-phrase .au{grid-row:1/4}
+html.hsk-shell .flow .lesson-pron-phrase>div{grid-column:2}
+html.hsk-shell .flow .lesson-pron-phrase .p4{order:-1;margin:0;color:var(--ink2)}
+html.hsk-shell .flow .lesson-pron-phrase .z4{font-size:26px;line-height:1.25;overflow-wrap:anywhere}
+html.hsk-shell .flow .lesson-pron-phrase .t4{font-size:15px;font-weight:600}
+html.hsk-shell .flow .lesson-pron-character{flex:0 1 210px;width:200px;height:auto;min-height:72px}
+html.hsk-shell .flow .pr-ctrl{padding-bottom:var(--sh-slot)}
+html.hsk-shell .flow .pr-micwrap{width:min(58%,220px);height:auto}
+html.hsk-shell .flow .pr-mic{width:100%;height:80px;border-radius:22px;background:var(--sh-blue);box-shadow:0 6px 0 var(--sh-blue-edge);color:#fff;font-size:34px}
+html.hsk-shell .flow .pr-mic.pr-rec{background:var(--cin);box-shadow:0 6px 0 var(--cin2)}
+html.hsk-shell .flow .pr-skip{min-height:44px;font-size:15px;font-weight:800;color:var(--ink2)}
+html.hsk-shell .flow .pic-face{border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+
+/* the main button */
+html.hsk-shell .flow .fcta,html.hsk-shell .flow .fbtn,html.hsk-shell .flow .fbody>.gnext,html.hsk-shell .flow .guided-card button{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 16px;border:0;border-radius:16px;background:var(--cin);box-shadow:0 5px 0 var(--sh-edge,#B23530);color:#fff;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:.03em;text-transform:uppercase;text-align:center}
+html.hsk-shell .flow .fcta{flex:none;margin:8px 20px calc(var(--sh-slot) + 5px)}
+html.hsk-shell .flow .fbody>.gnext{bottom:calc(var(--sh-slot) + 5px)}
+html.hsk-shell .flow .fcta i,html.hsk-shell .flow .fbody>.gnext i{display:none}
+html.hsk-shell .flow .fcta:active:not(.sh-off),html.hsk-shell .flow .fbtn:active,html.hsk-shell .flow .fbody>.gnext:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sh-edge,#B23530)}
+html.hsk-shell .flow .fcta.sh-off{display:flex!important;background:var(--line);box-shadow:none;color:var(--ink2)}
+html.hsk-shell .flow.sh-mic .fcta.sh-off,html.hsk-shell .flow.loop-on .fcta.sh-off{display:none!important}
+:root[data-hsk-theme="dark"].hsk-shell{--sh-edge:#1299C4;--sh-blue-edge:#1B6A9B}
+:root[data-hsk-theme="dark"].hsk-shell .flow .fcta:not(.sh-off),:root[data-hsk-theme="dark"].hsk-shell .flow .fbody>.gnext{color:var(--cin-ink)}
+html.hsk-shell .flow .writebtn{left:20px;right:auto;bottom:calc(var(--sh-slot) + 5px);width:62px;height:54px;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:var(--card);box-shadow:none;color:var(--hsk-gold-ink,#725000);animation:none}
+html.hsk-shell .flow .writebtn::before{display:none}
+html.hsk-shell .flow .writebtn .penwrap{animation:none}
+html.hsk-shell .flow .writebtn:active{transform:translateY(2px)}
+html.hsk-shell .flow:not(.sh-pen) .writebtn{display:none!important}
+html.hsk-shell .flow.sh-pen .fcta{margin-left:94px}
+
+/* the answer panel rises over the button's place */
+html.hsk-shell .flow .fbar.show{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:18px 20px calc(var(--sh-slot) + 5px);border-top:0;box-shadow:none;animation:shUp .2s cubic-bezier(.2,.8,.3,1) both}
+@keyframes shUp{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+html.hsk-shell .flow .fmsg{align-items:flex-start;gap:11px;margin-bottom:14px;font-size:21px;line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+html.hsk-shell .flow .fmsg .fpanda{display:none}
+html.hsk-shell .flow .fmsg::before{content:"✓";flex:none;width:30px;height:30px;border-radius:50%;background:var(--jade);color:#fff;font-size:17px;line-height:30px;text-align:center}
+html.hsk-shell .flow .fbar.no .fmsg::before{content:"✕";background:var(--cin)}
+html.hsk-shell .flow .fbar:not(.ok):not(.no) .fmsg::before{display:none}
+html.hsk-shell .flow .fbar.ok .fmsg{color:var(--jade-ink)}
+html.hsk-shell .flow .fmsg small{margin-top:3px;font-size:16px;line-height:1.35;font-weight:600;color:inherit;max-height:32vh;overflow-y:auto}
+html.hsk-shell .flow .fbar.ok .fbtn{background:var(--sh-jade);box-shadow:0 5px 0 #175B3A;color:#fff}
+html.hsk-shell .flow.sh-bar .fbody{padding-bottom:150px}
+
+/* repair, encouragement, beginner lesson */
+html.hsk-shell .flow .foundation-note,html.hsk-shell .flow .guided-card,html.hsk-shell .flow .foundation-part,html.hsk-shell .flow .tone-btn{border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;background:var(--card)}
+html.hsk-shell .flow .foundation-note>b,html.hsk-shell .flow .guided-card b{font-size:22px;line-height:1.3;font-weight:700}
+html.hsk-shell .flow .foundation-note,html.hsk-shell .flow .guided-card p{font-size:16px;line-height:1.4}
+html.hsk-shell .flow .guided-card button{background:var(--sh-jade);box-shadow:0 5px 0 #175B3A}
+html.hsk-shell .flow .foundation-hero .py{color:var(--ink2)}
+html.hsk-shell .flow .foundation-audio{border-radius:20px;background:var(--sh-blue);box-shadow:0 5px 0 var(--sh-blue-edge);color:#fff}
+html.hsk-shell .flow .cheer .cpd{width:170px;height:187px}
+html.hsk-shell .flow .cheer .cbub{border:2px solid var(--line);border-radius:18px;font-weight:600}
+
+/* the run: a bar that warms, one line over the answers, one quiet line in the panel */
+html.hsk-shell #edgeglow{display:none}
+html.hsk-shell .flow .fpbar>i{transition:width .35s ease,background-color .35s ease}
+html.hsk-shell .flow .fpbar[data-heat="1"]>i{background:#F2B01E}
+html.hsk-shell .flow .fpbar[data-heat="2"]>i{background:#FF7A1A}
+html.hsk-shell .flow .fpbar[data-heat="3"]>i{background:linear-gradient(90deg,#FFC93C,#FF7A1A 55%,#E0342B);box-shadow:0 0 12px rgba(255,122,26,.65)}
+html.hsk-shell .flow .fpbar[data-heat="3"]{overflow:visible}
+html.hsk-shell .flow .rh-beat{position:absolute;left:12px;right:12px;bottom:100%;padding:12px 0;text-align:center;pointer-events:none;color:#C47600;background:radial-gradient(closest-side,var(--paper) 45%,transparent);animation:rhBeat 1.2s cubic-bezier(.2,.9,.3,1.2) both}
+html.hsk-shell .flow .rh-beat b,html.hsk-shell .flow .rh-beat small{display:block;font-weight:900;overflow-wrap:anywhere;text-shadow:3px 0 var(--card),-3px 0 var(--card),0 3px var(--card),0 -3px var(--card),2px 2px var(--card),-2px 2px var(--card),2px -2px var(--card),-2px -2px var(--card)}
+html.hsk-shell .flow .rh-beat b{font-size:min(44px,11.5vw);line-height:1.1;letter-spacing:-.02em}
+html.hsk-shell .flow .rh-beat small{font-size:22px;line-height:1.15;color:#C24A00}
+@keyframes rhBeat{0%{transform:translateY(26px) scale(.7);opacity:0}16%{transform:translateY(-4px) scale(1.06);opacity:1}26%,82%{transform:none;opacity:1}100%{transform:translateY(-10px);opacity:0}}
+html.hsk-shell .flow .fmsg small.rh-lost{color:var(--ink2)}
+html.hsk-shell .flow .rh-calm{display:flex;align-items:center;gap:10px;margin:-4px 0 10px;color:var(--ink);font-size:16px;line-height:1.35;font-weight:700}
+html.hsk-shell .flow .rh-calm span{border:2px solid #F3CFC8;border-radius:15px;background:var(--card);padding:9px 13px;overflow-wrap:anywhere}
+html.hsk-shell .rh-pd{flex:none;width:62px;height:68px}
+html.hsk-shell .rh-pd svg,html.hsk-shell .rh-half .cpd svg,html.hsk-shell .rh-quit .lex-panda svg{display:block;width:100%;height:100%;overflow:visible}
+html.hsk-shell .flow .cheer.rh-half .cpd{width:min(270px,68vw,38vh);height:min(262px,66vw,37vh);margin:20px auto 0}
+html.hsk-shell .flow .cheer.rh-half .cbub{font-size:22px;font-weight:700}
+html.hsk-shell .rh-quit .lex-panda{width:150px;height:165px}
+html.hsk-shell .rh-quit h2{margin:14px 0 18px;font-size:25px;line-height:1.2;overflow-wrap:anywhere}
+html.hsk-shell #sheet .rh-quit .scta{min-height:56px;color:#fff;font-size:17px;font-weight:800;text-transform:uppercase;box-shadow:0 5px 0 #B5332B}
+html.hsk-shell #sheet .rh-quit .lex-leave{margin-top:10px;font-weight:800}
+html.hsk-shell #sheet .rh-set{margin-top:20px}
+html.hsk-shell .flow .rh-mute{min-height:44px;margin:auto auto 0;padding:6px 14px;border:0;background:none;font-family:inherit;font-size:15px;line-height:1.3;font-weight:800;color:var(--ink2)}
+
+@media (max-width:350px){html.hsk-shell .flow .fcoach-dock .fcoach,html.hsk-shell .flow .teach-pd{width:84px;height:94px}html.hsk-shell .flow .fbody{padding-left:14px;padding-right:14px}}
+@media (max-height:700px){html.hsk-shell .flow .opt{min-height:50px;margin-bottom:9px}html.hsk-shell .flow .pcell{min-height:60px}html.hsk-shell .flow .fcoach-dock .fcoach{width:92px;height:102px}html.hsk-shell .flow .tokens{min-height:74px}}
+@media (prefers-reduced-motion:reduce){html.hsk-shell .flow .fbar.show{animation:none}html.hsk-shell .flow .rh-beat{animation:none}html.hsk-shell .flow .fpbar>i{transition:none}html.hsk-shell .flow .opt,html.hsk-shell .flow .nw-info *{transition:none}}
+
+/* ------------------------------------------------ practice, tests, mistakes
+   The practice pages keep their own flow; html.hsk-pwa-practice is set by
+   iphone-pwa-practice-boot.js, html.hsk-shell when the course has it on. */
+html.hsk-shell.hsk-pwa-practice body::before,html.hsk-shell.hsk-pwa-practice .rv::before,html.hsk-shell.hsk-pwa-practice .done::before{display:none!important}
+html.hsk-shell.hsk-pwa-practice .han{font-family:var(--sh-han);font-weight:600}
+html.hsk-shell.hsk-pwa-practice .top,html.hsk-shell.hsk-pwa-practice .rv-top,html.hsk-shell.hsk-pwa-practice .pl .ptop{align-items:center;gap:12px}
+html.hsk-shell.hsk-pwa-practice .rv-top .ix,html.hsk-shell.hsk-pwa-practice .pl .ix2,html.hsk-shell.hsk-pwa-practice .top>.ix{width:40px;height:40px;flex:0 0 40px;margin-left:-8px;border:0;background:none;color:var(--ink3);font-size:25px}
+html.hsk-shell.hsk-pwa-practice .pbar,html.hsk-shell.hsk-pwa-practice .rv-bar{height:16px;border-radius:9px}
+html.hsk-shell.hsk-pwa-practice .pbar>i,html.hsk-shell.hsk-pwa-practice .rv-bar span{position:relative;min-width:16px;border-radius:9px;background:var(--cin)}
+html.hsk-shell.hsk-pwa-practice .pbar>i::after,html.hsk-shell.hsk-pwa-practice .rv-bar span::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:3px;background:rgba(255,255,255,.35)}
+html.hsk-shell.hsk-pwa-practice .pill,html.hsk-shell.hsk-pwa-practice .pl .lvtag{padding:0;background:none;color:var(--cin);font-size:15px;font-weight:800;white-space:nowrap}
+html.hsk-shell.hsk-pwa-practice .sh-ttl{flex:0 0 auto;margin:10px 20px 0;font-size:clamp(20px,6.2vw,25px);line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+html.hsk-shell.hsk-pwa-practice .pl .sh-ttl,html.hsk-shell.hsk-pwa-practice .pl .pcoach-dock{margin-left:0;margin-right:0}
+html.hsk-shell.hsk-pwa-practice .sh-ttl:empty{display:none}
+html.hsk-shell.hsk-pwa-practice .pcoach-dock:not(.hero){flex:0 0 auto;align-items:flex-end;gap:0;margin:0;padding:10px 16px 0;border-bottom:2px solid var(--line)}
+html.hsk-shell.hsk-pwa-practice .pl .pcoach-dock:not(.hero){padding-left:0;padding-right:0;margin-bottom:14px}
+html.hsk-shell.hsk-pwa-practice .pcoach-dock:not(.hero) .pcoach{width:clamp(96px,31vw,126px);height:clamp(108px,35vw,142px);min-height:0;flex:0 0 auto;margin-bottom:-3px}
+html.hsk-shell.hsk-pwa-practice .pcoach svg{overflow:visible;display:block;width:100%;height:100%;filter:none}
+html.hsk-shell.hsk-pwa-practice .pcoach-dock:not(.hero) .pcoach-col{align-self:center;padding-bottom:10px;align-items:flex-start}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot{position:relative;display:grid;grid-template-columns:auto minmax(0,auto);column-gap:12px;align-items:center;max-width:100%;margin-left:11px;padding:12px 15px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-size:18px;font-weight:600;overflow-wrap:anywhere}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot:empty{display:none}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot::before{content:"";position:absolute;left:-8px;top:calc(50% - 7px);width:13px;height:13px;background:var(--card);border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot>*{margin:0!important}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot>.target,html.hsk-shell.hsk-pwa-practice .pcoach-slot>.rv-material,html.hsk-shell.hsk-pwa-practice .pcoach-slot>.qcard{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,auto);column-gap:12px;align-items:center;justify-content:start;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot>.rv-prompt{grid-column:1/-1;font-size:18px;line-height:1.3}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .py{grid-column:2;order:-1;margin:0;font-size:14px;line-height:1.25;font-weight:500;color:var(--ink2)}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .target .py{font-size:24px;font-weight:700;color:var(--ink)}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .mn{grid-column:2;margin:2px 0 0;padding:0;border:0;font-size:15px;line-height:1.35;font-weight:600;color:var(--ink2);text-align:left}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .han,html.hsk-shell.hsk-pwa-practice .pcoach-slot .word{grid-column:2;font-size:27px;line-height:1.25;text-align:left}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .word{font-size:38px}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .au,html.hsk-shell.hsk-pwa-practice .pcoach-slot .listen,html.hsk-shell.hsk-pwa-practice .pcoach-slot .rv-audio,html.hsk-shell.hsk-pwa-practice .pcoach-slot .abtn{grid-column:1;grid-row:1/5;display:inline-flex;align-items:center;justify-content:center;width:44px;height:42px;min-height:0;margin:0;padding:0;border:0;border-radius:13px;background:var(--sh-blue);box-shadow:0 3px 0 var(--sh-blue-edge);color:#fff;font-size:0;gap:0}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .au i,html.hsk-shell.hsk-pwa-practice .pcoach-slot .listen i,html.hsk-shell.hsk-pwa-practice .pcoach-slot .rv-audio i,html.hsk-shell.hsk-pwa-practice .pcoach-slot .abtn i{font-size:22px}
+html.hsk-shell.hsk-pwa-practice .pcoach-slot .ahint{grid-column:2;grid-row:1/5;align-self:center;margin:0;font-size:15px;font-weight:600;color:var(--ink2)}
+
+html.hsk-shell.hsk-pwa-practice .body{padding:14px 20px 20px}
+html.hsk-shell.hsk-pwa-practice .grid{margin-top:4px;gap:14px}
+html.hsk-shell.hsk-pwa-practice .tile{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card);padding:16px 4px 11px}
+html.hsk-shell.hsk-pwa-practice .tile.ok{border-color:#8CCFA9;background:#EFFAF3}
+html.hsk-shell.hsk-pwa-practice .tile.bad{border-color:#F0A79F;background:#FFF3F1}
+html.hsk-shell.hsk-pwa-practice .rv-body{padding:14px 20px 20px}
+html.hsk-shell.hsk-pwa-practice .rv-opts{gap:12px}
+html.hsk-shell.hsk-pwa-practice .rv-opt,html.hsk-shell.hsk-pwa-practice .pl .opt{justify-content:center;min-height:58px;margin:0;padding:9px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:var(--card);box-shadow:none;text-align:center;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+html.hsk-shell.hsk-pwa-practice .pl .opt{margin-bottom:12px}
+html.hsk-shell.hsk-pwa-practice .rv-opt .rk,html.hsk-shell.hsk-pwa-practice .pl .opt .k{display:none}
+html.hsk-shell.hsk-pwa-practice .rv-opt.ok{border-color:#8CCFA9;background:#EFFAF3;color:var(--jade-ink,#175B3A)}
+html.hsk-shell.hsk-pwa-practice .rv-opt.no{border-color:#F0A79F;background:#FFF3F1;color:var(--cin2)}
+html.hsk-shell.hsk-pwa-practice .pl .opt.sel{border-color:#8FC1E6;background:#EAF4FC;color:var(--sh-blue-edge)}
+html.hsk-shell.hsk-pwa-practice .rv-builder-answer{align-content:flex-start;gap:8px;min-height:148px;margin:0 0 20px;padding:9px 0 0;border:0;border-radius:0;background:repeating-linear-gradient(transparent 0 70px,var(--line) 70px 72px,transparent 72px 74px)}
+html.hsk-shell.hsk-pwa-practice .rv-builder-answer.empty:before{align-self:flex-start;margin-top:18px;font-size:15px}
+html.hsk-shell.hsk-pwa-practice .rv-builder-bank{gap:10px;justify-content:center}
+html.hsk-shell.hsk-pwa-practice .rv-token{min-height:54px;padding:5px 15px;border:2px solid var(--line);border-bottom-width:4px;border-radius:15px;background:var(--card);font-family:var(--sh-han);font-size:21px;font-weight:600}
+html.hsk-shell.hsk-pwa-practice .rv-token.answer{margin-bottom:12px;background:var(--card)}
+html.hsk-shell.hsk-pwa-practice .rv-token.used{visibility:visible;border-color:transparent;background:var(--line);color:transparent;opacity:.7}
+html.hsk-shell.hsk-pwa-practice .rv-builder-actions button{min-height:44px;border:0;background:none;color:var(--ink2);font-size:15px;font-weight:800}
+
+/* one main button; the review's answer panel rises over its place */
+html.hsk-shell.hsk-pwa-practice .rv-foot{position:relative;z-index:3;min-height:calc(var(--sh-slot) + 72px);padding:8px 20px calc(var(--sh-slot) + 5px)}
+html.hsk-shell.hsk-pwa-practice .rv-foot button,html.hsk-shell.hsk-pwa-practice .done button,html.hsk-shell.hsk-pwa-practice .pl .cta,html.hsk-shell.hsk-pwa-practice .xc .cta,html.hsk-shell.hsk-pwa-practice .cta button,html.hsk-shell.hsk-pwa-practice .place button{justify-content:center;min-height:54px;padding:8px 18px;border:0;border-radius:16px;background:var(--cin);box-shadow:0 5px 0 #B23530;color:#fff;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+html.hsk-shell.hsk-pwa-practice .place button{padding:8px 16px;font-size:15px;letter-spacing:0;text-transform:none} /* a long label with the minutes: one line */
+html.hsk-shell.hsk-pwa-practice .rv-foot button i,html.hsk-shell.hsk-pwa-practice .done button i,html.hsk-shell.hsk-pwa-practice .pl .cta i,html.hsk-shell.hsk-pwa-practice .place button i{display:none}
+html.hsk-shell.hsk-pwa-practice .rv-foot button:active,html.hsk-shell.hsk-pwa-practice .done button:active,html.hsk-shell.hsk-pwa-practice .pl .cta:active{transform:translateY(3px);box-shadow:0 2px 0 #B23530}
+html.hsk-shell.hsk-pwa-practice .rv-foot button[disabled]{opacity:1;background:var(--line);box-shadow:none;color:var(--ink2)}
+html.hsk-shell.hsk-pwa-practice .rv-fb{position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:55vh;overflow-y:auto;margin:0;padding:18px 20px calc(var(--sh-slot) + 78px);border-radius:0;font-size:16px;line-height:1.35;font-weight:600;animation:shUp .2s cubic-bezier(.2,.8,.3,1) both}
+html.hsk-shell.hsk-pwa-practice .rv-fb b{gap:11px;margin-bottom:4px;font-size:21px;font-weight:800}
+html.hsk-shell.hsk-pwa-practice .rv-fb b i{font-size:30px}
+html.hsk-shell.hsk-pwa-practice .rv-fb.ok{color:var(--jade-ink,#175B3A)}
+html.hsk-shell.hsk-pwa-practice .rv-fb .ex{color:inherit}
+html.hsk-shell.hsk-pwa-practice .rv-body:has(.rv-fb){padding-bottom:170px}
+html.hsk-shell.hsk-pwa-practice .rv:not([hidden]):has(.rv-fb.ok) .rv-foot button{background:var(--sh-jade);box-shadow:0 5px 0 #175B3A}
+html.hsk-shell.hsk-pwa-practice .pl .ghost{min-height:48px;border:0;font-size:16px;font-weight:800}
+
+/* speaking drill */
+html.hsk-shell.hsk-pwa-practice .micwrap{width:min(58%,220px);height:auto}
+html.hsk-shell.hsk-pwa-practice .micwrap.rec::before,html.hsk-shell.hsk-pwa-practice .micwrap.rec::after{display:none}
+html.hsk-shell.hsk-pwa-practice .mic{width:100%;height:80px;border-radius:22px;background:var(--sh-blue);box-shadow:0 6px 0 var(--sh-blue-edge);font-size:34px}
+html.hsk-shell.hsk-pwa-practice .mic.rec{background:var(--cin);box-shadow:0 6px 0 #B23530}
+html.hsk-shell.hsk-pwa-practice .skip{min-height:44px;font-size:15px;font-weight:800;color:var(--ink2)}
+html.hsk-shell.hsk-pwa-practice .toast{top:auto;bottom:calc(var(--sh-slot) + 180px)}
+html.hsk-shell.hsk-pwa-practice .stage{justify-content:flex-start;padding-top:22px}
+html.hsk-shell.hsk-pwa-practice .fb{height:auto;min-height:26px;margin:0;font-size:21px;font-weight:800}
+html.hsk-shell.hsk-pwa-practice .heard{font-size:15px;color:var(--ink2)}
+
+/* the two hubs: the same card edges and button */
+html.hsk-shell.hsk-pwa-practice .item,html.hsk-shell.hsk-pwa-practice .ex{border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;background:var(--card)}
+html.hsk-shell.hsk-pwa-practice .rv-fb .ex{border:0;background:none}
+html.hsk-shell.hsk-pwa-practice .wrap .cta:not(button),html.hsk-shell.hsk-pwa-practice .place{border-radius:22px}
+html.hsk-shell.hsk-pwa-practice .chips button{min-height:40px;border:2px solid var(--line);font-size:14px;font-weight:700}
+html.hsk-shell.hsk-pwa-practice .chips button.on{border-color:var(--cin)}
+@media (max-width:350px),(max-height:700px){html.hsk-shell.hsk-pwa-practice .pcoach-dock:not(.hero) .pcoach{width:86px;height:96px}html.hsk-shell.hsk-pwa-practice .tile .h{font-size:44px}html.hsk-shell.hsk-pwa-practice .rv-opt,html.hsk-shell.hsk-pwa-practice .pl .opt{min-height:50px}}
+@media (prefers-reduced-motion:reduce){html.hsk-shell.hsk-pwa-practice .rv-fb{animation:none}}
+
+/* The ending: colour and rays above, white below, the Panda on its pedestal.
+   hsk-result.js draws it over a lesson (inside #levelup) and on the practice
+   pages (.rs-page). White in both themes, like every congratulation screen. */
+.rs-top{position:relative;align-self:stretch;flex:none;height:min(50vh,430px);overflow:hidden;background:linear-gradient(180deg,var(--rs-a),var(--rs-m) 66%,#fff)}
+.rs-rays{position:absolute;left:50%;top:58%;width:1300px;height:1300px;margin:-650px 0 0 -650px;background:repeating-conic-gradient(rgba(255,255,255,.17) 0 11deg,transparent 11deg 30deg);-webkit-mask:radial-gradient(circle,#000 0 20%,transparent 44%);mask:radial-gradient(circle,#000 0 20%,transparent 44%);animation:rsRays 1.4s cubic-bezier(.2,.8,.3,1) both}
+.rs-glow{position:absolute;left:50%;top:57%;width:330px;height:330px;margin:-165px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,.3) 48%,transparent 70%)}
+.rs-ped{position:absolute;left:50%;bottom:6%;width:232px;height:52px;margin-left:-116px;border-radius:50%;background:var(--rs-d)}
+.rs-ped::after{content:"";position:absolute;inset:-7px 0 9px;border-radius:50%;background:var(--rs-p)}
+.rs-sn{position:absolute;left:50%;bottom:calc(6% + 6px);height:81%;aspect-ratio:190/170;transform:translateX(-50%)}
+.rs-sn svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes rsRays{from{opacity:0;transform:rotate(-24deg)}to{opacity:1;transform:none}}
+@keyframes rsUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rs-h{margin:10px 18px 0;font-size:clamp(25px,8.2vw,32px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:var(--rs-k);text-align:center;overflow-wrap:anywhere;outline:0;animation:rsUp .3s ease-out 1.05s both}
+.rs-p{margin:9px auto 0;padding:0 24px;max-width:340px;font-size:16px;line-height:1.4;font-weight:500;color:#665D50;text-align:center;animation:rsUp .3s ease-out 1.12s both}
+.rs-cards{display:flex;gap:12px;width:100%;max-width:430px;margin:20px auto 0;padding:0 20px;box-sizing:border-box}
+.rs-c{flex:1 1 0;min-width:0;padding:0 3px 3px;border:0;border-radius:18px;background:var(--rs-c);text-align:center;animation:rsUp .3s ease-out 1.19s both}
+.rs-c:nth-child(2){animation-delay:1.33s}.rs-c:nth-child(3){animation-delay:1.47s}
+.rs-c small{display:block;padding:7px 2px 6px;font-size:14px;line-height:1.2;font-weight:800;color:var(--rs-cl,#fff);overflow:hidden;text-overflow:ellipsis}
+.rs-c b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px;border-radius:15px;background:#fff;font-size:24px;line-height:1.1;font-weight:800;color:var(--rs-ct)}
+.rs-c svg{width:27px;height:27px}
+/* A label is at least 4.5:1 on its edge: white, and dark on gold. */
+.rs-g{--rs-c:#E9A916;--rs-ct:#A56F00;--rs-cl:#3D2A00}.rs-j{--rs-c:#248557;--rs-ct:#248557}.rs-b{--rs-c:#2A7AB0;--rs-ct:#2A7AB0}.rs-o{--rs-c:#6F6557;--rs-ct:#6F6557}
+.rs.calm *,.rs-lu.calm *{animation:none!important}
+
+/* over a lesson: #levelup keeps its button and its chain */
+#levelup.mo-hy-on .rs-lu h2{margin:10px 18px 0;font-size:clamp(25px,8.2vw,32px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:var(--rs-k);overflow-wrap:anywhere;animation:rsUp .3s ease-out 1.05s both}
+#levelup.mo-hy-on .rs-lu p{margin:9px auto 0}
+#levelup.mo-hy-on .rs-lu .rs-cards{flex-wrap:nowrap;padding:0 20px}
+#levelup.mo-hy-on .rs-lu .rs-c{min-width:0;padding:0 3px 3px;border-radius:18px;background:var(--rs-c)}
+#levelup.mo-hy-on .rs-lu .rs-c b{font-size:24px;color:var(--rs-ct)}
+#levelup.mo-hy-on .rs-lu .rs-c small{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--rs-cl,#fff);opacity:1}
+
+html.hsk-shell #levelup.mo-hy-on .lu-cta{min-height:54px;font-size:17px;letter-spacing:.03em;text-transform:uppercase}
+html.hsk-shell #levelup.mo-hy-on .lu-cta i{display:none}
+html.hsk-shell #levelup.mo-hy-on .lu-cta small{letter-spacing:0;text-transform:none}
+
+/* on a practice page: the ending is a page of its own */
+.rs-page{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#fff;color:#211D17;text-align:center}
+.rs-scroll{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding-bottom:16px}
+.rs-foot{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+.rs-foot .rs-main,.rs-foot .rs-ghost{width:100%;min-height:54px;margin:0;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.rs-foot .rs-main{margin-bottom:5px;background:#E04A40;box-shadow:0 5px 0 #B23530;color:#fff}
+.rs-foot .rs-main:active{transform:translateY(3px);box-shadow:0 2px 0 #B23530}
+.rs-foot .rs-ghost{min-height:44px;background:none;color:#665D50;font-size:16px;letter-spacing:0;text-transform:none}
+.rs-long .rs-top{height:min(36vh,300px)}
+.rs-extra{width:100%;max-width:430px;margin-top:18px;padding:0 20px;box-sizing:border-box;text-align:left;animation:rsUp .3s ease-out 1.5s both}
+@media (max-height:640px){.rs-top{height:42vh}.rs-long .rs-top{height:32vh}.rs-cards{margin-top:14px}.rs-c b{min-height:66px}}
+@media (max-width:340px){.rs-cards,#levelup.mo-hy-on .rs-lu .rs-cards{gap:8px;padding:0 12px}.rs-c small{font-size:12px}.rs-c b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.rs-top *,.rs-h,.rs-p,.rs-c,.rs-extra,#levelup.mo-hy-on .rs-lu h2{animation:none!important}}
+.rs-extra .rs-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:#665D50}
+.rs-extra .mrow .ml{width:auto;min-width:96px}

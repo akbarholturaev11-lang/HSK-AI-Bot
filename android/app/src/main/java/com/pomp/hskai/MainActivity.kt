@@ -1,5 +1,7 @@
 package com.pomp.hskai
 
+import com.pomp.hskai.core.design.components.HoldCardShell
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.PompSpacing
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +47,7 @@ import com.pomp.hskai.core.design.components.HskModalSecondaryButton
 import com.pomp.hskai.core.design.components.HskModalTertiaryButton
 import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -142,7 +145,11 @@ import com.pomp.hskai.feature.offline.OfflineBanner
 import com.pomp.hskai.feature.offline.OfflineRequired
 import com.pomp.hskai.feature.offline.rememberOfflineReconnect
 import com.pomp.hskai.feature.practice.DrillMode
+import com.pomp.hskai.feature.practice.PracticeEntry
 import com.pomp.hskai.feature.practice.PracticeRequest
+import com.pomp.hskai.feature.practice.PracticeSection
+import com.pomp.hskai.feature.practice.practiceOpenEvent
+import com.pomp.hskai.feature.practice.section
 import com.pomp.hskai.feature.practice.ReadyPhrasesScreen
 import com.pomp.hskai.feature.practice.toRequest
 import com.pomp.hskai.feature.practice.PracticeScreen
@@ -161,6 +168,8 @@ import com.pomp.hskai.feature.lesson.LessonEntryOverlay
 import com.pomp.hskai.feature.lesson.LearningLoopLeaseGuard
 import com.pomp.hskai.feature.lesson.LessonScreen
 import com.pomp.hskai.feature.lesson.LessonViewModel
+import com.pomp.hskai.feature.lesson.RhythmHalfSwitch
+import com.pomp.hskai.feature.lesson.RhythmStart
 import com.pomp.hskai.feature.ad.AdScreen
 import com.pomp.hskai.feature.ad.AdViewModel
 import com.pomp.hskai.feature.hint.HintsViewModel
@@ -500,6 +509,8 @@ private fun AppRoot(
             )
             val courseState by courseViewModel.state.collectAsStateWithLifecycle()
             val streakMomentEnvironment = LocalStreakMoments.current
+            // One look for lesson, practice and test cards (server `card_shell`).
+            val cardShell = courseState.map?.cardShell == true
             LaunchedEffect(courseState.map?.botUsername) {
                 streakMomentEnvironment?.botUsername = courseState.map?.botUsername
             }
@@ -949,6 +960,8 @@ private fun AppRoot(
             }
             var goalPickerOpen by remember { mutableStateOf(false) }
             var practiceRequest by remember { mutableStateOf<PracticeRequest?>(null) }
+            // Quests hub Stage 1: how Practice was reached, for the opened section's record.
+            var practiceEntry by remember { mutableStateOf(PracticeEntry.TAB) }
             var openDrill by remember { mutableStateOf<DrillLaunch?>(null) }
             var openChallenge by remember { mutableStateOf<ChallengeDto?>(null) }
             var ratingChallengesOpen by rememberSaveable { mutableStateOf(false) }
@@ -1176,8 +1189,22 @@ private fun AppRoot(
                 }
             }
 
-            fun openPracticeTab() {
+            fun openPracticeTab(entry: PracticeEntry = PracticeEntry.TAB) {
+                practiceEntry = entry
                 selectedTab = MainTab.PRACTICE
+            }
+
+            fun practiceOpened(section: PracticeSection, entry: PracticeEntry? = null) {
+                // A pending request opened it from outside; otherwise its row was tapped.
+                val from = entry ?: if (practiceRequest != null) practiceEntry else PracticeEntry.HUB
+                app.applicationScope.launch { app.widgetCoordinator.event(practiceOpenEvent(section, from)) }
+            }
+            LaunchedEffect(selectedTab) {
+                // A request goes straight to its section, so the home was not opened.
+                if (selectedTab == MainTab.PRACTICE && practiceRequest == null && !hsk30ContentLocked()) {
+                    practiceOpened(PracticeSection.HUB, practiceEntry)
+                }
+                if (selectedTab != MainTab.PRACTICE) practiceEntry = PracticeEntry.TAB
             }
 
             // Lessons report progress to the server, so offline they say so
@@ -1229,7 +1256,7 @@ private fun AppRoot(
                 if (onboardingLaunch.foundationRequired || map.foundation?.mustComeFirst == true) {
                     onboardingAutoStartHandled = true
                     onboardingFirstLessonFinished = true
-                    context.startActivity(Intent(context, FoundationActivity::class.java))
+                    context.startActivity(FoundationActivity.intent(context, map.cardShell))
                     return@LaunchedEffect
                 }
 
@@ -1261,6 +1288,7 @@ private fun AppRoot(
                 // A drill is an attempt, not a reusable destination. A fresh
                 // key prevents a completed/result state from surviving into
                 // another mode or into a later run of the same mode.
+                if (openDrill == null) practiceOpened(mode.section)
                 openDrill = DrillLaunch(mode = mode)
             }
 
@@ -1281,12 +1309,12 @@ private fun AppRoot(
 
                     "mistake_review" -> {
                         practiceRequest = PracticeRequest.MISTAKES
-                        openPracticeTab()
+                        openPracticeTab(PracticeEntry.COURSE)
                     }
 
                     "mock_exam" -> {
                         practiceRequest = PracticeRequest.TESTS
-                        openPracticeTab()
+                        openPracticeTab(PracticeEntry.COURSE)
                     }
 
                     "skill_drill" -> {
@@ -1295,7 +1323,7 @@ private fun AppRoot(
                         } else {
                             PracticeRequest.RECOGNITION
                         }
-                        openPracticeTab()
+                        openPracticeTab(PracticeEntry.COURSE)
                     }
 
                     "voice_dialog" -> {
@@ -1403,6 +1431,7 @@ private fun AppRoot(
                         // Reset kept from the `else` branch this used to fall
                         // into, so a later lesson link can still claim the gate.
                         deepLinkRefreshGate.reset()
+                        practiceEntry = PracticeEntry.LINK
                         practiceRequest = destination.tool?.toRequest()
                         onDestinationConsumed()
                     }
@@ -1580,6 +1609,7 @@ private fun AppRoot(
                 LaunchedEffect(accessActive) {
                     if (accessActive) drillViewModel.onAccessChanged()
                 }
+                CompositionLocalProvider(LocalCardShell provides cardShell) { HoldCardShell(drillState.questions) {
                 WordDrillScreen(
                     state = drillState,
                     limit = limitGate,
@@ -1593,6 +1623,7 @@ private fun AppRoot(
                         courseViewModel.load()
                     },
                 )
+                } }
             } else if (skipTestLesson != null) {
                 // The skip test is its own screen, beside the lesson and the
                 // drill rather than inside the map: it runs the lesson's own
@@ -1634,7 +1665,7 @@ private fun AppRoot(
                             courseViewModel.load()
                         },
                     )
-                } else SkipTestScreen(
+                } else CompositionLocalProvider(LocalCardShell provides cardShell) { HoldCardShell(skipTestState.questions) { SkipTestScreen(
                     state = skipTestState,
                     pinyin = pinyin,
                     onStart = { skipTestViewModel.start(locked.order) },
@@ -1652,7 +1683,7 @@ private fun AppRoot(
                         skipTestLesson = null
                         if (skipTestState.unlocked) courseViewModel.load()
                     },
-                )
+                ) } }
             } else if (phrasebookOpen) {
                 ReadyPhrasesScreen(
                     language = currentLanguage,
@@ -1713,6 +1744,7 @@ private fun AppRoot(
                     ),
                 )
             } else if (launch != null) {
+                CompositionLocalProvider(LocalCardShell provides cardShell) {
                 LessonHost(
                     app = app,
                     viewModelStoreOwner = sessionOwner,
@@ -1720,6 +1752,7 @@ private fun AppRoot(
                     level = courseState.map?.level.orEmpty(),
                     language = state.account.language,
                     pinyin = pinyin,
+                    map = courseState.map,
                     limit = limitGate,
                     accessChanged = accessActive,
                     showTodayPlanHint = !courseState.isStale && courseState.map?.today?.tasks?.any {
@@ -1746,6 +1779,7 @@ private fun AppRoot(
                         }
                     },
                 )
+                }
             } else {
                 // The AI Voice V8 conversation takes the whole screen, as the
                 // PWA page does: no tabs there, Back or Close leaves it.
@@ -2034,7 +2068,7 @@ private fun AppRoot(
                                 }
                             }
 
-                            MainTab.PRACTICE -> PracticeScreen(
+                            MainTab.PRACTICE -> CompositionLocalProvider(LocalCardShell provides cardShell) { PracticeScreen(
                                 state = practiceState,
                                 level = currentLevel,
                                 language = currentLanguage,
@@ -2044,10 +2078,12 @@ private fun AppRoot(
                                 onDismissLimit = practiceViewModel::dismissLimit,
                                 onOpenDictionary = {
                                     phrasebookOpen = false
+                                    if (!dictionaryOpen) practiceOpened(PracticeSection.DICTIONARY)
                                     dictionaryOpen = true
                                 },
                                 onOpenReadyPhrases = {
                                     dictionaryOpen = false
+                                    if (!phrasebookOpen) practiceOpened(PracticeSection.PHRASES)
                                     phrasebookOpen = true
                                 },
                                 onStartPractice = { tool, level, language ->
@@ -2075,13 +2111,14 @@ private fun AppRoot(
                                 onAdvanceExam = practiceViewModel::advanceExam,
                                 onResetExam = practiceViewModel::resetExam,
                                 onOpenDrill = ::launchDrill,
+                                onSectionOpened = { practiceOpened(it) },
                                 request = practiceRequest,
                                 onRequestConsumed = { practiceRequest = null },
                                 offline = offline,
                                 hsk30Locked = hsk30ContentLocked(),
                                 onUnlockHsk30 = ::openHsk30ContentGate,
                                 modifier = contentModifier,
-                            )
+                            ) }
 
                             MainTab.VOICE -> if (offline) OfflineRequired(contentModifier) else VoiceScreen(
                                 state = voiceState,
@@ -2092,6 +2129,7 @@ private fun AppRoot(
                                 onDismissHint = hintsViewModel::dismiss,
                                 onSelectRole = voiceViewModel::selectRole,
                                 onOpenVoice = {
+                                    if (voiceV8Topic == null) practiceOpened(PracticeSection.VOICE, PracticeEntry.TAB)
                                     voiceV8Topic = VoiceV8Topic.forRole(voiceState.selectedRole).id
                                 },
                                 onEndSession = voiceViewModel::endSession,
@@ -2145,7 +2183,7 @@ private fun AppRoot(
                                 courseUser = courseState.map?.user,
                                 onOpenMistakes = {
                                     practiceRequest = PracticeRequest.MISTAKES
-                                    openPracticeTab()
+                                    openPracticeTab(PracticeEntry.PROFILE)
                                 },
                                 onOpenFriends = {
                                     ratingViewModel.selectTab(RatingTab.FRIENDS)
@@ -2473,6 +2511,8 @@ private fun LessonHost(
     level: String,
     language: com.pomp.hskai.core.i18n.AppLanguage,
     pinyin: PinyinVisibility,
+    /** Read once per attempt, for the run of correct answers this lesson continues. */
+    map: com.pomp.hskai.domain.model.CourseMap?,
     limit: LimitGate,
     accessChanged: Boolean,
     showTodayPlanHint: Boolean,
@@ -2509,9 +2549,13 @@ private fun LessonHost(
     }
     val scope = rememberCoroutineScope()
     var pinyinSheetOpen by remember { mutableStateOf(false) }
+    val halfCard by app.appSettings.lessonHalfCard.collectAsStateWithLifecycle(initialValue = true)
 
     LaunchedEffect(launch.attemptKey) {
-        model.beginAttempt(launch.attemptKey)
+        model.beginAttempt(
+            launch.attemptKey,
+            RhythmStart.of(map, lesson, LocalDate.now(), half = app.appSettings.lessonHalfCard.first()),
+        )
     }
     LaunchedEffect(accessChanged, launch.attemptKey) {
         if (accessChanged) model.load()
@@ -2559,6 +2603,8 @@ private fun LessonHost(
         onContinueAdaptive = model::continueAdaptive,
         onAnswerLearningLoop = model::answerLearningLoop,
         onContinueLearningLoop = model::continueLearningLoop,
+        onSkipListening = model::skipListening,
+        onContinueHalf = model::continueHalf,
         onSpeakLearningLoop = model::speakLearningLoopLine,
         settingsSheet = { guardedExit ->
             if (pinyinSheetOpen) {
@@ -2570,6 +2616,11 @@ private fun LessonHost(
                     },
                     onDismiss = { pinyinSheetOpen = false },
                     onExit = { pinyinSheetOpen = false; guardedExit() },
+                    halfCard = halfCard.takeIf { lessonState.rhythm != null },
+                    onHalfCard = { value ->
+                        model.setHalfCard(value)
+                        scope.launch { app.appSettings.setLessonHalfCard(value) }
+                    },
                 )
             }
         },
@@ -2595,6 +2646,9 @@ internal fun PinyinPicker(
     onPick: (PinyinVisibility) -> Unit,
     onDismiss: () -> Unit,
     onExit: (() -> Unit)? = null,
+    /** The Panda card in the middle of the lesson; null hides the switch. */
+    halfCard: Boolean? = null,
+    onHalfCard: (Boolean) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = onExit != null)
     ModalBottomSheet(
@@ -2658,6 +2712,7 @@ internal fun PinyinPicker(
                     }
                 }
             }
+            if (halfCard != null) RhythmHalfSwitch(halfCard, onHalfCard)
             if (onExit != null) {
                 androidx.compose.material3.HorizontalDivider(Modifier.padding(top = PompSpacing.Small), color = PompColors.Divider)
                 androidx.compose.material3.TextButton(

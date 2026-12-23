@@ -10,6 +10,17 @@ object WidgetPolicy {
     const val REMINDER_HOUR = 20
     const val STALE_AFTER_MILLIS = 2 * 60 * 60 * 1_000L
     const val MAX_PENDING_EVENTS = 32
+
+    /**
+     * Keeps the newest events. Offline study can add many opened sections, so
+     * those are dropped first: they never push a widget or notice event out.
+     */
+    fun boundedEvents(events: List<AndroidWidgetEvent>): List<AndroidWidgetEvent> {
+        var excess = events.size - MAX_PENDING_EVENTS
+        if (excess <= 0) return events
+        return events.filterNot { it.section != null && excess-- > 0 }.takeLast(MAX_PENDING_EVENTS)
+    }
+
     /**
      * Server codes that reject the event itself (unknown name, bad shape, too
      * large). Resending the same body can never succeed, so it is dropped

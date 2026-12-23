@@ -5,7 +5,7 @@ from sqlalchemy import and_, case, func, or_, select, union, union_all
 
 from app.admin_api.pwa_analytics import _known, home_overview_metrics
 from app.admin_api.pwa_metrics import _window, overall_activity_metrics
-from app.admin_api.pwa_read import _user_segment_clause
+from app.admin_api.pwa_read import _iso, _user_segment_clause
 from app.db.models.ai_usage import AIUsageEvent
 from app.db.models.conversion_funnel_event import ConversionFunnelEvent as Funnel
 from app.db.models.course_miniapp_event import (
@@ -21,6 +21,9 @@ from app.db.models.payment import Payment
 from app.services.admin_miniapp_service import _payment_user_join
 from app.db.models.voice_practice_session import VoicePracticeSession as Voice
 from app.services.admin_analytics_identity import analytics_user_join
+from app.services.practice_section_opens import (
+    EVENT_NAME as PRACTICE_OPEN_EVENT, HUB_CARDS, SECTIONS as PRACTICE_SECTIONS, SOURCES as PRACTICE_SOURCES,
+)
 from app.services.admin_miniapp_service import (
     _activation_funnel, _duration_seconds, _lesson_attempt_durations, lesson_session_column,
     _client_session_rows, _miniapp_session_durations, _payment_attempt_funnel,
@@ -355,6 +358,41 @@ async def knowledge_retention(db, *, since, now):
     }
 
 
+async def practice_section_use(db, *, since, now, platform=None):
+    """Quests hub Stage 1: opened Practice sections per learner, one statement.
+
+    `returned` counts learners who opened the section on two or more UTC days.
+    `from_hub` counts learners who reached it from the Practice screen, so its
+    share of `hub` learners is comparable between the Practice cards. `platform` narrows
+    to that route's own `source`. None before the first record: a client that
+    does not report yet must not read as zero use."""
+    sources=[PRACTICE_SOURCES[platform]] if platform else list(PRACTICE_SOURCES.values())
+    recorded=(Event.event_name==PRACTICE_OPEN_EVENT,Event.source.in_(sources))
+    first=await db.scalar(select(func.min(Event.created_at)).where(*recorded,Event.created_at<=now))
+    if first is None:
+        return None
+    # The writer sets `user_id` and builds the payload with `section` first.
+    section=case(*[(Event.payload_json.startswith(f'{{"section":"{key}",',autoescape=True),key)
+                   for key in PRACTICE_SECTIONS],else_=None)
+    learner=(select(Event.user_id.label('account'),section.label('section'),func.count(Event.id).label('opens'),
+            func.count(func.distinct(func.date(Event.created_at))).label('days'),
+            func.count(Event.id).filter(Event.payload_json.endswith('"entry":"hub"}',autoescape=True)).label('hub'))
+        .where(*recorded,Event.user_id.is_not(None),*_window(Event.created_at,since,now))
+        .group_by(Event.user_id,section)).subquery()
+    rows=(await db.execute(select(learner.c.section,func.count(),func.sum(learner.c.opens),
+            func.count().filter(learner.c.days>=2),func.count().filter(learner.c.hub>0))
+        .where(learner.c.section.is_not(None)).group_by(learner.c.section))).all()
+    found={key:values for key,*values in rows}
+    visitors=int(found.get('hub',(0,))[0])
+    sections=[]
+    for key in PRACTICE_SECTIONS:
+        learners,opens,returned,from_hub=(int(value or 0) for value in found.get(key,(0,0,0,0)))
+        sections.append({'key':key,'learners':learners,'opens':opens,'returned':returned,
+            'from_hub':from_hub if key in HUB_CARDS else None,
+            'hub_percent':ratio(from_hub,visitors) if key in HUB_CARDS else None})
+    return {'sections':sections,'collected_since':_iso(first)}
+
+
 def foundation_summary(rows, *, now):
     if rows is None:
         return None
@@ -436,6 +474,7 @@ async def learning_metrics(db, *, period, since, now):
         'return_retention':await return_retention(db,since=since,now=now),
         'knowledge_retention':await knowledge_retention(db,since=since,now=now),
         'lifecycle':await learner_lifecycle(db,now=now),'features':features,
+        'practice_sections':await practice_section_use(db,since=detail_since,now=now),
         'feature_denominators':{'paid':denominators[0],'free':denominators[1]},'activation':activation,
         'direct_activation':direct_activation,'completed_user_lessons':completed_lessons,
         'foundation':foundation,'chat':{'messages':messages,'accounts':chat_users,'average':round(messages/chat_users,2) if chat_users else None},

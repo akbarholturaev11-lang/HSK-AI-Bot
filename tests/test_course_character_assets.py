@@ -23,6 +23,17 @@ TELEGRAM_INLINE_PRO_ASSETS = {
     "hsk-pro-panda.js": "application/javascript",
 }
 
+# The shared card shell (owner, 2026-12-22): loaded lazily and only while the
+# server's `card_shell` is on, on the course and on the practice pages.
+CARD_SHELL_ASSETS = {
+    "hsk-lesson-shell.css": "text/css",
+    "hsk-lesson-shell.js": "application/javascript",
+    "hsk-lesson-rhythm.js": "application/javascript",
+    "hsk-panda-scenes.js": "application/javascript",
+    "hsk-panda-results.js": "application/javascript",
+    "hsk-result.js": "application/javascript",
+}
+
 # The dock the standalone practice pages share. Serving these is allowlisted
 # exactly like the lesson's, so a file added to the folder is not reachable
 # until someone says so.
@@ -50,9 +61,9 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
         refs = set(
             re.findall(r"/assets/characters/([^?\"']+)\?v=[^\"']+", html)
         )
-        self.assertEqual(refs, set(CHARACTER_ASSETS) | set(TELEGRAM_INLINE_PRO_ASSETS))
+        self.assertEqual(refs, set(CHARACTER_ASSETS) | set(TELEGRAM_INLINE_PRO_ASSETS) | set(CARD_SHELL_ASSETS))
 
-        for filename in {**CHARACTER_ASSETS, **TELEGRAM_INLINE_PRO_ASSETS}:
+        for filename in {**CHARACTER_ASSETS, **TELEGRAM_INLINE_PRO_ASSETS, **CARD_SHELL_ASSETS}:
             with self.subTest(filename=filename):
                 self.assertTrue((root / filename).is_file())
                 self.assertIn(f"/assets/characters/{filename}?v=", html)
@@ -62,7 +73,7 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
         self.assertIn('@app.get("/assets/characters/{filename}")', source)
         self.assertIn("COURSE_CHARACTER_ASSETS", source)
 
-        for filename, media_type in {**CHARACTER_ASSETS, **TELEGRAM_INLINE_PRO_ASSETS}.items():
+        for filename, media_type in {**CHARACTER_ASSETS, **TELEGRAM_INLINE_PRO_ASSETS, **CARD_SHELL_ASSETS}.items():
             with self.subTest(filename=filename):
                 self.assertIn(f'"{filename}": "{media_type}"', source)
 
@@ -170,9 +181,18 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
             end = rest.find("\nfunction ")
             return rest if end < 0 else rest[:end]
 
-        self.assertNotIn("PracticeCoach", body("exRender"))
+        # In the shared card shell the Panda asks the question in a calm pose.
+        # It still never reacts: nothing here may tell right from wrong.
+        exam = body("exRender")
+        self.assertIn('classList.contains("hsk-shell")', exam[:exam.index("PracticeCoach.init(")])
+        for reaction in ("PracticeCoach.answer", "PracticeCoach.show", "PracticeCoach.celebrate", "PracticeCoach.finish"):
+            self.assertNotIn(reaction, exam)
         self.assertNotIn("PracticeCoach", body("exPick"))
-        self.assertNotIn("PracticeCoach", body("renderExamResult"))
+        # The exam is over here: the shared card shell ends it like a lesson
+        # (owner, 2026-12-22). Nothing else of the coach belongs to it.
+        ending = body("renderExamResult")
+        self.assertIn("PracticeCoach.result(", ending)
+        self.assertEqual(set(re.findall(r"PracticeCoach\.(\w+)", ending)), {"result"})
 
         placement = body("pRender")
         self.assertIn("PracticeCoach.init(", placement)
@@ -200,6 +220,34 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
         self.assertIn('if (percent >= 70) return { id: "panda"', source)
         self.assertIn('if (percent >= 50) return { id: "panda"', source)
         self.assertIn('return { id: "rabbit"', source)
+
+    def test_the_panda_scenes_draw_the_one_canonical_panda(self):
+        """A scene moves joints; the body, face and colours are the pack's own."""
+        folder = Path("app/static/assets/characters")
+
+        pack = (folder / "hsk-character-pack.js").read_text(encoding="utf-8")
+        scenes = (folder / "hsk-panda-scenes.js").read_text(encoding="utf-8")
+        for shape in (
+            "M31 96 q-6 -28 9 -39 h22 q16 10 9 39 q-20 9 -40 0z",
+            "M28 94 q-4 -26 9 -35 h26 q13 9 9 35 q-22 8 -44 0z",
+            "M62 14 q17 13 16 28 q-2 18 -19 25 q12 -18 3 -53z",
+            "M46 49 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4z",
+        ):
+            with self.subTest(shape=shape):
+                self.assertIn(shape, pack)
+                # Same path, written with SVG's shorter repeated commands.
+                numbers = re.findall(r"-?\d+(?:\.\d+)?", shape)
+                found = [re.findall(r"-?\d+(?:\.\d+)?", d) for d in re.findall(r'd="(M[^"]+)"', scenes)]
+                self.assertIn(numbers, found)
+        for attributes in ('cx="50" cy="40" r="29"', 'cx="28" cy="18" r="12"', 'cx="72" cy="18" r="12"',
+                           'cx="50" cy="53" rx="11" ry="8"', 'cx="50" cy="80" rx="14" ry="10"',
+                           'cx="30" cy="50" rx="4.5" ry="3"', 'rx="5.2" ry="6"', 'rx="3.3" ry="4.25"'):
+            with self.subTest(attributes=attributes):
+                self.assertIn(attributes, pack)
+                self.assertIn(attributes, scenes)
+        for colour in ("#29241F", "#FFFDF7", "#D9BE94", "#FFF2D9", "#9A4036", "#F2B4BC"):
+            self.assertIn(colour, pack)
+            self.assertIn(colour, scenes)
 
     def test_character_route_does_not_use_a_generic_static_mount(self):
         source = Path("app/main.py").read_text(encoding="utf-8")

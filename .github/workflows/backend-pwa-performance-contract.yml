@@ -121,6 +121,9 @@ jobs:
               tests/e2e/test_pwa_inbox_states.py
               tests/e2e/test_pwa_layer_cover.py
               tests/e2e/test_learner_flat_utility_icons.py
+              tests/e2e/test_card_shell.py
+              tests/e2e/test_result_scenes.py
+              tests/e2e/test_lesson_rhythm.py
               tests/e2e/test_course_friends_web.py
           - suite: learning
             files: >-
@@ -130,6 +133,7 @@ jobs:
               tests/e2e/test_pwa_installed_trial.py
               tests/e2e/test_pwa_practice_entry.py
               tests/e2e/test_miniapp_practice_voice_layer.py
+              tests/e2e/test_practice_section_opens.py
               tests/e2e/test_pwa_pro_sheet.py
               tests/e2e/test_pwa_checkout_cover.py
               tests/e2e/test_pwa_pull_refresh.py

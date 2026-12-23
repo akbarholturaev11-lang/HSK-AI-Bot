@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Тест-центр</title>
 <link rel="icon" href="/assets/hsk-ai-logo-256.png" type="image/png">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script>
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-4749860c54ef"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
 <script src="/course_v3_data/hsk-course-i18n.js?v=20261125-023b1ac86a92"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script>
 <script defer src="/audio/words/index.js?v=20261014-offline-1"></script>
@@ -104,8 +104,8 @@ h1{font-size:23px}
 <script defer src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
-<script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261220-ea0989838bf0"></script>
+<script defer src="/assets/characters/hsk-practice-coach.js?v=20261222-b495c8cd0f0f"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261222-7b6d71c14856"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -398,6 +398,14 @@ function exRender(){
   $("exam").innerHTML='<div class="ptop"><button class="ix2" onclick="requestExitExam()"><i class="ti ti-x"></i></button><div class="pbar"><i style="width:'+Math.round(ei/EQ.length*100)+'%"></i></div><span class="lvtag">HSK '+lv+' · '+Number(EXD.duration_min||0)+' '+L.min+'</span></div>'
     +'<div class="qlead">'+esc(lead)+' · '+EM.q+' '+(ei+1)+' '+EM.of+' '+EQ.length+'</div>'+card
     +(stem?'<div class="qlead" style="text-align:center;margin-top:-6px">'+esc(stem)+'</div>':'')+opts;
+  /* Yangi umumiy ko'rinishda Panda savolni aytib turadi, lekin javobga
+     munosabat bildirmaydi: imtihonda to'g'ri-noto'g'ri faqat oxirida. */
+  if(window.PracticeCoach&&document.documentElement.classList.contains("hsk-shell")){
+    PracticeCoach.init({after:"#exam .ptop",lang:LANG});
+    PracticeCoach.idle("panda",stem||lead,q.audio_text?"listen":"ask");
+    PracticeCoach.beside(document.querySelector("#exam > .qcard"));
+    if(stem)document.querySelectorAll("#exam > .qlead")[1].remove();
+  }
 }
 function exPick(k,el){
   var q=EQ[ei].q;document.querySelectorAll("#exam .opt").forEach(function(o){o.style.pointerEvents="none"});el.classList.add("sel");
@@ -437,7 +445,7 @@ function renderExamResult(d){
   var meter=order.map(function(key){var p=Number(sections[key].percent||0);return '<div class="mrow"><span class="ml">'+esc(EM.sec[key]||key)+'</span><span class="mb"><i style="width:'+p+'%"></i></span><span class="mv">'+p+'%</span></div>'}).join("");
   var wrong=(d.wrong_items||[]).slice(0,4);var review=wrong.length?'<div class="review-list"><b>'+esc(EM.mistakes)+'</b>'+wrong.map(function(w){var detail=[w.pinyin,w.translation].filter(function(v,i,a){return v&&a.indexOf(v)===i}).map(function(v){return '<small>'+esc(v)+'</small>'}).join('');return '<div><span>'+esc(w.question||"")+'</span><strong>✓ '+esc(w.correct_answer||"")+'</strong>'+detail+'</div>'}).join('')+'</div>':'';
   var xp=Number(d.reward&&d.reward.awarded_xp||0);var xpHtml=xp?'<p class="xp-line">+'+xp+' XP · '+esc(EM.xp)+'</p>':'';
-  $("exam").innerHTML='<div class="res"><div class="lvl"><small>'+EM.result+'</small><b>'+pct+'%</b></div>'
+  $("exam").innerHTML='';if(window.PracticeCoach&&PracticeCoach.result&&PracticeCoach.result($("exam"),{lang:LANG,kind:"exam",passed:pass,percent:pct,xp:xp,title:pass?EM.passed:EM.failed,text:(pass?EM.passSub:EM.failSub)+lv+".",extra:'<div class="meter">'+meter+'</div>'+review,buttons:pass?[[EM.toList,showHub],[EM.again,replayExam]]:[[EM.again,replayExam],[EM.toList,showHub]]}))return;$("exam").innerHTML='<div class="res"><div class="lvl"><small>'+EM.result+'</small><b>'+pct+'%</b></div>'
     +'<h3>'+(pass?EM.passed:EM.failed)+'</h3><p>'+(pass?EM.passSub:EM.failSub)+lv+'.</p>'+xpHtml
     +'<div class="meter">'+meter+'</div>'+review
     +'<button class="cta" onclick="replayExam()"><i class="ti ti-refresh"></i> '+EM.again+'</button>'
@@ -473,7 +481,7 @@ function pRender(){
      qaytadan yasaladi — `init` uzilib qolgan dokni ko'rib qayta quradi. */
   if(window.PracticeCoach){
     PracticeCoach.init({after:"#placement .ptop",lang:LANG});
-    PracticeCoach.idle("panda",PT.lead);
+    PracticeCoach.idle("panda",PT.lead,"ask");
     PracticeCoach.beside(document.querySelector("#placement > .qcard"));
   }
 }
@@ -490,7 +498,7 @@ function pResult(){
   var resultCopy=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3_test.resultCopy.copy1",{uz:{label:"To‘g‘ri javoblar",note:"Bu qisqa testdagi javoblar soni, darajani o‘zlashtirish foizi emas. Tavsiya oldingi darajalardagi natijalarni ham hisobga oladi."},ru:{label:"Правильные ответы",note:"Это ответы в коротком тесте, а не процент освоения уровня. Рекомендация учитывает результаты предыдущих уровней."},tj:{label:"Ҷавобҳои дуруст",note:"Ин шумораи ҷавобҳо дар санҷиши кӯтоҳ аст, на фоизи азхудкунии сатҳ. Тавсия натиҷаҳои сатҳҳои пешинаро низ ба назар мегирад."}})[LANG];
   var meter="";[1,2,3,4].forEach(function(Lv){var p=per[Lv][1]?Math.round(per[Lv][0]/per[Lv][1]*100):0;meter+='<div class="mrow '+(Lv===rec?"rec":"")+'"><span class="ml">'+PT.lvl+" "+Lv+'</span><span class="mb"><i style="width:'+p+'%;'+(Lv>rec?'background:var(--ink3)':'')+'"></i></span><span class="mv">'+per[Lv][0]+' / '+per[Lv][1]+'</span></div>'});
   clearGateRef("placement:placement");
-  $("placement").innerHTML='<div class="res"><div class="lvl"><small>'+PT.rec+'</small><b>'+PT.lvl+" "+rec+'</b></div><h3>'+PT.rec+": "+PT.lvl+" "+rec+'</h3><p>'+PT.recSub+rec+'.</p><p style="font-size:12px;margin:10px 0">'+esc(resultCopy.label)+'</p><div class="meter">'+meter+'</div><p style="font-size:12px;line-height:1.5;margin-bottom:20px">'+esc(resultCopy.note)+'</p><button class="cta" onclick="startLevel()"><i class="ti ti-arrow-left"></i> '+PT.back+'</button><button class="ghost" onclick="replayPlacement()"><i class="ti ti-refresh"></i> '+PT.retake+'</button></div>';
+  $("placement").innerHTML='';if(window.PracticeCoach&&PracticeCoach.result&&PracticeCoach.result($("placement"),{lang:LANG,kind:"placement",correct:pans.filter(Boolean).length,graded:PQ.length,title:PT.rec+": "+PT.lvl+" "+rec,text:PT.recSub+rec+".",extra:'<div class="meter">'+meter+'</div><p class="rs-note">'+esc(resultCopy.note)+'</p>',buttons:[[PT.back,startLevel],[PT.retake,replayPlacement]]}))return;$("placement").innerHTML='<div class="res"><div class="lvl"><small>'+PT.rec+'</small><b>'+PT.lvl+" "+rec+'</b></div><h3>'+PT.rec+": "+PT.lvl+" "+rec+'</h3><p>'+PT.recSub+rec+'.</p><p style="font-size:12px;margin:10px 0">'+esc(resultCopy.label)+'</p><div class="meter">'+meter+'</div><p style="font-size:12px;line-height:1.5;margin-bottom:20px">'+esc(resultCopy.note)+'</p><button class="cta" onclick="startLevel()"><i class="ti ti-arrow-left"></i> '+PT.back+'</button><button class="ghost" onclick="replayPlacement()"><i class="ti ti-refresh"></i> '+PT.retake+'</button></div>';
 }
 function startLevel(){
   if(window.HskPwaPracticeBoot&&HskPwaPracticeBoot.goCourse())return;

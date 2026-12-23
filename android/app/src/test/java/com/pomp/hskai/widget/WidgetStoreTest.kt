@@ -189,4 +189,17 @@ class WidgetStoreTest {
         store.clear()
         assertTrue(store.read().events.isEmpty())
     }
+
+    @Test fun `opened sections are dropped before any widget event`() = runTest {
+        val store = WidgetStore(MemoryPreferences())
+        store.linked()
+        val widget = AndroidWidgetEvent("android_notification_opened")
+        store.enqueue(widget)
+        val opens = List(40) { AndroidWidgetEvent("practice_section_opened", section = "dictionary", entry = "hub") }
+        opens.forEach { store.enqueue(it) }
+        val queued = store.read().events
+        assertEquals(WidgetPolicy.MAX_PENDING_EVENTS, queued.size)
+        assertEquals(widget.event_id, queued.first().event_id)
+        assertEquals(opens.takeLast(WidgetPolicy.MAX_PENDING_EVENTS - 1).map { it.event_id }, queued.drop(1).map { it.event_id })
+    }
 }

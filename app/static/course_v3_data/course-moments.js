@@ -982,7 +982,7 @@
   function hybridOn(on) {
     var ov = el("levelup");
     if (!ov) return;
-    if (on) ov.classList.add("mo-hy-on");
+    if (on) { ensureStyle(); ov.classList.add("mo-hy-on"); }
     else ov.classList.remove("mo-hy-on");
   }
   /* A lit streak screen: count, label, the Panda's short line and the week. */

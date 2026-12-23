@@ -52,6 +52,8 @@ import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.design.components.HskSceneBackground
 import com.pomp.hskai.core.design.components.HskCharacter
 import com.pomp.hskai.core.design.components.HskCharacterStage
+import com.pomp.hskai.core.design.components.HskStageProgress
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskGlassIconButton
 import com.pomp.hskai.core.design.components.HskGlassSurface
@@ -178,7 +180,8 @@ private fun FoundationTopBar(progress: Float, required: Boolean, index: Int, tot
             }
         }
         Spacer(Modifier.width(PompSpacing.Medium))
-        LinearProgressIndicator(
+        val shell = LocalCardShell.current
+        if (shell) HskStageProgress(progress, Modifier.weight(1f)) else LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier.weight(1f).height(8.dp),
             color = PompColors.Cinnabar,
@@ -187,7 +190,7 @@ private fun FoundationTopBar(progress: Float, required: Boolean, index: Int, tot
             drawStopIndicator = {},
         )
         Spacer(Modifier.width(PompSpacing.Medium))
-        Text(text = "${index + 1}/${total.coerceAtLeast(1)}", style = MaterialTheme.typography.labelLarge, color = PompColors.CinnabarInk)
+        if (!shell) Text(text = "${index + 1}/${total.coerceAtLeast(1)}", style = MaterialTheme.typography.labelLarge, color = PompColors.CinnabarInk)
     }
 }
 

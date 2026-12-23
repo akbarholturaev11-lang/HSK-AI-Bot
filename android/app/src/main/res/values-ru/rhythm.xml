@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rhythm of a lesson in the shared card shell.
+     The web holds the same lines in hsk-lesson-rhythm.js; a test compares them. -->
+<resources>
+    <string name="rhythm_beat">%1$d подряд!</string>
+    <string name="rhythm_record">Новый рекорд</string>
+    <string name="rhythm_lost">Было %1$d подряд. Начнём снова.</string>
+    <string name="rhythm_calm">Ошибаться — тоже учиться.</string>
+    <string name="rhythm_half">Половина позади, отлично!</string>
+    <string name="rhythm_left">Осталось всего %1$d мин!</string>
+    <string name="rhythm_mute">Сейчас не могу слушать</string>
+    <string name="rhythm_setting">Панда в середине урока</string>
+</resources>

@@ -1,11 +1,11 @@
-"""Small, bearer-bound Android widget telemetry surface; no client user IDs."""
+"""Small, bearer-bound Android telemetry surface; no client user IDs."""
 
 import logging
 from typing import Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.api.desktop_auth import (
     LinkRequestId,
@@ -15,6 +15,7 @@ from app.api.desktop_auth import (
 )
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
+from app.services.practice_section_opens import EVENT_NAME as PRACTICE_OPEN_EVENT, record_practice_open
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +30,20 @@ class AndroidEventRequest(BaseModel):
         "android_widget_opened",
         "android_widget_daily_prompt_viewed",
         "android_notification_opened",
+        "practice_section_opened",
     ]
     event_id: LinkRequestId
+    section: Literal["hub", "dictionary", "phrases", "recognition", "pronunciation",
+                     "tests", "mistakes", "voice"] | None = None
+    entry: Literal["tab", "hub", "course", "profile", "link", "other"] | None = None
+
+    @model_validator(mode="after")
+    def _practice_fields(self):
+        """`section` and `entry` belong to an opened section and only to it."""
+        practice = self.event_name == PRACTICE_OPEN_EVENT
+        if (self.section is not None) != practice or (self.entry is not None) != practice:
+            raise ValueError("practice fields")
+        return self
 
 
 def create_android_events_router(*, session_factory, settings_obj) -> APIRouter:
@@ -46,14 +59,20 @@ def create_android_events_router(*, session_factory, settings_obj) -> APIRouter:
                 )
                 if context.device.platform != "android":
                     raise DesktopAuthError("android_device_required", status_code=403)
-                result = await CourseMiniAppAnalyticsService(session).record_server_event(
-                    event_name=payload.event_name,
-                    telegram_id=context.user.telegram_id,
-                    user_id=context.user.id,
-                    source="android_native",
-                    level=context.user.level,
-                    dedupe_key=f"android:{context.device.id}:{payload.event_id}",
-                )
+                if payload.event_name == PRACTICE_OPEN_EVENT:
+                    result = await record_practice_open(
+                        session, user=context.user, client="android", section=payload.section,
+                        entry=payload.entry, opening_id=str(payload.event_id),
+                    )
+                else:
+                    result = await CourseMiniAppAnalyticsService(session).record_server_event(
+                        event_name=payload.event_name,
+                        telegram_id=context.user.telegram_id,
+                        user_id=context.user.id,
+                        source="android_native",
+                        level=context.user.level,
+                        dedupe_key=f"android:{context.device.id}:{payload.event_id}",
+                    )
                 if result.get("ok"):
                     await session.commit()
             return JSONResponse(

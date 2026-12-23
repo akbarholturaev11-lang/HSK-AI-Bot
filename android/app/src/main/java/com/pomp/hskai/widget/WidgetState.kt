@@ -100,6 +100,9 @@ object WidgetStateResolver {
 data class AndroidWidgetEvent(
     val event_name: String,
     val event_id: String = java.util.UUID.randomUUID().toString(),
+    /** Only for an opened Practice section; never sent for any other event. */
+    val section: String? = null,
+    val entry: String? = null,
 )
 
 @Serializable

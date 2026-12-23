@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.pomp.hskai.core.design.components.hskMotionOff
+import com.pomp.hskai.core.design.components.rememberHskCues
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +78,11 @@ import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskBubbleText
+import com.pomp.hskai.core.design.components.HskDepthButton
 import com.pomp.hskai.core.design.components.HskSceneBackground
+import com.pomp.hskai.core.design.components.HskStageHeading
+import com.pomp.hskai.core.design.components.HskStageProgress
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.rememberExitGuard
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.ChoiceCard
@@ -156,10 +161,18 @@ fun LessonScreen(
     onSpeakPicture: () -> Unit = {},
     onSkipPicture: () -> Unit = {},
     onContinuePicture: () -> Unit = {},
+    /** The rhythm of the shared card shell: "I can't listen now" and the middle card's Continue. */
+    onSkipListening: () -> Unit = {},
+    onContinueHalf: () -> Unit = {},
     /** Settings can leave through the same guard as Android Back. */
     settingsSheet: @Composable (onExit: () -> Unit) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    // A switch changed on the server waits for the next lesson.
+    val live = LocalCardShell.current
+    val shell = remember(state.lesson?.let { it.level to it.order }) { live }
+    // With the rhythm a lesson lifts its curtain once, not again after the card in the middle.
+    val curtain = remember(state.lesson?.let { it.level to it.order }) { mutableStateOf(true) }
     val outcome = state.outcome
     // Mid-lesson, Settings → Exit and the phone's Back ask before leaving; Back
     // used to close the whole app from here. Loaders, errors, the limit block
@@ -172,7 +185,13 @@ fun LessonScreen(
         title = R.string.lesson_exit_title,
         body = R.string.lesson_exit_body,
         onExit = onExit,
+        prompt = state.rhythm?.takeIf { shell }?.let { rhythm ->
+            val left = state.totalCards - state.cardIndex - if (state.isAnswered || state.halfCard) 1 else 0
+            val question: @Composable (() -> Unit, () -> Unit) -> Unit = { stay, leave -> LessonQuitPrompt(rhythm.minutes(left), stay, leave) }
+            question
+        },
     )
+    CompositionLocalProvider(LocalCardShell provides shell) {
     Box(modifier = modifier.fillMaxSize()) {
         Surface(modifier = Modifier.fillMaxSize(), color = PompColors.Paper) {
             when {
@@ -207,6 +226,7 @@ fun LessonScreen(
                     onSpeak = onSpeakLearningLoop,
                     onOpenPinyinSettings = onOpenPinyinSettings,
                 )
+                state.halfCard -> LessonHalfCard(state, onOpenPinyinSettings, onContinueHalf)
                 state.adaptive != null -> LessonAdaptiveReview(
                     state = state,
                     review = state.adaptive,
@@ -233,11 +253,14 @@ fun LessonScreen(
                         onSpeakPicture = onSpeakPicture,
                         onSkipPicture = onSkipPicture,
                         onContinuePicture = onContinuePicture,
+                        onSkipListening = onSkipListening,
                         onOpenPinyinSettings = onOpenPinyinSettings,
                         onOpenWriter = onOpenWriter,
                         onShowWriterCharacter = onShowWriterCharacter,
                         onCloseWriter = onCloseWriter,
                         onAskAssistant = onAskAssistant,
+                        curtain = curtain.value || state.rhythm == null,
+                        onCurtainLifted = { curtain.value = false },
                     )
                 }
             }
@@ -264,6 +287,7 @@ fun LessonScreen(
                 onClose = onExit,
             )
         }
+    }
     }
     settingsSheet(requestExit)
 }
@@ -302,7 +326,7 @@ private fun Centered(content: @Composable () -> Unit) {
 
 /** One instruction, stated once by the compact coach on every lesson step. */
 @Composable
-private fun lessonHeading(card: LessonCard, section: String): String = when (card) {
+internal fun lessonHeading(card: LessonCard, section: String): String = when (card) {
     is ChoiceCard -> card.title.ifBlank {
         if (card.kind == ChoiceKind.LISTENING) stringResource(R.string.lesson_listen_and_choose) else section
     }
@@ -331,13 +355,17 @@ private fun LessonBody(
     onSpeakPicture: () -> Unit,
     onSkipPicture: () -> Unit,
     onContinuePicture: () -> Unit,
+    onSkipListening: () -> Unit,
     onOpenPinyinSettings: () -> Unit,
     onOpenWriter: (WriterTarget) -> Unit,
     onShowWriterCharacter: (Int) -> Unit,
     onCloseWriter: () -> Unit,
     onAskAssistant: ((question: String, readyAnswer: String) -> Unit)?,
+    curtain: Boolean,
+    onCurtainLifted: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
     val card = state.currentCard ?: return
     // A question is answered in two steps: a tap only picks, Tekshirish checks.
     var selectedIndex by remember(card) { mutableStateOf<Int?>(null) }
@@ -345,7 +373,9 @@ private fun LessonBody(
     LaunchedEffect(state.answer, state.cardIndex) {
         val answer = state.answer
         if (answer is AnswerState.Checked) {
-            haptics.performHapticFeedback(
+            val rhythm = state.rhythm
+            if (rhythm != null) cues.play(rhythm.sound(answer.isCorrect))
+            else haptics.performHapticFeedback(
                 if (answer.isCorrect) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove
             )
         }
@@ -362,18 +392,20 @@ private fun LessonBody(
 
     val motionOff = hskMotionOff(LocalContext.current)
     val lessonEntryKey = state.lesson?.let { it.level to it.order }
-    var entryVisible by remember(lessonEntryKey) { mutableStateOf(true) }
+    var entryVisible by remember(lessonEntryKey) { mutableStateOf(curtain) }
     val entryAlpha = remember(lessonEntryKey) { Animatable(1f) }
     LaunchedEffect(lessonEntryKey) {
-        if (lessonEntryKey == null) return@LaunchedEffect
+        if (lessonEntryKey == null || !entryVisible) return@LaunchedEffect
         if (motionOff) {
             entryAlpha.snapTo(0f)
             entryVisible = false
+            onCurtainLifted()
             return@LaunchedEffect
         }
         delay(720)
         entryAlpha.animateTo(0f, tween(durationMillis = 360))
         entryVisible = false
+        onCurtainLifted()
     }
 
     // A voice card speaks as it arrives, the way the Mini App's `cardChoice`
@@ -398,6 +430,7 @@ private fun LessonBody(
             LessonTopBar(
                 progress = state.progress,
                 counter = state.studyCounter,
+                heat = state.rhythm?.heat ?: 0,
                 onOpenPinyinSettings = onOpenPinyinSettings,
                 onOpenWriter = writeTarget?.let { { onOpenWriter(it) } },
             )
@@ -428,7 +461,8 @@ private fun LessonBody(
                 else -> LessonCharacterMood.Wrong
             }
             val reactionKey = state.cardIndex to checked?.isCorrect
-            val heading = lessonHeading(card, state.currentSectionTitle)
+            val shell = LocalCardShell.current
+            val heading = if (shell) shellHeading(card, state.currentSectionTitle) else lessonHeading(card, state.currentSectionTitle)
             val coachReady = !entryVisible
 
             // The question and its answers form one reading group. Never use
@@ -444,9 +478,18 @@ private fun LessonBody(
                                 .verticalScroll(rememberScrollState())
                                 .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(PompSpacing.XLarge),
+                            verticalArrangement = Arrangement.spacedBy(if (shell) PompSpacing.Large else PompSpacing.XLarge),
                         ) {
-                            LessonCoach(
+                            // Inside the scroll: large type must never push the answers out.
+                            if (shell) HskStageHeading(heading, inset = false)
+                            if (shell) ShellQuestion(
+                                compact = viewport < SHELL_COMPACT_VIEWPORT,
+                                card = card,
+                                state = state,
+                                pinyin = pinyin,
+                                showCharacter = coachReady,
+                                onPlayAudio = onPlayAudio,
+                            ) else LessonCoach(
                                 character = coachCharacter,
                                 pandaGesture = pandaGesture,
                                 mood = coachMood,
@@ -460,7 +503,7 @@ private fun LessonBody(
                             }
                             when (card) {
                                 is ChoiceCard -> {
-                                    LessonChoiceMaterial(
+                                    if (!shell) LessonChoiceMaterial(
                                         card = card,
                                         isAudioLoading = state.isAudioLoading,
                                         onPlayAudio = onPlayAudio,
@@ -474,7 +517,7 @@ private fun LessonBody(
                                     LessonCardErrors(state)
                                 }
                                 is PronunciationCard -> {
-                                    PronunciationCardView(
+                                    if (!shell) PronunciationCardView(
                                         card = card,
                                         pinyin = pinyin,
                                         isAudioLoading = state.isAudioLoading,
@@ -496,10 +539,11 @@ private fun LessonBody(
                                         onPlayAudio = onPlayAudio,
                                         onRevealed = { newWordOpen = true },
                                     )
+                                    if (shell && coachReady && viewport >= SHELL_COMPACT_VIEWPORT) ShellPanda(card, state, Modifier.size(width = 150.dp, height = 165.dp))
                                     LessonCardErrors(state)
                                 }
                                 is GrammarCard -> {
-                                    GrammarCardView(card, pinyin)
+                                    if (shell) ShellGrammarBody(card, pinyin, state.isAudioLoading, onPlayAudio) else GrammarCardView(card, pinyin)
                                     LessonCardErrors(state)
                                 }
                                 is SentenceBuilderCard -> {
@@ -571,6 +615,8 @@ private fun LessonBody(
                     onSpeakPicture = onSpeakPicture,
                     onSkipPicture = onSkipPicture,
                     onContinuePicture = onContinuePicture,
+                    onSkipListening = onSkipListening.takeIf { state.rhythm != null && card.isListening },
+                    onOpenWriter = writeTarget?.takeIf { shell && card is NewWordCard }?.let { { onOpenWriter(it) } },
                 )
             }
         }
@@ -620,6 +666,9 @@ private fun LessonCardErrors(state: LessonUiState) {
     }
 }
 
+/** Below this the Panda under a word or a phrase would be cut by the footer. */
+private val SHELL_COMPACT_VIEWPORT = 400.dp
+
 /** Between the Mini App's 250 ms (listening) and 350 ms (say-after-me). */
 private const val VOICE_CARD_SPEAK_DELAY_MILLIS = 300L
 
@@ -630,7 +679,10 @@ internal fun LessonTopBar(
     onOpenPinyinSettings: () -> Unit,
     counter: String? = null,
     onOpenWriter: (() -> Unit)? = null,
+    /** 0–3, the run's warmth in the shared card shell. */
+    heat: Int = 0,
 ) {
+    val shell = LocalCardShell.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -642,7 +694,7 @@ internal fun LessonTopBar(
         IconButton(onClick = onOpenPinyinSettings, modifier = Modifier.size(48.dp)) {
             Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_gear), stringResource(R.string.hsk_course_lesson_settings_title), tint = PompColors.InkSecondary)
         }
-        LinearProgressIndicator(
+        if (shell) HskStageProgress(progress, Modifier.weight(1f).padding(end = PompSpacing.Medium), heat) else LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
             color = PompColors.Cinnabar,
             trackColor = PompColors.Divider,
@@ -650,10 +702,12 @@ internal fun LessonTopBar(
             gapSize = 0.dp,
             drawStopIndicator = {},
         )
-        if (counter != null) {
+        if (counter != null && !shell) {
             Text(counter, style = MaterialTheme.typography.labelLarge, color = PompColors.InkSecondary, maxLines = 1, softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true))
         }
-        if (onOpenWriter != null) {
+        if (shell) {
+            Unit // The pencil stands beside the main button there.
+        } else if (onOpenWriter != null) {
             IconButton(onClick = onOpenWriter, modifier = Modifier.size(48.dp)) {
                 Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_pencil_simple), stringResource(R.string.lesson_writer_replay), tint = PompColors.InkSecondary)
             }
@@ -674,6 +728,18 @@ internal fun LessonActionButton(
     contentColor: Color = PompColors.OnCinnabar,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalCardShell.current) {
+        HskDepthButton(
+            text = text,
+            color = color,
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            loading = loading,
+            contentColor = contentColor,
+        )
+        return
+    }
     Surface(
         onClick = onClick,
         enabled = enabled && !loading,
@@ -790,17 +856,26 @@ private fun FooterBar(
     onSpeakPicture: () -> Unit,
     onSkipPicture: () -> Unit,
     onContinuePicture: () -> Unit,
+    /** Shared card shell: no listening cards for the rest of this lesson. */
+    onSkipListening: (() -> Unit)? = null,
+    /** Shared card shell: stroke practice, beside the button of a new word. */
+    onOpenWriter: (() -> Unit)? = null,
 ) {
     val answer = state.answer
     if (answer is AnswerState.Checked) {
-        FeedbackPanel(
-            answer = answer,
-            offerHelp = !answer.isCorrect && card !is PronunciationCard,
-            submitting = state.isSubmitting,
-            onAdvance = onAdvance,
-            onAskAssistant = onAskAssistant,
-            maxHeight = feedbackMaxHeight,
-        )
+        val cue = state.rhythm?.cue
+        Box {
+            FeedbackPanel(
+                answer = answer,
+                offerHelp = !answer.isCorrect && card !is PronunciationCard,
+                submitting = state.isSubmitting,
+                onAdvance = onAdvance,
+                onAskAssistant = onAskAssistant,
+                maxHeight = feedbackMaxHeight,
+                cue = cue,
+            )
+            if (cue != null && cue.beat > 0) RhythmBeat(cue)
+        }
         return
     }
 
@@ -816,7 +891,8 @@ private fun FooterBar(
                 PictureReviewControls(deck, onSpeakPicture, onSkipPicture, onContinuePicture)
             }
         }
-        card is ChoiceCard -> Box(modifier = footer) {
+        card is ChoiceCard -> Column(modifier = footer, horizontalAlignment = Alignment.CenterHorizontally) {
+            if (onSkipListening != null) RhythmMuteButton(onSkipListening)
             LessonActionButton(
                 text = stringResource(R.string.hsk_course_check),
                 color = PompColors.Cinnabar,
@@ -831,12 +907,13 @@ private fun FooterBar(
                 enabled = builderReady,
             )
         }
-        card is NewWordCard || card is GrammarCard -> Box(modifier = footer) {
+        card is NewWordCard || card is GrammarCard -> ShellFooterRow(footer, onOpenWriter) { beside ->
             LessonActionButton(
                 text = stringResource(R.string.hsk_common_action_continue),
                 color = PompColors.Cinnabar,
                 onClick = onAcknowledge,
                 enabled = acknowledgeReady,
+                modifier = beside,
             )
         }
     }
@@ -858,10 +935,13 @@ internal fun FeedbackPanel(
     onAdvance: () -> Unit,
     onAskAssistant: ((question: String, readyAnswer: String) -> Unit)?,
     maxHeight: Dp,
+    /** The run's extra line, only in the shared card shell. */
+    cue: RhythmCue? = null,
 ) {
     val accent = if (answer.isCorrect) PompColors.Jade else PompColors.Flame
     val statusInk = if (answer.isCorrect) PompColors.JadeInk else PompColors.FlameInk
     val actionInk = if (answer.isCorrect) PompColors.OnJade else PompColors.OnFlame
+    val shell = LocalCardShell.current
     // A pronunciation score is not an answer the chat can explain.
     Surface(
         color = if (answer.isCorrect) PompColors.JadeSoft else PompColors.FlameSoft,
@@ -870,6 +950,7 @@ internal fun FeedbackPanel(
         Column(
             modifier = Modifier.navigationBarsPadding().padding(PompSpacing.Large),
         ) {
+            if (cue?.calm == true) RhythmCalmLine()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
@@ -908,16 +989,18 @@ internal fun FeedbackPanel(
             } else if (answer.explanation.isNotBlank()) {
                 Text(
                     text = answer.explanation,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    color = PompColors.InkSecondary,
+                    fontSize = if (shell) 16.sp else 14.sp,
+                    lineHeight = if (shell) 22.sp else 20.sp,
+                    fontWeight = if (shell) FontWeight.SemiBold else null,
+                    color = if (shell) statusInk else PompColors.InkSecondary,
                     modifier = Modifier.padding(top = PompSpacing.Small),
                 )
             }
+            if (cue != null && cue.lost > 0) RhythmLostLine(cue.lost)
             }
             Spacer(Modifier.height(PompSpacing.Large))
             LessonActionButton(
-                text = stringResource(R.string.hsk_common_action_continue),
+                text = stringResource(if (shell && !answer.isCorrect) R.string.hsk_course_grammar_tutor_done else R.string.hsk_common_action_continue),
                 color = accent,
                 onClick = onAdvance,
                 enabled = !submitting,

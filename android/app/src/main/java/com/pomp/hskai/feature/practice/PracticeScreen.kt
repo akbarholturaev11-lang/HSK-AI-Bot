@@ -1,6 +1,7 @@
 package com.pomp.hskai.feature.practice
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,9 @@ import com.pomp.hskai.core.design.components.HskSceneBackground
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.components.HskStageCoach
 import com.pomp.hskai.core.design.components.HskStageHeading
+import com.pomp.hskai.core.design.components.HoldCardShell
+import com.pomp.hskai.core.design.components.LocalCardShell
+import com.pomp.hskai.core.design.components.HskDepthButton
 import com.pomp.hskai.core.design.components.hskOptionState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -89,6 +93,7 @@ import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.feature.hint.SectionHint
 import com.pomp.hskai.data.api.MistakeReviewAnswerResponse
 import com.pomp.hskai.data.api.MistakeReviewQuestionDto
+import com.pomp.hskai.data.api.ExamQuestionDto
 import com.pomp.hskai.data.api.PracticeQuestionDto
 import com.pomp.hskai.feature.assistant.AssistantScreen
 import com.pomp.hskai.feature.assistant.practiceAssistantContext
@@ -122,6 +127,8 @@ fun PracticeScreen(
     onSpeakReview: (String) -> Unit,
     onStartExam: (String) -> Unit,
     onOpenDrill: (DrillMode) -> Unit,
+    /** Mistakes and the test centre open inside this screen; the host records them. */
+    onSectionOpened: (PracticeSection) -> Unit = {},
     onSelectExamOption: (Int) -> Unit,
     onAdvanceExam: (String) -> Unit,
     onResetExam: () -> Unit,
@@ -164,30 +171,30 @@ fun PracticeScreen(
                 ExamSummary(state = state, onDone = onResetExam)
             }
             state.isStarting -> LessonEntryOverlay(alpha = 1f, key = "practice-loading")
-            state.isExamRunning -> ExamRun(
+            state.isExamRunning -> HoldCardShell(state.examSession) { ExamRun(
                 state = state,
                 language = language,
                 onSelect = onSelectExamOption,
                 onAdvance = onAdvanceExam,
                 onCancel = rememberRunExit(onResetExam),
                 onSpeak = onSpeakReview,
-            )
-            state.isPracticeRunning -> PracticeRun(
+            ) }
+            state.isPracticeRunning -> HoldCardShell(state.session) { PracticeRun(
                 state = state,
                 language = language,
                 onSelect = onSelectPracticeOption,
                 onAdvance = onAdvancePractice,
                 onCancel = rememberRunExit(onResetPractice),
                 onSpeak = onSpeakReview,
-            )
-            state.isReviewRunning -> MistakesReviewRun(
+            ) }
+            state.isReviewRunning -> HoldCardShell(state.reviewSession) { MistakesReviewRun(
                 state = state,
                 onSelect = onAnswerReview,
                 onAdvance = onAdvanceReview,
                 onCancel = rememberRunExit(onResetReview),
                 onSpeak = onSpeakReview,
                 onSubmitTokens = onAnswerReviewTokens,
-            )
+            ) }
             mistakesOpen -> {
                 BackHandler { mistakesOpen = false }
                 MistakesOverviewScreen(
@@ -211,7 +218,11 @@ fun PracticeScreen(
                 onOpenDictionary = onOpenDictionary,
                 onOpenReadyPhrases = onOpenReadyPhrases,
                 onStartPractice = onStartPractice,
-                onOpenMistakes = { mistakesOpen = true },
+                onOpenMistakes = {
+                    if (!mistakesOpen) onSectionOpened(PracticeSection.MISTAKES)
+                    mistakesOpen = true
+                },
+                onSectionOpened = onSectionOpened,
                 onStartExam = onStartExam,
                 onOpenDrill = onOpenDrill,
                 request = request,
@@ -326,6 +337,7 @@ private fun PracticeHome(
     onOpenMistakes: () -> Unit,
     onStartExam: (String) -> Unit,
     onOpenDrill: (DrillMode) -> Unit,
+    onSectionOpened: (PracticeSection) -> Unit,
     request: PracticeRequest?,
     onRequestConsumed: () -> Unit,
     offline: Boolean,
@@ -333,6 +345,11 @@ private fun PracticeHome(
     onUnlockHsk30: () -> Unit,
 ) {
     var openGroup by rememberSaveable { mutableStateOf<PracticeGroup?>(null) }
+    val openTests = {
+        // HSK 3.0 only has a "coming soon" card here, which is not the section.
+        if (openGroup == null && !level.lowercase().startsWith("nhsk")) onSectionOpened(PracticeSection.TESTS)
+        openGroup = PracticeGroup.TEST
+    }
     // The dictionary is in the APK; every other tool asks the server first.
     val toolsEnabled = !state.isStarting && !offline && !hsk30Locked
     val placementTool = remember {
@@ -354,7 +371,7 @@ private fun PracticeHome(
             when (request) {
                 PracticeRequest.MISTAKES -> { openGroup = null; onOpenMistakes() }
                 PracticeRequest.RECOGNITION -> { openGroup = null; onOpenDrill(DrillMode.RECOGNITION) }
-                PracticeRequest.TESTS -> openGroup = PracticeGroup.TEST
+                PracticeRequest.TESTS -> openTests()
                 PracticeRequest.PRONUNCIATION -> { openGroup = null; onOpenDrill(DrillMode.PRONUNCIATION) }
             }
         }
@@ -410,7 +427,7 @@ private fun PracticeHome(
                     Column {
                         GroupLabel(stringResource(R.string.practice_group_test_short))
                         ToolGroup {
-                            ToolRow(null, Icons.Filled.WorkspacePremium, TintCinnabar, stringResource(R.string.hsk_course_test_center), stringResource(R.string.practice_test_center_body), toolsEnabled) { openGroup = PracticeGroup.TEST }
+                            ToolRow(null, Icons.Filled.WorkspacePremium, TintCinnabar, stringResource(R.string.hsk_course_test_center), stringResource(R.string.practice_test_center_body), toolsEnabled, onClick = openTests)
                             ToolDivider()
                             ToolRow(null, Icons.Filled.WarningAmber, TintCinnabar, stringResource(R.string.hsk_course_mistakes_page_title), stringResource(R.string.practice_mistakes_body, total), toolsEnabled, state.isLoadingMistakes && !offline, onClick = onOpenMistakes)
                         }
@@ -815,8 +832,12 @@ private fun PracticeRun(state: PracticeUiState, language: String, onSelect: (Int
  * without one a screen reader finds a button with nothing to say.
  */
 @Composable
-private fun PracticeBubbleMaterial(question: PracticeQuestionDto, isAudioLoading: Boolean) {
-    if (question.audioText.isNotBlank()) {
+private fun PracticeBubbleMaterial(question: PracticeQuestionDto, isAudioLoading: Boolean) =
+    PracticeBubbleMaterial(question.audioText, question.sentence, question.pinyin, isAudioLoading)
+
+@Composable
+private fun PracticeBubbleMaterial(audioText: String, sentence: String, pinyin: String, isAudioLoading: Boolean) {
+    if (audioText.isNotBlank()) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(32.dp)) {
             if (isAudioLoading) {
                 HskBrandLoader(compact = true)
@@ -830,16 +851,16 @@ private fun PracticeBubbleMaterial(question: PracticeQuestionDto, isAudioLoading
             }
         }
     }
-    if (question.sentence.isNotBlank()) {
-        if (question.audioText.isNotBlank()) Spacer(Modifier.height(6.dp))
+    if (sentence.isNotBlank()) {
+        if (audioText.isNotBlank()) Spacer(Modifier.height(6.dp))
         Text(
-            text = question.sentence,
+            text = sentence,
             style = PompTextStyles.hanziMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
             color = PompColors.Ink,
         )
     }
-    if (question.pinyin.isNotBlank()) {
-        Text(text = question.pinyin, style = PompTextStyles.pinyin, color = PompColors.InkSecondary)
+    if (pinyin.isNotBlank()) {
+        Text(text = pinyin, style = PompTextStyles.pinyin, color = PompColors.InkSecondary)
     }
 }
 
@@ -877,6 +898,10 @@ private fun ExamRun(state: PracticeUiState, language: String, onSelect: (Int) ->
     // Mini App speaks it as the card appears (`course-v3.html:4014`) and so
     // does this; advancing stops the previous one in the view model.
     LaunchedEffect(question.id) { if (question.audioText.isNotBlank()) onSpeak(question.audioText) }
+    if (LocalCardShell.current) {
+        ExamStage(state, question, session.questions.size, onSelect, { onAdvance(language) }, onCancel, onSpeak)
+        return
+    }
     QuestionShell(stringResource(R.string.practice_progress, state.examIndex + 1, session.questions.size), onCancel) {
         HskGlassSurface(
             modifier = Modifier.fillMaxWidth(),
@@ -898,6 +923,69 @@ private fun ExamRun(state: PracticeUiState, language: String, onSelect: (Int) ->
             enabled = state.examSelectedIndex != null,
             loading = state.isCompleting,
         ) { onAdvance(language) }
+    }
+}
+
+/**
+ * An exam question in the shared card shell.
+ *
+ * The Panda asks in one calm pose and never reacts: an exam keeps every
+ * verdict until the end, so nothing here may tell right from wrong. The pick
+ * is final on the tap, exactly as before; the button only moves on.
+ */
+@Composable
+internal fun ExamStage(
+    state: PracticeUiState,
+    question: ExamQuestionDto,
+    total: Int,
+    onSelect: (Int) -> Unit,
+    onAdvance: () -> Unit,
+    onCancel: () -> Unit,
+    onSpeak: (String) -> Unit,
+) {
+    val listening = question.audioText.isNotBlank()
+    val bottomInset = LocalMainBottomInset.current
+    Column(Modifier.fillMaxSize().background(PompColors.Paper)) {
+        PracticeStageTopBar(progress = state.examIndex.toFloat() / total.coerceAtLeast(1), onClose = onCancel)
+        HskStageHeading(question.prompt)
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            HskStageCoach(
+                character = HskCharacter.Panda,
+                mood = HskCharacterMood.Idle,
+                reaction = null,
+                reactionKey = state.examIndex,
+                showBubble = listening || question.sentence.isNotBlank(),
+                onBubbleClick = if (listening && !state.isReviewAudioLoading) { { onSpeak(question.audioText) } } else null,
+                onBubbleClickLabel = if (listening) stringResource(R.string.lesson_play_audio) else null,
+            ) { PracticeBubbleMaterial(question.audioText, question.sentence, "", state.isReviewAudioLoading) }
+            Text(
+                text = stringResource(R.string.practice_progress, state.examIndex + 1, total),
+                style = MaterialTheme.typography.labelLarge,
+                color = PompColors.InkSecondary,
+            )
+            question.options.forEachIndexed { index, option ->
+                HskAnswerOption(
+                    text = option,
+                    state = hskOptionState(index, correctIndex = -1, selectedIndex = state.examSelectedIndex, isAnswered = false),
+                    enabled = state.examSelectedIndex == null,
+                    onClick = { onSelect(index) },
+                )
+            }
+            if (state.error != null && state.error !is ApiError.LimitReached) PracticeErrorPill(stringResource(state.error.messageRes))
+        }
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + bottomInset)) {
+            HskDepthButton(
+                text = stringResource(if (state.examIndex == total - 1) R.string.hsk_course_mistakes_page_finish else R.string.hsk_common_action_continue),
+                color = PompColors.Cinnabar,
+                onClick = onAdvance,
+                enabled = state.examSelectedIndex != null,
+                loading = state.isCompleting,
+            )
+        }
     }
 }
 
@@ -1093,6 +1181,16 @@ private fun CompletionSummaryShell(
     }
     val advance: () -> Unit = {
         if (outcome.hasStreakEvent) streakStep = true else onDone()
+    }
+    if (LocalCardShell.current) {
+        PracticeResultPage(
+            outcome = outcome,
+            primary = stringResource(if (outcome.hasStreakEvent) R.string.hsk_common_action_continue else R.string.practice_back_to_tools),
+            onPrimary = advance,
+            text = body.takeIf { outcome.kind == PracticeCompletionKind.HSK_EXAM }.orEmpty(),
+            bottomInset = LocalMainBottomInset.current,
+        ) { extra() }
+        return
     }
     PracticeCompletionClip(outcome = outcome) {
         LazyColumn(

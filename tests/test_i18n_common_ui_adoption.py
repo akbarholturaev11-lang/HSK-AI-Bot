@@ -479,7 +479,8 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
 
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         expected_counts = {
-            "unit": 1, "lessons": 1, "cont": 6, "repeat": 1,
+            # 2026-12-22: the shared card shell labels its main button with "cont".
+            "unit": 1, "lessons": 1, "cont": 8, "repeat": 1,
             "stage": 1, "completeOf": 1,
         }
         for key, count in expected_counts.items():
@@ -516,13 +517,16 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
 
 
     def test_miniapp_reviewed_presentation_and_exercise_copy(self):
-        """11 static display keys, 24 sites, with exact UZ/RU/TJ fallback parity."""
+        """11 static display keys, 33 sites, with exact UZ/RU/TJ fallback parity."""
         import re
 
         source = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         selections = {
-            "buildSent": 1, "dialog": 1, "listen": 2, "matchPairs": 1,
-            "say": 12, "check": 2, "next": 4, "rightAns": 2,
+            # 2026-12-22: the shared card shell reuses "buildSent" as the title of a
+            # sentence card, "listen" for its speaker (lesson, review, Starter 0) and
+            # "check" on the button that grades a sentence card (five places).
+            "buildSent": 2, "dialog": 1, "listen": 5, "matchPairs": 1,
+            "say": 12, "check": 7, "next": 4, "rightAns": 2,
             "you": 4,
         }
         for key, count in selections.items():

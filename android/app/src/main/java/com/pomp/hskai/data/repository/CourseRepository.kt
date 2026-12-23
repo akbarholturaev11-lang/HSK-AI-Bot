@@ -22,6 +22,7 @@ import com.pomp.hskai.data.api.CourseMapDto
 import com.pomp.hskai.data.api.CourseTrackSwitchRequest
 import com.pomp.hskai.data.api.Hsk30PromoMarkResponse
 import com.pomp.hskai.data.api.CourseMistakeDto
+import com.pomp.hskai.data.api.CourseRunReportDto
 import com.pomp.hskai.data.api.FoundationCompleteRequest
 import com.pomp.hskai.data.api.FoundationCompleteResponse
 import com.pomp.hskai.data.api.FoundationResponseDto
@@ -635,6 +636,7 @@ class CourseRepository(
         eventId: String = newEventId(),
         mistakes: List<CourseMistakeDto> = emptyList(),
         accessRef: String = "",
+        run: CourseRunReportDto? = null,
     ): ApiResult<CourseCompleteResponse> {
         val token = when (val result = accessToken()) {
             is ApiResult.Failure -> return result
@@ -649,6 +651,7 @@ class CourseRepository(
                     expectedLevel = expectedLevel.trim().lowercase(),
                     accessRef = accessRef,
                     mistakes = mistakes,
+                    run = run,
                 ),
             )
         }

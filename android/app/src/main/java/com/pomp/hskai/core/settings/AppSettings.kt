@@ -275,6 +275,14 @@ class AppSettings(context: Context) : LessonResumeStore {
         appContext.settingsDataStore.edit { it[VOICE_V8_BACKDROP_KEY] = value }
     }
 
+    /** The Panda card in the middle of a lesson; on until the learner switches it off. */
+    val lessonHalfCard: Flow<Boolean> = appContext.settingsDataStore.data
+        .map { it[LESSON_HALF_CARD_KEY] ?: true }
+
+    suspend fun setLessonHalfCard(value: Boolean) {
+        appContext.settingsDataStore.edit { it[LESSON_HALF_CARD_KEY] = value }
+    }
+
     suspend fun setPinyinVisibility(value: PinyinVisibility) {
         appContext.settingsDataStore.edit { it[PINYIN_KEY] = value.wireValue }
     }
@@ -413,6 +421,7 @@ class AppSettings(context: Context) : LessonResumeStore {
         const val LESSON_RESUME_TTL_MILLIS = 7L * 24 * 60 * 60 * 1000
 
         val PINYIN_KEY = stringPreferencesKey("pinyin_visibility")
+        val LESSON_HALF_CARD_KEY = booleanPreferencesKey("lesson_half_card")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         val SHAKE_TO_REPORT_KEY = booleanPreferencesKey("shake_to_report:v1")
         val DAILY_GOAL_KEY = intPreferencesKey("daily_goal_xp")

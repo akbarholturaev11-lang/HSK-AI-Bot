@@ -41,6 +41,8 @@ from app.services.course_miniapp_profile_service import CourseMiniAppProfileServ
 from app.services.course_mistake_service import CourseMistakeService
 from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
+from app.services.course_lesson_plan_service import card_shell_fields
+from app.services.course_moments import run_view
 from app.services.course_track_service import CourseTrackError, CourseTrackService
 from app.services.course_v3_parts import is_skip_test_part, total_parts
 from app.services.account_identity import owner_clause
@@ -387,6 +389,7 @@ class DesktopCourseService:
             quests_view = await quests.payload(user, profile=profile, today=today)
             if quests_view:
                 data["quests"] = quests_view
+        data.update(card_shell_fields(self.settings, user.id, run=run_view(profile, gamification.get("local_date"))))
         data["notifications"] = await CourseNotificationService(self.session).list_for_user(user)
         data["admin_contact"] = await get_admin_contact_url(self.session)
         # Mayda tushuntirish blokchalari — Mini App bilan AYNI manba va ayni
@@ -605,6 +608,7 @@ class DesktopCourseService:
         mistakes: list[dict[str, Any]] | None = None,
         access_ref: str = "",
         expected_level: str | None = None,
+        run: dict[str, int] | None = None,
     ) -> dict[str, Any]:
         context = await self._context(access_token)
         user = await self._locked_context_user(context)
@@ -711,6 +715,8 @@ class DesktopCourseService:
             base_xp=20,
             level=level,
         )
+        if run is not None:
+            await gamification_service.record_run(user, snapshot, run)
 
         has_next = lesson_order < total
         next_lesson = lesson_order + 1 if has_next else None

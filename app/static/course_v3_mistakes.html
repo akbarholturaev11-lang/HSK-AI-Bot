@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Мои ошибки</title>
 <link rel="icon" href="/assets/hsk-ai-logo-256.png" type="image/png">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script>
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-4749860c54ef"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
 <script src="/course_v3_data/hsk-course-i18n.js?v=20261125-023b1ac86a92"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script>
 <style>
@@ -130,9 +130,9 @@ h1{font-size:23px}
 <script defer src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
-<script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
+<script defer src="/assets/characters/hsk-practice-coach.js?v=20261222-b495c8cd0f0f"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261220-ea0989838bf0"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261222-7b6d71c14856"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -403,7 +403,9 @@ function renderQuestion(){
   $("rv-foot").innerHTML=isBuilderFormat(q.format)?'<button id="rv-builder-submit" disabled onclick="submitBuilder()"><i class="ti ti-check"></i> '+esc(L.check)+'</button>':"";
   if(isBuilderFormat(q.format))renderBuilderState();
   if(window.PracticeCoach){
-    PracticeCoach.idle(coachFor(q.category),RV.headline);
+    var shell=document.documentElement.classList.contains("hsk-shell"),ask=document.querySelector("#rv-body > .rv-prompt");
+    PracticeCoach.idle(coachFor(q.category),shell?(material?q.prompt:qcat):RV.headline,isBuilderFormat(q.format)?"write":q.audio_text?"listen":"ask");
+    if(shell&&material&&ask)ask.remove();
     /* Savol personajning YONIDA: savol matni va material uning o'ng
        ustuniga ko'chadi, javob tugmalari pastda to'liq enda qoladi. */
     PracticeCoach.beside(document.querySelectorAll("#rv-body > .rv-prompt, #rv-body > .rv-material"));
@@ -550,7 +552,7 @@ function renderResult(d){
   var rmText=d.remaining>0?(L.resRemaining+': '+d.remaining):L.resAll;
   var cleared=Number(d.cleared)||0;
   var rm=cleared>0?'<div class="cl"><i class="ti ti-circle-check"></i> '+esc(fmt(L.resCleared,{n:cleared}))+'</div>':'';
-  $("rv-body").innerHTML='<div class="rv-res"><h3>'+L.resTitle+'</h3><div class="sc">'+d.score+' / '+d.total+'</div><div style="font-size:13px;color:var(--ink2)">'+L.resScore+'</div>'+(xp>0?'<div class="xp">+'+xp+' XP</div>':'')+rm+'</div>';
+  $("rv-body").innerHTML="";$("rv-foot").innerHTML="";if(window.PracticeCoach&&PracticeCoach.result&&PracticeCoach.result($("review"),{lang:LANG,kind:"mistakes",correct:Number(d.score)||0,graded:Number(d.total)||0,xp:xp,title:cleared>0&&window.HSKResult?HSKResult.copy(LANG).fixed:"",text:cleared>0?fmt(L.resCleared,{n:cleared})+" · "+rmText:rmText,buttons:[[L.done,function(){closeReview();location.reload()}]]})){haptic("success");return}$("rv-body").innerHTML='<div class="rv-res"><h3>'+L.resTitle+'</h3><div class="sc">'+d.score+' / '+d.total+'</div><div style="font-size:13px;color:var(--ink2)">'+L.resScore+'</div>'+(xp>0?'<div class="xp">+'+xp+' XP</div>':'')+rm+'</div>';
   $("rv-foot").innerHTML='<button onclick="closeReview();location.reload()"><i class="ti ti-check"></i> '+L.done+'</button>';
   if(window.PracticeCoach)PracticeCoach.finish(Number(d.score)||0,Number(d.total)||0,rmText);
   haptic("success");

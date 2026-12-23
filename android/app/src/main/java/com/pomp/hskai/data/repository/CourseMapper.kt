@@ -60,6 +60,7 @@ object CourseMapper {
                 league = dto.progress.league,
                 weekActivityDates = dto.progress.weekActivityDates,
                 localDate = dto.progress.localDate,
+                lastActivityDate = dto.progress.lastActivityDate,
                 weekStart = dto.progress.weekStart,
                 rewardChest = dto.progress.rewardChest?.let { chest ->
                     RewardChest(
@@ -181,6 +182,8 @@ object CourseMapper {
                 )
             },
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
+            cardShell = dto.cardShell == 2,
+            run = dto.run?.takeIf { dto.cardShell == 2 },
             homePresence = dto.homePresence,
             friends = dto.friends,
         )

@@ -201,6 +201,105 @@ internal enum class HskMoment(val notes: List<HskNote>, val buzz: List<HskBuzz>)
         ),
         listOf(HskBuzz(0, 20, 120), HskBuzz(70, 25, 150)),
     ),
+
+    /** A right answer, one step higher with each one in a row, five steps. */
+    RIGHT1(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 659, 659, 0.13, 240), HskNote(0, HskVoice.Noise, 3000, 3000, 0.03, 16),
+            HskNote(58, HskVoice.Pluck, 880, 880, 0.14, 460),
+        ),
+        listOf(HskBuzz(0, 20, 110), HskBuzz(58, 25, 140)),
+    ),
+
+    RIGHT2(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 784, 784, 0.13, 240), HskNote(0, HskVoice.Noise, 3000, 3000, 0.03, 16),
+            HskNote(58, HskVoice.Pluck, 1047, 1047, 0.14, 470),
+        ),
+        listOf(HskBuzz(0, 20, 110), HskBuzz(58, 25, 140)),
+    ),
+
+    RIGHT3(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 880, 880, 0.13, 240), HskNote(0, HskVoice.Noise, 3000, 3000, 0.03, 16),
+            HskNote(58, HskVoice.Pluck, 1175, 1175, 0.14, 480),
+        ),
+        listOf(HskBuzz(0, 20, 125), HskBuzz(58, 25, 160)),
+    ),
+
+    RIGHT4(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 1047, 1047, 0.12, 240), HskNote(0, HskVoice.Noise, 3000, 3000, 0.03, 16),
+            HskNote(58, HskVoice.Pluck, 1319, 1319, 0.13, 490),
+        ),
+        listOf(HskBuzz(0, 20, 125), HskBuzz(58, 25, 160)),
+    ),
+
+    RIGHT5(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 1175, 1175, 0.12, 240), HskNote(0, HskVoice.Noise, 3000, 3000, 0.03, 16),
+            HskNote(58, HskVoice.Pluck, 1568, 1568, 0.13, 500),
+        ),
+        listOf(HskBuzz(0, 25, 140), HskBuzz(58, 30, 180)),
+    ),
+
+    /** Every fifth in a row sparks. */
+    RUN5(
+        listOf(
+            HskNote(0, HskVoice.Noise, 5200, 5200, 0.05, 120), HskNote(0, HskVoice.Pluck, 1175, 1175, 0.12, 300),
+            HskNote(80, HskVoice.Pluck, 1568, 1568, 0.12, 360), HskNote(165, HskVoice.Pluck, 1760, 1760, 0.12, 620),
+        ),
+        listOf(HskBuzz(0, 25, 160), HskBuzz(80, 25, 180), HskBuzz(165, 40, 220)),
+    ),
+
+    /** Every tenth goes on longer. */
+    RUN10(
+        listOf(
+            HskNote(0, HskVoice.Noise, 5200, 5200, 0.06, 160), HskNote(0, HskVoice.Thud, 160, 80, 0.16, 420),
+            HskNote(0, HskVoice.Pluck, 1175, 1175, 0.12, 300), HskNote(80, HskVoice.Pluck, 1568, 1568, 0.12, 330),
+            HskNote(140, HskVoice.Pluck, 1760, 1760, 0.12, 330), HskNote(200, HskVoice.Pluck, 2093, 2093, 0.11, 360),
+            HskNote(290, HskVoice.Pluck, 784, 784, 0.09, 330), HskNote(370, HskVoice.Pluck, 1568, 1568, 0.1, 400),
+            HskNote(465, HskVoice.Pluck, 2349, 2349, 0.1, 640),
+        ),
+        listOf(
+            HskBuzz(0, 40, 220), HskBuzz(80, 25, 180), HskBuzz(140, 25, 180), HskBuzz(200, 40, 220),
+            HskBuzz(370, 25, 150), HskBuzz(465, 60, 200),
+        ),
+    ),
+
+    /** The longest run ever. */
+    RECORD(
+        listOf(
+            HskNote(0, HskVoice.Thud, 131, 124, 0.22, 900), HskNote(0, HskVoice.Noise, 900, 900, 0.06, 300),
+            HskNote(90, HskVoice.Pluck, 523, 523, 0.11, 360), HskNote(165, HskVoice.Pluck, 659, 659, 0.11, 360),
+            HskNote(240, HskVoice.Pluck, 784, 784, 0.11, 360), HskNote(315, HskVoice.Pluck, 1047, 1047, 0.12, 400),
+            HskNote(400, HskVoice.Pluck, 1319, 1319, 0.12, 700), HskNote(400, HskVoice.Pluck, 1568, 1568, 0.08, 700),
+        ),
+        listOf(
+            HskBuzz(0, 60, 230), HskBuzz(90, 20, 130), HskBuzz(165, 20, 140), HskBuzz(240, 20, 150),
+            HskBuzz(315, 20, 160), HskBuzz(400, 120, 230),
+        ),
+    ),
+
+    /** The lesson is over: the Panda is on its stage. */
+    FINISH(
+        listOf(
+            HskNote(0, HskVoice.Swell, 262, 523, 0.07, 260), HskNote(230, HskVoice.Thud, 196, 70, 0.26, 520),
+            HskNote(230, HskVoice.Noise, 900, 900, 0.07, 260), HskNote(250, HskVoice.Pluck, 523, 523, 0.11, 520),
+            HskNote(340, HskVoice.Pluck, 659, 659, 0.11, 520), HskNote(430, HskVoice.Pluck, 784, 784, 0.11, 520),
+            HskNote(540, HskVoice.Pluck, 1047, 1047, 0.12, 920), HskNote(540, HskVoice.Pluck, 1319, 1319, 0.07, 920),
+        ),
+        listOf(
+            HskBuzz(0, 200, 40), HskBuzz(230, 60, 220), HskBuzz(340, 20, 130), HskBuzz(430, 20, 140),
+            HskBuzz(540, 60, 200),
+        ),
+    ),
+
+    /** A figure of the result lands. */
+    TILE(
+        listOf(HskNote(0, HskVoice.Thud, 260, 130, 0.18, 150), HskNote(0, HskVoice.Pluck, 784, 784, 0.07, 260)),
+        listOf(HskBuzz(0, 25, 160)),
+    ),
     ;
 
     val lengthMillis: Int get() = notes.maxOf { it.at + it.length }

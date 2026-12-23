@@ -147,6 +147,16 @@ class AndroidStudyPreferencesRequest(BaseModel):
         return self
 
 
+class AndroidLessonRun(BaseModel):
+    """The lesson's run of correct answers: cards graded, longest run, run at the end."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    graded: int = Field(ge=0, le=1000)
+    max: int = Field(ge=0, le=10000)
+    end: int = Field(ge=0, le=10000)
+
+
 class AndroidCourseCompleteRequest(DesktopCourseCompleteRequest):
     """Completion, plus the reference of the ad that opened a locked lesson.
 
@@ -157,6 +167,8 @@ class AndroidCourseCompleteRequest(DesktopCourseCompleteRequest):
 
     access_ref: str = Field(default="", max_length=160)
     expected_level: str | None = Field(default=None, min_length=1, max_length=20)
+    # Sent only when the course map carries `run`; bounded in course_moments.
+    run: AndroidLessonRun | None = None
 
 
 class AndroidLessonUnlockRequest(BaseModel):
@@ -642,6 +654,8 @@ def create_android_course_router(
                 optional = {}
                 if request.headers.get("X-HSK-Course-Capabilities") == "learning_loop_v1":
                     optional["learning_loop_capability"] = "learning_loop_v1"
+                if payload.run is not None:
+                    optional["run"] = payload.run.model_dump()
                 result = await service.complete(
                     bearer_access_token(request),
                     lesson_order=payload.lesson_order,

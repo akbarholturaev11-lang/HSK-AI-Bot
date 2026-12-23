@@ -127,7 +127,8 @@ class AndroidCourseNamespaceTests(unittest.TestCase):
         self.assertIn("launchLesson(candidate)", main)
         self.assertIn("widgetOfferHandled", main)
         self.assertIn("widgetPlacedNotice", main)
-        self.assertIn("FoundationActivity::class.java", main)
+        self.assertIn("FoundationActivity.intent(context, map.cardShell)", main)
+        self.assertIn("Intent(context, FoundationActivity::class.java)", foundation)
         self.assertIn(
             "DeepLinkRouter.uriFor(AppDestination.CurrentLesson)",
             foundation,
@@ -320,6 +321,20 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(before["progress"]["widget_special"])
         self.assertIsNone(after["progress"]["widget_looks"]["moment_key"])
 
+    async def test_map_carries_the_card_look_only_while_its_switch_is_on(self):
+        async with self.sessions() as session:
+            token = await self._token(session)
+            settings = _settings()
+            settings.COURSE_CARD_SHELL_ENABLED = True
+            on = await AndroidCourseService(session, settings).course_map(token)
+            settings.COURSE_CARD_SHELL_ROLLOUT_PERCENT = 0
+            off = await AndroidCourseService(session, settings).course_map(token)
+        self.assertEqual(2, on["card_shell"])
+        self.assertEqual({"n": 0, "best": 0}, on["run"])
+        self.assertNotIn("card_shell", off)
+        # Without it an app reports no run, so an older server never sees one.
+        self.assertNotIn("run", off)
+
     async def test_map_carries_the_home_presence_switch_and_calendar(self):
         """Home presence: the dynamic icon stays off unless this learner is allowlisted."""
         async with self.sessions() as session:
@@ -348,6 +363,7 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
             data = await AndroidCourseService(session, _settings()).course_map(token)
 
         self.assertTrue(data["ok"])
+        self.assertNotIn("card_shell", data)
         self.assertEqual("hsk1", data["level"])
         self.assertEqual(0, data["progress"]["completed"])
         self.assertFalse(data["user"]["is_paid"])

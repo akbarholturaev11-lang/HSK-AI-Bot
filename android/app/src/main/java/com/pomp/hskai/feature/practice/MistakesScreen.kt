@@ -83,6 +83,7 @@ import com.pomp.hskai.core.design.components.HskCoachBeside
 import com.pomp.hskai.core.design.components.HskPrimaryButton
 import com.pomp.hskai.core.design.components.hskReactionFor
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.data.api.MistakeTargetDto
@@ -834,6 +835,18 @@ internal fun MistakesReviewResult(
     modifier: Modifier = Modifier,
 ) {
     val awardedXp = result.reward?.get("awarded_xp")?.jsonPrimitive?.intOrNull ?: 0
+    if (LocalCardShell.current) {
+        val left = if (result.remaining > 0) "${stringResource(R.string.mistakes_result_remaining)}: ${result.remaining}" else stringResource(R.string.mistakes_result_all)
+        PracticeResultPage(
+            outcome = result.toCompletionOutcome(),
+            primary = stringResource(R.string.mistakes_done),
+            onPrimary = onDone,
+            title = if (result.cleared > 0) stringResource(R.string.result_fixed) else null,
+            text = if (result.cleared > 0) stringResource(R.string.mistakes_result_cleared, result.cleared) + " · " + left else left,
+            modifier = modifier,
+        )
+        return
+    }
 
     Column(modifier = modifier.fillMaxSize().background(PompColors.Paper)) {
         Box(Modifier.weight(1f)) {

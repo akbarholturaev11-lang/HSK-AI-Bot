@@ -25,6 +25,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -602,6 +603,10 @@ internal fun StoryHero(
     toWhite: Boolean,
     pandaBottom: Dp,
     modifier: Modifier = Modifier,
+    rays: Boolean = true,
+    pedestal: Boolean = true,
+    /** A result scene of its own in the Panda's place; the sky and the pedestal stay. */
+    stage: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val jump = remember(cue) { Animatable(if (motionOff) 1f else 0f) }
     val shine = remember(cue) { Animatable(if (motionOff) 1f else 0f) }
@@ -616,7 +621,7 @@ internal fun StoryHero(
             drawRect(Brush.verticalGradient(0f to pal.top, 0.62f to pal.mid, 1f to if (toWhite) Color.White else pal.deep))
             val center = Offset(size.width / 2f, size.height * 0.54f)
             val scale = if (s < 0.45f) 0.45f + s / 0.45f * 0.63f else 1.08f - (s - 0.45f) / 0.55f * 0.08f
-            rotate(-14f + 20f * s, center) { drawRays(center, size.maxDimension * 1.2f * scale, 0.17f * minOf(1f, s * 2.2f)) }
+            if (rays) rotate(-14f + 20f * s, center) { drawRays(center, size.maxDimension * 1.2f * scale, 0.17f * minOf(1f, s * 2.2f)) }
             drawCircle(
                 Brush.radialGradient(
                     0f to Color.White.copy(alpha = 0.9f), 0.5f to Color.White.copy(alpha = 0.34f), 1f to Color.Transparent,
@@ -626,7 +631,10 @@ internal fun StoryHero(
             )
             drawSparkles(alpha = if (s < 0.35f) 0f else minOf(1f, (s - 0.35f) * 3f))
         }
-        if (scene != null) {
+        if (stage != null) {
+            if (pedestal) Pedestal(pal, Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.06f))
+            stage()
+        } else if (scene != null) {
             Pedestal(pal, Modifier.align(Alignment.BottomCenter).padding(bottom = pandaBottom - 24.dp))
             val p = pose(jump.value)
             val width = minOf(232.dp, maxWidth * 0.56f)
@@ -647,6 +655,14 @@ internal fun StoryHero(
                 PandaCompanion(scene = scene, modifier = Modifier.fillMaxSize(), cue = cue, allowMotion = !motionOff, startDelayMillis = 900)
             }
         }
+    }
+}
+
+/** The canonical Panda in its own pose, when a result scene cannot be drawn. */
+@Composable
+internal fun StoryPanda(scene: PandaScene, cue: String, motionOff: Boolean, height: Dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(height / 1.1f, height)) {
+        PandaCompanion(scene = scene, modifier = Modifier.fillMaxSize(), cue = cue, allowMotion = !motionOff)
     }
 }
 

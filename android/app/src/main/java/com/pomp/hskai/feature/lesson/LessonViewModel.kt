@@ -85,6 +85,8 @@ internal fun nextN1PilotCardIndex(
     return cursor
 }
 
+internal val LessonCard?.isListening: Boolean get() = this is ChoiceCard && kind == ChoiceKind.LISTENING
+
 /*
  * In-lesson personal review (UIUX-007), the Mini App's `adaptivePlace`:
  * a server-planned question may stand in front of a base card, only right
@@ -268,6 +270,10 @@ data class LessonUiState(
      * Like [adaptive] it has its own answer and Continue and moves nothing above.
      */
     val learningLoop: LearningLoopCardState? = null,
+    /** The run of correct answers and what it shows; null without the shared card shell. */
+    val rhythm: LessonRhythm? = null,
+    /** The Panda card in the middle of the lesson, before the next card. */
+    val halfCard: Boolean = false,
 ) {
     val cards: List<LessonCard> get() = lesson?.cards.orEmpty()
     val currentCard: LessonCard? get() = cards.getOrNull(cardIndex)
@@ -411,6 +417,9 @@ class LessonViewModel(
     private var loadGeneration: Long = 0
     /** Set when the deck loads; the completion screen reports how long it took. */
     private var startedAtMs: Long = 0
+    /** What this attempt's rhythm starts from, and when its card appeared. */
+    private var rhythmStart: RhythmStart? = null
+    private var cardShownAtMs: Long = 0
 
     private fun elapsedSeconds(): Int {
         if (startedAtMs <= 0L) return 0
@@ -471,12 +480,13 @@ class LessonViewModel(
      * the opaque launch key prevents an old outcome/event id from resurfacing
      * when the same lesson is opened again.
      */
-    fun beginAttempt(attemptKey: String) {
+    fun beginAttempt(attemptKey: String, rhythm: RhythmStart? = null) {
         if (attemptKey.isBlank() || activeAttemptKey == attemptKey) return
         stopAudio()
         stopPronunciation()
         stopPicture()
         activeAttemptKey = attemptKey
+        rhythmStart = rhythm
         eventId = eventIdFactory()
         mistakes.clear()
         n1FailedCheckIndices.clear()
@@ -530,6 +540,8 @@ class LessonViewModel(
                     n1CheckHistoryKnown = saved <= exitStart
                     n1FailedCheckIndices.clear()
                     val startIndex = saved.coerceIn(0, (cards - 1).coerceAtLeast(0))
+                    val rhythm = rhythmStart?.let { LessonRhythm.start(it, cards, startIndex, snapshot.completionAllowed) }
+                    cardShownAtMs = android.os.SystemClock.elapsedRealtime()
                     _state.value = LessonUiState(
                         isLoading = false,
                         lesson = snapshot.lesson,
@@ -539,6 +551,8 @@ class LessonViewModel(
                         completionAllowed = snapshot.completionAllowed,
                         completionError = snapshot.completionError,
                         isStale = snapshot.isStale,
+                        rhythm = rhythm,
+                        answerStreak = rhythm?.run ?: 0,
                     )
                     loadAdaptive(generation)
                     loadLearningLoop()
@@ -932,6 +946,7 @@ class LessonViewModel(
                 correctCount = it.correctCount + if (correct) 1 else 0,
                 gradedAnswered = it.gradedAnswered + 1,
                 answerStreak = if (correct) it.answerStreak + 1 else 0,
+                rhythm = it.rhythm?.answer(correct),
                 hearts = if (correct) it.hearts else (it.hearts - 1).coerceAtLeast(0),
             )
         }
@@ -940,13 +955,19 @@ class LessonViewModel(
     /** Moves past the feedback bar to the next card, or finishes the lesson. */
     fun advance() {
         // The review's own Continue clears it; nothing advances behind it.
-        if (_state.value.adaptive != null || _state.value.learningLoop != null) return
+        if (_state.value.adaptive != null || _state.value.learningLoop != null || _state.value.halfCard) return
+        moveOn()
+    }
+
+    private fun moveOn() {
         stopPronunciation()
         stopPicture()
         val current = _state.value
-        val next = nextN1PilotCardIndex(
-            current.lesson, current.cardIndex + 1, n1FailedCheckIndices, n1CheckHistoryKnown,
-        )
+        if (current.rhythm?.halfDue(current.cardIndex + 1, current.totalCards) == true) {
+            _state.update { it.copy(rhythm = it.rhythm?.copy(half = 0), halfCard = true) }
+            return
+        }
+        val next = nextCardIndex(current)
 
         if (!current.completionAllowed && next >= previewStopIndex()) {
             // The preview stops mid-lesson and cannot complete it. The server
@@ -967,14 +988,18 @@ class LessonViewModel(
         if (next >= current.totalCards) {
             if (loop != null) {
                 loopFinishAfter = true
-                _state.update { it.copy(answer = AnswerState.Unanswered, learningLoop = loop) }
+                _state.update { it.copy(answer = AnswerState.Unanswered, learningLoop = loop, halfCard = false) }
                 return
             }
+            if (current.halfCard) _state.update { it.copy(halfCard = false) }
             finish()
             return
         }
 
         rememberPosition(next)
+        val shownAt = android.os.SystemClock.elapsedRealtime()
+        val spent = (shownAt - cardShownAtMs) / 1000f
+        cardShownAtMs = shownAt
         val review = if (loop == null) takeAdaptive(next) else null
         _state.update {
             it.copy(
@@ -987,9 +1012,42 @@ class LessonViewModel(
                 pictureDeck = deckFor(current.cards.getOrNull(next)),
                 adaptive = review,
                 learningLoop = loop,
+                halfCard = false,
+                rhythm = it.rhythm?.spent(spent)?.copy(cue = null),
             )
         }
         prepareLearningLoop()
+    }
+
+    /** Known rechecks and, after "I can't listen now", listening cards are not shown. */
+    private fun nextCardIndex(current: LessonUiState): Int {
+        var next = current.cardIndex + 1
+        while (true) {
+            val from = next
+            next = nextN1PilotCardIndex(current.lesson, next, n1FailedCheckIndices, n1CheckHistoryKnown)
+            while (current.rhythm?.mute == true && current.cards.getOrNull(next).isListening) next++
+            if (next == from) return next
+        }
+    }
+
+    /** Switched off in the settings, the middle card does not come in this lesson either. */
+    fun setHalfCard(on: Boolean) {
+        if (!on) _state.update { it.copy(rhythm = it.rhythm?.copy(half = 0)) }
+    }
+
+    /** The middle card's own Continue. */
+    fun continueHalf() {
+        // One step: the answered card behind it must not come back for a frame.
+        if (_state.value.halfCard) moveOn()
+    }
+
+    /** "I can't listen now": not a mistake, and only for this lesson. */
+    fun skipListening() {
+        val current = _state.value
+        if (current.isAnswered || current.rhythm == null || !current.currentCard.isListening) return
+        stopAudio()
+        _state.update { it.copy(isAudioLoading = false, audioError = null, rhythm = it.rhythm?.copy(mute = true)) }
+        advance()
     }
 
     /**
@@ -1498,6 +1556,7 @@ class LessonViewModel(
                 eventId = stableEventId,
                 mistakes = mistakes.toList(),
                 accessRef = accessRef,
+                run = _state.value.rhythm?.report(_state.value.gradedAnswered),
             )
             // NXT-001 3.7: once the completion has settled, the personal
             // review answers still on the phone are sent too.

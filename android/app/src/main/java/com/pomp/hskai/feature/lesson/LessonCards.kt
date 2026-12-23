@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,9 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.core.design.components.HskMoment
+import com.pomp.hskai.core.design.components.LocalCardShell
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
@@ -125,6 +129,10 @@ fun NewWordCardView(
         reveal()
     }
 
+    if (LocalCardShell.current) {
+        ShellNewWord(card, pinyin, infoOn, isAudioLoading) { play(card.hanzi) }
+        return
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(vertical = PompSpacing.Large),
@@ -453,6 +461,10 @@ fun ChoiceCardView(
     onPlayAudio: (String) -> Unit,
     onSelect: (Int) -> Unit,
 ) {
+    if (LocalCardShell.current) {
+        ShellTapQuestion(card, selectedIndex, isAnswered, isAudioLoading, onPlayAudio, onSelect)
+        return
+    }
     Column {
         ChoiceCardMaterial(card, pinyin, isAudioLoading, onPlayAudio)
         ChoiceCardOptions(card, selectedIndex, isAnswered, onSelect)
@@ -750,17 +762,20 @@ private fun GapBuilder(
         } else null)
     }
 
+    val shell = LocalCardShell.current
     Column {
         CardTitle(stringResource(R.string.lesson_fill_gaps))
-        if (card.promptSentence.isNotBlank()) CardPrompt(card.promptSentence)
+        // In the shared shell the Panda is already saying this sentence.
+        if (card.promptSentence.isNotBlank() && !shell) CardPrompt(card.promptSentence)
 
         Surface(
-            color = PompColors.PaperRaised,
+            color = if (shell) Color.Transparent else PompColors.PaperRaised,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, PompColors.Divider),
+            border = if (shell) null else BorderStroke(1.dp, PompColors.Divider),
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
         ) {
             FlowRow(
+                horizontalArrangement = if (shell) Arrangement.Center else Arrangement.Start,
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier.padding(PompSpacing.Medium),
             ) {
@@ -769,7 +784,8 @@ private fun GapBuilder(
                         // Already in place: part of the sentence, not a control.
                         Text(
                             text = token,
-                            style = PompTextStyles.hanziMedium.copy(fontSize = 22.sp, lineHeight = 30.sp),
+                            style = PompTextStyles.hanziMedium.copy(fontSize = if (shell) 26.sp else 22.sp, lineHeight = if (shell) 34.sp else 30.sp,
+                                fontFamily = if (shell) FontFamily.SansSerif else PompTextStyles.hanziMedium.fontFamily),
                             color = PompColors.Ink,
                             modifier = Modifier.padding(horizontal = PompSpacing.XSmall, vertical = PompSpacing.Medium),
                         )
@@ -787,9 +803,9 @@ private fun GapBuilder(
         }
 
         Spacer(Modifier.height(PompSpacing.Large))
-        FlowRow {
-            plan.bank.indices.filterNot { it in filled.values }.forEach { index ->
-                LessonTokenTile(
+        FlowRow(horizontalArrangement = if (shell) Arrangement.Center else Arrangement.Start, modifier = Modifier.fillMaxWidth()) {
+            plan.bank.indices.filterNot { !shell && it in filled.values }.forEach { index ->
+                if (index in filled.values) ShellTile(plan.bank[index], enabled = false, ghost = true) {} else LessonTokenTile(
                     text = plan.bank[index],
                     enabled = !isAnswered && nextGap != null,
                     onClick = { nextGap?.let { filled = filled + (it to index) } },
@@ -815,12 +831,17 @@ private fun GapBuilder(
 /** One hole in the sentence: outlined while empty, a removable tile once filled. */
 @Composable
 private fun GapSlot(text: String?, isNext: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    if (LocalCardShell.current && text != null) {
+        ShellTile(text, enabled, onClick = onClick)
+        return
+    }
+    val shell = LocalCardShell.current
     Surface(
         color = if (text == null) PompColors.Paper else PompColors.CinnabarSoft,
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(
             width = if (isNext) 2.dp else 1.dp,
-            color = if (text == null && !isNext) PompColors.Divider else PompColors.Cinnabar,
+            color = if (text == null && !isNext) PompColors.Divider else if (shell) PompColors.Blue else PompColors.Cinnabar,
         ),
         onClick = onClick,
         enabled = enabled,
@@ -845,11 +866,13 @@ fun ReverseBuilderCardView(
     onSubmit: (List<String>) -> Unit,
 ) {
     Column {
-        Text(text = card.hanzi, style = PompTextStyles.hanziMedium, color = PompColors.Ink)
-        if (pinyin == PinyinVisibility.ALL && card.pinyin.isNotBlank()) {
-            Text(text = card.pinyin, style = PompTextStyles.pinyin, color = PompColors.InkSecondary)
+        if (!LocalCardShell.current) {
+            Text(text = card.hanzi, style = PompTextStyles.hanziMedium, color = PompColors.Ink)
+            if (pinyin == PinyinVisibility.ALL && card.pinyin.isNotBlank()) {
+                Text(text = card.pinyin, style = PompTextStyles.pinyin, color = PompColors.InkSecondary)
+            }
+            Spacer(Modifier.height(PompSpacing.Medium))
         }
-        Spacer(Modifier.height(PompSpacing.Medium))
         TokenBuilder(
             title = stringResource(R.string.lesson_build_translation),
             prompt = "",
@@ -876,14 +899,15 @@ private fun TokenBuilder(
     LaunchedEffect(tokens, chosen) {
         reportDraft?.invoke(chosen.takeIf { it.isNotEmpty() }?.map { tokens[it] })
     }
+    val shell = LocalCardShell.current
     Column {
         CardTitle(title)
-        if (prompt.isNotBlank()) CardPrompt(prompt)
+        if (prompt.isNotBlank() && !shell) CardPrompt(prompt)
         Surface(
-            color = PompColors.PaperRaised,
+            color = if (shell) Color.Transparent else PompColors.PaperRaised,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, PompColors.Divider),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            border = if (shell) null else BorderStroke(1.dp, PompColors.Divider),
+            modifier = Modifier.fillMaxWidth().then(if (shell) Modifier.shellLines() else Modifier.heightIn(min = 64.dp)),
         ) {
             FlowRow(modifier = Modifier.padding(PompSpacing.Medium)) {
                 chosen.forEach { index ->
@@ -892,9 +916,9 @@ private fun TokenBuilder(
             }
         }
         Spacer(Modifier.height(PompSpacing.Large))
-        FlowRow {
-            tokens.indices.filterNot { it in chosen }.forEach { index ->
-                LessonTokenTile(text = tokens[index], enabled = !isAnswered, onClick = { chosen = chosen + index })
+        FlowRow(horizontalArrangement = if (shell) Arrangement.Center else Arrangement.Start, modifier = Modifier.fillMaxWidth()) {
+            tokens.indices.filterNot { !shell && it in chosen }.forEach { index ->
+                if (index in chosen) ShellTile(tokens[index], enabled = false, ghost = true) {} else LessonTokenTile(text = tokens[index], enabled = !isAnswered, onClick = { chosen = chosen + index })
             }
         }
         if (onDraftChanged == null && !isAnswered) {
@@ -910,6 +934,10 @@ private fun TokenBuilder(
 
 @Composable
 internal fun LessonTokenTile(text: String, enabled: Boolean, onClick: () -> Unit) {
+    if (LocalCardShell.current) {
+        ShellTile(text, enabled, onClick = onClick)
+        return
+    }
     Surface(
         color = if (PompColors.IsDark) PompColors.OptionDepth else PompColors.Paper,
         shape = RoundedCornerShape(10.dp),
@@ -976,6 +1004,19 @@ private fun PairCell(
         PairState.MATCHED -> stringResource(R.string.lesson_pair_matched)
         PairState.WRONG -> stringResource(R.string.lesson_pair_mismatch)
     }
+    if (LocalCardShell.current) {
+        ShellPairCell(
+            text = text,
+            small = small,
+            enabled = enabled,
+            selected = state == PairState.SELECTED,
+            matched = state == PairState.MATCHED,
+            wrong = state == PairState.WRONG,
+            stateLabel = stateLabel,
+            onClick = onClick,
+        )
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -1040,6 +1081,8 @@ fun MatchPairsCardView(card: MatchPairsCard, isAnswered: Boolean, onFinished: ()
     // Left and right index of the pick that just missed, lit red for a moment.
     var missed by remember(card) { mutableStateOf<Pair<Int, Int>?>(null) }
     val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
+    val shell = LocalCardShell.current
 
     LaunchedEffect(missed) {
         if (missed == null) return@LaunchedEffect
@@ -1093,11 +1136,14 @@ fun MatchPairsCardView(card: MatchPairsCard, isAnswered: Boolean, onFinished: ()
                             val left = selectedLeft ?: return@PairCell
                             if (card.isPair(left, index)) {
                                 matched = matched + (left to index)
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                if (matched.size == card.pairs.size) onFinished()
+                                // The last pair is the card's own answer and sounds like one.
+                                val last = matched.size == card.pairs.size
+                                if (!shell) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                else if (!last) cues.play(HskMoment.TILE)
+                                if (last) onFinished()
                             } else {
                                 missed = left to index
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (shell) cues.play(HskMoment.NO) else haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
                             selectedLeft = null
                         },

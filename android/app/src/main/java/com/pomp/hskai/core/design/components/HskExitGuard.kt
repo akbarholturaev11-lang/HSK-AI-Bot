@@ -31,6 +31,8 @@ fun rememberExitGuard(
     @StringRes title: Int,
     @StringRes body: Int,
     onExit: () -> Unit,
+    /** Draws the question instead of the usual window; it gets the two ways on. */
+    prompt: (@Composable (stay: () -> Unit, leave: () -> Unit) -> Unit)? = null,
 ): () -> Unit {
     var asking by remember { mutableStateOf(false) }
     val exit by rememberUpdatedState(onExit)
@@ -51,7 +53,9 @@ fun rememberExitGuard(
 
     BackHandler(onBack = request)
 
-    if (asking && running) {
+    if (asking && running && prompt != null) {
+        prompt({ asking = false }, { asking = false; exit() })
+    } else if (asking && running) {
         HskCenteredModal(
             onDismissRequest = { asking = false },
             title = stringResource(title),

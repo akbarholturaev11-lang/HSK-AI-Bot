@@ -16,6 +16,7 @@ from app.services import course_widget_looks as widget_looks
 from app.services import study_time
 from app.services.course_moments import (
     claim_daily_goal_beat, goal_bonus, lesson_clock, note_time_offer, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
+    record_run,
 )
 
 
@@ -109,6 +110,15 @@ class CourseGamificationService:
             int(profile.user_id): cls.visible_streak_now(profile, now)
             for profile in profiles
         }
+
+    async def record_run(self, user, snapshot: dict, reported: object) -> None:
+        """Keep the lesson's run of correct answers beside its award. No XP."""
+        if snapshot.get("duplicate"):
+            return
+        profile = await self.profiles.get_or_create(user.id)
+        kept = record_run(profile, date.fromisoformat(snapshot["local_date"]), reported)
+        if kept:
+            snapshot["run"] = kept
 
     async def award(
         self,

@@ -32,6 +32,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompTypography
+import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.pompColorScheme
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.settings.PinyinVisibility
@@ -59,6 +60,7 @@ class LessonUiContractTest {
     private var width by mutableStateOf(390)
     private var height by mutableStateOf(780)
     private var fontScale by mutableStateOf(1f)
+    private var shell by mutableStateOf(false)
     private var submitted: List<String>? = null
     private var selected: Int? = null
     private val evidence = File(base.getExternalFilesDir(null), "lesson-ui-qa")
@@ -75,7 +77,8 @@ class LessonUiContractTest {
             val density = LocalDensity.current.density
             SideEffect { PompColors.useDarkTheme(dark) }
             CompositionLocalProvider(LocalContext provides local, LocalConfiguration provides config,
-                LocalDensity provides Density(density, fontScale), LocalActivityResultRegistryOwner provides compose.activity) {
+                LocalDensity provides Density(density, fontScale), LocalActivityResultRegistryOwner provides compose.activity,
+                LocalCardShell provides shell) {
                 MaterialTheme(colorScheme = pompColorScheme(dark, PompColors.paletteFor(dark)), typography = PompTypography) {
                     Box(Modifier.fillMaxSize()) {
                     Box(Modifier.requiredSize(width.dp, height.dp).testTag("lesson-screen")) {
@@ -233,6 +236,68 @@ class LessonUiContractTest {
         File(evidence, "screens.txt").writeText(records.joinToString("\n"))
         assertTrue(records.size >= 3 * 2 * 4 * scenarios("uz").size)
     }
+    /** The shared card shell: every card kind, three languages, small and wide, both themes, 200% type. */
+    @Test fun sharedShellHasNativeEvidenceAcrossLocalesThemesAndLargeType() {
+        evidence.mkdirs(); shell = true; ui = state(choice()); render(); waitForEntry()
+        val records = mutableListOf<String>()
+        val presets = listOf(Triple("uz", 390, false), Triple("ru", 320, false), Triple("tg", 430, true), Triple("ru", 320, true))
+        presets.forEachIndexed { index, (language, phoneWidth, night) ->
+            val large = index == 3
+            compose.runOnIdle {
+                locale = language; dark = night; width = phoneWidth
+                height = if (phoneWidth == 320) 640 else 820; fontScale = if (large) 2f else 1f
+            }
+            for ((name, next) in scenarios(language)) {
+                compose.runOnIdle { ui = next }
+                if (!next.isLoading && next.currentCard != null && next.outcome is LessonOutcome.InProgress && next.adaptive == null) waitForEntry()
+                (next.currentCard as? NewWordCard)?.let { word ->
+                    compose.waitUntil(4_000) { compose.onAllNodesWithText(word.meaning).fetchSemanticsNodes().isNotEmpty() }
+                }
+                capture("shell-$language-${if (night) "dark" else "light"}-$phoneWidth-${if (large) "200" else "100"}-$name", records)
+            }
+        }
+        assertTrue(records.size >= presets.size * scenarios("uz").size)
+    }
+
+    @Test fun sharedShellKeepsTheAnswerRulesAndHidesWhatWouldGiveTheAnswerAway() {
+        shell = true
+        val reading = choice(ChoiceKind.PINYIN).copy(prompt = "你 talaffuzini tanlang:", options = listOf("nǐ", "hǎo"))
+        ui = state(reading); render(); waitForEntry()
+        val check = base.getString(R.string.hsk_course_check).uppercase()
+        val play = base.getString(R.string.lesson_play_audio)
+        // The bubble asks about the word only; its sound would be the answer.
+        compose.onNodeWithText("你").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription(play).assertCountEquals(0)
+        compose.onNodeWithText(check).assertIsNotEnabled()
+        compose.onNodeWithText("hǎo").performClick().assertIsSelected()
+        assertNull(selected)
+        compose.onNodeWithText(check).assertIsEnabled().performClick()
+        assertEquals(1, selected)
+        // A meaning question may be heard.
+        compose.runOnIdle { ui = state(choice().copy(prompt = "你 so'zining ma'nosini tanlang:")) }
+        compose.onAllNodesWithContentDescription(play).assertCountEquals(1)
+        // A used tile leaves its place empty and cannot be laid twice.
+        val card = ReverseBuilderCard("reverse", "没关系！", "Méi guānxi!", "", listOf("Nothing", "to worry about", "Sorry"),
+            listOf("Nothing", "to worry about"), "")
+        compose.runOnIdle { ui = state(card) }
+        compose.onNodeWithText("Nothing").performClick()
+        compose.onAllNodesWithText("Nothing").assertCountEquals(1)
+        compose.onNodeWithText("to worry about").performClick()
+        compose.onNodeWithText(check).performClick()
+        assertEquals(listOf("Nothing", "to worry about"), submitted)
+    }
+
+    @Test fun aSwitchChangedOnTheServerWaitsForTheNextLesson() {
+        ui = state(choice()); render(); waitForEntry()
+        val plain = base.getString(R.string.hsk_course_check)
+        compose.onNodeWithText(plain).assertIsDisplayed()
+        compose.runOnIdle { shell = true }
+        compose.onNodeWithText(plain).assertIsDisplayed()
+        compose.runOnIdle { ui = ui.copy(lesson = ui.lesson!!.copy(order = 2)) }
+        waitForEntry()
+        compose.onNodeWithText(plain.uppercase()).assertIsDisplayed()
+    }
+
     /**
      * A still frame of the lesson screen. The frame clock is held while it is
      * drawn, so looping motion (characters, rain) cannot keep a slow emulator

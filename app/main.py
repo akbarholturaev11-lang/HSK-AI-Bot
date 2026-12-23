@@ -336,6 +336,8 @@ from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
+from app.services.course_lesson_plan_service import card_shell_fields
+from app.services.course_moments import run_view
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
 from app.bot.keyboards.subscription import subscription_miniapp_keyboard
@@ -2535,6 +2537,13 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-study-preparing.js": "application/javascript",
     # Learning Loop scene backdrops (place only; loaded once, after the lesson).
     "hsk-scene-settings.js": "application/javascript",
+    # The shared card shell; clients load it only when the map sends `card_shell`.
+    "hsk-lesson-shell.css": "text/css",
+    "hsk-lesson-shell.js": "application/javascript",
+    "hsk-lesson-rhythm.js": "application/javascript",
+    "hsk-panda-scenes.js": "application/javascript",
+    "hsk-panda-results.js": "application/javascript",
+    "hsk-result.js": "application/javascript",
 }
 
 
@@ -3027,6 +3036,7 @@ async def _course_v3_map_for_user(
         quests_view = await quests.payload(user, profile=profile, today=today)
         if quests_view:
             data["quests"] = quests_view
+    data.update(card_shell_fields(settings, user.id, run=run_view(profile, gamification.get("local_date"))))
 
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(
@@ -3678,6 +3688,8 @@ async def _v3_complete_lesson_for_canonical_actor(
         base_xp=20,
         level=resolved_level,
     )
+    if payload.get("run") is not None:
+        await gamification.record_run(user, snapshot, payload["run"])
 
     rank_after = 0
     rank_up_board = []
@@ -3858,7 +3870,7 @@ async def pwa_v3_course_lesson_complete(request: Request):
         if (not isinstance(payload, dict) or
                 set(payload) - {
                     "lesson_id", "lesson_order", "level", "lang",
-                    "session_id", "completion_proof", "mistakes",
+                    "session_id", "completion_proof", "mistakes", "run",
                 }):
             raise ValueError("invalid_lesson_payload")
         lesson_order = int(payload.get("lesson_id") or payload.get("lesson_order") or 0)
@@ -6988,6 +7000,7 @@ async def subscription_miniapp_submit(request: Request):
 @app.post("/api/miniapp/event")
 async def miniapp_event(request: Request):
     from app.services.course_miniapp_analytics_service import ATTRIBUTED_CLIENT_EVENTS
+    from app.services.practice_section_opens import EVENT_NAME as PRACTICE_OPEN_EVENT, record_practice_open
 
     if request.headers.get("X-HSK-Diagnostic") == "diag.v1":
         from app.services.monitoring import catalog, miniapp as diagnostics
@@ -7101,6 +7114,16 @@ async def miniapp_event(request: Request):
 
         if event == "v2_lesson_completed":
             return {"ok": False, "error": "course_lesson_flow_required"}
+
+        if event == PRACTICE_OPEN_EVENT:
+            result = await record_practice_open(
+                session, user=await UserRepository(session).get_by_telegram_id(telegram_id),
+                client="telegram", section=payload.get("section"), entry=payload.get("entry"),
+                opening_id=payload.get("event_id"),
+            )
+            if result.get("ok"):
+                await session.commit()
+            return result
 
         if event == "foundation_completed":
             user = await UserRepository(session).get_by_telegram_id(telegram_id)
