@@ -4875,7 +4875,8 @@ def test_hsk30_onboarding_requires_access_before_course_entry(page, grant):
     if allowed:
         # The lesson the server named opens by itself, as with HSK 2.0.
         expect(page.locator("#flow")).to_have_class(re.compile(r"\bon\b"))
-        assert page.evaluate("Flow.lessonIdx") == 0 and "autostart" not in query
+        # The address loses the word as the lesson starts, so a reload does not start it again.
+        assert page.evaluate("Flow.lessonIdx") == 0 and "autostart" not in page.url
         page.evaluate("App.exitFlow()")
         expect(page.locator('#s-course .node[data-lesson-order="1"]')).to_be_visible()
         expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
