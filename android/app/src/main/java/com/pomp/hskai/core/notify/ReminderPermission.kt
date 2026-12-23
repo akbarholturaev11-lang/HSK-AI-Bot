@@ -36,6 +36,28 @@ enum class ReminderPermission(val wire: String) {
     }
 }
 
+/**
+ * A refusal quicker than this came from the phone itself: it opened no window,
+ * because nobody answers one that fast. Then the way on is the phone's settings.
+ */
+internal const val NO_WINDOW_MILLIS = 700L
+
+/** Where a tap on the reminder switch of Settings leads; it never ends in nothing. */
+internal enum class ReminderSwitchStep {
+    SAVE,
+    ASK,
+    PHONE_SETTINGS,
+    ;
+
+    companion object {
+        fun of(enabled: Boolean, permission: ReminderPermission): ReminderSwitchStep = when {
+            !enabled || permission == ReminderPermission.GRANTED -> SAVE
+            permission == ReminderPermission.ASKABLE -> ASK
+            else -> PHONE_SETTINGS
+        }
+    }
+}
+
 /** Read from the system every time; an earlier answer is never trusted. */
 internal fun StudyNotifications.permission(context: Context, askedBefore: Boolean): ReminderPermission =
     ReminderPermission.of(
