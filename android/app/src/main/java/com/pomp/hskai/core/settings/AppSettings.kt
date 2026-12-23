@@ -283,6 +283,15 @@ class AppSettings(context: Context) : LessonResumeStore {
         appContext.settingsDataStore.edit { it[LESSON_HALF_CARD_KEY] = value }
     }
 
+    /** How often the learner has been told that this entry is new (HskNewLabel). */
+    suspend fun newLabelCount(key: String): Int =
+        appContext.settingsDataStore.data.first()[intPreferencesKey(NEW_LABEL_PREFIX + key)] ?: 0
+
+    suspend fun countNewLabel(key: String) {
+        val name = intPreferencesKey(NEW_LABEL_PREFIX + key)
+        appContext.settingsDataStore.edit { it[name] = (it[name] ?: 0) + 1 }
+    }
+
     suspend fun setPinyinVisibility(value: PinyinVisibility) {
         appContext.settingsDataStore.edit { it[PINYIN_KEY] = value.wireValue }
     }
@@ -422,6 +431,7 @@ class AppSettings(context: Context) : LessonResumeStore {
 
         val PINYIN_KEY = stringPreferencesKey("pinyin_visibility")
         val LESSON_HALF_CARD_KEY = booleanPreferencesKey("lesson_half_card")
+        const val NEW_LABEL_PREFIX = "new_label_"
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         val SHAKE_TO_REPORT_KEY = booleanPreferencesKey("shake_to_report:v1")
         val DAILY_GOAL_KEY = intPreferencesKey("daily_goal_xp")

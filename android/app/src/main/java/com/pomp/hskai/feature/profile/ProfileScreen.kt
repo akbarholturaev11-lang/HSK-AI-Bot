@@ -114,6 +114,7 @@ import com.pomp.hskai.feature.course.Hsk30LevelChoiceDialog
 import com.pomp.hskai.core.settings.DEFAULT_SHAKE_TO_REPORT
 import com.pomp.hskai.feature.feedback.captureReportScreen
 import com.pomp.hskai.core.design.components.HskGlassSurface
+import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.core.design.components.HskProCrownBadge
 import com.pomp.hskai.core.design.components.HskSectionTitle
 import com.pomp.hskai.core.navigation.LocalMainBottomInset
@@ -181,6 +182,8 @@ fun ProfileScreen(
     hsk30IsNew: Boolean = false,
     /** Friend requests that wait for an answer; 0 while the learner has no course friends. */
     friendRequests: Int = 0,
+    /** Course friends are open for this learner. */
+    friendsOpen: Boolean = false,
     hsk30LiveLevels: List<String> = listOf("nhsk1"),
     hsk30: CourseHsk30? = null,
     onOpenApps: () -> Unit = {},
@@ -322,7 +325,7 @@ fun ProfileScreen(
                     }
                 }
                 item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
-                item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends, friendRequests) }
+                item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends, friendRequests, friendsOpen) }
                 if (paidPro) item(key = "profile-promo") { promo() }
                 item {
                     Achievements(
@@ -680,7 +683,7 @@ private fun StatMetric(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun ProfileFriendsLink(onOpenFriends: () -> Unit, friendRequests: Int) {
+private fun ProfileFriendsLink(onOpenFriends: () -> Unit, friendRequests: Int, friendsOpen: Boolean) {
     Surface(
         modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
         shape = RoundedCornerShape(12.dp),
@@ -695,7 +698,9 @@ private fun ProfileFriendsLink(onOpenFriends: () -> Unit, friendRequests: Int) {
             Icon(Icons.Filled.People, contentDescription = null, tint = PompColors.JadeInk, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(9.dp))
             Text(stringResource(R.string.profile_friends), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                color = PompColors.Ink, modifier = Modifier.weight(1f))
+                color = PompColors.Ink)
+            if (friendsOpen) HskNewLabel("friends")
+            Spacer(Modifier.weight(1f))
             FriendRequestBadge(friendRequests)
             SettingsChevron()
         }
@@ -895,19 +900,19 @@ private fun ProfileSettingsScreen(
                         item {
                             SettingsGroup(stringResource(R.string.profile_settings_section_learning)) {
                                 ProfileSettingsItem(Icons.Filled.Language, stringResource(R.string.hsk_course_lang),
-                                    stringResource(account.language.labelRes()), !settings.isBusy, onOpenLanguage)
+                                    stringResource(account.language.labelRes()), !settings.isBusy, onClick = onOpenLanguage)
                                 if (showCourseVersion) {
                                     ProfileSettingsDivider()
                                     ProfileSettingsItem(Icons.Filled.TrackChanges, stringResource(R.string.hsk_course_course_picker_version),
-                                        if (courseTrack == "hsk30") "HSK 3.0" else "HSK 2.0", true, onOpenCourseVersion)
+                                        if (courseTrack == "hsk30") "HSK 3.0" else "HSK 2.0", true, onClick = onOpenCourseVersion)
                                 }
                                 ProfileSettingsDivider()
                                 ProfileSettingsItem(Icons.Filled.Alarm, stringResource(R.string.hsk_course_pwa_settings_study_time),
                                     studyTime?.let { StudyTimes.clock(it.time) ?: stringResource(R.string.hsk_course_study_time_by_panda) },
-                                    true) { choosingStudyTime = true }
+                                    true, new = "study-time") { choosingStudyTime = true }
                                 ProfileSettingsDivider()
                                 ProfileSettingsItem(Icons.Filled.TrackChanges, stringResource(R.string.profile_mini_daily_goal),
-                                    "$dailyGoal XP", true, onOpenGoal)
+                                    "$dailyGoal XP", true, onClick = onOpenGoal)
                             }
                         }
                         item {
@@ -921,12 +926,12 @@ private fun ProfileSettingsScreen(
                                 ProfileSettingsDivider()
                                 ProfileSettingsItem(Icons.Filled.Widgets, stringResource(R.string.profile_widgets),
                                     stringResource(if (widgetInstalled) R.string.profile_widget_installed else R.string.profile_widget_not_installed),
-                                    true, onOpenWidget)
+                                    true, new = "widgets", onClick = onOpenWidget)
                             }
                         }
                         item {
                             SettingsGroup(stringResource(R.string.profile_settings_section_account)) {
-                                ProfileSettingsItem(Icons.Filled.PersonOutline, stringResource(R.string.profile_account_title), null, true, onOpenAccount)
+                                ProfileSettingsItem(Icons.Filled.PersonOutline, stringResource(R.string.profile_account_title), null, true, onClick = onOpenAccount)
                                 ProfileSettingsDivider()
                                 ProfileSettingsItem(Icons.Filled.Lock, stringResource(R.string.profile_privacy_security), null, true) {
                                     page = ProfileSettingsPage.PRIVACY
@@ -996,18 +1001,18 @@ private fun ProfileSettingsScreen(
                     if (page == ProfileSettingsPage.PRIVACY) {
                         item {
                             SettingsRows {
-                                ProfileSettingsItem(Icons.Filled.Lock, stringResource(R.string.profile_terms_of_use), null, true, onTerms)
+                                ProfileSettingsItem(Icons.Filled.Lock, stringResource(R.string.profile_terms_of_use), null, true, onClick = onTerms)
                                 ProfileSettingsDivider()
-                                ProfileSettingsItem(Icons.Filled.Lock, stringResource(R.string.profile_privacy_policy), null, true, onPrivacyPolicy)
+                                ProfileSettingsItem(Icons.Filled.Lock, stringResource(R.string.profile_privacy_policy), null, true, onClick = onPrivacyPolicy)
                                 ProfileSettingsDivider()
-                                ProfileSettingsItem(Icons.Filled.Settings, stringResource(R.string.profile_app_permissions), null, true, onPermissions)
+                                ProfileSettingsItem(Icons.Filled.Settings, stringResource(R.string.profile_app_permissions), null, true, onClick = onPermissions)
                             }
                         }
                         item {
                             SettingsRows {
                                 ProfileSettingsItem(Icons.Filled.PersonOutline, stringResource(R.string.profile_unlink_device), null, true) { confirmUnlink = true }
                                 ProfileSettingsDivider()
-                                ProfileSettingsItem(Icons.Filled.PersonOutline, stringResource(R.string.profile_delete_account), null, true, onDeleteAccount)
+                                ProfileSettingsItem(Icons.Filled.PersonOutline, stringResource(R.string.profile_delete_account), null, true, onClick = onDeleteAccount)
                             }
                         }
                     }
@@ -1074,6 +1079,8 @@ private fun ProfileSettingsItem(
     label: String,
     summary: String?,
     enabled: Boolean,
+    /** Names a new entry for [HskNewLabel]. */
+    new: String? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -1107,6 +1114,7 @@ private fun ProfileSettingsItem(
                 )
             }
         }
+        if (new != null) HskNewLabel(new, toStart = true)
         if (enabled) SettingsChevron()
     }
 }
