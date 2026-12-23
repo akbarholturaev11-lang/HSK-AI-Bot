@@ -45,7 +45,7 @@ refuses it).
 | HSK AI stays recognizable | Brand: knot only | **Adapt**: knot default + monochrome; Panda icons gated | `branding/README.md`, `config.py` | `test_dynamic_icon_switch_needs_the_flag_and_the_allowlist` | Allowlist default off |
 | Neutral model, no Android ids | — | **Create** keys-only frame | `home_presence.py`, goldens | `test_every_frame_uses_only_contract_values` | §4 schema |
 | Smooth return, no duplicate lesson/XP/payment | Deep links via `WidgetIntents` | **Adapt**: `keepsOpenLesson` | `NavigationSession.kt`, `MainActivity.kt` | `NavigationSessionTest` | Device pass (open) |
-| UZ/RU/TJ copy, no text in images | Localization pipeline | **Keep** | `localization/android/main/values*/home_presence.xml` | i18n build/guard, `check_strings_translated`, gallery text fit | 3 locales, 612 texts fit |
+| UZ/RU/TJ copy, no text in images | Localization pipeline | **Keep** | `localization/android/main/values*/home_presence.xml` | i18n build/guard, `check_strings_translated`, gallery text fit | 3 locales, 1878 texts and marks fit |
 | Direct + Play | Flavor parity guard | **Keep** | shared `main` source set | `check_flavor_parity`, both unit suites | both APKs |
 | iPhone contract | none | **Document** | this file §11 | — | Apple pages read 2026-12-21 |
 | Upgrade keeps widgets, no research in packages | Release checklist | **Keep** | `ANDROID_RELEASE_CHECKLIST.md` | — | Bundle listing (open) |
@@ -292,10 +292,11 @@ phone's own. Output in [`gallery/`](gallery/):
 
 | Sheet | Content |
 |---|---|
-| [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 36 golden cases, then the looks no case picks, each as 4×2 above 2×1 |
+| [`home_presence_uz.png`](gallery/home_presence_uz.png) · [`_ru`](gallery/home_presence_ru.png) · [`_tg`](gallery/home_presence_tg.png) | 49 golden cases, then the looks no case picks, each as 4×2 above 2×1 |
 | [`home_presence_icons.png`](gallery/home_presence_icons.png) | default, waiting, evening, at risk, frozen, repair, inactive 1–3 and the themed (monochrome) knot, in a round and a rounded-square mask, at 66 and 30 dp |
-| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (1350 texts and day marks, all `ok`) |
-| [`home_presence_sizes.png`](gallery/home_presence_sizes.png) | six looks in Russian on seven cell sizes: the reference, a 5×5 grid, the API 28 launcher, a large screen; then 360 and 320 dp screens and the smallest cells |
+| [`home_presence_text_fit.tsv`](gallery/home_presence_text_fit.tsv) | every rendered text with its size in sp and the fit result (1878 texts and marks, all `ok`) |
+| [`streak_countdown.png`](gallery/streak_countdown.png) | the countdown reminder card in its three lights, small and open, with the system header and the whole card of Android 11 and older, and the square widget's last hour, in UZ, RU and TJ |
+| [`home_presence_sizes.png`](gallery/home_presence_sizes.png) | seven looks in Russian, the last hour among them, on seven cell sizes: the reference, a 5×5 grid, the API 28 launcher, a large screen; then 360 and 320 dp screens and the smallest cells; the square widget's last hour and the reminder card on the same screens |
 
 **Reference | HSK AI | difference.** The reference column is the research catalog itself
 (`Duolingo-Android-Widget-6.109.5.html`, kept by the owner outside this repository,
