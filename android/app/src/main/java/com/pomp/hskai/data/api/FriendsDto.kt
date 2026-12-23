@@ -32,11 +32,13 @@ data class FriendActionRequest(
     @SerialName("code") val code: String? = null,
 )
 
-/** Exactly one of them: the switch, or the birth year the age rule asks for once. */
+/** Exactly one of them: a switch, or the birth year the age rule asks for once. */
 @Serializable
 data class FriendsSettingsRequest(
     @SerialName("friends_on") val friendsOn: Boolean? = null,
     @SerialName("birth_year") val birthYear: Int? = null,
+    @SerialName("quests_on") val questsOn: Boolean? = null,
+    @SerialName("reminders_on") val remindersOn: Boolean? = null,
 )
 
 @Serializable
@@ -58,6 +60,9 @@ data class FriendsOverviewResponse(
     @SerialName("age_needed") val ageNeeded: Boolean = false,
     /** Requests from the rating that show who asked once the age is known. */
     @SerialName("waiting") val waiting: Int = 0,
+    /** Friend quests and the reminders friends send; `null` for a learner without Quests. */
+    @SerialName("quests_on") val questsOn: Boolean? = null,
+    @SerialName("reminders_on") val remindersOn: Boolean? = null,
     @SerialName("invite") val invite: FriendInviteDto? = null,
     @SerialName("people") val people: List<FriendPersonDto> = emptyList(),
 )

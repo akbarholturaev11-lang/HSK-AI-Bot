@@ -20,6 +20,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -73,6 +74,7 @@ class FriendsScreenTest {
         override fun act(action: FriendAction, person: FriendPersonDto) { sent += action to person.name }
         override fun addFound(found: FriendsSheet.Found) { sent += found.code }
         override fun setFriendsOn(on: Boolean) { sent += on }
+        override fun setQuestSwitch(questsOn: Boolean?, remindersOn: Boolean?) { sent += "quests $questsOn, reminders $remindersOn" }
         override fun findCode(input: String) { sent += input }
         override fun tellBirthYear(year: Int) { sent += "year $year" }
         override fun askWhoWaits() { sent += "who waits" }
@@ -184,7 +186,7 @@ class FriendsScreenTest {
             compose.onNodeWithText("7F3A9C21").assertIsDisplayed()
             compose.onNodeWithText("2/5").assertIsDisplayed()
             shot("friends-sheet", "invite")
-            set(FriendsUiState(data = list, sheet = FriendsSheet.Settings))
+            set(FriendsUiState(data = list.copy(questsOn = true, remindersOn = true), sheet = FriendsSheet.Settings))
             compose.onNodeWithText(text(R.string.hsk_course_friends_unblock)).assertIsDisplayed()
             shot("friends-sheet", "settings")
         }
@@ -247,6 +249,22 @@ class FriendsScreenTest {
         compose.onNodeWithText(text(R.string.hsk_course_friends_find)).performClick()
         compose.runOnIdle { assertEquals("7F3A9C21", sent.last()) }
         shot("friends-sheet", "code")
+    }
+
+    @Test fun theSwitchesOfFriendQuestsWaitForTheFirstOne() {
+        fun settings(on: Boolean, quests: Boolean?) =
+            FriendsUiState(data = list.copy(friendsOn = on, questsOn = quests, remindersOn = quests), sheet = FriendsSheet.Settings)
+        state.value = settings(on = true, quests = null)
+        showFriends()
+        compose.onNodeWithText(text(R.string.hsk_course_friends_remind_switch)).assertDoesNotExist()
+        set(settings(on = true, quests = true))
+        compose.onNodeWithText(text(R.string.hsk_course_quests_friend_title)).performClick()
+        compose.onNodeWithText(text(R.string.hsk_course_friends_remind_switch)).performClick()
+        val saved = listOf<Any>("quests false, reminders null", "quests null, reminders false")
+        assertEquals(saved, sent.filter { "$it".startsWith("quests") })
+        set(settings(on = false, quests = true))
+        compose.onNodeWithText(text(R.string.hsk_course_quests_friend_title)).assertIsOff().assertIsNotEnabled()
+        assertEquals(saved, sent.filter { "$it".startsWith("quests") })
     }
 
     @Test fun anUnknownAgeIsAskedWithOneWheel() {

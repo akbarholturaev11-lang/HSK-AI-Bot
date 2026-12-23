@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,10 +88,15 @@ import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.core.design.components.PandaPose
 import com.pomp.hskai.core.design.components.hskTrack
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.domain.model.CourseQuests
 import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestInvite
 import com.pomp.hskai.domain.model.QuestMonth
+import com.pomp.hskai.domain.model.QuestPerson
 import com.pomp.hskai.domain.model.QuestWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -117,9 +123,16 @@ private val BandDark = Color(0xFF7A2A2C)
 private val TileDepth = Color(0xFF8E2620)
 private val BarInk = Color(0xFF211D17)
 
-/** The way into Quests from the Course map; the mark says that the week's chest waits on the page. */
+/** The way into Quests from the Course map; the mark counts what waits on the page: the week's chest, friends who ask. */
 @Composable
-internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier, taking: Int = 0) {
+internal fun QuestsTile(
+    month: String,
+    weekReady: Boolean,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    taking: Int = 0,
+    asks: List<QuestInvite> = emptyList(),
+) {
     // One more chest for the month: the tile bumps and says +1. [taking] counts them.
     val take = remember { Animatable(1f) }
     LaunchedEffect(taking) {
@@ -128,7 +141,12 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
         take.animateTo(1f, tween(1_100, easing = LinearEasing))
     }
     val title = questsTitle(month)
-    val label = if (weekReady) "$title. ${stringResource(R.string.hsk_course_quests_open)}" else title
+    val waiting = asks.size + if (weekReady) 1 else 0
+    val label = listOfNotNull(
+        title,
+        if (weekReady) stringResource(R.string.hsk_course_quests_open) else null,
+        *asks.map { stringResource(R.string.hsk_course_quests_friend_calls).replace("{name}", questName(it.person)) }.toTypedArray(),
+    ).joinToString(". ")
     Box(modifier.size(64.dp, 84.dp)) {
         Box(
             Modifier
@@ -154,7 +172,7 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
                 )
             }
         }
-        if (weekReady) {
+        if (waiting > 0) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
@@ -165,7 +183,7 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
                     .clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
-                Text("1", color = PompColors.OnCinnabar, fontSize = steady(12), fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text("$waiting", color = PompColors.OnCinnabar, fontSize = steady(12), fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
         // Beside the name; wider than the tile leaves room for.
@@ -213,6 +231,8 @@ internal fun QuestsScreen(
     onBack: () -> Unit,
     now: () -> Long = System::currentTimeMillis,
     seen: QuestsSeen = remember { QuestsSeen() },
+    friends: QuestFriendActions = NoFriends,
+    myAvatarKey: String = "",
 ) {
     val quests = state.map?.quests
     BackHandler(onBack = onBack)
@@ -223,7 +243,9 @@ internal fun QuestsScreen(
 
     LightStatusBarIcons()
     val monthEnds = remember(quests.month.month) { quests.month.endsAtMillis() }
-    val weekEnds = remember(quests.week.start) { quests.week.endsAtMillis() }
+    val weekEnds = remember(quests.week.start, quests.week.endsAt) { quests.week.endsAtMillis() }
+    // A friend's part moves without this learner, so an old answer is asked again.
+    LaunchedEffect(Unit) { if (quests.friends != null || quests.week.mate != null) onRefresh() }
     // The page may show last week's chest; its week is over already.
     val ends = remember(monthEnds, weekEnds) { listOfNotNull(monthEnds, weekEnds).filter { it > now() } }
     val refresh by rememberUpdatedState(onRefresh)
@@ -240,11 +262,12 @@ internal fun QuestsScreen(
     // A bar moves from where the learner last saw it, one after another, and rings when it stops.
     val covered = state.questOpening != null
     val monthAt = quests.month.opened / quests.month.goal.coerceAtLeast(1).toFloat()
-    val weekAt = (quests.week.me + quests.week.panda) / quests.week.goal.coerceAtLeast(1).toFloat()
-    val growths = remember(covered, quests.month.month, monthAt, quests.week.start, weekAt) {
+    val weekAt = (quests.week.me + quests.week.other) / quests.week.goal.coerceAtLeast(1).toFloat()
+    val weekOf = quests.week.start + quests.week.mate?.person?.ref.orEmpty()
+    val growths = remember(covered, quests.month.month, monthAt, weekOf, weekAt) {
         if (covered) return@remember listOf(monthAt, weekAt).map { QuestGrowth(it, it, 0) }
         val month = seen.from("month", quests.month.month, monthAt.coerceAtMost(1f)) to monthAt.coerceAtMost(1f)
-        val week = seen.from("week", quests.week.start, weekAt.coerceAtMost(1f)) to weekAt.coerceAtMost(1f)
+        val week = seen.from("week", weekOf, weekAt.coerceAtMost(1f)) to weekAt.coerceAtMost(1f)
         if (!questMotionOn()) return@remember listOf(month, week).map { QuestGrowth(it.second, it.second, 0) }
         listOf(
             QuestGrowth(month.first, month.second, 0),
@@ -273,10 +296,15 @@ internal fun QuestsScreen(
             MonthBand(quests.month, left = monthEnds?.minus(clock), growth = growths[0], at = { growing.value }, onBack = onBack)
             Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
                 if (state.isStale) StaleBanner()
-                WeekQuest(quests.week, left = weekEnds?.minus(clock), growth = growths[1], at = { growing.value }, onOpenChest = onOpenWeekChest)
+                WeekQuest(
+                    quests, left = weekEnds?.minus(clock), growth = growths[1], at = { growing.value },
+                    sending = state.questSending, onOpenChest = onOpenWeekChest, friends = friends,
+                )
+                quests.double?.let { DoubleXpRow(it) { TimeLeft(tomorrowMillis(clock) - clock, PompColors.InkSecondary) } }
             }
         }
     }
+    state.questSheet?.let { QuestFriendSheet(it, state.questSending, myAvatarKey, friends) }
 }
 
 /** The month: a red band, the Panda looking over the card at the badge. */
@@ -352,16 +380,27 @@ private fun MonthCard(month: QuestMonth, growth: QuestGrowth, at: () -> Float) {
     }
 }
 
-/** The week: XP that the learner and the Panda collect together, and its chest. */
+/** The week: a friend's question, or XP that the learner collects with a friend or with the Panda, and its chest. */
 @Composable
-private fun ColumnScope.WeekQuest(week: QuestWeek, left: Long?, growth: QuestGrowth, at: () -> Float, onOpenChest: () -> Unit) {
+private fun ColumnScope.WeekQuest(
+    quests: CourseQuests,
+    left: Long?,
+    growth: QuestGrowth,
+    at: () -> Float,
+    sending: Boolean,
+    onOpenChest: () -> Unit,
+    friends: QuestFriendActions,
+) {
+    val week = quests.week
+    val mate = week.mate
+    val asks = quests.friends?.invites?.firstOrNull()
     Row(
         Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            stringResource(R.string.hsk_course_quests_week).uppercase(),
+            stringResource(if (asks != null || mate != null) R.string.hsk_course_quests_friend_title else R.string.hsk_course_quests_week).uppercase(),
             fontSize = 13.5.sp, letterSpacing = 0.7.sp, fontWeight = FontWeight.Bold,
             color = PompColors.InkSecondary, modifier = Modifier.weight(1f).semantics { heading() },
         )
@@ -377,34 +416,73 @@ private fun ColumnScope.WeekQuest(week: QuestWeek, left: Long?, growth: QuestGro
         verticalAlignment = Alignment.Bottom,
     ) {
         LearnerBust(Modifier.size(112.dp, 120.dp))
-        PandaPart(width = 112.dp, height = 120.dp, left = 8f, top = 0f, wide = 84f)
+        if (asks != null || mate != null) LearnerBust(Modifier.size(112.dp, 120.dp), QuestMate)
+        else PandaPart(width = 112.dp, height = 120.dp, left = 8f, top = 0f, wide = 84f)
     }
     Spacer(Modifier.height(16.dp))
+    if (asks != null) {
+        QuestAsks(asks, enabled = !sending) { friends.answer(asks, it) }
+        return
+    }
+    val waitsFor = sharedWeekWaitsFor(week)
     val opened = week.chest == QuestChestState.OPENED
     val said = stringResource(R.string.hsk_course_quests_opened)
     QuestLine(
-        goal = stringResource(R.string.hsk_course_quests_week_goal).replace("{n}", "${week.goal}"),
-        bar = { modifier -> QuestBar(listOf(QuestMe to week.me, QuestMate to week.panda), week.goal, modifier) { growth.fraction(at()) } },
+        goal = when {
+            mate == null -> stringResource(R.string.hsk_course_quests_week_goal).replace("{n}", "${week.goal}")
+            week.chest != QuestChestState.LOCKED -> stringResource(R.string.hsk_course_quests_friend_done)
+            waitsFor != null -> stringResource(R.string.hsk_course_quests_friend_full)
+            else -> stringResource(R.string.hsk_course_quests_friend_goal).replace("{n}", "${week.goal}")
+        },
+        bar = { modifier -> QuestBar(listOf(QuestMe to week.me, QuestMate to week.other), week.goal, modifier) { growth.fraction(at()) } },
         end = {
             QuestChestArt(
                 Modifier.offset(y = 3.dp).size(68.dp, 56.dp).knocked { growth.knock(at()) }.semantics { if (opened) contentDescription = said },
-                ready = week.chest == QuestChestState.READY, opened = opened,
+                ready = week.chest == QuestChestState.READY, opened = opened, friend = mate != null,
             )
         },
         modifier = Modifier.testTag(QUESTS_WEEK_TAG),
     )
     Spacer(Modifier.height(12.dp))
     Share(QuestMe, stringResource(R.string.hsk_course_you), week.me)
-    Share(
-        QuestMate, stringResource(R.string.hsk_course_quests_panda), week.panda,
-        note = stringResource(R.string.hsk_course_quests_pace).replace("{n}", "${week.pace}"),
-    )
+    if (mate != null) {
+        Share(QuestMate, questName(mate.person), mate.xp) { if (mate.person.studiedToday) StudiedToday() }
+    } else {
+        Share(QuestMate, stringResource(R.string.hsk_course_quests_panda), week.panda) {
+            Text(
+                stringResource(R.string.hsk_course_quests_pace).replace("{n}", "${week.pace}"),
+                fontSize = 13.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, color = PompColors.InkSecondary,
+            )
+        }
+    }
+    if (waitsFor != null) {
+        Text(
+            if (waitsFor.isEmpty()) stringResource(R.string.hsk_course_quests_friend_your_turn)
+            else stringResource(R.string.hsk_course_quests_friend_left).replace("{name}", waitsFor),
+            fontSize = 14.5.sp, lineHeight = 21.sp, color = PompColors.InkSecondary, modifier = Modifier.padding(top = 4.dp),
+        )
+    }
     if (week.chest == QuestChestState.READY) {
         HskDepthButton(
             text = stringResource(R.string.hsk_course_quests_open),
             color = PompColors.Cinnabar,
             onClick = onOpenChest,
             modifier = Modifier.padding(top = 14.dp),
+        )
+    }
+    if (mate?.canNudge == true) {
+        QuestButton(
+            stringResource(R.string.hsk_course_quests_nudge), friends::askReminder, Modifier.padding(top = 14.dp),
+            primary = false, enabled = !sending, art = { QuestBellArt(Modifier.size(26.dp)) },
+        )
+    }
+    val waiting = quests.friends?.waiting
+    if (waiting != null) {
+        QuestWaits(waiting, enabled = !sending, onCancel = friends::cancelOffer)
+    } else if (quests.friends?.canOffer == true) {
+        QuestButton(
+            stringResource(R.string.hsk_course_quests_friend_start), friends::choosePartner, Modifier.padding(top = 14.dp), enabled = !sending,
+            art = { Icon(Icons.Filled.Group, contentDescription = null, tint = PompColors.OnCinnabar, modifier = Modifier.size(20.dp)) },
         )
     }
 }
@@ -488,7 +566,7 @@ private fun QuestBar(shares: List<Pair<Color, Int>>, goal: Int, modifier: Modifi
 
 /** Text inside a drawn box of a fixed size keeps its size too; large system text would be cut there. */
 @Composable
-private fun steady(size: Int) = with(LocalDensity.current) { size.dp.toSp() }
+internal fun steady(size: Int) = with(LocalDensity.current) { size.dp.toSp() }
 
 private fun Modifier.knocked(scale: () -> Float) = graphicsLayer {
     scaleX = scale()
@@ -496,7 +574,7 @@ private fun Modifier.knocked(scale: () -> Float) = graphicsLayer {
 }
 
 @Composable
-private fun Share(color: Color, name: String, xp: Int, note: String? = null) {
+private fun Share(color: Color, name: String, xp: Int, note: @Composable () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
@@ -505,7 +583,7 @@ private fun Share(color: Color, name: String, xp: Int, note: String? = null) {
         Box(Modifier.size(14.dp).background(color, CircleShape))
         Column(Modifier.weight(1f)) {
             Text(name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = PompColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (note != null) Text(note, fontSize = 13.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, color = PompColors.InkSecondary)
+            note()
         }
         Text("$xp XP", fontSize = 17.sp, fontWeight = FontWeight.Medium, color = PompColors.InkSecondary, maxLines = 1)
     }
@@ -564,10 +642,28 @@ internal fun questTimeLeft(millis: Long, days: String, hours: String, minutes: S
 
 /** Both end at the learner's midnight; counted here, because a saved map has an old remainder. */
 internal fun QuestWeek.endsAtMillis(zone: ZoneId = ZoneId.systemDefault()): Long? =
-    runCatching { LocalDate.parse(start).plusDays(7).startMillis(zone) }.getOrNull()
+    endsAt?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() } ?: runCatching { LocalDate.parse(start).plusDays(7).startMillis(zone) }.getOrNull()
 
 internal fun QuestMonth.endsAtMillis(zone: ZoneId = ZoneId.systemDefault()): Long? =
     runCatching { YearMonth.parse(month).plusMonths(1).atDay(1).startMillis(zone) }.getOrNull()
+
+/** What the second one of the week has: the friend, or the Panda. */
+private val QuestWeek.other get() = mate?.xp ?: panda
+
+private fun tomorrowMillis(now: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+    Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(1).startMillis(zone)
+
+private object NoFriends : QuestFriendActions {
+    override fun choosePartner() = Unit
+    override fun offer(person: QuestPerson) = Unit
+    override fun cancelOffer() = Unit
+    override fun answer(invite: QuestInvite, accept: Boolean) = Unit
+    override fun askReminder() = Unit
+    override fun remind(line: QuestLine) = Unit
+    override fun closeQuestSheet() = Unit
+    override fun questNoticeShown() = Unit
+    override fun questBeganSeen() = Unit
+}
 
 private fun LocalDate.startMillis(zone: ZoneId) = atStartOfDay(zone).toInstant().toEpochMilli()
 

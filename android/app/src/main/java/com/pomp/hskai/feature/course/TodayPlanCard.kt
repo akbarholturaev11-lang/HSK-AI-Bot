@@ -105,6 +105,8 @@ internal fun TodayPlanCard(
     chest: QuestChest? = null,
     onOpenChest: () -> Unit = {},
     seen: QuestsSeen? = null,
+    /** ALR-39: the day's first lesson gives twice its XP, so its step says so. */
+    doubleXp: Boolean = false,
 ) {
     val tasks = today.tasks
     if (tasks.isEmpty()) return
@@ -117,6 +119,7 @@ internal fun TodayPlanCard(
     }
     val nextIndex = remember(tasks, chest) { if (chest != null) -1 else tasks.indexOfFirst { !it.done && it.available } }
     val chestIndex = remember(tasks, chest) { planChestIndex(tasks, chest) }
+    val doubleIndex = remember(tasks, doubleXp) { if (doubleXp) tasks.indexOfFirst { it.type == "continue_lesson" && !it.done } else -1 }
 
     Surface(
         color = planSurface(),
@@ -131,7 +134,7 @@ internal fun TodayPlanCard(
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp),
             ) {
                 PlanHeader(today)
-                PlanPath(tasks = tasks, nextIndex = nextIndex, chestIndex = chestIndex, onTask = onTask, onOpenChest = onOpenChest) { landing.value }
+                PlanPath(tasks = tasks, nextIndex = nextIndex, chestIndex = chestIndex, doubleIndex = doubleIndex, onTask = onTask, onOpenChest = onOpenChest) { landing.value }
                 when {
                     chest != null -> PlanChestButton(yesterday = chest.yesterday, onClick = onOpenChest)
                     today.complete -> PlanDoneRow()
@@ -173,6 +176,7 @@ private fun PlanPath(
     tasks: List<TodayTask>,
     nextIndex: Int,
     chestIndex: Int,
+    doubleIndex: Int,
     onTask: (TodayTask) -> Unit,
     onOpenChest: () -> Unit,
     landing: () -> Float,
@@ -186,6 +190,7 @@ private fun PlanPath(
                     index = index,
                     isNext = index == nextIndex,
                     hasChest = index == chestIndex,
+                    doubled = index == doubleIndex,
                     landing = landing,
                     onTask = onTask,
                     onOpenChest = onOpenChest,
@@ -232,6 +237,7 @@ private fun RowScope.PlanStep(
     index: Int,
     isNext: Boolean,
     hasChest: Boolean,
+    doubled: Boolean,
     onTask: (TodayTask) -> Unit,
     onOpenChest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -244,7 +250,7 @@ private fun RowScope.PlanStep(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
-        if (hasChest) PlanChestNode(landing, onOpenChest) else PlanNode(task, isNext, label) { onTask(task) }
+        if (hasChest) PlanChestNode(landing, onOpenChest) else PlanNode(task, isNext, if (doubled) "$label, 2× XP" else label, doubled) { onTask(task) }
         Spacer(Modifier.height(4.dp))
         Text(
             text = label,
@@ -262,6 +268,7 @@ private fun PlanNode(
     task: TodayTask,
     isNext: Boolean,
     label: String,
+    doubled: Boolean,
     onClick: () -> Unit,
 ) {
     val fill = when {
@@ -294,6 +301,7 @@ private fun PlanNode(
                 MiniAppNodeIcon(kind = todayTaskIcon(task), tint = ink, size = 17.dp)
             }
         }
+        if (doubled) DoubleXpMark(Modifier.align(Alignment.TopEnd).offset(x = 17.dp, y = (-2).dp))
     }
 }
 

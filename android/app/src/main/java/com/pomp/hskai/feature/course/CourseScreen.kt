@@ -133,6 +133,7 @@ import com.pomp.hskai.domain.model.CourseUnit
 import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
 import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestDouble
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.feature.limit.LimitGate
 import com.pomp.hskai.feature.limit.SectionLimitOverlay
@@ -254,6 +255,7 @@ fun CourseScreen(
                                     TodayPlanCard(today = today, onTask = onTodayTask,
                                         modifier = Modifier.testTag(COURSE_TODAY_PLAN_TAG),
                                         chest = map.quests?.chest, onOpenChest = onOpenQuestChest,
+                                        doubleXp = map.quests?.double == QuestDouble.READY,
                                         seen = questsSeen.takeIf { map.quests != null })
                                 }
                             }
@@ -316,6 +318,7 @@ fun CourseScreen(
                                     taking = taking,
                                     month = it.month.month,
                                     weekReady = it.week.chest == QuestChestState.READY,
+                                    asks = it.friends?.invites.orEmpty(),
                                     onOpen = onOpenQuests,
                                     modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 8.dp),
                                 )

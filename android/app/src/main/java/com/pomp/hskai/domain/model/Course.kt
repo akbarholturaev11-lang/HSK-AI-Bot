@@ -217,7 +217,28 @@ data class QuestChest(val day: String, val kind: String, val yesterday: Boolean)
 
 enum class QuestChestState { LOCKED, READY, OPENED }
 
-/** The learner and the Panda collect XP together from Monday to Sunday. */
+/** A friend in Quests. [ref] goes back to the server as it came. */
+data class QuestPerson(
+    val ref: String,
+    val name: String,
+    val avatarKey: String = "",
+    val streak: Int = 0,
+    val studiedToday: Boolean = false,
+)
+
+/** The friend of a shared week, what they collected in it, and whether a reminder can go today. */
+data class QuestMate(val person: QuestPerson, val xp: Int, val canNudge: Boolean)
+
+/** A friend asks to study the week together; [goal] is what the two would collect. */
+data class QuestInvite(val person: QuestPerson, val goal: Int)
+
+/** Beside the learner's own week. [waiting]: the friend who was asked and has not answered. */
+data class QuestFriends(val canOffer: Boolean, val waiting: QuestPerson?, val invites: List<QuestInvite>)
+
+/** A lesson today doubles the first lesson of tomorrow: still to earn, waiting for tomorrow, or ready today. */
+enum class QuestDouble { EARN, LOCKED, READY }
+
+/** The learner and the Panda, or a friend, collect XP together until Sunday. */
 data class QuestWeek(
     /** Its Monday. */
     val start: String,
@@ -227,6 +248,9 @@ data class QuestWeek(
     /** What the Panda adds every day; told to the learner. */
     val pace: Int,
     val chest: QuestChestState,
+    val mate: QuestMate? = null,
+    /** A shared week ends for both at the same moment; the learner's own at their midnight. */
+    val endsAt: String? = null,
 )
 
 /** Chests opened in the calendar month `2026-12`; [goal] of them bring its badge. */
@@ -241,6 +265,8 @@ data class CourseQuests(
     val chest: QuestChest?,
     val week: QuestWeek,
     val month: QuestMonth,
+    val double: QuestDouble? = null,
+    val friends: QuestFriends? = null,
 )
 
 /**
