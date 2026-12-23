@@ -596,6 +596,23 @@
     <string name="hsk_course_onboarding_notification_payments" formatted="false">Сообщим, когда платёж подтвердят или отклонят</string>
     <string name="hsk_course_onboarding_notification_title" formatted="false">Включите уведомления</string>
     <string name="hsk_course_onboarding_notification_updates" formatted="false">Один раз сообщим, когда выйдет новая версия</string>
+    <string name="hsk_course_optin_banner" formatted="false">Вы пропускаете напоминания Панды!</string>
+    <string name="hsk_course_optin_enable" formatted="false">Включить напоминания</string>
+    <string name="hsk_course_optin_freeze_head" formatted="false">Заморозок не осталось!</string>
+    <string name="hsk_course_optin_freeze_text" formatted="false">Зайдите сегодня и сохраните серию.</string>
+    <string name="hsk_course_optin_freeze_title" formatted="false">Сказать вам, когда закончится заморозка?</string>
+    <string name="hsk_course_optin_league_head" formatted="false">Вы опустились на 5‑е место!</string>
+    <string name="hsk_course_optin_league_text" formatted="false">Один урок — и вы вернётесь.</string>
+    <string name="hsk_course_optin_league_title" formatted="false">Не потеряйте своё место в лиге</string>
+    <string name="hsk_course_optin_not_now" formatted="false">Не сейчас</string>
+    <string name="hsk_course_optin_now" formatted="false">сейчас</string>
+    <string name="hsk_course_optin_on" formatted="false">Включить</string>
+    <string name="hsk_course_optin_sheet_never" formatted="false">Не нужно</string>
+    <string name="hsk_course_optin_sheet_text" formatted="false">Напомним, чтобы вы не забывали о занятиях.</string>
+    <string name="hsk_course_optin_sheet_title" formatted="false">Включим напоминания?</string>
+    <string name="hsk_course_optin_streak_head" formatted="false">Привет, это Панда! 👋</string>
+    <string name="hsk_course_optin_streak_text" formatted="false">Готовы к китайскому?</string>
+    <string name="hsk_course_optin_streak_title" formatted="false">С напоминаниями привычка крепче</string>
     <string name="hsk_course_part_sections_d" formatted="false">Диалог</string>
     <string name="hsk_course_part_sections_p" formatted="false">Практика</string>
     <string name="hsk_course_part_sections_r" formatted="false">Повторение</string>

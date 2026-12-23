@@ -2659,6 +2659,9 @@ async def course_v3_data_file(filename: str):
         "course-quests.js": "application/javascript",
         "course-quests.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
+        # Reminder asks: loaded by course-v3.html only in the installed iPhone app.
+        "iphone-pwa-optin.js": "application/javascript",
+        "iphone-pwa-optin.css": "text/css",
         "desktop-download.css": "text/css",
         "desktop-download.js": "application/javascript",
         "profile-carousel.css": "text/css",

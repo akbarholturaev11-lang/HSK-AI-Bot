@@ -1880,7 +1880,7 @@ var finishHskLaunchSplash=(function(){
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-023b1ac86a92"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-6f497ebc1a31"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -3550,7 +3550,7 @@ var App={
   closeLevelUp:function(dest){
     window._luDetail=null;
     $("#levelup").classList.remove("mo-hy-on");
-    if(!dest&&pendingRankUp){App.showRankUp();return}
+    if(!dest&&pendingRankUp){App.showRankUp();return}if(window.HskPwaOptin&&HskPwaOptin.lessonEnd(function(){App.closeLevelUp(dest)}))return;
     var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");ov.classList.remove("sales-bridge");
     var cine=$("#lu-cine");if(cine)cine.innerHTML="";
     var stage=$("#lu-stage");if(stage.querySelector(".lu-learning-topic"))stage.replaceChildren();
@@ -4803,7 +4803,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* Launch (both web hosts): the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
   /* ALR-30: the recap badge floats at the left under the sticky course header, like a side tile. */
-  var recapDock=courseRoot.querySelector(".qst-dock,.rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");paintQuests();
+  var recapDock=courseRoot.querySelector(".qst-dock,.rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");paintQuests();paintOptin();
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
   countVerifiedChips();
 }
@@ -6154,7 +6154,7 @@ function todayPlanHtml(){
     +'<div class="tpath">'+steps+'</div>'
     +(plan.complete&&!questsChest()?'<div class="tdone"><i class="ti ti-circle-check"></i> '+esc(t.done)+'</div>':todayGoBtnHtml(plan))
     +'</div></div>';
-}/* Quests (course-quests.js, openspec/changes/course-quests-hub): one module for both web hosts, loaded only when the verified map has a `quests` block. The server says which chest waits; without the block, without the module, or while Starter 0 comes first, nothing here changes the page. */var QUESTS_MODULE=null,QUESTS_JS="/course_v3_data/course-quests.js?v=20261223-ee1d53a36d1f",QUESTS_CSS="/course_v3_data/course-quests.css?v=20261223-727fd005d5b9";function questsShown(){return !!(MAP&&MAP.quests)&&!foundationMustComeFirst()}function questsChest(){return questsShown()&&MAP.quests.chest||null}function questsGiftAt(plan){var chest=questsChest(),at=-1;if(chest&&chest.day===MAP.quests.local_day)plan.tasks.forEach(function(task,i){if(task.done)at=i});return at}function questsSwing(){return questsShown()?Math.min(76,(Math.min(window.innerWidth||390,480)-80)/2-60):76}function questsBtnHtml(extraCls){return '<button class="tgo tgo-chest'+(extraCls?" "+extraCls:"")+'" onclick="questsOpenChest()"><span class="qs-art" aria-hidden="true"></span>'+esc(courseMessage(questsChest().yesterday?"quests.yesterday":"quests.open",""))+'</button>'}function questsOpenChest(){questsModule().then(function(){HskQuests.openChest()},questsUnreachable)}function questsUnreachable(){if(MAP&&MAP.quests){MAP.quests=null;renderCourse()}}function questsModule(){if(!QUESTS_MODULE)QUESTS_MODULE=Promise.all([["link",{rel:"stylesheet",href:QUESTS_CSS}],["script",{src:QUESTS_JS}]].map(function(part){return new Promise(function(resolve,reject){var el=Object.assign(document.createElement(part[0]),part[1]);el.onload=resolve;el.onerror=function(){reject(new Error("quests_asset"))};document.head.appendChild(el)})})).catch(function(error){QUESTS_MODULE=null;throw error});return QUESTS_MODULE}function paintQuests(){if(questsShown()||window.HskQuests)questsModule().then(function(){HskQuests.refresh()},questsUnreachable)}
+}/* Quests (course-quests.js, openspec/changes/course-quests-hub): one module for both web hosts, loaded only when the verified map has a `quests` block. The server says which chest waits; without the block, without the module, or while Starter 0 comes first, nothing here changes the page. */var QUESTS_MODULE=null,QUESTS_JS="/course_v3_data/course-quests.js?v=20261223-ee1d53a36d1f",QUESTS_CSS="/course_v3_data/course-quests.css?v=20261223-727fd005d5b9";function questsShown(){return !!(MAP&&MAP.quests)&&!foundationMustComeFirst()}function questsChest(){return questsShown()&&MAP.quests.chest||null}function questsGiftAt(plan){var chest=questsChest(),at=-1;if(chest&&chest.day===MAP.quests.local_day)plan.tasks.forEach(function(task,i){if(task.done)at=i});return at}function questsSwing(){return questsShown()?Math.min(76,(Math.min(window.innerWidth||390,480)-80)/2-60):76}function questsBtnHtml(extraCls){return '<button class="tgo tgo-chest'+(extraCls?" "+extraCls:"")+'" onclick="questsOpenChest()"><span class="qs-art" aria-hidden="true"></span>'+esc(courseMessage(questsChest().yesterday?"quests.yesterday":"quests.open",""))+'</button>'}function questsOpenChest(){questsModule().then(function(){HskQuests.openChest()},questsUnreachable)}function questsUnreachable(){if(MAP&&MAP.quests){MAP.quests=null;renderCourse()}}function moduleAssets(css,js){return Promise.all([["link",{rel:"stylesheet",href:css}],["script",{src:js}]].map(function(part){return new Promise(function(resolve,reject){var el=Object.assign(document.createElement(part[0]),part[1]);el.onload=resolve;el.onerror=function(){reject(new Error("module_asset"))};document.head.appendChild(el)})}))}function questsModule(){if(!QUESTS_MODULE)QUESTS_MODULE=moduleAssets(QUESTS_CSS,QUESTS_JS).catch(function(error){QUESTS_MODULE=null;throw error});return QUESTS_MODULE}/* Reminder asks (iphone-pwa-optin.js, openspec/changes/course-reminder-optin): only when the server's answer has an `optin` block, which Telegram never gets: it has no system permission of ours. */var OPTIN_MODULE=null,OPTIN_JS="/course_v3_data/iphone-pwa-optin.js?v=20261223-8af964521fa2",OPTIN_CSS="/course_v3_data/iphone-pwa-optin.css?v=20261223-5fee4500a996";function optinModule(){if(!OPTIN_MODULE)OPTIN_MODULE=moduleAssets(OPTIN_CSS,OPTIN_JS).catch(function(error){OPTIN_MODULE=null;throw error});return OPTIN_MODULE}function paintOptin(){if(MAP&&MAP.optin)optinModule().then(function(){HskPwaOptin.home()},function(){})}function optinLesson(d){if(d&&d.optin)optinModule().then(function(){HskPwaOptin.lesson(d)},function(){})}function paintQuests(){if(questsShown()||window.HskQuests)questsModule().then(function(){HskQuests.refresh()},questsUnreachable)}
 /* Keng ekrandagi yon ustun. Telefonda CSS bilan yashiriladi, shuning uchun
    bu yerda MAVJUD ma'lumot va MAVJUD renderer'lar qayta ishlatiladi —
    yangi ma'lumot ham, yangi dizayn ham ixtiro qilinmaydi. */
@@ -7816,7 +7816,7 @@ function learningResultReviewHtml(review){
 /* One reader for every study award the server returns: a finished part and Starter 0. */
 function applyStudyAward(d){
   window._pendingStreak=null;window._pendingXpFly=0;var g=d&&d.gamification;if(!g||!MAP||!MAP.progress)return;
-  if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
+  if(window.HSKMoments)HSKMoments.capture(g);optinLesson(d); /* ALR-15: server-decided once-only moment */
   var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
   /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
      uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
@@ -11530,7 +11530,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
 <script src="/course_v3_data/course-moments.js?v=20261223-0b4bd42b8f90"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261222-63b6a9f8a683"></script>
-<script src="/course_v3_data/iphone-pwa-notices.js?v=20261222-124634978e34"></script>
+<script src="/course_v3_data/iphone-pwa-notices.js?v=20261223-1583c83b673f"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
 <script>if(location.pathname==="/iphone-pwa/course")window.addEventListener("load",function(){setTimeout(function(){
   /* Bot release-feedback campaign (stars) once per campaign, only on a calm course screen. */
