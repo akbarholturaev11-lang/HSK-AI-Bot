@@ -52,8 +52,8 @@ class CourseReportFullyDrawnTest {
             CompositionLocalProvider(LocalAssistant provides binding) {
                 PompHskAiTheme {
                     CourseScreen(
-                        state = state.value, dailyGoal = 30, limit = LimitGate(),
-                        onLesson = {}, onTodayTask = {}, onOpenGoal = {}, onOpenChest = {},
+                        state = state.value, limit = LimitGate(),
+                        onLesson = {}, onTodayTask = {}, onOpenChest = {},
                         onChestRewardConsumed = {}, onRetry = {},
                     )
                 }

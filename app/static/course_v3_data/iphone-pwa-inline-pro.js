@@ -355,7 +355,7 @@
     var data=state.data;
     if (!data || data.learning_pro_eligible!==true || state.error ||
         (!plans.length && !(manualAllowed() && data.payment_details_configured===true))) return "";
-    var key=state.source==="v3_locked_lesson" ? "learningPro.lesson" :
+    var key=state.source==="v3_locked_lesson" || state.source==="v3_lesson_icon" ? "learningPro.lesson" :
       state.source==="v3_mistake_review" ? "learningPro.mistakes" : "";
     return window.HSKAI_COURSE_I18N?.[state.lang]?.[key] || "";
   }

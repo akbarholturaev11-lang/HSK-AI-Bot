@@ -48,6 +48,17 @@ DOORS = {
         clients=frozenset({TELEGRAM, PWA, ANDROID_DIRECT}),
         sources=frozenset({"v3_locked_lesson", "course_limit", "course_lesson_limit"}),
     ),
+    # The crown in the course header (owner, 2026-12-23): it opens only when the
+    # learner taps it, while free lessons are still left today.
+    "lesson_icon": Door(
+        moment=LOCKED_TAP,
+        action=A.LESSON_START,
+        benefit="proOffer.lesson",
+        free_path="wait",
+        back_to="course",
+        clients=frozenset({TELEGRAM, PWA, ANDROID_DIRECT}),
+        sources=frozenset({"v3_lesson_icon", "course_icon"}),
+    ),
 }
 
 # Every place that stops a learner at a limit. The 20% offer belongs to these
@@ -119,17 +130,24 @@ async def trial_unused(session, user) -> bool:
     return bool((await ProTrialService(session).eligibility(user)).get("eligible"))
 
 
+def _spent(status: dict) -> bool | None:
+    """True: no lesson is left today. False: some are. None: this limit does not count lessons."""
+    if not status.get("allowed"):
+        return True if status.get("error") == LEGACY_LIMIT_ERROR else None
+    left = status.get("remaining")
+    return None if left is None else left <= 0
+
+
 async def attach(session, settings_obj, user, status: dict, door_key: str, *, client: str,
                  practice_open: bool | None = None) -> None:
-    """Add ``offer`` to a limit refusal; a closed door returns before any work.
+    """Add ``offer`` to a limit answer; a closed door returns before any work.
 
     ``practice_open`` is what the caller already knows; unknown is left out.
     """
-    if status.get("allowed") or status.get("error") != LEGACY_LIMIT_ERROR or not is_open(
-            settings_obj, user.id, door_key):
+    if not is_open(settings_obj, user.id, door_key):
         return
     door = DOORS[door_key]
-    if client not in door.clients:
+    if client not in door.clients or _spent(status) is not (door.moment == LIMIT_REACHED):
         return
     try:
         code = decide(state=status.get("state"), trial_unused=await trial_unused(session, user))
@@ -143,7 +161,24 @@ async def attach(session, settings_obj, user, status: dict, door_key: str, *, cl
              "free_path": door.free_path, "back_to": door.back_to}
     if practice_open is not None:
         offer["practice"] = practice_open
+    if not _spent(status):
+        offer["left"] = status["remaining"]
     status["offer"] = offer
+
+
+async def attach_lessons(session, settings_obj, user, status: dict, *, client: str,
+                         practice_open: bool | None = None) -> None:
+    """The course map: the crown in the header, and the offer behind it or behind the limit.
+
+    A learner without a counted lesson limit (Pro) has no crown.
+    """
+    spent = _spent(status)
+    if spent is None:
+        return
+    if is_open(settings_obj, user.id, "lesson_icon"):
+        status["icon"] = True
+    await attach(session, settings_obj, user, status, "lesson_limit" if spent else "lesson_icon",
+                 client=client, practice_open=practice_open)
 
 
 def trial_source(settings_obj, user_id: int, door_key: str | None, default: str) -> str:

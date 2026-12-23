@@ -17,6 +17,7 @@ from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
+from app.api import lava_checkout
 from app.api.android_course import create_android_course_router
 from app.api.miniapp_entitlements import create_miniapp_entitlements_router
 from app.api.miniapp_preferences import create_miniapp_preferences_router
@@ -55,7 +56,7 @@ WAITING_SOURCES = {
     "practice_mock", "practice_mistakes", "recognition_limit", "pronunciation_limit",
 }
 # Changing the moment of a door is the owner's decision.
-MOMENTS = {"lesson_limit": "limit_reached"}
+MOMENTS = {"lesson_limit": "limit_reached", "lesson_icon": "locked_tap"}
 
 
 def opened(**values):
@@ -82,7 +83,12 @@ class RegistryTests(unittest.TestCase):
         self.assertGreater(len(found), 8)
         self.assertEqual(found - doors - WAITING_SOURCES - {"v3_voice", "v3_locked_lesson"}, set())
         self.assertFalse(doors & WAITING_SOURCES)
-        self.assertLessEqual(doors | WAITING_SOURCES - {"v3_qa_limit"}, pro_offer.LIMIT_SOURCES)
+        self.assertLessEqual(WAITING_SOURCES - {"v3_qa_limit"}, pro_offer.LIMIT_SOURCES)
+        for key, door in pro_offer.DOORS.items():
+            # The 20% offer belongs to a reached limit; every name is known to the Pro windows.
+            at_limit = door.moment == pro_offer.LIMIT_REACHED
+            self.assertEqual(door.sources & pro_offer.LIMIT_SOURCES, door.sources if at_limit else set(), key)
+            self.assertLessEqual(door.sources, lava_checkout._PWA_INLINE_SOURCES | lava_checkout._ANDROID_INLINE_SOURCES)
 
     def test_every_door_is_complete_and_its_moment_is_the_approved_one(self):
         self.assertEqual({key: door.moment for key, door in pro_offer.DOORS.items()}, MOMENTS)
@@ -244,6 +250,29 @@ class OfferTransportTests(unittest.IsolatedAsyncioTestCase):
         self.settings.PRO_OFFER_DOORS = ""
         self.assertEqual((await self.report("pwa")).status_code, 200)
         self.assertEqual(await self.events(), [])
+
+    async def test_the_crown_counts_lessons_and_offers_only_when_tapped(self):
+        async def lessons(client=pro_offer.PWA, **change):
+            status = {"allowed": True, "error": None, "state": "FREE", "limit": 2, "remaining": 1, "reset_at": None, **change}
+            async with self.sessions() as session:
+                await pro_offer.attach_lessons(session, self.settings, await session.get(User, 1), status,
+                                               client=client, practice_open=True)
+            return status.get("icon"), status.get("offer")
+
+        spent = {"allowed": False, "error": LEGACY_LIMIT_ERROR, "remaining": 0, "reset_at": RESET}
+        self.assertEqual(await lessons(), (None, None))  # its own switch is closed
+        self.settings.PRO_OFFER_DOORS = "lesson_limit,lesson_icon"
+        self.assertEqual(await lessons(), (True, {
+            "door": "lesson_icon", "offer": "trial", "opens_at": None, "free_path": "wait", "back_to": "course",
+            "practice": True, "left": 1}))
+        icon, offer = await lessons(**spent)
+        self.assertEqual((icon, offer["door"], "left" in offer), (True, "lesson_limit", False))
+        self.assertEqual(await lessons(remaining=None, limit=None, state="PRO_ACTIVE"), (None, None))
+        self.assertEqual(await lessons(allowed=False, error="hsk30_unlock_required"), (None, None))
+        self.assertEqual(await lessons(pro_offer.ANDROID_PLAY), (True, None))  # Play sees how many are left
+        async with self.sessions() as session:
+            self.assertFalse(await pro_offer.discount_allowed(session, self.settings, await session.get(User, 1),
+                                                             "v3_lesson_icon"))
 
     async def attach(self, status=None):
         status = status or {"allowed": False, "error": LEGACY_LIMIT_ERROR, "state": "FREE", "reset_at": RESET}

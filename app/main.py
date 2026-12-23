@@ -3057,8 +3057,8 @@ async def _course_v3_map_for_user(
     await LessonAccessService(session).apply_map(
         data, user, level=resolved_level, completed=completed
     )
-    await pro_offer.attach(
-        session, settings, user, data["lesson_limit"], "lesson_limit",
+    await pro_offer.attach_lessons(
+        session, settings, user, data["lesson_limit"],
         client=pro_offer.PWA if default_source == "pwa_course_v3" else pro_offer.TELEGRAM,
         practice_open=today_service.practice_open,
     )
@@ -6718,7 +6718,7 @@ async def subscription_miniapp_overview(request: Request):
 _MINIAPP_INLINE_PRO_SOURCES = frozenset({
     "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
     "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
-    "v3_voice_limit", "v3_qa_limit",
+    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon",
 })
 
 

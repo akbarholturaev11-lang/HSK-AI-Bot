@@ -32,5 +32,7 @@ class ProOfferTest {
         assertFalse(offer.isCurrent(evening.plusSeconds(5 * 3600)))
         assertFalse(offer.copy(offer = "none").isCurrent(evening))
         assertFalse(offer.copy(opensAt = null).isCurrent(evening))
+        // The crown opens it while lessons are left: no reset hour is needed.
+        assertTrue(offer.copy(door = "lesson_icon", opensAt = null, left = 1).isCurrent(evening))
     }
 }

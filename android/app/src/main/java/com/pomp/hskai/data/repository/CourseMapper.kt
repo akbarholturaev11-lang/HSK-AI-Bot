@@ -180,6 +180,8 @@ object CourseMapper {
                     limitText = limit.limitText?.takeIf { it.isNotBlank() },
                     resetAt = limit.resetAt?.takeIf { it.isNotBlank() },
                     offer = limit.offer,
+                    icon = limit.icon,
+                    limit = limit.limit,
                 )
             },
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },

@@ -75,10 +75,17 @@ Stage 1 builds the centre with one door, `lesson_limit`. No caps, no pauses, no 
 | Place today | Becomes | Stage |
 | --- | --- | --- |
 | `v3_locked_lesson` | `lesson_limit` | 1 |
+| The daily goal ring in the course header | `lesson_icon` (`locked_tap`): the crown | 1 |
 | Lesson end, ALR-26 | `lesson_success` (`after_success`) | 5 |
 | recognition, memorize, pronunciation, test, mistakes, voice, Q&A limits | one door each (`limit_reached`) | 4 |
 | `learning_pro_eligible`, twice | the door's benefit | 4 |
 | `trialAfterBoot` | `after_success` rules: quiet time, cap and pauses (owner, 2026-12-23) | 4 |
+
+### The crown in the course header
+
+Owner, 2026-12-23. The daily goal ring left the course header, and the streak and the XP lost their cards. In the ring's place stands a gold crown with one bar for each free lesson of the day: green is left, grey is used, red means none is left. A plan with more than four lessons has one bar that gets shorter. The daily goal stays in Settings and in today's plan.
+
+A tap opens the same three-card sheet. While lessons are left it says how many («Bugun 2 ta bepul dars bor»), and nothing stopped the learner, so there is no 20% after it and the free Pro leads back to the course. At zero it is the limit's own sheet. The server sends `icon` only where the door is open and the lessons are counted, so Pro has no crown and a closed door has none either. Google Play gets the crown without an offer: with lessons left the tap says the number, at zero it opens today's Play screen.
 
 ### No settings inside the words
 

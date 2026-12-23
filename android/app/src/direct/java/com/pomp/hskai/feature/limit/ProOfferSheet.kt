@@ -117,8 +117,10 @@ internal fun proOfferDecided(
         stringResource(R.string.hsk_course_pro_offer_months),
         limit.state.accessUntil,
     )
+    // A learner whose Trial lessons ran out already has access: only access that came on here counts.
+    val hadAccess = remember(sourceKey) { limit.state.accessActive }
     LaunchedEffect(limit.state.accessActive) {
-        if (!limit.state.accessActive) return@LaunchedEffect
+        if (hadAccess || !limit.state.accessActive) return@LaunchedEffect
         Toast.makeText(context, listOfNotNull(opened, until).joinToString("\n"), Toast.LENGTH_LONG).show()
         goOn()
     }
@@ -158,7 +160,8 @@ internal fun proOfferDecided(
                         asked -> { limit.actions.onRecheck(); onClose() }
                         else -> {
                             report("later")
-                            if (offer.isTrial) onClose() else step = OfferStep.LEAVING
+                            // The 20% offer belongs to a limit only.
+                            if (offer.isTrial || offer.left > 0) onClose() else step = OfferStep.LEAVING
                         }
                     }
                 },
@@ -179,7 +182,7 @@ internal fun ProOfferSheet(
     onLater: () -> Unit,
     onPractice: () -> Unit,
 ) {
-    val tomorrow = opensTomorrow(offer.opensAt)
+    val tomorrow = offer.left == 0 && opensTomorrow(offer.opensAt)
     AssistantModalBottomSheet(
         onDismissRequest = onLater,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -192,7 +195,8 @@ internal fun ProOfferSheet(
                 .testTag("pro-offer-sheet"),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.hsk_course_pro_offer_title), color = ProColors.Ink, fontSize = 22.sp,
+            Text(if (offer.left > 0) stringResource(R.string.hsk_course_pro_offer_left).replace("{count}", offer.left.toString())
+                else stringResource(R.string.hsk_course_pro_offer_title), color = ProColors.Ink, fontSize = 22.sp,
                 lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() })
             Row(Modifier.padding(top = 28.dp, bottom = 22.dp, start = if (offer.practice) 0.dp else 34.dp,
@@ -203,7 +207,8 @@ internal fun ProOfferSheet(
                 if (offer.practice) OfferCard(stringResource(R.string.hsk_course_pro_offer_practice),
                     stringResource(R.string.hsk_course_pro_offer_free), Modifier.weight(1f), onPractice) { PracticeArt() }
                 OfferCard(stringResource(R.string.hsk_course_pro_offer_lessons),
-                    if (tomorrow) stringResource(R.string.hsk_course_pro_offer_tomorrow)
+                    if (offer.left > 0) offer.left.toString()
+                    else if (tomorrow) stringResource(R.string.hsk_course_pro_offer_tomorrow)
                     else ResetTime.localClock(offer.opensAt).orEmpty(), Modifier.weight(1f), null) { ClockArt() }
             }
             if (failed) {

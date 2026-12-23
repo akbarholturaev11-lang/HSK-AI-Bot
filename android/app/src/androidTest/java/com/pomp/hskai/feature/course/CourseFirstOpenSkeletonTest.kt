@@ -86,11 +86,9 @@ class CourseFirstOpenSkeletonTest {
                 PompHskAiTheme {
                     CourseScreen(
                         state = state.value,
-                        dailyGoal = 30,
                         limit = LimitGate(),
                         onLesson = {},
                         onTodayTask = {},
-                        onOpenGoal = {},
                         onOpenChest = {},
                         onChestRewardConsumed = {},
                         onRetry = {},
@@ -139,6 +137,6 @@ class CourseFirstOpenSkeletonTest {
         val state = mutableStateOf(CourseUiState(isLoading = true))
         show(state)
         val header = bounds(COURSE_SKELETON_HEADER_TAG)
-        assertTrue("the header row keeps the real goal ring's 40 dp", header.bottom - header.top >= 39.5.dp)
+        assertTrue("the header row keeps the real header's 40 dp", header.bottom - header.top >= 39.5.dp)
     }
 }

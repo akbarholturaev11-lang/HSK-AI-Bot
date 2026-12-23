@@ -125,6 +125,25 @@ After free Pro starts or a payment is confirmed, the client SHALL open the place
 - **WHEN** the server refuses or cannot be reached
 - **THEN** nothing is unlocked, the window stays and says so
 
+### Requirement: The course header shows today's free lessons
+
+The course header SHALL show a crown with the free lessons of the day in place of the daily goal ring, only when the server says so. A tap SHALL open the same sheet as the limit. It SHALL NOT bring the 20% offer while lessons are left.
+
+#### Scenario: Lessons are left
+
+- **WHEN** a free learner with 2 of 2 lessons left taps the crown
+- **THEN** the sheet says that 2 free lessons are left today, and closing it returns to the course without another offer
+
+#### Scenario: No lesson is left
+
+- **WHEN** the day's lessons are used and the learner taps the crown
+- **THEN** the same sheet opens as after a refused lesson
+
+#### Scenario: Pro, or a closed switch
+
+- **WHEN** the learner has active Pro, or the crown's door is closed for the account
+- **THEN** the header has no crown
+
 ### Requirement: Offers nobody asked for are limited
 
 The server SHALL send at most one unasked offer a day across all devices and none inside a lesson. It SHALL stay silent for the first 2 lessons, 3 days after a payment and 3 days after a long break. After a refusal the pause SHALL grow 1, 3, 7, 30 days. The Trial offer SHALL also keep its stricter limits: once in 3 days, 3 in all, and none after two refusals in a row.

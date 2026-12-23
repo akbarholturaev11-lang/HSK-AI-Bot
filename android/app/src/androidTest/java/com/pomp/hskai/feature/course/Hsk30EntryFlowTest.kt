@@ -113,11 +113,9 @@ class Hsk30EntryFlowTest {
                 PompHskAiTheme {
                     CourseScreen(
                         state = state.value,
-                        dailyGoal = 30,
                         limit = LimitGate(),
                         onLesson = {},
                         onTodayTask = {},
-                        onOpenGoal = {},
                         onOpenChest = {},
                         onChestRewardConsumed = {},
                         onSwitchTrack = onSwitch,

@@ -1244,6 +1244,7 @@
     "quests.yesterday": "Вчерашний сундук",
     "quests.opened": "Сундук открыт",
     "proOffer.title": "Бесплатные уроки на сегодня закончились",
+    "proOffer.left": "Бесплатных уроков сегодня: {count}",
     "proOffer.lesson": "Больше уроков",
     "proOffer.free": "Бесплатно",
     "proOffer.get": "Получить",

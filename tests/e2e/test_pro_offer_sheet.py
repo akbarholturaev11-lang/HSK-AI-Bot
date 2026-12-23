@@ -243,3 +243,87 @@ def test_without_an_offer_the_old_window_opens(course, offer):
     host.page.locator("#hsk-inline-pro:visible, #paywall.on").first.wait_for()
     assert host.page.locator("#hsk-pro-offer").count() == 0
     assert host.reports == [] and host.errors == []
+
+
+def crowned(offer, left=2):
+    """The course while lessons are still left: the server shows the crown and what is behind it."""
+    data = _checkpoint_map("hsk1", allowed=True)
+    data["lesson_limit"].update(allowed=True, state="FREE", limit=2, remaining=left, reset_at=None, icon=True)
+    data["lesson_limit"]["offer"] = {"door": "lesson_icon", "offer": offer, "opens_at": None, "free_path": "wait",
+                                     "back_to": "course", "practice": True, "left": left}
+    return data
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+@pytest.mark.parametrize("width", [390, 320])
+def test_the_crown_opens_the_limit_while_lessons_are_left(course, lang, width):
+    host, text = course(crowned("trial"), lang, width), words(lang)
+    crown = host.page.locator("#limicon")
+    title = text["proOffer.left"].replace("{count}", "2")
+    assert crown.get_attribute("aria-label") == title and crown.locator("rect").count() == 2
+    box = crown.bounding_box()
+    assert box["width"] >= 44 and box["height"] >= 44 and box["x"] + box["width"] <= width
+    assert host.page.locator("#goalring").count() == 0
+    look = host.page.locator(".htop .p45-progress-chip").evaluate_all(
+        "chips => chips.map(chip => [getComputedStyle(chip).backgroundColor, getComputedStyle(chip).borderTopWidth])")
+    assert look == [["rgba(0, 0, 0, 0)", "0px"]] * 2
+    shot(host, f"crown-{lang}-{width}")
+    crown.click()
+    sheet = host.page.locator("#hsk-pro-offer")
+    sheet.locator(".po-sheet").wait_for()
+    assert sheet.get_by_role("heading").inner_text() == title
+    assert sheet.locator(".po-wait span").inner_text() == "2"
+    assert sheet.locator(".po-later").inner_text().lower() == text["proOffer.later"].lower()
+    shot(host, f"crown-sheet-{lang}-{width}")
+    sheet.locator(".po-go").click()
+    host.page.locator("#hsk-pro-opened").wait_for()
+    host.page.wait_for_timeout(250)
+    # It stopped no lesson, so the learner stays on the course.
+    assert host.trials == ["lesson_icon"] and host.starts == []
+    assert host.page.evaluate("SCREEN") == "course"
+    assert host.errors == []
+
+
+def test_the_bars_under_the_crown_count_the_lessons(course):
+    host = course(crowned("trial"))
+    bars = """([left, limit]) => { MAP.lesson_limit.remaining = left; MAP.lesson_limit.limit = limit; renderCourse();
+        return [...document.querySelectorAll('#limicon rect')].map(bar => bar.getAttribute('fill') + ' ' + bar.getAttribute('width')); }"""
+    green, grey, red = "#2FA06A", "#E2D8C5", "#E04A40"
+    assert host.page.evaluate(bars, [2, 2]) == [f"{green} 21.5"] * 2
+    assert host.page.evaluate(bars, [1, 2]) == [f"{green} 21.5", f"{grey} 21.5"]
+    assert host.page.evaluate(bars, [0, 2]) == [f"{red} 21.5"] * 2
+    assert host.page.evaluate(bars, [5, 10]) == [f"{grey} 46", f"{green} 23"]  # the free Pro has ten
+    assert host.page.evaluate(bars, [0, 10]) == [f"{red} 46"]
+    assert host.errors == []
+
+
+def test_leaving_the_crown_brings_no_discount_and_buying_opens_the_plans(course):
+    host = course(crowned("price", left=1), discount=True)
+    host.page.locator("#limicon").click()
+    host.page.locator("#hsk-pro-offer .po-later").click()
+    host.page.wait_for_timeout(300)
+    assert host.discounts == [] and host.page.locator("#hsk-inline-pro:visible, #hsk-pro-offer").count() == 0
+    host.page.locator("#limicon").click()
+    host.page.locator("#hsk-pro-offer .po-go").click()
+    host.page.locator("#hsk-inline-pro:visible").wait_for()
+    assert host.reports == [("price", "shown"), ("price", "later"), ("price", "shown"), ("price", "accept")]
+    assert host.errors == []
+
+
+def test_the_crown_of_a_spent_day_opens_the_same_window_as_the_lesson(course):
+    data = offered("trial")
+    data["lesson_limit"].update(icon=True, limit=2, remaining=0)
+    host, title = course(data), words("uz")["proOffer.title"]
+    crown = host.page.locator("#limicon")
+    assert crown.get_attribute("aria-label") == title
+    crown.click()
+    host.page.locator(SHEET).wait_for()
+    assert host.page.locator("#hsk-pro-offer").get_by_role("heading").inner_text() == title
+    assert host.errors == []
+
+
+def test_without_the_servers_word_there_is_no_crown(course):
+    host = course(offered(None))
+    assert host.page.locator("#s-course .htop [data-progress]").count() == 2
+    assert host.page.locator("#limicon, #goalring").count() == 0
+    assert host.errors == []

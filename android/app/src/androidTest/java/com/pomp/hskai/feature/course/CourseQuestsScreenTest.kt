@@ -96,8 +96,8 @@ class CourseQuestsScreenTest {
         CompositionLocalProvider(LocalAssistant provides AssistantBinding(ScreenRegistry(), app.assistant, {}, { _, _ -> })) {
             PompHskAiTheme {
                 CourseScreen(
-                    state = shown.value, dailyGoal = 50, limit = LimitGate(),
-                    onLesson = {}, onTodayTask = { tasks.intValue++ }, onOpenGoal = {}, onOpenChest = {},
+                    state = shown.value, limit = LimitGate(),
+                    onLesson = {}, onTodayTask = { tasks.intValue++ }, onOpenChest = {},
                     onChestRewardConsumed = {}, onRetry = {},
                     onOpenQuests = { pages.intValue++ }, onOpenQuestChest = { chests.intValue++ },
                 )

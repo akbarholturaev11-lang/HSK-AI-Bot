@@ -661,6 +661,7 @@
     <string name="hsk_course_pro_offer_get" formatted="false">Гирифтан</string>
     <string name="hsk_course_pro_offer_later" formatted="false">Ройгон идома медиҳам</string>
     <string name="hsk_course_pro_offer_later_tomorrow" formatted="false">Фардо ройгон идома медиҳам</string>
+    <string name="hsk_course_pro_offer_left" formatted="false">Имрӯз {count} дарси ройгон ҳаст</string>
     <string name="hsk_course_pro_offer_lesson" formatted="false">Дарсҳои бештар</string>
     <string name="hsk_course_pro_offer_lessons" formatted="false">Дарсҳо</string>
     <string name="hsk_course_pro_offer_months" formatted="false">январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр</string>

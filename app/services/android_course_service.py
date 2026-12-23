@@ -160,8 +160,8 @@ class AndroidCourseService(DesktopCourseService):
         if offer_client is not None:
             if pro_offer.play_opens_browser(self.settings, context.user, *offer_client):
                 result["pro_in_browser"] = True
-            await pro_offer.attach(
-                self.session, self.settings, context.user, result["lesson_limit"], "lesson_limit",
+            await pro_offer.attach_lessons(
+                self.session, self.settings, context.user, result["lesson_limit"],
                 client=offer_client[0], practice_open=self.practice_open)
         from app.services.subscription_expiry_notice import subscription_expiry_payload
         result.update(await subscription_expiry_payload(self.session, context.user))

@@ -51,6 +51,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
 import com.pomp.hskai.core.design.components.HskCenteredModal
 import com.pomp.hskai.core.design.components.HskModalOptionCard
 import com.pomp.hskai.core.design.components.HskModalPrimaryButton
@@ -59,6 +63,7 @@ import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.pomp.hskai.domain.model.CourseLessonLimit
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -147,7 +152,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun CourseScreen(
     state: CourseUiState,
-    dailyGoal: Int,
     limit: LimitGate,
     hints: List<AndroidHintDto> = emptyList(),
     onDismissHint: (String) -> Unit = {},
@@ -155,7 +159,6 @@ fun CourseScreen(
     /** A lesson not reached yet: the host offers the Mini App's skip test. */
     onLockedLesson: (CourseLesson) -> Unit = {},
     onTodayTask: (TodayTask) -> Unit,
-    onOpenGoal: () -> Unit,
     onOpenChest: () -> Unit,
     onChestRewardConsumed: () -> Unit,
     onUnlockAnimationConsumed: () -> Unit = {},
@@ -186,8 +189,10 @@ fun CourseScreen(
     // answers a spent allowance where the learner tapped, without loading a
     // lesson it already knows it will refuse.
     var limitedLesson by remember(map?.lessonLimit) { mutableStateOf<CourseLesson?>(null) }
+    // The same window opened with the crown in the header, where no lesson was refused.
+    var limitOpen by remember(map?.lessonLimit) { mutableStateOf(false) }
     val promoAllowed = hsk30PromoAllowed && pendingTrackSwitch == null &&
-        limitedLesson == null && state.chestRewardXp == null &&
+        limitedLesson == null && !limitOpen && state.chestRewardXp == null &&
         !state.isSwitchingTrack && !state.isOpeningChest
     val hsk30PromoEligible = !state.isStale && map?.hsk30?.promo?.eligible == true
     LaunchedEffect(hsk30PromoEligible, state.isRefreshing, promoAllowed) {
@@ -240,8 +245,7 @@ fun CourseScreen(
                         Column(Modifier.fillMaxSize()) {
                             CourseHeader(
                                 map = map,
-                                dailyGoal = dailyGoal,
-                                onOpenGoal = onOpenGoal,
+                                onOpenLimit = { limitOpen = true },
                                 hints = hints,
                                 onDismissHint = onDismissHint,
                                 isSwitchingTrack = state.isSwitchingTrack,
@@ -339,20 +343,21 @@ fun CourseScreen(
             }
         }
 
-        if (limitedLesson != null) {
+        if (limitedLesson != null || limitOpen) {
+            val offer = map?.lessonLimit?.offer
             SectionLimitOverlay(
                 sectionTitle = stringResource(R.string.hsk_common_navigation_course),
-                sourceKey = "course_limit",
+                sourceKey = if (offer?.door == "lesson_icon") "course_icon" else "course_limit",
                 limit = limit,
                 reason = map?.lessonLimit?.limitText
                     ?: stringResource(R.string.limit_lesson_reason),
                 // The server says when the allowance reopens; the hour is
                 // never worked out here.
                 resetAt = map?.lessonLimit?.resetAt,
-                onClose = { limitedLesson = null },
-                offer = map?.lessonLimit?.offer,
-                onPractice = { limitedLesson = null; onOpenPractice() },
-                onOpened = { limitedLesson.also { limitedLesson = null }?.let(onLesson) },
+                onClose = { limitedLesson = null; limitOpen = false },
+                offer = offer,
+                onPractice = { limitedLesson = null; limitOpen = false; onOpenPractice() },
+                onOpened = { limitOpen = false; limitedLesson.also { limitedLesson = null }?.let(onLesson) },
             )
         }
 
@@ -939,6 +944,7 @@ internal fun CourseMapSkeleton(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+                .heightIn(min = 40.dp)
                 .testTag(COURSE_SKELETON_HEADER_TAG),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -947,8 +953,7 @@ internal fun CourseMapSkeleton(modifier: Modifier = Modifier) {
             HskSkeletonBlock(Modifier.width(38.dp).height(14.dp))
             Spacer(Modifier.width(16.dp))
             HskSkeletonBlock(Modifier.width(38.dp).height(14.dp))
-            Spacer(Modifier.width(16.dp))
-            HskSkeletonBlock(Modifier.size(40.dp), CircleShape)
+            Spacer(Modifier.width(4.dp))
         }
         HskContentSkeleton(
             rows = 5,
@@ -966,8 +971,7 @@ internal const val COURSE_TODAY_PLAN_TAG = "course-today-plan"
 @Composable
 private fun CourseHeader(
     map: CourseMap,
-    dailyGoal: Int,
-    onOpenGoal: () -> Unit,
+    onOpenLimit: () -> Unit,
     hints: List<AndroidHintDto>,
     onDismissHint: (String) -> Unit,
     isSwitchingTrack: Boolean,
@@ -987,6 +991,7 @@ private fun CourseHeader(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+            .heightIn(min = 40.dp)
             .testTag(COURSE_HEADER_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1022,9 +1027,59 @@ private fun CourseHeader(
             stringResource(R.string.hsk_course_xp),
             key = "xp",
         )
-        Spacer(Modifier.width(8.dp))
-        GoalRing(map.progress.dailyXp, dailyGoal, onOpenGoal)
+        map.lessonLimit?.takeIf { it.icon }?.let { LimitCrown(it, onOpenLimit) }
     }
+}
+
+/**
+ * The crown in the course header, the native twin of the web `limitIconHtml`: it opens the
+ * lesson limit. A build without an offer (Google Play) only says how many lessons are left.
+ */
+@Composable
+private fun LimitCrown(limit: CourseLessonLimit, onOpen: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val left = limit.remaining ?: 0
+    val label = if (left > 0) {
+        stringResource(R.string.hsk_course_pro_offer_left).replace("{count}", left.toString())
+    } else {
+        stringResource(R.string.hsk_course_pro_offer_title)
+    }
+    val crown = remember { PathParser().parsePathString("M6 12l13 11L32 4l13 19 13-11-5 30H11z").toPath() }
+    Box(
+        Modifier.padding(start = 4.dp).size(width = 44.dp, height = 40.dp).testTag("course-limit-crown")
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) {
+                if (limit.offer != null || left == 0) onOpen()
+                else android.widget.Toast.makeText(context, label, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(width = 31.dp, height = 29.dp)) {
+            scale(size.width / 64f, size.height / 60f, Offset.Zero) {
+                drawPath(crown, Brush.linearGradient(
+                    listOf(Color(0xFFF6C945), Color(0xFFE9A916), Color(0xFFE88A1C)), Offset(6f, 4f), Offset(58f, 42f)))
+                drawPath(crown, Color(0xFFB9820A), style = Stroke(3f, join = StrokeJoin.Round))
+                limitBars(left, limit.limit ?: 0).forEach { (x, width, color) ->
+                    drawRoundRect(Color(color), Offset(x, 48f), Size(width, 9f), CornerRadius(4.5f))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The bars under the crown as (x, width, colour) in its 64 by 60 box, as the web `limitBars`: green is
+ * a lesson left today, grey a used one, red means none is left. A long allowance is one bar.
+ */
+internal fun limitBars(left: Int, limit: Int): List<Triple<Float, Float, Long>> {
+    val long = limit > 4
+    val count = if (long) 1 else limit.coerceAtLeast(1)
+    val width = (49f - 3 * count) / count
+    val off = if (left > 0) 0xFFE2D8C5 else 0xFFE04A40
+    val bars = List(count) { Triple(9 + it * (width + 3), width, if (!long && it < left) 0xFF2FA06A else off) }
+    if (!long || left <= 0) return bars
+    return bars + Triple(9f, (46f * left / limit).coerceIn(9f, 46f), 0xFF2FA06A)
 }
 
 /** NXT-022: counter timing, the same curve length as the web chips (240 ms + 8 ms a step, 700 ms at most). */

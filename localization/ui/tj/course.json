@@ -1244,6 +1244,7 @@
     "quests.yesterday": "Сандуқи дирӯза",
     "quests.opened": "Сандуқ кушода шуд",
     "proOffer.title": "Дарсҳои ройгони имрӯза тамом шуданд",
+    "proOffer.left": "Имрӯз {count} дарси ройгон ҳаст",
     "proOffer.lesson": "Дарсҳои бештар",
     "proOffer.free": "Ройгон",
     "proOffer.get": "Гирифтан",

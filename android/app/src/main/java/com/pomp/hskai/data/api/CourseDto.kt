@@ -35,8 +35,11 @@ data class CourseLessonLimitDto(
     @SerialName("limit_text") val limitText: String? = null,
     @SerialName("reset_at") val resetAt: String? = null,
     @SerialName("remaining") val remaining: Int? = null,
+    @SerialName("limit") val limit: Int? = null,
     /** Sent only to a learner whose Pro offer is open; without it the limit window is the previous one. */
     @SerialName("offer") val offer: ProOfferDto? = null,
+    /** The crown in the course header: this learner's lessons are counted and the place is open. */
+    @SerialName("icon") val icon: Boolean = false,
 )
 
 /**
@@ -51,12 +54,15 @@ data class ProOfferDto(
     @SerialName("opens_at") val opensAt: String? = null,
     /** Whether Practice is open to a free learner now. */
     @SerialName("practice") val practice: Boolean = false,
+    /** Lessons still left today when the learner opened it with the crown; 0 at a limit. */
+    @SerialName("left") val left: Int = 0,
 ) {
     val isTrial: Boolean get() = offer == "trial"
 
     /** A map kept from yesterday offers nothing: its lessons are open again. */
     fun isCurrent(now: java.time.Instant = java.time.Instant.now()): Boolean =
-        door.isNotBlank() && (isTrial || offer == "price") && ResetTime.instant(opensAt)?.isAfter(now) == true
+        door.isNotBlank() && (isTrial || offer == "price") &&
+            (left > 0 || ResetTime.instant(opensAt)?.isAfter(now) == true)
 }
 
 @Serializable

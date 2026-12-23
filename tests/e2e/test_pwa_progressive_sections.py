@@ -211,7 +211,7 @@ def test_course_goal_ring_opens_xp_sheet_without_remounting_profile():
             page.route("**/*", serve)
             page.goto(ORIGIN + "/iphone-pwa/course?lang=ru&onboarded=1", wait_until="domcontentloaded")
             page.locator("#s-course .uban").first.wait_for()
-            assert page.locator("#goalring").count() == 1
+            assert page.locator("#goalring, #limicon").count() == 0  # no limit answer, no crown
             renders = page.evaluate("""() => {
                 const previous = window.renderProfile;
                 if (typeof previous !== "function") throw new Error("Profile renderer missing");
@@ -221,8 +221,8 @@ def test_course_goal_ring_opens_xp_sheet_without_remounting_profile():
                     return previous.apply(this, arguments);
                 };
                 try {
-                    document.getElementById("goalring").click();
-                    if (window.SCREEN !== "course") throw new Error("Goal ring changed the active tab");
+                    App.goalPicker();
+                    if (window.SCREEN !== "course") throw new Error("The goal picker changed the active tab");
                     return count;
                 } finally {
                     window.renderProfile = previous;

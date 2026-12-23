@@ -1244,6 +1244,7 @@
     "quests.yesterday": "Kechagi sandiq",
     "quests.opened": "Sandiq ochilgan",
     "proOffer.title": "Bugungi bepul darslar tugadi",
+    "proOffer.left": "Bugun {count} ta bepul dars bor",
     "proOffer.lesson": "Ko'proq dars",
     "proOffer.free": "Bepul",
     "proOffer.get": "Olish",

@@ -661,6 +661,7 @@
     <string name="hsk_course_pro_offer_get" formatted="false">Получить</string>
     <string name="hsk_course_pro_offer_later" formatted="false">Продолжу бесплатно</string>
     <string name="hsk_course_pro_offer_later_tomorrow" formatted="false">Продолжу бесплатно завтра</string>
+    <string name="hsk_course_pro_offer_left" formatted="false">Бесплатных уроков сегодня: {count}</string>
     <string name="hsk_course_pro_offer_lesson" formatted="false">Больше уроков</string>
     <string name="hsk_course_pro_offer_lessons" formatted="false">Уроки</string>
     <string name="hsk_course_pro_offer_months" formatted="false">января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря</string>

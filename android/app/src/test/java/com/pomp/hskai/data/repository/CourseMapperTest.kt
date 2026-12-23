@@ -83,6 +83,10 @@ class CourseMapperTest {
         val today = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":false}}"""))
         assertFalse(today.proInBrowser)
         assertNull(today.lessonLimit!!.offer)
+        assertFalse(today.lessonLimit!!.icon)
+        val crown = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":true,
+            "remaining":1,"icon":true,"offer":{"door":"lesson_icon","offer":"price","opens_at":null,"left":1}}}""")).lessonLimit!!
+        assertTrue(crown.icon && crown.offer!!.isCurrent())
     }
 
     /** Off is an absent field; a version this app does not know keeps the old look. */

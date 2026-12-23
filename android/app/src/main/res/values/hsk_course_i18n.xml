@@ -661,6 +661,7 @@
     <string name="hsk_course_pro_offer_get" formatted="false">Olish</string>
     <string name="hsk_course_pro_offer_later" formatted="false">Bepul davom etaman</string>
     <string name="hsk_course_pro_offer_later_tomorrow" formatted="false">Ertaga bepul davom etaman</string>
+    <string name="hsk_course_pro_offer_left" formatted="false">Bugun {count} ta bepul dars bor</string>
     <string name="hsk_course_pro_offer_lesson" formatted="false">Ko\'proq dars</string>
     <string name="hsk_course_pro_offer_lessons" formatted="false">Darslar</string>
     <string name="hsk_course_pro_offer_months" formatted="false">yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr</string>

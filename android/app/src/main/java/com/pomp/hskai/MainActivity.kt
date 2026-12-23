@@ -1888,7 +1888,6 @@ private fun AppRoot(
                                 var recapRequest by remember { mutableStateOf<String?>(null) }
                                 CourseScreen(
                                     state = courseState,
-                                    dailyGoal = dailyGoal,
                                     limit = limitGate,
                                     hints = hints,
                                     onDismissHint = hintsViewModel::dismiss,
@@ -1897,7 +1896,6 @@ private fun AppRoot(
                                         if (offline) lessonNeedsInternet() else skipTestLesson = lesson
                                     },
                                     onTodayTask = ::openTodayTask,
-                                    onOpenGoal = { goalPickerOpen = true },
                                     onOpenChest = courseViewModel::openRewardChest,
                                     onChestRewardConsumed = courseViewModel::consumeChestReward,
                                     onUnlockAnimationConsumed = courseViewModel::consumeLessonUnlock,
@@ -2943,11 +2941,9 @@ private fun OfflineCourseEntry(
     }
     CourseScreen(
         state = courseState,
-        dailyGoal = DailyGoal.DEFAULT,
         limit = LimitGate(),
         onLesson = {},
         onTodayTask = {},
-        onOpenGoal = {},
         onOpenChest = {},
         onChestRewardConsumed = {},
         onRetry = onRetry,

@@ -257,6 +257,10 @@ data class CourseLessonLimit(
     val remaining: Int? = null,
     /** Null while the Pro offer is closed for this learner. */
     val offer: ProOfferDto? = null,
+    /** Whether the course header shows the crown that opens the limit. */
+    val icon: Boolean = false,
+    /** How many lessons a day the plan has. */
+    val limit: Int? = null,
 ) {
     // A reserved current part may still be allowed with zero slots left.
     val blocksNewLesson: Boolean get() = !allowed || remaining == 0

@@ -133,6 +133,7 @@ ANDROID_CHECKOUT_ORIGIN_SOURCES = {
     "hsk30_settings": "android_hsk30_settings",
     "course_expired": "android_course_expired",
     "course_limit": "android_course_limit",
+    "course_icon": "android_course_icon",
     "course_lesson_limit": "android_course_lesson_limit",
     "practice_limit": "android_practice_limit",
     "practice_placement": "android_practice_placement",

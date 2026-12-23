@@ -8,7 +8,7 @@
 (function (root) {
   "use strict";
   if (!root || root.HskProOffer) return;
-  var doc = root.document, SOURCE = "v3_locked_lesson", DOOR = "lesson_limit";
+  var doc = root.document, SOURCES = { lesson_limit: "v3_locked_lesson", lesson_icon: "v3_lesson_icon" };
   var sheet = null, view = null, returnFocus = null;
 
   function msg(key, values) {
@@ -16,11 +16,12 @@
     Object.keys(values || {}).forEach(function (name) { text = text.split("{" + name + "}").join(values[name]); });
     return root.esc(text);
   }
-  function current() {
-    var limit = root.MAP && root.MAP.lesson_limit, offer = limit && limit.allowed === false && limit.offer;
+  function current(icon) {
+    var limit = root.MAP && root.MAP.lesson_limit, offer = limit && limit.offer;
     var css = doc.querySelector('link[href*="/hsk-pro-offer.css"]');
     if (!css || !css.sheet) return null; // never a sheet without its look
-    if (!offer || offer.door !== DOOR || offer.offer !== "trial" && offer.offer !== "price") return null;
+    if (!offer || !SOURCES[offer.door] || offer.door === "lesson_icon" && !icon || offer.offer !== "trial" && offer.offer !== "price") return null;
+    if (offer.left > 0) return offer; // the learner tapped the crown while lessons are left
     return Date.parse(offer.opens_at) > Date.now() ? offer : null; // already open again: the map is old
   }
   function lesson(idx) { return typeof idx === "number" ? root.allLessons()[idx] : null; }
@@ -44,9 +45,10 @@
     return "<" + tag + ' class="po-card ' + cls + '"><i aria-hidden="true">' + art + "</i><b>" + name + "</b><span>" + value + "</span></" + (tag.split(" ")[0]) + ">";
   }
   function draw(error) {
-    var trial = view.offer.offer === "trial", when = opens(view.offer.opens_at);
+    var trial = view.offer.offer === "trial", left = view.offer.left > 0 ? view.offer.left : 0;
+    var when = left ? { text: String(left) } : opens(view.offer.opens_at);
     sheet.innerHTML = '<div class="po-dim"></div><div class="po-sheet" role="dialog" aria-modal="true" aria-labelledby="po-title" tabindex="-1">'
-      + '<h2 id="po-title">' + msg("title") + '</h2><div class="po-cards' + (view.offer.practice ? "" : " po-two") + '">'
+      + '<h2 id="po-title">' + msg(left ? "left" : "title", { count: left }) + '</h2><div class="po-cards' + (view.offer.practice ? "" : " po-two") + '">'
       + card("div", "po-pro", CROWN, msg("lesson"), msg(trial ? "free" : "get")).replace("<i", '<em class="po-tick" aria-hidden="true">' + TICK + "</em><i")
       + (view.offer.practice ? card('button type="button"', "po-practice", CARDS, msg("practice"), msg("free")) : "")
       + card("div", "po-wait", CLOCK, msg("lessons"), when.text) + "</div>"
@@ -59,7 +61,7 @@
     if (view.offer.practice) sheet.querySelector(".po-practice").onclick = function () { hide(); root.App.show("mashq"); };
   }
   function open(ctx) {
-    var offer = current();
+    var offer = current(ctx && ctx.icon);
     if (!offer || sheet) return !!sheet;
     if (doc.querySelector("#sheet.on")) root.App.closeSheet();
     returnFocus = doc.activeElement;
@@ -76,7 +78,7 @@
     sheet.querySelector(".po-sheet").focus({ preventScroll: true });
     report("shown");
     // The plans one tap further are ready before the tap, in the background.
-    if (offer.offer === "price") root.CHECKOUT_LAYER_HOST.sheet().then(function (pro) { pro.prefetch({ source: SOURCE, maxAge: 600000 }); }).catch(function () {});
+    if (offer.offer === "price") root.CHECKOUT_LAYER_HOST.sheet().then(function (pro) { pro.prefetch({ source: SOURCES[offer.door], maxAge: 600000 }); }).catch(function () {});
     return true;
   }
   function hide() {
@@ -87,44 +89,45 @@
     root.NavBack.sync();
   }
   function report(action) {
-    root._apiPost("/api/v3/preferences", { pro_offer: { door: DOOR, offer: view.offer.offer, action: action } }, { keepalive: true }).catch(function () {});
+    root._apiPost("/api/v3/preferences", { pro_offer: { door: view.offer.door, offer: view.offer.offer, action: action } }, { keepalive: true }).catch(function () {});
   }
 
   /* ---------- the three ways on ---------- */
   function later() {
     if (!sheet || view.busy) return;
-    var price = view.offer.offer === "price";
+    // The 20% offer belongs to a limit only.
+    var price = view.offer.offer === "price" && view.offer.door === "lesson_limit", source = SOURCES[view.offer.door];
     report("later");
     hide();
     // The discount belongs to leaving a limit. It comes only if the learner is still on the course.
     if (price) root.CHECKOUT_LAYER_HOST.sheet().then(function (pro) {
-      return pro.discount({ source: SOURCE, lang: root.LANG, onClose: paidOrStay(view.idx), still: function () {
+      return pro.discount({ source: source, lang: root.LANG, onClose: paidOrStay(view.idx), still: function () {
         return root.SCREEN === "course" && !root.NavBack.top() && !root.NavBack.blocked();
       } });
     }).catch(function () {});
   }
   function buy() {
     if (!sheet) return;
-    var idx = view.idx;
+    var idx = view.idx, source = SOURCES[view.offer.door];
     report("accept");
     hide();
-    root.openLimitPro(SOURCE, null, function () { back(idx); });
+    root.openLimitPro(source, null, function () { back(idx); });
   }
   function paidOrStay(idx) { return function (result) { if (result && result.paid) back(idx); }; }
   function start() {
     if (view.busy) return;
-    var idx = view.idx, map = root.MAP, go = sheet.querySelector(".po-go");
+    var idx = view.idx, map = root.MAP, door = view.offer.door, go = sheet.querySelector(".po-go");
     view.busy = true;
     go.setAttribute("aria-busy", "true");
     report("accept");
-    root._apiPost("/api/v3/trial/start", {}, { headers: { "X-HSK-Offer-Door": DOOR } }).then(function (response) {
+    root._apiPost("/api/v3/trial/start", {}, { headers: { "X-HSK-Offer-Door": door } }).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {
         if (response.ok && data.ok === true) return data;
         throw Object.assign(new Error("trial_start"), { refused: response.status === 409 });
       });
     }).then(function (data) {
       root.TRIAL_STATE = null; root.TRIAL_LOADED = false;
-      root.trackCourseEvent("trial_started", { source: DOOR });
+      root.trackCourseEvent("trial_started", { source: door });
       hide();
       if (root.MAP !== map) return;
       if (map.user) Object.assign(map.user, { state: "TRIAL_ACTIVE", plan: "trial", access_ends_at: data.ends_at });
@@ -137,7 +140,7 @@
       draw(true);
     });
   }
-  /* The lesson the learner stopped at. /lesson/start still decides on the server. */
+  /* The lesson the learner stopped at; the crown has none and stays on the course. /lesson/start still decides on the server. */
   function back(idx) {
     var stopped = lesson(idx), limit = root.MAP && root.MAP.lesson_limit;
     if (limit) { limit.allowed = true; delete limit.offer; }
