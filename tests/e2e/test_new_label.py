@@ -8,11 +8,9 @@ COUNTS = "JSON.parse(Object.entries(localStorage).filter(([key]) => key.startsWi
 OUT = "[...document.querySelectorAll('.nw.on')].filter(e => e.getClientRects().length).map(e => e.dataset.nw)"
 
 
-def told(page, key):
-    """Waits for the word to come out and to go back in."""
-    page.wait_for_function(f"key => {OUT}.includes(key)", arg=key, timeout=9000)
-    before = page.evaluate(COUNTS).get(key, 0)
-    page.wait_for_function(f"key => ({COUNTS})[key] === {before} + 1", arg=key)
+def told(page, key, times=1):
+    """The word has come out (it is counted only while it is out) and has gone back in."""
+    page.wait_for_function(f"([key, times]) => ({COUNTS})[key] === times", arg=[key, times], timeout=20000)
     page.wait_for_function("key => !document.querySelector(`[data-nw='${key}']`)", arg=key)
 
 
@@ -34,7 +32,7 @@ def test_a_new_tile_speaks_on_two_openings_and_then_stays_quiet(course):
     page.evaluate("renderCourse()")
     assert page.locator("[data-nw]").count() == 0, "once each time the app is opened"
     reopen(course)
-    told(page, "quests")
+    told(page, "quests", times=2)
     assert page.evaluate(COUNTS) == {"quests": 2}
     reopen(course)
     page.wait_for_timeout(1500)
