@@ -16,7 +16,7 @@ Checked in code at `047317e9`. Where the owner's task and the code differ, the c
 | Expiry sheet | Exists for Trial and Pro. Its Trial text says "subscription" and threatens a loss |
 | Pro ending notice | One, a day before. It also goes to learners whose payment repeats by itself, for whom it is untrue |
 | Trial offers of today | **Not in the task:** before a purchase (`beforePurchase`) and once at the first start of the installed iPhone app (`trialAfterBoot`) |
-| 20% offer | Once per account, ever. Shown to a learner with an unused Trial it is spent too early |
+| 20% offer | Once per account, ever. Today it comes on the X of the Pro window wherever that was opened, on the web and in Android Direct. Shown to a learner with an unused Trial it is spent too early |
 | Renewal line | `PWA_INLINE_PRO_CONTEXT.md` (2026-11-29) removed renewal text from the plans, and tests hold it. The owner kept that decision on 2026-12-23, so item 3 of the task loses its line |
 | Shared cap on offers | None |
 | Trial length in texts | **Not in the task:** the length is a server setting the owner changes in the admin PWA, but «7 kun» is written by hand in the course page, `ads.js`, the web catalogs, the bot texts and the Android strings. After a change they would promise the wrong length |
@@ -56,7 +56,7 @@ DOORS = {
 
 1. Pro is active → nothing.
 2. Quiet time → nothing. Only for `after_success`.
-3. The client may not sell → no price. Play stays without payment.
+3. The client may not sell → no price. Play may only give free Pro, and only in Tajikistan, Uzbekistan and Russia.
 4. The cap is full → nothing. Only for `after_success`.
 5. The Trial is unused → free Pro. Otherwise the price.
 
@@ -78,7 +78,7 @@ Stage 1 builds the centre with one door, `lesson_limit`. No caps, no pauses, no 
 | Lesson end, ALR-26 | `lesson_success` (`after_success`) | 5 |
 | recognition, memorize, pronunciation, test, mistakes, voice, Q&A limits | one door each (`limit_reached`) | 4 |
 | `learning_pro_eligible`, twice | the door's benefit | 4 |
-| `trialAfterBoot` | owner question 11 | 4 |
+| `trialAfterBoot` | `after_success` rules: quiet time, cap and pauses (owner, 2026-12-23) | 4 |
 
 ### No settings inside the words
 
@@ -100,7 +100,7 @@ Owner instruction 2026-12-23: the layout, the order and the buttons are taken fr
 | Our screen | Layout of the sample | Kept different, and why |
 | --- | --- | --- |
 | Limit | Bottom sheet over the dimmed page, three cards, Pro selected, one button, one text button | The other two cards are the free practice and the opening time; there are no gems |
-| Play at the limit | The same sheet without the Pro card | No selling on Play |
+| 20% on leaving the limit | Small sheet, character, one sentence, two buttons | Panda already has this state in the app |
 | Plans | Dark screen, plan cards, the longest plan first with its real saving, button, «all plans» | The country choice stands directly above the button and its list opens upwards; no renewal line (owner, 2026-12-23) |
 | `locked_tap` | One headline, one large picture, one button | — |
 | Free Pro after a good result | Headline with one word in colour, bubble, character with a bell, clouds, one line, two buttons | No card, so the line says it ends by itself; no date, because it is a setting |
@@ -115,7 +115,9 @@ Panda gets six new states: flying with a bell, foam finger, sitting with teary e
 - The practice card is shown only while a free practice is left today. The third card always says when the lessons open: «Ertaga», or the exact time the refusal carries.
 - A learner without a Trial sees Pro on the first card; the prices are one tap further, on the plans screen. Until stage 3 that is today's window.
 - The word «unlimited» is not used: a Trial has its own limits.
-- Like the sample, the sheet has no X. «Ertaga bepul davom etaman» closes it at once. The 20% offer stays on the X of the plans screen (question 10).
+- Like the sample, the sheet has no X.
+- **20% belongs to the limit only** (owner, 2026-12-23). A learner without an unused Trial who leaves a limit window sees it once, whether from the sheet or from the plans opened from it. The plans opened from anywhere else close at once. The server checks the place the request names, so an older client cannot bring it back. A learner who still has the Trial does not see it and keeps the discount for later (question 3).
+- **Play** (owner, 2026-12-23). In Tajikistan, Uzbekistan and Russia an unused Trial gets the same sheet with free Pro. Everywhere else, and after the Trial is used, today's «cannot be bought here» screen stays unchanged. The place is the phone's time zone, sent with the request and decided on the server. The checkout's rule is not reused: it also compares the phone's language, so a phone in Dushanbe set to Russian would count as «other».
 - Three tests forbid the Trial here on purpose. They change in the same PR, with the owner's answer to question 1 as the reason: `test_course_v3_static_data.py`, `test_profile_limit_ui_contract.py`, `test_trial_entry_points.py`.
 
 ### Items 2, 3 and 6 are not doors
@@ -147,7 +149,7 @@ An unknown door gives no offer and one bounded monitoring code.
 
 ### A new Pro feature and one free try
 
-No new mechanism. The entitlement layer already has a one-time allowance (`limit: 1, window: lifetime`, as the level test has). Whether to give it is owner question 8.
+No new mechanism. The entitlement layer already has a one-time allowance (`limit: 1, window: lifetime`, as the level test has). The owner's rule: a cheap feature gives it, a feature that costs money on every use is asked about first.
 
 ### Text for `AGENTS.md`, added in stage 1
 
@@ -180,18 +182,18 @@ For the owner; the numbers follow the owner's list.
 
 1. Free Pro in the limit window? Stage 1 waits.
 2. «Ertaga bepul davom etaman»? Stage 1 waits.
-3. No 20% but free Pro for a learner with an unused Trial? Stage 7 waits.
+3. No 20% but free Pro for a learner with an unused Trial? Stage 1 waits, because the 20% offer moves there.
 4. Conditions and caps of the lesson-end offer? Stage 5 waits.
 5. Pauses 1, 3, 7, 30 days? Stage 4 waits.
 6. Two gift days? Stage 7 waits.
-7. Free Pro without a card on Play? The Play part of 1 and 5 waits.
-8. One free try of a new Pro feature? Waits only for the first such feature.
+7. Free Pro without a card on Play? **Answered: yes, only in Tajikistan, Uzbekistan and Russia.**
+8. One free try of a new Pro feature? **Answered: yes for a cheap one; ask each time for one that costs money on every use.**
 9. Renewal line beside the price? **Answered 2026-12-23: no.** The country choice moves above the button.
-10. The limit sheet closes without the 20% offer, and only the X of the plans screen brings it? Stage 1 waits.
-11. The automatic Trial offer at the first start of the iPhone app: keep or move under the quiet rule? Stage 4 waits.
+10. Where does the 20% offer appear? **Answered: only at a limit.**
+11. The automatic Trial offer at the first start of the iPhone app? **Answered: under the common rule.**
 
 Also needed before stage 5: the owner's result of `sales_value_v1`, which tried this place in Telegram.
 
 ## Drawings
 
-`mockups/screens-{uz,ru,tj}.jpg` at 390 × 844 and `-320.jpg` at 320 × 568, with the one Panda and our colours. Prices, savings, dates and counts are samples. The saving on a plan is counted from the real prices or not shown. «4» shows the look of `locked_tap` on an example; no feature uses it yet. The Russian and Tajik words still need a speaker's reading.
+`mockups/screens-{uz,ru,tj}.jpg` at 390 × 844 and `-320.jpg` at 320 × 568, with the one Panda and our colours. Prices, savings, dates and counts are samples. The saving on a plan is counted from the real prices or not shown. «4» shows the look of `locked_tap` on an example; no feature uses it yet. The owner reads the Russian and Tajik words.

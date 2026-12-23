@@ -44,10 +44,29 @@ For one door the server SHALL return one of: free Pro, the price, or nothing. It
 - **WHEN** a learner with active Pro opens the same place
 - **THEN** no offer is shown
 
-#### Scenario: Google Play
+#### Scenario: Google Play in the three countries
 
-- **WHEN** the answer goes to the Play version
-- **THEN** it holds no price and no payment button
+- **WHEN** a learner with an unused Trial meets a limit in the Play version in Tajikistan, Uzbekistan or Russia
+- **THEN** free Pro is offered, with no price and no payment button
+
+#### Scenario: Google Play elsewhere
+
+- **WHEN** the phone's time zone belongs to another country, or the Trial is used
+- **THEN** today's Play screen is shown unchanged
+
+### Requirement: The discount appears only at a limit
+
+The one-time 20% offer SHALL appear only when a learner without an unused Trial leaves a limit window, or the plans opened from it, on a client that may sell. The server SHALL refuse it for any other place.
+
+#### Scenario: Plans opened from the profile
+
+- **WHEN** the learner closes the plans opened from the profile
+- **THEN** the screen closes at once and the discount is not spent
+
+#### Scenario: Unused Trial
+
+- **WHEN** a learner with an unused Trial leaves the limit window
+- **THEN** no discount is shown and it stays available for later
 
 ### Requirement: No dead end
 

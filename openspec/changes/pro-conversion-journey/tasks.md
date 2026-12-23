@@ -10,13 +10,13 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [ ] 0.4 The owner's own reading of the starting numbers; no number goes into the repository.
 - [ ] 0.5 PR 489 is in `main`; compare the lesson end and `moment_state` once more.
 
-## 1. The centre with one door, and the limit window (questions 1, 2, 7, 10)
+## 1. The centre with one door, and the limit window (questions 1, 2, 3)
 
 - [ ] 1.1 `pro_offer.py`: `Door`, `DOORS` with `lesson_limit`, `decide()`, the switch and the test list. Evidence: rule tests for every step of the order, reset today, tomorrow and never.
 - [ ] 1.2 `offer` in the course map's `lesson_limit` and in the refused lesson start; the report field on the preferences calls of Telegram, PWA and Android.
 - [ ] 1.3 The door as the Trial source on every start route, checked against `DOORS`.
 - [ ] 1.4 Web limit sheet: three cards, free second button, return to the lesson. The three tests that forbid the Trial change here.
-- [ ] 1.5 The same sheet in Android Direct; in Play without the Pro card.
+- [ ] 1.5 The same sheet in Android Direct, and in Play for the three countries; other countries keep today's screen. The 20% offer only on leaving a limit, on every client.
 - [ ] 1.6 The hand-written «7 kun» goes from the existing web, bot and Android texts; a test stops a new one.
 - [ ] 1.7 Speed evidence: the same number of SQL statements for the map and the refused lesson with the door closed and open; the window opens with the network cut; the module's compressed size.
 - [ ] 1.8 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
@@ -33,13 +33,13 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [ ] 3.1 The new layout with the country choice above the button, web and Android Direct. No renewal text; the tests of the 2026-11-29 decision stay.
 - [ ] 3.2 Evidence: every country, its list open at the bottom, plans and button visible at 320 × 568.
 
-## 4. Shared caps, and the old places move in (questions 5, 11)
+## 4. Shared caps, and the old places move in (question 5)
 
 - [ ] 4.1 Quiet time, the daily cap and growing pauses in `decide()`, counted for the account.
 - [ ] 4.2 The other seven limit places, one record each; `learning_pro_eligible` goes away in both routes; the `WAITING` list shrinks with each.
 - [ ] 4.3 Evidence: two devices, two time zones, a refusal at the limit, a day that goes back.
 
-## 5. Quiet Trial offer after a good result (questions 4, 7)
+## 5. Quiet Trial offer after a good result (question 4)
 
 - [ ] 5.1 The owner's result of `sales_value_v1`.
 - [ ] 5.2 The `lesson_success` door with the finished lesson; the screen on web and Android.
@@ -50,10 +50,9 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [ ] 6.1 3 days and 1 day before, once per end date; repeating payments left out.
 - [ ] 6.2 Evidence: 10-day plan, extension between the two notices, a learner without study.
 
-## 7. Only with the owner's yes (questions 3, 6)
+## 7. Only with the owner's yes (question 6)
 
-- [ ] 7.1 Free Pro instead of 20% for an unused Trial.
-- [ ] 7.2 Two gift days: 5 study days in a week, Trial ended over 30 days ago, once in 60 days.
+- [ ] 7.1 Gift days: 5 study days in a week, Trial ended over 30 days ago, once in 60 days.
 
 ## 8. Acceptance
 

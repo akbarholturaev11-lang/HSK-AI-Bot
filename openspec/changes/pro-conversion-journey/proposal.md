@@ -19,7 +19,7 @@ Each screen also decides on its own when to sell, so every new Pro feature bring
 - **4. Shared caps and pauses** for offers nobody asked for. The old limit places move to the centre one by one.
 - **5. Quiet Trial offer after a good result** (ALR-26), as a ready door.
 - **6. Pro ending notice** with the learner's own result, 3 days and 1 day before.
-- **7. Discount exception and gift days.** Only if the owner agrees.
+- **7. Gift days.** Only if the owner agrees. The discount part of the task moved to item 1: 20% appears only at a limit.
 
 The layout of every screen follows the owner's samples; Panda, colours and words are ours (`design.md`). No text names a length that the owner can change in the admin PWA, and no window waits for the server to open.
 
@@ -43,7 +43,7 @@ None under `openspec/specs/`.
 | --- | --- |
 | Telegram Mini App, iPhone PWA | All items, one shared window, same release |
 | Android Direct | All items, after a new release |
-| Android Play | No price and no payment. When the free lessons open and the free way on. Trial only if the owner allows it |
+| Android Play | No price and no payment. Free Pro only in Tajikistan, Uzbekistan and Russia; elsewhere today's screen |
 | Desktop | Nothing. The answer has no client-specific shape, so it can be connected later |
 
 - **Data:** no migration, no new table, no new route.
