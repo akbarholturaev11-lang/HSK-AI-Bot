@@ -1,5 +1,7 @@
 # Proposal
 
+> Replaced on 2026-12-23 by `widget-panda-collection` for the looks, their order, the unlock screen and the look selection. The special states stay as described here.
+
 ## Why
 
 Execution queue T6 (ALR-22). The Android home screen widget already has many panda looks and three special states (`NEW_USER`, `COMEBACK`, `STREAK_BROKEN`) that nothing ever emits. The owner wants every streak day to unlock one more widget look, a reference screen that shows it once, and the widget to really use what was unlocked. The install prompt promised more than the widget shows, so it must promise only the panda and the streak.
