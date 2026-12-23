@@ -171,7 +171,7 @@ def test_provider_return_resumes_in_app_and_only_server_status_decides():
         assert page.get_by_role("heading", name="Limit tugadi").is_visible()
         assert ("status", 4243) not in captured
         page.locator("#hsk-inline-pro .hip-close").click()
-        page.get_by_role("button", name="Chegirmani olish").wait_for()
+        page.get_by_role("button", name="Hozir olaman").wait_for()
         assert ("offer", "view") in captured
         # Malformed ids are ignored and stripped.
         page.goto(ORIGIN + "/iphone-pwa/course?lang=uz&pro_checkout=abc&pro_return=success")

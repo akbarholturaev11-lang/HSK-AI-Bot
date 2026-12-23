@@ -85,9 +85,9 @@ def test_owner_header_support_email_and_exit_offer(lang, width):
         root.get_by_role("heading",name=messages["ui.subscription.inlinePro.exitTitle"]).wait_for()
         assert root.locator(".hip-close").is_hidden()
         assert root.locator(".hip-actions .hip-small").count()==0
-        shot("exit");root.locator(".hip-back").click()
-        assert root.locator('[data-plan="12_months"]').get_attribute("aria-pressed")=="true"
-        root.locator(".hip-close").click()
+        # The offer is a small sheet over the page: no toolbar, and «Later» leaves for good.
+        assert root.locator(".hip-back").is_hidden()
+        shot("exit");root.locator(".hip-secondary").click()
         root.wait_for(state="hidden")
         assert offers==["view"] and starts==[]
         assert not errors,errors
@@ -223,12 +223,12 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
         assert page.locator("#hsk-inline-pro button.hip-plan").nth(1).get_attribute("aria-pressed") == "true"
         page.locator("#hsk-inline-pro .hip-back").click()
         page.locator("#hsk-inline-pro .hip-close").click()
-        page.get_by_role("button", name="Забрать скидку").wait_for()
+        page.get_by_role("button", name="Оформить сейчас").wait_for()
         assert panda.get_attribute("data-pose") == "gift"
         assert panda.locator("svg.hip-pd-char.hp-pro text").text_content() == "−20%"
         assert panda.locator(".hp-head circle[cx='50'][cy='40'][r='29']").count() == 1
         assert panda.locator(".hp-scarf").count() == 0
-        page.get_by_role("button", name="Забрать скидку").click()
+        page.get_by_role("button", name="Оформить сейчас").click()
         page.locator("#hsk-inline-pro button.hip-plan").first.wait_for()
         assert page.locator("#hsk-inline-pro button.hip-plan").count() == 2
         assert "8.00 USD" in page.locator("#hsk-inline-pro .hip-body").inner_text()
