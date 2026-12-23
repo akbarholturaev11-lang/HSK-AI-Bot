@@ -124,4 +124,6 @@ data class ApiErrorBody(
     @SerialName("reset_at") val resetAt: String? = null,
     /** True when the allowance is once ever, not once a day. */
     @SerialName("lifetime") val lifetime: Boolean = false,
+    /** The Pro offer of a refused lesson; see [ProOfferDto]. */
+    @SerialName("offer") val offer: ProOfferDto? = null,
 )

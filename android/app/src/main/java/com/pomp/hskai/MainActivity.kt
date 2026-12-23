@@ -482,10 +482,8 @@ private fun AppRoot(
             }
             val sessionOwner = rememberSessionViewModelStoreOwner()
             var websiteOpening by remember(sessionOwner) { mutableStateOf(false) }
-            val openSignedInExternal: (String) -> Unit = { url ->
-                if (com.pomp.hskai.core.auth.websiteDestination(url) == null) {
-                    openExternal(localeHost, url)
-                } else if (!websiteOpening) {
+            val openWithAccount: (String) -> Unit = { url ->
+                if (!websiteOpening) {
                     websiteOpening = true
                     scope.launch {
                         try {
@@ -498,6 +496,10 @@ private fun AppRoot(
                         } finally { websiteOpening = false }
                     }
                 }
+            }
+            val openSignedInExternal: (String) -> Unit = { url ->
+                if (com.pomp.hskai.core.auth.websiteDestination(url) == null) openExternal(localeHost, url)
+                else openWithAccount(url)
             }
             val onboardingViewModel: OnboardingViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
@@ -884,11 +886,15 @@ private fun AppRoot(
             LaunchedEffect(Unit) {
                 if (!BuildConfig.EXTERNAL_CHECKOUT_ENABLED) checkoutVisible = false
             }
+            // A trial or an admin-approved payment changes every section's
+            // access. Re-read spent sections when the server confirms it.
+            val accessActive = profileState.trial?.active == true ||
+                profileState.profile?.subscription?.isPaid == true
             val limitGate = rememberLimitGate(
                 repository = app.featureRepository,
                 viewModelStoreOwner = sessionOwner,
                 supportUrl = profileState.profile?.supportUrl.orEmpty(),
-                isRefreshing = courseState.isLoading || profileState.isLoading,
+                isRefreshing = courseState.isLoading || profileState.isLoading || websiteOpening,
                 onRefreshAccess = {
                     courseViewModel.load()
                     profileViewModel.load()
@@ -905,7 +911,11 @@ private fun AppRoot(
                 trialEligible = profileState.trial?.eligible == true,
                 trialStarting = profileState.trialStarting,
                 trialError = profileState.trialError,
-                onStartTrial = profileViewModel::startTrial,
+                onStartTrial = { door -> profileViewModel.startTrial(door) },
+                accessActive = accessActive,
+                accessUntil = profileState.trial?.takeIf { it.active }?.endsAt,
+                proInBrowser = courseState.map?.proInBrowser == true,
+                onOpenProInBrowser = { openWithAccount(com.pomp.hskai.core.auth.PRO_IN_BROWSER_URL) },
                 onLimitPresented = {
                     limitOverlayVisible = true
                     if (!adsUnlockedAfterLimit) {
@@ -915,10 +925,6 @@ private fun AppRoot(
                 onLimitDismissed = { limitOverlayVisible = false },
             )
 
-            // A trial or an admin-approved payment changes every section's
-            // access. Re-read spent sections when the server confirms it.
-            val accessActive = profileState.trial?.active == true ||
-                profileState.profile?.subscription?.isPaid == true
             // Recheck a short server-owned access period once at its end.
             // The existing foreground refresh remains the fallback if hidden/offline.
             val shortAccess = profileState.profile?.subscription
@@ -1909,6 +1915,7 @@ private fun AppRoot(
                                     questsSeen = courseViewModel.questsSeen,
                                     onOpenQuestChest = courseViewModel::openQuestChest,
                                     onRetry = courseViewModel::load,
+                                    onOpenPractice = { openPracticeTab() },
                                     modifier = contentModifier,
                                 )
                                 if (expiryNoticeVisible) {

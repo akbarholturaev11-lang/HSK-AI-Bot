@@ -28,6 +28,7 @@ class LavaCheckoutViewModelTest {
         var lastStart: LavaStart? = null
         var checks = 0
         var claims = 0
+        var lastExit: ExitAction? = null
         override suspend fun providerOverview(auth: String, body: LavaContext): Response<LavaOverview> {
             overviewReads++
             return if (overviewFailure) Response.error(503, "{}".toResponseBody()) else Response.success(overview)
@@ -36,6 +37,7 @@ class LavaCheckoutViewModelTest {
         override suspend fun status(auth: String, body: LavaId): Response<LavaReply> { checks++; return deferredStatus?.await() ?: Response.success(statusReply) }
         override suspend fun cancel(auth: String, body: Map<String, String>) = Response.success(LavaReply(ok = true))
         override suspend fun exitOffer(auth: String, body: ExitAction): Response<ExitReply> {
+            lastExit = body
             if (body.action == "claim") claims++
             return Response.success(offer)
         }
@@ -341,6 +343,24 @@ class LavaCheckoutViewModelTest {
         assertNull(vm.state.value.offer)
         assertEquals(0, fake.claims)
         assertEquals(0, fake.starts)
+    }
+    @Test fun offerFromTheLimitSheetHasNoPlansBehindItAndClaimLoadsTheDiscount() = runTest(dispatcher) {
+        val fake = Fake()
+        fun left() = LavaCheckoutViewModel(LavaCheckoutRepository(fake, { ApiResult.Success("token") }, origin = "course_limit"),
+            "uz", exitOffer = fake.offer)
+        val back = left(); runCurrent()
+        assertEquals(0, fake.overviewReads)
+        back.dismissOffer()
+        assertTrue(back.state.value.closeRequested)
+
+        val taken = left(); runCurrent()
+        fake.offer = fake.offer.copy(accepted = true)
+        taken.claim(); runCurrent()
+        assertEquals("exit_discount", taken.state.value.mode)
+        assertEquals(1, fake.overviewReads)
+        assertEquals("course_limit", fake.lastExit?.source)
+        taken.requestProviderClose(); runCurrent()
+        assertTrue(taken.state.value.closeRequested) // the offer is asked once
     }
     @Test fun emailValidationBlocksInvalidInvoiceBeforeSending() = runTest(dispatcher) {
         val fake = Fake(); val vm = fake.model(); runCurrent()

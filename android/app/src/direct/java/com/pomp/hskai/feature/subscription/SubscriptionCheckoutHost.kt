@@ -156,6 +156,8 @@ internal fun DirectSubscriptionCheckoutHost(
     providerRepositoryOverride: LavaCheckoutRepository?,
     limitOffer: Boolean = false,
     telemetryOverride: ProCheckoutTelemetry? = null,
+    /** Set when the learner left the limit sheet and took the 20% look: it opens on that offer. */
+    exitOffer: ExitReply? = null,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -167,7 +169,7 @@ internal fun DirectSubscriptionCheckoutHost(
     }
     val telemetry = telemetryOverride ?: reporter
     androidx.compose.runtime.DisposableEffect(reporter) { onDispose { reporter?.close() } }
-    LaunchedEffect(telemetry) { telemetry?.record("opened") }
+    LaunchedEffect(telemetry) { if (exitOffer == null) telemetry?.record("opened") }
     val closeCheckout: () -> Unit = { telemetry?.record("dismissed"); onClose() }
     var allPlans by androidx.compose.runtime.saveable.rememberSaveable(origin) { mutableStateOf(false) }
     var selectedRegion by remember(origin) { mutableStateOf<String?>(null) }
@@ -181,7 +183,7 @@ internal fun DirectSubscriptionCheckoutHost(
         onRegionSelected = { selectedRegion = it; routeOverride = null },
         onRouteSelected = { routeOverride = it; telemetry?.record("method_selected", method = it) },
         onProviderAvailable = { providerAvailable = it }, limitOffer = limitOffer, telemetry = telemetry,
-        allPlansOverride = allPlans, onAllPlansChange = { allPlans = it })
+        allPlansOverride = allPlans, onAllPlansChange = { allPlans = it }, exitOffer = exitOffer)
     if (providerRoute.ownsSurface) return
     val model: SubscriptionCheckoutViewModel = viewModel(
         viewModelStoreOwner = viewModelStoreOwner,

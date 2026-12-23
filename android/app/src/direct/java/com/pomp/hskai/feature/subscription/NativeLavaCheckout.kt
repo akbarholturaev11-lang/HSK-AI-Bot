@@ -59,6 +59,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     allPlansOverride: Boolean? = null,
     onAllPlansChange: ((Boolean) -> Unit)? = null,
     launchPaymentOverride: ((String) -> Boolean)? = null,
+    exitOffer: ExitReply? = null,
 ): NativeLavaRoute {
     // Keep the separate permanent-course product and existing discount entry routes manual.
     if (origin.startsWith("hsk30") || origin.contains("discount")) return NativeLavaRoute(false)
@@ -82,7 +83,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                 }, savedRegion = { if (repositoryOverride == null) app.appSettings.paymentRegion() else null },
                     saveRegion = { if (repositoryOverride == null) app.appSettings.setPaymentRegion(it) },
                     regionHint = { if (repositoryOverride == null) localCheckoutRegion(context.resources.configuration.locales[0].language) else "other" },
-                    telemetry = telemetry) as T
+                    telemetry = telemetry, exitOffer = exitOffer) as T
         })
     val state by model.state.collectAsStateWithLifecycle()
     var localAllPlans by rememberSaveable(origin) { mutableStateOf(false) }
@@ -215,8 +216,6 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                         Text(stringResource(R.string.checkout_exit_title), fontSize = 28.sp,
                             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
                             color = com.pomp.hskai.core.design.ProColors.Ink, modifier = Modifier.fillMaxWidth())
-                        Text(stringResource(R.string.checkout_exit_body), textAlign = TextAlign.Center,
-                            color = com.pomp.hskai.core.design.ProColors.Muted, modifier = Modifier.fillMaxWidth())
                     }
                     state.loading || !regionReady -> {
                         if (limitOffer && !allPlans) LimitOfferHero(origin)
@@ -281,6 +280,9 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                         if (limitOffer && !allPlans) LimitOfferHero(origin)
                         else Text(stringResource(R.string.sub_plans_heading), fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold, color = com.pomp.hskai.core.design.ProColors.Ink)
+                        if (state.mode == "exit_discount") Text(stringResource(R.string.checkout_exit_body),
+                            textAlign = TextAlign.Center, color = com.pomp.hskai.core.design.ProColors.Muted,
+                            modifier = Modifier.fillMaxWidth())
                         val plans = providerDisplayPlans(state.visiblePlans, limitOffer && !allPlans)
                         if (plans.isEmpty()) {
                             Text(stringResource(R.string.sub_unavailable), color = com.pomp.hskai.core.design.ProColors.Muted)

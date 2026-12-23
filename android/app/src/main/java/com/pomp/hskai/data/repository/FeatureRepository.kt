@@ -205,8 +205,8 @@ class FeatureRepository(
     suspend fun trialStatus(): ApiResult<AndroidTrialStatusResponse> =
         authorized { api.trialStatus(it) }
 
-    suspend fun trialStart(): ApiResult<AndroidTrialStartResponse> {
-        val result = authorized { api.trialStart(it) }
+    suspend fun trialStart(door: String? = null): ApiResult<AndroidTrialStartResponse> {
+        val result = authorized { api.trialStart(it, door) }
         if (result is ApiResult.Failure && (result.error is com.pomp.hskai.core.network.ApiError.Timeout ||
                 result.error is com.pomp.hskai.core.network.ApiError.Offline ||
                 result.error is com.pomp.hskai.core.network.ApiError.Unknown)) {

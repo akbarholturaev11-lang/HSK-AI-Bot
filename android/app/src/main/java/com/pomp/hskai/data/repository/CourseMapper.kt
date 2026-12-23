@@ -179,6 +179,7 @@ object CourseMapper {
                     remaining = limit.remaining,
                     limitText = limit.limitText?.takeIf { it.isNotBlank() },
                     resetAt = limit.resetAt?.takeIf { it.isNotBlank() },
+                    offer = limit.offer,
                 )
             },
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
@@ -187,6 +188,7 @@ object CourseMapper {
             homePresence = dto.homePresence,
             friends = dto.friends,
             optin = dto.optin,
+            proInBrowser = dto.proInBrowser,
         )
     }
 

@@ -25,9 +25,14 @@ fun rememberLimitGate(
     trialEligible: Boolean = false,
     trialStarting: Boolean = false,
     trialError: String = "",
-    onStartTrial: () -> Unit = {},
+    onStartTrial: (String) -> Unit = {},
     onLimitPresented: () -> Unit = {},
     onLimitDismissed: () -> Unit = {},
+    accessActive: Boolean = false,
+    accessUntil: String? = null,
+    // Google Play only; this build has its own checkout.
+    proInBrowser: Boolean = false,
+    onOpenProInBrowser: () -> Unit = {},
 ): LimitGate {
     val context = LocalContext.current
     var recheckAsked by remember { mutableStateOf(false) }
@@ -49,6 +54,8 @@ fun rememberLimitGate(
             trialStarting = trialStarting,
             trialError = trialError,
             canSubscribe = true,
+            accessActive = accessActive,
+            accessUntil = accessUntil,
         ),
         actions = LimitGateActions(
             onPresented = onLimitPresented,
@@ -74,8 +81,11 @@ fun rememberLimitGate(
 /** The PWA limit offer and its payment steps share one native full-screen task. */
 @Composable
 fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Unit,
-    modifier: androidx.compose.ui.Modifier): Boolean {
+    modifier: androidx.compose.ui.Modifier, offer: com.pomp.hskai.data.api.ProOfferDto? = null,
+    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}): Boolean {
     if (!limit.state.canSubscribe) return false
+    var discount by remember(sourceKey) { mutableStateOf<com.pomp.hskai.feature.subscription.ExitReply?>(null) }
+    if (offer != null && !proOfferDecided(offer, sourceKey, limit, onClose, onPractice, onOpened) { discount = it }) return true
     val parentContext = LocalContext.current
     val parentConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
     val parentDensity = androidx.compose.ui.platform.LocalDensity.current
@@ -96,7 +106,7 @@ fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Uni
         androidx.compose.foundation.layout.Box(modifier) {
             com.pomp.hskai.feature.subscription.DirectSubscriptionCheckoutHost(
                 repository = app.featureRepository, viewModelStoreOwner = owner,
-                origin = sourceKey, providerRepositoryOverride = null, limitOffer = true,
+                origin = sourceKey, providerRepositoryOverride = null, limitOffer = true, exitOffer = discount,
                 onClose = { limit.actions.onRecheck(); onClose() },
             )
         }

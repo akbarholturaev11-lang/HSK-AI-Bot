@@ -143,7 +143,7 @@ class AndroidOffersTheSameTrialTests(unittest.TestCase):
     def test_the_trial_is_still_reachable_from_the_limit_gate(self):
         # Karta ketdi, lekin `startTrial` o'z joyida va `LimitGate` ga
         # ulangan — aks holda paywalldagi tugma hech narsa qilmaydi.
-        self.assertIn("fun startTrial()", _android_profile_view_model())
+        self.assertIn("fun startTrial(door: String? = null)", _android_profile_view_model())
         self.assertIn("onStartTrial = profileViewModel::startTrial", ANDROID_MAIN)
 
     def test_the_client_never_decides_eligibility_on_its_own(self):

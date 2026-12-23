@@ -73,6 +73,18 @@ class CourseMapperTest {
         assertEquals(LessonAccess.PremiumLocked, lessons[3].access)
     }
 
+    @Test
+    fun `the Pro offer and the browser button come only from the server`() {
+        val json = Json { ignoreUnknownKeys = true }
+        val offered = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"pro_in_browser":true,
+            "lesson_limit":{"allowed":false,"offer":{"door":"lesson_limit","offer":"trial","practice":true,"back_to":"lesson"}}}"""))
+        assertTrue(offered.proInBrowser)
+        assertTrue(offered.lessonLimit!!.offer!!.isTrial && offered.lessonLimit!!.offer!!.practice)
+        val today = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":false}}"""))
+        assertFalse(today.proInBrowser)
+        assertNull(today.lessonLimit!!.offer)
+    }
+
     /** Off is an absent field; a version this app does not know keeps the old look. */
     @Test
     fun `only the known card shell version changes the look of the cards`() {

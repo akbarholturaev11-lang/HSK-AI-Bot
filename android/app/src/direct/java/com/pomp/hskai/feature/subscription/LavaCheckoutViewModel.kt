@@ -46,17 +46,19 @@ class LavaCheckoutViewModel(
     private val saveRegion: suspend (String) -> Unit = {},
     private val regionHint: () -> String = { "other" },
     private val telemetry: ProCheckoutTelemetry? = null,
+    /** The learner left the limit sheet itself: only this offer is open, no plans behind it. */
+    private val exitOffer: ExitReply? = null,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(NativeLavaState())
+    private val _state = MutableStateFlow(NativeLavaState(offer = exitOffer))
     val state = _state.asStateFlow()
     private var generation = 0
-    private var offerAsked = false
+    private var offerAsked = exitOffer != null
     private var returnToAppAfterStatus = false
     private var returnToPlansAfterStatus = false
     private var dismissedCheckoutId = 0
     private val _closeEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val closeEvents = _closeEvents.asSharedFlow()
-    init { load() }
+    init { if (exitOffer == null) load() else telemetry?.record("exit_offered", method = "lava") }
 
     fun load() {
         if (_state.value.busy) return
@@ -224,12 +226,13 @@ class LavaCheckoutViewModel(
         if (!_state.value.busy) {
             if (_state.value.offer != null) telemetry?.record("exit_declined", _state.value.plan, "lava")
             _state.update { it.copy(offer = null) }
+            if (exitOffer != null) close()
         }
     }
     fun declineOffer() {
         if (_state.value.busy) return
         dismissOffer()
-        close()
+        if (exitOffer == null) close()
     }
     fun close() {
         returnToAppAfterStatus = false

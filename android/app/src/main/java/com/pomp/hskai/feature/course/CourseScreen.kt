@@ -171,6 +171,7 @@ fun CourseScreen(
     questsSeen: QuestsSeen = remember { QuestsSeen() },
     onOpenQuestChest: () -> Unit = {},
     onRetry: () -> Unit,
+    onOpenPractice: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     AssistantScreen(courseAssistantContext(state), bottomBar = true)
@@ -349,6 +350,9 @@ fun CourseScreen(
                 // never worked out here.
                 resetAt = map?.lessonLimit?.resetAt,
                 onClose = { limitedLesson = null },
+                offer = map?.lessonLimit?.offer,
+                onPractice = { limitedLesson = null; onOpenPractice() },
+                onOpened = { limitedLesson.also { limitedLesson = null }?.let(onLesson) },
             )
         }
 

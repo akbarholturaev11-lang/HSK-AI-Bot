@@ -5,6 +5,7 @@ import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.CourseRunDto
 import com.pomp.hskai.data.api.HomePresenceDto
+import com.pomp.hskai.data.api.ProOfferDto
 import com.pomp.hskai.data.api.RecentDayDto
 import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakRepairDto
@@ -254,6 +255,8 @@ data class CourseLessonLimit(
     val limitText: String?,
     val resetAt: String?,
     val remaining: Int? = null,
+    /** Null while the Pro offer is closed for this learner. */
+    val offer: ProOfferDto? = null,
 ) {
     // A reserved current part may still be allowed with zero slots left.
     val blocksNewLesson: Boolean get() = !allowed || remaining == 0
@@ -292,6 +295,8 @@ data class CourseMap(
     val friends: Boolean = false,
     /** The reminder asks due now; null while they are closed, and nothing about them is shown. */
     val optin: CourseOptinDto? = null,
+    /** Google Play only: the limit window's button opens the subscription window in the browser. */
+    val proInBrowser: Boolean = false,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

@@ -38,6 +38,16 @@ data class StudyPreferencesRequestDto(
     @SerialName("study_time") val studyTime: StudyTimeChangeDto? = null,
     /** A reminder ask shown or answered here, or a changed notification permission. */
     @SerialName("optin") val optin: OptinReportDto? = null,
+    /** What the learner did with a Pro offer at a limit; counted once a day by the server. */
+    @SerialName("pro_offer") val proOffer: ProOfferReportDto? = null,
+)
+
+/** [action] is `shown`, `accept` or `later`; [door] and [offer] go back as the server sent them. */
+@Serializable
+data class ProOfferReportDto(
+    @SerialName("door") val door: String,
+    @SerialName("offer") val offer: String,
+    @SerialName("action") val action: String,
 )
 
 /**

@@ -17,10 +17,12 @@ import com.pomp.hskai.data.repository.FeatureRepository
 /**
  * The limit gate for the Google Play channel.
  *
- * Today this build is consumption-only, so it never sends the learner out
- * of the app to pay. This is temporary, NOT a permanent subscription ban:
- * a future Play Billing implementation may enable native purchases here. It does two things: re-read access from the server,
- * and open support. A subscription bought through any other channel shows up
+ * This build sells nothing itself: no price, no checkout, no payment provider.
+ * By default it does two things: re-read access from the server, and open
+ * support. Where the server allows it (the owner's switch and the learner's
+ * region, `pro_offer.play_opens_browser`), the button opens the subscription
+ * window in the phone's browser for the same account instead of the re-check.
+ * A future Play Billing implementation may enable native purchases here. A subscription bought through any other channel shows up
  * here on the next read, because access is only ever the server's answer.
  *
  * [repository] and [viewModelStoreOwner] are unused here and kept so that the
@@ -38,9 +40,13 @@ fun rememberLimitGate(
     trialEligible: Boolean = false,
     trialStarting: Boolean = false,
     trialError: String = "",
-    onStartTrial: () -> Unit = {},
+    onStartTrial: (String) -> Unit = {},
     onLimitPresented: () -> Unit = {},
     onLimitDismissed: () -> Unit = {},
+    accessActive: Boolean = false,
+    accessUntil: String? = null,
+    proInBrowser: Boolean = false,
+    onOpenProInBrowser: () -> Unit = {},
 ): LimitGate {
     val context = LocalContext.current
     // A re-check that changed nothing has to say so: a subscription that
@@ -68,6 +74,9 @@ fun rememberLimitGate(
             // Consumption-only today; native Google Play Billing can later
             // expose purchases without routing to the direct checkout.
             canSubscribe = false,
+            proInBrowser = proInBrowser,
+            accessActive = accessActive,
+            accessUntil = accessUntil,
         ),
         actions = LimitGateActions(
             onPresented = onLimitPresented,
@@ -77,6 +86,7 @@ fun rememberLimitGate(
                 recheckFoundNothing = false
                 onRefreshAccess()
             },
+            onUnlock = { onOpenProInBrowser() },
             onSupport = { openExternal(context, supportUrl) },
             onStartTrial = onStartTrial,
         ),
@@ -101,4 +111,5 @@ private fun openExternal(context: Context, url: String): Boolean {
 /** Play does not compile a purchase surface or provider transport. */
 @Composable
 fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Unit,
-    modifier: androidx.compose.ui.Modifier): Boolean = false
+    modifier: androidx.compose.ui.Modifier, offer: com.pomp.hskai.data.api.ProOfferDto? = null,
+    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}): Boolean = false

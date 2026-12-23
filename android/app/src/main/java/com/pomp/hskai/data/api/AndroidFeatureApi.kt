@@ -102,6 +102,8 @@ interface AndroidFeatureApi {
     @POST("api/v3/android/trial/start")
     suspend fun trialStart(
         @Header("Authorization") authorization: String,
+        /** The Pro offer it started from; null leaves the header out. */
+        @Header("X-HSK-Offer-Door") door: String? = null,
     ): Response<AndroidTrialStartResponse>
 
     @POST("api/v3/android/subscription/open")

@@ -13,6 +13,7 @@ import com.pomp.hskai.core.audio.VoiceRecorder
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.diagnostics.AndroidDiagnostics
 import com.pomp.hskai.core.diagnostics.AndroidDiagnosticsApi
+import com.pomp.hskai.core.network.ClientPlaceInterceptor
 import com.pomp.hskai.core.network.OriginGuardInterceptor
 import com.pomp.hskai.core.network.evictPooledConnectionsOnNetworkChange
 import com.pomp.hskai.core.settings.AppSettings
@@ -173,6 +174,7 @@ class HskAiApplication : Application() {
     private val httpClientDelegate = lazy {
         OkHttpClient.Builder()
             .addInterceptor(OriginGuardInterceptor(BuildConfig.API_ORIGIN))
+            .addInterceptor(ClientPlaceInterceptor(BuildConfig.DISTRIBUTION_CHANNEL))
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)

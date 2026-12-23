@@ -1,6 +1,7 @@
 package com.pomp.hskai.data.api
 
 import com.pomp.hskai.core.i18n.AppLanguage
+import com.pomp.hskai.core.text.ResetTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -34,7 +35,29 @@ data class CourseLessonLimitDto(
     @SerialName("limit_text") val limitText: String? = null,
     @SerialName("reset_at") val resetAt: String? = null,
     @SerialName("remaining") val remaining: Int? = null,
+    /** Sent only to a learner whose Pro offer is open; without it the limit window is the previous one. */
+    @SerialName("offer") val offer: ProOfferDto? = null,
 )
+
+/**
+ * What the server offers at a limit (`app/services/pro_offer.py`): the free Pro
+ * once, or the price. The app only shows the answer and holds no rule of its own.
+ */
+@Serializable
+data class ProOfferDto(
+    @SerialName("door") val door: String = "",
+    /** `trial`, `price` or `none`. */
+    @SerialName("offer") val offer: String = "",
+    @SerialName("opens_at") val opensAt: String? = null,
+    /** Whether Practice is open to a free learner now. */
+    @SerialName("practice") val practice: Boolean = false,
+) {
+    val isTrial: Boolean get() = offer == "trial"
+
+    /** A map kept from yesterday offers nothing: its lessons are open again. */
+    fun isCurrent(now: java.time.Instant = java.time.Instant.now()): Boolean =
+        door.isNotBlank() && (isTrial || offer == "price") && ResetTime.instant(opensAt)?.isAfter(now) == true
+}
 
 @Serializable
 data class CourseMapDto(
@@ -80,6 +103,8 @@ data class CourseMapDto(
     @SerialName("friends") val friends: Boolean = false,
     /** The reminder asks are open for this learner; absent leaves the app as it was. */
     @SerialName("optin") val optin: CourseOptinDto? = null,
+    /** Google Play only: the limit window's button opens the subscription window in the browser. */
+    @SerialName("pro_in_browser") val proInBrowser: Boolean = false,
 )
 
 /** Today's run of correct answers and the learner's best; [record] only after a lesson that beat it. */

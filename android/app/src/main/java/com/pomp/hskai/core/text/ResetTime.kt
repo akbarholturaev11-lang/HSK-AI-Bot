@@ -28,11 +28,15 @@ object ResetTime {
      * are the same to the learner — better to say nothing than the wrong hour.
      */
     fun localClock(iso: String?, zone: ZoneId = ZoneId.systemDefault()): String? {
+        return instant(iso)?.atZone(zone)?.format(CLOCK)
+    }
+
+    /** The server's instant, or null when there is nothing trustworthy to read. */
+    fun instant(iso: String?): Instant? {
         val text = iso?.trim().orEmpty()
         if (text.isEmpty()) return null
-        val instant = runCatching { OffsetDateTime.parse(text).toInstant() }
+        return runCatching { OffsetDateTime.parse(text).toInstant() }
             .recoverCatching { Instant.parse(text) }
-            .getOrNull() ?: return null
-        return instant.atZone(zone).format(CLOCK)
+            .getOrNull()
     }
 }

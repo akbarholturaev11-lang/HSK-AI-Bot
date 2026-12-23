@@ -1,5 +1,6 @@
 package com.pomp.hskai.core.network
 
+import com.pomp.hskai.data.api.ProOfferDto
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -30,6 +31,19 @@ class ApiErrorMappingTest {
 
         assertTrue(error is ApiError.LimitReached)
         assertEquals("2026-09-16T00:00:00+00:00", (error as ApiError.LimitReached).resetAt)
+    }
+
+    @Test
+    fun `a refused lesson carries the server's Pro offer and an older server none`() {
+        val offered = failure(
+            403,
+            """{"ok":false,"error":"free_feature_limit_reached","reset_at":"2099-01-01T00:00:00+00:00",""" +
+                """"offer":{"door":"lesson_limit","offer":"trial","opens_at":"2099-01-01T00:00:00+00:00",""" +
+                """"free_path":"wait","back_to":"lesson"}}""",
+        ).toApiError() as ApiError.LimitReached
+        assertEquals(ProOfferDto("lesson_limit", "trial", "2099-01-01T00:00:00+00:00"), offered.offer)
+        assertNull((failure(403, """{"ok":false,"error":"free_feature_limit_reached"}""")
+            .toApiError() as ApiError.LimitReached).offer)
     }
 
     @Test
