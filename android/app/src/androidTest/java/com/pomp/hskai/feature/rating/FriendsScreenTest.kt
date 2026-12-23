@@ -30,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ import com.pomp.hskai.data.api.RatingEntryDto
 import com.pomp.hskai.data.api.RatingResponse
 import com.pomp.hskai.data.api.ReferralItemDto
 import com.pomp.hskai.data.api.ReferralOverviewResponse
+import java.util.Calendar
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -278,7 +280,11 @@ class FriendsScreenTest {
         // The year it opens with is nobody's answer.
         val next = compose.onNodeWithText(text(R.string.hsk_common_action_continue))
         next.assertIsNotEnabled()
-        compose.onNodeWithTag("birth-year").performScrollToNode(hasText("1995"))
+        // Straight to the year before, so the tap itself brings 1995 to the middle. Looking for
+        // it one year at a time reads the tree some eighty times while the window may still
+        // draw, which Compose refuses from two threads.
+        val oldest = Calendar.getInstance().get(Calendar.YEAR) - 110
+        compose.onNodeWithTag("birth-year").performScrollToIndex(1994 - oldest)
         compose.onNodeWithText("1995").performClick()
         compose.waitForIdle()
         shot("friends-sheet", "year")
