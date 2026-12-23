@@ -205,10 +205,12 @@ def test_the_goal_question_still_follows(browser):
 def test_the_choice_ticks_and_the_kept_time_rings_once(browser):
     fixture = StudyTimePage(lang="uz")
     page = fixture.open(browser, 390)
-    light(page)
-    assert not page.evaluate("!!window.HSKCues"), "loaded only for the screen that needs it"
-    page.locator("#mo-time").click()
+    # The flame screen brings the sounds with it: it catches, burns and today joins the week.
     listen(page)
+    light(page)
+    wait_heard(page, "blaze", "today")
+    page.locator("#mo-time").click()
+    page.evaluate("PLAYED.length = 0")
     sheet = page.locator("#mo-ts")
     sheet.locator('[data-time="08:00"]').click()
     wait_heard(page, "tick")
@@ -220,6 +222,17 @@ def test_the_choice_ticks_and_the_kept_time_rings_once(browser):
     sheet.locator(".st-save").click()
     expect(page.locator("#lu-cta")).to_have_text("Ertaga 08:00 da!")
     assert heard(page) == ["tick", "set"]
+
+
+def test_the_flame_catches_before_it_burns(browser):
+    page = StudyTimePage(lang="uz").open(browser, 390)
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("#levelup")).to_have_class(re.compile(r"\bon\b"), timeout=7000)
+    listen(page)
+    page.locator(".mo-hero").click()
+    wait_heard(page, "kindle", "blaze")
+    expect(page.locator("#lu-cta")).to_be_visible(timeout=9000)
+    assert heard(page) == ["kindle", "blaze", "today"]
 
 
 def test_the_page_makes_the_sounds_of_the_android_app(browser):

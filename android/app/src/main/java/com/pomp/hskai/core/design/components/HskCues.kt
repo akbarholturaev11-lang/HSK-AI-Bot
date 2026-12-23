@@ -56,6 +56,36 @@ internal enum class HskMoment(val notes: List<HskNote>, val buzz: List<HskBuzz>)
         listOf(HskNote(0, HskVoice.Pluck, 233, 233, 0.16, 170), HskNote(90, HskVoice.Pluck, 185, 185, 0.16, 220)),
         listOf(HskBuzz(0, 30, 160), HskBuzz(80, 30, 160)),
     ),
+
+    /** The streak flame catches while the finger lets go. */
+    KINDLE(
+        listOf(HskNote(0, HskVoice.Swell, 150, 330, 0.11, 360), HskNote(0, HskVoice.Noise, 700, 700, 0.04, 300)),
+        listOf(HskBuzz(0, 180, 40), HskBuzz(180, 170, 90)),
+    ),
+
+    /** Then it burns; the count rolls under it at 450 ms. */
+    BLAZE(
+        listOf(
+            HskNote(0, HskVoice.Thud, 180, 58, 0.34, 900), HskNote(0, HskVoice.Noise, 600, 600, 0.2, 1000),
+            HskNote(0, HskVoice.Noise, 1800, 1800, 0.06, 500), HskNote(0, HskVoice.Pluck, 392, 392, 0.09, 700),
+            HskNote(90, HskVoice.Pluck, 523, 523, 0.09, 700), HskNote(180, HskVoice.Pluck, 659, 659, 0.09, 700),
+            HskNote(270, HskVoice.Pluck, 784, 784, 0.1, 900), HskNote(460, HskVoice.Thud, 900, 700, 0.05, 30),
+            HskNote(520, HskVoice.Thud, 900, 700, 0.05, 30), HskNote(590, HskVoice.Thud, 900, 700, 0.05, 30),
+            HskNote(670, HskVoice.Thud, 900, 700, 0.07, 40),
+        ),
+        listOf(
+            HskBuzz(0, 150, 230), HskBuzz(150, 250, 130), HskBuzz(460, 12, 80), HskBuzz(520, 12, 80),
+            HskBuzz(590, 12, 80), HskBuzz(670, 16, 120),
+        ),
+    ),
+
+    /** Today joins the week. */
+    TODAY(
+        listOf(
+            HskNote(0, HskVoice.Pluck, 784, 784, 0.12, 300), HskNote(70, HskVoice.Pluck, 1047, 1047, 0.13, 560),
+        ),
+        listOf(HskBuzz(0, 20, 120), HskBuzz(70, 25, 150)),
+    ),
     ;
 
     val lengthMillis: Int get() = notes.maxOf { it.at + it.length }

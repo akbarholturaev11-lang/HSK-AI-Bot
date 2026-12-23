@@ -430,6 +430,11 @@
   function el(id) { return document.getElementById(id); }
   function calm() { try { return typeof root.fxOff === "function" && !!root.fxOff(); } catch (e) { return false; } }
   function haptic(kind) { try { if (typeof root.haptic === "function") root.haptic(kind); } catch (e) {} }
+  /* The shared score (hsk-cues.js) once it is there; until then, and on pages without it, today's plain tones. */
+  function cue(name, kind, seq) {
+    if (root.HSKCues && typeof root.momentCue === "function") root.momentCue(name);
+    else { haptic(kind); if (seq) beep(seq); }
+  }
   function beep(seq) { try { if (typeof root.beep === "function") root.beep(seq); } catch (e) {} }
   function later(fn, ms) {
     var mine = active;
@@ -725,6 +730,7 @@
     stage.scrollTop = 0;
     setCta(tomorrowText(), function () {}, true);
     ov.classList.add("on");
+    if (typeof root.loadCues === "function") root.loadCues(); // the first touch must already sound
     var hero = stage.querySelector(".mo-hero");
     bindSwipe(stage.querySelector(".mo"), hero);
     hero.addEventListener("click", ignite);
@@ -775,7 +781,7 @@
       return;
     }
     box.classList.add("firing");
-    haptic("light");
+    cue("kindle", "light");
     setTimeout(light, 360);
   }
 
@@ -783,8 +789,7 @@
      count roll, label, the panda arrives and types its line, the week, then
      share and the button. */
   function play(box, line, ctaLabel, onCta) {
-    haptic("heavy");
-    beep([392, 523, 659, 784]);
+    cue("blaze", "heavy", [392, 523, 659, 784]);
     later(function () { box.querySelector(".mo-count").classList.add("roll"); }, 450);
     later(function () { box.querySelector(".mo-label").classList.add("in"); }, 650);
     later(arrive, 950);
@@ -806,7 +811,7 @@
       box.querySelector(".mo-week").classList.add("in");
       later(function () {
         var dot = box.querySelector(".mo-dot.today");
-        if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+        if (dot) { dot.classList.add("on", "pop"); cue("today", "light", [784, 1046]); }
         later(finishIgnite, 450);
       }, 300);
     }
@@ -992,12 +997,11 @@
   /* The lit sequence of the hybrid layout: count roll, label, line, week,
      today's dot, then share and the button. Reduced motion shows it at once. */
   function playLit(box, ctaLabel, onCta) {
-    haptic("heavy");
-    beep([392, 523, 659, 784]);
+    cue("blaze", "heavy", [392, 523, 659, 784]);
     function show(sel) { var n = box.querySelector(sel); if (n) n.classList.add(sel === ".mo-count" ? "roll" : "in"); }
     function today() {
       var dot = box.querySelector(".mo-dot.today");
-      if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+      if (dot) { dot.classList.add("on", "pop"); cue("today", "light", [784, 1046]); }
     }
     function ready() {
       el("levelup").classList.remove("mo-nocta");
@@ -1139,8 +1143,7 @@
         box.querySelector(".mo-later").remove();
         var pd = box.querySelector(".mo-st-pd");
         if (pd) pd.innerHTML = hyPanda(HY.repaired);
-        haptic("heavy");
-        beep([392, 523, 659, 784]);
+        cue("blaze", "heavy", [392, 523, 659, 784]);
         box.querySelector(".mo-line").textContent = c.repaired;
         setCta(c.back, function () { finish(null); });
       }).catch(function () {

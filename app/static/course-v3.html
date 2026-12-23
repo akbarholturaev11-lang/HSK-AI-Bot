@@ -2998,7 +2998,7 @@ function nearestStudyTime(clock){
   function minutes(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
   return STUDY_TIMES.map(function(row){var gap=Math.abs(minutes(row[1])-minutes(clock));return [Math.min(gap,1440-gap),row[1]]}).sort(function(a,b){return a[0]-b[0]})[0][1];
 }
-var CUES_JS="/course_v3_data/hsk-cues.js?v=20261223-de42541780b5",CUES_ASKED=false;function loadCues(){if(CUES_ASKED||window.HSKCues)return;CUES_ASKED=true;var el=document.createElement("script");el.src=CUES_JS;el.onerror=function(){CUES_ASKED=false;el.remove()};document.head.appendChild(el)}function momentCue(name){if(window.HSKCues){if(name==="tick")HSKCues.tick();else HSKCues.cue(name)}else{loadCues();haptic({set:"ok",no:"no"}[name]||"light")}} function studyTimeRows(rowClass){
+var CUES_JS="/course_v3_data/hsk-cues.js?v=20261223-391a04d1d3cc",CUES_ASKED=false;function loadCues(){if(CUES_ASKED||window.HSKCues)return;CUES_ASKED=true;var el=document.createElement("script");el.src=CUES_JS;el.onerror=function(){CUES_ASKED=false;el.remove()};document.head.appendChild(el)}function momentCue(name){if(window.HSKCues){if(name==="tick")HSKCues.tick();else HSKCues.cue(name)}else{loadCues();haptic({set:"ok",no:"no"}[name]||"light")}} function studyTimeRows(rowClass){
   return '<div class="st-list" role="radiogroup" aria-label="'+esc(courseMessage("studyTime.title",""))+'">'
     +STUDY_TIMES.map(function(row){return '<button type="button" class="'+rowClass+'" role="radio" aria-checked="false" data-time="'+row[1]+'"><span>'+esc(courseMessage("studyTime."+row[0],""))+'</span><small>'+row[1]+'</small></button>'}).join("")
     +'<label class="'+rowClass+' st-own"><span>'+esc(courseMessage("studyTime.own",""))+'</span><input type="time" aria-label="'+esc(courseMessage("studyTime.other",""))+'"></label></div>';
@@ -6220,7 +6220,7 @@ function setWriteBtn(ch,meta){writeChar=ch||"";writeMeta=meta||{};var b=$("#writ
 /* Pinyin ko'rsatish rejimi: all (default) / new (faqat yangi so'z kartasi) / off */
 function pinyinMode(){try{var v=localStorage.getItem("hsk_v3_pinyin");return v==="new"||v==="off"?v:"all"}catch(e){return "all"}}
 function applyPinyinMode(){var f=$("#flow");if(!f)return;var m=pinyinMode();f.classList.toggle("pyoff",m==="off");f.classList.toggle("pynew",m==="new")}
-function renderFlowCard(){
+function renderFlowCard(){ loadCues(); /* the end of a lesson may light the flame */
   cancelLessonPron();
   $("#f-body").classList.remove("has-lesson-pron");
   Flow.i=skipN1PilotRechecks(Flow.i);
@@ -11486,7 +11486,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261223-b0721c557e3a"></script>
+<script src="/course_v3_data/course-moments.js?v=20261223-0b4bd42b8f90"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
