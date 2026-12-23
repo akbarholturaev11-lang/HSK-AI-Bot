@@ -5236,12 +5236,12 @@ Foundation.finish=function(){
     }
     Foundation.completed=true;Foundation.save();
     var serverState=foundationMapState();serverState.id=Foundation.data.id||"starter0_hsk1";serverState.version=Number(Foundation.data.version||1);serverState.completed=true;serverState.required=!!state.required;serverState.status="completed";
-    if(MAP)MAP.foundation=serverState;
+    if(MAP)MAP.foundation=serverState;applyStudyAward(result);var streak=window._pendingStreak;window._pendingStreak=null;window._pendingXpFly=0;
     var cb=Foundation.afterComplete;Foundation.afterComplete=null;Foundation.active=false;Foundation.finishing=false;$("#flow").classList.remove("on");
     var close=document.querySelector("#flow .fx");if(close)close.style.visibility="visible";if(cta)cta.disabled=false;renderCourse();
     try{var u=new URL(location.href);u.searchParams.delete("foundation");history.replaceState(null,"",u.pathname+"?"+u.searchParams.toString()+u.hash)}catch(e){}
-    if(typeof cb==="function")setTimeout(cb,80);
-    else queuePwaActivityFeedback({kind:"foundation"});
+    var onward=function(){if(typeof cb==="function")setTimeout(cb,80);else queuePwaActivityFeedback({kind:"foundation"})},M=streak&&window.HSKMoments;
+    if(!M||!(M.takeOver(null,streak,onward)||M.daily(null,streak,onward)))onward(); /* the first study day's streak screen comes before the next lesson opens */
   });
 };
 var LESSON_RESUME_TTL_MS=7*24*60*60*1000;
@@ -7811,6 +7811,28 @@ function learningResultReviewHtml(review){
   return plan&&!plan.complete&&todayPlanNextIdx(plan)>=0
     ?'<div class="lu-result-note">'+esc(courseMessage("learningResult.nextHint",""))+'</div>':"";
 }
+/* One reader for every study award the server returns: a finished part and Starter 0. */
+function applyStudyAward(d){
+  window._pendingStreak=null;window._pendingXpFly=0;var g=d&&d.gamification;if(!g||!MAP||!MAP.progress)return;
+  if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
+  var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
+  /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
+     uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
+     taqqoslash fallback qoladi. */
+  var duplicate=!!(d.duplicate||g.duplicate);
+  var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
+  if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
+    local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
+  if(extended&&g.moment&&g.moment.trigger==="first")window._pendingLessonEndAd=0; /* the very first finished lesson ends with the day-1 streak, never an ad */
+  window._pendingXpFly=Number(g.awarded_xp||0);
+  ["xp","streak","daily_xp","longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
+    if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
+  });
+  if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;
+  if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
+  ratingLoaded=false;
+}
+
 function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
@@ -7821,34 +7843,12 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
   clearLessonMastery((MAP&&MAP.level)||"hsk1",cur&&cur.n);
   var al=allLessons();
   cur.status="done";cur.stars=3;cur.locked_premium=false;
-  window._pendingStreak=null;window._pendingXpFly=0;
   window._pendingDesktopLessonPromo=Number(cur&&cur.n)||0;
   /* Dars yakuni reklamasi — bayram ekranlari tugagach (closeLevelUp) chiqadi.
      Kimga chiqishini SERVER aytadi (joy auditoriyasi), shuning uchun bu
      yerda obunachi tekshiruvi yo'q: server bermasa, oqim jim davom etadi. */
   window._pendingLessonEndAd=(INIT_DATA||PWA_COURSE_HOST)?(Number(cur.n)||0):0;
-  if(d&&d.gamification&&MAP.progress){
-    var g=d.gamification;
-    if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
-    var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
-    /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
-       uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
-       taqqoslash fallback qoladi. */
-    var duplicate=!!(d.duplicate||g.duplicate);
-    var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
-    if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
-    window._pendingXpFly=Number(g.awarded_xp||0);
-    if(typeof g.xp!=="undefined")MAP.progress.xp=g.xp;
-    if(typeof g.streak!=="undefined")MAP.progress.streak=g.streak;
-    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
-      if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
-    });
-    if(typeof g.daily_xp!=="undefined")MAP.progress.daily_xp=g.daily_xp;
-    if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;
-    if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
-    ratingLoaded=false;
-  }
+  applyStudyAward(d);
   var rankAfter=Number(d&&d.rank_after)||0;
   pendingRankUp=(d&&d.gamification&&!d.duplicate&&rankBefore>0&&rankAfter>0&&rankAfter<rankBefore)
     ?{before:rankBefore,after:rankAfter,board:d.rank_up_board||[]}:null;
@@ -11486,7 +11486,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261223-0533316bba54"></script>
+<script src="/course_v3_data/course-moments.js?v=20261223-b0721c557e3a"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

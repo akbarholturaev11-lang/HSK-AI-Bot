@@ -89,7 +89,7 @@ var originalBooks=global.books;
 var originalSetTrack=global.setTrack;
 var originalLevels=global.levels;
 var originalBack=global.back;
-var READY_STATES=["version","level","goal","time","focus","ready","loadLesson",
+var READY_STATES=["version","level","goal","time","focus","loadLesson",
                   "habit","streak","profile","signup","pro","trialIntro","trial1",
                   "trial2","trial3","trialDone","end"];
 var ERR={
@@ -648,7 +648,7 @@ function toCourse(){
   // A confirmed onboarding save can launch the server-selected current lesson
   // on either HSK track. A reconciled POST has no trusted lesson number:
   // resume=1 resolves it from the authenticated course map instead.
-  if(hostPwa&& !launch.placement&&!launch.review_only){
+  if((hostPwa||global.track==="hsk30")&&!launch.placement&&!launch.review_only){
     if(!launch.reconciled&&Number(launch.lesson)>0)q.set("lesson",String(launch.lesson));
     else q.delete("lesson");
     q.set("resume","1");q.set("autostart","1");

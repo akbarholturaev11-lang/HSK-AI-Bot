@@ -39,4 +39,6 @@ data class FoundationCompleteResponse(
     @SerialName("ok") val ok: Boolean = false,
     @SerialName("duplicate") val duplicate: Boolean = false,
     @SerialName("foundation") val foundation: CourseFoundationDto = CourseFoundationDto(),
+    /** The study day this completion counted, as after a lesson; null from an older server. */
+    @SerialName("gamification") val gamification: CourseGamificationDto? = null,
 )

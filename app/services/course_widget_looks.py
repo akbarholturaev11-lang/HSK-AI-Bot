@@ -11,6 +11,8 @@ looks in colour, locked ones in grey) and the widget really draws it.
   many looks as their longest streak, because they did earn those days.
 - The once-only unlock screen is keyed ``widget-look:<day>``; it lives beside
   the other moments in ``moment_state`` and never blocks them.
+- A learner's very first finished lesson ends with the day-1 streak alone
+  (owner 2026-12-23), so that day's screen waits for the day's next award.
 - The widget's named but unused specials get a server source:
   ``new_user`` (today started the learner's first streak), ``comeback``
   (today ended a long break, the same threshold as the Smart reminders) and
@@ -52,10 +54,14 @@ def unlock_on_award(profile, *, day: date, streak: int, previous_longest: int,
     now, otherwise ``None``. The ignition trigger of a streak that starts
     today is kept for the widget's special state.
     """
-    if not first_activity_today or int(streak or 0) <= 0:
-        return None
     state = _state(profile)
     widget = dict(_widget(state))
+    if not first_activity_today or int(streak or 0) <= 0:
+        if widget.pop("wait", None):
+            state["widget"] = widget
+            _store(profile, state)
+        return None
+    widget.pop("wait", None)
     count = widget.get("n")
     if not isinstance(count, int) or isinstance(count, bool):
         # Seed before this award, so today's day is counted once.
@@ -64,6 +70,8 @@ def unlock_on_award(profile, *, day: date, streak: int, previous_longest: int,
         gap = (day - previous_activity_date).days if previous_activity_date else None
         trigger = "first" if gap is None else "comeback" if gap >= COMEBACK_AFTER_DAYS else "restart"
         widget["ignite"] = {"d": day.isoformat(), "t": trigger}
+        if trigger == "first":
+            widget["wait"] = 1
     gained = None
     if count < LOOKS_TOTAL:
         count += 1
@@ -87,7 +95,8 @@ def snapshot_fields(profile, day: date, *, display_streak: int) -> dict:
         # day and the next, so the learner really sees it on the home screen.
         "newest_day": widget.get("day") if count > 0 and isinstance(widget.get("day"), str) else None,
         # The unlock screen, once, on the day of the unlock.
-        "moment_key": key if new_today and count > 0 and widget.get("shown") != key else None,
+        "moment_key": key if new_today and count > 0 and not widget.get("wait")
+                      and widget.get("shown") != key else None,
     }
     return {"widget_looks": looks, "widget_special": special(profile, day, display_streak=display_streak)}
 

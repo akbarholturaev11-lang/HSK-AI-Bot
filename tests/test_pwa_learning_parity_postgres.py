@@ -12,6 +12,7 @@ from app.db import models  # noqa: F401
 from app.db.base import Base
 from app.db.models.user import User
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
+from app.db.models.course_xp_event import CourseXpEvent
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 
 URL = os.environ.get('PWA_PARITY_TEST_DATABASE_URL', '')
@@ -48,6 +49,8 @@ class FoundationPostgresTests(unittest.IsolatedAsyncioTestCase):
             async with sessions() as session:
                 rows = (await session.execute(select(CourseMiniAppEvent).where(CourseMiniAppEvent.event_name == 'foundation_completed'))).scalars().all()
                 self.assertEqual(len(rows), 1)
+                awards = (await session.execute(select(CourseXpEvent))).scalars().all()
+                self.assertEqual([(row.user_id, row.activity_ref) for row in awards], [(1, 'foundation:starter0_hsk1:v1')])
                 self.assertEqual(rows[0].user_id, 1)
                 self.assertIsNone(rows[0].telegram_id)
                 self.assertFalse((await CourseMiniAppProfileService(session).foundation_status(await session.get(User, 2)))['completed'])
