@@ -1714,7 +1714,49 @@
     return valid(fromMap) && !isHandled(fromMap.key) ? fromMap : null;
   }
 
+  /* ---------- «Yangi»: a new entry says so twice, then never again (owner, 2026-12-23) ---------- */
+  /* The label slides out from beside the entry and goes back in, once each time the app is opened,
+     and only while the entry itself can be seen. It never takes a tap and is not read aloud. */
+  var FRESH = { times: 2, wait: 900, seen: 900, hold: 1700, tries: 40 }, told = {}, telling = false;
+  function freshStore() { return "hsk_new_label_v1:" + (typeof root.localUserScope === "function" ? root.localUserScope() : "preview"); }
+  function freshCounts() { try { return JSON.parse(root.localStorage.getItem(freshStore())) || {}; } catch (e) { return {}; } }
+  function freshDay() { return new Date().toDateString(); }
+  function freshHtml(key, side) {
+    var word = typeof root.courseMessage === "function" ? root.courseMessage("newLabel", "") : "";
+    if (!word || told[key] === freshDay() || Number(freshCounts()[key]) >= FRESH.times) return "";
+    return '<i class="nw' + (side ? " " + side : "") + '" data-nw="' + esc(key) + '" aria-hidden="true"><b>' + esc(word) + "</b></i>";
+  }
+  function freshInSight(el) {
+    var host = el.closest("button") || el.parentNode, box = host.getBoundingClientRect();
+    var x = box.left + box.width / 2, y = box.top + box.height / 2, top = document.elementFromPoint(x, y);
+    return document.visibilityState === "visible" && !!top && host.contains(top);
+  }
+  function freshWatch(el, tries) {
+    setTimeout(function () {
+      var key = el.dataset.nw;
+      if (!el.isConnected || !el.getClientRects().length || told[key] === freshDay()) return;
+      if (telling || !freshInSight(el)) { if (tries < FRESH.tries) freshWatch(el, tries + 1); return; }
+      telling = true;
+      el.classList.add("on");
+      setTimeout(function () {
+        /* A screen drawn again at once has taken the label away unseen: the next one tells it. */
+        if (!el.isConnected) { telling = false; return; }
+        var counts = freshCounts();
+        counts[key] = Math.min(FRESH.times, (Number(counts[key]) || 0) + 1);
+        told[key] = freshDay();
+        try { root.localStorage.setItem(freshStore(), JSON.stringify(counts)); } catch (e) {}
+      }, FRESH.seen);
+      setTimeout(function () { el.classList.remove("on"); }, FRESH.hold);
+      setTimeout(function () { telling = false; if (el.isConnected) el.remove(); }, FRESH.hold + 500);
+    }, FRESH.wait);
+  }
+  /* The label's own tiny animation starts whenever it comes on the screen, so no screen has to call. */
+  if (root.document && root.document.addEventListener) root.document.addEventListener("animationstart", function (event) {
+    if (event.animationName === "nwHere") freshWatch(event.target, 0);
+  });
+
   root.HSKMoments = {
+    fresh: freshHtml,
     /* Lesson completion response: remember the server's moment, if any. */
     capture: function (gamification) {
       var moment = gamification && gamification.moment;

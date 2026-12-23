@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
@@ -82,6 +83,7 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskDepthButton
 import com.pomp.hskai.core.design.components.HskKey
 import com.pomp.hskai.core.design.components.HskMoment
+import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.core.design.components.PandaPose
 import com.pomp.hskai.core.design.components.hskTrack
 import com.pomp.hskai.core.design.components.rememberHskCues
@@ -166,6 +168,11 @@ internal fun QuestsTile(month: String, weekReady: Boolean, onOpen: () -> Unit, m
                 Text("1", color = PompColors.OnCinnabar, fontSize = steady(12), fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
+        // Beside the name; wider than the tile leaves room for.
+        HskNewLabel(
+            "quests",
+            Modifier.align(Alignment.BottomStart).offset(x = 64.dp, y = (-4).dp).wrapContentWidth(Alignment.Start, unbounded = true),
+        )
         if (take.value < 1f) {
             Text(
                 "+1", color = PompColors.CinnabarDark, fontSize = steady(20), fontWeight = FontWeight.ExtraBold,

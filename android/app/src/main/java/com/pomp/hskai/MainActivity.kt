@@ -210,6 +210,8 @@ import com.pomp.hskai.feature.voice.VoiceViewModel
 import java.util.UUID
 import java.time.LocalDate
 import androidx.lifecycle.lifecycleScope
+import com.pomp.hskai.core.design.components.LocalNewLabels
+import com.pomp.hskai.core.design.components.NewLabels
 import kotlinx.coroutines.flow.first
 import com.pomp.hskai.widget.*
 import kotlinx.coroutines.delay
@@ -240,6 +242,7 @@ open class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) recordNativeEntry(intent)
 
         val streakMoments = app.streakMoments()
+        val newLabels = NewLabels.of(app.appSettings)
 
         setContent {
             PompHskAiTheme {
@@ -247,7 +250,7 @@ open class MainActivity : ComponentActivity() {
                 MandatoryUpdateGate {
                     val destination by requestedDestination.collectAsStateWithLifecycle()
                     com.pomp.hskai.feature.assistant.AssistantHost(app, ::deliverDestination) {
-                        ProvideStreakMoments(streakMoments) {
+                        ProvideStreakMoments(streakMoments) { CompositionLocalProvider(LocalNewLabels provides newLabels) {
                             ProvideReminderOptin(app) {
                                 AppRoot(
                                     app = app,
@@ -255,7 +258,7 @@ open class MainActivity : ComponentActivity() {
                                     onDestinationConsumed = { requestedDestination.value = null },
                                 )
                             }
-                        }
+                        } }
                     }
                 }
             }
@@ -2285,6 +2288,7 @@ private fun AppRoot(
                                 hsk30Enabled = courseState.map?.hsk30?.access?.featureEnabled == true,
                                 hsk30IsNew = courseState.map?.hsk30?.newBadge?.isNew == true,
                                 friendRequests = if (hasFriends) friendsState.requestCount else 0,
+                                friendsOpen = hasFriends,
                                 hsk30LiveLevels = courseState.map?.hsk30?.liveLevels.orEmpty(),
                                 hsk30 = courseState.map?.hsk30,
                                 onOpenApps = {
