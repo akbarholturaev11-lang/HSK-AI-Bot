@@ -943,6 +943,45 @@
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
   }
 
+  /* The colour at the very top of the stage, for the strip above the page
+     (courseStrip in course-v3.html). It is read from the screen that is drawn:
+     the scene of an ending, a flame, a card or a level, else the stage itself. */
+  function rgba(text) {
+    var n = (/rgba?\(([^)]*)\)/.exec(text) || ["", "0,0,0,0"])[1].split(",").map(Number);
+    return n.length < 4 ? n.concat(1) : n;
+  }
+  function mix(from, to, part) { return from.map(function (value, i) { return value + (to[i] - value) * part; }); }
+  /* The colour of a gradient that starts at the top edge, `part` of its way down. */
+  function shade(image, part) {
+    var stops = [], at = 1, find = /(rgba?\([^)]*\))(?: ([\d.]+)%)?/g, stop;
+    if (!/^(?:linear-gradient\((?:180deg, )?rgb|radial-gradient\([^,(]*at 50% 0(?:px|%)?, )/.test(image)) return null;
+    while ((stop = find.exec(image))) stops.push([rgba(stop[1]), stop[2] === undefined ? (stops.length ? 1 : 0) : stop[2] / 100]);
+    while (at < stops.length - 1 && stops[at][1] < part) at++;
+    return mix(stops[at - 1][0], stops[at][0], Math.min(1, (part - stops[at - 1][1]) / (stops[at][1] - stops[at - 1][1] || 1)));
+  }
+  function paint(css, below, part) {
+    if (css.display === "none") return below;
+    return [rgba(css.backgroundColor), shade(css.backgroundImage, part || 0)].reduce(function (under, layer) {
+      return layer ? mix(under, layer.slice(0, 3), layer[3] * Number(css.opacity)) : under;
+    }, below);
+  }
+  function top() {
+    var ov = el("levelup"), stage = el("lu-stage"), scene = stage && stage.querySelector(".rs-top,.mo-st-hero");
+    if (!ov || !ov.classList.contains("on")) return "";
+    var colour = paint(root.getComputedStyle(ov, "::before"), paint(root.getComputedStyle(ov), [255, 255, 255]));
+    if (scene && stage.scrollTop < scene.offsetHeight) colour = paint(root.getComputedStyle(scene), colour, stage.scrollTop / scene.offsetHeight);
+    return "#" + colour.map(function (value) { return ("0" + Math.round(value).toString(16)).slice(-2); }).join("").toUpperCase();
+  }
+  function watchTop() {
+    var ov = el("levelup"), stage = el("lu-stage"), tell = function () { if (root.courseStrip) root.courseStrip(); };
+    if (!ov || !stage || !root.MutationObserver) return;
+    var eye = new root.MutationObserver(tell);
+    eye.observe(ov, { attributes: true, attributeFilter: ["class", "style"] });
+    eye.observe(stage, { childList: true });
+    ov.addEventListener("transitionend", function (event) { if (event.target === ov) tell(); });
+    stage.addEventListener("scroll", tell, { passive: true });
+  }
+
   /* ALR-16b: the streak label in the course's own plural forms. */
   /* ALR-29 (owner 2026-12-15): the congratulation screens' hybrid hero.
      Colour by meaning (the story palette): growth jade, reward gold,
@@ -1755,8 +1794,10 @@
     if (event.animationName === "hskNtagHere") freshWatch(event.target, 0);
   });
 
+  watchTop();
   root.HSKMoments = {
     fresh: freshHtml,
+    top: top,
     /* Lesson completion response: remember the server's moment, if any. */
     capture: function (gamification) {
       var moment = gamification && gamification.moment;

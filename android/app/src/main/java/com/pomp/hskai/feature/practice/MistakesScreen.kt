@@ -843,6 +843,7 @@ internal fun MistakesReviewResult(
             onPrimary = onDone,
             title = if (result.cleared > 0) stringResource(R.string.result_fixed) else null,
             text = if (result.cleared > 0) stringResource(R.string.mistakes_result_cleared, result.cleared) + " · " + left else left,
+            bottomInset = LocalMainBottomInset.current,
             modifier = modifier,
         )
         return

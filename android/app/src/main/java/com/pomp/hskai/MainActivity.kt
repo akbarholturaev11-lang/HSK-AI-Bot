@@ -1904,6 +1904,8 @@ private fun AppRoot(
                             { OfflineBanner(retrying = retry.retrying, onRetry = retry::retryNow) }
                         },
                         topBand = optin?.takeIf { selectedTab == MainTab.COURSE && !offline }?.band(),
+                        // The shared shell's ending is coloured up to the clock, like a lesson's.
+                        underStatusBar = practiceImmersive && practiceState.isFinished && cardShell,
                     ) { tab, contentModifier ->
                         when (tab) {
                             MainTab.COURSE -> {
