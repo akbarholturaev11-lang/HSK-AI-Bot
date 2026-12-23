@@ -58,6 +58,11 @@ For one door the server SHALL return one of: free Pro, the price, or nothing. It
 
 The one-time 20% offer SHALL appear only when a learner without an unused Trial leaves a limit window, or the plans opened from it, on a client that may sell. The server SHALL refuse it for any other place.
 
+#### Scenario: The learner refuses the discount
+
+- **WHEN** the learner presses «Chegirmadan mahrum bo'laman»
+- **THEN** the offer ends for that account on every device and is not shown again
+
 #### Scenario: Plans opened from the profile
 
 - **WHEN** the learner closes the plans opened from the profile
