@@ -44,11 +44,11 @@
     "next_source_sha": null,
     "next_task_id": null,
     "probe_task_ids": [],
-    "source_sha": "8353ee1ef35e761363898cb669c3e4d18ad4a2b7a3c14d9d051a41aadec0a7ea",
+    "source_sha": "3bd3452d8a5aabad6f8a351e8774b26bbb966dc3122ef194cfd537e3613ee49c",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "5c50dbdef6453bfd9bcb03579d1720372241b58d01a94742d61f545d1822b26d",
+  "digest": "da50d901fffb1d765c495a95a15d3fad18709e5718792c43dc66a2b3b0a3ff81",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
+  "review_sha": "5c3d05719ea7cc2a01b59782b0fd9e6747d609278f8817a6a746dff2581b3449"
 }

@@ -145,7 +145,9 @@ adapter or snapshot signature. `widget_context_current` only permits passive
 presentation under its current bindings. Rejections are `widget_context_invalid`,
 `widget_session_changed`, `widget_context_changed`, `widget_context_replayed`,
 `widget_context_future` and `widget_context_expired`; all require a neutral or
-cleared view and normal authenticated refresh.
+cleared view and normal authenticated refresh. A phone clock up to 10 minutes
+behind the server's is not "future": 0.26 seconds of difference used to keep
+every widget neutral (`WIDGET_CLOCK_SLACK`, Android `CLOCK_SLACK`).
 
 1. Capture the current protected native-session generation and local link epoch
    when issuing the authenticated map request. Never put bearer proof in a URL

@@ -20,9 +20,10 @@ class AndroidCanonicalCatalogTests(unittest.TestCase):
 
     def test_all_native_ui_resource_files_have_canonical_owners(self):
         expected = read_sources()
-        # ALR-30 adds the moments_story.xml bundle in UZ/RU/TJ (+3); the endings of
-        # the shared card shell add result.xml (+3, 2026-12-22).
-        self.assertEqual(len(expected), 84)
+        # ALR-30 adds the moments_story.xml bundle in UZ/RU/TJ (+3); home presence adds
+        # home_presence.xml in UZ/RU/TJ (+3) and the endings of the shared card shell
+        # result.xml (+3) and the lesson rhythm.xml (+3, 2026-12-22).
+        self.assertEqual(len(expected), 87)
         self.assertTrue({
             f"android/app/src/main/res/{locale}/play_limits.xml"
             for locale in ("values", "values-ru", "values-tg")
@@ -66,7 +67,7 @@ class AndroidCanonicalCatalogTests(unittest.TestCase):
 
     def test_single_authoring_change_updates_only_its_native_file(self):
         root = self.fixture()
-        self.assertEqual(len(generate(root, check=False)), 84)
+        self.assertEqual(len(generate(root, check=False)), 87)
         self.assertEqual(generate(root, check=True), [])
         path = root / SOURCE / "main/values/strings.xml"
         original = path.read_bytes()

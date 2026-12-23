@@ -175,13 +175,16 @@ internal fun LessonCompletionCelebration(
     var rain by remember(outcome) { mutableStateOf(0) }
     val context = LocalContext.current
 
+    val shell = LocalCardShell.current
+
     // What each scene sounds like once it opens (`luRain()`, `beep()`, `haptic()`).
     LaunchedEffect(sceneIndex, revealed) {
         if (!revealed) return@LaunchedEffect
         when (scene) {
             CelebrationScene.COMPLETE -> {
                 rain++
-                hskPlayCue(context, HskCue.LESSON_DONE)
+                // The card shell's own ending plays its sound with its figures.
+                if (!shell) hskPlayCue(context, HskCue.LESSON_DONE)
             }
             CelebrationScene.STREAK -> {
                 delay(350)
@@ -219,7 +222,7 @@ internal fun LessonCompletionCelebration(
     // pedestal under the rays, in the result's own colour and pose.
     if (scene == CelebrationScene.COMPLETE) {
         LaunchedEffect(sceneIndex) { revealedIndex = sceneIndex }
-        if (LocalCardShell.current) {
+        if (shell) {
             ShellResult(outcome = outcome, isLast = sceneIndex >= scenes.lastIndex, onNext = advance)
             return
         }
@@ -423,8 +426,6 @@ private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNex
         ),
         primary = stringResource(if (xp > 0) R.string.result_claim else nextActionLabel(outcome, isLast)),
         onPrimary = onNext,
-        // The celebration queue plays this scene's sound.
-        sound = false,
         modifier = Modifier.navigationBarsPadding(),
     ) {
         DailyGoalBeat.figures(outcome.gamification, outcome.duplicate)?.let { figures ->

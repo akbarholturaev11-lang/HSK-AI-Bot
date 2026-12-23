@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "我这里比北京冷多了。",
-          "pinyin": "",
+          "pinyin": "Wǒ zhèlǐ bǐ Běijīng lěng duō le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu yer Pekindan ancha sovuq.",
+            "ru": "Здесь намного холоднее, чем в Пекине.",
+            "tj": "Ин ҷо аз Пекин хеле хунуктар аст."
           }
         },
         {
           "zh": "坐飞机比坐火车快得多。",
-          "pinyin": "",
+          "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài de duō.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Samolyotda borish poyezdda borishdan ancha tezroq.",
+            "ru": "На самолёте гораздо быстрее, чем на поезде.",
+            "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан хеле тезтар аст."
           }
         },
         {
           "zh": "他觉得红茶比绿茶好喝得多。",
-          "pinyin": "",
+          "pinyin": "Tā juéde hóngchá bǐ lǜchá hǎohē de duō.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U qora choy ko‘k choydan ancha mazaliroq deb hisoblaydi.",
+            "ru": "Он считает, что чёрный чай намного вкуснее зелёного.",
+            "tj": "Ӯ фикр мекунад, ки чойи сиёҳ аз чойи сабз хеле болаззаттар аст."
           }
         }
       ]
@@ -549,29 +549,29 @@
             "examples": [
               {
                 "zh": "我这里比北京冷多了。",
-                "pinyin": "",
+                "pinyin": "Wǒ zhèlǐ bǐ Běijīng lěng duō le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu yer Pekindan ancha sovuq.",
+                  "ru": "Здесь намного холоднее, чем в Пекине.",
+                  "tj": "Ин ҷо аз Пекин хеле хунуктар аст."
                 }
               },
               {
                 "zh": "坐飞机比坐火车快得多。",
-                "pinyin": "",
+                "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài de duō.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Samolyotda borish poyezdda borishdan ancha tezroq.",
+                  "ru": "На самолёте гораздо быстрее, чем на поезде.",
+                  "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан хеле тезтар аст."
                 }
               },
               {
                 "zh": "他觉得红茶比绿茶好喝得多。",
-                "pinyin": "",
+                "pinyin": "Tā juéde hóngchá bǐ lǜchá hǎohē de duō.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U qora choy ko‘k choydan ancha mazaliroq deb hisoblaydi.",
+                  "ru": "Он считает, что чёрный чай намного вкуснее зелёного.",
+                  "tj": "Ӯ фикр мекунад, ки чойи сиёҳ аз чойи сабз хеле болаззаттар аст."
                 }
               }
             ]
@@ -580,9 +580,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Samolyotda borish poyezdda borishdan ancha tezroq.",
+            "ru": "На самолёте гораздо быстрее, чем на поезде.",
+            "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан хеле тезтар аст."
           },
           "tokens": [
             "火车",
@@ -607,17 +607,17 @@
             "多"
           ],
           "explanation": {
-            "uz": "坐飞机比坐火车快得多。",
-            "ru": "坐飞机比坐火车快得多。",
-            "tj": "坐飞机比坐火车快得多。"
+            "uz": "坐飞机比坐火车快得多。 — Zuò fēijī bǐ zuò huǒchē kuài de duō.",
+            "ru": "坐飞机比坐火车快得多。 — Zuò fēijī bǐ zuò huǒchē kuài de duō.",
+            "tj": "坐飞机比坐火车快得多。 — Zuò fēijī bǐ zuò huǒchē kuài de duō."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Bu yer Pekindan ancha sovuq.» — xitoychada qaysi biri?",
+            "ru": "«Здесь намного холоднее, чем в Пекине.» — какое предложение по-китайски?",
+            "tj": "«Ин ҷо аз Пекин хеле хунуктар аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -631,9 +631,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "我这里比北京冷多了。 — ",
-            "ru": "我这里比北京冷多了。 — ",
-            "tj": "我这里比北京冷多了。 — "
+            "uz": "我这里比北京冷多了。 — Wǒ zhèlǐ bǐ Běijīng lěng duō le.",
+            "ru": "我这里比北京冷多了。 — Wǒ zhèlǐ bǐ Běijīng lěng duō le.",
+            "tj": "我这里比北京冷多了。 — Wǒ zhèlǐ bǐ Běijīng lěng duō le."
           }
         }
       ]

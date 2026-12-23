@@ -129,6 +129,11 @@ class HskAiApplication : Application() {
             if (httpClientDelegate.isInitialized()) httpClient.connectionPool.evictAll()
         }
         paymentDecisionMonitor.initializeFirebase()
+        // Home presence: leaving the app redraws the cards and lets the launcher
+        // icon follow the day; nothing switches while an activity is started.
+        com.pomp.hskai.widget.AppForeground.install(this) {
+            applicationScope.launch { runCatching { widgetCoordinator.render() } }
+        }
         applicationScope.launch {
             // Whether a newer build exists is asked here rather than from a
             // screen: the profile card only ever spoke to someone who opened

@@ -10,15 +10,21 @@ from scripts.i18n_lesson_locale_gap_review_queue import (
     verify_existing_count_queue,
 )
 from scripts.i18n_lesson_display_overlay_contract import _allowed, LOCALES
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
-COUNT_QUEUE = ROOT / "localization/reviews/p3_nhsk2_locale_gaps_20261019.json"
+COUNT_QUEUE = ORIGINAL_ROOT / "localization/reviews/p3_nhsk2_locale_gaps_20261019.json"
 
 
 class LessonLocaleGapReviewQueueTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.review = create_review_queue(ROOT)
+        cls.review = create_review_queue(ORIGINAL_ROOT)
+
+    def test_current_lessons_have_no_gap_left(self):
+        review = create_review_queue(ROOT)
+        self.assertEqual(review["status"], "NO_REVIEWED_LOCALE_GAPS")
+        self.assertEqual((review["affected_lessons"], review["locale_values_to_author"]), (0, 0))
 
     def test_every_existing_gap_is_locatable_and_pinned(self):
         result = self.review
@@ -35,7 +41,7 @@ class LessonLocaleGapReviewQueueTests(unittest.TestCase):
                 self.assertRegex(record["source_git_blob_sha1"], r"^[0-9a-f]{40}$")
                 self.assertEqual(
                     record["source_git_blob_sha1"],
-                    _git_blob_sha1((ROOT / record["source_file"]).read_bytes()),
+                    _git_blob_sha1((ORIGINAL_ROOT / record["source_file"]).read_bytes()),
                 )
                 self.assertEqual(len(record["missing_display_fields"]),
                                  len(set(item["pointer"]
@@ -113,7 +119,7 @@ class LessonLocaleGapReviewQueueTests(unittest.TestCase):
                 self.assertNotIn(secret, serialized)
 
     def test_source_revision_update_changes_digest_and_no_source_writes(self):
-        source = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+        source = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
         old = source.read_bytes()
         self.assertEqual(self.review["lessons"][0]["source_git_blob_sha1"],
                          _git_blob_sha1(old))

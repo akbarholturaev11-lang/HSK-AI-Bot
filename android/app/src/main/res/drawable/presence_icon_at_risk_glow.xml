@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home presence launcher icon "at_risk": the red glow that rises over the face. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="45" android:endX="0" android:endY="92"
+                android:startColor="#00C80A1C" android:endColor="#9EC80A1C" />
+        </aapt:attr>
+    </path>
+</vector>

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompHskAiTheme
@@ -183,10 +184,10 @@ class LiOnboardingChoicesTest {
             assertTrue(instrumentation.uiAutomation.performGlobalAction(
                 android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME,
             ))
+            // Focus leaves before the way Home is finished. A task restored in between
+            // is still sent to the background afterwards, so wait for the real stop.
             compose.waitUntil(timeoutMillis = 5_000) {
-                var focused = true
-                instrumentation.runOnMainSync { focused = host.hasWindowFocus() }
-                !focused
+                !host.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             }
         }
         compose.bringActivityToForeground()

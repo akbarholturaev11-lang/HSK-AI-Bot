@@ -38,7 +38,7 @@ class RatingPodiumUiTests(unittest.TestCase):
         self.assertNotIn("setRatingTab(", body)
         self.assertIn('show:function(s,ratingSource)', WEB)
         self.assertIn('ratingTabCur=ratingSource==="friends"?"friends":"league"', WEB)
-        self.assertIn('openFriends:function(){App.show("rating","friends")}', WEB)
+        self.assertIn('App.show("rating","friends");FRIENDS_BACK=back', WEB)
         self.assertIn('profile-friends-link', WEB)
         self.assertIn('if(ratingTabCur==="friends")', body)
 

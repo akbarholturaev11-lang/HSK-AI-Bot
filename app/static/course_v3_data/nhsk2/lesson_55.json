@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "你最喜欢吃中国菜。",
-          "pinyin": "",
+          "pinyin": "Nǐ zuì xǐhuan chī Zhōngguó cài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen eng ko‘p xitoy taomlarini yoqtirasan.",
+            "ru": "Ты больше всего любишь китайскую кухню.",
+            "tj": "Ту аз ҳама бештар хӯроки чиниро дӯст медорӣ."
           }
         },
         {
           "zh": "在我们家，爸爸最高。",
-          "pinyin": "",
+          "pinyin": "Zài wǒmen jiā, bàba zuì gāo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oilamizda dadamning bo‘yi hammadan baland.",
+            "ru": "В нашей семье папа самый высокий.",
+            "tj": "Дар оилаи мо падар аз ҳама қадбаланд аст."
           }
         },
         {
           "zh": "你们班谁说中文说得最好？",
-          "pinyin": "",
+          "pinyin": "Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sinfingizda kim xitoy tilida eng yaxshi gapiradi?",
+            "ru": "Кто в вашем классе лучше всех говорит по-китайски?",
+            "tj": "Дар синфи шумо кӣ аз ҳама хубтар ба забони чинӣ гап мезанад?"
           }
         }
       ]
@@ -491,29 +491,29 @@
             "examples": [
               {
                 "zh": "你最喜欢吃中国菜。",
-                "pinyin": "",
+                "pinyin": "Nǐ zuì xǐhuan chī Zhōngguó cài.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sen eng ko‘p xitoy taomlarini yoqtirasan.",
+                  "ru": "Ты больше всего любишь китайскую кухню.",
+                  "tj": "Ту аз ҳама бештар хӯроки чиниро дӯст медорӣ."
                 }
               },
               {
                 "zh": "在我们家，爸爸最高。",
-                "pinyin": "",
+                "pinyin": "Zài wǒmen jiā, bàba zuì gāo.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Oilamizda dadamning bo‘yi hammadan baland.",
+                  "ru": "В нашей семье папа самый высокий.",
+                  "tj": "Дар оилаи мо падар аз ҳама қадбаланд аст."
                 }
               },
               {
                 "zh": "你们班谁说中文说得最好？",
-                "pinyin": "",
+                "pinyin": "Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sinfingizda kim xitoy tilida eng yaxshi gapiradi?",
+                  "ru": "Кто в вашем классе лучше всех говорит по-китайски?",
+                  "tj": "Дар синфи шумо кӣ аз ҳама хубтар ба забони чинӣ гап мезанад?"
                 }
               }
             ]
@@ -522,9 +522,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oilamizda dadamning bo‘yi hammadan baland.",
+            "ru": "В нашей семье папа самый высокий.",
+            "tj": "Дар оилаи мо падар аз ҳама қадбаланд аст."
           },
           "tokens": [
             "高",
@@ -545,17 +545,17 @@
             "高"
           ],
           "explanation": {
-            "uz": "在我们家，爸爸最高。",
-            "ru": "在我们家，爸爸最高。",
-            "tj": "在我们家，爸爸最高。"
+            "uz": "在我们家，爸爸最高。 — Zài wǒmen jiā, bàba zuì gāo.",
+            "ru": "在我们家，爸爸最高。 — Zài wǒmen jiā, bàba zuì gāo.",
+            "tj": "在我们家，爸爸最高。 — Zài wǒmen jiā, bàba zuì gāo."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Sinfingizda kim xitoy tilida eng yaxshi gapiradi?» — xitoychada qaysi biri?",
+            "ru": "«Кто в вашем классе лучше всех говорит по-китайски?» — какое предложение по-китайски?",
+            "tj": "«Дар синфи шумо кӣ аз ҳама хубтар ба забони чинӣ гап мезанад?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -569,9 +569,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "你们班谁说中文说得最好？ — ",
-            "ru": "你们班谁说中文说得最好？ — ",
-            "tj": "你们班谁说中文说得最好？ — "
+            "uz": "你们班谁说中文说得最好？ — Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?",
+            "ru": "你们班谁说中文说得最好？ — Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?",
+            "tj": "你们班谁说中文说得最好？ — Nǐmen bān shéi shuō Zhōngwén shuō de zuì hǎo?"
           }
         }
       ]
@@ -644,9 +644,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Oilamizda dadamning bo‘yi hammadan baland.",
+            "ru": "В нашей семье папа самый высокий.",
+            "tj": "Дар оилаи мо падар аз ҳама қадбаланд аст."
           },
           "tokens": [
             "高",
@@ -667,9 +667,9 @@
             "高"
           ],
           "explanation": {
-            "uz": "在我们家，爸爸最高。",
-            "ru": "在我们家，爸爸最高。",
-            "tj": "在我们家，爸爸最高。"
+            "uz": "在我们家，爸爸最高。 — Zài wǒmen jiā, bàba zuì gāo.",
+            "ru": "在我们家，爸爸最高。 — Zài wǒmen jiā, bàba zuì gāo.",
+            "tj": "在我们家，爸爸最高。 — Zài wǒmen jiā, bàba zuì gāo."
           }
         },
         {

@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "我再给她买个大大的生日蛋糕。",
-          "pinyin": "",
+          "pinyin": "Wǒ zài gěi tā mǎi ge dàdà de shēngrì dàngāo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men unga yana kattakon tug‘ilgan kun torti olib beraman.",
+            "ru": "Я ещё куплю ей большой торт на день рождения.",
+            "tj": "Ман боз барояш торти калони зодрӯз мехарам."
           }
         },
         {
           "zh": "这只猫小小的，真让人喜欢。",
-          "pinyin": "",
+          "pinyin": "Zhè zhī māo xiǎoxiǎo de, zhēn ràng rén xǐhuan.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu mushuk kichkinagina, juda yoqimtoy.",
+            "ru": "Такая маленькая кошка — просто прелесть.",
+            "tj": "Ин гурбаи хурдакак дар ҳақиқат бисёр дилнишин аст."
           }
         },
         {
           "zh": "一雪的女儿每天都漂漂亮亮的。",
-          "pinyin": "",
+          "pinyin": "Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Yixuening qizi har kuni juda chiroyli bo‘lib yuradi.",
+            "ru": "Дочь Исюэ каждый день выглядит очень красивой.",
+            "tj": "Духтари Исюэ ҳар рӯз хеле зебо менамояд."
           }
         }
       ]
@@ -549,29 +549,29 @@
             "examples": [
               {
                 "zh": "我再给她买个大大的生日蛋糕。",
-                "pinyin": "",
+                "pinyin": "Wǒ zài gěi tā mǎi ge dàdà de shēngrì dàngāo.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Men unga yana kattakon tug‘ilgan kun torti olib beraman.",
+                  "ru": "Я ещё куплю ей большой торт на день рождения.",
+                  "tj": "Ман боз барояш торти калони зодрӯз мехарам."
                 }
               },
               {
                 "zh": "这只猫小小的，真让人喜欢。",
-                "pinyin": "",
+                "pinyin": "Zhè zhī māo xiǎoxiǎo de, zhēn ràng rén xǐhuan.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bu mushuk kichkinagina, juda yoqimtoy.",
+                  "ru": "Такая маленькая кошка — просто прелесть.",
+                  "tj": "Ин гурбаи хурдакак дар ҳақиқат бисёр дилнишин аст."
                 }
               },
               {
                 "zh": "一雪的女儿每天都漂漂亮亮的。",
-                "pinyin": "",
+                "pinyin": "Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Yixuening qizi har kuni juda chiroyli bo‘lib yuradi.",
+                  "ru": "Дочь Исюэ каждый день выглядит очень красивой.",
+                  "tj": "Духтари Исюэ ҳар рӯз хеле зебо менамояд."
                 }
               }
             ]
@@ -601,9 +601,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Yixuening qizi har kuni juda chiroyli bo‘lib yuradi.» — xitoychada qaysi biri?",
+            "ru": "«Дочь Исюэ каждый день выглядит очень красивой.» — какое предложение по-китайски?",
+            "tj": "«Духтари Исюэ ҳар рӯз хеле зебо менамояд.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -617,9 +617,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "一雪的女儿每天都漂漂亮亮的。 — ",
-            "ru": "一雪的女儿每天都漂漂亮亮的。 — ",
-            "tj": "一雪的女儿每天都漂漂亮亮的。 — "
+            "uz": "一雪的女儿每天都漂漂亮亮的。 — Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de.",
+            "ru": "一雪的女儿每天都漂漂亮亮的。 — Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de.",
+            "tj": "一雪的女儿每天都漂漂亮亮的。 — Yīxuě de nǚ'ér měitiān dōu piàopiàoliàngliàng de."
           }
         }
       ]

@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "今天的词比昨天多了十个。",
-          "pinyin": "",
+          "pinyin": "Jīntiān de cí bǐ zuótiān duōle shí ge.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bugungi so‘zlar kechagidan o‘nta ko‘p.",
+            "ru": "Сегодня слов на десять больше, чем вчера.",
+            "tj": "Калимаҳои имрӯз аз дирӯз даҳто бештаранд."
           }
         },
         {
           "zh": "姐姐比我大三岁。",
-          "pinyin": "",
+          "pinyin": "Jiějie bǐ wǒ dà sān suì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Opam mendan uch yosh katta.",
+            "ru": "Старшая сестра на три года старше меня.",
+            "tj": "Апаам аз ман се сол калонтар аст."
           }
         },
         {
           "zh": "坐飞机比坐火车快五个多小时。",
-          "pinyin": "",
+          "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài wǔ ge duō xiǎoshí.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Samolyotda borilsa, poyezdga qaraganda besh soatdan ko‘proq vaqt tejaladi.",
+            "ru": "На самолёте добираться более чем на пять часов быстрее, чем на поезде.",
+            "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан беш аз панҷ соат тезтар аст."
           }
         }
       ]
@@ -485,29 +485,29 @@
             "examples": [
               {
                 "zh": "今天的词比昨天多了十个。",
-                "pinyin": "",
+                "pinyin": "Jīntiān de cí bǐ zuótiān duōle shí ge.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bugungi so‘zlar kechagidan o‘nta ko‘p.",
+                  "ru": "Сегодня слов на десять больше, чем вчера.",
+                  "tj": "Калимаҳои имрӯз аз дирӯз даҳто бештаранд."
                 }
               },
               {
                 "zh": "姐姐比我大三岁。",
-                "pinyin": "",
+                "pinyin": "Jiějie bǐ wǒ dà sān suì.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Opam mendan uch yosh katta.",
+                  "ru": "Старшая сестра на три года старше меня.",
+                  "tj": "Апаам аз ман се сол калонтар аст."
                 }
               },
               {
                 "zh": "坐飞机比坐火车快五个多小时。",
-                "pinyin": "",
+                "pinyin": "Zuò fēijī bǐ zuò huǒchē kuài wǔ ge duō xiǎoshí.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Samolyotda borilsa, poyezdga qaraganda besh soatdan ko‘proq vaqt tejaladi.",
+                  "ru": "На самолёте добираться более чем на пять часов быстрее, чем на поезде.",
+                  "tj": "Бо ҳавопаймо рафтан аз бо қатор рафтан беш аз панҷ соат тезтар аст."
                 }
               }
             ]
@@ -516,9 +516,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Opam mendan uch yosh katta.",
+            "ru": "Старшая сестра на три года старше меня.",
+            "tj": "Апаам аз ман се сол калонтар аст."
           },
           "tokens": [
             "教",
@@ -539,17 +539,17 @@
             "岁"
           ],
           "explanation": {
-            "uz": "姐姐比我大三岁。",
-            "ru": "姐姐比我大三岁。",
-            "tj": "姐姐比我大三岁。"
+            "uz": "姐姐比我大三岁。 — Jiějie bǐ wǒ dà sān suì.",
+            "ru": "姐姐比我大三岁。 — Jiějie bǐ wǒ dà sān suì.",
+            "tj": "姐姐比我大三岁。 — Jiějie bǐ wǒ dà sān suì."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Opam mendan uch yosh katta.» — xitoychada qaysi biri?",
+            "ru": "«Старшая сестра на три года старше меня.» — какое предложение по-китайски?",
+            "tj": "«Апаам аз ман се сол калонтар аст.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -563,9 +563,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "姐姐比我大三岁。 — ",
-            "ru": "姐姐比我大三岁。 — ",
-            "tj": "姐姐比我大三岁。 — "
+            "uz": "姐姐比我大三岁。 — Jiějie bǐ wǒ dà sān suì.",
+            "ru": "姐姐比我大三岁。 — Jiějie bǐ wǒ dà sān suì.",
+            "tj": "姐姐比我大三岁。 — Jiějie bǐ wǒ dà sān suì."
           }
         }
       ]

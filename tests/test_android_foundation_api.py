@@ -206,6 +206,10 @@ class AndroidFoundationApiTests(unittest.IsolatedAsyncioTestCase):
         completed = await self._complete_foundation(headers, suffix="u")
         self.assertEqual(200, completed.status_code)
         self.assertTrue(completed.json()["foundation"]["completed"])
+        # The first study day, in the same shape as after a lesson.
+        award = completed.json()["gamification"]
+        self.assertEqual((1, True, 25), (award["streak"], award["streak_updated"], award["awarded_xp"]))
+        self.assertEqual(("ignite", "first"), (award["moment"]["kind"], award["moment"]["trigger"]))
 
         map_response = await self.client.get(
             "/api/v3/android/course/map",

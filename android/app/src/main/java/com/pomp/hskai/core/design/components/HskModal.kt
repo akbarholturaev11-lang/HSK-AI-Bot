@@ -118,6 +118,8 @@ fun HskCenteredModal(
     closeContentDescription: String? = null,
     closeEnabled: Boolean = true,
     headerExtra: (@Composable ColumnScope.() -> Unit)? = null,
+    /** With [centeredHeader]: a character in place of the icon. */
+    headerArt: (@Composable () -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -191,9 +193,11 @@ fun HskCenteredModal(
                                 horizontalAlignment = if (centeredHeader) Alignment.CenterHorizontally else Alignment.Start,
                             ) {
                                 if (centeredHeader) {
-                                    if (icon != null || onCloseClick != null) {
+                                    if (icon != null || headerArt != null || onCloseClick != null) {
                                         Box(modifier = Modifier.fillMaxWidth()) {
-                                            if (icon != null) {
+                                            if (headerArt != null) {
+                                                Box(Modifier.align(Alignment.Center)) { headerArt() }
+                                            } else if (icon != null) {
                                                 HskModalBadge(
                                                     icon = icon,
                                                     tone = tone,

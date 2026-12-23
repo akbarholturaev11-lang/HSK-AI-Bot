@@ -104,6 +104,35 @@ def verified_studies(*, user_id, level, completed_parts, xp_rows, event_rows):
     return tuple(verified.values()), tuple(sorted(limits))
 
 
+async def read_policy_studies(session, user_id, *, level, completed_parts, since, now):
+    """The corroborated studies in the window and their coverage limits.
+
+    The one reader of the study days a habit is voted from, for the policy
+    context and for the study time the app shows (ALR-31).
+    """
+    xp_rows = (await session.execute(select(
+        CourseXpEvent.__table__,
+    ).where(CourseXpEvent.user_id == user_id, CourseXpEvent.created_at >= since,
+            CourseXpEvent.created_at <= now,
+            CourseXpEvent.activity_type.in_(LEARNING_ACTIVITY_TYPES))
+        .order_by(CourseXpEvent.created_at.desc(), CourseXpEvent.id.desc())
+        .limit(MAX_POLICY_ROWS + 1))).mappings().all()
+    event_rows = (await session.execute(select(
+        CourseMiniAppEvent.user_id, CourseMiniAppEvent.level, CourseMiniAppEvent.event_name,
+        CourseMiniAppEvent.lesson_order, CourseMiniAppEvent.session_id, CourseMiniAppEvent.payload_json,
+    ).where(CourseMiniAppEvent.user_id == user_id, CourseMiniAppEvent.level == level,
+            CourseMiniAppEvent.event_name.in_(TERMINAL_EVENTS),
+            CourseMiniAppEvent.created_at >= since, CourseMiniAppEvent.created_at <= now)
+        .order_by(CourseMiniAppEvent.created_at.desc(), CourseMiniAppEvent.id.desc())
+        .limit(MAX_POLICY_ROWS + 1))).mappings().all()
+    studies, coverage = verified_studies(
+        user_id=user_id, level=level, completed_parts=completed_parts,
+        xp_rows=xp_rows[:MAX_POLICY_ROWS], event_rows=event_rows[:MAX_POLICY_ROWS])
+    if len(xp_rows) > MAX_POLICY_ROWS or len(event_rows) > MAX_POLICY_ROWS:
+        coverage = tuple(sorted(set(coverage) | {"observation_window_over_limit"}))
+    return studies, coverage
+
+
 @dataclass(frozen=True)
 class VerifiedLearningEvidence:
     studies: tuple[VerifiedStudy, ...] = ()
@@ -510,27 +539,9 @@ class SmartReminderPolicyContextService:
             profile = SimpleNamespace(**profile_row) if profile_row else None
             epoch = await self.session.scalar(select(SmartReminderPreference.grant_epoch).where(
                 SmartReminderPreference.user_id == uid))
-            xp_rows = (await self.session.execute(select(
-                CourseXpEvent.__table__,
-            ).where(CourseXpEvent.user_id == uid, CourseXpEvent.created_at >= since,
-                    CourseXpEvent.created_at <= now,
-                    CourseXpEvent.activity_type.in_(LEARNING_ACTIVITY_TYPES))
-                .order_by(CourseXpEvent.created_at.desc(), CourseXpEvent.id.desc())
-                .limit(MAX_POLICY_ROWS + 1))).mappings().all()
-            event_rows = (await self.session.execute(select(
-                CourseMiniAppEvent.user_id, CourseMiniAppEvent.level, CourseMiniAppEvent.event_name,
-                CourseMiniAppEvent.lesson_order, CourseMiniAppEvent.session_id, CourseMiniAppEvent.payload_json,
-            ).where(CourseMiniAppEvent.user_id == uid, CourseMiniAppEvent.level == level,
-                    CourseMiniAppEvent.event_name.in_(TERMINAL_EVENTS),
-                    CourseMiniAppEvent.created_at >= since, CourseMiniAppEvent.created_at <= now)
-                .order_by(CourseMiniAppEvent.created_at.desc(), CourseMiniAppEvent.id.desc())
-                .limit(MAX_POLICY_ROWS + 1))).mappings().all()
             completed = progress["completed_lessons_count"] if progress else 0
-            studies, coverage = verified_studies(
-                user_id=uid, level=level, completed_parts=completed,
-                xp_rows=xp_rows[:MAX_POLICY_ROWS], event_rows=event_rows[:MAX_POLICY_ROWS])
-            if len(xp_rows) > MAX_POLICY_ROWS or len(event_rows) > MAX_POLICY_ROWS:
-                coverage = tuple(sorted(set(coverage) | {"observation_window_over_limit"}))
+            studies, coverage = await read_policy_studies(
+                self.session, uid, level=level, completed_parts=completed, since=since, now=now)
             if calendar_unknown:
                 coverage = tuple(sorted(set(coverage) | {"habit_calendar_window_unknown"}))
             course_day = local_day_key(profile.timezone_offset_minutes, now=now) if profile else None

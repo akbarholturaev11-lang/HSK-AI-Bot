@@ -173,7 +173,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .uban.lock{background:var(--card);border:1px solid var(--line);color:var(--ink2)}
 .uban .un{font-size:11px;letter-spacing:1.5px;opacity:.7;text-transform:uppercase}
 .uban .utt{font-size:14px;font-weight:500}.uban .ic{margin-left:auto;font-size:18px;opacity:.85}
-.path{position:relative;padding:8px 0 2px}
+.path{position:relative;padding:8px 0 2px}.qst-side{padding-left:80px}.qst-side>:is(.qst-dock,.rcb-dock){margin-left:-80px}.qst-side .uban{margin-left:8px}.qst-side .rcb{top:94px}@media(max-width:359px){.qst-side .pmasc{width:60px;height:60px;margin:-30px -8px 0}}
 .path svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .prow{position:relative;height:84px;display:flex;justify-content:center}
 .nodewrap{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -944,6 +944,10 @@ html #hsk-pwa-settings-rows .settings-section .srow>i.ti:first-child,html #sheet
 html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}
 [data-settings-course-row]:empty{display:none}
 .daily-xp-options .opt-row{min-height:48px}
+.st-sheet .opt-row{min-height:52px;justify-content:space-between;cursor:pointer}.st-sheet .opt-row small{font-size:15px;color:var(--ink2)}.st-sheet .opt-row.on small{color:inherit}
+.st-own input{border:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:right;padding:0;min-width:0;max-width:60%}.st-own input:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}.st-kept{animation:stKept .42s ease-out;transform-origin:100% 50%}.st-list [data-time].on small{animation:stKept .3s ease-out}@keyframes stKept{0%{transform:scale(.7);opacity:.3}55%{transform:scale(1.16);opacity:1}100%{transform:none}}@media(prefers-reduced-motion:reduce){.st-kept,.st-list [data-time].on small{animation:none}}
+.st-sheet .st-auto{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:var(--ink2);font-family:inherit;font-size:15px;font-weight:600}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
 .goalring svg{width:100%;height:100%;display:block}
 .goalring .gr-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--cin)}
@@ -1876,7 +1880,7 @@ var finishHskLaunchSplash=(function(){
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-023b1ac86a92"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2540,7 +2544,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/ad/view":"/api/v3/pwa/ad/view",
   "/api/v3/course-tracks/switch":"/api/v3/pwa/course-tracks/switch",
   "/api/v3/course-tracks/promo-shown":"/api/v3/pwa/course-tracks/promo-shown",
-  "/api/miniapp/gamification":"/api/v3/pwa/gamification","/api/miniapp/reward-chest/open":"/api/v3/pwa/reward-chest/open",
+  "/api/miniapp/gamification":"/api/v3/pwa/gamification","/api/miniapp/reward-chest/open":"/api/v3/pwa/reward-chest/open","/api/v3/quests/chest":"/api/v3/pwa/quests/chest",
   "/api/v3/limits/status":"/api/v3/pwa/limits/status",
   "/api/v3/lesson/start":"/api/v3/pwa/lesson/start","/api/v3/lesson/skip-test":"/api/v3/pwa/lesson/skip-test","/api/v3/lesson/unlock":"/api/v3/pwa/lesson/unlock",
   "/api/v3/lesson/complete":"/api/v3/pwa/lesson/complete",
@@ -2557,6 +2561,8 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/preferences":"/api/v3/pwa/preferences","/api/v3/year-review":"/api/v3/pwa/year-review",
   "/api/v3/hints/dismiss":"/api/v3/pwa/hints/dismiss",
   "/api/v3/notify":"/api/v3/pwa/notify",
+  "/api/v3/friends/overview":"/api/v3/pwa/friends/overview","/api/v3/friends/person":"/api/v3/pwa/friends/person",
+  "/api/v3/friends/action":"/api/v3/pwa/friends/action","/api/v3/friends/settings":"/api/v3/pwa/friends/settings",
   "/api/v3/pwa/profile":"/api/v3/pwa/profile",
   "/api/miniapp/mistakes/review/start":"/api/v3/pwa/mistakes/review/start",
   "/api/miniapp/mistakes/review/answer":"/api/v3/pwa/mistakes/review/answer",
@@ -2979,10 +2985,52 @@ function adoptStudySetup(d){
 function savePreferences(body,opts){var preferenceMap=MAP,preferenceOwner=PWA_COURSE_USER_ID;
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve(null);
   return _apiPost("/api/v3/preferences",body,opts).then(function(r){return r.json()}).then(function(j){if(PWA_COURSE_HOST&&(MAP!==preferenceMap||PWA_COURSE_USER_ID!==preferenceOwner))return null;
-      if(j&&j.ok&&j.profile){STUDY_SETUP=j.profile;if(Number(j.profile.daily_goal_xp)>0)dailyGoal=Number(j.profile.daily_goal_xp)}
+      if(j&&j.ok&&j.study_time)STUDY_TIME=j.study_time;
+      if(j&&j.ok&&j.profile&&!(body.study_time&&body.study_time.mode==="show")){STUDY_SETUP=j.profile;if(Number(j.profile.daily_goal_xp)>0)dailyGoal=Number(j.profile.daily_goal_xp)}
       return j;
     }).catch(function(){return null});
 }
+/* ALR-31: the learner's study time. One choice for the streak screen
+   (course-moments.js) and Settings; the server keeps it and says which time is
+   in use. A time is a clock on this device, so its zone goes with it. */
+var STUDY_TIME=null,STUDY_TIMES=[["morning","08:00"],["noon","13:00"],["evening","19:00"],["night","22:00"]],STUDY_CLOCK=/^([01]\d|2[0-3]):[0-5]\d$/;
+function deviceZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return ""}}
+function nearestStudyTime(clock){
+  if(!STUDY_CLOCK.test(clock||""))return "";
+  function minutes(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
+  return STUDY_TIMES.map(function(row){var gap=Math.abs(minutes(row[1])-minutes(clock));return [Math.min(gap,1440-gap),row[1]]}).sort(function(a,b){return a[0]-b[0]})[0][1];
+}
+var CUES_JS="/course_v3_data/hsk-cues.js?v=20261223-7293c817704a",CUES_ASKED=false;function loadCues(){if(CUES_ASKED||window.HSKCues)return;CUES_ASKED=true;var el=document.createElement("script");el.src=CUES_JS;el.onerror=function(){CUES_ASKED=false;el.remove()};document.head.appendChild(el)}function momentCue(name){if(window.HSKCues){if(name==="tick")HSKCues.tick();else HSKCues.cue(name)}else{loadCues();haptic({set:"ok",no:"no"}[name]||"light")}} function studyTimeRows(rowClass){
+  return '<div class="st-list" role="radiogroup" aria-label="'+esc(courseMessage("studyTime.title",""))+'">'
+    +STUDY_TIMES.map(function(row){return '<button type="button" class="'+rowClass+'" role="radio" aria-checked="false" data-time="'+row[1]+'"><span>'+esc(courseMessage("studyTime."+row[0],""))+'</span><small>'+row[1]+'</small></button>'}).join("")
+    +'<label class="'+rowClass+' st-own"><span>'+esc(courseMessage("studyTime.own",""))+'</span><input type="time" aria-label="'+esc(courseMessage("studyTime.other",""))+'"></label></div>';
+}
+/* o: place ("streak"/"settings"), selected ("HH:MM" or ""), error (text), saved(state). */
+function bindStudyTime(box,o){
+  var own=box.querySelector(".st-own input"),save=box.querySelector(".st-save"),auto=box.querySelector(".st-auto"),err=box.querySelector(".st-err"),picked="",busy=false;
+  function mark(time){
+    var listed=false;picked=STUDY_CLOCK.test(time||"")?time:"";
+    box.querySelectorAll("[data-time]").forEach(function(b){var on=b.getAttribute("data-time")===picked;listed=listed||on;b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on))});
+    own.parentNode.classList.toggle("on",!!picked&&!listed);if(picked&&!listed)own.value=picked;
+    save.disabled=!picked;err.textContent="";
+  }
+  function send(change){
+    if(busy)return;busy=true;err.textContent="";
+    var fields=[save,auto,own].concat(Array.from(box.querySelectorAll("[data-time]")));fields.forEach(function(f){f.disabled=true});
+    savePreferences({study_time:Object.assign({place:o.place},change)}).then(function(j){
+      var state=j&&j.ok&&j.study_time;
+      if(!state||(change.mode==="fixed"?state.source!=="fixed"||state.time!==change.time:state.mode!=="auto"))throw new Error("study_time");
+      if(box.isConnected){momentCue("set");o.saved(state)}
+    }).catch(function(){busy=false;fields.forEach(function(f){f.disabled=false});mark(picked);err.textContent=o.error});
+  }
+  box.querySelectorAll("[data-time]").forEach(function(b){b.addEventListener("click",function(){momentCue("tick");mark(b.getAttribute("data-time"))})});
+  own.addEventListener("input",function(){mark(own.value)});
+  own.parentNode.addEventListener("click",function(){if(!own.disabled&&typeof own.showPicker==="function")try{own.showPicker()}catch(e){}});
+  loadCues(); save.addEventListener("click",function(){if(picked)send({mode:"fixed",time:picked,timezone:deviceZone()})});
+  auto.addEventListener("click",function(){send({mode:"auto"})});
+  mark(o.selected);
+}
+function studyTimeValue(){return STUDY_TIME?STUDY_TIME.time||courseMessage("studyTime.byPanda",""):""}
 function syncNotify(){if(MAP&&MAP.notify&&typeof MAP.notify.enabled==="boolean")notifOn=MAP.notify.enabled}
 /* Refresh server-confirmed daily progress without replacing active lesson/section
    objects. A completion arriving during a refresh queues one newer read. */
@@ -3019,7 +3067,7 @@ function refreshCourseProgress(afterWrite){
     }
     if(!valid)return false;
     if(d.user)scheduleShortAccessRefresh(d.user);MAP.pro_expiry_notice=d.pro_expiry_notice||null;MAP.pro_expiry_title=d.pro_expiry_title||null;if(!MAP.pro_expiry_notice&&$("#sheet").classList.contains("pro-expiry-sheet"))App.closeSheet();
-    if(hasToday){MAP.today=d.today;MAP.todayRefreshFailed=false}
+    if(hasToday){MAP.today=d.today;MAP.todayRefreshFailed=false}MAP.quests=d.quests||null;
     if(d.progress)MAP.progress=d.progress;if(d.run)MAP.run=d.run;if(d.lesson_limit)MAP.lesson_limit=d.lesson_limit;
     if(d.foundation){var foundationChanged=foundationIsComplete()!==d.foundation.completed;MAP.foundation=d.foundation;if(foundationChanged)MAP.units=d.units;}
     if(d.study_setup)adoptStudySetup(d);
@@ -3034,7 +3082,7 @@ function refreshCourseProgress(afterWrite){
       return updated;
     });
   return PROGRESS_REFRESH;
-}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
+}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"&&friendsReady())return HskFriends.refresh();  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
 function notifTimesHtml(){var legacy={uz:{head:"Bot quyidagi holatlarda xabar yuboradi:",items:["Reytingda kimdir sizdan o'zib ketsa","Kun tugayotganda darsni hali bajarmagan bo'lsangiz","Ketma-ket kunlar seriyangiz uzilish xavfida bo'lsa"]},ru:{head:"Бот пришлёт уведомление, когда:",items:["кто-то обгоняет вас в рейтинге","день заканчивается, а урок ещё не пройден","ваша серия дней под угрозой"]},tj:{head:"Бот вақте огоҳӣ мефиристад, ки:",items:["касе дар рейтинг аз шумо пеш меравад","рӯз ба охир мерасаду дарс иҷро нашудааст","силсилаи рӯзҳои пайдарпайи шумо дар хатар аст"]}}[LANG]||{head:"",items:[]};var c={head:courseMessage("notifTimes.head",legacy.head),items:[courseMessage("notifTimes.item0",legacy.items[0]),courseMessage("notifTimes.item1",legacy.items[1]),courseMessage("notifTimes.item2",legacy.items[2])]};return '<b style="color:var(--ink);font-weight:500">'+esc(c.head)+'</b>'+c.items.map(function(x){return '<div style="margin-top:3px">• '+esc(x)+'</div>'}).join("");}
 var SHEET_RETURN_FOCUS=null;
 function setSheetBackgroundInert(value){
@@ -3152,7 +3200,7 @@ var App={
   },
   setLang:function(l){if(!I18N[l])return;LANG=l;syncDocumentLanguage();renderAll()},
   show:function(s,ratingSource){if(!MAP||PWA_COURSE_LOAD_FAILED){if(PWA_COURSE_LOAD_FAILED)s="course";var allow=["course","mashq","voice","rating","profile"];if(allow.indexOf(s)<0)s="course";if(!PWA_COURSE_LOAD_FAILED)PWA_PREBOOT_TAB=s;SCREEN=s;document.querySelectorAll(".scr").forEach(function(el){el.classList.toggle("on",el.id==="s-"+s)});document.querySelectorAll("#nav button").forEach(function(btn){var yes=btn.dataset.s===s;btn.classList.toggle("on",yes);if(yes)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});return;}
-    if(s==="rating")ratingTabCur=ratingSource==="friends"?"friends":"league";
+    if(s==="rating"){ratingTabCur=ratingSource==="friends"?"friends":"league";FRIENDS_BACK=false}
     syncCourseTelegramChrome();
     if(s==="mashq"&&isHsk30Level((MAP&&MAP.level)||getSelectedLevel())){
       var status=COURSE_TRACK_STATE,access=status&&status.tracks&&status.tracks.hsk30&&status.tracks.hsk30.access;
@@ -3208,10 +3256,10 @@ var App={
       if(SIGNIN_STATE.busy&&!SIGNIN_PENDING){SIGNIN_STATE.generation++;SIGNIN_STATE.busy=""}
     }else if(SIGNIN_PENDING&&!signInPollTimer){pollSignInLink(SIGNIN_PENDING,SIGNIN_PENDING.deadline)}
     if(s==="course"&&window._pendingXpFly){var fx=window._pendingXpFly;window._pendingXpFly=0;setTimeout(function(){flyXp(fx)},350)}},
-  openSheet:function(html){var sheet=$("#sheet");if(!sheet.classList.contains("on"))SHEET_RETURN_FOCUS=document.activeElement;sheet.classList.remove("hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pwa-settings-sheet","pro-expiry-sheet");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");$("#sheet-body").innerHTML=html;var title=sheet.querySelector("#sheet-body h1,#sheet-body h2,#sheet-body h3,#sheet-body [role='heading'],#sheet-body .shead .tr");if(title){if(!title.id)title.id="hsk-sheet-title";sheet.setAttribute("aria-labelledby",title.id)}else{sheet.setAttribute("aria-label",courseMessage("sheet.dialogLabel",LANG==="ru"?"Диалог HSK AI":LANG==="tj"?"Муколамаи HSK AI":"HSK AI oynasi"))}var close=sheet.querySelector(".sx");if(close)close.setAttribute("aria-label",courseMessage("sheet.closeLabel",LANG==="ru"?"Закрыть":LANG==="tj"?"Пӯшидан":"Yopish"));sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.classList.add("on");setSheetBackgroundInert(true);focusSheetStart(sheet);startSheetPromo("#sheet")},
+  openSheet:function(html){var sheet=$("#sheet");if(!sheet.classList.contains("on"))SHEET_RETURN_FOCUS=document.activeElement;sheet.classList.remove("hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pwa-settings-sheet","pro-expiry-sheet","friends-settings","friends-confirm");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");$("#sheet-body").innerHTML=html;var title=sheet.querySelector("#sheet-body h1,#sheet-body h2,#sheet-body h3,#sheet-body [role='heading'],#sheet-body .shead .tr");if(title){if(!title.id)title.id="hsk-sheet-title";sheet.setAttribute("aria-labelledby",title.id)}else{sheet.setAttribute("aria-label",courseMessage("sheet.dialogLabel",LANG==="ru"?"Диалог HSK AI":LANG==="tj"?"Муколамаи HSK AI":"HSK AI oynasi"))}var close=sheet.querySelector(".sx");if(close)close.setAttribute("aria-label",courseMessage("sheet.closeLabel",LANG==="ru"?"Закрыть":LANG==="tj"?"Пӯшидан":"Yopish"));sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.classList.add("on");setSheetBackgroundInert(true);focusSheetStart(sheet);startSheetPromo("#sheet")},
   closeSheet:function(){
     SETTINGS_SHEET=SCREEN==="settings";
-    var sheet=$("#sheet");sheet.classList.remove("on","hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pro-expiry-sheet");sheet.removeAttribute("role");sheet.removeAttribute("aria-modal");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");sheet.removeAttribute("tabindex");stopSheetPromo();setSheetBackgroundInert(false);var returnFocus=SHEET_RETURN_FOCUS;SHEET_RETURN_FOCUS=null;if(returnFocus&&returnFocus.isConnected&&typeof returnFocus.focus==="function")returnFocus.focus({preventScroll:true});
+    var sheet=$("#sheet");sheet.classList.remove("on","hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pro-expiry-sheet","friends-settings","friends-confirm");sheet.removeAttribute("role");sheet.removeAttribute("aria-modal");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");sheet.removeAttribute("tabindex");stopSheetPromo();setSheetBackgroundInert(false);var returnFocus=SHEET_RETURN_FOCUS;SHEET_RETURN_FOCUS=null;if(returnFocus&&returnFocus.isConnected&&typeof returnFocus.focus==="function")returnFocus.focus({preventScroll:true});
     var revealUnlock=!!window._pendingUnlockAfterSheet;window._pendingUnlockAfterSheet=false;
     var afterLessonSheet=window._afterLessonSheetClose;window._afterLessonSheetClose=null;
     if(typeof afterLessonSheet==="function")setTimeout(afterLessonSheet,revealUnlock?260:0);
@@ -3370,7 +3418,7 @@ var App={
       $("#lu-cta").setAttribute("onclick",detail?"event.stopPropagation();App.luDetail()":finalClick);
       $("#lu-cta").innerHTML=detail?'<i class="ti ti-arrow-right"></i> '+continueLabel:finalCta;
       $("#levelup").classList.add("on");
-      if(!fxOff()&&!rs)luRain();beep([523,659,784,1046]);haptic("ok");
+      if(!fxOff()&&!rs)luRain();if(rs&&hy&&!hy.calm&&window.HSKCues){momentCue("finish");document.querySelectorAll("#lu-stage .rs-c").forEach(function(tile,k){setTimeout(function(){if(tile.isConnected&&$("#levelup").classList.contains("on"))momentCue("tile")},1300+140*k)})}else{beep([523,659,784,1046]);haptic("ok")}
     }
     // Render the real next action immediately. The Panda never waits for a timer.
     if(hy||presented)renderResult();
@@ -3688,7 +3736,7 @@ var App={
     try{if(tg&&tg.openLink){tg.openLink(c);return}}catch(e){}
     try{location.href=c}catch(e){}},
   openVoiceCall:function(role){if(RESOURCE.openVoice(role))return;VOICE.open(role)},
-  openFriends:function(){App.show("rating","friends")},
+  openFriends:function(){var back=friendsReady()&&SCREEN==="rating"&&ratingTabCur!=="friends";App.show("rating","friends");FRIENDS_BACK=back},
   /* HSK AI rasmiy sahifasini tashqarida ochadi. URL ro'yxatdan olinadi —
      klient hech qachon ixtiyoriy manzil ochmaydi. */
   openSettings:function(){
@@ -3881,9 +3929,24 @@ var App={
     pwaOpenSettingsSheet(pwaSheetHead(courseMessage("pwaSettings.sectionStudy",""))+'<div class="pwa-sheet-list">'
       +pwaSettingsRow("flag",courseMessage("pwaSettings.studyGoal",""),goal,"App.pwaStudyEdit('goal')")
       +pwaSettingsRow("clock",courseMessage("pwaSettings.dailyTime",""),minutes,"App.pwaStudyEdit('time')")
+      +pwaSettingsRow("alarm",courseMessage("pwaSettings.studyTime",""),studyTimeValue(),"App.pwaStudyTimeSheet()")
       +pwaSettingsRow("focus-2",courseMessage("pwaSettings.focus",""),focus,"App.pwaStudyEdit('focus')")
       +pwaSettingsRow("target",p.goalSet,dailyGoal+" XP","PWA_XP_FROM_SHEET=true;App.goalPicker()")
       +'</div>');
+    /* The time in use may be learned from study days, so it is read here, not in every map. */
+    savePreferences({study_time:{mode:"show"}}).then(function(j){
+      var value=j&&j.ok&&$('#sheet.on [onclick="App.pwaStudyTimeSheet()"] .sv');
+      if(value)value.innerHTML=esc(studyTimeValue())+' <i class="ti ti-chevron-right"></i>';
+    });
+  },
+  /* ALR-31: the same choice as on the streak screen. */
+  pwaStudyTimeSheet:function(){
+    pwaOpenSettingsSheet(pwaSheetHead(courseMessage("studyTime.title",""))+'<div class="st-sheet">'+studyTimeRows("opt-row")
+      +'<div class="st-err" role="status"></div><button type="button" class="scta st-save">'+esc(courseMessage("studyTime.save",""))+'</button>'
+      +'<button type="button" class="st-auto">'+esc(courseMessage("studyTime.auto",""))+'</button></div>');
+    bindStudyTime($("#sheet .st-sheet"),{place:"settings",error:serverSaveErrorText(),
+      selected:STUDY_TIME&&(STUDY_TIME.source==="fixed"||STUDY_TIME.source==="saved")?STUDY_TIME.time:"",
+      saved:function(){App.closeSheet();pwaReturnToStudySheet();var v=$('#sheet [onclick="App.pwaStudyTimeSheet()"] .sv');if(v)v.classList.add("st-kept")}});
   },
   pwaNotifSheet:function(noRefresh){
     var info=window.HskPwaInbox&&HskPwaInbox.pushInfo?HskPwaInbox.pushInfo():{supported:false};
@@ -4485,7 +4548,7 @@ function rememberLimitText(d){
     : (d.lesson_limit&&typeof d.lesson_limit.limit_text==="string"?d.lesson_limit.limit_text:"");
   if(text)LIMIT_TEXT=text;
   if(d.units)cardShellSync(d);return d;
-}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261222-9052454652f8","/assets/characters/hsk-panda-scenes.js?v=20261222-2f29279c8d5f","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2","/assets/characters/hsk-lesson-rhythm.js?v=20261222-9d5e047e0086"],CARD_RESULT_ASSETS=["/assets/characters/hsk-panda-results.js?v=20261222-76aba1eff010","/assets/characters/hsk-result.js?v=20261222-0ff73559e1df"],CARD_SHELL_LOAD=null,CARD_RESULT_LOAD=null;/* The ending loads while a lesson runs and is never waited for: until it is there the previous result is drawn. */ function cardResultLoad(){if(CARD_RESULT_LOAD||!shellOn())return;CARD_RESULT_LOAD=CARD_RESULT_ASSETS.map(function(src){var el=document.createElement("script");el.async=false;el.src=src;el.onerror=function(){CARD_RESULT_LOAD=null};document.head.appendChild(el);return el})}function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}/* The run of correct answers and what it shows (hsk-lesson-rhythm.js), only with the card shell. `Flow.rhythm` is set for a lesson and a skip test; a challenge has none, its answers are graded after the round. */ function rhythmStart(l){var p=(MAP&&MAP.progress)||{},r=MAP&&MAP.run,on=shellOn()&&window.HSKLessonRhythm;if(!on){Flow.rhythm=null;return}var fresh=!!(l&&r&&l.status!=="done"&&!l.preview_half),idle=p.last_activity_date&&p.local_date?Math.round((Date.parse(p.local_date)-Date.parse(p.last_activity_date))/864e5)-1:0;Flow.rhythm=HSKLessonRhythm.start({run:fresh&&p.local_date===browserLocalIso()?r.n:0,best:fresh?r.best:0,calm:!!l&&l.status!=="done"&&((Number(p.completed)||0)<3||idle>=8),half:l&&!l.preview_half&&rhythmHalf()?Flow.queue.length:0});if(Flow.rhythm.half&&Flow.i>=Flow.rhythm.half)Flow.rhythm.half=0;Flow.rhythm.saved=fresh;Flow.streak=Flow.rhythm.run;HSKLessonRhythm.heat(Flow.streak)}function rhythmEnd(){Flow.rhythm=null;if(window.HSKLessonRhythm){HSKLessonRhythm.heat(0);HSKLessonRhythm.clear()}}function rhythmHalf(set){try{if(set!==undefined)localStorage.setItem("hsk_v3_half",set?"1":"0");return localStorage.getItem("hsk_v3_half")!=="0"}catch(e){return true}}function rhythmTone(base){return Flow.rhythm?HSKLessonRhythm.notes(base,Flow.rhythm.run+1):base}function rhythmListening(c){return !!c&&(c.type==="listening_choice"||c.type==="listen_choice"||c.type==="_word_listen")&&!c.objective_id}/* Cards that are not shown: known rechecks and, after "I can't listen now", the listening ones. An exit ticket's own listening card stays, the lesson cannot end without it. */ function skipFlowCards(i){var from;do{from=i;i=skipN1PilotRechecks(i);while(Flow.rhythm&&Flow.rhythm.mute&&rhythmListening(Flow.queue[i]))i++}while(i!==from);return i}function rhythmMute(){if(Flow.answered||!Flow.rhythm)return;Flow.rhythm.mute=true;Flow.answered=true;Flow.next()}function rhythmCard(c){if(!Flow.rhythm||(Foundation&&Foundation.active))return;HSKLessonRhythm.tick(Flow.rhythm,Flow.i,Date.now());if(Flow.lessonIdx!==null&&!Flow.answered&&Flow.queue[Flow.i]===c&&rhythmListening(c)&&!document.querySelector("#f-body .rh-mute"))$("#f-body").insertAdjacentHTML("beforeend",'<button type="button" class="rh-mute" onclick="rhythmMute()">'+esc(HSKLessonRhythm.copy(LANG).mute)+'</button>')}function rhythmMiddle(){if(!Flow.rhythm||!HSKLessonRhythm.halfDue(Flow.rhythm,Flow.i+1,Flow.queue.length))return false;var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");setWriteBtn("");$("#f-body").innerHTML=HSKLessonRhythm.halfHtml(LANG,"");var host=document.querySelector("#f-body .rh-half .cpd");HSKLessonShell.arrange({type:"_cheer"},{tr:tr});HSKLessonRhythm.scene(host,"half","-14 -14 146 142");var cta=$("#f-cta");cta.style.display="flex";cta.innerHTML=esc(courseMessage("cont",T().cont));haptic("light");return true}function rhythmQuit(){if(!Flow.rhythm||Flow.lessonIdx===null||(Foundation&&Foundation.active))return false;App.openSheet(HSKLessonRhythm.quitHtml(LANG,HSKLessonRhythm.minutes(Flow.rhythm,Flow.queue.length-Flow.i-(Flow.answered?1:0)),lessonCharacterHtml("panda","wrong")));$("#sheet").classList.add("lesson-exit-confirm");HSKLessonRhythm.scene(document.querySelector("#sheet .rh-quit .lex-panda"),"stay","0 0 100 110");return true}function rhythmSettingHtml(){if(!Flow.rhythm||Flow.lessonIdx===null)return"";var on=rhythmHalf();return '<button class="opt-row rh-set'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" onclick="rhythmToggle()"><i class="ti ti-star"></i> '+esc(HSKLessonRhythm.copy(LANG).setting)+(on?'<span class="chk"><i class="ti ti-check"></i></span>':"")+'</button>'}function rhythmToggle(){var on=rhythmHalf(!rhythmHalf());if(!on&&Flow.rhythm)Flow.rhythm.half=0;App.pinyinSheet()}function shellArrange(c){if(!shellOn()||!c)return;cardResultLoad();var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});rhythmCard(c);$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))}
+}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261222-9052454652f8","/assets/characters/hsk-panda-scenes.js?v=20261222-2f29279c8d5f","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2","/assets/characters/hsk-lesson-rhythm.js?v=20261223-1cc5ae00fd38"],CARD_RESULT_ASSETS=["/assets/characters/hsk-panda-results.js?v=20261222-76aba1eff010","/assets/characters/hsk-result.js?v=20261222-0ff73559e1df"],CARD_SHELL_LOAD=null,CARD_RESULT_LOAD=null;/* The ending loads while a lesson runs and is never waited for: until it is there the previous result is drawn. */ function cardResultLoad(){if(CARD_RESULT_LOAD||!shellOn())return;CARD_RESULT_LOAD=CARD_RESULT_ASSETS.map(function(src){var el=document.createElement("script");el.async=false;el.src=src;el.onerror=function(){CARD_RESULT_LOAD=null};document.head.appendChild(el);return el})}function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}/* The run of correct answers and what it shows (hsk-lesson-rhythm.js), only with the card shell. `Flow.rhythm` is set for a lesson and a skip test; a challenge has none, its answers are graded after the round. */ function rhythmStart(l){var p=(MAP&&MAP.progress)||{},r=MAP&&MAP.run,on=shellOn()&&window.HSKLessonRhythm;if(!on){Flow.rhythm=null;return}var fresh=!!(l&&r&&l.status!=="done"&&!l.preview_half),idle=p.last_activity_date&&p.local_date?Math.round((Date.parse(p.local_date)-Date.parse(p.last_activity_date))/864e5)-1:0;Flow.rhythm=HSKLessonRhythm.start({run:fresh&&p.local_date===browserLocalIso()?r.n:0,best:fresh?r.best:0,calm:!!l&&l.status!=="done"&&((Number(p.completed)||0)<3||idle>=8),half:l&&!l.preview_half&&rhythmHalf()?Flow.queue.length:0});if(Flow.rhythm.half&&Flow.i>=Flow.rhythm.half)Flow.rhythm.half=0;Flow.rhythm.saved=fresh;Flow.streak=Flow.rhythm.run;HSKLessonRhythm.heat(Flow.streak)}function rhythmEnd(){Flow.rhythm=null;if(window.HSKLessonRhythm){HSKLessonRhythm.heat(0);HSKLessonRhythm.clear()}}function rhythmHalf(set){try{if(set!==undefined)localStorage.setItem("hsk_v3_half",set?"1":"0");return localStorage.getItem("hsk_v3_half")!=="0"}catch(e){return true}}function answerSound(ok,good,bad){if(Flow.rhythm&&window.HSKCues)momentCue(HSKLessonRhythm.sound(Flow.rhythm,ok));else{beep(ok?good:bad);haptic(ok?"ok":"no")}}/* One pair of a matching card; the last one is the card's own answer. */ function pairSound(ok){if(Flow.rhythm&&window.HSKCues)momentCue(ok?"tile":"no");else{beep(ok?[660,880]:[200,150]);if(!ok)haptic("no")}}function rhythmListening(c){return !!c&&(c.type==="listening_choice"||c.type==="listen_choice"||c.type==="_word_listen")&&!c.objective_id}/* Cards that are not shown: known rechecks and, after "I can't listen now", the listening ones. An exit ticket's own listening card stays, the lesson cannot end without it. */ function skipFlowCards(i){var from;do{from=i;i=skipN1PilotRechecks(i);while(Flow.rhythm&&Flow.rhythm.mute&&rhythmListening(Flow.queue[i]))i++}while(i!==from);return i}function rhythmMute(){if(Flow.answered||!Flow.rhythm)return;Flow.rhythm.mute=true;Flow.answered=true;Flow.next()}function rhythmCard(c){if(!Flow.rhythm||(Foundation&&Foundation.active))return;HSKLessonRhythm.tick(Flow.rhythm,Flow.i,Date.now());if(Flow.lessonIdx!==null&&!Flow.answered&&Flow.queue[Flow.i]===c&&rhythmListening(c)&&!document.querySelector("#f-body .rh-mute"))$("#f-body").insertAdjacentHTML("beforeend",'<button type="button" class="rh-mute" onclick="rhythmMute()">'+esc(HSKLessonRhythm.copy(LANG).mute)+'</button>')}function rhythmMiddle(){if(!Flow.rhythm||!HSKLessonRhythm.halfDue(Flow.rhythm,Flow.i+1,Flow.queue.length))return false;var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");setWriteBtn("");$("#f-body").innerHTML=HSKLessonRhythm.halfHtml(LANG,"");var host=document.querySelector("#f-body .rh-half .cpd");HSKLessonShell.arrange({type:"_cheer"},{tr:tr});HSKLessonRhythm.scene(host,"half","-14 -14 146 142");var cta=$("#f-cta");cta.style.display="flex";cta.innerHTML=esc(courseMessage("cont",T().cont));haptic("light");return true}function rhythmQuit(){if(!Flow.rhythm||Flow.lessonIdx===null||(Foundation&&Foundation.active))return false;App.openSheet(HSKLessonRhythm.quitHtml(LANG,HSKLessonRhythm.minutes(Flow.rhythm,Flow.queue.length-Flow.i-(Flow.answered?1:0)),lessonCharacterHtml("panda","wrong")));$("#sheet").classList.add("lesson-exit-confirm");HSKLessonRhythm.scene(document.querySelector("#sheet .rh-quit .lex-panda"),"stay","0 0 100 110");return true}function rhythmSettingHtml(){if(!Flow.rhythm||Flow.lessonIdx===null)return"";var on=rhythmHalf();return '<button class="opt-row rh-set'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" onclick="rhythmToggle()"><i class="ti ti-star"></i> '+esc(HSKLessonRhythm.copy(LANG).setting)+(on?'<span class="chk"><i class="ti ti-check"></i></span>':"")+'</button>'}function rhythmToggle(){var on=rhythmHalf(!rhythmHalf());if(!on&&Flow.rhythm)Flow.rhythm.half=0;App.pinyinSheet()}function shellArrange(c){if(!shellOn()||!c)return;cardResultLoad();var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});rhythmCard(c);$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))}
 function serverSaveErrorText(code,serverText){
   if(code==="free_feature_limit_reached"){
     var limit=(typeof serverText==="string"&&serverText)?serverText:LIMIT_TEXT;
@@ -4685,11 +4748,11 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
        (yoki u majburiy bo'lmaganda) reja ko'rinadi — o'sha kartaning o'zi
        "Qaytarish" bo'lib qolaveradi. */
     +(foundationMustComeFirst()?"":todayPlanHtml())
-    +'</div><div class="cmain">'
+    +'</div><div class="cmain'+(questsShown()?" qst-side":"")+'">'
     /* Tanishtiruv endi #hint-float da suzadi (renderFloatHint). */
     +foundationEntryHtml()
     /* ALR-30: the year in review or the month's recap stays here as a badge for its whole window. */
-    +(window.HSKMoments&&HSKMoments.badgeHtml?HSKMoments.badgeHtml():"");
+    +(questsShown()?'<div class="qst-dock"></div>':"")+(window.HSKMoments&&HSKMoments.badgeHtml?HSKMoments.badgeHtml():"");
   var mascP=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.mascP.copy1",{ru:["Продолжаем!","Так держать!","Ещё урок!","У тебя получится!"],
     uz:["Davom etamiz!","Zo'r ketyapsan!","Yana bir dars!","Sen uddalaysan!"],
     tj:["Идома медиҳем!","Офарин!","Боз як дарс!","Ту метавонӣ!"]})[LANG]||["Davom etamiz!"];
@@ -4712,7 +4775,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
     (u.lessons||[]).forEach(function(l){nodes.push({kind:"lesson",l:l})});
     if(!locked && u.milestone){nodes.splice(Math.min(3,nodes.length),0,{kind:"chest"});nodes.push({kind:"boss",m:u.milestone})}
     nodes.forEach(function(n,k){
-      var off=Math.round(Math.sin((ui*3+k)*0.9)*76);
+      var off=Math.round(Math.sin((ui*3+k)*0.9)*questsSwing());
       var inner,cls,lbl="",clk="",bub="",mascot="",decor="";
       /* kamroq panda + har biri qisqa rag'bat matni ko'rsatsin (dofamin) */
       if(n.kind==="lesson"&&n.l.status!=="current"&&k%5===2){var ph=mascP[mcnt++%mascP.length];mascot='<div class="pmasc '+(off>=0?"l":"r")+'" style="'+(off>=0?"left:8px":"right:8px")+';animation-delay:'+((k%4)*0.4)+'s" aria-hidden="true"><div class="pmasc-bub">'+esc(ph)+'</div>'+pandaChar("happy",{anim:false})+'</div>'}
@@ -4740,7 +4803,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* Launch (both web hosts): the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
   /* ALR-30: the recap badge floats at the left under the sticky course header, like a side tile. */
-  var recapDock=courseRoot.querySelector(".rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");
+  var recapDock=courseRoot.querySelector(".qst-dock,.rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");paintQuests();
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
   countVerifiedChips();
 }
@@ -5175,12 +5238,12 @@ Foundation.finish=function(){
     }
     Foundation.completed=true;Foundation.save();
     var serverState=foundationMapState();serverState.id=Foundation.data.id||"starter0_hsk1";serverState.version=Number(Foundation.data.version||1);serverState.completed=true;serverState.required=!!state.required;serverState.status="completed";
-    if(MAP)MAP.foundation=serverState;
+    if(MAP)MAP.foundation=serverState;applyStudyAward(result);var streak=window._pendingStreak;window._pendingStreak=null;window._pendingXpFly=0;
     var cb=Foundation.afterComplete;Foundation.afterComplete=null;Foundation.active=false;Foundation.finishing=false;$("#flow").classList.remove("on");
     var close=document.querySelector("#flow .fx");if(close)close.style.visibility="visible";if(cta)cta.disabled=false;renderCourse();
     try{var u=new URL(location.href);u.searchParams.delete("foundation");history.replaceState(null,"",u.pathname+"?"+u.searchParams.toString()+u.hash)}catch(e){}
-    if(typeof cb==="function")setTimeout(cb,80);
-    else queuePwaActivityFeedback({kind:"foundation"});
+    var onward=function(){if(typeof cb==="function")setTimeout(cb,80);else queuePwaActivityFeedback({kind:"foundation"})},M=streak&&window.HSKMoments;
+    if(!M||!(M.takeOver(null,streak,onward)||M.daily(null,streak,onward)))onward(); /* the first study day's streak screen comes before the next lesson opens */
   });
 };
 var LESSON_RESUME_TTL_MS=7*24*60*60*1000;
@@ -5764,7 +5827,7 @@ function showBar(ok,msg,sub){
   setTimeout(function(){try{b.scrollIntoView({block:"end"})}catch(e){}},20);
   Flow.streak=ok?(Flow.streak||0)+1:0;
   edgeGlow(ok?Flow.streak:0);if(Flow.rhythm)HSKLessonRhythm.show(HSKLessonRhythm.answer(Flow.rhythm,ok),LANG);
-  if(ok){if(Flow.streak>=5)haptic("heavy");else if(Flow.streak>=3)haptic("med")}
+  if(ok&&!(Flow.rhythm&&window.HSKCues)){if(Flow.streak>=5)haptic("heavy");else if(Flow.streak>=3)haptic("med")}
   if(!ok)Flow._wrongPending=true;
   recordObjectiveResult(Flow.queue&&Flow.queue[Flow.i],ok);
   if(card&&card.learning_check==="n1_exit_check_v1"&&card.learning_objective&&!Flow.challenge&&!Flow.test){
@@ -6052,7 +6115,7 @@ function todayPlanNextIdx(plan){
 /* Chaqiriq tugmasi. Reja tugagan bo'lsa YOKI ochiq vazifa qolmagan bo'lsa
    (hammasi Premium ortida) tugma umuman chizilmaydi — bosib bo'lmaydigan
    tugma ko'rsatilmaydi. */
-function todayGoBtnHtml(plan,extraCls){
+function todayGoBtnHtml(plan,extraCls){if(questsChest())return questsBtnHtml(extraCls);
   var nx=todayPlanNextIdx(plan);
   if(!plan||plan.complete||nx<0)return "";
   /* Ikonka `arrow-right` — darsdagi "Davom etish" bilan bir xil. `player-play`
@@ -6069,7 +6132,7 @@ function todayPlanHtml(){
   if(MAP&&MAP.todayRefreshFailed)return '<div class="tplan"><div class="tplan-c">'+todayPlanRetryHtml()+'</div></div>';
   var plan=MAP&&MAP.today;
   if(!plan||!plan.tasks||!plan.tasks.length)return "";
-  var t=todayT(),nx=todayPlanNextIdx(plan);
+  var t=todayT(),nx=questsChest()?-1:todayPlanNextIdx(plan),gift=questsGiftAt(plan);
   var steps=plan.tasks.map(function(task,i){
     var action=todayTaskAction(task);
     var st=task.done?"done":(i===nx?"now":(task.available?"next":"lock"));
@@ -6078,8 +6141,8 @@ function todayPlanHtml(){
     /* Bo'g'in oldingi qadam bajarilgandagina yashil bo'ladi. */
     var linked=(i>0&&plan.tasks[i-1].done)?" linked":"";
     /* Navbat bilan tepa-past — so'qmoq egri bo'lsin, tekis chiziq emas. */
-    return '<div class="tstep '+st+linked+' '+(i%2?"dn":"up")+'">'
-      +'<button class="tnode '+st+'"'+click+' aria-label="'+esc(lbl)+'"><i class="ti ti-'+todayTaskIcon(task)+'"></i></button>'
+    if(i===gift){st="done gift";click=' onclick="questsOpenChest()"'}return '<div class="tstep '+st+linked+' '+(i%2?"dn":"up")+'">'
+      +'<button class="tnode '+st+'"'+click+' aria-label="'+esc(i===gift?courseMessage("quests.open",""):lbl)+'"><i class="ti ti-'+todayTaskIcon(task)+'"></i></button>'
       +'<span class="tlbl">'+esc(lbl)+'</span></div>';
   }).join("");
   /* XP matni BITTA flex elementi bo'lishi kerak, aks holda "25 /40" kabi
@@ -6089,9 +6152,9 @@ function todayPlanHtml(){
     +'<i class="ti ti-'+(plan.complete?"circle-check":"target-arrow")+'"></i>'
     +'<span>'+esc(t.today)+' <b>'+(plan.done_xp||0)+'</b>/'+(plan.goal_xp||0)+' XP</span></div>'
     +'<div class="tpath">'+steps+'</div>'
-    +(plan.complete?'<div class="tdone"><i class="ti ti-circle-check"></i> '+esc(t.done)+'</div>':todayGoBtnHtml(plan))
+    +(plan.complete&&!questsChest()?'<div class="tdone"><i class="ti ti-circle-check"></i> '+esc(t.done)+'</div>':todayGoBtnHtml(plan))
     +'</div></div>';
-}
+}/* Quests (course-quests.js, openspec/changes/course-quests-hub): one module for both web hosts, loaded only when the verified map has a `quests` block. The server says which chest waits; without the block, without the module, or while Starter 0 comes first, nothing here changes the page. */var QUESTS_MODULE=null,QUESTS_JS="/course_v3_data/course-quests.js?v=20261223-ee1d53a36d1f",QUESTS_CSS="/course_v3_data/course-quests.css?v=20261223-727fd005d5b9";function questsShown(){return !!(MAP&&MAP.quests)&&!foundationMustComeFirst()}function questsChest(){return questsShown()&&MAP.quests.chest||null}function questsGiftAt(plan){var chest=questsChest(),at=-1;if(chest&&chest.day===MAP.quests.local_day)plan.tasks.forEach(function(task,i){if(task.done)at=i});return at}function questsSwing(){return questsShown()?Math.min(76,(Math.min(window.innerWidth||390,480)-80)/2-60):76}function questsBtnHtml(extraCls){return '<button class="tgo tgo-chest'+(extraCls?" "+extraCls:"")+'" onclick="questsOpenChest()"><span class="qs-art" aria-hidden="true"></span>'+esc(courseMessage(questsChest().yesterday?"quests.yesterday":"quests.open",""))+'</button>'}function questsOpenChest(){questsModule().then(function(){HskQuests.openChest()},questsUnreachable)}function questsUnreachable(){if(MAP&&MAP.quests){MAP.quests=null;renderCourse()}}function questsModule(){if(!QUESTS_MODULE)QUESTS_MODULE=Promise.all([["link",{rel:"stylesheet",href:QUESTS_CSS}],["script",{src:QUESTS_JS}]].map(function(part){return new Promise(function(resolve,reject){var el=Object.assign(document.createElement(part[0]),part[1]);el.onload=resolve;el.onerror=function(){reject(new Error("quests_asset"))};document.head.appendChild(el)})})).catch(function(error){QUESTS_MODULE=null;throw error});return QUESTS_MODULE}function paintQuests(){if(questsShown()||window.HskQuests)questsModule().then(function(){HskQuests.refresh()},questsUnreachable)}
 /* Keng ekrandagi yon ustun. Telefonda CSS bilan yashiriladi, shuning uchun
    bu yerda MAVJUD ma'lumot va MAVJUD renderer'lar qayta ishlatiladi —
    yangi ma'lumot ham, yangi dizayn ham ixtiro qilinmaydi. */
@@ -6110,7 +6173,7 @@ function courseRailHtml(){
     }).join("");
     blocks+='<div class="rl-card"><div class="rl-h">'+esc(t.today)
       +'<b>'+(plan.done_xp||0)+'/'+(plan.goal_xp||0)+' XP</b></div>'+rows
-      +(plan.complete?'<div class="rl-done"><i class="ti ti-circle-check"></i> '+esc(t.done)+'</div>'
+      +(plan.complete&&!questsChest()?'<div class="rl-done"><i class="ti ti-circle-check"></i> '+esc(t.done)+'</div>'
         :todayGoBtnHtml(plan))
       +'</div>';
   }
@@ -6159,7 +6222,7 @@ function setWriteBtn(ch,meta){writeChar=ch||"";writeMeta=meta||{};var b=$("#writ
 /* Pinyin ko'rsatish rejimi: all (default) / new (faqat yangi so'z kartasi) / off */
 function pinyinMode(){try{var v=localStorage.getItem("hsk_v3_pinyin");return v==="new"||v==="off"?v:"all"}catch(e){return "all"}}
 function applyPinyinMode(){var f=$("#flow");if(!f)return;var m=pinyinMode();f.classList.toggle("pyoff",m==="off");f.classList.toggle("pynew",m==="new")}
-function renderFlowCard(){if(shellOn())HSKLessonShell.before(Flow.next);
+function renderFlowCard(){loadCues(); /* the end of a lesson may light the flame */ if(shellOn())HSKLessonShell.before(Flow.next);
   cancelLessonPron();
   $("#f-body").classList.remove("has-lesson-pron");
   Flow.i=skipFlowCards(Flow.i);
@@ -6224,7 +6287,7 @@ function cardGuidedRepair(c){
     +'<div class="guided-card"><b>'+esc(answer)+'</b><p>'+esc(tr(c.explanation)||M.p)+'</p><button onclick="window._guidedCorrect()"><i class="ti ti-check"></i> '+esc(M.go)+'</button></div>';
   window._guidedCorrect=function(){
     if(Flow.answered)return;Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;
-    beep([523,659,784]);haptic("ok");showBar(true,courseMessage("correct",T().correct),answer);
+    answerSound(true,[523,659,784]);showBar(true,courseMessage("correct",T().correct),answer);
   };
 }
 function teachContinue(){var cta=$("#f-cta");cta.style.display="flex"}
@@ -6561,15 +6624,15 @@ Flow.pick=function(el,k){
     el.classList.add("sel");beep([523,659]);haptic("light");
     showBar(true,chL().answerSaved,chL().answerSavedSub);return;
   }
-  var ok=k===c.correct_index;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;
+  /* two options may read the same: either is right, as on the server */var ok=k===c.correct_index||!!c.options&&optText(c.options[k])===optText(c.options[c.correct_index]),rightK=ok?k:c.correct_index;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;
   if(Flow.challenge&&c.id){
     Flow.challenge.answers=Flow.challenge.answers||[];
     Flow.challenge.answers.push({question_id:c.id,selected_index:k});
   }
-  document.querySelectorAll("#f-body .opt").forEach(function(o){if(+o.dataset.k===c.correct_index)o.classList.add("sel")});
+  document.querySelectorAll("#f-body .opt").forEach(function(o){if(+o.dataset.k===rightK)o.classList.add("sel")});
   if(!ok)el.classList.add("bad");
   if(!ok)rememberLessonMistake(c,{selected_index:k,selected_answer:optText(c.options&&c.options[k])});
-  beep(ok?rhythmTone([660,880]):[200,150]);haptic(ok?"ok":"no");
+  answerSound(ok,[660,880],[200,150]);
   if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP)}
   var rightText=courseMessage("rightAns",T().rightAns)+" "+(c.options&&typeof c.options[c.correct_index]!=="undefined"?optText(c.options[c.correct_index]):"");
   /* HSK 3.0 N1 pilot: explain WHY an answer is right or wrong. The content
@@ -6593,7 +6656,7 @@ function cardBuilder(c){
   }
   window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0||shellOn()&&line.length>=(c.answer_tokens||[]).length)return;line.push(i);draw();if(line.length===(c.answer_tokens||[]).length&&!shellOn()){check()}};
   window._bldUn=function(pos){if(Flow.answered)return;line.splice(pos,1);draw()};
-  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens);Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;beep(ok?rhythmTone([660,880]):[200,150]);haptic(ok?"ok":"no");if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc((c.answer_tokens||[]).join(" "))+" — "+esc(tr(c.explanation))):((c.answer_tokens||[]).join(" ")+" — "+tr(c.explanation)))}
+  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens);Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;answerSound(ok,[660,880],[200,150]);if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc((c.answer_tokens||[]).join(" "))+" — "+esc(tr(c.explanation))):((c.answer_tokens||[]).join(" ")+" — "+tr(c.explanation)))}
   draw();
 }
 function cardReverse(c){
@@ -6614,7 +6677,7 @@ function cardReverse(c){
   }
   window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0||shellOn()&&line.length>=ans.length)return;line.push(i);draw();if(line.length===ans.length&&!shellOn()){check()}};
   window._bldUn=function(pos){if(Flow.answered)return;line.splice(pos,1);draw()};
-  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=built.join(" ")===ans.join(" ");Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;beep(ok?rhythmTone([660,880]):[200,150]);haptic(ok?"ok":"no");if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc(ans.join(" "))+" — "+esc(tr(c.explanation))):(ans.join(" ")+" — "+(c.zh||"")))}
+  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=built.join(" ")===ans.join(" ");Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;answerSound(ok,[660,880],[200,150]);if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc(ans.join(" "))+" — "+esc(tr(c.explanation))):(ans.join(" ")+" — "+(c.zh||"")))}
   draw();
 }
 function cardMatch(c){
@@ -6623,13 +6686,13 @@ function cardMatch(c){
   var left=pairs.map(function(p){return p[0]}),right=pairs.map(function(p){return tr(p[1])});
   var ri=right.map(function(x,i){return i}).sort(function(){return Math.random()-.5});
   $("#f-body").innerHTML='<div class="qq">'+courseMessage("matchPairs",T().matchPairs)+'</div><div class="pairs"><div class="col" id="mL"></div><div class="col" id="mR"></div></div>';
-  var selL=null,matchedPairs=new Set();
+  var selL=null,matchedPairs=new Set(),matchedRight=new Set();
   function draw(){
     $("#mL").innerHTML=left.map(function(x,i){return '<button class="pcell han" type="button" aria-pressed="false" data-i="'+i+'" onclick="window._mL('+i+')">'+esc(x)+'</button>'}).join("");
     $("#mR").innerHTML=ri.map(function(idx){return '<button class="pcell sm" type="button" aria-pressed="false" data-i="'+idx+'" onclick="window._mR('+idx+')">'+esc(right[idx])+'</button>'}).join("");
   }
   window._mL=function(i){if(Flow.answered||matchedPairs.has(i))return;selL=i;document.querySelectorAll("#mL .pcell").forEach(function(b){var selected=+b.dataset.i===i&&!b.classList.contains("ok");b.classList.toggle("sel",selected);b.setAttribute("aria-pressed",String(selected||b.classList.contains("ok")))})};
-  window._mR=function(i){if(Flow.answered||selL===null||matchedPairs.has(i))return;if(i===selL){matchedPairs.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;beep([660,880]);if(matchedPairs.size===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
+  window._mR=function(i){if(Flow.answered||selL===null||matchedRight.has(i))return;/* two words may share one meaning: either cell is right */if(i===selL||right[i]===right[selL]){matchedPairs.add(selL);matchedRight.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===selL){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;if(matchedPairs.size<left.length)pairSound(true);else{Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;answerSound(true,[660,880]);showBar(true,courseMessage("correct",T().correct),"")}}else{pairSound(false);flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
   draw();
 }
 function initData(){return (tg&&tg.initData)?tg.initData:""}
@@ -6712,7 +6775,7 @@ function cardPron(c){
     if(!lessonPronVerdictReady(o,ui,function(){App.openPaywall("pronLimit")}))return;
     var sc=Number(o.j.score)||0,pass=sc>=60,heard=o.j.heard?(_prL().heard+" "+esc(o.j.heard)):"";
     Flow.answered=true;Flow.graded=(Flow.graded||0)+1;if(pass)Flow.correct=(Flow.correct||0)+1;
-    beep(pass?rhythmTone([523,659,784]):[220,180]);haptic(pass?"ok":"no");
+    answerSound(pass,[523,659,784],[220,180]);
     showBar(pass,(pass?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong))+" "+sc+"%",heard||(pass?"":esc(c.phrase)));
   }};
   window._pron=function(){
@@ -7750,6 +7813,28 @@ function learningResultReviewHtml(review){
   return plan&&!plan.complete&&todayPlanNextIdx(plan)>=0
     ?'<div class="lu-result-note">'+esc(courseMessage("learningResult.nextHint",""))+'</div>':"";
 }
+/* One reader for every study award the server returns: a finished part and Starter 0. */
+function applyStudyAward(d){
+  window._pendingStreak=null;window._pendingXpFly=0;var g=d&&d.gamification;if(!g||!MAP||!MAP.progress)return;
+  if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
+  var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
+  /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
+     uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
+     taqqoslash fallback qoladi. */
+  var duplicate=!!(d.duplicate||g.duplicate);
+  var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
+  if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
+    local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
+  if(extended&&g.moment&&g.moment.trigger==="first")window._pendingLessonEndAd=0; /* the very first finished lesson ends with the day-1 streak, never an ad */
+  window._pendingXpFly=Number(g.awarded_xp||0);
+  ["xp","streak","daily_xp","longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
+    if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
+  });
+  if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;if(g.run)MAP.run={n:g.run.n,best:g.run.best};
+  if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
+  ratingLoaded=false;
+}
+
 function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
@@ -7760,34 +7845,12 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
   clearLessonMastery((MAP&&MAP.level)||"hsk1",cur&&cur.n);
   var al=allLessons();
   cur.status="done";cur.stars=3;cur.locked_premium=false;
-  window._pendingStreak=null;window._pendingXpFly=0;
   window._pendingDesktopLessonPromo=Number(cur&&cur.n)||0;
   /* Dars yakuni reklamasi — bayram ekranlari tugagach (closeLevelUp) chiqadi.
      Kimga chiqishini SERVER aytadi (joy auditoriyasi), shuning uchun bu
      yerda obunachi tekshiruvi yo'q: server bermasa, oqim jim davom etadi. */
   window._pendingLessonEndAd=(INIT_DATA||PWA_COURSE_HOST)?(Number(cur.n)||0):0;
-  if(d&&d.gamification&&MAP.progress){
-    var g=d.gamification;
-    if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
-    var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
-    /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
-       uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
-       taqqoslash fallback qoladi. */
-    var duplicate=!!(d.duplicate||g.duplicate);
-    var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
-    if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
-    window._pendingXpFly=Number(g.awarded_xp||0);
-    if(typeof g.xp!=="undefined")MAP.progress.xp=g.xp;
-    if(typeof g.streak!=="undefined")MAP.progress.streak=g.streak;
-    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
-      if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
-    });
-    if(typeof g.daily_xp!=="undefined")MAP.progress.daily_xp=g.daily_xp;
-    if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;if(g.run)MAP.run={n:g.run.n,best:g.run.best};
-    if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
-    ratingLoaded=false;
-  }
+  applyStudyAward(d);
   var rankAfter=Number(d&&d.rank_after)||0;
   pendingRankUp=(d&&d.gamification&&!d.duplicate&&rankBefore>0&&rankAfter>0&&rankAfter<rankBefore)
     ?{before:rankBefore,after:rankAfter,board:d.rank_up_board||[]}:null;
@@ -8189,7 +8252,8 @@ function ratingCountdownText(){
 	    level:u.course_level||"",
 	    league:u.league||"",
 	    completedLessons:u.completed_lessons||0,
-	    refStatus:u.status||""
+	    refStatus:u.status||"",
+	    ref:u.challenge_ref||""
 	  };
 	}
 	function ratingScore(u){return Number(u&&u.weeklyXp||0)}
@@ -8334,11 +8398,43 @@ function ratingPodiumHtml(memberCount){
     +' <span aria-hidden="true">·</span><i class="ti ti-clock" aria-hidden="true"></i> '+esc(ratingCountdownText())+' '+esc(r.left)+'</div></div>';
 }
 
+/* Course friends (course-friends.js, openspec/changes/course-friends): one module for both web hosts,
+   loaded only when the verified map says this learner has Friends. Without it every screen is as before. */
+var FRIENDS_MODULE=null,FRIENDS_BACK=false;
+var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261223-16ec47e42fdd",FRIENDS_CSS="/course_v3_data/course-friends.css?v=20261223-c754973f1b7b";
+function friendsReady(){return !!(MAP&&MAP.friends&&window.HskFriends)}
+function friendsModule(){
+  if(!MAP||!MAP.friends)return Promise.reject(new Error("friends_closed"));
+  if(!FRIENDS_MODULE)FRIENDS_MODULE=Promise.all([["link",{rel:"stylesheet",href:FRIENDS_CSS}],["script",{src:FRIENDS_JS}]].map(function(part){
+    return new Promise(function(resolve,reject){
+      var el=Object.assign(document.createElement(part[0]),part[1]);
+      el.onload=resolve;el.onerror=function(){reject(new Error("friends_asset"))};document.head.appendChild(el);
+    });
+  })).catch(function(error){FRIENDS_MODULE=null;throw error});
+  return FRIENDS_MODULE;
+}
+/* The code of a friend's QR: from the link, or left once by the install page of the same browser. */
+function takeFriendCode(sp){
+  var code=sp.get("friend")||"";
+  try{
+    var kept=JSON.parse(localStorage.getItem("hsk_friend_code")||"null");localStorage.removeItem("hsk_friend_code");
+    if(!code&&kept&&Date.now()-Number(kept.at)<3600000)code=String(kept.code);
+    if(sp.has("friend")){sp.delete("friend");history.replaceState(history.state,"",location.pathname+(sp.toString()?"?"+sp.toString():"")+location.hash)}
+  }catch(e){}
+  return /^[0-9a-f]{8}$/i.test(code)?code.toLowerCase():"";
+}
+
 function _renderRatingContent(){
+  if(ratingTabCur==="friends"&&MAP&&MAP.friends){
+    if(friendsReady()){HskFriends.screen();return}
+    $("#s-rating").innerHTML='<h1 class="rating-friends-heading">'+esc(rl().friends)+'</h1>'+ratingLoadingHtml();
+    friendsModule().catch(function(){if(MAP)MAP.friends=false}).then(function(){if(SCREEN==="rating")_renderRatingContent()});return;
+  }
   var t=T(),r=rl();
   sortRatingUsers();
   var memberCount=Number(ratingMeta.leagueSize||ratingUsers.length||0);
   var h=ratingTabCur==="friends"?'<h1 class="rating-friends-heading">'+esc(r.friends)+'</h1>':'<h1 class="section-title rating-title">'+esc(commonMessage("navigation.rating",LANG==="ru"?"Рейтинг":LANG==="tj"?"Рейтинг":"Reyting"))+'</h1>';
+  if(ratingTabCur!=="friends"&&friendsReady())h='<div class="fr-head">'+h+'<button type="button" class="fr-ib" onclick="App.openFriends()" aria-label="'+esc(r.friends)+'"><i class="ti ti-users" aria-hidden="true"></i><b class="fr-count" data-fr-count hidden></b></button></div>';
   if(ratingTabCur!=="friends"&&ratingMeta.loading){
     $("#s-rating").innerHTML=h+ratingLoadingHtml();return;
   }
@@ -8384,6 +8480,7 @@ function _renderRatingContent(){
 	    h+='<button type="button" class="lr'+(u.me?' me':'')+'" onclick="openRatingUser('+i+',\'rating\')">'+rk+'<span class="av'+(u.me?' han':'')+'">'+esc(u.a)+'</span><span class="nm">'+esc(u.n)+pm+'</span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
 	  });
   var ratingRoot=$("#s-rating"),settling=!!ratingRoot.querySelector("[aria-busy=true]");ratingRoot.innerHTML=h;if(settling){ratingRoot.classList.add("pwa-rating-settle");setTimeout(function(){ratingRoot.classList.remove("pwa-rating-settle")},220)}
+  if(friendsReady())HskFriends.counts();
 }
 
 
@@ -8619,7 +8716,8 @@ function renderInviteSheet(d){
     +'<div class="tmpl">'+esc((d.share_text||"")+" "+(d.link||""))+'</div>'
     +'<button class="scta" onclick="tgShareLink(_invitePayload.link,_invitePayload.share_text)"><i class="ti ti-brand-telegram"></i> '+sendLbl+'</button>');
 }
-function openInviteSheet(){
+function openInviteSheet(){if(friendsReady())HskFriends.invite(openInviteLink);else openInviteLink()}
+function openInviteLink(){
   var loading=courseMessage("rating.inviteLoading",LANG==="ru"?"Готовим ссылку…":LANG==="tj"?"Силка омода мешавад…":"Link tayyorlanyapti…");
 	  App.openSheet('<div class="shead"><div class="zh han" style="font-size:34px">友</div><div class="tr">'+loading+'</div></div>');
 	  if(INIT_DATA||PWA_COURSE_HOST){
@@ -8638,11 +8736,11 @@ function openInviteSheet(){
 	function openRatingUser(i,src){
 	  src=src==="referrals"?"referrals":"rating";
 	  var list=socialUsers(src),u=list[i],t=T(),r=rl();
-	  if(!u)return;
+	  if(!u)return;if(friendsReady())u=HskFriends.named(u);
 	  var myXp=currentUserWeeklyXp();
 	  var userXp=ratingScore(u);
 	  var lvlLbl=courseMessage("rating.levelLabel",LANG==="ru"?"уровень":LANG==="tj"?"сатҳ":"daraja");
-	  var isHan=/[一-鿿]/.test(u.a);
+	  var isHan=/[一-鿿]/.test(u.a),befriend=!!u.ref&&!u.me&&friendsReady();
 	  var uLevel=ratingLevelLabel(u.level||((MAP&&MAP.level)||"hsk1"));
 
   /* rivalry bar */
@@ -8672,12 +8770,12 @@ function openInviteSheet(){
   /* NXT-019: the learner's own league glyph on both hosts. */var leagueGlyph=RATING_GLYPHS[RATING_LEAGUES.indexOf(u.league)];
   $("#upov").innerHTML=
     '<div class="uptop"><button class="upx hsk-native-back-duplicate" onclick="closeUserProfile()"><i class="ti ti-arrow-left"></i></button>'
-    +'<span style="font-size:14px;font-weight:500">'+esc(u.n)+'</span><div style="width:34px"></div></div>'
+    +'<span style="font-size:14px;font-weight:500">'+esc(u.n)+'</span>'+(befriend?'<div id="upov-more"></div>':'<div style="width:34px"></div>')+'</div>'
     +'<div class="uphero"><div class="av'+(isHan?" han":"")+'">'+esc(u.a)+(u.p?'<span class="cr"><i class="ti ti-crown" style="font-size:11px"></i></span>':'')+'</div>'
     +'<div class="nm">'+esc(u.n)+'</div><div class="un">'+esc(courseMessage("league",t.league))+'</div>'
 	    +'<div class="badges"><span class="bg bg-lv"><i class="ti ti-bolt" style="font-size:10px"></i> '+esc(uLevel)+'</span>'
 	    +(leagueGlyph?'<span class="bg bg-lg han" style="font-size:12px">'+leagueGlyph+'</span>':'')
-	    +(u.p?'<span class="bg" style="background:var(--goldbg);color:var(--gold)"><i class="ti ti-crown" style="font-size:10px"></i> Premium</span>':'')+'</div></div>'
+	    +(u.p?'<span class="bg" style="background:var(--goldbg);color:var(--gold)"><i class="ti ti-crown" style="font-size:10px"></i> Premium</span>':'')+'</div></div>'+(befriend?'<div id="upov-friend"></div>':'')
 	    +'<div class="stats" style="margin:14px 0 0">'
 	    +'<div class="stat"><b style="color:var(--cin)">'+userXp.toLocaleString("ru")+'</b><small>'+courseMessage("xp",t.xp)+'</small></div>'
     +'<div class="stat"><b style="color:var(--gold)">#'+(i+1)+'</b><small>'+r.weekRank+'</small></div>'
@@ -8685,6 +8783,7 @@ function openInviteSheet(){
     +rivHtml+acts;
   $("#upov").classList.add("on");
   $("#upov").scrollTop=0;
+  if(window.HskFriends)HskFriends.attach(befriend?u.ref:"");
 }
 
 /* ---------- Profile ---------- */
@@ -9102,7 +9201,7 @@ function renderProfile(){
   var access=profileAccess(),paid=access.paid,trialActive=access.trialActive,temporaryActive=access.temporaryActive;PROFILE_RENDERED_PAID=paid;
   /* Karusel: Pro bo'lmaganga ism ostida birinchi (Pro kartasidan), Pro obunachiga pastda (egasi, 2026-12-07). */
   var promoFirst=!paid,promo='<div id="hsk-profile-promo-root">'+(PWA_COURSE_HOST?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_subscription\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(paid?p.renew:c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')+'</div>';
-  var nickname=esc(PROF.display_name||PROF.name||courseMessage("you",t.you));var friendsLink='<button type="button" class="profile-friends-link" onclick="App.openFriends()"><i class="ti ti-users" aria-hidden="true"></i><span>'+esc(courseMessage("friends",t.friends))+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
+  var nickname=esc(PROF.display_name||PROF.name||courseMessage("you",t.you));var friendsLink='<button type="button" class="profile-friends-link" onclick="App.openFriends()"><i class="ti ti-users" aria-hidden="true"></i><span>'+esc(courseMessage("friends",t.friends))+'</span>'+(MAP&&MAP.friends?'<b class="fr-count" data-fr-count hidden></b>':'')+'<i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
   $("#s-profile").innerHTML='<div class="htop profile-head"><h1 class="profile-title">'+esc(courseMessage("nav.profile",LANG==="ru"?"Профиль":LANG==="tj"?"Профил":"Profil"))+'</h1><div class="profile-head-actions">'
     +(PWA_COURSE_HOST?'<button class="pwa-notices-button" type="button" aria-label="'+esc(commonMessage("desktopA11y.notifications",""))+'" onclick="window.HskPwaInbox&&window.HskPwaInbox.open()"><i class="ti ti-bell" aria-hidden="true"></i></button>':'')
     +'<button class="profile-settings" type="button" aria-label="'+esc(p.settings)+'" onclick="App.openSettings()"><i class="ti ti-settings" aria-hidden="true"></i></button></div></div>'
@@ -9126,6 +9225,7 @@ function renderProfile(){
   if(window.HskProfileCarousel){if(promoFirst&&!PROFILE_PROMO_PRO_SHOWN&&HskProfileCarousel.select){PROFILE_PROMO_PRO_SHOWN=true;HskProfileCarousel.select("pro")}window.HskProfileCarousel.mount()}
   if(window.PompDesktopDownload&&window.PompDesktopDownload.renderProfile)window.PompDesktopDownload.renderProfile();
   loopWordsMount();
+  if(friendsReady())HskFriends.counts();
 }
 
 /* ---------- sales_value_v1 outcome bridge + paywall ---------- */
@@ -11112,16 +11212,18 @@ window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App
         }else openLessonSheet(idx);
       },80);
     }
-    var challengeId=Number(sp.get("challenge_id")||0);
-    function launchBootIntents(skipAppOpenAd){PRO_EXPIRY_BOOT_READY=true;if(initialLesson>0||challengeId>0||sp.get("tour")==="1")PRO_EXPIRY_DEFER_UNTIL=Date.now()+800;
+    var challengeId=Number(sp.get("challenge_id")||0),friendCode=MAP.friends?takeFriendCode(sp):"";
+    if(MAP.friends)friendsModule().then(function(){if(SCREEN==="rating"&&ratingTabCur!=="friends")_renderRatingContent();if(SCREEN==="profile")HskFriends.counts()}).catch(function(){});
+    function launchBootIntents(skipAppOpenAd){PRO_EXPIRY_BOOT_READY=true;if(initialLesson>0||challengeId>0||friendCode||sp.get("tour")==="1")PRO_EXPIRY_DEFER_UNTIL=Date.now()+800;
       openInitialLesson();
       if(challengeId>0)setTimeout(function(){openChallengeById(challengeId)},180);
+      if(friendCode)friendsModule().then(function(){HskFriends.openCode(friendCode)}).catch(function(){});
       if(sp.get("tour")==="1"){var td=false;try{td=!!localStorage.getItem("hsk_v3_tour")}catch(e){}if(!td)setTimeout(function(){App.runTour()},500)}
       if(skipAppOpenAd){HSK30_PROMO_PENDING=true;flushPendingCenterAd();return}
       var requestedTab=sp.get("tab"),tourRequested=sp.get("tour")==="1";
-      var hasBootIntent=initialLesson>0||challengeId>0||tourRequested||!!(requestedTab&&requestedTab!=="course");
+      var hasBootIntent=initialLesson>0||challengeId>0||tourRequested||!!friendCode||!!(requestedTab&&requestedTab!=="course");
       var setupPending=!!(STUDY_SETUP&&STUDY_SETUP.pending&&studySetupPending());
-      var adContext={lesson:initialLesson,challenge:challengeId,tour:tourRequested};if(!hasBootIntent&&!setupPending&&maybeShowProExpiryNotice())return;
+      var adContext={lesson:initialLesson,challenge:challengeId,tour:tourRequested,friend:!!friendCode};if(!hasBootIntent&&!setupPending&&maybeShowProExpiryNotice())return;
       if(hasBootIntent||setupPending){HSK30_PROMO_PENDING=true;maybeShowAppOpenAd(adContext);return}
       /* Markaziy HSK 3.0 eslatmasi reklama bilan bir vaqtda ochilmasin.
          Eslatma ko'rsatilsa app-open reklama shu ochilishda o'tkaziladi. */
@@ -11150,7 +11252,7 @@ function maybeShowAppOpenAd(ctx){
      yuborilardi, va bu ko'rinmay qolishning asosiy sababi edi: profildagi
      tugma Mini App'ni `resume=1` bilan ochadi, ya'ni har doim darsga tushadi
      va markazdagi reklama hech qachon chiqmasdi. Endi u kechiktiriladi. */
-  if(ctx&&(ctx.lesson>0||ctx.challenge>0||ctx.tour)){CENTER_AD_PENDING=true;return}
+  if(ctx&&(ctx.lesson>0||ctx.challenge>0||ctx.tour||ctx.friend)){CENTER_AD_PENDING=true;return}
   setTimeout(function(){try{CourseAds.playScreenCenter()}catch(e){}},600);
 }
 /* Kechiktirilgan markaz reklamasi — o'quvchi varaqni yopib xaritaga
@@ -11183,7 +11285,7 @@ var NavBack={
   MIN:88,    /* The browser PWA uses a shorter, position-aware horizontal threshold. */
   SYS_EDGE:16, /* Browser PWA: left strip where iOS/Android start their own history swipe. */
   /* Qatlamlar ustkisidan boshlab tekshiriladi. */
-  LAYERS:[{id:"pwa-shake",target:function(){return window.HskPwaShake&&HskPwaShake.backTarget()},close:function(){HskPwaShake.close()}},
+  LAYERS:[{id:"pwa-shake",target:function(){return window.HskPwaShake&&HskPwaShake.backTarget()},close:function(){HskPwaShake.close()}},{id:"quests",target:function(){return window.HskQuests&&HskQuests.backTarget()},close:function(){HskQuests.back()}},
     {id:"pwa-checkout-layer",target:function(){return $("#pwa-checkout-layer")},close:pwaCheckoutBack,inner:function(){try{var f=PWA_CHECKOUT_FRAME.contentWindow.hskPwaCheckoutBackCloses;return typeof f==="function"&&!f()}catch(e){return false}}}, /* A step inside checkout goes back in place: the layer does not slide away. */
     {id:"pwa-practice-layer",target:function(){return RESOURCE.practiceBackTarget()},close:function(){RESOURCE.practiceBack()},inner:function(){return RESOURCE.practiceBackStays()}},
     {id:"pwa-inbox",target:function(){return PWA_COURSE_HOST&&window.HskPwaInbox&&HskPwaInbox.backTarget&&HskPwaInbox.backTarget()},close:function(){HskPwaInbox.back()}},
@@ -11193,6 +11295,7 @@ var NavBack={
     {id:"sheet",   close:function(){App.closeSheet()}},
     {id:"upov",    close:function(){closeUserProfile()}},
     {id:"writeov", close:function(){App.closeWriter()}},
+    {id:"rating-friends",target:function(){return FRIENDS_BACK&&SCREEN==="rating"?$("#s-rating"):null},close:function(){App.show("rating")}},
     {id:"resourceov",close:function(){RESOURCE.back()}},
     {id:"secov",  close:function(){if(SECTION&&SECTION.close)SECTION.close()}},
     {id:"flow",    close:function(){App.requestExitFlow()}}
@@ -11425,9 +11528,9 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261222-3afd93ddc277"></script>
-<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
-<script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
+<script src="/course_v3_data/course-moments.js?v=20261223-b35aad01bb44"></script>
+<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261222-63b6a9f8a683"></script>
+<script src="/course_v3_data/iphone-pwa-notices.js?v=20261222-124634978e34"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
 <script>if(location.pathname==="/iphone-pwa/course")window.addEventListener("load",function(){setTimeout(function(){
   /* Bot release-feedback campaign (stars) once per campaign, only on a calm course screen. */
@@ -11435,6 +11538,6 @@ window.addEventListener("pageshow",function(ev){
   HskPwaFeedback.openRelease({canOpen:function(){return SCREEN==="course"&&document.visibilityState==="visible"&&!NavBack.blocked()&&!NavBack.top()&&
     !document.querySelector("#hsk-launch-splash:not(.is-done),#hsk-pwa-notice-root:not([hidden]),#tour.on,#sheet.on,#flow.on")}});
 },6000)},{once:true});</script>
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261105-f6bf81e66fe4";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261222-be6686a780a8";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
 </body>
 </html>

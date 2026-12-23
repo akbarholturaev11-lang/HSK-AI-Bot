@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home presence launcher icon "at_risk": the generated face under a red glow, as two separate layers. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/panda_pose_iconatrisk" />
+    <item android:drawable="@drawable/presence_icon_at_risk_glow" />
+</layer-list>

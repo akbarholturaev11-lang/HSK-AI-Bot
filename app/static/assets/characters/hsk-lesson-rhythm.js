@@ -32,7 +32,7 @@ var COPY = {
   }
 };
 /* The correct tone climbs one step with each answer of the run, five steps. */
-var STEPS = [0, 2, 4, 5, 7];
+var STEPS = 5;
 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function count(v) { v = Math.floor(Number(v)); return v > 0 ? v : 0; }
@@ -63,9 +63,12 @@ function answer(s, ok) {
   return out;
 }
 function level(run) { return run >= BURNING ? 3 : run >= HOT ? 2 : run >= WARM ? 1 : 0; }
-function notes(base, run) {
-  var up = Math.pow(2, STEPS[Math.min(Math.max(count(run), 1), STEPS.length) - 1] / 12);
-  return base.map(function (f) { return Math.round(f * up); });
+/* The sound (hsk-cues.js) of the answer that is about to be counted. */
+function sound(s, ok) {
+  var run = s.run + 1;
+  if (!ok) return "no";
+  if (!s.beaten && s.best >= RECORD_FROM && run > s.best) return "record";
+  return run % (2 * BEAT_EVERY) === 0 ? "run10" : run % BEAT_EVERY === 0 ? "run5" : "right" + Math.min(run, STEPS);
 }
 /* The middle card, once, when the next card is the first of the second half. */
 function halfDue(s, next, total) {
@@ -135,7 +138,7 @@ function quitHtml(lang, n, fallback) {
 }
 
 global.HSKLessonRhythm = {
-  start: start, answer: answer, level: level, notes: notes, halfDue: halfDue, tick: tick, minutes: minutes, report: report,
+  start: start, answer: answer, level: level, sound: sound, halfDue: halfDue, tick: tick, minutes: minutes, report: report,
   heat: heat, show: show, clear: clear, scene: scene, halfHtml: halfHtml, quitHtml: quitHtml, copy: copy, locales: COPY
 };
 })(window);

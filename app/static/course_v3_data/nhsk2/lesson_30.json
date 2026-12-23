@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "过生日就要吃好吃的，还要高高兴兴地玩。",
-          "pinyin": "",
+          "pinyin": "Guò shēngrì jiù yào chī hǎochī de, hái yào gāogāoxìngxìng de wán.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tug‘ilgan kunda mazali narsalar yeyish va xursand bo‘lib o‘ynash kerak.",
+            "ru": "В день рождения нужно вкусно поесть и весело поиграть.",
+            "tj": "Дар зодрӯз бояд хӯроки болаззат хӯрд ва хушҳолона бозӣ кард."
           }
         },
         {
           "zh": "老师早早地到了教室。",
-          "pinyin": "",
+          "pinyin": "Lǎoshī zǎozǎo de dàole jiàoshì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "O‘qituvchi sinfxonaga juda erta keldi.",
+            "ru": "Учитель пришёл в класс очень рано.",
+            "tj": "Муаллим хеле барвақт ба синфхона омад."
           }
         },
         {
           "zh": "爸爸很快地吃完早饭，就去上班了。",
-          "pinyin": "",
+          "pinyin": "Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Dadam nonushtani tezda yeb bo‘lib, ishga ketdi.",
+            "ru": "Папа быстро позавтракал и пошёл на работу.",
+            "tj": "Падар зуд наҳорӣ карда, ба кор рафт."
           }
         }
       ]
@@ -551,29 +551,29 @@
             "examples": [
               {
                 "zh": "过生日就要吃好吃的，还要高高兴兴地玩。",
-                "pinyin": "",
+                "pinyin": "Guò shēngrì jiù yào chī hǎochī de, hái yào gāogāoxìngxìng de wán.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Tug‘ilgan kunda mazali narsalar yeyish va xursand bo‘lib o‘ynash kerak.",
+                  "ru": "В день рождения нужно вкусно поесть и весело поиграть.",
+                  "tj": "Дар зодрӯз бояд хӯроки болаззат хӯрд ва хушҳолона бозӣ кард."
                 }
               },
               {
                 "zh": "老师早早地到了教室。",
-                "pinyin": "",
+                "pinyin": "Lǎoshī zǎozǎo de dàole jiàoshì.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "O‘qituvchi sinfxonaga juda erta keldi.",
+                  "ru": "Учитель пришёл в класс очень рано.",
+                  "tj": "Муаллим хеле барвақт ба синфхона омад."
                 }
               },
               {
                 "zh": "爸爸很快地吃完早饭，就去上班了。",
-                "pinyin": "",
+                "pinyin": "Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Dadam nonushtani tezda yeb bo‘lib, ishga ketdi.",
+                  "ru": "Папа быстро позавтракал и пошёл на работу.",
+                  "tj": "Падар зуд наҳорӣ карда, ба кор рафт."
                 }
               }
             ]
@@ -582,9 +582,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "O‘qituvchi sinfxonaga juda erta keldi.",
+            "ru": "Учитель пришёл в класс очень рано.",
+            "tj": "Муаллим хеле барвақт ба синфхона омад."
           },
           "tokens": [
             "忘",
@@ -607,17 +607,17 @@
             "教室"
           ],
           "explanation": {
-            "uz": "老师早早地到了教室。",
-            "ru": "老师早早地到了教室。",
-            "tj": "老师早早地到了教室。"
+            "uz": "老师早早地到了教室。 — Lǎoshī zǎozǎo de dàole jiàoshì.",
+            "ru": "老师早早地到了教室。 — Lǎoshī zǎozǎo de dàole jiàoshì.",
+            "tj": "老师早早地到了教室。 — Lǎoshī zǎozǎo de dàole jiàoshì."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Dadam nonushtani tezda yeb bo‘lib, ishga ketdi.» — xitoychada qaysi biri?",
+            "ru": "«Папа быстро позавтракал и пошёл на работу.» — какое предложение по-китайски?",
+            "tj": "«Падар зуд наҳорӣ карда, ба кор рафт.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -631,9 +631,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "爸爸很快地吃完早饭，就去上班了。 — ",
-            "ru": "爸爸很快地吃完早饭，就去上班了。 — ",
-            "tj": "爸爸很快地吃完早饭，就去上班了。 — "
+            "uz": "爸爸很快地吃完早饭，就去上班了。 — Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le.",
+            "ru": "爸爸很快地吃完早饭，就去上班了。 — Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le.",
+            "tj": "爸爸很快地吃完早饭，就去上班了。 — Bàba hěn kuài de chīwán zǎofàn, jiù qù shàngbān le."
           }
         }
       ]

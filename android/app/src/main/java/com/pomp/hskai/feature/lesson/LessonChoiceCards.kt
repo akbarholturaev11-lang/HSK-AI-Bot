@@ -223,7 +223,7 @@ internal fun LessonChoiceOptions(
         card.options.forEachIndexed { index, option ->
             LessonAnswerOption(
                 text = option,
-                state = lessonOptionState(index, card.correctIndex, selectedIndex, isAnswered),
+                state = lessonOptionState(index, card.rightIndex(selectedIndex), selectedIndex, isAnswered),
                 enabled = !isAnswered,
                 onClick = { onSelect(index) },
             )

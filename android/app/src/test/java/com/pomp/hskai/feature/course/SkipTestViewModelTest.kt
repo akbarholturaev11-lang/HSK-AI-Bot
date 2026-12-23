@@ -15,6 +15,8 @@ import com.pomp.hskai.data.api.LessonUnlockRequest
 import com.pomp.hskai.data.api.LessonUnlockResponse
 import com.pomp.hskai.data.api.NotificationsRequest
 import com.pomp.hskai.data.api.OkResponse
+import com.pomp.hskai.data.api.QuestChestRequest
+import com.pomp.hskai.data.api.QuestChestResponse
 import com.pomp.hskai.data.api.RewardChestOpenResponse
 import com.pomp.hskai.data.api.StrokeDataDto
 import com.pomp.hskai.data.local.CourseMapCacheEntity
@@ -358,6 +360,11 @@ private open class FakeSkipApi(private val withQuestions: Boolean = true) : Andr
     override suspend fun openRewardChest(
         authorization: String,
     ): Response<RewardChestOpenResponse> = throw NotImplementedError()
+
+    override suspend fun openQuestChest(
+        authorization: String,
+        body: QuestChestRequest,
+    ): Response<QuestChestResponse> = throw NotImplementedError()
 
     override suspend fun setLanguage(
         authorization: String,

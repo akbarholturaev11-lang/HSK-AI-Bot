@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.lesson
 
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.data.api.CourseRunReportDto
 import com.pomp.hskai.domain.model.CourseLesson
 import com.pomp.hskai.domain.model.CourseMap
@@ -7,9 +8,6 @@ import com.pomp.hskai.domain.model.LessonStatus
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.ceil
-import kotlin.math.min
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /** What a lesson starts with, read from the course map; null without the shared card shell. */
 data class RhythmStart(
@@ -92,6 +90,15 @@ data class LessonRhythm(
         return copy(run = 0, calm = false, cue = RhythmCue(calm = calm, lost = if (!calm && run >= LONG_RUN) run else 0))
     }
 
+    /** The sound of the answer just counted, the same as the web's. */
+    internal fun sound(correct: Boolean): HskMoment = when {
+        !correct -> HskMoment.NO
+        cue?.record == true -> HskMoment.RECORD
+        run > 0 && run % (2 * BEAT_EVERY) == 0 -> HskMoment.RUN10
+        run > 0 && run % BEAT_EVERY == 0 -> HskMoment.RUN5
+        else -> RIGHT[run.coerceIn(1, RIGHT.size) - 1]
+    }
+
     fun halfDue(next: Int, total: Int): Boolean = half in 1..next && next < total
 
     /** How long the learner's own cards take; a phone left on the table does not count. */
@@ -120,7 +127,6 @@ data class LessonRhythm(
         const val BEAT_MILLIS = 1200L
 
         /** The correct tone climbs one step with each answer of the run, five steps. */
-        private val STEPS = intArrayOf(0, 2, 4, 5, 7)
 
         fun start(from: RhythmStart, cards: Int, index: Int, canFinish: Boolean): LessonRhythm {
             val counts = from.saved && canFinish
@@ -141,9 +147,7 @@ data class LessonRhythm(
             else -> 0
         }
 
-        fun notes(run: Int): IntArray {
-            val up = 2.0.pow(STEPS[min(maxOf(run, 1), STEPS.size) - 1] / 12.0)
-            return intArrayOf((660 * up).roundToInt(), (880 * up).roundToInt())
-        }
+        /** Right answers in a row climb these five steps and stay on the last. */
+        private val RIGHT = listOf(HskMoment.RIGHT1, HskMoment.RIGHT2, HskMoment.RIGHT3, HskMoment.RIGHT4, HskMoment.RIGHT5)
     }
 }

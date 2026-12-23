@@ -23,6 +23,11 @@ LEGACY_EXAMPLES_JS = STATIC / "hsk-extra.js"
 COURSE_DIR = STATIC / "course_v3_data"
 MANUAL_EXAMPLES = Path(__file__).with_name("dictionary_examples_manual.json")
 OUTPUT = COURSE_DIR / "hsk30-dictionary-examples.js"
+# nhsk2 examples that were untranslated until 2026-12-22. The published dictionary
+# (web file, Android copy, recorded audio) keeps the examples it already has.
+LATER_TRANSLATED = frozenset(json.loads(
+    (ROOT / "localization/baselines/reviewed_nhsk2_grammar_examples.json").read_text(encoding="utf-8")
+)["examples"])
 LANGUAGES = ("uz", "ru", "tj")
 HANZI = re.compile(r"[\u3400-\u9fff]")
 BRACKETS = re.compile(r"[(（]([^)）]*)[)）]")
@@ -100,12 +105,14 @@ def course_sentences() -> list[tuple[str, str, dict]]:
                 _collect_sentence(found, line, "text")
         for grammar in data.get("grammar") or []:
             for example in grammar.get("examples") or []:
-                _collect_sentence(found, example, "translation")
+                if example.get("zh") not in LATER_TRANSLATED:
+                    _collect_sentence(found, example, "translation")
         for section in data.get("sections") or []:
             for card in section.get("cards") or []:
                 grammar = card.get("g") or {}
                 for example in grammar.get("examples") or []:
-                    _collect_sentence(found, example, "translation")
+                    if example.get("zh") not in LATER_TRANSLATED:
+                        _collect_sentence(found, example, "translation")
     return found
 
 

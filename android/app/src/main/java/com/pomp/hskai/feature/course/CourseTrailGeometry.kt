@@ -44,8 +44,15 @@ internal const val COURSE_NODE_CENTER_DP = COURSE_NODE_TOP_GAP_DP + COURSE_NODE_
 internal const val COURSE_NODE_LABEL_DP = 28f
 
 /** Tugunning gorizontal siljishi. Mini App'dagi `Math.sin(...)*76` ning o'zi. */
-internal fun coursePathOffsetDp(unitIndex: Int, nodeIndex: Int): Float =
-    (sin((unitIndex * 3 + nodeIndex) * 0.9) * COURSE_PATH_SWING_DP).roundToInt().toFloat()
+internal fun coursePathOffsetDp(unitIndex: Int, nodeIndex: Int, swingDp: Float = COURSE_PATH_SWING_DP): Float =
+    (sin((unitIndex * 3 + nodeIndex) * 0.9) * swingDp).roundToInt().toFloat()
+
+/** The free column at the left of the map that holds the Quests tile and the recap badge. */
+internal const val COURSE_QUESTS_COLUMN_DP = 80f
+
+/** The path keeps inside the space beside that column; the web's `questsSwing()` is the same. */
+internal fun courseQuestsSwingDp(widthDp: Float): Float =
+    minOf(COURSE_PATH_SWING_DP, (widthDp - COURSE_QUESTS_COLUMN_DP) / 2f - 60f)
 
 /**
  * Bitta qatordagi yo'lakcha bo'lagi, QATORNING O'Z koordinatasida.

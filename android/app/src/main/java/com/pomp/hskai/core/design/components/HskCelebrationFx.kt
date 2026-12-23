@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompTextStyles
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -192,31 +193,27 @@ internal enum class HskCue(
  * Presentation only — a missing vibrator or a busy audio output is ignored.
  */
 internal suspend fun hskPlayCue(context: Context, cue: HskCue) {
-    val ringer = runCatching {
-        context.getSystemService(AudioManager::class.java)?.ringerMode
-    }.getOrNull() ?: AudioManager.RINGER_MODE_NORMAL
+    val ringer = hskRinger(context)
     if (ringer == AudioManager.RINGER_MODE_SILENT) return
-    hskVibrate(context, cue)
+    hskVibrate(context, cue.timings, cue.amplitudes)
     if (ringer == AudioManager.RINGER_MODE_NORMAL && cue.notes.isNotEmpty()) hskTone(cue.notes)
 }
 
-/** A few short notes with no vibration; silent and vibrating phones stay silent. */
-internal suspend fun hskPlayNotes(context: Context, notes: IntArray) {
-    val ringer = runCatching { context.getSystemService(AudioManager::class.java)?.ringerMode }.getOrNull()
-    if (ringer == AudioManager.RINGER_MODE_NORMAL) hskTone(notes)
-}
+internal fun hskRinger(context: Context): Int = runCatching {
+    context.getSystemService(AudioManager::class.java)?.ringerMode
+}.getOrNull() ?: AudioManager.RINGER_MODE_NORMAL
 
-private fun hskVibrate(context: Context, cue: HskCue) {
-    runCatching {
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-        } else {
-            context.getSystemService(Vibrator::class.java)
-        }
-        if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createWaveform(cue.timings, cue.amplitudes, -1))
-        }
+internal fun hskVibrator(context: Context): Vibrator? = runCatching {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+    } else {
+        context.getSystemService(Vibrator::class.java)
     }
+}.getOrNull()?.takeIf { it.hasVibrator() }
+
+/** [repeat] is the step the pattern starts again from; -1 plays it once. */
+internal fun hskVibrate(context: Context, timings: LongArray, amplitudes: IntArray, repeat: Int = -1) {
+    runCatching { hskVibrator(context)?.vibrate(VibrationEffect.createWaveform(timings, amplitudes, repeat)) }
 }
 
 private const val TONE_RATE = 44_100
@@ -225,8 +222,11 @@ private const val TONE_LENGTH = 0.18
 private const val TONE_PEAK = 0.12
 private const val TONE_FLOOR = 0.0001
 
-private suspend fun hskTone(notes: IntArray) {
-    val pcm = withContext(Dispatchers.Default) { hskSynth(notes) }
+private suspend fun hskTone(notes: IntArray) =
+    hskPlayPcm(withContext(Dispatchers.Default) { hskSynth(notes) }, TONE_RATE)
+
+/** [loop] repeats the sound until the coroutine ends. */
+internal suspend fun hskPlayPcm(pcm: ShortArray, rate: Int, loop: Boolean = false) {
     val track = runCatching {
         AudioTrack.Builder()
             .setAudioAttributes(
@@ -238,7 +238,7 @@ private suspend fun hskTone(notes: IntArray) {
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(TONE_RATE)
+                    .setSampleRate(rate)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build(),
             )
@@ -249,8 +249,10 @@ private suspend fun hskTone(notes: IntArray) {
     try {
         if (track.write(pcm, 0, pcm.size) != pcm.size) return
         if (track.state != AudioTrack.STATE_INITIALIZED) return
+        if (loop) track.setLoopPoints(0, pcm.size, -1)
         track.play()
-        delay(pcm.size * 1000L / TONE_RATE + 80L)
+        if (loop) awaitCancellation()
+        delay(pcm.size * 1000L / rate + 80L)
     } catch (ignored: IllegalStateException) {
         // No output right now: the clip simply plays on without its sound.
     } finally {

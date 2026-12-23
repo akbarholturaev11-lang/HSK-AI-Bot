@@ -19,6 +19,10 @@ COURSE_DAILY_MINUTES = {5, 10, 15, 20, 30}
 COURSE_START_MODES = {"lesson_1", "continue", "placement"}
 COURSE_FOUNDATION_ID = "starter0_hsk1"
 COURSE_FOUNDATION_VERSION = 1
+# The study day Starter 0 counts as. XP is a finished course part's own amount.
+FOUNDATION_ACTIVITY_TYPE = "foundation"
+FOUNDATION_ACTIVITY_REF = f"foundation:{COURSE_FOUNDATION_ID}:v{COURSE_FOUNDATION_VERSION}"
+FOUNDATION_XP = 20
 
 # Onboardingdagi "nimaga ko'proq urg'u beraylik" javobi. Bu o'z-o'zini tashxis
 # EMAS — reja qurishda boshlang'ich taxmin (prior) bo'lib, real natijalar
@@ -118,8 +122,15 @@ class CourseMiniAppProfileService:
         self, user, *, foundation_id, foundation_version, speaking_bonus=False,
         event_id, source, session_id=None,
     ) -> dict:
-        """One canonical completion for all clients; caller commits before ACK."""
+        """One canonical completion for all clients; caller commits before ACK.
+
+        Starter 0 is the first finished lesson of a learner who starts from
+        zero, so its first completion also takes the ordinary award path: the
+        study day, the streak and the day-1 moment are decided there, once.
+        ``gamification`` in the answer is the same snapshot a lesson returns.
+        """
         from app.repositories.user_repo import UserRepository
+        from app.services.course_gamification_service import CourseGamificationService
         from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 
         if (foundation_id != COURSE_FOUNDATION_ID
@@ -131,8 +142,12 @@ class CourseMiniAppProfileService:
         if user is None or user.status == "blocked":
             return {"ok": False, "error": "access_blocked"}
         status = await self.foundation_status(user)
+        gamification = CourseGamificationService(self.session)
         if status["completed"]:
-            return {"ok": True, "duplicate": True, "foundation": status}
+            # A lost answer or another device: nothing is credited again, but a
+            # day-1 moment nobody has shown yet is still in the snapshot.
+            return {"ok": True, "duplicate": True, "foundation": status,
+                    "gamification": await gamification.snapshot(user, duplicate=True)}
         result = await CourseMiniAppAnalyticsService(self.session).record_server_event(
             event_name="foundation_completed", user_id=user.id,
             telegram_id=user.telegram_id, source=source, level="hsk1",
@@ -146,7 +161,12 @@ class CourseMiniAppProfileService:
         status = await self.foundation_status(user)
         if not status["completed"]:
             return {"ok": False, "error": "foundation_save_failed"}
-        return {"ok": True, "duplicate": bool(result.get("duplicate")), "foundation": status}
+        snapshot = await gamification.award(
+            user, activity_type=FOUNDATION_ACTIVITY_TYPE, activity_ref=FOUNDATION_ACTIVITY_REF,
+            base_xp=FOUNDATION_XP, level="hsk1",
+        )
+        return {"ok": True, "duplicate": bool(result.get("duplicate")), "foundation": status,
+                "gamification": snapshot}
 
     @staticmethod
     def normalize_preferred_focus(value) -> str | None:

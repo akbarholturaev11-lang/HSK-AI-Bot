@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ from app.db.models.course_miniapp_event import (
     COURSE_MINIAPP_EVENT_NAMES,
     CourseMiniAppEvent,
 )
+from app.services.learner_age import alias
 from app.services.motivation_reminder_service import (
     D1_RECOVERY_ASSIGNED_EVENT,
     D1_RECOVERY_EXPERIMENT,
@@ -65,6 +67,21 @@ class MotivationReminderServiceTests(unittest.TestCase):
     def test_overtaken_gap_never_claims_zero_xp(self):
         self.assertEqual(MotivationReminderService._xp_gap_to_above(120, 120), 1)
         self.assertEqual(MotivationReminderService._xp_gap_to_above(135, 120), 15)
+
+    def test_the_one_above_is_named_only_when_the_age_rule_allows_it(self):
+        async def sent_name(child_until):
+            service = MotivationReminderService(None)
+            service.templates = SimpleNamespace(resolve=AsyncMock(return_value={"text": "x"}))
+            service._send = AsyncMock(return_value=True)
+            above = SimpleNamespace(id=7, full_name="Dina Private", username="dina_private", child_until=child_until)
+            me = SimpleNamespace(last_known_rank=1, motivation_overtaken_date=None, xp_total=0)
+            self.assertTrue(await service._maybe_overtaken(
+                None, me, SimpleNamespace(id=8), "uz", 2, [(None, above, 20), (me, None, 10)],
+                datetime.now(timezone.utc).date()))
+            return service._send.await_args.args[4]["name"]
+
+        self.assertEqual(asyncio.run(sent_name(None)), "Dina Private")
+        self.assertEqual(asyncio.run(sent_name(datetime.now(timezone.utc).date() + timedelta(days=9))), alias(7))
 
     def test_profile_offset_respects_saved_user_timezone(self):
         self.assertEqual(

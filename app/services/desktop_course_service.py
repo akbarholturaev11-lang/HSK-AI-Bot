@@ -39,6 +39,7 @@ from app.services.course_notification_service import CourseNotificationService
 from app.services.miniapp_hint_service import MiniAppHintService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_mistake_service import CourseMistakeService
+from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.services.course_lesson_plan_service import card_shell_fields
 from app.services.course_moments import run_view
@@ -315,6 +316,8 @@ class DesktopCourseService:
             "local_date": gamification.get("local_date"),
             "week_start": gamification.get("week_start"),
             "week_activity_dates": gamification.get("week_activity_dates", []),
+            # Home presence: the Android widgets' five-day calendar.
+            "recent_days": gamification.get("recent_days", []),
             "reward_chest": gamification.get("reward_chest"),
             # ALR-05: the freeze reserve, covered days this week and the Pro repair.
             "streak_freezes": gamification.get("streak_freezes"),
@@ -370,6 +373,8 @@ class DesktopCourseService:
         # lekin ma'lumot bir joydan kelgani uchun ikkinchi personalizatsiya
         # tizimi qurilmaydi (ARCHITECTURE_DECISION.md).
         access_policy = await CourseAccessPolicyService(self.session).get_policy()
+        quests = CourseQuestsService(self.session, self.settings)
+        await quests.keep_last_plan(user, profile=profile, progress=progress)
         today = await CourseTodayService(self.session).payload(
             user,
             profile=profile,
@@ -380,6 +385,10 @@ class DesktopCourseService:
         )
         if today:
             data["today"] = today
+            # Quests adds only chests to this same plan; absent = today's app.
+            quests_view = await quests.payload(user, profile=profile, today=today)
+            if quests_view:
+                data["quests"] = quests_view
         data.update(card_shell_fields(self.settings, user.id, run=run_view(profile, gamification.get("local_date"))))
         data["notifications"] = await CourseNotificationService(self.session).list_for_user(user)
         data["admin_contact"] = await get_admin_contact_url(self.session)

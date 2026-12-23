@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "虽然你忘了，但是我记得。",
-          "pinyin": "",
+          "pinyin": "Suīrán nǐ wàng le, dànshì wǒ jìde.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen unutgan bo‘lsang ham, men eslayman.",
+            "ru": "Хотя ты уже не помнишь, я помню.",
+            "tj": "Гарчанде ту фаромӯш кардӣ, ман дар хотир дорам."
           }
         },
         {
           "zh": "外边下雪了，但是不太冷。",
-          "pinyin": "",
+          "pinyin": "Wàibian xià xuě le, dànshì bú tài lěng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tashqarida qor yog‘yapti, lekin unchalik sovuq emas.",
+            "ru": "На улице идёт снег, но не очень холодно.",
+            "tj": "Дар берун барф меборад, аммо он қадар хунук нест."
           }
         },
         {
           "zh": "虽然觉得有点儿累，我还是走回家了。",
-          "pinyin": "",
+          "pinyin": "Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Biroz charchagan bo‘lsam ham, baribir uyga piyoda qaytdim.",
+            "ru": "Несмотря на небольшую усталость, мне всё же удалось дойти до дома пешком.",
+            "tj": "Гарчанде каме хаста шудам, ба ҳар ҳол пиёда ба хона баргаштам."
           }
         }
       ]
@@ -589,29 +589,29 @@
             "examples": [
               {
                 "zh": "虽然你忘了，但是我记得。",
-                "pinyin": "",
+                "pinyin": "Suīrán nǐ wàng le, dànshì wǒ jìde.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sen unutgan bo‘lsang ham, men eslayman.",
+                  "ru": "Хотя ты уже не помнишь, я помню.",
+                  "tj": "Гарчанде ту фаромӯш кардӣ, ман дар хотир дорам."
                 }
               },
               {
                 "zh": "外边下雪了，但是不太冷。",
-                "pinyin": "",
+                "pinyin": "Wàibian xià xuě le, dànshì bú tài lěng.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Tashqarida qor yog‘yapti, lekin unchalik sovuq emas.",
+                  "ru": "На улице идёт снег, но не очень холодно.",
+                  "tj": "Дар берун барф меборад, аммо он қадар хунук нест."
                 }
               },
               {
                 "zh": "虽然觉得有点儿累，我还是走回家了。",
-                "pinyin": "",
+                "pinyin": "Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Biroz charchagan bo‘lsam ham, baribir uyga piyoda qaytdim.",
+                  "ru": "Несмотря на небольшую усталость, мне всё же удалось дойти до дома пешком.",
+                  "tj": "Гарчанде каме хаста шудам, ба ҳар ҳол пиёда ба хона баргаштам."
                 }
               }
             ]
@@ -620,9 +620,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen unutgan bo‘lsang ham, men eslayman.",
+            "ru": "Хотя ты уже не помнишь, я помню.",
+            "tj": "Гарчанде ту фаромӯш кардӣ, ман дар хотир дорам."
           },
           "tokens": [
             "左边",
@@ -645,17 +645,17 @@
             "记得"
           ],
           "explanation": {
-            "uz": "虽然你忘了，但是我记得。",
-            "ru": "虽然你忘了，但是我记得。",
-            "tj": "虽然你忘了，但是我记得。"
+            "uz": "虽然你忘了，但是我记得。 — Suīrán nǐ wàng le, dànshì wǒ jìde.",
+            "ru": "虽然你忘了，但是我记得。 — Suīrán nǐ wàng le, dànshì wǒ jìde.",
+            "tj": "虽然你忘了，但是我记得。 — Suīrán nǐ wàng le, dànshì wǒ jìde."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Biroz charchagan bo‘lsam ham, baribir uyga piyoda qaytdim.» — xitoychada qaysi biri?",
+            "ru": "«Несмотря на небольшую усталость, мне всё же удалось дойти до дома пешком.» — какое предложение по-китайски?",
+            "tj": "«Гарчанде каме хаста шудам, ба ҳар ҳол пиёда ба хона баргаштам.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -669,9 +669,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "虽然觉得有点儿累，我还是走回家了。 — ",
-            "ru": "虽然觉得有点儿累，我还是走回家了。 — ",
-            "tj": "虽然觉得有点儿累，我还是走回家了。 — "
+            "uz": "虽然觉得有点儿累，我还是走回家了。 — Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le.",
+            "ru": "虽然觉得有点儿累，我还是走回家了。 — Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le.",
+            "tj": "虽然觉得有点儿累，我还是走回家了。 — Suīrán juéde yǒudiǎnr lèi, wǒ háishi zǒuhuí jiā le."
           }
         }
       ]
@@ -688,9 +688,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tashqarida qor yog‘yapti, lekin unchalik sovuq emas.",
+            "ru": "На улице идёт снег, но не очень холодно.",
+            "tj": "Дар берун барф меборад, аммо он қадар хунук нест."
           },
           "tokens": [
             "不",
@@ -715,9 +715,9 @@
             "冷"
           ],
           "explanation": {
-            "uz": "外边下雪了，但是不太冷。",
-            "ru": "外边下雪了，但是不太冷。",
-            "tj": "外边下雪了，但是不太冷。"
+            "uz": "外边下雪了，但是不太冷。 — Wàibian xià xuě le, dànshì bú tài lěng.",
+            "ru": "外边下雪了，但是不太冷。 — Wàibian xià xuě le, dànshì bú tài lěng.",
+            "tj": "外边下雪了，但是不太冷。 — Wàibian xià xuě le, dànshì bú tài lěng."
           }
         },
         {

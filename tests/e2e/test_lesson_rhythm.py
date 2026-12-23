@@ -14,6 +14,7 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
+from tests.e2e.sounds import heard, listen, wait_heard  # noqa: E402
 from tests.e2e.test_card_shell import HOSTS, cards, opened  # noqa: E402
 from tests.e2e.test_pwa_practice_entry import browser, close_contexts  # noqa: E402,F401
 
@@ -107,6 +108,30 @@ def test_the_run_goes_on_from_the_days_last_lesson_and_beats_the_record_once(bro
     assert [s["record"] for s in seen] == ["", "", "", "", "Yangi rekord", "", ""]
 
 
+def test_a_run_climbs_sparks_and_rings_at_the_record(browser):
+    _, page = begin(browser, run={"n": 2, "best": 12}, count=30, lesson={"preview_half": False}, at=16)
+    listen(page)
+    for ok in (True, True, True, False, True):
+        reply(page, ok)
+    assert heard(page) == ["right3", "right4", "run5", "no", "right1"]
+    page.evaluate("PLAYED.length = 0; Flow.rhythm.run = 9")
+    for _ in range(4):
+        reply(page)
+    assert heard(page) == ["run10", "right5", "right5", "record"]
+
+
+def test_every_pair_knocks_and_the_last_one_is_the_answer(browser):
+    first, pair = cards("meaning_guess", 1, 3, 8)[0], cards("match_pairs", 1, 3, 8)[0]
+    _, page = begin(browser, run={"n": 3, "best": 12}, queue=[first, pair, first], lesson={"preview_half": False})
+    reply(page)
+    page.wait_for_selector("#mL .pcell")
+    listen(page)
+    page.evaluate("""() => { const last = Flow.queue[1].pairs.length - 1; _mL(0); _mR(last);
+      for (let i = 0; i <= last; i++) { _mL(i); _mR(i); } }""")
+    page.wait_for_selector("#f-bar.show.ok")
+    assert heard(page) == ["no"] + ["tile"] * (len(pair["pairs"]) - 1) + ["run5"]
+
+
 @pytest.mark.parametrize("options", [
     {"progress": {"local_date": "2026-01-02"}}, {"lesson": {"status": "done"}}])
 def test_yesterdays_run_and_a_repeated_lesson_start_from_nothing(browser, options):
@@ -180,17 +205,21 @@ def test_listening_can_be_put_off_for_this_lesson_only(browser):
 @pytest.mark.parametrize("host", list(HOSTS))
 def test_the_lesson_reports_its_run_and_a_confirmed_record_ends_it(browser, host):
     _, page = begin(browser, host, run={"n": 2, "best": 11}, count=30, at=17)
+    page.emulate_media(reduced_motion="no-preference")
     page.wait_for_function("window.HSKResult && window.HSKPandaResults")
     page.evaluate("""() => { window.sent = null; window._apiPost = _apiPost = (path, body) => { sent = {path, run: body.run};
       const n = body.run.max; return Promise.resolve(new Response(JSON.stringify({ok: true, completed_lessons_count: 1, gamification:
         {awarded_xp: 20, xp: 20, streak: 1, previous_streak: 1, streak_updated: false, run: {n: body.run.end, best: n, record: n}}}), {status: 200})); };
       App.requestExitFlow = () => 0; Flow.queue = Flow.queue.slice(0, 29); }""")
+    listen(page)
     for _ in range(12):
         reply(page)
     assert page.evaluate("sent.run") == {"graded": 12, "max": 14, "end": 14}
     page.wait_for_selector(".rs-top[data-scene=record]")
     assert page.text_content(".rs-lu h2") == "14 ketma-ket, rekord!"
     assert page.evaluate("MAP.run") == {"n": 14, "best": 14}
+    page.wait_for_function("PLAYED.filter(name => name === 'tile').length === 3")
+    assert heard(page)[-4:] == ["finish", "tile", "tile", "tile"]
 
 
 def test_a_skip_test_warms_but_carries_nothing_and_a_challenge_stays_quiet(browser):

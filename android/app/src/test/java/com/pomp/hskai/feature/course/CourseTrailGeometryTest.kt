@@ -13,6 +13,21 @@ class CourseTrailGeometryTest {
         assertEquals(74f, coursePathOffsetDp(unitIndex = 0, nodeIndex = 2))
     }
 
+    /** With Quests a node (76 dp) and its swing stay inside the space beside the 80 dp column. */
+    @Test
+    fun `beside the Quests column the path swings only as far as it has room`() {
+        assertEquals(60f, courseQuestsSwingDp(320f))
+        assertEquals(COURSE_PATH_SWING_DP, courseQuestsSwingDp(360f))
+        assertEquals(COURSE_PATH_SWING_DP, courseQuestsSwingDp(800f))
+        for (width in listOf(320f, 340f, 360f, 411f)) {
+            val swing = courseQuestsSwingDp(width)
+            for (node in 0..20) {
+                val reach = kotlin.math.abs(coursePathOffsetDp(0, node, swing)) + COURSE_NODE_BOX_DP / 2f
+                assertTrue(reach <= (width - COURSE_QUESTS_COLUMN_DP) / 2f)
+            }
+        }
+    }
+
     /**
      * The one thing the trail exists to do.
      *

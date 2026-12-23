@@ -136,6 +136,31 @@ class CourseTodayServiceTests(unittest.IsolatedAsyncioTestCase):
         stored = json.loads(self.profile.daily_plan_json)
         self.assertEqual(len(stored), view["total"])
 
+    async def test_a_short_plan_gives_the_goal_its_turn_the_next_day(self):
+        self.profile.goal, self.profile.daily_minutes = "travel", 10
+        await self._add(mistake("m1", "word", 1))
+        day = datetime.now(timezone.utc).date()
+
+        def on(offset):
+            return patch(
+                "app.services.learning_signals.local_day_key",
+                return_value=(day + timedelta(days=offset)).isoformat(),
+            )
+
+        seen = []
+        for offset in (0, 1, 2):
+            with on(offset):
+                view = await self._payload()
+                again = await self._payload()
+            self.assertEqual(view["tasks"], again["tasks"])
+            seen.append(view["tasks"][1]["type"])
+        self.assertEqual(seen, ["skill_drill", "voice_dialog", "skill_drill"])
+
+        # Shu kunning o'zida sozlama o'zgarib qayta qurilsa, navbat sakramaydi.
+        self.profile.daily_plan_key = f"v1:hsk2:{(day + timedelta(days=2)).isoformat()}"
+        with on(2):
+            self.assertEqual((await self._payload())["tasks"][1]["type"], "skill_drill")
+
     async def test_the_plan_does_not_change_when_weakness_changes_mid_day(self):
         # Kun davomida yangi xato paydo bo'lsa ham ERTALABGI reja qoladi.
         first = await self._payload()

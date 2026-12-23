@@ -2,19 +2,43 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
+from app.services import course_p3_grammar_localization as overlay
 from app.services.course_p3_grammar_localization import (
-    _source_pinned_drafts, apply_native_grammar_locales,
+    _source_pinned_drafts, apply_native_grammar_locales, miniapp_reserved_grammar_patch,
 )
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
-LESSON16 = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+LESSON16 = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
 SERVICE = ROOT / "app/services/desktop_course_service.py"
 
 
-class NativeGrammarLocalizationTests(unittest.TestCase):
-    def test_real_lesson16_gets_exactly_six_main_six_mirrored_values(self):
+class CompleteLessonTests(unittest.TestCase):
+    def test_lessons_with_their_own_example_text_need_no_overlay_and_log_no_error(self):
         _source_pinned_drafts.cache_clear()
+        self.addCleanup(_source_pinned_drafts.cache_clear)
+        with self.assertNoLogs(overlay.logger, "ERROR"):
+            for number in range(1, 74):
+                path = ROOT / f"app/static/course_v3_data/nhsk2/lesson_{number:02d}.json"
+                lesson = json.loads(path.read_bytes())
+                self.assertIs(apply_native_grammar_locales(
+                    lesson, level="nhsk2", lesson_order=number), lesson)
+                self.assertIsNone(miniapp_reserved_grammar_patch(
+                    level="nhsk2", lesson_order=number))
+
+
+class NativeGrammarLocalizationTests(unittest.TestCase):
+    def setUp(self):
+        # The overlay only acts on lessons whose examples are still blank.
+        source = patch.object(overlay, "ROOT", ORIGINAL_ROOT)
+        source.start()
+        self.addCleanup(source.stop)
+        self.addCleanup(_source_pinned_drafts.cache_clear)
+        _source_pinned_drafts.cache_clear()
+
+    def test_real_lesson16_gets_exactly_six_main_six_mirrored_values(self):
         before = LESSON16.read_bytes()
         original = json.loads(before)
         updated = apply_native_grammar_locales(

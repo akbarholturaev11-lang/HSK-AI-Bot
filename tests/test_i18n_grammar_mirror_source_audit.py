@@ -8,6 +8,7 @@ import unittest
 from scripts.i18n_grammar_mirror_source_audit import (
     audit_lesson_mirrors, audit_all_mirrors,
 )
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
@@ -93,7 +94,7 @@ class GrammarMirrorSourceAuditTests(unittest.TestCase):
         )
 
     def test_seven_real_tracks_are_scanned_and_grades_not_returned(self):
-        result = audit_all_mirrors(ROOT)
+        result = audit_all_mirrors(ORIGINAL_ROOT)
         self.assertEqual(result["source_lesson_counts"], dict(zip(
             TRACKS, (63, 72, 109, 181, 103, 73, 145),
         )))

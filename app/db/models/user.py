@@ -164,6 +164,12 @@ class User(Base):
     daily_practice_streak: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     daily_practice_last_day: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
+    # Age rule (app/services/learner_age.py): when the Telegram birth date was
+    # last looked for, and until when the learner is protected (1970-01-01: a grown-up,
+    # NULL: unknown). Never the birth date or year itself.
+    age_checked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    child_until: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

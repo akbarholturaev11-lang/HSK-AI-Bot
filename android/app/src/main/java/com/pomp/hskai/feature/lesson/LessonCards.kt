@@ -64,7 +64,9 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.LocalCardShell
+import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
@@ -535,7 +537,7 @@ internal fun ChoiceCardOptions(
         card.options.forEachIndexed { index, option ->
             OptionRow(
                 text = option,
-                state = optionState(index, card.correctIndex, selectedIndex, isAnswered),
+                state = optionState(index, card.rightIndex(selectedIndex), selectedIndex, isAnswered),
                 enabled = !isAnswered,
                 onClick = { onSelect(index) },
                 key = "ABCD".getOrNull(index)?.toString().orEmpty(),
@@ -1074,10 +1076,13 @@ private fun PairCell(
 fun MatchPairsCardView(card: MatchPairsCard, isAnswered: Boolean, onFinished: () -> Unit) {
     val rightOrder = remember(card) { card.pairs.indices.shuffled() }
     var selectedLeft by remember(card) { mutableStateOf<Int?>(null) }
-    var matched by remember(card) { mutableStateOf(setOf<Int>()) }
+    // Left and right cells apart: two words with one meaning may be matched crosswise.
+    var matched by remember(card) { mutableStateOf(mapOf<Int, Int>()) }
     // Left and right index of the pick that just missed, lit red for a moment.
     var missed by remember(card) { mutableStateOf<Pair<Int, Int>?>(null) }
     val haptics = LocalHapticFeedback.current
+    val cues = rememberHskCues()
+    val shell = LocalCardShell.current
 
     LaunchedEffect(missed) {
         if (missed == null) return@LaunchedEffect
@@ -1086,7 +1091,7 @@ fun MatchPairsCardView(card: MatchPairsCard, isAnswered: Boolean, onFinished: ()
     }
 
     fun cellState(index: Int, isLeft: Boolean) = when {
-        index in matched -> PairState.MATCHED
+        index in (if (isLeft) matched.keys else matched.values) -> PairState.MATCHED
         missed?.let { (left, right) -> index == (if (isLeft) left else right) } == true -> PairState.WRONG
         isLeft && selectedLeft == index -> PairState.SELECTED
         else -> PairState.IDLE
@@ -1107,7 +1112,7 @@ fun MatchPairsCardView(card: MatchPairsCard, isAnswered: Boolean, onFinished: ()
                         text = pair.first,
                         state = cellState(index, isLeft = true),
                         small = false,
-                        enabled = !isAnswered && index !in matched,
+                        enabled = !isAnswered && index !in matched.keys,
                         onClick = {
                             missed = null
                             selectedLeft = index
@@ -1124,18 +1129,21 @@ fun MatchPairsCardView(card: MatchPairsCard, isAnswered: Boolean, onFinished: ()
                         text = card.pairs[index].second,
                         state = cellState(index, isLeft = false),
                         small = true,
-                        enabled = !isAnswered && index !in matched,
+                        enabled = !isAnswered && index !in matched.values,
                         onClick = {
                             // A right cell does nothing until a hanzi is picked,
                             // exactly as `window._mR` bails on `selL === null`.
                             val left = selectedLeft ?: return@PairCell
-                            if (left == index) {
-                                matched = matched + index
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                if (matched.size == card.pairs.size) onFinished()
+                            if (card.isPair(left, index)) {
+                                matched = matched + (left to index)
+                                // The last pair is the card's own answer and sounds like one.
+                                val last = matched.size == card.pairs.size
+                                if (!shell) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                else if (!last) cues.play(HskMoment.TILE)
+                                if (last) onFinished()
                             } else {
                                 missed = left to index
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (shell) cues.play(HskMoment.NO) else haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
                             selectedLeft = null
                         },

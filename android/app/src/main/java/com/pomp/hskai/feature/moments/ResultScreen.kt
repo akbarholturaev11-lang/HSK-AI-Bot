@@ -56,11 +56,14 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.components.HskCue
 import com.pomp.hskai.core.design.components.HskDepthButton
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.HskReveal
 import com.pomp.hskai.core.design.components.PandaReelStage
 import com.pomp.hskai.core.design.components.PandaScene
 import com.pomp.hskai.core.design.components.hskMotionOff
 import com.pomp.hskai.core.design.components.hskPlayCue
+import com.pomp.hskai.core.design.components.rememberHskCues
+import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 /**
@@ -243,10 +246,17 @@ internal fun ResultPage(
     val context = LocalContext.current
     val motionOff = remember(context) { hskMotionOff(context) }
     var sounded by rememberSaveable(cue) { mutableStateOf(false) }
+    val cues = rememberHskCues()
     LaunchedEffect(cue) {
         if (sounded || !sound) return@LaunchedEffect
         sounded = true
-        hskPlayCue(context, HskCue.LESSON_DONE)
+        if (motionOff) hskPlayCue(context, HskCue.LESSON_DONE)
+        else {
+            cues.play(HskMoment.FINISH)
+            // Each figure lands with its own knock.
+            delay(TILES_LAND_MS)
+            repeat(figures.size) { cues.play(HskMoment.TILE); delay(TILE_STEP_MS) }
+        }
     }
     BoxWithConstraints(modifier.fillMaxSize().background(Color.White).testTag("result-page")) {
         val hero = if (long) minOf(maxHeight * 0.36f, 300.dp) else minOf(maxHeight * if (maxHeight < 640.dp) 0.42f else 0.5f, 430.dp)
@@ -325,6 +335,10 @@ internal fun ResultPage(
         }
     }
 }
+
+/** When the first figure has come up, and the step to the next one ([ResultReveal]). */
+private const val TILES_LAND_MS = 1300L
+private const val TILE_STEP_MS = 140L
 
 /** The brand button's own red, the same on the white page in both themes. */
 private val ResultRed = Color(0xFFE04A40)

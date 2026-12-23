@@ -41,7 +41,12 @@ from app.services.desktop_course_service import (
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
 from app.services.course_v3_parts import is_skip_test_part, total_parts
 from app.services.entitlements.lesson_access import LessonAccessService
-from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderPreferencesService
+from app.services import study_time as study_time_service
+from app.services.home_presence import home_presence_flags
+from app.services.smart_reminder_preferences import (
+    SmartReminderActor, SmartReminderError, SmartReminderPreferencesService,
+)
+from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
 from app.services.course_learning_loop_service import CourseLearningLoopService
@@ -60,6 +65,30 @@ _FOUNDATION_REQUIRED_ERROR = "android_foundation_required"
 # Android learners new messages. This name is server-only (no client route can
 # write it) and only the Admin readers and bot-block diagnostics read it.
 ANDROID_LESSON_STARTED = "android_lesson_started"
+
+
+def android_lesson_card_count(lesson: dict[str, Any]) -> int:
+    """The cards the Android lesson steps through, its closing questions included.
+
+    The app appends a checkpoint's ``exit_ticket`` (outside ``sections``) as its
+    own last section and refuses a lesson whose ``total_cards`` is another number.
+    """
+    ticket = lesson.get("exit_ticket")
+    cards = ticket.get("cards") if isinstance(ticket, dict) else None
+    return course_v3_lesson_card_count(lesson) + sum(
+        isinstance(card, dict) for card in (cards if isinstance(cards, list) else []))
+
+
+def with_android_card_count(result: dict[str, Any]) -> dict[str, Any]:
+    """The lesson answer with Android's own card total and preview limit."""
+    lesson = result.get("lesson")
+    if not isinstance(lesson, dict):
+        return result
+    total = android_lesson_card_count(lesson)
+    return {**result, "total_cards": total,
+            "preview_card_limit": max(1, total // 2) if result.get("preview_half") else total}
+
+
 _SKIP_CHOICE_TYPES = frozenset({
     "meaning_guess", "translation_choice", "hanzi_choice", "pinyin_choice",
     "quick_quiz", "gap_fill", "listening_choice", "dialog_cloze",
@@ -118,6 +147,9 @@ class AndroidCourseService(DesktopCourseService):
         result["foundation"] = foundation
         from app.services.subscription_expiry_notice import subscription_expiry_payload
         result.update(await subscription_expiry_payload(self.session, context.user))
+        from app.services.course_friends_service import is_open as friends_open
+        if friends_open(self.settings, context.user):
+            result["friends"] = True
 
         track_status = await CourseTrackService(self.session).status(context.user)
         hsk30_track = (track_status.get("tracks") or {}).get("hsk30") or {}
@@ -163,6 +195,8 @@ class AndroidCourseService(DesktopCourseService):
         await self.session.commit()
         if loop is not None:
             result["learning_loop"] = loop
+        # Home presence: what the Android home screen may follow for this learner.
+        result["home_presence"] = home_presence_flags(self.settings, context.user)
         if widget_request is not None:
             current = await self._context(access_token)
             actor = SmartReminderActor(current.user.id, "android", device_id=current.device.id,
@@ -250,6 +284,7 @@ class AndroidCourseService(DesktopCourseService):
             access_ref=access_ref,
         )
         await self._record_lesson_start(user_id=user_id, telegram_id=telegram_id, result=result)
+        result = with_android_card_count(result)
         # UIUX-008: only a lesson the learner can complete gets a plan; the
         # helper never raises and returns the unchanged lesson on any failure.
         lesson = result.get("lesson")
@@ -610,6 +645,7 @@ class AndroidCourseService(DesktopCourseService):
         streak_target_days: int | None = None,
         moment=None,
         streak_repair: bool = False,
+        study_time: StudyTimeChange | None = None,
     ) -> dict:
         """Persist the same progressive-personalization answers as Mini App."""
         study_answer = not (
@@ -618,7 +654,8 @@ class AndroidCourseService(DesktopCourseService):
             and preferred_focus is None
             and daily_goal_xp is None
         )
-        if not study_answer and streak_target_days is None and moment is None and not streak_repair:
+        if (not study_answer and streak_target_days is None and moment is None and not streak_repair
+                and study_time is None):
             raise DesktopCourseError("android_request_invalid", status_code=422)
         if streak_target_days is not None and streak_target_days not in course_moments.GOAL_CHOICES:
             raise DesktopCourseError("android_request_invalid", status_code=422)
@@ -670,6 +707,16 @@ class AndroidCourseService(DesktopCourseService):
         # The same acknowledgement as the Mini App's preferences call, applied
         # after the goal so `moment_completed` records the saved value.
         await course_moments.record_ack(self.session, profile, context.user.id, moment)
+        chosen = {}
+        if study_time is not None:
+            # ALR-31: the same journaled writer and answer as the web clients.
+            try:
+                chosen["study_time"] = await study_time_service.apply(
+                    self.session, context.user, SmartReminderActor(
+                        context.user.id, "android", device_id=context.device.id,
+                        session_id=context.session.id), study_time)
+            except SmartReminderError as exc:
+                raise DesktopCourseError(exc.code, status_code=exc.status) from None
         await self.session.commit()
         return {
             "ok": True,
@@ -678,6 +725,7 @@ class AndroidCourseService(DesktopCourseService):
                 completed_parts=int(progress.completed_lessons_count or 0),
             ),
             "streak_target_days": getattr(profile, "streak_target_days", None),
+            **chosen,
         }
 
     async def open_reward_chest(self, access_token: str) -> dict:

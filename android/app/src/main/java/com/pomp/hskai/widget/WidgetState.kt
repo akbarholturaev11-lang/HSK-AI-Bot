@@ -40,7 +40,26 @@ data class WidgetSnapshot(
     /** ALR-22: the server's special state for today (`new_user`, `comeback`, `streak_broken`). */
     val special: String? = null,
     val specialStreak: Int = 0,
+    /**
+     * Home presence: the server's freeze reserve, Pro repair offer and five-day
+     * calendar of the same fetch. All default, so an older cache still decodes
+     * and draws no frozen, repaired or studied day it was never told about.
+     */
+    val freezes: Int = 0,
+    val repairUntil: String? = null,
+    val repairStreak: Int = 0,
+    val recentDays: List<WidgetRecentDay> = emptyList(),
+    /** Server allowlist for the dynamic launcher icon; false keeps the brand icon. */
+    val dynamicIcon: Boolean = false,
 )
+
+/** One calendar day as the server kept it: `studied`, `freeze`, `repair` or `none`. */
+@Serializable
+data class WidgetRecentDay(val date: String, val kind: String) {
+    companion object {
+        val KINDS = setOf("studied", "freeze", "repair", "none")
+    }
+}
 
 /**
  * Whether the widget may speak for this learner, and nothing else.

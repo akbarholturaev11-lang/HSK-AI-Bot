@@ -462,6 +462,31 @@ def test_trial_invite_on_iphone_opens_pwa_and_retains_optional_bot_link(desktop_
     context.close()
 
 
+@pytest.mark.parametrize("device, opens", [
+    ("Linux; Android 14; Pixel 8", "pomp-hsk-ai://friend/a1b2c3d4"),
+    ("iPhone; CPU iPhone OS 18_0 like Mac OS X", "/iphone-pwa?lang=ru"),
+])
+def test_friend_link_offers_the_installed_app_first(desktop_download_url, browser, device, opens):
+    context, page, errors = _page(browser, viewport={"width": 320, "height": 640},
+        user_agent=f"Mozilla/5.0 ({device}) AppleWebKit/605.1.15 Mobile", has_touch=True)
+    page.goto(f"{desktop_download_url}?ref=a1b2c3d4&mode=trial&lang=ru", wait_until="networkidle")
+    guide = page.locator("[data-friend-guide]")
+    assert guide.is_hidden()  # an ordinary invite stays the invite page
+    page.goto(f"{desktop_download_url}?ref=a1b2c3d4&mode=trial&friend=1&lang=ru", wait_until="networkidle")
+    assert "Уже есть HSK AI?" in guide.inner_text()
+    assert page.locator("[data-friend-open]").get_attribute("href") == opens
+    assert page.locator("[data-friend-telegram]").get_attribute("href") == \
+        "https://t.me/darsi_chini_bot?start=fr_a1b2c3d4"
+    assert page.locator("[data-friend-code]").input_value() == "A1B2C3D4"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # The signed-in course page of this browser picks the code up once.
+    page.evaluate("document.querySelector('[data-friend-open]').addEventListener('click', e => e.preventDefault())")
+    page.locator("[data-friend-open]").click()
+    assert page.evaluate("JSON.parse(localStorage.getItem('hsk_friend_code')).code") == "a1b2c3d4"
+    assert errors == []
+    context.close()
+
+
 def test_referral_copy_failure_keeps_code_available_for_manual_copy(desktop_download_url, browser):
     context, page, errors = _page(browser, viewport={"width": 390, "height": 844})
     page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {value: {

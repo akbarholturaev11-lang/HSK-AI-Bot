@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Check central UZ/RU/TJ grammar translations against all original HSK sources."""
+"""Check central UZ/RU/TJ grammar translations against all original HSK sources.
+
+The catalog is the record of the P3 pass and stays pinned to the lessons it was
+reviewed against. Lesson text is authored in scripts/hsk30/seed_nhsk2_lesson_*.py
+since 2026-12-22; editing the catalog does not change any lesson.
+"""
 import csv
 import hashlib
 import json
@@ -12,6 +17,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.i18n_legacy_lesson_content_risk_audit import ROOT
+from scripts.course_nhsk2_example_review import original_source_root
 from scripts.i18n_grammar_private_review_queue import assemble_private_review_queue
 from scripts.i18n_editor_translation_draft import _validate
 from scripts.i18n_editor_grammar_mirror_integrity import attest_mirrored_grammar_preview
@@ -129,7 +135,8 @@ def audit_canonical_grammar(root=ROOT):
 
 def main():
     try:
-        _, status = audit_canonical_grammar()
+        with original_source_root() as root:
+            _, status = audit_canonical_grammar(root)
     except (OSError, ValueError, TypeError, KeyError, IndexError, UnicodeError):
         print("Canonical grammar catalog REJECTED (content withheld)", file=sys.stderr)
         return 1

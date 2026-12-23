@@ -53,14 +53,14 @@
       "tj": "Намуди ду чизро чӣ тавр муқоиса мекунед?",
       "uz": "Ikki narsaning ko‘rinishini qanday taqqoslaysiz?"
     },
-    "next_source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+    "next_source_sha": "5688edd63614c464ac7dfcb50d1593af5743800429bf0eb793e78a83d14a90ce",
     "next_task_id": "nhsk2.prefer_left_watch_appearance.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "e540cd6505fe131350b41f1eab855e973a61ad3a77b471bbd68b65f8844ae607",
+    "source_sha": "709ab8463a209b533c4f811ec77d04b0c0c62ecd483ba7b4aaa14496f3b81eee",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "a8b0ec7eda960ad08611652d730f701c28fbada0fd60fbea5531ada75d1eb11e",
+  "digest": "677c1f1c5900e91aad8a65f62122f7e0cbdb813fc95db1bc46ebc54ff202e850",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
+  "review_sha": "5c3d05719ea7cc2a01b59782b0fd9e6747d609278f8817a6a746dff2581b3449"
 }

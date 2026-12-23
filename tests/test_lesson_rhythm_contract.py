@@ -79,7 +79,10 @@ class LessonRhythmContractTests(unittest.TestCase):
             self.assertEqual(re.search(rf"{name} = (\d+)", js)[1], re.search(rf"{name} = (\d+)", kt)[1], name)
         self.assertEqual(re.search(r"BEAT_MS = (\d+)", js)[1], re.search(r"BEAT_MILLIS = (\d+)L", kt)[1])
         self.assertEqual(re.search(r"CARD_SECONDS = (\d+)", js)[1], re.search(r"CARD_SECONDS = (\d+)f", kt)[1])
-        self.assertEqual(re.search(r"STEPS = \[([^\]]+)]", js)[1], re.search(r"STEPS = intArrayOf\(([^)]+)\)", kt)[1])
+        steps = int(re.search(r"STEPS = (\d+)", js)[1])
+        self.assertEqual([f"RIGHT{n + 1}" for n in range(steps)], re.findall(r"HskMoment\.(RIGHT\d)", kt))
+        self.assertEqual(set(re.findall(r'"(run5|run10|record|no)"', js)),
+                         {name.lower() for name in re.findall(r"HskMoment\.(RUN5|RUN10|RECORD|NO)\b", kt)})
         warm = [re.search(rf"{name} = (\d+)", js)[1] for name in ("BURNING", "HOT", "WARM")]
         self.assertEqual(warm, re.findall(r"run >= (\d+) ->", kt))
 

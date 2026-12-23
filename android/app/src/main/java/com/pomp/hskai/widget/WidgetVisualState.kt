@@ -66,6 +66,14 @@ data class WidgetVisual(
 object WidgetVisualResolver {
     val MILESTONE_DAYS = listOf(7, 30, 50, 100, 365)
 
+    /**
+     * Inside "study time reached": the fractions of the span from the personal
+     * study minute to midnight where WAITING becomes EVENING, LATE, CRITICAL.
+     * Home presence (`app/services/home_presence.py`) schedules its redraws on
+     * the same steps; tests/test_home_presence.py pins the two together.
+     */
+    val URGENCY_STEPS = listOf(0.33, 0.66, 0.85)
+
     fun resolve(session: WidgetSession, now: ZonedDateTime = ZonedDateTime.now()): WidgetVisual {
         val access = WidgetStateResolver.resolve(session, now)
         val personal = WidgetPersonalContext.current(session, now)
@@ -88,9 +96,9 @@ object WidgetVisualResolver {
                 val elapsed = Duration.between(due, now).toMillis().coerceAtLeast(0).toDouble() / span
                 when {
                     secured || streak == 0 -> WidgetVisualState.WAITING
-                    elapsed >= .85 -> WidgetVisualState.CRITICAL
-                    elapsed >= .66 -> WidgetVisualState.LATE
-                    elapsed >= .33 -> WidgetVisualState.EVENING
+                    elapsed >= URGENCY_STEPS[2] -> WidgetVisualState.CRITICAL
+                    elapsed >= URGENCY_STEPS[1] -> WidgetVisualState.LATE
+                    elapsed >= URGENCY_STEPS[0] -> WidgetVisualState.EVENING
                     else -> WidgetVisualState.WAITING
                 }
             }

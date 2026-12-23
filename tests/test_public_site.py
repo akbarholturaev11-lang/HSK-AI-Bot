@@ -191,6 +191,16 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                 links = Tags(response.text).find("link", rel="canonical")
                 self.assertEqual(links, [{"rel": "canonical", "href": ORIGIN + path}])
 
+    async def test_privacy_describes_friends_only_while_everyone_has_them(self):
+        testers = {"COURSE_FRIENDS_ENABLED": False, "COURSE_FRIENDS_ALLOWLIST": "1,2"}
+        for config, shown in ((testers, False), ({"COURSE_FRIENDS_ENABLED": True}, True)):
+            app = FastAPI()
+            app.include_router(create_public_site_router(settings_obj=settings(**config)))
+            async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
+                page = (await client.get("/privacy")).text
+            self.assertEqual("Friends and younger learners" in page, shown)
+            self.assertNotIn("__FRIENDS", page)
+
     async def test_account_deletion_request_is_accessible_outside_app(self):
         page = await self.client.get("/account-deletion")
         self.assertEqual(page.status_code, 200)

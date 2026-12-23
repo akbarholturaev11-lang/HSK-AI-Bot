@@ -97,7 +97,13 @@ data class ChoiceCard(
 
     val isReviewCard: Boolean get() = reviewOrigin != null
 
-    fun isCorrect(selectedIndex: Int): Boolean = selectedIndex == correctIndex
+    /** Two options may read the same («давидан» for 跑 and 跑步); either is right, as on the server. */
+    fun isCorrect(selectedIndex: Int): Boolean = selectedIndex == correctIndex ||
+        options.getOrNull(selectedIndex).let { it != null && it == options.getOrNull(correctIndex) }
+
+    /** The option to mark as right once answered: the learner's own when it is right. */
+    fun rightIndex(selectedIndex: Int?): Int =
+        selectedIndex?.takeIf(::isCorrect) ?: correctIndex
 }
 
 /** A new word being introduced. Celebration card, not a question. */
@@ -168,6 +174,10 @@ data class MatchPairsCard(
     val explanation: String,
 ) : LessonCard {
     override val isGraded: Boolean get() = true
+
+    /** 星期日 and 星期天 both mean «yakshanba»: either cell is right for either word. */
+    fun isPair(left: Int, right: Int): Boolean =
+        left == right || pairs.getOrNull(left).let { it != null && it.second == pairs.getOrNull(right)?.second }
 }
 
 /** Build the Chinese sentence from Hanzi tiles. */

@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.lesson
 
+import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.CourseCompleteRequest
@@ -25,7 +26,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -104,10 +104,20 @@ class LessonRhythmTest {
 
     @Test
     fun `the correct tone climbs five steps and stays there`() {
-        assertArrayEquals(intArrayOf(660, 880), LessonRhythm.notes(1))
-        assertArrayEquals(intArrayOf(660, 880), LessonRhythm.notes(0))
-        assertArrayEquals(LessonRhythm.notes(5), LessonRhythm.notes(40))
-        assertTrue((1..5).map { LessonRhythm.notes(it)[0] }.zipWithNext().all { (a, b) -> b > a })
+        val steps = listOf(HskMoment.RIGHT1, HskMoment.RIGHT2, HskMoment.RIGHT3, HskMoment.RIGHT4)
+        assertEquals(steps, (1..4).map { LessonRhythm(run = it).sound(true) })
+        assertEquals(HskMoment.RIGHT5, LessonRhythm(run = 6).sound(true))
+        assertEquals(HskMoment.RIGHT5, LessonRhythm(run = 41).sound(true))
+    }
+
+    @Test
+    fun `a fifth, a tenth, a record and a mistake have their own sound`() {
+        assertEquals(HskMoment.RUN5, LessonRhythm(run = 5).sound(true))
+        assertEquals(HskMoment.RUN5, LessonRhythm(run = 15).sound(true))
+        assertEquals(HskMoment.RUN10, LessonRhythm(run = 20).sound(true))
+        assertEquals(HskMoment.RECORD, LessonRhythm(run = 11, best = 11).answer(true).sound(true))
+        assertEquals(HskMoment.RIGHT5, LessonRhythm(run = 11, best = 11).answer(true).answer(true).sound(true))
+        assertEquals(HskMoment.NO, LessonRhythm(run = 7).answer(false).sound(false))
     }
 
     private fun map(extra: String, progress: String = "") = CourseMapper.toDomain(

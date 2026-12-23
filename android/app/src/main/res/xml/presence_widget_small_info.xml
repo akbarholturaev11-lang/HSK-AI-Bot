@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home presence 2x1: same cell targets and no resize, as the measured reference provider. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp" android:minHeight="45dp"
+    android:targetCellWidth="2" android:targetCellHeight="1"
+    android:resizeMode="none" android:widgetCategory="home_screen"
+    android:updatePeriodMillis="0" android:initialLayout="@layout/presence_widget_small"
+    android:previewLayout="@layout/presence_widget_small_preview"
+    android:previewImage="@drawable/panda_pose_point"
+    android:description="@string/presence_widget_small_description" />

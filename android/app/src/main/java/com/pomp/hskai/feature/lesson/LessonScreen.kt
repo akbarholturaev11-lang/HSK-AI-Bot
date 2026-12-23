@@ -57,7 +57,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.pomp.hskai.core.design.components.hskMotionOff
-import com.pomp.hskai.core.design.components.hskPlayNotes
+import com.pomp.hskai.core.design.components.rememberHskCues
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -365,7 +365,7 @@ private fun LessonBody(
     onCurtainLifted: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    val context = LocalContext.current
+    val cues = rememberHskCues()
     val card = state.currentCard ?: return
     // A question is answered in two steps: a tap only picks, Tekshirish checks.
     var selectedIndex by remember(card) { mutableStateOf<Int?>(null) }
@@ -373,11 +373,11 @@ private fun LessonBody(
     LaunchedEffect(state.answer, state.cardIndex) {
         val answer = state.answer
         if (answer is AnswerState.Checked) {
-            haptics.performHapticFeedback(
+            val rhythm = state.rhythm
+            if (rhythm != null) cues.play(rhythm.sound(answer.isCorrect))
+            else haptics.performHapticFeedback(
                 if (answer.isCorrect) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove
             )
-            // The web's correct tone, one step higher with each answer of the run.
-            if (answer.isCorrect) state.rhythm?.let { hskPlayNotes(context, LessonRhythm.notes(it.run)) }
         }
     }
 

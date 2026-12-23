@@ -138,6 +138,18 @@ zero failures. Release artifact safety checks pass 25 tests / 57 subtests.
   restoration passes. Both affected classes pass all 25 cases in each flavor
   on separate local API 35 ARM emulator processes. Five capture regressions
   preserve test/capture exit status and exclude unrelated dumpsys fields.
+- **Recurrence (2026-12-22):** in 98 finished Direct lists
+  `systemBackFromRestoredTask…` still failed 30 times and
+  `supportSheetReturnsToTheSameManualDraft` 12 times, also on `main`. The first
+  waited after Home only for lost window focus, which comes before the Activity
+  stops, so the task could be brought back while it was still leaving. The second
+  opened its sheet without the precondition above.
+- **Fix:** after Home wait until the Activity is really below `STARTED`;
+  `bringActivityToForeground` requires focus and `RESUMED`; the checkout case
+  calls it first. `LearningLoopLeaseGuardTest` already waited for the stop and
+  never failed alone. No product code or result assertion changed.
+- **Proof still needed:** only repeated complete CI lists can show that the rate
+  dropped; one green run does not.
 
 `.github/actions/android-flow-regressions/action.yml` runs actual Compose course,
 skip-offer, Voice and payment-monitor regressions for Direct and Play, plus the
