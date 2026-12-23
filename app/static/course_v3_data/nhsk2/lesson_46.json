@@ -176,47 +176,47 @@
       "examples": [
         {
           "zh": "儿子的个子没有他那么高。",
-          "pinyin": "",
+          "pinyin": "Érzi de gèzi méiyǒu tā nàme gāo.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "O‘g‘limizning bo‘yi unikichalik baland emas.",
+            "ru": "Наш сын не такой высокий, как он.",
+            "tj": "Қади писарамон мисли қади ӯ баланд нест."
           }
         },
         {
           "zh": "昨天没有今天这么冷。",
-          "pinyin": "",
+          "pinyin": "Zuótiān méiyǒu jīntiān zhème lěng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kecha bugungidek sovuq emas edi.",
+            "ru": "Вчера было не так холодно, как сегодня.",
+            "tj": "Дирӯз мисли имрӯз хунук набуд."
           }
         },
         {
           "zh": "这块手表没有那块好看。",
-          "pinyin": "",
+          "pinyin": "Zhè kuài shǒubiǎo méiyǒu nà kuài hǎokàn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bu soat anavisidek chiroyli emas.",
+            "ru": "Эти часы не такие красивые, как те.",
+            "tj": "Ин соат мисли он соат зебо нест."
           }
         },
         {
           "zh": "妹妹有姐姐高吗？",
-          "pinyin": "",
+          "pinyin": "Mèimei yǒu jiějie gāo ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Singlisi opasidek bo‘ylimi?",
+            "ru": "Младшая сестра такая же высокая, как старшая?",
+            "tj": "Оё хоҳари хурдӣ мисли хоҳари калонӣ қадбаланд аст?"
           }
         },
         {
           "zh": "那件衣服有这件好看吗？",
-          "pinyin": "",
+          "pinyin": "Nà jiàn yīfu yǒu zhè jiàn hǎokàn ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Anavi kiyim bunisidek chiroylimi?",
+            "ru": "Та одежда такая же красивая, как эта?",
+            "tj": "Оё он либос мисли ин зебост?"
           }
         }
       ]
@@ -237,29 +237,29 @@
       "examples": [
         {
           "zh": "咖啡店离这儿有点儿远。",
-          "pinyin": "",
+          "pinyin": "Kāfēidiàn lí zhèr yǒudiǎnr yuǎn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qahvaxona bu yerdan biroz uzoqda.",
+            "ru": "Кофейня далековато отсюда.",
+            "tj": "Қаҳвахона аз ин ҷо каме дур аст."
           }
         },
         {
           "zh": "学校离医院不远。",
-          "pinyin": "",
+          "pinyin": "Xuéxiào lí yīyuàn bù yuǎn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Maktab kasalxonadan uzoq emas.",
+            "ru": "Школа находится недалеко от больницы.",
+            "tj": "Мактаб аз беморхона дур нест."
           }
         },
         {
           "zh": "现在离我的生日还有三天。",
-          "pinyin": "",
+          "pinyin": "Xiànzài lí wǒ de shēngrì hái yǒu sān tiān.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Tug‘ilgan kunimga hali uch kun bor.",
+            "ru": "До моего дня рождения осталось ещё три дня.",
+            "tj": "То зодрӯзи ман ҳанӯз се рӯз мондааст."
           }
         }
       ]
@@ -280,110 +280,110 @@
       "examples": [
         {
           "zh": "走半个多小时就到了。",
-          "pinyin": "",
+          "pinyin": "Zǒu bàn ge duō xiǎoshí jiù dào le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Yarim soatdan sal ko‘proq yursak yetamiz.",
+            "ru": "Чуть больше получаса пешком — и дойдём.",
+            "tj": "Каме бештар аз ним соат роҳ равем, мерасем."
           }
         },
         {
           "zh": "他们学了两年。",
-          "pinyin": "",
+          "pinyin": "Tāmen xuéle liǎng nián.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ular ikki yil o‘qishdi.",
+            "ru": "Они учились два года.",
+            "tj": "Онҳо ду сол таҳсил карданд."
           }
         },
         {
           "zh": "我们休息十分钟。",
-          "pinyin": "",
+          "pinyin": "Wǒmen xiūxi shí fēnzhōng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Biz o‘n daqiqa dam olamiz.",
+            "ru": "Мы отдохнём десять минут.",
+            "tj": "Мо даҳ дақиқа дам мегирем."
           }
         },
         {
           "zh": "我看了一个晚上电视。",
-          "pinyin": "",
+          "pinyin": "Wǒ kànle yí ge wǎnshang diànshì.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men butun oqshom televizor ko‘rdim.",
+            "ru": "У меня весь вечер ушёл на просмотр телевизора.",
+            "tj": "Ман тамоми бегоҳ телевизор тамошо кардам."
           }
         },
         {
           "zh": "李文等了她一个小时。",
-          "pinyin": "",
+          "pinyin": "Lǐ Wén děngle tā yí ge xiǎoshí.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Li Wen uni bir soat kutdi.",
+            "ru": "Ли Вэнь ждал её час.",
+            "tj": "Ли Вэн як соат ӯро интизор шуд."
           }
         },
         {
           "zh": "我找了陈天中二十多分钟。",
-          "pinyin": "",
+          "pinyin": "Wǒ zhǎole Chén Tiānzhōng èrshí duō fēnzhōng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chen Tianzhongni yigirma daqiqadan ko‘proq qidirdim.",
+            "ru": "Поиски Чэнь Тяньчжуна заняли у меня больше двадцати минут.",
+            "tj": "Ман Чэн Тянҷунро зиёда аз бист дақиқа ҷустуҷӯ кардам."
           }
         },
         {
           "zh": "他们学中文学了两年。",
-          "pinyin": "",
+          "pinyin": "Tāmen xué Zhōngwén xuéle liǎng nián.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ular xitoy tilini ikki yil o‘rganishdi.",
+            "ru": "Они изучали китайский два года.",
+            "tj": "Онҳо ду сол забони чиниро омӯхтанд."
           }
         },
         {
           "zh": "李文等她等了一个小时。",
-          "pinyin": "",
+          "pinyin": "Lǐ Wén děng tā děngle yí ge xiǎoshí.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Li Wen uni rosa bir soat kutdi.",
+            "ru": "Ли Вэнь прождал её целый час.",
+            "tj": "Ли Вэн ӯро як соати дароз интизор шуд."
           }
         },
         {
           "zh": "安妮游泳游了一个下午。",
-          "pinyin": "",
+          "pinyin": "Ānnī yóuyǒng yóule yí ge xiàwǔ.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Annie butun tushdan keyin suzdi.",
+            "ru": "Энни плавала всю вторую половину дня.",
+            "tj": "Энни тамоми нимаи дуюми рӯз шино кард."
           }
         },
         {
           "zh": "陈天中跑步跑了两个小时。",
-          "pinyin": "",
+          "pinyin": "Chén Tiānzhōng pǎobù pǎole liǎng ge xiǎoshí.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chen Tianzhong ikki soat yugurdi.",
+            "ru": "Чэнь Тяньчжун бегал два часа.",
+            "tj": "Чэн Тянҷун ду соат давид."
           }
         },
         {
           "zh": "他写了半个小时汉字了。",
-          "pinyin": "",
+          "pinyin": "Tā xiěle bàn ge xiǎoshí Hànzì le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U yarim soatdan beri xitoycha ierogliflar yozyapti.",
+            "ru": "Он уже полчаса пишет китайские иероглифы.",
+            "tj": "Ӯ аллакай ним соат аст, ки иероглифҳои чиниро менависад."
           }
         },
         {
           "zh": "陈天中跑步跑了两个小时了。",
-          "pinyin": "",
+          "pinyin": "Chén Tiānzhōng pǎobù pǎole liǎng ge xiǎoshí le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Chen Tianzhong ikki soatdan beri yuguryapti.",
+            "ru": "Чэнь Тяньчжун бегает уже два часа.",
+            "tj": "Чэн Тянҷун аллакай ду соат аст, ки медавад."
           }
         }
       ]
@@ -870,9 +870,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Maktab kasalxonadan uzoq emas.» — xitoychada qaysi biri?",
+            "ru": "«Школа находится недалеко от больницы.» — какое предложение по-китайски?",
+            "tj": "«Мактаб аз беморхона дур нест.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -887,9 +887,9 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "学校离医院不远。 — ",
-            "ru": "学校离医院不远。 — ",
-            "tj": "学校离医院不远。 — "
+            "uz": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn.",
+            "ru": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn.",
+            "tj": "学校离医院不远。 — Xuéxiào lí yīyuàn bù yuǎn."
           }
         }
       ]

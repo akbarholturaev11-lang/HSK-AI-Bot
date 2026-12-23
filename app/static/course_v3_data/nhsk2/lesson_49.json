@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "饭菜快要做好了。",
-          "pinyin": "",
+          "pinyin": "Fàncài kuàiyào zuòhǎo le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ovqat tayyor bo‘lay deb qoldi.",
+            "ru": "Еда уже почти готова.",
+            "tj": "Хӯрок қариб тайёр шуд."
           }
         },
         {
           "zh": "火车快开了。",
-          "pinyin": "",
+          "pinyin": "Huǒchē kuài kāi le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Poyezd jo‘nay deb qoldi.",
+            "ru": "Поезд вот-вот отправится.",
+            "tj": "Қатор ба зудӣ ба роҳ мебарояд."
           }
         },
         {
           "zh": "我们下星期就要考试了。",
-          "pinyin": "",
+          "pinyin": "Wǒmen xià xīngqī jiù yào kǎoshì le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kelasi haftadayoq imtihon topshiramiz.",
+            "ru": "Уже на следующей неделе у нас будет экзамен.",
+            "tj": "Ҳафтаи оянда аллакай имтиҳон месупорем."
           }
         }
       ]
@@ -561,29 +561,29 @@
             "examples": [
               {
                 "zh": "饭菜快要做好了。",
-                "pinyin": "",
+                "pinyin": "Fàncài kuàiyào zuòhǎo le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Ovqat tayyor bo‘lay deb qoldi.",
+                  "ru": "Еда уже почти готова.",
+                  "tj": "Хӯрок қариб тайёр шуд."
                 }
               },
               {
                 "zh": "火车快开了。",
-                "pinyin": "",
+                "pinyin": "Huǒchē kuài kāi le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Poyezd jo‘nay deb qoldi.",
+                  "ru": "Поезд вот-вот отправится.",
+                  "tj": "Қатор ба зудӣ ба роҳ мебарояд."
                 }
               },
               {
                 "zh": "我们下星期就要考试了。",
-                "pinyin": "",
+                "pinyin": "Wǒmen xià xīngqī jiù yào kǎoshì le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Kelasi haftadayoq imtihon topshiramiz.",
+                  "ru": "Уже на следующей неделе у нас будет экзамен.",
+                  "tj": "Ҳафтаи оянда аллакай имтиҳон месупорем."
                 }
               }
             ]
@@ -592,9 +592,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ovqat tayyor bo‘lay deb qoldi.",
+            "ru": "Еда уже почти готова.",
+            "tj": "Хӯрок қариб тайёр шуд."
           },
           "tokens": [
             "门",
@@ -617,17 +617,17 @@
             "了"
           ],
           "explanation": {
-            "uz": "饭菜快要做好了。",
-            "ru": "饭菜快要做好了。",
-            "tj": "饭菜快要做好了。"
+            "uz": "饭菜快要做好了。 — Fàncài kuàiyào zuòhǎo le.",
+            "ru": "饭菜快要做好了。 — Fàncài kuàiyào zuòhǎo le.",
+            "tj": "饭菜快要做好了。 — Fàncài kuàiyào zuòhǎo le."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Kelasi haftadayoq imtihon topshiramiz.» — xitoychada qaysi biri?",
+            "ru": "«Уже на следующей неделе у нас будет экзамен.» — какое предложение по-китайски?",
+            "tj": "«Ҳафтаи оянда аллакай имтиҳон месупорем.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -641,9 +641,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "我们下星期就要考试了。 — ",
-            "ru": "我们下星期就要考试了。 — ",
-            "tj": "我们下星期就要考试了。 — "
+            "uz": "我们下星期就要考试了。 — Wǒmen xià xīngqī jiù yào kǎoshì le.",
+            "ru": "我们下星期就要考试了。 — Wǒmen xià xīngqī jiù yào kǎoshì le.",
+            "tj": "我们下星期就要考试了。 — Wǒmen xià xīngqī jiù yào kǎoshì le."
           }
         }
       ]

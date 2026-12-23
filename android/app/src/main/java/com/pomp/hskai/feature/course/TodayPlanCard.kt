@@ -1,7 +1,11 @@
 package com.pomp.hskai.feature.course
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -11,21 +15,25 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -35,7 +43,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -49,12 +59,15 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.domain.model.CourseToday
+import com.pomp.hskai.domain.model.QuestChest
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.domain.model.TodayTaskAccess
 
 private val NodeSize = 34.dp
 private val NodeSwing = 9.dp
 private val PathPadding = 9.dp
+internal const val PLAN_CHEST_TAG = "plan-chest"
+internal const val PLAN_CHEST_BUTTON_TAG = "plan-chest-button"
 
 @Composable
 private fun planSurface(): Color = if (PompColors.IsDark) PompColors.PaperRaised else PompColors.Ink
@@ -88,10 +101,22 @@ internal fun TodayPlanCard(
     today: CourseToday,
     onTask: (TodayTask) -> Unit,
     modifier: Modifier = Modifier,
+    /** The Quests chest that waits; while it does, opening it is the card's only main action. */
+    chest: QuestChest? = null,
+    onOpenChest: () -> Unit = {},
+    seen: QuestsSeen? = null,
 ) {
     val tasks = today.tasks
     if (tasks.isEmpty()) return
-    val nextIndex = remember(tasks) { tasks.indexOfFirst { !it.done && it.available } }
+    val landing = remember { Animatable(1f) }
+    LaunchedEffect(chest) {
+        if (seen?.lands(chest?.let { it.day + it.kind }.orEmpty()) == true && questMotionOn()) {
+            landing.snapTo(0f)
+            landing.animateTo(1f, tween(550, easing = LinearEasing))
+        }
+    }
+    val nextIndex = remember(tasks, chest) { if (chest != null) -1 else tasks.indexOfFirst { !it.done && it.available } }
+    val chestIndex = remember(tasks, chest) { planChestIndex(tasks, chest) }
 
     Surface(
         color = planSurface(),
@@ -106,8 +131,9 @@ internal fun TodayPlanCard(
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp),
             ) {
                 PlanHeader(today)
-                PlanPath(tasks = tasks, nextIndex = nextIndex, onTask = onTask)
+                PlanPath(tasks = tasks, nextIndex = nextIndex, chestIndex = chestIndex, onTask = onTask, onOpenChest = onOpenChest) { landing.value }
                 when {
+                    chest != null -> PlanChestButton(yesterday = chest.yesterday, onClick = onOpenChest)
                     today.complete -> PlanDoneRow()
                     nextIndex >= 0 -> PlanGoButton(onClick = { onTask(tasks[nextIndex]) })
                 }
@@ -143,7 +169,14 @@ private fun PlanHeader(today: CourseToday) {
 }
 
 @Composable
-private fun PlanPath(tasks: List<TodayTask>, nextIndex: Int, onTask: (TodayTask) -> Unit) {
+private fun PlanPath(
+    tasks: List<TodayTask>,
+    nextIndex: Int,
+    chestIndex: Int,
+    onTask: (TodayTask) -> Unit,
+    onOpenChest: () -> Unit,
+    landing: () -> Float,
+) {
     Box(modifier = Modifier.fillMaxWidth().padding(top = 6.dp).padding(vertical = PathPadding)) {
         PlanTrail(tasks)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -152,7 +185,10 @@ private fun PlanPath(tasks: List<TodayTask>, nextIndex: Int, onTask: (TodayTask)
                     task = task,
                     index = index,
                     isNext = index == nextIndex,
+                    hasChest = index == chestIndex,
+                    landing = landing,
                     onTask = onTask,
+                    onOpenChest = onOpenChest,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -195,8 +231,11 @@ private fun RowScope.PlanStep(
     task: TodayTask,
     index: Int,
     isNext: Boolean,
+    hasChest: Boolean,
     onTask: (TodayTask) -> Unit,
+    onOpenChest: () -> Unit,
     modifier: Modifier = Modifier,
+    landing: () -> Float = { 1f },
 ) {
     val locked = !task.available && !task.done
     val label = todayTaskLabel(task)
@@ -205,13 +244,13 @@ private fun RowScope.PlanStep(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
-        PlanNode(task, isNext, label) { onTask(task) }
+        if (hasChest) PlanChestNode(landing, onOpenChest) else PlanNode(task, isNext, label) { onTask(task) }
         Spacer(Modifier.height(4.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, lineHeight = 13.sp),
-            fontWeight = FontWeight.Medium,
-            color = if (locked) planLockedInk() else planLabelInk(),
+            fontWeight = if (hasChest) FontWeight.Bold else FontWeight.Medium,
+            color = if (hasChest) planPrimaryInk() else if (locked) planLockedInk() else planLabelInk(),
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 72.dp),
         )
@@ -254,6 +293,53 @@ private fun PlanNode(
             Box(contentAlignment = Alignment.Center) {
                 MiniAppNodeIcon(kind = todayTaskIcon(task), tint = ink, size = 17.dp)
             }
+        }
+    }
+}
+
+/** The chest stands where the tick of the last finished step was; yesterday's has no step in today's plan. */
+internal fun planChestIndex(tasks: List<TodayTask>, chest: QuestChest?): Int =
+    if (chest == null || chest.yesterday) -1 else tasks.indexOfLast { it.done }
+
+@Composable
+private fun PlanChestNode(landing: () -> Float, onClick: () -> Unit) {
+    val label = stringResource(R.string.hsk_course_quests_open)
+    Box(
+        Modifier
+            .size(NodeSize)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag(PLAN_CHEST_TAG),
+    )
+    // Larger than its step, as on the web, without moving the path or the label.
+    QuestChestArt(
+        Modifier.height(0.dp).wrapContentSize(Alignment.BottomCenter, unbounded = true).offset(y = 2.dp).size(46.dp, 38.dp)
+            .questLanding(landing),
+        ready = true, glow = 9.dp,
+    )
+}
+
+@Composable
+private fun PlanChestButton(yesterday: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = PompColors.Gold,
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag(PLAN_CHEST_BUTTON_TAG),
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            QuestChestArt(Modifier.size(30.dp, 25.dp))
+            Text(
+                text = stringResource(if (yesterday) R.string.hsk_course_quests_yesterday else R.string.hsk_course_quests_open),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                fontWeight = FontWeight.Bold,
+                color = PompColors.PlanOnGold,
+            )
         }
     }
 }

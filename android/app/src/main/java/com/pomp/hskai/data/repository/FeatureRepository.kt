@@ -38,6 +38,13 @@ import com.pomp.hskai.data.api.ExamCompleteRequest
 import com.pomp.hskai.data.api.ExamCompleteResponse
 import com.pomp.hskai.data.api.ExamStartRequest
 import com.pomp.hskai.data.api.ExamStartResponse
+import com.pomp.hskai.data.api.FriendActionRequest
+import com.pomp.hskai.data.api.FriendCodeRequest
+import com.pomp.hskai.data.api.FriendPersonResponse
+import com.pomp.hskai.data.api.FriendsOverviewRequest
+import com.pomp.hskai.data.api.FriendsOverviewResponse
+import com.pomp.hskai.data.api.FriendsSettingsRequest
+import com.pomp.hskai.data.api.FriendsSettingsResponse
 import com.pomp.hskai.data.api.MistakeReviewAnswerRequest
 import com.pomp.hskai.data.api.MistakeReviewAnswerResponse
 import com.pomp.hskai.data.api.MistakeReviewCompleteAnswerDto
@@ -223,6 +230,25 @@ class FeatureRepository(
 
     suspend fun referral(): ApiResult<ReferralOverviewResponse> = authorized {
         api.referral(it, timezoneOffsetMinutes())
+    }
+
+    suspend fun friends(): ApiResult<FriendsOverviewResponse> = authorized(DiagTags.FRIENDS) {
+        api.friendsOverview(it, FriendsOverviewRequest())
+    }
+
+    suspend fun friendByCode(code: String): ApiResult<FriendPersonResponse> = authorized(DiagTags.FRIENDS) {
+        api.friendByCode(it, FriendCodeRequest(code))
+    }
+
+    suspend fun friendAction(request: FriendActionRequest): ApiResult<FriendPersonResponse> =
+        authorized(DiagTags.FRIENDS) { api.friendAction(it, request) }
+
+    suspend fun tellBirthYear(year: Int): ApiResult<FriendsSettingsResponse> = authorized(DiagTags.FRIENDS) {
+        api.friendsSettings(it, FriendsSettingsRequest(birthYear = year))
+    }
+
+    suspend fun setFriendsOn(on: Boolean): ApiResult<FriendsSettingsResponse> = authorized(DiagTags.FRIENDS) {
+        api.friendsSettings(it, FriendsSettingsRequest(friendsOn = on))
     }
 
     /** One row per word/sentence the learner got wrong (`view=targets`). */

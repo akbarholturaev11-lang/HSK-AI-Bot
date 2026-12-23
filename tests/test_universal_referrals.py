@@ -79,6 +79,10 @@ class UniversalReferralsTests(unittest.IsolatedAsyncioTestCase):
                              tuple(service._as_utc(x) for x in (budgets[0].starts_at, budgets[0].ends_at)))
             self.assertEqual(await service.get_trial_activation_progress(owner), 0)
             self.assertEqual(len(await service.list_miniapp_referrals(owner)), 5)
+            # A chat with an invited child is never offered (the age rule).
+            friend.username, friend.child_until = "young_private", datetime.now(timezone.utc).date() + timedelta(days=9)
+            await session.flush()
+            self.assertNotIn("young_private", repr(await service.list_miniapp_referrals(owner)))
             self.assertEqual((await top_referrers(session))[0].total, 5)
 
     async def test_android_discount_requires_verified_account_device_and_exactly_three_invites(self):

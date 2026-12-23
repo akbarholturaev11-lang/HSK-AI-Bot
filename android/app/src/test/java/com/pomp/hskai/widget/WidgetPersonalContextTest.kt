@@ -127,6 +127,21 @@ class WidgetPersonalContextTest {
         assertNull(store.read().snapshot)
     }
 
+    @Test fun `a phone clock a little behind the server still shows the day`() = runTest {
+        val day = PersonalFixtures.now()
+        for ((behind, shown) in listOf(260L to true, WidgetPersonalContext.CLOCK_SLACK.toMillis() to true,
+                WidgetPersonalContext.CLOCK_SLACK.toMillis() + 1 to false)) {
+            val store = WidgetStore(ContextPreferences()); store.linked()
+            val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(store.read().epoch)))
+            val phone = day.minusNanos(behind * 1_000_000)
+            val saved = store.savePersonal(PersonalFixtures.snapshot(raw, phone), raw,
+                store.beginRefresh(store.read().epoch)!!, phone)
+            assertEquals("$behind ms behind", shown, saved)
+            assertEquals("$behind ms behind", shown, store.read().snapshot != null)
+            if (shown) assertEquals("before_study", WidgetVisualResolver.resolve(store.read(), phone).personalPhase)
+        }
+    }
+
     @Test fun `known foreground changes and logout fence already pending responses`() = runTest {
         val store = WidgetStore(ContextPreferences()); store.linked()
         val epoch = store.read().epoch
@@ -149,7 +164,7 @@ class WidgetPersonalContextTest {
         val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(epoch)))
         val now = PersonalFixtures.now(raw)
         assertTrue(store.savePersonal(PersonalFixtures.snapshot(raw), raw, store.beginRefresh(epoch)!!, now))
-        for (at in listOf(now.minusNanos(1), now.plusHours(2), now.withZoneSameInstant(ZoneId.of("Asia/Tashkent")))) {
+        for (at in listOf(now.minus(WidgetPersonalContext.CLOCK_SLACK).minusNanos(1), now.plusHours(2), now.withZoneSameInstant(ZoneId.of("Asia/Tashkent")))) {
             assertFalse(store.savePersonal(PersonalFixtures.snapshot(raw), raw, store.beginRefresh(epoch)!!, at))
             assertNull(store.read().snapshot)
         }

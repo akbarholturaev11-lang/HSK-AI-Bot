@@ -77,56 +77,56 @@
       "examples": [
         {
           "zh": "我踢得还可以。",
-          "pinyin": "",
+          "pinyin": "Wǒ tī de hái kěyǐ.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men futbolni yomon o‘ynamayman.",
+            "ru": "Я неплохо играю в футбол.",
+            "tj": "Ман футболро бад бозӣ намекунам."
           }
         },
         {
           "zh": "他们玩得很高兴。",
-          "pinyin": "",
+          "pinyin": "Tāmen wán de hěn gāoxìng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ular juda xursand bo‘lib o‘ynashdi.",
+            "ru": "Они очень весело провели время.",
+            "tj": "Онҳо хеле хушҳолона бозӣ карданд."
           }
         },
         {
           "zh": "白家月跑得不快。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè pǎo de bú kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue tez yugurmaydi.",
+            "ru": "Бай Цзяюэ бегает небыстро.",
+            "tj": "Бай Ҷяюэ тез намедавад."
           }
         },
         {
           "zh": "你跑得快吗？",
-          "pinyin": "",
+          "pinyin": "Nǐ pǎo de kuài ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen tez yugurasanmi?",
+            "ru": "Ты быстро бегаешь?",
+            "tj": "Ту тез медавӣ?"
           }
         },
         {
           "zh": "他来得早不早？",
-          "pinyin": "",
+          "pinyin": "Tā lái de zǎo bu zǎo?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U erta keldimi?",
+            "ru": "Он рано пришёл?",
+            "tj": "Ӯ барвақт омад?"
           }
         },
         {
           "zh": "他们玩得怎么样？",
-          "pinyin": "",
+          "pinyin": "Tāmen wán de zěnmeyàng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ular qanday o‘ynashdi?",
+            "ru": "Как они провели время?",
+            "tj": "Онҳо чӣ хел бозӣ карданд?"
           }
         }
       ]
@@ -566,56 +566,56 @@
             "examples": [
               {
                 "zh": "我踢得还可以。",
-                "pinyin": "",
+                "pinyin": "Wǒ tī de hái kěyǐ.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Men futbolni yomon o‘ynamayman.",
+                  "ru": "Я неплохо играю в футбол.",
+                  "tj": "Ман футболро бад бозӣ намекунам."
                 }
               },
               {
                 "zh": "他们玩得很高兴。",
-                "pinyin": "",
+                "pinyin": "Tāmen wán de hěn gāoxìng.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Ular juda xursand bo‘lib o‘ynashdi.",
+                  "ru": "Они очень весело провели время.",
+                  "tj": "Онҳо хеле хушҳолона бозӣ карданд."
                 }
               },
               {
                 "zh": "白家月跑得不快。",
-                "pinyin": "",
+                "pinyin": "Bái Jiāyuè pǎo de bú kuài.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Bai Jiayue tez yugurmaydi.",
+                  "ru": "Бай Цзяюэ бегает небыстро.",
+                  "tj": "Бай Ҷяюэ тез намедавад."
                 }
               },
               {
                 "zh": "你跑得快吗？",
-                "pinyin": "",
+                "pinyin": "Nǐ pǎo de kuài ma?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Sen tez yugurasanmi?",
+                  "ru": "Ты быстро бегаешь?",
+                  "tj": "Ту тез медавӣ?"
                 }
               },
               {
                 "zh": "他来得早不早？",
-                "pinyin": "",
+                "pinyin": "Tā lái de zǎo bu zǎo?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "U erta keldimi?",
+                  "ru": "Он рано пришёл?",
+                  "tj": "Ӯ барвақт омад?"
                 }
               },
               {
                 "zh": "他们玩得怎么样？",
-                "pinyin": "",
+                "pinyin": "Tāmen wán de zěnmeyàng?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Ular qanday o‘ynashdi?",
+                  "ru": "Как они провели время?",
+                  "tj": "Онҳо чӣ хел бозӣ карданд?"
                 }
               }
             ]
@@ -624,9 +624,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men futbolni yomon o‘ynamayman.",
+            "ru": "Я неплохо играю в футбол.",
+            "tj": "Ман футболро бад бозӣ намекунам."
           },
           "tokens": [
             "从",
@@ -645,17 +645,17 @@
             "可以"
           ],
           "explanation": {
-            "uz": "我踢得还可以。",
-            "ru": "我踢得还可以。",
-            "tj": "我踢得还可以。"
+            "uz": "我踢得还可以。 — Wǒ tī de hái kěyǐ.",
+            "ru": "我踢得还可以。 — Wǒ tī de hái kěyǐ.",
+            "tj": "我踢得还可以。 — Wǒ tī de hái kěyǐ."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Sen tez yugurasanmi?» — xitoychada qaysi biri?",
+            "ru": "«Ты быстро бегаешь?» — какое предложение по-китайски?",
+            "tj": "«Ту тез медавӣ?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -670,9 +670,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "你跑得快吗？ — ",
-            "ru": "你跑得快吗？ — ",
-            "tj": "你跑得快吗？ — "
+            "uz": "你跑得快吗？ — Nǐ pǎo de kuài ma?",
+            "ru": "你跑得快吗？ — Nǐ pǎo de kuài ma?",
+            "tj": "你跑得快吗？ — Nǐ pǎo de kuài ma?"
           }
         }
       ]

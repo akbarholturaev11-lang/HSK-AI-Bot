@@ -3,6 +3,7 @@ package com.pomp.hskai.core.testing
 import android.app.ActivityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.lifecycle.Lifecycle
 import androidx.test.espresso.Root
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.platform.app.InstrumentationRegistry
@@ -23,7 +24,9 @@ fun <R : TestRule, A : ComponentActivity> AndroidComposeTestRule<R, A>.bringActi
     instrumentation.runOnMainSync { task.moveToFront() }
     waitUntil(timeoutMillis = 5_000) {
         var focused = false
-        instrumentation.runOnMainSync { focused = host.hasWindowFocus() }
+        instrumentation.runOnMainSync {
+            focused = host.hasWindowFocus() && host.lifecycle.currentState == Lifecycle.State.RESUMED
+        }
         focused
     }
 }

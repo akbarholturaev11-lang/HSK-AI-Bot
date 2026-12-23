@@ -2,8 +2,12 @@
 # Fixed system copy only; custom DB/campaign values retain precedence.
 NOTIFICATION_MESSAGES = {
   "ru": {
+    "course.body.friend_accepted": "В списке друзей появился новый друг.",
+    "course.body.friend_request": "Ответьте в разделе «Друзья».",
     "course.title.d1_lesson_recovery": "Вернуться к уроку",
     "course.title.daily_goal": "Цель на сегодня",
+    "course.title.friend_accepted": "Вашу заявку приняли",
+    "course.title.friend_request": "Новая заявка в друзья",
     "course.title.lesson_time": "Время урока",
     "course.title.lesson_unfinished": "Урок не завершён",
     "course.title.limit_daily_spent": "Дневной лимит исчерпан",
@@ -181,8 +185,12 @@ NOTIFICATION_MESSAGES = {
     "smart.msg.streak.v6.title": "💪 Серия {streak}: не сдаём позиции"
   },
   "tj": {
+    "course.body.friend_accepted": "Дар рӯйхати дӯстон дӯсти нав ҳаст.",
+    "course.body.friend_request": "Дар бахши «Дӯстон» ҷавоб диҳед.",
     "course.title.d1_lesson_recovery": "Ба дарс баргаштан",
     "course.title.daily_goal": "Ҳадафи имрӯз",
+    "course.title.friend_accepted": "Дархости шумо қабул шуд",
+    "course.title.friend_request": "Дархости нави дӯстӣ",
     "course.title.lesson_time": "Вақти дарс расид",
     "course.title.lesson_unfinished": "Дарс анҷом нашудааст",
     "course.title.limit_daily_spent": "Лимити рӯзона тамом шуд",
@@ -360,8 +368,12 @@ NOTIFICATION_MESSAGES = {
     "smart.msg.streak.v6.title": "💪 Силсила {streak}: бас намекунем"
   },
   "uz": {
+    "course.body.friend_accepted": "Do'stlar ro'yxatingizda yangi do'st bor.",
+    "course.body.friend_request": "Do'stlar bo'limida javob bering.",
     "course.title.d1_lesson_recovery": "Darsga qaytish",
     "course.title.daily_goal": "Bugungi maqsad",
+    "course.title.friend_accepted": "So'rovingiz qabul qilindi",
+    "course.title.friend_request": "Yangi do'stlik so'rovi",
     "course.title.lesson_time": "Dars vaqti keldi",
     "course.title.lesson_unfinished": "Dars tugallanmagan",
     "course.title.limit_daily_spent": "Kunlik limit tugadi",

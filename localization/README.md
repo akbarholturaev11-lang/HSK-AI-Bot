@@ -29,7 +29,8 @@ artifacts or cache tokens without writing them.
 | `ui/{uz,ru,tj}/notifications.json` | Fixed notification defaults/titles/CTAs; admin/custom campaign copy keeps precedence |
 | `android/{main,direct,play}/values*/*.xml` | Native resources, byte-identical IDs/escaping/qualifiers and channel overlays |
 | `public_site/content.py` | Existing public-page/SEO content module, byte-identical structured data |
-| `lessons/nhsk2_grammar_uz_ru_tj.tsv` | Separately source-bound authenticated display overlays; never public UI bundles |
+| `../scripts/hsk30/seed_nhsk2_lesson_*.py` | Pinyin and UZ/RU/TJ of the nhsk2 grammar examples, with the quizzes built from them; rebuild steps in `scripts/hsk30/README.md` |
+| `lessons/nhsk2_grammar_uz_ru_tj.tsv` | Record of the 2026-10 P3 pass, pinned to the lessons it reviewed. Not an authoring source since 2026-12-22: editing it changes no lesson |
 
 Native XML and structured public-site Python retain their existing formats to
 preserve resource formatting, tuple/route contracts and platform behavior.

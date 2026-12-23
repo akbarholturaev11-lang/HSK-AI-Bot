@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { presenceIcons, presencePoses } from "./panda_presence_art.mjs";
 
 const repo = new URL("../", import.meta.url);
 const read = path => readFileSync(new URL(path, repo), "utf8");
@@ -135,7 +136,10 @@ export function drawable(svg, name) {
 
 const check = process.argv.includes("--check");
 const stale = [];
-for (const [name, build] of Object.entries(POSES)) {
+// Home presence (cards and launcher faces): the pack's Panda with stronger expressions.
+const art = Object.entries({ ...presencePoses(H), ...presenceIcons(H) }).map(([name, svg]) => [name, () => svg]);
+const outputs = Object.entries(POSES).concat(art);
+for (const [name, build] of outputs) {
   const file = new URL("android/app/src/main/res/drawable/panda_pose_" + name + ".xml", repo);
   const wanted = drawable(build(), name);
   if (check) {
@@ -145,4 +149,4 @@ for (const [name, build] of Object.entries(POSES)) {
   } else writeFileSync(file, wanted);
 }
 if (stale.length) { console.error("Outdated Panda artwork:\n" + stale.join("\n")); process.exit(1); }
-console.log((check ? "Checked " : "Wrote ") + Object.keys(POSES).length + " Panda pose drawables");
+console.log((check ? "Checked " : "Wrote ") + outputs.length + " Panda pose drawables");

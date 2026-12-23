@@ -96,7 +96,7 @@ class IdentitiesSheetTest {
             .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(context.packageName)
         val resolved = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
         assertNotNull(resolved)
-        assertEquals("com.pomp.hskai.MainActivity", resolved?.activityInfo?.name)
+        assertEquals("com.pomp.hskai.AppActivity", resolved?.activityInfo?.name)
         assertEquals(android.content.pm.ActivityInfo.LAUNCH_SINGLE_TASK, resolved?.activityInfo?.launchMode)
     }
 

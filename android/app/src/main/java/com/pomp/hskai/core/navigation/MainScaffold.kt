@@ -101,7 +101,7 @@ fun AppDestination.toTab(): MainTab? = when (this) {
 
     AppDestination.Profile, AppDestination.Subscription, AppDestination.WidgetSetup,
     AppDestination.Update -> MainTab.PROFILE
-    AppDestination.Rating -> MainTab.RATING
+    AppDestination.Rating, is AppDestination.Friend -> MainTab.RATING
     AppDestination.Voice -> MainTab.VOICE
     is AppDestination.Practice -> MainTab.PRACTICE
 }

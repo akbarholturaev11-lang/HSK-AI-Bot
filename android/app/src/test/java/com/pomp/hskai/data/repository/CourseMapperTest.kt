@@ -2,13 +2,22 @@ package com.pomp.hskai.data.repository
 
 import com.pomp.hskai.data.api.CourseLessonDto
 import com.pomp.hskai.data.api.CourseMapDto
+import com.pomp.hskai.data.api.CourseQuestsDto
 import com.pomp.hskai.data.api.CourseUnitDto
 import com.pomp.hskai.data.api.CourseUserDto
 import com.pomp.hskai.data.api.LocalizedText
+import com.pomp.hskai.data.api.QuestChestDto
+import com.pomp.hskai.data.api.QuestMonthDto
+import com.pomp.hskai.data.api.QuestWeekDto
 import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
+import com.pomp.hskai.domain.model.QuestChest
+import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestMonth
+import com.pomp.hskai.domain.model.QuestWeek
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -190,6 +199,24 @@ class CourseMapperTest {
         previewHalf = previewHalf,
         lockedPremium = lockedPremium,
     )
+
+    /** The week and the month come as the server counted them; an unknown chest state stays closed. */
+    @Test
+    fun `quests map as sent and are absent when the server sends none`() {
+        assertNull(CourseMapper.toDomain(map()).quests)
+        val quests = CourseMapper.toDomain(map().copy(quests = CourseQuestsDto(
+            localDay = "2026-12-22",
+            chest = QuestChestDto(day = "2026-12-21", chest = "all", yesterday = true),
+            week = QuestWeekDto(start = "2026-12-21", goal = 390, me = 165, panda = 100, pace = 20, chest = "ready"),
+            month = QuestMonthDto(month = "2026-12", opened = 12, goal = 20),
+        ))).quests!!
+        assertEquals(QuestChest(day = "2026-12-21", kind = "all", yesterday = true), quests.chest)
+        assertEquals(QuestWeek("2026-12-21", 390, 165, 100, 20, QuestChestState.READY), quests.week)
+        assertEquals(QuestMonth("2026-12", opened = 12, goal = 20), quests.month)
+        val unknown = CourseMapper.quests(CourseQuestsDto(chest = QuestChestDto(), week = QuestWeekDto(chest = "melted")))
+        assertNull(unknown.chest)
+        assertEquals(QuestChestState.LOCKED, unknown.week.chest)
+    }
 
     private fun map(
         vararg lessons: CourseLessonDto,

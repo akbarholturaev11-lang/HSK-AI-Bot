@@ -86,11 +86,13 @@ class ApiCallDiagnosticsTest {
 
     @Test
     fun `priority API failures use the deployed feature and site codes`() = runTest {
-        for (tag in listOf(DiagTags.LOGIN, DiagTags.ONBOARDING, DiagTags.PRACTICE, DiagTags.SUBSCRIPTION)) {
+        for (tag in listOf(DiagTags.LOGIN, DiagTags.ONBOARDING, DiagTags.PRACTICE, DiagTags.SUBSCRIPTION,
+            DiagTags.FRIENDS)) {
             failing(502, tag = tag)
         }
         assertEquals(listOf("auth_session/api_5xx/login", "onboarding_activation/api_5xx/onboarding",
-            "practice/api_5xx/practice", "subscription_entries/api_5xx/subscription"), kit.codes())
+            "practice/api_5xx/practice", "subscription_entries/api_5xx/subscription",
+            "friends/api_5xx/friends"), kit.codes())
     }
 
     @Test

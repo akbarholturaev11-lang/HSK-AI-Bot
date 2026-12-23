@@ -198,29 +198,29 @@
       "examples": [
         {
           "zh": "你怎么一下课就往外跑？",
-          "pinyin": "",
+          "pinyin": "Nǐ zěnme yí xiàkè jiù wǎng wài pǎo?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Nega dars tugashi bilan tashqariga yugurasan?",
+            "ru": "Почему ты сразу после урока выбегаешь на улицу?",
+            "tj": "Чаро ҳамин ки дарс тамом мешавад, ба берун медавӣ?"
           }
         },
         {
           "zh": "我一到家，妈妈就打来电话了。",
-          "pinyin": "",
+          "pinyin": "Wǒ yí dào jiā, māma jiù dǎlái diànhuà le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uyga kelishim bilan oyim telefon qildi.",
+            "ru": "Стоило мне прийти домой, как мама позвонила.",
+            "tj": "Ҳамин ки ба хона расидам, модарам занг зад."
           }
         },
         {
           "zh": "一到星期六，陈天中就跟同学去打篮球。",
-          "pinyin": "",
+          "pinyin": "Yí dào Xīngqīliù, Chén Tiānzhōng jiù gēn tóngxué qù dǎ lánqiú.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Shanba kelishi bilan Chen Tianzhong sinfdoshlari bilan basketbol o‘ynagani boradi.",
+            "ru": "Как только наступает суббота, Чэнь Тяньчжун идёт играть в баскетбол с одноклассниками.",
+            "tj": "Ҳамин ки шанбе мешавад, Чэн Тянҷун бо ҳамсинфонаш ба баскетболбозӣ меравад."
           }
         }
       ]
@@ -241,56 +241,56 @@
       "examples": [
         {
           "zh": "我踢得还可以。",
-          "pinyin": "",
+          "pinyin": "Wǒ tī de hái kěyǐ.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men futbolni yomon o‘ynamayman.",
+            "ru": "Я неплохо играю в футбол.",
+            "tj": "Ман футболро бад бозӣ намекунам."
           }
         },
         {
           "zh": "他们玩得很高兴。",
-          "pinyin": "",
+          "pinyin": "Tāmen wán de hěn gāoxìng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ular juda xursand bo‘lib o‘ynashdi.",
+            "ru": "Они очень весело провели время.",
+            "tj": "Онҳо хеле хушҳолона бозӣ карданд."
           }
         },
         {
           "zh": "白家月跑得不快。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè pǎo de bú kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue tez yugurmaydi.",
+            "ru": "Бай Цзяюэ бегает небыстро.",
+            "tj": "Бай Ҷяюэ тез намедавад."
           }
         },
         {
           "zh": "你跑得快吗？",
-          "pinyin": "",
+          "pinyin": "Nǐ pǎo de kuài ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Sen tez yugurasanmi?",
+            "ru": "Ты быстро бегаешь?",
+            "tj": "Ту тез медавӣ?"
           }
         },
         {
           "zh": "他来得早不早？",
-          "pinyin": "",
+          "pinyin": "Tā lái de zǎo bu zǎo?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "U erta keldimi?",
+            "ru": "Он рано пришёл?",
+            "tj": "Ӯ барвақт омад?"
           }
         },
         {
           "zh": "他们玩得怎么样？",
-          "pinyin": "",
+          "pinyin": "Tāmen wán de zěnmeyàng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Ular qanday o‘ynashdi?",
+            "ru": "Как они провели время?",
+            "tj": "Онҳо чӣ хел бозӣ карданд?"
           }
         }
       ]
@@ -311,29 +311,29 @@
       "examples": [
         {
           "zh": "我游泳游得不快。",
-          "pinyin": "",
+          "pinyin": "Wǒ yóuyǒng yóu de bú kuài.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men tez suzmayman.",
+            "ru": "Я плаваю небыстро.",
+            "tj": "Ман тез шино намекунам."
           }
         },
         {
           "zh": "你篮球打得怎么样？",
-          "pinyin": "",
+          "pinyin": "Nǐ lánqiú dǎ de zěnmeyàng?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Basketbolni qanday o‘ynaysan?",
+            "ru": "Как ты играешь в баскетбол?",
+            "tj": "Ту баскетболро чӣ хел бозӣ мекунӣ?"
           }
         },
         {
           "zh": "白家月写汉字写得很好看。",
-          "pinyin": "",
+          "pinyin": "Bái Jiāyuè xiě Hànzì xiě de hěn hǎokàn.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Bai Jiayue xitoycha ierogliflarni juda chiroyli yozadi.",
+            "ru": "Бай Цзяюэ очень красиво пишет китайские иероглифы.",
+            "tj": "Бай Ҷяюэ иероглифҳои чиниро хеле зебо менависад."
           }
         }
       ]
@@ -595,9 +595,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Ular juda xursand bo‘lib o‘ynashdi.» — xitoychada qaysi biri?",
+            "ru": "«Они очень весело провели время.» — какое предложение по-китайски?",
+            "tj": "«Онҳо хеле хушҳолона бозӣ карданд.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -612,9 +612,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "他们玩得很高兴。 — ",
-            "ru": "他们玩得很高兴。 — ",
-            "tj": "他们玩得很高兴。 — "
+            "uz": "他们玩得很高兴。 — Tāmen wán de hěn gāoxìng.",
+            "ru": "他们玩得很高兴。 — Tāmen wán de hěn gāoxìng.",
+            "tj": "他们玩得很高兴。 — Tāmen wán de hěn gāoxìng."
           }
         },
         {

@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "你有一年没回国了吧？",
-          "pinyin": "",
+          "pinyin": "Nǐ yǒu yì nián méi huíguó le ba?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Vatanga qaytmaganingga bir yil bo‘ldi-a?",
+            "ru": "Тебя не было на родине уже год, верно?",
+            "tj": "Як сол шуд, ки ба ватан барнагаштаӣ, дуруст?"
           }
         },
         {
           "zh": "你女儿今年有10岁了吧？",
-          "pinyin": "",
+          "pinyin": "Nǐ nǚ'ér jīnnián yǒu shí suì le ba?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qizingiz bu yil o‘n yoshda bo‘lsa kerak, shundaymi?",
+            "ru": "Твоей дочери в этом году уже десять, верно?",
+            "tj": "Духтаратон имсол даҳсола шуд, дуруст?"
           }
         },
         {
           "zh": "我有一个月没给家里打电话了。",
-          "pinyin": "",
+          "pinyin": "Wǒ yǒu yí ge yuè méi gěi jiālǐ dǎ diànhuà le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uyga telefon qilmaganimga bir oy bo‘ldi.",
+            "ru": "Я уже месяц не звоню домой.",
+            "tj": "Ман як моҳ боз ба хона занг назадаам."
           }
         }
       ]
@@ -465,29 +465,29 @@
             "examples": [
               {
                 "zh": "你有一年没回国了吧？",
-                "pinyin": "",
+                "pinyin": "Nǐ yǒu yì nián méi huíguó le ba?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Vatanga qaytmaganingga bir yil bo‘ldi-a?",
+                  "ru": "Тебя не было на родине уже год, верно?",
+                  "tj": "Як сол шуд, ки ба ватан барнагаштаӣ, дуруст?"
                 }
               },
               {
                 "zh": "你女儿今年有10岁了吧？",
-                "pinyin": "",
+                "pinyin": "Nǐ nǚ'ér jīnnián yǒu shí suì le ba?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Qizingiz bu yil o‘n yoshda bo‘lsa kerak, shundaymi?",
+                  "ru": "Твоей дочери в этом году уже десять, верно?",
+                  "tj": "Духтаратон имсол даҳсола шуд, дуруст?"
                 }
               },
               {
                 "zh": "我有一个月没给家里打电话了。",
-                "pinyin": "",
+                "pinyin": "Wǒ yǒu yí ge yuè méi gěi jiālǐ dǎ diànhuà le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Uyga telefon qilmaganimga bir oy bo‘ldi.",
+                  "ru": "Я уже месяц не звоню домой.",
+                  "tj": "Ман як моҳ боз ба хона занг назадаам."
                 }
               }
             ]
@@ -496,9 +496,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Qizingiz bu yil o‘n yoshda bo‘lsa kerak, shundaymi?",
+            "ru": "Твоей дочери в этом году уже десять, верно?",
+            "tj": "Духтаратон имсол даҳсола шуд, дуруст?"
           },
           "tokens": [
             "吧",
@@ -521,17 +521,17 @@
             "吧"
           ],
           "explanation": {
-            "uz": "你女儿今年有10岁了吧？",
-            "ru": "你女儿今年有10岁了吧？",
-            "tj": "你女儿今年有10岁了吧？"
+            "uz": "你女儿今年有10岁了吧？ — Nǐ nǚ'ér jīnnián yǒu shí suì le ba?",
+            "ru": "你女儿今年有10岁了吧？ — Nǐ nǚ'ér jīnnián yǒu shí suì le ba?",
+            "tj": "你女儿今年有10岁了吧？ — Nǐ nǚ'ér jīnnián yǒu shí suì le ba?"
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Vatanga qaytmaganingga bir yil bo‘ldi-a?» — xitoychada qaysi biri?",
+            "ru": "«Тебя не было на родине уже год, верно?» — какое предложение по-китайски?",
+            "tj": "«Як сол шуд, ки ба ватан барнагаштаӣ, дуруст?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -545,9 +545,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "你有一年没回国了吧？ — ",
-            "ru": "你有一年没回国了吧？ — ",
-            "tj": "你有一年没回国了吧？ — "
+            "uz": "你有一年没回国了吧？ — Nǐ yǒu yì nián méi huíguó le ba?",
+            "ru": "你有一年没回国了吧？ — Nǐ yǒu yì nián méi huíguó le ba?",
+            "tj": "你有一年没回国了吧？ — Nǐ yǒu yì nián méi huíguó le ba?"
           }
         }
       ]

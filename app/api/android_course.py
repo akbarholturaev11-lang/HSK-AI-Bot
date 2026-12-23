@@ -34,7 +34,7 @@ from app.api.desktop_course import (
     validated_course_payload,
 )
 from app.api.miniapp_preferences import MomentAck
-from app.services.android_course_service import AndroidCourseService
+from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services.course_v3_dictionary import (
     dictionary_for_language,
@@ -43,6 +43,7 @@ from app.services.course_v3_dictionary import (
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
 from app.services.desktop_course_service import DesktopCourseError
 from app.services.smart_reminder_preferences import SmartReminderError
+from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
 
@@ -127,6 +128,8 @@ class AndroidStudyPreferencesRequest(BaseModel):
     moment: MomentAck | None = None
     # ALR-05: the Pro learner's explicit monthly streak repair.
     streak_repair: bool = False
+    # ALR-31: the learner's own study time, as in the Mini App and the PWA.
+    study_time: StudyTimeChange | None = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -138,6 +141,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
             and self.streak_target_days is None
             and self.moment is None
             and not self.streak_repair
+            and self.study_time is None
         ):
             raise ValueError("at least one study preference is required")
         return self
@@ -345,21 +349,7 @@ def _legacy_n1_lesson_payload(result: dict, *, supports_transfer: bool) -> dict:
         return result
     # This is an outward-only projection; never modify stored/static
     # course JSON or the server-authoritative mistake material references.
-    new_lesson = {**lesson, "sections": stripped}
-    total_cards = sum(
-        len(section.get("cards") or []) for section in stripped
-        if isinstance(section, dict)
-    )
-    return {
-        **result,
-        "lesson": new_lesson,
-        "total_cards": total_cards,
-        "preview_card_limit": (
-            max(1, total_cards // 2)
-            if result.get("preview_half")
-            else total_cards
-        ),
-    }
+    return with_android_card_count({**result, "lesson": {**lesson, "sections": stripped}})
 
 
 def create_android_course_router(
@@ -745,6 +735,7 @@ def create_android_course_router(
                     streak_target_days=payload.streak_target_days,
                     moment=payload.moment,
                     streak_repair=payload.streak_repair,
+                    study_time=payload.study_time,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

@@ -9,6 +9,7 @@ from scripts.i18n_editor_translation_reuse import prepare_translation_reuse
 from scripts.i18n_editor_translation_draft import validate_editor_draft
 from scripts.i18n_editor_grammar_mirror_integrity import attest_mirrored_grammar_preview
 from scripts.i18n_lesson_locale_gap_review_queue import _git_blob_sha1
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,18 +42,18 @@ class EditorTranslationReuseTests(unittest.TestCase):
     def test_real_lessons_16_17_18_reuse_into_20_without_writing_course(self):
         before = {}
         for n in (16, 17, 18, 20):
-            f = ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json"
+            f = ORIGINAL_ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json"
             before[n] = f.read_bytes()
         with tempfile.TemporaryDirectory() as t:
             private = Path(t)
             paths = []
             for num in (16, 17, 18):
                 file = private / f"draft_{num}.json"
-                file.write_text(json.dumps(_editor_draft(ROOT, num),
+                file.write_text(json.dumps(_editor_draft(ORIGINAL_ROOT, num),
                                            ensure_ascii=False), encoding="utf-8")
                 paths.append(file)
             proposal, proof = prepare_translation_reuse(
-                paths, "nhsk2", 20, root=ROOT,
+                paths, "nhsk2", 20, root=ORIGINAL_ROOT,
             )
         self.assertEqual(len(proposal["translations"]), 12)
         self.assertEqual(proof["target_display_maps_reused"], 12)
@@ -70,70 +71,70 @@ class EditorTranslationReuseTests(unittest.TestCase):
             self.assertNotIn(secret, safe_output)
         for n in before:
             self.assertEqual(
-                (ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json").read_bytes(),
+                (ORIGINAL_ROOT / f"app/static/course_v3_data/nhsk2/lesson_{n:02d}.json").read_bytes(),
                 before[n],
             )
 
     def test_conflicting_suggestions_fail_closed(self):
         with tempfile.TemporaryDirectory() as folder:
             private = Path(folder)
-            original = _editor_draft(ROOT, 16)
+            original = _editor_draft(ORIGINAL_ROOT, 16)
             file1, file2 = private / "one.json", private / "two.json"
             file1.write_text(json.dumps(original), encoding="utf-8")
             modified = deepcopy(original)
             modified["translations"][0]["values"]["ru"] = "DIFFERENT"
             file2.write_text(json.dumps(modified), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "conflicting"):
-                prepare_translation_reuse([file1, file2], "nhsk2", 20)
+                prepare_translation_reuse([file1, file2], "nhsk2", 20, root=ORIGINAL_ROOT)
 
     def test_stale_sha_rejected_and_target_incomplete_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             private = Path(folder)
             paths = []
             for n in (16, 17, 18):
-                d = _editor_draft(ROOT, n)
+                d = _editor_draft(ORIGINAL_ROOT, n)
                 p = private / f"d{n}.json"
                 p.write_text(json.dumps(d), encoding="utf-8")
                 paths.append(p)
             with self.assertRaisesRegex(ValueError, "uncovered"):
-                prepare_translation_reuse(paths[:1], "nhsk2", 20)
+                prepare_translation_reuse(paths[:1], "nhsk2", 20, root=ORIGINAL_ROOT)
             stale = json.loads(paths[0].read_text())
             stale["source_git_blob_sha1"] = "0" * 40
             paths[0].write_text(json.dumps(stale))
             with self.assertRaisesRegex(ValueError, "revision"):
-                prepare_translation_reuse(paths, "nhsk2", 20)
+                prepare_translation_reuse(paths, "nhsk2", 20, root=ORIGINAL_ROOT)
 
     def test_draft_input_inside_repo_and_illegal_lesson_rejected(self):
-        path = ROOT / "localization/reviews/p3_nhsk2_locale_gaps_20261019.json"
+        path = ORIGINAL_ROOT / "localization/reviews/p3_nhsk2_locale_gaps_20261019.json"
         with self.assertRaisesRegex(ValueError, "private"):
-            prepare_translation_reuse([path], "nhsk2", 20)
+            prepare_translation_reuse([path], "nhsk2", 20, root=ORIGINAL_ROOT)
         with self.assertRaises(ValueError):
-            prepare_translation_reuse([], "nhsk2", 20)
+            prepare_translation_reuse([], "nhsk2", 20, root=ORIGINAL_ROOT)
         with tempfile.TemporaryDirectory() as folder:
             draft = Path(folder) / "draft.json"
-            draft.write_text(json.dumps(_editor_draft(ROOT, 16)), encoding="utf-8")
+            draft.write_text(json.dumps(_editor_draft(ORIGINAL_ROOT, 16)), encoding="utf-8")
             with self.assertRaises(ValueError):
-                prepare_translation_reuse([draft], "nhsk5", 20)
+                prepare_translation_reuse([draft], "nhsk5", 20, root=ORIGINAL_ROOT)
 
     def test_valid_source_but_different_chinese_is_not_reused(self):
         with tempfile.TemporaryDirectory() as folder:
             private = Path(folder)
             file = private / "d16.json"
-            file.write_text(json.dumps(_editor_draft(ROOT, 16)), encoding="utf-8")
+            file.write_text(json.dumps(_editor_draft(ORIGINAL_ROOT, 16)), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "uncovered"):
-                prepare_translation_reuse([file], "nhsk2", 17)
+                prepare_translation_reuse([file], "nhsk2", 17, root=ORIGINAL_ROOT)
 
 
     def test_partial_reuse_from_lesson16_into_20_still_needs_human_review(self):
-        target_file = ROOT / "app/static/course_v3_data/nhsk2/lesson_20.json"
+        target_file = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_20.json"
         original = target_file.read_bytes()
         with tempfile.TemporaryDirectory() as folder:
             source_file = Path(folder) / "lesson_16.json"
-            source_file.write_text(json.dumps(_editor_draft(ROOT, 16)))
+            source_file.write_text(json.dumps(_editor_draft(ORIGINAL_ROOT, 16)))
             with self.assertRaisesRegex(ValueError, "uncovered"):
-                prepare_translation_reuse([source_file], "nhsk2", 20)
+                prepare_translation_reuse([source_file], "nhsk2", 20, root=ORIGINAL_ROOT)
             partial, report = prepare_translation_reuse(
-                [source_file], "nhsk2", 20, allow_partial=True,
+                [source_file], "nhsk2", 20, allow_partial=True, root=ORIGINAL_ROOT,
             )
         self.assertEqual(report["reuse_scope"], "PARTIAL_PRIVATE_REVIEW")
         self.assertEqual(report["target_display_maps_total"], 12)
@@ -154,14 +155,14 @@ class EditorTranslationReuseTests(unittest.TestCase):
     def test_partial_no_matching_context_and_invalid_mode_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "source.json"
-            file.write_text(json.dumps(_editor_draft(ROOT, 16)))
+            file.write_text(json.dumps(_editor_draft(ORIGINAL_ROOT, 16)))
             with self.assertRaisesRegex(ValueError, "no matching"):
                 prepare_translation_reuse(
-                    [file], "nhsk2", 17, allow_partial=True,
+                    [file], "nhsk2", 17, allow_partial=True, root=ORIGINAL_ROOT,
                 )
             with self.assertRaisesRegex(ValueError, "invalid partial"):
                 prepare_translation_reuse(
-                    [file], "nhsk2", 20, allow_partial=1,
+                    [file], "nhsk2", 20, allow_partial=1, root=ORIGINAL_ROOT,
                 )
 
     def test_partial_mirror_sync_and_nonmatched_examples_remain_untouched(self):

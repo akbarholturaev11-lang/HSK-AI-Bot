@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Home presence 2x1 picker preview (static sample, no learner data). Measured from the reference card (Pixel 8, 172x104 dp):
+  flame and count centred, 10-27 dp from the top; line centred at 33-45 dp, 16 sp;
+  the panda centred, from 51 dp down and cut by the bottom edge.
+  A launcher gives other sizes too (narrow screens, 5x5 grids, short rows), so the heights
+  are shares of the card, written in the reference card's own dp. A share of 104 or 169 is that many dp there.
+  A `weightSum` smaller than the children is meant: the panda is cut by the bottom edge.
+  So the text never runs over the face, on a short card the panda is smaller instead.
+  The font files carry one weight each: launchers that load them ignored the variable font's setting on
+  API 28. Newer launchers draw with the phone's own font, which takes the weight from the attributes.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/presence_preview_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_complete" android:clipToOutline="true"
+    android:clipChildren="true" android:theme="@android:style/Theme.DeviceDefault">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="104">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="51" tools:ignore="UselessLeaf" />
+        <ImageView android:id="@+id/presence_panda" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="92" android:scaleType="fitCenter"
+            android:src="@drawable/panda_pose_cheer" android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <ImageView android:id="@+id/presence_badge" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no" />
+
+    <!-- The count is a numeral in a fixed row, so dp: at the largest font it would cover the line. Its line box
+         is taller than the row of a short card: the margins let it stand out evenly, so no digit is cut. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="104">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" tools:ignore="UselessLeaf" />
+        <LinearLayout android:id="@+id/presence_count_row" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="30" android:orientation="horizontal" android:gravity="center">
+            <ImageView android:id="@+id/presence_flame" android:layout_width="15dp" android:layout_height="18dp"
+                android:layout_marginEnd="5dp" android:src="@drawable/widget_streak_flame" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/presence_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="-8dp" android:layout_marginBottom="-8dp"
+                android:fontFamily="@font/widget_round_black" android:fontVariationSettings="'wght' 900" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1"
+                android:textSize="22dp" android:textColor="#A34A00" android:text="@string/presence_widget_small_name"
+                tools:ignore="SpUsage" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- One line under the count, above the panda's head. Without a count the message takes the count's
+         place, up to two lines. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="104">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+        <TextView android:id="@+id/presence_message" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="38" android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:fontFamily="@font/widget_round_extrabold" android:fontVariationSettings="'wght' 800" android:textStyle="bold"
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="2"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15dp"
+            android:autoSizeStepGranularity="1sp" android:textColor="#FFFFFF" android:visibility="gone" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="24" tools:ignore="UselessLeaf" />
+        <TextView android:id="@+id/presence_line" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="20" android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:fontFamily="@font/widget_round_medium" android:fontVariationSettings="'wght' 500"
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="15sp"
+            android:autoSizeStepGranularity="1sp" android:textColor="#875100" android:text="@string/widget_duo_streak_safe" />
+    </LinearLayout>
+</FrameLayout>

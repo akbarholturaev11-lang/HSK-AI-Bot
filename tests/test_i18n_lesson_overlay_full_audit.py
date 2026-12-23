@@ -6,6 +6,7 @@ import unittest
 
 from scripts.i18n_lesson_overlay_full_audit import audit_all_lessons, _evaluate
 from scripts.i18n_legacy_lesson_content_risk_audit import TRACKS
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACK_COUNTS = (63, 72, 109, 181, 103, 73, 145)
@@ -13,7 +14,7 @@ TRACK_COUNTS = (63, 72, 109, 181, 103, 73, 145)
 
 class LessonOverlayFullAuditTests(unittest.TestCase):
     def test_all_746_real_lessons_in_all_seven_tracks(self):
-        report = audit_all_lessons(ROOT)
+        report = audit_all_lessons(ORIGINAL_ROOT)
         self.assertEqual(
             report["lesson_source_counts"], dict(zip(TRACKS, TRACK_COUNTS))
         )

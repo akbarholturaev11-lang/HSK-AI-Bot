@@ -34,6 +34,30 @@ data class StudyPreferencesRequestDto(
     @SerialName("moment") val moment: MomentAckDto? = null,
     /** ALR-05: the Pro learner's explicit monthly streak repair; left out otherwise. */
     @SerialName("streak_repair") val streakRepair: Boolean? = null,
+    /** ALR-31: the learner's study time, read or changed for the signed-in account. */
+    @SerialName("study_time") val studyTime: StudyTimeChangeDto? = null,
+)
+
+/**
+ * `StudyTimeChange`: `show` only reads, `keep` saves the offered time softly,
+ * `fixed` fixes a picked one, `auto` lets Panda choose. A time is a clock on
+ * this device, so its IANA zone comes with it.
+ */
+@Serializable
+data class StudyTimeChangeDto(
+    @SerialName("mode") val mode: String,
+    /** Where the learner chose it: `streak` or `settings`. */
+    @SerialName("place") val place: String,
+    @SerialName("time") val time: String? = null,
+    @SerialName("timezone") val timezone: String? = null,
+)
+
+/** The time in use and why; [time] is null while Panda has nothing to go by. */
+@Serializable
+data class StudyTimeDto(
+    @SerialName("mode") val mode: String = "",
+    @SerialName("source") val source: String = "",
+    @SerialName("time") val time: String? = null,
 )
 
 /**
@@ -52,4 +76,5 @@ data class StudyPreferencesResponseDto(
     @SerialName("ok") val ok: Boolean = false,
     @SerialName("study_setup") val studySetup: CourseStudySetupDto? = null,
     @SerialName("streak_target_days") val streakTargetDays: Int? = null,
+    @SerialName("study_time") val studyTime: StudyTimeDto? = null,
 )

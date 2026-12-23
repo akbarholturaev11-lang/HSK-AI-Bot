@@ -469,7 +469,8 @@ def test_telegram_settings_is_the_shared_screen_with_study_and_notification_shee
     assert page.locator(".pwa-settings-head .hsk-pwa-close").is_hidden(), "Telegram's BackButton"
     rows.locator('[onclick="App.pwaStudySheet()"]').click()
     page.locator("#sheet.on.pwa-settings-sheet .pwa-sheet-list .srow").first.wait_for()
-    assert page.locator("#sheet.on .pwa-sheet-list .srow").count() == 4
+    # Goal, daily minutes, study time (ALR-31), focus and the daily XP goal.
+    assert page.locator("#sheet.on .pwa-sheet-list .srow").count() == 5
     page.evaluate("App.closeSheet()")
     rows.locator('[onclick="App.pwaNotifSheet()"]').click()
     switches = page.locator("#sheet.on [data-settings-notifications] [role=switch]")

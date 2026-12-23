@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.util.Base64
 import java.io.ByteArrayOutputStream
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
@@ -23,7 +24,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -37,6 +38,7 @@ import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.navigation.SessionViewModelStoreOwner
+import com.pomp.hskai.core.testing.bringActivityToForeground
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.AndroidFeatureApi
 import com.pomp.hskai.data.api.PaymentDecisionStatusResponse
@@ -71,7 +73,7 @@ import retrofit2.Response
 @RunWith(AndroidJUnit4::class)
 class SubscriptionCheckoutHostTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private var auditLanguage = "uz"
@@ -380,6 +382,8 @@ class SubscriptionCheckoutHostTest {
 
     @Test fun supportSheetReturnsToTheSameManualDraft() {
         show(); expectPlan(R.string.sub_plan_1)
+        // The dialog can own focus only when its Activity is the foreground window.
+        compose.bringActivityToForeground()
         compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
         auditScreenshot("checkout-manual-support")

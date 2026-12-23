@@ -66,29 +66,29 @@
       "examples": [
         {
           "zh": "比我们一起买的那个本子贵一点儿。",
-          "pinyin": "",
+          "pinyin": "Bǐ wǒmen yìqǐ mǎi de nàge běnzi guì yìdiǎnr.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Birga olgan daftarimizdan biroz qimmatroq.",
+            "ru": "Немного дороже той тетради, которую мы купили вместе.",
+            "tj": "Аз дафтаре, ки якҷо харида будем, каме гаронтар."
           }
         },
         {
           "zh": "姐姐比我高一点儿。",
-          "pinyin": "",
+          "pinyin": "Jiějie bǐ wǒ gāo yìdiǎnr.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Opam mendan biroz balandroq.",
+            "ru": "Старшая сестра немного выше меня.",
+            "tj": "Апаам аз ман каме қадбаландтар аст."
           }
         },
         {
           "zh": "那间教室比这间大一些。",
-          "pinyin": "",
+          "pinyin": "Nà jiān jiàoshì bǐ zhè jiān dà yìxiē.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Anavi sinfxona bunisidan biroz kattaroq.",
+            "ru": "Та аудитория немного больше этой.",
+            "tj": "Он синфхона аз ин каме калонтар аст."
           }
         }
       ]
@@ -521,29 +521,29 @@
             "examples": [
               {
                 "zh": "比我们一起买的那个本子贵一点儿。",
-                "pinyin": "",
+                "pinyin": "Bǐ wǒmen yìqǐ mǎi de nàge běnzi guì yìdiǎnr.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Birga olgan daftarimizdan biroz qimmatroq.",
+                  "ru": "Немного дороже той тетради, которую мы купили вместе.",
+                  "tj": "Аз дафтаре, ки якҷо харида будем, каме гаронтар."
                 }
               },
               {
                 "zh": "姐姐比我高一点儿。",
-                "pinyin": "",
+                "pinyin": "Jiějie bǐ wǒ gāo yìdiǎnr.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Opam mendan biroz balandroq.",
+                  "ru": "Старшая сестра немного выше меня.",
+                  "tj": "Апаам аз ман каме қадбаландтар аст."
                 }
               },
               {
                 "zh": "那间教室比这间大一些。",
-                "pinyin": "",
+                "pinyin": "Nà jiān jiàoshì bǐ zhè jiān dà yìxiē.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Anavi sinfxona bunisidan biroz kattaroq.",
+                  "ru": "Та аудитория немного больше этой.",
+                  "tj": "Он синфхона аз ин каме калонтар аст."
                 }
               }
             ]
@@ -552,9 +552,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Opam mendan biroz balandroq.",
+            "ru": "Старшая сестра немного выше меня.",
+            "tj": "Апаам аз ман каме қадбаландтар аст."
           },
           "tokens": [
             "比",
@@ -573,17 +573,17 @@
             "一点儿"
           ],
           "explanation": {
-            "uz": "姐姐比我高一点儿。",
-            "ru": "姐姐比我高一点儿。",
-            "tj": "姐姐比我高一点儿。"
+            "uz": "姐姐比我高一点儿。 — Jiějie bǐ wǒ gāo yìdiǎnr.",
+            "ru": "姐姐比我高一点儿。 — Jiějie bǐ wǒ gāo yìdiǎnr.",
+            "tj": "姐姐比我高一点儿。 — Jiějie bǐ wǒ gāo yìdiǎnr."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Birga olgan daftarimizdan biroz qimmatroq.» — xitoychada qaysi biri?",
+            "ru": "«Немного дороже той тетради, которую мы купили вместе.» — какое предложение по-китайски?",
+            "tj": "«Аз дафтаре, ки якҷо харида будем, каме гаронтар.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -597,9 +597,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "比我们一起买的那个本子贵一点儿。 — ",
-            "ru": "比我们一起买的那个本子贵一点儿。 — ",
-            "tj": "比我们一起买的那个本子贵一点儿。 — "
+            "uz": "比我们一起买的那个本子贵一点儿。 — Bǐ wǒmen yìqǐ mǎi de nàge běnzi guì yìdiǎnr.",
+            "ru": "比我们一起买的那个本子贵一点儿。 — Bǐ wǒmen yìqǐ mǎi de nàge běnzi guì yìdiǎnr.",
+            "tj": "比我们一起买的那个本子贵一点儿。 — Bǐ wǒmen yìqǐ mǎi de nàge běnzi guì yìdiǎnr."
           }
         }
       ]

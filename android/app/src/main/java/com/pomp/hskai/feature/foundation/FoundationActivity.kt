@@ -11,6 +11,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,13 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pomp.hskai.HskAiApplication
-import com.pomp.hskai.MainActivity
+import com.pomp.hskai.AppActivity
 import com.pomp.hskai.core.auth.AuthState
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
+import com.pomp.hskai.feature.moments.ProvideStreakMoments
+import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.streakMoments
+import kotlinx.coroutines.launch
 
 /** Full-screen native Starter 0 flow. Not exported; only the course map can open it. */
 class FoundationActivity : ComponentActivity() {
@@ -48,17 +53,20 @@ class FoundationActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as HskAiApplication
+        val streakMoments = app.streakMoments()
         setContent {
             PompHskAiTheme {
                 com.pomp.hskai.feature.assistant.AssistantHost(app, { uri ->
-                    startActivity(Intent(this, MainActivity::class.java).setData(android.net.Uri.parse(uri)))
+                    startActivity(Intent(this, AppActivity::class.java).setData(android.net.Uri.parse(uri)))
                     finish()
                 }) {
-                  FoundationActivityContent(
-                    app = app,
-                    onClose = ::finish,
-                    onCompleted = ::returnToFreshCourse,
-                )
+                  ProvideStreakMoments(streakMoments) {
+                    FoundationActivityContent(
+                      app = app,
+                      onClose = ::finish,
+                      onCompleted = ::returnToFreshCourse,
+                    )
+                  }
                 }
             }
         }
@@ -66,7 +74,7 @@ class FoundationActivity : ComponentActivity() {
 
     private fun returnToFreshCourse() {
         startActivity(
-            Intent(this, MainActivity::class.java)
+            Intent(this, AppActivity::class.java)
                 .putExtra("hsk_feedback_context", "foundation")
                 .setData(
                     android.net.Uri.parse(
@@ -120,7 +128,19 @@ private fun FoundationActivityContent(
             )
             val state by model.state.collectAsStateWithLifecycle()
             LaunchedEffect(state.completed) {
-                if (state.completed) onCompleted()
+                // Starter 0 is a study day, so the home cards say it at once, as after a lesson.
+                if (state.completed) app.applicationScope.launch { app.widgetCoordinator.refresh() }
+            }
+            // The first study day's streak screen comes before the first lesson
+            // opens; the course home then finds it already shown.
+            val streakMoment = state.streakMoment
+            LaunchedEffect(state.completed, streakMoment) {
+                if (state.completed && streakMoment == null) onCompleted()
+            }
+            if (state.completed && streakMoment != null) {
+                BackHandler {} // like every streak screen: left only through its button
+                StreakMomentScreen(moment = streakMoment, onDone = onCompleted)
+                return
             }
             // The speaking step cannot record before the learner allows it.
             val context = LocalContext.current

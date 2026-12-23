@@ -4,19 +4,30 @@ from pathlib import Path
 import shutil
 import subprocess
 import unittest
+from unittest.mock import patch
 
+from app.services import course_p3_grammar_localization as overlay
 from app.services.course_p3_grammar_localization import (
     _source_pinned_drafts, miniapp_reserved_grammar_patch,
 )
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "app/static/course-v3.html"
 HELPER = ROOT / "app/static/course_v3_data/p3-grammar-reservation.js"
 API = ROOT / "app/api/miniapp_entitlements.py"
-SOURCE = ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
+SOURCE = ORIGINAL_ROOT / "app/static/course_v3_data/nhsk2/lesson_16.json"
 
 
 class MiniAppP3ReservationTests(unittest.TestCase):
+    def setUp(self):
+        # The overlay only acts on lessons whose examples are still blank.
+        source = patch.object(overlay, "ROOT", ORIGINAL_ROOT)
+        source.start()
+        self.addCleanup(source.stop)
+        self.addCleanup(_source_pinned_drafts.cache_clear)
+        _source_pinned_drafts.cache_clear()
+
     def test_source_pinned_reservation_patch_is_display_only(self):
         before = SOURCE.read_bytes()
         _source_pinned_drafts.cache_clear()
@@ -60,7 +71,7 @@ class MiniAppP3ReservationTests(unittest.TestCase):
         original_maps = 0
         for relative, draft in sorted(drafts.items()):
             number = int(Path(relative).stem.split("_")[-1])
-            before = (ROOT / relative).read_bytes()
+            before = (ORIGINAL_ROOT / relative).read_bytes()
             original = json.loads(before)
             mini = miniapp_reserved_grammar_patch(
                 level="nhsk2", lesson_order=number,
@@ -94,7 +105,7 @@ class MiniAppP3ReservationTests(unittest.TestCase):
                 self.assertTrue(all(patch["values"].values()))
             original_maps += len(draft["translations"])
             total_display_maps += len(locations)
-            self.assertEqual((ROOT / relative).read_bytes(), before)
+            self.assertEqual((ORIGINAL_ROOT / relative).read_bytes(), before)
         self.assertEqual(original_maps, 272)
         self.assertEqual(total_display_maps, 408)
         self.assertEqual(total_display_maps * 3, 1224)
@@ -153,7 +164,7 @@ assert.equal(mappings,408);
 """
         result = subprocess.run(
             ["node", "-e", js, str(HELPER)],
-            cwd=ROOT, input=json.dumps(cases, ensure_ascii=False),
+            cwd=ORIGINAL_ROOT, input=json.dumps(cases, ensure_ascii=False),
             text=True, capture_output=True, timeout=90,
         )
         self.assertEqual(result.returncode, 0, result.stderr[-1800:])

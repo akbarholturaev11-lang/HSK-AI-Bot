@@ -168,7 +168,7 @@ private fun InboxNoticeRow(row: InboxRow, onAction: (String) -> Unit, externalCh
         if (hsk30) R.string.hsk_course_subscription_page_payment_approved_text
         else R.string.hsk_course_subscription_page_pro_approved_text
     ) else payment?.reason.orEmpty()
-    val actionable = row.action in setOf("course", "rating", "profile", "subscription", "hsk30_subscription") &&
+    val actionable = row.action in setOf("course", "rating", "friends", "profile", "subscription", "hsk30_subscription") &&
         (externalCheckout || row.action !in setOf("subscription", "hsk30_subscription"))
     Column(Modifier.fillMaxWidth()
         .then(if (actionable) Modifier.clickable(role = Role.Button) { onAction(row.action) } else Modifier)

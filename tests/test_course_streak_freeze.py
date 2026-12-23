@@ -41,6 +41,17 @@ def _profile(**values):
 
 
 class FreezeRuleTests(unittest.TestCase):
+    def test_recent_days_never_fill_a_break(self):
+        broken = _profile(current_streak=6, last_activity_date=DAY - timedelta(days=3), streak_freezes=1)
+        rows = freezes.recent_days(broken, DAY, {DAY - timedelta(days=3)})
+        self.assertEqual([row["kind"] for row in rows], ["none", "studied", "none", "none", "none"])
+        self.assertEqual(rows[-1]["date"], DAY.isoformat())
+        repaired = _profile(streak_freeze_state=json.dumps({"days": [{"d": "2026-12-14", "s": "repair"},
+                                                                      {"d": "2026-12-15", "s": "odd"}]}))
+        self.assertEqual([row["kind"] for row in freezes.recent_days(repaired, DAY, {DAY})],
+                         ["none", "none", "repair", "none", "studied"])
+
+
     def test_a_gap_is_covered_only_when_the_reserve_covers_all_of_it(self):
         one_missed = _profile(current_streak=5, last_activity_date=DAY - timedelta(days=2), streak_freezes=1)
         self.assertEqual(freezes.coverable_gap(one_missed, DAY), [DAY - timedelta(days=1)])
@@ -245,6 +256,25 @@ class FreezeFlowChecks:
         self.assertEqual(after["streak_freezes"]["count"], 0)
         self.assertEqual(after["streak_freezes"]["days"], [(start + timedelta(days=5)).isoformat()])
         self.assertNotIn("energy", after)
+
+    async def test_recent_days_cross_the_week_start_and_keep_freezes_apart(self):
+        """Home presence: the widget calendar shows studied, frozen and open days as they are."""
+        start = date(2026, 12, 18)  # Fri..Sat studied, Sun missed, Monday is today
+        await self.run_days(start, 2)
+        await self.set_profile(streak_freezes=1)
+        today = date(2026, 12, 21)
+        before = await self.snapshot(today)
+        self.assertEqual(before["recent_days"], [
+            {"date": "2026-12-17", "kind": "none"}, {"date": "2026-12-18", "kind": "studied"},
+            {"date": "2026-12-19", "kind": "studied"}, {"date": "2026-12-20", "kind": "freeze"},
+            {"date": "2026-12-21", "kind": "none"}])
+        # The Monday week list alone could not draw last Friday or Sunday.
+        self.assertEqual(before["week_activity_dates"], [])
+        after = await self.award(today, "monday-lesson")
+        self.assertEqual([row["kind"] for row in after["recent_days"]],
+                         ["none", "studied", "studied", "freeze", "studied"])
+        again = await self.award(today, "monday-second-lesson")
+        self.assertEqual(again["recent_days"], after["recent_days"])
 
     async def test_a_frozen_gap_preserves_the_record_and_goal_run(self):
         start = date(2026, 12, 1)

@@ -46,6 +46,8 @@ data class CourseMapDto(
     @SerialName("notify") val notify: CourseNotifyDto = CourseNotifyDto(),
     @SerialName("study_setup") val studySetup: CourseStudySetupDto? = null,
     @SerialName("today") val today: CourseTodayDto? = null,
+    /** Absent for a learner without Quests, and then nothing about them is shown. */
+    @SerialName("quests") val quests: CourseQuestsDto? = null,
     @SerialName("foundation") val foundation: CourseFoundationDto? = null,
     @SerialName("hsk30") val hsk30: CourseHsk30Dto? = null,
     /**
@@ -68,6 +70,10 @@ data class CourseMapDto(
     @SerialName("pro_expiry_title") val proExpiryTitle: String? = null,
     /** The bot a shared moment links to (`https://t.me/<bot>`), as the Mini App uses. */
     @SerialName("bot_username") val botUsername: String? = null,
+    /** Home presence switches; absent from older servers, which keeps the brand icon. */
+    @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
+    /** Course friends are open for this learner; without it nothing about them is asked or shown. */
+    @SerialName("friends") val friends: Boolean = false,
 )
 
 @Serializable
@@ -236,6 +242,23 @@ data class CourseProgressDto(
     @SerialName("widget_looks") val widgetLooks: WidgetLooksDto? = null,
     /** ALR-22: the widget's special state (new_user, comeback, streak_broken), or null. */
     @SerialName("widget_special") val widgetSpecial: WidgetSpecialDto? = null,
+    /** Home presence: today and the four days before it (studied, freeze, repair or none). */
+    @SerialName("recent_days") val recentDays: List<RecentDayDto> = emptyList(),
+)
+
+/** Home presence: one day of the widget calendar, exactly as the server kept it. */
+@Serializable
+data class RecentDayDto(
+    @SerialName("date") val date: String = "",
+    @SerialName("kind") val kind: String = "none",
+)
+
+/** Home presence: what this learner's Android home screen may follow. */
+@Serializable
+data class HomePresenceDto(
+    @SerialName("version") val version: Int = 0,
+    /** The launcher icon may follow the learner's day (server allowlist, default off). */
+    @SerialName("dynamic_icon") val dynamicIcon: Boolean = false,
 )
 
 /** ALR-22: exact server counts; [newestDay] is when the newest look was unlocked. */

@@ -65,11 +65,14 @@ import com.pomp.hskai.core.design.components.HskGlassIconButton
 import com.pomp.hskai.core.design.components.HskGlassSurface
 import com.pomp.hskai.core.design.components.HskProCrownBadge
 import com.pomp.hskai.core.design.components.HskSectionTitle
+import com.pomp.hskai.core.design.components.HskSkeletonBlock
 import com.pomp.hskai.core.navigation.LocalMainBottomInset
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.feature.hint.SectionHint
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.data.api.FriendPersonDto
+import com.pomp.hskai.data.api.FriendState
 import com.pomp.hskai.data.api.RatingEntryDto
 import com.pomp.hskai.data.api.ChallengeDto
 import com.pomp.hskai.data.api.ReferralItemDto
@@ -96,6 +99,9 @@ fun RatingScreen(
     onChallenge: (String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Set while the learner has course friends: the way to them, with the requests that wait. */
+    onOpenFriends: (() -> Unit)? = null,
+    friendRequests: Int = 0,
 ) {
     AssistantScreen(ratingAssistantContext(state), bottomBar = true)
     val rating = state.rating
@@ -129,7 +135,7 @@ fun RatingScreen(
                         )
                         SectionHint(hints = hints, section = "rating", onDismiss = onDismissHint)
                         Spacer(Modifier.weight(1f))
-
+                        onOpenFriends?.let { FriendsButton(requests = friendRequests, onClick = it) }
                     }
                 }
 
@@ -319,13 +325,23 @@ fun RatingUserScreen(
     onMessage: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null while the learner has no course friends: the profile stays as it was. */
+    friends: FriendsUiState? = null,
+    friendsActions: FriendsActions? = null,
 ) {
     AssistantScreen(ratingUserAssistantContext(user, league, currentWeeklyXp), bottomBar = false, priority = 10)
     BackHandler(onBack = onBack)
-    val name = user.name.ifBlank {
+    // A younger friend stands in the rating under another name (the age rule);
+    // their profile keeps the name this learner knows from the Friends list.
+    val name = friends?.knownName(user) ?: user.name.ifBlank {
         user.username.ifBlank { stringResource(R.string.rating_unnamed) }
     }
     val level = ratingLevelLabel(user.courseLevel)
+    // A friend may stand outside the learner's rating: then there is nothing to compare.
+    val inRating = user.rank > 0
+    val friend = friends?.takeIf { it.on && !user.isCurrentUser && user.challengeRef.isNotBlank() }?.let {
+        it.person(user.challengeRef) ?: FriendPersonDto(personRef = user.challengeRef, name = name)
+    }
     Surface(modifier = modifier.fillMaxSize(), color = PompColors.Paper) {
         LazyColumn(
             modifier = Modifier
@@ -335,7 +351,11 @@ fun RatingUserScreen(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            item { RatingScreenHeader(title = name, onBack = onBack) }
+            item {
+                RatingScreenHeader(title = name, onBack = onBack) {
+                    if (friend != null && friendsActions != null) FriendMoreButton(friend, friendsActions)
+                }
+            }
             item {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -362,29 +382,41 @@ fun RatingUserScreen(
                             HskProCrownBadge(size = 18.dp)
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.rating_league_name, leagueGlyph(league)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PompColors.InkSecondary,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ProfileBadge(
-                            text = level,
-                            containerColor = PompColors.CinnabarSoft,
-                            contentColor = PompColors.CinnabarDark,
+                    if (inRating) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.rating_league_name, leagueGlyph(league)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = PompColors.InkSecondary,
                         )
-                        ProfileBadge(
-                            text = leagueGlyph(league),
-                            containerColor = PompColors.GoldSoft,
-                            contentColor = PompColors.Gold,
-                        )
-                        if (user.isPaid) ProfileProBadge()
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ProfileBadge(
+                                text = level,
+                                containerColor = PompColors.CinnabarSoft,
+                                contentColor = PompColors.CinnabarDark,
+                            )
+                            ProfileBadge(
+                                text = leagueGlyph(league),
+                                containerColor = PompColors.GoldSoft,
+                                contentColor = PompColors.Gold,
+                            )
+                            if (user.isPaid) ProfileProBadge()
+                        }
+                    }
+                    if (friend?.state == FriendState.FRIEND) {
+                        FriendFacts(friend, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
             }
-            item {
+            if (friend != null && friendsActions != null) {
+                item {
+                    FriendActionsBlock(friend, friends.sending, friendsActions, canAdd = friends.canAdd(friend))
+                }
+            } else if (friends != null && friends.data == null && !friends.failed && !user.isCurrentUser) {
+                item { HskSkeletonBlock(Modifier.fillMaxWidth().height(48.dp), RoundedCornerShape(14.dp)) }
+            }
+            if (inRating) item {
                 HskGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -409,7 +441,7 @@ fun RatingUserScreen(
                     }
                 }
             }
-            if (!user.isCurrentUser) {
+            if (inRating && !user.isCurrentUser) {
                 item {
                     RivalryCard(
                         opponentName = name,
@@ -417,7 +449,10 @@ fun RatingUserScreen(
                         opponentXp = user.xp,
                     )
                 }
-                if (user.challengeRef.isNotBlank() || user.username.isNotBlank()) {
+                // Between two people with a block there are no challenges and no chat.
+                if (friend?.state != FriendState.BLOCKED &&
+                    (user.challengeRef.isNotBlank() || user.username.isNotBlank())
+                ) {
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -493,7 +528,11 @@ fun RatingUserScreen(
 }
 
 @Composable
-private fun RatingScreenHeader(title: String, onBack: () -> Unit) {
+private fun RatingScreenHeader(
+    title: String,
+    onBack: () -> Unit,
+    action: @Composable () -> Unit = {},
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -514,12 +553,12 @@ private fun RatingScreenHeader(title: String, onBack: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.size(44.dp))
+        Box(Modifier.size(44.dp)) { action() }
     }
 }
 
 @Composable
-private fun ProfileAvatar(name: String, premium: Boolean, avatarKey: String) {
+internal fun ProfileAvatar(name: String, premium: Boolean, avatarKey: String) {
     Box {
         Box(
             modifier = Modifier
@@ -954,7 +993,7 @@ private fun RowScope.FriendStat(value: String, label: String) {
 }
 
 @Composable
-private fun FriendRow(
+internal fun FriendRow(
     friend: ReferralItemDto,
     rank: Int,
     onOpen: () -> Unit,
@@ -1045,7 +1084,7 @@ private fun FriendRow(
     }
 }
 
-private fun ReferralItemDto.asRatingEntry(fallbackRank: Int) = RatingEntryDto(
+internal fun ReferralItemDto.asRatingEntry(fallbackRank: Int) = RatingEntryDto(
     rank = rank.takeIf { it > 0 } ?: fallbackRank,
     name = name,
     username = username,
@@ -1078,7 +1117,7 @@ private fun RankBadge(rank: Int) {
 }
 
 @Composable
-private fun InitialsAvatar(
+internal fun InitialsAvatar(
     name: String,
     avatarKey: String = "",
     premium: Boolean = false,

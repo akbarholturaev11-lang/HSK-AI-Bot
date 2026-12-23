@@ -534,6 +534,44 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                     site="v3_android_notifications", sessions=sessions, reporter=reporter, trigger=fail_read,
                     inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_course_friends_failures_reach_inbox_without_private_content(self):
+        import tests.test_pwa_browser_auth as pwa
+        from app.api.course_friends import create_course_friends_router
+        from app.services import course_friends_service as friends
+
+        settings = pwa.settings(COURSE_FRIENDS_ENABLED=True)
+        private = AsyncMock(side_effect=RuntimeError("private name and reference"))
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.include_router(create_course_friends_router(session_factory=sessions, settings_obj=settings))
+            app.add_middleware(DiagnosticMiddleware, reporter_obj=reporter)
+
+            async def list_failure():
+                headers = {"X-Telegram-Init-Data": signed(settings.BOT_TOKEN)}
+                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                    # An ordinary refusal is an answer, not a failure.
+                    missing = await client.post("/api/v3/friends/person", headers=headers, json={"code": "ffffffff"})
+                    self.assertEqual(missing.status_code, 404, missing.text)
+                    with patch.object(friends.CourseFriendsService, "_people", private):
+                        response = await client.post("/api/v3/friends/overview", headers=headers, json={})
+                self.assertEqual((response.status_code, response.json()),
+                                 (503, {"ok": False, "error": "friends_unavailable"}))
+
+            async def retention_failure():
+                with patch.object(friends, "purge_ended_pairs", private), \
+                        self.assertLogs(friends.logger, level="WARNING") as logs:
+                    self.assertIsNone(await friends.cleanup_friends_retention(sessions))
+                self.assertNotIn("private", " ".join(logs.output))
+
+            with patch.object(backend, "reporter", reporter):
+                for site, trigger in (("v3_friends_overview", list_failure), ("friends_retention", retention_failure)):
+                    with self.subTest(site=site):
+                        await assert_monitoring_chain(
+                            self, platform="server", feature="friends", failure="server_exception", site=site,
+                            sessions=sessions, reporter=reporter, trigger=trigger,
+                            inbox_route="/api/admin/v1/inbox/list")
+
     async def test_saturated_backend_writer_reports_its_drop_to_inbox(self):
         async with pg_sessions(PG_URL) as sessions:
             reporter = BackendReporter(session_factory=sessions, settings_obj=SimpleNamespace(MONITORING_MODE="all"),

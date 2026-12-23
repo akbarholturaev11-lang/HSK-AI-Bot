@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "都12点了，我们吃饭吧。",
-          "pinyin": "",
+          "pinyin": "Dōu shí'èr diǎn le, wǒmen chī fàn ba.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Soat allaqachon 12 bo‘ldi, ovqatlanaylik.",
+            "ru": "Уже двенадцать, давайте поедим.",
+            "tj": "Соат аллакай 12 шуд, биёед хӯрок хӯрем."
           }
         },
         {
           "zh": "都8点半了，你还不起床吗？",
-          "pinyin": "",
+          "pinyin": "Dōu bā diǎn bàn le, nǐ hái bù qǐchuáng ma?",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Allaqachon sakkiz yarim bo‘ldi, hali ham turmaysanmi?",
+            "ru": "Уже половина девятого, ты всё ещё не встаёшь?",
+            "tj": "Аллакай соати ҳашту ним шуд, ту ҳанӯз аз хоб намехезӣ?"
           }
         },
         {
           "zh": "我都去过北京了，不想再去了。",
-          "pinyin": "",
+          "pinyin": "Wǒ dōu qùguo Běijīng le, bù xiǎng zài qù le.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men Pekinda allaqachon bo‘lganman, yana borishni istamayman.",
+            "ru": "Мне уже доводилось бывать в Пекине, больше туда ехать не хочется.",
+            "tj": "Ман аллакай дар Пекин будаам, дигар рафтан намехоҳам."
           }
         }
       ]
@@ -469,29 +469,29 @@
             "examples": [
               {
                 "zh": "都12点了，我们吃饭吧。",
-                "pinyin": "",
+                "pinyin": "Dōu shí'èr diǎn le, wǒmen chī fàn ba.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Soat allaqachon 12 bo‘ldi, ovqatlanaylik.",
+                  "ru": "Уже двенадцать, давайте поедим.",
+                  "tj": "Соат аллакай 12 шуд, биёед хӯрок хӯрем."
                 }
               },
               {
                 "zh": "都8点半了，你还不起床吗？",
-                "pinyin": "",
+                "pinyin": "Dōu bā diǎn bàn le, nǐ hái bù qǐchuáng ma?",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Allaqachon sakkiz yarim bo‘ldi, hali ham turmaysanmi?",
+                  "ru": "Уже половина девятого, ты всё ещё не встаёшь?",
+                  "tj": "Аллакай соати ҳашту ним шуд, ту ҳанӯз аз хоб намехезӣ?"
                 }
               },
               {
                 "zh": "我都去过北京了，不想再去了。",
-                "pinyin": "",
+                "pinyin": "Wǒ dōu qùguo Běijīng le, bù xiǎng zài qù le.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Men Pekinda allaqachon bo‘lganman, yana borishni istamayman.",
+                  "ru": "Мне уже доводилось бывать в Пекине, больше туда ехать не хочется.",
+                  "tj": "Ман аллакай дар Пекин будаам, дигар рафтан намехоҳам."
                 }
               }
             ]
@@ -500,9 +500,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Soat allaqachon 12 bo‘ldi, ovqatlanaylik.",
+            "ru": "Уже двенадцать, давайте поедим.",
+            "tj": "Соат аллакай 12 шуд, биёед хӯрок хӯрем."
           },
           "tokens": [
             "我们",
@@ -525,17 +525,17 @@
             "吧"
           ],
           "explanation": {
-            "uz": "都12点了，我们吃饭吧。",
-            "ru": "都12点了，我们吃饭吧。",
-            "tj": "都12点了，我们吃饭吧。"
+            "uz": "都12点了，我们吃饭吧。 — Dōu shí'èr diǎn le, wǒmen chī fàn ba.",
+            "ru": "都12点了，我们吃饭吧。 — Dōu shí'èr diǎn le, wǒmen chī fàn ba.",
+            "tj": "都12点了，我们吃饭吧。 — Dōu shí'èr diǎn le, wǒmen chī fàn ba."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Men Pekinda allaqachon bo‘lganman, yana borishni istamayman.» — xitoychada qaysi biri?",
+            "ru": "«Мне уже доводилось бывать в Пекине, больше туда ехать не хочется.» — какое предложение по-китайски?",
+            "tj": "«Ман аллакай дар Пекин будаам, дигар рафтан намехоҳам.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -549,9 +549,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "我都去过北京了，不想再去了。 — ",
-            "ru": "我都去过北京了，不想再去了。 — ",
-            "tj": "我都去过北京了，不想再去了。 — "
+            "uz": "我都去过北京了，不想再去了。 — Wǒ dōu qùguo Běijīng le, bù xiǎng zài qù le.",
+            "ru": "我都去过北京了，不想再去了。 — Wǒ dōu qùguo Běijīng le, bù xiǎng zài qù le.",
+            "tj": "我都去过北京了，不想再去了。 — Wǒ dōu qùguo Běijīng le, bù xiǎng zài qù le."
           }
         }
       ]

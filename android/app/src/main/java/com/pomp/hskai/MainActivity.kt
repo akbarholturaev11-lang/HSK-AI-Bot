@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.design.components.HskCenteredModal
 import com.pomp.hskai.core.design.components.HskModalPrimaryButton
 import com.pomp.hskai.core.design.components.HskModalSecondaryButton
@@ -96,6 +97,8 @@ import com.pomp.hskai.core.navigation.MainScaffold
 import com.pomp.hskai.core.navigation.MainTab
 import com.pomp.hskai.feature.course.CourseScreen
 import com.pomp.hskai.feature.course.CourseViewModel
+import com.pomp.hskai.feature.course.QuestOpeningDialog
+import com.pomp.hskai.feature.course.QuestsScreen
 import com.pomp.hskai.feature.course.SkipTestScreen
 import com.pomp.hskai.feature.course.SkipTestViewModel
 import com.pomp.hskai.feature.course.StudySetupSheet
@@ -104,7 +107,7 @@ import com.pomp.hskai.feature.moments.LocalStreakMoments
 import com.pomp.hskai.feature.moments.MomentLedger
 import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
-import com.pomp.hskai.feature.moments.StreakMomentEnvironment
+import com.pomp.hskai.feature.moments.streakMoments
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
@@ -172,11 +175,15 @@ import com.pomp.hskai.data.api.ChallengeDto
 import com.pomp.hskai.data.api.RatingEntryDto
 import com.pomp.hskai.feature.rating.ChallengeRunScreen
 import com.pomp.hskai.feature.rating.ChallengeRunViewModel
+import com.pomp.hskai.feature.rating.FriendsScreen
+import com.pomp.hskai.feature.rating.FriendsSheets
+import com.pomp.hskai.feature.rating.FriendsViewModel
 import com.pomp.hskai.feature.rating.RatingChallengesScreen
 import com.pomp.hskai.feature.rating.RatingScreen
 import com.pomp.hskai.feature.rating.RatingTab
 import com.pomp.hskai.feature.rating.RatingUserScreen
 import com.pomp.hskai.feature.rating.RatingViewModel
+import com.pomp.hskai.feature.rating.placedIn
 import com.pomp.hskai.feature.voice.VoiceScreen
 import com.pomp.hskai.feature.voice.VoiceV8Actions
 import com.pomp.hskai.feature.voice.VoiceV8Prefs
@@ -193,7 +200,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 
-class MainActivity : ComponentActivity() {
+/**
+ * The app's one screen host. The system starts it as [AppActivity]; the
+ * component name `.MainActivity` is the launcher entry (see [AppActivity]).
+ */
+open class MainActivity : ComponentActivity() {
 
     private val requestedDestination = MutableStateFlow<DestinationRequest?>(null)
 
@@ -208,14 +219,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val app = application as HskAiApplication
-        deliverDestination(intent?.data?.toString())
+        deliverEntry(intent?.data?.toString(), callsBack = callsBack(intent))
         if (savedInstanceState == null) recordNativeEntry(intent)
 
-        // ALR-15: moments report through the study-preferences call, in the
-        // application's scope so a report outlives the screen that sent it.
-        val streakMoments = StreakMomentEnvironment(app.applicationScope) { key, action, days ->
-            (app.studyPreferencesRepository.reportMoment(key, action, days) as? ApiResult.Success)?.value
-        }
+        val streakMoments = app.streakMoments()
 
         setContent {
             PompHskAiTheme {
@@ -243,7 +250,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        deliverDestination(intent.data?.toString())
+        deliverEntry(intent.data?.toString(), callsBack = callsBack(intent))
         recordNativeEntry(intent)
     }
 
@@ -267,7 +274,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun deliverDestination(raw: String?) {
+    private fun callsBack(intent: Intent?): Boolean =
+        intent?.getStringExtra(WidgetIntents.SOURCE) in setOf("widget", "notification")
+
+    private fun deliverDestination(raw: String?) = deliverEntry(raw, callsBack = false)
+
+    private fun deliverEntry(raw: String?, callsBack: Boolean) {
         // Returning from the browser must preserve the current auth proof and
         // any course destination queued before sign-in. URI data proves nothing.
         if (DeepLinkRouter.isAuthReturn(raw) || DeepLinkRouter.isShopReturn(raw)) return
@@ -276,9 +288,15 @@ class MainActivity : ComponentActivity() {
             return
         }
         requestedDestination.value = DeepLinkRouter.resolve(raw)?.let { destination ->
+            // Someone without an account came by an invitation: the code fills the
+            // sign-up field, as with today's referral link. Ignored when signed in.
+            if (destination is AppDestination.Friend) {
+                (application as HskAiApplication).authRepository.updateSignupReferralCode(destination.code)
+            }
             DestinationRequest(
                 id = UUID.randomUUID().toString(),
                 destination = destination,
+                callsBack = callsBack,
             )
         }
     }
@@ -542,6 +560,13 @@ private fun AppRoot(
                 factory = RatingViewModel.Factory(app.featureRepository),
             )
             val ratingState by ratingViewModel.state.collectAsStateWithLifecycle()
+            val friendsViewModel: FriendsViewModel = viewModel(
+                viewModelStoreOwner = sessionOwner,
+                factory = FriendsViewModel.Factory(app.featureRepository),
+            )
+            val friendsState by friendsViewModel.state.collectAsStateWithLifecycle()
+            // Off for this learner: every screen stays as it was and nothing is asked.
+            val hasFriends = courseState.map?.friends == true && !friendsState.closed
             val inboxViewModel: InboxViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
                 factory = InboxViewModel.Factory(app.featureRepository),
@@ -549,6 +574,7 @@ private fun AppRoot(
             val inboxState by inboxViewModel.state.collectAsStateWithLifecycle()
             val inboxListState = rememberLazyListState()
             var inboxOpen by remember { mutableStateOf(false) }
+            var questsOpen by remember { mutableStateOf(false) }
 
             val settingsViewModel: ProfileSettingsViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
@@ -986,6 +1012,12 @@ private fun AppRoot(
                 },
             )
 
+            LaunchedEffect(selectedTab, offline, hasFriends) {
+                // The number of requests on the Rating toolbar and in the profile.
+                if (hasFriends && !offline && (selectedTab == MainTab.RATING || selectedTab == MainTab.PROFILE)) {
+                    friendsViewModel.ensureLoaded()
+                }
+            }
             // Course refreshes server flags on return; secondary tabs keep
             // their existing lazy-load policy.
             LaunchedEffect(
@@ -1029,6 +1061,7 @@ private fun AppRoot(
                 ratingUserOpen = null
                 ratingChallengesOpen = false
                 inboxOpen = false
+                questsOpen = false
                 checkoutVisible = false
                 adRequest = null
                 limitOverlayVisible = false
@@ -1288,6 +1321,11 @@ private fun AppRoot(
                 }
                 if (!onboardingState.completed) return@LaunchedEffect
                 val request = requestedDestination ?: return@LaunchedEffect
+                if (request.keepsOpenLesson(lessonOpen = openLesson != null)) {
+                    // Home presence: a widget or a reminder only brings the open lesson back.
+                    onDestinationConsumed()
+                    return@LaunchedEffect
+                }
                 val destination = request.destination
                 // Assistant actions enter through the same server-authorized deep-link path.
                 openLesson = null
@@ -1295,6 +1333,7 @@ private fun AppRoot(
                 openChallenge = null
                 ratingChallengesOpen = false
                 inboxOpen = false
+                questsOpen = false
                 ratingUserOpen = null
                 phrasebookOpen = false
                 dictionaryOpen = false
@@ -1352,6 +1391,12 @@ private fun AppRoot(
                         // external checkout or payment CTA in that binary.
                         onDestinationConsumed()
                     }
+                    is AppDestination.Friend -> {
+                        deepLinkRefreshGate.reset()
+                        ratingViewModel.selectTab(RatingTab.FRIENDS)
+                        friendsViewModel.openCode(destination.code)
+                        onDestinationConsumed()
+                    }
                     // `toTab()` above has already moved to Mashq; this opens the
                     // named tool inside it, which the link used to lose.
                     is AppDestination.Practice -> {
@@ -1373,6 +1418,16 @@ private fun AppRoot(
                     authRepository.logout(unlinkDevice = unlink)
                     app.clearLocalData()
                 }
+            }
+
+            // A quest chest opens over whatever asked for it: the plan card or the Quests page.
+            courseState.questOpening?.let { opening ->
+                QuestOpeningDialog(opening, onContinue = courseViewModel::continueQuestOpening)
+            }
+            LaunchedEffect(courseState.questError) {
+                val error = courseState.questError ?: return@LaunchedEffect
+                android.widget.Toast.makeText(context, error.messageRes, android.widget.Toast.LENGTH_LONG).show()
+                courseViewModel.consumeQuestError()
             }
 
             val launch = openLesson
@@ -1429,7 +1484,7 @@ private fun AppRoot(
                 )
             } else if (ratingUserOpen != null) {
                 RatingUserScreen(
-                    user = checkNotNull(ratingUserOpen),
+                    user = checkNotNull(ratingUserOpen).placedIn(ratingState.rating),
                     league = ratingState.rating?.league.orEmpty(),
                     currentWeeklyXp = ratingState.rating?.weeklyXp ?: 0,
                     isChallengeBusy = ratingState.isChallengeBusy,
@@ -1445,6 +1500,8 @@ private fun AppRoot(
                         ratingViewModel.clearChallengeFeedback()
                         ratingUserOpen = null
                     },
+                    friends = friendsState.takeIf { hasFriends },
+                    friendsActions = friendsViewModel,
                 )
             } else if (inboxOpen && openChallenge == null) {
                 InboxScreen(
@@ -1461,6 +1518,10 @@ private fun AppRoot(
                         when (action) {
                             "course" -> selectedTab = MainTab.COURSE
                             "rating" -> selectedTab = MainTab.RATING
+                            "friends" -> {
+                                ratingViewModel.selectTab(RatingTab.FRIENDS)
+                                selectedTab = MainTab.RATING
+                            }
                             "profile" -> selectedTab = MainTab.PROFILE
                             "subscription", "hsk30_subscription" -> if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED) {
                                 checkoutOrigin = if (action == "hsk30_subscription") "hsk30_content" else "profile_subscription"
@@ -1468,6 +1529,14 @@ private fun AppRoot(
                             }
                         }
                     },
+                )
+            } else if (questsOpen && openChallenge == null) {
+                QuestsScreen(
+                    state = courseState,
+                    onOpenWeekChest = courseViewModel::openWeekChest,
+                    onRefresh = courseViewModel::load,
+                    onBack = { questsOpen = false },
+                    seen = courseViewModel.questsSeen,
                 )
             } else if (openChallenge != null) {
                 val duel = openChallenge!!
@@ -1656,13 +1725,15 @@ private fun AppRoot(
                     showTodayPlanHint = !courseState.isStale && courseState.map?.today?.tasks?.any {
                         it.type != "continue_lesson" && it.available && !it.done
                     } == true,
-                    onExit = { completed ->
+                    onExit = { completed, firstStudy ->
                         val finishedOrder = launch.lesson.order
                         // A completed part first offers the next part's sheet;
                         // its feedback prompt waits until that is resolved.
                         if (completed) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)
                         openLesson = null
-                        if (onboardingState.launch != null) onboardingFirstLessonFinished = true
+                        // The very first finished lesson ends with the day-1 streak
+                        // alone; the widget offer waits for the next lesson's end.
+                        if (onboardingState.launch != null && !firstStudy) onboardingFirstLessonFinished = true
                         courseViewModel.load()
                         if (completed && adsUnlockedAfterLimit) {
                             // The lesson-end placement joins the same product
@@ -1763,6 +1834,9 @@ private fun AppRoot(
                                     expiryNoticeVisible = expiryNoticeVisible,
                                     onUnlockHsk30 = ::openHsk30ContentGate,
                                     onOpenRecap = { key -> recapRequest = key },
+                                    onOpenQuests = { questsOpen = true },
+                                    questsSeen = courseViewModel.questsSeen,
+                                    onOpenQuestChest = courseViewModel::openQuestChest,
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,
                                 )
@@ -1779,11 +1853,13 @@ private fun AppRoot(
                                 }
                                 // ALR-15: a streak started elsewhere (the bot, voice,
                                 // another device) is marked once on the course home,
-                                // idle only — never over a sheet, a prompt or a loader.
+                                // idle only — never over a sheet, a prompt or a loader, nor
+                                // while a link is still opening its lesson over this screen.
                                 var idleMomentClosed by remember { mutableStateOf<String?>(null) }
-                                val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
+                                val momentIdle = requestedDestination == null &&
+                                    !offline && !courseState.isLoading && !courseState.isRefreshing &&
                                     courseState.error == null && !courseState.hsk30PromoVisible &&
-                                    adRequest == null && !limitOverlayVisible &&
+                                    courseState.questOpening == null && adRequest == null && !limitOverlayVisible &&
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
                                     !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
                                     nextPartSheet == null && pendingNextPart == null &&
@@ -1811,6 +1887,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        FullScreenDialogInsets()
                                         StreakMomentScreen(
                                             moment = idleMoment,
                                             onDone = { idleMomentClosed = idleMoment.key },
@@ -1843,6 +1920,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        FullScreenDialogInsets()
                                         YearReviewScreen(
                                             review = review,
                                             report = { action, card ->
@@ -1875,6 +1953,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        FullScreenDialogInsets()
                                         RecapScreen(
                                             moment = recapOffer,
                                             report = { action, card ->
@@ -2021,7 +2100,23 @@ private fun AppRoot(
                                 modifier = contentModifier,
                             )
 
-                            MainTab.RATING -> if (offline) OfflineRequired(contentModifier) else RatingScreen(
+                            MainTab.RATING -> if (offline) {
+                                OfflineRequired(contentModifier)
+                            } else if (hasFriends && ratingState.tab == RatingTab.FRIENDS) {
+                                FriendsScreen(
+                                    state = friendsState,
+                                    actions = friendsViewModel,
+                                    invited = ratingState.referral?.items.orEmpty(),
+                                    onOpenUser = { user ->
+                                        ratingViewModel.clearChallengeFeedback()
+                                        ratingUserOpen = user
+                                    },
+                                    onOpenRating = { ratingViewModel.selectTab(RatingTab.LEAGUE) },
+                                    onBack = { ratingViewModel.selectTab(RatingTab.LEAGUE) }
+                                        .takeIf { ratingState.friendsFromLeague },
+                                    modifier = contentModifier,
+                                )
+                            } else RatingScreen(
                                 state = ratingState,
                                 hints = hints,
                                 onDismissHint = hintsViewModel::dismiss,
@@ -2036,6 +2131,8 @@ private fun AppRoot(
                                 },
                                 onRetry = ratingViewModel::load,
                                 modifier = contentModifier,
+                                onOpenFriends = ratingViewModel::openFriendsFromLeague.takeIf { hasFriends },
+                                friendRequests = friendsState.requestCount,
                             )
 
                             MainTab.PROFILE -> if (offline) OfflineRequired(contentModifier) else ProfileScreen(
@@ -2095,6 +2192,7 @@ private fun AppRoot(
                                     ?: if (currentLevel.startsWith("nhsk")) "hsk30" else "hsk20",
                                 hsk30Enabled = courseState.map?.hsk30?.access?.featureEnabled == true,
                                 hsk30IsNew = courseState.map?.hsk30?.newBadge?.isNew == true,
+                                friendRequests = if (hasFriends) friendsState.requestCount else 0,
                                 hsk30LiveLevels = courseState.map?.hsk30?.liveLevels.orEmpty(),
                                 hsk30 = courseState.map?.hsk30,
                                 onOpenApps = {
@@ -2263,6 +2361,15 @@ private fun AppRoot(
                 } }
             }
 
+            // Also while the flag is still loading: a scanned code may be answered first.
+            FriendsSheets(
+                state = friendsState,
+                actions = friendsViewModel,
+                referral = ratingState.referral,
+                onShare = { text -> shareText(context, text) },
+                myAvatarKey = profileState.profile?.user?.avatarKey.orEmpty(),
+            )
+
             if (courseState.isSwitchingTrack) {
                 LessonEntryOverlay(
                     alpha = 1f,
@@ -2369,8 +2476,11 @@ private fun LessonHost(
     limit: LimitGate,
     accessChanged: Boolean,
     showTodayPlanHint: Boolean,
-    /** [completed] says whether the lesson was actually finished and reported. */
-    onExit: (completed: Boolean) -> Unit,
+    /**
+     * [completed] says whether the lesson was actually finished and reported,
+     * [firstStudy] whether it was the learner's very first finished lesson.
+     */
+    onExit: (completed: Boolean, firstStudy: Boolean) -> Unit,
 ) {
     val lesson = launch.lesson
     val resumeStore = remember(app, viewModelStoreOwner) { app.appSettings.sessionLessonResumeStore() }
@@ -2464,9 +2574,9 @@ private fun LessonHost(
             }
         },
         onExit = {
-            val completed = lessonState.outcome is LessonOutcome.Completed
+            val finished = lessonState.outcome as? LessonOutcome.Completed
             model.endAttempt(launch.attemptKey)
-            onExit(completed)
+            onExit(finished != null, finished != null && StreakMoments.isFirstStudy(finished.gamification))
         },
         onAskAssistant = if (assistant != null && assistantEnabled) assistant.ask else null,
     )

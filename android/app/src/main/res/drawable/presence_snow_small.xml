@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Home presence: falling snow over the frozen 2x1 card, in the card's own 172x104 geometry.
+  The band from 30 to 56 stays empty: the line of text is there.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="172dp" android:height="104dp"
+    android:viewportWidth="172" android:viewportHeight="104">
+    <group>
+        <path android:fillColor="#99FFFFFF" android:pathData="M42,9a1.8,1.8 0,1 1,-3.6,0a1.8,1.8 0,1 1,3.6,0" />
+        <path android:fillColor="#CCFFFFFF" android:pathData="M136,10a2.2,2.2 0,1 1,-4.4,0a2.2,2.2 0,1 1,4.4,0" />
+        <path android:fillColor="#CCFFFFFF" android:pathData="M18,64a2.2,2.2 0,1 1,-4.4,0a2.2,2.2 0,1 1,4.4,0" />
+        <path android:fillColor="#99FFFFFF" android:pathData="M40,78a1.8,1.8 0,1 1,-3.6,0a1.8,1.8 0,1 1,3.6,0" />
+        <path android:fillColor="#B3FFFFFF" android:pathData="M162,84a2,2 0,1 1,-4,0a2,2 0,1 1,4,0" />
+    </group>
+    <path android:strokeColor="#E6FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"
+        android:pathData="M154,11L154,23M148.8,14L159.2,20M148.8,20L159.2,14" />
+    <path android:strokeColor="#CCFFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:pathData="M20,13L20,23M15.7,15.5L24.3,20.5M15.7,20.5L24.3,15.5" />
+    <path android:strokeColor="#CCFFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:pathData="M142,64L142,74M137.7,66.5L146.3,71.5M137.7,71.5L146.3,66.5" />
+    <path android:fillColor="#F2FFFFFF" android:pathData="M0,98C24,91 52,94 76,97C103,100 134,93 172,96L172,104L0,104Z" />
+</vector>

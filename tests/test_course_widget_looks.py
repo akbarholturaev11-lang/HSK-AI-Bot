@@ -58,10 +58,33 @@ class WidgetLookRuleTests(unittest.TestCase):
                                                first_activity_today=True), 6)
         self.assertEqual(looks.unlocked(_profile(longest_streak=400)), looks.LOOKS_TOTAL)
 
+    def test_the_first_lesson_ever_ends_without_the_unlock_screen(self):
+        profile = _profile()
+        first = dict(day=DAY, streak=1, previous_longest=0, previous_activity_date=None, first_activity_today=True)
+        self.assertEqual(looks.unlock_on_award(profile, **first), 1)
+        fields = looks.snapshot_fields(profile, DAY, display_streak=1)["widget_looks"]
+        # The look is unlocked and the widget may draw it; only its screen waits.
+        self.assertEqual(fields, {"unlocked": 1, "total": looks.LOOKS_TOTAL, "newest_day": "2026-12-16",
+                                  "moment_key": None})
+        looks.unlock_on_award(profile, day=DAY, streak=1, previous_longest=1, previous_activity_date=DAY,
+                              first_activity_today=False)
+        self.assertEqual(looks.snapshot_fields(profile, DAY, display_streak=1)["widget_looks"]["moment_key"],
+                         "widget-look:2026-12-16")
+        # One lesson on the first day only: the next day's own look is offered at once.
+        alone = _profile()
+        looks.unlock_on_award(alone, **first)
+        next_day = DAY + timedelta(days=1)
+        self.assertEqual(looks.unlock_on_award(alone, day=next_day, streak=2, previous_longest=1,
+                                               previous_activity_date=DAY, first_activity_today=True), 2)
+        self.assertEqual(looks.snapshot_fields(alone, next_day, display_streak=2)["widget_looks"]["moment_key"],
+                         "widget-look:2026-12-17")
+
     def test_the_unlock_screen_is_offered_once_on_the_day(self):
         profile = _profile()
         looks.unlock_on_award(profile, day=DAY, streak=1, previous_longest=0,
                               previous_activity_date=None, first_activity_today=True)
+        looks.unlock_on_award(profile, day=DAY, streak=1, previous_longest=1,
+                              previous_activity_date=DAY, first_activity_today=False)
         fields = looks.snapshot_fields(profile, DAY, display_streak=1)["widget_looks"]
         self.assertEqual(fields["moment_key"], "widget-look:2026-12-16")
         self.assertEqual(fields["newest_day"], "2026-12-16")
@@ -143,10 +166,11 @@ class WidgetLookFlowChecks:
         start = date(2026, 12, 1)
         first = await self.award(start, "look-1")
         self.assertEqual(first["widget_looks"]["unlocked"], 1)
-        self.assertEqual(first["widget_looks"]["moment_key"], "widget-look:2026-12-01")
+        self.assertIsNone(first["widget_looks"]["moment_key"])
         self.assertEqual(first["widget_special"], {"kind": "new_user", "streak": 1})
         again = await self.award(start, "look-1b")
         self.assertEqual(again["widget_looks"]["unlocked"], 1)
+        self.assertEqual(again["widget_looks"]["moment_key"], "widget-look:2026-12-01")
         async with self.sessions() as session:
             await apply_course_preferences(CourseMiniAppProfileService(session), 1,
                                            CoursePreferencesUpdate.model_validate(

@@ -77,6 +77,11 @@ class Settings(BaseSettings):
     PWA_LI_ONBOARDING_ENTRY_ENABLED: bool = False
     # Independent native rollout; a PWA release must not activate Android.
     ANDROID_LI_ONBOARDING_ENABLED: bool = False
+    # Home presence: the Android launcher icon follows the learner's day only for
+    # an explicit allowlist of internal user ids ("*" is the all-user switch)
+    # until a live launcher pass on each device family approves the variants.
+    ANDROID_DYNAMIC_APP_ICON_ENABLED: bool = False
+    ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS: str = ""
     PWA_VOICE_LIVE_ENABLED: bool = False
     # Learner iPhone Web Push stays independently disabled until explicit QA/release gates pass.
     PWA_PUSH_ENABLED: bool = False
@@ -167,6 +172,18 @@ class Settings(BaseSettings):
     COURSE_LESSON_PLAN_ROLLOUT_PERCENT: int = 100
     # Comma-separated canonical user IDs that always receive plans while enabled.
     COURSE_LESSON_PLAN_ALLOWLIST: str = ""
+    # Quests (openspec/changes/course-quests-hub). On = open to every learner.
+    # While off, only the listed comma-separated user IDs have it.
+    COURSE_QUESTS_ENABLED: bool = False
+    COURSE_QUESTS_ALLOWLIST: str = ""
+    # Course friends (openspec/changes/course-friends). On = open to every
+    # learner. While off, only the listed comma-separated user IDs have it,
+    # and they can only find each other.
+    COURSE_FRIENDS_ENABLED: bool = False
+    COURSE_FRIENDS_ALLOWLIST: str = ""
+    # SHA-256 fingerprints (AA:BB:…, comma-separated) of the certificates that
+    # sign the published Android app. They let the app open /i/<code> itself.
+    ANDROID_APP_LINK_SHA256: str = ""
     # Observes existing Smart shadow reservations only; grants no delivery.
     SMART_REMINDER_SHADOW_ENABLED: bool = False
     # D25 ordinary runtime with the automatic four-stage rollout and admission.

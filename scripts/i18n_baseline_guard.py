@@ -65,10 +65,14 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
     # Exact editorial patch proof; this is not a blanket hash refresh.
     if __package__:
         from .course_ru_builder_review import entries, reviewed_target_matches
+        from . import course_nhsk2_example_review as nhsk2_review
     else:
         from course_ru_builder_review import entries, reviewed_target_matches
+        import course_nhsk2_example_review as nhsk2_review
     ru_reviews = entries(root)
     ru_reviewed_count = 0
+    nhsk2_reviews = nhsk2_review.manifest(root)
+    nhsk2_reviewed_count = 0
     reviewed_n1_greeting_count = 0
     approved = {}
     upstream = {}
@@ -164,6 +168,17 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
                                   and reviewed_target_matches(relative, raw, expected, ru_reviews[relative])):
                                 ru_reviewed_count += 1
                                 issue = None
+                            elif (group == "lessons" and relative in nhsk2_reviews["files"]
+                                  and nhsk2_review.reviewed_target_matches(
+                                      raw, expected, nhsk2_reviews["files"][relative],
+                                      nhsk2_reviews["examples"])):
+                                nhsk2_reviewed_count += 1
+                                issue = None
+                            elif (group == "generators"
+                                  and nhsk2_reviews["generators"].get(relative) == {
+                                      "baseline_git_blob_sha1": expected,
+                                      "reviewed_git_blob_sha1": current_blob}):
+                                issue = None
                             elif (group == "lessons"
                                   and (relative, expected, current_blob) == REVIEWED_N1_TEACHER_GREETING):
                                 reviewed_n1_greeting_count += 1
@@ -191,6 +206,8 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
 
     if set(ru_reviews) - seen:
         raise ValueError("reviewed Russian lesson contains unknown frozen source")
+    if set(nhsk2_reviews["files"]) - seen:
+        raise ValueError("reviewed nhsk2 lesson contains unknown frozen source")
     if set(approved) - seen:
         raise ValueError("reviewed UI migration contains unknown frozen source")
     if set(upstream) - seen:
@@ -229,6 +246,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         "reviewed_ui_changes": approved_count,
         "reviewed_russian_card_changes": ru_reviewed_count,
         "reviewed_n1_greeting_changes": reviewed_n1_greeting_count,
+        "reviewed_nhsk2_example_changes": nhsk2_reviewed_count,
         "verified_upstream_main_changes": upstream_count,
         "status": ("review_required" if rows else
                    "verified_main_snapshot_with_reviewed_ui" if upstream_count else

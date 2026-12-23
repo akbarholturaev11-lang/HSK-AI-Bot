@@ -29,6 +29,13 @@ internal fun widgetSnapshot(map: CourseMap, fetchedAt: Long, zoneId: String) = W
     newestLookDay = map.progress.widgetLooks?.newestDay,
     special = map.progress.widgetSpecial?.kind?.takeIf { it.isNotBlank() },
     specialStreak = map.progress.widgetSpecial?.streak?.coerceAtLeast(0) ?: 0,
+    freezes = map.progress.streakFreezes?.count?.coerceAtLeast(0) ?: 0,
+    repairUntil = map.progress.streakRepair?.until?.takeIf { it.isNotBlank() },
+    repairStreak = map.progress.streakRepair?.streak?.coerceAtLeast(0) ?: 0,
+    recentDays = map.progress.recentDays
+        .filter { it.kind in WidgetRecentDay.KINDS && runCatching { java.time.LocalDate.parse(it.date) }.isSuccess }
+        .takeLast(5).map { WidgetRecentDay(it.date, it.kind) },
+    dynamicIcon = map.homePresence?.dynamicIcon == true,
 )
 
 /** Live passive reads only: no Room replay, consent, notification or learning event. */

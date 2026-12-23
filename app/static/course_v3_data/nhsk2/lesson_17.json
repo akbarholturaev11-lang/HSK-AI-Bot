@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "就是因为没穿过，所以要试试啊！",
-          "pinyin": "",
+          "pinyin": "Jiù shì yīnwèi méi chuānguo, suǒyǐ yào shìshi a!",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Aynan kiymaganing uchun sinab ko‘rishing kerak!",
+            "ru": "Вот именно потому, что не носила, и нужно попробовать!",
+            "tj": "Маҳз барои он ки напӯшидаӣ, бояд санҷида бинӣ!"
           }
         },
         {
           "zh": "因为我生病了，今天没去上班。",
-          "pinyin": "",
+          "pinyin": "Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kasal bo‘lganim uchun bugun ishga bormadim.",
+            "ru": "Сегодня из-за болезни не удалось пойти на работу.",
+            "tj": "Азбаски бемор шудам, имрӯз ба кор нарафтам."
           }
         },
         {
           "zh": "我没去过他家，所以让他来车站接我。",
-          "pinyin": "",
+          "pinyin": "Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Men uning uyiga hech qachon bormaganman, shuning uchun undan meni bekatda kutib olishni so‘radim.",
+            "ru": "Мне ещё не доводилось бывать у него дома, поэтому я прошу его встретить меня на станции.",
+            "tj": "Ман ҳеҷ гоҳ ба хонаи ӯ нарафтаам, бинобар ин аз ӯ хоҳиш кардам, ки маро дар истгоҳ пешвоз гирад."
           }
         }
       ]
@@ -490,29 +490,29 @@
             "examples": [
               {
                 "zh": "就是因为没穿过，所以要试试啊！",
-                "pinyin": "",
+                "pinyin": "Jiù shì yīnwèi méi chuānguo, suǒyǐ yào shìshi a!",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Aynan kiymaganing uchun sinab ko‘rishing kerak!",
+                  "ru": "Вот именно потому, что не носила, и нужно попробовать!",
+                  "tj": "Маҳз барои он ки напӯшидаӣ, бояд санҷида бинӣ!"
                 }
               },
               {
                 "zh": "因为我生病了，今天没去上班。",
-                "pinyin": "",
+                "pinyin": "Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Kasal bo‘lganim uchun bugun ishga bormadim.",
+                  "ru": "Сегодня из-за болезни не удалось пойти на работу.",
+                  "tj": "Азбаски бемор шудам, имрӯз ба кор нарафтам."
                 }
               },
               {
                 "zh": "我没去过他家，所以让他来车站接我。",
-                "pinyin": "",
+                "pinyin": "Wǒ méi qùguo tā jiā, suǒyǐ ràng tā lái chēzhàn jiē wǒ.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Men uning uyiga hech qachon bormaganman, shuning uchun undan meni bekatda kutib olishni so‘radim.",
+                  "ru": "Мне ещё не доводилось бывать у него дома, поэтому я прошу его встретить меня на станции.",
+                  "tj": "Ман ҳеҷ гоҳ ба хонаи ӯ нарафтаам, бинобар ин аз ӯ хоҳиш кардам, ки маро дар истгоҳ пешвоз гирад."
                 }
               }
             ]
@@ -521,9 +521,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Kasal bo‘lganim uchun bugun ishga bormadim.",
+            "ru": "Сегодня из-за болезни не удалось пойти на работу.",
+            "tj": "Азбаски бемор шудам, имрӯз ба кор нарафтам."
           },
           "tokens": [
             "我",
@@ -548,17 +548,17 @@
             "上班"
           ],
           "explanation": {
-            "uz": "因为我生病了，今天没去上班。",
-            "ru": "因为我生病了，今天没去上班。",
-            "tj": "因为我生病了，今天没去上班。"
+            "uz": "因为我生病了，今天没去上班。 — Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
+            "ru": "因为我生病了，今天没去上班。 — Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
+            "tj": "因为我生病了，今天没去上班。 — Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Kasal bo‘lganim uchun bugun ishga bormadim.» — xitoychada qaysi biri?",
+            "ru": "«Сегодня из-за болезни не удалось пойти на работу.» — какое предложение по-китайски?",
+            "tj": "«Азбаски бемор шудам, имрӯз ба кор нарафтам.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -572,9 +572,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "因为我生病了，今天没去上班。 — ",
-            "ru": "因为我生病了，今天没去上班。 — ",
-            "tj": "因为我生病了，今天没去上班。 — "
+            "uz": "因为我生病了，今天没去上班。 — Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
+            "ru": "因为我生病了，今天没去上班。 — Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān.",
+            "tj": "因为我生病了，今天没去上班。 — Yīnwèi wǒ shēngbìng le, jīntiān méi qù shàngbān."
           }
         }
       ]

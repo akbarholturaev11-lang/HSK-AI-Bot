@@ -494,6 +494,11 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         # R3 UI half: an Android entry as the Android subscription routes write
         # it; tests/test_analytics_platform_chain.py proves the routes.
         from app.db.models.subscription_entry_event import SubscriptionEntryEvent
+        # Course friends: one pair that agreed two days ago, asked from the rating.
+        from app.db.models.course_friendship import CourseFriendship
+        asked=datetime.now(timezone.utc)-timedelta(days=2)
+        db.add(CourseFriendship(user_low_id=1,user_high_id=2,status='friends',requested_by_id=1,requested_at=asked,
+            source='rating',accepted_at=asked+timedelta(hours=1)))
         db.add(SubscriptionEntryEvent(user_id=1,telegram_id=1001,source='android_course_limit',client='android',
                                       created_at=datetime.now(timezone.utc)-timedelta(hours=2)))
         await db.execute(update(AdminPwaSession).values(revoked_at=__import__('datetime').datetime.now(__import__('datetime').timezone.utc)))
@@ -1157,6 +1162,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(lifecycle.locator('tbody tr')).to_have_count(6)
                         await expect(lifecycle.locator('tbody tr').first.locator('td').first).to_have_text(labels['analyticsLifecyclenew'])
                         await expect(lifecycle.locator('.stat-info-row',has_text=labels['analyticsStickiness'])).to_have_count(1)
+                        friends=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsFriends']))
+                        await expect(friends.locator('tbody tr').first.locator('td')).to_have_text([labels['analyticsFriendsSourcerating'],'1','1','100%'])
+                        await expect(friends.locator('.stat-info-row',has_text=labels['analyticsFriendsPairs'])).to_contain_text('1')
                         for key in ('analyticsReturnD14','analyticsReturnD30'):
                             await expect(page.locator('.analytics-panel tr',has_text=labels[key])).to_have_count(1)
                     if section=='funnel':

@@ -7,7 +7,18 @@ import androidx.lifecycle.ViewModelStoreOwner
 internal data class DestinationRequest(
     val id: String,
     val destination: AppDestination,
-)
+    /** Came from a widget or a study reminder rather than a link or the assistant. */
+    val callsBack: Boolean = false,
+) {
+    /**
+     * Home presence: a widget tap or a study reminder brings the app forward.
+     * It never replaces an open lesson, its result or its celebration with a
+     * new attempt; the learner simply returns to what is on screen. A review
+     * reminder names Practice, so it still opens Practice.
+     */
+    fun keepsOpenLesson(lessonOpen: Boolean): Boolean = callsBack && lessonOpen &&
+        (destination == AppDestination.CurrentLesson || destination == AppDestination.Course)
+}
 
 /** Prevents an automatic refresh loop without suppressing a newly delivered link. */
 internal class DeepLinkRefreshGate {

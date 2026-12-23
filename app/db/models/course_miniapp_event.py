@@ -145,6 +145,8 @@ COURSE_MINIAPP_EVENT_NAMES = (
     # from the preferences acknowledgement, so every platform counts alike).
     "moment_shown",
     "moment_completed",
+    # ALR-31: the learner saved a study time (server-recorded on every client).
+    "study_time_saved",
 )
 
 CLIENT_COURSE_MINIAPP_EVENT_NAMES = (

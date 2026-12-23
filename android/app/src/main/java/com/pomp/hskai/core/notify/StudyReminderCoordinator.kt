@@ -9,6 +9,8 @@ import android.os.SystemClock
 import com.pomp.hskai.core.settings.DailyGoal
 import com.pomp.hskai.widget.WidgetPolicy
 import java.time.ZonedDateTime
+import com.pomp.hskai.widget.WidgetScheduler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 /**
@@ -38,11 +40,8 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
 
     suspend fun recordOpen(hint: SmartStudyOpenHint) = openReporter.run(hint)
 
-    internal suspend fun receive(hint: SmartStudyHint): Outcome = when (smart.run(hint)) {
-        SmartStudyBridge.Result.RETRY -> Outcome.RETRY
-        else -> Outcome.DONE
-    }
-
+    internal suspend fun receive(hint: SmartStudyHint): Outcome =
+        afterSmartHint(smart.run(hint), WidgetScheduler.followsLearner(app)) { app.widgetCoordinator.refresh() }
 
     enum class Outcome {
         DONE,
@@ -113,4 +112,25 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         }
         return Outcome.DONE
     }
+}
+
+/**
+ * Home presence: the reminder and the cards must tell one story, so a handled
+ * push also refreshes them. It runs after the reminder itself and can never
+ * delay, repeat or fail it.
+ */
+internal suspend fun afterSmartHint(
+    result: SmartStudyBridge.Result,
+    followsLearner: Boolean,
+    refresh: suspend () -> Unit,
+): StudyReminderCoordinator.Outcome {
+    if (result == SmartStudyBridge.Result.RETRY) return StudyReminderCoordinator.Outcome.RETRY
+    if (followsLearner) try {
+        refresh()
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (_: Exception) {
+        // The hourly refresh is the safety net for the cards.
+    }
+    return StudyReminderCoordinator.Outcome.DONE
 }

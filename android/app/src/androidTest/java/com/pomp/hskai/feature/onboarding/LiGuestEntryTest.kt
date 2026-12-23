@@ -66,8 +66,7 @@ class LiGuestEntryTest {
         compose.onNodeWithText("20 " + context.getString(R.string.li_copy_min)).performScrollTo().performClick()
         text(R.string.li_copy_cont).performClick()
         text(R.string.li_focus_listening_hd).performClick()
-        text(R.string.li_copy_cont).performClick() // ready
-        text(R.string.li_copy_cont).performClick() // habit opens without another request
+        text(R.string.li_copy_cont).performClick() // habit opens at once, without another request
         text(R.string.li_copy_loadlesson).assertDoesNotExist()
         compose.waitUntil(10_000) { compose.onAllNodesWithText(context.getString(R.string.li_copy_habit)).fetchSemanticsNodes().isNotEmpty() }
         text(R.string.li_copy_cont).performClick()

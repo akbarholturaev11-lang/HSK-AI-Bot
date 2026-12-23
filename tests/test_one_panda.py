@@ -20,7 +20,17 @@ ALLOWED_IMAGES = {
     "output/instagram/hsk-ai-product-story/assets/panda-celebrate.png": "one-off marketing export, not shipped",
     "output/instagram/hsk-ai-product-story/assets/panda-happy.png": "one-off marketing export, not shipped",
     "output/instagram/hsk-ai-product-story/assets/panda-talk.png": "one-off marketing export, not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_icons.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_ru.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_sizes.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_tg.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
+    "docs/smart-reminders/panda-widgets-icons/gallery/home_presence_uz.png": "layoutlib render of the generated pack drawables (home presence review), not shipped",
 }
+# Emulator screenshots of the app itself (home presence device report): the folder's name has "panda" in it.
+ALLOWED_IMAGES |= {f"docs/smart-reminders/panda-widgets-icons/device-qa/{name}.jpg": "emulator screenshot, not shipped" for name in (
+    "01-looks-ru", "01-looks-tg", "01-looks-uz", "02-icons", "03-widget-list", "04-live-states", "05-day-steps",
+    "06-upgrade-midnight", "08-first-day", "09-study-time-sheet", "10-study-time-widget", "11-widget-flash",
+    "12-lessons-and-button", "13-sizes", "14-small-screen", "15-api28")}
 WEB_DELEGATES = {
     "app/static/course-v3.html": 'return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("course",pose,anim):"";',
     "app/static/course_v3_li_onboarding.html": 'return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("guide",pose||"write"):"";',

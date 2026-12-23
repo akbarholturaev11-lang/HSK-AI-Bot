@@ -16,7 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.HskAiApplication
-import com.pomp.hskai.MainActivity
+import com.pomp.hskai.AppActivity
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.i18n.AppLocale
 import java.io.File
@@ -59,7 +59,7 @@ class WidgetLauncherTest {
         val before = manager.getAppWidgetIds(provider).toSet()
         assertTrue("Start with a fresh isolated QA installation", before.isEmpty())
         var placed = AppWidgetManager.INVALID_APPWIDGET_ID
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(AppActivity::class.java).use {
             assertTrue(GlanceAppWidgetManager(context).requestPinGlanceAppWidget(
                 receiver = HskAiWidgetReceiver::class.java,
                 preview = HskAiSmartWidget(), previewState = emptyPreferences()))
@@ -189,13 +189,13 @@ class WidgetLauncherTest {
         assertPassive()
 
         // A launcher click uses the ordinary entry intent and cannot grant auth.
-        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        val monitor = instrumentation.addMonitor(AppActivity::class.java.name, null, false)
         // Missing credentials may also finish invalidation and show UNLINKED.
         // Both states use the same normal entry, rather than a cached lesson grant.
         click(awaitNode { it.packageName?.toString() == context.packageName && it.isClickable })
         val opened = instrumentation.waitForMonitorWithTimeout(monitor, 10_000)
         try {
-            assertNotNull("Widget did not open MainActivity", opened)
+            assertNotNull("Widget did not open AppActivity", opened)
             assertEquals("widget", opened.intent.getStringExtra(WidgetIntents.SOURCE))
             assertEquals(WidgetIntents.open(context, "widget").data, opened.intent.data)
             awaitCondition { ui.rootInActiveWindow?.packageName?.toString() == context.packageName }

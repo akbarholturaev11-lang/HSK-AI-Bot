@@ -216,7 +216,7 @@
   }
   function putMessage(title, body, action, paymentStatus, payment, meta, cta) {
     var isAction = action === "course" || action === "subscription" ||
-      action === "rating" || action === "profile";
+      action === "rating" || action === "profile" || action === "friends";
     var row = document.createElement(isAction ? "button" : "div");
     row.className = "hsk-pwa-notice-row";
     if (paymentStatus === "approved" || paymentStatus === "rejected") {
@@ -252,6 +252,9 @@
   function navigate(action, payment) {
     if (action === "subscription") {
       openCheckout(payment);
+    } else if (action === "friends") {
+      close();
+      if (window.App && typeof App.openFriends === "function") App.openFriends();
     } else if (action === "rating" || action === "profile" || action === "course") {
       close();
       if (window.App && typeof App.show === "function") App.show(action);
@@ -305,7 +308,9 @@
       rows.sort(function (a, b) {
         return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
       }).forEach(function (row) {
-        putMessage(row.title, row.body, row.action, row.paymentStatus, row.payment, row.meta, row.cta);
+        // The stored action is "rating", which apps without Friends open.
+        var friends = row.key === "friend_request" || row.key === "friend_accepted";
+        putMessage(row.title, row.body, friends ? "friends" : row.action, row.paymentStatus, row.payment, row.meta, row.cta);
       });
       if (pending) {
         // A retry keeps what is already shown; the retried feed gets a row below.
@@ -630,7 +635,7 @@
   function canInterrupt() {
     if (document.visibilityState === "hidden" || !overlay.hidden) return false;
     // Never obscure lessons, other sheets, onboarding or browser restores.
-    if (document.querySelector("#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on,#levelup.on,#s-settings.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden]),#hsk-pwa-feedback-root:not([hidden])")) return false;
+    if (document.querySelector("#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on,#levelup.on,#s-settings.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),html.qs-open")) return false;
     // A payment alert must never steal the iOS keyboard or a learner's input focus.
     if (document.activeElement && typeof document.activeElement.matches === "function" &&
         document.activeElement.matches('input,textarea,select,[contenteditable="true"]')) return false;

@@ -667,6 +667,11 @@ function categorizedStatsView(){
       const rows=k?[recall(t('analyticsKnowOnTime'),k.on_time),...k.by_interval.map(r=>recall(t('analyticsKnowAfter').replace('{days}',number(r.days)),r)),recall(t('analyticsKnowLate'),k.late_return),recall(t('analyticsKnowNew'),k.new_words),...k.by_source.map(r=>recall(t('analyticsKnowSource'+r.source)+' · '+t('analyticsKnowGraded'+r.graded_by),r))]:[];
       body+=analyticPanel('analyticsKnowledgeRetention',k?analyticTable(['analyticsMetric','analyticsReviews','analyticsRecall'],rows)+analyticRows([['analyticsKnowLearners',number(k.learners)],['analyticsKnowLearnerMean',percent(k.learner_mean.percent)],['analyticsKnowMeanLearners',number(k.learner_mean.learners)],['analyticsKnowEarly',percent(k.early_share.percent)],['analyticsKnowSince',dateOnly(k.collected_since)]]):stateBlock('knowledge_retention'),'analyticsKnowledgeNote');
     }
+    // Course friends: pairs of course_friendships, over every client; Overall only.
+    const fr=m.friends;
+    if(!scopedOut('friends','analyticsFriends')){
+      body+=analyticPanel('analyticsFriends',fr?analyticTable(['analyticsFriendsRequests','analyticsFriendsSent','analyticsFriendsAccepted','analyticsPercent'],fr.requests.by_source.map(r=>[t('analyticsFriendsSource'+r.key),number(r.sent),number(r.accepted),percent(r.percent)]))+analyticRows([['analyticsFriendsPairs',number(fr.friendships)],['analyticsFriendsTogether',number(fr.studied_together)],['analyticsFriendsLearners',number(fr.learners)],['analyticsFriendsActive',percent(fr.active.percent)]]):stateBlock('friends'),'analyticsFriendsNote');
+    }
     const featureRows=(m.features||[]).map(r=>[t('analyticsFeature'+r.key),number(r.paid),number(r.free),...(den?[percent(den.paid?100*r.paid/den.paid:null),percent(den.free?100*r.free/den.free:null)]:[])]);
     body+=analyticPanel('analyticsFeatureUse',(m.features?analyticTable(['analyticsFeature','analyticsPaidNow','analyticsFreeNow',...(den?['analyticsPaidRate','analyticsFreeRate']:[])],featureRows):stateBlock('features'))+sinceLine(m,'features')+sinceLine(m,'features_lessons','analyticsFeaturelessons'),'analyticsFeaturesNote');
     body+=`<p class="source-note">${esc(t('analyticsDetailWindow'))}: ${esc(date(m.detail_since))}${m.detail_limited?' · '+esc(t('analyticsDetailLimited')):''}</p>`;

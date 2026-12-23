@@ -12,9 +12,8 @@ response that the UI does not use.
 
 from __future__ import annotations
 
-import logging
-import hashlib
 import hmac
+import logging
 from typing import Any, Callable
 
 from fastapi import APIRouter, Request
@@ -22,6 +21,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
+from app.services.learner_ref import challenge_ref
 
 
 logger = logging.getLogger(__name__)
@@ -60,32 +60,6 @@ def _timezone_offset(request: Request) -> int | None:
     if offset < MIN_TIMEZONE_OFFSET or offset > MAX_TIMEZONE_OFFSET:
         raise DesktopRatingError("desktop_rating_request_invalid", status_code=422)
     return offset
-
-
-def challenge_ref(telegram_id: Any, secret: str, *, user_id: Any = None) -> str:
-    """An opaque stand-in for a learner on someone else's leaderboard.
-
-    A challenge needs to name its opponent, and the leaderboard deliberately
-    does not carry telegram ids. This is derived from the id and the server's
-    own secret: it identifies a row without revealing who is behind it, and it
-    is only ever resolved against a caller-visible leaderboard/referral row, so
-    it cannot be used to reach a stranger.
-    """
-
-    try:
-        real_telegram_id = int(telegram_id or 0)
-        canonical = real_telegram_id <= 0
-        identifier = int(user_id or 0) if canonical else real_telegram_id
-    except (TypeError, ValueError):
-        identifier = 0
-    if identifier <= 0 or not secret:
-        return ""
-    digest = hmac.new(
-        str(secret).encode("utf-8"),
-        f"challenge:{'user:' if canonical else ''}{identifier}".encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
-    return digest[:32]
 
 
 def rows_without_ids(rows: Any, *, secret: str) -> list[dict[str, Any]]:

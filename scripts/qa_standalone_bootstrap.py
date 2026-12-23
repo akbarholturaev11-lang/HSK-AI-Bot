@@ -24,7 +24,7 @@ QA_ENVIRONMENT = "qa"
 QA_HOST = "postgres.railway.internal"
 QA_DATABASE = "railway"
 EXPECTED_BASELINE = "0102_payment_review_preview"
-EXPECTED_HEAD = "0179_portfolio_category_and_owner_time"
+EXPECTED_HEAD = "0180_course_friendships"
 # These reviewed migrations create tables unconditionally. Defer their DDL
 # until after the empty ORM baseline is stamped; never precreate and then skip
 # their migrations. This list is reviewed alongside EXPECTED_HEAD.
@@ -56,6 +56,7 @@ MIGRATION_CREATED_TABLES = frozenset({
     "admin_pwa_mcp_audit", "admin_pwa_mcp_quotas",
     "diagnostic_incidents", "diagnostic_receipts",
     "course_adaptive_plans", "course_exercise_receipts", "course_word_review_daily",
+    "course_friendships",
     "shared_principals", "principal_providers", "principal_conflicts",
     "customer_account_sessions", "customer_authorization_codes", "customer_login_attempts",
 })

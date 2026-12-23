@@ -2,6 +2,8 @@ package com.pomp.hskai.domain.model
 
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.data.api.HomePresenceDto
+import com.pomp.hskai.data.api.RecentDayDto
 import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakRepairDto
 import com.pomp.hskai.data.api.WidgetLooksDto
@@ -96,6 +98,8 @@ data class CourseProgress(
     /** ALR-22: the widget panda looks and the widget's special state, as the server sent them. */
     val widgetLooks: WidgetLooksDto? = null,
     val widgetSpecial: WidgetSpecialDto? = null,
+    /** Home presence: the five-day widget calendar, as the server sent it. */
+    val recentDays: List<RecentDayDto> = emptyList(),
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }
@@ -204,6 +208,37 @@ data class CourseToday(
     val localDay: String,
 )
 
+/** The chest of the plan of the day that waits now. [kind] goes back to the server as it came. */
+data class QuestChest(val day: String, val kind: String, val yesterday: Boolean)
+
+enum class QuestChestState { LOCKED, READY, OPENED }
+
+/** The learner and the Panda collect XP together from Monday to Sunday. */
+data class QuestWeek(
+    /** Its Monday. */
+    val start: String,
+    val goal: Int,
+    val me: Int,
+    val panda: Int,
+    /** What the Panda adds every day; told to the learner. */
+    val pace: Int,
+    val chest: QuestChestState,
+)
+
+/** Chests opened in the calendar month `2026-12`; [goal] of them bring its badge. */
+data class QuestMonth(val month: String, val opened: Int, val goal: Int)
+
+/**
+ * Quests. The tasks and their state are in [CourseToday] only, so the plan
+ * card and Quests cannot disagree; the server decides every chest.
+ */
+data class CourseQuests(
+    val localDay: String,
+    val chest: QuestChest?,
+    val week: QuestWeek,
+    val month: QuestMonth,
+)
+
 /**
  * What the server says about today's free lesson allowance.
  *
@@ -228,6 +263,7 @@ data class CourseMap(
     val notificationsEnabled: Boolean,
     val studySetup: CourseStudySetup? = null,
     val today: CourseToday? = null,
+    val quests: CourseQuests? = null,
     val foundation: CourseFoundation? = null,
     val hsk30: CourseHsk30? = null,
     /**
@@ -242,6 +278,10 @@ data class CourseMap(
     val lessonLimit: CourseLessonLimit? = null,
     /** The bot a shared moment links to; null when the server did not send it. */
     val botUsername: String? = null,
+    /** Home presence switches for this learner; null from an older server. */
+    val homePresence: HomePresenceDto? = null,
+    /** Course friends are open for this learner. */
+    val friends: Boolean = false,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

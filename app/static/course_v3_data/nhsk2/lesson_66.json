@@ -77,29 +77,29 @@
       "examples": [
         {
           "zh": "你家楼下站着一个人。",
-          "pinyin": "",
+          "pinyin": "Nǐ jiā lóuxià zhànzhe yí ge rén.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Uyingiz pastida bir odam turibdi.",
+            "ru": "Внизу у вашего дома стоит человек.",
+            "tj": "Поёни хонаи шумо як нафар истодааст."
           }
         },
         {
           "zh": "爸爸手里拿着一杯咖啡。",
-          "pinyin": "",
+          "pinyin": "Bàba shǒulǐ názhe yì bēi kāfēi.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Dadam qo‘lida bir finjon qahva ushlab turibdi.",
+            "ru": "Папа держит в руке чашку кофе.",
+            "tj": "Падар дар дасташ як пиёла қаҳва дорад."
           }
         },
         {
           "zh": "那间教室里坐着不少学生。",
-          "pinyin": "",
+          "pinyin": "Nà jiān jiàoshì lǐ zuòzhe bù shǎo xuésheng.",
           "translation": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Anavi sinfxonada ancha talaba o‘tiribdi.",
+            "ru": "В той аудитории сидит немало студентов.",
+            "tj": "Дар он синфхона донишҷӯёни зиёд нишастаанд."
           }
         }
       ]
@@ -519,29 +519,29 @@
             "examples": [
               {
                 "zh": "你家楼下站着一个人。",
-                "pinyin": "",
+                "pinyin": "Nǐ jiā lóuxià zhànzhe yí ge rén.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Uyingiz pastida bir odam turibdi.",
+                  "ru": "Внизу у вашего дома стоит человек.",
+                  "tj": "Поёни хонаи шумо як нафар истодааст."
                 }
               },
               {
                 "zh": "爸爸手里拿着一杯咖啡。",
-                "pinyin": "",
+                "pinyin": "Bàba shǒulǐ názhe yì bēi kāfēi.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Dadam qo‘lida bir finjon qahva ushlab turibdi.",
+                  "ru": "Папа держит в руке чашку кофе.",
+                  "tj": "Падар дар дасташ як пиёла қаҳва дорад."
                 }
               },
               {
                 "zh": "那间教室里坐着不少学生。",
-                "pinyin": "",
+                "pinyin": "Nà jiān jiàoshì lǐ zuòzhe bù shǎo xuésheng.",
                 "translation": {
-                  "uz": "",
-                  "ru": "",
-                  "tj": ""
+                  "uz": "Anavi sinfxonada ancha talaba o‘tiribdi.",
+                  "ru": "В той аудитории сидит немало студентов.",
+                  "tj": "Дар он синфхона донишҷӯёни зиёд нишастаанд."
                 }
               }
             ]
@@ -550,9 +550,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "",
-            "ru": "",
-            "tj": ""
+            "uz": "Dadam qo‘lida bir finjon qahva ushlab turibdi.",
+            "ru": "Папа держит в руке чашку кофе.",
+            "tj": "Падар дар дасташ як пиёла қаҳва дорад."
           },
           "tokens": [
             "站",
@@ -577,17 +577,17 @@
             "咖啡"
           ],
           "explanation": {
-            "uz": "爸爸手里拿着一杯咖啡。",
-            "ru": "爸爸手里拿着一杯咖啡。",
-            "tj": "爸爸手里拿着一杯咖啡。"
+            "uz": "爸爸手里拿着一杯咖啡。 — Bàba shǒulǐ názhe yì bēi kāfēi.",
+            "ru": "爸爸手里拿着一杯咖啡。 — Bàba shǒulǐ názhe yì bēi kāfēi.",
+            "tj": "爸爸手里拿着一杯咖啡。 — Bàba shǒulǐ názhe yì bēi kāfēi."
           }
         },
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«» — xitoychada qaysi biri?",
-            "ru": "«» — какое предложение по-китайски?",
-            "tj": "«» — кадом ҷумла ба хитоӣ аст?"
+            "uz": "«Dadam qo‘lida bir finjon qahva ushlab turibdi.» — xitoychada qaysi biri?",
+            "ru": "«Папа держит в руке чашку кофе.» — какое предложение по-китайски?",
+            "tj": "«Падар дар дасташ як пиёла қаҳва дорад.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -601,9 +601,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "爸爸手里拿着一杯咖啡。 — ",
-            "ru": "爸爸手里拿着一杯咖啡。 — ",
-            "tj": "爸爸手里拿着一杯咖啡。 — "
+            "uz": "爸爸手里拿着一杯咖啡。 — Bàba shǒulǐ názhe yì bēi kāfēi.",
+            "ru": "爸爸手里拿着一杯咖啡。 — Bàba shǒulǐ názhe yì bēi kāfēi.",
+            "tj": "爸爸手里拿着一杯咖啡。 — Bàba shǒulǐ názhe yì bēi kāfēi."
           }
         }
       ]

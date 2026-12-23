@@ -107,6 +107,14 @@ data class CourseMomentDto(
     @SerialName("lessons") val lessons: Int = 0,
     @SerialName("words") val words: Int = 0,
     @SerialName("longest_streak") val longestStreak: Int = 0,
+    /** ALR-31: present only when an `ignite` moment may ask for a study time. */
+    @SerialName("study_time") val studyTime: StudyTimeOfferDto? = null,
+)
+
+/** ALR-31: the time tomorrow's button names; null after midnight, when it names none. */
+@Serializable
+data class StudyTimeOfferDto(
+    @SerialName("time") val time: String? = null,
 )
 
 /** The streak-goal offer that follows an ignition; the XP is the server's own. */

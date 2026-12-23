@@ -111,6 +111,10 @@ from app.api.miniapp_practice import create_miniapp_practice_router
 from app.api.course_adaptive import create_course_adaptive_router
 from app.api.shop_learner import create_shop_learner_router
 from app.api.course_exercise_receipts import create_course_exercise_receipts_router
+from app.api.course_friends import create_course_friends_router
+from app.api.course_quests import create_course_quests_router
+from app.api.friend_link import create_friend_link_router
+from app.services.course_friends_service import add_rating_refs, is_open as friends_open
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import challenge_ref, create_desktop_rating_router, rows_without_ids, visible_row
 from app.api.desktop_referral import create_desktop_referral_router
@@ -330,6 +334,7 @@ from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
@@ -667,6 +672,11 @@ async def _desktop_auth_retention_scheduler() -> None:
             # inside and never skips the cleanups below.
             from app.services.course_review_evidence import cleanup_review_evidence_retention
             await cleanup_review_evidence_retention(async_session_maker)
+            # Old friend requests keep 30 days; same isolation as above.
+            from app.services.course_friends_service import cleanup_friends_retention, protect_children
+            await cleanup_friends_retention(async_session_maker)
+            # The age rule of Friends; reads nothing while Friends is closed.
+            await protect_children(async_session_maker, bot, settings)
             if getattr(settings, "ADMIN_PWA_ENABLED", False):
                 # Required 30-day private screenshot deletion; bounded to at
                 # most 1000 expired reports per hour, independent of Push.
@@ -1065,6 +1075,17 @@ app.include_router(create_shop_learner_router(
 ))
 # Default-OFF neutral receipts, separate from official results and XP.
 app.include_router(create_course_exercise_receipts_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+# Quests: closed until COURSE_QUESTS_ENABLED (or a tester's user id).
+app.include_router(create_course_quests_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+# Course friends: closed until COURSE_FRIENDS_ENABLED (or a tester's user id).
+app.include_router(create_course_friends_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+app.include_router(create_friend_link_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 # Bepul limit darvozalari. `app/main.py` dan ajratildi, chunki bu yerdagi
@@ -2630,10 +2651,18 @@ async def course_v3_data_file(filename: str):
         "iphone-pwa-fx.js": "application/javascript",
         # ALR-15: once-only full-screen moments shared by Telegram and the PWA.
         "course-moments.js": "application/javascript",
+        # The sounds of the small moments, loaded on demand by course-v3.html.
+        "hsk-cues.js": "application/javascript",
+        # Course friends: loaded by course-v3.html only for learners who have it.
+        "course-friends.js": "application/javascript",
+        "course-friends.css": "text/css",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
         "iphone-pwa-progress.css": "text/css",
+        # Quests: loaded by course-v3.html only for learners who have it.
+        "course-quests.js": "application/javascript",
+        "course-quests.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
         "desktop-download.css": "text/css",
         "desktop-download.js": "application/javascript",
@@ -2972,6 +3001,8 @@ async def _course_v3_map_for_user(
         "enabled": bool(getattr(profile, "notifications_enabled", True)),
     }
     data["notifications"] = await CourseNotificationService(session).list_for_user(user)
+    if friends_open(settings, user):
+        data["friends"] = True
     data["admin_contact"] = admin_contact_url(await BotSettingRepository(session).get(ADMIN_CONTACT_KEY))
     access_policy = await CourseAccessPolicyService(session).get_policy()
     data["access_policy"] = access_policy.public_payload()
@@ -2980,6 +3011,8 @@ async def _course_v3_map_for_user(
     # shunda Desktop/Android map javobi ayni blokni kod o'zgartirmasdan
     # oladi. Reja qurilmasa (xato) blok umuman qo'shilmaydi va ekran
     # bugungidek qoladi.
+    quests = CourseQuestsService(session, settings)
+    await quests.keep_last_plan(user, profile=profile, progress=progress)
     today = await CourseTodayService(session).payload(
         user,
         profile=profile,
@@ -2990,6 +3023,10 @@ async def _course_v3_map_for_user(
     )
     if today:
         data["today"] = today
+        # Quests adds only chests to this same plan; absent = today's app.
+        quests_view = await quests.payload(user, profile=profile, today=today)
+        if quests_view:
+            data["quests"] = quests_view
 
     _apply_course_v3_progress_marks(data, completed=completed)
     await LessonAccessService(session).apply_map(
@@ -6293,6 +6330,7 @@ async def miniapp_gamification(request: Request):
             user, timezone_offset_minutes=tz_offset
         )
         await session.commit()
+        add_rating_refs(result, user, settings)
     result["leaderboard"] = rows_without_ids(result["leaderboard"], secret=_challenge_ref_secret())
     return {"ok": True, **result}
 

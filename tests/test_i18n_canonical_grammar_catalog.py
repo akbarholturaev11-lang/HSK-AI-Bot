@@ -17,15 +17,16 @@ from scripts.i18n_canonical_grammar_catalog import (
 )
 from scripts.i18n_grammar_private_review_queue import assemble_private_review_queue
 from scripts.i18n_legacy_lesson_content_risk_audit import ROOT
+from tests.nhsk2_original_sources import ORIGINAL_ROOT
 
 
 class CanonicalGrammarCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog_path = ROOT / CATALOG
+        cls.catalog_path = ORIGINAL_ROOT / CATALOG
         with cls.catalog_path.open(encoding="utf-8", newline="") as stream:
             cls.catalog_text = stream.read()
-        cls.queue, _ = assemble_private_review_queue(ROOT)
+        cls.queue, _ = assemble_private_review_queue(ORIGINAL_ROOT)
         cls.first_context = cls.queue["contexts"][0]
 
     def write_catalog(self, root, text=None):
@@ -199,7 +200,7 @@ class CanonicalGrammarCatalogTests(unittest.TestCase):
             item for item in context["occurrences"]
             if item["source_file"].endswith("/lesson_31.json")
         )
-        lesson = json.loads((ROOT / occurrence["source_file"]).read_text(encoding="utf-8"))
+        lesson = json.loads((ORIGINAL_ROOT / occurrence["source_file"]).read_text(encoding="utf-8"))
         dialogue = next(
             item["dialogue"] for item in lesson["dialogues"]
             if any(context["chinese_example"] in line["zh"] for line in item["dialogue"])
@@ -327,8 +328,8 @@ class CanonicalGrammarCatalogTests(unittest.TestCase):
 
     def test_complete_audit_checks_all_original_and_mirrored_maps_without_writing(self):
         source_paths = sorted({item["source_file"] for context in self.queue["contexts"] for item in context["occurrences"]})
-        before = {path: (ROOT / path).read_bytes() for path in source_paths}
-        drafts, status = audit_canonical_grammar(ROOT)
+        before = {path: (ORIGINAL_ROOT / path).read_bytes() for path in source_paths}
+        drafts, status = audit_canonical_grammar(ORIGINAL_ROOT)
         self.assertEqual(status, {
             "contexts": 136,
             "independent_values": 408,
@@ -338,7 +339,7 @@ class CanonicalGrammarCatalogTests(unittest.TestCase):
             "source_files_written": 0,
         })
         self.assertEqual(len(drafts), 48)
-        self.assertEqual(before, {path: (ROOT / path).read_bytes() for path in source_paths})
+        self.assertEqual(before, {path: (ORIGINAL_ROOT / path).read_bytes() for path in source_paths})
 
 
 if __name__ == "__main__":

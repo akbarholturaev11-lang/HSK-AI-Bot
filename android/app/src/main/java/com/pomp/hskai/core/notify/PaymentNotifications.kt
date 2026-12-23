@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.pomp.hskai.BuildConfig
-import com.pomp.hskai.MainActivity
+import com.pomp.hskai.AppActivity
 import com.pomp.hskai.R
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.navigation.AppDestination
@@ -75,7 +75,7 @@ object PaymentNotifications {
                 else -> R.string.notify_payment_rejected_body
             }
         )
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, AppActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = Uri.parse(
                 DeepLinkRouter.uriFor(

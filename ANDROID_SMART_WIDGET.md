@@ -49,8 +49,9 @@ The reference is the official [Duolingo widget article](https://blog.duolingo.co
 HSK's selected panda is original generated art, not Duo's character.
 
 `widget_streak_header.xml` and `widgetHeaderViews` are shared by the real widget
-and Compose install preview. Bundled Nunito variable font uses explicit heavy
-number/body weights; it is an open rounded alternative, not the proprietary
+and Compose install preview. Bundled Nunito files carry one weight each
+(`widget_round_medium|extrabold|black`, cut from the variable font, because API 28 ignores a
+variable font's weight inside a widget); it is an open rounded alternative, not the proprietary
 Duolingo font. Its OFL is bundled under `assets/licenses/`. Outline copies are
 decorative and hidden from accessibility; the real counter has a localized
 streak description. The transparent PNG atlas is framed/trimmed/scaled once into
@@ -67,6 +68,40 @@ three small cached bitmaps, retaining original aspect ratio and no background.
 - Glance renders cache only. Existing hourly WorkManager and clock invalidations are best effort; already drawn launcher pixels cannot be revoked at an exact deadline. No new scheduling interval or notification permission is introduced.
 - Legacy opt-in study reminders remain separate pending the P4 server-claim protocol; passive projection does not enqueue/authorize another study send or change consent.
 - Rollback can omit the optional server field or render neutral while preserving epoch/revision floors and OFF settings. Do not restore old fixed-hour urgency as personalization.
+
+## Home presence widgets and launcher icon
+
+Two more widgets, `StreakSmallWidgetReceiver` (2×1) and `StreakMediumWidgetReceiver` (4×2, five-day
+calendar), and an optional state launcher icon. They follow one platform-neutral frame. The
+contract, state table, variant registry, geometry, gallery and iPhone mapping are in
+[`docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md`](docs/smart-reminders/panda-widgets-icons/HOME_PRESENCE_CONTRACT.md).
+
+- **Same engine.** `HomePresence.facts()` reads `WidgetVisualResolver`'s result and the same fenced
+  snapshot. `HomePresence.project()` only maps them to keys. `WidgetVisualResolver.URGENCY_STEPS`
+  is shared with `app/services/home_presence.py`, and a test fails if they drift. No fixed hours.
+- **Rendering.** These are RemoteViews XML layouts (`presence_widget_{small,medium}.xml`), not
+  Glance. They render from `WidgetCoordinator.render()` via `HomePresenceRenderer.renderAll`. The
+  next change is one unique WorkManager job (`home_presence_boundary`) at the frame's
+  `recompute_minute` or the local midnight. After midnight yesterday's snapshot is stale, so the card
+  is neutral until a refresh; `recoverWhenOnline` asks for that one refresh (`home_presence_recover`).
+- **Variety.** Along one day's clock path (`calm` → `final`) no pose or line repeats. The rule is
+  the pure `pick()`, so nothing stores what was drawn.
+- **Two checks.** `WidgetScheduler.hasWidgets` counts placed widgets only, and the install offer uses
+  it. `followsLearner` adds a following icon and keeps the refresh jobs alive.
+- **Redraws.** `WidgetClockReceiver` redraws on time, zone, app update and device language changes.
+- **Icon.** The real activity is `AppActivity`, without a launcher filter. Nine activity-aliases exist,
+  and only `.MainActivity` (the knot, the component name of every shipped release) is enabled. Explicit
+  intents must name `AppActivity`: the default alias is disabled while a state icon is shown.
+  `LauncherIcons.sync` switches only while the app is in
+  the background, only when the map's `home_presence.dynamic_icon` is true (server allowlist, default
+  off), and falls back to the default on any error.
+- **Tap.** `source=widget`; `DestinationRequest.keepsOpenLesson` keeps an open lesson.
+- **Copy.** `localization/android/main/values*/home_presence.xml`. A look may carry a shorter
+  `short` line for the 2×1 card.
+- **Proof.** `python -m scripts.export_home_presence_goldens --check`; `HomePresenceGoldenTest`,
+  `HomePresenceResourcesTest`, `LauncherIconsTest`; `tests/test_home_presence.py`;
+  `python3 tools/render_presence_gallery.py` (layoutlib gallery and text-fit report; not a launcher
+  pass).
 
 ## QA commands
 
