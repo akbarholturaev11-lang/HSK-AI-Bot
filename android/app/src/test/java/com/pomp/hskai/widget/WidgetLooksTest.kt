@@ -1,89 +1,119 @@
 package com.pomp.hskai.widget
 
 import com.pomp.hskai.R
+import com.pomp.hskai.data.api.CourseMapDto
+import com.pomp.hskai.data.api.CourseProgressDto
 import com.pomp.hskai.data.api.WidgetLooksDto
+import com.pomp.hskai.data.repository.CourseMapper
 import java.time.LocalDate
+import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
 
-/** ALR-22: the daily panda unlock and the server's special states. */
+/** ALR-22: the widget's Panda collection and the server's special states. */
 class WidgetLooksTest {
     private val day: LocalDate = PersonalFixtures.now().toLocalDate()
 
-    @Test fun `the unlock order has the server total and only real reward drawings`() {
-        // The server's course_widget_looks.LOOKS_TOTAL.
-        assertEquals(19, WidgetArt.UNLOCK_ORDER.size)
-        assertEquals(19, WidgetArt.UNLOCK_ORDER.toSet().size)
-        WidgetArt.UNLOCK_ORDER.forEach { (state, variant) ->
-            assertNotEquals(WidgetVisualState.MORNING, state)
-            assertTrue(variant in 1 until state.variants)
+    private fun snapshot(vararg scenes: Int, newest: Int? = null, on: LocalDate? = null) = PersonalFixtures.snapshot()
+        .copy(scenes = scenes.toList(), newestScene = newest, newestSceneDay = on?.toString())
+
+    @Test fun `twenty drawn scenes, each its own`() {
+        // The server's course_widget_looks.LOOKS_TOTAL and its numbers.
+        assertEquals((1..20).toList(), WidgetScenes.ART.keys.toList())
+        assertEquals(20, WidgetScenes.ART.values.toSet().size)
+    }
+
+    @Test fun `a new scene keeps its own day and all of them take turns afterwards`() {
+        val fresh = snapshot(1, 4, 5, 6, 7, newest = 1, on = day)
+        assertEquals(1, WidgetScenes.of(day, fresh))
+        val later = (1..10L).map { WidgetScenes.of(day.plusDays(it), fresh) }
+        // Five open scenes: each once in five days, always in the same order.
+        assertEquals(setOf(1, 4, 5, 6, 7), later.take(5).toSet())
+        assertEquals(later.take(5), later.drop(5))
+        // The same day never changes its picture, whichever launcher asks again.
+        assertEquals(WidgetScenes.of(day.plusDays(3), fresh), WidgetScenes.of(day.plusDays(3), fresh.copy(xp = 900)))
+    }
+
+    @Test fun `nothing is drawn that is not open or not known`() {
+        assertNull(WidgetScenes.of(day, null))
+        assertNull(WidgetScenes.of(day, snapshot()))
+        assertNull(WidgetScenes.of(day, snapshot(21, newest = 21, on = day)))
+        // A scene this version cannot draw leaves the day to the known ones.
+        assertEquals(4, WidgetScenes.of(day, snapshot(4, 21, newest = 21, on = day)))
+        assertEquals(4, WidgetScenes.of(day, snapshot(4, newest = 9, on = day)))
+        assertNotNull(WidgetScenes.of(LocalDate.of(1969, 12, 1), snapshot(4, 5, 6)))
+    }
+
+    @Test fun `the widget draws a scene once today's lesson is done and never before`() {
+        val done = PersonalFixtures.raw("server_plan_complete")
+        val now = PersonalFixtures.now(done)
+        fun session(raw: kotlinx.serialization.json.JsonObject, streak: Int = 3) = PersonalFixtures.session(raw).let {
+            it.copy(snapshot = it.snapshot!!.copy(streak = streak, scenes = listOf(4, 5, 6), newestScene = 6,
+                newestSceneDay = PersonalFixtures.now(raw).toLocalDate().toString()))
         }
-        // Every non-base drawing of the six day states is a reward.
-        assertEquals(WidgetVisualState.entries.filter { it != WidgetVisualState.MORNING }.sumOf { it.variants - 1 },
-            WidgetArt.UNLOCK_ORDER.size)
-        assertEquals(19, WidgetArt.unlockLooks().size)
+        assertEquals(6, WidgetVisualResolver.resolve(session(done), now).scene)
+        // One lesson is enough: the day is kept before the goal is met.
+        val before = PersonalFixtures.raw("saved_before")
+        val morning = PersonalFixtures.now(before)
+        assertNull(WidgetVisualResolver.resolve(session(before), morning).scene)
+        val studied = session(before).let { it.copy(snapshot = it.snapshot!!.copy(streakRecordedToday = true)) }
+        assertEquals(6, WidgetVisualResolver.resolve(studied, morning).scene)
+        // An old, foreign or expired cache draws no reward.
+        assertNull(WidgetVisualResolver.resolve(studied.copy(contextBinding = null), morning).scene)
+        assertNull(WidgetVisualResolver.resolve(studied, morning.plusDays(1)).scene)
+        assertNull(WidgetVisualResolver.resolve(studied.copy(linked = false), morning).scene)
     }
 
-    @Test fun `only unlocked variants are in play and an old cache keeps them all`() {
-        assertEquals(listOf(0, 1, 2, 3, 4), WidgetArt.unlockedVariants(WidgetVisualState.COMPLETED, null))
-        assertEquals(listOf(0), WidgetArt.unlockedVariants(WidgetVisualState.COMPLETED, 0))
-        assertEquals(listOf(0, 1), WidgetArt.unlockedVariants(WidgetVisualState.COMPLETED, 2))
-        assertEquals(listOf(0, 1), WidgetArt.unlockedVariants(WidgetVisualState.DAY, 2))
-        assertEquals(listOf(0), WidgetArt.unlockedVariants(WidgetVisualState.CRITICAL, 2))
-        assertEquals(listOf(0, 1, 2, 3, 4), WidgetArt.unlockedVariants(WidgetVisualState.CRITICAL, 400))
-        assertNull(WidgetArt.newestLook(0))
-        assertEquals(WidgetVisualState.COMPLETED to 1, WidgetArt.newestLook(1))
-        assertEquals(WidgetVisualState.CRITICAL to 4, WidgetArt.newestLook(19))
-    }
-
-    @Test fun `without the server count the look is the hashed variant as before`() {
+    @Test fun `every other drawing of the widget is open to everybody`() {
         val snapshot = PersonalFixtures.snapshot()
-        WidgetVisualState.entries.forEach { state ->
-            (0..30L).forEach { offset ->
-                val date = day.plusDays(offset)
-                assertEquals(WidgetVisualResolver.variantFor(state, PersonalFixtures.EPOCH, date.toString()),
-                    WidgetVisualResolver.lookFor(state, PersonalFixtures.EPOCH, date, snapshot))
+        assertEquals(emptyList<Int>(), snapshot.scenes)
+        fun visual(state: WidgetVisualState, variant: Int, phase: String) = WidgetVisual(state, variant, personalPhase = phase)
+        for (state in WidgetVisualState.entries) for (variant in 1 until state.variants) {
+            val phase = when (state) {
+                WidgetVisualState.COMPLETED -> "completed"
+                WidgetVisualState.MORNING, WidgetVisualState.DAY -> "before_study"
+                else -> "study_time_reached"
             }
+            val drawn = visual(state, variant, phase)
+            assertEquals(WidgetArt.variants(state)[variant].image, WidgetPandaArt.stateImage(WidgetAccess.ACTIVE, drawn))
+            assertNull(WidgetPandaArt.stateImage(WidgetAccess.ACTIVE, drawn.copy(personalPhase = "quiet")))
+            assertNull(WidgetPandaArt.stateImage(WidgetAccess.ACTIVE, drawn.copy(returnBand = 2)))
+            assertNull(WidgetPandaArt.stateImage(WidgetAccess.STALE, drawn))
         }
+        assertNull(WidgetPandaArt.stateImage(WidgetAccess.ACTIVE, visual(WidgetVisualState.DAY, 0, "before_study")))
     }
 
-    @Test fun `the newest look is featured that day and the next, then rotates`() {
-        val snapshot = PersonalFixtures.snapshot().copy(looksUnlocked = 1, newestLookDay = day.toString())
-        assertEquals(1, WidgetVisualResolver.lookFor(WidgetVisualState.COMPLETED, PersonalFixtures.EPOCH, day, snapshot))
-        assertEquals(1, WidgetVisualResolver.lookFor(WidgetVisualState.COMPLETED, PersonalFixtures.EPOCH,
-            day.plusDays(1), snapshot))
-        // Another state keeps its base look; later days pick among the unlocked ones.
-        assertEquals(0, WidgetVisualResolver.lookFor(WidgetVisualState.DAY, PersonalFixtures.EPOCH, day, snapshot))
-        (2..40L).forEach { offset ->
-            assertTrue(WidgetVisualResolver.lookFor(WidgetVisualState.COMPLETED, PersonalFixtures.EPOCH,
-                day.plusDays(offset), snapshot) in listOf(0, 1))
+    @Test fun `the server's answer is read as it is, an older one opens nothing`() {
+        val json = Json { ignoreUnknownKeys = true }
+        val looks = json.decodeFromString<WidgetLooksDto>("""{"unlocked":3,"total":20,"open":{"1":"2026-12-16","4":null,
+            "5":"2026-12-15","33":"2026-12-16"},"newest":1,"newest_day":"2026-12-16","moment_key":"widget-look:2026-12-16:1"}""")
+        assertEquals(listOf(1, 4, 5), WidgetScenes.open(looks))
+        assertTrue(WidgetScenes.known(looks))
+        assertEquals(1, WidgetScenes.new(looks))
+        assertEquals(LocalDate.of(2026, 12, 15), WidgetScenes.openedOn(looks, 5))
+        assertNull(WidgetScenes.openedOn(looks, 4))
+        val old = json.decodeFromString<WidgetLooksDto>(
+            """{"unlocked":3,"total":19,"newest_day":"2026-12-16","moment_key":"widget-look:2026-12-16"}""")
+        assertFalse(WidgetScenes.known(old) || WidgetScenes.known(null))
+        assertEquals(emptyList<Int>(), WidgetScenes.open(old))
+        assertNull(WidgetScenes.new(old))
+        assertNull(WidgetScenes.new(null))
+        for (wrong in listOf(looks.copy(momentKey = null), looks.copy(momentKey = "ignite:2026-12-16"),
+            looks.copy(momentKey = "widget-look:2026-12-16"), looks.copy(newest = 7), looks.copy(newest = 33))) {
+            assertNull(WidgetScenes.new(wrong))
         }
-        val none = snapshot.copy(looksUnlocked = 0, newestLookDay = null)
-        assertEquals(0, WidgetVisualResolver.lookFor(WidgetVisualState.COMPLETED, PersonalFixtures.EPOCH, day, none))
+        // The map's answer reaches the widget's own store.
+        val map = CourseMapper.toDomain(CourseMapDto(progress = CourseProgressDto(widgetLooks = looks)))
+        val kept = widgetSnapshot(map, 1L, "Asia/Tashkent")
+        assertEquals(Triple(listOf(1, 4, 5), 1, "2026-12-16"), Triple(kept.scenes, kept.newestScene, kept.newestSceneDay))
     }
 
-    @Test fun `the actual renderer gets only fresh eligible unlocks, never a legacy hash`() {
-        val raw = PersonalFixtures.raw("server_plan_complete")
-        val now = PersonalFixtures.now(raw)
-        val base = PersonalFixtures.session(raw)
-        val fresh = base.copy(snapshot = base.snapshot!!.copy(streak = 3, looksUnlocked = 3,
-            newestLookDay = now.toLocalDate().toString()))
-        val visual = WidgetVisualResolver.resolve(fresh, now)
-        fun image(v: WidgetVisual) = WidgetPandaArt.rewardImage(WidgetAccess.ACTIVE, v)
-        assertEquals(WidgetArt.unlockLooks()[2].image, image(visual))
-        assertNull(image(visual.copy(variant = 0)))
-        assertNull(image(visual.copy(looksUnlocked = 1)))
-        assertNull(image(visual.copy(looksUnlocked = null)))
-        assertNull(image(visual.copy(looksUnlocked = 20)))
-        assertNull(image(visual.copy(personalPhase = "quiet")))
-        assertNull(image(visual.copy(returnBand = 2)))
-        assertNull(image(WidgetVisualResolver.resolve(fresh.copy(contextBinding = null), now)))
-        for (special in WidgetSpecialKind.entries) {
-            assertNull(image(visual.copy(special = WidgetSpecialState(special))))
-        }
-        for (access in WidgetAccess.entries.filterNot { it == WidgetAccess.ACTIVE }) {
-            assertNull(WidgetPandaArt.rewardImage(access, visual))
-        }
+    @Test fun `a cache of the version before still opens`() {
+        val old = """{"fetchedAtMillis":1,"localDay":"2026-12-16","zoneId":"UTC","level":"hsk1","lessonOrder":2,"xp":5,"streak":3,
+            "dayComplete":true,"foundationRequired":false,"looksUnlocked":3,"newestLookDay":"2026-12-16"}"""
+        val read = Json { ignoreUnknownKeys = true }.decodeFromString<WidgetSnapshot>(old)
+        assertEquals(3, read.streak)
+        assertEquals(emptyList<Int>(), read.scenes)
     }
 
     @Test fun `a first day and a comeback speak once the day is secured`() {
@@ -110,16 +140,5 @@ class WidgetLooksTest {
         assertEquals(R.string.widget_duo_streak_broken, WidgetArt.assetFor(WidgetAccess.ACTIVE, visual).text)
         val unknown = base.copy(snapshot = base.snapshot!!.copy(special = "seasonal"))
         assertNull(WidgetVisualResolver.resolve(unknown, PersonalFixtures.now(raw)).special)
-    }
-
-    @Test fun `the unlock screen needs a valid key and the widget's own total`() {
-        val looks = WidgetLooksDto(unlocked = 3, total = 19, newestDay = "2026-12-16",
-            momentKey = "widget-look:2026-12-16")
-        assertTrue(WidgetLookUnlockPlan.valid(looks))
-        assertFalse(WidgetLookUnlockPlan.valid(looks.copy(momentKey = null)))
-        assertFalse(WidgetLookUnlockPlan.valid(looks.copy(momentKey = "ignite:2026-12-16")))
-        assertFalse(WidgetLookUnlockPlan.valid(looks.copy(total = 20)))
-        assertFalse(WidgetLookUnlockPlan.valid(looks.copy(unlocked = 0)))
-        assertFalse(WidgetLookUnlockPlan.valid(null))
     }
 }

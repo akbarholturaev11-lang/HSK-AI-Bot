@@ -65,6 +65,11 @@ fun LiOnboardingChoices(
     }
     BackHandler(enabled = guestEntry || state.step > 0) { if (!state.submitting) onBack() }
     val motion = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
+    val ask = when (state.liScene) {
+        LiOnboardingScene.Remind -> rememberRemindAsk(onNext)
+        LiOnboardingScene.Widget -> rememberWidgetAsk(onNext)
+        else -> null
+    }
     HskSceneSurface(modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             val layout = liLayout(maxWidth.value.toInt(), maxHeight.value.toInt())
@@ -97,6 +102,7 @@ fun LiOnboardingChoices(
                                 },
                             )
                             LiOnboardingScene.Streak -> LiStreakChoices(state, onStreak, layout, short, motion)
+                            LiOnboardingScene.Remind, LiOnboardingScene.Widget -> LiAskScene(state.liScene, layout, motion)
                             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                                 LiGuide(stringResource(liQuestion(state)),
                                     if (liHasAnswer(state)) LiPandaPose.Write else if (state.liScene == LiOnboardingScene.Version) LiPandaPose.Point else LiPandaPose.Think,
@@ -170,10 +176,12 @@ fun LiOnboardingChoices(
                     state.submitting -> R.string.hsk_course_onboarding_saving
                     state.error -> R.string.hsk_course_onboarding_retry
                     state.liScene == LiOnboardingScene.Streak -> R.string.li_copy_streakcta
+                    ask != null -> ask.label
                     else -> R.string.li_copy_cont
-                }), enabled = state.liCanContinue, onClick = onNext, layout = layout,
-                    arrow = state.liScene.question > 0,
-                    error = if (state.error) stringResource(R.string.hsk_course_android_onboarding_save_error) else null)
+                }), enabled = state.liCanContinue, onClick = ask?.accept ?: onNext, layout = layout,
+                    arrow = ask == null && state.liScene.question > 0,
+                    error = (if (state.error) R.string.hsk_course_android_onboarding_save_error else ask?.hint)?.let { stringResource(it) },
+                    supporting = ask?.skip?.let { { LiAskSkip(ask) } })
             }
         }
     }
@@ -227,6 +235,23 @@ private fun LiGuide(text: String, pose: LiPandaPose, layout: OnboardingLayoutSpe
         LiPanda(pose, Modifier.size(layout.guidePandaWidth.dp, layout.guidePandaHeight.dp), reactionKey)
         Box(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
             SpeechBubble(text, centeredTail = false, large = true, liGuide = true)
+        }
+    }
+}
+
+/** E1 or E2: Panda's words above, the picture in the middle of what is left. */
+@Composable
+internal fun LiAskScene(scene: LiOnboardingScene, layout: OnboardingLayoutSpec, motion: Boolean) {
+    val tight = layout.compactWidth
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+            if (scene == LiOnboardingScene.Remind) LiGuide(stringResource(R.string.li_optin_say), LiPandaPose.Wave, layout)
+            else LiGuide(stringResource(R.string.li_optin_widgetsay), LiPandaPose.Point, layout)
+            Box(Modifier.fillMaxWidth().padding(horizontal = layout.horizontalPadding.dp), contentAlignment = Alignment.Center) {
+                if (scene == LiOnboardingScene.Remind) RemindPicture(motion, tight) else WidgetPicture(motion, tight)
+            }
+            Spacer(Modifier)
         }
     }
 }

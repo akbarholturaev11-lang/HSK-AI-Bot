@@ -48,8 +48,8 @@ MILESTONE_ACTIONS = {"goal_reached": frozenset({"shown", "goal", "close"}),
 # ALR-05: ``freeze-used:<day>``.
 FREEZE_KEY = re.compile(r"freeze-used:\d{4}-\d{2}-\d{2}")
 FREEZE_ACTIONS = frozenset({"shown", "close"})
-# ALR-22: ``widget-look:<day>``, the Android widget unlock screen (state["widget"]).
-WIDGET_LOOK_KEY = re.compile(r"widget-look:\d{4}-\d{2}-\d{2}")
+# ALR-22: ``widget-look:<day>:<scene>``, the Android widget unlock screen (state["widget"]).
+WIDGET_LOOK_KEY = re.compile(r"widget-look:\d{4}-\d{2}-\d{2}:\d{1,2}")
 WIDGET_LOOK_ACTIONS = frozenset({"shown", "close"})
 # ALR-20: the week's (``week:<monday>``) and the month's (``month:<yyyy-mm>``) recap.
 RECAP_KEY = re.compile(r"(week:\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})")
@@ -353,20 +353,27 @@ def _acknowledge_year(profile, key: str, action: str, card: str | None) -> list[
     return facts
 
 
+def widget_look_key(widget: dict) -> str | None:
+    """The unlock screen's key of the scene opened last (``course_widget_looks``)."""
+    scene, dates = widget.get("new"), widget.get("got")
+    day = dates.get(str(scene)) if isinstance(dates, dict) else None
+    return f"widget-look:{day}:{scene}" if day else None
+
+
 def _acknowledge_widget_look(profile, key: str, action: str) -> list[dict]:
-    """ALR-22: the unlock screen of the look unlocked that day, once."""
+    """ALR-22: the unlock screen of the scene opened last, once."""
     if action not in WIDGET_LOOK_ACTIONS:
         return []
     state = _state(profile)
     widget = state.get("widget") if isinstance(state.get("widget"), dict) else {}
-    if "widget-look:" + str(widget.get("day")) != key:
+    if widget_look_key(widget) != key:
         return []
     facts = []
     if widget.get("shown") != key:
         state["widget"] = {**widget, "shown": key}
         _store(profile, state)
         facts.append({"event": "moment_shown", "key": key,
-                      "payload": {"kind": "widget_look", "unlocked": int(widget.get("n") or 0)}})
+                      "payload": {"kind": "widget_look", "scene": widget["new"]}})
     if action == "close":
         facts.append({"event": "moment_completed", "key": key,
                       "payload": {"kind": "widget_look", "action": action}})

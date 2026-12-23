@@ -11,6 +11,7 @@ from app.services.desktop_course_service import DesktopCourseService
 class AndroidCourseRankCompletionTests(unittest.IsolatedAsyncioTestCase):
     async def test_completion_returns_verified_rank_before_and_after(self):
         service = AndroidCourseService.__new__(AndroidCourseService)
+        service.settings = SimpleNamespace()
         user = SimpleNamespace(id=1)
         context = SimpleNamespace(user=user)
         base_result = {
@@ -40,6 +41,7 @@ class AndroidCourseRankCompletionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_duplicate_completion_does_not_requery_or_fake_a_rank_change(self):
         service = AndroidCourseService.__new__(AndroidCourseService)
+        service.settings = SimpleNamespace()
         user = SimpleNamespace(id=1)
         context = SimpleNamespace(user=user)
         duplicate_result = {

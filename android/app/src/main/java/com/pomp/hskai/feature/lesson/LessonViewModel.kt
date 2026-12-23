@@ -20,6 +20,7 @@ import com.pomp.hskai.data.api.CourseLearningReviewDto
 import com.pomp.hskai.data.api.CourseGamificationDto
 import com.pomp.hskai.data.api.CourseMistakeDto
 import com.pomp.hskai.data.api.LearningLoopResult
+import com.pomp.hskai.data.api.LessonOptinDto
 import com.pomp.hskai.data.api.LoopAnswerResponseDto
 import com.pomp.hskai.data.api.LoopReceiptDto
 import com.pomp.hskai.data.api.LoopRevealDto
@@ -178,6 +179,8 @@ sealed interface LessonOutcome {
         val learningResult: LessonLearningResult? = null,
         /** Learning Loop result lines (mission, goal, new words), only for this completion. */
         val learningLoop: LearningLoopResult? = null,
+        /** The reminder ask that may follow the last scene, as the server decided. */
+        val optin: LessonOptinDto? = null,
     ) : LessonOutcome
 
     /** The free half-preview ran out. Completion is not possible. */
@@ -1586,6 +1589,7 @@ class LessonViewModel(
                                 it.ok && !it.duplicate && !it.gamification.duplicate &&
                                     it.completedLesson == lesson.order
                             }?.learningLoopResult,
+                            optin = result.value.optin,
                         ),
                     )
 

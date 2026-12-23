@@ -66,12 +66,20 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.data.api.LearningLoopGoal
 import com.pomp.hskai.data.api.LearningLoopMission
+import com.pomp.hskai.data.api.LessonAskDto
+import com.pomp.hskai.feature.moments.LocalStreakMoments
+import com.pomp.hskai.feature.moments.MomentLedger
 import com.pomp.hskai.feature.moments.HybridLooks
 import com.pomp.hskai.feature.moments.StoryHero
 import com.pomp.hskai.feature.moments.StoryLook
 import com.pomp.hskai.feature.moments.StoryPal
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakMoments
+import com.pomp.hskai.feature.optin.LessonEndAsk
+import com.pomp.hskai.feature.optin.LessonClosing
+import com.pomp.hskai.feature.optin.LessonEndOffer
+import com.pomp.hskai.feature.optin.LocalReminderOptin
+import com.pomp.hskai.feature.optin.NewScene
 import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
@@ -88,6 +96,7 @@ import com.pomp.hskai.core.design.components.HskStageTileBorder
 import com.pomp.hskai.core.design.components.HskStreakCelebration
 import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.hskPlayCue
+import com.pomp.hskai.widget.WidgetPin
 import com.pomp.hskai.feature.moments.ResultFigure
 import com.pomp.hskai.feature.moments.ResultPage
 import com.pomp.hskai.feature.moments.ResultRules
@@ -174,6 +183,10 @@ internal fun LessonCompletionCelebration(
     val revealed = revealedIndex == sceneIndex
     var rain by remember(outcome) { mutableStateOf(0) }
     val context = LocalContext.current
+    val optin = LocalReminderOptin.current
+    var reminderAsk by remember(outcome) { mutableStateOf<LessonAskDto?>(null) }
+    var closing by remember(outcome) { mutableStateOf<LessonClosing?>(null) }
+    val moments = LocalStreakMoments.current
 
     val shell = LocalCardShell.current
 
@@ -199,6 +212,19 @@ internal fun LessonCompletionCelebration(
         }
     }
 
+    // The last word of a lesson: one widget screen. An offer is for a home screen
+    // without our widget; a scene the lesson opened is shown with one too.
+    val leave: () -> Unit = {
+        val looks = gamification.widgetLooks?.takeIf {
+            optin != null && outcome.optin != null && !outcome.duplicate && it.momentKey !in MomentLedger.keys()
+        }
+        val last = LessonClosing.of(optin?.offer(outcome.optin)?.takeIf { WidgetPin.fits(context) }, looks)
+        if (last == null) onExit() else {
+            // Whichever of them it is, the course home does not follow with the same scene.
+            looks?.momentKey?.let(MomentLedger::mark)
+            closing = last
+        }
+    }
     val advance: () -> Unit = {
         if (sceneIndex < scenes.lastIndex) {
             sceneIndex++
@@ -206,8 +232,33 @@ internal fun LessonCompletionCelebration(
             // simply replaces the result on the same stage.
             if (scenes[sceneIndex] == CelebrationScene.DETAIL) revealedIndex = sceneIndex
         } else {
-            onExit()
+            // One reminder ask at most, after everything the lesson earned.
+            val due = optin?.ask(outcome.optin)
+            if (due != null) reminderAsk = due else leave()
         }
+    }
+
+    when (val last = closing) {
+        is LessonClosing.Offer -> {
+            if (optin != null) LessonEndOffer(optin, last.due, onDone = onExit)
+            return
+        }
+        is LessonClosing.NewScene -> {
+            NewScene(
+                looks = last.looks,
+                days = gamification.streak,
+                offer = last.offer,
+                optin = optin,
+                report = { action -> last.looks.momentKey?.let { moments?.fire(it, action) } },
+                onDone = onExit,
+            )
+            return
+        }
+        null -> Unit
+    }
+    reminderAsk?.let { due ->
+        if (optin != null) LessonEndAsk(optin, due, onDone = leave)
+        return
     }
 
     // On the streak's day the moment replaces the flame screen rather than

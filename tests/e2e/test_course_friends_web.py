@@ -233,7 +233,7 @@ class Web:
               if (r.height < 43.5) bad.push('low ' + r.height + ' ' + el.outerHTML.slice(0, 90));
               if (r.left < 0 || r.right > innerWidth + .5) bad.push('outside ' + el.outerHTML.slice(0, 90));
             }
-            for (const el of box.querySelectorAll('*')) if (!el.closest('svg') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
+            for (const el of box.querySelectorAll('*')) if (!el.closest('svg') && !el.closest('.hsk-ntag') /* «Yangi» waits out of sight */ && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
               bad.push('clipped ' + el.outerHTML.slice(0, 90));
           }
           return bad; }""")
@@ -705,3 +705,17 @@ def test_module_that_cannot_load_leaves_the_old_friends_screen(web, host):
     page.evaluate("MAP.friends=true;App.openFriends()")
     page.locator("#s-rating .rt-invite button").wait_for()
     assert page.locator("#s-rating .ref-stat").count() == 1
+
+
+@hosts
+def test_the_new_label_is_told_once_wherever_the_entry_stands(web, host):
+    from tests.e2e.test_new_label import COUNTS, told
+    page = web(host).page
+    page.evaluate("App.show('rating')")
+    told(page, "friends")
+    page.evaluate("App.show('profile')")
+    page.locator(".profile-friends-link").wait_for()
+    assert page.locator("[data-ntag=friends]").count() == 0
+    page.evaluate("App.pwaStudySheet()")
+    told(page, "study-time")
+    assert page.evaluate(COUNTS) == {"friends": 1, "study-time": 1}

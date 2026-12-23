@@ -71,6 +71,7 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.feature.hint.SectionHint
 import com.pomp.hskai.core.design.PompTextStyles
+import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.data.api.FriendPersonDto
 import com.pomp.hskai.data.api.FriendState
 import com.pomp.hskai.data.api.RatingEntryDto
@@ -135,7 +136,10 @@ fun RatingScreen(
                         )
                         SectionHint(hints = hints, section = "rating", onDismiss = onDismissHint)
                         Spacer(Modifier.weight(1f))
-                        onOpenFriends?.let { FriendsButton(requests = friendRequests, onClick = it) }
+                        onOpenFriends?.let {
+                            HskNewLabel("friends", toStart = true)
+                            FriendsButton(requests = friendRequests, onClick = it)
+                        }
                     }
                 }
 

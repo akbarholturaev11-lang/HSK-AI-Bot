@@ -31,6 +31,7 @@ from app.services.course_miniapp_profile_service import (
 )
 from app.services.pro_offer import OfferReport, record_report
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
+from app.services.course_optin import OptinReport
 from app.services.study_time import StudyTimeChange
 from app.services.telegram_webapp_auth import (
     extract_fresh_verified_webapp_user_id, extract_verified_webapp_user_id,
@@ -74,7 +75,7 @@ class MomentAck(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     key: str = Field(
-        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|widget-look|week):\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})$",
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|week):\d{4}-\d{2}-\d{2}|widget-look:\d{4}-\d{2}-\d{2}:\d{1,2}|month:\d{4}-\d{2})$",
         max_length=32,
     )
     action: Literal["shown", "goal", "close", "share", "done"]
@@ -104,6 +105,8 @@ class CoursePreferencesUpdate(BaseModel):
     study_time: Optional[StudyTimeChange] = None
     # What the learner did with a Pro offer.
     pro_offer: Optional[OfferReport] = None
+    # What happened to a reminder ask on this phone (the installed web app only).
+    optin: Optional[OptinReport] = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -118,6 +121,7 @@ class CoursePreferencesUpdate(BaseModel):
             and not self.streak_repair
             and self.study_time is None
             and self.pro_offer is None
+            and self.optin is None
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -285,6 +289,9 @@ def create_miniapp_preferences_router(
     async def miniapp_preferences(request: Request):
         try:
             payload = await validated_preferences_payload(request, PreferencesRequest)
+            if payload.optin is not None:
+                # Telegram has no system permission of ours to ask for.
+                raise PreferencesError("preferences_request_invalid", status_code=422)
             telegram_id = _telegram_id(request, payload)
             async with session_factory() as session:
                 user = await UserRepository(session).get_by_telegram_id(telegram_id)

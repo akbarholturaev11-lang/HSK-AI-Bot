@@ -127,6 +127,7 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "android_widget_pinned",
     "android_widget_opened",
     "android_widget_daily_prompt_viewed",
+    "android_widget_removed",
     "android_notification_opened",
     "android_checkout_opened",
     "android_play_purchase_verified",
@@ -150,6 +151,14 @@ COURSE_MINIAPP_EVENT_NAMES = (
     # A Pro offer door (app/services/pro_offer.py) was seen / answered.
     "pro_offer_shown",
     "pro_offer_answered",
+    # Reminder asks and widget offers (server-recorded from the preferences
+    # call of the PWA and Android; `screen`, `reason`, `times` and `channel`).
+    "optin_shown",
+    "optin_answered",
+    "optin_system_result",
+    "reminder_state_changed",
+    "widget_offer_shown",
+    "widget_offer_answered",
     # Quests hub Stage 1: a Practice section was opened (never a start or result).
     "practice_section_opened",
 )

@@ -203,7 +203,7 @@ TEXTS = {
 @pytest.mark.parametrize("lang", list(TEXTS))
 def test_the_chest_waits_on_the_finished_step_and_the_page_holds_only_month_and_week(web, lang):
     it, texts = web(lang=lang), TEXTS[lang]
-    assert it.page.locator(".qst b").inner_text() == texts[2]
+    assert it.page.locator(".qst-in > b").inner_text() == texts[2]
     assert it.page.locator(".qst-n").count() == 0  # the card itself calls for the day's chest
     assert it.steps() == ["chest", "next", "next", "next"]
     assert it.page.locator(".tplan .tgo").count() == 1 and it.button() == texts[0]

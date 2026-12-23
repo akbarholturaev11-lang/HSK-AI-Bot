@@ -35,16 +35,11 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.settings.AppThemeMode
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -124,6 +119,19 @@ internal fun widgetHeaderViews(context: Context,copy: WidgetCopy,compact: Boolea
     }
 }
 
+/** The flame and the days over a scene, [side] being the shorter side of the widget. */
+private fun sceneCounterViews(context: Context, copy: WidgetCopy, side: Float): RemoteViews =
+    RemoteViews(context.packageName, R.layout.widget_scene_counter).apply {
+        setTextViewText(R.id.widget_scene_days, copy.counter)
+        // A part of the picture: it keeps its place in it at every font size.
+        setTextViewTextSize(R.id.widget_scene_days, TypedValue.COMPLEX_UNIT_DIP, side * SCENE_NUMBER)
+        setContentDescription(R.id.widget_scene_days, copy.streakDescription)
+    }
+
+/** Shares of the widget's side, as in [SceneCard]. */
+private const val SCENE_NUMBER = 0.2f
+private const val SCENE_TOP = 0.055f
+
 /** No scheduling, network calls or access decisions in the view. */
 @Composable
 internal fun WidgetContent(
@@ -142,6 +150,24 @@ internal fun WidgetContent(
 
     // Every tap goes through CurrentLesson; MainActivity performs the fresh bearer/access check.
     val action = actionStartActivity(WidgetIntents.open(context, "widget"))
+    val scene = visual.scene?.let(WidgetScenes.ART::get)
+    if (scene != null && !compact && !wide) {
+        // Today's lesson is done: one scene of the collection fills the widget, without words.
+        val side = minOf(size.width, size.height)
+        Box(
+            modifier = GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(20.dp).clickable(action),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Image(provider = ImageProvider(scene), contentDescription = copy.message,
+                modifier = GlanceModifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Column(modifier = GlanceModifier.fillMaxWidth()) {
+                Spacer(GlanceModifier.height(side * SCENE_TOP))
+                AndroidRemoteViews(sceneCounterViews(context, copy, side.value),
+                    modifier = GlanceModifier.fillMaxWidth().height(side * (SCENE_NUMBER + 0.02f)))
+            }
+        }
+        return
+    }
     val frame = GlanceModifier
         .fillMaxSize()
         .appWidgetBackground()
@@ -151,6 +177,17 @@ internal fun WidgetContent(
 
     // Text and character occupy different cells, never overlapping layers.
     val header = widgetHeaderViews(context,copy,compact,wide,palette)
+    if(scene != null) {
+        // A strip has no room for the scene behind the words, so it stands beside them.
+        Row(modifier=frame,verticalAlignment=Alignment.CenterVertically) {
+            AndroidRemoteViews(header,modifier=GlanceModifier.defaultWeight().fillMaxHeight())
+            val card = minOf(size.height, size.width * 0.5f) - 12.dp
+            Image(provider=ImageProvider(scene),contentDescription=copy.message,
+                modifier=GlanceModifier.size(card).cornerRadius(card * 0.19f),contentScale=ContentScale.Crop)
+            Spacer(GlanceModifier.width(6.dp))
+        }
+        return
+    }
     val panda=WidgetPandaArt.bitmap(context,access,visual)
     if(compact || wide) {
         Row(modifier=frame,verticalAlignment=Alignment.CenterVertically) {
@@ -184,19 +221,8 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         HskAiSmartWidget.advanceClock()
-        // Only actual provider IDs mean "pinned". Dispatching a pin request is not success.
-        val prefs = context.getSharedPreferences("widget_installations", Context.MODE_PRIVATE)
         val actual = appWidgetManager.getAppWidgetIds(android.content.ComponentName(context, javaClass)).toSet()
-        val added = appWidgetIds.filter { it in actual && !prefs.contains(it.toString()) }
-        if (added.isNotEmpty()) placements.update { it + 1 }
-        added.forEach { id ->
-            val eventId = UUID.randomUUID().toString()
-            prefs.edit().putBoolean(id.toString(), true).apply()
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                "widget-pin-$eventId", ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("pin_event_id" to eventId)).build(),
-            )
-        }
+        WidgetInstallations.placed(context, appWidgetIds.filter { it in actual }.map(Int::toString))
         WidgetScheduler.schedule(context)
         super.onUpdate(context, appWidgetManager, appWidgetIds)
     }
@@ -208,9 +234,7 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val edit = context.getSharedPreferences("widget_installations", Context.MODE_PRIVATE).edit()
-        appWidgetIds.forEach { edit.remove(it.toString()) }
-        edit.apply()
+        WidgetInstallations.removed(context, appWidgetIds.map(Int::toString))
         super.onDeleted(context, appWidgetIds)
     }
 

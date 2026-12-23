@@ -14,7 +14,7 @@ ROW = r'\[[^\[\]]*\]'
 def web_score():
     text = WEB.read_text(encoding="utf-8")
     body = text[text.index("var SCORE = {"):text.index("/* The same arithmetic")]
-    found = re.findall(rf'(\w+): \{{ notes: \[((?:{ROW}(?:,\s*)?)+)\], buzz: \[((?:{ROW}(?:,\s*)?)+)\] \}}', body)
+    found = re.findall(rf'(\w+): \{{ notes: \[((?:{ROW}(?:,\s*)?)*)\], buzz: \[((?:{ROW}(?:,\s*)?)+)\] \}}', body)
     return {name: (json.loads(f"[{notes}]"), json.loads(f"[{buzz}]")) for name, notes, buzz in found}
 
 
@@ -37,7 +37,9 @@ def test_web_and_android_play_the_same_rows():
 
 def test_the_rows_stay_short_soft_and_ours():
     for name, (notes, buzz) in web_score().items():
-        assert max(at + size for at, *_, size in notes) <= 2000, name
+        # A moment that only the hand feels has no notes, but then it has a pulse.
+        assert notes or buzz, name
+        assert max((at + size for at, *_, size in notes), default=0) <= 2000, name
         assert all(0 < loud <= 0.36 for *_, loud, _size in notes), name
         assert all(0 < strength <= 255 for *_, strength in buzz), name
         # Pulses never overlap: Android plays them as one waveform.

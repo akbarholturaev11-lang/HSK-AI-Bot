@@ -47,6 +47,10 @@
     /* Coins one after another, each a step higher: five for a small prize, nine for a big one. */
     pour: { notes: [[0, "pluck", 659, 659, 0.13, 370], [70, "pluck", 784, 784, 0.13, 370], [140, "pluck", 880, 880, 0.13, 370], [210, "pluck", 1047, 1047, 0.13, 410], [280, "pluck", 1319, 1319, 0.14, 780]], buzz: [[0, 30, 128], [70, 30, 102], [140, 30, 128], [210, 30, 102], [280, 40, 160]] },
     treasure: { notes: [[0, "pluck", 523, 523, 0.12, 340], [70, "pluck", 587, 587, 0.12, 340], [140, "pluck", 659, 659, 0.12, 340], [210, "pluck", 784, 784, 0.12, 340], [280, "pluck", 880, 880, 0.12, 340], [350, "pluck", 1047, 1047, 0.12, 340], [420, "pluck", 1175, 1175, 0.12, 370], [490, "pluck", 1319, 1319, 0.12, 410], [560, "pluck", 1568, 1568, 0.13, 880]], buzz: [[0, 30, 128], [70, 30, 102], [140, 30, 128], [210, 30, 102], [280, 30, 128], [350, 30, 102], [420, 30, 128], [490, 30, 102], [560, 50, 170]] },
+    /* A new Panda for the widget is thrown up from its place in the row and lands on the stage at 1100 ms. */
+    unlock: { notes: [[0, "swell", 262, 523, 0.06, 420], [0, "pluck", 523, 523, 0.12, 420], [68, "pluck", 659, 659, 0.12, 460], [130, "pluck", 880, 880, 0.13, 640], [1100, "thud", 160, 62, 0.3, 520], [1100, "noise", 620, 620, 0.1, 220], [1170, "pluck", 1047, 1047, 0.12, 620], [1170, "pluck", 1319, 1319, 0.08, 680], [1240, "pluck", 1568, 1568, 0.07, 640]], buzz: [[0, 40, 110], [68, 30, 130], [130, 40, 160], [1100, 90, 235], [1210, 60, 120]] },
+    /* A notification knocks on the drawn phone. Only the hand feels it, as in the reference: no sound asks for permission. */
+    nudge: { notes: [], buzz: [[0, 75, 230], [175, 250, 130]] },
     /* A streak freeze: thin ice. */
     ice: { notes: [[0, "noise", 5200, 5200, 0.05, 140], [0, "pluck", 1568, 1568, 0.09, 510], [90, "pluck", 2093, 2093, 0.08, 540], [180, "pluck", 1760, 1760, 0.08, 580], [280, "pluck", 2349, 2349, 0.07, 1050], [280, "noise", 6500, 6500, 0.03, 290]], buzz: [[0, 20, 90], [90, 20, 110], [180, 20, 130], [280, 60, 180]] },
     /* The month's badge: a small gong, then up the scale. */
@@ -87,7 +91,7 @@
       mix[start + i] += gain * value;
     }
   }
-  function length(cue) { return Math.max.apply(null, cue.notes.map(function (n) { return n[0] + n[5]; })); }
+  function length(cue) { return cue.notes.reduce(function (end, n) { return Math.max(end, n[0] + n[5]); }, 0); }
   function render(cue, ms) {
     var mix = new Float32Array(Math.round((ms || length(cue) + TAIL) * RATE / 1000));
     cue.notes.forEach(function (note) { voice(mix, note); });
@@ -107,7 +111,7 @@
     var stop = function () {};
     try {
       var out = context(), cue = SCORE[name];
-      if (!out || !cue) return stop;
+      if (!out || !cue || !cue.notes.length) return stop;
       if (!made[name]) {
         var pcm = render(cue, loopMs), buffer = out.createBuffer(1, pcm.length, RATE);
         buffer.getChannelData(0).set(pcm);

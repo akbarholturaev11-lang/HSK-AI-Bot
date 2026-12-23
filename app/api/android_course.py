@@ -35,6 +35,7 @@ from app.api.desktop_course import (
 )
 from app.api.miniapp_preferences import MomentAck
 from app.services import pro_offer
+from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.pro_offer import OfferReport
 from app.services.hsk30_feature_service import Hsk30FeatureService
@@ -45,6 +46,7 @@ from app.services.course_v3_dictionary import (
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
 from app.services.desktop_course_service import DesktopCourseError
 from app.services.smart_reminder_preferences import SmartReminderError
+from app.services.course_optin import OptinReport
 from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
@@ -134,6 +136,8 @@ class AndroidStudyPreferencesRequest(BaseModel):
     study_time: StudyTimeChange | None = None
     # What the learner did with a Pro offer, as on the web clients.
     pro_offer: OfferReport | None = None
+    # What happened to a reminder ask or a widget offer on this phone.
+    optin: OptinReport | None = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -147,6 +151,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
             and self.moment is None
             and not self.streak_repair
             and self.study_time is None
+            and self.optin is None
         ):
             raise ValueError("at least one study preference is required")
         return self
@@ -424,8 +429,9 @@ def create_android_course_router(
                 feature = Hsk30FeatureService(session)
                 enabled = bool(await feature.is_enabled())
                 levels = await feature.live_levels() if enabled else []
+                asks = await course_optin.onboarding(session, None, None, settings_obj, channel="android")
             return JSONResponse({
-                "ok": True, "li_enabled": True,
+                "ok": True, "li_enabled": True, **({"optin": True} if asks else {}),
                 "hsk30": {"enabled": enabled, "allowed": False, "live_levels": list(levels)},
             }, headers=headers)
         except Exception:
@@ -766,6 +772,7 @@ def create_android_course_router(
                     study_time=payload.study_time,
                     **({"offer_report": payload.pro_offer, "offer_client": pro_offer.android_client(
                         request.headers.get("X-HSK-Android-Channel"))} if payload.pro_offer else {}),
+                    optin=payload.optin,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

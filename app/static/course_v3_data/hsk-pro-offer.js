@@ -18,6 +18,8 @@
   }
   function current() {
     var limit = root.MAP && root.MAP.lesson_limit, offer = limit && limit.allowed === false && limit.offer;
+    var css = doc.querySelector('link[href*="/hsk-pro-offer.css"]');
+    if (!css || !css.sheet) return null; // never a sheet without its look
     if (!offer || offer.door !== DOOR || offer.offer !== "trial" && offer.offer !== "price") return null;
     return Date.parse(offer.opens_at) > Date.now() ? offer : null; // already open again: the map is old
   }

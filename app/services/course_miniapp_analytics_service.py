@@ -54,6 +54,11 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     # Seeing or answering a Pro offer is not study.
     "pro_offer_shown",
     "pro_offer_answered",
+    # An ask or an offer opens by itself, and an answer to it is a setting.
+    "optin_shown", "optin_answered", "optin_system_result", "reminder_state_changed",
+    "widget_offer_shown", "widget_offer_answered",
+    # A widget leaves the home screen while the app is closed.
+    "android_widget_removed",
     # The app open already refreshed the learner; keeping an opened section
     # passive leaves every activity number as it was.
     "practice_section_opened",
