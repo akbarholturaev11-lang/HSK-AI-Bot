@@ -34,7 +34,9 @@ COPY = {
 }
 IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
           "Version/18.5 Mobile/15E148 Safari/604.1")
-# The phone: what iOS allows, and how the learner answers its window.
+# The phone: what iOS allows, and how the learner answers its window. "denied" is a person who reads the
+# window first; "silent" is a phone that refused before: iOS says "default" again after every start of the
+# app and then refuses at once, with no window (the owner's iPhone, 2026-12-23: 38 ms).
 PHONE = """(() => {
   const saved = sessionStorage.getItem('phone'), phone = window.PHONE = saved ? JSON.parse(saved)
     : {permission: '%s', answer: '%s', windows: 0, gestures: [], subscription: false};
@@ -43,8 +45,10 @@ PHONE = """(() => {
   Object.defineProperty(navigator, 'vendor', {configurable: true, value: 'Apple Computer, Inc.'});
   class Notification { static get permission() { return phone.permission; }
     static requestPermission() {
+      if (phone.answer === 'silent') { phone.permission = 'denied'; return Promise.resolve('denied'); }
       phone.windows += 1; phone.gestures.push(navigator.userActivation.isActive);
-      phone.permission = phone.answer; return Promise.resolve(phone.answer);
+      return new Promise(done => setTimeout(() => { phone.permission = phone.answer; done(phone.answer); },
+        phone.answer === 'denied' ? 1000 : 0));
     } }
   Object.defineProperty(window, 'Notification', {configurable: true, value: Notification});
   Object.defineProperty(window, 'PushManager', {configurable: true, value: class {}});
@@ -221,6 +225,73 @@ def test_a_refused_phone_is_shown_the_way_and_everything_goes_when_it_is_allowed
     assert ("reminder_state_changed", "blocked", "granted") in [
         (row["event"], row["payload"].get("previous"), row["payload"].get("state")) for row in fixture.events]
     assert fixture.faults == []
+
+
+@pytest.mark.parametrize("ask", ["banner", "sheet", "lesson_end"])
+def test_a_phone_that_refuses_without_a_window_still_shows_the_way(browser, ask):
+    fixture = OptinPage(answer="silent", age=1 if ask == "lesson_end" else 3)
+    if ask != "sheet":
+        no_sheet(fixture)
+    page = fixture.open(browser)
+    if ask == "lesson_end":
+        fixture.finish(page, streak=5)
+    button = page.locator("#hsk-optin-bar button" if ask == "banner" else "#hsk-optin [data-optin-main]")
+    button.click()
+    card = page.locator("#hsk-optin[data-optin=steps] .oi-card")
+    expect(card.locator("h2")).to_have_text(COPY["uz"]["steps"])
+    assert page.evaluate("PHONE.windows") == 0
+    # Allowed in iOS settings, then back: subscribed at once, with nothing more to tap.
+    page.evaluate("PHONE.set('granted'); document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page.locator("#hsk-optin")).to_have_count(0)
+    until(page, lambda: fixture.push == ["subscribe"], "the phone was not subscribed")
+    assert fixture.faults == []
+
+
+@pytest.mark.parametrize("asks", [True, False], ids=["asks-open", "asks-closed"])
+@pytest.mark.parametrize("phone", ["denied", "silent"])
+def test_the_push_switch_of_settings_shows_the_way_on_a_refused_phone(browser, phone, asks):
+    fixture = OptinPage(permission="denied") if phone == "denied" else OptinPage(answer="silent")
+    fixture.enabled = asks
+    if asks:
+        no_sheet(fixture)
+    fixture.paint()
+    page = fixture.open(browser)
+    page.evaluate("App.pwaNotifSheet()")
+    switch = page.locator("#sheet .pwa-sheet-row[role=switch]").first
+    expect(switch).to_be_enabled()
+    switch.click()
+    card = page.locator("#hsk-optin[data-optin=steps] .oi-card")
+    expect(card.locator("h2")).to_have_text(COPY["uz"]["steps"])
+    expect(card).to_be_in_viewport(ratio=1)
+    # «Tushunarli» leaves the learner where they were, and the switch still leads there.
+    card.locator("[data-optin-main]").click()
+    expect(page.locator("#hsk-optin")).to_have_count(0)
+    expect(page.locator("#sheet.on")).to_have_count(1)
+    expect(switch).to_have_attribute("aria-checked", "false")
+    switch.click()
+    expect(card).to_have_count(1)
+    page.evaluate("PHONE.set('granted'); document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page.locator("#hsk-optin")).to_have_count(0)
+    until(page, lambda: fixture.push == ["subscribe"], "the phone was not subscribed")
+    expect(switch).to_have_attribute("aria-checked", "true")
+    assert page.evaluate("[PHONE.windows, localStorage.hsk_pwa_optin_wait || null]") == [0, None]
+    if not asks:
+        assert fixture.reports == [], "an account without the asks reports nothing"
+    assert fixture.faults == []
+
+
+def test_a_refused_phone_is_not_told_as_askable_at_every_start(browser):
+    fixture = no_sheet(OptinPage(answer="silent"))
+    page = fixture.open(browser)
+    page.locator("#hsk-optin-bar button").click()
+    expect(page.locator("#hsk-optin[data-optin=steps]")).to_have_count(1)
+    until(page, lambda: ("state", "changed", "blocked") in fixture.reports, "the refusal was not told")
+    page.wait_for_function("Object.keys(localStorage).some(k => k.startsWith('hsk_pwa_optin_state:') && localStorage[k] === 'blocked')")
+    before = len(fixture.reports)
+    # A new start of the app: iOS says "default" again.
+    page.evaluate("PHONE.set('default'); document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_timeout(400)
+    assert ("state", "changed", "askable") not in fixture.reports[before:]
 
 
 def test_a_refusal_or_a_swipe_puts_the_banner_away_for_an_hour(browser):
