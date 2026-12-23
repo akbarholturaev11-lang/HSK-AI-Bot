@@ -1,10 +1,10 @@
 package com.pomp.hskai.core.notify
 
+import com.pomp.hskai.core.time.LearnerNow
 import com.pomp.hskai.data.api.SmartStudyMessage
 import com.pomp.hskai.widget.WidgetAccess
 import com.pomp.hskai.widget.WidgetPolicy
 import com.pomp.hskai.widget.WidgetSession
-import com.pomp.hskai.widget.WidgetSnapshot
 import com.pomp.hskai.widget.WidgetStateResolver
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -15,7 +15,8 @@ import kotlin.math.abs
  * `streak-countdown`): the evening reminder card and the widgets' last hour.
  *
  * One rule for both, free of Android, so the two can never contradict each
- * other. The times are the learner's own: local midnight ends the day.
+ * other. The times are the learner's own: local midnight ends the day, and
+ * the hour is the server's, however wrong this phone's clock is.
  */
 object StreakCountdown {
     /** The card starts with the study reminder's own evening hour. */
@@ -27,9 +28,6 @@ object StreakCountdown {
 
     /** After the last light the card only asks whether the lesson was done elsewhere. */
     private const val CHECK_MINUTES = 30
-
-    /** A phone clock this far from the server's, or moved this far since, is not counted from. */
-    const val CLOCK_TOLERANCE_MILLIS = 2 * 60_000L
 
     enum class Tonight {
         /** A streak, no lesson today, no freeze in reserve: the clock may run. */
@@ -46,41 +44,31 @@ object StreakCountdown {
     }
 
     /**
-     * [elapsed] is the time since boot; null where only the wall clock is known.
-     * [since] is when a standing reminder was posted: the server's word came with
-     * it, so an older answer in the widgets' store cannot take its clock away.
+     * The widgets keep their number and look from an older answer; a clock may
+     * start only from one of the last two hours, when the lesson of another
+     * device would be known. [since] is when a standing reminder was posted: the
+     * server's word came with it, so an older answer in the widgets' store cannot
+     * take its clock away.
      */
-    fun tonight(session: WidgetSession, now: ZonedDateTime, elapsed: Long?, since: Long = 0): Tonight {
-        if (ReminderDecision.answeredToday(session, now)) return Tonight.DONE
-        val access = WidgetStateResolver.resolve(session, now)
+    fun tonight(session: WidgetSession, now: LearnerNow, since: Long = 0): Tonight {
+        if (ReminderDecision.answeredToday(session, now.at)) return Tonight.DONE
+        val access = WidgetStateResolver.resolve(session, now.at)
         if (access == WidgetAccess.STALE || access == WidgetAccess.UNLINKED) return Tonight.UNKNOWN
         val snapshot = session.snapshot ?: return Tonight.UNKNOWN
+        if (now.millis - snapshot.fetchedAtMillis >= WidgetPolicy.STALE_AFTER_MILLIS) return Tonight.UNKNOWN
         val ends = access == WidgetAccess.ACTIVE && snapshot.countdown && snapshot.streak > 0 && snapshot.freezes <= 0
         return when {
-            ends && clockHolds(snapshot, now, elapsed) -> Tonight.RUNS
+            ends && now.exact -> Tonight.RUNS
             snapshot.fetchedAtMillis < since -> Tonight.UNKNOWN
             else -> Tonight.NO_CLOCK
         }
     }
 
-    /**
-     * Whether this phone's clock is the one the day is counted by: close to the
-     * server's at the last answer and not moved by hand since. After a reboot
-     * the second question has no answer, and the first one stands.
-     */
-    internal fun clockHolds(snapshot: WidgetSnapshot, now: ZonedDateTime, elapsed: Long?): Boolean {
-        if (abs(snapshot.clockSkewMillis) > CLOCK_TOLERANCE_MILLIS) return false
-        if (elapsed == null || snapshot.fetchedElapsedMillis <= 0 || elapsed < snapshot.fetchedElapsedMillis) return true
-        val wall = now.toInstant().toEpochMilli() - snapshot.fetchedAtMillis
-        return abs(wall - (elapsed - snapshot.fetchedElapsedMillis)) <= CLOCK_TOLERANCE_MILLIS
-    }
-
     fun millisToMidnight(now: ZonedDateTime): Long =
         Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.zone)).toMillis()
 
-    /** Midnight of [now]'s own day in time since boot, however long ago [now] was read. */
-    fun midnightSinceBoot(now: ZonedDateTime, wall: Long, elapsed: Long): Long =
-        elapsed + now.toInstant().toEpochMilli() + millisToMidnight(now) - wall
+    /** Midnight of [now]'s own day in time since boot. */
+    fun midnightSinceBoot(now: LearnerNow): Long = now.elapsed + millisToMidnight(now.at)
 
     fun stage(since: Long, elapsed: Long): Int =
         ((elapsed - since).coerceAtLeast(0) / STAGE_MILLIS).toInt().coerceAtMost(LAST_STAGE)
@@ -157,21 +145,22 @@ object StreakCountdown {
 
 /**
  * The day's study reminder of a learner whose streak ends tonight. [card] is
- * how it is drawn now: the running clock, or before the evening hour the
- * ordinary text that may still become it.
+ * how it is drawn at [now]: the running clock, or before the evening hour the
+ * ordinary text that may still become it. What the text speaks of plays no part.
  */
-data class StreakReminder(val day: String, val days: Int, val card: Boolean) {
+data class StreakReminder(val day: String, val days: Int, val now: LearnerNow) {
+    val card: Boolean get() = now.at.hour >= StreakCountdown.CARD_HOUR
+
     companion object {
         /** The server's own word, given together with the right to post. */
-        fun from(message: SmartStudyMessage?, day: String, now: ZonedDateTime): StreakReminder? =
-            message?.takeIf { it.situation == "streak" && it.countdown && it.streak > 0 && day == now.toLocalDate().toString() }
-                ?.let { StreakReminder(day, it.streak, now.hour >= StreakCountdown.CARD_HOUR) }
+        fun from(message: SmartStudyMessage?, day: String, now: LearnerNow): StreakReminder? =
+            message?.takeIf { it.countdown && it.streak > 0 && day == now.at.toLocalDate().toString() }
+                ?.let { StreakReminder(day, it.streak, now) }
 
         /** The phone's own reminder, decided on a course map fetched a moment ago. */
-        fun from(reminder: Reminder, session: WidgetSession, now: ZonedDateTime, elapsed: Long?): StreakReminder? =
-            session.snapshot?.takeIf {
-                reminder == Reminder.STREAK_AT_RISK && StreakCountdown.tonight(session, now, elapsed) == StreakCountdown.Tonight.RUNS
-            }?.let { StreakReminder(it.localDay, it.streak, now.hour >= StreakCountdown.CARD_HOUR) }
+        fun from(session: WidgetSession, now: LearnerNow): StreakReminder? =
+            session.snapshot?.takeIf { StreakCountdown.tonight(session, now) == StreakCountdown.Tonight.RUNS }
+                ?.let { StreakReminder(it.localDay, it.streak, now) }
     }
 }
 
@@ -180,7 +169,7 @@ data class StreakReminder(val day: String, val days: Int, val card: Boolean) {
  * gone with all of this, so nothing can bring it back.
  *
  * [since] and [midnight] are times since boot: when the card appeared and when
- * its clock reaches zero. [posted] is the wall time of the reminder itself.
+ * its clock reaches zero. [posted] is the server's moment of the reminder itself.
  */
 data class ShownStreakReminder(
     val day: String,

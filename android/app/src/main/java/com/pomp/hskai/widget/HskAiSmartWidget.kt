@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
-import android.os.SystemClock
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.glance.appwidget.AndroidRemoteViews
@@ -42,6 +41,7 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.notify.StreakCountdown
 import com.pomp.hskai.core.settings.AppThemeMode
+import com.pomp.hskai.core.time.PhoneLook
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -50,8 +50,8 @@ class HskAiSmartWidget : GlanceAppWidget() {
     companion object {
         // A running Glance session can ignore an update with unchanged Preferences.
         // Explicit redraws must still re-evaluate expiry, local day and device zone.
-        internal val renderClock = MutableStateFlow(java.time.ZonedDateTime.now())
-        internal fun advanceClock() { renderClock.value = java.time.ZonedDateTime.now() }
+        private val renderClock = MutableStateFlow<PhoneLook?>(null)
+        internal fun advanceClock(context: Context) { renderClock.value = PhoneLook.of(context) }
     }
 
     override val sizeMode = SizeMode.Exact
@@ -60,16 +60,17 @@ class HskAiSmartWidget : GlanceAppWidget() {
         val app = context.applicationContext as HskAiApplication
         val initial = app.widgetStore.read()
         val initialTheme = app.appSettings.themeMode.first()
-        advanceClock()
+        advanceClock(context)
         provideContent {
-            val session by app.widgetStore.state.collectAsState(initial)
+            val stored by app.widgetStore.state.collectAsState(initial)
             val theme by app.appSettings.themeMode.collectAsState(initialTheme)
-            val now by renderClock.collectAsState()
+            val look by renderClock.collectAsState()
+            val now = stored.now(look ?: PhoneLook.of(context))
+            val session = stored.on(now.at)
             val dark = theme == AppThemeMode.DARK || (theme == AppThemeMode.SYSTEM &&
                 context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
-            val access = WidgetStateResolver.resolve(session, now)
-            val visual = WidgetVisualResolver.resolve(session, now)
-            val elapsed = SystemClock.elapsedRealtime()
+            val access = WidgetStateResolver.resolve(session, now.at)
+            val visual = WidgetVisualResolver.resolve(session, now.at)
             WidgetContent(
                 context = AppLocale.wrap(context),
                 session = session,
@@ -77,9 +78,9 @@ class HskAiSmartWidget : GlanceAppWidget() {
                 dark = dark,
                 visual = visual,
                 // One rule with the 2x1 and 4x2 cards, so the three can never tell different things.
-                lastHour = HomePresence.project(HomePresence.facts(session, access, visual, now, false, elapsed))
+                lastHour = HomePresence.project(HomePresence.facts(session, access, visual, now, false))
                     .takeIf(PresenceFrame::countdown)
-                    ?.let { LastHour(it, StreakCountdown.midnightSinceBoot(now, System.currentTimeMillis(), elapsed)) },
+                    ?.let { LastHour(it, StreakCountdown.midnightSinceBoot(now)) },
             )
         }
     }
@@ -148,7 +149,7 @@ internal fun WidgetContent(
     session: WidgetSession,
     access: WidgetAccess,
     dark: Boolean,
-    visual: WidgetVisual = WidgetVisualResolver.resolve(session),
+    visual: WidgetVisual,
     lastHour: LastHour? = null,
 ) {
     val size = LocalSize.current
@@ -240,7 +241,7 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        HskAiSmartWidget.advanceClock()
+        HskAiSmartWidget.advanceClock(context)
         val actual = appWidgetManager.getAppWidgetIds(android.content.ComponentName(context, javaClass)).toSet()
         WidgetInstallations.placed(context, appWidgetIds.filter { it in actual }.map(Int::toString))
         WidgetScheduler.schedule(context)
@@ -249,7 +250,7 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager,
                                            appWidgetId: Int, newOptions: Bundle) {
-        HskAiSmartWidget.advanceClock()
+        HskAiSmartWidget.advanceClock(context)
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
     }
 

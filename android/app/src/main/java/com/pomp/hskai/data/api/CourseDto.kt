@@ -284,6 +284,18 @@ data class HomePresenceDto(
     @SerialName("dynamic_icon") val dynamicIcon: Boolean = false,
     /** The running clock of a streak that ends tonight (server allowlist, default off; never in quiet time). */
     @SerialName("countdown") val countdown: Boolean = false,
+    /** The server's time at this very answer; the phone carries it on by its time since boot. */
+    @SerialName("server_time_ms") val serverTimeMs: Long = 0,
+    /** Null where this answer did not read it: the last one known stays. */
+    @SerialName("rest") val rest: HomePresenceRestDto? = null,
+)
+
+/** When the learner asked to be left alone: a rest until a moment, and quiet hours (`HH:MM`) of every day. */
+@Serializable
+data class HomePresenceRestDto(
+    @SerialName("pause_until_ms") val pauseUntilMs: Long? = null,
+    @SerialName("quiet_start") val quietStart: String? = null,
+    @SerialName("quiet_end") val quietEnd: String? = null,
 )
 
 /** ALR-22: the widget's Panda collection, exactly as the server keeps it. */

@@ -8,6 +8,7 @@ and that the two namespaces cannot contaminate each other.
 
 import json
 import tempfile
+import time as time_module
 import unittest
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
@@ -351,8 +352,11 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
                                                          "ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS": "*"})
             switched_off = await AndroidCourseService(session, flag_off).course_map(token)
 
-        self.assertEqual({"version": 1, "dynamic_icon": False, "countdown": False}, off["home_presence"])
-        self.assertEqual({"version": 1, "dynamic_icon": True, "countdown": False}, on["home_presence"])
+        # The server's own time, so that a phone with a wrong clock still knows the hour.
+        self.assertAlmostEqual(time_module.time() * 1000, off["home_presence"].pop("server_time_ms"), delta=60_000)
+        on["home_presence"].pop("server_time_ms")
+        self.assertEqual({"version": 1, "dynamic_icon": False, "countdown": False, "rest": None}, off["home_presence"])
+        self.assertEqual({"version": 1, "dynamic_icon": True, "countdown": False, "rest": None}, on["home_presence"])
         self.assertFalse(not_listed["home_presence"]["dynamic_icon"])
         self.assertFalse(switched_off["home_presence"]["dynamic_icon"])
         self.assertEqual(5, len(off["progress"]["recent_days"]))
@@ -374,6 +378,9 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
             await session.merge(SmartReminderPreference(user_id=1, quiet_start=time(22), quiet_end=time(7)))
             await session.commit()
             self.assertFalse(await countdown(listed))
+            # The phone keeps the same quiet time for the whole day.
+            told = (await AndroidCourseService(session, listed).course_map(token))["home_presence"]["rest"]
+            self.assertEqual({"pause_until_ms": None, "quiet_start": "22:00", "quiet_end": "07:00"}, told)
 
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:

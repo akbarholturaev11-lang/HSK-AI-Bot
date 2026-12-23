@@ -19,6 +19,16 @@
 - [x] 3.4 Midnight in steps, without an exact alarm
 - [x] 3.5 The evening's facts kept offline while the clock runs
 
+## 3a. The day of the widgets (owner's decisions of 2026-12-24)
+
+- [x] 3a.1 The answer carried over midnight on the phone, tied to `home_presence.roll` by the shared `rolls` cases (X3)
+- [x] 3a.2 A failed refresh clears nothing; the account's refusal and a revoked key still do (X4)
+- [x] 3a.3 The server's time with time since boot for every look and the clock (X9)
+- [x] 3a.4 The day's facts live until midnight, the streak calendar alone proves the lesson, a dismissed card changes no widget (X1, X2, X6)
+- [x] 3a.5 The evening's hours as a floor, the frozen look until 20:00
+- [x] 3a.6 The card takes the missed days off the reserve and appears from a one-day streak (X5)
+- [x] 3a.7 One inexact alarm for 23:00 and midnight in deep sleep (X7)
+
 ## 4. Texts, tests and documents
 
 - [x] 4.1 UZ, RU, TJ texts from the canonical source

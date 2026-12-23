@@ -2,12 +2,16 @@ package com.pomp.hskai.core.notify
 
 import com.pomp.hskai.core.notify.StreakCountdown.Step
 import com.pomp.hskai.core.notify.StreakCountdown.Tonight
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import com.pomp.hskai.data.api.SmartStudyMessage
 import com.pomp.hskai.widget.COUNTDOWN_OPENED
 import com.pomp.hskai.widget.COUNTDOWN_SHOWN
 import com.pomp.hskai.widget.WidgetSession
 import com.pomp.hskai.widget.WidgetSnapshot
 import com.pomp.hskai.widget.countdownEventId
+import com.pomp.hskai.widget.on
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -20,12 +24,15 @@ class StreakCountdownTest {
     private fun at(hour: Int, minute: Int = 0, second: Int = 0, day: Int = 23) =
         ZonedDateTime.of(2026, 12, day, hour, minute, second, 0, zone)
 
+    /** The learner's time; [exact] is false where the hour is only a guess. */
+    private fun moment(now: ZonedDateTime, elapsed: Long = 1_000, exact: Boolean = true) = LearnerNow(now, elapsed, exact)
+
     private fun session(now: ZonedDateTime, change: WidgetSnapshot.() -> WidgetSnapshot = { this }) = WidgetSession(
         epoch = "e", linked = true, snapshot = WidgetSnapshot(now.toInstant().toEpochMilli(), now.toLocalDate().toString(),
-            zone.id, "hsk1", 6, 500, 7, false, false, countdown = true, fetchedElapsedMillis = 1_000).change())
+            zone.id, "hsk1", 6, 500, 7, false, false, countdown = true).change())
 
-    private fun tonight(now: ZonedDateTime = at(21), elapsed: Long? = 1_000, change: WidgetSnapshot.() -> WidgetSnapshot = { this }) =
-        StreakCountdown.tonight(session(now, change), now, elapsed)
+    private fun tonight(now: ZonedDateTime = at(21), exact: Boolean = true, change: WidgetSnapshot.() -> WidgetSnapshot = { this }) =
+        StreakCountdown.tonight(session(now, change), moment(now, exact = exact))
 
     private fun shown(card: Boolean = true, stage: Int = 0, since: Long = 0, midnight: Long = 0, day: String = "2026-12-23") =
         ShownStreakReminder(day, 7, "event", card, stage, since, midnight)
@@ -36,36 +43,43 @@ class StreakCountdownTest {
         assertEquals("a freeze keeps the streak", Tonight.NO_CLOCK, tonight { copy(freezes = 1) })
         assertEquals("nothing to lose", Tonight.NO_CLOCK, tonight { copy(streak = 0) })
         assertEquals("today's lesson is done", Tonight.DONE, tonight { copy(streakRecordedToday = true) })
-        assertEquals(Tonight.UNKNOWN, StreakCountdown.tonight(session(at(21)).copy(linked = false), at(21), 1_000))
-        assertEquals("a two-hour-old answer decides nothing", Tonight.UNKNOWN,
-            StreakCountdown.tonight(session(at(18)), at(21), 1_000 + 3 * 3_600_000L))
-        assertEquals("yesterday's answer decides nothing", Tonight.UNKNOWN,
-            StreakCountdown.tonight(session(at(23, 50, day = 22)), at(0, 5), 1_000 + 900_000L))
+        assertEquals(Tonight.UNKNOWN, StreakCountdown.tonight(session(at(21)).copy(linked = false), moment(at(21))))
+        assertEquals("a two-hour-old answer starts nothing", Tonight.UNKNOWN,
+            StreakCountdown.tonight(session(at(19)), moment(at(21))))
+        assertEquals(Tonight.RUNS, StreakCountdown.tonight(session(at(19, 0, 1)), moment(at(21))))
+        assertEquals("yesterday's answer starts nothing", Tonight.UNKNOWN,
+            StreakCountdown.tonight(session(at(23, 50, day = 22)), moment(at(0, 5))))
+        val counted = session(at(23, 50, day = 22)) { copy(streakRecordedToday = true) }.on(at(0, 5))
+        assertEquals("nor does a day counted from it", Tonight.NO_CLOCK, StreakCountdown.tonight(counted, moment(at(0, 5))))
     }
 
     @Test fun `an answer from before the reminder cannot take its clock away`() {
         val fetched = session(at(20)) { copy(countdown = false) }
         val posted = at(21).toInstant().toEpochMilli()
-        assertEquals(Tonight.UNKNOWN, StreakCountdown.tonight(fetched, at(21), 1_000 + 3_600_000L, since = posted))
+        assertEquals(Tonight.UNKNOWN, StreakCountdown.tonight(fetched, moment(at(21)), since = posted))
         assertEquals("a newer one can", Tonight.NO_CLOCK,
-            StreakCountdown.tonight(session(at(21, 5)) { copy(countdown = false) }, at(21, 6), 61_000, since = posted))
+            StreakCountdown.tonight(session(at(21, 5)) { copy(countdown = false) }, moment(at(21, 6)), since = posted))
         assertEquals("a lesson is a lesson", Tonight.DONE,
-            StreakCountdown.tonight(session(at(20)) { copy(streakRecordedToday = true) }, at(21), 1_000 + 3_600_000L, since = posted))
+            StreakCountdown.tonight(session(at(20)) { copy(streakRecordedToday = true) }, moment(at(21)), since = posted))
+        assertEquals("even one from the morning", Tonight.DONE,
+            StreakCountdown.tonight(session(at(9)) { copy(streakRecordedToday = true) }, moment(at(21)), since = posted))
     }
 
-    @Test fun `a phone clock that is wrong or was moved shows no time`() {
-        val slack = StreakCountdown.CLOCK_TOLERANCE_MILLIS
-        assertEquals(Tonight.RUNS, tonight { copy(clockSkewMillis = -slack) })
-        assertEquals(Tonight.NO_CLOCK, tonight { copy(clockSkewMillis = slack + 1) })
-        assertEquals(Tonight.NO_CLOCK, tonight { copy(clockSkewMillis = -slack - 1) })
-        val session = session(at(21))
-        // Half an hour really passed.
-        assertEquals(Tonight.RUNS, StreakCountdown.tonight(session, at(21, 30), 1_000 + 30 * 60_000L))
-        // The clock was moved half an hour by hand within a second.
-        assertEquals(Tonight.NO_CLOCK, StreakCountdown.tonight(session, at(21, 30), 2_000))
-        // After a reboot, and where only the wall clock is known, the server's word stands.
-        assertEquals(Tonight.RUNS, StreakCountdown.tonight(session, at(21, 30), 10))
-        assertEquals(Tonight.RUNS, StreakCountdown.tonight(session, at(21, 30), null))
+    @Test fun `a phone with a wrong clock runs the same countdown to the real midnight`() {
+        for (error in listOf(-1_440L, -20L, -5L, -1L, 0L, 1L, 5L, 20L, 1_440L)) {
+            val real = at(21).toInstant().toEpochMilli()
+            fun look(after: Long) = PhoneLook(real + after + error * 60_000, 1_000 + after, 3, zone)
+            val session = session(at(21)).copy(clock = ServerClock.heard(real, 1_000, look(0)))
+            val later = session.now(look(30 * 60_000))
+            assertEquals("$error", at(21, 30).toInstant(), later.at.toInstant())
+            assertEquals("$error", Tonight.RUNS, StreakCountdown.tonight(session, later))
+            assertEquals("$error", 1_000 + 3 * 3_600_000L, StreakCountdown.midnightSinceBoot(later))
+        }
+    }
+
+    @Test fun `an hour that is only a guess shows no time`() {
+        assertEquals(Tonight.NO_CLOCK, tonight(exact = false))
+        assertEquals("today's lesson is done all the same", Tonight.DONE, tonight(exact = false) { copy(streakRecordedToday = true) })
     }
 
     @Test fun `the time ends at the learner's own midnight`() {
@@ -75,30 +89,37 @@ class StreakCountdownTest {
         val long = ZonedDateTime.of(2026, 10, 25, 0, 0, 0, 0, ZoneId.of("Europe/Berlin"))
         assertEquals(25 * 3_600_000L, StreakCountdown.millisToMidnight(long))
         // The end does not depend on how long ago the time was read.
-        val read = at(23)
-        val wall = read.toInstant().toEpochMilli()
-        assertEquals(5_000 + 3_600_000L, StreakCountdown.midnightSinceBoot(read, wall, 5_000))
-        assertEquals(5_000 + 3_600_000L, StreakCountdown.midnightSinceBoot(read, wall + 40_000, 45_000))
+        assertEquals(5_000 + 3_600_000L, StreakCountdown.midnightSinceBoot(moment(at(23), 5_000)))
+        assertEquals(5_000 + 3_600_000L, StreakCountdown.midnightSinceBoot(moment(at(23, 0, 40), 45_000)))
     }
 
     @Test fun `the server's word starts a card in the evening and marks an earlier reminder`() {
         val message = SmartStudyMessage(situation = "streak", title = "t", body = "b", countdown = true, streak = 7)
-        assertEquals(StreakReminder("2026-12-23", 7, card = true), StreakReminder.from(message, "2026-12-23", at(20)))
-        assertEquals(StreakReminder("2026-12-23", 7, card = false), StreakReminder.from(message, "2026-12-23", at(19, 59)))
-        for (other in listOf(null, message.copy(countdown = false), message.copy(situation = "goal"), message.copy(streak = 0)))
-            assertNull(StreakReminder.from(other, "2026-12-23", at(21)))
-        assertNull("the server's day is not this phone's day", StreakReminder.from(message, "2026-12-24", at(21)))
+        val evening = StreakReminder.from(message, "2026-12-23", moment(at(20)))!!
+        assertEquals(StreakReminder("2026-12-23", 7, moment(at(20))), evening)
+        assertTrue(evening.card)
+        assertFalse(StreakReminder.from(message, "2026-12-23", moment(at(19, 59)))!!.card)
+        for (other in listOf(null, message.copy(countdown = false), message.copy(streak = 0)))
+            assertNull(StreakReminder.from(other, "2026-12-23", moment(at(21))))
+        assertNull("the server's day is not this phone's day", StreakReminder.from(message, "2026-12-24", moment(at(21))))
+    }
+
+    @Test fun `the card does not ask what the text speaks of`() {
+        // A one-day streak keeps its own text about the goal, and midnight breaks it all the same.
+        for (situation in listOf("goal", "lesson", "streak", "return")) {
+            val message = SmartStudyMessage(situation = situation, title = "t", body = "b", countdown = true, streak = 1)
+            assertEquals(situation, 1, StreakReminder.from(message, "2026-12-23", moment(at(21)))?.days)
+        }
     }
 
     @Test fun `the phone's own reminder becomes a card only by the same rule`() {
-        fun plan(reminder: Reminder, now: ZonedDateTime, change: WidgetSnapshot.() -> WidgetSnapshot = { this }) =
-            StreakReminder.from(reminder, session(now, change), now, null)
-        assertEquals(StreakReminder("2026-12-23", 7, card = true), plan(Reminder.STREAK_AT_RISK, at(20)))
-        assertEquals(StreakReminder("2026-12-23", 7, card = false), plan(Reminder.STREAK_AT_RISK, at(18)))
-        assertNull(plan(Reminder.DAILY_GOAL, at(21)))
-        assertNull("the switch is closed: today's reminder stays as it is",
-            plan(Reminder.STREAK_AT_RISK, at(21)) { copy(countdown = false) })
-        assertNull(plan(Reminder.STREAK_AT_RISK, at(21)) { copy(freezes = 2) })
+        fun plan(now: ZonedDateTime, change: WidgetSnapshot.() -> WidgetSnapshot = { this }) =
+            StreakReminder.from(session(now, change), moment(now))
+        assertEquals(StreakReminder("2026-12-23", 7, moment(at(20))), plan(at(20)))
+        assertFalse(plan(at(18))!!.card)
+        assertTrue("a streak of one day is a streak", plan(at(21)) { copy(streak = 1) }!!.card)
+        assertNull("the switch is closed: today's reminder stays as it is", plan(at(21)) { copy(countdown = false) })
+        assertNull(plan(at(21)) { copy(freezes = 2) })
     }
 
     @Test fun `an earlier reminder turns into the card at eight and never before`() {

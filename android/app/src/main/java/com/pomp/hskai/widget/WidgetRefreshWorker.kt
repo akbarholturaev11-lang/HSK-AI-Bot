@@ -1,5 +1,7 @@
 package com.pomp.hskai.widget
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -17,6 +19,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.core.notify.StudyReminderScheduler
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -43,9 +47,10 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
             // A home presence boundary: the cache is redrawn against the clock, no network.
             val exact = inputData.getLong(WidgetScheduler.EXACT_AT, 0)
             if (exact > 0) {
-                val left = exact - System.currentTimeMillis()
+                val now = app.widgetStore.now(PhoneLook.of(app)).millis
+                val left = exact - now
                 // Too early: only the next step, no redraw, so the look on the screen stays as it is.
-                if (left > WidgetScheduler.HOLD_MILLIS) { WidgetScheduler.approach(app, exact); return Result.success() }
+                if (left > WidgetScheduler.HOLD_MILLIS) { WidgetScheduler.approach(app, exact, now); return Result.success() }
                 delay(left)
             }
             app.widgetCoordinator.render()
@@ -98,20 +103,52 @@ object WidgetScheduler {
 
     /**
      * One redraw at the next minute the home presence can change (the personal
-     * study minute, an urgency step or local midnight), through the same worker.
-     * It is a single replaced job, never a polling loop; the hourly refresh
-     * stays the safety net when Android delays it.
+     * study minute, an urgency step, an evening hour or local midnight), through
+     * the same worker. It is a single replaced job, never a polling loop; the
+     * hourly refresh stays the safety net when Android delays it.
      */
-    fun scheduleBoundary(context: Context, minute: Int?, now: java.time.ZonedDateTime, countdown: Boolean = false) {
+    fun scheduleBoundary(context: Context, minute: Int?, now: LearnerNow, countdown: Boolean = false) {
         if (!followsLearner(context)) return
-        val today = now.toLocalDate()
-        val at = if (minute != null) today.atStartOfDay(now.zone).plusMinutes(minute.toLong())
-            else today.plusDays(1).atStartOfDay(now.zone)
+        val at = dayMinute(now, minute)
         // The running clock starts and ends on its minute; the other looks may come a little late.
-        if (countdown || minute == HomePresence.LAST_HOUR_MINUTE)
-            approach(context, at.toInstant().toEpochMilli() + EXACT_SLACK_MILLIS)
-        else boundary(context, java.time.Duration.between(now, at).toMillis().coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS)
+        if (countdown || minute == HomePresence.LAST_HOUR_MINUTE) approach(context, at + EXACT_SLACK_MILLIS, now.millis)
+        else boundary(context, (at - now.millis).coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS)
+        wakeAtNight(context, now, minute != null)
     }
+
+    /** The learner's [minute] of today, or midnight. */
+    private fun dayMinute(now: LearnerNow, minute: Int?): Long {
+        val today = now.at.toLocalDate()
+        val at = if (minute != null) today.atTime(minute / 60, minute % 60).atZone(now.at.zone)
+            else today.plusDays(1).atStartOfDay(now.at.zone)
+        return at.toInstant().toEpochMilli()
+    }
+
+    /**
+     * A phone asleep on a table delays jobs for hours, and a clock that nobody
+     * stops at midnight would count below zero. So the last hour and midnight
+     * also have an alarm that works in that sleep. It is an inexact one: it asks
+     * for no permission, and Android may bring it minutes late.
+     */
+    private fun wakeAtNight(context: Context, now: LearnerNow, evening: Boolean) {
+        val at = nightAlarm(now, evening)
+        runCatching {
+            context.getSystemService(AlarmManager::class.java)
+                ?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, night(context))
+        }
+    }
+
+    private fun night(context: Context): PendingIntent = PendingIntent.getBroadcast(context, NIGHT_REQUEST,
+        Intent(context, WidgetClockReceiver::class.java).setAction(WidgetClockReceiver.NIGHT_BOUNDARY),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    /** When it rings, in time since boot. [evening]: something can still change today, so 23:00 comes first. */
+    internal fun nightAlarm(now: LearnerNow, evening: Boolean): Long {
+        val last = dayMinute(now, HomePresence.LAST_HOUR_MINUTE)
+        return now.elapsed + (if (evening && now.millis < last) last else dayMinute(now, null)) - now.millis + EXACT_SLACK_MILLIS
+    }
+
+    private const val NIGHT_REQUEST = 7400
 
     private fun boundary(context: Context, delay: Long, exactAt: Long = 0) {
         WorkManager.getInstance(context).enqueueUniqueWork(BOUNDARY_WORK, ExistingWorkPolicy.REPLACE,
@@ -121,14 +158,14 @@ object WidgetScheduler {
                 .build())
     }
 
-    /** One step nearer to a redraw that must come on its second. */
-    fun approach(context: Context, at: Long) = boundary(context, approachMillis(at - System.currentTimeMillis()), at)
+    /** One step nearer to a redraw that must come on its second; both are the learner's own time. */
+    fun approach(context: Context, at: Long, now: Long) = boundary(context, approachMillis(at - now), at)
 
     const val EXACT_AT = "exact_at"
 
     /** The last step waits this long at most inside the worker, for the exact second. */
     const val HOLD_MILLIS = 3 * 60_000L
-    private const val EXACT_SLACK_MILLIS = 200L
+    internal const val EXACT_SLACK_MILLIS = 200L
 
     /**
      * How long until the next step towards an exact boundary; 0 means "start now
@@ -145,8 +182,8 @@ object WidgetScheduler {
     const val RECOVER_WORK = "home_presence_recover"
 
     /**
-     * The cards show the offline line because the cache is old or belongs to
-     * yesterday: ask for one refresh as soon as there is a network, instead of
+     * The cards are drawn from memory, because the last answer is old or of
+     * another day: ask for one refresh as soon as there is a network, instead of
      * waiting for the next hourly job. One kept job, so a failing server is
      * asked at most once more per hourly run.
      */
@@ -183,6 +220,7 @@ object WidgetScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
         WorkManager.getInstance(context).cancelUniqueWork(BOUNDARY_WORK)
         WorkManager.getInstance(context).cancelUniqueWork(RECOVER_WORK)
+        runCatching { context.getSystemService(AlarmManager::class.java)?.cancel(night(context)) }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(VERSION).apply()
     }
 }
@@ -196,17 +234,20 @@ class WidgetClockReceiver : BroadcastReceiver() {
     companion object {
         /** This app's own word, not in the manifest: the countdown card left the shade, at midnight or by a swipe. */
         const val STREAK_NIGHT_OVER = "com.pomp.hskai.STREAK_NIGHT_OVER"
+        /** The alarm of the last hour and of midnight ([WidgetScheduler]); only a redraw. */
+        const val NIGHT_BOUNDARY = "com.pomp.hskai.WIDGET_NIGHT_BOUNDARY"
+        private val REDRAW_ONLY = setOf(Intent.ACTION_LOCALE_CHANGED, STREAK_NIGHT_OVER, NIGHT_BOUNDARY)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-                Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_LOCALE_CHANGED, STREAK_NIGHT_OVER)) return
+                Intent.ACTION_MY_PACKAGE_REPLACED) + REDRAW_ONLY) return
         val pending = goAsync()
         val app = context.applicationContext as HskAiApplication
         app.applicationScope.launch {
             try {
-                app.widgetCoordinator.render()
-                if (intent.action == Intent.ACTION_LOCALE_CHANGED || intent.action == STREAK_NIGHT_OVER) return@launch
+                app.widgetCoordinator.render(moved = intent.action == Intent.ACTION_TIME_CHANGED)
+                if (intent.action in REDRAW_ONLY) return@launch
                 WidgetScheduler.schedule(app)
                 if (app.widgetStore.read().reminderEnabled) StudyReminderScheduler.schedule(app)
                 if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) {

@@ -337,6 +337,7 @@ class HskAiApplication : Application() {
             // UIUX-008: an emoji the system font cannot draw would be a blank
             // or tofu card; that word is left out of the picture deck.
             pictureDrawable = { emoji -> android.graphics.Paint().hasGlyph(emoji) },
+            phone = { com.pomp.hskai.core.time.PhoneLook.of(this) },
         )
     }
 

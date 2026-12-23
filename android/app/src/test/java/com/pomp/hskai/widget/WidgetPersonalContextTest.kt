@@ -8,8 +8,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import com.pomp.hskai.data.api.*
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -124,22 +127,38 @@ class WidgetPersonalContextTest {
         assertEquals(accepted,store.read().snapshot)
         assertFalse(store.savePersonal(PersonalFixtures.snapshot(raw),raw,store.beginRefresh(store.read().epoch)!!,now,
             clock = { now.plusHours(2) }))
-        assertNull(store.read().snapshot)
+        assertEquals("an answer that came too late leaves the older one",accepted,store.read().snapshot)
     }
 
-    @Test fun `a phone clock a little behind the server still shows the day`() = runTest {
-        val day = PersonalFixtures.now()
-        for ((behind, shown) in listOf(260L to true, WidgetPersonalContext.CLOCK_SLACK.toMillis() to true,
-                WidgetPersonalContext.CLOCK_SLACK.toMillis() + 1 to false)) {
+    @Test fun `a phone with a wrong clock shows the same day by the server's time`() = runTest {
+        for (error in listOf(-1_440L, -20L, -5L, -1L, 0L, 1L, 5L, 20L, 1_440L)) {
             val store = WidgetStore(ContextPreferences()); store.linked()
             val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(store.read().epoch)))
-            val phone = day.minusNanos(behind * 1_000_000)
-            val saved = store.savePersonal(PersonalFixtures.snapshot(raw, phone), raw,
-                store.beginRefresh(store.read().epoch)!!, phone)
-            assertEquals("$behind ms behind", shown, saved)
-            assertEquals("$behind ms behind", shown, store.read().snapshot != null)
-            if (shown) assertEquals("before_study", WidgetVisualResolver.resolve(store.read(), phone).personalPhase)
+            bridge(store, answer = { ApiResult.Success(frame(raw)) }, phone = { look(error = error) }).refresh()
+            val session = store.read()
+            assertEquals("$error", PersonalFixtures.now(raw).toInstant().toEpochMilli(), session.snapshot!!.fetchedAtMillis)
+            val now = session.now(look(after = 60_000, error = error))
+            assertEquals("$error", PersonalFixtures.now(raw).plusMinutes(1).toInstant(), now.at.toInstant())
+            assertTrue("$error", now.exact)
+            assertEquals("$error", "before_study", WidgetVisualResolver.resolve(session.on(now.at), now.at).personalPhase)
+            assertEquals("$error", WidgetAccess.ACTIVE, WidgetStateResolver.resolve(session.on(now.at), now.at))
         }
+    }
+
+    @Test fun `the live map's own server time leads, and an older server's context fills in`() = runTest {
+        val store = WidgetStore(ContextPreferences()); store.linked()
+        val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(store.read().epoch)))
+        val at = PersonalFixtures.now(raw).toInstant().toEpochMilli()
+        val answer = JsonObject(frame(raw) + ("home_presence" to buildJsonObject {
+            put("version", 1); put("countdown", true); put("server_time_ms", at + 700)
+            putJsonObject("rest") { put("pause_until_ms", JsonNull); put("quiet_start", "22:00"); put("quiet_end", "07:00") }
+        }))
+        bridge(store, answer = { ApiResult.Success(answer) }).refresh()
+        val snapshot = store.read().snapshot!!
+        assertEquals(at + 700, snapshot.fetchedAtMillis)
+        assertEquals(at + 700, store.read().clock!!.server)
+        assertTrue(snapshot.countdown)
+        assertEquals(WidgetRest(0, "22:00", "07:00"), snapshot.rest)
     }
 
     @Test fun `known foreground changes and logout fence already pending responses`() = runTest {
@@ -147,8 +166,9 @@ class WidgetPersonalContextTest {
         val epoch = store.read().epoch
         val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(epoch)))
         val old = store.beginRefresh(epoch)!!
-        store.invalidateContext(epoch)
+        store.saveForeground(PersonalFixtures.snapshot(raw).copy(streak = 8), epoch)
         assertFalse(store.savePersonal(PersonalFixtures.snapshot(raw), raw, old, PersonalFixtures.now(raw)))
+        assertEquals("the open app's own map stays", 8, store.read().snapshot?.streak)
         val current = store.beginRefresh(epoch)!!
         assertTrue(store.savePersonal(PersonalFixtures.snapshot(raw), raw, current, PersonalFixtures.now(raw)))
         store.clear(); store.linked()
@@ -164,7 +184,8 @@ class WidgetPersonalContextTest {
         val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(epoch)))
         val now = PersonalFixtures.now(raw)
         assertTrue(store.savePersonal(PersonalFixtures.snapshot(raw), raw, store.beginRefresh(epoch)!!, now))
-        for (at in listOf(now.minus(WidgetPersonalContext.CLOCK_SLACK).minusNanos(1), now.plusHours(2), now.withZoneSameInstant(ZoneId.of("Asia/Tashkent")))) {
+        assertFalse(store.savePersonal(PersonalFixtures.snapshot(raw), raw, store.beginRefresh(epoch)!!, now.plusHours(2)))
+        for (at in listOf(now.minusNanos(1), now.withZoneSameInstant(ZoneId.of("Asia/Tashkent")))) {
             assertFalse(store.savePersonal(PersonalFixtures.snapshot(raw), raw, store.beginRefresh(epoch)!!, at))
             assertNull(store.read().snapshot)
         }
@@ -193,6 +214,16 @@ class WidgetPersonalContextTest {
         return JsonObject(Json.encodeToJsonElement(CourseMapDto.serializer(), dto).jsonObject + ("widget_context" to raw))
     }
 
+    /** This phone at the fixture's moment, [after] milliseconds later, with a clock wrong by [error] minutes. */
+    private fun look(after: Long = 0, error: Long = 0, at: ZonedDateTime = PersonalFixtures.now()) =
+        PhoneLook(at.toInstant().toEpochMilli() + after + error * 60_000, 9_000 + after, 1, at.zone)
+
+    private fun bridge(store: WidgetStore, answer: suspend () -> ApiResult<JsonObject>, phone: () -> PhoneLook = { look() },
+                       session: suspend () -> ApiResult<AuthRepository.AuthenticatedSession> =
+                           { ApiResult.Success(AuthRepository.AuthenticatedSession("synthetic", 7)) },
+                       invalidate: suspend (Long) -> Unit = { store.clear() }) =
+        WidgetRefreshBridge(store, session, { _, accept -> accept(); true }, invalidate, fetch = { _, _, _ -> answer() }, phone = phone)
+
     @Test fun `the actual refresh bridge captures epoch token and bounded offset before request`() = runTest {
         val store = WidgetStore(ContextPreferences()); store.linked(); store.setReminder(true)
         var calls = 0
@@ -201,13 +232,13 @@ class WidgetPersonalContextTest {
             { generation, accept -> if (generation == 7L) { accept(); true } else false }, { error("No invalidation") }, fetch = { token, epoch, offset ->
                 assertEquals("synthetic",token);assertEquals(store.read().epoch,epoch);assertEquals(0,offset)
                 calls++;ApiResult.Success(frame(raw))
-            }, clock = { PersonalFixtures.now(raw) })
+            }, phone = { look() })
         bridge.refresh()
         assertEquals(1,calls)
         assertEquals("before_study",WidgetVisualResolver.resolve(store.read(),PersonalFixtures.now(raw)).personalPhase)
         assertTrue(store.read().reminderEnabled);assertTrue(store.read().events.isEmpty())
-        // The server's own time is compared with this phone's at the same answer.
-        assertEquals(0L, store.read().snapshot!!.clockSkewMillis)
+        // The server's own time is kept with this phone's count since its start.
+        assertEquals(ServerClock(PersonalFixtures.now(raw).toInstant().toEpochMilli(), 9_000, 1), store.read().clock)
     }
 
     @Test fun `late old session success and failure cannot affect the replacement account`() = runTest {
@@ -220,7 +251,7 @@ class WidgetPersonalContextTest {
             val bridge=WidgetRefreshBridge(store,{ApiResult.Success(AuthRepository.AuthenticatedSession("old",1))},
                 {g,accept->if(g==generation){accept();true}else false},{g->if(g==generation){invalidations++;store.clear()}},fetch={_,_,_->entered.complete(Unit);finish.await()
                     if(failure)ApiResult.Failure(ApiError.SessionExpired) else ApiResult.Success(frame(raw))},
-                clock={PersonalFixtures.now(raw)})
+                phone={look()})
             val request=async{bridge.refresh()};entered.await()
             generation=2;store.clear();store.linked();finish.complete(Unit);request.await()
             assertTrue(store.read().linked);assertNull(store.read().snapshot)
@@ -228,29 +259,81 @@ class WidgetPersonalContextTest {
         }
     }
 
-    @Test fun `offline in the evening the running clock keeps its facts, and only then`() = runTest {
-        val day = PersonalFixtures.now().withHour(22).withMinute(10)
-        suspend fun left(error: ApiError, now: java.time.ZonedDateTime = day, change: WidgetSnapshot.() -> WidgetSnapshot = { this }): WidgetSnapshot? {
+    @Test fun `only an answer about the account itself clears the widgets`() = runTest {
+        suspend fun left(error: ApiError, atSession: Boolean = false, change: WidgetSnapshot.() -> WidgetSnapshot = { this }): WidgetSession {
             val store = WidgetStore(ContextPreferences()); store.linked()
-            val fetched = now.minusMinutes(40)
-            store.save(WidgetSnapshot(fetched.toInstant().toEpochMilli(), now.toLocalDate().toString(), now.zone.id, "hsk1", 6,
-                500, 7, false, false, countdown = true).change(), store.read().epoch)
-            WidgetRefreshBridge(store, { ApiResult.Success(AuthRepository.AuthenticatedSession("synthetic", 7)) },
-                { _, accept -> accept(); true }, {}, fetch = { _, _, _ -> ApiResult.Failure(error) }, clock = { now }).refresh()
-            return store.read().snapshot
+            store.save(PersonalFixtures.snapshot().change(), store.read().epoch)
+            // Three hours without an answer: old for the clock, still this very day.
+            val failed: ApiResult<Nothing> = ApiResult.Failure(error)
+            bridge(store, answer = { failed }, phone = { look(after = 3 * 3_600_000L) },
+                session = { if (atSession) failed else ApiResult.Success(AuthRepository.AuthenticatedSession("synthetic", 7)) }).refresh()
+            return store.read()
         }
-        assertEquals(7, left(ApiError.Offline)?.streak)
-        assertEquals(7, left(ApiError.Timeout)?.streak)
-        assertNull("the server spoke", left(ApiError.Unknown))
-        assertNull("the ordinary offline card is unchanged", left(ApiError.Offline) { copy(countdown = false) })
-        assertNull("a freeze keeps the streak, so there is no clock", left(ApiError.Offline) { copy(freezes = 1) })
-        assertNull("before the evening", left(ApiError.Offline, day.withHour(15)))
+        for (error in listOf(ApiError.Offline, ApiError.Timeout, ApiError.Unknown, ApiError.fromCode("android_events_unavailable"),
+                ApiError.fromCode("desktop_link_rate_limited"))) {
+            assertEquals("$error", 7, left(error).snapshot?.streak)
+            assertEquals("$error before the token", 7, left(error, atSession = true).snapshot?.streak)
+            assertEquals("a freeze or a closed switch plays no part", 7, left(error) { copy(freezes = 1, countdown = false) }.snapshot?.streak)
+        }
+        val refused = left(ApiError.fromCode("smart_account_blocked"))
+        assertNull("the account was refused", refused.snapshot)
+        assertTrue(refused.linked)
+        val revoked = left(ApiError.SessionExpired)
+        assertNull("the key was revoked", revoked.snapshot)
+        assertFalse(revoked.linked)
+        assertNull(left(ApiError.SessionExpired, atSession = true).snapshot)
+    }
+
+    @Test fun `an unreadable answer and another time zone clear the old facts`() = runTest {
+        val broken = JsonObject(mapOf("ok" to JsonPrimitive(false)))
+        val store = WidgetStore(ContextPreferences()); store.linked()
+        store.save(PersonalFixtures.snapshot(), store.read().epoch)
+        bridge(store, answer = { ApiResult.Success(broken) }).refresh()
+        assertNull(store.read().snapshot)
+        // The learner landed while the request was on its way.
+        val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(store.read().epoch)))
+        var landed = false
+        bridge(store, answer = { landed = true; ApiResult.Success(frame(raw)) },
+            phone = { look().let { if (landed) it.copy(zone = ZoneId.of("Asia/Tashkent")) else it } }).refresh()
+        assertNull(store.read().snapshot)
+    }
+
+    @Test fun `the open app's live map reaches the widgets without a second request`() = runTest {
+        val store = WidgetStore(ContextPreferences()); store.linked()
+        val epoch = store.read().epoch
+        val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(epoch)))
+        val now = PersonalFixtures.now(raw)
+        assertTrue(store.savePersonal(PersonalFixtures.snapshot(raw).copy(rest = WidgetRest(quietStart = "22:00", quietEnd = "07:00")),
+            raw, store.beginRefresh(epoch)!!, now))
+        val after = now.plusMinutes(20)
+        store.saveForeground(PersonalFixtures.snapshot(raw, after).copy(streak = 8, streakRecordedToday = true, personalContext = null), epoch)
+        val session = store.read()
+        assertEquals(8, session.snapshot!!.streak)
+        assertTrue(WidgetVisualResolver.resolve(session, after).streakSecured)
+        assertEquals("the study time told before stays", "before_study", WidgetVisualResolver.resolve(session, after).personalPhase)
+        assertEquals("and so does the quiet time", "22:00", session.snapshot!!.rest?.quietStart)
+        store.saveForeground(PersonalFixtures.snapshot(raw, now.minusMinutes(1)).copy(streak = 3), epoch)
+        assertEquals("an older map cannot rewind it", 8, store.read().snapshot!!.streak)
+        store.saveForeground(PersonalFixtures.snapshot(raw, after).copy(streak = 99), "another account")
+        assertEquals(8, store.read().snapshot!!.streak)
+    }
+
+    @Test fun `new study times drop the old ones and leave the streak`() = runTest {
+        val store = WidgetStore(ContextPreferences()); store.linked()
+        val epoch = store.read().epoch
+        val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(epoch)))
+        val now = PersonalFixtures.now(raw)
+        assertTrue(store.savePersonal(PersonalFixtures.snapshot(raw), raw, store.beginRefresh(epoch)!!, now))
+        store.reconcileStudyPreference(epoch, raw.getValue("revision").jsonPrimitive.int + 1, null)
+        val visual = WidgetVisualResolver.resolve(store.read(), now)
+        assertEquals("neutral", visual.personalPhase)
+        assertEquals(7, store.read().snapshot!!.streak)
     }
 
     @Test fun `unlinked bridge has zero auth network and events and failed refresh is stale`() = runTest {
         val store=WidgetStore(ContextPreferences());var calls=0
         val bridge=WidgetRefreshBridge(store,{calls++;ApiResult.Failure(ApiError.Unknown)},
-            {_,_->error("No session")},{error("No invalidation")},fetch={_,_,_->error("No transport")})
+            {_,_->error("No session")},{error("No invalidation")},fetch={_,_,_->error("No transport")},phone={look()})
         bridge.refresh();assertEquals(0,calls)
         store.linked();bridge.refresh();assertEquals(1,calls)
         assertTrue(store.read().linked);assertNull(store.read().snapshot);assertTrue(store.read().events.isEmpty())

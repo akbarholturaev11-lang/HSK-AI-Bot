@@ -10,7 +10,9 @@ Native Android home-screen widget for HSK AI. It is a Glance widget owned by the
 | When the panda is calm, bored, worried or relieved | `android/app/src/main/java/com/pomp/hskai/widget/WidgetVisualState.kt` | `WidgetVisualResolver` is the only engine that produces a state. Nothing else decides art. |
 | Which drawing and which line a state shows | `android/app/src/main/java/com/pomp/hskai/widget/WidgetArt.kt` | The legacy 28-scene table retains wording/rollback references; active flat poses come from WidgetPandaArt. |
 | The scene of a finished day | `android/app/src/main/java/com/pomp/hskai/widget/WidgetScenes.kt` | 20 numbered scenes. What is open and when comes from the server (`course_widget_looks.py`); the art is `scripts/widget_scene_art.mjs`, then `scripts/sync_panda_pose_drawables.mjs`. |
-| Link/stale/foundation behaviour | `android/app/src/main/java/com/pomp/hskai/widget/WidgetState.kt` | `WidgetStateResolver.resolve` answers access and freshness only, never mood. |
+| Link/stale/foundation behaviour | `android/app/src/main/java/com/pomp/hskai/widget/WidgetState.kt` | `WidgetStateResolver.resolve` answers access only, never mood. |
+| The day after the last answer, rest and quiet time | `android/app/src/main/java/com/pomp/hskai/widget/WidgetDay.kt` | `WidgetSession.on` is the copy of `home_presence.roll`; change both and `python -m scripts.export_home_presence_goldens --write`. |
+| What time it is for the learner | `android/app/src/main/java/com/pomp/hskai/core/time/ServerClock.kt` | Never read the phone's clock for a day, an hour or midnight; take `WidgetStore.now(PhoneLook.of(context))`. |
 | Reminder wording variants | `android/app/src/main/res/values*/strings.xml` (`notify_*_body*`) + `StudyNotifications.bodies` | Add the body in all three languages and to the list; `WidgetPolicy.REMINDER_VARIANTS` says how many are rotated. |
 | Widget copy | `localization/android/main/values*/widget_personal.xml` | Author new personal labels in all three canonical bundles and regenerate. Frozen legacy resources stay byte-identical. |
 | Panda artwork | `widget/WidgetPandaArt.kt` + `res/drawable-nodpi/widget_panda_flat_sheet.png` | Three owner-approved modern transparent poses. Update the approved atlas frame bounds with the image; trim/scale is a cached presentation step. Existing 28 scene assets remain unchanged for recovery. |
@@ -22,17 +24,21 @@ Native Android home-screen widget for HSK AI. It is a Glance widget owned by the
 
 `WidgetVisualResolver` consumes only the current authenticated v1 projection
 from [the shared contract](docs/smart-reminders/SMART_WIDGET_CONTEXT.md).
-There are no universal morning/evening/22:00 urgency boundaries in this renderer.
+For a streak above zero without today's lesson the evening also has its own hours (owner, 2026-12-24): 16:00 `WAITING`,
+20:00 `EVENING`, 22:00 `LATE`, 23:00 `CRITICAL` (`EVENING_STAGES`). The stronger of the personal step and the hour is
+drawn, so a day never steps back. A rest, a quiet time and a learner without a streak get no hour. When a reminder is
+sent stays personal.
 
 | Shared phase | Existing art family | Copy |
 | --- | --- | --- |
 | `before_study` | `DAY` | Personal study time is ahead |
 | `study_time_reached` | `WAITING` | Personal study time has arrived |
 | `completed` | `COMPLETED` | Verified goal, plan or course completion |
-| Neutral/unknown/quiet/paused/unavailable | `DAY` | Calm permitted progress, no invented urgency |
+| Neutral/unknown/quiet/paused/unavailable | `DAY` | Calm permitted progress; with a streak the evening's hours above, except in a quiet time or a rest |
 
-Expired/future, wrong owner/epoch/course/day/zone and malformed contexts cannot
-personalize. Access/stale/foundation rendering remains separate. A milestone
+Future, wrong owner/epoch/course/day/zone and malformed contexts cannot
+personalize. An ended access proof opens nothing, but the facts under it (study time, rest, today's result)
+stay true until local midnight (`WidgetPersonalContext.phaseAt`). Access/stale/foundation rendering remains separate. A milestone
 requires verified current-day goal/plan completion plus the known server streak;
 raw reward XP and `dayComplete` are not proof. Other special kinds remain dormant.
 The existing 28 scene assets and deterministic variant/wording references remain
@@ -62,13 +68,13 @@ three small cached bitmaps, retaining original aspect ratio and no background.
 
 - `WidgetRefreshBridge` requests the optional v1 context through a live Android bearer session; Room/ordinary maps cannot establish personal ownership. The store holds only a minimal progress projection and strict allowlisted context, never tokens, raw user/device IDs or lesson content.
 - Installed snapshot fields retain defaults. Personal data is stored as a raw optional JSON element so an unsupported/malformed envelope cannot discard the older linked session. It renders neutral until a valid refresh.
-- Request generation, link epoch, separately established opaque binding, preference revision and generated-time floors fence late/replayed frames. Acceptance holds the auth generation lock through the store write and rechecks expiry at durable acceptance. Foreground progress/course changes invalidate pending personal context before a live refresh.
+- Request generation, link epoch, separately established opaque binding, preference revision and generated-time floors fence late/replayed frames. Acceptance holds the auth generation lock through the store write and rechecks expiry at durable acceptance. A live foreground map brings the lesson, the streak and the freezes at once and revokes older pending answers. A failed request clears nothing; a refused account, a revoked key, an unreadable answer and a changed zone do.
 - Logout clears the projection and rotates the epoch. Replacement sign-in clears old widget state **before** persisting new credentials, including the interrupted-write window. Token refresh does not relink the widget.
 - Only verified daily learning XP is shown against a verified goal. Otherwise permitted lifetime XP/streak remain ordinary stats; reward counters cannot claim goal completion.
 - Every tap uses the existing authenticated `CurrentLesson`/Course route and its fresh foundation/order/access checks. A cached suggestion never grants access, quota or identity.
 - Glance renders cache only. Existing hourly WorkManager and clock invalidations are best effort; already drawn launcher pixels cannot be revoked at an exact deadline. No new scheduling interval or notification permission is introduced.
 - Legacy opt-in study reminders remain separate pending the P4 server-claim protocol; passive projection does not enqueue/authorize another study send or change consent.
-- Rollback can omit the optional server field or render neutral while preserving epoch/revision floors and OFF settings. Do not restore old fixed-hour urgency as personalization.
+- Rollback can omit the optional server field or render neutral while preserving epoch/revision floors and OFF settings. The evening's hours are not personalization: they apply to a streak only and never to the time of a reminder.
 
 ## Home presence widgets and launcher icon
 
@@ -79,13 +85,13 @@ contract, state table, variant registry, geometry, gallery and iPhone mapping ar
 
 - **Same engine.** `HomePresence.facts()` reads `WidgetVisualResolver`'s result and the same fenced
   snapshot. `HomePresence.project()` only maps them to keys. `WidgetVisualResolver.URGENCY_STEPS`
-  is shared with `app/services/home_presence.py`, and a test fails if they drift. No fixed hours, except the
-  last hour below.
+  and `EVENING_STAGES` are shared with `app/services/home_presence.py`, and a test fails if they drift.
 - **Rendering.** These are RemoteViews XML layouts (`presence_widget_{small,medium}.xml`), not
   Glance. They render from `WidgetCoordinator.render()` via `HomePresenceRenderer.renderAll`. The
   next change is one unique WorkManager job (`home_presence_boundary`) at the frame's
-  `recompute_minute` or the local midnight. After midnight yesterday's snapshot is stale, so the card
-  is neutral until a refresh; `recoverWhenOnline` asks for that one refresh (`home_presence_recover`).
+  `recompute_minute` or the local midnight. After midnight the last answer is counted over the night on the
+  phone; `recoverWhenOnline` asks for the server's own one (`home_presence_recover`). 23:00 and midnight also have one
+  inexact alarm for a phone in deep sleep (`WidgetScheduler.nightAlarm`).
 - **Variety.** Along one day's clock path (`calm` → `final`) no pose or line repeats. The rule is
   the pure `pick()`, so nothing stores what was drawn.
 - **Two checks.** `WidgetScheduler.hasWidgets` counts placed widgets only, and the install offer uses

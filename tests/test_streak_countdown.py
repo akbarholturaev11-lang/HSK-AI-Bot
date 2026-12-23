@@ -72,6 +72,15 @@ class StreakCountdownPreferenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_quiet_hours_at_night_close_it(self):
         self.assertFalse(await self.tonight(quiet_start=time(22), quiet_end=time(7)))
 
+    async def test_a_phone_is_told_the_rest_as_it_is_kept(self):
+        async with self.sessions() as session:
+            self.assertEqual((await countdown.read_rest(session, 5)).wire(),
+                             {"pause_until_ms": None, "quiet_start": None, "quiet_end": None})
+            session.add(SmartReminderPreference(user_id=5, pause_until=NOW, quiet_start=time(22, 30), quiet_end=time(7)))
+            await session.flush()
+            self.assertEqual((await countdown.read_rest(session, 5)).wire(),
+                             {"pause_until_ms": 1798048800000, "quiet_start": "22:30", "quiet_end": "07:00"})
+
 
 if __name__ == "__main__":
     unittest.main()

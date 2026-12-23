@@ -61,14 +61,14 @@ class SmartStudyProtocolTest {
             },
             receipt={ _, _, body -> receipts+=body; ApiResult.Success(SmartStudyReceiptAck(true,1)) },
             permission={ StudyNotifications.canPost(context) },
-            post={ _, _, _ ->
+            post={ _, _, _, _ ->
                 posts++
                 val persisted=runBlocking { store.read() }
                 assertEquals(StudyPostOutcome.UNKNOWN.wire,persisted.studyOperations.single().outcome)
                 assertEquals(grant,persisted.studyOperations.single().grantId)
                 assertEquals(serverDay,persisted.lastReminderDay)
                 StudyNotifications.postReminderOutcome(context,Reminder.DAILY_GOAL)
-            },elapsed=android.os.SystemClock::elapsedRealtime)
+            },phone={ com.pomp.hskai.core.time.PhoneLook.of(context) })
         try {
             coroutineScope { listOf(async { bridge.run() },async { bridge.run() }).awaitAll() }
             assertEquals(if(expectPermission) 1 else 0,claims)

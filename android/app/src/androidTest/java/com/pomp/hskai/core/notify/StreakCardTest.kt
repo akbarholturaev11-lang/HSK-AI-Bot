@@ -12,6 +12,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
+import com.pomp.hskai.core.time.LearnerNow
 import com.pomp.hskai.data.api.SmartStudyMessage
 import com.pomp.hskai.widget.HomePresence
 import com.pomp.hskai.widget.LastHour
@@ -54,9 +55,12 @@ class StreakCardTest {
     @Test fun showTheCardToAPerson() {
         assumeTrue("only when asked for", showing)
         val today = ZonedDateTime.now()
+        // The card belongs to the evening; at another hour it is drawn all the same, with this phone's own midnight.
+        fun evening(at: ZonedDateTime) = LearnerNow(if (at.hour >= StreakCountdown.CARD_HOUR) at else at.withHour(20).withMinute(0),
+            SystemClock.elapsedRealtime(), exact = true)
         val days = asked.getString("days")?.toIntOrNull() ?: 7
         StudyNotifications.postReminderOutcome(context, Reminder.STREAK_AT_RISK,
-            streak = StreakReminder(today.toLocalDate().toString(), days, card = true))
+            streak = StreakReminder(today.toLocalDate().toString(), days, evening(today)))
         await("the card stands") { StudyNotifications.shownStreakReminder(context)?.card == true }
         val light = asked.getString("light")?.toIntOrNull() ?: 0
         if (light > 0) StudyNotifications.followStreakReminder(context, StreakCountdown.Tonight.UNKNOWN,
@@ -73,7 +77,7 @@ class StreakCardTest {
     }
 
     private fun post(at: ZonedDateTime = now) {
-        val plan = StreakReminder.from(message, at.toLocalDate().toString(), at)
+        val plan = StreakReminder.from(message, at.toLocalDate().toString(), LearnerNow(at, SystemClock.elapsedRealtime(), exact = true))
         assertEquals(StudyPostOutcome.POSTED_UNVERIFIED,
             StudyNotifications.postReminderOutcome(context, Reminder.DAILY_GOAL, message = message, streak = plan))
         await("the reminder stands") { standing() != null }

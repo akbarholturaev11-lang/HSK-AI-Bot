@@ -14,10 +14,12 @@ class WidgetStateTest {
     @Test fun `unlinked outranks everything`() {
         assertEquals(WidgetAccess.UNLINKED, WidgetStateResolver.resolve(false, snapshot().copy(dayComplete = true), now))
     }
-    @Test fun `missing stale future and previous local day do not leak progress`() {
-        listOf(null, snapshot().copy(fetchedAtMillis = now.toInstant().toEpochMilli() - WidgetPolicy.STALE_AFTER_MILLIS),
-            snapshot().copy(fetchedAtMillis = now.toInstant().toEpochMilli() + 1),
-            snapshot().copy(localDay = "2026-09-10"), snapshot().copy(zoneId = "Europe/London")
+    @Test fun `an answer of the same day speaks for all of it`() {
+        for (hours in listOf(0L, 2L, 17L)) assertEquals(WidgetAccess.ACTIVE, WidgetStateResolver.resolve(true,
+            snapshot().copy(fetchedAtMillis = now.minusHours(hours).toInstant().toEpochMilli()), now))
+    }
+    @Test fun `a missing answer, another day and another zone do not leak progress`() {
+        listOf(null, snapshot().copy(localDay = "2026-09-10"), snapshot().copy(zoneId = "Europe/London")
         ).forEach { assertEquals(WidgetAccess.STALE, WidgetStateResolver.resolve(true, it, now)) }
     }
     @Test fun `foundation outranks a finished day`() {

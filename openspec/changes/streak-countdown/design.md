@@ -6,17 +6,34 @@ The server opens the clock (`open_tonight`): the switch, the learner's id and no
 
 The reminder being off closes the card but not the widget: the widget is silent and stands where the learner put it. A rest or quiet time closes both.
 
-## Why the last hour does not use the personal context
+The card's facts come with the reminder: `streak_to_save` takes the days already missed off the reserve, as the widgets' own answer does. What the text speaks of plays no part, so a one-day streak keeps its text (D33) and still gets the card.
 
-The widget's personal context lives about fifteen minutes (it ends with the access token), so at 23:00 it has usually expired. The last hour therefore stands on the snapshot (two hours) and on the server's switch, and quiet time is already decided inside that switch.
+## The day's facts outlive the access proof
 
-A failed refresh normally clears the snapshot. Without a network, in the evening and only while the countdown runs, it is kept until the same two hours are over: midnight comes offline too. The ordinary offline card is unchanged.
+The widget's personal context ends with the access token, about fifteen minutes after the answer. That moment is the end of the proof, not of the facts: the study time, the rest and today's result stay true until local midnight. So the phone keeps them for the day and answers after the proof by the server's own rule (`WidgetPersonalContext.phaseAt`). Nothing is opened by that: every tap asks the server again.
+
+The rest and the quiet hours travel beside the context as `home_presence.rest`, because a context that has ended cannot tell a quiet hour from an unknown one.
+
+A failed refresh leaves the answer where it is. Only the account's own refusal (`smart_account_*`), a revoked key, an unreadable answer or a changed time zone clears it. The running clock alone still asks for an answer of the last two hours: a lesson on another device must not leave a clock running.
+
+## A new day without a network
+
+`home_presence.roll` (Python) and `WidgetSession.on` (Kotlin) carry an answer over midnight by the rule the server itself uses for the streak (`course_streak_freeze`). A test compares the reference with the server's own functions for 648 nights; the shared `rolls` cases tie the Kotlin copy to it.
+
+It is only a view. What it cannot know is a lesson on another device, so an uncovered streak loses its number without a word about a loss, and only the server says «uzildi».
+
+## The evening's hours
+
+The owner chose Duolingo's hours for a learner with a streak: 16:00, 20:00, 22:00 and 23:00 (2026-12-24). They are a floor under the personal steps, never a ceiling, so nobody's look gets calmer and a day never steps back. They belong to the look alone: the reminder keeps its personal time.
 
 ## The clock
 
 - The system runs it (`Chronometer`, counting down to a moment since boot), so the app does not wake for a second.
 - The end is the local midnight of the learner's day. A redraw keeps the end it had when the difference is under 1.5 seconds, so the digits never jump.
-- The snapshot remembers how far the phone's clock was from the server's and the time since boot at that answer. More than two minutes of either difference means no time is shown at all.
+- The time is the server's. Every answer brings its moment; the phone keeps it with its own time since boot, which nobody can move (`ServerClock`). Half of the request's wait is added, so the error is half a wait at most.
+- A restart ends that count. Until the next answer the phone's clock is used without its last known error. If the phone then says that its clock was changed, or the two counts part by a minute, the hour is a guess: the widgets keep their number and look, and only the running time is hidden.
+- A phone that wakes with a dead clock stays at the last moment the server is known to have reached.
+- The time zone stays the phone's own; correcting it is a separate step.
 
 ## The card's life
 
@@ -38,7 +55,7 @@ It keeps the reminder's number (4201), channel, sound and tap. If the card canno
 
 ## Midnight without an exact alarm
 
-A clock in a widget does not stop at zero, and Android may run a delayed job late by up to three quarters of its delay. So the boundary job comes nearer in steps of four sevenths, and the last one waits inside the worker for at most three minutes. The steps before it draw nothing: the personal context may have expired by then, and a redraw would turn an urgent look into a neutral one. No exact alarm permission is asked. In deep sleep Android can still hold a job back; the screen is off then, and the job runs when the phone wakes. The card's own timeout redraws the widgets as well.
+A clock in a widget does not stop at zero, and Android may run a delayed job late by up to three quarters of its delay. So the boundary job comes nearer in steps of four sevenths, and the last one waits inside the worker for at most three minutes. The steps before it draw nothing, because nothing changes at them. No exact alarm permission is asked. In deep sleep Android can hold a job back for hours, so 23:00 and midnight also have one `setAndAllowWhileIdle` alarm: it works in that sleep, needs no permission and may come minutes late. The card's own timeout redraws the widgets as well.
 
 ## Pictures
 

@@ -26,7 +26,8 @@
       {"date": "2026-12-22", "kind": "none"}
     ],
     "lesson_in_progress": false,
-    "study_minute": null
+    "study_minute": null,
+    "quiet_minutes": []
   },
   "cases": [
     {"name": "signed_out_never_shows_an_old_account", "changes": {"access": "unlinked", "streak": 0, "xp": 0, "recent_days": []}},
@@ -55,7 +56,7 @@
       {"date": "2026-12-20", "kind": "repair"}, {"date": "2026-12-21", "kind": "studied"}, {"date": "2026-12-22", "kind": "studied"}]}},
     {"name": "lesson_left_open_resumes", "changes": {"lesson_in_progress": true, "state": "WAITING", "phase": "study_time_reached", "study_minute": 1140, "minute": 1150, "at_risk": true}},
     {"name": "before_personal_study_time_is_calm", "changes": {"phase": "before_study", "study_minute": 1140, "minute": 600}},
-    {"name": "neutral_phase_has_no_clock", "changes": {"phase": "neutral", "study_minute": null, "minute": 1380}},
+    {"name": "unknown_study_time_follows_the_evening", "changes": {"phase": "neutral", "study_minute": null, "minute": 1380}},
     {"name": "study_time_reached", "changes": {"state": "WAITING", "phase": "study_time_reached", "study_minute": 1140, "minute": 1150, "at_risk": true}},
     {"name": "study_time_evening_step", "changes": {"state": "EVENING", "phase": "study_time_reached", "study_minute": 1140, "minute": 1239, "at_risk": true}},
     {"name": "study_time_late_step", "changes": {"state": "LATE", "phase": "study_time_reached", "study_minute": 1140, "minute": 1338, "at_risk": true}},
@@ -93,7 +94,7 @@
     {"name": "repair_window_outranks_an_open_lesson", "changes": {"streak": 0, "repair_until": "2026-12-23",
       "repair_streak": 12, "lesson_in_progress": true}},
     {"name": "long_break_outranks_an_open_lesson", "changes": {"streak": 0, "return_band": 2, "lesson_in_progress": true}},
-    {"name": "last_hour_is_scheduled_from_any_state", "changes": {"freezes": 0, "countdown": true, "minute": 1200}},
+    {"name": "last_hour_is_scheduled_from_any_state", "changes": {"freezes": 0, "countdown": true, "minute": 1320}},
     {"name": "last_hour_comes_before_a_later_step", "changes": {"freezes": 0, "countdown": true, "state": "LATE",
       "phase": "study_time_reached", "study_minute": 1200, "minute": 1360, "at_risk": true}},
     {"name": "last_hour_starts_at_23", "changes": {"freezes": 0, "countdown": true, "state": "LATE",
@@ -113,6 +114,41 @@
       "minute": 1400}},
     {"name": "last_hour_needs_a_streak", "changes": {"freezes": 0, "countdown": true, "streak": 0, "minute": 1400}},
     {"name": "last_hour_switched_off", "changes": {"freezes": 0, "state": "CRITICAL", "phase": "study_time_reached",
-      "study_minute": 1140, "minute": 1400, "at_risk": true}}
+      "study_minute": 1140, "minute": 1400, "at_risk": true}},
+    {"name": "evening_before_four_is_calm", "changes": {"minute": 959}},
+    {"name": "evening_from_four", "changes": {"minute": 960}},
+    {"name": "evening_from_eight", "changes": {"minute": 1200}},
+    {"name": "evening_from_ten", "changes": {"minute": 1320}},
+    {"name": "evening_raises_a_later_study_time", "changes": {"phase": "before_study", "study_minute": 1380, "minute": 1210}},
+    {"name": "evening_never_lowers_an_earlier_study_time", "changes": {"state": "LATE", "phase": "study_time_reached",
+      "study_minute": 540, "minute": 1140, "at_risk": true}},
+    {"name": "evening_colours_the_icon_of_an_open_lesson", "changes": {"minute": 1330, "lesson_in_progress": true}},
+    {"name": "evening_is_not_for_a_quiet_time", "changes": {"phase": "quiet", "minute": 1330, "quiet_minutes": [1320, 420]}},
+    {"name": "evening_is_not_for_a_rest", "changes": {"phase": "paused", "minute": 1330}},
+    {"name": "evening_is_not_for_a_zero_streak", "changes": {"streak": 0, "minute": 1330}},
+    {"name": "a_quiet_time_is_met_on_its_minute", "changes": {"minute": 1210, "quiet_minutes": [1290, 420]}},
+    {"name": "freeze_is_told_until_eight", "changes": {"streak": 5, "freezes": 0, "state": "LATE", "phase": "study_time_reached",
+      "study_minute": 540, "minute": 1199, "at_risk": true, "recent_days": [{"date": "2026-12-21", "kind": "freeze"}]}}
+  ],
+  "rolls": [
+    {"name": "studied_yesterday_keeps_its_streak", "changes": {"secured": true, "state": "COMPLETED", "streak": 5,
+      "special": "comeback"}, "to": "2026-12-23", "minute": 1},
+    {"name": "a_freeze_covers_yesterday", "changes": {}, "to": "2026-12-23", "minute": 480},
+    {"name": "no_freeze_no_count_and_no_verdict", "changes": {"freezes": 0, "countdown": true}, "to": "2026-12-23", "minute": 1},
+    {"name": "two_freezes_cover_two_days", "changes": {"freezes": 2}, "to": "2026-12-24", "minute": 600},
+    {"name": "studied_and_one_freeze_cover_two_nights", "changes": {"secured": true}, "to": "2026-12-24", "minute": 600},
+    {"name": "one_freeze_does_not_cover_two_days", "changes": {}, "to": "2026-12-24", "minute": 600},
+    {"name": "the_evening_begins_again_without_a_network", "changes": {"secured": true}, "to": "2026-12-23", "minute": 1330},
+    {"name": "no_clock_from_an_old_answer", "changes": {"secured": true, "freezes": 0, "countdown": true},
+      "to": "2026-12-23", "minute": 1390},
+    {"name": "a_quiet_night_stays_quiet", "changes": {"secured": true}, "to": "2026-12-23", "minute": 1390, "resting": true},
+    {"name": "an_open_repair_keeps_its_date", "changes": {"streak": 0, "repair_until": "2026-12-23", "repair_streak": 12},
+      "to": "2026-12-23", "minute": 600},
+    {"name": "a_closed_repair_is_not_offered", "changes": {"streak": 0, "repair_until": "2026-12-23", "repair_streak": 12},
+      "to": "2026-12-24", "minute": 600},
+    {"name": "a_long_break_goes_on", "changes": {"streak": 0, "return_band": 2}, "to": "2026-12-23", "minute": 600},
+    {"name": "still_before_the_first_lesson", "changes": {"streak": 0, "xp": 0, "freezes": 0}, "to": "2026-12-23", "minute": 600},
+    {"name": "the_seventh_day_is_the_last", "changes": {"secured": true, "freezes": 2}, "to": "2026-12-29", "minute": 600},
+    {"name": "a_week_old_answer_asks_for_a_new_one", "changes": {"secured": true, "freezes": 2}, "to": "2026-12-30", "minute": 600}
   ]
 }

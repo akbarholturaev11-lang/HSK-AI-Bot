@@ -2,17 +2,32 @@
 
 ### Requirement: Only a streak that ends tonight runs a clock
 
-A countdown SHALL be shown only when the learner's streak is above zero, no lesson is recorded today, no freeze is in reserve and the server's switch is open for the learner. It SHALL count to the learner's own local midnight and SHALL never show a negative time. When the snapshot belongs to another day or is older than two hours, or the phone's clock differs from the server's by more than two minutes or was moved since, no time SHALL be shown.
+A countdown SHALL be shown only when the learner's streak is above zero, no lesson is recorded today, no freeze is left after the days already missed and the server's switch is open for the learner. It SHALL count to the learner's own local midnight and SHALL never show a negative time. It SHALL never start from an answer of another day or of more than two hours ago.
 
 #### Scenario: A freeze in reserve
 
 - **WHEN** the learner has a streak of 12, one freeze and no lesson today
 - **THEN** the ordinary reminder and the ordinary widget are shown
 
+#### Scenario: Yesterday took the last freeze
+
+- **WHEN** yesterday had no lesson, its freeze was the last one and no lesson is done today
+- **THEN** the card and the widgets' last hour appear, because tonight nothing covers the streak
+
+#### Scenario: One freeze is still left
+
+- **WHEN** yesterday had no lesson and one of two freezes is left
+- **THEN** the ordinary reminder and the ordinary widget are shown
+
+#### Scenario: A streak of one day
+
+- **WHEN** the learner's streak is 1 and the reminder's text speaks of the daily goal
+- **THEN** the reminder keeps that text and is drawn as the card
+
 #### Scenario: A wrong phone clock
 
-- **WHEN** the phone's clock is ten minutes ahead of the server's
-- **THEN** no time is shown on the card or on a widget
+- **WHEN** the phone's clock is ten minutes ahead of or behind the server's
+- **THEN** the card and the widgets show the same time as a phone with the right clock
 
 #### Scenario: The switch is closed
 
@@ -37,6 +52,11 @@ On Android the study reminder of such a learner SHALL be drawn as a card from 20
 
 - **WHEN** the learner swipes the reminder or the card away
 - **THEN** it does not come back that day
+
+#### Scenario: The widget after a dismissal
+
+- **WHEN** the widget is `evening` at 21:50 and the learner swipes the card away at 22:10
+- **THEN** the widget goes on with the evening (`late`) and is never calmer than before
 
 ### Requirement: The card follows the evening in silence
 

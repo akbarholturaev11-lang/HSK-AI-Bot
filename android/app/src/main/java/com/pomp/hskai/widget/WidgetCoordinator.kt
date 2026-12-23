@@ -3,7 +3,6 @@ package com.pomp.hskai.widget
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemClock
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.AppActivity
@@ -15,9 +14,9 @@ import com.pomp.hskai.core.notify.ReminderDecision
 import com.pomp.hskai.core.notify.StreakCardWork
 import com.pomp.hskai.core.notify.StreakCountdown
 import com.pomp.hskai.core.notify.StudyNotifications
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.data.repository.CourseMapSnapshot
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -52,29 +51,34 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         WidgetRefreshBridge(app.widgetStore, app.authRepository::authenticatedSession,
             app.authRepository::withCurrentSession, app.authRepository::invalidateSessionIfCurrent,
             fetch = { token, epoch, offset -> apiCall { eventsApi.widgetMap("Bearer $token", offset, 2, epoch) } },
-            elapsed = SystemClock::elapsedRealtime)
+            phone = { PhoneLook.of(app) })
     }
 
+    /** The server's moment of this map; one from the disk has only the phone's clock, without its known error. */
+    private fun snapshotOf(told: CourseMapSnapshot, session: WidgetSession) = widgetSnapshot(told.map,
+        told.answered?.server ?: (told.fetchedAtMillis + (session.clock?.ahead ?: 0)), PhoneLook.of(app).zone.id)
+
     suspend fun publish(snapshot: CourseMapSnapshot, epoch: String) {
-        if (snapshot.isStale) { render(); return }
-        app.widgetStore.save(widgetSnapshot(snapshot.map, snapshot.fetchedAtMillis, ZoneId.systemDefault().id,
-            SystemClock.elapsedRealtime() - (System.currentTimeMillis() - snapshot.fetchedAtMillis)), epoch)
+        if (!snapshot.isStale) {
+            snapshot.answered?.let { app.widgetStore.hear(epoch, it) }
+            app.widgetStore.save(snapshotOf(snapshot, app.widgetStore.read()), epoch)
+        }
         render()
     }
 
     suspend fun publishForeground(snapshot: CourseMapSnapshot, epoch: String) {
-        if (snapshot.isStale) {
-            app.widgetStore.invalidateContext(epoch)
-            render()
-            return
-        }
+        // The app is offline: the widgets keep what they know.
+        if (snapshot.isStale) { render(); return }
         val session = app.widgetStore.read()
         if (!session.linked || session.epoch != epoch) return
         if (session.contextBinding != null || HomePresenceRenderer.hasWidgets(app) ||
             GlanceAppWidgetManager(app).getGlanceIds(HskAiSmartWidget::class.java).isNotEmpty()) {
-            // Ordinary UI maps may come from Room. They can invalidate an old
-            // presentation, but only the live session bridge may personalize.
-            app.widgetStore.invalidateContext(epoch)
+            // A map from the disk changes nothing here, and a live one brings the
+            // day's facts at once; only the session bridge may personalize.
+            snapshot.answered?.let {
+                app.widgetStore.hear(epoch, it)
+                app.widgetStore.saveForeground(snapshotOf(snapshot, session), epoch)
+            }
             refresh()
             return
         }
@@ -91,15 +95,17 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         } else render()
     }
 
-    suspend fun render() {
-        HskAiSmartWidget.advanceClock()
+    /** [moved]: the phone has just said that its clock was changed. */
+    suspend fun render(moved: Boolean = false) {
+        val now = app.widgetStore.now(PhoneLook.of(app), moved)
+        HskAiSmartWidget.advanceClock(app)
         GlanceAppWidgetManager(app).getGlanceIds(HskAiSmartWidget::class.java).forEach { id ->
             HskAiSmartWidget().update(app, id)
         }
         // Home presence: the 2x1/4x2 cards and the launcher icon follow the same session.
         val session = app.widgetStore.read()
-        if (ReminderDecision.answeredToday(session)) StudyNotifications.cancelReminder(app)
-        else followReminder()
+        if (ReminderDecision.answeredToday(session, now.at)) StudyNotifications.cancelReminder(app)
+        else followReminder(now)
         val followsIcon = session.linked && session.snapshot?.dynamicIcon == true
         WidgetScheduler.rememberDynamicIcon(app, followsIcon)
         if (followsIcon) WidgetScheduler.schedule(app)
@@ -107,15 +113,15 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
     }
 
     /** The study reminder in the shade follows the evening: its card, its light, its end. Silent, and nothing without it. */
-    suspend fun followReminder() {
+    suspend fun followReminder() = followReminder(app.widgetStore.now(PhoneLook.of(app)))
+
+    private suspend fun followReminder(now: LearnerNow) {
         val standing = StudyNotifications.shownStreakReminder(app) ?: return
-        val now = ZonedDateTime.now()
-        val elapsed = SystemClock.elapsedRealtime()
-        val tonight = StreakCountdown.tonight(app.widgetStore.read(), now, elapsed, since = standing.posted)
-        val shown = StudyNotifications.followStreakReminder(app, tonight, now, elapsed) ?: return
+        val tonight = StreakCountdown.tonight(app.widgetStore.read(), now, since = standing.posted)
+        val shown = StudyNotifications.followStreakReminder(app, tonight, now.at, now.elapsed) ?: return
         if (shown.card && StudyNotifications.rememberCard(app, shown.event))
             app.widgetStore.enqueue(AndroidWidgetEvent(COUNTDOWN_SHOWN, countdownEventId(COUNTDOWN_SHOWN, shown.event)))
-        StreakCountdown.nextLook(shown, tonight, now, elapsed)?.let { StreakCardWork.schedule(app, it) }
+        StreakCountdown.nextLook(shown, tonight, now.at, now.elapsed)?.let { StreakCardWork.schedule(app, it) }
     }
 
     /** One fresh look at the day while a reminder stands: the lesson may be done on another device. */

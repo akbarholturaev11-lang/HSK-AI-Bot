@@ -26,8 +26,12 @@ class WidgetReferencePresentationTest {
         return PersonalFixtures.session(raw,at).let { it.copy(snapshot=it.snapshot!!.copy(streak=streak)) }
     }
 
-    @Test fun `late habit stays gentle while earlier personal time reaches its day end`() {
-        val late=WidgetVisualResolver.resolve(session(due="23:20"),now)
+    @Test fun `late habit stays gentle until the evening's own hours`() {
+        val before=now.withHour(15)
+        assertEquals("before_study",WidgetVisualResolver.resolve(session(at=before,due="23:20",phase="before_study"),before).personalPhase)
+        assertEquals("the last hour is the same for every streak",WidgetVisualState.CRITICAL,
+            WidgetVisualResolver.resolve(session(due="23:20"),now).state)
+        val late=WidgetVisualResolver.resolve(session(due="23:20",streak=0),now)
         val earlier=WidgetVisualResolver.resolve(session(),now)
         assertEquals(WidgetVisualState.WAITING,late.state)
         assertEquals(WidgetVisualState.CRITICAL,earlier.state)
@@ -103,7 +107,7 @@ class WidgetReferencePresentationTest {
             assertEquals(0,WidgetPandaArt.pose(WidgetAccess.ACTIVE,visual))
         }
         val old=session().let { it.copy(snapshot=it.snapshot!!.copy(fetchedAtMillis=now.minusHours(3).toInstant().toEpochMilli())) }
-        assertEquals("neutral",WidgetVisualResolver.resolve(old,now).personalPhase)
+        assertEquals("three hours without an answer change nothing of the day",WidgetVisualState.CRITICAL,WidgetVisualResolver.resolve(old,now).state)
     }
 
     @Test fun `v2 original time is strict and cannot add future history to v1`() {

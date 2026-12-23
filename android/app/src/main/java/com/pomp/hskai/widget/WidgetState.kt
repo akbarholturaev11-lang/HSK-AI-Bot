@@ -1,12 +1,17 @@
 package com.pomp.hskai.widget
 
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import java.time.ZonedDateTime
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonElement
 
 /** No credentials, raw account IDs, private lesson content or access grants in this cache. */
 @Serializable
 data class WidgetSnapshot(
+    /** The server's moment of this answer, never the phone's own clock ([ServerClock]). */
     val fetchedAtMillis: Long,
     val localDay: String,
     val zoneId: String,
@@ -51,10 +56,10 @@ data class WidgetSnapshot(
     val dynamicIcon: Boolean = false,
     /** The server opens the streak countdown for this learner tonight ([com.pomp.hskai.core.notify.StreakCountdown]). */
     val countdown: Boolean = false,
-    /** Server clock minus phone clock at the fetch; 0 while it was not told. */
-    val clockSkewMillis: Long = 0,
-    /** Time since boot at the fetch, to notice a clock moved by hand; 0 while unknown. */
-    val fetchedElapsedMillis: Long = 0,
+    /** The learner's rest and quiet hours; null until a server tells them. */
+    val rest: WidgetRest? = null,
+    /** Only on a day counted without a network ([on]): the last study of a learner who has been away. */
+    @Transient val awaySince: String? = null,
 )
 
 /** One calendar day as the server kept it: `studied`, `freeze`, `repair` or `none`. */
@@ -69,16 +74,18 @@ data class WidgetRecentDay(val date: String, val kind: String) {
  * Whether the widget may speak for this learner, and nothing else.
  *
  * It never decides how the day is going: that is [WidgetVisualResolver], the
- * one engine that produces a [WidgetVisualState]. Keeping the two apart is
- * what stops an expired cache from being read as a mood.
+ * one engine that produces a [WidgetVisualState]. An answer speaks for its own
+ * local day in its own time zone, however many hours ago it came; the days
+ * after it are counted by [on] first. Only the running clock asks for a fresh
+ * one ([com.pomp.hskai.core.notify.StreakCountdown]).
  */
 object WidgetStateResolver {
-    fun resolve(session: WidgetSession, now: ZonedDateTime = ZonedDateTime.now()): WidgetAccess {
+    fun resolve(session: WidgetSession, now: ZonedDateTime): WidgetAccess {
         val base = resolve(session.linked, session.snapshot, now)
         if (base != WidgetAccess.ACTIVE) return base
-        val personal = WidgetPersonalContext.current(session, now)
+        val personal = WidgetPersonalContext.today(session, now)
         return when {
-            personal?.phase == "unavailable" -> WidgetAccess.STALE
+            personal?.phaseAt(now, session.snapshot?.rest) == "unavailable" -> WidgetAccess.STALE
             personal?.action == "foundation" -> WidgetAccess.FOUNDATION
             else -> base
         }
@@ -86,15 +93,12 @@ object WidgetStateResolver {
     fun resolve(
         linked: Boolean,
         snapshot: WidgetSnapshot?,
-        now: ZonedDateTime = ZonedDateTime.now(),
+        now: ZonedDateTime,
     ): WidgetAccess {
         if (!linked) return WidgetAccess.UNLINKED
         if (snapshot == null) return WidgetAccess.STALE
-        val age = now.toInstant().toEpochMilli() - snapshot.fetchedAtMillis
-        if (age < 0 || age >= WidgetPolicy.STALE_AFTER_MILLIS ||
-            snapshot.localDay != now.toLocalDate().toString() ||
-            snapshot.zoneId != now.zone.id
-        ) return WidgetAccess.STALE
+        if (snapshot.localDay != now.toLocalDate().toString() || snapshot.zoneId != now.zone.id)
+            return WidgetAccess.STALE
         if (snapshot.foundationRequired) return WidgetAccess.FOUNDATION
         return WidgetAccess.ACTIVE
     }
@@ -134,7 +138,12 @@ data class WidgetSession(
     val studyOperations: List<com.pomp.hskai.core.notify.SmartStudyOperation> = emptyList(),
     val pendingStudyPreference: StudyPreferenceIntent? = null,
     val studyPreferenceRevision: Int = 0,
+    /** The server's time of the last answer, kept running; it outlives a cleared snapshot. */
+    val clock: ServerClock? = null,
 ) {
+    /** The learner's time by [look]; before the first answer it is the phone's own clock. */
+    fun now(look: PhoneLook): LearnerNow = ServerClock.now(clock, look, floor = contextGeneratedMillis)
+
     val studyNotificationsEnabled: Boolean
         get() = pendingStudyPreference?.enabled ?: studyReminderChoice ?: true
 }

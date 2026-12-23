@@ -134,7 +134,8 @@ object WidgetArt {
                     else -> R.string.widget_duo_see_tomorrow
                 }
             }
-            "neutral", "paused", "quiet", "unavailable" -> R.string.widget_duo_ready
+            "neutral", "paused", "quiet", "unavailable" -> if (visual.streakSecured) R.string.widget_duo_keep_going
+                else R.string.widget_duo_ready
             else -> drawn.text
         }
         val personal = drawn.copy(text = copy)

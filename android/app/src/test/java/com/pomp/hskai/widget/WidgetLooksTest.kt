@@ -58,8 +58,9 @@ class WidgetLooksTest {
         assertNull(WidgetVisualResolver.resolve(session(before), morning).scene)
         val studied = session(before).let { it.copy(snapshot = it.snapshot!!.copy(streakRecordedToday = true)) }
         assertEquals(6, WidgetVisualResolver.resolve(studied, morning).scene)
-        // An old, foreign or expired cache draws no reward.
-        assertNull(WidgetVisualResolver.resolve(studied.copy(contextBinding = null), morning).scene)
+        // The server's streak calendar needs no personal times beside it.
+        assertEquals(6, WidgetVisualResolver.resolve(studied.copy(contextBinding = null), morning).scene)
+        // An old or foreign cache draws no reward.
         assertNull(WidgetVisualResolver.resolve(studied, morning.plusDays(1)).scene)
         assertNull(WidgetVisualResolver.resolve(studied.copy(linked = false), morning).scene)
     }

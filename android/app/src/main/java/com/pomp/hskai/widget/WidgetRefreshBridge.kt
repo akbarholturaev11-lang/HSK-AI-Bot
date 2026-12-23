@@ -1,16 +1,17 @@
 package com.pomp.hskai.widget
 
 import com.pomp.hskai.core.auth.AuthRepository
-import com.pomp.hskai.core.notify.StreakCountdown
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import com.pomp.hskai.data.api.CourseMapDto
 import com.pomp.hskai.data.repository.CourseMapper
 import com.pomp.hskai.domain.model.CourseMap
-import java.time.ZonedDateTime
+import java.time.Instant
 import kotlinx.serialization.json.*
 
-internal fun widgetSnapshot(map: CourseMap, fetchedAt: Long, zoneId: String, fetchedElapsed: Long = 0) = WidgetSnapshot(
+internal fun widgetSnapshot(map: CourseMap, fetchedAt: Long, zoneId: String) = WidgetSnapshot(
     fetchedAtMillis = fetchedAt,
     localDay = map.today?.localDay ?: map.progress.localDate.orEmpty(),
     zoneId = zoneId,
@@ -38,7 +39,7 @@ internal fun widgetSnapshot(map: CourseMap, fetchedAt: Long, zoneId: String, fet
         .takeLast(5).map { WidgetRecentDay(it.date, it.kind) },
     dynamicIcon = map.homePresence?.dynamicIcon == true,
     countdown = map.homePresence?.countdown == true,
-    fetchedElapsedMillis = fetchedElapsed.coerceAtLeast(0),
+    rest = WidgetRest.of(map.homePresence?.rest),
 )
 
 /** Live passive reads only: no Room replay, consent, notification or learning event. */
@@ -48,48 +49,48 @@ internal class WidgetRefreshBridge(
     private val commitCurrent: suspend (Long, suspend () -> Unit) -> Boolean,
     private val invalidate: suspend (Long) -> Unit,
     private val fetch: suspend (String, String, Int) -> ApiResult<JsonObject>,
-    private val clock: () -> ZonedDateTime = ZonedDateTime::now,
-    /** Time since boot; 0 where a test has no such clock. */
-    private val elapsed: () -> Long = { 0L },
+    private val phone: () -> PhoneLook,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * Without a network the evening's facts stay until they are two hours old
-     * ([WidgetPolicy.STALE_AFTER_MILLIS]): midnight comes offline too, and the
-     * running clock must not vanish in its last hour. Any other failure, and
-     * any other time or learner, clears them as before.
+     * Whether a failure speaks of the account itself: then its facts leave the
+     * home screen. A missing network or a busy server says nothing about the
+     * learner, so the number and the look stay.
      */
-    private fun keepsTonight(error: ApiError): (WidgetSession) -> Boolean = { session ->
-        val now = clock()
-        (error is ApiError.Offline || error is ApiError.Timeout) && now.hour >= StreakCountdown.CARD_HOUR &&
-            StreakCountdown.tonight(session, now, elapsed()) == StreakCountdown.Tonight.RUNS
-    }
+    private fun endsTheFacts(error: ApiError): Boolean = error is ApiError.SessionExpired ||
+        error is ApiError.Server && error.code.startsWith("smart_account_")
 
     suspend fun refresh() {
         val local = store.read()
         if (!local.linked) return
         val ticket = store.beginRefresh(local.epoch) ?: return
-        val started = clock()
         val proof = when (val result = session()) {
             is ApiResult.Success -> result.value
-            is ApiResult.Failure -> { store.failedRefresh(ticket, keepsTonight(result.error)); return }
+            is ApiResult.Failure -> { if (endsTheFacts(result.error)) store.failedRefresh(ticket); return }
         }
-        val response = fetch(proof.token, ticket.epoch, started.offset.totalSeconds / 60)
+        val sent = phone()
+        val offset = sent.zone.rules.getOffset(Instant.ofEpochMilli(local.now(sent).millis)).totalSeconds / 60
+        val response = fetch(proof.token, ticket.epoch, offset)
         if (response is ApiResult.Failure) {
             if (response.error is ApiError.SessionExpired) invalidate(proof.generation)
-            else commitCurrent(proof.generation) { store.failedRefresh(ticket, keepsTonight(response.error)) }
+            else if (endsTheFacts(response.error)) commitCurrent(proof.generation) { store.failedRefresh(ticket) }
             return
         }
         val raw = (response as ApiResult.Success).value
         val dto = runCatching { json.decodeFromJsonElement(CourseMapDto.serializer(), raw) }.getOrNull()
         commitCurrent(proof.generation) {
-            val now = clock()
-            if (dto == null || !dto.ok || dto.units.isEmpty() || started.zone.id != now.zone.id) {
+            val look = phone()
+            val context = raw["widget_context"]?.takeUnless { it == JsonNull }
+            // An older server stamps only the context.
+            val told = dto?.homePresence?.serverTimeMs?.takeIf { it > 0 } ?: WidgetPersonalContext.parse(context)?.generatedMillis
+            told?.let { store.hear(ticket.epoch, ServerClock.heard(it, sent.elapsed, look)) }
+            if (dto == null || !dto.ok || dto.units.isEmpty() || sent.zone.id != look.zone.id) {
                 store.failedRefresh(ticket)
             } else {
-                store.savePersonal(widgetSnapshot(CourseMapper.toDomain(dto), now.toInstant().toEpochMilli(), now.zone.id, elapsed()),
-                    raw["widget_context"]?.takeUnless { it == JsonNull }, ticket, now, clock)
+                val now = store.read().now(look)
+                store.savePersonal(widgetSnapshot(CourseMapper.toDomain(dto), told ?: now.millis, look.zone.id),
+                    context, ticket, now.at)
             }
         }
     }

@@ -19,7 +19,7 @@ from app.db.models.user import User
 from app.services.smart_reminder_policy import APPROVED_HABIT_CALIBRATION, HabitCalibration, PolicyContext, VerifiedStudy, day_window
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
 from app.services.smart_widget_context import (
-    WIDGET_CLOCK_SLACK, WidgetContextRequest, project_widget, widget_cache_reason,
+    WidgetContextRequest, project_widget, widget_cache_reason,
 )
 from app.services.smart_widget_context_service import SmartWidgetContextService
 from tests import test_android_course_api as legacy
@@ -117,9 +117,8 @@ class WidgetGoldenTests(unittest.TestCase):
             ({"local_day":"2026-10-30"}, "widget_context_changed"),
             ({"minimum_revision":value.revision+1}, "widget_context_replayed"),
             ({"last_generated_at":value.generated_at+timedelta(seconds=1)}, "widget_context_replayed"),
-            # A phone clock a little behind the server's still shows a fresh answer.
-            ({"now":value.generated_at-WIDGET_CLOCK_SLACK}, "widget_context_current"),
-            ({"now":value.generated_at-WIDGET_CLOCK_SLACK-timedelta(seconds=1)}, "widget_context_future"),
+            # `now` is the server's time kept running, so not even a second may be missing.
+            ({"now":value.generated_at-timedelta(seconds=1)}, "widget_context_future"),
             ({"now":value.valid_until}, "widget_context_expired"),
         )
         for changes, expected in cases:
@@ -370,7 +369,8 @@ class WidgetMapTests(unittest.IsolatedAsyncioTestCase):
     async def test_actual_authenticated_map_opt_in_is_additive_and_passive(self):
         headers=await self._bearer()
         async with self.sessions.begin() as s:
-            s.add(SmartReminderPreference(user_id=1,master_enabled=False,timezone_name="Etc/UTC",legacy_time_local=time(2)))
+            s.add(SmartReminderPreference(user_id=1,master_enabled=False,timezone_name="Etc/UTC",legacy_time_local=time(2),
+                                          quiet_start=time(22),quiet_end=time(7)))
         response=await self.client.get("/api/v3/android/course/map",headers=headers,
             params=dict(tz=0,widget_context_version="1",widget_context_epoch=EPOCH))
         self.assertEqual(response.status_code,200,response.text)
@@ -379,6 +379,11 @@ class WidgetMapTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((context["phase"],context["reason"]),("neutral","study_off"))
         self.assertIn("progress",data); self.assertIn("units",data)
         self.assertEqual(response.headers["cache-control"],"no-store")
+        # The day facts that outlive this proof travel beside it, stamped last with the server's time.
+        presence=data["home_presence"]
+        self.assertEqual(presence["rest"],{"pause_until_ms":None,"quiet_start":"22:00","quiet_end":"07:00"})
+        self.assertGreaterEqual(presence["server_time_ms"],
+                                int(datetime.fromisoformat(context["generated_at"]).timestamp()*1000))
         async with self.sessions() as s:
             auth=await legacy.DesktopAuthService(s,legacy._settings()).authenticate(headers["Authorization"][7:])
             self.assertLessEqual(datetime.fromisoformat(context["valid_until"]),datetime.fromtimestamp(auth.claims["exp"],UTC))

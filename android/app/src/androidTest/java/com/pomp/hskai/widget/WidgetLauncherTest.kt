@@ -95,9 +95,7 @@ class WidgetLauncherTest {
             for (phase in listOf("before_study", "study_time_reached", "completed")) {
                 seed(phase)
                 app.widgetCoordinator.render()
-                val session = app.widgetStore.read()
-                val expected = widgetCopy(AppLocale.wrap(context), session,
-                    WidgetStateResolver.resolve(session), WidgetVisualResolver.resolve(session))
+                val expected = expectedCopy()
                 awaitNode { it.text?.toString() == expected.message }
                 assertTrue(nodes(ui.rootInActiveWindow).any { visible(it) && it.text?.toString() == "8" })
                 capture("${language.androidTag}-$phase")
@@ -127,7 +125,8 @@ class WidgetLauncherTest {
         app.widgetCoordinator.render()
         Thread.sleep(2_100)
         app.widgetCoordinator.render()
-        assertEquals("neutral", WidgetVisualResolver.resolve(app.widgetStore.read()).personalPhase)
+        // The access proof ended; the study time and today's result are still true.
+        assertTrue(visual().personalPhase in STUDY_PHASES)
         awaitCurrentCopy()
         capture("expired-after-redraw")
         assertPassive()
@@ -141,8 +140,8 @@ class WidgetLauncherTest {
             // Preference sync can also discover the deliberately missing QA auth
             // and clear the link. Both outcomes must remove the personal frame.
             awaitSafeCopy()
-            assertTrue(WidgetStateResolver.resolve(app.widgetStore.read()) in setOf(WidgetAccess.STALE, WidgetAccess.UNLINKED))
-            assertEquals("neutral", WidgetVisualResolver.resolve(app.widgetStore.read()).personalPhase)
+            assertTrue(access() in setOf(WidgetAccess.STALE, WidgetAccess.UNLINKED))
+            assertEquals("neutral", visual().personalPhase)
             capture("zone-and-day-change")
             assertPassive()
         } finally {
@@ -167,14 +166,14 @@ class WidgetLauncherTest {
         app.widgetStore.save(old.snapshot.copy(personalContext = null), linked.epoch)
         app.widgetCoordinator.render()
         awaitCurrentCopy()
-        assertEquals("neutral", WidgetVisualResolver.resolve(app.widgetStore.read()).personalPhase)
+        assertNull("no personal time is known", WidgetPersonalContext.known(app.widgetStore.read()))
         capture("relink-and-legacy-rollback")
         assertPassive()
 
         // Unknown future wire data must preserve linking, without personal mood.
         seed("study_time_reached", future = true)
         app.widgetCoordinator.render()
-        assertEquals("neutral", WidgetVisualResolver.resolve(app.widgetStore.read()).personalPhase)
+        assertEquals("neutral", visual().personalPhase)
         awaitCurrentCopy()
         capture("future-neutral")
         assertPassive()
@@ -250,10 +249,19 @@ class WidgetLauncherTest {
             .getWorkInfosForUniqueWork("study_reminder_daily").get().all { it.state.isFinished })
     }
 
+    /** The stored answer as the widgets draw it at this moment. */
+    private suspend fun today(): Pair<WidgetSession, ZonedDateTime> {
+        val stored = app.widgetStore.read()
+        val now = stored.now(com.pomp.hskai.core.time.PhoneLook.of(context)).at
+        return stored.on(now) to now
+    }
+
+    private suspend fun access() = today().let { (session, now) -> WidgetStateResolver.resolve(session, now) }
+    private suspend fun visual() = today().let { (session, now) -> WidgetVisualResolver.resolve(session, now) }
+    private suspend fun expectedCopy() = widgetCopy(AppLocale.wrap(context), today().first, access(), visual())
+
     private suspend fun awaitCurrentCopy() {
-        val session = app.widgetStore.read()
-        val expected = widgetCopy(AppLocale.wrap(context), session,
-            WidgetStateResolver.resolve(session), WidgetVisualResolver.resolve(session))
+        val expected = expectedCopy()
         awaitNode { it.text?.toString() == expected.message }
     }
 

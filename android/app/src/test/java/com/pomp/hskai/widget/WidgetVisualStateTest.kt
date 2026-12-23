@@ -56,21 +56,34 @@ class WidgetVisualStateTest {
         assertEquals("neutral", WidgetVisualResolver.resolve(legacy, PersonalFixtures.now(raw)).personalPhase)
     }
 
-    @Test fun `legacy and unbound caches stay neutral at every global hour`() {
+    @Test fun `a cache without a confirmed binding knows no study time, only the evening of its streak`() {
         val raw = PersonalFixtures.raw()
         val now = PersonalFixtures.now(raw)
         for (hour in 0..23) {
+            val evening = when { hour < 16 -> null; hour < 20 -> WidgetVisualState.WAITING; hour < 22 -> WidgetVisualState.EVENING
+                hour < 23 -> WidgetVisualState.LATE; else -> WidgetVisualState.CRITICAL }
             val visual = WidgetVisualResolver.resolve(PersonalFixtures.snapshot(raw), PersonalFixtures.EPOCH, now.withHour(hour))
-            assertEquals(WidgetVisualState.DAY, visual.state)
-            assertEquals("neutral", visual.personalPhase)
+            assertEquals(evening ?: WidgetVisualState.DAY, visual.state)
+            assertEquals(if (evening == null) "neutral" else "study_time_reached", visual.personalPhase)
+            // Nothing to lose, so no hour of the day means anything.
+            val none = WidgetVisualResolver.resolve(PersonalFixtures.snapshot(raw).copy(streak = 0), PersonalFixtures.EPOCH, now.withHour(hour))
+            assertEquals(WidgetVisualState.DAY to "neutral", none.state to none.personalPhase)
         }
     }
 
-    @Test fun `expiry future day and zone changes neutralize personal state`() {
+    @Test fun `the day's facts outlive the access proof`() {
+        val raw = PersonalFixtures.raw()
+        val session = PersonalFixtures.session(raw)
+        // The proof ended at 13:00; the study time is 14:00.
+        assertEquals("before_study", WidgetVisualResolver.resolve(session, PersonalFixtures.now(raw).plusMinutes(90)).personalPhase)
+        assertEquals("study_time_reached", WidgetVisualResolver.resolve(session, PersonalFixtures.now(raw).plusHours(2)).personalPhase)
+    }
+
+    @Test fun `future day and zone changes neutralize personal state`() {
         val raw = PersonalFixtures.raw()
         val now = PersonalFixtures.now(raw)
         val session = PersonalFixtures.session(raw)
-        for (changed in listOf(now.minusNanos(1), now.plusHours(2), now.plusDays(1),
+        for (changed in listOf(now.minusNanos(1), now.plusDays(1),
             now.withZoneSameInstant(ZoneId.of("Asia/Tashkent")))) {
             assertEquals("neutral", WidgetVisualResolver.resolve(session, changed).personalPhase)
         }

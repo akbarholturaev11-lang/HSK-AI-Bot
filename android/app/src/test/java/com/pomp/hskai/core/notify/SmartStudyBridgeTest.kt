@@ -5,9 +5,12 @@ import androidx.datastore.preferences.core.*
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.widget.WidgetStore
 import com.pomp.hskai.widget.WidgetSnapshot
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.async
@@ -40,6 +43,9 @@ class SmartStudyBridgeTest {
         var posts = 0
         var openHint: SmartStudyOpenHint? = null
         var message: SmartStudyMessage? = null
+        /** The time the reminder is posted by, and how wrong this phone's own clock is. */
+        var moment: LearnerNow? = null
+        var phoneError = 0L
         var claims = 0
         var observations = 0
         var required = true
@@ -74,7 +80,9 @@ class SmartStudyBridgeTest {
                 if (claimFails) ApiResult.Failure(ApiError.Offline) else ApiResult.Success(change(grant))
             },
             receipt = { _, _, body -> receipts += body; ApiResult.Success(SmartStudyReceiptAck(ack,1)) },
-            permission = { allowed }, post = { _, hint, text -> openHint = hint; message = text; posts++; onPost() }, zone = { zone }, elapsed = { elapsed })
+            permission = { allowed }, post = { _, hint, text, at ->
+                openHint = hint; message = text; moment = at; posts++; onPost()
+            }, phone = { PhoneLook(now.toInstant().toEpochMilli() + elapsed + phoneError, elapsed, 1, ZoneId.of(zone)) })
     }
 
     @Test fun `open reporting uses current auth outside locks and no posting path`() = runTest {
@@ -272,6 +280,18 @@ class SmartStudyBridgeTest {
         east.bridge().run()
         assertEquals("still the 29th in UTC, already the 30th for the learner", 1, east.posts)
         assertEquals("2026-10-30", east.store.read().lastReminderDay)
+    }
+
+    @Test fun `a phone with a wrong clock posts by the server's time and tells it to the widgets`() = runTest {
+        for (error in listOf(-1_440L, -20L, -5L, -1L, 0L, 1L, 5L, 20L, 1_440L)) {
+            val f=Fixture(); f.phoneError=error*60_000; f.setup(); f.onClaim={ f.elapsed+=4_000 }; f.bridge().run()
+            assertEquals("$error",1,f.posts)
+            // Half of the four seconds of the request.
+            assertEquals("$error",f.now.plusSeconds(2).toInstant(),f.moment!!.at.toInstant())
+            assertTrue("$error",f.moment!!.exact)
+            val clock=f.store.read().clock!!
+            assertEquals("$error",f.moment!!.millis,clock.millis(PhoneLook(0,f.elapsed,1,ZoneId.of("Etc/UTC"))))
+        }
     }
 
     @Test fun `a zone changed while the claim waits never posts`() = runTest {

@@ -247,7 +247,8 @@
         "repair_streak": 0,
         "recent_days": [],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -324,7 +325,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -380,7 +382,8 @@
         "repair_streak": 0,
         "recent_days": [],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -436,7 +439,8 @@
         "repair_streak": 0,
         "recent_days": [],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -513,7 +517,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -590,7 +595,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -646,7 +652,8 @@
         "repair_streak": 0,
         "recent_days": [],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -702,7 +709,8 @@
         "repair_streak": 0,
         "recent_days": [],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -758,7 +766,8 @@
         "repair_streak": 0,
         "recent_days": [],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -835,7 +844,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -918,7 +928,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -995,7 +1006,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1061,7 +1073,7 @@
         "icon": "frozen",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": null
+        "recompute_minute": 960
       }
     },
     {
@@ -1106,7 +1118,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1217,7 +1230,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1328,7 +1342,8 @@
           }
         ],
         "lesson_in_progress": true,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1394,7 +1409,7 @@
         "icon": "waiting",
         "action": "resume_lesson",
         "countdown": false,
-        "recompute_minute": 1239
+        "recompute_minute": 1200
       }
     },
     {
@@ -1439,7 +1454,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1505,11 +1521,11 @@
         "icon": "default",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": 1140
+        "recompute_minute": 960
       }
     },
     {
-      "name": "neutral_phase_has_no_clock",
+      "name": "unknown_study_time_follows_the_evening",
       "facts": {
         "access": "active",
         "state": "DAY",
@@ -1550,35 +1566,36 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
-        "state": "calm",
+        "state": "final",
         "small": {
-          "key": "small.calm.2",
-          "pose": "think",
+          "key": "small.final.1",
+          "pose": "plead",
           "badge": null,
-          "background": "early",
-          "flame": "calm",
+          "background": "critical",
+          "flame": "risk",
           "count": 4,
           "line": {
-            "key": "widget_duo_three_minutes"
+            "key": "widget_duo_please_practice"
           }
         },
         "medium": {
-          "key": "medium.calm.2",
-          "pose": "think",
+          "key": "medium.final.1",
+          "pose": "plead",
           "badge": null,
-          "background": "early",
-          "flame": "calm",
+          "background": "critical",
+          "flame": "risk",
           "count": 4,
           "headline": {
             "key": "presence_streak_days",
             "quantity": 4
           },
           "line": {
-            "key": "widget_duo_three_minutes"
+            "key": "widget_duo_please_practice"
           },
           "calendar": [
             {
@@ -1613,7 +1630,7 @@
             }
           ]
         },
-        "icon": "default",
+        "icon": "at_risk",
         "action": "open_lesson",
         "countdown": false,
         "recompute_minute": null
@@ -1661,7 +1678,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1727,7 +1745,7 @@
         "icon": "waiting",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": 1239
+        "recompute_minute": 1200
       }
     },
     {
@@ -1772,7 +1790,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1838,7 +1857,7 @@
         "icon": "evening",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": 1338
+        "recompute_minute": 1320
       }
     },
     {
@@ -1883,7 +1902,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -1949,7 +1969,7 @@
         "icon": "at_risk",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": 1395
+        "recompute_minute": 1380
       }
     },
     {
@@ -1994,7 +2014,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2105,7 +2126,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2216,7 +2238,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2327,7 +2350,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2438,7 +2462,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2533,7 +2558,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2644,7 +2670,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2755,7 +2782,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2866,7 +2894,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -2977,7 +3006,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3043,7 +3073,7 @@
         "icon": "default",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": null
+        "recompute_minute": 960
       }
     },
     {
@@ -3088,7 +3118,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3154,7 +3185,7 @@
         "icon": "default",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": null
+        "recompute_minute": 960
       }
     },
     {
@@ -3199,7 +3230,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3276,7 +3308,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3342,7 +3375,7 @@
         "icon": "frozen",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": 1239
+        "recompute_minute": 1200
       }
     },
     {
@@ -3387,7 +3420,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3453,7 +3487,7 @@
         "icon": "at_risk",
         "action": "open_lesson",
         "countdown": false,
-        "recompute_minute": 1395
+        "recompute_minute": 1380
       }
     },
     {
@@ -3498,7 +3532,8 @@
           }
         ],
         "lesson_in_progress": true,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3581,7 +3616,8 @@
           }
         ],
         "lesson_in_progress": true,
-        "study_minute": null
+        "study_minute": null,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -3623,7 +3659,7 @@
         "state": "DAY",
         "phase": "neutral",
         "local_date": "2026-12-22",
-        "minute": 1200,
+        "minute": 1320,
         "key": "00000000-0000-4000-8000-000000000001",
         "streak": 4,
         "xp": 240,
@@ -3659,35 +3695,36 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
         "version": 1,
-        "state": "calm",
+        "state": "late",
         "small": {
-          "key": "small.calm.2",
-          "pose": "think",
+          "key": "small.late.1",
+          "pose": "protect",
           "badge": null,
-          "background": "early",
-          "flame": "calm",
+          "background": "late",
+          "flame": "risk",
           "count": 4,
           "line": {
-            "key": "widget_duo_three_minutes"
+            "key": "widget_duo_dont_break"
           }
         },
         "medium": {
-          "key": "medium.calm.2",
-          "pose": "think",
+          "key": "medium.late.1",
+          "pose": "protect",
           "badge": null,
-          "background": "early",
-          "flame": "calm",
+          "background": "late",
+          "flame": "risk",
           "count": 4,
           "headline": {
             "key": "presence_streak_days",
             "quantity": 4
           },
           "line": {
-            "key": "widget_duo_three_minutes"
+            "key": "widget_duo_dont_break"
           },
           "calendar": [
             {
@@ -3722,7 +3759,7 @@
             }
           ]
         },
-        "icon": "default",
+        "icon": "at_risk",
         "action": "open_lesson",
         "countdown": false,
         "recompute_minute": 1380
@@ -3771,6 +3808,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": 1200,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -3883,6 +3921,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": 1200,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -3995,6 +4034,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4107,6 +4147,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4219,6 +4260,7 @@
         ],
         "lesson_in_progress": true,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4331,6 +4373,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4443,6 +4486,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": 1140,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4555,6 +4599,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4667,6 +4712,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4779,6 +4825,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4857,6 +4904,7 @@
         ],
         "lesson_in_progress": false,
         "study_minute": null,
+        "quiet_minutes": [],
         "countdown": true
       },
       "frame": {
@@ -4934,7 +4982,8 @@
           }
         ],
         "lesson_in_progress": false,
-        "study_minute": 1140
+        "study_minute": 1140,
+        "quiet_minutes": []
       },
       "frame": {
         "version": 1,
@@ -4999,6 +5048,2769 @@
         },
         "icon": "at_risk",
         "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "evening_before_four_is_calm",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 959,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "calm",
+        "small": {
+          "key": "small.calm.2",
+          "pose": "think",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_three_minutes"
+          }
+        },
+        "medium": {
+          "key": "medium.calm.2",
+          "pose": "think",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_three_minutes"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 960
+      }
+    },
+    {
+      "name": "evening_from_four",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 960,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "waiting",
+        "small": {
+          "key": "small.waiting.0",
+          "pose": "clock",
+          "badge": null,
+          "background": "waiting",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_time_practice"
+          }
+        },
+        "medium": {
+          "key": "medium.waiting.0",
+          "pose": "clock",
+          "badge": null,
+          "background": "waiting",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_time_practice"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "waiting",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1200
+      }
+    },
+    {
+      "name": "evening_from_eight",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 1200,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "evening",
+        "small": {
+          "key": "small.evening.1",
+          "pose": "keep",
+          "badge": null,
+          "background": "evening",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_save_streak"
+          }
+        },
+        "medium": {
+          "key": "medium.evening.1",
+          "pose": "keep",
+          "badge": null,
+          "background": "evening",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_save_streak"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "evening",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1320
+      }
+    },
+    {
+      "name": "evening_from_ten",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 1320,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "late",
+        "small": {
+          "key": "small.late.1",
+          "pose": "protect",
+          "badge": null,
+          "background": "late",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_dont_break"
+          }
+        },
+        "medium": {
+          "key": "medium.late.1",
+          "pose": "protect",
+          "badge": null,
+          "background": "late",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_dont_break"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "at_risk",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1380
+      }
+    },
+    {
+      "name": "evening_raises_a_later_study_time",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "before_study",
+        "local_date": "2026-12-22",
+        "minute": 1210,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": 1380,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "evening",
+        "small": {
+          "key": "small.evening.1",
+          "pose": "keep",
+          "badge": null,
+          "background": "evening",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_save_streak"
+          }
+        },
+        "medium": {
+          "key": "medium.evening.1",
+          "pose": "keep",
+          "badge": null,
+          "background": "evening",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_save_streak"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "evening",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1320
+      }
+    },
+    {
+      "name": "evening_never_lowers_an_earlier_study_time",
+      "facts": {
+        "access": "active",
+        "state": "LATE",
+        "phase": "study_time_reached",
+        "local_date": "2026-12-22",
+        "minute": 1140,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": true,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": 540,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "late",
+        "small": {
+          "key": "small.late.1",
+          "pose": "protect",
+          "badge": null,
+          "background": "late",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_dont_break"
+          }
+        },
+        "medium": {
+          "key": "medium.late.1",
+          "pose": "protect",
+          "badge": null,
+          "background": "late",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_dont_break"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "at_risk",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1200
+      }
+    },
+    {
+      "name": "evening_colours_the_icon_of_an_open_lesson",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 1330,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": true,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "lesson_paused",
+        "small": {
+          "key": "small.lesson_paused.0",
+          "pose": "read",
+          "badge": null,
+          "background": "waiting",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "presence_line_resume"
+          }
+        },
+        "medium": {
+          "key": "medium.lesson_paused.0",
+          "pose": "read",
+          "badge": null,
+          "background": "waiting",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "presence_line_resume"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "at_risk",
+        "action": "resume_lesson",
+        "countdown": false,
+        "recompute_minute": 1380
+      }
+    },
+    {
+      "name": "evening_is_not_for_a_quiet_time",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "quiet",
+        "local_date": "2026-12-22",
+        "minute": 1330,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": [
+          1320,
+          420
+        ]
+      },
+      "frame": {
+        "version": 1,
+        "state": "calm",
+        "small": {
+          "key": "small.calm.2",
+          "pose": "think",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_three_minutes"
+          }
+        },
+        "medium": {
+          "key": "medium.calm.2",
+          "pose": "think",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_three_minutes"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "evening_is_not_for_a_rest",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "paused",
+        "local_date": "2026-12-22",
+        "minute": 1330,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "calm",
+        "small": {
+          "key": "small.calm.2",
+          "pose": "think",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_three_minutes"
+          }
+        },
+        "medium": {
+          "key": "medium.calm.2",
+          "pose": "think",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_three_minutes"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "evening_is_not_for_a_zero_streak",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 1330,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 0,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "start",
+        "small": {
+          "key": "small.start.1",
+          "pose": "wave",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_duo_three_minutes"
+          }
+        },
+        "medium": {
+          "key": "medium.start.1",
+          "pose": "wave",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_duo_three_minutes"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "a_quiet_time_is_met_on_its_minute",
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 1210,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": [
+          1290,
+          420
+        ]
+      },
+      "frame": {
+        "version": 1,
+        "state": "evening",
+        "small": {
+          "key": "small.evening.1",
+          "pose": "keep",
+          "badge": null,
+          "background": "evening",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_save_streak"
+          }
+        },
+        "medium": {
+          "key": "medium.evening.1",
+          "pose": "keep",
+          "badge": null,
+          "background": "evening",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_save_streak"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "evening",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1290
+      }
+    },
+    {
+      "name": "freeze_is_told_until_eight",
+      "facts": {
+        "access": "active",
+        "state": "LATE",
+        "phase": "study_time_reached",
+        "local_date": "2026-12-22",
+        "minute": 1199,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 5,
+        "xp": 240,
+        "secured": false,
+        "at_risk": true,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 0,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-21",
+            "kind": "freeze"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": 540,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "frozen",
+        "small": {
+          "key": "small.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 5,
+          "line": {
+            "key": "presence_line_frozen_short"
+          }
+        },
+        "medium": {
+          "key": "medium.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 5,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 5
+          },
+          "line": {
+            "key": "moments_line_freeze"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-18",
+              "weekday": 5,
+              "kind": "none",
+              "today": false
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "none",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "none",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "freeze",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "frozen",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1200
+      }
+    }
+  ],
+  "rolls": [
+    {
+      "name": "studied_yesterday_keeps_its_streak",
+      "to": "2026-12-23",
+      "minute": 1,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "COMPLETED",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 5,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": "comeback",
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "calm",
+        "small": {
+          "key": "small.calm.0",
+          "pose": "idle",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 5,
+          "line": {
+            "key": "widget_duo_practice_time"
+          }
+        },
+        "medium": {
+          "key": "medium.calm.0",
+          "pose": "idle",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 5,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 5
+          },
+          "line": {
+            "key": "widget_duo_practice_time"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 960
+      }
+    },
+    {
+      "name": "a_freeze_covers_yesterday",
+      "to": "2026-12-23",
+      "minute": 480,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "frozen",
+        "small": {
+          "key": "small.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 4,
+          "line": {
+            "key": "presence_line_frozen_short"
+          }
+        },
+        "medium": {
+          "key": "medium.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "moments_line_freeze"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "freeze",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "frozen",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 960
+      }
+    },
+    {
+      "name": "no_freeze_no_count_and_no_verdict",
+      "to": "2026-12-23",
+      "minute": 1,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 0,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": [],
+        "countdown": true
+      },
+      "frame": {
+        "version": 1,
+        "state": "start",
+        "small": {
+          "key": "small.start.0",
+          "pose": "point",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_duo_lets_practice"
+          }
+        },
+        "medium": {
+          "key": "medium.start.0",
+          "pose": "point",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_duo_lets_practice"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "two_freezes_cover_two_days",
+      "to": "2026-12-24",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 2,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "frozen",
+        "small": {
+          "key": "small.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 4,
+          "line": {
+            "key": "presence_line_frozen_short"
+          }
+        },
+        "medium": {
+          "key": "medium.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "moments_line_freeze"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "freeze",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "freeze",
+              "today": false
+            },
+            {
+              "date": "2026-12-24",
+              "weekday": 4,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "frozen",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 960
+      }
+    },
+    {
+      "name": "studied_and_one_freeze_cover_two_nights",
+      "to": "2026-12-24",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "frozen",
+        "small": {
+          "key": "small.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 4,
+          "line": {
+            "key": "presence_line_frozen_short"
+          }
+        },
+        "medium": {
+          "key": "medium.frozen.0",
+          "pose": "iced",
+          "badge": "snow",
+          "background": "sleep",
+          "flame": "frozen",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "moments_line_freeze"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "freeze",
+              "today": false
+            },
+            {
+              "date": "2026-12-24",
+              "weekday": 4,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "frozen",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 960
+      }
+    },
+    {
+      "name": "one_freeze_does_not_cover_two_days",
+      "to": "2026-12-24",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "start",
+        "small": {
+          "key": "small.start.1",
+          "pose": "wave",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_duo_three_minutes"
+          }
+        },
+        "medium": {
+          "key": "medium.start.1",
+          "pose": "wave",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_duo_three_minutes"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "the_evening_begins_again_without_a_network",
+      "to": "2026-12-23",
+      "minute": 1330,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "late",
+        "small": {
+          "key": "small.late.0",
+          "pose": "alarm",
+          "badge": null,
+          "background": "late",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_getting_late"
+          }
+        },
+        "medium": {
+          "key": "medium.late.0",
+          "pose": "alarm",
+          "badge": null,
+          "background": "late",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_getting_late"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "at_risk",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": 1380
+      }
+    },
+    {
+      "name": "no_clock_from_an_old_answer",
+      "to": "2026-12-23",
+      "minute": 1390,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 0,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": [],
+        "countdown": true
+      },
+      "frame": {
+        "version": 1,
+        "state": "final",
+        "small": {
+          "key": "small.final.0",
+          "pose": "hourglass",
+          "badge": null,
+          "background": "critical",
+          "flame": "risk",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_last_chance"
+          }
+        },
+        "medium": {
+          "key": "medium.final.0",
+          "pose": "hourglass",
+          "badge": null,
+          "background": "critical",
+          "flame": "risk",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_last_chance"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "at_risk",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "a_quiet_night_stays_quiet",
+      "to": "2026-12-23",
+      "minute": 1390,
+      "resting": true,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "calm",
+        "small": {
+          "key": "small.calm.0",
+          "pose": "idle",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "line": {
+            "key": "widget_duo_practice_time"
+          }
+        },
+        "medium": {
+          "key": "medium.calm.0",
+          "pose": "idle",
+          "badge": null,
+          "background": "early",
+          "flame": "calm",
+          "count": 4,
+          "headline": {
+            "key": "presence_streak_days",
+            "quantity": 4
+          },
+          "line": {
+            "key": "widget_duo_practice_time"
+          },
+          "calendar": [
+            {
+              "date": "2026-12-19",
+              "weekday": 6,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": 7,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-21",
+              "weekday": 1,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-22",
+              "weekday": 2,
+              "kind": "studied",
+              "today": false
+            },
+            {
+              "date": "2026-12-23",
+              "weekday": 3,
+              "kind": "none",
+              "today": true
+            }
+          ]
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "an_open_repair_keeps_its_date",
+      "to": "2026-12-23",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 0,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": "2026-12-23",
+        "repair_streak": 12,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "repairable",
+        "small": {
+          "key": "small.repairable.0",
+          "pose": "mend",
+          "badge": null,
+          "background": "away",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "presence_line_repair",
+            "args": [
+              12
+            ]
+          }
+        },
+        "medium": {
+          "key": "medium.repairable.0",
+          "pose": "mend",
+          "badge": null,
+          "background": "away",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "presence_line_repair",
+            "args": [
+              12
+            ]
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "repair",
+        "action": "open_course",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "a_closed_repair_is_not_offered",
+      "to": "2026-12-24",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 0,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": "2026-12-23",
+        "repair_streak": 12,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "start",
+        "small": {
+          "key": "small.start.1",
+          "pose": "wave",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_duo_three_minutes"
+          }
+        },
+        "medium": {
+          "key": "medium.start.1",
+          "pose": "wave",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_duo_three_minutes"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "a_long_break_goes_on",
+      "to": "2026-12-23",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 0,
+        "xp": 240,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 2,
+        "special": null,
+        "special_days": 0,
+        "freezes": 1,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "inactive_2",
+        "small": {
+          "key": "small.inactive_2.2",
+          "pose": "knock",
+          "badge": null,
+          "background": "away",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "presence_line_knock"
+          }
+        },
+        "medium": {
+          "key": "medium.inactive_2.2",
+          "pose": "knock",
+          "badge": null,
+          "background": "away",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "presence_line_knock"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "inactive_2",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "still_before_the_first_lesson",
+      "to": "2026-12-23",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 0,
+        "xp": 0,
+        "secured": false,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 0,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "first_lesson",
+        "small": {
+          "key": "small.first_lesson.0",
+          "pose": "wave",
+          "badge": null,
+          "background": "ready",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_duo_ready"
+          }
+        },
+        "medium": {
+          "key": "medium.first_lesson.0",
+          "pose": "wave",
+          "badge": null,
+          "background": "ready",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_duo_ready"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "the_seventh_day_is_the_last",
+      "to": "2026-12-29",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 2,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "start",
+        "small": {
+          "key": "small.start.0",
+          "pose": "point",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_duo_lets_practice"
+          }
+        },
+        "medium": {
+          "key": "medium.start.0",
+          "pose": "point",
+          "badge": null,
+          "background": "early",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_duo_lets_practice"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_lesson",
+        "countdown": false,
+        "recompute_minute": null
+      }
+    },
+    {
+      "name": "a_week_old_answer_asks_for_a_new_one",
+      "to": "2026-12-30",
+      "minute": 600,
+      "resting": false,
+      "facts": {
+        "access": "active",
+        "state": "DAY",
+        "phase": "neutral",
+        "local_date": "2026-12-22",
+        "minute": 600,
+        "key": "00000000-0000-4000-8000-000000000001",
+        "streak": 4,
+        "xp": 240,
+        "secured": true,
+        "at_risk": false,
+        "return_band": 0,
+        "special": null,
+        "special_days": 0,
+        "freezes": 2,
+        "repair_until": null,
+        "repair_streak": 0,
+        "recent_days": [
+          {
+            "date": "2026-12-18",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-19",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-20",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-21",
+            "kind": "studied"
+          },
+          {
+            "date": "2026-12-22",
+            "kind": "none"
+          }
+        ],
+        "lesson_in_progress": false,
+        "study_minute": null,
+        "quiet_minutes": []
+      },
+      "frame": {
+        "version": 1,
+        "state": "offline",
+        "small": {
+          "key": "small.offline.0",
+          "pose": "read",
+          "badge": null,
+          "background": "ready",
+          "flame": "none",
+          "count": null,
+          "line": {
+            "key": "widget_stale"
+          }
+        },
+        "medium": {
+          "key": "medium.offline.0",
+          "pose": "read",
+          "badge": null,
+          "background": "ready",
+          "flame": "none",
+          "count": null,
+          "headline": {
+            "key": "widget_stale"
+          },
+          "line": null,
+          "calendar": []
+        },
+        "icon": "default",
+        "action": "open_course",
         "countdown": false,
         "recompute_minute": null
       }

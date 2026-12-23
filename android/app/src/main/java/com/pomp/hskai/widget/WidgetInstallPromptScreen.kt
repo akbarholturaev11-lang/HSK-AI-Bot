@@ -81,8 +81,8 @@ import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.feature.assistant.AssistantHidden
-import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 
 /**
@@ -409,13 +409,14 @@ private fun HomeScreenSlice(session: WidgetSession?, modifier: Modifier = Modifi
 @Composable
 private fun PromptWidget(session: WidgetSession, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val now = ZonedDateTime.now()
-    val access = WidgetStateResolver.resolve(session, now)
-    val visual = WidgetVisualResolver.resolve(session, now)
-    val copy = widgetCopy(context, session, access, visual)
+    val now = session.now(PhoneLook.of(context)).at
+    val today = session.on(now)
+    val access = WidgetStateResolver.resolve(today, now)
+    val visual = WidgetVisualResolver.resolve(today, now)
+    val copy = widgetCopy(context, today, access, visual)
     visual.scene?.let { scene ->
         Box(modifier.testTag("widget-install-preview").semantics { contentDescription = copy.message }) {
-            SceneCard(scene, session.snapshot?.streak ?: 0, Modifier.align(Alignment.Center))
+            SceneCard(scene, today.snapshot?.streak ?: 0, Modifier.align(Alignment.Center))
         }
         return
     }

@@ -21,6 +21,7 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.i18n.AppLocale
+import com.pomp.hskai.core.time.LearnerNow
 import com.pomp.hskai.data.api.SmartStudyMessage
 import com.pomp.hskai.widget.WidgetClockReceiver
 import com.pomp.hskai.widget.WidgetIntents
@@ -192,8 +193,8 @@ object StudyNotifications {
 
         val builder = { ordinary(context, channelId, title, body, pending) }
         val shown = streak?.let { ShownStreakReminder(it.day, it.days, event, card = false,
-            posted = System.currentTimeMillis()) }
-        val notification = shown?.takeIf { streak.card }?.let { asCard(localized, builder(), it) }
+            posted = streak.now.millis) }
+        val notification = shown?.takeIf { streak.card }?.let { asCard(localized, builder(), it, streak!!.now) }
             ?: builder().setLargeIcon(panda(localized, art)).apply { shown?.let { addExtras(extras(it)) } }.build()
 
         return try {
@@ -219,9 +220,9 @@ object StudyNotifications {
         .setContentIntent(pending)
 
     /** A card that starts now, or null where it cannot be drawn: then the ordinary reminder speaks. */
-    private fun asCard(localized: Context, builder: NotificationCompat.Builder, fresh: ShownStreakReminder): Notification? =
-        card(localized, builder, StreakCountdown.after(fresh, StreakCountdown.Step.Card(0), ZonedDateTime.now(),
-            SystemClock.elapsedRealtime()))
+    private fun asCard(localized: Context, builder: NotificationCompat.Builder, fresh: ShownStreakReminder,
+                       now: LearnerNow): Notification? =
+        card(localized, builder, StreakCountdown.after(fresh, StreakCountdown.Step.Card(0), now.at, now.elapsed))
 
     /**
      * The running clock over the same reminder. Its text stays the title and

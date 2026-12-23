@@ -47,6 +47,8 @@ import java.io.ByteArrayOutputStream
 import java.util.TimeZone
 import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,6 +62,8 @@ data class CourseMapSnapshot(
     /** Live response only: never replay a purchase prompt from disk. */
     val proExpiryNotice: String? = null,
     val proExpiryTitle: String? = null,
+    /** Live response only: the server's own time at this answer, kept running by the phone. */
+    val answered: ServerClock? = null,
 )
 
 data class LessonSnapshot(
@@ -120,6 +124,8 @@ class CourseRepository(
     },
     /** UIUX-008: whether this device can draw a picture-deck emoji. */
     private val pictureDrawable: (String) -> Boolean = { true },
+    /** This phone's clocks; absent in tests that do not ask the time. */
+    private val phone: (() -> PhoneLook)? = null,
 ) {
 
     /**
@@ -156,9 +162,11 @@ class CourseRepository(
             is ApiResult.Success -> result.value
         }
 
+        val sent = phone?.invoke()
         val response = apiCall(DiagTags.PROGRESS, token) {
             api.courseMap("Bearer $token", timezoneOffsetMinutes())
         }
+        val received = phone?.invoke()
         return when (response) {
             is ApiResult.Failure -> {
                 notifySessionExpired(response.error)
@@ -184,6 +192,8 @@ class CourseRepository(
                             fetchedAtMillis = fetchedAt,
                             proExpiryNotice = dto.proExpiryNotice?.takeIf { it.matches(Regex("[a-f0-9]{64}")) },
                             proExpiryTitle = dto.proExpiryTitle?.takeIf { !it.isBlank() && it.length <= 160 },
+                            answered = dto.homePresence?.serverTimeMs?.takeIf { it > 0 && sent != null && received != null }
+                                ?.let { ServerClock.heard(it, sent!!.elapsed, received!!) },
                         )
                     )
                 }
