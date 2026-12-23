@@ -225,6 +225,9 @@ class AndroidChecks:
         grant = await self.claim(body)
         self.assertTrue(grant['dispatch_allowed'],grant)
         self.assertEqual(grant['local_epoch'],self.epoch)
+        for key in ('issued_at','expires_at'):
+            # Android 8-13 read an instant only with `Z`; `+00:00` made them refuse every grant.
+            self.assertRegex(grant[key],r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$')
         self.assertEqual((await self.rows(ATTEMPT))[0]['state'],'in_flight')
         self.assertEqual((await self.rows(GRANT))[0]['admission_sha256'],'b'*64)
         for retry in (body,self.body()):

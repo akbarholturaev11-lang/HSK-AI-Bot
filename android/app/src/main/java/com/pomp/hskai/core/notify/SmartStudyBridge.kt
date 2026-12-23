@@ -8,6 +8,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.Duration
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -15,6 +16,9 @@ import kotlinx.serialization.Serializable
 
 internal fun canonicalStudyUuid(value: String?): Boolean = value != null &&
     runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
+
+/** `Z` or `+00:00`: before Android 14 `Instant.parse` reads only the first and threw every such grant away. */
+internal fun serverInstant(value: String?): Instant = OffsetDateTime.parse(value).toInstant()
 
 internal data class SmartStudyHint(val jobId: String, val localDay: String) {
     companion object {
@@ -155,8 +159,8 @@ internal class SmartStudyBridge(
             store.postStudy(local.epoch, op.requestId, grant.grantId!!, grant.localDay,
                 valid = {
                     runCatching {
-                        val issued = Instant.parse(grant.issuedAt)
-                        val expires = Instant.parse(grant.expiresAt)
+                        val issued = serverInstant(grant.issuedAt)
+                        val expires = serverInstant(grant.expiresAt)
                         val age = elapsed() - start
                         // The server's own time, carried on by the time since boot. Never earlier
                         // than the server's now: the request left before the grant was written.
