@@ -25,6 +25,7 @@ from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramFor
 from sqlalchemy import and_, delete, func, or_, select, union_all, update
 
 from app.db.models.course_challenge import HIDDEN, CourseChallenge
+from app.db.models.course_friend_quest import CourseFriendQuest as Quest
 from app.db.models.course_friendship import CourseFriendship as Pair
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile as Profile
 from app.db.models.course_xp_event import CourseXpEvent
@@ -193,6 +194,18 @@ async def _save_ages(session, ages: dict[int, date], now: datetime) -> None:
                 Pair.source == "rating", Pair.declined_at.is_(None)).values(declined_at=now, updated_at=now))
 
 
+async def end_quests(session, user_id: int, other_id: int | None = None) -> None:
+    """Offers and quests of this learner stop for both, without a reason: all, or those with one person."""
+    mine = or_(Quest.user_low_id == user_id, Quest.user_high_id == user_id) if other_id is None else and_(
+        Quest.user_low_id == min(user_id, other_id), Quest.user_high_id == max(user_id, other_id))
+    await session.execute(update(Quest).where(mine, Quest.status != ENDED)
+                          .values(status=ENDED).execution_options(synchronize_session="fetch"))
+
+
+async def purge_old_quests(session, *, now: datetime) -> None:
+    await session.execute(delete(Quest).where(Quest.ends_at < now - ENDED_RETENTION))
+
+
 class CourseFriendsService:
     def __init__(self, session, settings_obj, *, clock=lambda: datetime.now(timezone.utc)):
         self.session = session
@@ -218,7 +231,18 @@ class CourseFriendsService:
             # The invite menu is for new people too, so it stays while Friends is off.
             "invite": {"code": user.referral_code, "link": link, "qr": list(qr_rows(link))},
             "people": people,
+            **await self._quest_switches(user),
         }
+
+    async def _quest_switches(self, user) -> dict:
+        """Only a learner who has Quests has the two switches of friend quests."""
+        from app.services.course_quests_service import is_open as quests_open
+
+        if not quests_open(self.settings, user.id):
+            return {}
+        row = (await self.session.execute(select(
+            Profile.friend_quests_enabled, Profile.friend_reminders_enabled).where(Profile.user_id == user.id))).first()
+        return {"quests_on": row is None or row[0], "reminders_on": row is None or row[1]}
 
     async def person(self, user, *, person_ref: str | None = None, code: str | None = None) -> dict:
         await self._require_on(user)
@@ -244,6 +268,8 @@ class CourseFriendsService:
                 pair, me, other_id, other_on=other_on)
             if action == "block":
                 await self._end_challenges(me, other_id)
+            if action in ("remove", "block"):
+                await end_quests(self.session, me, other_id)
         await self.session.flush()
         return {"ok": True, "person": await self._person(user, other_id, by_code=bool(code))}
 
@@ -253,8 +279,24 @@ class CourseFriendsService:
         # and half after the switch.
         profile = await CourseMiniAppProfileService(self.session).get_or_create(user.id)
         profile.friends_enabled = bool(friends_on)
+        if not friends_on:
+            await end_quests(self.session, user.id)
         await self.session.flush()
         return {"ok": True, "friends_on": profile.friends_enabled}
+
+    async def set_quest_switch(self, user, *, quests_on: bool | None = None, reminders_on: bool | None = None) -> dict:
+        """Friend quests, or the reminders friends send; neither changes a study reminder."""
+        self._require_open(user)
+        profile = await CourseMiniAppProfileService(self.session).get_or_create(user.id)
+        if quests_on is not None:
+            profile.friend_quests_enabled = quests_on
+            if not quests_on:
+                await end_quests(self.session, user.id)
+        if reminders_on is not None:
+            profile.friend_reminders_enabled = reminders_on
+        await self.session.flush()
+        return {"ok": True, "quests_on": profile.friend_quests_enabled,
+                "reminders_on": profile.friend_reminders_enabled}
 
     async def tell_birth_year(self, user, birth_year: int) -> dict:
         """The learner's own answer. It counts once, so a second try lifts nothing; the year is not kept."""
@@ -485,6 +527,19 @@ class CourseFriendsService:
             cards[user_id] = card
         return cards
 
+    async def friend_cards(self, me: int, ids: list[int]) -> dict[int, dict]:
+        """The same card of a friend for the other parts that show one (friend quests)."""
+        return await self._cards(me, dict.fromkeys(ids, FRIEND), self.clock(), set())
+
+    async def friend_by_ref(self, me: int, person_ref: str | None) -> int | None:
+        """Only a friend, never somebody the rating shows."""
+        rows = (await self.session.execute(select(User.id, User.telegram_id).join(
+            Pair, or_(and_(Pair.user_low_id == me, Pair.user_high_id == User.id),
+                      and_(Pair.user_high_id == me, Pair.user_low_id == User.id)),
+        ).where(Pair.status == FRIENDS))).all()
+        return next((int(user_id) for user_id, telegram_id in rows if hmac.compare_digest(
+            challenge_ref(telegram_id, self.secret, user_id=user_id), str(person_ref))), None)
+
     async def _study_facts(self, friends: dict, my_profile, now: datetime) -> tuple[dict[int, int], set[int]]:
         def local_day(profile):
             return CourseGamificationService._local_day(getattr(profile, "timezone_offset_minutes", 0) or 0, now)
@@ -607,9 +662,11 @@ async def cleanup_friends_retention(session_factory, *, now: datetime | None = N
 
     Its own failure is reported and never skips the other cleanups.
     """
+    now = now or datetime.now(timezone.utc)
     try:
         async with session_factory() as session, session.begin():
-            return await purge_ended_pairs(session, now=now or datetime.now(timezone.utc))
+            await purge_old_quests(session, now=now)
+            return await purge_ended_pairs(session, now=now)
     except Exception:
         logger.warning("Course friends retention unavailable")
         report_server_failure("friends", "server_exception", "friends_retention")

@@ -10,6 +10,7 @@ from app.db.models.user import User
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services import course_double_xp as double_xp
 from app.services import course_streak_freeze as freezes
 from app.services.learner_age import public_identity
 from app.services import course_widget_looks as widget_looks
@@ -148,6 +149,7 @@ class CourseGamificationService:
         # get_or_create holds this learner's row lock. Move the snapshot's
         # daily aggregate here, so a beat can share the normal profile write.
         daily_before = await self._daily_xp(user.id, day)
+        first_lesson = await double_xp.before_award(self.session, user.id, activity_type, day)
         previous_streak = int(profile.current_streak or 0)
         previous_activity_date = profile.last_activity_date
         # ALR-05: freezes cover the missed days only when the reserve covers
@@ -169,8 +171,11 @@ class CourseGamificationService:
             freezes.record_break(profile, previous_streak=previous_streak,
                                  previous_activity_date=previous_activity_date)
         streak_bonus = 5 if first_activity_today else 0
-        awarded_xp = max(1, min(200, int(base_xp or 0))) + streak_bonus
-        profile.xp_total = int(profile.xp_total or 0) + awarded_xp
+        study_xp = max(1, min(200, int(base_xp or 0)))
+        # Yesterday's lesson makes the first lesson of today count twice.
+        extra_xp = study_xp if first_lesson == double_xp.READY else 0
+        awarded_xp = study_xp + streak_bonus
+        profile.xp_total = int(profile.xp_total or 0) + awarded_xp + extra_xp
         profile.current_streak = streak
         previous_longest = int(profile.longest_streak or 0)
         profile.longest_streak = max(int(profile.longest_streak or 0), streak)
@@ -197,8 +202,12 @@ class CourseGamificationService:
             week_start=self._week_start(day),
         )
         self.session.add(event)
-        daily_xp = daily_before + awarded_xp
-        beat = self.daily_goal_crossed(profile, daily_xp=daily_xp, earned=awarded_xp)
+        if extra_xp:
+            self.session.add(CourseXpEvent(
+                user_id=user.id, activity_type=double_xp.ACTIVITY_TYPE, activity_ref=double_xp.reward_ref(day),
+                xp=extra_xp, activity_date=day, week_start=self._week_start(day)))
+        daily_xp = daily_before + awarded_xp + extra_xp
+        beat = self.daily_goal_crossed(profile, daily_xp=daily_xp, earned=awarded_xp + extra_xp)
         if beat and not claim_daily_goal_beat(profile, day):
             beat = None
         await self.session.flush()
@@ -247,12 +256,14 @@ class CourseGamificationService:
             payload={"activity_type": activity_type, "xp": awarded_xp},
             **shared,
         )
-        if goal_xp:
-            await analytics.record_server_event(
-                event_name="xp_earned",
-                payload={"activity_type": "streak_goal", "xp": goal_xp, "streak_bonus": 0},
-                **{**shared, "dedupe_key": bonus_ref},
-            )
+        for kind, xp, ref in (("streak_goal", goal_xp, bonus[0] if bonus else None),
+                              (double_xp.ACTIVITY_TYPE, extra_xp, double_xp.reward_ref(day))):
+            if xp:
+                await analytics.record_server_event(
+                    event_name="xp_earned",
+                    payload={"activity_type": kind, "xp": xp, "streak_bonus": 0},
+                    **{**shared, "dedupe_key": ref},
+                )
         if first_activity_today:
             await analytics.record_server_event(
                 event_name="streak_updated",
@@ -262,7 +273,7 @@ class CourseGamificationService:
         snapshot = await self.snapshot(
             user,
             profile=profile,
-            awarded_xp=awarded_xp + goal_xp,
+            awarded_xp=awarded_xp + extra_xp + goal_xp,
             duplicate=False,
             streak_updated=first_activity_today,
             previous_streak=previous_streak,
@@ -275,6 +286,9 @@ class CourseGamificationService:
         snapshot["freeze_earned"] = freeze_earned
         # ALR-21: the award that first takes today's XP to the daily goal.
         snapshot["daily_goal_reached"] = beat
+        if first_lesson:
+            # What the second half gave today; the same lesson opened tomorrow's.
+            snapshot["double_xp"] = {"xp": extra_xp, "tomorrow": True}
         return snapshot
 
     async def grant_bonus(self, user, profile, *, activity_type: str, activity_ref: str, xp: int, day: date) -> None:

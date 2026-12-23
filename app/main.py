@@ -1082,7 +1082,7 @@ app.include_router(create_course_exercise_receipts_router(
 ))
 # Quests: closed until COURSE_QUESTS_ENABLED (or a tester's user id).
 app.include_router(create_course_quests_router(
-    session_factory=async_session_maker, settings_obj=settings,
+    session_factory=async_session_maker, settings_obj=settings, bot=bot,
 ))
 # Course friends: closed until COURSE_FRIENDS_ENABLED (or a tester's user id).
 app.include_router(create_course_friends_router(

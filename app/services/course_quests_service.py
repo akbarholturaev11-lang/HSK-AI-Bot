@@ -1,6 +1,9 @@
 """Quests (`openspec/changes/course-quests-hub`): two chests for the plan of the day,
 a week shared with the Panda and a month badge.
 
+A friend can take the Panda's place for a week (`course_friend_quest_service`); there
+is one chest a week either way, and without a friend nothing is missing.
+
 Quests has no tasks of its own. The day's list is the plan the Course card already
 shows (`CourseTodayService`). Its chests are ``first`` (the first finished task) and
 ``all`` (every task the learner can open is finished). The page adds only the week and
@@ -20,7 +23,9 @@ from types import SimpleNamespace
 from sqlalchemy import func, select
 
 from app.db.models.course_xp_event import CourseXpEvent
+from app.services import course_double_xp as double_xp
 from app.services import course_streak_freeze as freezes
+from app.services.course_friend_quest_service import FriendQuests, week_of
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_moments import _state, _store
@@ -60,6 +65,15 @@ def is_open(settings_obj, user_id: int) -> bool:
 def chest_ref(day: date, chest: str) -> str:
     """``day``: when it was earned; for the week, its Monday."""
     return f"quest-chest:{day.isoformat()}:{chest}"
+
+
+def panda_week_goal(profile) -> int:
+    return 7 * PANDA_PACE + WEEK_DAYS * CourseMiniAppProfileService.resolve_daily_goal_xp(profile)
+
+
+def panda_week_is_full(profile, xp: int, day: date) -> bool:
+    """Whether the learner's own week, with ``xp`` so far, has already earned its chest by ``day``."""
+    return xp + PANDA_PACE * (day.weekday() + 1) >= panda_week_goal(profile)
 
 
 def _monday(day: date) -> date:
@@ -161,6 +175,11 @@ class CourseQuestsService:
             [task["access"] == ACCESS_OPEN for task in today["tasks"]]))
         return await self._view(user, profile, now or datetime.now(timezone.utc))
 
+    async def view(self, user) -> dict:
+        """The block again, after the learner changed something in it."""
+        profile = await CourseMiniAppProfileService(self.session).get_or_create(user.id)
+        return await self._view(user, profile, datetime.now(timezone.utc))
+
     async def _view(self, user, profile, now: datetime) -> dict:
         day = self.gamification._local_day(profile.timezone_offset_minutes, now)
         opened = await self._opened_around(user.id, profile, day)
@@ -170,10 +189,18 @@ class CourseQuestsService:
             return int((datetime.combine(end, datetime.min.time(), tzinfo=timezone.utc) - local).total_seconds())
 
         month = day.isoformat()[:7]
+        week = await self._week(user, profile, day, opened, seconds_to, now)
+        offers = None
+        if week["chest"] == LOCKED and "friend" not in week:
+            offers = await FriendQuests(self.session, self.settings, clock=lambda: now).offers(user, now)
         return {
             "local_day": day.isoformat(),
             "chest": self._waiting(profile, day),
-            "week": await self._week(user, profile, day, opened, seconds_to),
+            "double": {"state": await double_xp.state(self.session, user.id, day),
+                       "seconds_left": seconds_to(day + timedelta(days=1))},
+            "week": week,
+            # Only for a learner who has friends to study with.
+            **({"friends": offers} if offers else {}),
             "month": {"month": month, "opened": self._month_count(opened, month), "goal": MONTH_CHESTS,
                       "seconds_left": seconds_to(_next_month(day))},
         }
@@ -196,7 +223,26 @@ class CourseQuestsService:
         """The month's daily chests in the order they were opened; the week's chest is not one."""
         return [ref for ref in opened if ref.startswith(f"quest-chest:{month}-") and not ref.endswith(f":{WEEK}")]
 
-    async def _week(self, user, profile, day: date, opened, seconds_to) -> dict:
+    async def _friend_week(self, user, profile, opened, now: datetime) -> tuple[dict | None, dict | None]:
+        """A week with a friend that waits for its chest, and the one that runs now."""
+        quests, running = FriendQuests(self.session, self.settings, clock=lambda: now), None
+        for quest in await quests.weeks(user, now):
+            monday = week_of(quest, profile.timezone_offset_minutes)
+            taken = chest_ref(monday, WEEK) in opened
+            view = await quests.view(user, quest, now)
+            complete = view.pop("complete")
+            view = {"start": monday.isoformat(), "panda": 0, "pace": 0, **view,
+                    "chest": OPENED if taken else READY if complete else LOCKED}
+            if view["seconds_left"]:
+                running = view
+            elif complete and not taken:
+                return view, None
+        return None, running
+
+    async def _week(self, user, profile, day: date, opened, seconds_to, now: datetime) -> dict:
+        finished, running = await self._friend_week(user, profile, opened, now)
+        if finished:
+            return finished
         start = _monday(day)
         last = start - timedelta(days=7)
         rows = await self.session.execute(
@@ -204,7 +250,7 @@ class CourseQuestsService:
                 CourseXpEvent.user_id == user.id, CourseXpEvent.week_start.in_((start, last)),
             ).group_by(CourseXpEvent.week_start))
         mine = {week: int(xp or 0) for week, xp in rows.all()}
-        goal = 7 * PANDA_PACE + WEEK_DAYS * CourseMiniAppProfileService.resolve_daily_goal_xp(profile)
+        goal = panda_week_goal(profile)
 
         def view(monday: date, days: int) -> dict:
             me, panda = mine.get(monday, 0), PANDA_PACE * days
@@ -217,7 +263,7 @@ class CourseQuestsService:
             finished = view(last, 7)
             if finished["chest"] == READY:
                 return finished
-        return view(start, day.weekday() + 1)
+        return running or view(start, day.weekday() + 1)
 
     async def open_chest(self, user, chest: str, day: date, *, now: datetime | None = None) -> dict:
         """Give earned chests once. A repeated request gets the first answer again."""
@@ -269,5 +315,5 @@ class CourseQuestsService:
     async def _week_is_ready(self, user, profile, monday: date, now: datetime) -> bool:
         day = self.gamification._local_day(profile.timezone_offset_minutes, now)
         opened = await self._opened_around(user.id, profile, day)
-        week = await self._week(user, profile, day, opened, lambda end: 0)
+        week = await self._week(user, profile, day, opened, lambda end: 0, now)
         return week["start"] == monday.isoformat() and week["chest"] == READY

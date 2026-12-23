@@ -27,6 +27,9 @@ from app.services.notification_template_service import (
 MAX_FEED_ITEMS = 8
 KEY_FRIEND_REQUEST = "friend_request"
 KEY_FRIEND_ACCEPTED = "friend_accepted"
+# Weeks with a friend (`course_friend_quest_service`); a client that has them opens Quests by the key.
+FRIEND_QUEST_KEYS = ("friend_quest_offer", "friend_quest_started", "friend_nudge_go", "friend_nudge_together",
+                     "friend_nudge_great", "friend_nudge_waiting")
 logger = logging.getLogger(__name__)
 _TAG_RE = re.compile(r"<[^>]+>")
 _SPACE_RE = re.compile(r"[ \t\r\f\v]+")
@@ -111,6 +114,7 @@ GLYPH_BY_KEY = {
     KEY_SMART_STUDY: "课",
     KEY_FRIEND_REQUEST: "友",
     KEY_FRIEND_ACCEPTED: "友",
+    **dict.fromkeys(FRIEND_QUEST_KEYS, "友"),
     "subscription_expiring": "会",
     "subscription_offer": "会",
     KEY_OVERTAKEN: "榜",
