@@ -20,9 +20,9 @@ Mock: `docs/learning-retention/course-quests/prototype/quests.html` (every state
 | Week goal | 7 × 20 + 5 × the learner's daily goal (daily goal 50 → 390 XP) |
 | Weekly chest | 20 XP; not counted for the month, so the month keeps at most two points a day |
 | Two chests at once | one opening gives both |
-| Tile number | «1» only while the weekly chest waits |
+| Tile number | What waits on the page: the weekly chest, and each friend who asks to share the week |
 | Free column on Course | with the tile shown, the path stands 80 px to the right, so the tile and the 2026 badge cover nothing |
-| Weekly picture | the learner is a silhouette until people have avatars |
+| Weekly picture | the learner, and a friend in the Panda's place, are silhouettes until people have avatars |
 
 ### A finished chest that was not opened before midnight
 
@@ -30,9 +30,21 @@ Mock: `docs/learning-retention/course-quests/prototype/quests.html` (every state
 
 Alternative: give the reward silently at midnight. Rejected, because the learner never sees it and it needs a scheduled job.
 
+### Tomorrow's 2× XP (2026-12-23)
+
+A lesson finished today makes the first lesson of tomorrow count twice. The promise is told before it is earned, so it is a known reward and not a chance.
+
+- **No state is stored.** Yesterday's and today's own lessons say whether it is to be earned (`earn`), waits for tomorrow (`locked`) or is ready today (`ready`). A missed day ends it by itself, without a loss and without a word about it.
+- **The second half is a row of its own** in `course_xp_events` (`tomorrow-reward:<day>`), so the unique key gives it once, also when two lessons finish at the same moment. It equals the XP of that lesson, study XP only.
+- **It is not study:** it moves no streak, does not count towards a shared week, and is not a chest of the month. It counts in the learner's total, weekly and daily XP like a chest.
+- **Lessons only** (`lesson`, `foundation`). Practice and tests neither earn nor use it, so the step it marks on the plan card is always the lesson.
+- **Where it shows:** one row on the Quests page, «2×» on the lesson step of the plan card while it is ready, «2× XP» in the lesson result, and there one line about tomorrow.
+
+Alternative: a timed boost for all XP (`{multiplier, minutes}`). Not built: it needs a clock on every award and rewards hurry.
+
 ## State from the server
 
-`quests` in the course map: `chest` (`first`, `all`, `both` or none, its step, its day), `week` (goal, learner's XP, Panda's XP and pace, chest state, end time), `month` (opened chests, threshold, badge, end time). Clients only draw it. A client that does not know the field ignores it.
+`quests` in the course map: `chest` (`first`, `all`, `both` or none, its step, its day), `week` (goal, learner's XP, Panda's XP and pace, chest state, end time), `month` (opened chests, threshold, badge, end time), `double` (`earn`, `locked`, `ready` with the time left) and, only for a learner who has friends to share a week with, `friends` (who can be asked, who was asked, who asks). In a shared week `week.friend` stands where the Panda's share was, and `week.ends_at` is the moment it ends for both. Clients only draw it. A client that does not know the field ignores it.
 
 ## Edge cases
 
@@ -43,6 +55,6 @@ Alternative: give the reward silently at midnight. Rejected, because the learner
 
 ## Risks
 
-- **XP inflation:** at most 15 XP a day from chests, plus 20 XP a week.
+- **XP inflation:** at most 15 XP a day from chests, one more lesson's XP on a day after a day with a lesson, plus 20 XP a week.
 - **The Panda can feel fake:** its pace is written on the page.
 - **Course is a shared screen:** the flag-off look is proved by a test on both web hosts and on Android.

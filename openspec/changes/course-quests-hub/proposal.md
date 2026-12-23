@@ -31,5 +31,5 @@ None under `openspec/specs/`.
 - **Database:** no new table. A chest is one `course_xp_events` row; a waiting chest of yesterday is one mark in the profile JSON (proposal, needs approval).
 - **Clients:** Mini App and PWA together, then Android Direct and Play.
 - **Flag:** `COURSE_QUESTS_ENABLED` / `COURSE_QUESTS_ALLOWLIST`, off by default. Off means the card, Course, the menu and the 2026 badge look as they do today.
-- **Later, separate PRs:** tomorrow's 2× XP reward; the friend quest (`course-friends`), which takes the weekly place after Quests is on `main`.
+- **Added on 2026-12-23:** tomorrow's 2× XP reward (ALR-39), and the friend quest (`course-friends`, stage 3) in the weekly place.
 - **Not touched:** lesson, practice, test and mistakes screens, result screens, widgets and icon, onboarding, payment and PRO.

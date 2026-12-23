@@ -75,6 +75,9 @@ Lab A (990000001) bilan kir, Course'ni bir marta och. Kun, hafta yoki oy kutmasl
 | `month-last` | Oyda 19 ta sandiq ochilgan: keyingisi nishon beradi |
 | `yesterday` | Kechagi ochilmagan `all` sandig'i kutib turibdi |
 | `full-reserve` | Muzlatish zaxirasi to'la: `all` muzlatish emas, 10 XP beradi |
+| `friend-asks` + `--friend-id 990000002` | Lab B Lab A'ni haftalik vazifaga chaqirgan, javob kutilmoqda |
+| `friend-full` + `--friend-id 990000002` | Birga boshlangan hafta: maqsad to'lgan, lekin Lab B hali o'qimagan |
+| `friend-ready` + `--friend-id 990000002` | Birgalikdagi sandiq tayyor |
 
 Har buyruq avvalgi sandiqlarni o'chiradi, istalgancha takrorlanadi. Buyruqdan keyin Kursni pastga tortib yangila.
 `week-ready` ro'yxatga bitta qo'shimcha XP yozadi, shuning uchun seriya va hafta XP'sini u holatda tekshirma.
@@ -97,6 +100,23 @@ Har buyruq avvalgi sandiqlarni o'chiradi, istalgancha takrorlanadi. Buyruqdan ke
 | 10 | Tugmani tez ikki marta bosish; ochilayotganda Back, burish; samolyot rejimi | Bitta mukofot, yiqilish yo'q; tarmoqsiz xato aytiladi, sandiq yo'qolmaydi |
 | 11 | 4×2 vidjet turganda, kecha dars bo'lmagan hisobda: `yesterday` → sandiqni ochish → Home | Seriya o'zgarmaydi, vidjetning besh kunlik kalendarida kecha ham, bugun ham "o'qilgan" bo'lib **qolmaydi** |
 | 12 | Birinchi kun ekrani (vidjet vazifasi, 5.2) va sandiq bir vaqtda | Ikki oyna ustma-ust chiqmaydi, ikkalasi ham ko'rinadi |
+
+## 3b. Do'st bilan hafta va ertangi 2× XP
+
+Ikkita hisob: Lab A va Lab B, ikkalasi ham Course'ni bir marta ochgan bo'lsin. `friend-*` holatlari ularni do'st qiladi.
+`friend-*` uchun haftada kamida bir kun qolgan bo'lishi kerak (yakshanba kuni ishlamaydi).
+
+| № | Qadam | Kutilgan |
+|---|---|---|
+| 1 ★ | `friend-asks` → A: «Vazifa» | Tugmada "1". Sahifada Panda o'rnida do'st, «Rad etish» va «Qabul qilish» |
+| 2 ★ | «Qabul qilish» | «Do'st vazifasi boshlandi!», ikkala odam sandiq yonida. Sahifada ikki ulush, tugmada raqam yo'q. B'da xabar, bosilsa Vazifalar ochiladi |
+| 3 | `friend-asks` → «Rad etish»; keyin B'ga kir | A'da Panda qaytadi. B'da hamon «javob kutilmoqda», rad etilgani aytilmaydi |
+| 4 | A: «Do'st bilan boshlash» → do'st → «Taklif qilish» → × | Ro'yxatda faqat shu hafta o'qigan do'stlar. Taklif qaytarib olinadi |
+| 5 ★ | `friend-full` → «Eslatish» → gap → «Yuborish» | «Maqsad to'ldi!», kim o'qimagani aytiladi, sandiq yopiq. Yuborilgach tugma yo'qoladi, B'ning xabarlarida xitoycha gap |
+| 6 ★ | `friend-ready` → «Sandiqni ochish» | 友 sandig'i, ikki odam, +20 XP, bir marta |
+| 7 | Do'stlar sozlamasida «Do'st vazifasi» va «Do'stlardan eslatma»; do'stni o'chirish | O'chirilsa birgalikdagi hafta tugaydi, Panda o'z hisobi bilan qaytadi, XP yo'qolmaydi |
+| 8 ★ | Bugun dars → yakun; ertasi kuni (yoki vaqt mintaqasi bilan) birinchi dars | Yakunda «Ertaga birinchi dars 2× XP». Ertasi kuni kartadagi dars qadamida «2×», yakunda «2× XP», ikkinchi dars odatdagidek |
+| 9 | 320×568 dp, `font_scale` 1.3 va 2.0, uch til, qorong'i mavzu | Uzun ismlar ham sig'adi, tugmalar ekranda |
 
 ## 4. Do'stlar
 

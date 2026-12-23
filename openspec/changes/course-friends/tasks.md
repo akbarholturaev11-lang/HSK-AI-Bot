@@ -47,16 +47,21 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 - [x] 2.10 Unknown age: safe between strangers, asked once at the right moment (question 13, answered on 2026-12-22). Verify: nothing is asked elsewhere, the first answer counts, two answers at once, no birth year stored.
   Evidence (2026-12-22): the unknown age tests in the same two files; `test_an_unknown_age_is_asked_once_where_it_is_needed`, `test_somebody_who_waits_opens_the_question_once`, `test_a_child_who_tells_the_year_is_led_to_the_code` and `test_a_code_or_an_invitation_needs_no_age` on both hosts in Chromium, and the window in three languages at 320, 390 and 430 px; `/privacy` updated. The window follows the owner's review of the first screenshots. Android: unit and screen tests wait for CI, as in 2.3. The new Tajik texts need a native reader too.
 
-## 3. Friend quest and its reminder (blocked)
+## 3. Friend quest and its reminder
 
-Blocked until the owner says the quests hub is on `main` and friendships are visible in production.
+Quests and Friends are on `main` (2026-12-23). The owner lifted the stop the same day: finish Quests, the friend quest included, in one plan. It stays closed until both switches are on.
 
 - [x] 3.0 HTML prototype of the quest card, offer, reminder sheet, start, finish and switches, in UZ, RU and TJ. Done when the owner approves it.
   Drawn (2026-12-22): `docs/learning-retention/course-friends/prototype/friends-stage3.html`, 17 screens at 320 and 390 px, light and dark, redrawn closer to the owner's frames, with the Course map tile that opens Quests. No product code. The owner approved it the same day and asked that the day's plan and Quests never disagree; the daily part now draws the same plan as the Course map.
-- [ ] 3.1 Settle with the owner, against the hub's real code: one plan for the day and every row of "Connected places" (`design.md`), the calls, the week window, an idle partner, the goal numbers (owner-run read), the preset lines, reachability.
-- [ ] 3.2 Server: `course_friend_quests`, the two switches, offer, accept, decline, progress, reminder. Verify: every scenario of course-friend-quest.
-- [ ] 3.3 Clients inside the hub's card. Verify: as in stage 2.
-- [ ] 3.4 Draft PR; stop.
+- [x] 3.1 Settle against the hub's real code: one plan for the day and every row of "Connected places" (`design.md`), the calls, the week window, an idle partner, the goal numbers, the preset lines, reachability.
+  Settled (2026-12-23) in design.md, "Stage 3 as built". The goal numbers are the proposal, not a read of production; they are three constants. **Waits for the owner:** question 10, and the numbers after the first weeks.
+- [x] 3.2 Server: `course_friend_quests`, the two switches, offer, accept, decline, progress, reminder. Verify: every scenario of course-friend-quest.
+  Evidence (2026-12-23): `tests/test_course_friend_quests.py` on SQLite and PostgreSQL; `tests/test_course_friend_quests_postgres.py` with the migration up and down, both people acting at once and the three signed-in surfaces.
+- [x] 3.3 Mini App and PWA inside the hub's card. Verify: as in stage 2.
+  Evidence (2026-12-23): `tests/e2e/test_course_friend_quests_web.py` and the two switches in `tests/e2e/test_course_friends_web.py`, on both hosts in Chromium: every state of the approved prototype in three languages at 320 and 390 px, light and dark, a failed and a slow answer. WebKit in CI. No real iPhone.
+- [ ] 3.4 Android: the same. Verify: unit and screen tests, lint, both flavours in CI.
+- [ ] 3.5 Draft PR with screenshots; stop. Opening is the owner's step.
+- [ ] 3.6 Two real phones: ask, accept, remind, open the shared chest (`docs/learning-retention/course-quests/DEVICE_QA_TASK.md`, 3b). The Tajik texts need a native reader.
 
 ## Workflow
 

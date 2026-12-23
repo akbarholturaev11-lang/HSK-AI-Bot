@@ -3874,7 +3874,7 @@
     },
     {
       "id": "learning_rewards",
-      "description": "Existing XP, streak and league activity records. An opened quest chest is one `quest_chest` row in course_xp_events with the same xp_earned and league_points_earned events.",
+      "description": "Existing XP, streak and league activity records. An opened quest chest is one `quest_chest` row in course_xp_events with the same xp_earned and league_points_earned events. The first lesson after a day with a lesson adds one `tomorrow-reward:<day>` row with its own xp_earned event. A week shared with a friend is a sum over the existing study rows and writes no XP; the course_friend_quests row holds only the offer, the answer and the goal.",
       "events": [
         {
           "store": "course_miniapp_events",
@@ -4749,6 +4749,19 @@
       "path": "app/services/course_friends_service.py",
       "flows": [
         "friends"
+      ]
+    },
+    {
+      "path": "app/services/course_friend_quest_service.py",
+      "flows": [
+        "friends",
+        "learning_rewards"
+      ]
+    },
+    {
+      "path": "app/services/course_double_xp.py",
+      "flows": [
+        "learning_rewards"
       ]
     },
     {
