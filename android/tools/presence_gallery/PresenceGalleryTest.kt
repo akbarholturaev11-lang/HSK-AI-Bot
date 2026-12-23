@@ -15,6 +15,7 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.ide.common.rendering.api.SessionParams
 import com.pomp.hskai.R
+import com.pomp.hskai.core.notify.StreakCardViews
 import java.io.File
 import java.time.LocalDate
 import kotlinx.serialization.json.*
@@ -22,6 +23,19 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+
+/** Midnight as the layouts take it, for a card drawn a moment after [minute] of the day. */
+private fun midnight(minute: Int) = android.os.SystemClock.elapsedRealtime() + (24 * 60 - minute) * 60_000L - 100
+
+/** Paparazzi moves the clock between drawing and picture, so the running time is written out as it stood. */
+private fun still(view: View) {
+    if (view is android.widget.Chronometer) {
+        val left = (view.base - android.os.SystemClock.elapsedRealtime()) / 1000
+        view.stop()
+        view.text = android.text.format.DateUtils.formatElapsedTime(left)
+    }
+    if (view is ViewGroup) for (i in 0 until view.childCount) still(view.getChildAt(i))
+}
 
 private object Golden {
     private val golden = Json.parseToJsonElement(requireNotNull(javaClass.classLoader?.getResourceAsStream(
@@ -44,6 +58,7 @@ private object Golden {
         },
         lessonInProgress = raw["lesson_in_progress"]?.jsonPrimitive?.booleanOrNull == true,
         studyMinute = raw["study_minute"].int(), phase = raw["phase"].str() ?: "neutral",
+        countdown = raw["countdown"]?.jsonPrimitive?.booleanOrNull == true,
     )
 
     val cases: Map<String, PresenceFacts> = golden["cases"]!!.jsonArray.associate {
@@ -91,6 +106,41 @@ class PresenceGalleryTest(private val locale: String) {
 
     private val report = FitReport(locale)
 
+    /** The countdown of the reminder card and of the widgets' last hour, every size beside each other. */
+    @Test fun countdown() {
+        val ctx = paparazzi.context
+        fun sheet() = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#2B3A4A"))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        val cards = mutableListOf<Pair<String, View>>()
+        fun place(sheet: LinearLayout, name: String, views: android.widget.RemoteViews, w: Int, h: Int) {
+            val card = views.apply(ctx, FrameLayout(ctx)).also(::still)
+            sheet.addView(card, LinearLayout.LayoutParams(dp(w), if (h > 0) dp(h) else ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(10) })
+            cards += name to card
+        }
+        fun pair(sheet: LinearLayout, stage: Int, framed: Boolean) {
+            val name = if (framed) "framed" else "old"
+            val at = midnight(21 * 60 + 57)
+            val width = if (framed) 330 else 387
+            place(sheet, "card_small_$name", StreakCardViews.folded(ctx, stage, at, framed), width, if (framed) 48 else 64)
+            place(sheet, "card_big_$name", StreakCardViews.open(ctx, stage, at, framed), width, 0)
+        }
+        // Android 12 and newer, in the three lights of the evening; then the older frame and the square widget.
+        val now = sheet()
+        for (stage in 0..2) pair(now, stage, framed = true)
+        paparazzi.snapshot(now, "countdown_card")
+        val before = sheet()
+        pair(before, 0, framed = false)
+        val last = LastHour(HomePresence.project(Golden.cases.getValue("last_hour_starts_at_23")), midnight(23 * 60 + 1))
+        place(before, "widget_square", LastHourViews.build(ctx, last, LastHourViews.Size.SQUARE, null), 172, 222)
+        paparazzi.snapshot(before, "countdown_old")
+        cards.forEach { (name, card) -> report.inspect("countdown", name, card) }
+        File(System.getProperty("user.dir"), "build/gallery-countdown-$locale.tsv").writeText(report.text())
+    }
+
     @Test fun gallery() {
         val ctx = paparazzi.context
         for ((name, facts) in Golden.looks()) {
@@ -103,8 +153,8 @@ class PresenceGalleryTest(private val locale: String) {
             val cards = mutableListOf<Pair<String, View>>()
             for ((size, w, h) in listOf(Triple(PresenceSize.MEDIUM, 359, 169), Triple(PresenceSize.SMALL, 172, 104))) {
                 val holder = FrameLayout(ctx)
-                val views = HomePresenceViews.build(ctx, frame, size, null)
-                val card = views.apply(ctx, holder)
+                val views = HomePresenceViews.build(ctx, frame, size, null, midnight(facts.minute))
+                val card = views.apply(ctx, holder).also(::still)
                 holder.addView(card, FrameLayout.LayoutParams(dp(w), dp(h)))
                 row.addView(holder, LinearLayout.LayoutParams(dp(w), dp(h)).apply { bottomMargin = dp(12) })
                 cards += size.name.lowercase() to card
@@ -209,7 +259,7 @@ private class FitReport(private val locale: String) {
 
     fun inspect(case: String, size: String, root: View) {
         val panda = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-        root.findViewById<View>(R.id.presence_panda).let { view ->
+        (root.findViewById<View>(R.id.presence_panda) ?: root.findViewById(R.id.streak_card_panda)).let { view ->
             val at = inside(view, root)
             Canvas(panda).apply { translate(at.left.toFloat(), at.top.toFloat()) }.also(view::draw)
         }
@@ -243,7 +293,9 @@ private class FitReport(private val locale: String) {
                     Rect(left + layout.getLineLeft(it).toInt(), base - (v.paint.textSize * 0.7f).toInt(),
                         left + layout.getLineRight(it).toInt(), base)
                 }
-                val under = ink.any { covered(panda, it) > 0.01f }
+                // On the short card the last hour's time stands on the tips of the ears, as the owner approved it: it is
+                // drawn over them, white on red. More than that would be on the face.
+                val under = ink.any { covered(panda, it) > if (v.id == R.id.presence_time) 0.3f else 0.01f }
                 val touched = inks.firstOrNull { (_, other) -> ink.any { Rect.intersects(it, other) } }?.first
                 ink.forEach { inks += name to it }
                 line(name, layout?.lineCount, v.textSize / v.resources.displayMetrics.scaledDensity, v.text.toString(), listOfNotNull(
@@ -262,7 +314,8 @@ private class FitReport(private val locale: String) {
     }
 
     private companion object {
-        val DOTS = setOf(R.id.presence_day0_dot, R.id.presence_day1_dot, R.id.presence_day2_dot, R.id.presence_day3_dot, R.id.presence_day4_dot)
+        val DOTS = setOf(R.id.presence_day0_dot, R.id.presence_day1_dot, R.id.presence_day2_dot, R.id.presence_day3_dot, R.id.presence_day4_dot,
+            R.id.presence_day_dot)
     }
 }
 
@@ -276,7 +329,10 @@ class PresenceSizesTest(private val locale: String, private val font: Float) {
         @JvmStatic @Parameterized.Parameters(name = "{0}_{1}")
         fun cells() = listOf("uz", "ru", "tg").flatMap { l -> listOf(1f, 1.3f, 2f).map { arrayOf<Any>(l, it) } }
 
-        val PICTURED = setOf("signed_out_never_shows_an_old_account", "study_time_late_step", "freeze_kept_yesterday",
+        /** The square widget has no golden size of its own; its last hour is checked in the cells it gets. */
+        val SQUARES = listOf(172 to 222, 140 to 222, 137 to 240, 152 to 194, 120 to 150, 204 to 210)
+
+        val PICTURED = setOf("last_hour_starts_at_23", "signed_out_never_shows_an_old_account", "study_time_late_step", "freeze_kept_yesterday",
             "away_a_month", "secured_today", "record_thousand_days")
 
         /** Card sizes in dp, 4x2 and 2x1 of one launcher, by the width of the screen they were seen on. */
@@ -313,7 +369,7 @@ class PresenceSizesTest(private val locale: String, private val font: Float) {
                 for ((cell, sizes) in cells) for ((size, at) in PresenceSize.entries.zip(
                     if (PresenceSize.entries[0] == PresenceSize.SMALL) sizes.reversed() else sizes)) {
                     for (own in listOf(true, false)) {
-                    val card = HomePresenceViews.build(ctx, frame, size, null).apply(ctx, FrameLayout(ctx))
+                    val card = HomePresenceViews.build(ctx, frame, size, null, midnight(facts.minute)).apply(ctx, FrameLayout(ctx)).also(::still)
                     if (!own) phoneFont(card)
                     // Twice: autosize settles its text on the pass after the first size is known, as in a launcher.
                     repeat(2) {
@@ -328,6 +384,30 @@ class PresenceSizesTest(private val locale: String, private val font: Float) {
                 }
                 if (row.isNotEmpty()) rows += row
             }
+            val last = LastHour(HomePresence.project(Golden.cases.getValue("last_hour_starts_at_23")), midnight(23 * 60 + 1))
+            val row = mutableListOf<Bitmap>()
+            fun check(name: String, views: android.widget.RemoteViews, w: Int, h: Int) {
+                for (own in listOf(true, false)) {
+                    val card = views.apply(ctx, FrameLayout(ctx)).also(::still)
+                    if (!own) phoneFont(card)
+                    repeat(2) {
+                        card.measure(View.MeasureSpec.makeMeasureSpec(dp(w), View.MeasureSpec.EXACTLY), if (h > 0)
+                            View.MeasureSpec.makeMeasureSpec(dp(h), View.MeasureSpec.EXACTLY) else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                        card.layout(0, 0, card.measuredWidth, card.measuredHeight)
+                    }
+                    report.inspect("countdown", "$name@${w}x$h@$font@${if (own) "app" else "phone"}", card)
+                    if (own) row += Bitmap.createBitmap(card.width, card.height, Bitmap.Config.ARGB_8888).also { card.draw(Canvas(it)) }
+                }
+            }
+            for ((w, h) in SQUARES) check("square", LastHourViews.build(ctx, last, LastHourViews.Size.SQUARE, null), w, h)
+            rows += row.toList(); row.clear()
+            for ((framed, w) in listOf(true to screen - 81, false to screen - 24)) {
+                val at = midnight(20 * 60)
+                val name = if (framed) "framed" else "old"
+                check("card_small_$name", StreakCardViews.folded(ctx, 0, at, framed), w, if (framed) 48 else 64)
+                check("card_big_$name", StreakCardViews.open(ctx, 0, at, framed), w, 0)
+            }
+            rows += row.toList()
             save(rows, "gallery-sizes-$locale-$font-$screen.png")
         }
         File(System.getProperty("user.dir"), "build/gallery-sizes-$locale-$font.tsv").writeText(report.text())

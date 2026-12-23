@@ -65,6 +65,7 @@ All fields come from the existing engine output and the server snapshot of the s
 | `freezes`, `repair_until`, `repair_streak` | int, date?, int | snapshot (`course_streak_freeze`) |
 | `recent_days` | up to 5 × `{date, kind}` | snapshot `recent_days` |
 | `lesson_in_progress` | bool | lesson resume point index > 0 |
+| `countdown` | bool | the server's `home_presence.countdown` (its switch, no rest or quiet time tonight) and a phone clock within 2 minutes of the server's (`StreakCountdown`) |
 | `study_minute`, `phase` | int?, phase | shared smart widget context (personal phases only) |
 
 ## 4. Frame (output)
@@ -82,15 +83,18 @@ All fields come from the existing engine output and the server snapshot of the s
              "calendar": [{"date": "2026-12-17", "weekday": 4, "kind": "studied", "today": false}]},
   "icon": "frozen",
   "action": "open_lesson",
+  "countdown": false,
   "recompute_minute": null
 }
 ```
 
 - `pose` ∈ `idle complete trophy gift fist surprise laugh worried wave point read write think cheer hug
-  clock bored keep alarm protect hourglass plead iced mend sad sleep tea rain knock spyglass peek`.
+  clock bored keep alarm protect hourglass plead iced mend sad sleep tea rain knock spyglass peek last_hour`.
 - `badge` ∈ `snow` or null; `flame` ∈ `lit calm risk frozen none`; `count` is null when no number is shown.
 - `icon` ∈ `default` `waiting` `evening` `at_risk` `frozen` `repair` `inactive_1` `inactive_2` `inactive_3`.
 - `action` ∈ `sign_in start_foundation resume_lesson open_lesson open_course`.
+- `countdown` is true only in `last_hour`: the client draws a clock that the system runs to local midnight in place
+  of the line. The line's key follows the time ("2:02 / to save the streak") on a client without room for both.
 - `recompute_minute` is the next local minute today at which the frame can change; null means "not
   before midnight".
 - Stable pick: `fnv1a("{key}|{local_date}|{state}") % len(pool)`. Appending a look keeps other
@@ -103,12 +107,13 @@ All fields come from the existing engine output and the server snapshot of the s
 
 Goldens: [`tests/fixtures/home_presence_v1.json`](../../../tests/fixtures/home_presence_v1.json) →
 `python -m scripts.export_home_presence_goldens --write` →
-`android/app/src/test/resources/home_presence_v1.json` (catalog, 36 cases with frames and the
+`android/app/src/test/resources/home_presence_v1.json` (catalog, 49 cases with frames and the
 `day_path` table).
 
 ## 5. State table
 
-Priority is top to bottom; the first match wins.
+The rows group the states; the order the code asks them in is in `presence_state` and in the change's spec (access, secured,
+last hour, repair, paused lesson, freeze, return band, urgency).
 
 | # | State | Condition | Background | Count / flame | Icon | Tap | Clock |
 |---|---|---|---|---|---|---|---|
@@ -129,10 +134,11 @@ Priority is top to bottom; the first match wins.
 | 15 | `evening` | engine EVENING (≥0.33) | `evening` | streak if > 0 · risk/calm | `evening` | `open_lesson` | yes |
 | 16 | `late` | engine LATE (≥0.66) | `late` | streak if > 0 · risk/calm | `at_risk` | `open_lesson` | yes |
 | 17 | `final` | engine CRITICAL (≥0.85) | `critical` | streak if > 0 · risk/calm | `at_risk` | `open_lesson` | yes |
-| 18 | `secured` | today secured | `complete` | streak · lit | `default` | `open_course` | — |
-| 19 | `new_streak` | today secured, special new_user | `complete` | streak · lit | `default` | `open_course` | — |
-| 20 | `comeback` | today secured, special comeback | `complete` | streak · lit | `default` | `open_course` | — |
-| 21 | `milestone` | today secured, special milestone | `complete` | streak · lit | `default` | `open_course` | — |
+| 18 | `last_hour` | from 23:00: streak > 0, day not secured, no freeze in reserve, `countdown` open; before `repairable`, `lesson_paused` and `frozen` | `last_hour` | streak · risk | `at_risk` | `open_lesson`, or `resume_lesson` with a lesson left open | midnight |
+| 19 | `secured` | today secured | `complete` | streak · lit | `default` | `open_course` | — |
+| 20 | `new_streak` | today secured, special new_user | `complete` | streak · lit | `default` | `open_course` | — |
+| 21 | `comeback` | today secured, special comeback | `complete` | streak · lit | `default` | `open_course` | — |
+| 22 | `milestone` | today secured, special milestone | `complete` | streak · lit | `default` | `open_course` | — |
 
 `calendar` is drawn only when a count is shown. Today counts as studied only once the engine says
 the day is secured; a freeze or repair day is never drawn as studied.
@@ -206,6 +212,8 @@ the widgets show only these keys, and the dynamic icon stays behind the allowlis
 | `medium.final.0` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 4×2 | bg `critical` · panda `hourglass` · flame/count · line · 5 days | `widget_duo_last_chance` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
 | `small.final.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 2×1 | bg `critical` · panda `plead` · flame/count · line | `widget_duo_please_practice` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
 | `medium.final.1` | `ACTIVE_10PM_TO_MIDNIGHT → personal` | `final` | 4×2 | bg `critical` · panda `plead` · flame/count · line · 5 days | `widget_duo_please_practice` | engine CRITICAL (≥0.85) | next recompute minute or midnight | `open_lesson` | `study_time_final_step`, `one_minute_before_midnight` |
+| `small.last_hour.0` | `ACTIVE (last hour, running time)` | `last_hour` | 2×1 | bg `last_hour` · panda `last_hour` · flame/count · running time | `streak_countdown_line` (spoken: `streak_countdown_spoken`) | streak ends tonight, from 23:00 | midnight | `open_lesson` / `resume_lesson` | `last_hour_starts_at_23` |
+| `medium.last_hour.0` | `ACTIVE (last hour, running time)` | `last_hour` | 4×2 | bg `last_hour` · panda `last_hour` · flame/count · running time · 5 days | `streak_countdown_line` (spoken: `streak_countdown_spoken`) | streak ends tonight, from 23:00 | midnight | `open_lesson` / `resume_lesson` | `last_hour_starts_at_23` |
 | `small.secured.0` | `EXTENDED_BASE` | `secured` | 2×1 | bg `complete` · panda `complete` · flame/count · line | `widget_duo_great_job` | today secured | next snapshot or midnight | `open_course` | `freeze_then_lesson_today_is_secured`, `repaired_days_stay_repairs` |
 | `medium.secured.0` | `EXTENDED_BASE` | `secured` | 4×2 | bg `complete` · panda `complete` · flame/count · line · 5 days | `widget_duo_great_job` | today secured | next snapshot or midnight | `open_course` | `freeze_then_lesson_today_is_secured`, `repaired_days_stay_repairs` |
 | `small.secured.1` | `EXTENDED_BASE` | `secured` | 2×1 | bg `complete` · panda `laugh` · flame/count · line | `widget_duo_done_today` | today secured | next snapshot or midnight | `open_course` | `freeze_then_lesson_today_is_secured`, `repaired_days_stay_repairs` |
@@ -241,6 +249,18 @@ Measured on the reference screenshots (Pixel 8, 2.625 px/dp) and carried into th
 | 2×1 character | 44–128 dp wide from y 51 dp, cut by the bottom | from 51 dp down, 92 dp high, centred and cut by the bottom, so the mouth stays inside the card |
 | Text colour | light tint of the card colour | `PresenceInk` per background family |
 | Icon | — | adaptive 108 dp: a ground per state, the Panda's head about 60 dp wide on the visible 72 dp, no badge; monochrome is always the knot |
+
+**The last hour** has layouts of its own (`presence_last_hour_small`, `_medium`, `_square`), so the approved cards above
+are untouched. Shares of the same reference cards; the square widget joins in this one hour (reference 172×222 dp).
+
+| | 2×1 | square | 4×2 |
+|---|---|---|---|
+| Count | row y 7–27 dp, 20 dp, flame 15×18 | y 14–40 dp, 26 dp, flame 20×24 | headline as in the usual 4×2 card |
+| Time | 23 dp, centred, y 22–57 dp | 36 dp, centred, y 35–89 dp | 34 dp, start 17 dp, y 47–97 dp |
+| Head | centred from y 42 dp, cut by the bottom | from y 81 dp, cut by the bottom | x 199–359 dp from y 41 dp, cut by the bottom |
+| Days | — | — | the usual five columns from 17 dp |
+
+The digits have one width (`tnum`), so the time never moves sideways. They run in the phone's own font on most launchers.
 
 Calendar marks: studied (white check on a translucent dot, or a warm dot on the light `complete`
 card), today secured (orange), freeze (ice blue), repair (gold), none (translucent dark).
@@ -305,7 +325,10 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 | Lesson left open before a long break | `inactive_N`, not `lesson_paused` | the invitation back wins; the tap still opens the same lesson |
 | Streak broken | `streak_broken`, `think` pose | server special; no blame |
 | Comeback / first day / milestone / record | secured family; `comeback`, `new_streak`, `milestone`, or `secured` with any count (1000 tested) | only after the day is secured |
-| Midnight | first the neutral `offline` card, then the new day's frame after one refresh | the engine treats yesterday's snapshot as stale, because the phone cannot know whether the server spent a freeze or ended the streak. The boundary job redraws at local midnight + 30 s; `recoverWhenOnline` asks for one refresh, spread over 45 minutes, once there is a network |
+| The last hour of a streak that ends tonight | `last_hour`: the running time in place of the line, the number and the days stay | from 23:00, only with the server's switch; also while reminders are off, because the card is silent; never in a rest or quiet time |
+| The last hour without a network | the time keeps running on facts up to two hours old | `WidgetRefreshBridge.keepsTonight`; any other failed refresh clears the snapshot as before |
+| A wrong or moved phone clock | the ordinary card, without a time | `StreakCountdown.clockHolds`: more than 2 minutes from the server's clock, or moved since |
+| Midnight | first the neutral `offline` card, then the new day's frame after one refresh | the engine treats yesterday's snapshot as stale, because the phone cannot know whether the server spent a freeze or ended the streak. The boundary job redraws at local midnight + 30 s, and right at midnight while the running time is shown; `recoverWhenOnline` asks for one refresh, spread over 45 minutes, once there is a network |
 | Account switch | `signed_out` / `offline`, no count, default icon | epoch and binding fences |
 | Offline / stale | `offline`, no count, no risk | stale access never personalizes; one refresh runs as soon as a network is back, not at the next hourly job |
 | Reboot | WorkManager restores the periodic and the boundary job | no own boot receiver |
@@ -324,6 +347,9 @@ corner mask, icon change or shortcut migration; those stay in the device pass.
 | Warm tap on a widget or a study reminder with a lesson open | the lesson stays; a review reminder still opens Practice | `DestinationRequest.keepsOpenLesson` |
 | Second lesson the same day | nothing changes | secured stays secured; no re-award |
 
+The evening reminder of the same learner is the countdown card; its contract is
+[`openspec/changes/streak-countdown`](../../../openspec/changes/streak-countdown/design.md). One rule decides both.
+
 No widget or icon path writes lesson results, XP, freezes, Trial or payment state.
 
 ## 9. Time boundaries
@@ -332,8 +358,14 @@ No widget or icon path writes lesson results, XP, freezes, Trial or payment stat
 |---|---|---|
 | Widget copy | fixed local bands 00–16, 16–20, 20–22, 22–24 | engine states only: before study time `calm`; from the personal study minute `waiting`, then `evening`, `late`, `final` at 0.33, 0.66 and 0.85 of the span to midnight |
 | Icon | fixed 12:00, 18:00, 21:00 | the same engine steps: `waiting`, `evening` from 0.33, `at_risk` from 0.66 |
-| Midnight | 0–59 min random after midnight | redraw at local midnight + 30 s; the refresh is spread over 0–45 min |
+| Last hour | the evening bands | 23:00, only for a streak that ends tonight and only with the server's switch. It is a fact of the day's end, not an urgency step |
+| Midnight | 0–59 min random after midnight | redraw at local midnight + 30 s (at midnight itself after the running time); the refresh is spread over 0–45 min |
 | No study time / quiet / paused | same fixed bands | neutral day: no urgency, default icon |
+
+The running time needs both its minutes exactly, and a delayed job may run late by three quarters of its delay. So
+the boundary job comes nearer in steps of four sevenths of the time left and the last step waits inside the worker for at
+most three minutes (`WidgetScheduler.approach`); the steps before it draw nothing. There is no exact alarm and no permission for one. In deep sleep
+Android can still hold the job; it runs when the phone wakes.
 
 `ANDROID_SMART_WIDGET.md` forbids fixed-hour urgency. That rule wins over the reference bands.
 

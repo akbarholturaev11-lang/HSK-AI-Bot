@@ -79,7 +79,8 @@ contract, state table, variant registry, geometry, gallery and iPhone mapping ar
 
 - **Same engine.** `HomePresence.facts()` reads `WidgetVisualResolver`'s result and the same fenced
   snapshot. `HomePresence.project()` only maps them to keys. `WidgetVisualResolver.URGENCY_STEPS`
-  is shared with `app/services/home_presence.py`, and a test fails if they drift. No fixed hours.
+  is shared with `app/services/home_presence.py`, and a test fails if they drift. No fixed hours, except the
+  last hour below.
 - **Rendering.** These are RemoteViews XML layouts (`presence_widget_{small,medium}.xml`), not
   Glance. They render from `WidgetCoordinator.render()` via `HomePresenceRenderer.renderAll`. The
   next change is one unique WorkManager job (`home_presence_boundary`) at the frame's
@@ -90,6 +91,11 @@ contract, state table, variant registry, geometry, gallery and iPhone mapping ar
 - **Two checks.** `WidgetScheduler.hasWidgets` counts placed widgets only, and the install offer uses
   it. `followsLearner` adds a following icon and keeps the refresh jobs alive.
 - **Redraws.** `WidgetClockReceiver` redraws on time, zone, app update and device language changes.
+- **Last hour (closed, OpenSpec `streak-countdown`).** From 23:00 a streak that ends tonight shows the running time in
+  place of the line, in all three widgets. `StreakCountdown` is the one rule, shared with the evening reminder's card;
+  `LastHourViews` draws it on layouts of its own. The system runs the clock. 23:00 and midnight are met in steps
+  (`WidgetScheduler.approach`), without an exact alarm. The server opens it with `home_presence.countdown`
+  (`ANDROID_STREAK_COUNTDOWN_ENABLED` and the allowlist, default off, never in a rest or quiet time).
 - **Icon.** The real activity is `AppActivity`, without a launcher filter. Nine activity-aliases exist,
   and only `.MainActivity` (the knot, the component name of every shipped release) is enabled. Explicit
   intents must name `AppActivity`: the default alias is disabled while a state icon is shown.
