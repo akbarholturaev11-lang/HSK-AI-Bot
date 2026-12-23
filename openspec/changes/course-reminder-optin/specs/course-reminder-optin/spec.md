@@ -28,6 +28,16 @@ A client SHALL read the permission from the system at every opening. The system 
 - **WHEN** the learner refused the system window and taps «Yoqish» on the banner
 - **THEN** Android opens the app's notification settings, and the iPhone app shows the way there
 
+#### Scenario: The iPhone refuses without its window
+
+- **WHEN** the iPhone calls the permission not asked yet, as it does after every start of an app it has refused, and refuses the learner's tap at once without a window
+- **THEN** the app shows the two steps, so a tap never ends in nothing, and the return to «not asked yet» is not reported as a change
+
+#### Scenario: The Push switch in the iPhone app's Settings
+
+- **WHEN** any learner, with or without the asks, taps the Push switch on a phone that refuses notifications
+- **THEN** the same two steps open, and the phone is subscribed when the learner comes back with notifications allowed
+
 #### Scenario: Allowed in the settings
 
 - **WHEN** the learner comes back from the settings with notifications allowed
