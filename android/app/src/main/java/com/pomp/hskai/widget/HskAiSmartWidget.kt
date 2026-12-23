@@ -215,7 +215,8 @@ class HskAiWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 
     override fun onDisabled(context: Context) {
-        WidgetScheduler.cancel(context)
+        // The 2x1/4x2 cards or a following launcher icon still need the refresh.
+        if (!WidgetScheduler.followsLearner(context)) WidgetScheduler.cancel(context)
         super.onDisabled(context)
     }
 }

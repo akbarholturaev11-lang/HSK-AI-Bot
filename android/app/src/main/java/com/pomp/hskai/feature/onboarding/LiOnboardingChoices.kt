@@ -78,23 +78,20 @@ fun LiOnboardingChoices(
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     key(state.step) {
                         when (state.liScene) {
-                            LiOnboardingScene.Hello, LiOnboardingScene.Intro, LiOnboardingScene.Ready,
+                            LiOnboardingScene.Hello, LiOnboardingScene.Intro,
                             LiOnboardingScene.Habit, LiOnboardingScene.Profile -> LiCenterScene(
                                 text = stringResource(when (state.liScene) {
                                     LiOnboardingScene.Hello -> R.string.li_copy_hello
                                     LiOnboardingScene.Intro -> R.string.li_copy_intro
-                                    LiOnboardingScene.Ready -> R.string.li_copy_ready
                                     LiOnboardingScene.Habit -> R.string.li_copy_habit
                                     else -> R.string.li_copy_profile
                                 }),
                                 pose = when (state.liScene) {
                                     LiOnboardingScene.Hello -> LiPandaPose.Wave
                                     LiOnboardingScene.Intro, LiOnboardingScene.Habit -> LiPandaPose.Point
-                                    LiOnboardingScene.Ready -> LiPandaPose.Cheer
                                     else -> LiPandaPose.Hug
                                 }, short = short,
                                 halo = when (state.liScene) {
-                                    LiOnboardingScene.Ready -> PompColors.JadeSoft
                                     LiOnboardingScene.Hello -> PompColors.CinnabarSoft
                                     else -> PompColors.GoldSoft
                                 },

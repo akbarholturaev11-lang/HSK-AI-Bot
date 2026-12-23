@@ -5,11 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.pomp.hskai.HskAiApplication
-import com.pomp.hskai.MainActivity
+import com.pomp.hskai.AppActivity
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
+import com.pomp.hskai.core.notify.ReminderDecision
+import com.pomp.hskai.core.notify.StudyNotifications
 import com.pomp.hskai.data.repository.CourseMapSnapshot
 import java.time.ZoneId
 import kotlinx.serialization.json.JsonObject
@@ -62,7 +64,7 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         }
         val session = app.widgetStore.read()
         if (!session.linked || session.epoch != epoch) return
-        if (session.contextBinding != null ||
+        if (session.contextBinding != null || HomePresenceRenderer.hasWidgets(app) ||
             GlanceAppWidgetManager(app).getGlanceIds(HskAiSmartWidget::class.java).isNotEmpty()) {
             // Ordinary UI maps may come from Room. They can invalidate an old
             // presentation, but only the live session bridge may personalize.
@@ -88,6 +90,13 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
         GlanceAppWidgetManager(app).getGlanceIds(HskAiSmartWidget::class.java).forEach { id ->
             HskAiSmartWidget().update(app, id)
         }
+        // Home presence: the 2x1/4x2 cards and the launcher icon follow the same session.
+        val session = app.widgetStore.read()
+        if (ReminderDecision.answeredToday(session)) StudyNotifications.cancelReminder(app)
+        val followsIcon = session.linked && session.snapshot?.dynamicIcon == true
+        WidgetScheduler.rememberDynamicIcon(app, followsIcon)
+        if (followsIcon) WidgetScheduler.schedule(app)
+        HomePresenceRenderer.renderAll(app)
     }
 
     suspend fun event(name: String, id: String = java.util.UUID.randomUUID().toString()) {
@@ -131,7 +140,7 @@ object WidgetIntents {
         courseOnly: Boolean = false,
         destination: AppDestination? = null,
     ): Intent =
-        Intent(context, MainActivity::class.java).apply {
+        Intent(context, AppActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = Uri.parse(DeepLinkRouter.uriFor(target(courseOnly, destination)))
             putExtra(SOURCE, source)

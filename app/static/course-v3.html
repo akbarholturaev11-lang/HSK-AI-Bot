@@ -944,6 +944,10 @@ html #hsk-pwa-settings-rows .settings-section .srow>i.ti:first-child,html #sheet
 html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}
 [data-settings-course-row]:empty{display:none}
 .daily-xp-options .opt-row{min-height:48px}
+.st-sheet .opt-row{min-height:52px;justify-content:space-between;cursor:pointer}.st-sheet .opt-row small{font-size:15px;color:var(--ink2)}.st-sheet .opt-row.on small{color:inherit}
+.st-own input{border:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:right;padding:0;min-width:0;max-width:60%}.st-own input:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}.st-kept{animation:stKept .42s ease-out;transform-origin:100% 50%}.st-list [data-time].on small{animation:stKept .3s ease-out}@keyframes stKept{0%{transform:scale(.7);opacity:.3}55%{transform:scale(1.16);opacity:1}100%{transform:none}}@media(prefers-reduced-motion:reduce){.st-kept,.st-list [data-time].on small{animation:none}}
+.st-sheet .st-auto{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:var(--ink2);font-family:inherit;font-size:15px;font-weight:600}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
 .goalring svg{width:100%;height:100%;display:block}
 .goalring .gr-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--cin)}
@@ -1876,7 +1880,7 @@ var finishHskLaunchSplash=(function(){
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-4285341c5ce7"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2979,10 +2983,52 @@ function adoptStudySetup(d){
 function savePreferences(body,opts){var preferenceMap=MAP,preferenceOwner=PWA_COURSE_USER_ID;
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve(null);
   return _apiPost("/api/v3/preferences",body,opts).then(function(r){return r.json()}).then(function(j){if(PWA_COURSE_HOST&&(MAP!==preferenceMap||PWA_COURSE_USER_ID!==preferenceOwner))return null;
-      if(j&&j.ok&&j.profile){STUDY_SETUP=j.profile;if(Number(j.profile.daily_goal_xp)>0)dailyGoal=Number(j.profile.daily_goal_xp)}
+      if(j&&j.ok&&j.study_time)STUDY_TIME=j.study_time;
+      if(j&&j.ok&&j.profile&&!(body.study_time&&body.study_time.mode==="show")){STUDY_SETUP=j.profile;if(Number(j.profile.daily_goal_xp)>0)dailyGoal=Number(j.profile.daily_goal_xp)}
       return j;
     }).catch(function(){return null});
 }
+/* ALR-31: the learner's study time. One choice for the streak screen
+   (course-moments.js) and Settings; the server keeps it and says which time is
+   in use. A time is a clock on this device, so its zone goes with it. */
+var STUDY_TIME=null,STUDY_TIMES=[["morning","08:00"],["noon","13:00"],["evening","19:00"],["night","22:00"]],STUDY_CLOCK=/^([01]\d|2[0-3]):[0-5]\d$/;
+function deviceZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return ""}}
+function nearestStudyTime(clock){
+  if(!STUDY_CLOCK.test(clock||""))return "";
+  function minutes(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
+  return STUDY_TIMES.map(function(row){var gap=Math.abs(minutes(row[1])-minutes(clock));return [Math.min(gap,1440-gap),row[1]]}).sort(function(a,b){return a[0]-b[0]})[0][1];
+}
+var CUES_JS="/course_v3_data/hsk-cues.js?v=20261223-391a04d1d3cc",CUES_ASKED=false;function loadCues(){if(CUES_ASKED||window.HSKCues)return;CUES_ASKED=true;var el=document.createElement("script");el.src=CUES_JS;el.onerror=function(){CUES_ASKED=false;el.remove()};document.head.appendChild(el)}function momentCue(name){if(window.HSKCues){if(name==="tick")HSKCues.tick();else HSKCues.cue(name)}else{loadCues();haptic({set:"ok",no:"no"}[name]||"light")}} function studyTimeRows(rowClass){
+  return '<div class="st-list" role="radiogroup" aria-label="'+esc(courseMessage("studyTime.title",""))+'">'
+    +STUDY_TIMES.map(function(row){return '<button type="button" class="'+rowClass+'" role="radio" aria-checked="false" data-time="'+row[1]+'"><span>'+esc(courseMessage("studyTime."+row[0],""))+'</span><small>'+row[1]+'</small></button>'}).join("")
+    +'<label class="'+rowClass+' st-own"><span>'+esc(courseMessage("studyTime.own",""))+'</span><input type="time" aria-label="'+esc(courseMessage("studyTime.other",""))+'"></label></div>';
+}
+/* o: place ("streak"/"settings"), selected ("HH:MM" or ""), error (text), saved(state). */
+function bindStudyTime(box,o){
+  var own=box.querySelector(".st-own input"),save=box.querySelector(".st-save"),auto=box.querySelector(".st-auto"),err=box.querySelector(".st-err"),picked="",busy=false;
+  function mark(time){
+    var listed=false;picked=STUDY_CLOCK.test(time||"")?time:"";
+    box.querySelectorAll("[data-time]").forEach(function(b){var on=b.getAttribute("data-time")===picked;listed=listed||on;b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on))});
+    own.parentNode.classList.toggle("on",!!picked&&!listed);if(picked&&!listed)own.value=picked;
+    save.disabled=!picked;err.textContent="";
+  }
+  function send(change){
+    if(busy)return;busy=true;err.textContent="";
+    var fields=[save,auto,own].concat(Array.from(box.querySelectorAll("[data-time]")));fields.forEach(function(f){f.disabled=true});
+    savePreferences({study_time:Object.assign({place:o.place},change)}).then(function(j){
+      var state=j&&j.ok&&j.study_time;
+      if(!state||(change.mode==="fixed"?state.source!=="fixed"||state.time!==change.time:state.mode!=="auto"))throw new Error("study_time");
+      if(box.isConnected){momentCue("set");o.saved(state)}
+    }).catch(function(){busy=false;fields.forEach(function(f){f.disabled=false});mark(picked);err.textContent=o.error});
+  }
+  box.querySelectorAll("[data-time]").forEach(function(b){b.addEventListener("click",function(){momentCue("tick");mark(b.getAttribute("data-time"))})});
+  own.addEventListener("input",function(){mark(own.value)});
+  own.parentNode.addEventListener("click",function(){if(!own.disabled&&typeof own.showPicker==="function")try{own.showPicker()}catch(e){}});
+  loadCues(); save.addEventListener("click",function(){if(picked)send({mode:"fixed",time:picked,timezone:deviceZone()})});
+  auto.addEventListener("click",function(){send({mode:"auto"})});
+  mark(o.selected);
+}
+function studyTimeValue(){return STUDY_TIME?STUDY_TIME.time||courseMessage("studyTime.byPanda",""):""}
 function syncNotify(){if(MAP&&MAP.notify&&typeof MAP.notify.enabled==="boolean")notifOn=MAP.notify.enabled}
 /* Refresh server-confirmed daily progress without replacing active lesson/section
    objects. A completion arriving during a refresh queues one newer read. */
@@ -3881,9 +3927,24 @@ var App={
     pwaOpenSettingsSheet(pwaSheetHead(courseMessage("pwaSettings.sectionStudy",""))+'<div class="pwa-sheet-list">'
       +pwaSettingsRow("flag",courseMessage("pwaSettings.studyGoal",""),goal,"App.pwaStudyEdit('goal')")
       +pwaSettingsRow("clock",courseMessage("pwaSettings.dailyTime",""),minutes,"App.pwaStudyEdit('time')")
+      +pwaSettingsRow("alarm",courseMessage("pwaSettings.studyTime",""),studyTimeValue(),"App.pwaStudyTimeSheet()")
       +pwaSettingsRow("focus-2",courseMessage("pwaSettings.focus",""),focus,"App.pwaStudyEdit('focus')")
       +pwaSettingsRow("target",p.goalSet,dailyGoal+" XP","PWA_XP_FROM_SHEET=true;App.goalPicker()")
       +'</div>');
+    /* The time in use may be learned from study days, so it is read here, not in every map. */
+    savePreferences({study_time:{mode:"show"}}).then(function(j){
+      var value=j&&j.ok&&$('#sheet.on [onclick="App.pwaStudyTimeSheet()"] .sv');
+      if(value)value.innerHTML=esc(studyTimeValue())+' <i class="ti ti-chevron-right"></i>';
+    });
+  },
+  /* ALR-31: the same choice as on the streak screen. */
+  pwaStudyTimeSheet:function(){
+    pwaOpenSettingsSheet(pwaSheetHead(courseMessage("studyTime.title",""))+'<div class="st-sheet">'+studyTimeRows("opt-row")
+      +'<div class="st-err" role="status"></div><button type="button" class="scta st-save">'+esc(courseMessage("studyTime.save",""))+'</button>'
+      +'<button type="button" class="st-auto">'+esc(courseMessage("studyTime.auto",""))+'</button></div>');
+    bindStudyTime($("#sheet .st-sheet"),{place:"settings",error:serverSaveErrorText(),
+      selected:STUDY_TIME&&(STUDY_TIME.source==="fixed"||STUDY_TIME.source==="saved")?STUDY_TIME.time:"",
+      saved:function(){App.closeSheet();pwaReturnToStudySheet();var v=$('#sheet [onclick="App.pwaStudyTimeSheet()"] .sv');if(v)v.classList.add("st-kept")}});
   },
   pwaNotifSheet:function(noRefresh){
     var info=window.HskPwaInbox&&HskPwaInbox.pushInfo?HskPwaInbox.pushInfo():{supported:false};
@@ -5175,12 +5236,12 @@ Foundation.finish=function(){
     }
     Foundation.completed=true;Foundation.save();
     var serverState=foundationMapState();serverState.id=Foundation.data.id||"starter0_hsk1";serverState.version=Number(Foundation.data.version||1);serverState.completed=true;serverState.required=!!state.required;serverState.status="completed";
-    if(MAP)MAP.foundation=serverState;
+    if(MAP)MAP.foundation=serverState;applyStudyAward(result);var streak=window._pendingStreak;window._pendingStreak=null;window._pendingXpFly=0;
     var cb=Foundation.afterComplete;Foundation.afterComplete=null;Foundation.active=false;Foundation.finishing=false;$("#flow").classList.remove("on");
     var close=document.querySelector("#flow .fx");if(close)close.style.visibility="visible";if(cta)cta.disabled=false;renderCourse();
     try{var u=new URL(location.href);u.searchParams.delete("foundation");history.replaceState(null,"",u.pathname+"?"+u.searchParams.toString()+u.hash)}catch(e){}
-    if(typeof cb==="function")setTimeout(cb,80);
-    else queuePwaActivityFeedback({kind:"foundation"});
+    var onward=function(){if(typeof cb==="function")setTimeout(cb,80);else queuePwaActivityFeedback({kind:"foundation"})},M=streak&&window.HSKMoments;
+    if(!M||!(M.takeOver(null,streak,onward)||M.daily(null,streak,onward)))onward(); /* the first study day's streak screen comes before the next lesson opens */
   });
 };
 var LESSON_RESUME_TTL_MS=7*24*60*60*1000;
@@ -6159,7 +6220,7 @@ function setWriteBtn(ch,meta){writeChar=ch||"";writeMeta=meta||{};var b=$("#writ
 /* Pinyin ko'rsatish rejimi: all (default) / new (faqat yangi so'z kartasi) / off */
 function pinyinMode(){try{var v=localStorage.getItem("hsk_v3_pinyin");return v==="new"||v==="off"?v:"all"}catch(e){return "all"}}
 function applyPinyinMode(){var f=$("#flow");if(!f)return;var m=pinyinMode();f.classList.toggle("pyoff",m==="off");f.classList.toggle("pynew",m==="new")}
-function renderFlowCard(){
+function renderFlowCard(){ loadCues(); /* the end of a lesson may light the flame */
   cancelLessonPron();
   $("#f-body").classList.remove("has-lesson-pron");
   Flow.i=skipN1PilotRechecks(Flow.i);
@@ -6561,12 +6622,12 @@ Flow.pick=function(el,k){
     el.classList.add("sel");beep([523,659]);haptic("light");
     showBar(true,chL().answerSaved,chL().answerSavedSub);return;
   }
-  var ok=k===c.correct_index;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;
+  /* two options may read the same: either is right, as on the server */var ok=k===c.correct_index||!!c.options&&optText(c.options[k])===optText(c.options[c.correct_index]),rightK=ok?k:c.correct_index;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;
   if(Flow.challenge&&c.id){
     Flow.challenge.answers=Flow.challenge.answers||[];
     Flow.challenge.answers.push({question_id:c.id,selected_index:k});
   }
-  document.querySelectorAll("#f-body .opt").forEach(function(o){if(+o.dataset.k===c.correct_index)o.classList.add("sel")});
+  document.querySelectorAll("#f-body .opt").forEach(function(o){if(+o.dataset.k===rightK)o.classList.add("sel")});
   if(!ok)el.classList.add("bad");
   if(!ok)rememberLessonMistake(c,{selected_index:k,selected_answer:optText(c.options&&c.options[k])});
   beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");
@@ -6623,13 +6684,13 @@ function cardMatch(c){
   var left=pairs.map(function(p){return p[0]}),right=pairs.map(function(p){return tr(p[1])});
   var ri=right.map(function(x,i){return i}).sort(function(){return Math.random()-.5});
   $("#f-body").innerHTML='<div class="qq">'+courseMessage("matchPairs",T().matchPairs)+'</div><div class="pairs"><div class="col" id="mL"></div><div class="col" id="mR"></div></div>';
-  var selL=null,matchedPairs=new Set();
+  var selL=null,matchedPairs=new Set(),matchedRight=new Set();
   function draw(){
     $("#mL").innerHTML=left.map(function(x,i){return '<button class="pcell han" type="button" aria-pressed="false" data-i="'+i+'" onclick="window._mL('+i+')">'+esc(x)+'</button>'}).join("");
     $("#mR").innerHTML=ri.map(function(idx){return '<button class="pcell sm" type="button" aria-pressed="false" data-i="'+idx+'" onclick="window._mR('+idx+')">'+esc(right[idx])+'</button>'}).join("");
   }
   window._mL=function(i){if(Flow.answered||matchedPairs.has(i))return;selL=i;document.querySelectorAll("#mL .pcell").forEach(function(b){var selected=+b.dataset.i===i&&!b.classList.contains("ok");b.classList.toggle("sel",selected);b.setAttribute("aria-pressed",String(selected||b.classList.contains("ok")))})};
-  window._mR=function(i){if(Flow.answered||selL===null||matchedPairs.has(i))return;if(i===selL){matchedPairs.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;beep([660,880]);if(matchedPairs.size===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
+  window._mR=function(i){if(Flow.answered||selL===null||matchedRight.has(i))return;/* two words may share one meaning: either cell is right */if(i===selL||right[i]===right[selL]){matchedPairs.add(selL);matchedRight.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===selL){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;beep([660,880]);if(matchedPairs.size===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
   draw();
 }
 function initData(){return (tg&&tg.initData)?tg.initData:""}
@@ -7750,6 +7811,28 @@ function learningResultReviewHtml(review){
   return plan&&!plan.complete&&todayPlanNextIdx(plan)>=0
     ?'<div class="lu-result-note">'+esc(courseMessage("learningResult.nextHint",""))+'</div>':"";
 }
+/* One reader for every study award the server returns: a finished part and Starter 0. */
+function applyStudyAward(d){
+  window._pendingStreak=null;window._pendingXpFly=0;var g=d&&d.gamification;if(!g||!MAP||!MAP.progress)return;
+  if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
+  var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
+  /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
+     uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
+     taqqoslash fallback qoladi. */
+  var duplicate=!!(d.duplicate||g.duplicate);
+  var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
+  if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
+    local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
+  if(extended&&g.moment&&g.moment.trigger==="first")window._pendingLessonEndAd=0; /* the very first finished lesson ends with the day-1 streak, never an ad */
+  window._pendingXpFly=Number(g.awarded_xp||0);
+  ["xp","streak","daily_xp","longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
+    if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
+  });
+  if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;
+  if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
+  ratingLoaded=false;
+}
+
 function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
@@ -7760,34 +7843,12 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
   clearLessonMastery((MAP&&MAP.level)||"hsk1",cur&&cur.n);
   var al=allLessons();
   cur.status="done";cur.stars=3;cur.locked_premium=false;
-  window._pendingStreak=null;window._pendingXpFly=0;
   window._pendingDesktopLessonPromo=Number(cur&&cur.n)||0;
   /* Dars yakuni reklamasi — bayram ekranlari tugagach (closeLevelUp) chiqadi.
      Kimga chiqishini SERVER aytadi (joy auditoriyasi), shuning uchun bu
      yerda obunachi tekshiruvi yo'q: server bermasa, oqim jim davom etadi. */
   window._pendingLessonEndAd=(INIT_DATA||PWA_COURSE_HOST)?(Number(cur.n)||0):0;
-  if(d&&d.gamification&&MAP.progress){
-    var g=d.gamification;
-    if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
-    var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
-    /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
-       uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
-       taqqoslash fallback qoladi. */
-    var duplicate=!!(d.duplicate||g.duplicate);
-    var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
-    if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
-    window._pendingXpFly=Number(g.awarded_xp||0);
-    if(typeof g.xp!=="undefined")MAP.progress.xp=g.xp;
-    if(typeof g.streak!=="undefined")MAP.progress.streak=g.streak;
-    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
-      if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
-    });
-    if(typeof g.daily_xp!=="undefined")MAP.progress.daily_xp=g.daily_xp;
-    if(g.reward_chest)MAP.progress.reward_chest=g.reward_chest;
-    if(typeof d.completed_lessons_count!=="undefined")MAP.progress.completed=d.completed_lessons_count;
-    ratingLoaded=false;
-  }
+  applyStudyAward(d);
   var rankAfter=Number(d&&d.rank_after)||0;
   pendingRankUp=(d&&d.gamification&&!d.duplicate&&rankBefore>0&&rankAfter>0&&rankAfter<rankBefore)
     ?{before:rankBefore,after:rankAfter,board:d.rank_up_board||[]}:null;
@@ -11425,7 +11486,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261220-eb39cacc2b30"></script>
+<script src="/course_v3_data/course-moments.js?v=20261223-0b4bd42b8f90"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

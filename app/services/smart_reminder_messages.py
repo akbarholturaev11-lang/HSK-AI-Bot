@@ -18,6 +18,7 @@ from app.db.models.course_word_mastery import CourseWordMastery
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.smart_reminder import SmartReminderAttempt, SmartReminderJob
 from app.services.course_daily_window import local_day_key
+from app.services.course_streak_freeze import coverable_gap
 from app.services.learning_signals import LEARNING_ACTIVITY_TYPES
 from app.services.notification_i18n import notification_message
 from app.services.notification_template_service import KEY_SMART_STUDY, NotificationTemplateService
@@ -40,6 +41,8 @@ SLIP_DROP = 2
 REGULAR_DAYS = 4
 TITLE_MAX = 60
 BODY_MAX = 160
+# Copy that says the learner studied yesterday; untrue on a day a freeze covers.
+SAYS_YESTERDAY = frozenset({"streak.v6"})
 logger = logging.getLogger(__name__)
 _KEY = re.compile(r"(daily|streak|comeback|long_break|review|slipping|habit)\.v([1-9][0-9]?)")
 _MAX_KEYS = 256
@@ -54,6 +57,8 @@ class MessageFacts:
     streak: int = 0
     due_words: int = 0
     study_days: tuple[date, ...] = ()
+    # The streak lives only because the freeze reserve covers the missed days.
+    frozen: bool = False
 
 
 @dataclass(frozen=True)
@@ -133,7 +138,7 @@ def situation(facts: MessageFacts, *, allow_review: bool = True) -> str:
     gap = _gap(facts)
     if gap is not None and gap >= LONG_BREAK_AFTER_DAYS:
         return "long_break"
-    if gap == 1 and facts.streak >= 2:
+    if (gap == 1 or facts.frozen) and facts.streak >= 2:
         return "streak"
     kind = rhythm(facts)
     if kind == "slipping" and gap is not None and gap >= 1:
@@ -145,12 +150,13 @@ def situation(facts: MessageFacts, *, allow_review: bool = True) -> str:
     return "habit" if kind == "intermittent" else "daily"
 
 
-def choose(pool: str, *, user_id: int, local_day: date, last_sent: dict[str, date]) -> str:
+def choose(pool: str, *, user_id: int, local_day: date, last_sent: dict[str, date],
+           without: frozenset[str] = frozenset()) -> str:
     """Never-sent first, then least recently sent; stable per account/day tie."""
     def rank(key):
         tie = hashlib.sha256(f"{user_id}:{local_day.isoformat()}:{key}".encode()).hexdigest()
         return last_sent.get(key, date.min), tie
-    return min((f"{pool}.v{n}" for n in range(1, POOLS[pool] + 1)), key=rank)
+    return min({f"{pool}.v{n}" for n in range(1, POOLS[pool] + 1)} - without, key=rank)
 
 
 def library_text(key: str, lang: str, *, streak: int, words: int = 0) -> str | None:
@@ -167,19 +173,22 @@ def library_text(key: str, lang: str, *, streak: int, words: int = 0) -> str | N
 
 
 async def load_facts(session, user_id: int, *, now: datetime) -> MessageFacts:
-    """The app's own streak source: profile streak and last activity day."""
+    """The app's own streak (ALR-06 `visible_streak`), so a run that a freeze
+    keeps alive is never called a break while the app and the widget show it."""
+    from app.services.course_gamification_service import CourseGamificationService  # it imports this module
+
     row = (await session.execute(select(
         CourseMiniAppProfile.current_streak, CourseMiniAppProfile.last_activity_date,
-        CourseMiniAppProfile.timezone_offset_minutes,
-    ).where(CourseMiniAppProfile.user_id == user_id))).mappings().one_or_none()
+        CourseMiniAppProfile.timezone_offset_minutes, CourseMiniAppProfile.streak_freezes,
+    ).where(CourseMiniAppProfile.user_id == user_id))).one_or_none()
     if row is None:
         return MessageFacts()
-    today = date.fromisoformat(local_day_key(row["timezone_offset_minutes"], now=now))
-    last = row["last_activity_date"]
-    live = last is not None and last in (today, today - timedelta(days=1))
-    return MessageFacts(today, last, max(0, int(row["current_streak"] or 0)) if live else 0,
+    today = date.fromisoformat(local_day_key(row.timezone_offset_minutes, now=now))
+    streak = max(0, CourseGamificationService.visible_streak(row, today))
+    return MessageFacts(today, row.last_activity_date, streak,
                         await due_word_count(session, user_id, today=today),
-                        await study_days(session, user_id, today=today))
+                        await study_days(session, user_id, today=today),
+                        frozen=bool(streak and coverable_gap(row, today)))
 
 
 async def study_days(session, user_id: int, *, today: date) -> tuple[date, ...]:
@@ -235,7 +244,8 @@ async def smart_study_content(session, user_id: int, job, lang: str, *, now: dat
         return SmartStudyContent(resolved["text"], **media)
     if not stored:
         key = choose(situation(facts, allow_review=allow_review), user_id=user_id, local_day=job["local_day"],
-                     last_sent=await last_sent_days(session, user_id, exclude_job_id=job["id"]))
+                     last_sent=await last_sent_days(session, user_id, exclude_job_id=job["id"]),
+                     without=SAYS_YESTERDAY if facts.frozen else frozenset())
     text = library_text(key, lang, streak=facts.streak, words=facts.due_words)
     if text is None:
         return SmartStudyContent(resolved["text"], **media)

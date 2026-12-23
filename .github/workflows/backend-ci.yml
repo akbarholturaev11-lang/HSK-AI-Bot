@@ -537,7 +537,8 @@ jobs:
           python -m pytest -q --tb=short \
             tests/test_admin_pwa_postgres.py::AdminPwaPostgresConcurrencyTests::test_empty_qa_table_selection_runs_real_0103_through_reviewed_head_ddl \
             tests/test_course_moments.py tests/test_course_year_review.py tests/test_course_streak_freeze.py \
-            tests/test_course_daily_goal_beat.py tests/test_course_widget_looks.py tests/test_course_recap.py
+            tests/test_course_daily_goal_beat.py tests/test_course_widget_looks.py tests/test_course_recap.py \
+            tests/test_study_time.py
       - name: Save PostgreSQL regression report
         if: always()
         continue-on-error: true
@@ -585,7 +586,8 @@ jobs:
         run: python -m playwright install --with-deps webkit
       - name: Verify emotional moments in Telegram and PWA
         run: |
-          python -m pytest -q tests/e2e/test_course_moments_ignition.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py
+          python -m pytest -q tests/e2e/test_course_moments_ignition.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py tests/e2e/test_study_time.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_study_time.py -k "not telegram"
           PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py -k "pwa and not telegram"
       - name: Verify PWA first paint and the cross-engine learner profile
         run: |

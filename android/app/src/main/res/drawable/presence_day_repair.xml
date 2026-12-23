@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home presence: a missed day the Pro repair restored. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="#FFF6BA34" /><stroke android:width="2dp" android:color="#FFFFE6A6" /><size android:width="27dp" android:height="27dp" /></shape></item>
+    <item android:width="14dp" android:height="14dp" android:gravity="center" android:drawable="@drawable/presence_check" />
+</layer-list>

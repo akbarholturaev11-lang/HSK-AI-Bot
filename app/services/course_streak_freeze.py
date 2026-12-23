@@ -132,6 +132,28 @@ def week_days(profile, week_start: date, day: date) -> list[str]:
     return sorted(value for value in days if (parsed := _day(value)) and week_start <= parsed <= end)
 
 
+RECENT_DAYS = 5
+
+
+def recent_days(profile, day: date, studied: set[date] | frozenset[date]) -> list[dict]:
+    """The home-screen calendar: ``day`` and the four days before it, oldest first.
+
+    ``studied`` holds the local days with an accepted lesson. A day kept by a
+    freeze or a repair is never reported as studied, and today's coverable gap
+    is shown as the freeze the next lesson will spend, exactly as
+    ``week_days``. Every other day is ``none``; a break is never filled in.
+    """
+    covered = {str(row.get("d")): str(row.get("s") or "freeze")
+               for row in _state(profile).get("days") or [] if isinstance(row, dict)}
+    covered.update({value.isoformat(): "freeze" for value in coverable_gap(profile, day)})
+    rows = []
+    for back in range(RECENT_DAYS - 1, -1, -1):
+        value = day - timedelta(days=back)
+        kind = "studied" if value in studied else covered.get(value.isoformat(), "none")
+        rows.append({"date": value.isoformat(), "kind": kind if kind in {"studied", "freeze", "repair"} else "none"})
+    return rows
+
+
 def _repair_plan(profile, day: date) -> dict | None:
     state = _state(profile)
     if state.get("repair_month") == day.strftime("%Y-%m"):

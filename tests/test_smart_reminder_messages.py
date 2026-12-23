@@ -34,6 +34,26 @@ class PureSelectionTests(unittest.TestCase):
                 self.assertEqual(situation(self.facts(days_ago, streak)), expected)
         self.assertEqual(situation(MessageFacts()), "daily")
 
+    def test_a_streak_a_freeze_keeps_alive_is_a_streak_not_a_comeback(self):
+        frozen = MessageFacts(TODAY, TODAY - timedelta(days=2), 5, 9, frozen=True)
+        self.assertEqual(situation(frozen), "streak")
+        self.assertEqual(situation(MessageFacts(TODAY, TODAY - timedelta(days=3), 5, frozen=True)), "streak")
+        self.assertEqual(situation(MessageFacts(TODAY, TODAY - timedelta(days=2), 1, frozen=True)), "comeback")
+
+    def test_copy_that_says_yesterday_is_left_out_on_a_frozen_day(self):
+        from app.services.smart_reminder_messages import POOLS, SAYS_YESTERDAY
+        usual, frozen = (set(), set())
+        for user_id in range(200):
+            usual.add(choose("streak", user_id=user_id, local_day=TODAY, last_sent={}))
+            frozen.add(choose("streak", user_id=user_id, local_day=TODAY, last_sent={}, without=SAYS_YESTERDAY))
+        self.assertEqual(usual, {f"streak.v{n}" for n in range(1, POOLS["streak"] + 1)})
+        self.assertEqual(frozen, usual - SAYS_YESTERDAY)
+        # Every streak variant that names yesterday, in any language, is on the list.
+        words = {"uz": "kecha", "ru": "вчера", "tj": "дирӯз"}
+        for key in usual:
+            named = any(word in library_text(key, lang, streak=5).lower() for lang, word in words.items())
+            self.assertEqual(named, key in SAYS_YESTERDAY, key)
+
     def test_review_replaces_only_daily_and_needs_due_words_and_a_practice_channel(self):
         def facts(days_ago, streak, words):
             return MessageFacts(TODAY, None if days_ago is None else TODAY - timedelta(days=days_ago), streak, words)
@@ -197,6 +217,25 @@ class StorageChecks:
             profile.last_activity_date = TODAY - timedelta(days=4)
             await s.flush()
             self.assertEqual((await load_facts(s, 1, now=self.now)).streak, 0)  # expired streak
+
+    async def test_a_frozen_run_is_told_like_the_app_shows_it(self):
+        from app.services.course_gamification_service import CourseGamificationService
+        async with self.sessions.begin() as s:
+            profile = CourseMiniAppProfile(user_id=1, current_streak=5, timezone_offset_minutes=0,
+                                           last_activity_date=TODAY - timedelta(days=2), streak_freezes=1)
+            s.add(profile)
+            for missed, freezes, streak in ((1, 1, 5), (1, 0, 0), (2, 1, 0), (2, 2, 5)):
+                with self.subTest(missed=missed, freezes=freezes):
+                    profile.last_activity_date = TODAY - timedelta(days=missed + 1)
+                    profile.streak_freezes = freezes
+                    await s.flush()
+                    facts = await load_facts(s, 1, now=self.now)
+                    self.assertEqual((facts.streak, facts.frozen), (streak, bool(streak)))
+                    self.assertEqual(facts.streak, CourseGamificationService.visible_streak(profile, TODAY))
+            content = await smart_study_content(
+                s, 1, await self.row(s, await self.job(s, 1, TODAY, started=False)), "uz", now=self.now)
+            self.assertTrue(content.content_key.startswith("streak."))
+            self.assertEqual(content.streak, 5)
 
     async def test_key_is_chosen_once_and_reused_in_every_language(self):
         async with self.sessions.begin() as s:

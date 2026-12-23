@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.design.components.HskCenteredModal
 import com.pomp.hskai.core.design.components.HskModalPrimaryButton
 import com.pomp.hskai.core.design.components.HskModalSecondaryButton
@@ -104,7 +105,7 @@ import com.pomp.hskai.feature.moments.LocalStreakMoments
 import com.pomp.hskai.feature.moments.MomentLedger
 import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
-import com.pomp.hskai.feature.moments.StreakMomentEnvironment
+import com.pomp.hskai.feature.moments.streakMoments
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
@@ -193,7 +194,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 
-class MainActivity : ComponentActivity() {
+/**
+ * The app's one screen host. The system starts it as [AppActivity]; the
+ * component name `.MainActivity` is the launcher entry (see [AppActivity]).
+ */
+open class MainActivity : ComponentActivity() {
 
     private val requestedDestination = MutableStateFlow<DestinationRequest?>(null)
 
@@ -208,14 +213,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val app = application as HskAiApplication
-        deliverDestination(intent?.data?.toString())
+        deliverEntry(intent?.data?.toString(), callsBack = callsBack(intent))
         if (savedInstanceState == null) recordNativeEntry(intent)
 
-        // ALR-15: moments report through the study-preferences call, in the
-        // application's scope so a report outlives the screen that sent it.
-        val streakMoments = StreakMomentEnvironment(app.applicationScope) { key, action, days ->
-            (app.studyPreferencesRepository.reportMoment(key, action, days) as? ApiResult.Success)?.value
-        }
+        val streakMoments = app.streakMoments()
 
         setContent {
             PompHskAiTheme {
@@ -243,7 +244,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        deliverDestination(intent.data?.toString())
+        deliverEntry(intent.data?.toString(), callsBack = callsBack(intent))
         recordNativeEntry(intent)
     }
 
@@ -267,7 +268,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun deliverDestination(raw: String?) {
+    private fun callsBack(intent: Intent?): Boolean =
+        intent?.getStringExtra(WidgetIntents.SOURCE) in setOf("widget", "notification")
+
+    private fun deliverDestination(raw: String?) = deliverEntry(raw, callsBack = false)
+
+    private fun deliverEntry(raw: String?, callsBack: Boolean) {
         // Returning from the browser must preserve the current auth proof and
         // any course destination queued before sign-in. URI data proves nothing.
         if (DeepLinkRouter.isAuthReturn(raw) || DeepLinkRouter.isShopReturn(raw)) return
@@ -279,6 +285,7 @@ class MainActivity : ComponentActivity() {
             DestinationRequest(
                 id = UUID.randomUUID().toString(),
                 destination = destination,
+                callsBack = callsBack,
             )
         }
     }
@@ -1288,6 +1295,11 @@ private fun AppRoot(
                 }
                 if (!onboardingState.completed) return@LaunchedEffect
                 val request = requestedDestination ?: return@LaunchedEffect
+                if (request.keepsOpenLesson(lessonOpen = openLesson != null)) {
+                    // Home presence: a widget or a reminder only brings the open lesson back.
+                    onDestinationConsumed()
+                    return@LaunchedEffect
+                }
                 val destination = request.destination
                 // Assistant actions enter through the same server-authorized deep-link path.
                 openLesson = null
@@ -1656,13 +1668,15 @@ private fun AppRoot(
                     showTodayPlanHint = !courseState.isStale && courseState.map?.today?.tasks?.any {
                         it.type != "continue_lesson" && it.available && !it.done
                     } == true,
-                    onExit = { completed ->
+                    onExit = { completed, firstStudy ->
                         val finishedOrder = launch.lesson.order
                         // A completed part first offers the next part's sheet;
                         // its feedback prompt waits until that is resolved.
                         if (completed) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)
                         openLesson = null
-                        if (onboardingState.launch != null) onboardingFirstLessonFinished = true
+                        // The very first finished lesson ends with the day-1 streak
+                        // alone; the widget offer waits for the next lesson's end.
+                        if (onboardingState.launch != null && !firstStudy) onboardingFirstLessonFinished = true
                         courseViewModel.load()
                         if (completed && adsUnlockedAfterLimit) {
                             // The lesson-end placement joins the same product
@@ -1779,9 +1793,11 @@ private fun AppRoot(
                                 }
                                 // ALR-15: a streak started elsewhere (the bot, voice,
                                 // another device) is marked once on the course home,
-                                // idle only — never over a sheet, a prompt or a loader.
+                                // idle only — never over a sheet, a prompt or a loader, nor
+                                // while a link is still opening its lesson over this screen.
                                 var idleMomentClosed by remember { mutableStateOf<String?>(null) }
-                                val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
+                                val momentIdle = requestedDestination == null &&
+                                    !offline && !courseState.isLoading && !courseState.isRefreshing &&
                                     courseState.error == null && !courseState.hsk30PromoVisible &&
                                     adRequest == null && !limitOverlayVisible &&
                                     !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
@@ -1811,6 +1827,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        FullScreenDialogInsets()
                                         StreakMomentScreen(
                                             moment = idleMoment,
                                             onDone = { idleMomentClosed = idleMoment.key },
@@ -1843,6 +1860,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        FullScreenDialogInsets()
                                         YearReviewScreen(
                                             review = review,
                                             report = { action, card ->
@@ -1875,6 +1893,7 @@ private fun AppRoot(
                                             decorFitsSystemWindows = false,
                                         ),
                                     ) {
+                                        FullScreenDialogInsets()
                                         RecapScreen(
                                             moment = recapOffer,
                                             report = { action, card ->
@@ -2369,8 +2388,11 @@ private fun LessonHost(
     limit: LimitGate,
     accessChanged: Boolean,
     showTodayPlanHint: Boolean,
-    /** [completed] says whether the lesson was actually finished and reported. */
-    onExit: (completed: Boolean) -> Unit,
+    /**
+     * [completed] says whether the lesson was actually finished and reported,
+     * [firstStudy] whether it was the learner's very first finished lesson.
+     */
+    onExit: (completed: Boolean, firstStudy: Boolean) -> Unit,
 ) {
     val lesson = launch.lesson
     val resumeStore = remember(app, viewModelStoreOwner) { app.appSettings.sessionLessonResumeStore() }
@@ -2464,9 +2486,9 @@ private fun LessonHost(
             }
         },
         onExit = {
-            val completed = lessonState.outcome is LessonOutcome.Completed
+            val finished = lessonState.outcome as? LessonOutcome.Completed
             model.endAttempt(launch.attemptKey)
-            onExit(completed)
+            onExit(finished != null, finished != null && StreakMoments.isFirstStudy(finished.gamification))
         },
         onAskAssistant = if (assistant != null && assistantEnabled) assistant.ask else null,
     )

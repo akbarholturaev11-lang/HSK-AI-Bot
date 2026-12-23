@@ -2,6 +2,8 @@ package com.pomp.hskai.domain.model
 
 import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.data.api.HomePresenceDto
+import com.pomp.hskai.data.api.RecentDayDto
 import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakRepairDto
 import com.pomp.hskai.data.api.WidgetLooksDto
@@ -96,6 +98,8 @@ data class CourseProgress(
     /** ALR-22: the widget panda looks and the widget's special state, as the server sent them. */
     val widgetLooks: WidgetLooksDto? = null,
     val widgetSpecial: WidgetSpecialDto? = null,
+    /** Home presence: the five-day widget calendar, as the server sent it. */
+    val recentDays: List<RecentDayDto> = emptyList(),
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }
@@ -242,6 +246,8 @@ data class CourseMap(
     val lessonLimit: CourseLessonLimit? = null,
     /** The bot a shared moment links to; null when the server did not send it. */
     val botUsername: String? = null,
+    /** Home presence switches for this learner; null from an older server. */
+    val homePresence: HomePresenceDto? = null,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

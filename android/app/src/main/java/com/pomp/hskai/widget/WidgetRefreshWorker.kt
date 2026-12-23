@@ -36,7 +36,12 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
         inputData.getString("pin_event_id")?.let {
             app.widgetStore.enqueue(AndroidWidgetEvent("android_widget_pinned", it))
         }
-        if (WidgetScheduler.hasWidgets(app) && app.widgetStore.read().linked) app.widgetCoordinator.refresh()
+        if (inputData.getBoolean(WidgetScheduler.RENDER_ONLY, false)) {
+            // A home presence boundary: the cache is redrawn against the clock, no network.
+            app.widgetCoordinator.render()
+            return Result.success()
+        }
+        if (WidgetScheduler.followsLearner(app) && app.widgetStore.read().linked) app.widgetCoordinator.refresh()
         else WidgetScheduler.cancel(app)
         // A failed refresh still re-renders, so stale or a new local day is never shown as current.
         return Result.success()
@@ -55,11 +60,79 @@ object WidgetScheduler {
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build())
     }
+    const val RENDER_ONLY = "render_only"
+    const val BOUNDARY_WORK = "home_presence_boundary"
+
+    /** A widget of this app on the home screen: the square widget or a 2x1/4x2 card. */
     fun hasWidgets(context: Context): Boolean = AppWidgetManager.getInstance(context)
-        .getAppWidgetIds(ComponentName(context, HskAiWidgetReceiver::class.java)).isNotEmpty()
+        .getAppWidgetIds(ComponentName(context, HskAiWidgetReceiver::class.java)).isNotEmpty() ||
+        HomePresenceRenderer.hasWidgets(context)
+
+    /**
+     * Anything on the home screen that follows the learner: a widget, or a
+     * launcher icon the server allows to follow. It keeps the refresh jobs
+     * alive; the install offer asks [hasWidgets], so an icon never hides it.
+     */
+    fun followsLearner(context: Context): Boolean = hasWidgets(context) ||
+        LauncherIcons.current(context) != LauncherIcons.DEFAULT ||
+        context.getSharedPreferences(DYNAMIC_ICON_PREFS, Context.MODE_PRIVATE).getBoolean(DYNAMIC_ICON, false)
+
+    private const val DYNAMIC_ICON_PREFS = "home_presence_icon"
+    private const val DYNAMIC_ICON = "allowed"
+
+    /** Remembers the server switch, so the hourly refresh keeps running for an icon without widgets. */
+    fun rememberDynamicIcon(context: Context, allowed: Boolean) {
+        val prefs = context.getSharedPreferences(DYNAMIC_ICON_PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(DYNAMIC_ICON, false) != allowed) prefs.edit().putBoolean(DYNAMIC_ICON, allowed).apply()
+    }
+
+    /**
+     * One redraw at the next minute the home presence can change (the personal
+     * study minute, an urgency step or local midnight), through the same worker.
+     * It is a single replaced job, never a polling loop; the hourly refresh
+     * stays the safety net when Android delays it.
+     */
+    fun scheduleBoundary(context: Context, minute: Int?, now: java.time.ZonedDateTime) {
+        if (!followsLearner(context)) return
+        val today = now.toLocalDate()
+        val at = if (minute != null) today.atStartOfDay(now.zone).plusMinutes(minute.toLong())
+            else today.plusDays(1).atStartOfDay(now.zone)
+        val delay = java.time.Duration.between(now, at).toMillis().coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS
+        WorkManager.getInstance(context).enqueueUniqueWork(BOUNDARY_WORK, ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                .setInputData(workDataOf(RENDER_ONLY to true))
+                .build())
+    }
+
+    /** The redraw lands just after the boundary, never on the minute before it. */
+    const val BOUNDARY_SLACK_MILLIS = 30_000L
+
+    const val RECOVER_WORK = "home_presence_recover"
+
+    /**
+     * The cards show the offline line because the cache is old or belongs to
+     * yesterday: ask for one refresh as soon as there is a network, instead of
+     * waiting for the next hourly job. One kept job, so a failing server is
+     * asked at most once more per hourly run.
+     */
+    fun recoverWhenOnline(context: Context, now: java.time.ZonedDateTime) {
+        if (!followsLearner(context)) return
+        WorkManager.getInstance(context).enqueueUniqueWork(RECOVER_WORK, ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                .setInitialDelay(recoverDelayMillis(now.hour, kotlin.random.Random.nextDouble()), TimeUnit.MILLISECONDS)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build())
+    }
+
+    /** Every phone of a time zone turns stale at the same midnight, so that hour is spread out. */
+    fun recoverDelayMillis(hour: Int, spread: Double): Long =
+        if (hour == 0) (spread.coerceIn(0.0, 1.0) * RECOVER_SPREAD_MILLIS).toLong() else 0L
+
+    const val RECOVER_SPREAD_MILLIS = 45 * 60_000L
 
     fun schedule(context: Context) {
-        if (!hasWidgets(context)) return
+        if (!followsLearner(context)) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getInt(VERSION, -1) == WidgetPolicy.SCHEDULE_VERSION) return
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -74,19 +147,27 @@ object WidgetScheduler {
 
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        WorkManager.getInstance(context).cancelUniqueWork(BOUNDARY_WORK)
+        WorkManager.getInstance(context).cancelUniqueWork(RECOVER_WORK)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(VERSION).apply()
     }
 }
 
-/** Re-evaluate wall clock boundaries after time zone/clock changes or an APK update. */
+/**
+ * Re-evaluate wall clock boundaries after time zone/clock changes or an APK
+ * update; after a device language change only redraw, so the cards' words
+ * follow the new language at once instead of at the next refresh.
+ */
 class WidgetClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action !in setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) return
+        if (intent.action !in setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+                Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_LOCALE_CHANGED)) return
         val pending = goAsync()
         val app = context.applicationContext as HskAiApplication
         app.applicationScope.launch {
             try {
                 app.widgetCoordinator.render()
+                if (intent.action == Intent.ACTION_LOCALE_CHANGED) return@launch
                 WidgetScheduler.schedule(app)
                 if (app.widgetStore.read().reminderEnabled) StudyReminderScheduler.schedule(app)
                 if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) {

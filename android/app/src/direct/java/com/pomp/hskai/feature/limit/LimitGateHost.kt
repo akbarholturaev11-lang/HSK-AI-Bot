@@ -92,7 +92,7 @@ fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Uni
             androidx.compose.ui.platform.LocalConfiguration provides parentConfiguration,
             androidx.compose.ui.platform.LocalDensity provides parentDensity,
         ) {
-        LimitDialogInsets()
+        com.pomp.hskai.core.design.components.FullScreenDialogInsets()
         androidx.compose.foundation.layout.Box(modifier) {
             com.pomp.hskai.feature.subscription.DirectSubscriptionCheckoutHost(
                 repository = app.featureRepository, viewModelStoreOwner = owner,

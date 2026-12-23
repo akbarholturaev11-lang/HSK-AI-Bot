@@ -21,6 +21,18 @@ class NavigationSessionTest {
     }
 
     @Test
+    fun `a widget tap or a study reminder never replaces an open lesson but still opens one when none is open`() {
+        val widget = DestinationRequest("w", AppDestination.CurrentLesson, callsBack = true)
+        assertTrue(widget.keepsOpenLesson(lessonOpen = true))
+        assertFalse(widget.keepsOpenLesson(lessonOpen = false))
+        assertTrue(DestinationRequest("c", AppDestination.Course, callsBack = true).keepsOpenLesson(true))
+        // A review reminder names Practice, and a link or the assistant keeps its own explicit target.
+        assertFalse(DestinationRequest("p", AppDestination.Practice(), callsBack = true).keepsOpenLesson(true))
+        assertFalse(DestinationRequest("l", AppDestination.CurrentLesson).keepsOpenLesson(lessonOpen = true))
+        assertFalse(DestinationRequest("x", AppDestination.Lesson(3), callsBack = true).keepsOpenLesson(true))
+    }
+
+    @Test
     fun `auth sessions own and clear separate view models`() {
         val firstOwner = SessionViewModelStoreOwner()
         val secondOwner = SessionViewModelStoreOwner()

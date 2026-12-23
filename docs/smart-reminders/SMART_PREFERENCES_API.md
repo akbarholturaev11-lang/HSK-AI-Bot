@@ -64,6 +64,17 @@ never advances it. OFF also advances the grant epoch.
 | `quiet_start`, `quiet_end` | Both supplied, both valid `HH:MM` or both null to clear. Equal/half-defined endpoints are rejected; no preset night rule. |
 | `pause_until` | Timezone-aware ISO-8601 timestamp or null to clear; stored in UTC. |
 
+**In-app study time (ALR-31, OpenSpec `study-time-moment`).** The course
+preferences calls (`/api/v3/preferences`, `/api/v3/pwa/preferences`,
+`/api/v3/android/preferences/study`) also accept `study_time`
+`{mode, time?, timezone?, place?}` for the caller's own account. They write the
+same row through `SmartReminderPreferencesService.set_study_time`, which reads
+the revision under the user lock and advances it only when something changes:
+`fixed` sets `manual_locked` with the clock and zone, `auto` clears the lock,
+`keep` fills only an empty saved time (never a fixed or an already saved one),
+`show` reads. No consent, channel, quiet hours, pause or grant changes. A PATCH
+that races it gets the ordinary revision conflict and re-reads.
+
 PATCH returns only `{ok, request_id, applied_revision, dispatch_allowed}`.
 Clients GET again for current settings. The receipt stores canonical request
 SHA-256, actor binding and applied revision, never raw request/proof or a settings

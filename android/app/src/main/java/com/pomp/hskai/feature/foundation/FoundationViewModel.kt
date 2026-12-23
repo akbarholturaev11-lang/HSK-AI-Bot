@@ -10,6 +10,8 @@ import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.audio.VoiceRecorder
 import com.pomp.hskai.data.repository.CourseRepository
 import com.pomp.hskai.data.repository.FeatureRepository
+import com.pomp.hskai.feature.moments.StreakMoment
+import com.pomp.hskai.feature.moments.StreakMoments
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -81,6 +83,8 @@ internal data class FoundationUiState(
     val pronunciationMessage: String = "",
     val saving: Boolean = false,
     val completed: Boolean = false,
+    /** The streak screen this completion earned, shown once before the course opens. */
+    val streakMoment: StreakMoment? = null,
     val error: ApiError? = null,
 ) {
     val currentCard: FoundationCard? get() = cards.getOrNull(cardIndex)
@@ -317,6 +321,9 @@ class FoundationViewModel(
                     it.copy(
                         saving = false,
                         completed = completed,
+                        streakMoment = result.value.gamification?.takeIf { completed }?.let { award ->
+                            StreakMoments.afterCompletion(award, duplicate = result.value.duplicate)
+                        },
                         required = if (completed) false else it.required,
                         // A transport-level success without a completed server
                         // state must never leave the CTA silently doing nothing.

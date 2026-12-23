@@ -85,15 +85,15 @@ process.stdout.write(JSON.stringify({
         self.assertIn(".shead .fit1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:none}", course)
         self.assertEqual(course.count("  fitSheetHeader();\n"), 2)
 
-    def test_pwa_onboarding_autostart_is_pwa_only_and_access_checked(self):
+    def test_onboarding_autostart_is_access_checked_on_every_web_host(self):
         li = (ROOT / "app/static/course_v3_data/li-onboarding-runtime.js").read_text(encoding="utf-8")
         legacy = (ROOT / "app/static/course_v3_onboarding.html").read_text(encoding="utf-8")
         course = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
-        self.assertIn('if(hostPwa&& !launch.placement&&!launch.review_only)', li)
+        self.assertIn('if((hostPwa||global.track==="hsk30")&&!launch.placement&&!launch.review_only)', li)
         self.assertIn('q.set("resume","1");q.set("autostart","1")', li)
         self.assertIn('!hostPwa&&!launch.reconciled&&global.track==="hsk20"', li)
         self.assertIn('query.set("resume","1");query.set("autostart","1")', legacy)
-        self.assertIn('if(PWA_ONBOARDING_HOST&&!launch.placement&&!launch.review_only)', legacy)
+        self.assertIn('if((PWA_ONBOARDING_HOST||isHsk30Level(sel))&&!launch.placement&&!launch.review_only)', legacy)
         self.assertIn('else if(!PWA_ONBOARDING_HOST&&!isHsk30Level(sel)&&!launch.placement)', legacy)
         self.assertIn('opts.activationVariant||activationVariant()', course)
         self.assertIn("reserveLessonStart(l)", course)
@@ -150,7 +150,10 @@ const cases = {
  pwaPlacement:open(true,'hsk20',{ok:true,level:'hsk1',placement:true,lesson:1}),
  denied:open(true,'hsk30',{ok:false}),
  miniHsk2:open(false,'hsk20',{ok:true,level:'hsk1',lesson:1}),
- miniHsk3:open(false,'hsk30',{ok:true,level:'nhsk1',lesson:1}),
+ miniHsk3:open(false,'hsk30',{ok:true,level:'nhsk1',lesson:4}),
+ miniHsk3Reconciled:open(false,'hsk30',{ok:true,level:'nhsk1',reconciled:true}),
+ miniHsk3Placement:open(false,'hsk30',{ok:true,level:'nhsk1',placement:true,lesson:4}),
+ miniHsk3Denied:open(false,'hsk30',{ok:false}),
  trialDismissed:open(true,'hsk20',null,true,false),
  trialConfirmed:open(true,'hsk20',null,true,true)
 };
@@ -176,9 +179,18 @@ process.stdout.write(JSON.stringify(cases));
             self.assertIsNone(cases[name]["lesson"])
         self.assertEqual(cases["denied"]["path"], "/unconfirmed")
         self.assertEqual(cases["miniHsk2"]["start"], "1")
-        self.assertIsNone(cases["miniHsk3"]["start"])
+        # T2: HSK 3.0 on Telegram opens the lesson the server names, or the
+        # current one from the authenticated map; never a guessed lesson.
+        self.assertEqual((cases["miniHsk3"]["start"], cases["miniHsk3"]["lesson"]), ("1", "4"))
+        self.assertEqual(cases["miniHsk3"]["path"], "/course-v3.html")
+        self.assertEqual((cases["miniHsk3Reconciled"]["start"], cases["miniHsk3Reconciled"]["resume"]), ("1", "1"))
+        self.assertIsNone(cases["miniHsk3Reconciled"]["lesson"])
+        self.assertIsNone(cases["miniHsk3Placement"]["start"])
+        self.assertIsNone(cases["miniHsk3Placement"]["lesson"])
+        self.assertTrue(cases["miniHsk3Denied"]["blocked"])
+        self.assertEqual(cases["miniHsk3Denied"]["path"], "/unconfirmed")
 
-    def test_legacy_onboarding_keeps_telegram_track_handoff_unchanged(self):
+    def test_legacy_onboarding_opens_the_server_lesson_on_both_tracks(self):
         """Execute the actual existing go() handler for PWA and Telegram cases."""
         html = (ROOT / "app/static/course_v3_onboarding.html").read_text(encoding="utf-8")
         start = "  function go(result){"
@@ -201,12 +213,17 @@ const base = (host, level, launch) => {
   return new URL(ctx.location.href,'https://hskai.app');
 };
 const eligible={ok:true,level:'nhsk1',lesson:1,tab:'course'};
-const oldTrack=base(false,'nhsk1',eligible);
+const telegramHsk3=base(false,'nhsk1',{...eligible,lesson:4});
+const telegramHsk3Reconciled=base(false,'nhsk1',{ok:true,level:'nhsk1',reconciled:true});
+const telegramHsk3Placement=base(false,'nhsk1',{ok:true,level:'nhsk1',placement:true,tab:'tests'});
 const oldHsk2=base(false,'hsk1',{ok:true,level:'hsk1',lesson:1});
 const pwaHsk3=base(true,'nhsk1',eligible);
 const pwaReconciled=base(true,'hsk1',{ok:true,level:'hsk1',reconciled:true});
+const pick=url=>({path:url.pathname,start:url.searchParams.get('autostart'),
+  resume:url.searchParams.get('resume'),lesson:url.searchParams.get('lesson')});
 process.stdout.write(JSON.stringify({
-  oldTrack:{path:oldTrack.pathname,start:oldTrack.searchParams.get('autostart')},
+  telegramHsk3:pick(telegramHsk3),telegramHsk3Reconciled:pick(telegramHsk3Reconciled),
+  telegramHsk3Placement:pick(telegramHsk3Placement),
   oldHsk2:{path:oldHsk2.pathname,start:oldHsk2.searchParams.get('autostart'),lesson:oldHsk2.searchParams.get('lesson')},
   pwaHsk3:{path:pwaHsk3.pathname,start:pwaHsk3.searchParams.get('autostart'),resume:pwaHsk3.searchParams.get('resume')},
   reconciled:{start:pwaReconciled.searchParams.get('autostart'),resume:pwaReconciled.searchParams.get('resume'),lesson:pwaReconciled.searchParams.get('lesson')}
@@ -217,7 +234,13 @@ process.stdout.write(JSON.stringify({
             text=True, capture_output=True,
         )
         data = json.loads(result.stdout)
-        self.assertEqual(data["oldTrack"], {"path": "/course-v3.html", "start": None})
+        self.assertEqual(data["telegramHsk3"],
+                         {"path": "/course-v3.html", "start": "1", "resume": "1", "lesson": "4"})
+        # Saved, but the answer was lost: the map's current lesson, no guess.
+        self.assertEqual(data["telegramHsk3Reconciled"],
+                         {"path": "/course-v3.html", "start": "1", "resume": "1", "lesson": None})
+        self.assertEqual(data["telegramHsk3Placement"],
+                         {"path": "/course-v3.html", "start": None, "resume": None, "lesson": None})
         self.assertEqual(data["oldHsk2"], {"path": "/course-v3.html", "start": "1", "lesson": "1"})
         self.assertEqual(data["pwaHsk3"], {"path": "/iphone-pwa/course", "start": "1", "resume": "1"})
         self.assertEqual(data["reconciled"], {"start": "1", "resume": "1", "lesson": None})
@@ -260,7 +283,7 @@ process.stdout.write(JSON.stringify({
     def test_no_new_course_copy(self):
         for locale, suffix in (("uz", ""), ("ru", "-ru"), ("tj", "-tg")):
             messages = json.loads((ROOT / f"localization/ui/{locale}/course.json").read_text(encoding="utf-8"))["messages"]
-            self.assertEqual(len(messages), 1181)
+            self.assertEqual(len(messages), 1193)
             self.assertNotIn("firstLessonNext.title", messages)
             generated = (ROOT / f"android/app/src/main/res/values{suffix}/hsk_course_i18n.xml").read_text(encoding="utf-8")
             self.assertNotIn("hsk_course_first_lesson_next", generated)

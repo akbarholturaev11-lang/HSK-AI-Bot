@@ -15,6 +15,7 @@ import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.data.api.WidgetLooksDto
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +68,17 @@ class WidgetLookUnlockScreenTest {
         File(context.getExternalFilesDir(null), "t6-widget-look-unlock.png").outputStream().use {
             check(screenshot.compress(Bitmap.CompressFormat.PNG, 100, it))
         }
+        // The window once started under the status bar with the full display's height: the button left the screen.
+        val button = compose.onNodeWithTag("widget-look-continue").fetchSemanticsNode()
+        val display = context.resources.displayMetrics.let { metrics ->
+            android.util.DisplayMetrics().also {
+                @Suppress("DEPRECATION")
+                context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                    .getDisplay(android.view.Display.DEFAULT_DISPLAY).getRealMetrics(it)
+            }.heightPixels.coerceAtLeast(metrics.heightPixels)
+        }
+        val bottom = button.positionOnScreen.y + button.size.height
+        assertTrue("button ends at $bottom of $display", bottom <= display)
         compose.onNodeWithTag("widget-look-continue").performClick()
         compose.runOnIdle {
             assertEquals(listOf("shown", "close"), reports)

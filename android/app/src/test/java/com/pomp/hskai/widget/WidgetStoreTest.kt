@@ -121,6 +121,11 @@ class WidgetStoreTest {
         assertEquals(50, store.read().snapshot?.xp)
         assertEquals(0, store.read().snapshot?.goalXp)
         assertEquals(0, store.read().snapshot?.dailyXp)
+        // Home presence fields default to "nothing known": no freeze, repair, calendar or icon switch.
+        assertEquals(0, store.read().snapshot?.freezes)
+        assertNull(store.read().snapshot?.repairUntil)
+        assertTrue(store.read().snapshot?.recentDays.orEmpty().isEmpty())
+        assertFalse(store.read().snapshot?.dynamicIcon ?: true)
     }
     @Test fun `widget install prompt is durable and only auto shows once per local day`() = runTest {
         val memory = MemoryPreferences()

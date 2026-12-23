@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_progress import CourseProgress
@@ -12,8 +12,9 @@ from app.services.course_miniapp_analytics_service import CourseMiniAppAnalytics
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services import course_streak_freeze as freezes
 from app.services import course_widget_looks as widget_looks
+from app.services import study_time
 from app.services.course_moments import (
-    claim_daily_goal_beat, goal_bonus, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
+    claim_daily_goal_beat, goal_bonus, lesson_clock, note_time_offer, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
 )
 
 
@@ -166,7 +167,8 @@ class CourseGamificationService:
         # ALR-16: only this transition knows that a streak just (re)started.
         plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
                          previous_activity_date=resumed_from,
-                         first_activity_today=first_activity_today)
+                         first_activity_today=first_activity_today,
+                         clock=study_time.offered_clock(study_time.local_now(profile.timezone_offset_minutes)))
         # ALR-22: each streak day unlocks the next widget panda look.
         widget_looks.unlock_on_award(profile, day=day, streak=streak, previous_longest=previous_longest,
                                      previous_activity_date=resumed_from,
@@ -312,20 +314,26 @@ class CourseGamificationService:
         )
         weekly_xp = int(weekly_result.scalar_one() or 0)
         daily_xp = award_daily_xp if award_daily_xp is not None else await self._daily_xp(user.id, day)
+        # One read for the week strip and the five-day home calendar, which can
+        # cross the week start. An event's week_start is always its day's week.
+        recent_from = day - timedelta(days=freezes.RECENT_DAYS - 1)
         activity_days_result = await self.session.execute(
             select(CourseXpEvent.activity_date)
             .where(
                 CourseXpEvent.user_id == user.id,
-                CourseXpEvent.week_start == week_start,
+                or_(
+                    CourseXpEvent.week_start == week_start,
+                    CourseXpEvent.activity_date.between(recent_from, day),
+                ),
             )
             .distinct()
             .order_by(CourseXpEvent.activity_date)
         )
+        activity_days = [value for value in activity_days_result.scalars().all() if isinstance(value, date)]
         week_activity_dates = [
-            value.isoformat()
-            for value in activity_days_result.scalars().all()
-            if isinstance(value, date)
+            value.isoformat() for value in activity_days if self._week_start(value) == week_start
         ]
+        recent_studied = {value for value in activity_days if recent_from <= value <= day}
         last_activity_date = profile.last_activity_date
         display_streak = self.visible_streak(profile, day)
         chest_progress = int(profile.xp_total or 0) % 100
@@ -349,6 +357,8 @@ class CourseGamificationService:
             "local_date": day.isoformat(),
             "week_start": week_start.isoformat(),
             "week_activity_dates": week_activity_dates,
+            # Home presence: the five-day widget calendar, which crosses week starts.
+            "recent_days": freezes.recent_days(profile, day, recent_studied),
             "league": self.league_for_xp(profile.xp_total),
             "weekly_xp": weekly_xp,
             "daily_xp": daily_xp,
@@ -357,7 +367,7 @@ class CourseGamificationService:
             "weekly_reset_at": weekly_reset_at,
             "weekly_reset_seconds": weekly_reset_seconds,
             # ALR-15: at most one once-only moment, for today only.
-            "moment": pending_moment(profile, day),
+            "moment": await self._moment(user, profile, day),
             # ALR-05: the freeze reserve, this week's covered days, the Pro repair.
             **freezes.snapshot_fields(profile, day, week_start, is_pro=self._is_pro(user)),
             # ALR-22: the widget's unlocked panda looks and its special state.
@@ -370,6 +380,15 @@ class CourseGamificationService:
                             else 80 - chest_progress),
             },
         }
+
+    async def _moment(self, user, profile, day: date) -> dict | None:
+        """Today's pending moment; ALR-31 adds the study time the ignition may offer."""
+        moment = pending_moment(profile, day)
+        if moment is None or moment["kind"] != "ignite":
+            return moment
+        offer = await study_time.offer(self.session, user, profile, clock=lesson_clock(profile))
+        note_time_offer(profile, offer is not None)
+        return {**moment, "study_time": offer} if offer is not None else moment
 
     @staticmethod
     def _is_pro(user) -> bool:

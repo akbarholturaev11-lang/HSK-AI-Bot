@@ -313,6 +313,8 @@ class DesktopCourseService:
             "local_date": gamification.get("local_date"),
             "week_start": gamification.get("week_start"),
             "week_activity_dates": gamification.get("week_activity_dates", []),
+            # Home presence: the Android widgets' five-day calendar.
+            "recent_days": gamification.get("recent_days", []),
             "reward_chest": gamification.get("reward_chest"),
             # ALR-05: the freeze reserve, covered days this week and the Pro repair.
             "streak_freezes": gamification.get("streak_freezes"),

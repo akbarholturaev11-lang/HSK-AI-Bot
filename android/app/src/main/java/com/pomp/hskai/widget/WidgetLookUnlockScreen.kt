@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.design.components.HskPrimaryButton
 import com.pomp.hskai.data.api.WidgetLooksDto
 
@@ -86,6 +87,7 @@ internal fun WidgetLookUnlockScreen(
             decorFitsSystemWindows = false,
         ),
     ) {
+        FullScreenDialogInsets()
         Surface(
             color = MaterialTheme.colorScheme.background,
             modifier = Modifier.fillMaxSize().testTag("widget-look-unlock"),

@@ -68,6 +68,7 @@ object CourseMapper {
                 streakRepair = dto.progress.streakRepair,
                 widgetLooks = dto.progress.widgetLooks,
                 widgetSpecial = dto.progress.widgetSpecial,
+                recentDays = dto.progress.recentDays,
             ),
             user = CourseUser(
                 name = dto.user.name,
@@ -173,6 +174,7 @@ object CourseMapper {
                 )
             },
             botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
+            homePresence = dto.homePresence,
         )
     }
 

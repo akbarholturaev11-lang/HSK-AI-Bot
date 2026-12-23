@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home presence: the open blue of widget_bg_ready, deep enough for small white text (4.5:1, tests/test_home_presence.py). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <gradient android:angle="270" android:startColor="#0571A3" android:endColor="#127CAB" />
+</shape>

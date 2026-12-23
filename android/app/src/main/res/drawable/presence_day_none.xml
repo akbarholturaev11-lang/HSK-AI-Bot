@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home presence: a day without a lesson (or today, still open). Translucent, so it sits on every state colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#38000000" />
+    <size android:width="27dp" android:height="27dp" />
+</shape>

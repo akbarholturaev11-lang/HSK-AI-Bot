@@ -424,7 +424,7 @@ html.li-trial-offer .li-pro-welcome-panda .hip-pd-blink{transform-box:fill-box;t
 <!-- Display first shell even when the optional character pack or Telegram SDK is delayed. -->
 <script src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
-<script src="/course_v3_data/hsk-li-onboarding-i18n.js?v=20261213-a5c7d2416273"></script>
+<script src="/course_v3_data/hsk-li-onboarding-i18n.js?v=20261222-af33987190ba"></script>
 <script>
 /* Copy in RU / UZ / TJ. Strings marked "existing" are taken from the repo catalogs;
    the rest is new demo copy that must go into the canonical catalogs before real use. */
@@ -484,8 +484,8 @@ function guidePanda(pose){
   return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("guide",pose||"write"):"";
 }
 /* Where the halo sits and which pose each screen uses. */
-var POSE={account:"think",login:"wave",signup:"wave",hello:"wave",intro:"point",loadCourse:"read",version:"point",level:"think",goal:"write",time:"write",focus:"think",ready:"cheer",loadLesson:"read",habit:"point",streak:"point",pro:"cheer",profile:"hug",end:"wave"};
-var HALO={intro:"halo--gold",loadCourse:"halo--gold",loadLesson:"halo--gold",profile:"halo--gold",ready:"halo--jade",end:"halo--jade",habit:"halo--gold",pro:"halo--gold"};
+var POSE={account:"think",login:"wave",signup:"wave",hello:"wave",intro:"point",loadCourse:"read",version:"point",level:"think",goal:"write",time:"write",focus:"think",loadLesson:"read",habit:"point",streak:"point",pro:"cheer",profile:"hug",end:"wave"};
+var HALO={intro:"halo--gold",loadCourse:"halo--gold",loadLesson:"halo--gold",profile:"halo--gold",end:"halo--jade",habit:"halo--gold",pro:"halo--gold"};
 function haloPanda(){return '<div class="halo '+(HALO[screen]||"")+'"><div class="panda">'+guidePanda(POSE[screen])+'</div></div>'}
 function flame(){
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 C57 22 76 32 76 56 A26 28 0 0 1 24 56 C24 42 34 33 39 20 C43 29 48 30 50 6 Z" fill="#E04A40"/>'
@@ -626,9 +626,7 @@ function render(animate){
     case "focus":
       html=guide(focus?tr(find(FOCUS,focus).say):t("focusQ"))+'<div class="body"><p class="helper">'+t("focusSub")+'</p><div class="choices" role="group">'
         +FOCUS.map(function(o){return row(o.k,tr(o.hd),"",'<span class="focus-icon">'+icon(o.k)+'</span>',focus===o.k,"pickFocus")}).join("")+'</div></div>';
-      foot=cta(t("cont")+icon("arrow"),"go('ready')",!focus);break;
-    case "ready":
-      html='<div class="center"><div class="bub">'+t("ready")+'</div>'+haloPanda()+'</div>';foot=cta(t("cont"),"go('loadLesson')");break;
+      foot=cta(t("cont")+icon("arrow"),"go('loadLesson')",!focus);break;
     case "loadLesson":
       html='<div class="loading li-progressive-stage" data-remote-section="lesson" aria-busy="true">'
         +'<div class="li-loading-head">'+guide(t("loadLesson"))+'</div>'
@@ -733,6 +731,6 @@ if(T[LANG]&&window.HSKCharacters&&typeof window.HSKCharacters.render==="function
 </script>
 <script src="/course_v3_data/hsk-common-i18n.js"></script>
 <script src="/course_v3_data/li-onboarding-install.js?v=20261114-b32fe2d0770a"></script>
-<script src="/course_v3_data/li-onboarding-runtime.js?v=20261217-01122c089998" onerror="liCriticalAssetFailed()"></script>
+<script src="/course_v3_data/li-onboarding-runtime.js?v=20261222-69277330468b" onerror="liCriticalAssetFailed()"></script>
 </body>
 </html>

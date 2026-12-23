@@ -77,6 +77,11 @@ class Settings(BaseSettings):
     PWA_LI_ONBOARDING_ENTRY_ENABLED: bool = False
     # Independent native rollout; a PWA release must not activate Android.
     ANDROID_LI_ONBOARDING_ENABLED: bool = False
+    # Home presence: the Android launcher icon follows the learner's day only for
+    # an explicit allowlist of internal user ids ("*" is the all-user switch)
+    # until a live launcher pass on each device family approves the variants.
+    ANDROID_DYNAMIC_APP_ICON_ENABLED: bool = False
+    ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS: str = ""
     PWA_VOICE_LIVE_ENABLED: bool = False
     # Learner iPhone Web Push stays independently disabled until explicit QA/release gates pass.
     PWA_PUSH_ENABLED: bool = False

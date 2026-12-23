@@ -49,6 +49,8 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     # A moment follows the activity that earned it; seeing it is not activity.
     "moment_shown",
     "moment_completed",
+    # Choosing a study time is a setting, not study.
+    "study_time_saved",
 })
 
 

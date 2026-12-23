@@ -3,8 +3,10 @@ package com.pomp.hskai.feature.moments
 import com.pomp.hskai.data.api.CourseGamificationDto
 import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.StreakRepairDto
+import com.pomp.hskai.data.api.StudyTimeOfferDto
 import com.pomp.hskai.feature.profile.WeekMeta
 import com.pomp.hskai.feature.profile.weekCalendarMeta
+import com.pomp.hskai.feature.studytime.StudyTimes
 
 /**
  * Which streak moment Android draws, decided the way
@@ -38,6 +40,8 @@ internal data class StreakMoment(
     val iceDays: Set<String> = emptySet(),
     /** ALR-05: the completion earned a freeze («+1 muzlatish»). */
     val freezeEarned: Boolean = false,
+    /** ALR-31: the ignition may name tomorrow's study time and offer another one. */
+    val studyTime: StudyTimeOfferDto? = null,
 ) {
     enum class Kind { IGNITE, DAILY, GOAL_REACHED, RECORD, FREEZE_USED }
 
@@ -58,6 +62,13 @@ internal object StreakMoments {
 
     /** Letter-by-letter typing speed of the panda's line (`TYPE_MS`). */
     const val TYPE_MS = 42L
+
+    /** The room in dp the lit first day needs: words, week and buttons, the time line, and larger letters. */
+    fun litHeight(fontScale: Float, timed: Boolean): Float =
+        576f + (if (timed) 48f else 0f) + 170f * (fontScale - 1f).coerceIn(0f, 1f)
+
+    /** The flame's size on a screen with [room] dp where [needed] are wanted. */
+    fun flameScale(room: Float, needed: Float): Float = ((220f - (needed - room)) / 196f).coerceIn(0.4f, 1f)
 
     private val KEY = Regex("""^ignite:\d{4}-\d{2}-\d{2}$""")
     private val MILESTONE_KEY = Regex("""^(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}$""")
@@ -200,8 +211,17 @@ internal object StreakMoments {
             from = 0,
             to = 1,
             week = week,
+            studyTime = moment.studyTime?.let { StudyTimeOfferDto(StudyTimes.clock(it.time)) },
         )
     }
+
+    /**
+     * The very first finished lesson of a learner, by the server's own word.
+     * It ends with the day-1 streak alone: no widget offer until the next one.
+     */
+    fun isFirstStudy(gamification: CourseGamificationDto): Boolean =
+        gamification.streakUpdated && !gamification.duplicate &&
+            valid(gamification.moment) && gamification.moment?.trigger == "first"
 
     /** The ignition's line: what started this streak. */
     fun igniteLine(trigger: String?): MomentLine = when (trigger) {

@@ -127,6 +127,18 @@ class StreakMomentPlanTest {
     }
 
     @Test
+    fun onlyTheFirstFinishedLessonEverHoldsBackTheWidgetOffer() {
+        assertTrue(StreakMoments.isFirstStudy(snapshot(1, ignite())))
+        // The day's next lesson, a resend, a new streak after a break, an older server.
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite(), updated = false)))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite()).copy(duplicate = true)))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite(trigger = "restart"))))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1, ignite(trigger = "comeback"))))
+        assertFalse(StreakMoments.isFirstStudy(snapshot(1)))
+        assertFalse(StreakMoments.isFirstStudy(CourseGamificationDto()))
+    }
+
+    @Test
     fun aMomentAlreadyDrawnIsNotDrawnAgain() {
         MomentLedger.mark("ignite:2026-12-17")
         val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(1, ignite()), duplicate = false))
@@ -408,5 +420,20 @@ class StreakMomentPlanTest {
     fun theRepairRequestSendsOnlyTheRepair() {
         val encoded = Json { explicitNulls = false }.encodeToString(StudyPreferencesRequestDto(streakRepair = true))
         assertEquals("""{"streak_repair":true}""", encoded)
+    }
+
+    /** The words and the week keep their size; the flame gives way on a small phone or with a large font. */
+    @Test
+    fun theFlameGivesItsRoomToTheWords() {
+        val phone = StreakMoments.litHeight(1f, timed = true)
+        assertEquals(624f, phone, 0f)
+        assertEquals(576f, StreakMoments.litHeight(1f, timed = false), 0f)
+        assertEquals(1f, StreakMoments.flameScale(800f, phone), 0f)
+        val small = StreakMoments.flameScale(520f, phone)
+        val smallLargeFont = StreakMoments.flameScale(520f, StreakMoments.litHeight(1.3f, timed = true))
+        assertTrue("$small", small < 1f)
+        assertTrue("$smallLargeFont < $small", smallLargeFont < small)
+        assertEquals(0.4f, StreakMoments.flameScale(520f, StreakMoments.litHeight(2f, timed = true)), 0f)
+        assertEquals(StreakMoments.litHeight(1f, timed = true), StreakMoments.litHeight(0.85f, timed = true), 0f)
     }
 }
