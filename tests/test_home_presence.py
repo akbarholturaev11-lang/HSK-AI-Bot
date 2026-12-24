@@ -10,10 +10,12 @@ import unittest
 from unittest import mock
 import xml.etree.ElementTree as ET
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
-from app.services import home_presence as hp
+from app.services import course_streak_freeze as freezes, home_presence as hp
+from app.services.course_gamification_service import CourseGamificationService
 from scripts.export_home_presence_goldens import TARGET, output
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +35,28 @@ def facts(**values):
                 key="00000000-0000-4000-8000-000000000001", streak=4, xp=240)
     base.update(values)
     return hp.PresenceFacts(**base)
+
+
+def server_facts(profile, day, *, pro=False, **values):
+    """The learner's day exactly as the server's own functions tell it."""
+    last = profile.last_activity_date
+    studied = {last - timedelta(days=back) for back in range(profile.current_streak)}
+    told = freezes.snapshot_fields(profile, day, day - timedelta(days=day.weekday()), is_pro=pro)
+    offer = told["streak_repair"] or {}
+    return facts(local_date=day, streak=CourseGamificationService.visible_streak(profile, day),
+                 freezes=told["streak_freezes"]["count"], secured=last == day,
+                 recent_days=tuple((date.fromisoformat(row["date"]), row["kind"])
+                                   for row in freezes.recent_days(profile, day, studied)),
+                 repair_until=date.fromisoformat(offer["until"]) if offer else None,
+                 repair_streak=offer.get("streak", 0), **values)
+
+
+def personal_stage(study_minute, minute):
+    """The widget engine's own step for a personal study minute (`WidgetVisualResolver`)."""
+    if study_minute is None or minute < study_minute:
+        return "DAY"
+    passed = (minute - study_minute) / (hp.DAY_MINUTES - study_minute)
+    return ("WAITING", "EVENING", "LATE", "CRITICAL")[sum(passed >= step for step in hp.URGENCY_STEPS)]
 
 
 def card_backgrounds():
@@ -163,15 +187,144 @@ class HomePresenceTests(unittest.TestCase):
         self.assertEqual(hp.fnv1a(""), 2_166_136_261)
         self.assertEqual(hp.fnv1a("a"), 0xE40C292C)
 
-    def test_recompute_uses_only_the_engine_boundaries(self):
+    def test_recompute_uses_the_engine_boundaries(self):
         before = facts(phase="before_study", study_minute=1140, minute=600)
-        self.assertEqual(hp.project(before)["recompute_minute"], 1140)
+        # The evening's hours stand between them: 16:00, 20:00, 22:00 and 23:00.
+        self.assertEqual(hp.project(before)["recompute_minute"], 960)
+        self.assertEqual(hp.project(replace(before, minute=960))["recompute_minute"], 1140)
         # 300 minutes to midnight: .33 -> 99, .66 -> 198, .85 -> 255.
         marks = [hp.project(replace(before, state="WAITING", minute=m))["recompute_minute"]
-                 for m in (1140, 1238, 1239, 1338, 1395)]
-        self.assertEqual(marks, [1239, 1239, 1338, 1395, None])
-        self.assertIsNone(hp.project(facts(study_minute=None, minute=1380))["recompute_minute"])
+                 for m in (1140, 1200, 1239, 1320, 1338, 1380, 1395)]
+        self.assertEqual(marks, [1200, 1239, 1320, 1338, 1380, 1395, None])
+        self.assertIsNone(hp.project(facts(study_minute=None, minute=600, streak=0))["recompute_minute"])
         self.assertIsNone(hp.project(replace(before, secured=True))["recompute_minute"])
+
+    def test_the_evening_stages_are_the_stronger_of_the_two(self):
+        """Owner's table (2026-12-24): the first minute of each stage for each study time."""
+        def clock(value):
+            return "%02d:%02d" % divmod(value, 60)
+
+        table = {540: ("09:00", "13:57", "18:54", "21:45"), 840: ("14:00", "17:18", "20:36", "22:30"),
+                 1080: ("16:00", "19:59", "21:58", "23:00"), 1260: ("16:00", "20:00", "22:00", "23:00"),
+                 None: ("16:00", "20:00", "22:00", "23:00")}
+        for study, expected in table.items():
+            with self.subTest(study=study):
+                shown, marks, minute = {}, [], 0
+                for now in range(hp.DAY_MINUTES):
+                    state = personal_stage(study, now)
+                    day = facts(minute=now, state=state, study_minute=study,
+                                phase="neutral" if study is None else "before_study" if now < study else "study_time_reached")
+                    shown.setdefault(hp.project(day)["state"], clock(now))
+                    if now == minute:
+                        marks.append(clock(now))
+                        minute = hp.project(day)["recompute_minute"]
+                self.assertEqual(tuple(shown.values()), ("00:00", *expected))
+                # Every one of them is a redraw of its own, so none waits for the hourly refresh.
+                self.assertLessEqual(set(expected), set(marks))
+
+    def test_a_stage_never_steps_back_during_a_day(self):
+        kept = ((date(2026, 12, 21), "freeze"),)
+        for study in [None, *range(0, hp.DAY_MINUTES, 45)]:
+            for change in ({}, {"freezes": 0, "countdown": True}):
+                order, last = [*hp.DAY_PATH, "last_hour"], 0
+                for now in range(0, hp.DAY_MINUTES, 3):
+                    seen = order.index(hp.project(facts(minute=now, state=personal_stage(study, now),
+                                                        study_minute=study, **change))["state"])
+                    self.assertGreaterEqual(seen, last, (study, now, change))
+                    last = seen
+            # The freeze of yesterday stands until 20:00 and never comes back after it.
+            seen = [hp.project(facts(minute=now, state=personal_stage(study, now), study_minute=study,
+                                     recent_days=kept))["state"] == "frozen" for now in range(0, hp.DAY_MINUTES, 3)]
+            self.assertEqual(seen, [now < 1200 for now in range(0, hp.DAY_MINUTES, 3)])
+
+    def test_the_evening_asks_nothing_of_the_others(self):
+        """No streak, a done day, a rest and a quiet time look at 23:30 as they do at noon."""
+        for name, change in {"no streak": {"streak": 0}, "studied": {"secured": True}, "rest": {"phase": "paused"},
+                             "quiet": {"phase": "quiet"}, "signed out": {"access": "unlinked"}}.items():
+            with self.subTest(name=name):
+                noon, night = (hp.project(facts(minute=minute, **change)) for minute in (720, 1410))
+                self.assertEqual({**noon, "recompute_minute": None}, {**night, "recompute_minute": None})
+                self.assertIsNone(night["recompute_minute"])
+        quiet = facts(minute=780, phase="quiet", quiet_minutes=(780, 900))
+        self.assertEqual(hp.project(quiet)["recompute_minute"], 900)
+        self.assertEqual(hp.project(replace(quiet, minute=700, phase="neutral"))["recompute_minute"], 780)
+
+    def test_midnight_without_a_network_is_the_server_s_own_count(self):
+        """X3: 648 nights. The phone's count, look and calendar are the ones the server gives later."""
+        day, checked = date(2026, 12, 22), 0
+        for streak in (0, 1, 2, 7, 30, 365):
+            for reserve in range(3):
+                for gap in range(6):
+                    profile = SimpleNamespace(current_streak=streak, last_activity_date=day - timedelta(days=gap),
+                                              streak_freezes=reserve, streak_freeze_state=None)
+                    told = server_facts(profile, day)
+                    for ahead in range(1, 7):
+                        checked += 1
+                        later = day + timedelta(days=ahead)
+                        server, phone = server_facts(profile, later), hp.roll(told, later, 600)
+                        with self.subTest(streak=streak, reserve=reserve, gap=gap, ahead=ahead):
+                            self.assertEqual((phone.streak, phone.secured), (server.streak, False))
+                            self.assertEqual(hp.project(phone), hp.project(server))
+                            if server.streak:
+                                self.assertEqual((phone.freezes, phone.recent_days), (server.freezes, server.recent_days))
+                            else:
+                                self.assertIn(hp.project(phone)["state"], {"start", "first_lesson"})
+        self.assertEqual(checked, 648)
+
+    def test_an_open_repair_keeps_its_date_and_a_new_one_is_the_server_s_word(self):
+        day = date(2026, 12, 22)
+        for gap in range(6):
+            for state in (None, '{"break":{"last":"2026-12-19","start":"2026-12-10","streak":10}}',
+                          '{"break":{"last":"2026-12-20","start":"2026-12-10","streak":11}}'):
+                for reserve in range(3):
+                    profile = SimpleNamespace(current_streak=1 if state else 9, last_activity_date=day - timedelta(days=gap),
+                                              streak_freezes=reserve, streak_freeze_state=state)
+                    told = server_facts(profile, day, pro=True)
+                    for ahead in range(1, 5):
+                        later = day + timedelta(days=ahead)
+                        server, phone = server_facts(profile, later, pro=True), hp.roll(told, later, 600)
+                        with self.subTest(gap=gap, state=state, reserve=reserve, ahead=ahead):
+                            if hp.project(phone)["state"] == "repairable":
+                                self.assertEqual((phone.repair_until, phone.repair_streak),
+                                                 (server.repair_until, server.repair_streak))
+                            elif hp.project(server)["state"] == "repairable":
+                                self.assertGreater(told.streak, 0, "only a streak that broke since then")
+
+    def test_an_old_answer_or_a_day_back_says_nothing(self):
+        told = facts(freezes=2, secured=True, countdown=True, phase="study_time_reached", study_minute=600,
+                     state="CRITICAL", at_risk=True, special="comeback")
+        for ahead, state in ((0, "comeback"), (1, "calm"), (7, "start"), (8, "offline"), (400, "offline"), (-1, "offline")):
+            self.assertEqual(hp.project(hp.roll(told, told.local_date + timedelta(days=ahead), 600))["state"], state, ahead)
+        for access, state in (("unlinked", "signed_out"), ("stale", "offline"), ("foundation", "foundation")):
+            gone = hp.roll(replace(told, access=access), told.local_date + timedelta(days=1), 600)
+            self.assertEqual(hp.project(gone)["state"], state)
+        # The night ends the running clock and the personal time; the evening's own hours begin again.
+        night = hp.roll(replace(told, secured=False, freezes=1), date(2026, 12, 23), 1390)
+        self.assertEqual((hp.project(night)["state"], hp.project(night)["countdown"]), ("final", False))
+        self.assertEqual(hp.project(hp.roll(told, date(2026, 12, 23), 1390, resting=True))["state"], "calm")
+
+    def test_the_last_hour_is_the_reminder_card_s_condition(self):
+        """One rule for the card and the widgets: whoever may see the clock sees it on both."""
+        tonight = facts(countdown=True, minute=1380)
+        self.assertEqual(hp.project(tonight)["state"], "last_hour")
+        for name, change in {"switched off": {"countdown": False}, "freeze": {"freezes": 1},
+                             "no streak": {"streak": 0}, "studied": {"secured": True}, "stale": {"access": "stale"},
+                             "rest": {"phase": "paused"}, "quiet": {"phase": "quiet"}, "early": {"minute": 1379}}.items():
+            with self.subTest(name=name):
+                frame = hp.project(replace(tonight, **change))
+                self.assertNotEqual(frame["state"], "last_hour")
+                self.assertFalse(frame["countdown"])
+        # Whatever the engine's own step is, the hour starts at 23:00 and is redrawn exactly then.
+        for state in hp.ENGINE_STATES[:-1]:
+            frame = hp.project(replace(tonight, state=state, lesson_in_progress=True))
+            self.assertEqual((frame["state"], frame["countdown"], frame["action"]), ("last_hour", True, "resume_lesson"))
+            self.assertEqual(hp.project(replace(tonight, state=state, minute=1330))["recompute_minute"], 1380)
+        self.assertIsNone(hp.project(tonight)["recompute_minute"])
+        # Closed, or a freeze in reserve: the hour still has its own look, without the clock.
+        for change in ({"countdown": False}, {"freezes": 1}):
+            self.assertEqual(hp.project(replace(tonight, **change))["state"], "final")
+        source = (WIDGETS / "HomePresence.kt").read_text(encoding="utf-8")
+        self.assertIn("const val LAST_HOUR_MINUTE = 23 * 60", source)
 
     def test_engine_and_reference_share_the_urgency_steps(self):
         engine = ENGINE.read_text(encoding="utf-8")
@@ -188,19 +341,19 @@ class HomePresenceTests(unittest.TestCase):
         self.assertEqual(expired["state"], "start")
 
     def test_a_freeze_never_hides_tonight_s_risk(self):
-        # Yesterday's freeze is news until the engine's evening step. After it the
-        # streak can break again at midnight, so the urgency speaks.
+        # Yesterday's freeze is news until 20:00. After it the streak can break
+        # again at midnight, so the urgency speaks.
         kept = ((date(2026, 12, 21), "freeze"),)
         seen = []
-        for state in ("DAY", "WAITING", "EVENING", "LATE", "CRITICAL"):
+        for state, minute in (("DAY", 600), ("CRITICAL", 1199), ("WAITING", 1200), ("LATE", 1210), ("DAY", 1385)):
             frame = hp.project(facts(streak=5, recent_days=kept, state=state, at_risk=state != "DAY",
-                                     phase="study_time_reached", study_minute=1140, minute=1150))
+                                     phase="study_time_reached", study_minute=1140, minute=minute))
             seen.append((frame["state"], frame["icon"], frame["small"]["flame"]))
             self.assertEqual(frame["medium"]["calendar"][3]["kind"], "freeze")
-            self.assertIsNotNone(frame["recompute_minute"])
         self.assertEqual(seen, [("frozen", "frozen", "frozen"), ("frozen", "frozen", "frozen"),
                                 ("evening", "evening", "risk"), ("late", "at_risk", "risk"),
                                 ("final", "at_risk", "risk")])
+        self.assertEqual(hp.project(facts(recent_days=kept, minute=1300, phase="quiet"))["state"], "frozen")
 
     def test_a_long_break_has_its_own_varied_looks(self):
         # Someone away for weeks sees the widget every day: one picture would go stale.
@@ -258,6 +411,9 @@ class HomePresenceTests(unittest.TestCase):
         Settings.ANDROID_DYNAMIC_APP_ICON_ENABLED = False
         self.assertFalse(hp.home_presence_flags(Settings, User)["dynamic_icon"])
         self.assertFalse(hp.home_presence_flags(object(), User)["dynamic_icon"])
+        # The countdown is another module's answer; it is only carried here.
+        self.assertFalse(hp.home_presence_flags(Settings, User)["countdown"])
+        self.assertTrue(hp.home_presence_flags(Settings, User, countdown=True)["countdown"])
 
     def test_manifest_has_one_enabled_launcher_entry(self):
         android = "{http://schemas.android.com/apk/res/android}"

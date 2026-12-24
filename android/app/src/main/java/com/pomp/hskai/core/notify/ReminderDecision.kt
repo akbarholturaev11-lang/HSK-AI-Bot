@@ -1,8 +1,6 @@
 package com.pomp.hskai.core.notify
 
-import com.pomp.hskai.widget.WidgetAccess
 import com.pomp.hskai.widget.WidgetSession
-import com.pomp.hskai.widget.WidgetStateResolver
 import com.pomp.hskai.widget.WidgetVisualResolver
 import java.time.ZonedDateTime
 
@@ -45,12 +43,10 @@ object ReminderDecision {
     /**
      * Today's lesson is already done, on this phone or elsewhere, so a reminder
      * still in the shade asks for something finished while the widget says it
-     * is done. Only a fresh snapshot of the current local day can say so.
+     * is done. Only an answer for the current local day can say so.
      */
-    fun answeredToday(session: WidgetSession, now: ZonedDateTime = ZonedDateTime.now()): Boolean =
-        WidgetVisualResolver.resolve(session, now).streakSecured ||
-            WidgetStateResolver.resolve(session, now) == WidgetAccess.ACTIVE &&
-            session.snapshot?.streakRecordedToday == true
+    fun answeredToday(session: WidgetSession, now: ZonedDateTime): Boolean =
+        WidgetVisualResolver.resolve(session, now).streakSecured
 
     /**
      * Which wording today's reminder uses.

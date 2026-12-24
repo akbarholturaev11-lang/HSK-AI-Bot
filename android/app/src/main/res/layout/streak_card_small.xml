@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The folded countdown under the system header (Android 12 and newer): 48 dp.
+     The two lines are shares of the height, so a large font makes them smaller instead of cutting them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/streak_card" android:layout_width="match_parent" android:layout_height="48dp"
+    android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false"
+    android:paddingStart="12dp" android:paddingEnd="6dp"
+    android:background="@drawable/streak_card_bg_small"
+    android:clipToOutline="true" tools:ignore="UnusedAttribute">
+    <LinearLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+        android:layout_marginEnd="8dp" android:orientation="vertical" android:gravity="center_vertical" android:weightSum="48">
+        <Chronometer android:id="@+id/streak_card_time" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="24" android:gravity="center_vertical|start" android:includeFontPadding="false" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="16sp"
+            android:autoSizeStepGranularity="0.5sp" android:fontFeatureSettings="tnum" android:textStyle="bold"
+            android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/streak_card_line" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="17" android:gravity="center_vertical|start" android:includeFontPadding="false" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="12sp"
+            android:autoSizeStepGranularity="0.5sp" android:textColor="#FFE4E4" android:text="@string/streak_countdown_line" />
+    </LinearLayout>
+    <ImageView android:id="@+id/streak_card_panda" android:layout_width="48dp" android:layout_height="48dp"
+        android:src="@drawable/streak_panda_mark_1" android:importantForAccessibility="no" />
+</LinearLayout>

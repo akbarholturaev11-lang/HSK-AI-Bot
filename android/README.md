@@ -238,6 +238,14 @@ DB=postgresql+asyncpg://postgres@127.0.0.1:55439/hsk_android_lab
   screen ask for one (start `serve` with `SMART_REMINDER_ENABLED=true`).
   The device pass that uses it:
   `docs/smart-reminders/panda-widgets-icons/DEVICE_QA_TASK.md`.
+- `serve --smart --adb <path> --wake-serial emulator-5554` also runs the study
+  reminder: a Telegram message is only logged (`SMART TELEGRAM`), and the push
+  that wakes the phone goes through adb, which needs a *Google APIs* image.
+  `reminder --telegram-id 990000001 --zone Asia/Tashkent --minutes 3` sets that
+  account's reminder, and `reminder … --show` tells where it went. Steps:
+  `docs/smart-reminders/DEVICE_QA_TASK.md`.
+- `account --telegram-id 990000001 --state trial --minutes 4500` gives a trial
+  that ends then (`short` a short access, `messages` two dated messages).
 
 **4. Accounts.** Sign the QA build in through Telegram with the approver,
 once as `Lab A` and once (after "Bu qurilmani uzish") as `Lab B`, choose

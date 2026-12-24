@@ -5,11 +5,12 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
 import com.pomp.hskai.data.api.AndroidSmartReminderApi
-import android.os.SystemClock
+import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.core.settings.DailyGoal
 import com.pomp.hskai.widget.WidgetPolicy
-import java.time.ZonedDateTime
+import java.time.LocalTime
 import com.pomp.hskai.widget.WidgetScheduler
+import com.pomp.hskai.widget.widgetSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
@@ -29,9 +30,9 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         claim = { bearer, job, body -> apiCall { api.claim(bearer, job, body) } },
         receipt = { bearer, job, body -> apiCall { api.receipt(bearer, job, body) } },
         permission = { StudyNotifications.canPost(app) },
-        post = { day, hint, message -> StudyNotifications.postReminderOutcome(app, Reminder.DAILY_GOAL,
-            ReminderDecision.variant(day), hint, message) },
-        elapsed = SystemClock::elapsedRealtime)
+        post = { day, hint, message, now -> StudyNotifications.postReminderOutcome(app, Reminder.DAILY_GOAL,
+            ReminderDecision.variant(day), hint, message, StreakReminder.from(message, day, now)) },
+        phone = { PhoneLook.of(app) })
 
     private val openReporter = SmartStudyOpenReporter(app.widgetStore,
         app.authRepository::authenticatedSession, app.authRepository::withCurrentSession,
@@ -41,7 +42,9 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
     suspend fun recordOpen(hint: SmartStudyOpenHint) = openReporter.run(hint)
 
     internal suspend fun receive(hint: SmartStudyHint): Outcome =
-        afterSmartHint(smart.run(hint), WidgetScheduler.followsLearner(app)) { app.widgetCoordinator.refresh() }
+        smart.run(hint).also { app.widgetCoordinator.followReminder() }.let { result ->
+            afterSmartHint(result, WidgetScheduler.followsLearner(app)) { app.widgetCoordinator.refresh() }
+        }
 
     enum class Outcome {
         DONE,
@@ -53,15 +56,18 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         val triggerEpoch = app.widgetStore.read().epoch
         app.smartPreferenceBridge.sync(triggerEpoch)
         when (smart.run(legacyHint = expectedLocalDay != null)) {
-            SmartStudyBridge.Result.DONE -> return Outcome.DONE
+            SmartStudyBridge.Result.DONE -> {
+                app.widgetCoordinator.followReminder()
+                return Outcome.DONE
+            }
             SmartStudyBridge.Result.RETRY -> return Outcome.RETRY
             SmartStudyBridge.Result.LEGACY -> Unit
         }
         val session = app.widgetStore.read()
         if (!session.linked || !session.reminderEnabled || session.epoch != triggerEpoch) return Outcome.DONE
 
-        val now = ZonedDateTime.now()
-        if (now.hour < WidgetPolicy.REMINDER_HOUR) return Outcome.DONE
+        // This check was set for the evening by the phone's own clock, so the same clock is asked here.
+        if (LocalTime.now().hour < WidgetPolicy.REMINDER_HOUR) return Outcome.DONE
         if (!StudyNotifications.canPost(app)) return Outcome.DONE
 
         val snapshot = when (val result = app.courseRepository.courseMap()) {
@@ -79,9 +85,11 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
 
         val map = snapshot.map
         val day = map.today?.localDay ?: map.progress.localDate
+        snapshot.answered?.let { app.widgetStore.hear(session.epoch, it) }
+        val now = app.widgetStore.now(PhoneLook.of(app))
         if (
             day == null ||
-            day != now.toLocalDate().toString() ||
+            day != now.at.toLocalDate().toString() ||
             (expectedLocalDay != null && expectedLocalDay != day) ||
             map.today?.complete == true
         ) {
@@ -103,13 +111,12 @@ class StudyReminderCoordinator(private val app: HskAiApplication, private val ap
         )
         if (reminder == Reminder.NONE) return Outcome.DONE
 
+        // Judged on the map of this very moment, not on the widgets' older copy.
+        val streak = StreakReminder.from(session.copy(snapshot = widgetSnapshot(map, now.millis, now.at.zone.id)), now)
         app.widgetStore.remindOnce(session.epoch, day) {
-            StudyNotifications.postReminder(
-                app,
-                reminder,
-                ReminderDecision.variant(day),
-            )
+            StudyNotifications.postReminder(app, reminder, ReminderDecision.variant(day), streak)
         }
+        app.widgetCoordinator.followReminder()
         return Outcome.DONE
     }
 }

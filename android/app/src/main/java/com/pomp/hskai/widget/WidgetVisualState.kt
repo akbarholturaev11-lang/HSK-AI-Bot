@@ -1,8 +1,8 @@
 package com.pomp.hskai.widget
 
+import com.pomp.hskai.core.time.serverInstant
 import java.time.ZonedDateTime
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
@@ -61,7 +61,7 @@ data class WidgetVisual(
     val scene: Int? = null,
 )
 
-/** Personal semantics come only from the current authenticated shared projection. */
+/** Personal semantics come only from the authenticated shared projection of the same day. */
 object WidgetVisualResolver {
     val MILESTONE_DAYS = listOf(7, 30, 50, 100, 365)
 
@@ -73,17 +73,25 @@ object WidgetVisualResolver {
      */
     val URGENCY_STEPS = listOf(0.33, 0.66, 0.85)
 
-    fun resolve(session: WidgetSession, now: ZonedDateTime = ZonedDateTime.now()): WidgetVisual {
+    /** The evening's own hours for a streak without today's lesson; the reference's `EVENING_STAGES`. */
+    val EVENING_STAGES = listOf(16 * 60 to WidgetVisualState.WAITING, 20 * 60 to WidgetVisualState.EVENING,
+        22 * 60 to WidgetVisualState.LATE, 23 * 60 to WidgetVisualState.CRITICAL)
+
+    /** Phases in which the learner asked to be left alone, or nothing is known. */
+    val RESTING = setOf("paused", "quiet", "unavailable")
+
+    fun resolve(session: WidgetSession, now: ZonedDateTime): WidgetVisual {
         val access = WidgetStateResolver.resolve(session, now)
-        val personal = WidgetPersonalContext.current(session, now)
+        val snapshot = session.snapshot
+        val personal = WidgetPersonalContext.today(session, now)
             ?.takeIf { access == WidgetAccess.ACTIVE || it.phase in setOf("neutral","quiet","paused","unavailable") }
-        val phase = personal?.phase ?: "neutral"
-        val active = access == WidgetAccess.ACTIVE && personal != null
-        val streak = session.snapshot?.streak?.coerceAtLeast(0) ?: 0
-        val secured = active && (session.snapshot?.streakRecordedToday == true ||
-            personal!!.verifiedTodayXp?.let { it > 0 } == true ||
-            phase == "completed" && personal.reason != "course_completed")
-        val state = when (phase) {
+        val told = personal?.phaseAt(now, snapshot?.rest) ?: "neutral"
+        // Reminders switched off, or a study time nobody knows, do not end a quiet time.
+        val phase = if (told == "neutral") snapshot?.rest?.phase(now) ?: told else told
+        val active = access == WidgetAccess.ACTIVE
+        val streak = snapshot?.streak?.coerceAtLeast(0) ?: 0
+        val secured = active && snapshot!!.studied(personal)
+        val own = when (phase) {
             "completed" -> WidgetVisualState.COMPLETED
             "before_study" -> WidgetVisualState.DAY
             "study_time_reached" -> {
@@ -103,10 +111,16 @@ object WidgetVisualResolver {
             }
             else -> WidgetVisualState.DAY
         }
-        val age = personal?.lastObservedStudyAt?.let {
-            ChronoUnit.DAYS.between(Instant.parse(it).atZone(now.zone).toLocalDate(), now.toLocalDate())
+        // The stronger of the learner's own time and the evening's hours (owner decision 2026-12-24).
+        val open = active && streak > 0 && !secured && phase !in RESTING
+        val minute = now.hour * 60 + now.minute
+        val hours = if (open) EVENING_STAGES.lastOrNull { minute >= it.first }?.second else null
+        val raised = hours != null && hours.urgency > own.urgency
+        val state = if (raised) hours!! else own
+        val age = (personal?.lastObservedStudyAt ?: snapshot?.awaySince)?.let {
+            ChronoUnit.DAYS.between(serverInstant(it).atZone(now.zone).toLocalDate(), now.toLocalDate())
         }
-        val returning = active && !secured && streak == 0 && phase in setOf("before_study", "study_time_reached")
+        val returning = active && !secured && streak == 0 && (phase in STUDY_PHASES || snapshot?.awaySince != null)
         val returnBand = when {
             !returning || age == null -> 0
             age >= 90 -> 3
@@ -117,12 +131,13 @@ object WidgetVisualResolver {
         val special = if (phase == "completed" &&
             (personal?.goalState == "met" || personal?.planCompleted == true) && streak in MILESTONE_DAYS)
             WidgetSpecialState(WidgetSpecialKind.MILESTONE, streak)
-            else if (active) serverSpecial(session.snapshot, secured) else null
+            else if (active) serverSpecial(snapshot, secured) else null
         val tier = when { !active || streak == 0 -> 0; streak <= 2 -> 1; streak < 30 -> 2; else -> 3 }
         return WidgetVisual(state, variantFor(state, session.epoch, now.toLocalDate().toString()), special,
-            phase, personal?.reason, tier, secured,
-            active && streak > 0 && !secured && phase == "study_time_reached", returnBand,
-            scene = if (secured) WidgetScenes.of(now.toLocalDate(), session.snapshot) else null)
+            // The evening's hour speaks as a study time that has come.
+            if (raised) "study_time_reached" else phase, personal?.reason, tier, secured,
+            open && state.urgency >= WidgetVisualState.WAITING.urgency, returnBand,
+            scene = if (secured) WidgetScenes.of(now.toLocalDate(), snapshot) else null)
     }
 
     /**
@@ -142,7 +157,7 @@ object WidgetVisualResolver {
     }
 
     /** Legacy caches lack a confirmed binding and can only render neutral art. */
-    fun resolve(snapshot: WidgetSnapshot?, key: String, now: ZonedDateTime = ZonedDateTime.now()): WidgetVisual =
+    fun resolve(snapshot: WidgetSnapshot?, key: String, now: ZonedDateTime): WidgetVisual =
         resolve(WidgetSession(epoch = key, linked = true, snapshot = snapshot), now)
 
     /**

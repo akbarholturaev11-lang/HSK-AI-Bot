@@ -26,6 +26,15 @@ destination remains, select it immediately without querying study history or
 requiring a confidence threshold/warm-up. Unsupported iOS/desktop notification
 hosts are excluded until their actual adapters exist.
 
+## The app in use first (D43, closed by default)
+
+For accounts opened by `SMART_REMINDER_PLATFORM_CHOICE_*` the candidates also
+include the phones of a Telegram or PWA owner, and only the first platform of
+the owner's order stays among them: an Android app in use, a PWA opened within
+seven days, Telegram, then whatever is left. The ranking below then decides
+between several phones. A manual lock is unchanged and comes first. See
+`SMART_REMINDER_PLATFORM_CHOICE.md`.
+
 ## More than one eligible destination
 
 The pure core ranks candidates by distinct verified study results, then latest

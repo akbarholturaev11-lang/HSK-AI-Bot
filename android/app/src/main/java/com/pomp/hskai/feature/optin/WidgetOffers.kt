@@ -50,6 +50,7 @@ import com.pomp.hskai.feature.assistant.AssistantHidden
 import com.pomp.hskai.widget.SceneCard
 import com.pomp.hskai.widget.WidgetPin
 import com.pomp.hskai.widget.WidgetPlacedNotice
+import com.pomp.hskai.widget.WidgetSample
 import com.pomp.hskai.widget.rememberWidgetPin
 import kotlinx.coroutines.delay
 
@@ -65,6 +66,8 @@ internal enum class WidgetOffer(@StringRes val title: Int, val scene: Int, val d
     DAY_3(R.string.hsk_course_optin_widget_day3, scene = 6, days = 3),
     QUIET(R.string.hsk_course_optin_widget_quiet, scene = 12, days = 9, quiet = true),
     ;
+
+    val sample get() = WidgetSample(scene, days)
 
     companion object {
         /** Null for an offer this version cannot draw; then nothing is offered. */
@@ -85,7 +88,7 @@ internal const val SETTINGS_WIDGET = "widget_settings:1"
 @Composable
 internal fun LessonEndOffer(optin: ReminderOptin, due: LessonWidgetDto, onDone: () -> Unit) {
     val offer = WidgetOffer.of(due.key) ?: return
-    val pin = rememberWidgetPin()
+    val pin = rememberWidgetPin(offer.sample)
     val done by rememberUpdatedState(onDone)
     LaunchedEffect(due.key) { optin.answer(due.key, "shown") }
     // The launcher's sheet was closed: that is the answer, the learner goes on.
@@ -97,7 +100,7 @@ internal fun LessonEndOffer(optin: ReminderOptin, due: LessonWidgetDto, onDone: 
 /** What the card in Settings opens; it stays until the widget lands or the learner leaves. */
 @Composable
 internal fun SettingsWidgetOffer(optin: ReminderOptin, onLeave: () -> Unit, onPlaced: () -> Unit) {
-    val pin = rememberWidgetPin()
+    val pin = rememberWidgetPin(WidgetOffer.QUIET.sample)
     val placed by rememberUpdatedState(onPlaced)
     AssistantHidden()
     LaunchedEffect(pin.installed) { if (pin.installed) placed() }

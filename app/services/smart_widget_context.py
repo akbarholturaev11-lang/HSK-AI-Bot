@@ -6,7 +6,7 @@ explicit caller input shared with the reminder policy. The authenticated passive
 bridge supplies the owner-approved interval preset; no send authority follows.
 """
 import json
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -232,8 +232,10 @@ def project_widget(context, *, request, binding, valid_until, calibration=None):
                   action="continue", lesson_order=context.completed_parts + 1)
 
 
-# A phone clock may run a little behind the server's. Android: `WidgetPersonalContext.CLOCK_SLACK`.
-WIDGET_CLOCK_SLACK = timedelta(minutes=10)
+def _same_clock(first, second, at):
+    """Tashkent, Dushanbe and a fixed UTC+5 differ only in name."""
+    return first == second or (None not in (first, second) and
+        at.astimezone(ZoneInfo(first)).utcoffset() == at.astimezone(ZoneInfo(second)).utcoffset())
 
 
 def widget_cache_reason(payload, *, now, binding, epoch, level, local_day, timezone_name,
@@ -242,6 +244,8 @@ def widget_cache_reason(payload, *, now, binding, epoch, level, local_day, timez
 
     A valid envelope is still not a navigation, content or notification grant.
     The caller supplies CURRENT local bindings, never values read from payload.
+    `now` is the server's time carried on by the phone's time since boot, never
+    the phone's own clock, so a wrong clock can neither hide nor revive a view.
     """
     try:
         if not isinstance(payload, dict):
@@ -253,12 +257,13 @@ def widget_cache_reason(payload, *, now, binding, epoch, level, local_day, timez
     now = _aware_utc(now)
     if view.binding != binding or view.request_epoch != epoch:
         return "widget_session_changed"
-    if (view.level, view.local_day, view.timezone_name) != (level, local_day, timezone_name):
+    if ((view.level, view.local_day) != (level, local_day) or
+            not _same_clock(view.timezone_name, timezone_name, view.generated_at)):
         return "widget_context_changed"
     if (view.revision < minimum_revision or
             last_generated_at is not None and view.generated_at < _aware_utc(last_generated_at)):
         return "widget_context_replayed"
-    if view.generated_at > now + WIDGET_CLOCK_SLACK:
+    if view.generated_at > now:
         return "widget_context_future"
     if now >= view.valid_until:
         return "widget_context_expired"
