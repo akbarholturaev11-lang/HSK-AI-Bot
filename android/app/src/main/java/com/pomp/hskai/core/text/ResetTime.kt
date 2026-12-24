@@ -1,7 +1,6 @@
 package com.pomp.hskai.core.text
 
-import java.time.Instant
-import java.time.OffsetDateTime
+import com.pomp.hskai.core.time.serverInstant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -30,9 +29,7 @@ object ResetTime {
     fun localClock(iso: String?, zone: ZoneId = ZoneId.systemDefault()): String? {
         val text = iso?.trim().orEmpty()
         if (text.isEmpty()) return null
-        val instant = runCatching { OffsetDateTime.parse(text).toInstant() }
-            .recoverCatching { Instant.parse(text) }
-            .getOrNull() ?: return null
+        val instant = runCatching { serverInstant(text) }.getOrNull() ?: return null
         return instant.atZone(zone).format(CLOCK)
     }
 }

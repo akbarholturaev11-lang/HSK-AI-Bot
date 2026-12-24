@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.pomp.hskai.core.time.serverInstant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -13,7 +14,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import java.time.Instant
 import java.time.ZonedDateTime
 import com.pomp.hskai.core.time.LearnerNow
 import com.pomp.hskai.core.time.PhoneLook
@@ -132,7 +132,7 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
                 old.contextBinding != null && old.contextBinding != c.binding -> old.copy(snapshot = null)
                 c.revision < old.contextRevision || c.generatedMillis < old.contextGeneratedMillis -> old
                 // Its day ended on the way here: the older answer is counted over midnight ([on]).
-                !clock().toInstant().isBefore(Instant.parse(c.validUntil)) -> old
+                !clock().toInstant().isBefore(serverInstant(c.validUntil)) -> old
                 !c.current(snapshot, ticket.epoch, clock()) -> old.copy(snapshot = null)
                 else -> {
                     saved = true

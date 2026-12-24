@@ -5,6 +5,7 @@ import com.pomp.hskai.data.api.CourseMapDto
 import com.pomp.hskai.data.api.CourseProgressDto
 import com.pomp.hskai.data.api.WidgetLooksDto
 import com.pomp.hskai.data.repository.CourseMapper
+import com.pomp.hskai.feature.optin.WidgetOffer
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
@@ -32,6 +33,23 @@ class WidgetLooksTest {
         assertEquals(later.take(5), later.drop(5))
         // The same day never changes its picture, whichever launcher asks again.
         assertEquals(WidgetScenes.of(day.plusDays(3), fresh), WidgetScenes.of(day.plusDays(3), fresh.copy(xp = 900)))
+    }
+
+    @Test fun `the add window repeats the promised picture until the widget can speak for itself`() {
+        for (offer in WidgetOffer.entries) {
+            assertTrue(offer.sample.visual.scene in WidgetScenes.ART)
+            assertEquals(offer.days, offer.sample.session.snapshot!!.streak)
+            assertTrue(offer.sample.visual.streakSecured)
+        }
+        val promised = WidgetOffer.DAY_1.sample
+        // Nobody signed in, as in the onboarding, or a card that only asks to refresh.
+        val guest = WidgetStateResolver.resolve(WidgetSession(), PersonalFixtures.now())
+        assertEquals(WidgetAccess.UNLINKED, guest)
+        assertTrue(promised.replaces(guest)); assertTrue(promised.replaces(WidgetAccess.STALE))
+        // A learner's own card is shown as it is.
+        val own = WidgetStateResolver.resolve(PersonalFixtures.session(), PersonalFixtures.now())
+        assertEquals(WidgetAccess.ACTIVE, own)
+        assertFalse(promised.replaces(own)); assertFalse(promised.replaces(WidgetAccess.FOUNDATION))
     }
 
     @Test fun `nothing is drawn that is not open or not known`() {

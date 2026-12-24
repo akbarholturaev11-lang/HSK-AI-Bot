@@ -19,7 +19,7 @@ def module(arg):
     script = r'''
 const vm=require("vm"),arg=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const window={LANG:"uz",MAP:arg.map||null};
-vm.runInNewContext(arg.src,{window,document:{}});
+vm.runInNewContext(arg.src,{window,document:{getElementById:()=>null}});
 const M=window.HSKMoments,copy={};
 for (const lang of ["uz","ru","tj"]) { const c=M._copy[lang]; copy[lang]=[c.freezeUsed,c.freezeEarned,c.repairLine,c.repair,c.repaired]; }
 const out={copy,

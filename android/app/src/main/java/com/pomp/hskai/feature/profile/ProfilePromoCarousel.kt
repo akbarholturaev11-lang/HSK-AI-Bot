@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import com.pomp.hskai.core.auth.AuthProvider
+import com.pomp.hskai.core.time.serverInstant
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -317,7 +318,7 @@ private fun ProfilePromoCard(
 
 @Composable
 private fun trialTimeRemaining(endsAt: String?): String {
-    val end = endsAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    val end = runCatching { serverInstant(endsAt) }.getOrNull()
         ?: return stringResource(R.string.profile_trial_active_body)
     val remainingMinutes = Duration.between(Instant.now(), end).toMinutes()
     return when {

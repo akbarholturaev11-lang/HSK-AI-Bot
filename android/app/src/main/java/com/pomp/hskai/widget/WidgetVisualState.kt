@@ -1,8 +1,8 @@
 package com.pomp.hskai.widget
 
+import com.pomp.hskai.core.time.serverInstant
 import java.time.ZonedDateTime
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
@@ -118,7 +118,7 @@ object WidgetVisualResolver {
         val raised = hours != null && hours.urgency > own.urgency
         val state = if (raised) hours!! else own
         val age = (personal?.lastObservedStudyAt ?: snapshot?.awaySince)?.let {
-            ChronoUnit.DAYS.between(Instant.parse(it).atZone(now.zone).toLocalDate(), now.toLocalDate())
+            ChronoUnit.DAYS.between(serverInstant(it).atZone(now.zone).toLocalDate(), now.toLocalDate())
         }
         val returning = active && !secured && streak == 0 && (phase in STUDY_PHASES || snapshot?.awaySince != null)
         val returnBand = when {

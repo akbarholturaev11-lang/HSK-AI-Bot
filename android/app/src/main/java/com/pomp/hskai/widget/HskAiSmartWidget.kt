@@ -46,7 +46,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 
-class HskAiSmartWidget : GlanceAppWidget() {
+class HskAiSmartWidget internal constructor(private val sample: WidgetSample?) : GlanceAppWidget() {
+    constructor() : this(null)
+
     companion object {
         // A running Glance session can ignore an update with unchanged Preferences.
         // Explicit redraws must still re-evaluate expiry, local day and device zone.
@@ -70,6 +72,10 @@ class HskAiSmartWidget : GlanceAppWidget() {
             val dark = theme == AppThemeMode.DARK || (theme == AppThemeMode.SYSTEM &&
                 context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
             val access = WidgetStateResolver.resolve(session, now.at)
+            if (sample != null && sample.replaces(access)) {
+                WidgetContent(AppLocale.wrap(context), sample.session, WidgetAccess.ACTIVE, dark, sample.visual)
+                return@provideContent
+            }
             val visual = WidgetVisualResolver.resolve(session, now.at)
             WidgetContent(
                 context = AppLocale.wrap(context),
@@ -84,6 +90,22 @@ class HskAiSmartWidget : GlanceAppWidget() {
             )
         }
     }
+}
+
+/**
+ * The picture a screen has just promised, for the launcher's own «add» window.
+ *
+ * In the onboarding nobody is signed in yet, so the widget itself could only say «link your account» there.
+ * A placed widget never draws it, and a learner's own card always goes before it.
+ */
+internal data class WidgetSample(val scene: Int, val days: Int) {
+    fun replaces(access: WidgetAccess) = access == WidgetAccess.UNLINKED || access == WidgetAccess.STALE
+
+    val session get() = WidgetSession(linked = true, snapshot = WidgetSnapshot(
+        fetchedAtMillis = 0, localDay = "", zoneId = "", level = "", lessonOrder = null, xp = 0, streak = days,
+        dayComplete = true, foundationRequired = false, streakRecordedToday = true))
+
+    val visual get() = WidgetVisual(WidgetVisualState.COMPLETED, variant = 0, streakSecured = true, scene = scene)
 }
 
 internal data class WidgetCopy(val message: String, val counter: String, val streakDescription: String)

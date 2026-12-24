@@ -249,11 +249,7 @@ class SmartStudyBridgeTest {
         }
     }
 
-    /** `Instant.parse` reads `+00:00` only since Java 12, so since Android 14; this machine's Java cannot show that. */
-    @Test fun `a server time is read with its offset on every Android version`() = runTest {
-        assertEquals(serverInstant("2026-10-29T21:00:00.123456Z"), serverInstant("2026-10-29T21:00:00.123456+00:00"))
-        val source=java.io.File("src/main/java/com/pomp/hskai/core/notify/SmartStudyBridge.kt").readText()
-        assertFalse("Instant.parse refuses +00:00 before Android 14", source.contains("Instant.parse(grant"))
+    @Test fun `a grant whose times carry an offset is posted`() = runTest {
         val f=Fixture(); f.setup()
         f.change={ it.copy(issuedAt="2026-10-29T21:00:00.123456+00:00", expiresAt="2026-10-29T21:05:00+00:00") }
         f.bridge().run(); assertEquals(1,f.posts)

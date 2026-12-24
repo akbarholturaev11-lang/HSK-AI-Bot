@@ -94,6 +94,7 @@ import com.pomp.hskai.core.navigation.DestinationRequest
 import com.pomp.hskai.core.navigation.SessionViewModelStoreOwner
 import com.pomp.hskai.core.navigation.toTab
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.feature.auth.LinkScreen
 import com.pomp.hskai.feature.feedback.BugReportDialog
 import com.pomp.hskai.feature.feedback.BugReportIntroSheet
@@ -962,7 +963,7 @@ private fun AppRoot(
             val shortAccess = profileState.profile?.subscription
             LaunchedEffect(shortAccess?.until, shortAccess?.status, offline) {
                 if (offline || shortAccess?.status !in setOf("temporary_trial", "active")) return@LaunchedEffect
-                val until = runCatching { java.time.Instant.parse(shortAccess?.until.orEmpty()).toEpochMilli() }.getOrNull()
+                val until = runCatching { serverInstant(shortAccess?.until).toEpochMilli() }.getOrNull()
                     ?: return@LaunchedEffect
                 val remaining = until - System.currentTimeMillis()
                 if (remaining !in 1L..1_805_000L) return@LaunchedEffect

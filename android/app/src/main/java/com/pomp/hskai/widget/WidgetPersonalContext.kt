@@ -1,6 +1,6 @@
 package com.pomp.hskai.widget
 
-import java.time.Instant
+import com.pomp.hskai.core.time.serverInstant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -43,14 +43,14 @@ data class WidgetPersonalContext(
     @SerialName("action_requires_authorization") val actionRequiresAuthorization: Boolean,
     @SerialName("last_observed_study_at") val lastObservedStudyAt: String? = null,
 ) {
-    val generatedMillis: Long get() = Instant.parse(generatedAt).toEpochMilli()
+    val generatedMillis: Long get() = serverInstant(generatedAt).toEpochMilli()
 
     fun current(snapshot: WidgetSnapshot, epoch: String, now: ZonedDateTime): Boolean =
         requestEpoch == epoch && level == snapshot.level &&
             snapshot.zoneId == now.zone.id && snapshot.localDay == now.toLocalDate().toString() &&
             (timezoneName == null || timezoneName == now.zone.id && localDay == snapshot.localDay) &&
-            !now.toInstant().isBefore(Instant.parse(generatedAt)) &&
-            now.toInstant().isBefore(Instant.parse(validUntil))
+            !now.toInstant().isBefore(serverInstant(generatedAt)) &&
+            now.toInstant().isBefore(serverInstant(validUntil))
 
     /**
      * The phase at [now]. The server's own word holds until [validUntil], which
@@ -60,7 +60,7 @@ data class WidgetPersonalContext(
      * turns calm because a proof ran out.
      */
     fun phaseAt(now: ZonedDateTime, rest: WidgetRest?): String {
-        if (now.toInstant().isBefore(Instant.parse(validUntil))) return phase
+        if (now.toInstant().isBefore(serverInstant(validUntil))) return phase
         val study = timeLocal?.let(LocalTime::parse)
         return when {
             phase == "completed" || phase == "neutral" -> phase
@@ -118,10 +118,10 @@ data class WidgetPersonalContext(
             require(UUID.fromString(c.requestEpoch).toString() == c.requestEpoch && c.revision >= 0)
             require(c.level.matches(Regex("n?hsk[1-4]")))
             require(c.track == if (c.level.startsWith("n")) "hsk30" else "hsk20")
-            val generated = Instant.parse(c.generatedAt)
-            val until = Instant.parse(c.validUntil)
+            val generated = serverInstant(c.generatedAt)
+            val until = serverInstant(c.validUntil)
             require(generated < until)
-            c.lastObservedStudyAt?.let { require(Instant.parse(it) <= generated) }
+            c.lastObservedStudyAt?.let { require(serverInstant(it) <= generated) }
             require((c.localDay == null) == (c.timezoneName == null))
             if (c.localDay != null) {
                 require(c.timezoneName in ZoneId.getAvailableZoneIds())
@@ -168,7 +168,7 @@ data class WidgetPersonalContext(
         /** The same, while that day lasts for the learner. It opens nothing: every tap asks the server again. */
         fun today(session: WidgetSession, now: ZonedDateTime): WidgetPersonalContext? = known(session)?.takeIf {
             session.snapshot?.localDay == now.toLocalDate().toString() && session.snapshot.zoneId == now.zone.id &&
-                !now.toInstant().isBefore(Instant.parse(it.generatedAt))
+                !now.toInstant().isBefore(serverInstant(it.generatedAt))
         }
     }
 }

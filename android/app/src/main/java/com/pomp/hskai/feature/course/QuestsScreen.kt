@@ -88,6 +88,7 @@ import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.core.design.components.PandaPose
 import com.pomp.hskai.core.design.components.hskTrack
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.domain.model.CourseQuests
 import com.pomp.hskai.domain.model.QuestChestState
 import com.pomp.hskai.domain.model.QuestInvite
@@ -96,7 +97,6 @@ import com.pomp.hskai.domain.model.QuestPerson
 import com.pomp.hskai.domain.model.QuestWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.OffsetDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -642,7 +642,7 @@ internal fun questTimeLeft(millis: Long, days: String, hours: String, minutes: S
 
 /** Both end at the learner's midnight; counted here, because a saved map has an old remainder. */
 internal fun QuestWeek.endsAtMillis(zone: ZoneId = ZoneId.systemDefault()): Long? =
-    endsAt?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() } ?: runCatching { LocalDate.parse(start).plusDays(7).startMillis(zone) }.getOrNull()
+    endsAt?.let { runCatching { serverInstant(it).toEpochMilli() }.getOrNull() } ?: runCatching { LocalDate.parse(start).plusDays(7).startMillis(zone) }.getOrNull()
 
 internal fun QuestMonth.endsAtMillis(zone: ZoneId = ZoneId.systemDefault()): Long? =
     runCatching { YearMonth.parse(month).plusMonths(1).atDay(1).startMillis(zone) }.getOrNull()

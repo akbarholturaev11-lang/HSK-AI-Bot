@@ -5,13 +5,13 @@ import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.time.LearnerNow
 import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.core.time.ServerClock
+import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.widget.WidgetStore
 import java.time.Instant
 import java.time.ZoneId
 import java.time.Duration
 import java.time.LocalDate
-import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -19,9 +19,6 @@ import kotlinx.serialization.Serializable
 
 internal fun canonicalStudyUuid(value: String?): Boolean = value != null &&
     runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
-
-/** `Z` or `+00:00`: before Android 14 `Instant.parse` reads only the first and threw every such grant away. */
-internal fun serverInstant(value: String?): Instant = OffsetDateTime.parse(value).toInstant()
 
 internal data class SmartStudyHint(val jobId: String, val localDay: String) {
     companion object {

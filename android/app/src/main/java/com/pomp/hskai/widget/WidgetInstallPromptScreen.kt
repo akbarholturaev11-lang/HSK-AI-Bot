@@ -83,6 +83,7 @@ import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.feature.assistant.AssistantHidden
+import com.pomp.hskai.feature.optin.WidgetOffer
 import kotlinx.coroutines.delay
 
 /**
@@ -101,7 +102,7 @@ fun WidgetInstallPromptScreen(
     // Opened with a widget already on the home screen (from Profile), this is
     // a status screen and stays until closed. Otherwise a widget arriving is
     // the whole point, and the screen gets out of the way at once.
-    val pin = rememberWidgetPin()
+    val pin = rememberWidgetPin(WidgetOffer.DAY_1.sample)
     val installed = pin.installed
     val requesting = pin.requesting
     val placed by rememberUpdatedState(onPlaced)

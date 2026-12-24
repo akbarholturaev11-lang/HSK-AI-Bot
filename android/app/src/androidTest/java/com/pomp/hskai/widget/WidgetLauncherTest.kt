@@ -62,7 +62,7 @@ class WidgetLauncherTest {
         ActivityScenario.launch(AppActivity::class.java).use {
             assertTrue(GlanceAppWidgetManager(context).requestPinGlanceAppWidget(
                 receiver = HskAiWidgetReceiver::class.java,
-                preview = HskAiSmartWidget(), previewState = emptyPreferences()))
+                preview = HskAiSmartWidget(WidgetSample(scene = 4, days = 1)), previewState = emptyPreferences()))
             val add = awaitNode { node ->
                 node.isClickable && node.text?.toString()?.lowercase()?.let { text ->
                     text == "add to home screen" || text == "add automatically"
