@@ -77,7 +77,7 @@ button.stk-card{cursor:pointer}
 .stk-hello .stk-say{top:22px}
 .stk-hello .stk-x2{position:absolute;right:calc(50% - 128px);bottom:62px;z-index:5;display:flex;align-items:center;justify-content:center;width:70px;height:70px;box-sizing:border-box;border-radius:50%;background:#F4C95D;border:5px solid #fff;color:#3A2C08;font-size:27px;font-weight:900;box-shadow:0 5px 14px rgba(80,50,0,.25);transform:rotate(8deg);animation:stkBadge .5s cubic-bezier(.2,1.6,.4,1) .78s both}
 @keyframes stkBadge{0%{opacity:0;transform:scale(.2) rotate(-24deg)}100%{opacity:1;transform:rotate(8deg)}}
-.stk-hello h2{margin:14px 20px 0;font-size:27px;line-height:1.2;font-weight:800;color:#211D17;text-wrap:balance}
+.stk-hello h2{margin:14px 20px 0;font-size:27px;line-height:1.2;font-weight:800;color:#211D17;text-wrap:balance}.stk-hello h2:focus{outline:none}
 .stk-main{display:block;width:calc(100% - 40px);min-height:56px;margin:24px 20px 0;border:0;border-radius:16px;background:#E04A40;color:#fff;font-family:inherit;font-weight:800;font-size:17px;line-height:1.2;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 5px 0 #B23530}
 .stk-main:active{transform:translateY(3px);box-shadow:0 2px 0 #B23530}.stk-main:disabled{background:var(--line,#EDE6DA);color:var(--ink2,#8A8070);box-shadow:none}
 
