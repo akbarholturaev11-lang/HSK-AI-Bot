@@ -257,7 +257,7 @@ class CourseGamificationService:
                     activity_date=day, week_start=self._week_start(day)))
                 await self.session.flush()
         if restored:
-            plan_earnback_done(profile, day=day, streak=streak, lost=won_back["lost"])
+            plan_earnback_done(profile, day=day, streak=streak, lost=won_back["lost"], returned=won_back["returned"])
         # ALR-18: the goal reached (only when its XP was credited now) or a new record.
         plan_milestone(profile, day=day, streak=streak, previous_longest=previous_longest,
                        first_activity_today=first_activity_today,

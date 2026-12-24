@@ -2677,6 +2677,9 @@ async def course_v3_data_file(filename: str):
         # Quests: loaded by course-v3.html only for learners who have it.
         "course-quests.js": "application/javascript",
         "course-quests.css": "text/css",
+        # The streak journey: loaded by course-v3.html only for learners who have it.
+        "course-streak.js": "application/javascript",
+        "course-streak.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
         # Reminder asks: loaded by course-v3.html only in the installed iPhone app.
         "iphone-pwa-optin.js": "application/javascript",

@@ -190,6 +190,7 @@ class JourneyFlowChecks(FreezeFlowChecks):
         self.assertIsNone(third["streak_journey"]["earnback"])
         self.assertEqual((third["moment"]["kind"], third["moment"]["streak"], third["moment"]["lost"]),
                          ("earnback_done", 14, 12))
+        self.assertEqual(third["moment"]["returned"], ["2026-12-19", "2026-12-20"])
         # The missed days belong to the run again, and tomorrow goes on from it.
         self.assertEqual(freezes.streak_start(await self.profile(), day, 14), START)
         self.assertEqual((await self.award(day + timedelta(days=2), "fourth"))["streak"], 15)

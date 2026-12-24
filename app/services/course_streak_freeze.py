@@ -285,7 +285,9 @@ def count_earnback(profile, day: date, *, lesson: bool) -> dict | None:
     streak = lost + len(studied)
     profile.current_streak = streak
     profile.longest_streak = max(int(getattr(profile, "longest_streak", 0) or 0), streak)
-    return {"completed": True, "counted": True, "lost": lost, "streak": streak}
+    # The week on the screen marks the days that came back.
+    return {"completed": True, "counted": True, "lost": lost, "streak": streak,
+            "returned": [item.isoformat() for item in missed[-7:]]}
 
 
 def earnback_view(profile, day: date) -> dict | None:

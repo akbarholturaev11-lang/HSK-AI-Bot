@@ -249,10 +249,10 @@ def plan_freeze_used(profile, *, day: date, streak: int, days: int, remaining: i
     return pending
 
 
-def plan_earnback_done(profile, *, day: date, streak: int, lost: int) -> dict:
+def plan_earnback_done(profile, *, day: date, streak: int, lost: int, returned: list[str]) -> dict:
     """ALR-33: this lesson won the lost streak back."""
     pending = {"kind": "earnback_done", "key": "earnback-done:" + day.isoformat(), "day": day.isoformat(),
-               "streak": int(streak), "lost": int(lost)}
+               "streak": int(streak), "lost": int(lost), "returned": list(returned)}
     state = _state(profile)
     state["pending"] = pending
     _store(profile, state)
@@ -309,7 +309,7 @@ def pending_moment(profile, day: date) -> dict | None:
         if pending.get("day") != day.isoformat() or not EARNBACK_KEY.fullmatch(str(pending.get("key"))):
             return None
         return {"kind": "earnback_done", "key": pending["key"], "streak": int(pending.get("streak") or 0),
-                "lost": int(pending.get("lost") or 0)}
+                "lost": int(pending.get("lost") or 0), "returned": list(pending.get("returned") or [])}
     if pending.get("kind") in MILESTONE_ACTIONS:
         if pending.get("day") != day.isoformat() or not MILESTONE_KEY.fullmatch(str(pending.get("key"))):
             return None
