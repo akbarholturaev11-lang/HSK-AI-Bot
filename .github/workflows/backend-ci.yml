@@ -274,13 +274,13 @@ jobs:
         run: node tests/test_web_microinteractions.js
       - name: Verify Android microinteraction contract (NXT-022)
         run: python -m unittest tests.test_android_microinteractions
-      # Four of these were red on main for a while and nobody saw it: no job ran them.
+      # Five of these were red on main for a while and nobody saw it: no job ran them.
       - name: Verify the learner's zone, a running trial and the course moments pages
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
           DATABASE_URL: "postgresql+asyncpg://qa:qa@127.0.0.1:1/qa"
           REDIS_URL: "redis://127.0.0.1:1/0"
-        run: python -m unittest tests.test_learner_zone tests.test_native_account_lifecycle tests.test_course_moments_daily tests.test_course_moments_milestones_web tests.test_course_recap_cards tests.test_course_streak_freeze_web
+        run: python -m unittest tests.test_learner_zone tests.test_native_account_lifecycle tests.test_course_level_up_goal_beat_web tests.test_course_moments_daily tests.test_course_moments_milestones_web tests.test_course_recap_cards tests.test_course_streak_freeze_web
       - name: Verify in-lesson adaptive review never changes official lesson results
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
