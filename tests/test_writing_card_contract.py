@@ -1,8 +1,9 @@
-"""Drawing a character is one rule set on the web and on Android.
+"""Cards to draw, type or assemble are one rule set on the web and on Android.
 
-hsk-writing-card.js and LessonWriting.kt + StrokeMatcher.kt are two builds of
-the same card. Here their numbers and words are compared, and the web's stroke
-check is run in Node on the strokes the server really sends.
+hsk-writing-card.js and LessonWriting.kt + StrokeMatcher.kt, LessonTyping.kt and
+LessonBlocks.kt are two builds of the same cards. Here their numbers and words
+are compared, and the web's checks are run in Node on what the server really
+sends.
 """
 from __future__ import annotations
 
@@ -13,6 +14,10 @@ import subprocess
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from app.services.course_lesson_plan_service import COURSE_V3_DATA_ROOT, writing_cards
+from app.services.course_v3_parts import total_parts
+from app.services.pinyin_syllables import characters
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "app/static/assets/characters/hsk-writing-card.js"
@@ -78,6 +83,34 @@ class WritingCardContractTests(unittest.TestCase):
             self.assertEqual(copy[language]["traceShort"], native["writing_card_trace_short"])
             self.assertEqual(copy[language]["recall"], native["writing_card_recall"])
             self.assertEqual(copy[language]["backwards"], native_backwards.replace("\\'", "'"))
+            for ours, theirs in (("type", "type"), ("field", "type_field"), ("noKeyboard", "type_no_keyboard"),
+                                 ("latin", "type_latin"), ("blocks", "blocks"), ("slow", "blocks_slow")):
+                self.assertEqual(copy[language][ours], native[f"writing_card_{theirs}"])
+
+    def test_marks_are_the_same_on_the_server_the_web_and_android(self):
+        """What a typed word may lose, and what a phrase has no block for."""
+        marks = " \t\u3000，。！？、；：,.?!;:“”\"‘’'（）()《》…—·-"
+        self.assertEqual("你好", characters(f"你{marks}好"))
+        self.assertEqual("你好", web("(W, t) => W.chars(t)", f"你{marks}好"))
+        source = (ROOT / "android/app/src/main/java/com/pomp/hskai/core/hanzi/HanziText.kt").read_text(encoding="utf-8")
+        native = re.search(r'Regex\("(.*)"\)', source).group(1).replace('\\"', '"').replace("\\\\", "\\")
+        self.assertEqual("你好", re.sub(native, "", f"你{marks}好"))
+        for text in ("a", "1", "你", "%"):
+            self.assertEqual([text, text], [web("(W, t) => W.chars(t)", text), re.sub(native, "", text)])
+
+    def test_every_card_the_server_sends_is_valid_on_the_web(self):
+        cards = []
+        for level in ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"):
+            for order in range(1, total_parts(level) + 1, 3):
+                lesson = json.loads((COURSE_V3_DATA_ROOT / level / f"lesson_{order:02d}.json").read_text(encoding="utf-8"))
+                cards += writing_cards(lesson, None, level=level, lesson_order=order, minutes=10)
+        self.assertEqual({"trace", "recall", "type", "blocks"}, {card["mode"] for card in cards})
+        self.assertEqual([], web("(W, all) => all.filter(c => !W.valid(c)).map(c => c.zh)", cards))
+        broken = [{**card, **change} for mode, change in (
+            ("type", {"zh": "gao"}), ("type", {"zh": ""}), ("blocks", {"answer": ["没"]}), ("blocks", {"blocks": []}),
+            ("blocks", {"zh": "别的"}), ("trace", {"strokes": []}), ("trace", {"mode": "free"}),
+        ) for card in [next(card for card in cards if card["mode"] == mode)]]
+        self.assertEqual(0, web("(W, all) => all.filter(W.valid).length", broken))
 
     def test_the_heading_names_the_word_only_when_it_is_short(self):
         self.assertEqual(

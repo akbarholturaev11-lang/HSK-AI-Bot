@@ -17,8 +17,9 @@ ALR-42. Mock-up A, sheet 2, approved by the owner on 2026-12-22.
 
 ## 3. Typing hanzi and syllable blocks
 
-- [ ] 3.1 Type hanzi: device keyboard, exact comparison, a «no pinyin keyboard» way out; the bottom panel stays visible above the keyboard in Telegram.
-- [ ] 3.2 Syllable blocks: split and distractors, normal and slow audio, prefetch; reuses «I can't listen now».
+- [x] 3.1 Type a word: device keyboard, exact comparison, a «no pinyin keyboard» way out that brings the ordinary card back.
+- [x] 3.2 Syllable blocks: split and distractors, normal and slow audio, prefetch; reuses «I can't listen now» and the listening card's grading.
+- [ ] 3.3 Owner: typing on a real phone, in Telegram on iOS and Android and in the iPhone app: the check button stays above the keyboard.
 
 ## 4. Later
 

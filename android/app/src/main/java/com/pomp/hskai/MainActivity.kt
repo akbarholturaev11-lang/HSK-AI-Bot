@@ -2679,7 +2679,11 @@ private fun LessonHost(
     LaunchedEffect(launch.attemptKey) {
         model.beginAttempt(
             launch.attemptKey,
-            RhythmStart.of(map, lesson, LocalDate.now(), half = app.appSettings.lessonHalfCard.first()),
+            RhythmStart.of(
+                map, lesson, LocalDate.now(),
+                half = app.appSettings.lessonHalfCard.first(),
+                noPinyinKeyboard = app.appSettings.hasNoPinyinKeyboard(),
+            ),
         )
     }
     LaunchedEffect(accessChanged, launch.attemptKey) {
@@ -2733,6 +2737,13 @@ private fun LessonHost(
         onDrawStroke = model::drawStroke,
         onSkipWriting = model::skipWriting,
         onContinueWriting = model::continueWriting,
+        onNoPinyinKeyboard = {
+            model.skipTyping()
+            scope.launch { app.appSettings.setNoPinyinKeyboard() }
+        },
+        onContinueTyping = model::continueTyping,
+        onAnswerBlocks = model::answerBlocks,
+        onPlaySlowAudio = { model.playAudio(it, slow = true) },
         onSpeakLearningLoop = model::speakLearningLoopLine,
         settingsSheet = { guardedExit ->
             if (pinyinSheetOpen) {

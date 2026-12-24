@@ -1,10 +1,18 @@
 package com.pomp.hskai.data.lesson
 
 import com.pomp.hskai.core.i18n.AppLanguage
+import com.pomp.hskai.core.hanzi.isHanzi
+import com.pomp.hskai.core.hanzi.phraseCharacters
 import com.pomp.hskai.domain.model.LearningLoopPlanItem
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.PictureReviewCard
 import com.pomp.hskai.domain.model.PictureWord
+import com.pomp.hskai.domain.model.BlocksTask
+import com.pomp.hskai.domain.model.ChoiceCard
+import com.pomp.hskai.domain.model.ChoiceKind
+import com.pomp.hskai.domain.model.HanziBlock
+import com.pomp.hskai.domain.model.StandInTask
+import com.pomp.hskai.domain.model.TypingTask
 import com.pomp.hskai.domain.model.WritingTask
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -88,28 +96,57 @@ object LessonPlan {
     }
 
     private const val WRITING_VERSION = 1
-    private const val MAX_WRITING = 2
+    private const val MAX_WRITING = 3
     private const val MAX_STROKES = 32
+    private const val MAX_BLOCKS = 16
     private val PATH = Regex("^[MLQCZmlqcz0-9\\s.,-]+$")
 
     /**
-     * The drawing cards (`lesson_plan.writing`), each on an ordinary practice
-     * or review card that is still in the lesson. Anything malformed keeps the
-     * ordinary card, which stays in the lesson either way.
+     * The cards to draw, type or assemble (`lesson_plan.writing`), each on an
+     * ordinary practice or review card that is still in the lesson. Anything
+     * malformed or unknown keeps the ordinary card, which stays in the lesson
+     * either way.
      */
-    private fun writing(element: JsonElement?, lesson: Lesson, language: AppLanguage): Map<String, WritingTask> {
+    private fun writing(element: JsonElement?, lesson: Lesson, language: AppLanguage): Map<String, StandInTask> {
         val block = element as? JsonObject ?: return emptyMap()
         if (block.int("version") != WRITING_VERSION) return emptyMap()
-        val refs = lesson.sections.filter { it.purpose in TRIMMABLE }.flatMap { it.cards }.map { it.materialRef }.toSet()
+        val places = lesson.sections.filter { it.purpose in TRIMMABLE }.flatMap { it.cards }.associateBy { it.materialRef }
         return (block["cards"] as? JsonArray).orEmpty().take(MAX_WRITING).mapNotNull { item ->
             val card = item as? JsonObject ?: return@mapNotNull null
             val ref = LessonParser.materialRef(
                 lesson.level, lesson.order,
                 card.int("section_no") ?: return@mapNotNull null,
                 card.int("card_no") ?: return@mapNotNull null,
-            ).takeIf { it in refs } ?: return@mapNotNull null
-            writingTask(card, language)?.let { ref to it }
+            )
+            val ordinary = places[ref] ?: return@mapNotNull null
+            val task = when ((card["mode"] as? JsonPrimitive)?.contentOrNull()) {
+                "type" -> typingTask(card)
+                // Graded and muted as the listening card it stands in for.
+                "blocks" -> blocksTask(card).takeIf { (ordinary as? ChoiceCard)?.kind == ChoiceKind.LISTENING }
+                else -> writingTask(card, language)
+            }
+            task?.let { ref to it }
         }.toMap()
+    }
+
+    private fun typingTask(card: JsonObject): TypingTask? {
+        val hanzi = (card["zh"] as? JsonPrimitive)?.contentOrNull().orEmpty()
+        if (hanzi.isEmpty() || !hanzi.all(Char::isHanzi)) return null
+        return TypingTask(hanzi, (card["pinyin"] as? JsonPrimitive)?.contentOrNull().orEmpty())
+    }
+
+    private fun blocksTask(card: JsonObject): BlocksTask? {
+        val hanzi = (card["zh"] as? JsonPrimitive)?.contentOrNull().orEmpty()
+        val answer = (card["answer"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.contentOrNull() ?: return null }
+        val blocks = (card["blocks"] as? JsonArray).orEmpty().map { item ->
+            val block = item as? JsonObject ?: return null
+            val char = (block["zh"] as? JsonPrimitive)?.contentOrNull()?.takeIf { it.length == 1 && it[0].isHanzi() } ?: return null
+            HanziBlock(char, (block["pinyin"] as? JsonPrimitive)?.contentOrNull().orEmpty())
+        }
+        if (answer.size < 2 || blocks.size !in answer.size + 1..MAX_BLOCKS || answer.joinToString("") != phraseCharacters(hanzi)) return null
+        val bank = blocks.groupingBy { it.hanzi }.eachCount()
+        if (answer.groupingBy { it }.eachCount().any { (char, count) -> count > (bank[char] ?: 0) }) return null
+        return BlocksTask(hanzi, answer, blocks)
     }
 
     private fun writingTask(card: JsonObject, language: AppLanguage): WritingTask? {

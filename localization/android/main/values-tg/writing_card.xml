@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A character drawn with the finger inside a lesson.
+<!-- Cards to draw, type or assemble inside a lesson.
      The web holds the same lines in hsk-writing-card.js; a test compares them. -->
 <resources>
     <string name="writing_card_trace">Иероглифи «%1$s»-ро кашед</string>
     <string name="writing_card_trace_short">Иероглифро кашед</string>
     <string name="writing_card_recall">Хатҳои боқимондаро кашед</string>
+    <string name="writing_card_type">Ин калимаро нависед</string>
+    <string name="writing_card_type_field">Бо пинйин нависед</string>
+    <string name="writing_card_type_no_keyboard">Клавиатураи пинйин надорам</string>
+    <string name="writing_card_type_latin">Клавиатураро ба чинӣ гузаронед</string>
+    <string name="writing_card_blocks">Чӣ шунидед?</string>
+    <string name="writing_card_blocks_slow">Оҳиста</string>
 </resources>

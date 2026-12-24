@@ -312,6 +312,17 @@ class AppSettings(context: Context) : LessonResumeStore {
         appContext.settingsDataStore.edit { it[LESSON_HALF_CARD_KEY] = value }
     }
 
+    /**
+     * "I have no pinyin keyboard" in a lesson: the typing card stays away for a
+     * month, then asks once more. A clock set back does not hide it for longer.
+     */
+    suspend fun hasNoPinyinKeyboard(nowMillis: Long = System.currentTimeMillis()): Boolean =
+        nowMillis - (appContext.settingsDataStore.data.first()[NO_PINYIN_KEYBOARD_KEY] ?: 0L) in 0 until NO_PINYIN_KEYBOARD_MILLIS
+
+    suspend fun setNoPinyinKeyboard(nowMillis: Long = System.currentTimeMillis()) {
+        appContext.settingsDataStore.edit { it[NO_PINYIN_KEYBOARD_KEY] = nowMillis }
+    }
+
     /** How often the learner has been told that this entry is new (HskNewLabel). */
     suspend fun newLabelCount(key: String): Int =
         appContext.settingsDataStore.data.first()[intPreferencesKey(NEW_LABEL_PREFIX + key)] ?: 0
@@ -460,6 +471,8 @@ class AppSettings(context: Context) : LessonResumeStore {
 
         val PINYIN_KEY = stringPreferencesKey("pinyin_visibility")
         val LESSON_HALF_CARD_KEY = booleanPreferencesKey("lesson_half_card")
+        val NO_PINYIN_KEYBOARD_KEY = longPreferencesKey("no_pinyin_keyboard_at")
+        const val NO_PINYIN_KEYBOARD_MILLIS = 30L * 24 * 60 * 60 * 1000
         const val NEW_LABEL_PREFIX = "new_label_"
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         val SHAKE_TO_REPORT_KEY = booleanPreferencesKey("shake_to_report:v1")

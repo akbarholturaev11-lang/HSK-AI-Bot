@@ -21,15 +21,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -44,10 +50,13 @@ import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.pompColorScheme
 import com.pomp.hskai.core.hanzi.HanziGrid
 import com.pomp.hskai.core.settings.PinyinVisibility
+import com.pomp.hskai.domain.model.BlocksTask
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
+import com.pomp.hskai.domain.model.HanziBlock
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.LessonSection
+import com.pomp.hskai.domain.model.TypingTask
 import com.pomp.hskai.domain.model.WritingTask
 import java.io.File
 import java.util.Locale
@@ -75,6 +84,11 @@ class LessonWritingUiTest {
     private var writing by mutableStateOf<LessonWritingState?>(null)
     private var skipped = 0
     private var continued = 0
+    private var typing by mutableStateOf<TypingTask?>(null)
+    private var blocks by mutableStateOf<BlocksTask?>(null)
+    private var answer by mutableStateOf<AnswerState>(AnswerState.Unanswered)
+    private var built: List<String>? = null
+    private val said = mutableListOf<String>()
 
     @After fun light() = PompColors.useDarkTheme(false)
 
@@ -90,13 +104,14 @@ class LessonWritingUiTest {
     }
 
     private fun state() = LessonUiState(
-        isLoading = false, cardIndex = 4, rhythm = LessonRhythm(run = 5), writing = writing,
+        isLoading = false, cardIndex = 4, rhythm = LessonRhythm(run = 5), writing = writing, typing = typing, blocks = blocks, answer = answer,
         lesson = Lesson("hsk1", 1, 1, 1, 1, false, "你好", "nǐ hǎo", listOf(LessonSection(1, "Mashq", "practice", List(12) {
-            ChoiceCard("writing:$it", ChoiceKind.MEANING, "Ma'nosi nima?", "你", listOf("siz", "sen"), 1, "")
+            if (blocks != null) ChoiceCard("writing:$it", ChoiceKind.LISTENING, "Eshitganingizni tanlang", "", listOf("没关系！", "好"), 0, "Hech gap emas!", audioText = "没关系！")
+            else ChoiceCard("writing:$it", ChoiceKind.MEANING, "Ma'nosi nima?", "你", listOf("siz", "sen"), 1, "")
         }))),
     )
 
-    private fun render(start: LessonWritingState) {
+    private fun render(start: LessonWritingState?) {
         writing = start
         compose.setContent {
             val config = Configuration(LocalConfiguration.current).apply {
@@ -113,10 +128,12 @@ class LessonWritingUiTest {
                             LessonScreen(
                                 state = state(), pinyin = PinyinVisibility.ALL,
                                 onAnswerChoice = { _, _ -> }, onAnswerBuilder = { _, _ -> }, onAnswerPairs = {}, onAcknowledge = {}, onAdvance = {},
-                                onPlayAudio = {}, onSpeakPronunciation = {}, onSkipPronunciation = {}, onRetryCompletion = {}, onOpenPinyinSettings = {},
+                                onPlayAudio = { said += it }, onPlaySlowAudio = { said += "slow $it" }, onSpeakPronunciation = {}, onSkipPronunciation = {}, onRetryCompletion = {}, onOpenPinyinSettings = {},
                                 onOpenWriter = {}, onShowWriterCharacter = {}, onCloseWriter = {}, onExit = {},
                                 onDrawStroke = { points -> writing = writing?.judge(points) },
                                 onSkipWriting = { skipped++ }, onContinueWriting = { continued++ },
+                                onNoPinyinKeyboard = { skipped++; typing = null }, onContinueTyping = { continued++ },
+                                onAnswerBlocks = { built = it; answer = AnswerState.Checked(it == blocks?.answer, "没关系！ — Hech gap emas!") },
                             )
                         }
                     }
@@ -208,6 +225,97 @@ class LessonWritingUiTest {
             shoot("5-recall-$index-${look.locale}")
         }
         assertFalse(writing?.done == true)
+    }
+
+    private fun button(id: Int) = compose.onNode(hasText(text(id), ignoreCase = true) and hasClickAction())
+
+    @Test
+    fun aWordIsTypedAndTheThirdWrongOneIsWrittenByTheCard() {
+        typing = TypingTask("高兴", "gāoxìng")
+        render(null)
+        compose.onNodeWithText(text(R.string.writing_card_type)).assertIsDisplayed()
+        button(R.string.hsk_course_check).assertIsNotEnabled()
+        shoot("6-type")
+        val field = compose.onNodeWithTag(TYPING_FIELD_TAG)
+        field.performTextReplacement("gaoxing")
+        button(R.string.hsk_course_check).performClick()
+        compose.onNodeWithText(text(R.string.writing_card_type_latin)).assertIsDisplayed()
+        field.performTextReplacement("兴高")
+        button(R.string.hsk_course_check).performClick()
+        compose.onNodeWithText("gāoxìng").assertIsDisplayed()
+        shoot("7-type-wrong")
+        field.performTextReplacement(" 高兴。")
+        field.performImeAction()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTextCount(text(R.string.hsk_common_action_continue)) > 0 }
+        shoot("8-type-right")
+        button(R.string.hsk_common_action_continue).performClick()
+        assertEquals(1, continued)
+
+        compose.runOnUiThread { typing = TypingTask("谢谢", "xièxie") }
+        compose.waitForIdle()
+        repeat(3) {
+            field.performTextReplacement("错")
+            button(R.string.hsk_course_check).performClick()
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText(text(R.string.hsk_common_action_done)).assertIsDisplayed()
+    }
+
+    @Test
+    fun aPhoneWithoutAPinyinKeyboardGetsTheOrdinaryCard() {
+        typing = TypingTask("高兴", "gāoxìng")
+        render(null)
+        compose.onNodeWithTag(TYPING_NO_KEYBOARD_TAG).performClick()
+        compose.waitForIdle()
+        assertEquals(1, skipped)
+        compose.onNodeWithText("siz").assertExists()
+    }
+
+    private val phrase = BlocksTask("没关系！", listOf("没", "关", "系"), listOf("系" to "xi", "没" to "méi", "不" to "bù", "起" to "qǐ", "关" to "guān", "对" to "duì").map { HanziBlock(it.first, it.second) })
+
+    private fun tap(zh: String, place: String = BLOCKS_BANK_TAG) =
+        compose.onNode(hasText(zh) and hasClickAction() and hasAnyAncestor(hasTestTag(place))).performScrollTo().performClick()
+
+    @Test
+    fun blocksAreHeardPutInOrderAndChecked() {
+        blocks = phrase
+        render(null)
+        compose.onNodeWithText(text(R.string.writing_card_blocks)).assertIsDisplayed()
+        compose.waitUntil(5_000) { said.isNotEmpty() }
+        compose.onNodeWithTag(BLOCKS_SLOW_TAG).performClick()
+        assertEquals(listOf("没关系！", "slow 没关系！"), said)
+        button(R.string.hsk_course_check).assertIsNotEnabled()
+        tap("没"); tap("不")
+        shoot("9-blocks")
+        tap("不", BLOCKS_LINE_TAG)
+        tap("关"); tap("系")
+        button(R.string.hsk_course_check).assertIsEnabled()
+        // A full line takes no more.
+        compose.onNode(hasText("对") and hasClickAction()).assertIsNotEnabled()
+        shoot("10-blocks-full")
+        button(R.string.hsk_course_check).performClick()
+        assertEquals(listOf("没", "关", "系"), built)
+        shoot("11-blocks-right")
+    }
+
+    @Test
+    fun theNewCardsFitEveryScreen() {
+        render(null)
+        val looks = listOf(Look("uz", 390, 780), Look("ru", 320, 568), Look("tg", 360, 640), Look("ru", 390, 780, type = 1.5f), Look("uz", 390, 780, dark = true))
+        for (kind in listOf("type", "blocks")) looks.forEachIndexed { index, look ->
+            compose.runOnUiThread {
+                locale = look.locale; width = look.width; height = look.height; type = look.type; dark = look.dark
+                typing = TypingTask("高兴", "gāoxìng").takeIf { kind == "type" }
+                blocks = phrase.takeIf { kind == "blocks" }
+            }
+            compose.waitForIdle()
+            val screen = compose.onNodeWithTag("screen").getBoundsInRoot()
+            val check = button(R.string.hsk_course_check).getBoundsInRoot()
+            val around = compose.onNodeWithTag(if (kind == "type") TYPING_NO_KEYBOARD_TAG else "rhythm-mute").getBoundsInRoot()
+            assertTrue("$kind $look $check $around", check.bottom <= screen.bottom && around.bottom <= check.top + 1.dp && check.right <= screen.right)
+            compose.onNodeWithText(text(if (kind == "type") R.string.writing_card_type else R.string.writing_card_blocks)).assertIsDisplayed()
+            shoot("12-$kind-$index-${look.locale}")
+        }
     }
 
     private data class Look(val locale: String, val width: Int, val height: Int, val type: Float = 1f, val dark: Boolean = false)

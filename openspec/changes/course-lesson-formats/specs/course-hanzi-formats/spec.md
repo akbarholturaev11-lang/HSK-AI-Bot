@@ -6,18 +6,23 @@ Lesson cards in which the learner writes, types or assembles characters, in the 
 
 ## ADDED Requirements
 
-### Requirement: A drawing stands in for an ordinary card
+### Requirement: A new card stands in for an ordinary card
 
-The server SHALL place a drawing only on a recognition card of a practice or review section that the lesson plan kept and that checks no objective. The lesson SHALL keep its number of cards, its material references and its resume points. A client that cannot draw the card SHALL show the ordinary one.
+The server SHALL place a drawing or a typed word only on a recognition card, and blocks only on a listening card, of a practice or review section that the lesson plan kept and that checks no objective. The lesson SHALL keep its number of cards, its material references and its resume points. A client that cannot show the card SHALL show the ordinary one.
 
 #### Scenario: The switch is off
 
 - **WHEN** `COURSE_WRITING_CARDS_ENABLED` is off, or the learner is outside the rollout
 - **THEN** the lesson plan carries no `writing` and the lesson is exactly the previous one
 
+#### Scenario: One kind is taken out
+
+- **WHEN** `COURSE_WRITING_CARDS_KINDS` does not name a kind
+- **THEN** no lesson brings that kind and the others stay
+
 #### Scenario: Damaged data
 
-- **WHEN** a drawing has no strokes, unequal strokes and centre lines, or a place that is not in the lesson
+- **WHEN** a drawing has no strokes, unequal strokes and centre lines, blocks cannot say their phrase, or the place is not in the lesson
 - **THEN** the ordinary card is shown
 
 #### Scenario: A measured lesson
@@ -74,3 +79,36 @@ A skipped drawing SHALL come back once, a few cards later and before the final c
 
 - **WHEN** the learner skips a drawing on card 1 of 12
 - **THEN** it is shown again before card 5, and card 5 follows it
+
+### Requirement: A typed word is compared exactly and never graded
+
+The type card SHALL show the word with an audio button, accept the phone's own keyboard, and compare the characters exactly, without spaces and marks. It SHALL NOT change the score, hearts, the run of right answers, mistakes, XP or review evidence. After the first wrong word it SHALL show the pinyin; after the third it SHALL write the word itself and go on.
+
+#### Scenario: The keyboard is not switched yet
+
+- **WHEN** the learner checks a word written in Latin letters
+- **THEN** the card says to switch the keyboard and no try is counted
+
+#### Scenario: No pinyin keyboard
+
+- **WHEN** the learner says that the phone has no pinyin keyboard
+- **THEN** the ordinary card is shown in the same place, and this phone gets no type card for 30 days
+
+### Requirement: Blocks are a listening card
+
+The blocks card SHALL play the phrase of the listening card it stands in for, at normal and at slow speed, and SHALL take an answer put together from syllables. It SHALL be graded, muted and reported as that listening card. A used block SHALL keep its place in the bank.
+
+#### Scenario: The wrong order
+
+- **WHEN** the learner checks a full line that is not the phrase
+- **THEN** a heart is lost, the right phrase is shown, and the mistake is recorded for the listening card with the chosen blocks
+
+#### Scenario: The learner cannot listen now
+
+- **WHEN** the learner taps «I can't listen now»
+- **THEN** the card is passed without a mistake, like every other listening card of this lesson
+
+#### Scenario: A phrase that does not split
+
+- **WHEN** a phrase has digits or letters, or its pinyin does not give exactly one syllable per character
+- **THEN** the ordinary listening card is shown

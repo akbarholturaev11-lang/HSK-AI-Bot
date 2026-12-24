@@ -22,8 +22,8 @@ data class Lesson(
     val learningLoopProbe: LearningLoopPlanItem? = null,
     /** Local deck offsets after the first group. Never course-map positions. */
     val segmentStarts: List<Int> = emptyList(),
-    /** Drawing cards by the `material_ref` of the card each stands in for. */
-    val writing: Map<String, WritingTask> = emptyMap(),
+    /** Cards to draw, type or assemble, by the `material_ref` of the card each stands in for. */
+    val writing: Map<String, StandInTask> = emptyMap(),
 ) {
     val cards: List<LessonCard> get() = sections.flatMap { it.cards }
 
@@ -32,11 +32,27 @@ data class Lesson(
 }
 
 /**
- * A character the learner draws in the place of an ordinary card
- * (openspec/changes/course-lesson-formats). Never graded, like the picture
- * deck. The server sends the strokes with the lesson plan; a lesson opened from
- * the phone's own copy has no plan and shows its ordinary cards.
+ * What the learner draws, types or puts together in the place of an ordinary
+ * card (openspec/changes/course-lesson-formats). It comes with the lesson plan;
+ * a lesson opened from the phone's own copy has none and shows its ordinary
+ * cards.
  */
+sealed interface StandInTask
+
+/** A new word for the phone's own pinyin keyboard. Never graded. */
+data class TypingTask(val hanzi: String, val pinyin: String) : StandInTask
+
+/** A listening card answered with syllables, and graded as that card. */
+data class BlocksTask(
+    val hanzi: String,
+    /** The characters in the order they are said. */
+    val answer: List<String>,
+    val blocks: List<HanziBlock>,
+) : StandInTask
+
+data class HanziBlock(val hanzi: String, val pinyin: String)
+
+/** A character to draw, with its strokes. Never graded, like the picture deck. */
 data class WritingTask(
     /** `false`: follow every stroke; `true`: add the strokes that are missing. */
     val recall: Boolean,
@@ -51,7 +67,7 @@ data class WritingTask(
     val outlines: List<String>,
     /** The centre line of each stroke as x, y pairs on hanzi-writer's grid. */
     val medians: List<List<Pair<Float, Float>>>,
-)
+) : StandInTask
 
 data class LessonSection(
     /** Server-assigned, used to build `material_ref`. */
