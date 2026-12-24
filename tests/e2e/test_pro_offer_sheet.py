@@ -297,6 +297,21 @@ def test_the_crown_opens_the_limit_while_lessons_are_left(course, lang, width):
     assert host.errors == []
 
 
+def test_leaving_a_lesson_reads_the_lessons_left_again(course):
+    host = course(crowned("trial"))
+    host.page.wait_for_function("!!window.HskProOffer")
+    # The server counted the lesson when it opened; the learner stops half way.
+    host.data["lesson_limit"].update(remaining=1)
+    host.page.evaluate("App.exitFlow()")
+    host.page.wait_for_function("document.querySelectorAll('#limicon rect[fill=\"#2FA06A\"]').length === 1")
+    # The free Pro came on meanwhile: its answer has no crown.
+    host.data["lesson_limit"].update(allowed=True, state="TRIAL_ACTIVE", remaining=None, limit=None, icon=False)
+    host.data["lesson_limit"].pop("offer")
+    host.page.evaluate("App.exitFlow()")
+    host.page.locator("#limicon").wait_for(state="detached")
+    assert host.errors == []
+
+
 def test_the_bars_under_the_crown_count_the_lessons(course):
     host = course(crowned("trial"))
     bars = """([left, limit]) => { MAP.lesson_limit.remaining = left; MAP.lesson_limit.limit = limit; renderCourse();

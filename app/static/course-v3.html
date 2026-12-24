@@ -3326,7 +3326,7 @@ var App={
     stopTourAudio();
     $("#flow").classList.remove("on");edgeGlow(0);rhythmEnd();flushPendingCenterAd();
     if(typeof adaptiveReset==="function")adaptiveReset();writingStop();
-    if(typeof loopReset==="function")loopReset();
+    if(typeof loopReset==="function")loopReset(); if(PRO_OFFER_ASKED)refreshCourseProgress(); /* the opened lesson was counted: the crown says how many are left */
   },
   openWriter:function(ch){
     if(!ch)return;
