@@ -183,6 +183,9 @@ def test_the_window_shows_the_month_the_goal_and_the_reserve(browser, host):  # 
     page.wait_for_function("document.querySelectorAll('.stk-g s.r').length === 1")
     assert text(page, ".stk-m b") == "Noyabr 2026" and web.asked == ["2026-12", "2026-11"]
     assert page.locator('[data-stk="previous"]').is_disabled()
+    # A fresh answer of the server draws the window again and leaves the finger's place alone.
+    page.evaluate("HskStreak.refresh()")
+    assert text(page, ".stk-m b") == "Noyabr 2026"
     page.locator('[data-stk="next"]').click()
     assert text(page, ".stk-m b") == "Dekabr 2026" and page.locator('[data-stk="next"]').is_disabled()
     assert web.asked == ["2026-12", "2026-11"], "a month that is here is not asked again"

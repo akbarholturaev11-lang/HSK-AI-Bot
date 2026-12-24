@@ -337,6 +337,7 @@
   }
   function draw() {
     var p = progress(), n = Number(p.streak) || 0, best = Math.max(n, Number(p.longest_streak) || 0), e = view().earnback, lit = studiedToday(), box = p.streak_freezes || {};
+    var held = doc.activeElement && page.contains(doc.activeElement) && doc.activeElement.dataset.stk; // a fresh answer must not lose the learner's place
     var mode = e ? "dark" : lit ? "on" : "off", scroll = $(".stk-body", page) ? $(".stk-body", page).scrollTop : 0;
     var card = e ? '<button type="button" class="stk-card" data-stk="study">' + lostCard(e) + "</button>"
       : lit ? '<div class="stk-card"><span class="ic">' + DONE + '</span><span class="tx"><b>' + esc(msg("keep", { n: n + 1 })) + "</b></span></div>"
@@ -346,6 +347,8 @@
       + '<div class="stk-h"><h2>' + esc(msg("calendar")) + '</h2></div><div class="stk-box stk-cal">' + calendar() + "</div>" + (e ? "" : goalHtml(n))
       + '<div class="stk-two"><div><span class="i">' + flame(LIT) + "</span><span><b>" + esc(days(best)) + "</b><small>" + esc(msg("record")) + '</small></span></div><div><span class="i">' + DROP + "</span><span><b>" + (Number(box.count) || 0) + " / " + (Number(box.max) || 2) + "</b><small>" + esc(msg("freeze")) + "</small></span></div></div>";
     $(".stk-body", page).scrollTop = scroll;
+    held = held && !sheet && $('[data-stk="' + held + '"]:not([disabled])', page);
+    if (held) held.focus({ preventScroll: true });
     if (root.courseStrip) root.courseStrip();
   }
   function open() {
