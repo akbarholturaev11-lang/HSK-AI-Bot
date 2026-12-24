@@ -766,7 +766,7 @@ def test_course_v3_today_plan_path_shows_the_plan_and_opens_each_task(page):
 # (test_telegram_daily_plan_exam_in_the_layer_updates_the_plan_without_reload).
 
 
-def test_daily_plan_refresh_keeps_last_state_on_error_and_retries_on_return(page):
+def test_daily_plan_refresh_hides_a_stale_plan_after_two_errors_and_retries_on_return(page):
     mock_price_preview(page)
     mock_telegram_ready(page)
     task = {'type': 'mock_exam', 'done': False, 'access': 'open', 'available': True}
@@ -774,20 +774,20 @@ def test_daily_plan_refresh_keeps_last_state_on_error_and_retries_on_return(page
 
     def map_reply(route):
         reads.append(route.request.url)
-        if len(reads) == 2:
+        if len(reads) in (2, 3):  # The refresh and the one retry it makes by itself.
             json_response(route, {'error': 'temporary_failure'}, status=503)
         else:
-            json_response(route, _map_with_today([{**task, 'done': len(reads) >= 3}]))
+            json_response(route, _map_with_today([{**task, 'done': len(reads) >= 4}]))
 
     page.route(re.compile(r'.*/api/v3/map(\?.*)?$'), map_reply)
     page.goto(app_url('/course-v3.html?lang=uz&level=hsk1&onboarded=1'), wait_until='networkidle')
     expect(page.locator('.tplan .tnode')).to_be_visible()
     assert page.evaluate('refreshCourseProgress(true)') is False
-    expect(page.locator('.tplan .tnode')).not_to_have_class(re.compile(r'\bdone\b'))
+    expect(page.locator('.tplan .tnode')).to_have_count(0)
     page.locator('#nav button[data-s="mashq"]').click()
     page.locator('#nav button[data-s="course"]').click()
     expect(page.locator('.tplan .tnode')).to_have_class(re.compile(r'\bdone\b'))
-    assert len(reads) == 3
+    assert len(reads) == 4
 
 
 def test_daily_plan_refresh_queues_a_new_read_after_save_and_ignores_old_level(page):
