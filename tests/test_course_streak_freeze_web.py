@@ -85,8 +85,8 @@ class FreezeWebTests(unittest.TestCase):
         self.assertIn("App.renderChestOverlay(Number(d.reward_value||0),d);", host)
         self.assertIn("var type=receipt&&receipt.reward_type;", host)
         self.assertIn('type==="freeze"?ct.freeze', host)
-        self.assertIn("week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};", host)
-        self.assertEqual(host.count('"week_activity_dates","streak_freezes","streak_repair"]'), 2)
+        self.assertIn("week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes,journey:streakStep(g)};", host)
+        self.assertEqual(host.count('"week_activity_dates","streak_freezes","streak_repair","streak_journey"]'), 2)
         self.assertNotIn('"energy"', host[host.find("renderChestOverlay"):host.find("renderChestOverlay") + 2000])
 
 

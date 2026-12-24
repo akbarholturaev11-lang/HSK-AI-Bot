@@ -127,7 +127,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
     ] | None = None
     # ALR-16/17 (Android parity): the streak goal picked in the moment and
     # the moment's once-only report, with the same rules as the Mini App.
-    streak_target_days: Literal[7, 14, 30, 50] | None = None
+    streak_target_days: Literal[7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365] | None = None
     moment: MomentAck | None = None
     # ALR-05: the Pro learner's explicit monthly streak repair.
     streak_repair: bool = False
@@ -742,6 +742,24 @@ def create_android_course_router(
             return course_error_response(exc)
         except Exception:
             logger.exception("Android year review failed")
+            return _unavailable()
+
+    @router.get("/api/v3/android/course/streak-month")
+    async def android_streak_month(request: Request):
+        """One month of the signed-in learner's own streak calendar (read-only)."""
+        try:
+            asked = request.query_params.get("month")
+            if set(request.query_params) - {"month"}:
+                raise DesktopCourseError("android_request_invalid", status_code=422)
+            async with session_factory() as session:
+                result = await service_factory(session, settings_obj).streak_month(
+                    bearer_access_token(request), asked
+                )
+            return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
+        except (DesktopAuthError, DesktopCourseError) as exc:
+            return course_error_response(exc)
+        except Exception:
+            logger.exception("Android streak month failed")
             return _unavailable()
 
     @router.post("/api/v3/android/preferences/study")

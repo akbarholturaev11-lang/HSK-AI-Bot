@@ -543,7 +543,7 @@ jobs:
           PYCODE
           python -m pytest -q --tb=short \
             tests/test_admin_pwa_postgres.py::AdminPwaPostgresConcurrencyTests::test_empty_qa_table_selection_runs_real_0103_through_reviewed_head_ddl \
-            tests/test_course_moments.py tests/test_course_year_review.py tests/test_course_streak_freeze.py \
+            tests/test_course_moments.py tests/test_course_year_review.py tests/test_course_streak_freeze.py tests/test_course_streak_journey.py \
             tests/test_course_daily_goal_beat.py tests/test_course_widget_looks.py tests/test_course_recap.py \
             tests/test_study_time.py
       - name: Save PostgreSQL regression report
@@ -577,6 +577,8 @@ jobs:
           python -m playwright install --with-deps ${{ matrix.engine }}
       - name: Verify Quests and the week with a friend in Telegram and PWA
         run: python -m pytest -q tests/e2e/test_course_quests_web.py tests/e2e/test_course_friend_quests_web.py
+      - name: Verify the streak journey in Telegram and PWA
+        run: python -m pytest -q tests/e2e/test_course_streak_journey_web.py
 
   miniapp-ui:
     runs-on: ubuntu-24.04

@@ -578,14 +578,14 @@ private fun StoryCard(
 }
 
 /** One keyframe of the Panda's jump into its pose (the web's `stPanda`). */
-private data class Pose(val at: Float, val dy: Float, val sx: Float, val sy: Float, val alpha: Float, val rot: Float)
+internal data class Pose(val at: Float, val dy: Float, val sx: Float, val sy: Float, val alpha: Float, val rot: Float)
 
 private val JUMP = listOf(
     Pose(0f, 48f, 0.92f, 0.82f, 0f, 0f), Pose(0.16f, 8f, 1.07f, 0.86f, 1f, 0f), Pose(0.40f, -66f, 0.95f, 1.07f, 1f, -3f),
     Pose(0.66f, 0f, 1.09f, 0.89f, 1f, 0f), Pose(0.82f, -6f, 0.98f, 1.03f, 1f, 0f), Pose(1f, 0f, 1f, 1f, 1f, 0f),
 )
 
-private fun pose(t: Float): Pose {
+internal fun pose(t: Float): Pose {
     val b = JUMP.indexOfFirst { it.at >= t }.coerceAtLeast(1)
     val a = JUMP[b - 1]
     val c = JUMP[b]

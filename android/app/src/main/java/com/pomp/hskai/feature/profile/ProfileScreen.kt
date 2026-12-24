@@ -166,6 +166,8 @@ fun ProfileScreen(
     courseUser: CourseUser?,
     onOpenMistakes: (() -> Unit)? = null,
     onOpenFriends: () -> Unit,
+    /** The streak window; null while the streak journey is closed. */
+    onOpenStreak: (() -> Unit)? = null,
     dailyXp: Int,
     dailyGoal: Int,
     notificationsEnabled: Boolean,
@@ -329,7 +331,7 @@ fun ProfileScreen(
                         )
                     }
                 }
-                item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
+                item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp, onOpen = onOpenStreak) }
                 item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends, friendRequests, friendsOpen) }
                 if (paidPro) item(key = "profile-promo") { promo() }
                 item {

@@ -2513,6 +2513,34 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             logging.getLogger(__name__).exception("PWA year review failed")
             return _error(PwaAuthError("year_review_unavailable", status_code=503))
 
+    @router.post("/api/v3/pwa/streak/month")
+    async def pwa_streak_month(request: Request):
+        """One month of the verified browser owner's streak calendar (read-only)."""
+        from app.api.miniapp_preferences import PreferencesError, streak_month_asked, streak_month_response
+        from app.services import course_streak_journey
+
+        try:
+            require_same_origin(request, settings_obj)
+            if request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+            asked = await streak_month_asked(request)
+            async with session_factory() as db:
+                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                    request.cookies.get(PWA_SESSION_COOKIE),
+                    request.headers.get("X-HSK-PWA-CSRF"),
+                )
+                month = await course_streak_journey.calendar(db, settings_obj, actor.id, asked)
+            return streak_month_response(month)
+        except PwaAuthError as exc:
+            return _error(exc)
+        except PreferencesError as exc:
+            return _error(PwaAuthError(exc.code, status_code=exc.status_code))
+        except ValueError:
+            return streak_month_response(None, invalid=True)
+        except Exception:
+            logging.getLogger(__name__).exception("PWA streak month failed")
+            return _error(PwaAuthError("streak_month_unavailable", status_code=503))
+
     @router.post("/api/v3/pwa/language")
     async def pwa_set_language(request: Request):
         """Save the very same users.language consumed by Telegram course/QA."""

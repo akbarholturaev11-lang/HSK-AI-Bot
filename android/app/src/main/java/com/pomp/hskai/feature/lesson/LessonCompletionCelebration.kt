@@ -264,7 +264,14 @@ internal fun LessonCompletionCelebration(
     // On the streak's day the moment replaces the flame screen rather than
     // following it (one moment at a time, ALR-15 rule 3).
     if (scene == CelebrationScene.STREAK && streakMoment != null) {
-        StreakMomentScreen(moment = streakMoment, onDone = advance)
+        StreakMomentScreen(
+            moment = streakMoment,
+            onDone = advance,
+            onLater = {
+                moments?.rest()
+                advance()
+            },
+        )
         return
     }
 

@@ -132,6 +132,8 @@ import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.moments.RecapPlan
 import com.pomp.hskai.feature.moments.RecapScreen
 import com.pomp.hskai.feature.moments.YearReviewPlan
+import com.pomp.hskai.feature.moments.StreakReturnSheet
+import com.pomp.hskai.feature.moments.StreakWindow
 import com.pomp.hskai.feature.moments.YearReviewScreen
 import com.pomp.hskai.feature.dictionary.DictionaryActions
 import com.pomp.hskai.feature.dictionary.DictionaryScreen
@@ -615,6 +617,7 @@ private fun AppRoot(
             val inboxListState = rememberLazyListState()
             var inboxOpen by remember { mutableStateOf(false) }
             var questsOpen by remember { mutableStateOf(false) }
+            var streakOpen by remember { mutableStateOf(false) }
 
             val settingsViewModel: ProfileSettingsViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
@@ -1146,6 +1149,7 @@ private fun AppRoot(
                 ratingChallengesOpen = false
                 inboxOpen = false
                 questsOpen = false
+                streakOpen = false
                 checkoutVisible = false
                 adRequest = null
                 limitOverlayVisible = false
@@ -1363,6 +1367,19 @@ private fun AppRoot(
                 openDrill = DrillLaunch(mode = mode)
             }
 
+            // The streak journey's own button: Starter 0 for a beginner who has not
+            // passed it, else the lesson the learner is at.
+            fun studyFromStreak() {
+                val map = courseState.map ?: return
+                val foundation = map.foundation.takeIf { map.level.equals("hsk1", ignoreCase = true) && it?.mustComeFirst == true }
+                val lesson = map.currentLesson
+                when {
+                    foundation != null -> context.startActivity(FoundationActivity.intent(context, map.cardShell))
+                    lesson != null && (lesson.access == LessonAccess.Open || lesson.access == LessonAccess.HalfPreview) -> launchLesson(lesson)
+                    lesson != null && hsk30ContentLocked() -> openHsk30ContentGate()
+                }
+            }
+
             // A daily-plan step opens the same screen its Mini App counterpart
             // does (`TODAY_TASK_ACTION` / `TODAY_SKILL_ACTION` in course-v3).
             fun openTodayTask(task: TodayTask) {
@@ -1433,6 +1450,7 @@ private fun AppRoot(
                 ratingChallengesOpen = false
                 inboxOpen = false
                 questsOpen = false
+                streakOpen = false
                 ratingUserOpen = null
                 phrasebookOpen = false
                 dictionaryOpen = false
@@ -1645,6 +1663,19 @@ private fun AppRoot(
                         }
                     },
                 )
+            } else if (streakOpen && openChallenge == null && courseState.map != null) {
+                StreakWindow(
+                    progress = courseState.map!!.progress,
+                    loadMonth = { month -> (app.streakMonthRepository.load(month) as? ApiResult.Success)?.value },
+                    saveGoal = app.studyPreferencesRepository::setStreakGoal,
+                    onGoalSaved = courseViewModel::load,
+                    onStudy = {
+                        streakOpen = false
+                        selectedTab = MainTab.COURSE
+                        studyFromStreak()
+                    },
+                    onBack = { streakOpen = false },
+                )
             } else if (questsOpen && openChallenge == null) {
                 QuestsScreen(
                     state = courseState,
@@ -1850,7 +1881,8 @@ private fun AppRoot(
                         val finishedOrder = launch.lesson.order
                         // A completed part first offers the next part's sheet;
                         // its feedback prompt waits until that is resolved.
-                        if (completed) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)
+                        val rest = streakMomentEnvironment?.takeRest() == true
+                        if (completed && !rest) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)
                         openLesson = null
                         // The very first finished lesson ends with the day-1 streak
                         // alone; the widget offer waits for the next lesson's end.
@@ -1962,6 +1994,8 @@ private fun AppRoot(
                                     onOpenQuests = { questsOpen = true },
                                     questsSeen = courseViewModel.questsSeen,
                                     onOpenQuestChest = courseViewModel::openQuestChest,
+                                    onOpenStreak = { streakOpen = true },
+                                    onStreakStudy = ::studyFromStreak,
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,
                                 )
@@ -2000,6 +2034,7 @@ private fun AppRoot(
                                         activityDates = progress.weekActivityDates,
                                         localDate = progress.localDate,
                                         keptDays = progress.streakFreezes?.days.orEmpty(),
+                                        journey = progress.streakJourney,
                                     )
                                 }?.takeIf { it.key != idleMomentClosed && momentIdle }
                                 if (idleMoment != null) {
@@ -2019,6 +2054,31 @@ private fun AppRoot(
                                             onDone = { idleMomentClosed = idleMoment.key },
                                         )
                                     }
+                                }
+                                // ALR-35: a greeting on the day of the return, once, before its first lesson.
+                                var returnClosed by remember { mutableStateOf<String?>(null) }
+                                val returned = homeMoment?.takeIf {
+                                    StreakMoments.validComeback(it, courseState.map?.progress?.streakJourney) &&
+                                        it.key !in handledAtEntry && it.key != returnClosed && idleMoment == null && momentIdle
+                                }
+                                if (returned != null) {
+                                    val done = {
+                                        returnClosed = returned.key
+                                        MomentLedger.mark(returned.key)
+                                    }
+                                    StreakReturnSheet(
+                                        minutes = courseState.map?.progress?.streakJourney?.boost?.minutes ?: 10,
+                                        onShown = { streakMomentEnvironment?.fire(returned.key, "shown") },
+                                        onStudy = {
+                                            streakMomentEnvironment?.fire(returned.key, "done")
+                                            done()
+                                            studyFromStreak()
+                                        },
+                                        onDismiss = {
+                                            streakMomentEnvironment?.fire(returned.key, "close")
+                                            done()
+                                        },
+                                    )
                                 }
                                 // ALR-19: the year in review, offered by the server on the
                                 // course home inside its window, idle only, once; every number
@@ -2303,6 +2363,7 @@ private fun AppRoot(
                                     practiceRequest = PracticeRequest.MISTAKES
                                     openPracticeTab(PracticeEntry.PROFILE)
                                 },
+                                onOpenStreak = { streakOpen = true }.takeIf { courseState.map?.progress?.streakJourney != null },
                                 onOpenFriends = {
                                     ratingViewModel.selectTab(RatingTab.FRIENDS)
                                     selectedTab = MainTab.RATING

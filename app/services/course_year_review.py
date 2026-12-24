@@ -29,7 +29,7 @@ WINDOW_START = (12, 20)
 STREAK_KEEPER_DAYS = 14
 
 # XP rows that are bonuses, not study: they never count as a day studied.
-BONUS_TYPES = frozenset({"streak_goal", "reward_chest", "quest_chest", "tomorrow_reward"})
+BONUS_TYPES = frozenset({"streak_goal", "reward_chest", "quest_chest", "tomorrow_reward", "comeback_boost"})
 PERSONA_GROUPS = {
     "lessons": frozenset({"lesson", "section", "chapter", "book_lesson"}),
     "practice": frozenset({"training", "test", "mistake_review", "challenge", "challenge_win",
@@ -218,7 +218,9 @@ async def home_state(session, user_id: int, profile, day: date, current: dict | 
         from app.services import course_recap
 
         badge = await course_recap.offer(session, user_id, profile, day)
-    moment = current or (badge if badge is not None and not _shown(profile, badge) else None)
+    # ALR-35: a learner who is back after a long pause today is greeted, not reviewed.
+    quiet = course_moments.back_today(profile, day)
+    moment = current or (badge if badge is not None and not quiet and not _shown(profile, badge) else None)
     return {"moment": moment, "recap_badge": badge}
 
 

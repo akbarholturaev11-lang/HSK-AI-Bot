@@ -28,6 +28,7 @@ import com.pomp.hskai.data.api.AndroidOnboardingApi
 import com.pomp.hskai.data.api.AndroidGuestOnboardingApi
 import com.pomp.hskai.feature.onboarding.GuestLiDraftStore
 import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
+import com.pomp.hskai.data.api.AndroidStreakMonthApi
 import com.pomp.hskai.data.api.AndroidYearReviewApi
 import com.pomp.hskai.data.api.AndroidAdaptiveApi
 import com.pomp.hskai.data.api.AndroidLearningLoopApi
@@ -47,6 +48,7 @@ import com.pomp.hskai.data.repository.DictionaryRepository
 import com.pomp.hskai.data.repository.FeatureRepository
 import com.pomp.hskai.data.repository.OnboardingRepository
 import com.pomp.hskai.data.repository.StudyPreferencesRepository
+import com.pomp.hskai.data.repository.StreakMonthRepository
 import com.pomp.hskai.data.repository.YearReviewRepository
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -317,6 +319,14 @@ class HskAiApplication : Application() {
     val yearReviewRepository: YearReviewRepository by lazy {
         YearReviewRepository(
             api = retrofit.create(AndroidYearReviewApi::class.java),
+            accessToken = authRepository::accessToken,
+            onSessionExpired = authRepository::invalidateSession,
+        )
+    }
+
+    val streakMonthRepository: StreakMonthRepository by lazy {
+        StreakMonthRepository(
+            api = retrofit.create(AndroidStreakMonthApi::class.java),
             accessToken = authRepository::accessToken,
             onSessionExpired = authRepository::invalidateSession,
         )
