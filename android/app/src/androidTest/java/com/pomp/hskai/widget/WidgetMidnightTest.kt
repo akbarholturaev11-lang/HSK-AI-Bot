@@ -89,8 +89,8 @@ class WidgetMidnightTest {
         await("deep sleep: $answer") { asleep(context) }
         val seen = watchOverMidnight()
         assertTrue("still asleep", asleep(context))
-        for ((name, looks) in seen) assertTrue("$name keeps the streak while its clock is away",
-            looks.any { it.toMidnight > 0 && it.shown == null && it.words.any { word -> "7" in word } })
+        for ((name, looks) in seen) assertTrue("$name keeps the streak while its clock is away: ${story(looks)}",
+            looks.any { it.toMidnight > MIDNIGHT_LEAD_MILLIS && it.shown == null && it.words.any { word -> "7" in word } })
     }
 
     @Test fun aPhoneInUseChangesTheDayWithoutANegativeSecond() {
@@ -126,12 +126,19 @@ class WidgetMidnightTest {
         }
         for ((name, looks) in seen) {
             val last = looks.last { it.shown != null }
-            val told = "$name: the clock was last seen ${last.toMidnight} ms before midnight, at ${last.shown} ms"
+            val told = "$name: the clock was last seen ${last.toMidnight} ms before midnight; ${story(looks)}"
             println(told)
             assertTrue(told, requireNotNull(last.shown) > -1_000)
             assertTrue("$name has no clock after midnight", looks.last().shown == null)
         }
         return seen
+    }
+
+    /** Every change of what stood on the widget, for a person who reads the result. */
+    private fun story(looks: List<Look>): String {
+        fun Look.told() = if (shown != null) "clock" else words.filter { it.isNotBlank() }.distinct().joinToString("|")
+        return looks.filterIndexed { index, look -> index == 0 || look.told() != looks[index - 1].told() }
+            .joinToString("; ") { "${it.toMidnight} ms: ${it.told()}" }
     }
 
     /** The widget exactly as Android keeps it for the home screen at this moment. */

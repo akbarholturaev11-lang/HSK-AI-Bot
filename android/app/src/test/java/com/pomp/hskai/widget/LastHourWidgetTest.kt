@@ -69,29 +69,31 @@ class LastHourWidgetTest {
         assertEquals("a new day has its own eleven o'clock", 23 * 3_600_000L + WidgetScheduler.EXACT_SLACK_MILLIS, alarm(at(0), evening = true))
     }
 
-    /** Rings one after another as Android brings them: [late] is the share of its three quarters it takes. */
-    private fun rings(from: ZonedDateTime, late: Double): Pair<Int, Long> {
+    /** What is left at every ring as Android brings them: [late] is the share of its three quarters it takes. */
+    private fun rings(from: ZonedDateTime, late: Double): List<Long> {
         val end = StreakCountdown.millisToMidnight(from) - MIDNIGHT_LEAD_MILLIS
         var passed = 0L
-        var rings = 0
+        val rings = mutableListOf<Long>()
         while (end - passed > WidgetScheduler.RING_HOLD_MILLIS) {
             val now = LearnerNow(from.plus(passed, java.time.temporal.ChronoUnit.MILLIS), 40_000 + passed, true)
             val wait = maxOf(WidgetScheduler.nightAlarm(now, evening = false, running = true) - now.elapsed, 5_000)
             passed += wait + if (wait < 10_000) 0 else (wait * 0.75 * late).toLong()
-            rings++
+            rings += end - passed
         }
-        return rings to end - passed
+        return rings
     }
 
     @Test fun `the alarm of a running clock is never late for midnight`() {
         // 23:37:00 is the owner's phone: dark since then, lit at 00:02:30 with «−02:31» on the card.
         for (from in listOf(at(23), at(23, 37), at(23, 50), at(23, 58), at(23, 59)))
             for (late in listOf(0.0, 0.3, 0.7, 1.0)) {
-                val (rings, left) = rings(from, late)
-                assertTrue("$from, $late: ${-left} ms too late", left >= 0)
-                assertTrue("$from, $late: $rings rings", rings <= 10)
+                val rings = rings(from, late)
+                assertTrue("$from, $late: too late, $rings", rings.last() >= 0)
+                assertTrue("$from, $late: $rings", rings.size <= 12)
+                // The first one finds a sleeping phone, and takes its clock away with time to spare.
+                val left = StreakCountdown.millisToMidnight(from) - MIDNIGHT_LEAD_MILLIS
+                assertTrue("$from, $late: $rings", rings.first() >= minOf(left / 4, WidgetScheduler.RING_SPARE_MILLIS) - 1)
             }
-        assertEquals("Android's latest is the end itself", 1, rings(at(23), 1.0).first)
     }
 
     @Test fun `the last redraw comes before midnight and already shows the new day`() {

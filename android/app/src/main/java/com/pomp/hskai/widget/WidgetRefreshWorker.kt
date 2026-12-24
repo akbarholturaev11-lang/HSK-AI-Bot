@@ -168,19 +168,26 @@ object WidgetScheduler {
         return true
     }
 
+    /** So a phone asleep loses its clock well before midnight, and an old Android need not wake it again at once. */
+    internal const val RING_SPARE_MILLIS = 10 * 60_000L
+
     /** Android takes no alarm nearer than five seconds, and lets a rung one work for ten. */
     internal const val RING_HOLD_MILLIS = 8_000L
 
     /**
      * When it rings, in time since boot. [evening]: something can still change today, so 23:00 comes first.
      *
-     * Android may bring such an alarm late by three quarters of its wait (an hour at most), and to a sleeping
-     * phone it usually does. That is harmless for a look, but not for a [running] clock: then the alarm is set
-     * so early that even its latest moment is before midnight, and each ring sets the next, shorter one.
+     * Android may bring such an alarm late by three quarters of its wait (an hour at most), and since Android 12
+     * it wakes a sleeping phone at that very last moment. That is harmless for a look, but not for a [running]
+     * clock: then the alarm is set so early that even its latest moment leaves [RING_SPARE_MILLIS] before
+     * midnight, or a quarter of what is left, and each ring sets the next, shorter one.
      */
     internal fun nightAlarm(now: LearnerNow, evening: Boolean, running: Boolean = false): Long {
         val midnight = dayMinute(now, null)
-        if (running) return now.elapsed + neverLate(midnight - MIDNIGHT_LEAD_MILLIS - now.millis)
+        if (running) {
+            val left = midnight - MIDNIGHT_LEAD_MILLIS - now.millis
+            return now.elapsed + neverLate(left - minOf(left / 4, RING_SPARE_MILLIS))
+        }
         val last = dayMinute(now, HomePresence.LAST_HOUR_MINUTE)
         return now.elapsed + (if (evening && now.millis < last) last else midnight) - now.millis + EXACT_SLACK_MILLIS
     }
