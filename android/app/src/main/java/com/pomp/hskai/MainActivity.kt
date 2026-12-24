@@ -94,8 +94,6 @@ import com.pomp.hskai.core.navigation.DestinationRequest
 import com.pomp.hskai.core.navigation.SessionViewModelStoreOwner
 import com.pomp.hskai.core.navigation.toTab
 import com.pomp.hskai.core.network.ApiResult
-import com.pomp.hskai.core.time.AppClock
-import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.feature.auth.LinkScreen
 import com.pomp.hskai.feature.feedback.BugReportDialog
 import com.pomp.hskai.feature.feedback.BugReportIntroSheet
@@ -144,6 +142,7 @@ import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.feature.onboarding.GuestLiDraft
 import com.pomp.hskai.feature.onboarding.LiGuestEntry
 import com.pomp.hskai.feature.onboarding.onboardingAsks
+import com.pomp.hskai.feature.profile.awaitShortAccessEnd
 import java.io.IOException
 import com.pomp.hskai.feature.onboarding.OnboardingScreen
 import com.pomp.hskai.feature.onboarding.OnboardingViewModel
@@ -963,12 +962,8 @@ private fun AppRoot(
             // The existing foreground refresh remains the fallback if hidden/offline.
             val shortAccess = profileState.profile?.subscription
             LaunchedEffect(shortAccess?.until, shortAccess?.status, offline) {
-                if (offline || shortAccess?.status !in setOf("temporary_trial", "active")) return@LaunchedEffect
-                val until = runCatching { serverInstant(shortAccess?.until).toEpochMilli() }.getOrNull()
-                    ?: return@LaunchedEffect
-                val remaining = until - AppClock.now()
-                if (remaining !in 1L..1_805_000L) return@LaunchedEffect
-                delay(remaining + 500L)
+                if (offline) return@LaunchedEffect
+                awaitShortAccessEnd(shortAccess?.status, shortAccess?.until)
                 if (widgetLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
                     courseViewModel.load()
                     profileViewModel.load()

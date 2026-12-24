@@ -68,3 +68,8 @@ A screen that counts down to a moment the server named SHALL use the server's ti
 
 - **WHEN** a trial ends in one hour and the phone's clock is two hours ahead
 - **THEN** the profile says that time is left, and the access refreshes itself when it really ends
+
+#### Scenario: The profile comes before the course map
+
+- **WHEN** a short access was read while only the phone's own clock was known, and the map then brings the server's time
+- **THEN** what is left is counted again from the server's time, so the access still refreshes itself at its end

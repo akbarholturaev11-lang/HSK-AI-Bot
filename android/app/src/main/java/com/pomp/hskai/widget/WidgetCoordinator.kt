@@ -97,10 +97,12 @@ class WidgetCoordinator(private val app: HskAiApplication, private val eventsApi
 
     /** [moved]: the phone has just said that its clock was changed. */
     suspend fun render(moved: Boolean = false) {
-        val now = app.widgetStore.now(PhoneLook.of(app), moved)
+        // The reminder's card leaves together with the widgets' clock; sleep is no reason to change it.
+        val now = app.widgetStore.now(PhoneLook.of(app), moved).drawn(asleep = false)
         HskAiSmartWidget.advanceClock(app)
+        val dark = dark(app)
         GlanceAppWidgetManager(app).getGlanceIds(HskAiSmartWidget::class.java).forEach { id ->
-            HskAiSmartWidget().update(app, id)
+            if (dark) HskAiSmartWidget.drawNow(app, id) else HskAiSmartWidget().update(app, id)
         }
         // Home presence: the 2x1/4x2 cards and the launcher icon follow the same session.
         val session = app.widgetStore.read()

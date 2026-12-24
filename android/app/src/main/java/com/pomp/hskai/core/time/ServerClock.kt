@@ -7,6 +7,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.abs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 
 /**
@@ -103,8 +106,16 @@ data class ServerClock(
  */
 internal object AppClock {
     @Volatile private var clock: ServerClock? = null
+    private val told = MutableStateFlow(false)
 
-    fun heard(answer: ServerClock?) { if (answer != null) clock = answer }
+    /** Turns true with the first course map; whoever counted by the phone's own clock until then counts again. */
+    val known: StateFlow<Boolean> = told.asStateFlow()
+
+    fun heard(answer: ServerClock?) {
+        if (answer == null) return
+        clock = answer
+        told.value = true
+    }
 
     fun now(): Long = now(System::currentTimeMillis, SystemClock::elapsedRealtime)
 
@@ -112,5 +123,5 @@ internal object AppClock {
     internal fun now(wall: () -> Long, elapsed: () -> Long): Long =
         clock?.let { it.server + elapsed() - it.elapsed } ?: wall()
 
-    internal fun forget() { clock = null }
+    internal fun forget() { clock = null; told.value = false }
 }

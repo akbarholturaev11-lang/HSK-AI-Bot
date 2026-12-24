@@ -34,7 +34,7 @@ refuses it).
 | Requirement (prompt / reference) | HSK AI before | Decision | Files | Test | Acceptance evidence |
 |---|---|---|---|---|---|
 | One learner state for widgets + icon | Square Glance widget only, state from `WidgetVisualResolver` | **Adapt**: projection over the same engine | `app/services/home_presence.py`, `widget/HomePresence.kt` | `tests/test_home_presence.py`, `HomePresenceGoldenTest` | Same golden frames in Python and Kotlin |
-| No second calculator / scheduler | One periodic WorkManager job | **Keep** + one unique boundary job | `WidgetRefreshWorker.kt` (`scheduleBoundary`) | unit suite | One `home_presence_boundary` job at a time |
+| No second calculator / scheduler | One periodic WorkManager job | **Keep** + one unique boundary job, and one inexact alarm for the last hour and midnight | `WidgetRefreshWorker.kt` (`scheduleBoundary`) | unit suite | One `home_presence_boundary` job at a time |
 | 2×1 widget | none | **Create** RemoteViews | `layout/presence_widget_small.xml`, `xml/presence_widget_small_info.xml` | lint, assemble, `render_presence_gallery.py` | Gallery 0 text faults; launcher pass (open) |
 | 4×2 widget with 5-day calendar | none | **Create** RemoteViews | `layout/presence_widget_medium.xml`, provider info | lint, assemble, `render_presence_gallery.py` | Gallery 0 text faults; launcher pass (open) |
 | Calendar facts (studied / freeze / repair) | Week activity dates only | **Create** `recent_days` from XP events + freeze ledger | `course_streak_freeze.py`, `course_gamification_service.py`, `desktop_course_service.py` | `tests/test_course_streak_freeze.py` | Break never filled; week start crossing |

@@ -214,7 +214,7 @@ jobs:
         uses: ./.github/actions/android-flow-regressions
         # Two fresh AVD boots, builds and all 360+ cases need a joint budget.
         # Per-test assertions/timeouts remain unchanged.
-        timeout-minutes: 55
+        timeout-minutes: 60
 
       - name: Assemble debug
         run: ./gradlew --no-daemon assemblePlayDebug assembleDirectDebug

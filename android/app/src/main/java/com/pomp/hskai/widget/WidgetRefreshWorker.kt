@@ -107,14 +107,25 @@ object WidgetScheduler {
      * the same worker. It is a single replaced job, never a polling loop; the
      * hourly refresh stays the safety net when Android delays it.
      */
-    fun scheduleBoundary(context: Context, minute: Int?, now: LearnerNow, countdown: Boolean = false) {
+    fun scheduleBoundary(context: Context, minute: Int?, now: LearnerNow, clock: NightClock = NightClock.NONE) {
         if (!followsLearner(context)) return
         val at = dayMinute(now, minute)
-        // The running clock starts and ends on its minute; the other looks may come a little late.
-        if (countdown || minute == HomePresence.LAST_HOUR_MINUTE) approach(context, at + EXACT_SLACK_MILLIS, now.millis)
-        else boundary(context, (at - now.millis).coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS)
-        wakeAtNight(context, now, minute != null)
+        when {
+            // The running clock starts on its minute and is gone just before midnight.
+            clock == NightClock.RUNS -> approach(context, at - MIDNIGHT_LEAD_MILLIS, now.millis)
+            clock == NightClock.ASLEEP -> boundary(context, WAKE_LOOK_MILLIS)
+            minute == HomePresence.LAST_HOUR_MINUTE -> approach(context, at + EXACT_SLACK_MILLIS, now.millis)
+            // The other looks may come a little late.
+            else -> boundary(context, (at - now.millis).coerceAtLeast(0) + BOUNDARY_SLACK_MILLIS)
+        }
+        wakeAtNight(context, now, minute != null, clock == NightClock.RUNS)
     }
+
+    /** The last hour's clock on the home screen: none, running, or put away because the phone sleeps. */
+    enum class NightClock { NONE, RUNS, ASLEEP }
+
+    /** Android holds this job back while the phone sleeps, so it brings the clock back when a person wakes it. */
+    private const val WAKE_LOOK_MILLIS = 60_000L
 
     /** The learner's [minute] of today, or midnight. */
     private fun dayMinute(now: LearnerNow, minute: Int?): Long {
@@ -127,26 +138,55 @@ object WidgetScheduler {
     /**
      * A phone asleep on a table delays jobs for hours, and a clock that nobody
      * stops at midnight would count below zero. So the last hour and midnight
-     * also have an alarm that works in that sleep. It is an inexact one: it asks
-     * for no permission, and Android may bring it minutes late.
+     * also have an alarm that works in that sleep. It is an inexact one and asks
+     * for no permission.
      */
-    private fun wakeAtNight(context: Context, now: LearnerNow, evening: Boolean) {
-        val at = nightAlarm(now, evening)
+    private fun wakeAtNight(context: Context, now: LearnerNow, evening: Boolean, running: Boolean) {
+        val at = nightAlarm(now, evening, running)
+        val clockEnd = if (running) dayMinute(now, null) - MIDNIGHT_LEAD_MILLIS else 0
         runCatching {
             context.getSystemService(AlarmManager::class.java)
-                ?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, night(context))
+                ?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, night(context, clockEnd))
         }
     }
 
-    private fun night(context: Context): PendingIntent = PendingIntent.getBroadcast(context, NIGHT_REQUEST,
-        Intent(context, WidgetClockReceiver::class.java).setAction(WidgetClockReceiver.NIGHT_BOUNDARY),
+    private fun night(context: Context, clockEnd: Long = 0): PendingIntent = PendingIntent.getBroadcast(context, NIGHT_REQUEST,
+        Intent(context, WidgetClockReceiver::class.java).setAction(WidgetClockReceiver.NIGHT_BOUNDARY)
+            .putExtra(EXACT_AT, clockEnd),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    /** When it rings, in time since boot. [evening]: something can still change today, so 23:00 comes first. */
-    internal fun nightAlarm(now: LearnerNow, evening: Boolean): Long {
-        val last = dayMinute(now, HomePresence.LAST_HOUR_MINUTE)
-        return now.elapsed + (if (evening && now.millis < last) last else dayMinute(now, null)) - now.millis + EXACT_SLACK_MILLIS
+    /**
+     * The night alarm has rung; true when the widgets are due. A clock that runs on, up to [clockEnd], only gets
+     * its next alarm: nothing on the screen changes. The last few seconds are waited for here.
+     */
+    internal suspend fun nightDue(app: HskAiApplication, clockEnd: Long): Boolean {
+        if (clockEnd <= 0 || asleep(app)) return true
+        val now = app.widgetStore.now(PhoneLook.of(app))
+        val left = clockEnd - now.millis
+        if (left > RING_HOLD_MILLIS) { wakeAtNight(app, now, evening = false, running = true); return false }
+        delay(left)
+        return true
     }
+
+    /** Android takes no alarm nearer than five seconds, and lets a rung one work for ten. */
+    internal const val RING_HOLD_MILLIS = 8_000L
+
+    /**
+     * When it rings, in time since boot. [evening]: something can still change today, so 23:00 comes first.
+     *
+     * Android may bring such an alarm late by three quarters of its wait (an hour at most), and to a sleeping
+     * phone it usually does. That is harmless for a look, but not for a [running] clock: then the alarm is set
+     * so early that even its latest moment is before midnight, and each ring sets the next, shorter one.
+     */
+    internal fun nightAlarm(now: LearnerNow, evening: Boolean, running: Boolean = false): Long {
+        val midnight = dayMinute(now, null)
+        if (running) return now.elapsed + neverLate(midnight - MIDNIGHT_LEAD_MILLIS - now.millis)
+        val last = dayMinute(now, HomePresence.LAST_HOUR_MINUTE)
+        return now.elapsed + (if (evening && now.millis < last) last else midnight) - now.millis + EXACT_SLACK_MILLIS
+    }
+
+    /** The longest wait that ends within [left] even when Android adds three quarters to it. */
+    private fun neverLate(left: Long): Long = left.coerceAtLeast(0) * 4 / 7
 
     private const val NIGHT_REQUEST = 7400
 
@@ -174,7 +214,7 @@ object WidgetScheduler {
      * needs no exact alarm permission.
      */
     internal fun approachMillis(left: Long): Long =
-        if (left <= HOLD_MILLIS) 0L else minOf(left - HOLD_MILLIS / 2, left * 4 / 7)
+        if (left <= HOLD_MILLIS) 0L else minOf(left - HOLD_MILLIS / 2, neverLate(left))
 
     /** The redraw lands just after the boundary, never on the minute before it. */
     const val BOUNDARY_SLACK_MILLIS = 30_000L
@@ -234,7 +274,7 @@ class WidgetClockReceiver : BroadcastReceiver() {
     companion object {
         /** This app's own word, not in the manifest: the countdown card left the shade, at midnight or by a swipe. */
         const val STREAK_NIGHT_OVER = "com.pomp.hskai.STREAK_NIGHT_OVER"
-        /** The alarm of the last hour and of midnight ([WidgetScheduler]); only a redraw. */
+        /** The alarm of the last hour and of midnight ([WidgetScheduler]); a redraw at most. */
         const val NIGHT_BOUNDARY = "com.pomp.hskai.WIDGET_NIGHT_BOUNDARY"
         private val REDRAW_ONLY = setOf(Intent.ACTION_LOCALE_CHANGED, STREAK_NIGHT_OVER, NIGHT_BOUNDARY)
     }
@@ -246,6 +286,8 @@ class WidgetClockReceiver : BroadcastReceiver() {
         val app = context.applicationContext as HskAiApplication
         app.applicationScope.launch {
             try {
+                if (intent.action == NIGHT_BOUNDARY &&
+                    !WidgetScheduler.nightDue(app, intent.getLongExtra(WidgetScheduler.EXACT_AT, 0))) return@launch
                 app.widgetCoordinator.render(moved = intent.action == Intent.ACTION_TIME_CHANGED)
                 if (intent.action in REDRAW_ONLY) return@launch
                 WidgetScheduler.schedule(app)

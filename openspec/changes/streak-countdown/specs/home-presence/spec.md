@@ -127,7 +127,8 @@ network. A freeze or repair day SHALL never be drawn as studied. A break SHALL n
 Clients SHALL redraw on a snapshot change, a learner action, the next recompute minute, the local
 midnight, boot, app update, time change, a device language change and widget placement. They SHALL
 NOT poll every minute. On Android 23:00 and midnight SHALL also have an inexact alarm that works in deep
-sleep; no permission for exact alarms SHALL be asked.
+sleep; no permission for exact alarms SHALL be asked. A running clock SHALL leave the widgets before it
+counts below zero: the last redraw starts just before midnight, and a phone in deep sleep runs no clock.
 
 #### Scenario: Midnight
 - **WHEN** the local date changes
@@ -135,6 +136,11 @@ sleep; no permission for exact alarms SHALL be asked.
   or risk
 - **AND** one refresh, spread over the first 45 minutes, brings the server's own frame when there is a
   network
+
+#### Scenario: Midnight on a sleeping phone
+- **WHEN** the screen goes dark at 23:37 with the clock running and is lit at 00:02
+- **THEN** no widget shows a time below zero, and between those hours the evening's last look with the streak
+  number stands in place of the clock
 
 #### Scenario: Back online
 - **WHEN** the cards of a linked account are drawn from an answer of another day or older than two hours, and

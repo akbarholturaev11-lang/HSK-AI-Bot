@@ -106,7 +106,9 @@ class ServerClockTest {
             assertEquals("nothing better is known yet", wall, AppClock.now({ wall }, { 700 }))
             AppClock.heard(null)
             assertEquals(wall, AppClock.now({ wall }, { 700 }))
+            assertFalse(AppClock.known.value)
             AppClock.heard(ServerClock(server = 5_000_000, elapsed = 700, boot = 1))
+            assertTrue("whoever counted before it counts again", AppClock.known.value)
             // Neither twenty minutes of error nor a hand on the clock changes it.
             assertEquals(5_000_000L, AppClock.now({ wall }, { 700 }))
             assertEquals(5_009_000L, AppClock.now({ 0 }, { 9_700 }))

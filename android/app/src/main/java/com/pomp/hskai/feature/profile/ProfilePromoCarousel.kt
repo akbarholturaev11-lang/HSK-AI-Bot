@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pomp.hskai.core.auth.AuthProvider
 import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.core.time.serverInstant
@@ -320,6 +321,8 @@ private fun ProfilePromoCard(
 private fun trialTimeRemaining(endsAt: String?): String {
     val end = runCatching { serverInstant(endsAt) }.getOrNull()
         ?: return stringResource(R.string.profile_trial_active_body)
+    // Read here, so the line is written again when the server's time becomes known.
+    AppClock.known.collectAsStateWithLifecycle().value
     val remainingMinutes = Duration.ofMillis(end.toEpochMilli() - AppClock.now()).toMinutes()
     return when {
         remainingMinutes > 1440L ->

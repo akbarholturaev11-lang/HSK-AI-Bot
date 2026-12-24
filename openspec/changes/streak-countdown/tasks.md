@@ -28,6 +28,7 @@
 - [x] 3a.5 The evening's hours as a floor, the frozen look until 20:00
 - [x] 3a.6 The card takes the missed days off the reserve and appears from a one-day streak (X5)
 - [x] 3a.7 One inexact alarm for 23:00 and midnight in deep sleep (X7)
+- [x] 3a.8 No time below zero after midnight: the alarm in steps, no clock in deep sleep, the square widget drawn without a job, the last redraw just before midnight (Q-2)
 
 ## 4. Texts, tests and documents
 

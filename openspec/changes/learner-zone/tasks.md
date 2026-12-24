@@ -17,6 +17,7 @@ A checkbox records verified local evidence only.
 - [x] 2.3 `tests/smart_preferences_client.js`: the Mini App's saved zone.
 - [x] 2.4 Android `LearnerZoneTest`, `SmartPreferenceBridgeTest`, `SmartStudyBridgeTest`, `WidgetPersonalContextTest`.
 - [x] 2.5 `ServerClockTest` and the page's own function for the countdowns.
+- [x] 2.5a `ShortAccessTest`: a profile that came before the course map (Q-3 of the emulator report).
 - [x] 2.6 The real server in the lab with a stand-in phone (Moscow, two hours ahead): the day and the reminder are Tashkent's.
 
 ## 3. Acceptance

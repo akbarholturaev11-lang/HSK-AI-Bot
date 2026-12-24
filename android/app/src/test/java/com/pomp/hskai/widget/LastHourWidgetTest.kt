@@ -69,6 +69,59 @@ class LastHourWidgetTest {
         assertEquals("a new day has its own eleven o'clock", 23 * 3_600_000L + WidgetScheduler.EXACT_SLACK_MILLIS, alarm(at(0), evening = true))
     }
 
+    /** Rings one after another as Android brings them: [late] is the share of its three quarters it takes. */
+    private fun rings(from: ZonedDateTime, late: Double): Pair<Int, Long> {
+        val end = StreakCountdown.millisToMidnight(from) - MIDNIGHT_LEAD_MILLIS
+        var passed = 0L
+        var rings = 0
+        while (end - passed > WidgetScheduler.RING_HOLD_MILLIS) {
+            val now = LearnerNow(from.plus(passed, java.time.temporal.ChronoUnit.MILLIS), 40_000 + passed, true)
+            val wait = maxOf(WidgetScheduler.nightAlarm(now, evening = false, running = true) - now.elapsed, 5_000)
+            passed += wait + if (wait < 10_000) 0 else (wait * 0.75 * late).toLong()
+            rings++
+        }
+        return rings to end - passed
+    }
+
+    @Test fun `the alarm of a running clock is never late for midnight`() {
+        // 23:37:00 is the owner's phone: dark since then, lit at 00:02:30 with «−02:31» on the card.
+        for (from in listOf(at(23), at(23, 37), at(23, 50), at(23, 58), at(23, 59)))
+            for (late in listOf(0.0, 0.3, 0.7, 1.0)) {
+                val (rings, left) = rings(from, late)
+                assertTrue("$from, $late: ${-left} ms too late", left >= 0)
+                assertTrue("$from, $late: $rings rings", rings <= 10)
+            }
+        assertEquals("Android's latest is the end itself", 1, rings(at(23), 1.0).first)
+    }
+
+    @Test fun `the last redraw comes before midnight and already shows the new day`() {
+        val evening = LearnerNow(at(23, 59).plusSeconds(57), 40_000, true)
+        assertEquals("three seconds before, the clock still runs", evening, evening.drawn(asleep = false))
+        for (left in listOf(MIDNIGHT_LEAD_MILLIS, 1_200L, 1L)) {
+            val now = LearnerNow(at(23, 59).plusMinutes(1).minus(left, java.time.temporal.ChronoUnit.MILLIS), 40_000, true)
+            assertTrue(HomePresence.frame(session(at(22, 30)), now, false).countdown)
+            for (asleep in listOf(false, true)) {
+                val shown = now.drawn(asleep)
+                assertEquals(LearnerNow(at(23, 59).plusMinutes(1), 40_000 + left, true), shown)
+                val frame = HomePresence.frame(session(at(22, 30)), shown, false)
+                assertFalse("$left ms before midnight", frame.countdown)
+                assertEquals(HomePresence.frame(session(at(22, 30)), LearnerNow(at(23, 59).plusMinutes(1), 0, true), false), frame)
+                // The next alarm belongs to the new day, not to the same midnight again.
+                assertTrue(WidgetScheduler.nightAlarm(shown, evening = false) - 40_000 > 23 * 3_600_000L)
+            }
+        }
+    }
+
+    @Test fun `no clock runs on a sleeping phone, and the evening's last look stays`() {
+        val now = LearnerNow(at(23, 37), 40_000, true)
+        val awake = HomePresence.frame(session(at(22, 30)), now, false)
+        val asleep = HomePresence.frame(session(at(22, 30)), now.drawn(asleep = true), false)
+        assertTrue(awake.countdown)
+        assertFalse(asleep.countdown)
+        assertEquals("final" to 7, asleep.state to asleep.small.count)
+        assertEquals("lit again, the clock is back", awake, HomePresence.frame(session(at(22, 30)), now.drawn(asleep = false), false))
+    }
+
     @Test fun `steps to an exact boundary never overshoot, even at Android's latest`() {
         for (start in listOf(60 * 60_000L, 5 * 3_600_000L, 4 * 60_000L, WidgetScheduler.HOLD_MILLIS + 1)) {
             var left = start

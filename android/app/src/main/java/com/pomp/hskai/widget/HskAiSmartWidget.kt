@@ -24,10 +24,12 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.appwidget.compose
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -43,9 +45,11 @@ import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.notify.StreakCountdown
 import com.pomp.hskai.core.settings.AppThemeMode
 import com.pomp.hskai.core.time.PhoneLook
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 
 class HskAiSmartWidget internal constructor(private val sample: WidgetSample?) : GlanceAppWidget() {
     constructor() : this(null)
@@ -55,6 +59,23 @@ class HskAiSmartWidget internal constructor(private val sample: WidgetSample?) :
         // Explicit redraws must still re-evaluate expiry, local day and device zone.
         private val renderClock = MutableStateFlow<PhoneLook?>(null)
         internal fun advanceClock(context: Context) { renderClock.value = PhoneLook.of(context) }
+
+        /**
+         * Draws a placed widget here and now. Glance's own update asks for a job, and a phone with a dark screen
+         * may hold jobs back until somebody lights it: the last hour's clock would still be running then.
+         */
+        internal suspend fun drawNow(context: Context, id: GlanceId) {
+            val manager = AppWidgetManager.getInstance(context)
+            val number = GlanceAppWidgetManager(context).getAppWidgetId(id)
+            val views = try {
+                withTimeoutOrNull(DRAW_MILLIS) {
+                    HskAiSmartWidget().compose(context, id, manager.getAppWidgetOptions(number))
+                }
+            } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { null }
+            if (views != null) manager.updateAppWidget(number, views) else HskAiSmartWidget().update(context, id)
+        }
+
+        private const val DRAW_MILLIS = 5_000L
     }
 
     override val sizeMode = SizeMode.Exact
@@ -71,7 +92,7 @@ class HskAiSmartWidget internal constructor(private val sample: WidgetSample?) :
             val stored by app.widgetStore.state.collectAsState(initial)
             val theme by app.appSettings.themeMode.collectAsState(initialTheme)
             val look by renderClock.collectAsState()
-            val now = stored.now(look ?: PhoneLook.of(context))
+            val now = stored.now(look ?: PhoneLook.of(context)).drawn(asleep(context))
             val session = stored.on(now.at)
             val dark = theme == AppThemeMode.DARK || (theme == AppThemeMode.SYSTEM &&
                 context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)

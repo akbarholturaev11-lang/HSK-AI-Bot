@@ -13,7 +13,7 @@ Rasmlar: [`device-qa-20261224/`](device-qa-20261224/).
 | 00:00 dan keyin internetsiz seriya soni turadimi (X3)? | **Ha**, 00:01 va 08:00 da |
 | Platforma tanlash to'g'rimi? | **Ha**, 4.1–4.9 o'tdi |
 | Noto'g'ri mintaqa (D44)? | **Ha**, 2.15–2.20 o'tdi |
-| Relizdan oldin nima tuzatilsin? | **Q-2**: yarim tundan keyin vidjetda manfiy vaqt. **Q-1** tuzatilgan, faqat qabul qilish kerak |
+| Relizdan oldin nima tuzatilsin? | **Q-1, Q-2 va Q-3** kodda tuzatildi. Q-2 va Q-3 ni shu emulyatorlarda qayta ko'rish qoldi (pastdagi izohlar) |
 
 Bu emulyator natijasi. Samsung, Xiaomi va Tecno'da hech narsa ko'rilmagan.
 
@@ -28,7 +28,7 @@ Bu emulyator natijasi. Samsung, Xiaomi va Tecno'da hech narsa ko'rilmagan.
 - **Tuzatish:** `HskAiSmartWidget.kt`, bu oyna uchun 160 × 200 dp. Test: `WidgetSampleTest`, eski kodda yiqiladi, yangisida o'tadi.
 - Rasm: `13`, `14` (xato), `15` (tuzatilgan), `29` (Profildan: yangi taklif oynasi, eski, tuzatilgan).
 
-### Q-2. Yarim tundan keyin vidjetda manfiy vaqt (o'rta, 2.7 va 3.6)
+### Q-2. Yarim tundan keyin vidjetda manfiy vaqt (o'rta, 2.7 va 3.6) — kodda tuzatildi
 
 - **Telefon uxlab yotgan bo'lsa:** API 36, ekran 23:37 da o'chdi, chuqur uyqu, 00:02:30 da yoqildi: vidjetda **«−02:31»**, 25 soniyadan keyin
   «−02:56». Uyqudan chiqqach 3 soniyada tuzaldi.
@@ -38,14 +38,23 @@ Bu emulyator natijasi. Samsung, Xiaomi va Tecno'da hech narsa ko'rilmagan.
 - **Chegara:** uyqu `deviceidle force-idle` bilan qilingan, u ekran yonganda ham uyquni ushlab turadi. Haqiqiy telefonda manfiy vaqt bir necha
   soniya ko'rinishi kutiladi, lekin buni o'lchamadim.
 - **Taklif:** budilnikni bosqichma-bosqich yaqinlashtirish (oyna qolgan vaqtga qarab qisqaradi), ekran yoqiqda esa yarim tundan sal oldin chizish.
+- **Tuzatish:** taklifdagidek, ustiga ikki narsa. Chuqur uyqudagi telefonda taymer umuman turmaydi: budilnik uni olib qo'yadi, seriya soni va
+  kechki oxirgi ko'rinish qoladi, telefon uyg'onsa taymer qaytadi. 2×2 vidjetni Glance fon ishi orqali chizadi, uyquda u ham kutib qolardi,
+  shuning uchun ekran o'chiqda vidjet to'g'ridan-to'g'ri chiziladi. Aniq budilnik ruxsati so'ralmaydi.
+- **Test:** `LastHourWidgetTest` (budilnik eng kech kelganda ham yarim tundan oldin) va qurilmada `WidgetMidnightTest` (chuqur uyqu va yoqiq
+  ekran, haqiqiy budilnik bilan), u CI emulyatorida (API 35) ishlaydi.
+- **Qoldi:** 2.7 va 3.6 ni qayta ko'rish. Android 8–11 uxlagan telefonni bitta ilova uchun 9 daqiqada bir marta uyg'otadi: telefon 23:50 dan
+  keyin chuqur uyquga ketsa, yoqilganda manfiy vaqt bir lahza ko'rinishi mumkin.
 - Rasm: `27`, `07`; video: `08`.
 
-### Q-3. Soati oldinda ketgan telefonda qisqa ruxsat tugaganda Profil yangilanmasligi mumkin (kichik, 5.8)
+### Q-3. Soati oldinda ketgan telefonda qisqa ruxsat tugaganda Profil yangilanmasligi mumkin (kichik, 5.8) — kodda tuzatildi
 
 - API 28, soat 20 daqiqa oldinda, ilova yangi ochildi, Profil ochiq turdi: muddat tugagach 17 soniya kuzatdim, so'rov ketmadi.
 - **Sabab:** `/profile` javobi `/course/map` dan 0,1 s oldin keldi. `AppClock` hali server vaqtini bilmaydi, `MainActivity.kt:969` telefon soatiga
   qarab «muddat o'tgan» deb qaytadi va keyin qayta hisoblamaydi. Server vaqti ma'lum bo'lganda aynan vaqtida yangilandi.
 - **Taklif:** shu effekt `AppClock` server vaqtini eshitganda ham qayta ishlasin.
+- **Tuzatish:** taklifdagidek (`feature/profile/ShortAccess.kt`). Sinov muddati kartasidagi qolgan vaqt ham shunda qayta hisoblanadi.
+  Test: `ShortAccessTest` (soat 20 daqiqa va 2 kun oldinda va orqada). Emulyatorda 5.8 ni qayta ko'rish qoldi.
 
 ### Kuzatuvlar
 
@@ -67,7 +76,7 @@ Bu emulyator natijasi. Samsung, Xiaomi va Tecno'da hech narsa ko'rilmagan.
 | 2.3 | 16 | o'tdi, jonli yarim tun, video `08` |
 | 2.4 ★ | 16 | o'tdi, 00:01 va 08:00 (vaqt surildi) |
 | 2.5, 2.6 ★ | 16 | o'tdi (vaqt surildi); «uzildi» faqat serverdan keyin chiqdi |
-| 2.7 | 16 | **xato**, Q-2 |
+| 2.7 | 16 | **xato**, Q-2; keyin kodda tuzatildi, qayta ko'rilmagan |
 | 2.8 ★, 2.9, 2.10 | 16 | o'tdi (vaqt surildi) |
 | 2.11 | 16 | o'tdi |
 | 2.12 ★ | 16 | o'tdi, to'rtala soatda taymer haqiqiy yarim tungacha |
@@ -82,7 +91,7 @@ Bu emulyator natijasi. Samsung, Xiaomi va Tecno'da hech narsa ko'rilmagan.
 | 3.4 | 16 | o'tdi, dars boshqa qurilmada tugaganda. Shu telefonda karta turganda dars tugatish ko'rilmadi |
 | 3.5 | 9 | o'tdi |
 | 3.5a | 16 | o'tdi |
-| 3.6 ★ | 16, 13 | 59:59 dan boshlanishi va sanashi o'tdi; oxiri **xato**, Q-2 |
+| 3.6 ★ | 16, 13 | 59:59 dan boshlanishi va sanashi o'tdi; oxiri **xato**, Q-2; keyin kodda tuzatildi, qayta ko'rilmagan |
 | 3.7 | 13 | o'tdi: internetsiz 23:00:00 da boshlandi. Internetsiz 00:00 jonli ko'rilmadi |
 | 3.8 | 9, 13 | o'tdi: uz, ru, tj; shrift 1.0–2.0; qorong'i mavzu. «Hammasini tozalash»: 7 kun qoldi, 6 kun ketdi |
 | 4.1 ★ | 16 | o'tdi, 23 daqiqada ham Telegram yo'q |
@@ -96,7 +105,7 @@ Bu emulyator natijasi. Samsung, Xiaomi va Tecno'da hech narsa ko'rilmagan.
 | 5.4 | 13 | o'tdi |
 | 5.5 | 9 | o'tdi |
 | 5.7 ★ | 13, 9 | o'tdi, muddatdan 1 soniya keyin |
-| 5.8 | 9 | **xato**, Q-3. Topshiriqlar sahifasi ko'rilmadi |
+| 5.8 | 9 | **xato**, Q-3; keyin kodda tuzatildi, qayta ko'rilmagan. Topshiriqlar sahifasi ko'rilmadi |
 
 ### Avtomatik testlar
 

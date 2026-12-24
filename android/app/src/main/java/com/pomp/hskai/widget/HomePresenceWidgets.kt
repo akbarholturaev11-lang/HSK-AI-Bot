@@ -138,7 +138,9 @@ object HomePresenceRenderer {
     }
 
     suspend fun renderAll(app: HskAiApplication): PresenceFrame {
-        val now = app.widgetStore.now(PhoneLook.of(app))
+        val awake = app.widgetStore.now(PhoneLook.of(app)).drawn(asleep = false)
+        val asleep = asleep(app)
+        val now = awake.drawn(asleep)
         val session = app.widgetStore.read()
         val frame = frame(app, session, now)
         val localized = AppLocale.wrap(app)
@@ -153,7 +155,11 @@ object HomePresenceRenderer {
         LauncherIcons.sync(app, if (session.linked && session.snapshot?.dynamicIcon == true) frame.icon else null)
         if (session.linked && !session.answered(now)) WidgetScheduler.recoverWhenOnline(app, now.at)
         // Last: a redraw that runs inside the boundary job replaces, so ends, its own job here.
-        WidgetScheduler.scheduleBoundary(app, frame.recomputeMinute, now, frame.countdown)
+        WidgetScheduler.scheduleBoundary(app, frame.recomputeMinute, now, when {
+            frame.countdown -> WidgetScheduler.NightClock.RUNS
+            asleep && frame(app, session, awake).countdown -> WidgetScheduler.NightClock.ASLEEP
+            else -> WidgetScheduler.NightClock.NONE
+        })
         return frame
     }
 }
