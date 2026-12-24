@@ -114,6 +114,19 @@ def contact_sheets(images: Path, out: Path) -> list[Path]:
         # calendar dots with the card behind them and hides what is really drawn.
         sheet.save(target, optimize=True)
         sheets.append(target)
+    # The countdown card and the square widget's last hour, one language beside the other.
+    files = [next(images.glob(f"*countdown[[]{locale}[]]_countdown_{part}.png"), None)
+             for part in ("card", "old") for locale in LOCALES]
+    if all(files):
+        tiles = [Image.open(path).convert("RGB") for path in files]
+        width, columns = max(tile.width for tile in tiles), len(LOCALES)
+        top, bottom = (max(tile.height for tile in part) for part in (tiles[:columns], tiles[columns:]))
+        sheet = Image.new("RGB", (width * columns, top + bottom), (43, 58, 74))
+        for index, tile in enumerate(tiles):
+            sheet.paste(tile, (index % columns * width, index // columns * top))
+        target = out / "streak_countdown.png"
+        sheet.save(target, optimize=True)
+        sheets.append(target)
     icon = next(images.glob("*launcher_icons.png"), None)
     if icon:
         target = out / "home_presence_icons.png"
@@ -156,9 +169,10 @@ def main() -> int:
         args.out.mkdir(parents=True, exist_ok=True)
         rows = []
         for locale in LOCALES:
-            report = project / "app" / "build" / f"gallery-report-{locale}.tsv"
-            with report.open(encoding="utf-8") as handle:
-                rows += list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
+            for name in ("report", "countdown"):
+                report = project / "app" / "build" / f"gallery-{name}-{locale}.tsv"
+                with report.open(encoding="utf-8") as handle:
+                    rows += list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
         (args.out / "home_presence_text_fit.tsv").write_text(
             "locale\tcase\tsize\tview\tlines\tsp\ttext\tresult\n" + "".join("\t".join(row) + "\n" for row in rows),
             encoding="utf-8")

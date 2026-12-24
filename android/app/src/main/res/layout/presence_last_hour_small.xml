@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The last hour of a streak, 2x1 (reference card 172x104 dp): the count, then the running time in place
+  of the line, then the worried head. Heights are shares of the card, as in presence_widget_small.xml; the
+  digits are in dp because the card is. The time never moves sideways: its digits have one width.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/presence_bg_last_hour" android:clipToOutline="true"
+    android:clipChildren="true" android:theme="@android:style/Theme.DeviceDefault">
+
+    <!-- The head alone, cut by the card's bottom edge. As wide as its height allows and never narrower than the card:
+         the picture sits on the bottom in both cases, so no launcher's cell leaves a gap under it. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center_horizontal" android:weightSum="104">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="42" tools:ignore="UselessLeaf" />
+        <ImageView android:id="@+id/presence_panda" android:layout_width="wrap_content" android:layout_height="0dp"
+            android:layout_weight="105.6" android:adjustViewBounds="true" android:scaleType="fitEnd"
+            android:src="@drawable/streak_panda_last_hour" android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="104">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" tools:ignore="UselessLeaf" />
+        <LinearLayout android:id="@+id/presence_count_row" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="24" android:orientation="horizontal" android:gravity="center">
+            <ImageView android:id="@+id/presence_flame" android:layout_width="15dp" android:layout_height="18dp"
+                android:layout_marginEnd="5dp" android:src="@drawable/widget_streak_flame_risk" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/presence_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="-8dp" android:layout_marginBottom="-8dp"
+                android:fontFamily="@font/widget_round_black" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="20dp" android:textColor="#FFE3E0"
+                tools:ignore="SpUsage" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="104">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22" tools:ignore="UselessLeaf" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="35">
+            <Chronometer android:id="@+id/presence_time" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:fontFamily="@font/widget_round_medium" android:fontVariationSettings="'wght' 500"
+                android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:maxLines="1"
+                android:gravity="center" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp"
+                android:autoSizeMaxTextSize="23dp" android:autoSizeStepGranularity="1dp" android:textColor="#FFFFFF"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

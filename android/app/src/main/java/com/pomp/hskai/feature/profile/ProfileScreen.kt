@@ -110,6 +110,8 @@ import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.components.HskBrandLoader
+import com.pomp.hskai.core.time.LearnerZone
+import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.feature.course.Hsk30LevelChoiceDialog
 import com.pomp.hskai.core.settings.DEFAULT_SHAKE_TO_REPORT
 import com.pomp.hskai.feature.feedback.captureReportScreen
@@ -145,9 +147,6 @@ import com.pomp.hskai.feature.studytime.StudyTimes
 import com.pomp.hskai.widget.WidgetScenes
 import com.pomp.hskai.widget.WidgetScheduler
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -167,6 +166,8 @@ fun ProfileScreen(
     courseUser: CourseUser?,
     onOpenMistakes: (() -> Unit)? = null,
     onOpenFriends: () -> Unit,
+    /** The streak window; null while the streak journey is closed. */
+    onOpenStreak: (() -> Unit)? = null,
     dailyXp: Int,
     dailyGoal: Int,
     notificationsEnabled: Boolean,
@@ -330,7 +331,7 @@ fun ProfileScreen(
                         )
                     }
                 }
-                item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
+                item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp, onOpen = onOpenStreak) }
                 item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends, friendRequests, friendsOpen) }
                 if (paidPro) item(key = "profile-promo") { promo() }
                 item {
@@ -557,12 +558,9 @@ internal fun ProfileToolbar(
 }
 
 private fun profileExpiryText(raw: String): String {
-    val instant = runCatching { Instant.parse(raw) }
-        .recoverCatching { OffsetDateTime.parse(raw).toInstant() }
-        .getOrNull()
-        ?: return raw.take(10)
+    val instant = runCatching { serverInstant(raw) }.getOrNull() ?: return raw.take(10)
     val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
-    return formatter.withZone(ZoneId.systemDefault()).format(instant)
+    return formatter.withZone(LearnerZone.current()).format(instant)
 }
 
 @Composable

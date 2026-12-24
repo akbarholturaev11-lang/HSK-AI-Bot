@@ -8,8 +8,9 @@ and that the two namespaces cannot contaminate each other.
 
 import json
 import tempfile
+import time as time_module
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -32,6 +33,7 @@ from app.db.models.course_lessons import CourseLesson
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
 from app.db.models.course_mistake import CourseMistake
 from app.db.models.course_xp_event import CourseXpEvent
+from app.db.models.smart_reminder import SmartReminderPreference
 from app.db.models.user import User
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
@@ -350,12 +352,35 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
                                                          "ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS": "*"})
             switched_off = await AndroidCourseService(session, flag_off).course_map(token)
 
-        self.assertEqual({"version": 1, "dynamic_icon": False}, off["home_presence"])
-        self.assertEqual({"version": 1, "dynamic_icon": True}, on["home_presence"])
+        # The server's own time, so that a phone with a wrong clock still knows the hour.
+        self.assertAlmostEqual(time_module.time() * 1000, off["home_presence"].pop("server_time_ms"), delta=60_000)
+        on["home_presence"].pop("server_time_ms")
+        self.assertEqual({"version": 1, "dynamic_icon": False, "countdown": False, "rest": None}, off["home_presence"])
+        self.assertEqual({"version": 1, "dynamic_icon": True, "countdown": False, "rest": None}, on["home_presence"])
         self.assertFalse(not_listed["home_presence"]["dynamic_icon"])
         self.assertFalse(switched_off["home_presence"]["dynamic_icon"])
         self.assertEqual(5, len(off["progress"]["recent_days"]))
         self.assertEqual(off["progress"]["local_date"], off["progress"]["recent_days"][-1]["date"])
+
+    async def test_map_opens_the_streak_countdown_only_for_a_listed_learner(self):
+        """Streak countdown: flag and allowlist first, then the learner's own rest and quiet time."""
+        listed = SimpleNamespace(**vars(_settings()), ANDROID_STREAK_COUNTDOWN_ENABLED=True,
+                                 ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS="7, 1")
+        other = SimpleNamespace(**vars(listed) | {"ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS": "7"})
+        async with self.sessions() as session:
+            token = await self._token(session)
+
+            async def countdown(settings):
+                return (await AndroidCourseService(session, settings).course_map(token))["home_presence"]["countdown"]
+
+            self.assertFalse(await countdown(other))
+            self.assertTrue(await countdown(listed))
+            await session.merge(SmartReminderPreference(user_id=1, quiet_start=time(22), quiet_end=time(7)))
+            await session.commit()
+            self.assertFalse(await countdown(listed))
+            # The phone keeps the same quiet time for the whole day.
+            told = (await AndroidCourseService(session, listed).course_map(token))["home_presence"]["rest"]
+            self.assertEqual({"pause_until_ms": None, "quiet_start": "22:00", "quiet_end": "07:00"}, told)
 
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:
@@ -1188,6 +1213,7 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
             ("post", "/api/v3/android/preferences/language", {"language": "uz"}),
             ("post", "/api/v3/android/lesson/unlock", {"lesson_order": 2}),
             ("get", "/api/v3/android/course/year-review", None),
+            ("get", "/api/v3/android/course/streak-month", None),
         ]
         for method, path, body in cases:
             with self.subTest(path=path):
@@ -1640,6 +1666,25 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(422, bad.status_code)
 
+    async def test_a_foreign_zone_under_a_hand_set_clock_gets_the_learners_day(self):
+        """OpenSpec `learner-zone`: Moscow is chosen in the phone, its screen shows Tashkent."""
+        headers = await self._bearer()
+
+        async def visit(tz, hours):
+            clock = str(int(time_module.time() * 1000) + hours * 3_600_000)
+            response = await self.client.get(f"/api/v3/android/course/map?tz={tz}",
+                                             headers=headers | {"X-Phone-Clock": clock})
+            self.assertEqual(200, response.status_code)
+            async with self.sessions() as session:
+                profile = await CourseMiniAppProfileService(session).get_or_create(1)
+                return response.json().get("learner_zone"), profile.timezone_offset_minutes
+
+        self.assertEqual((None, 180), await visit(180, 2))
+        self.settings.LEARNER_ZONE_FIX_ENABLED = True
+        self.assertEqual(("Etc/GMT-5", 300), await visit(180, 2))
+        # The learner has set the phone right: its own zone counts again, and the clients are told so.
+        self.assertEqual((None, 300), await visit(300, 0))
+
     async def test_completion_rejects_a_client_supplied_user(self):
         headers = await self._bearer()
         response = await self.client.post(
@@ -1790,6 +1835,36 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("no-store", inside.headers.get("Cache-Control"))
         async with self.sessions() as session:
             self.assertIsNone(await session.scalar(select(CourseMiniAppProfile.moment_state)))
+
+    async def test_the_streak_month_is_the_learners_own_and_closed_by_default(self):
+        from datetime import date
+
+        from app.config import settings as switches
+        from app.services.course_gamification_service import CourseGamificationService
+
+        headers = await self._bearer()
+        async with self.sessions() as session:
+            for user, day in ((1, date(2026, 12, 2)), (2, date(2026, 12, 3))):
+                session.add(CourseXpEvent(user_id=user, activity_type="lesson", activity_ref="month", xp=20,
+                                          activity_date=day, week_start=day))
+            await session.commit()
+        path = "/api/v3/android/course/streak-month"
+        self.assertEqual(404, (await self.client.get(path, headers=headers)).status_code)
+        opened = patch.object(self.settings, "COURSE_STREAK_JOURNEY_ENABLED", True, create=True)
+        with opened, patch.object(switches, "COURSE_STREAK_JOURNEY_ENABLED", True), \
+                patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 12, 21)):
+            for wrong in ("?month=2027-01", "?month=x", "?user_id=2"):
+                self.assertEqual(422, (await self.client.get(path + wrong, headers=headers)).status_code, wrong)
+            response = await self.client.get(path + "?month=2026-12", headers=headers)
+            self.assertEqual((200, ["2026-12-02"]), (response.status_code, response.json()["month"]["studied"]))
+            self.assertEqual("no-store", response.headers.get("Cache-Control"))
+            course = (await self.client.get("/api/v3/android/course/map", headers=headers)).json()
+            self.assertEqual(1, course["progress"]["streak_journey"]["version"])
+            goal = await self.client.post("/api/v3/android/preferences/study", headers=headers, json={"streak_target_days": 75})
+            self.assertEqual((200, 75), (goal.status_code, goal.json().get("streak_target_days")), goal.text)
+        self.assertIsNone((await self.client.get("/api/v3/android/course/map", headers=headers)).json()["progress"]["streak_journey"])
+        self.assertEqual(422, (await self.client.post("/api/v3/android/preferences/study", headers=headers,
+                                                      json={"streak_target_days": 100})).status_code)
 
     async def _completion_mutation_state(self, headers):
         response = await self.client.get("/api/v3/android/course/map", headers=headers)

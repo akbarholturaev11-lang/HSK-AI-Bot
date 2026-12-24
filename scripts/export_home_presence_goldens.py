@@ -14,7 +14,7 @@ from pathlib import Path
 
 from datetime import date
 
-from app.services.home_presence import DAY_PATH, PresenceFacts, catalog_json, pick, project
+from app.services.home_presence import DAY_PATH, PresenceFacts, catalog_json, pick, project, roll
 
 ROOT = Path(__file__).resolve().parents[1]
 # Installs x days for the one-day no-repeat rule: the client must reproduce
@@ -30,8 +30,16 @@ def output(root=ROOT):
     for case in source["cases"]:
         facts = source["base"] | case["changes"]
         rows.append({"name": case["name"], "facts": facts, "frame": project(PresenceFacts.from_json(facts))})
+    # The last answer carried over the learner's midnight without a network.
+    rolls = []
+    for case in source["rolls"]:
+        facts = source["base"] | case["changes"]
+        later = roll(PresenceFacts.from_json(facts), date.fromisoformat(case["to"]), case["minute"],
+                     resting=case.get("resting", False))
+        rolls.append({key: case[key] for key in ("name", "to", "minute")}
+                     | {"resting": case.get("resting", False), "facts": facts, "frame": project(later)})
     return json.dumps({"version": source["version"], "source": str(SOURCE), "catalog": catalog_json(),
-                       "cases": rows, "day_path": day_path()}, ensure_ascii=False, indent=2) + "\n"
+                       "cases": rows, "rolls": rolls, "day_path": day_path()}, ensure_ascii=False, indent=2) + "\n"
 
 
 def day_path():

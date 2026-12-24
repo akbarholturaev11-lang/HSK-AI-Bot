@@ -120,7 +120,7 @@ class PolicyContext:
         """Display-oriented target progress, not a reason to send a reminder."""
         if not isinstance(self.streak_current, int) or type(self.streak_target_days) is not int:
             return None
-        if self.streak_target_days not in (7, 14, 30, 50):
+        if self.streak_target_days not in (7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365):
             return None
         return max(0.0, min(1.0, self.streak_current / self.streak_target_days))
 

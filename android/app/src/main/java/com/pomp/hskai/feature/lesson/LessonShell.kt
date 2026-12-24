@@ -281,23 +281,23 @@ internal fun ShellAsk(
 
 /** The blue speaker: the one sound control of the shell. */
 @Composable
-internal fun ShellSpeaker(loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ShellSpeaker(loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 48.dp) {
     val label = stringResource(if (loading) R.string.lesson_audio_loading else R.string.lesson_play_audio)
-    val shape = RoundedCornerShape(13.dp)
-    Box(modifier.size(width = 48.dp, height = 51.dp)) {
-        Box(Modifier.padding(top = 3.dp).size(48.dp).clip(shape).background(ShellBlueEdge))
+    val shape = RoundedCornerShape(if (size > 48.dp) 18.dp else 13.dp)
+    Box(modifier.size(width = size, height = size + 3.dp)) {
+        Box(Modifier.padding(top = 3.dp).size(size).clip(shape).background(ShellBlueEdge))
         Surface(
             onClick = onClick,
             enabled = !loading,
             shape = shape,
             color = PompColors.Blue,
-            modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+            modifier = Modifier.size(size).semantics { contentDescription = label },
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (loading) {
                     CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                 } else {
-                    Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_speaker_high), null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_speaker_high), null, tint = Color.White, modifier = Modifier.size(size / 2))
                 }
             }
         }

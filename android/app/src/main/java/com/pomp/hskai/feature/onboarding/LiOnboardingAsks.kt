@@ -52,6 +52,7 @@ import com.pomp.hskai.feature.optin.ONBOARDING_WIDGET
 import com.pomp.hskai.feature.optin.PhoneLook
 import com.pomp.hskai.feature.optin.PhoneTiles
 import com.pomp.hskai.feature.optin.ReminderOptin
+import com.pomp.hskai.feature.optin.WidgetOffer
 import com.pomp.hskai.widget.SceneCard
 import com.pomp.hskai.widget.WidgetPin
 import com.pomp.hskai.widget.rememberWidgetPin
@@ -86,7 +87,7 @@ internal fun rememberRemindAsk(onNext: () -> Unit): LiAsk {
 @Composable
 internal fun rememberWidgetAsk(onNext: () -> Unit): LiAsk {
     val optin = LocalReminderOptin.current
-    val pin = rememberWidgetPin()
+    val pin = rememberWidgetPin(WidgetOffer.DAY_1.sample)
     val next by rememberUpdatedState(onNext)
     LaunchedEffect(Unit) { optin?.shown(ONBOARDING_WIDGET) }
     val over = pin.installed || pin.declined || pin.unsupported

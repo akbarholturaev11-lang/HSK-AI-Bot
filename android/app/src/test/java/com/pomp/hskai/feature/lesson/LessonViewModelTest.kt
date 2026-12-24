@@ -242,10 +242,12 @@ private class ManyChoicesLessonApi(private val count: Int) : FakeLessonApi() {
 
 internal class FakeLessonAudioPlayer : LessonAudioPlayer {
     val clips = mutableListOf<ByteArray>()
+    val speeds = mutableListOf<Float>()
     var releaseCalls = 0
 
     override suspend fun play(mp3: ByteArray, speed: Float) {
         clips += mp3
+        speeds += speed
     }
 
     override fun release() {

@@ -101,8 +101,10 @@
       (next||root.querySelector(".p45-progress-back")).focus({preventScroll:true});
     }
   }
-  function open(kind) {
+  function open(kind,plain) {
     if(kind!=="xp" && kind!=="streak")return;
+    /* The streak journey has a window of its own (course-streak.js); without the module this one opens. */
+    if(kind==="streak"&&!plain&&!root&&typeof streakShown==="function"&&streakShown()){streakModule().then(function(){HskStreak.open()},function(){open(kind,true)});return;}
     if(!lang().streak||!lang().xp)return;
     if(root){active=kind;refresh();return;}
     active=kind;viewId++;origin=document.activeElement;originScreen=typeof SCREEN!=="undefined"?SCREEN:"course";
@@ -120,7 +122,9 @@
     root.querySelector(".p45-progress-back").focus({preventScroll:true});
     if(typeof NavBack!=="undefined")NavBack.sync();
   }
+  function streakWindow() {return window.HskStreak&&HskStreak.backTarget()||null;}
   function close() {
+    if(streakWindow()){HskStreak.close();return;}
     if(!root)return;
     var kind=active;root.remove();root=null;active=null;viewId++;
     document.removeEventListener("keydown",handleKeydown);
@@ -184,5 +188,5 @@
       });
     }
   }
-  window.HskPwaProgress={open:open,close:close,back:close,backTarget:function(){return root},refresh:refresh};
+  window.HskPwaProgress={open:open,close:close,back:close,backTarget:function(){return root||streakWindow()},refresh:refresh};
 })();

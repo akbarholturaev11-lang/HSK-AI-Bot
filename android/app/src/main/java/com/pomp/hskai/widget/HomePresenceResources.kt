@@ -44,6 +44,7 @@ object HomePresenceResources {
         "knock" to R.drawable.panda_pose_knock,
         "spyglass" to R.drawable.panda_pose_spyglass,
         "peek" to R.drawable.panda_pose_peek,
+        "last_hour" to R.drawable.streak_panda_last_hour,
     )
 
     /** The square widget's palette; six gradients have a deeper copy for small text and one a lighter copy for the panda's ears. */
@@ -58,6 +59,7 @@ object HomePresenceResources {
         "sleep" to R.drawable.widget_bg_sleep,
         "away" to R.drawable.presence_bg_away,
         "desert" to R.drawable.presence_bg_desert,
+        "last_hour" to R.drawable.presence_bg_last_hour,
     )
 
     val FLAMES: Map<String, Int> = mapOf(
@@ -74,7 +76,8 @@ object HomePresenceResources {
 
     /**
      * Calendar mark; today's secured day is the bright one, and [background]
-     * only picks a darker studied dot on the light "complete" card.
+     * only picks a darker studied dot on the light "complete" card and a darker
+     * open one on the last hour's dark red.
      */
     fun day(kind: String, today: Boolean, background: String = ""): Int = when (kind) {
         "studied" -> when {
@@ -84,7 +87,7 @@ object HomePresenceResources {
         }
         "freeze" -> R.drawable.presence_day_freeze
         "repair" -> R.drawable.presence_day_repair
-        else -> R.drawable.presence_day_none
+        else -> if (background == "last_hour") R.drawable.presence_day_none_night else R.drawable.presence_day_none
     }
 
     val LINES: Map<String, Int> = mapOf(
@@ -124,6 +127,7 @@ object HomePresenceResources {
         "presence_line_still_here" to R.string.presence_line_still_here,
         "presence_line_frozen_short" to R.string.presence_line_frozen_short,
         "presence_line_first_day_short" to R.string.presence_line_first_day_short,
+        "streak_countdown_line" to R.string.streak_countdown_line,
     )
 
     val PLURALS: Map<String, Int> = mapOf("presence_streak_days" to R.plurals.presence_streak_days)

@@ -64,8 +64,11 @@ the proof, adds a product TTL or promises an OS refresh at that instant. DST
 days use real midnight boundaries, including 23/25/23.5-hour days. Ambiguous or
 nonexistent personal clocks remain neutral instead of silently shifting time.
 If time advances while User is locked/validated, generated time is sampled
-again. Every draw, including an offline draw, rechecks expiry and uses neutral
-semantics once proof expires. The OS may keep a previously drawn frame until
+again. The end of the proof is not the end of the facts
+(owner decision 2026-12-24): the personal time, the rest and today's result stay
+true until local midnight, so an offline draw keeps them and only the phase is
+answered again from the clock (`phaseAt`). Access is never extended: every tap
+is checked live. The OS may keep a previously drawn frame until
 the next permitted redraw; this is not an extension of proof or an access grant.
 
 ## Positive history and native reference presentation
@@ -84,7 +87,10 @@ D27's Android presentation uses the actual displayed server streak for
 reviewed positive learning today secures the streak appearance without claiming
 a full lesson/goal; verified goal/plan completion still owns completion captions.
 Unsecured nonzero streak moods advance at .33/.66/.85 of the interval from the
-actual personal minute to local-day end. No universal urgency hour is added.
+actual personal minute to local-day end. Since 2026-12-24 a nonzero streak without a
+lesson today also has the evening's hours as a floor (16:00, 20:00, 22:00, 23:00;
+[contract](panda-widgets-icons/HOME_PRESENCE_CONTRACT.md) §9). They change only
+the drawing, never the time of a reminder.
 With zero streak, no today security and a known older positive timestamp,
 7/30/90 local-calendar-day bands select playful return illustrations and generic
 invitations. Unknown, quiet, paused, inaccessible and stale frames stay calm.
@@ -93,12 +99,20 @@ proof the learner did not study elsewhere. They create no notifications,
 consent, failure/backoff events or access grant. See
 [art provenance and mappings](SMART_WIDGET_ART_ASSETS.md).
 
+## Beside the envelope: `home_presence`
+
+The same map answer carries two more facts for the widgets, outside this strict
+allowlist: `rest` (`pause_until_ms`, `quiet_start`, `quiet_end`; null when the
+request did not ask for widgets) and `server_time_ms`, the server's moment of the
+answer. A context that has ended cannot tell a quiet hour from an unknown one,
+and the phone counts its day from that moment. Older clients ignore both.
+
 ## Semantics and reason codes
 
 | Phase / reasons | Behavior |
 |---|---|
 | `before_study` / `before_personal_time` | A real manual/saved/explicitly calibrated habit clock is still ahead. |
-| `study_time_reached` / `personal_time_reached` | That personal clock has been reached. This is not overdue, failure or a critical mood. No global 22:00 escalation. |
+| `study_time_reached` / `personal_time_reached` | That personal clock has been reached. This is not overdue, failure or a critical mood. The evening's hours of a streak belong to the drawing, not to this phase. |
 | `completed` / `goal_completed`, `plan_completed`, `course_completed` | Calm completion from verified current-course facts. Reward XP, app/widget opens and shadow job completion do not count. |
 | `paused` / `personal_pause`; `quiet` / `personal_quiet` | Restrained view; no notification fallback. Incomplete/all-day quiet settings and DST-ambiguous/nonexistent quiet boundaries also restrain. |
 | `neutral` / `study_off`, `personal_time_unknown`, `timezone_unknown`, `course_day_mismatch`, `target_inaccessible`, `local_time_nonexistent`, `local_time_ambiguous` | Keep permitted ordinary progress without inventing urgency, habit, comeback or inactivity. Unknown daily context exposes no daily completion. |
@@ -145,9 +159,10 @@ adapter or snapshot signature. `widget_context_current` only permits passive
 presentation under its current bindings. Rejections are `widget_context_invalid`,
 `widget_session_changed`, `widget_context_changed`, `widget_context_replayed`,
 `widget_context_future` and `widget_context_expired`; all require a neutral or
-cleared view and normal authenticated refresh. A phone clock up to 10 minutes
-behind the server's is not "future": 0.26 seconds of difference used to keep
-every widget neutral (`WIDGET_CLOCK_SLACK`, Android `CLOCK_SLACK`).
+cleared view and normal authenticated refresh. The time they are judged
+by is the server's own, carried on by the phone (`ServerClock`), so a wrong phone
+clock neither refuses an answer nor needs a tolerance: 0.26 seconds of difference
+used to keep every widget neutral.
 
 1. Capture the current protected native-session generation and local link epoch
    when issuing the authenticated map request. Never put bearer proof in a URL
@@ -185,14 +200,16 @@ for the exact optional map request. Only a live native auth-generation proof
 can commit a frame under the auth lock; local epoch/request generation and the
 store's separately established binding/revision/generated floors fence replays.
 Ordinary Room/maps never initialize or overwrite accepted personalization.
-Foreground progress/course changes invalidate the old context before live refresh.
+A live foreground map replaces the day's facts at once, keeps the personal times
+told before and revokes older answers still on their way; a map from the disk
+changes nothing.
 Expiry and device zone/day are checked again inside durable store acceptance.
 
 `WidgetSnapshot.personalContext` is optional raw JSON to preserve installed cache
 decoding when a future or malformed envelope appears. `WidgetPersonalContext`
 checks the complete strict v1 allowlist and semantics before rendering. Unknown
-or expired data renders calm/stale, with no daily completion inferred from raw
-XP/dayComplete. New-session replacement clears old widget state before new
+data renders calm, with no daily completion inferred from raw XP/dayComplete;
+today's record in the server's streak calendar alone does prove a lesson. New-session replacement clears old widget state before new
 credentials persist; logout/revoke clears state, and token refresh preserves the
 same link. No bearer token enters the widget cache or intent.
 

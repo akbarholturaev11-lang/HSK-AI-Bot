@@ -81,8 +81,9 @@ import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.feature.assistant.AssistantHidden
-import java.time.ZonedDateTime
+import com.pomp.hskai.feature.optin.WidgetOffer
 import kotlinx.coroutines.delay
 
 /**
@@ -101,7 +102,7 @@ fun WidgetInstallPromptScreen(
     // Opened with a widget already on the home screen (from Profile), this is
     // a status screen and stays until closed. Otherwise a widget arriving is
     // the whole point, and the screen gets out of the way at once.
-    val pin = rememberWidgetPin()
+    val pin = rememberWidgetPin(WidgetOffer.DAY_1.sample)
     val installed = pin.installed
     val requesting = pin.requesting
     val placed by rememberUpdatedState(onPlaced)
@@ -409,13 +410,14 @@ private fun HomeScreenSlice(session: WidgetSession?, modifier: Modifier = Modifi
 @Composable
 private fun PromptWidget(session: WidgetSession, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val now = ZonedDateTime.now()
-    val access = WidgetStateResolver.resolve(session, now)
-    val visual = WidgetVisualResolver.resolve(session, now)
-    val copy = widgetCopy(context, session, access, visual)
+    val now = session.now(PhoneLook.of(context)).at
+    val today = session.on(now)
+    val access = WidgetStateResolver.resolve(today, now)
+    val visual = WidgetVisualResolver.resolve(today, now)
+    val copy = widgetCopy(context, today, access, visual)
     visual.scene?.let { scene ->
         Box(modifier.testTag("widget-install-preview").semantics { contentDescription = copy.message }) {
-            SceneCard(scene, session.snapshot?.streak ?: 0, Modifier.align(Alignment.Center))
+            SceneCard(scene, today.snapshot?.streak ?: 0, Modifier.align(Alignment.Center))
         }
         return
     }

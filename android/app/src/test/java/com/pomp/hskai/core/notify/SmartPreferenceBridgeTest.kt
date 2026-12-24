@@ -68,7 +68,28 @@ class SmartPreferenceBridgeTest {
                     if (lostAck) ApiResult.Failure(ApiError.Timeout) else ApiResult.Success(ack)
                 }
             },
-            stopLocal = { stops++ }, queueSync = { queued++ }, zone = { "Asia/Tashkent" })
+            stopLocal = { stops++ }, queueSync = { queued++ }, zone = { zone }, phoneZone = { phoneZone })
+        var zone = "Asia/Tashkent"
+        var phoneZone = "Asia/Tashkent"
+    }
+
+    /** OpenSpec `learner-zone`. */
+    @Test fun `the account's zone follows a phone that proved wrong and leaves any other alone`() = runTest {
+        suspend fun saved(account: String?, learner: String, phone: String): Pair<String?, Int> {
+            val f = Fixture(); f.setup()
+            f.pref = f.pref.copy(timezoneName = account); f.zone = learner; f.phoneZone = phone
+            f.bridge().sync()
+            return f.pref.timezoneName to f.bodies.size
+        }
+        // Moscow was saved from this very phone, and its screen shows Tashkent.
+        assertEquals("Etc/GMT-5" to 1, saved("Europe/Moscow", "Etc/GMT-5", "Europe/Moscow"))
+        assertEquals("Etc/GMT-5" to 1, saved(null, "Etc/GMT-5", "Europe/Moscow"))
+        // Set right since, so the fixed zone gives way to the real one.
+        assertEquals("Asia/Tashkent" to 1, saved("Etc/GMT-5", "Asia/Tashkent", "Asia/Tashkent"))
+        // A zone saved elsewhere is not this phone's to change.
+        assertEquals("Asia/Tashkent" to 0, saved("Asia/Tashkent", "Etc/GMT-5", "Europe/Moscow"))
+        assertEquals("Asia/Tashkent" to 0, saved("Asia/Tashkent", "Europe/Moscow", "Europe/Moscow"))
+        assertEquals("Etc/GMT-5" to 0, saved("Etc/GMT-5", "Etc/GMT-5", "Europe/Moscow"))
     }
 
     @Test fun `deletion refusal preserves durable ON and retries after restart`() = runTest {

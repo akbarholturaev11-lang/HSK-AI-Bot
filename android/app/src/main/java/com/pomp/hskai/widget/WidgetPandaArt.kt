@@ -70,8 +70,8 @@ internal object WidgetPandaArt {
         visual.returnBand == 3 -> 27 + variant % 2
         visual.returnBand == 2 -> 26
         visual.returnBand == 1 -> 24 + variant % 2
-        visual.personalPhase !in setOf("before_study", "study_time_reached") -> 0
         visual.streakSecured -> 29
+        visual.personalPhase !in setOf("before_study", "study_time_reached") -> 0
         visual.personalPhase == "before_study" -> when(visual.streakTier) {
             1 -> if(variant % 2 == 0) 0 else 3
             2 -> if(variant % 2 == 0) 1 else 4

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.pomp.hskai.core.time.serverInstant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -14,6 +15,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import java.time.ZonedDateTime
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import com.pomp.hskai.core.notify.SmartStudyOperation
 import com.pomp.hskai.core.notify.StudyPostOutcome
 import kotlinx.coroutines.CancellationException
@@ -61,6 +65,19 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun clear() = mutex.withLock { change { WidgetSession() } }
 
+    /** The learner's time by [look]. What the look taught about the phone's own clock stays for the next restart. */
+    suspend fun now(look: PhoneLook, moved: Boolean = false): LearnerNow = mutex.withLock {
+        val clock = read().clock
+        val seen = clock?.seen(look, moved)
+        if (seen != clock) change { if (it.clock == clock) it.copy(clock = seen) else it }
+        read().now(look)
+    }
+
+    /** The server's own time, from any live answer to this link. */
+    internal suspend fun hear(epoch: String, clock: ServerClock) = mutex.withLock {
+        change { if (it.linked && it.epoch == epoch) it.copy(clock = clock) else it }
+    }
+
     suspend fun save(snapshot: WidgetSnapshot, epoch: String) = mutex.withLock {
         change {
             if (it.linked && it.epoch == epoch && it.contextBinding == null &&
@@ -81,15 +98,22 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         ticket
     }
 
-    /** A known foreground change revokes pending older projections, without relinking. */
-    internal suspend fun invalidateContext(epoch: String) = mutex.withLock {
+    /**
+     * The live map of the open app: today's lesson, the streak and the freezes
+     * at once, before the widgets' own request, which may never get through. The
+     * personal times are not in it, so the last ones told stay. It also revokes
+     * the projections still on their way, which are older.
+     */
+    internal suspend fun saveForeground(snapshot: WidgetSnapshot, epoch: String) = mutex.withLock {
         change { old ->
-            if (!old.linked || old.epoch != epoch) old
-            else old.copy(snapshot = null, contextRequestGeneration =
+            if (!old.linked || old.epoch != epoch || snapshot.fetchedAtMillis < (old.snapshot?.fetchedAtMillis ?: 0)) old
+            else old.copy(snapshot = snapshot.copy(personalContext = old.snapshot?.personalContext,
+                    rest = snapshot.rest ?: old.snapshot?.rest), contextRequestGeneration =
                 if (old.contextRequestGeneration == Long.MAX_VALUE) Long.MAX_VALUE else old.contextRequestGeneration + 1)
         }
     }
 
+    /** An answer that ends the old facts: the account refused them, or nobody can read them. */
     internal suspend fun failedRefresh(ticket: WidgetRefreshTicket) = mutex.withLock {
         change { old -> if (old.epoch == ticket.epoch && old.contextRequestGeneration == ticket.generation)
             old.copy(snapshot = null) else old }
@@ -107,6 +131,8 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
                 c == null -> old.copy(snapshot = null)
                 old.contextBinding != null && old.contextBinding != c.binding -> old.copy(snapshot = null)
                 c.revision < old.contextRevision || c.generatedMillis < old.contextGeneratedMillis -> old
+                // Its day ended on the way here: the older answer is counted over midnight ([on]).
+                !clock().toInstant().isBefore(serverInstant(c.validUntil)) -> old
                 !c.current(snapshot, ticket.epoch, clock()) -> old.copy(snapshot = null)
                 else -> {
                     saved = true
@@ -175,7 +201,9 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
                     else old.studyReminderChoice,
                 contextRevision = maxOf(old.contextRevision, revision),
                 reminderEnabled = if (old.pendingStudyPreference == null && enabled != null) enabled else old.reminderEnabled,
-                snapshot = if (revision > old.contextRevision) null else old.snapshot)
+                // The times changed, the streak did not: only what they decided is dropped.
+                snapshot = if (revision > old.contextRevision) old.snapshot?.copy(personalContext = null, rest = null)
+                    else old.snapshot)
         }
     }
 
@@ -213,11 +241,13 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         accepted
     }
 
-    internal suspend fun reserveStudy(epoch: String, job: String, day: String): SmartStudyOperation? = mutex.withLock {
+    /** [day] is the server's day of this job; an older server leaves it out and the grant brings it. */
+    internal suspend fun reserveStudy(epoch: String, job: String, day: String?): SmartStudyOperation? = mutex.withLock {
         var reserved: SmartStudyOperation? = null
         change { old ->
             if (!old.linked || old.epoch != epoch || !old.serverStudyOnly || !old.reminderEnabled ||
-                old.lastReminderDay == day || old.studyOperations.any { it.jobId == job || it.localDay == day }) old
+                old.studyOperations.any { it.jobId == job } ||
+                day != null && (old.lastReminderDay == day || old.studyOperations.any { it.localDay == day })) old
             else {
                 val op = SmartStudyOperation(jobId = job, localDay = day)
                 reserved = op
@@ -233,12 +263,13 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         val old = read()
         val op = old.studyOperations.find { it.requestId == request } ?: return@withLock
         if (!old.linked || old.epoch != epoch || !old.serverStudyOnly || op.grantId != null) return@withLock
-        val canPost = old.reminderEnabled && day == op.localDay && old.lastReminderDay != day &&
+        val canPost = old.reminderEnabled && day != null && (op.localDay == null || op.localDay == day) &&
+            old.lastReminderDay != day &&
             !(old.snapshot?.localDay == day && old.snapshot?.dayComplete == true) && valid()
         val initial = if (canPost) StudyPostOutcome.UNKNOWN else StudyPostOutcome.DECLINED_BEFORE_POST
         change { it.copy(lastReminderDay = if (canPost) day else it.lastReminderDay,
             studyOperations = it.studyOperations.map { item -> if (item.requestId == request)
-                item.copy(grantId = grant, outcome = initial.wire) else item }) }
+                item.copy(grantId = grant, outcome = initial.wire, localDay = item.localDay ?: day) else item }) }
         if (!canPost) return@withLock
         val outcome = if (!valid()) StudyPostOutcome.DECLINED_BEFORE_POST else try { post() }
             catch (cancel: CancellationException) { throw cancel }

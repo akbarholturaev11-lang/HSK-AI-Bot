@@ -7,7 +7,9 @@ qo'shadi, klientlar (PWA/Mini App `course-v3.html` va Android) esa:
   asl pozitsiyadan hisoblanadi, shuning uchun server qayta baholashi va P3
   overlay'lari buzilmaydi;
 * `picture_review` so'zlarini bitta dars qadami sifatida, ustma-ust
-  kartochkalar ko'rinishida chiqaradi.
+  kartochkalar ko'rinishida chiqaradi;
+* `writing` dagi kartani ko'rsatilgan oddiy karta O'RNIDA chizdiradi, yozdiradi
+  yoki eshitib terdiradi (ALR-42).
 
 Uzunlik o'quvchining onboardingdagi "Kuniga necha daqiqa?" javobiga
 (`daily_minutes`) va maqsadiga bog'liq. Faqat `practice`/`retention_review`
@@ -42,6 +44,7 @@ from sqlalchemy import or_, select
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.services.course_v3_parts import total_parts
 from app.services.onboarding_goal_selection import read_onboarding_goals
+from app.services.pinyin_syllables import HANZI, syllables, toneless
 
 if TYPE_CHECKING:
     from app.services.course_learning_loop_content import PartLearningLoopContent
@@ -111,6 +114,28 @@ CARD_SKILL = {
     "dialog_cloze": "grammar",
 }
 
+# Cards that make the learner draw, type or assemble (openspec/changes/
+# course-lesson-formats). A card stands in for an ordinary one, so a lesson never
+# gets longer: a drawing or a typed word for one of these recognition cards, the
+# blocks for a listening card. The payload carries the strokes: one source for
+# the web and Android, nothing more to fetch.
+STROKES_ROOT = Path(__file__).resolve().parents[2] / "android/app/src/main/assets/strokes"
+WRITING_VERSION = 1
+WRITING_REPLACES = frozenset({
+    "meaning_guess", "translation_choice", "hanzi_choice", "pinyin_choice", "quick_quiz",
+})
+# A character of one stroke is not a drawing, one of eleven is a test of patience.
+WRITING_STROKES = range(2, 11)
+WRITING_RECALL_MIN_STROKES = 4
+WRITING_COMFORT = 6          # of the possible characters, the closest to six strokes
+WRITING_GAP = 2              # cards between two drawings
+WRITING_LOOK_BACK = 6        # parts to look back for a character to recall
+WRITING_KINDS = ("trace", "recall", "type", "blocks")
+WRITING_TYPE_FROM = 4        # a level's first parts ask for no Chinese keyboard yet
+WRITING_TYPE_CHARS = range(1, 5)
+# A single block is no puzzle, a whole sentence of single characters is a chore.
+BLOCKS_ANSWER = range(2, 7)
+BLOCKS_EXTRA = 3             # blocks that do not belong to the answer
 
 PROBE_POLICY = "learning_loop_probe_v1"
 # A probe-only context has no part material to pin; the planner checks no
@@ -653,6 +678,197 @@ def build_lesson_plan(
     return plan
 
 
+# ----------------------------------------------------------------- writing ---
+
+@lru_cache(maxsize=512)
+def _strokes(char: str) -> dict | None:
+    """The bundled strokes of one character, or None when we have none."""
+    if len(char) != 1 or not "\u4e00" <= char <= "\u9fff":
+        return None
+    try:
+        raw = json.loads((STROKES_ROOT / f"{ord(char)}.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    strokes, medians = raw.get("strokes"), raw.get("medians")
+    if not isinstance(strokes, list) or not isinstance(medians, list) or len(strokes) != len(medians):
+        return None
+    return {"strokes": strokes, "medians": medians}
+
+
+def writing_word(level: str, lesson_order: int, *, min_strokes: int = 0) -> dict | None:
+    """The one new character of a part that is worth drawing, always the same."""
+    parts = _level_parts(level)
+    words = next((part[2] for part in parts if part[0] == int(lesson_order)), ())
+    known = {char for part in parts if part[0] < int(lesson_order) for word in part[2] for char in word["zh"]}
+    best = None  # ((met before, distance from a comfortable size, place in the part), word, char)
+    place = 0
+    for word in words:
+        for char in word["zh"]:
+            place += 1
+            data = _strokes(char)
+            count = len(data["strokes"]) if data else 0
+            if count not in WRITING_STROKES or count < min_strokes:
+                continue
+            key = (char in known, abs(count - WRITING_COMFORT), place)
+            if best is None or key < best[0]:
+                best = (key, word, char)
+    return {"char": best[2], **best[1]} if best else None
+
+
+def typing_word(level: str, lesson_order: int, *, but: str = "") -> dict | None:
+    """The new word of a part to type; `but` is the word that is drawn already."""
+    if int(lesson_order) < WRITING_TYPE_FROM:
+        return None
+    words = [
+        word for word in next((part[2] for part in _level_parts(level) if part[0] == int(lesson_order)), ())
+        if len(word["zh"]) in WRITING_TYPE_CHARS and all(HANZI.fullmatch(char) for char in word["zh"])
+    ]
+    # Two characters or more are a word to look for in the keyboard's list.
+    return min(words, key=lambda word: (word["zh"] == but, len(word["zh"]) < 2), default=None)
+
+
+@lru_cache(maxsize=1024)
+def _part_blocks(level: str, lesson_order: int) -> tuple[tuple[str, str], ...]:
+    """The characters of a part's new words, each with its own syllable."""
+    words = next((part[2] for part in _level_parts(level) if part[0] == int(lesson_order)), ())
+    return tuple(dict.fromkeys(pair for word in words for pair in syllables(word["zh"], word["pinyin"]) or ()))
+
+
+def listening_blocks(card: dict, *, level: str, lesson_order: int, seed: str) -> dict | None:
+    """The phrase of a listening card as blocks to put in order, or None.
+
+    The wrong blocks are characters the learner has met. None of them sounds
+    like a block of the answer, not even in another tone: the ear could not
+    tell them apart, and a tone changes in connected speech.
+    """
+    zh = str(card.get("audio_text") or "").strip()
+    pinyin = str(card.get("pinyin") or "") or next(
+        (word["pinyin"] for part in _level_parts(level) for word in part[2] if word["zh"] == zh), "")
+    answer = syllables(zh, pinyin)
+    if not answer or len(answer) not in BLOCKS_ANSWER:
+        return None
+    if len({syllable for _, syllable in answer}) < len(set(answer)):
+        return None  # two characters that sound the same: the order cannot be heard
+    sounds = {toneless(syllable) for _, syllable in answer}
+    extra: list[tuple[str, str]] = []
+    rng = random.Random(seed)
+    for back in range(int(lesson_order), 0, -1):
+        pool = list(_part_blocks(level, back))
+        rng.shuffle(pool)
+        for char, syllable in pool:
+            if len(extra) < BLOCKS_EXTRA and toneless(syllable) not in sounds:
+                sounds.add(toneless(syllable))
+                extra.append((char, syllable))
+        if len(extra) == BLOCKS_EXTRA:
+            break
+    if not extra:
+        return None
+    bank = [*answer, *extra]
+    rng.shuffle(bank)
+    if bank[:len(answer)] == answer:
+        bank.reverse()
+    return {
+        "zh": zh, "pinyin": pinyin,
+        "answer": [char for char, _ in answer],
+        "blocks": [{"zh": char, "pinyin": syllable} for char, syllable in bank],
+    }
+
+
+def writing_cards(lesson: dict, plan: dict | None, *, level: str, lesson_order: int,
+                  minutes: int, kinds: Iterable[str] = WRITING_KINDS) -> list[dict]:
+    """The new cards of a part, each in the place of a card the plan kept.
+
+    Up to two in which the learner writes: `trace` follows the strokes of a new
+    character of this part; the second one takes turns from part to part between
+    `recall`, the missing strokes of a character of an earlier part, and `type`,
+    a new word on the phone's keyboard. With room for one, all three take turns.
+    And one `blocks`: what a listening card says, put together from syllables.
+    """
+    kinds = frozenset(kinds)
+    omitted = {(item["section_no"], item["card_no"]) for item in (plan or {}).get("omit") or []}
+    slots, heard, shown = [], None, 0  # (place in the delivered lesson, section, card)
+    for index, section in enumerate(lesson.get("sections") or [], start=1):
+        if not isinstance(section, dict):
+            continue
+        number = int(section.get("section_no") or index)
+        purpose = str(section.get("section_purpose") or "")
+        for card_no, card in enumerate(section.get("cards") or [], start=1):
+            if not isinstance(card, dict) or (number, card_no) in omitted:
+                continue
+            shown += 1
+            if purpose not in TRIMMABLE_PURPOSES or _protected(card):
+                continue
+            if card.get("type") in WRITING_REPLACES:
+                slots.append((shown, number, card_no))
+            elif card.get("type") == "listening_choice" and "blocks" in kinds and heard is None:
+                blocks = listening_blocks(card, level=level, lesson_order=lesson_order,
+                                          seed=f"{level}:{lesson_order}:{number}:{card_no}")
+                heard = blocks and {"mode": "blocks", "section_no": number, "card_no": card_no, **blocks}
+    cards = [_written(mode, slot, word) for mode, slot, word in _written_places(
+        slots, kinds, level=level, lesson_order=int(lesson_order), minutes=minutes)]
+    return [*cards, heard] if heard else cards
+
+
+def _written_places(slots: list[tuple[int, int, int]], kinds: frozenset, *, level: str,
+                    lesson_order: int, minutes: int) -> list[tuple[str, tuple[int, int, int], dict]]:
+    """Which of the written cards a part has: (mode, place, word)."""
+    if not slots:
+        return []
+    fresh = writing_word(level, lesson_order)
+    earlier = None
+    for back in range(1, WRITING_LOOK_BACK + 1):
+        earlier = writing_word(level, lesson_order - back, min_strokes=WRITING_RECALL_MIN_STROKES)
+        if earlier and (fresh is None or earlier["char"] != fresh["char"]):
+            break
+        earlier = None
+    first, last = slots[0], slots[-1]
+    two = "trace" in kinds and fresh and minutes > min(UNITS_BY_MINUTES) and last[0] - first[0] > WRITING_GAP
+    words = {
+        "trace": fresh, "recall": earlier,
+        "type": typing_word(level, lesson_order, but=fresh["zh"] if two else ""),
+    }
+    turns = [mode for mode in (("recall", "type") if two else ("recall", "trace", "type"))
+             if mode in kinds and words[mode]]
+    mode = turns[lesson_order % len(turns)] if turns else None
+    if two:
+        return [("trace", first, fresh), *([(mode, last, words[mode])] if mode else [])]
+    return [(mode, first if mode == "trace" else last, words[mode])] if mode else []
+
+
+def _written(mode: str, slot: tuple[int, int, int], word: dict) -> dict:
+    card = {
+        "mode": mode, "section_no": slot[1], "card_no": slot[2], "zh": word["zh"], "pinyin": word["pinyin"],
+        "meaning": {key: str(value) for key, value in word["meaning"].items() if key in ("uz", "ru", "tj")},
+    }
+    if mode == "type":
+        return card
+    data = _strokes(word["char"])
+    # `given`: how many strokes are already there when the card opens.
+    return {**card, "char": word["char"], "given": len(data["strokes"]) // 2 if mode == "recall" else 0, **data}
+
+
+def _with_writing(plan: dict | None, lesson: dict, settings_obj, *, user_id: int, level: str,
+                  lesson_order: int, minutes: int) -> dict | None:
+    """The plan with the new cards; the plan as it was on any doubt.
+
+    A part with a Learning Loop plan keeps its measured composition.
+    """
+    if (plan or {}).get("learning_loop") is not None or not enabled_for(
+            settings_obj, user_id, prefix="COURSE_WRITING_CARDS", salt="course-writing-cards"):
+        return plan
+    try:
+        named = str(getattr(settings_obj, "COURSE_WRITING_CARDS_KINDS", "") or ",".join(WRITING_KINDS))
+        cards = writing_cards(lesson, plan, level=level, lesson_order=lesson_order, minutes=minutes,
+                              kinds=[kind.strip() for kind in named.split(",")])
+    except Exception:  # noqa: BLE001 — yangi karta darsni yiqitmaydi
+        logger.exception("Writing cards failed for %s/%s", level, lesson_order)
+        return plan
+    if not cards:
+        return plan
+    base = plan or {"version": PLAN_VERSION, "daily_minutes": int(minutes or DEFAULT_MINUTES), "omit": []}
+    return {**base, "writing": {"version": WRITING_VERSION, "cards": cards}}
+
+
 # ----------------------------------------------------------------- rollout ---
 
 def rollout_bucket(user_id: int, salt: str = "course-lesson-plan") -> int:
@@ -707,12 +923,14 @@ async def lesson_plan_for(session, settings_obj, *, user_id: int, level: str,
         minutes = int(getattr(profile, "daily_minutes", None) or DEFAULT_MINUTES)
         focus = getattr(profile, "preferred_focus", None)
         words = learned_picture_words(level, lesson_order, int(lesson.get("source_lesson") or 0))
-        return build_lesson_plan(
+        plan = build_lesson_plan(
             lesson, level=level, lesson_order=lesson_order, minutes=minutes,
             goal=goal, goals=goals, focus=focus, seed=str(int(user_id)),
             picture_words=words,
             learning_loop=learning_loop,
         )
+        return _with_writing(plan, lesson, settings_obj, user_id=int(user_id), level=level,
+                             lesson_order=lesson_order, minutes=minutes)
     except Exception:  # noqa: BLE001 — reja hech qachon darsni yiqitmaydi
         logger.exception("Lesson plan failed for user %s %s/%s", user_id, level, lesson_order)
         return None

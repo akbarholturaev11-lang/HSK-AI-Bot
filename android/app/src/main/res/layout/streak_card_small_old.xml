@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The folded countdown on Android 8-11: the app draws the whole 64 dp, with its own small icon. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/streak_card" android:layout_width="match_parent" android:layout_height="64dp"
+    android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false"
+    android:paddingStart="14dp" android:paddingEnd="12dp"
+    android:background="@drawable/streak_card_bg_plain" tools:ignore="UnusedAttribute">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="12dp"
+        android:src="@drawable/ic_notification" android:tint="#FFFFFF" android:importantForAccessibility="no"
+        tools:ignore="UseAppTint" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+        android:layout_marginEnd="8dp" android:orientation="vertical" android:gravity="center_vertical" android:weightSum="48">
+        <Chronometer android:id="@+id/streak_card_time" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="24" android:gravity="center_vertical|start" android:includeFontPadding="false" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="16sp"
+            android:autoSizeStepGranularity="0.5sp" android:fontFeatureSettings="tnum" android:textStyle="bold"
+            android:textColor="#FFFFFF" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/streak_card_line" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="17" android:gravity="center_vertical|start" android:includeFontPadding="false" android:maxLines="1"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="12sp"
+            android:autoSizeStepGranularity="0.5sp" android:textColor="#FFE4E4" android:text="@string/streak_countdown_line" />
+    </LinearLayout>
+    <ImageView android:id="@+id/streak_card_panda" android:layout_width="48dp" android:layout_height="48dp"
+        android:src="@drawable/streak_panda_mark_1" android:importantForAccessibility="no" />
+</LinearLayout>

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
@@ -134,10 +135,12 @@ internal class WidgetPin(
     }
 }
 
+/** [sample] is the picture this screen shows; the launcher's window repeats it ([WidgetSample]). */
 @Composable
-internal fun rememberWidgetPin(): WidgetPin {
+internal fun rememberWidgetPin(sample: WidgetSample): WidgetPin {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val promised by rememberUpdatedState(sample)
     val pin = remember {
         val app = context.applicationContext as HskAiApplication
         WidgetPin(
@@ -147,7 +150,7 @@ internal fun rememberWidgetPin(): WidgetPin {
                 app.widgetStore.enqueue(AndroidWidgetEvent("android_widget_pin_requested"))
                 GlanceAppWidgetManager(context).requestPinGlanceAppWidget(
                     receiver = HskAiWidgetReceiver::class.java,
-                    preview = HskAiSmartWidget(),
+                    preview = HskAiSmartWidget(promised),
                     previewState = emptyPreferences(),
                 ).also { app.applicationScope.launch { app.widgetCoordinator.flushEvents() } }
             },

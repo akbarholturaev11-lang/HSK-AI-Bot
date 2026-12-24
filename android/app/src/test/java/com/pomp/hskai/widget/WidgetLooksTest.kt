@@ -5,6 +5,7 @@ import com.pomp.hskai.data.api.CourseMapDto
 import com.pomp.hskai.data.api.CourseProgressDto
 import com.pomp.hskai.data.api.WidgetLooksDto
 import com.pomp.hskai.data.repository.CourseMapper
+import com.pomp.hskai.feature.optin.WidgetOffer
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
@@ -34,6 +35,23 @@ class WidgetLooksTest {
         assertEquals(WidgetScenes.of(day.plusDays(3), fresh), WidgetScenes.of(day.plusDays(3), fresh.copy(xp = 900)))
     }
 
+    @Test fun `the add window repeats the promised picture until the widget can speak for itself`() {
+        for (offer in WidgetOffer.entries) {
+            assertTrue(offer.sample.visual.scene in WidgetScenes.ART)
+            assertEquals(offer.days, offer.sample.session.snapshot!!.streak)
+            assertTrue(offer.sample.visual.streakSecured)
+        }
+        val promised = WidgetOffer.DAY_1.sample
+        // Nobody signed in, as in the onboarding, or a card that only asks to refresh.
+        val guest = WidgetStateResolver.resolve(WidgetSession(), PersonalFixtures.now())
+        assertEquals(WidgetAccess.UNLINKED, guest)
+        assertTrue(promised.replaces(guest)); assertTrue(promised.replaces(WidgetAccess.STALE))
+        // A learner's own card is shown as it is.
+        val own = WidgetStateResolver.resolve(PersonalFixtures.session(), PersonalFixtures.now())
+        assertEquals(WidgetAccess.ACTIVE, own)
+        assertFalse(promised.replaces(own)); assertFalse(promised.replaces(WidgetAccess.FOUNDATION))
+    }
+
     @Test fun `nothing is drawn that is not open or not known`() {
         assertNull(WidgetScenes.of(day, null))
         assertNull(WidgetScenes.of(day, snapshot()))
@@ -58,8 +76,9 @@ class WidgetLooksTest {
         assertNull(WidgetVisualResolver.resolve(session(before), morning).scene)
         val studied = session(before).let { it.copy(snapshot = it.snapshot!!.copy(streakRecordedToday = true)) }
         assertEquals(6, WidgetVisualResolver.resolve(studied, morning).scene)
-        // An old, foreign or expired cache draws no reward.
-        assertNull(WidgetVisualResolver.resolve(studied.copy(contextBinding = null), morning).scene)
+        // The server's streak calendar needs no personal times beside it.
+        assertEquals(6, WidgetVisualResolver.resolve(studied.copy(contextBinding = null), morning).scene)
+        // An old or foreign cache draws no reward.
         assertNull(WidgetVisualResolver.resolve(studied, morning.plusDays(1)).scene)
         assertNull(WidgetVisualResolver.resolve(studied.copy(linked = false), morning).scene)
     }

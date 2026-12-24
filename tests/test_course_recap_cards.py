@@ -25,7 +25,7 @@ def run(lang, kind, data):
     script = r'''
 const vm=require("vm"),arg=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const window={LANG:arg.lang};
-vm.runInNewContext(arg.src,{window,document:{}});
+vm.runInNewContext(arg.src,{window,document:{getElementById:()=>null}});
 const S=window.HSKMoments._story,list=S.cards(arg.kind,arg.data);
 process.stdout.write(JSON.stringify({
   valid:{year:S.valid.year(Object.assign({kind:"year"},arg.data)),recap:S.valid.recap(arg.data)},

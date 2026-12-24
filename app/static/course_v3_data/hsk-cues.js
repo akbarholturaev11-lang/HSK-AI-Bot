@@ -60,6 +60,16 @@
     full: { notes: [[0, "swell", 190, 285, 0.12, 430], [445, "pluck", 784, 784, 0.14, 410], [520, "pluck", 1047, 1047, 0.14, 820]], buzz: [[0, 215, 40], [215, 215, 80], [445, 30, 255], [505, 200, 120]] },
     /* One more chest for the month. */
     gain: { notes: [[0, "pluck", 1568, 1568, 0.12, 370]], buzz: [[0, 30, 190]] },
+    /* The finger throws the flame up: it gathers height for 880 ms. */
+    soar: { notes: [[0, "swell", 131, 523, 0.13, 880], [0, "noise", 620, 620, 0.05, 860], [290, "swell", 196, 784, 0.05, 590]], buzz: [[0, 290, 50], [290, 430, 170]] },
+    /* It lands in its new colour; the sparks around it go out one after another. */
+    evolve: { notes: [[0, "thud", 196, 52, 0.35, 1150], [0, "noise", 620, 620, 0.2, 900], [0, "noise", 2400, 2400, 0.06, 520], [0, "pluck", 392, 392, 0.09, 700], [90, "pluck", 523, 523, 0.1, 700], [163, "pluck", 659, 659, 0.1, 700], [235, "pluck", 784, 784, 0.1, 760], [325, "pluck", 1047, 1047, 0.12, 1100], [325, "pluck", 1319, 1319, 0.07, 1100], [840, "pluck", 1568, 1568, 0.05, 420], [1232, "pluck", 2093, 2093, 0.04, 420], [1566, "pluck", 1760, 1760, 0.03, 390]], buzz: [[0, 110, 255], [110, 420, 140], [840, 30, 120], [1232, 30, 90], [1566, 30, 60]] },
+    /* A lesson lights one of the three flames that win the streak back. */
+    stoke: { notes: [[0, "thud", 220, 110, 0.2, 170], [0, "noise", 900, 900, 0.05, 120], [0, "pluck", 587, 587, 0.1, 280], [133, "pluck", 880, 880, 0.12, 505]], buzz: [[0, 50, 180], [133, 30, 150]] },
+    /* The lost streak is back: the flame gathers, catches at 420 ms, and the missed days are ticked from 780 ms. */
+    regain: { notes: [[0, "swell", 165, 392, 0.1, 410], [0, "noise", 700, 700, 0.04, 390], [420, "thud", 180, 60, 0.33, 900], [420, "noise", 620, 620, 0.18, 800], [420, "pluck", 523, 523, 0.1, 560], [500, "pluck", 659, 659, 0.1, 560], [580, "pluck", 784, 784, 0.1, 600], [670, "pluck", 1047, 1047, 0.12, 1010], [780, "thud", 900, 700, 0.05, 30], [942, "thud", 900, 700, 0.05, 30], [1034, "thud", 900, 700, 0.05, 30]], buzz: [[0, 410, 60], [420, 150, 240], [570, 200, 130], [780, 16, 100], [942, 16, 100], [1034, 16, 120]] },
+    /* Welcome back: a breath, then the badge of the double XP lands at 780 ms. */
+    twice: { notes: [[0, "noise", 1500, 1500, 0.05, 310], [0, "pluck", 523, 523, 0.09, 320], [90, "pluck", 659, 659, 0.09, 360], [780, "thud", 205, 82, 0.22, 380], [780, "pluck", 1047, 1047, 0.12, 420], [860, "pluck", 1568, 1568, 0.12, 630]], buzz: [[0, 20, 90], [90, 20, 100], [780, 60, 220], [860, 30, 140]] },
     /* A request flies away and lands. */
     ask: { notes: [[0, "pluck", 523, 523, 0.12, 270], [30, "noise", 1500, 1500, 0.05, 290], [230, "pluck", 784, 784, 0.13, 540]], buzz: [[0, 33, 140], [230, 33, 140]] },
     /* Two become friends: two steps towards each other and a spark. */

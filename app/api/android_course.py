@@ -39,6 +39,7 @@ from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.pro_offer import OfferReport
 from app.services.hsk30_feature_service import Hsk30FeatureService
+from app.services import learner_zone
 from app.services.course_v3_dictionary import (
     dictionary_for_language,
     dictionary_version,
@@ -128,7 +129,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
     ] | None = None
     # ALR-16/17 (Android parity): the streak goal picked in the moment and
     # the moment's once-only report, with the same rules as the Mini App.
-    streak_target_days: Literal[7, 14, 30, 50] | None = None
+    streak_target_days: Literal[7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365] | None = None
     moment: MomentAck | None = None
     # ALR-05: the Pro learner's explicit monthly streak repair.
     streak_repair: bool = False
@@ -403,9 +404,10 @@ def create_android_course_router(
             async with session_factory() as session:
                 result = await service_factory(session, settings_obj).course_map(
                     bearer_access_token(request),
-                    timezone_offset_minutes=offset,
+                    timezone_offset_minutes=learner_zone.learner_offset(request, offset, settings_obj),
                     **optional, **_offer_client(request),
                 )
+                result.update(learner_zone.map_fields(request, offset, settings_obj))
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:
             return course_error_response(exc)
@@ -466,7 +468,8 @@ def create_android_course_router(
                     daily_minutes=payload.daily_minutes,
                     start_mode=payload.start_mode,
                     language=payload.language,
-                    timezone_offset_minutes=payload.timezone_offset_minutes,
+                    timezone_offset_minutes=learner_zone.learner_offset(
+                        request, payload.timezone_offset_minutes, settings_obj),
                     activation_variant=payload.activation_variant,
                     **({"goals": payload.goals, "streak_target_days": payload.streak_target_days,
                         "preferred_focus": payload.preferred_focus}
@@ -753,6 +756,24 @@ def create_android_course_router(
             return course_error_response(exc)
         except Exception:
             logger.exception("Android year review failed")
+            return _unavailable()
+
+    @router.get("/api/v3/android/course/streak-month")
+    async def android_streak_month(request: Request):
+        """One month of the signed-in learner's own streak calendar (read-only)."""
+        try:
+            asked = request.query_params.get("month")
+            if set(request.query_params) - {"month"}:
+                raise DesktopCourseError("android_request_invalid", status_code=422)
+            async with session_factory() as session:
+                result = await service_factory(session, settings_obj).streak_month(
+                    bearer_access_token(request), asked
+                )
+            return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
+        except (DesktopAuthError, DesktopCourseError) as exc:
+            return course_error_response(exc)
+        except Exception:
+            logger.exception("Android streak month failed")
             return _unavailable()
 
     @router.post("/api/v3/android/preferences/study")

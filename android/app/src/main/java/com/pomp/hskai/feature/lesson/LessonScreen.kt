@@ -164,6 +164,14 @@ fun LessonScreen(
     /** The rhythm of the shared card shell: "I can't listen now" and the middle card's Continue. */
     onSkipListening: () -> Unit = {},
     onContinueHalf: () -> Unit = {},
+    /** A character drawn with the finger: one stroke, skip, its own Continue. */
+    onDrawStroke: (List<Offset>) -> Unit = {},
+    onSkipWriting: () -> Unit = {},
+    onContinueWriting: () -> Unit = {},
+    onNoPinyinKeyboard: () -> Unit = {},
+    onContinueTyping: () -> Unit = {},
+    onAnswerBlocks: (List<String>) -> Unit = {},
+    onPlaySlowAudio: (String) -> Unit = onPlayAudio,
     /** Settings can leave through the same guard as Android Back. */
     settingsSheet: @Composable (onExit: () -> Unit) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -235,6 +243,23 @@ fun LessonScreen(
                     onPlayAudio = onPlayAudio,
                     onOpenPinyinSettings = onOpenPinyinSettings,
                 )
+                state.writing != null && shell -> LessonWriting(
+                    state = state,
+                    writing = state.writing,
+                    onStroke = onDrawStroke,
+                    onSkip = onSkipWriting,
+                    onContinue = onContinueWriting,
+                    onPlayAudio = onPlayAudio,
+                    onOpenPinyinSettings = onOpenPinyinSettings,
+                )
+                state.typing != null && shell -> LessonTyping(
+                    state = state,
+                    task = state.typing,
+                    onNoKeyboard = onNoPinyinKeyboard,
+                    onContinue = onContinueTyping,
+                    onPlayAudio = onPlayAudio,
+                    onOpenPinyinSettings = onOpenPinyinSettings,
+                )
                 else -> Box(modifier = Modifier.fillMaxSize()) {
                     // The faded ink landscape sits under the cards only; the
                     // loader, the errors and the celebration keep their own ground.
@@ -244,6 +269,8 @@ fun LessonScreen(
                         pinyin = pinyin,
                         onAnswerChoice = onAnswerChoice,
                         onAnswerBuilder = onAnswerBuilder,
+                        onAnswerBlocks = onAnswerBlocks,
+                        onPlaySlowAudio = onPlaySlowAudio,
                         onAnswerPairs = onAnswerPairs,
                         onAcknowledge = onAcknowledge,
                         onAdvance = onAdvance,
@@ -348,6 +375,8 @@ private fun LessonBody(
     pinyin: PinyinVisibility,
     onAnswerChoice: (ChoiceCard, Int) -> Unit,
     onAnswerBuilder: (LessonCard, List<String>) -> Unit,
+    onAnswerBlocks: (List<String>) -> Unit,
+    onPlaySlowAudio: (String) -> Unit,
     onAnswerPairs: (MatchPairsCard) -> Unit,
     onAcknowledge: () -> Unit,
     onAdvance: () -> Unit,
@@ -464,7 +493,8 @@ private fun LessonBody(
             }
             val reactionKey = state.cardIndex to checked?.isCorrect
             val shell = LocalCardShell.current
-            val heading = if (shell) shellHeading(card, state.currentSectionTitle) else lessonHeading(card, state.currentSectionTitle)
+            val blocks = state.blocks.takeIf { shell && card is ChoiceCard }
+            val heading = if (blocks != null) stringResource(R.string.writing_card_blocks) else if (shell) shellHeading(card, state.currentSectionTitle) else lessonHeading(card, state.currentSectionTitle)
             val coachReady = !entryVisible
 
             // The question and its answers form one reading group. Never use
@@ -484,7 +514,15 @@ private fun LessonBody(
                         ) {
                             // Inside the scroll: large type must never push the answers out.
                             if (shell) HskStageHeading(heading, inset = false)
-                            if (shell) ShellQuestion(
+                            if (blocks != null) LessonBlocks(
+                                task = blocks,
+                                showPinyin = pinyin == PinyinVisibility.ALL,
+                                isAnswered = state.isAnswered,
+                                isAudioLoading = state.isAudioLoading,
+                                onPlay = { onPlayAudio(blocks.hanzi) },
+                                onPlaySlow = { onPlaySlowAudio(blocks.hanzi) },
+                                onDraft = { builderDraft = it },
+                            ) else if (shell) ShellQuestion(
                                 compact = viewport < SHELL_COMPACT_VIEWPORT,
                                 card = card,
                                 state = state,
@@ -510,7 +548,7 @@ private fun LessonBody(
                                         isAudioLoading = state.isAudioLoading,
                                         onPlayAudio = onPlayAudio,
                                     )
-                                    LessonChoiceOptions(
+                                    if (blocks == null) LessonChoiceOptions(
                                         card = card,
                                         selectedIndex = selectedIndex,
                                         isAnswered = state.isAnswered,
@@ -600,14 +638,15 @@ private fun LessonBody(
                 FooterBar(
                     state = state,
                     card = card,
-                    selectedChoice = selectedIndex,
+                    selectedChoice = if (blocks != null) builderDraft?.let { 0 } else selectedIndex,
                     acknowledgeReady = card !is NewWordCard || newWordOpen,
                     builderReady = builderDraft != null,
                     feedbackMaxHeight = feedbackMaxHeight,
                     onCheckBuilder = { builderDraft?.let { onAnswerBuilder(card, it) } },
                     onCheckChoice = {
                         val index = selectedIndex
-                        if (card is ChoiceCard && index != null) onAnswerChoice(card, index)
+                        if (blocks != null) builderDraft?.let(onAnswerBlocks)
+                        else if (card is ChoiceCard && index != null) onAnswerChoice(card, index)
                     },
                     onAcknowledge = onAcknowledge,
                     onAdvance = onAdvance,
@@ -939,6 +978,8 @@ internal fun FeedbackPanel(
     maxHeight: Dp,
     /** The run's extra line, only in the shared card shell. */
     cue: RhythmCue? = null,
+    /** Said instead of «right» or «wrong». */
+    title: String? = null,
 ) {
     val accent = if (answer.isCorrect) PompColors.Jade else PompColors.Flame
     val statusInk = if (answer.isCorrect) PompColors.JadeInk else PompColors.FlameInk
@@ -964,7 +1005,7 @@ internal fun FeedbackPanel(
                     modifier = Modifier.size(30.dp),
                 )
                 Text(
-                    text = stringResource(if (answer.isCorrect) R.string.hsk_course_test_exam_tf_true else R.string.hsk_course_test_exam_tf_false),
+                    text = title ?: stringResource(if (answer.isCorrect) R.string.hsk_course_test_exam_tf_true else R.string.hsk_course_test_exam_tf_false),
                     fontSize = 22.sp,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight.Bold,

@@ -1,0 +1,282 @@
+{
+ "back": {
+  "streak": 1,
+  "previous_streak": 12,
+  "streak_updated": true,
+  "local_date": "2026-12-21",
+  "week_start": "2026-12-21",
+  "week_activity_dates": [
+   "2026-12-21"
+  ],
+  "moment": {
+   "kind": "ignite",
+   "key": "ignite:2026-12-21",
+   "trigger": "restart",
+   "previous_streak": 12,
+   "ask_goal": false,
+   "goal": {
+    "current": null,
+    "choices": [
+     7,
+     14,
+     30
+    ],
+    "xp": {
+     "7": 35,
+     "14": 140,
+     "30": 210
+    }
+   }
+  },
+  "streak_journey": {
+   "version": 1,
+   "earnback": {
+    "lost": 12,
+    "done": 1,
+    "need": 3,
+    "until": "2026-12-24",
+    "days_left": 3
+   },
+   "goal": {
+    "current": null,
+    "choices": [
+     7,
+     14,
+     30
+    ],
+    "xp": {
+     "7": 35,
+     "14": 140,
+     "30": 210
+    }
+   },
+   "boost": null,
+   "counted": true
+  },
+  "streak_freezes": {
+   "count": 0,
+   "max": 2,
+   "days": []
+  },
+  "awarded_xp": 25,
+  "duplicate": false
+ },
+ "won": {
+  "streak": 14,
+  "previous_streak": 1,
+  "streak_updated": true,
+  "local_date": "2026-12-22",
+  "week_start": "2026-12-21",
+  "week_activity_dates": [
+   "2026-12-21",
+   "2026-12-22"
+  ],
+  "moment": {
+   "kind": "earnback_done",
+   "key": "earnback-done:2026-12-22",
+   "streak": 14,
+   "lost": 12,
+   "returned": [
+    "2026-12-19",
+    "2026-12-20"
+   ]
+  },
+  "streak_journey": {
+   "version": 1,
+   "earnback": null,
+   "goal": {
+    "current": null,
+    "choices": [
+     30,
+     50,
+     75
+    ],
+    "xp": {
+     "30": 210,
+     "50": 350,
+     "75": 525
+    }
+   },
+   "boost": null,
+   "counted": true
+  },
+  "streak_freezes": {
+   "count": 0,
+   "max": 2,
+   "days": []
+  },
+  "awarded_xp": 25,
+  "duplicate": false
+ },
+ "fifty": {
+  "streak": 50,
+  "previous_streak": 49,
+  "streak_updated": true,
+  "local_date": "2027-02-06",
+  "week_start": "2027-02-01",
+  "week_activity_dates": [
+   "2027-02-06"
+  ],
+  "moment": {
+   "kind": "goal_reached",
+   "key": "goal-reached:2026-12-19:50",
+   "streak": 50,
+   "xp": 350,
+   "next_choices": [
+    75,
+    100,
+    150
+   ],
+   "goal": {
+    "current": 50,
+    "choices": [
+     75,
+     100,
+     150
+    ],
+    "xp": {
+     "75": 525,
+     "100": 700,
+     "150": 1050
+    }
+   }
+  },
+  "streak_journey": {
+   "version": 1,
+   "earnback": null,
+   "goal": {
+    "current": 50,
+    "choices": [
+     75,
+     100,
+     150
+    ],
+    "xp": {
+     "75": 525,
+     "100": 700,
+     "150": 1050
+    }
+   },
+   "boost": null
+  },
+  "streak_freezes": {
+   "count": 0,
+   "max": 2,
+   "days": []
+  },
+  "awarded_xp": 375,
+  "duplicate": false
+ },
+ "home": {
+  "streak": 0,
+  "previous_streak": 50,
+  "streak_updated": false,
+  "local_date": "2027-02-26",
+  "week_start": "2027-02-22",
+  "week_activity_dates": [],
+  "moment": {
+   "kind": "comeback",
+   "key": "comeback:2027-02-26"
+  },
+  "streak_journey": {
+   "version": 1,
+   "earnback": null,
+   "goal": {
+    "current": 50,
+    "choices": [
+     7,
+     14,
+     30
+    ],
+    "xp": {
+     "7": 35,
+     "14": 140,
+     "30": 210
+    }
+   },
+   "boost": {
+    "factor": 2,
+    "minutes": 10,
+    "seconds_left": null
+   }
+  },
+  "streak_freezes": {
+   "count": 0,
+   "max": 2,
+   "days": []
+  },
+  "awarded_xp": 0,
+  "duplicate": false
+ },
+ "return": {
+  "streak": 1,
+  "previous_streak": 50,
+  "streak_updated": true,
+  "local_date": "2027-02-26",
+  "week_start": "2027-02-22",
+  "week_activity_dates": [
+   "2027-02-26"
+  ],
+  "moment": {
+   "kind": "ignite",
+   "key": "ignite:2027-02-26",
+   "trigger": "comeback",
+   "previous_streak": 50,
+   "ask_goal": false,
+   "goal": {
+    "current": 50,
+    "choices": [
+     7,
+     14,
+     30
+    ],
+    "xp": {
+     "7": 35,
+     "14": 140,
+     "30": 210
+    }
+   }
+  },
+  "streak_journey": {
+   "version": 1,
+   "earnback": {
+    "lost": 50,
+    "done": 1,
+    "need": 3,
+    "until": "2027-03-01",
+    "days_left": 3
+   },
+   "goal": {
+    "current": 50,
+    "choices": [
+     7,
+     14,
+     30
+    ],
+    "xp": {
+     "7": 35,
+     "14": 140,
+     "30": 210
+    }
+   },
+   "boost": {
+    "factor": 2,
+    "minutes": 10,
+    "seconds_left": 600,
+    "until_ms": 0
+   },
+   "counted": true
+  },
+  "streak_freezes": {
+   "count": 0,
+   "max": 2,
+   "days": []
+  },
+  "double_xp": {
+   "xp": 20,
+   "tomorrow": false
+  },
+  "awarded_xp": 45,
+  "duplicate": false
+ }
+}

@@ -77,12 +77,12 @@ class SmartStudyTwoDeviceTest {
                 due={ apiCall { api.due(it) } },claim={ bearer,job,body -> apiCall { api.claim(bearer,job,body) } },
                 receipt={ bearer,job,body -> apiCall { api.receipt(bearer,job,body) } },
                 permission={ StudyNotifications.canPost(context) },
-                post={ _, _, _ ->
+                post={ _, _, _, _ ->
                     posts++
                     val saved=runBlocking { store.read() }
                     assertEquals(StudyPostOutcome.UNKNOWN.wire,saved.studyOperations.single().outcome)
                     StudyNotifications.postReminderOutcome(context,Reminder.DAILY_GOAL)
-                },elapsed=android.os.SystemClock::elapsedRealtime)
+                },phone={ com.pomp.hskai.core.time.PhoneLook.of(context) })
             coroutineScope {
                 listOf(async { bridge.run() },async { bridge.run(SmartStudyHint(input.getString("job_id"),input.getString("local_day"))) }).awaitAll()
             }

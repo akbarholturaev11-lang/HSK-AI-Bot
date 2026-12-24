@@ -216,6 +216,7 @@ class AndroidChecks:
         before = await self.rows(JOB)
         due = await self.due()
         self.assertEqual(due['job_id'],self.job_id)
+        self.assertEqual(due['local_day'],before[0]['local_day'].isoformat())  # the phone's own calendar may be wrong
         self.assertFalse(due['dispatch_allowed'])
         self.assertNotIn('grant_id',due)
         self.assertEqual(await self.rows(JOB),before)
@@ -224,6 +225,9 @@ class AndroidChecks:
         grant = await self.claim(body)
         self.assertTrue(grant['dispatch_allowed'],grant)
         self.assertEqual(grant['local_epoch'],self.epoch)
+        for key in ('issued_at','expires_at'):
+            # Android 8-13 read an instant only with `Z`; `+00:00` made them refuse every grant.
+            self.assertRegex(grant[key],r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$')
         self.assertEqual((await self.rows(ATTEMPT))[0]['state'],'in_flight')
         self.assertEqual((await self.rows(GRANT))[0]['admission_sha256'],'b'*64)
         for retry in (body,self.body()):
@@ -244,6 +248,57 @@ class AndroidChecks:
         self.assertTrue(message['title'].strip() and message['body'].strip())
         self.assertNotIn('<b>', message['title'] + message['body'])
         self.assertNotIn('{', message['title'] + message['body'])
+
+    async def seed_streak(self, freezes=0, streak=9, last=1):
+        async with self.sessions.begin() as s:
+            day = (await self.rows(JOB))[0]['local_day']
+            await s.execute(delete(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id==1))
+            s.add(CourseMiniAppProfile(user_id=1,current_streak=streak,timezone_offset_minutes=0,
+                streak_freezes=freezes,last_activity_date=day-timedelta(days=last)))
+
+    async def message(self, users='1', **claim):
+        async with self.sessions() as s:
+            actor = SmartReminderActor(1,'android',device_id='device-1',session_id='session-1')
+            with self.countdown(users):
+                return (await self.service(s)._message(actor,(await self.rows(JOB))[0],self.tick,**claim))[0]
+
+    def countdown(self, users='1'):
+        return patch.multiple('app.config.settings',ANDROID_STREAK_COUNTDOWN_ENABLED=True,
+                              ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS=users)
+
+    async def test_a_streak_that_ends_tonight_may_run_a_clock(self):
+        await self.seed_streak()
+        with self.countdown():
+            message = (await self.claim())['message']
+        self.assertEqual((message['situation'],message['countdown'],message['streak']),('streak',True,9))
+
+    async def test_no_clock_while_closed_or_with_a_freeze_in_reserve(self):
+        for freezes,users in ((0,'2'),(0,''),(1,'1')):
+            with self.subTest(freezes=freezes,users=users):
+                await self.seed_streak(freezes)
+                message = await self.message(users)
+                self.assertEqual(message['situation'],'streak')
+                self.assertNotIn('countdown',message)
+                self.assertNotIn('streak',message)
+
+    async def test_a_freeze_spent_on_yesterday_does_not_save_tonight(self):
+        """X5: the widget counts the freezes left after the gap, and so does the card."""
+        for last,freezes,card in ((1,0,True),(2,1,True),(3,2,True),(2,2,False),(1,1,False),(3,1,False),(0,0,False)):
+            with self.subTest(last=last,freezes=freezes):
+                await self.seed_streak(freezes,last=last)
+                message = await self.message()
+                self.assertEqual((message.get('countdown',False),message.get('streak',0)),(card,9 if card else 0))
+
+    async def test_the_card_starts_at_one_day_and_does_not_ask_what_the_copy_says(self):
+        await self.seed_streak(streak=1)
+        message = await self.message()
+        self.assertNotEqual(message['situation'],'streak')  # D33 stays: the copy speaks of a streak from two days.
+        self.assertEqual((message['countdown'],message['streak']),(True,1))
+        async with self.sessions.begin() as s:
+            await NotificationTemplateService(s).update_text(KEY_SMART_STUDY, enabled=True,
+                text_uz='Admin {lesson}', text_ru='Admin {lesson}', text_tj='Admin {lesson}', updated_by=None)
+        message = await self.message()
+        self.assertEqual((message['situation'],message['countdown'],message['streak']),(None,True,1))
 
     async def seed_due_words(self):
         from datetime import datetime, timezone

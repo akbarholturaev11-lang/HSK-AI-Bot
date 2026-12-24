@@ -14,6 +14,9 @@ stable keys that every client maps to its own resources:
 - the semantic tap action;
 - the next local minute at which the projection can change.
 
+``roll`` carries the last server answer over the learner's midnight without a
+network, by the server's own streak and freeze rule.
+
 No platform resource id, intent, activity or account identifier enters it.
 ``tests/fixtures/home_presence_v1.json`` holds the shared cases;
 ``scripts/export_home_presence_goldens.py`` freezes the expected results for
@@ -21,8 +24,8 @@ the Android JVM tests and, later, the iPhone adapter.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import date
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 VERSION = 1
@@ -31,6 +34,15 @@ VERSION = 1
 # the same three numbers; changing one side without the other fails the goldens.
 URGENCY_STEPS = (0.33, 0.66, 0.85)
 DAY_MINUTES = 24 * 60
+# The last hour before the learner's midnight, when the widgets count down.
+LAST_HOUR_MINUTE = 23 * 60
+# Owner decision 2026-12-24: a streak without today's lesson is urged at least
+# this much by these local minutes, whatever the personal study time is.
+EVENING_STAGES = ((16 * 60, "waiting"), (20 * 60, "evening"), (22 * 60, "late"), (LAST_HOUR_MINUTE, "final"))
+# Yesterday's freeze is told until then.
+FREEZE_TOLD_UNTIL = 20 * 60
+# An answer older than this says nothing about today (`roll`).
+ROLL_DAYS = 7
 CALENDAR_KINDS = ("studied", "freeze", "repair", "none")
 ENGINE_STATES = ("MORNING", "DAY", "WAITING", "EVENING", "LATE", "CRITICAL", "COMPLETED")
 ACCESS = ("active", "unlinked", "stale", "foundation")
@@ -41,7 +53,7 @@ ACTIONS = ("sign_in", "start_foundation", "resume_lesson", "open_lesson", "open_
 POSES = ("idle", "complete", "trophy", "gift", "fist", "surprise", "laugh", "worried",
          "wave", "point", "read", "write", "think", "cheer", "hug",
          "clock", "bored", "keep", "alarm", "protect", "hourglass", "plead", "iced", "mend", "sad",
-         "sleep", "tea", "rain", "knock", "spyglass", "peek")
+         "sleep", "tea", "rain", "knock", "spyglass", "peek", "last_hour")
 
 
 @dataclass(frozen=True)
@@ -85,6 +97,7 @@ CATALOG: dict[str, tuple[Look, ...]] = {
     "evening": (Look("bored", "widget_duo_practice_now"), Look("keep", "widget_duo_save_streak")),
     "late": (Look("alarm", "widget_duo_getting_late"), Look("protect", "widget_duo_dont_break")),
     "final": (Look("hourglass", "widget_duo_last_chance"), Look("plead", "widget_duo_please_practice")),
+    "last_hour": (Look("last_hour", "streak_countdown_line"),),
     "secured": (Look("complete", "widget_duo_great_job"), Look("laugh", "widget_duo_done_today"),
                 Look("cheer", "widget_duo_streak_safe"), Look("hug", "widget_duo_see_tomorrow")),
     "new_streak": (Look("cheer", "widget_duo_new_user", "presence_line_first_day_short"),),
@@ -98,7 +111,7 @@ BACKGROUND = {
     "start": "early", "streak_broken": "away", "inactive_1": "sleep", "inactive_2": "away",
     "inactive_3": "desert", "repairable": "away", "frozen": "sleep", "lesson_paused": "waiting",
     "calm": "early", "waiting": "waiting", "evening": "evening", "late": "late", "final": "critical",
-    "secured": "complete", "new_streak": "complete", "comeback": "complete", "milestone": "complete",
+    "last_hour": "last_hour", "secured": "complete", "new_streak": "complete", "comeback": "complete", "milestone": "complete",
 }
 
 SECURED_STATES = frozenset({"secured", "new_streak", "comeback", "milestone"})
@@ -107,10 +120,10 @@ COUNTLESS_STATES = frozenset({"signed_out", "offline", "foundation", "first_less
 CLOCK_STATES = frozenset({"calm", "waiting", "evening", "late", "final", "lesson_paused", "frozen"})
 URGENCY_STATES = {"MORNING": "calm", "DAY": "calm", "WAITING": "waiting", "EVENING": "evening",
                   "LATE": "late", "CRITICAL": "final", "COMPLETED": "calm"}
-# The freeze is told until the engine's evening step; then today's own risk speaks.
-FREEZE_TOLD = frozenset({"calm", "waiting"})
+# Phases in which the learner asked to be left alone, or nothing is known.
+RESTING = frozenset({"paused", "quiet", "unavailable"})
 URGENCY_ICON = {"calm": "default", "waiting": "waiting", "evening": "evening",
-                "late": "at_risk", "final": "at_risk"}
+                "late": "at_risk", "final": "at_risk", "last_hour": "at_risk"}
 # The urgency states one unfinished day passes through, in clock order. Along
 # this path a look already shown earlier the same day is not shown again.
 DAY_PATH = ("calm", "waiting", "evening", "late", "final")
@@ -124,6 +137,9 @@ class PresenceFacts:
     widget engine's output; the rest is the server snapshot of the same fetch.
     ``study_minute`` is the personal study minute only while the engine is in
     a personal phase (``before_study`` / ``study_time_reached``).
+    ``quiet_minutes`` are the learner's own quiet-time boundaries: only moments
+    at which the look can change. ``countdown`` is true while the server opens
+    the running clock for this learner tonight and the device knows the time.
     """
 
     access: str
@@ -145,6 +161,8 @@ class PresenceFacts:
     lesson_in_progress: bool = False
     study_minute: int | None = None
     phase: str = "neutral"
+    countdown: bool = False
+    quiet_minutes: tuple[int, ...] = ()
 
     @classmethod
     def from_json(cls, raw: dict[str, Any]) -> "PresenceFacts":
@@ -161,6 +179,8 @@ class PresenceFacts:
             repair_streak=int(raw.get("repair_streak") or 0), recent_days=days,
             lesson_in_progress=bool(raw.get("lesson_in_progress")),
             study_minute=raw.get("study_minute"), phase=str(raw.get("phase") or "neutral"),
+            countdown=bool(raw.get("countdown")),
+            quiet_minutes=tuple(int(value) for value in raw.get("quiet_minutes") or ()),
         )
 
 
@@ -173,15 +193,75 @@ def fnv1a(value: str) -> int:
     return result
 
 
+def roll(facts: PresenceFacts, today: date, minute: int, *, resting: bool = False) -> PresenceFacts:
+    """The facts of an earlier day, as they stand on ``today`` without a network.
+
+    The server's own rule (``course_streak_freeze``): the missed days are the
+    ones after the last lesson, and the reserve covers all of them or none. It
+    is only a view: nothing is spent and nothing is sent, and the next server
+    answer replaces it. A streak the reserve does not cover becomes zero without
+    a word about a break, because a lesson on another device is not known here.
+    Neither the running clock nor the personal study time survives the night.
+    """
+    days = (today - facts.local_date).days
+    if days == 0 or facts.access not in {"active", "foundation"}:
+        return replace(facts, minute=minute, local_date=today)
+    if not 0 < days <= ROLL_DAYS:
+        return replace(facts, minute=minute, local_date=today, access="stale")
+    missed = days - 1 if facts.secured else days
+    kept = facts.streak > 0 and missed <= facts.freezes
+    known = {day: kind for day, kind in facts.recent_days if day < facts.local_date}
+    known[facts.local_date] = "studied" if facts.secured else "none"
+    if kept:
+        known.update({today - timedelta(days=back): "freeze" for back in range(1, missed + 1)})
+    # A Pro repair that is already open keeps its own date; a new one is the server's to offer.
+    offer = facts.secured and days == 1 if facts.streak > 0 else not facts.secured
+    return replace(
+        facts, local_date=today, minute=minute, state="DAY", phase="quiet" if resting else "neutral",
+        streak=facts.streak if kept else 0, freezes=facts.freezes - missed if kept else facts.freezes,
+        secured=False, at_risk=False, special=None, special_days=0, study_minute=None, countdown=False,
+        return_band=facts.return_band if facts.streak <= 0 and not facts.secured else 0,
+        repair_until=facts.repair_until if offer else None, repair_streak=facts.repair_streak if offer else 0,
+        recent_days=tuple((day, known.get(day, "none"))
+                          for day in (today - timedelta(days=back) for back in range(4, -1, -1))),
+    )
+
+
+def streak_open(facts: PresenceFacts) -> bool:
+    """A living streak that has no lesson today, and a learner who did not ask to be left alone."""
+    return (facts.access == "active" and facts.streak > 0 and not facts.secured
+            and facts.phase not in RESTING)
+
+
+def ends_tonight(facts: PresenceFacts) -> bool:
+    """A streak that midnight breaks, and a clock that may run for it.
+
+    The same condition as the reminder card: a living streak, no lesson today
+    and no freeze in reserve. A rest or quiet time the learner chose is never
+    interrupted.
+    """
+    return streak_open(facts) and facts.countdown and facts.freezes <= 0
+
+
+def urgency(facts: PresenceFacts) -> str:
+    """The stronger of the engine's personal step and the evening's own hours."""
+    own = URGENCY_STATES.get(facts.state, "calm")
+    if not streak_open(facts):
+        return own
+    hours = [state for start, state in EVENING_STAGES if facts.minute >= start]
+    return max([own, *hours], key=DAY_PATH.index)
+
+
 def presence_state(facts: PresenceFacts) -> str:
     """The one presence state, by fixed priority.
 
     Access first, so an old or foreign cache can never speak; then the secured
-    day (a lesson today wins over every warning); then the facts that only an
+    day (a lesson today wins over every warning); then the last hour of a
+    streak that ends tonight, whatever else the day holds; then the facts that only an
     unfinished day has, the dated repair offer before the paused lesson, which
-    can wait; then the engine's urgency. A freeze never hides a streak that is
-    at risk again tonight, and a lesson left open before a long break does not
-    replace the invitation back.
+    can wait; then the day's urgency. A freeze is told until 20:00 and never
+    hides a streak that is at risk again tonight, and a lesson left open before
+    a long break does not replace the invitation back.
     """
     if facts.access == "unlinked":
         return "signed_out"
@@ -199,12 +279,15 @@ def presence_state(facts: PresenceFacts) -> str:
         if facts.special == "new_user":
             return "new_streak"
         return "secured"
-    urgency = URGENCY_STATES.get(facts.state, "calm")
+    if ends_tonight(facts) and facts.minute >= LAST_HOUR_MINUTE:
+        return "last_hour"
+    stage = urgency(facts)
     if facts.repair_until is not None and facts.repair_until >= facts.local_date:
         return "repairable"
     if facts.lesson_in_progress and facts.return_band <= 0:
         return "lesson_paused"
-    if facts.streak > 0 and _yesterday_kind(facts) == "freeze" and urgency in FREEZE_TOLD:
+    if (facts.streak > 0 and _yesterday_kind(facts) == "freeze"
+            and (facts.minute < FREEZE_TOLD_UNTIL or stage == "calm")):
         return "frozen"
     if facts.streak <= 0:
         if facts.return_band >= 1:
@@ -212,7 +295,7 @@ def presence_state(facts: PresenceFacts) -> str:
         if facts.special == "streak_broken":
             return "streak_broken"
         return "start"
-    return urgency
+    return stage
 
 
 def _yesterday_kind(facts: PresenceFacts) -> str | None:
@@ -229,16 +312,16 @@ def icon_for(state: str, facts: PresenceFacts) -> str:
     if state.startswith("inactive_"):
         return state
     if state == "lesson_paused":
-        return URGENCY_ICON.get(URGENCY_STATES.get(facts.state, "calm"), "default") if facts.streak > 0 else "default"
+        return URGENCY_ICON[urgency(facts)] if facts.streak > 0 else "default"
     return URGENCY_ICON.get(state, "default")
 
 
-def action_for(state: str) -> str:
+def action_for(state: str, facts: PresenceFacts) -> str:
     if state == "signed_out":
         return "sign_in"
     if state == "foundation":
         return "start_foundation"
-    if state == "lesson_paused":
+    if state == "lesson_paused" or state == "last_hour" and facts.lesson_in_progress:
         return "resume_lesson"
     if state in SECURED_STATES or state in {"offline", "repairable"}:
         return "open_course"
@@ -252,7 +335,7 @@ def flame_for(state: str, facts: PresenceFacts) -> str:
         return "lit"
     if state == "frozen":
         return "frozen"
-    if facts.at_risk and facts.streak > 0:
+    if state == "last_hour" or facts.streak > 0 and (facts.at_risk or streak_open(facts) and urgency(facts) != "calm"):
         return "risk"
     return "calm"
 
@@ -273,16 +356,17 @@ def calendar(facts: PresenceFacts) -> list[dict]:
 def recompute_minute(state: str, facts: PresenceFacts) -> int | None:
     """The next local minute today at which the projection can change; None is midnight.
 
-    Only the engine's own boundaries count: the personal study minute and the
-    three urgency steps after it. There is no fixed evening hour here.
+    The engine's own boundaries count: the personal study minute and the three
+    urgency steps after it. A streak without today's lesson adds the evening's
+    fixed hours, and the learner's quiet time its two ends.
     """
-    if state not in CLOCK_STATES or facts.access != "active" or facts.study_minute is None:
-        return None
-    due = int(facts.study_minute)
-    if not 0 <= due < DAY_MINUTES:
-        return None
-    span = DAY_MINUTES - due
-    marks = [due] + [due + _ceil(span * step) for step in URGENCY_STEPS]
+    marks = [start for start, _ in EVENING_STAGES] if streak_open(facts) else []
+    if facts.access == "active" and facts.streak > 0 and not facts.secured:
+        marks += facts.quiet_minutes
+    due = facts.study_minute
+    if state in CLOCK_STATES and facts.access == "active" and due is not None and 0 <= int(due) < DAY_MINUTES:
+        due = int(due)
+        marks += [due] + [due + _ceil((DAY_MINUTES - due) * step) for step in URGENCY_STEPS]
     future = [mark for mark in marks if facts.minute < mark < DAY_MINUTES]
     return min(future) if future else None
 
@@ -347,7 +431,9 @@ def project(facts: PresenceFacts) -> dict:
                    "headline": headline, "line": line,
                    "calendar": calendar(facts) if count is not None else []},
         "icon": icon_for(state, facts),
-        "action": action_for(state),
+        "action": action_for(state, facts),
+        # The clients draw a clock that runs to local midnight in place of the line.
+        "countdown": state == "last_hour",
         "recompute_minute": recompute_minute(state, facts),
     }
 
@@ -359,12 +445,18 @@ def catalog_json() -> dict:
             for state, looks in CATALOG.items()} | {"_background": dict(BACKGROUND)}
 
 
-def home_presence_flags(settings_obj, user) -> dict:
+def home_presence_flags(settings_obj, user, *, countdown: bool = False, rest: dict | None = None,
+                        now: datetime | None = None) -> dict:
     """Server switches for the Android home screen of one learner.
 
     The dynamic launcher icon stays off until a live launcher pass approves
     it: it needs the global flag and the learner's internal id in the
-    allowlist (``*`` is the deliberate all-user switch).
+    allowlist (``*`` is the deliberate all-user switch). ``countdown`` is the
+    answer of ``streak_countdown.open_tonight`` for the same learner, ``rest``
+    the times they asked to be left alone (``streak_countdown.Rest.wire``), or
+    None where this request did not read them.
+    ``server_time_ms`` is read last: a phone keeps the time from it by its time
+    since boot, so its own clock may be wrong by any amount.
     """
     raw = str(getattr(settings_obj, "ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS", "") or "").strip()
     enabled = bool(getattr(settings_obj, "ANDROID_DYNAMIC_APP_ICON_ENABLED", False))
@@ -377,4 +469,6 @@ def home_presence_flags(settings_obj, user) -> dict:
         except ValueError:
             ids = set()
         allowed = int(getattr(user, "id", 0) or 0) in ids
-    return {"version": VERSION, "dynamic_icon": allowed}
+    moment = now or datetime.now(timezone.utc)
+    return {"version": VERSION, "dynamic_icon": allowed, "countdown": countdown, "rest": rest,
+            "server_time_ms": int(moment.timestamp() * 1000)}

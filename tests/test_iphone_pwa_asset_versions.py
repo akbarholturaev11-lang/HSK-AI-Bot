@@ -29,7 +29,8 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
             "assets/characters/hsk-lesson-shell.css", "assets/characters/hsk-lesson-shell.js",
             "assets/characters/hsk-lesson-rhythm.js",
             "assets/characters/hsk-panda-scenes.js", "assets/characters/hsk-practice-coach.js",
-            "assets/characters/hsk-panda-results.js", "assets/characters/hsk-result.js")]
+            "assets/characters/hsk-panda-results.js", "assets/characters/hsk-result.js",
+            "assets/characters/hsk-writing-card.css", "assets/characters/hsk-writing-card.js")]
         self.assertTrue(assets)
         pages = {page: page.read_text(encoding="utf-8") for page in STATIC.rglob("*.html")}
         for asset in assets:
