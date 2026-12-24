@@ -8,6 +8,7 @@ import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -58,6 +59,9 @@ class HskAiSmartWidget internal constructor(private val sample: WidgetSample?) :
 
     override val sizeMode = SizeMode.Exact
 
+    /** Two by two cells on a common phone. */
+    private val PLACED_SIZE = DpSize(160.dp, 200.dp)
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as HskAiApplication
         val initial = app.widgetStore.read()
@@ -72,22 +76,26 @@ class HskAiSmartWidget internal constructor(private val sample: WidgetSample?) :
             val dark = theme == AppThemeMode.DARK || (theme == AppThemeMode.SYSTEM &&
                 context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
             val access = WidgetStateResolver.resolve(session, now.at)
-            if (sample != null && sample.replaces(access)) {
-                WidgetContent(AppLocale.wrap(context), sample.session, WidgetAccess.ACTIVE, dark, sample.visual)
-                return@provideContent
+            // The launcher's «add» window asks for the smallest size the widget may ever have, a strip;
+            // the widget lands as a square, so the window shows that one.
+            CompositionLocalProvider(LocalSize provides if (sample != null) PLACED_SIZE else LocalSize.current) {
+                if (sample != null && sample.replaces(access)) {
+                    WidgetContent(AppLocale.wrap(context), sample.session, WidgetAccess.ACTIVE, dark, sample.visual)
+                    return@CompositionLocalProvider
+                }
+                val visual = WidgetVisualResolver.resolve(session, now.at)
+                WidgetContent(
+                    context = AppLocale.wrap(context),
+                    session = session,
+                    access = access,
+                    dark = dark,
+                    visual = visual,
+                    // One rule with the 2x1 and 4x2 cards, so the three can never tell different things.
+                    lastHour = HomePresence.project(HomePresence.facts(session, access, visual, now, false))
+                        .takeIf(PresenceFrame::countdown)
+                        ?.let { LastHour(it, StreakCountdown.midnightSinceBoot(now)) },
+                )
             }
-            val visual = WidgetVisualResolver.resolve(session, now.at)
-            WidgetContent(
-                context = AppLocale.wrap(context),
-                session = session,
-                access = access,
-                dark = dark,
-                visual = visual,
-                // One rule with the 2x1 and 4x2 cards, so the three can never tell different things.
-                lastHour = HomePresence.project(HomePresence.facts(session, access, visual, now, false))
-                    .takeIf(PresenceFrame::countdown)
-                    ?.let { LastHour(it, StreakCountdown.midnightSinceBoot(now)) },
-            )
         }
     }
 }
