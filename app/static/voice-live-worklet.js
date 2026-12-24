@@ -8,16 +8,12 @@ class HskVoiceCapture extends AudioWorkletProcessor {
     this.buffer = new ArrayBuffer(640); // 20 ms, PCM16 little-endian
     this.view = new DataView(this.buffer);
     this.position = 0;
-    this.speechFrames = 0;
-    this.speaking = false;
   }
 
   process(inputs) {
     const samples = inputs[0] && inputs[0][0];
     if (!samples) return true;
-    let power = 0;
     for (const sample of samples) {
-      power += sample * sample;
       let remaining = 1;
       while (remaining > 0.000001) {
         const take = Math.min(remaining, this.ratio - this.weight);
@@ -31,7 +27,7 @@ class HskVoiceCapture extends AudioWorkletProcessor {
           this.weight = 0;
           this.sum = 0;
           if (this.position === 320) {
-            this.port.postMessage({ type: "pcm", data: this.buffer }, [this.buffer]);
+            this.port.postMessage(this.buffer, [this.buffer]);
             this.buffer = new ArrayBuffer(640);
             this.view = new DataView(this.buffer);
             this.position = 0;
@@ -39,12 +35,6 @@ class HskVoiceCapture extends AudioWorkletProcessor {
         }
       }
     }
-    // Echo cancellation is requested at capture. Local speech cuts queued
-    // playback promptly; Gemini's VAD remains the authority for model turns.
-    this.speechFrames = Math.sqrt(power / samples.length) > 0.045 ? this.speechFrames + samples.length : 0;
-    const speaking = this.speechFrames >= sampleRate * 0.08;
-    if (speaking && !this.speaking) this.port.postMessage({ type: "speech" });
-    this.speaking = speaking;
     return true;
   }
 }

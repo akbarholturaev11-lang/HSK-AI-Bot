@@ -184,7 +184,7 @@ button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:tran
 </style>
   <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261223-4749860c54ef"></script>
 <script src="/course_v3_data/hsk-course-i18n.js?v=20261223-aa15411e402c"></script>
-<script defer src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
+<script defer src="/voice-live.js?v=20261224-3cf4e5134dd1"></script>
 </head>
 <body>
 <div id="app" aria-label="HSK AI Voice">
@@ -265,8 +265,9 @@ function msg(key){const own=CATALOG[lang]||{},base=CATALOG.ru||{};return own[key
 function t(name){return STATUS_KEYS[name]?msg('voiceV8.'+STATUS_KEYS[name]):''}
 let mode='focus',drag=null,typing=false,pinyin=false,showTranslation=true,showBackdrop=true,busy=false,leaving=false;
 let actor=null,authPromise=null,sessionId=null,sessionMode='turn',liveVoice=null,liveReady=false,liveAvailable=false,liveKnown=false;
-let quota,recording=null,pendingLiveText='',state='connect',currentTopic='free',endPromise=null,ownerId=null,epoch=0,noticeText='',noticeTimer=0;
+let quota,recording=null,pendingLive=null,state='connect',currentTopic='free',endPromise=null,ownerId=null,epoch=0,noticeText='',noticeTimer=0;
 let lessonWords=[],hintSuggestions=[];
+const liveRows=new Map();
 const primaryRoles={free:'friend',daily:'roommate',shopping:'seller',food:'seller',travel:'friend',school:'classmate',friends:'friend',work:'manager_wang',hsk:'teacher_li'};
 const topics=[
 {id:'free',key:'voiceV8.topicFree',zh:'自由聊天',py:'Zìyóu liáotiān'},
@@ -356,7 +357,9 @@ prompt.addEventListener('pointerdown',()=>{if(document.activeElement===prompt&&!
 // Prevent a tap on Send from dismissing the keyboard before the click is dispatched.
 $('send').addEventListener('pointerdown',event=>{if(!event.target.closest('button'))return;event.preventDefault()});
 function updatePinyin(){for(const el of dialogue.querySelectorAll('.sub.pinyin'))el.hidden=!pinyin}
-function appendMessage(message,who,detail={}){if(!message)return null;const el=document.createElement('div');el.className='msg '+who;const han=document.createElement('div');han.className='han';han.textContent=String(message).slice(0,2000);el.append(han);const py=String(detail.pinyin||'').trim();if(py){const sub=document.createElement('div');sub.className='sub pinyin';sub.hidden=!pinyin;sub.textContent=py;el.append(sub)}const meaning=String(detail.translation||'').trim();if(meaning){const sub=document.createElement('div');sub.className='sub native translation';sub.hidden=!showTranslation;sub.textContent=meaning;el.append(sub)}const fix=String(detail.correction||'').trim();if(fix){const sub=document.createElement('div');sub.className='sub native';sub.textContent='✓ '+fix;el.append(sub)}dialogue.append(el);setTimeout(scrollBottom,30);return el}
+function appendMessage(message,who,detail={}){if(!message)return null;const el=document.createElement('div');el.className='msg '+who;const han=document.createElement('div');han.className='han';han.textContent=String(message).slice(0,2000);el.append(han);describe(el,detail);dialogue.append(el);setTimeout(scrollBottom,30);return el}
+// Pinyin, translation and correction; in Live they come after the words.
+function describe(el,detail){if(!el)return;const py=String(detail.pinyin||'').trim();if(py){const sub=document.createElement('div');sub.className='sub pinyin';sub.hidden=!pinyin;sub.textContent=py;el.append(sub)}const meaning=String(detail.translation||'').trim();if(meaning){const sub=document.createElement('div');sub.className='sub native translation';sub.hidden=!showTranslation;sub.textContent=meaning;el.append(sub)}const fix=String(detail.correction||'').trim();if(fix){const sub=document.createElement('div');sub.className='sub native';sub.textContent='✓ '+fix;el.append(sub)}setTimeout(scrollBottom,30)}
 /* "What to say": the server's lesson words and suggested replies (zh is the
    only part sent); the example requests below them are always there. */
 function hintEntries(list,meaningKey){const out=[],seen=new Set();for(const entry of Array.isArray(list)?list:[]){const zh=String(entry&&entry.zh||'').trim().slice(0,40);if(!zh||seen.has(zh))continue;seen.add(zh);out.push({zh,pinyin:String(entry.pinyin||'').trim().slice(0,80),meaning:String(entry[meaningKey]||'').trim().slice(0,160)})}return out}
@@ -364,7 +367,17 @@ function hintItem(entry){const b=document.createElement('button');b.type='button
 function renderHints(){for(const [box,list,items] of [['hintWords','hintWordList',lessonWords.slice(0,6)],['hintPhrases','hintPhraseList',hintSuggestions]]){$(list).replaceChildren(...items.map(hintItem));$(box).hidden=!items.length}}
 function setHintSuggestions(list){const next=hintEntries(list,'translation');if(next.length)hintSuggestions=next.slice(0,4)}
 $('plusLayer').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;layer('plusLayer',false);prompt.value=b.dataset.say;sendIcon();submit()});
-function appendTurn(data,skipUser=false){if(!data)return;setHintSuggestions(data.suggestions);if(!skipUser&&data.transcription&&data.transcription!==pendingLiveText)appendMessage(data.transcription,'user',{correction:data.correction});if(data.chinese_reply)appendMessage(data.chinese_reply,'ai',{pinyin:data.pinyin,translation:data.translation});if(typeof data.remaining_limit==='number')quota=data.remaining_limit;if(data.session_should_end)finishSession()}
+function noteTurn(data){setHintSuggestions(data.suggestions);if(typeof data.remaining_limit==='number')quota=data.remaining_limit;if(data.session_should_end)finishSession()}
+function appendTurn(data,skipUser=false){if(!data)return;if(!skipUser&&data.transcription)appendMessage(data.transcription,'user',{correction:data.correction});if(data.chinese_reply)appendMessage(data.chinese_reply,'ai',{pinyin:data.pinyin,translation:data.translation});noteTurn(data)}
+/* Live words appear while they are spoken: each exchange owns one learner line
+   and one AI line, found by the server's turn number. */
+function showLiveWords(turn,who,text){if(!text)return null;const row=liveRows.get(turn)||{};liveRows.set(turn,row);
+ // The typed line is on screen since it was sent.
+ if(who==='user'&&pendingLive&&text.endsWith(pendingLive.text)){if(row.user)pendingLive.el.remove();else row.user=pendingLive.el;pendingLive=null}
+ if(row[who]){row[who].querySelector('.han').textContent=String(text).slice(0,2000);setTimeout(scrollBottom,30)}
+ // The learner's words may be recognised after the reply has begun.
+ else{row[who]=appendMessage(text,who);if(who==='user'&&row.ai)dialogue.insertBefore(row.user,row.ai)}
+ return row[who]}
 
 /* Turn-mode replies use the server Chinese voice. The single element is
    primed on the user's tap so iOS can play the reply after the request. */
@@ -431,20 +444,21 @@ async function startSession(){if(sessionId)return sessionId;if(!ACTIVE)throw new
  const o=data.opening_message;hintSuggestions=[];setHintSuggestions(o&&o.suggestions);if(o&&o.chinese_reply)appendMessage(o.chinese_reply,'ai',{pinyin:o.pinyin,translation:o.translation});
  setState('ready');return sessionId}
 async function setSessionMode(next){const sid=sessionId;if(!sid)return;for(let attempt=0;;attempt++){try{const r=await apiJson(VOICE_API.mode,{session_id:sid,mode:next});if(r.mode!==next)throw new VoiceApiError('voice_mode_invalid');if(sid===sessionId)sessionMode=next;return}catch(e){if(e.code==='LIVE_SESSION_BUSY'&&attempt<4){await new Promise(resolve=>setTimeout(resolve,150));continue}throw e}}}
-async function endSession({quiet=false}={}){if(endPromise)return endPromise;const sid=sessionId;sessionId=null;epoch++;liveReady=false;pendingLiveText='';stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});setMicVisual(false);if(!sid||!ACTIVE)return null;endPromise=(async()=>{try{return await apiJson(VOICE_API.end,{session_id:sid})}catch(e){if(!quiet)handleError(e);return null}finally{endPromise=null}})();return endPromise}
-async function hardReset(){epoch++;stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});sessionId=null;sessionMode='turn';liveReady=false;pendingLiveText='';setMicVisual(false)}
-async function submit(){const value=prompt.value.trim();if(!value||busy||leaving||app.classList.contains('ended'))return;if(value.length>MAX_CHARS){showToast(msg('voiceV8.maxChars'));return}primeAudio();busy=true;prompt.value='';sendIcon();prompt.blur();setMode('chat');const started=epoch;
+async function endSession({quiet=false}={}){if(endPromise)return endPromise;const sid=sessionId;sessionId=null;epoch++;liveReady=false;pendingLive=null;stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});setMicVisual(false);if(!sid||!ACTIVE)return null;endPromise=(async()=>{try{return await apiJson(VOICE_API.end,{session_id:sid})}catch(e){if(!quiet)handleError(e);return null}finally{endPromise=null}})();return endPromise}
+async function hardReset(){epoch++;stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});sessionId=null;sessionMode='turn';liveReady=false;pendingLive=null;setMicVisual(false)}
+async function submit(){const value=prompt.value.trim();if(!value||busy||leaving||app.classList.contains('ended'))return;if(value.length>MAX_CHARS){showToast(msg('voiceV8.maxChars'));return}if(liveReady&&!liveVoice?.ready)return;primeAudio();busy=true;prompt.value='';sendIcon();prompt.blur();setMode('chat');const started=epoch;
  try{// A typed line replaces the turn being recorded; it is never sent twice.
   if(recording)await stopRecorder({cancel:true});
-  if(!sessionId)await startSession();if(started!==epoch)return;appendMessage(value,'user');
-  if(liveReady&&liveVoice){pendingLiveText=value;if(!liveVoice.sendText(value))throw new VoiceApiError('live_voice_unavailable');setState('thinking')}
+  if(!sessionId)await startSession();if(started!==epoch)return;const line=appendMessage(value,'user');
+  if(liveReady&&liveVoice){pendingLive={text:value,el:line};if(!liveVoice.sendText(value))throw new VoiceApiError('live_voice_unavailable');setState('thinking')}
   else{const sid=sessionId;setState('thinking');const form=new FormData();form.append('session_id',sid);form.append('text',value);const result=await apiForm(form);if(started!==epoch||sid!==sessionId)return;appendTurn(result,true);await speakTurn(result.chinese_reply);if(state==='thinking')setState('turn')}}
  catch(e){if(started!==epoch)return;prompt.value=value;sendIcon();handleError(e)}finally{busy=false;sendIcon()}}
 $('send').addEventListener('click',submit);prompt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});document.querySelectorAll('[data-i18n-example]').forEach(btn=>btn.addEventListener('click',()=>{layer('plusLayer',false);prompt.value=btn.dataset.example||'';sendIcon();submit()}));
-function liveCallbacks(){return {playbackRate:()=>1,
- onstate(value){if(!sessionId||!liveReady)return;if(value==='listening')setState(liveMicOn()?'listening':'ready');else if(value==='speaking')setState('speaking');else if(value==='analyzing')setState('thinking')},
- onturn(data){if(!sessionId||!liveReady)return;const wasTyped=pendingLiveText&&data.transcription===pendingLiveText;appendTurn(data,!!wasTyped);pendingLiveText='';if(!app.classList.contains('ended'))setState(liveMicOn()?'listening':'ready')},
- onerror(code){if(!liveReady)return;liveReady=false;liveVoice=null;pendingLiveText='';setMicVisual(false);if(LIVE_TERMINAL.includes(code)){finishSession();return}if(sessionId)setSessionMode('turn').catch(()=>{});sessionMode='turn';setState(code==='live_network_slow'?'slow':'turn')}}}
+function liveCallbacks(){liveRows.clear();return {playbackRate:()=>1,
+ onstate(value){if(!sessionId||!liveReady)return;if(value==='listening')setState(liveMicOn()?'listening':'ready');else if(value==='speaking')setState('speaking');else if(value==='analyzing')setState('thinking');else if(value==='reconnecting'){liveRows.clear();setState('reconnect')}},
+ ontext(data){if(sessionId&&liveReady)showLiveWords(data.turn,data.type==='ai_text'?'ai':'user',data.text)},
+ onturn(data){if(!sessionId||!liveReady)return;describe(showLiveWords(data.turn,'user',data.transcription),{correction:data.correction});describe(showLiveWords(data.turn,'ai',data.chinese_reply),{pinyin:data.pinyin,translation:data.translation});noteTurn(data)},
+ onerror(code){if(!liveReady)return;liveReady=false;liveVoice=null;pendingLive=null;setMicVisual(false);if(code==='live_session_expired'||LIVE_TERMINAL.includes(code)){finishSession();return}if(sessionId)setSessionMode('turn').catch(()=>{});sessionMode='turn';setState(code==='live_network_slow'?'slow':'turn')}}}
 function micDenied(error){return /^(?:NotAllowedError|SecurityError|NotFoundError)$/.test(String(error?.name||''))}
 async function recordingAction(){if(busy||leaving||app.classList.contains('ended'))return;primeAudio();
  if(liveReady&&liveVoice){const tracks=liveVoice.stream?.getAudioTracks()||[];const currentlyOn=tracks.some(x=>x.enabled);for(const track of tracks)track.enabled=!currentlyOn;setMicVisual(!currentlyOn,currentlyOn);setState(currentlyOn?'ready':'listening');return}

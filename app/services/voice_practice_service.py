@@ -1299,7 +1299,8 @@ class VoicePracticeService:
     ) -> dict:
         """Persist one completed Live turn and enrich it for the course UI.
 
-        Speech playback never waits for the text evaluator. If enrichment
+        The relay calls this beside the voice, so speech never waits for the
+        text evaluator. If enrichment
         fails, the transcript is still stored and counts as the same one
         dialogue turn as the existing upload-based flow.
         """
@@ -1337,6 +1338,7 @@ class VoicePracticeService:
             "error_type": "none",
             "suggestions": [],
         }
+        partner_corrected = False
         await self._end_transaction_before_ai()
         evaluation_usage = None
         try:
@@ -1350,12 +1352,17 @@ class VoicePracticeService:
                                 "content": (
                                     "Evaluate a Chinese-learning voice turn. Do not rewrite the partner's spoken line. "
                                     f"The learner's explanation language is {LANGUAGE_NAMES.get(item.language, 'Russian')}. "
-                                    "Return JSON only with pinyin, translation, correction, error_type, suggestions. "
-                                    "pinyin and translation must describe the partner's exact spoken line. "
-                                    "Set correction to null if the learner sentence is acceptable. Correct only clear, "
+                                    "Return JSON only with pinyin, translation, correction, error_type, partner_corrected, suggestions. "
+                                    "pinyin and translation must describe the partner's exact spoken line. The partner may "
+                                    "explain in the learner's language: give pinyin and translation of the Chinese part only, "
+                                    "and empty strings if there is none. "
+                                    "Set correction to null if the learner sentence is acceptable, or is a question or request "
+                                    "in the learner's own language. Correct only clear, "
                                     "important Chinese grammar, word-choice, or pronunciation errors visible in the "
                                     "transcript; never invent a pronunciation error. error_type is grammar, word, "
-                                    "pronunciation, or none. suggestions must be an array of exactly two short natural "
+                                    "pronunciation, or none. partner_corrected is true only if the partner's spoken line itself "
+                                    "already corrects that mistake; still return the correction. "
+                                    "suggestions must be an array of exactly two short natural "
                                     "Chinese replies with zh, pinyin, and translation keys."
                                 ),
                             },
@@ -1394,6 +1401,7 @@ class VoicePracticeService:
                         ensure_ascii=False,
                     )
                 )
+                partner_corrected = data.get("partner_corrected") is True
                 evaluation_usage = result
         except Exception:  # noqa: BLE001 — spoken turn must survive evaluator failures
             logger.exception("Android Live Voice turn enrichment failed for user %s", telegram_id)
@@ -1429,6 +1437,10 @@ class VoicePracticeService:
         item.live_cost_usd = float(item.live_cost_usd or 0.0) + turn_cost_usd
         await self.session.commit()
 
+        if partner_corrected:
+            # The learner has just heard the fix; it stays stored for the result
+            # screen and mistake review, but the chat does not repeat it.
+            reply["correction"] = None
         status = await self.user_status(telegram_id)
         return {
             "transcription": user_text,
@@ -1444,6 +1456,21 @@ class VoicePracticeService:
             "session_cost_usd": round(item.live_cost_usd, 8),
             "budget_notice": self._budget_notice_payload(provider_record, evaluation_record),
         }
+
+    async def record_live_usage(
+        self, telegram_id: int, *, session_id: str, provider_usage: AIUsageResult,
+    ) -> dict:
+        """Count the cost of a Live turn that had no words to store.
+
+        It is not a dialogue turn, so the daily conversation is not spent.
+        """
+        item = await self._get_active_session(telegram_id, session_id)
+        record = await AIUsageBudgetService(self.session).record_usage(
+            telegram_id=telegram_id, result=provider_usage, source="voice_live_audio",
+        )
+        item.live_cost_usd = float(item.live_cost_usd or 0.0) + record.cost_usd
+        await self.session.commit()
+        return {"session_cost_usd": round(item.live_cost_usd, 8)}
 
     @staticmethod
     def _cjk_chars(text: str) -> list[str]:

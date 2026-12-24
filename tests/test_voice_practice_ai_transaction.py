@@ -112,7 +112,7 @@ class VoiceAITransactionChecks:
                 await other.rollback()
         return True
 
-    def _ai(self, service, *, reply_error=None):
+    def _ai(self, service, *, reply_error=None, reply=None):
         """Patch both AI entry points; each call records what the database held."""
         case = self
 
@@ -124,7 +124,7 @@ class VoiceAITransactionChecks:
             case.seen.append(("complete", service.session.in_transaction(), await case._rows_free()))
             if reply_error is not None:
                 raise reply_error
-            return _usage(REPLY)
+            return _usage(json.dumps({**json.loads(REPLY), **(reply or {})}, ensure_ascii=False))
 
         return (
             patch("app.services.voice_practice_service.settings.OPENAI_API_KEY", "test-key"),
@@ -132,11 +132,11 @@ class VoiceAITransactionChecks:
             patch.object(AIService, "complete_messages_with_usage", complete),
         )
 
-    async def _run(self, method, *, reply_error=None, **kwargs):
+    async def _run(self, method, *, reply_error=None, reply=None, **kwargs):
         async with self.sessions() as session:
             service = VoicePracticeService(session)
             actor = await session.get(User, USER_ID)  # PWA routes pass the account row
-            first, second, third = self._ai(service, reply_error=reply_error)
+            first, second, third = self._ai(service, reply_error=reply_error, reply=reply)
             with first, second, third:
                 return await getattr(service, method)(actor, **kwargs)
 
@@ -209,6 +209,34 @@ class VoiceAITransactionChecks:
         self.assertEqual(["voice_live_audio", "voice_live_evaluation"], sources)
         self.assertGreater(budgets[BUDGET_ID].current_window_spent_usd, 0)
         self.assertEqual(1, turns["live-1"])
+
+
+    async def test_a_mistake_the_partner_corrected_aloud_is_kept_but_not_repeated_in_chat(self):
+        fix = {"correction": "我昨天去了。", "error_type": "grammar"}
+        spoken = await self._run("process_live_turn", session_id="live-1", transcription="我昨天去",
+                                 assistant_text="Нужно «了». 我昨天去了。", provider_usage=_usage(""),
+                                 reply={**fix, "partner_corrected": True})
+        silent = await self._run("process_live_turn", session_id="live-1", transcription="我昨天去",
+                                 assistant_text="你去哪儿？", provider_usage=_usage(""),
+                                 reply={**fix, "partner_corrected": False})
+
+        self.assertIsNone(spoken["correction"])
+        self.assertEqual("我昨天去了。", silent["correction"])
+        async with self.sessions() as session:
+            item = await session.get(VoicePracticeSession, "live-1")
+        # Mistake review and the result screen read these.
+        self.assertEqual(["我昨天去了。"] * 2, item.corrections)
+        self.assertEqual([("我昨天去了。", "grammar")] * 2,
+                         [(turn["correction"], turn["error_type"]) for turn in item.history])
+
+    async def test_a_live_turn_without_words_costs_money_but_not_the_daily_conversation(self):
+        result = await self._run("record_live_usage", session_id="live-1", provider_usage=_usage(""))
+
+        sources, budgets, turns = await self._stored()
+        self.assertEqual(["voice_live_audio"], sources)
+        self.assertGreater(budgets[BUDGET_ID].current_window_spent_usd, 0)
+        self.assertGreater(result["session_cost_usd"], 0)
+        self.assertEqual(0, turns["live-1"])
 
 
 class SQLiteVoiceAITransactionTests(VoiceAITransactionChecks, unittest.IsolatedAsyncioTestCase):

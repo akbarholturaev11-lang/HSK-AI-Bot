@@ -42,10 +42,17 @@ data class LiveVoiceTurn(
     val turnCount: Int,
     val maxDialogs: Int,
     val shouldEnd: Boolean,
+    /** Which exchange of this connection the check belongs to. */
+    val number: Int,
 )
 
 sealed interface LiveVoiceEvent {
     data class Audio(val pcm: ByteArray) : LiveVoiceEvent
+    /** The learner's words so far, as they are heard. */
+    data class UserText(val number: Int, val text: String) : LiveVoiceEvent
+    /** The partner's words so far; [isFinal] means the reply has ended. */
+    data class AiText(val number: Int, val text: String, val isFinal: Boolean) : LiveVoiceEvent
+    /** Pinyin, translation and correction, some time after the words. */
     data class TurnComplete(val turn: LiveVoiceTurn) : LiveVoiceEvent
     data object Interrupted : LiveVoiceEvent
     data class Terminal(val reason: String) : LiveVoiceEvent
@@ -202,6 +209,14 @@ internal class AndroidLiveVoiceConnection(
                 }
             }
             "interrupted" -> emitControl(LiveVoiceEvent.Interrupted)
+            "user_text" -> emitControl(
+                LiveVoiceEvent.UserText(message.optInt("turn"), message.optString("text")),
+            )
+            "ai_text" -> emitControl(
+                LiveVoiceEvent.AiText(
+                    message.optInt("turn"), message.optString("text"), message.optBoolean("final"),
+                ),
+            )
             "turn_complete" -> emitControl(LiveVoiceEvent.TurnComplete(message.toTurn()))
             "budget_limit", "time_limit", "session_limit" -> {
                 terminal.set(true)
@@ -243,6 +258,7 @@ internal class AndroidLiveVoiceConnection(
             turnCount = optInt("turn_count"),
             maxDialogs = optInt("max_dialogs", 0),
             shouldEnd = optBoolean("session_should_end"),
+            number = optInt("turn"),
         )
     }
 

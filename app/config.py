@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     ANDROID_VOICE_LIVE_MODEL: str = "gemini-3.8-live"
     ANDROID_VOICE_LIVE_MAX_SECONDS: int = 180
     ANDROID_VOICE_LIVE_SESSION_BUDGET_USD: float = 0.15
+    # Qwen as the Live voice for the learners listed here ("" = nobody, ids, or
+    # "*"); everyone else keeps ANDROID_VOICE_LIVE_MODEL. Off by default.
+    QWEN_API_KEY: str = ""
+    QWEN_REALTIME_URL: str = ""
+    QWEN_LIVE_MODEL: str = "qwen-audio-3.1-realtime-flash"
+    QWEN_LIVE_ALLOWED_USERS: str = ""
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
