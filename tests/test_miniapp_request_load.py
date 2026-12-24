@@ -53,11 +53,11 @@ class MiniAppRequestLoadTests(unittest.TestCase):
         self.assertNotIn("trialFetchStatus()", boot[:boot.index(marker)])
 
     def test_tts_playback_does_not_duplicate_same_phrase_with_prefetch(self):
-        first = COURSE.index("function speak(t)")
+        first = COURSE.index("function speak(t,slow)")
         first_body = COURSE[first:COURSE.index("\n}", first) + 2]
         self.assertNotIn("prefetchTTS(t)", first_body)
 
-        voice = COURSE.index("function speak(t)", first + 1)
+        voice = COURSE.index("function speak(t)", first)
         voice_body = COURSE[voice:COURSE.index("\n}", voice) + 2]
         self.assertNotIn("_ttsPrefetch(t)", voice_body)
 
