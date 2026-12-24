@@ -88,6 +88,7 @@ import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.core.design.components.PandaPose
 import com.pomp.hskai.core.design.components.hskTrack
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.domain.model.CourseQuests
@@ -230,7 +231,7 @@ internal fun QuestsScreen(
     onOpenWeekChest: () -> Unit,
     onRefresh: () -> Unit,
     onBack: () -> Unit,
-    now: () -> Long = System::currentTimeMillis,
+    now: () -> Long = AppClock::now,
     seen: QuestsSeen = remember { QuestsSeen() },
     friends: QuestFriendActions = NoFriends,
     myAvatarKey: String = "",

@@ -295,10 +295,16 @@ class NativeAccountLifecycleTests(unittest.IsolatedAsyncioTestCase):
             before = await client.get("/api/v3/android/trial/status")
             self.assertEqual(before.status_code, 200, before.text)
             self.assertTrue(before.json()["trial"]["eligible"])
+            self.assertIs(before.json()["trial"]["active"], False)
+            self.assertIsNone(before.json()["trial"]["ends_at"])
             started = await client.post("/api/v3/android/trial/start")
             self.assertEqual(started.status_code, 200, started.text)
             after = await client.get("/api/v3/android/trial/status")
             self.assertFalse(after.json()["trial"]["eligible"])
+            # The profile card counts the days left by these two, and onboarding confirms the trial.
+            self.assertIs(after.json()["trial"]["active"], True)
+            self.assertEqual(datetime.fromisoformat(after.json()["trial"]["ends_at"]).replace(tzinfo=None),
+                             datetime.fromisoformat(started.json()["ends_at"]).replace(tzinfo=None))
             referral = await client.get("/api/v3/android/referral/overview")
             self.assertEqual(referral.status_code, 200, referral.text)
             self.assertIn("&mode=trial", referral.json()["link"])

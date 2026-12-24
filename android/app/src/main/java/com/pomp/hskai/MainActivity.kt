@@ -94,6 +94,7 @@ import com.pomp.hskai.core.navigation.DestinationRequest
 import com.pomp.hskai.core.navigation.SessionViewModelStoreOwner
 import com.pomp.hskai.core.navigation.toTab
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.feature.auth.LinkScreen
 import com.pomp.hskai.feature.feedback.BugReportDialog
@@ -965,7 +966,7 @@ private fun AppRoot(
                 if (offline || shortAccess?.status !in setOf("temporary_trial", "active")) return@LaunchedEffect
                 val until = runCatching { serverInstant(shortAccess?.until).toEpochMilli() }.getOrNull()
                     ?: return@LaunchedEffect
-                val remaining = until - System.currentTimeMillis()
+                val remaining = until - AppClock.now()
                 if (remaining !in 1L..1_805_000L) return@LaunchedEffect
                 delay(remaining + 500L)
                 if (widgetLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {

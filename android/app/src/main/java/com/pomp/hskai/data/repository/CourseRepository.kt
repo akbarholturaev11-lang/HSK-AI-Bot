@@ -6,6 +6,7 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.settings.LessonResumePoint
 import com.pomp.hskai.core.hanzi.CharacterStrokes
+import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.data.local.BundledStrokes
 import com.pomp.hskai.data.local.WordAudioSource
@@ -195,7 +196,7 @@ class CourseRepository(
                             proExpiryNotice = dto.proExpiryNotice?.takeIf { it.matches(Regex("[a-f0-9]{64}")) },
                             proExpiryTitle = dto.proExpiryTitle?.takeIf { !it.isBlank() && it.length <= 160 },
                             answered = dto.homePresence?.serverTimeMs?.takeIf { it > 0 && sent != null && received != null }
-                                ?.let { ServerClock.heard(it, sent!!.elapsed, received!!) },
+                                ?.let { ServerClock.heard(it, sent!!.elapsed, received!!) }?.also(AppClock::heard),
                         )
                     )
                 }

@@ -59,3 +59,12 @@ The phone and the widget SHALL accept a reminder or a widget context whose zone 
 
 - **WHEN** a phone with a wrong zone loads the map
 - **THEN** everything is as before
+
+### Requirement: Countdowns run by the server's clock
+
+A screen that counts down to a moment the server named SHALL use the server's time once it has been heard, on the web and on Android: the end of a short access, the trial's time left, the daily lesson limit, the quests' week and month. This part has no switch.
+
+#### Scenario: A phone clock two hours ahead
+
+- **WHEN** a trial ends in one hour and the phone's clock is two hours ahead
+- **THEN** the profile says that time is left, and the access refreshes itself when it really ends

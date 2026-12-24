@@ -995,6 +995,8 @@ def create_android_features_router(
                             "eligible": False,
                             "reason": REASON_NOT_APPLICABLE,
                         }
+                # Same answer as the PWA: the profile card and the onboarding's last page live by it.
+                verdict = {**verdict, **ProTrialService.running(user)}
             return JSONResponse(
                 content={"ok": True, "trial": verdict},
                 headers={"Cache-Control": "no-store"},

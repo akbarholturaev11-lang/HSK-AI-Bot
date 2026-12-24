@@ -122,6 +122,18 @@ own="Asia/Tashkent";said.push(deviceZone());process.stdout.write(said.join(" "))
         out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
         self.assertEqual(out, "Europe/Moscow Etc/GMT-5 Asia/Tashkent")
 
+    def test_the_page_counts_down_by_the_servers_clock(self):
+        course = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
+        source = re.search(r"var SERVER_AHEAD=0;.*?function serverNow\(\)\{[^}]*\}", course).group(0)
+        script = source + """
+var at=1766552400000;Date.now=()=>at+7200000;var said=[serverNow()-at];
+hearServer({headers:{get:()=>new Date(at).toUTCString()}});said.push(serverNow()-at);
+hearServer({});hearServer({headers:{get:()=>null}});said.push(serverNow()-at);process.stdout.write(said.join(" "));"""
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+        self.assertEqual(out, "7200000 0 0")
+        # The short access, the trial's time left and the daily lesson limit.
+        self.assertEqual(course.count("serverNow()"), 1 + 3)
+
 
 if __name__ == "__main__":
     unittest.main()

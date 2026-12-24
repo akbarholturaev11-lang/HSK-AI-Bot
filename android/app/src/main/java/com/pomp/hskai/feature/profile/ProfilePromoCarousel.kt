@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import com.pomp.hskai.core.auth.AuthProvider
+import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.core.time.serverInstant
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +64,6 @@ import com.pomp.hskai.feature.course.Hsk30BookDialog
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.domain.model.CourseHsk30
 import java.time.Duration
-import java.time.Instant
 
 private val PromoGold = Color(0xFFEFB32B)
 private val PromoPaper = Color(0xFF211D17)
@@ -320,7 +320,7 @@ private fun ProfilePromoCard(
 private fun trialTimeRemaining(endsAt: String?): String {
     val end = runCatching { serverInstant(endsAt) }.getOrNull()
         ?: return stringResource(R.string.profile_trial_active_body)
-    val remainingMinutes = Duration.between(Instant.now(), end).toMinutes()
+    val remainingMinutes = Duration.ofMillis(end.toEpochMilli() - AppClock.now()).toMinutes()
     return when {
         remainingMinutes > 1440L ->
             stringResource(R.string.profile_promo_trial_days, (remainingMinutes + 1439L) / 1440L)

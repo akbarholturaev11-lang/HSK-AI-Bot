@@ -96,3 +96,21 @@ data class ServerClock(
             look.elapsed, clock?.exact(look) == true)
     }
 }
+
+/**
+ * The server's time for a screen that counts down to a moment the server named. The clock on the phone may be
+ * wrong by any amount; until the first course map of this run it is all there is.
+ */
+internal object AppClock {
+    @Volatile private var clock: ServerClock? = null
+
+    fun heard(answer: ServerClock?) { if (answer != null) clock = answer }
+
+    fun now(): Long = now(System::currentTimeMillis, SystemClock::elapsedRealtime)
+
+    /** One run of the app never outlives a restart of the phone, so the count since then is enough. */
+    internal fun now(wall: () -> Long, elapsed: () -> Long): Long =
+        clock?.let { it.server + elapsed() - it.elapsed } ?: wall()
+
+    internal fun forget() { clock = null }
+}
