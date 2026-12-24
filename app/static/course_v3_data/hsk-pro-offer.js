@@ -22,7 +22,7 @@
     if (!css || !css.sheet) return null; // never a sheet without its look
     if (!offer || !SOURCES[offer.door] || offer.door === "lesson_icon" && !icon || offer.offer !== "trial" && offer.offer !== "price") return null;
     if (offer.left > 0) return offer; // the learner tapped the crown while lessons are left
-    return Date.parse(offer.opens_at) > Date.now() ? offer : null; // already open again: the map is old
+    return Date.parse(offer.opens_at) > root.serverNow() ? offer : null; // already open again: the map is old
   }
   function lesson(idx) { return typeof idx === "number" ? root.allLessons()[idx] : null; }
 
@@ -32,9 +32,16 @@
   var CARDS = '<svg viewBox="0 0 60 48"><rect x="6" y="9" width="34" height="34" rx="7" fill="#BFE5CF" transform="rotate(-9 23 26)"/><rect x="20" y="6" width="34" height="36" rx="7" fill="#2FA06A"/><text x="37" y="32" font-size="22" font-weight="800" text-anchor="middle" fill="#fff">字</text></svg>';
   var CLOCK = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#D9E7F1" stroke="#2F6F9E" stroke-width="4"/><path d="M24 13v11l8 5" fill="none" stroke="#2F6F9E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* ---------- when the lessons open: the phone's own calendar ---------- */
+  /* ---------- when the lessons open: the learner's own day, by the server's clock ---------- */
+  function local(at) {
+    var date = new Date(at);
+    try {
+      var there = new Date(date.toLocaleString("en-US", { timeZone: root.deviceZone(), hourCycle: "h23" }));
+      return isNaN(there) ? date : there;
+    } catch (error) { return date; }
+  }
   function opens(at) {
-    var date = new Date(at), next = new Date();
+    var date = local(at), next = local(root.serverNow());
     next.setDate(next.getDate() + 1);
     if (date.toDateString() === next.toDateString()) return { tomorrow: true, text: msg("tomorrow") };
     return { tomorrow: false, text: ("0" + date.getHours()).slice(-2) + ":" + ("0" + date.getMinutes()).slice(-2) };
@@ -150,7 +157,7 @@
     root.startLesson(idx);
   }
   function opened(endsAt) {
-    var date = new Date(endsAt), box = doc.createElement("div");
+    var date = local(endsAt), box = doc.createElement("div");
     box.id = "hsk-pro-opened";
     box.setAttribute("role", "status");
     box.innerHTML = '<em class="po-tick" aria-hidden="true">' + TICK + "</em><div><b>" + msg("opened") + "</b><p>"

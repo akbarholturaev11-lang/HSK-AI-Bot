@@ -2,6 +2,8 @@ package com.pomp.hskai.data.api
 
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.text.ResetTime
+import com.pomp.hskai.core.time.AppClock
+import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -59,8 +61,8 @@ data class ProOfferDto(
 ) {
     val isTrial: Boolean get() = offer == "trial"
 
-    /** A map kept from yesterday offers nothing: its lessons are open again. */
-    fun isCurrent(now: java.time.Instant = java.time.Instant.now()): Boolean =
+    /** A map kept from yesterday offers nothing: its lessons are open again. The server's clock says so. */
+    fun isCurrent(now: Instant = Instant.ofEpochMilli(AppClock.now())): Boolean =
         door.isNotBlank() && (isTrial || offer == "price") &&
             (left > 0 || ResetTime.instant(opensAt)?.isAfter(now) == true)
 }
