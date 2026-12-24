@@ -18,6 +18,7 @@ from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
 from app.db.models.account_notice_delivery import AccountNoticeDelivery
 from app.db.models.bot_feedback import BotFeedback
 from app.db.models.message import Message
+from app.db.models.payment import Payment
 from app.db.models.release_feedback import ReleaseFeedbackCampaign, ReleaseFeedbackResponse
 from app.db.models.user import User
 from tests import test_admin_pwa_payment_review as fixtures
@@ -39,8 +40,10 @@ class AdminPwaInboxTriageTests(fixtures.PaymentFixtures, unittest.IsolatedAsynci
             return await client.post("/api/admin/v1/" + path, json=body)
 
     async def seed(self):
-        now = datetime.now(timezone.utc).replace(microsecond=0)
         async with self.sessions() as db:
+            # The inbox puts the newest first, and the payment already has the database's own second.
+            # With a clock of its own the seeding sometimes fell into the next one and changed the order.
+            now = (await db.get(Payment, self.payment_id)).submitted_at.replace(tzinfo=timezone.utc)
             db.add(ReleaseFeedbackCampaign(id=701, title="QA release", send_at=now))
             await db.flush()
             bot = BotFeedback(user_id=1, telegram_id=1001, disliked_text="private bot report",
