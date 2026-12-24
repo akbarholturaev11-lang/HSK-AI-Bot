@@ -32,7 +32,7 @@ from app.services.account_identity import owner_clause
 from app.services.ai_usage_budget_service import AIUsageBudgetService
 from app.services.conversion_funnel_service import ConversionFunnelService
 from app.services.entitlements.limits_config import LimitConfigService
-from app.services.entitlements.state import EntitlementState, resolve_state
+from app.services.entitlements.state import EntitlementState, access_expires_at, resolve_state
 
 
 logger = logging.getLogger(__name__)
@@ -121,6 +121,17 @@ class ProTrialService:
             )
         )
         return result.scalar_one_or_none() is not None
+
+    @staticmethod
+    def running(user, *, now: datetime | None = None) -> dict:
+        """Trial HOZIR faolmi va qachon tugaydi. Faqat o'qiydi.
+
+        Javobi yo'qolgan `/trial/start` ham shu orqali tiklanadi: `trial_used`
+        belgisi Pro hozir faolligini isbotlamaydi.
+        """
+        active = resolve_state(user, now=now) == EntitlementState.TRIAL_ACTIVE
+        ends_at = access_expires_at(user, EntitlementState.TRIAL_ACTIVE) if active else None
+        return {"active": active, "ends_at": ends_at.isoformat() if ends_at else None}
 
     # --- boshlash ---------------------------------------------------------
 

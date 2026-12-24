@@ -1,7 +1,7 @@
 package com.pomp.hskai.core.text
 
-import java.time.Instant
-import java.time.OffsetDateTime
+import com.pomp.hskai.core.time.LearnerZone
+import com.pomp.hskai.core.time.serverInstant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -27,12 +27,10 @@ object ResetTime {
      * limit with no reset (nothing reopens tomorrow) and an unparsable value
      * are the same to the learner — better to say nothing than the wrong hour.
      */
-    fun localClock(iso: String?, zone: ZoneId = ZoneId.systemDefault()): String? {
+    fun localClock(iso: String?, zone: ZoneId = LearnerZone.current()): String? {
         val text = iso?.trim().orEmpty()
         if (text.isEmpty()) return null
-        val instant = runCatching { OffsetDateTime.parse(text).toInstant() }
-            .recoverCatching { Instant.parse(text) }
-            .getOrNull() ?: return null
+        val instant = runCatching { serverInstant(text) }.getOrNull() ?: return null
         return instant.atZone(zone).format(CLOCK)
     }
 }

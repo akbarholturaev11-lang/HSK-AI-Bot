@@ -21,7 +21,7 @@ def run_module(lang, counts):
     script = r'''
 const vm=require("vm"),arg=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const window={LANG:arg.lang,courseMessage:(k,f)=>arg.lang==="ru"&&arg.ru[k]||f};
-vm.runInNewContext(arg.src,{window,document:{}});
+vm.runInNewContext(arg.src,{window,document:{getElementById:()=>null}});
 const M=window.HSKMoments;
 process.stdout.write(JSON.stringify({copy:M._copy[arg.lang],
   rows:arg.counts.map(n=>({n,line:M._daily.line(n),label:M._daily.label(n)}))}));

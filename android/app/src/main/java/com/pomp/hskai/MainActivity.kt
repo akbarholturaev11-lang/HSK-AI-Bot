@@ -142,6 +142,7 @@ import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.feature.onboarding.GuestLiDraft
 import com.pomp.hskai.feature.onboarding.LiGuestEntry
 import com.pomp.hskai.feature.onboarding.onboardingAsks
+import com.pomp.hskai.feature.profile.awaitShortAccessEnd
 import java.io.IOException
 import com.pomp.hskai.feature.onboarding.OnboardingScreen
 import com.pomp.hskai.feature.onboarding.OnboardingViewModel
@@ -299,6 +300,10 @@ open class MainActivity : ComponentActivity() {
             else UUID.randomUUID().toString()
         lifecycleScope.launch { app.widgetCoordinator.event(name, id) }
         if (source == "notification") {
+            // The countdown card is measured apart from the ordinary reminder.
+            if (StudyNotifications.wasCard(app, id)) lifecycleScope.launch {
+                app.widgetCoordinator.event(COUNTDOWN_OPENED, countdownEventId(COUNTDOWN_OPENED, id))
+            }
             com.pomp.hskai.core.notify.SmartStudyOpenHint.parse(
                 intent?.getStringExtra(WidgetIntents.SMART_JOB),
                 intent?.getStringExtra(WidgetIntents.SMART_PROOF),
@@ -957,12 +962,8 @@ private fun AppRoot(
             // The existing foreground refresh remains the fallback if hidden/offline.
             val shortAccess = profileState.profile?.subscription
             LaunchedEffect(shortAccess?.until, shortAccess?.status, offline) {
-                if (offline || shortAccess?.status !in setOf("temporary_trial", "active")) return@LaunchedEffect
-                val until = runCatching { java.time.Instant.parse(shortAccess?.until.orEmpty()).toEpochMilli() }.getOrNull()
-                    ?: return@LaunchedEffect
-                val remaining = until - System.currentTimeMillis()
-                if (remaining !in 1L..1_805_000L) return@LaunchedEffect
-                delay(remaining + 500L)
+                if (offline) return@LaunchedEffect
+                awaitShortAccessEnd(shortAccess?.status, shortAccess?.until)
                 if (widgetLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
                     courseViewModel.load()
                     profileViewModel.load()

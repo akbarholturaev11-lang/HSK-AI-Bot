@@ -342,6 +342,7 @@ from app.services.course_moments import run_view
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
 from app.bot.keyboards.subscription import subscription_miniapp_keyboard
+from app.services import learner_zone
 from app.bot.utils.i18n import t
 from app.bot.utils.trial_value_flow import send_trial_quiz_value_teaser
 from app.bot.utils.menu_bar import send_menu_bar
@@ -2916,12 +2917,14 @@ async def _course_v3_map_for_user(
     profile_svc = CourseMiniAppProfileService(session)
     profile = await profile_svc.get_or_create(user.id)
     tz_raw = request.query_params.get("tz")
+    phone_offset = None
     if tz_raw is not None:
         try:
-            offset_minutes = max(-720, min(840, int(tz_raw)))
+            phone_offset = max(-720, min(840, int(tz_raw)))
         except (TypeError, ValueError):
             pass
         else:
+            offset_minutes = learner_zone.learner_offset(request, phone_offset, settings)
             profile.timezone_offset_minutes = offset_minutes
             # Eslatmalar ham shu zonada yuborilsin — foydalanuvchidan
             # vaqt zonasini so'ramaymiz, telefon aytganini olamiz.
@@ -2948,6 +2951,7 @@ async def _course_v3_map_for_user(
     initials = "".join(p[:1].upper() for p in display_name.split()[:2]) or "阿"
 
     data["authenticated"] = True
+    data.update(learner_zone.map_fields(request, phone_offset, settings))
     data["smart_preferences_available"] = await automatic_timezone_initialization_allowed(session, user.id, settings)
     data["bot_username"] = bot_username_value()
     data["level"] = resolved_level
@@ -3195,7 +3199,8 @@ async def v3_invite_payload(request: Request, lang: str = "uz"):
         await user_repo.ensure_referral_code(user)
         active_count = await service.get_trial_activation_progress(user)
         joined_count = await service.referral_repo.count_by_referrer(user)
-        referrals = await service.list_miniapp_referrals(user, timezone_offset_minutes=tz_offset)
+        referrals = await service.list_miniapp_referrals(
+            user, timezone_offset_minutes=learner_zone.learner_offset(request, tz_offset, settings))
         from app.services.referral_service import public_apps_url
         link = public_apps_url(settings, user.referral_code, trial=True)
         full_lang, full_text = await service.build_trial_progress_text(user)
@@ -6013,7 +6018,8 @@ async def miniapp_onboarding(request: Request):
 
     payload = await request.json()
     try:
-        timezone_offset = int(payload.get("timezone_offset_minutes") or 0)
+        timezone_offset = learner_zone.learner_offset(
+            request, int(payload.get("timezone_offset_minutes") or 0), settings)
         async with async_session_maker() as session:
             result = await CourseMiniAppOnboardingService(session).complete(
                 telegram_id,
@@ -6363,7 +6369,7 @@ async def miniapp_gamification(request: Request):
             except (TypeError, ValueError):
                 tz_offset = None
         result = await CourseGamificationService(session).leaderboard(
-            user, timezone_offset_minutes=tz_offset
+            user, timezone_offset_minutes=learner_zone.learner_offset(request, tz_offset, settings)
         )
         await session.commit()
         add_rating_refs(result, user, settings)

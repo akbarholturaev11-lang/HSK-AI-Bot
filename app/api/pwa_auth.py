@@ -6,6 +6,7 @@ routes must explicitly resolve the actor and enforce CSRF on state mutation.
 
 from __future__ import annotations
 
+from app.services import learner_zone
 from app.services.activity_feedback_service import (
     ActivityFeedbackService, ActivityFeedbackError,
     _pwa_feedback_choices, _pwa_feedback_context_exists, _pwa_feedback_prompt_eligible,
@@ -1402,7 +1403,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 joined = await service.referral_repo.count_by_referrer(actor)
                 active = await service.get_trial_activation_progress(actor)
                 source = await service.list_miniapp_referrals(
-                    actor, timezone_offset_minutes=tz, limit=30,
+                    actor, timezone_offset_minutes=learner_zone.learner_offset(request, tz, settings_obj), limit=30,
                 )
                 code = str(actor.referral_code or "")
                 await db.commit()
@@ -1644,7 +1645,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     actor, level=payload.level, goal=payload.goal,
                     daily_minutes=payload.daily_minutes,
                     start_mode=payload.start_mode, language=payload.language,
-                    timezone_offset_minutes=payload.timezone_offset_minutes,
+                    timezone_offset_minutes=learner_zone.learner_offset(
+                        request, payload.timezone_offset_minutes, settings_obj),
                     activation_variant=payload.activation_variant,
                     goals=payload.goals,
                     streak_target_days=payload.streak_target_days,
@@ -1667,7 +1669,6 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         """Read-only eligibility for the verified browser account, never a grant."""
         from app.services.pro_trial_service import ProTrialService, REASON_NOT_APPLICABLE
         from app.services.trial_risk_service import TrialRiskService
-        from app.services.entitlements.state import EntitlementState, access_expires_at, resolve_state
         try:
             require_pwa_enabled(settings_obj)
             # Browser cookie owns this read; no Telegram initData is trusted.
@@ -1690,10 +1691,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 # A lost /trial/start HTTP response must be recoverable by
                 # reading this *verified actor's* current entitlement. A
                 # used trial flag alone is not proof that Pro is now active.
-                active = resolve_state(actor) == EntitlementState.TRIAL_ACTIVE
-                expires = access_expires_at(actor, EntitlementState.TRIAL_ACTIVE) if active else None
-                verdict = {**verdict, "active": active,
-                           "ends_at": expires.isoformat() if expires else None}
+                verdict = {**verdict, **ProTrialService.running(actor)}
             return JSONResponse({"ok": True, "trial": verdict},
                                 headers={**_NO_STORE, "X-HSK-PWA-User-ID": str(actor.id)})
         except PwaAuthError as exc:
@@ -2889,7 +2887,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 )
                 result = await CourseGamificationService(db).leaderboard(
                     actor,
-                    timezone_offset_minutes=payload.timezone_offset_minutes,
+                    timezone_offset_minutes=learner_zone.learner_offset(
+                        request, payload.timezone_offset_minutes, settings_obj),
                 )
                 await db.commit()
                 add_rating_refs(result, actor, settings_obj)

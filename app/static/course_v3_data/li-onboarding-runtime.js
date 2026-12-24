@@ -227,7 +227,8 @@ function api(path,options){
   return Promise.race([completed,bound]).finally(function(){clearTimeout(timeoutId)});
 }
 function guardedPost(path,payload){
-  var headers={"Content-Type":"application/json"};
+  // The phone's clock beside its zone (learner_zone.py): a foreign zone under a clock set by hand.
+  var headers={"Content-Type":"application/json","X-Phone-Clock":String(Date.now())};
   if(hostPwa){
     if(!actor||!actor.csrf)throw new Error("pwa_actor_unverified");
     headers["X-HSK-PWA-CSRF"]=actor.csrf;

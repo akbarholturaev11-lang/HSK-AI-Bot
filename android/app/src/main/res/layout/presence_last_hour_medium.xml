@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The last hour of a streak, 4x2 (reference card 359x169 dp): the days, the running time in place of the
+  line, the five day marks and the worried head. Widths and heights are shares of the card, as in
+  presence_widget_medium.xml, so the day marks end where the head begins on every launcher's cell.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/presence_bg_last_hour" android:clipToOutline="true"
+    android:clipChildren="true" android:theme="@android:style/Theme.DeviceDefault">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:baselineAligned="false" android:weightSum="359">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="199" tools:ignore="UselessLeaf" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="160"
+            android:orientation="vertical" android:weightSum="169">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="41" tools:ignore="UselessLeaf" />
+            <ImageView android:id="@+id/presence_panda" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="150.5" android:scaleType="fitEnd"
+                android:src="@drawable/streak_panda_last_hour" android:importantForAccessibility="no" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="169">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" tools:ignore="UselessLeaf" />
+        <LinearLayout android:id="@+id/presence_head_row" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="44" android:paddingStart="17dp" android:paddingEnd="17dp"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/presence_flame" android:layout_width="22dp" android:layout_height="26dp"
+                android:layout_marginStart="2dp" android:layout_marginEnd="9dp"
+                android:src="@drawable/widget_streak_flame_risk" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/presence_headline" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:fontFamily="@font/widget_round_black" android:fontVariationSettings="'wght' 900" android:textStyle="bold"
+                android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical|start"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="32sp"
+                android:autoSizeStepGranularity="1sp" android:textColor="#FFE3E0" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingStart="17dp" android:paddingEnd="0dp"
+        android:orientation="vertical" android:weightSum="169">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="47" tools:ignore="UselessLeaf" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="50">
+            <Chronometer android:id="@+id/presence_time" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:fontFamily="@font/widget_round_medium" android:fontVariationSettings="'wght' 500"
+                android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:maxLines="1"
+                android:gravity="center_vertical|start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12dp"
+                android:autoSizeMaxTextSize="34dp" android:autoSizeStepGranularity="1dp" android:textColor="#FFFFFF"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- The five day columns come from presence_last_hour_day.xml. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingStart="17dp" android:paddingEnd="0dp"
+        android:orientation="vertical" android:weightSum="169">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="95" tools:ignore="UselessLeaf" />
+        <LinearLayout android:id="@+id/presence_calendar" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="57"
+            android:orientation="horizontal" android:baselineAligned="false" android:weightSum="342" />
+    </LinearLayout>
+</FrameLayout>

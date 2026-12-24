@@ -27,6 +27,8 @@ import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.PhoneLook
+import com.pomp.hskai.core.time.ServerClock
 import java.io.File
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -48,8 +50,8 @@ import org.junit.runners.MethodSorters
  * Opt-in checks of the 2x1/4x2 cards and the state icons on the system launcher
  * of an owned emulator, with the isolated synthetic QA APK (`-e presenceHost true`).
  *
- * Every state is seeded into the real store and drawn by the real renderer with
- * an explicit time, so one run walks the whole day without touching the clock.
+ * Every state is seeded into the real store together with the server's time it
+ * belongs to, so one run walks the whole day without touching the phone's clock.
  * Contact sheets of what the launcher really showed land in the output folder.
  * Run it in airplane mode: a refresh of this signed-out install clears the seeded state.
  */
@@ -96,8 +98,8 @@ class HomePresenceLauncherTest {
             val rows = mutableListOf<Pair<String, List<Bitmap>>>()
             for ((state, looks) in HomePresence.CATALOG) looks.forEachIndexed { index, look ->
                 val name = "$state.$index.${look.pose}"
-                val now = seed(state, index)
-                val frame = HomePresenceRenderer.renderAll(app, now)
+                seed(state, index)
+                val frame = HomePresenceRenderer.renderAll(app)
                 assertEquals(name, state, frame.state)
                 assertEquals(name, "medium.$state.$index", frame.medium.key)
                 val words = words(frame)
@@ -121,7 +123,8 @@ class HomePresenceLauncherTest {
         quiet()
         val seen = linkedSetOf<String>()
         for (state in HomePresence.CATALOG.keys) {
-            val frame = HomePresenceRenderer.renderAll(app, seed(state, 0, dynamicIcon = true, live = true))
+            seed(state, 0, dynamicIcon = true)
+            val frame = HomePresenceRenderer.renderAll(app)
             val wanted = if (state == "signed_out" || state == "offline") LauncherIcons.DEFAULT else frame.icon
             assertEquals(state, wanted, LauncherIcons.current(context))
             assertOneEntry(LauncherIcons.VARIANTS.getValue(wanted))
@@ -139,7 +142,8 @@ class HomePresenceLauncherTest {
         assertEquals(LauncherIcons.VARIANTS.keys, seen)
 
         // The server's answer alone decides: the same state without it is the brand icon.
-        val frame = HomePresenceRenderer.renderAll(app, seed("final", 0, dynamicIcon = false))
+        seed("final", 0, dynamicIcon = false)
+        val frame = HomePresenceRenderer.renderAll(app)
         assertEquals("at_risk", frame.icon)
         assertEquals(LauncherIcons.DEFAULT, LauncherIcons.current(context))
         assertOneEntry(LauncherIcons.VARIANTS.getValue(LauncherIcons.DEFAULT))
@@ -147,7 +151,8 @@ class HomePresenceLauncherTest {
 
     @Test fun c_theIconNeverSwitchesWhileTheAppIsOpen() = runBlocking {
         quiet()
-        HomePresenceRenderer.renderAll(app, seed("waiting", 0, dynamicIcon = true, live = true))
+        seed("waiting", 0, dynamicIcon = true)
+        HomePresenceRenderer.renderAll(app)
         assertEquals("waiting", LauncherIcons.current(context))
         // The state entry must open the app exactly as the brand entry does.
         val monitor = instrumentation.addMonitor(AppActivity::class.java.name, null, false)
@@ -166,28 +171,29 @@ class HomePresenceLauncherTest {
     }
 
     /**
-     * Puts [state] with look [index] into the real store and returns the time it belongs to.
-     * An icon switch makes Android ask the widgets for an update, which draws with the wall
-     * clock: a [live] state is therefore true right now, by its study time, not by the time.
+     * Puts [state] with look [index] into the real store, with the server's time it belongs to:
+     * every later update Android asks for draws the same moment, whatever the phone's clock says.
      */
-    private suspend fun seed(state: String, index: Int, dynamicIcon: Boolean = false, live: Boolean = false): ZonedDateTime {
+    private suspend fun seed(state: String, index: Int, dynamicIcon: Boolean = false) {
         val completed = state in setOf("secured", "new_streak", "comeback", "milestone")
         val due = state in setOf("waiting", "evening", "late", "final", "lesson_paused")
         val today = ZonedDateTime.now()
-        val now = if (live) today else when (state) { // the personal time is 19:00, so the steps are 20:39, 22:18 and 23:15
+        val now = when (state) { // the personal time is 19:00, so the steps are 20:39, 22:18 and 23:15
             "evening" -> today.withHour(21).withMinute(0)
             "late" -> today.withHour(22).withMinute(30)
             "final" -> today.withHour(23).withMinute(30)
             else -> if (due) today.withHour(19).withMinute(20) else today.withHour(12).withMinute(0)
         }.withSecond(0).withNano(0)
         val day = now.toLocalDate()
-        val studyTime = if (live) liveStudyTime(state, now) else "19:00"
+        val studyTime = "19:00"
         app.appSettings.clearLessonResume(LEVEL, LESSON)
-        if (state == "signed_out") { app.widgetStore.clear(); return now }
+        if (state == "signed_out") { app.widgetStore.clear(); return }
         // A look is a pure function of the install key, so draw keys until it is this one's turn.
         do app.widgetStore.linked(newSession = true)
         while (HomePresence.pick(app.widgetStore.read().epoch, day, state) != index)
-        if (state == "offline") return now
+        val look = PhoneLook.of(app)
+        app.widgetStore.hear(app.widgetStore.read().epoch, ServerClock.heard(now.toInstant().toEpochMilli(), look.elapsed, look))
+        if (state == "offline") return
         if (state == "lesson_paused") app.appSettings.setLessonResumeIndex(LEVEL, LESSON, 3)
 
         val streak = when (state) {
@@ -233,16 +239,6 @@ class HomePresenceLauncherTest {
             }, dynamicIcon = dynamicIcon)
         val ticket = requireNotNull(app.widgetStore.beginRefresh(epoch))
         assertTrue("$state was refused by the store", app.widgetStore.savePersonal(snapshot, raw, ticket, now))
-        return now
-    }
-
-    /** The study time that puts [now] inside the step of [state] (steps at 33, 66 and 85% of the rest of the day). */
-    private fun liveStudyTime(state: String, now: ZonedDateTime): String {
-        val minute = now.hour * 60 + now.minute
-        val share = when (state) { "evening" -> .5; "late" -> .75; "final" -> .92; else -> .15 }
-        val start = if (state == "calm") minute + 20 else Math.round((minute - share * 1440) / (1 - share)).toInt()
-        check(start in 0 until 1440) { "Run the icon check in a time zone where it is 22:10-23:30 now" }
-        return "%02d:%02d".format(java.util.Locale.ROOT, start / 60, start % 60)
     }
 
     /** The texts both cards must show for [frame], in the language on screen. */

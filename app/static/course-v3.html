@@ -2994,7 +2994,7 @@ function savePreferences(body,opts){var preferenceMap=MAP,preferenceOwner=PWA_CO
    (course-moments.js) and Settings; the server keeps it and says which time is
    in use. A time is a clock on this device, so its zone goes with it. */
 var STUDY_TIME=null,STUDY_TIMES=[["morning","08:00"],["noon","13:00"],["evening","19:00"],["night","22:00"]],STUDY_CLOCK=/^([01]\d|2[0-3]):[0-5]\d$/;
-function deviceZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return ""}}
+/* A phone may keep a foreign zone under a clock set by hand. The server compares the two (learner_zone.py) and every fresh map names the zone the learner lives by; it stands while the phone keeps the zone it was named for. */ var LEARNER_ZONE=null;function phoneZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return ""}}function deviceZone(){var own=phoneZone();return LEARNER_ZONE&&LEARNER_ZONE.phone===own?LEARNER_ZONE.zone:own}function phoneClock(){return {"X-Phone-Clock":String(Date.now())}}/* Countdowns to a moment the server named run by its clock: the phone's may be hours off. */var SERVER_AHEAD=0;function hearServer(r){var at=Date.parse(r.headers&&r.headers.get("Date")||"");if(Number.isFinite(at))SERVER_AHEAD=at-Date.now()}function serverNow(){return Date.now()+SERVER_AHEAD}
 function nearestStudyTime(clock){
   if(!STUDY_CLOCK.test(clock||""))return "";
   function minutes(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
@@ -3034,7 +3034,7 @@ function studyTimeValue(){return STUDY_TIME?STUDY_TIME.time||courseMessage("stud
 function syncNotify(){if(MAP&&MAP.notify&&typeof MAP.notify.enabled==="boolean")notifOn=MAP.notify.enabled}
 /* Refresh server-confirmed daily progress without replacing active lesson/section
    objects. A completion arriving during a refresh queues one newer read. */
-var PROGRESS_REFRESH=null,PROGRESS_REFRESH_QUEUED=false; var SHORT_ACCESS_TIMER=null,SHORT_ACCESS_KEY=null; function scheduleShortAccessRefresh(user){ if(!PWA_COURSE_HOST)return; var owner=localUserScope(),until=user&&Date.parse(user.access_ends_at),remaining=until-Date.now(); var valid=user&&owner!=="pwa:unbound"&&(user.state==="TEMP_ACCESS"||user.state==="PRO_ACTIVE")&&Number.isFinite(until)&&remaining>0&&remaining<=1805000; var key=valid?owner+":"+until:null; if(key===SHORT_ACCESS_KEY)return; if(SHORT_ACCESS_TIMER!==null)clearTimeout(SHORT_ACCESS_TIMER); SHORT_ACCESS_TIMER=null;SHORT_ACCESS_KEY=key; if(!key)return; SHORT_ACCESS_TIMER=setTimeout(function(){ SHORT_ACCESS_TIMER=null; if(localUserScope()!==owner||document.visibilityState!=="visible"||PWA_CHECKOUT_FRAME||CHECKOUT_NAVIGATING)return; refreshPwaCheckoutMap().catch(function(){}); },remaining+500); }
+var PROGRESS_REFRESH=null,PROGRESS_REFRESH_QUEUED=false; var SHORT_ACCESS_TIMER=null,SHORT_ACCESS_KEY=null; function scheduleShortAccessRefresh(user){ if(!PWA_COURSE_HOST)return; var owner=localUserScope(),until=user&&Date.parse(user.access_ends_at),remaining=until-serverNow(); var valid=user&&owner!=="pwa:unbound"&&(user.state==="TEMP_ACCESS"||user.state==="PRO_ACTIVE")&&Number.isFinite(until)&&remaining>0&&remaining<=1805000; var key=valid?owner+":"+until:null; if(key===SHORT_ACCESS_KEY)return; if(SHORT_ACCESS_TIMER!==null)clearTimeout(SHORT_ACCESS_TIMER); SHORT_ACCESS_TIMER=null;SHORT_ACCESS_KEY=key; if(!key)return; SHORT_ACCESS_TIMER=setTimeout(function(){ SHORT_ACCESS_TIMER=null; if(localUserScope()!==owner||document.visibilityState!=="visible"||PWA_CHECKOUT_FRAME||CHECKOUT_NAVIGATING)return; refreshPwaCheckoutMap().catch(function(){}); },remaining+500); }
 function refreshCourseProgress(afterWrite){
   if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP||!Array.isArray(MAP.units))return Promise.resolve(false);
   if(PROGRESS_REFRESH){if(afterWrite)PROGRESS_REFRESH_QUEUED=true;return PROGRESS_REFRESH}
@@ -4957,7 +4957,7 @@ function openLessonSheet(idx){
 }
 
 /* ---------- Skip-ahead test (unlock a locked lesson by passing a quick test) ---------- */
-var SKIP_PASS=60,SKIP_REQUEST=false,SKIP_ATTEMPT=null;function canOfferSkipTest(l){return !!(l&&l.status==="locked"&&Number(l.part)===1&&!isPremiumLocked(l))}function skipQuotaBlocked(){var q=MAP&&MAP.lesson_limit;if(!q)return false;var reset=Date.parse(q.reset_at||"");return (q.allowed===false||q.remaining===0)&&!(Number.isFinite(reset)&&reset<=Date.now())}function sameSkipTarget(a){return !!(a&&MAP===a.map&&localUserScope()===a.owner&&MAP.level===a.level&&allLessons()[a.idx]===a.lesson)}function skipDenied(e,idx,fallback){var d=e&&e.data;if(d&&(d.error==="free_feature_limit_reached"||d.error==="course_access_blocked"||isHsk30AccessError(d,(MAP&&MAP.level)||getSelectedLevel()))){if(MAP)MAP.lesson_limit=Object.assign({},MAP.lesson_limit||{},d);rememberLimitText(d);renderCourse();openLockedLessonSheet(idx);return}toast(fallback,2500)}
+var SKIP_PASS=60,SKIP_REQUEST=false,SKIP_ATTEMPT=null;function canOfferSkipTest(l){return !!(l&&l.status==="locked"&&Number(l.part)===1&&!isPremiumLocked(l))}function skipQuotaBlocked(){var q=MAP&&MAP.lesson_limit;if(!q)return false;var reset=Date.parse(q.reset_at||"");return (q.allowed===false||q.remaining===0)&&!(Number.isFinite(reset)&&reset<=serverNow())}function sameSkipTarget(a){return !!(a&&MAP===a.map&&localUserScope()===a.owner&&MAP.level===a.level&&allLessons()[a.idx]===a.lesson)}function skipDenied(e,idx,fallback){var d=e&&e.data;if(d&&(d.error==="free_feature_limit_reached"||d.error==="course_access_blocked"||isHsk30AccessError(d,(MAP&&MAP.level)||getSelectedLevel()))){if(MAP)MAP.lesson_limit=Object.assign({},MAP.lesson_limit||{},d);rememberLimitText(d);renderCourse();openLockedLessonSheet(idx);return}toast(fallback,2500)}
 function skipI18n(){
   var M=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.M.copy1",{
     uz:{offerTag:"O'tish testi",offerP:"Bu dars hali qulflangan. Uni ochish uchun qisqa test topshiring.",offerBtn:"Testni boshlash",
@@ -7673,7 +7673,7 @@ function _ensureSmartTimezone(){
   var proof=INIT_DATA;
   if(!proof||_SMART_ZONE_READY===proof)return Promise.resolve(false);
   if(_SMART_ZONE_PENDING&&_SMART_ZONE_PENDING.proof===proof)return _SMART_ZONE_PENDING.promise;
-  var zone="";try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+  var own=phoneZone(),zone=deviceZone();
   if(!zone||typeof zone!=="string"||zone.length>64||typeof AbortController!=="function"||!window.crypto||typeof window.crypto.randomUUID!=="function")return Promise.resolve(false);
   var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},6000);
   var headers={"Content-Type":"application/json","X-Telegram-Init-Data":proof};
@@ -7681,7 +7681,7 @@ function _ensureSmartTimezone(){
     if(!r.ok)throw new Error("smart_zone_unavailable");return r.json();
   }).then(function(p){
     if(INIT_DATA!==proof||!p||p.ok!==true||!Number.isInteger(p.revision)||p.revision<0||p.revision>=2147483647||["auto","manual_locked"].indexOf(p.time_mode)<0)return false;
-    var provisional=typeof p.timezone_name==="string"&&p.timezone_name.indexOf("Etc/GMT")===0&&zone.indexOf("Etc/")!==0&&zone!==p.timezone_name;if(typeof p.timezone_name==="string"&&p.timezone_name&&!provisional)return true; // Server-derived Etc/GMT offset zones yield to the real device zone.
+    var provisional=typeof p.timezone_name==="string"&&zone!==p.timezone_name&&(p.timezone_name.indexOf("Etc/GMT")===0&&zone.indexOf("Etc/")!==0||p.timezone_name===own);if(typeof p.timezone_name==="string"&&p.timezone_name&&!provisional)return true; // Server-derived Etc/GMT offset zones yield to the real device zone.
     if((p.timezone_name!==null&&!provisional)||p.time_mode!=="auto")return false;
     var id=window.crypto.randomUUID();
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))return false;
@@ -7703,10 +7703,10 @@ function _fetchCourseMap(lv,signal){
     +"&sid="+encodeURIComponent(COURSE_SESSION_ID)+"&source="+encodeURIComponent(entrySource);
   var request=PWA_COURSE_HOST?pwaCourseActor().then(function(actor){
     return fetch(url.replace("/api/v3/map?","/api/v3/pwa/map?"),{
-      method:"POST",headers:Object.assign({"X-HSK-PWA-CSRF":actor.csrf},loopHeaders()),
+      method:"POST",headers:Object.assign({"X-HSK-PWA-CSRF":actor.csrf},phoneClock(),loopHeaders()),
       credentials:"same-origin",cache:"no-store",signal:signal,redirect:"error"
     });
-  }):fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store",signal:signal});
+  }):fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},phoneClock(),loopHeaders()),cache:"no-store",signal:signal});
   return request.then(function(r){
     if(PWA_COURSE_HOST){
       if(r.status===401){
@@ -7729,7 +7729,7 @@ function _fetchCourseMap(lv,signal){
         location.replace("/iphone-pwa");
         throw new Error("pwa_actor_changed");
       }
-      d._status=r.status;return d;
+      if(r.ok)hearServer(r);if(r.ok)LEARNER_ZONE=d.learner_zone?{phone:phoneZone(),zone:d.learner_zone}:null;d._status=r.status;return d;
     }).catch(function(err){/* PWA actor mismatch is terminal, not a parse failure. */if(err&&err.message==="pwa_actor_changed")throw err;return {_status:r.status,_parseFail:true,_diagCause:r.ok?err:r.status}});
   });
 }
@@ -8307,7 +8307,7 @@ function boundedSectionRequest(promise,controller){
 	function loadLatestRating(){
 	  var timezoneOffset=-new Date().getTimezoneOffset();
       var controller=typeof AbortController==="function"?new AbortController():null;
-      var opts=controller?{signal:controller.signal}:{};
+      var opts=controller?{signal:controller.signal,headers:phoneClock()}:{headers:phoneClock()};
 	  var request=PWA_COURSE_HOST
 	    ? _apiPost("/api/miniapp/gamification",{timezone_offset_minutes:timezoneOffset},opts)
 	    : _apiGet("/api/miniapp/gamification?tz="+encodeURIComponent(timezoneOffset),opts);
@@ -8323,7 +8323,7 @@ function boundedSectionRequest(promise,controller){
 	}
 	function loadReferrals(){
       var controller=typeof AbortController==="function"?new AbortController():null;
-      var opts=controller?{signal:controller.signal}:{};
+      var opts=controller?{signal:controller.signal,headers:phoneClock()}:{headers:phoneClock()};
       var result=_apiGet(invitePayloadUrl(),opts).then(function(r){
         if(!r.ok)throw new Error("referrals_http");return r.json();
       }).then(function(d){if(!d||!d.ok)throw new Error("referrals_failed");return d});
@@ -8721,7 +8721,7 @@ function openInviteLink(){
   var loading=courseMessage("rating.inviteLoading",LANG==="ru"?"Готовим ссылку…":LANG==="tj"?"Силка омода мешавад…":"Link tayyorlanyapti…");
 	  App.openSheet('<div class="shead"><div class="zh han" style="font-size:34px">友</div><div class="tr">'+loading+'</div></div>');
 	  if(INIT_DATA||PWA_COURSE_HOST){
-	    _apiGet(invitePayloadUrl()).then(function(r){return r.json()}).then(function(d){
+	    _apiGet(invitePayloadUrl(),{headers:phoneClock()}).then(function(r){return r.json()}).then(function(d){
 	      if(d&&d.ok){renderInviteSheet(d);return}
 	      throw new Error("invite_failed");
 	    }).catch(function(){toast(courseMessage("rating.inviteLoadError",LANG==="ru"?"Ссылка не загрузилась":LANG==="tj"?"Силка бор нашуд":"Link yuklanmadi"),2200);App.closeSheet()});
@@ -8899,7 +8899,7 @@ function closeHint(key){
 function trialLeftText(ends){
   // Sana kelmagan bo'lsa jim qolamiz: "1 soatdan kam" deb yozish yolg'on bo'lardi.
   if(!ends)return "";
-  var t=T(),ms=new Date(ends)-new Date();
+  var t=T(),ms=new Date(ends)-serverNow();
   if(!(ms>0))return String(courseMessage("trialLeftSoon",t.trialLeftSoon)||"");
   if(ms>86400000)return String(courseMessage("trialLeft",t.trialLeft)||"{n}").replace("{n}",Math.ceil(ms/86400000));
   var hours=Math.floor(ms/3600000);
