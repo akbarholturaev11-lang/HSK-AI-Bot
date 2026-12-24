@@ -1,6 +1,7 @@
 package com.pomp.hskai.core.network
 
 import com.pomp.hskai.data.api.ProOfferDto
+import com.pomp.hskai.data.api.ProOfferVideoDto
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -44,6 +45,22 @@ class ApiErrorMappingTest {
         assertEquals(ProOfferDto("lesson_limit", "trial", "2099-01-01T00:00:00+00:00"), offered.offer)
         assertNull((failure(403, """{"ok":false,"error":"free_feature_limit_reached"}""")
             .toApiError() as ApiError.LimitReached).offer)
+    }
+
+    @Test
+    fun `the offer at a spent limit may name a video that gives a lesson back`() {
+        val offer = (failure(
+            403,
+            """{"ok":false,"error":"free_feature_limit_reached","offer":{"door":"lesson_limit","offer":"price",""" +
+                """"video":{"id":"laklak:prd_1","media_url":"https://shop.example.test/v/a.mp4",""" +
+                """"duration_seconds":15,"link_url":"https://shop.example.test/p/a","button_text":null}}}""",
+        ).toApiError() as ApiError.LimitReached).offer!!
+        assertEquals(ProOfferVideoDto("laklak:prd_1", "https://shop.example.test/v/a.mp4",
+            "https://shop.example.test/p/a", null, 15), offer.video)
+        // Asked a moment too soon is asked again; the other refusals are final, so none may turn into "unknown".
+        for (code in listOf("restore_too_early", "restore_not_available", "restore_not_found")) {
+            assertEquals(code, (failure(409, """{"ok":false,"error":"$code"}""").toApiError() as ApiError.Server).code)
+        }
     }
 
     @Test

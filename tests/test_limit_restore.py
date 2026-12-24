@@ -143,6 +143,20 @@ class RestoreTests(unittest.IsolatedAsyncioTestCase):
         self.settings.SHOP_P7_ENABLED = False
         self.assertIsNone(await self.video(), "a closed bridge closes its videos")
 
+    async def test_the_phones_zone_names_the_country_only_when_no_header_does(self):
+        cases = [({"X-HSK-Time-Zone": "Asia/Dushanbe"}, "TJ"), ({"X-HSK-Time-Zone": "Etc/GMT-5"}, limit_restore.UTC_5),
+                 ({"X-HSK-Time-Zone": "Asia/Dushanbe", "X-Country": "RU"}, "RU"),
+                 ({"X-HSK-Time-Zone": "Asia/Tashkent"}, None), ({"X-HSK-Time-Zone": "Europe/Moscow"}, None),
+                 ({"X-HSK-Time-Zone": "TJ"}, None), ({}, None)]
+        for headers, place in cases:
+            self.assertEqual(limit_restore.phone_place(headers, self.settings), place, headers)
+        # A bare UTC+5 is Uzbekistan as well: only a learner who reads Tajik is taken for Tajikistan.
+        for language, video in (("uz", None), ("ru", None), ("tj", FIRST)):
+            async with self.sessions() as session:
+                (await session.get(User, 1)).language = language
+                await session.commit()
+            self.assertEqual(await self.video(country=limit_restore.UTC_5), video, language)
+
     async def test_the_learners_mistakes_choose_between_two_products(self):
         await self.shop(product("brush", BRUSH, ["hsk1"]), product("cards", CARDS, ["hsk1", "vocabulary"]))
         self.assertEqual(await self.video(), FIRST)
@@ -292,6 +306,7 @@ class RestoreTests(unittest.IsolatedAsyncioTestCase):
                 "id": FIRST, "media_url": film("brush")["url"], "duration_seconds": 15, "link_url": BRUSH,
                 "button_text": None})
             self.assertNotIn("video", (await refused(host))[1])  # an unknown place has no Shop
+            self.assertEqual((await refused(host, **{"X-HSK-Time-Zone": "Asia/Dushanbe"}))[1]["video"], offer["video"])
         left = {"allowed": True, "error": None, "state": "FREE", "limit": 2, "remaining": 1, "reset_at": None}
         self.settings.PRO_OFFER_DOORS = "lesson_icon"
         async with self.sessions() as session:

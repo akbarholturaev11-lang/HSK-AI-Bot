@@ -91,6 +91,27 @@ def test_a_watched_video_leads_back_to_the_lesson(course, lang, width):  # noqa:
     assert host.errors == []
 
 
+def test_every_request_that_may_name_a_video_says_where_the_phone_is(course):  # noqa: F811
+    host = course(with_video())
+    server, zones = Restore(host), {}
+    page_zone = host.page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone")
+
+    def note(request):
+        found = re.search(r"/api/v3/(?:pwa/)?(?:course/)?(map|limits/restore|lesson/start)(?:\?|$)", request.url)
+        if found:
+            zones.setdefault(found[1], set()).add(request.headers.get("x-hsk-time-zone"))
+
+    host.page.on("request", note)
+    host.page.reload()
+    sheet = host.tap()
+    sheet.locator(".po-watch").click()
+    host.page.wait_for_function("document.querySelector('.po-ring')&&!document.querySelector('.po-ring').disabled")
+    assert server.calls == ["video", "view_id"]
+    sheet.locator(".po-ring").click()
+    host.page.wait_for_function("document.querySelector('#flow.on,#sheet.on')")
+    assert page_zone and {"map", "limits/restore"} <= set(zones) and set.union(*zones.values()) == {page_zone}, zones
+
+
 @pytest.mark.parametrize("way", ["back", "escape"])
 def test_leaving_the_video_gives_nothing_and_returns_to_the_offer(course, way):  # noqa: F811
     host = course(with_video("price", 60), discount=True)

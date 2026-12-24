@@ -1980,7 +1980,7 @@
     "ui.admin_pwa.limitRestoreAds": "Аввал Дўкон, топилмаса оддий реклама",
     "ui.admin_pwa.limitRestoreRegion": "Дўкон ролиги қаерда кўринади",
     "ui.admin_pwa.limitRestoreEverywhere": "Ҳамма давлатда",
-    "ui.admin_pwa.limitRestoreRegionHint": "Сервер ўқувчи давлатини аниқлай олмаса, «Фақат Тожикистон» танланганда Дўкон ролиги кўринмайди.",
+    "ui.admin_pwa.limitRestoreRegionHint": "Тожикистон телефоннинг вақт минтақасидан аниқланади (Душанбе). Аниқлаб бўлмаса, «Фақат Тожикистон» танланганда Дўкон ролиги кўринмайди.",
     "ui.admin_pwa.courseAdRestoreValidation": "Лимит ойнаси учун фақат видео керак."
   },
   "maps": {

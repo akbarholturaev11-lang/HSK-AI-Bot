@@ -32,7 +32,7 @@ from app.services.ad_placement_service import (
 from app.services.course_ad_service import CourseAdService
 from app.services.entitlements.state import EntitlementState, resolve_state
 from app.services.shop_catalog_snapshot import load_snapshot, origin_of
-from app.services.shop_p7 import p7_config
+from app.services.shop_p7 import p7_config, request_country
 from app.services.shop_recommendation_policy import (
     SHOP_RECOMMENDATION_POLICY_KEY,
     ShopRecommendationPolicy,
@@ -46,6 +46,11 @@ SOURCES = (SOURCE_SHOP, SOURCE_SHOP_THEN_ADS)
 REGION_EVERYWHERE = "all"
 REGIONS = ("TJ", REGION_EVERYWHERE)  # where Shop videos may be shown
 MAX_DAILY_CAP = 5
+#: The owner's exception for this video alone (2026-12-24): with no trusted country the
+#: phone's time zone may speak. UTC+5 without a city is a zone corrected by its clock;
+#: Tajikistan and Uzbekistan share it, so there the interface language decides.
+UTC_5 = "UTC+5"
+PLACE_OF_ZONE = {"Asia/Dushanbe": "TJ", "Etc/GMT-5": UTC_5}
 #: The start and the finish travel over the network; the wait itself may not be shorter.
 CLOCK_TOLERANCE = timedelta(seconds=1)
 MISTAKE_DAYS = 30
@@ -109,6 +114,11 @@ class RestoreError(Exception):
 
 def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def phone_place(headers, settings_obj) -> str | None:
+    """The trusted country of the request, else what the phone's time zone says; None is unknown."""
+    return request_country(headers, settings_obj) or PLACE_OF_ZONE.get(headers.get("X-HSK-Time-Zone") or "")
 
 
 def fit(tags, *, level: str, weak) -> int:
@@ -178,6 +188,8 @@ async def _suitable(session, user, settings_obj, *, client: str, country: str | 
     if sum(at >= since for at in given) >= settings.daily_cap:
         return []
     language, videos = CourseAdService.normalize_language(getattr(user, "language", None)), []
+    if country == UTC_5:
+        country = "TJ" if language == "tj" else None
     bridge = p7_config(settings_obj)  # the Shop's own switch closes its videos too
     if bridge and (settings.region == REGION_EVERYWHERE or country == settings.region):
         videos = await _shop_videos(session, user, origin=bridge.shop_origin, language=language, now=now)

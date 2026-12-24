@@ -123,7 +123,6 @@ from app.api.desktop_update import create_desktop_update_router
 from app.api.android_update import create_android_update_router
 from app.api.android_push import create_android_push_router
 from app.api.smart_reminder import create_smart_reminder_router
-from app.services.shop_p7 import request_country
 from app.services.smart_reminder_shadow_worker import SmartReminderShadowWorker
 from app.services.monitoring.loop_watchdog import LoopWatchdog
 from app.services.smart_reminder_followup import SmartReminderFollowupShadow
@@ -189,6 +188,7 @@ from app.services.app_promo_decision_service import AppPromoDecisionService
 from app.services.user_device_inventory_service import UserDeviceInventoryService
 from app.services.course_notification_service import CourseNotificationService
 from app.services import pro_offer
+from app.services.limit_restore import phone_place
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.entitlements.state import EntitlementState, access_expires_at, resolve_state
 from app.services.android_analytics_service import AndroidAnalyticsService
@@ -3067,7 +3067,7 @@ async def _course_v3_map_for_user(
         session, settings, user, data["lesson_limit"],
         client=pro_offer.PWA if default_source == "pwa_course_v3" else pro_offer.TELEGRAM,
         practice_open=today_service.practice_open,
-        country=request_country(request.headers, settings),
+        country=phone_place(request.headers, settings),
     )
 
     # Mayda tushuntirish blokchalari. Ro'yxat bo'sh bo'lishi — normal

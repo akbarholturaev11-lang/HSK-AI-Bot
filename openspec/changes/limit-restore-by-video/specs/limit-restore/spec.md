@@ -20,6 +20,11 @@ The server SHALL name a video only in the spent-limit window, to a free learner,
 - **WHEN** there is no such product, its catalogue is old, or the country is unknown and the owner chose only Tajikistan
 - **THEN** the window is shown without the button
 
+#### Scenario: Where the learner is
+
+- **WHEN** the owner chose only Tajikistan and the request carries no trusted country
+- **THEN** a phone in the zone `Asia/Dushanbe` counts as Tajikistan, a phone in a bare UTC+5 zone only when the interface language is Tajik, and every other phone is unknown
+
 #### Scenario: The video is in another language
 
 - **WHEN** the product's video is not marked for the learner's interface language

@@ -21,12 +21,12 @@ class LimitRestoreTest {
 
     private fun repository(vararg answers: () -> Response<RestoreReply>, token: ApiResult<String> = ApiResult.Success("t")):
         LimitRestoreRepository {
-        val queue = ArrayDeque(answers.toList())
+        val queue = answers.toMutableList()
         return LimitRestoreRepository(object : LimitRestoreApi {
-            override suspend fun restore(auth: String, body: RestoreStep): Response<RestoreReply> {
+            override suspend fun restoreLesson(auth: String, body: RestoreStep): Response<RestoreReply> {
                 assertEquals("Bearer t", auth)
                 asked += body
-                return queue.removeFirst()()
+                return queue.removeAt(0)()
             }
         }, { token }, pause = 1)
     }

@@ -10,3 +10,5 @@ A checkbox records verified local evidence only. Merge, deploy and the switch ne
 - [ ] 6. WebKit in CI, and a real iPhone, Android phone and Telegram.
 - [ ] 7. The owner's reading of the RU and TJ lines.
 - [ ] 8. The Shop's part, in its own repository; then one real product video end to end.
+- [x] 9. The phone's time zone names the country for this video: `Asia/Dushanbe`, or a bare UTC+5 with Tajik as the interface language.
+- [ ] 10. When `learner-zone` (PR 497) is on `main`: `phone_place` takes Android's zone through `learner_zone.corrected`. The raw name in `X-HSK-Time-Zone` stays, the Google Play button reads it.

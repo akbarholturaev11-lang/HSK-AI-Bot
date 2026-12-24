@@ -35,6 +35,7 @@ from app.api.desktop_course import (
 )
 from app.api.miniapp_preferences import MomentAck
 from app.services import pro_offer
+from app.services.limit_restore import phone_place
 from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.pro_offer import OfferReport
@@ -50,7 +51,6 @@ from app.services.course_optin import OptinReport
 from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
-from app.services.shop_p7 import request_country
 
 
 logger = logging.getLogger(__name__)
@@ -240,7 +240,7 @@ def _offer_client(request: Request, settings_obj) -> dict:
     if zone is None:
         return {}
     client = pro_offer.android_client(request.headers.get("X-HSK-Android-Channel"))
-    return {"offer_client": (client, zone[:64]), "country": request_country(request.headers, settings_obj)}
+    return {"offer_client": (client, zone[:64]), "country": phone_place(request.headers, settings_obj)}
 
 
 def _widget_request(request: Request) -> WidgetContextRequest | None:

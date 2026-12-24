@@ -98,7 +98,7 @@ data class RestoreReply(val ok: Boolean = false, val view_id: Int = 0)
 /** Compiled only into Direct: `{"video"}` starts the server's clock, `{"view_id"}` asks for the lesson. */
 interface LimitRestoreApi {
     @POST("api/v3/android/limits/restore")
-    suspend fun restore(@Header("Authorization") auth: String, @Body body: RestoreStep): Response<RestoreReply>
+    suspend fun restoreLesson(@Header("Authorization") auth: String, @Body body: RestoreStep): Response<RestoreReply>
 }
 
 class LimitRestoreRepository(
@@ -118,7 +118,7 @@ class LimitRestoreRepository(
         while (true) {
             val result = when (val auth = token()) {
                 is ApiResult.Failure -> auth
-                is ApiResult.Success -> apiCall { api.restore("Bearer ${auth.value}", body) }
+                is ApiResult.Success -> apiCall { api.restoreLesson("Bearer ${auth.value}", body) }
             }
             if (result is ApiResult.Success) return result.value.takeIf { it.ok }
             val error = (result as ApiResult.Failure).error

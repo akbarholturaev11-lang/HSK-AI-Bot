@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse
 from app.repositories.user_repo import UserRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services import pro_offer
+from app.services.limit_restore import phone_place
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.course_lesson_completion_proof import issue_lesson_completion_proof
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
@@ -43,7 +44,6 @@ from app.services.entitlements.gate_shadow import shadow_compare_gate
 from app.services.entitlements.state import EntitlementState, resolve_state
 from app.services.miniapp_hint_service import MiniAppHintService
 from app.services.pro_trial_service import ProTrialService, REASON_NOT_APPLICABLE
-from app.services.shop_p7 import request_country
 from app.services.telegram_webapp_auth import extract_verified_webapp_user_id
 from app.services.trial_risk_service import TrialRiskService
 from app.services.pwa_auth_service import PWA_SESSION_COOKIE, PwaAuthError, PwaAuthService, require_same_origin
@@ -782,7 +782,7 @@ def create_miniapp_entitlements_router(
             if not user:
                 return JSONResponse(status_code=403, content={"ok": False, "error": "access_start_first"})
             return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.TELEGRAM,
-                                                country=request_country(request.headers, settings_obj))
+                                                country=phone_place(request.headers, settings_obj))
 
     @router.post("/api/v3/pwa/lesson/start")
     async def pwa_course_lesson_start(request: Request):
@@ -828,7 +828,7 @@ def create_miniapp_entitlements_router(
                     {"ok": False, "error": "pwa_session_required"}, status_code=401,
                 )
             return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.PWA,
-                                                country=request_country(request.headers, settings_obj))
+                                                country=phone_place(request.headers, settings_obj))
 
     async def _limits_for_user(session, user, feature: str):
         if feature == "mistake_review":

@@ -259,6 +259,7 @@ const env={
   P3_RESERVED_GRAMMAR:null,
   normalizeLevel:x=>x,getSelectedLevel:()=> "nhsk2",
   _apiPost:()=>Promise.reject(new Error("mock missing")),
+  placeHeaders:()=>({}),
 };
 vm.runInNewContext(fragment,env);
 (async()=>{

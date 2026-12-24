@@ -151,7 +151,7 @@
   }
   /* ---------- one lesson back for a watched video ---------- */
   function restore(body) {
-    return root._apiPost("/api/v3/limits/restore", body).then(function (response) {
+    return root._apiPost("/api/v3/limits/restore", body, { headers: root.placeHeaders() }).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {
         if (response.ok && data.ok === true) return data;
         throw Object.assign(new Error("limit_restore"), { code: data.error, status: response.status });
