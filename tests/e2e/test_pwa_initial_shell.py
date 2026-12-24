@@ -67,7 +67,7 @@ def test_single_shell_before_any_api_on_both_hosts(pwa):
             assert "Pro" not in page.locator("#s-course").inner_text()
             # The course shell is the real screen's shape, not a logo card.
             assert page.locator("#s-course .pwa-first-logo").count() == 0
-            assert page.locator("#s-course .pcs-chip").count() == 2
+            assert page.locator("#s-course .pcs-chip").count() == 1
             assert page.locator("#s-course .pcs-node").count() == 6
             if not pwa:
                 # The logo never waits for the course map: the shell does.

@@ -85,6 +85,8 @@ Stage 1 builds the centre with one door, `lesson_limit`. No caps, no pauses, no 
 
 Owner, 2026-12-23. The daily goal ring left the course header, and the streak and the XP lost their cards. In the ring's place stands a gold crown with one bar for each free lesson of the day: green is left, grey is used, red means none is left. A plan with more than four lessons has one bar that gets shorter. The daily goal stays in Settings and in today's plan.
 
+Owner, 2026-12-24. The gem button with the XP total left the header too: the streak and the crown stay. The XP itself, the league, the quests and the lesson results did not change.
+
 A tap opens the same three-card sheet. While lessons are left it says how many («Bugun 2 ta bepul dars bor»), and nothing stopped the learner, so there is no 20% after it and the free Pro leads back to the course. At zero it is the limit's own sheet. The server sends `icon` only where the door is open and the lessons are counted, so Pro has no crown and a closed door has none either. Google Play gets the crown without an offer: with lessons left the tap says the number, at zero it opens today's Play screen.
 
 ### No settings inside the words

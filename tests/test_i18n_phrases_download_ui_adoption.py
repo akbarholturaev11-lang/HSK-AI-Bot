@@ -56,7 +56,7 @@ class ReadyPhrasesAndDownloadUIAdoptionTests(unittest.TestCase):
         phrases = (ROOT / "app/static/hsk-gaplar.html").read_text(encoding="utf-8")
         download_page = (ROOT / "app/static/desktop-download.html").read_text(encoding="utf-8")
         download_js = (ROOT / "app/static/desktop-download-page.js").read_text(encoding="utf-8")
-        asset = "hsk-course-i18n.js?v=20261223-aa15411e402c"
+        asset = "hsk-course-i18n.js?v=20261223-1e9ab815ffb9"
         self.assertLess(phrases.index(asset), phrases.index("var UI ="))
         self.assertIn('PHRASE_UI["readyPhrases."+key]', phrases)
         self.assertIn('UI[LANGUAGE][key]=value', phrases)

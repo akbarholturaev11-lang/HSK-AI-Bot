@@ -45,7 +45,7 @@ class PracticeUIAdoptionTests(unittest.TestCase):
                     self.assertEqual(len(catalog), 1348)
                     for key, label in old.items():
                         self.assertEqual(catalog[f"{'mistakesPage' if page == 'mistakes' else page}.{key}"], label)
-            self.assertLess(source.index("hsk-course-i18n.js?v=20261223-aa15411e402c"),
+            self.assertLess(source.index("hsk-course-i18n.js?v=20261223-1e9ab815ffb9"),
                             source.index("var L={"))
             self.assertEqual(source.count("var L={"), 1)
 

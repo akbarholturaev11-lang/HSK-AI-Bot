@@ -266,7 +266,7 @@ def test_the_crown_opens_the_limit_while_lessons_are_left(course, lang, width):
     assert host.page.locator("#goalring").count() == 0
     look = host.page.locator(".htop .p45-progress-chip").evaluate_all(
         "chips => chips.map(chip => [getComputedStyle(chip).backgroundColor, getComputedStyle(chip).borderTopWidth])")
-    assert look == [["rgba(0, 0, 0, 0)", "0px"]] * 2
+    assert look == [["rgba(0, 0, 0, 0)", "0px"]]
     shot(host, f"crown-{lang}-{width}")
     crown.click()
     sheet = host.page.locator("#hsk-pro-offer")
@@ -324,7 +324,7 @@ def test_the_crown_of_a_spent_day_opens_the_same_window_as_the_lesson(course):
 
 def test_without_the_servers_word_there_is_no_crown(course):
     host = course(offered(None))
-    assert host.page.locator("#s-course .htop [data-progress]").count() == 2
+    assert [chip.get_attribute("data-progress") for chip in host.page.locator("#s-course .htop [data-progress]").all()] == ["streak"]
     assert host.page.locator("#limicon, #goalring").count() == 0
     assert host.errors == []
 

@@ -87,8 +87,9 @@ def test_progress_destinations_real_data_theme_calendar_and_return(browser, widt
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_viewport_size({"width": width, "height": 568 if width == 320 else 932})
     for kind in ("xp", "streak"):
-        trigger = page.locator(f'#s-course [data-progress="{kind}"]')
-        trigger.click()
+        # The XP has no button in the course header any more (owner, 2026-12-24).
+        trigger = page.locator('#s-course [data-progress="streak"]')
+        trigger.click() if kind == "streak" else page.evaluate("HskPwaProgress.open('xp')")
         page.locator("#p45-progress").wait_for()
         assert page.locator(".p45-progress-hero strong").inner_text() == ("137" if kind == "xp" else "3")
         assert page.locator(".wrap").evaluate("el => el.inert")
@@ -109,7 +110,7 @@ def test_progress_destinations_real_data_theme_calendar_and_return(browser, widt
         page.keyboard.press("Escape")
         assert page.locator("#p45-progress").count() == 0
         assert not page.locator(".wrap").evaluate("el => el.inert")
-        assert trigger.evaluate("el => el===document.activeElement")
+        assert kind == "xp" or trigger.evaluate("el => el===document.activeElement")
     auth_documents = []
 
     def record_auth_document(request):
@@ -161,7 +162,7 @@ def test_pending_goal_close_reopen_and_owner_map_fence(browser):
     select_goal(page)
     page.wait_for_timeout(30)
     page.keyboard.press("Escape")
-    page.locator('#s-course [data-progress="xp"]').click()
+    page.evaluate("HskPwaProgress.open('xp')")
     fixture.respond(ok=False)
     page.wait_for_function("document.querySelector('.p45-progress-hero strong').textContent==='137'")
     page.keyboard.press("Escape")
@@ -192,7 +193,7 @@ def test_goal_timeout_unknown_values_calendar_rollover_and_refresh_geometry(brow
     page.evaluate("delete MAP.progress.week_activity_dates;MAP.progress.local_date='2026-11-21';MAP.progress.week_start='2026-11-16';HskPwaProgress.refresh()")
     assert page.locator(".p45-cal-day.missed").count() == 0
     page.keyboard.press("Escape")
-    page.locator('#s-course [data-progress="xp"]').click()
+    page.evaluate("HskPwaProgress.open('xp')")
     assert "—" in page.locator(".p45-progress-hero strong").inner_text()
     before = capture_geometry(page, {"header": ".p45-progress-header", "title": ".p45-progress-title", "hero": ".p45-progress-hero"})
     page.evaluate("MAP.progress.xp=0;MAP.progress.daily_xp=0;MAP.progress.weekly_xp=0;renderCourse()")
@@ -201,7 +202,7 @@ def test_goal_timeout_unknown_values_calendar_rollover_and_refresh_geometry(brow
     page.locator('.p45-progress-title').evaluate("el => {el.textContent=Array(6).fill(el.textContent).join(' ');el.style.fontSize='40px'}")
     assert_readable(page)
     page.keyboard.press("Escape")
-    assert page.locator('#s-course [data-progress="xp"]').evaluate("el => el===document.activeElement")
+    assert page.locator("#p45-progress").count() == 0
 
 
 @pytest.mark.parametrize("language", ["uz", "ru", "tj"])

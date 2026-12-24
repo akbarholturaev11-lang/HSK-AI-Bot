@@ -127,7 +127,7 @@ After free Pro starts or a payment is confirmed, the client SHALL open the place
 
 ### Requirement: The course header shows today's free lessons
 
-The course header SHALL show a crown with the free lessons of the day in place of the daily goal ring, only when the server says so. A tap SHALL open the same sheet as the limit. It SHALL NOT bring the 20% offer while lessons are left.
+The course header SHALL show a crown with the free lessons of the day in place of the daily goal ring, only when the server says so. The streak is the only figure beside it; the header SHALL NOT show the XP total. A tap SHALL open the same sheet as the limit. It SHALL NOT bring the 20% offer while lessons are left.
 
 #### Scenario: Lessons are left
 

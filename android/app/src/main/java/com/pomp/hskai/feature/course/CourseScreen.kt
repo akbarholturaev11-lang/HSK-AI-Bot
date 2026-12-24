@@ -41,7 +41,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
@@ -954,8 +953,6 @@ internal fun CourseMapSkeleton(modifier: Modifier = Modifier) {
             HskSkeletonBlock(Modifier.width(96.dp).height(22.dp))
             Spacer(Modifier.weight(1f))
             HskSkeletonBlock(Modifier.width(38.dp).height(14.dp))
-            Spacer(Modifier.width(16.dp))
-            HskSkeletonBlock(Modifier.width(38.dp).height(14.dp))
             Spacer(Modifier.width(4.dp))
         }
         HskContentSkeleton(
@@ -1021,14 +1018,6 @@ private fun CourseHeader(
             map.progress.streak,
             stringResource(R.string.today_streak),
             key = "streak",
-        )
-        Spacer(Modifier.width(8.dp))
-        StatChip(
-            Icons.Filled.Diamond,
-            PompColors.GoldInk,
-            map.progress.xp,
-            stringResource(R.string.hsk_course_xp),
-            key = "xp",
         )
         map.lessonLimit?.takeIf { it.icon }?.let { LimitCrown(it, onOpenLimit) }
     }

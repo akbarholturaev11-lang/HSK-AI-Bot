@@ -146,7 +146,7 @@ TABS = {
     "course": ("#s-course .pwa-ptr-skel",
                {"header": "#s-course .htop", "nav": "#nav"},
                {"#s-course .pwa-ptr-skel>:first-child": "#s-course .cmain>:first-child"},
-               "document.querySelector('#s-course [data-progress=xp]').textContent.includes('345')"),
+               "MAP.progress.xp === 345 && !!document.querySelector('#s-course .htop')"),
     "rating": ("#s-rating .hsk-pwa-section-loading",
                {"title": "#s-rating h1", "nav": "#nav"},
                {"#s-rating .rating-podium-list": "#s-rating .rating-podium-list",
@@ -483,7 +483,7 @@ def test_missing_today_never_displays_stale_xp_or_steps_and_manual_retry_recover
     assert card.locator(".tplan-h b, .tnode").count() == 0
     assert page.locator("#s-course .crail .rl-task").count() == 0
     assert page.evaluate("MAP.today") is None
-    assert page.locator("#s-course .htop [data-progress=xp]").is_visible()
+    assert page.locator("#s-course .htop [data-progress=streak]").is_visible()
     saved["done_xp"] = 30
     saved["tasks"][0]["done"] = True
     fixture.data["today"] = saved
