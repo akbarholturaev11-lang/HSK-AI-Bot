@@ -1,4 +1,4 @@
-package com.pomp.hskai.feature.streak
+package com.pomp.hskai.feature.moments
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,12 +51,6 @@ import com.pomp.hskai.core.design.components.PandaScene
 import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.data.api.StreakJourneyDto
-import com.pomp.hskai.feature.moments.HybridLooks
-import com.pomp.hskai.feature.moments.JourneyBubble
-import com.pomp.hskai.feature.moments.JourneyLook
-import com.pomp.hskai.feature.moments.StoryHero
-import com.pomp.hskai.feature.moments.journeyText
-import com.pomp.hskai.feature.moments.motionEnabled
 import kotlinx.coroutines.delay
 
 /** On the course: the ten minutes of double XP and the lost streak that waits for a lesson. */

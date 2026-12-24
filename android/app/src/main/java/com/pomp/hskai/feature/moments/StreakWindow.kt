@@ -1,4 +1,4 @@
-package com.pomp.hskai.feature.streak
+package com.pomp.hskai.feature.moments
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -91,16 +91,6 @@ import com.pomp.hskai.data.api.MomentGoalDto
 import com.pomp.hskai.data.api.StreakEarnbackDto
 import com.pomp.hskai.data.api.StreakMonthDto
 import com.pomp.hskai.domain.model.CourseProgress
-import com.pomp.hskai.feature.moments.FlameByGoal
-import com.pomp.hskai.feature.moments.JourneyLook
-import com.pomp.hskai.feature.moments.LocalStreakMoments
-import com.pomp.hskai.feature.moments.MomentFlame
-import com.pomp.hskai.feature.moments.StreakMoments
-import com.pomp.hskai.feature.moments.dayLabelRes
-import com.pomp.hskai.feature.moments.earnbackLeft
-import com.pomp.hskai.feature.moments.journeyText
-import com.pomp.hskai.feature.moments.motionEnabled
-import com.pomp.hskai.feature.moments.shareMoment
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 
@@ -194,9 +184,9 @@ internal fun StreakWindow(
 @Composable
 private fun days(n: Int): String = "$n " + stringResource(
     when (StreakMoments.dayForm(n)) {
-        com.pomp.hskai.feature.moments.DayForm.ONE -> R.string.hsk_course_pwa_progress_day_one
-        com.pomp.hskai.feature.moments.DayForm.FEW -> R.string.hsk_course_pwa_progress_day_few
-        com.pomp.hskai.feature.moments.DayForm.MANY -> R.string.hsk_course_pwa_progress_day_many
+        DayForm.ONE -> R.string.hsk_course_pwa_progress_day_one
+        DayForm.FEW -> R.string.hsk_course_pwa_progress_day_few
+        DayForm.MANY -> R.string.hsk_course_pwa_progress_day_many
     },
 )
 

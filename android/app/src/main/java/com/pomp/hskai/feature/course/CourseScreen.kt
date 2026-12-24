@@ -138,7 +138,7 @@ import com.pomp.hskai.domain.model.QuestDouble
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.feature.limit.LimitGate
 import com.pomp.hskai.feature.limit.SectionLimitOverlay
-import com.pomp.hskai.feature.streak.StreakCourseCards
+import com.pomp.hskai.feature.moments.StreakCourseCards
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.coroutineScope

@@ -1,4 +1,4 @@
-package com.pomp.hskai.feature.streak
+package com.pomp.hskai.feature.moments
 
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.AndroidStreakMonthApi
@@ -18,12 +18,6 @@ import com.pomp.hskai.data.api.StudyPreferencesResponseDto
 import com.pomp.hskai.data.repository.CourseMapper
 import com.pomp.hskai.data.repository.StreakMonthRepository
 import com.pomp.hskai.data.repository.StudyPreferencesRepository
-import com.pomp.hskai.feature.moments.MomentLedger
-import com.pomp.hskai.feature.moments.StreakMoment
-import com.pomp.hskai.feature.moments.StreakMomentEnvironment
-import com.pomp.hskai.feature.moments.StreakMoments
-import com.pomp.hskai.feature.moments.flameFlight
-import com.pomp.hskai.feature.moments.journeyForms
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

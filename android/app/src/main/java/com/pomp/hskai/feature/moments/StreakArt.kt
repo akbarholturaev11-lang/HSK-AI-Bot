@@ -1,4 +1,4 @@
-package com.pomp.hskai.feature.streak
+package com.pomp.hskai.feature.moments
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable

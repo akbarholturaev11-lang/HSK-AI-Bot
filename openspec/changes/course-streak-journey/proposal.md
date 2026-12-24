@@ -28,6 +28,6 @@ None. With the switch off the streak, its goals, the calendar and the XP are wha
 - **Migration 0182:** only widens the check on `course_miniapp_profiles.streak_target_days`. The downgrade sets a goal above 50 back to 50.
 - **API:** `streak_journey` in the award and in the course map; one read-only month for each host: `POST /api/v3/streak/month`, `POST /api/v3/pwa/streak/month`, `GET /api/v3/android/course/streak-month`.
 - **Web:** `course-streak.js` and `.css`, loaded only when the map has `streak_journey`.
-- **Android:** `StreakJourneyScenes.kt`, `feature/streak`.
+- **Android:** `StreakJourneyScenes.kt`, `StreakWindow.kt`, `StreakCourseCards.kt`.
 - **Switch:** `COURSE_STREAK_JOURNEY_ENABLED` (default off) and `COURSE_STREAK_JOURNEY_ALLOWLIST`, which works while the first is off.
 - **Unchanged:** prices, Pro rights, the freeze, lesson progress, the daily goal, reminders, widgets, Practice and the bottom menu.

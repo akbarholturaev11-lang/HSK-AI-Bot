@@ -1,4 +1,4 @@
-package com.pomp.hskai.feature.streak
+package com.pomp.hskai.feature.moments
 
 import android.content.Context
 import android.content.res.Configuration
@@ -48,11 +48,6 @@ import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakJourneyDto
 import com.pomp.hskai.data.api.StreakMonthDto
 import com.pomp.hskai.domain.model.CourseProgress
-import com.pomp.hskai.feature.moments.MomentLedger
-import com.pomp.hskai.feature.moments.ProvideStreakMoments
-import com.pomp.hskai.feature.moments.StreakMomentEnvironment
-import com.pomp.hskai.feature.moments.StreakMomentScreen
-import com.pomp.hskai.feature.moments.StreakMoments
 import kotlinx.coroutines.MainScope
 import org.junit.After
 import org.junit.Assert.assertEquals

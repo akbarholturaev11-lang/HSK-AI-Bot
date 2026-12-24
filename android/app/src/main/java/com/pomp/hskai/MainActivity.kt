@@ -132,8 +132,8 @@ import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.moments.RecapPlan
 import com.pomp.hskai.feature.moments.RecapScreen
 import com.pomp.hskai.feature.moments.YearReviewPlan
-import com.pomp.hskai.feature.streak.StreakReturnSheet
-import com.pomp.hskai.feature.streak.StreakWindow
+import com.pomp.hskai.feature.moments.StreakReturnSheet
+import com.pomp.hskai.feature.moments.StreakWindow
 import com.pomp.hskai.feature.moments.YearReviewScreen
 import com.pomp.hskai.feature.dictionary.DictionaryActions
 import com.pomp.hskai.feature.dictionary.DictionaryScreen

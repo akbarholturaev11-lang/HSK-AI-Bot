@@ -1,4 +1,4 @@
-package com.pomp.hskai.feature.streak
+package com.pomp.hskai.feature.moments
 
 import com.pomp.hskai.data.api.StreakBoostDto
 import com.pomp.hskai.data.api.StreakCoveredDto
