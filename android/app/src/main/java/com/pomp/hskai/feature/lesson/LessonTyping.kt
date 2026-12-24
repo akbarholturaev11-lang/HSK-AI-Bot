@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -35,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -133,6 +136,12 @@ internal fun LessonTyping(
         }
         if (done) focus.clearFocus()
     }
+    // With the phone's keyboard up there is room for a few lines: the field and the word under it come first.
+    val scroll = rememberScrollState()
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    LaunchedEffect(keyboard, latin, refused, misses, scroll.maxValue) {
+        if (keyboard) scroll.animateScrollTo(scroll.maxValue)
+    }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val panelMax = maxHeight * 0.55f
         HskSceneBackground(Modifier.fillMaxSize())
@@ -144,12 +153,12 @@ internal fun LessonTyping(
                 heat = state.rhythm?.heat ?: 0,
             )
             Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 HskStageHeading(stringResource(R.string.writing_card_type))
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Large),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large, vertical = if (keyboard) PompSpacing.Small else PompSpacing.Large),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(PompSpacing.Large, Alignment.CenterHorizontally),
                 ) {

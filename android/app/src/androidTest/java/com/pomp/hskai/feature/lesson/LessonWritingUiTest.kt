@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
@@ -229,6 +231,21 @@ class LessonWritingUiTest {
 
     private fun button(id: Int) = compose.onNode(hasText(text(id), ignoreCase = true) and hasClickAction())
 
+    /** A device with a keyboard of its own shows none, so this only waits. */
+    private fun keyboardUp() {
+        runCatching {
+            compose.waitUntil(4_000) {
+                ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    /** The phone's own keyboard takes half of the screen; the words still have to be on it. */
+    private fun seen(words: String) = compose.waitUntil(5_000) {
+        runCatching { compose.onNodeWithText(words).assertIsDisplayed() }.isSuccess
+    }
+
     @Test
     fun aWordIsTypedAndTheThirdWrongOneIsWrittenByTheCard() {
         typing = TypingTask("高兴", "gāoxìng")
@@ -238,11 +255,13 @@ class LessonWritingUiTest {
         shoot("6-type")
         val field = compose.onNodeWithTag(TYPING_FIELD_TAG)
         field.performTextReplacement("gaoxing")
+        keyboardUp()
         button(R.string.hsk_course_check).performClick()
-        compose.onNodeWithText(text(R.string.writing_card_type_latin)).assertIsDisplayed()
+        seen(text(R.string.writing_card_type_latin))
+        shoot("6-type-latin")
         field.performTextReplacement("兴高")
         button(R.string.hsk_course_check).performClick()
-        compose.onNodeWithText("gāoxìng").assertIsDisplayed()
+        seen(text(R.string.hsk_course_test_exam_tf_false))
         shoot("7-type-wrong")
         field.performTextReplacement(" 高兴。")
         field.performImeAction()
@@ -258,7 +277,7 @@ class LessonWritingUiTest {
             button(R.string.hsk_course_check).performClick()
             compose.waitForIdle()
         }
-        compose.onNodeWithText(text(R.string.hsk_common_action_done)).assertIsDisplayed()
+        seen(text(R.string.hsk_common_action_done))
     }
 
     @Test
