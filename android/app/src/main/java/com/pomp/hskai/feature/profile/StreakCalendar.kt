@@ -2,6 +2,7 @@ package com.pomp.hskai.feature.profile
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,8 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,7 +41,7 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.domain.model.CourseProgress
 
 @Composable
-internal fun StreakCalendar(progress: CourseProgress?, dailyXp: Int) {
+internal fun StreakCalendar(progress: CourseProgress?, dailyXp: Int, onOpen: (() -> Unit)? = null) {
     val days = stringArrayResource(R.array.profile_week_days)
     val meta = weekCalendarMeta(progress)
     val streak = progress?.streak ?: 0
@@ -53,7 +56,10 @@ internal fun StreakCalendar(progress: CourseProgress?, dailyXp: Int) {
             color = PompColors.PaperRaised.copy(alpha = 0.72f),
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, PompColors.Divider),
-            modifier = Modifier.fillMaxWidth(),
+            // The streak journey: the whole month opens from this week.
+            modifier = Modifier.fillMaxWidth().then(
+                if (onOpen != null) Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onOpen).testTag("profile-streak-open") else Modifier,
+            ),
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),

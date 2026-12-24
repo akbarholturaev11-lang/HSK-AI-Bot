@@ -101,6 +101,7 @@ class JourneyRules(unittest.TestCase):
         self.assertTrue(journey.boosted(profile, day, activity_type="lesson", now=now + timedelta(minutes=9, seconds=59)))
         self.assertFalse(journey.boosted(profile, day, activity_type="lesson", now=now + timedelta(minutes=10)))
         self.assertEqual(journey.view(profile, day, streak=1, now=now + timedelta(seconds=96))["boost"]["seconds_left"], 504)
+        self.assertEqual(journey.view(profile, day, streak=1, now=now)["boost"]["until_ms"], int(now.timestamp() + 600) * 1000)
         self.assertIsNone(journey.view(profile, day, streak=1, now=now + timedelta(hours=1))["boost"])
 
     def test_a_week_away_is_not_a_long_pause(self):

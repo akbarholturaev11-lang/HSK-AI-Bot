@@ -75,6 +75,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -131,6 +132,16 @@ internal class StreakMomentEnvironment(
     private val reporter: suspend (key: String, action: String, streakTargetDays: Int?) -> Int?,
 ) {
     var botUsername by mutableStateOf<String?>(null)
+
+    private var resting = false
+
+    /** ALR-33: "later" on the way back; the course then opens without the next part's sheet. */
+    fun rest() {
+        resting = true
+    }
+
+    /** Whether the learner chose "later" at the end of the lesson that is being left; asked once. */
+    fun takeRest(): Boolean = resting.also { resting = false }
 
     fun fire(key: String, action: String) {
         scope.launch {
@@ -199,6 +210,9 @@ private val MomentGold = Color(0xFFFFC800)
 /** ALR-05: the ice of a day a freeze kept, as on the web (`.mo-dot.ice`). */
 private val MomentIce = Color(0xFF1CB0F6)
 private val MomentIceInk = Color(0xFF84D8FF)
+/** ALR-33: a missed day that the lessons gave back (`.mo-dot.stk-back`). */
+private val MomentReturned = Color(0xFFFFE3BD)
+private val MomentReturnedInk = Color(0xFFC96F00)
 private val MomentRed = Color(0xFFFF4B4B)
 private val MomentHeat = Color(0xFFC8202F)
 private val MomentPickBorder = Color(0xFF3F8EC0)
@@ -214,18 +228,26 @@ private const val FLAME_BODY =
 private const val FLAME_CORE =
     "M50 97C40 97 34 90 34 82C34 73 42 65 48 59C49 58 51 58 52 59C58 65 66 73 66 82C66 90 60 97 50 97Z"
 
-private data class FlameColors(val top: Color, val bottom: Color, val core: Color)
+internal data class FlameColors(val top: Color, val bottom: Color, val core: Color)
 
 private val FlameLit = FlameColors(Color(0xFFFFD93B), Color(0xFFFFB800), Color(0xFFFFF0B3))
 private val FlameDark = FlameColors(Color(0xFF2B3A42), Color(0xFF25333A), Color(0xFFFFC800))
 private val FlameGhost = FlameColors(Color(0xFF5A3A2E), Color(0xFF3A2A25), Color(0xFF5A3A2E))
 private val FlameLeft = FlameColors(Color(0xFFC45BFF), Color(0xFFFF9A3C), Color(0xFFF4C9A0))
 private val FlameRight = FlameColors(Color(0xFFFF7A00), Color(0xFFFF9600), Color(0xFFFFC800))
-private val FlameByGoal = mapOf(
+internal val FlameByGoal = mapOf(
     7 to FlameColors(Color(0xFFFFC800), Color(0xFFFF9600), Color(0xFFFFE99A)),
     14 to FlameColors(Color(0xFFFF9F1A), Color(0xFFFF6B2C), Color(0xFFFFD19A)),
     30 to FlameColors(Color(0xFFFF4B5C), Color(0xFFFF8A00), Color(0xFFFFB27A)),
     50 to FlameColors(Color(0xFFE0408A), Color(0xFFFF4B4B), Color(0xFFFFB4C2)),
+    // The streak journey: the same colours as `FLAMES` in course-moments.js.
+    75 to FlameColors(Color(0xFF8E5BFF), Color(0xFFE0408A), Color(0xFFEBCBFF)),
+    100 to FlameColors(Color(0xFF3E9BFF), Color(0xFF8E5BFF), Color(0xFFD3E6FF)),
+    150 to FlameColors(Color(0xFF17C3B2), Color(0xFF3E9BFF), Color(0xFFCFF7F2)),
+    200 to FlameColors(Color(0xFF63D471), Color(0xFF17B3A0), Color(0xFFE2FBE4)),
+    250 to FlameColors(Color(0xFFFF5FA2), Color(0xFF8E5BFF), Color(0xFFFFD9EA)),
+    300 to FlameColors(Color(0xFFFFB020), Color(0xFFE0408A), Color(0xFFFFEBC2)),
+    365 to FlameColors(Color(0xFFFFE27A), Color(0xFFFF9A1F), Color(0xFFFFFFFF)),
 )
 private val HeatByGoal = mapOf(7 to 0.15f, 14 to 0.35f, 30 to 0.6f, 50 to 0.9f)
 private val ScaleByGoal = mapOf(7 to 0.84f, 14 to 0.94f, 30 to 1.04f, 50 to 1.14f)
@@ -244,13 +266,13 @@ private fun lineRes(line: MomentLine): Int = when (line) {
     MomentLine.FREEZE -> R.string.moments_line_freeze
 }
 
-private fun dayLabelRes(n: Int): Int = when (StreakMoments.dayForm(n)) {
+internal fun dayLabelRes(n: Int): Int = when (StreakMoments.dayForm(n)) {
     DayForm.ONE -> R.string.hsk_course_streak_display_one
     DayForm.FEW -> R.string.hsk_course_streak_display_few
     DayForm.MANY -> R.string.hsk_course_streak_display_many
 }
 
-private fun motionEnabled(): Boolean =
+internal fun motionEnabled(): Boolean =
     Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
 
 /**
@@ -260,6 +282,21 @@ private fun motionEnabled(): Boolean =
  */
 @Composable
 internal fun StreakMomentScreen(
+    moment: StreakMoment,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** ALR-33: "later" on the way back leaves without the next part's sheet; by default it is [onDone]. */
+    onLater: () -> Unit = onDone,
+) {
+    // The way back follows the day's own moment in the same place.
+    var current by remember(moment) { mutableStateOf(moment) }
+    val next: () -> Unit = { current.after?.let { current = it } ?: onDone() }
+    if (current.kind == StreakMoment.Kind.EARNBACK) EarnbackScene(current, onStudy = onDone, onLater = onLater, modifier = modifier)
+    else OneMomentScreen(current, onDone = next, modifier = modifier)
+}
+
+@Composable
+private fun OneMomentScreen(
     moment: StreakMoment,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
@@ -313,6 +350,10 @@ internal fun StreakMomentScreen(
                 onHeat = { heat = it },
                 onDone = onDone,
             )
+        } else if (moment.kind == StreakMoment.Kind.EARNBACK_DONE) {
+            WonBackScene(moment = moment, onFinish = finishLit)
+        } else if (moment.kind == StreakMoment.Kind.GOAL_REACHED && moment.journey) {
+            RenewScene(moment = moment, onFinish = finishLit)
         } else if (hybrid) {
             HybridLitScene(moment = moment, onFinish = finishLit)
         } else {
@@ -668,9 +709,6 @@ private fun OtherTimeButton(enabled: Boolean, turn: () -> Float, onClick: () -> 
  */
 @Composable
 private fun HybridLitScene(moment: StreakMoment, onFinish: () -> Unit) {
-    val environment = LocalStreakMoments.current
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
     val cues = rememberHskCues()
     val motion = remember { motionEnabled() }
     val look = HybridLooks.streak(moment.kind)
@@ -807,40 +845,49 @@ private fun HybridLitScene(moment: StreakMoment, onFinish: () -> Unit) {
                 emptyColor = HybridLooks.Empty,
             )
         }
-        Row(
+        MomentFooter(ready, ctaText, shareText, onFinish)
+    }
+}
+
+/** Share and the one button of a lit moment; both wait until the moment has been shown. */
+@Composable
+internal fun MomentFooter(ready: Boolean, ctaText: String, shareText: String, onFinish: () -> Unit) {
+    val environment = LocalStreakMoments.current
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+            .alpha(if (ready) 1f else 0f),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val shareUrl = StreakMoments.shareUrl(environment?.botUsername)
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
-                .alpha(if (ready) 1f else 0f),
-            verticalAlignment = Alignment.CenterVertically,
+                .size(width = 56.dp, height = 52.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.White)
+                .border(2.dp, HybridLooks.Stroke, RoundedCornerShape(16.dp))
+                .clickable(enabled = ready, role = Role.Button) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    shareMoment(context, shareText, shareUrl)
+                },
+            contentAlignment = Alignment.Center,
         ) {
-            val shareUrl = StreakMoments.shareUrl(environment?.botUsername)
-            Box(
-                modifier = Modifier
-                    .size(width = 56.dp, height = 52.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .border(2.dp, HybridLooks.Stroke, RoundedCornerShape(16.dp))
-                    .clickable(enabled = ready, role = Role.Button) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        shareMoment(context, shareText, shareUrl)
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Share,
-                    contentDescription = stringResource(R.string.moments_share),
-                    tint = HybridLooks.ShareInk,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            HskPrimaryButton(
-                text = ctaText.uppercase(),
-                onClick = { if (ready) onFinish() },
-                enabled = ready,
-                modifier = Modifier.weight(1f),
+            Icon(
+                imageVector = Icons.Filled.Share,
+                contentDescription = stringResource(R.string.moments_share),
+                tint = HybridLooks.ShareInk,
             )
         }
+        Spacer(Modifier.width(12.dp))
+        HskPrimaryButton(
+            text = ctaText.uppercase(),
+            onClick = { if (ready) onFinish() },
+            enabled = ready,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -901,7 +948,15 @@ private fun HeroFlame(lit: Boolean, motion: Boolean) {
 }
 
 @Composable
-private fun MomentFlame(colors: FlameColors, modifier: Modifier = Modifier, corePulse: Float = 1f) {
+internal fun MomentFlame(
+    colors: FlameColors,
+    modifier: Modifier = Modifier,
+    corePulse: Float = 1f,
+    /** The flame stands on the ground; a flame in a row of a list does not. */
+    shadow: Boolean = true,
+    /** A white edge keeps the flame apart from a sky of its own colour. */
+    edge: Color? = null,
+) {
     val body = remember { PathParser().parsePathString(FLAME_BODY).toPath() }
     val core = remember { PathParser().parsePathString(FLAME_CORE).toPath() }
     Canvas(modifier = modifier) {
@@ -911,11 +966,12 @@ private fun MomentFlame(colors: FlameColors, modifier: Modifier = Modifier, core
             scale(scaleX = sx, scaleY = sy, pivot = Offset.Zero)
             translate(left = 0f, top = 4f)
         }) {
-            drawOval(
+            if (shadow) drawOval(
                 color = Color.Black.copy(alpha = 0.28f),
                 topLeft = Offset(20f, 103f),
                 size = Size(60f, 12f),
             )
+            if (edge != null) drawPath(body, edge, style = Stroke(width = 5f, join = StrokeJoin.Round))
             drawPath(body, Brush.verticalGradient(listOf(colors.top, colors.bottom), startY = 7f, endY = 108f))
             scale(scale = corePulse, pivot = Offset(50f, 94f)) {
                 drawPath(core, colors.core)
@@ -1054,7 +1110,7 @@ private fun Chevron(motion: Boolean) {
 
 /** `.mo-count`: the old count rolls up and the new one takes its place. */
 @Composable
-private fun RollingCount(
+internal fun RollingCount(
     from: Int,
     to: Int,
     rolled: Boolean,
@@ -1094,7 +1150,7 @@ private fun RollingCount(
 
 /** The check-circle week: real dates from the server, today ticked last. */
 @Composable
-private fun MomentWeek(
+internal fun MomentWeek(
     moment: StreakMoment,
     labels: List<String>,
     visible: Boolean,
@@ -1103,8 +1159,11 @@ private fun MomentWeek(
     labelColor: Color = MomentMuted,
     todayColor: Color = MomentOrange,
     emptyColor: Color = MomentStroke,
+    /** ALR-33: how many of the returned days are ticked already. */
+    returnedOn: Int = 0,
 ) {
     val week = moment.week
+    val returned = week.dates.filter { it in moment.returned }
     // Seven 34 dp circles 8 dp apart; a 320 dp phone narrows the gaps, not the last circle.
     Row(
         modifier = modifier.widthIn(max = 286.dp).fillMaxWidth().alpha(if (visible) 1f else 0f),
@@ -1115,7 +1174,8 @@ private fun MomentWeek(
             val studied = week.fromServer && !today && week.activeDates.contains(week.dates.getOrNull(index))
             val on = studied || (today && todayOn)
             // ALR-05: a past day a freeze or a repair kept, from the server's dates only.
-            val frozen = week.fromServer && !today && !studied &&
+            val back = returned.indexOf(week.dates.getOrNull(index)).takeIf { it >= 0 && !studied && !today }
+            val frozen = week.fromServer && !today && !studied && back == null &&
                 week.dates.getOrNull(index) in moment.iceDays
             val pop by animateFloatAsState(
                 targetValue = if (today && todayOn) 1f else if (today) 0.4f else 1f,
@@ -1143,12 +1203,16 @@ private fun MomentWeek(
                         .background(
                             when {
                                 on -> MomentOrange
+                                back != null && back < returnedOn -> MomentReturned
                                 frozen -> MomentIce
                                 else -> emptyColor
                             },
                             CircleShape,
                         )
-                        .testTag(if (frozen) "moment-day-ice-$index" else "moment-day-$index"),
+                        .then(
+                            if (back != null && back < returnedOn) Modifier.border(2.5.dp, MomentOrange, CircleShape) else Modifier,
+                        )
+                        .testTag(if (frozen) "moment-day-ice-$index" else if (back != null) "moment-day-back-$index" else "moment-day-$index"),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (on) {
@@ -1158,6 +1222,8 @@ private fun MomentWeek(
                             tint = Color.White,
                             modifier = Modifier.size(18.dp),
                         )
+                    } else if (back != null && back < returnedOn) {
+                        Icon(Icons.Filled.Check, contentDescription = null, tint = MomentReturnedInk, modifier = Modifier.size(18.dp))
                     } else if (frozen) {
                         Icon(
                             imageVector = Icons.Filled.AcUnit,
@@ -1194,7 +1260,7 @@ private fun GoalScene(
     var failed by remember(moment) { mutableStateOf(false) }
     var burst by remember(moment) { mutableStateOf(false) }
 
-    LaunchedEffect(selected) { onHeat(HeatByGoal[selected] ?: 0f) }
+    LaunchedEffect(selected) { onHeat(if (selected > 50) 0.9f else HeatByGoal[selected] ?: 0f) }
     // ALR-18: a next goal is a choice the learner opened, so it can always wait.
     val canWait = failed || moment.kind == StreakMoment.Kind.GOAL_REACHED
     BackHandler {
@@ -1205,7 +1271,9 @@ private fun GoalScene(
         }
     }
 
-    val pick = stringResource(R.string.moments_goal_pick)
+    // With the streak journey the next goal is asked in its own words.
+    val journeyNext = moment.journey && moment.kind == StreakMoment.Kind.GOAL_REACHED
+    val pick = stringResource(if (journeyNext) R.string.hsk_course_streak_journey_pick else R.string.moments_goal_pick)
     // After a goal is reached the streak is longer than one day, so «n times»
     // would not be true; the next goal keeps the plain headline.
     val multiplier = moment.kind != StreakMoment.Kind.GOAL_REACHED
@@ -1225,7 +1293,7 @@ private fun GoalScene(
     val errorText = stringResource(R.string.moments_error)
 
     val scale by animateFloatAsState(
-        targetValue = (ScaleByGoal[selected] ?: 0.84f) * (if (burst) 1.25f else 1f),
+        targetValue = (if (selected > 50) 1.14f else ScaleByGoal[selected] ?: 0.84f) * (if (burst) 1.25f else 1f),
         animationSpec = if (motion) spring(dampingRatio = 0.45f, stiffness = 300f) else tween(0),
         label = "moment-goal-flame",
     )
@@ -1280,6 +1348,16 @@ private fun GoalScene(
                     lineHeight = 32.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center,
+                )
+            }
+            if (journeyNext) {
+                Text(
+                    text = stringResource(R.string.hsk_course_streak_journey_why),
+                    color = MomentSoft,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 320.dp),
                 )
             }
             Box(

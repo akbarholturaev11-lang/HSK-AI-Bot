@@ -7,6 +7,7 @@ import com.pomp.hskai.data.api.CourseRunDto
 import com.pomp.hskai.data.api.HomePresenceDto
 import com.pomp.hskai.data.api.RecentDayDto
 import com.pomp.hskai.data.api.StreakFreezesDto
+import com.pomp.hskai.data.api.StreakJourneyDto
 import com.pomp.hskai.data.api.StreakRepairDto
 import com.pomp.hskai.data.api.WidgetLooksDto
 import com.pomp.hskai.data.api.WidgetSpecialDto
@@ -104,6 +105,8 @@ data class CourseProgress(
     val lastActivityDate: String? = null,
     /** Home presence: the five-day widget calendar, as the server sent it. */
     val recentDays: List<RecentDayDto> = emptyList(),
+    /** ALR-33 to ALR-35: the streak journey, exactly as the server sent it; null while it is closed. */
+    val streakJourney: StreakJourneyDto? = null,
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }

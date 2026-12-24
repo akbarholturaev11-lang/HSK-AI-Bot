@@ -269,6 +269,8 @@ data class CourseProgressDto(
     @SerialName("widget_special") val widgetSpecial: WidgetSpecialDto? = null,
     /** Home presence: today and the four days before it (studied, freeze, repair or none). */
     @SerialName("recent_days") val recentDays: List<RecentDayDto> = emptyList(),
+    /** ALR-33 to ALR-35: the streak journey, only for a learner who has it. */
+    @SerialName("streak_journey") val streakJourney: StreakJourneyDto? = null,
 )
 
 /** Home presence: one day of the widget calendar, exactly as the server kept it. */

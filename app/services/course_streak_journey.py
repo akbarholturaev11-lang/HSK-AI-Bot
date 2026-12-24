@@ -123,7 +123,8 @@ def _boost_view(profile, day: date, now: datetime) -> dict | None:
         return {**base, "seconds_left": None}
     until = _until(profile)
     left = int((until - now).total_seconds()) if until is not None else 0
-    return {**base, "seconds_left": left} if left > 0 else None
+    # A saved course map keeps the seconds of the day it was read; the moment tells its age.
+    return {**base, "seconds_left": left, "until_ms": int(until.timestamp() * 1000)} if left > 0 else None
 
 
 def goal_allowed(settings_obj, user_id: int, days: int) -> bool:
