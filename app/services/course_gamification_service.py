@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import func, or_, select
 
+from app.config import settings
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_progress import CourseProgress
 from app.db.models.course_xp_event import CourseXpEvent
@@ -12,12 +13,13 @@ from app.services.course_miniapp_analytics_service import CourseMiniAppAnalytics
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services import course_double_xp as double_xp
 from app.services import course_streak_freeze as freezes
+from app.services import course_streak_journey as journey
 from app.services.learner_age import public_identity
 from app.services import course_widget_looks as widget_looks
 from app.services import study_time
 from app.services.course_moments import (
-    claim_daily_goal_beat, goal_bonus, lesson_clock, note_time_offer, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
-    record_run,
+    FIRST_GOALS, GOAL_CHOICES, claim_daily_goal_beat, comeback_moment, goal_bonus, lesson_clock, note_time_offer, pending_moment,
+    plan_after_award, plan_earnback_done, plan_freeze_used, plan_milestone, record_run,
 )
 
 
@@ -152,6 +154,13 @@ class CourseGamificationService:
         first_lesson = await double_xp.before_award(self.session, user.id, activity_type, day)
         previous_streak = int(profile.current_streak or 0)
         previous_activity_date = profile.last_activity_date
+        # ALR-33/34/35: closed, every line below behaves as before.
+        journey_open = journey.is_open(settings, user.id)
+        lesson = activity_type in journey.LESSON_TYPES
+        # The lesson that brings a learner back after a long pause, and the ten minutes after it.
+        if journey_open:
+            journey.came_back(profile, day)
+        comeback_boost = journey_open and journey.boosted(profile, day, activity_type=activity_type)
         # ALR-05: freezes cover the missed days only when the reserve covers
         # them all; the streak then resumes as if yesterday was kept.
         frozen_days = freezes.use_freezes(profile, day)
@@ -170,21 +179,33 @@ class CourseGamificationService:
         if streak_reset:
             freezes.record_break(profile, previous_streak=previous_streak,
                                  previous_activity_date=previous_activity_date)
+        can_win_back = bool(journey_open and streak_reset and journey.broke(
+            settings, profile, day, lost=previous_streak))
         streak_bonus = 5 if first_activity_today else 0
         study_xp = max(1, min(200, int(base_xp or 0)))
         # Yesterday's lesson makes the first lesson of today count twice.
-        extra_xp = study_xp if first_lesson == double_xp.READY else 0
+        # A lesson is never counted more than twice.
+        extra_type, extra_ref = double_xp.ACTIVITY_TYPE, double_xp.reward_ref(day)
+        if comeback_boost and first_lesson != double_xp.READY:
+            extra_type, extra_ref = journey.BOOST_TYPE, journey.boost_ref(activity_ref)
+        extra_xp = study_xp if comeback_boost or first_lesson == double_xp.READY else 0
         awarded_xp = study_xp + streak_bonus
         profile.xp_total = int(profile.xp_total or 0) + awarded_xp + extra_xp
         profile.current_streak = streak
         previous_longest = int(profile.longest_streak or 0)
         profile.longest_streak = max(int(profile.longest_streak or 0), streak)
         profile.last_activity_date = day
+        # ALR-33: the lost streak comes back with the last lesson it needs.
+        won_back = freezes.count_earnback(profile, day, lesson=lesson) if journey_open else None
+        restored = bool(won_back and won_back["completed"])
+        if restored:
+            streak = won_back["streak"]
         # ALR-16: only this transition knows that a streak just (re)started.
         now = study_time.local_now(profile.timezone_offset_minutes)
         plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
                          previous_activity_date=resumed_from,
-                         first_activity_today=first_activity_today, clock=study_time.offered_clock(now))
+                         first_activity_today=first_activity_today, clock=study_time.offered_clock(now),
+                         choices=FIRST_GOALS if journey_open else GOAL_CHOICES, ask=not can_win_back)
         # ALR-22: each streak day opens the next widget panda scene, a special lesson its own one.
         widget_looks.unlock_on_award(profile, day=day, streak=streak, previous_longest=previous_longest,
                                      previous_activity_date=resumed_from,
@@ -204,7 +225,7 @@ class CourseGamificationService:
         self.session.add(event)
         if extra_xp:
             self.session.add(CourseXpEvent(
-                user_id=user.id, activity_type=double_xp.ACTIVITY_TYPE, activity_ref=double_xp.reward_ref(day),
+                user_id=user.id, activity_type=extra_type, activity_ref=extra_ref,
                 xp=extra_xp, activity_date=day, week_start=self._week_start(day)))
         daily_xp = daily_before + awarded_xp + extra_xp
         beat = self.daily_goal_crossed(profile, daily_xp=daily_xp, earned=awarded_xp + extra_xp)
@@ -213,7 +234,8 @@ class CourseGamificationService:
         await self.session.flush()
         # ALR-17: reaching the chosen streak goal credits its promised XP once.
         goal_xp = 0
-        bonus = goal_bonus(profile, day=day, streak=streak, first_activity_today=first_activity_today)
+        bonus = goal_bonus(profile, day=day, streak=streak, first_activity_today=first_activity_today,
+                           restored_from=won_back["lost"] if restored else None)
         if bonus is not None:
             bonus_ref, bonus_xp = bonus
             taken = await self.session.execute(select(CourseXpEvent.id).where(
@@ -234,10 +256,13 @@ class CourseGamificationService:
                     user_id=user.id, activity_type="streak_goal", activity_ref=bonus_ref, xp=goal_xp,
                     activity_date=day, week_start=self._week_start(day)))
                 await self.session.flush()
+        if restored:
+            plan_earnback_done(profile, day=day, streak=streak, lost=won_back["lost"])
         # ALR-18: the goal reached (only when its XP was credited now) or a new record.
         plan_milestone(profile, day=day, streak=streak, previous_longest=previous_longest,
                        first_activity_today=first_activity_today,
-                       goal_days=streak if goal_xp else None, goal_xp=goal_xp)
+                       goal_days=int(bonus[0].rsplit(":", 1)[1]) if goal_xp else None, goal_xp=goal_xp,
+                       ladder=journey_open, restored=restored)
 
         analytics = CourseMiniAppAnalyticsService(self.session)
         shared = {
@@ -257,7 +282,7 @@ class CourseGamificationService:
             **shared,
         )
         for kind, xp, ref in (("streak_goal", goal_xp, bonus[0] if bonus else None),
-                              (double_xp.ACTIVITY_TYPE, extra_xp, double_xp.reward_ref(day))):
+                              (extra_type, extra_xp, extra_ref)):
             if xp:
                 await analytics.record_server_event(
                     event_name="xp_earned",
@@ -286,9 +311,12 @@ class CourseGamificationService:
         snapshot["freeze_earned"] = freeze_earned
         # ALR-21: the award that first takes today's XP to the daily goal.
         snapshot["daily_goal_reached"] = beat
-        if first_lesson:
-            # What the second half gave today; the same lesson opened tomorrow's.
-            snapshot["double_xp"] = {"xp": extra_xp, "tomorrow": True}
+        if first_lesson or comeback_boost:
+            # What the second half gave today; the first lesson of a day opened tomorrow's.
+            snapshot["double_xp"] = {"xp": extra_xp, "tomorrow": bool(first_lesson)}
+        if won_back:
+            # The step after a lesson that counted towards the lost streak.
+            snapshot["streak_journey"]["counted"] = won_back["counted"]
         return snapshot
 
     async def grant_bonus(self, user, profile, *, activity_type: str, activity_ref: str, xp: int, day: date) -> None:
@@ -412,6 +440,9 @@ class CourseGamificationService:
             "weekly_reset_seconds": weekly_reset_seconds,
             # ALR-15: at most one once-only moment, for today only.
             "moment": await self._moment(user, profile, day),
+            # ALR-33/34/35: ``None`` while it is closed for this learner.
+            "streak_journey": (journey.view(profile, day, streak=display_streak)
+                               if journey.is_open(settings, user.id) else None),
             # ALR-05: the freeze reserve, this week's covered days, the Pro repair.
             **freezes.snapshot_fields(profile, day, week_start, is_pro=self._is_pro(user)),
             # ALR-22: the widget's unlocked panda looks and its special state.
@@ -428,6 +459,9 @@ class CourseGamificationService:
     async def _moment(self, user, profile, day: date) -> dict | None:
         """Today's pending moment; ALR-31 adds the study time the ignition may offer."""
         moment = pending_moment(profile, day)
+        if (moment is None and journey.is_open(settings, user.id)
+                and journey.is_comeback_day(profile, day) and profile.last_activity_date != day):
+            return comeback_moment(profile, day)
         if moment is None or moment["kind"] != "ignite":
             return moment
         offer = await study_time.offer(self.session, user, profile, clock=lesson_clock(profile))

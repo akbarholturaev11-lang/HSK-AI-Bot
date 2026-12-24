@@ -2974,6 +2974,8 @@ async def _course_v3_map_for_user(
         # ALR-05: the freeze reserve, covered days this week and the Pro repair.
         "streak_freezes": gamification.get("streak_freezes"),
         "streak_repair": gamification.get("streak_repair"),
+        # ALR-33/34/35: winning a streak back, goals after 50 days, the return; None while closed.
+        "streak_journey": gamification.get("streak_journey"),
         # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
         # ALR-19/30: otherwise the year in review or the month's recap, once;
         # ``recap_badge`` keeps it on the course map for the rest of its window.

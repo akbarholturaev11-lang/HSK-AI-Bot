@@ -696,6 +696,30 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         review = inside.json()["review"]
         self.assertEqual((review["key"], review["days"], review["xp"]), ("year:2026", 0, 0))
 
+    async def test_pwa_streak_month_is_the_verified_owners(self):
+        from datetime import date
+        from unittest.mock import patch
+
+        from app.services.course_gamification_service import CourseGamificationService
+
+        path = "/api/v3/pwa/streak/month"
+        self.assertEqual((await self.client.post(path, headers={"Origin": ORIGIN}, json={})).status_code, 401)
+        await self.callback(await self.begin())
+        actor = (await self.client.get("/api/v3/pwa-auth/session")).json()
+        headers = {"Origin": ORIGIN, "X-HSK-PWA-CSRF": actor["csrf"]}
+        self.assertEqual((await self.client.post(path, headers=headers, json={})).status_code, 404)
+        with patch.object(self.settings, "COURSE_STREAK_JOURNEY_ENABLED", True, create=True), \
+                patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 12, 21)):
+            for invalid, body, expected in (
+                ({"Origin": ORIGIN}, {}, 403), ({**headers, "Origin": "https://other.test"}, {}, 403),
+                ({**headers, "X-Telegram-Init-Data": "forged"}, {}, 422),
+                (headers, {"month": "2027-01"}, 422), (headers, {"month": "x"}, 422), (headers, {"user_id": 2}, 422),
+            ):
+                self.assertEqual((await self.client.post(path, headers=invalid, json=body)).status_code, expected, body)
+            month = await self.client.post(path, headers=headers, json={"month": "2026-11"})
+        self.assertEqual((month.status_code, month.json()["month"]["month"], month.json()["month"]["studied"]),
+                         (200, "2026-11", []))
+
     async def test_pwa_streak_target_persistence_owner_guards_and_failed_write(self):
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile
         from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
