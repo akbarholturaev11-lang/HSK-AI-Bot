@@ -50,6 +50,7 @@ from app.services.course_optin import OptinReport
 from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
+from app.services.shop_p7 import request_country
 
 
 logger = logging.getLogger(__name__)
@@ -233,13 +234,13 @@ def _timezone_offset(request: Request) -> int | None:
     return offset
 
 
-def _offer_client(request: Request) -> dict:
+def _offer_client(request: Request, settings_obj) -> dict:
     """Which build asks and where the phone is; an app that sends neither gets no offer."""
     zone = request.headers.get("X-HSK-Time-Zone")
     if zone is None:
         return {}
     client = pro_offer.android_client(request.headers.get("X-HSK-Android-Channel"))
-    return {"offer_client": (client, zone[:64])}
+    return {"offer_client": (client, zone[:64]), "country": request_country(request.headers, settings_obj)}
 
 
 def _widget_request(request: Request) -> WidgetContextRequest | None:
@@ -404,7 +405,7 @@ def create_android_course_router(
                 result = await service_factory(session, settings_obj).course_map(
                     bearer_access_token(request),
                     timezone_offset_minutes=offset,
-                    **optional, **_offer_client(request),
+                    **optional, **_offer_client(request, settings_obj),
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:
@@ -588,7 +589,7 @@ def create_android_course_router(
                     bearer_access_token(request),
                     lesson_order=lesson_order,
                     access_ref=access_ref,
-                    **_loop_capability(request), **_offer_client(request),
+                    **_loop_capability(request), **_offer_client(request, settings_obj),
                 )
             result = _legacy_n1_lesson_payload(
                 result,

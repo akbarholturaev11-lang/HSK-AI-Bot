@@ -1971,7 +1971,17 @@
     "ui.admin_pwa.courseAdPlatformsInherit": "Жой қоидаси бўйича",
     "ui.admin_pwa.courseAdPlatformsCustom": "Танланган платформалар",
     "ui.admin_pwa.courseAdPlatformsNone": "Ҳеч қайси (кўрсатилмайди)",
-    "ui.admin_pwa.courseAdPlatformsHint": "Жой қоидаси бўйича қолдирилса, эски хулқ сақланади. Танланган режимда ҳеч қайси платформа белгиланмаса, ролик кўрсатилмайди."
+    "ui.admin_pwa.courseAdPlatformsHint": "Жой қоидаси бўйича қолдирилса, эски хулқ сақланади. Танланган режимда ҳеч қайси платформа белгиланмаса, ролик кўрсатилмайди.",
+    "ui.admin_pwa.limitRestore": "Лимит ойнасида ролик: дарс қайтади",
+    "ui.admin_pwa.limitRestoreHint": "Бепул ўқувчининг бугунги дарслари тугаганда, унга мос ролик бўлса «Ролик кўриш» тугмаси чиқади. Ролик охиригача кўрилса, битта дарс қайтади. Мос ролик бўлмаса, тугма ҳам йўқ. Дўкон ролиги Дўкон админида товарнинг ўзига бириктирилади.",
+    "ui.admin_pwa.limitRestoreCap": "Бир кунда нечта дарс қайтади",
+    "ui.admin_pwa.limitRestoreSource": "Ролик қаердан олинади",
+    "ui.admin_pwa.limitRestoreShop": "Фақат Дўкон роликлари",
+    "ui.admin_pwa.limitRestoreAds": "Аввал Дўкон, топилмаса оддий реклама",
+    "ui.admin_pwa.limitRestoreRegion": "Дўкон ролиги қаерда кўринади",
+    "ui.admin_pwa.limitRestoreEverywhere": "Ҳамма давлатда",
+    "ui.admin_pwa.limitRestoreRegionHint": "Сервер ўқувчи давлатини аниқлай олмаса, «Фақат Тожикистон» танланганда Дўкон ролиги кўринмайди.",
+    "ui.admin_pwa.courseAdRestoreValidation": "Лимит ойнаси учун фақат видео керак."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

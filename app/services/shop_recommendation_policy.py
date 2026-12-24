@@ -103,11 +103,20 @@ class ShopRecommendationPolicy:
 
 
 @dataclass(frozen=True)
+class SnapshotVideo:
+    url: str
+    duration_seconds: int
+    languages: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class SnapshotOffer:
     product_ref: str
     source: Literal["laklak", "china_preorder"]
     available: bool
     url: str
+    tags: tuple[str, ...] = ()
+    video: SnapshotVideo | None = None
 
 
 @dataclass(frozen=True)
@@ -138,6 +147,18 @@ def _valid_destination(url: str) -> bool:
     return parts.scheme == "https" and bool(parts.hostname) and not parts.username and not parts.password
 
 
+def snapshot_fresh(policy: ShopRecommendationPolicy, snapshot: CatalogSnapshot | None, *, now: datetime) -> bool:
+    if snapshot is None:
+        return False
+    generated_at, now = _utc(snapshot.generated_at), _utc(now)
+    return generated_at <= now and now - generated_at <= timedelta(hours=policy.snapshot_max_age_hours)
+
+
+def offer_eligible(policy: ShopRecommendationPolicy, offer: SnapshotOffer) -> bool:
+    return (offer.source in SOURCES and policy.source_enabled(offer.source)
+            and offer.available is True and _valid_destination(offer.url))
+
+
 def decide(
     policy: ShopRecommendationPolicy,
     *,
@@ -165,8 +186,7 @@ def decide(
         return _no_show("no_evidence")
     if snapshot is None:
         return _no_show("snapshot_missing")
-    generated_at = _utc(snapshot.generated_at)
-    if generated_at > now or now - generated_at > timedelta(hours=policy.snapshot_max_age_hours):
+    if not snapshot_fresh(policy, snapshot, now=now):
         return _no_show("snapshot_stale")
     if account_created_at is None or now - _utc(account_created_at) < timedelta(hours=policy.new_account_hours):
         return _no_show("new_account")
@@ -183,7 +203,6 @@ def decide(
             repeated = True
             continue
         for offer in offers.get(ref, ()):
-            if (offer.source in SOURCES and policy.source_enabled(offer.source)
-                    and offer.available is True and _valid_destination(offer.url)):
+            if offer_eligible(policy, offer):
                 return RecommendationDecision(show=True, reason="eligible", offer=offer)
     return _no_show("product_repeat" if repeated else "no_offer")

@@ -2304,7 +2304,9 @@ benefit and redemption stay in the Shop/LakLak.
 
 §11.6 parent half: `POST /api/shop/p7/catalog-snapshot` (`{"snapshot"}`)
 stores only a newer verified revision (≤ 500 offers, HTTPS destinations,
-LakLak/China source, UZ/RU/TJ titles, learning tags), and
+LakLak/China source, RU/TJ titles and an optional UZ one, learning tags,
+and an optional product `video`: `url` on the Shop's own origin,
+`duration_seconds` 5–120, `languages`), and
 `load_snapshot` feeds the §11.2 decision. Still open for the pilot: the
 learner card UI (Penpot first), impression recording through the
 analytics registry for the cross-device caps, the evidence → tag ranking,

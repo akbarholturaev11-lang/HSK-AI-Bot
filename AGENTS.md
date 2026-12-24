@@ -385,7 +385,7 @@ do not merge or release with unresolved content/safety failures.
 
 ## Pro taklifi markazi
 
-**Pro taklifi faqat markazdan.** Yangi Pro yoki limitli funksiya: (1) limitni `entitlements/limits_config.py` ga yoz; (2) `pro_offer.py` dagi `DOORS` ga bitta yozuv qo'sh: moment, foyda (UZ/RU/TJ), bepul yo'l, qaytish joyi, platformalar; (3) klientda faqat serverdagi `offer` javobini ko'rsat, sotuv sharti yozma; (4) eshik `PRO_OFFER_DOORS` da yopiq qoladi, ochish va momentni o'zgartirish egasining ruxsati bilan. `tests/test_pro_offer_doors.py` ro'yxatdan tashqari joyni to'xtatadi. Google Play o‘z ekranida qoladi: faqat server `pro_in_browser` bergan joyda tugma brauzerdagi obuna oynasini ochadi.
+**Pro taklifi faqat markazdan.** Yangi Pro yoki limitli funksiya: (1) limitni `entitlements/limits_config.py` ga yoz; (2) `pro_offer.py` dagi `DOORS` ga bitta yozuv qo'sh: moment, foyda (UZ/RU/TJ), bepul yo'l, qaytish joyi, platformalar; (3) klientda faqat serverdagi `offer` javobini ko'rsat, sotuv sharti yozma; (4) eshik `PRO_OFFER_DOORS` da yopiq qoladi, ochish va momentni o'zgartirish egasining ruxsati bilan. `tests/test_pro_offer_doors.py` ro'yxatdan tashqari joyni to'xtatadi. Google Play o‘z ekranida qoladi: faqat server `pro_in_browser` bergan joyda tugma brauzerdagi obuna oynasini ochadi. Rolik uchun bitta dars (`limit_restore.py`) ham shu markazdan chiqadi: rolikni, vaqtni va kunlik sonni faqat server tasdiqlaydi, sozlamasi admin panelda; eski reklama joylari hech narsa ochmaydi.
 
 ## Selective OpenSpec planning (opt-in by risk)
 

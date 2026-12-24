@@ -32,7 +32,8 @@ xaridsiz, shu hisobdagi kirish holatini o‘qiydi. Limit oynasida server
 `Kirishni tekshirish` o‘rnida `Pro olish` turadi va telefon brauzerida shu
 hisob bilan obuna oynasi ochiladi; kalit yopiq bo‘lsa ekran avvalgidek.
 Direct’da shu limitda server `offer` bersa `ProOfferSheet` chiqadi, bermasa
-avvalgi to‘lov oynasi. Qoida faqat serverda: `app/services/pro_offer.py`. Kurs sarlavhasidagi kunlik
+avvalgi to‘lov oynasi. Javobda `video` bo‘lsa, `Rolik ko‘rish: +1 dars` tugmasi `RestoreVideo` ni ochadi va
+server bitta darsni qaytaradi (faqat Direct). Qoida faqat serverda: `app/services/pro_offer.py`. Kurs sarlavhasidagi kunlik
 maqsad aylanasi olib tashlangan; o‘rnida server `lesson_limit.icon` bersa toj
 (`LimitCrown`) turadi va shu oynani ochadi, Play’da esa qolgan darslar sonini aytadi. Universal o‘zgarishlarni
 `main`/production’ga chiqarish hali bloklangan; qabul shartlari

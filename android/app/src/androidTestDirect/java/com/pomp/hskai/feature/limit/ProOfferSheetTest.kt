@@ -36,7 +36,9 @@ class ProOfferSheetTest {
     @Test fun price() = sheet("uz", "price", 1f)
     @Test fun largeTextKeepsEveryActionReachable() = sheet("ru", "trial", 2f)
 
-    private fun sheet(language: String, kind: String, fontScale: Float) {
+    @Test fun aVideoStandsBetweenProAndLater() = sheet("ru", "trial", 1f, video = true)
+
+    private fun sheet(language: String, kind: String, fontScale: Float, video: Boolean = false) {
         val copy = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
             setLocale(Locale.forLanguageTag(language))
         })
@@ -49,6 +51,7 @@ class ProOfferSheetTest {
                         ProOfferDto("lesson_limit", kind, Instant.now().plusSeconds(86_400).toString(), practice = true),
                         busy = false, failed = false, onAccept = { taps += "accept" }, onLater = { taps += "later" },
                         onPractice = { taps += "practice" },
+                        onWatch = { taps += "watch"; Unit }.takeIf { video },
                     )
                 }
             }
@@ -61,7 +64,8 @@ class ProOfferSheetTest {
         }
         compose.onNodeWithText(copy.getString(R.string.hsk_course_pro_offer_practice)).performScrollTo().performClick()
         compose.onNodeWithTag("pro-offer-go").performScrollTo().performClick()
+        if (video) compose.onNodeWithTag("pro-offer-watch").performScrollTo().performClick()
         compose.onNodeWithTag("pro-offer-later").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(listOf("practice", "accept", "later"), taps) }
+        compose.runOnIdle { assertEquals(listOfNotNull("practice", "accept", "watch".takeIf { video }, "later"), taps) }
     }
 }

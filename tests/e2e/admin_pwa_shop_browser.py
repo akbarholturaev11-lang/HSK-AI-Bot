@@ -25,6 +25,7 @@ from app.admin_api.pwa_marketing import create_admin_pwa_marketing_router
 from app.admin_api.pwa_shop_bridge import create_admin_pwa_shop_bridge_router
 from app.db.base import Base
 from app.db.models.bot_setting import BotSetting
+from app.services.limit_restore import LIMIT_RESTORE_KEY, LimitRestoreSettings
 from app.services.shop_recommendation_policy import SHOP_RECOMMENDATION_POLICY_KEY, ShopRecommendationPolicy
 from sqlalchemy import select
 from tests.e2e.admin_pwa_browser import (
@@ -265,6 +266,31 @@ async def check(output):
             assert stored.enabled and stored.account_interval_days==5 and not stored.china_preorder_enabled, stored
             await expect(page.locator('#overlay')).to_have_count(0,timeout=6500)
             await expect(page.locator('[data-marketing-kind=shop_recommendations]')).to_have_count(1)
+
+            # A lesson back for a watched video: off by default, governed here.
+            await page.locator('[data-marketing-kind=limit_restore]').click()
+            await expect(page.locator('#limitRestoreEnabled')).to_have_value('false')
+            await expect(page.locator('#limitRestoreSource')).to_have_value('shop')
+            await expect(page.locator('#limitRestoreRegion')).to_have_value('TJ')
+            await expect(page.locator('[data-restore-client]:checked')).to_have_count(3)
+            assert await page.locator('#drawerContent').evaluate('node => node.scrollWidth <= node.clientWidth')
+            await page.screenshot(path=str(output/'limit-restore-1280.png'))
+            await page.locator('#limitRestoreEnabled').select_option('true')
+            await page.locator('#limitRestoreCap').fill('2')
+            await page.locator('#limitRestoreSource').select_option('shop_then_ads')
+            await page.locator('#limitRestoreRegion').select_option('all')
+            await page.locator('[data-restore-client=android]').uncheck()
+            await page.locator('[data-action=managementPrepare]').click()
+            await wait_step_up(page)
+            await page.screenshot(path=str(output/'limit-restore-confirm-1280.png'))
+            await finish_step_up(page)
+            await expect(page.locator('#drawerTitle')).to_have_text(await copy(page,'changesSaved'),timeout=15000)
+            async with fixture.sessions() as db:
+                restore=LimitRestoreSettings.from_raw(await db.scalar(select(BotSetting.value).where(
+                    BotSetting.key==LIMIT_RESTORE_KEY)))
+            assert (restore.enabled,restore.daily_cap,restore.source,restore.region,restore.clients)==(
+                True,2,'shop_then_ads','all',('miniapp','pwa')), restore
+            await expect(page.locator('#overlay')).to_have_count(0,timeout=6500)
             failures.clear();errors.clear()
 
             await choose('shop')

@@ -309,6 +309,9 @@ def offer(ref="notebook", **overrides):
             "tags": ["writing", "hsk1"], "titles": {"uz": "Daftar", "ru": "Тетрадь", "tj": "Дафтар"}, **overrides}
 
 
+VIDEO = {"url": f"{SHOP_ORIGIN}/v/a.mp4", "duration_seconds": 15, "languages": ["ru", "tj"]}
+
+
 def snapshot_token(*, revision="r1", generated_at=None, offers=None, **overrides):
     generated_at = int((NOW - timedelta(minutes=10)).timestamp()) if generated_at is None else generated_at
     return shop_token(purpose="catalog_snapshot", jti="snap-" + revision.ljust(16, "0"), revision=revision,
@@ -332,11 +335,13 @@ class CatalogSnapshotTests(P7DatabaseTests):
             await self.accept(snapshot_token(revision="r0", generated_at=int((NOW - timedelta(hours=2)).timestamp())))
         self.assertEqual(raised.exception.code, "snapshot_stale")
         newer = snapshot_token(revision="r2", generated_at=int((NOW - timedelta(minutes=1)).timestamp()),
-                               offers=[offer(), offer("board", source="china_preorder", available=False)])
+                               offers=[offer(video=VIDEO, titles={"ru": "Тетрадь", "tj": "Дафтар"}), offer("board", source="china_preorder", available=False)])
         self.assertEqual((await self.accept(newer))["offers"], 2)
         async with self.sessions() as db:
             snapshot = await load_snapshot(db)
         self.assertEqual((snapshot.revision, len(snapshot.offers)), ("r2", 2))
+        self.assertEqual([offer.video and (offer.video.url, offer.video.languages) for offer in snapshot.offers],
+                         [(VIDEO["url"], ("ru", "tj")), None])
         decision = decide(ShopRecommendationPolicy(enabled=True), now=NOW, country="TJ", snapshot=snapshot,
                           candidate_refs=["board", "notebook"], account_created_at=NOW - timedelta(days=9),
                           last_account_shown_at=None, product_last_shown={})
@@ -350,6 +355,10 @@ class CatalogSnapshotTests(P7DatabaseTests):
                  (snapshot_token(offers=[offer(tags=["cooking"])]), "snapshot_invalid"),
                  (snapshot_token(offers=[offer(), offer()]), "snapshot_invalid"),
                  (snapshot_token(offers=[offer(extra=1)]), "snapshot_invalid"),
+                 *((snapshot_token(offers=[offer(video={**VIDEO, **change})]), "snapshot_invalid") for change in (
+                     {"url": "https://other.example.test/v/a.mp4"}, {"url": "http://shop.example.test/v/a.mp4"},
+                     {"duration_seconds": 4}, {"duration_seconds": 121}, {"languages": []}, {"languages": ["en"]},
+                     {"extra": 1})),
                  (snapshot_token(generated_at=int((NOW + timedelta(hours=1)).timestamp())), "snapshot_invalid"),
                  ("x" * 300_000, "p7_token_invalid")]
         for token, code in cases:

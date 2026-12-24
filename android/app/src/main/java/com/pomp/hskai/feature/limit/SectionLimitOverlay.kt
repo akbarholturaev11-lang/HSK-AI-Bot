@@ -43,13 +43,15 @@ fun SectionLimitOverlay(
     onPractice: () -> Unit = {},
     /** Pro came on while an offer was here: go on from where the limit stopped the learner. */
     onOpened: () -> Unit = {},
+    /** One lesson came back for a watched video: the same way on, but access did not change. */
+    onRestored: () -> Unit = onOpened,
 ) {
     AssistantHidden()
     DisposableEffect(Unit) {
         limit.actions.onPresented()
         onDispose { limit.actions.onDismissed() }
     }
-    if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier, offer, onPractice, onOpened)) return
+    if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier, offer, onPractice, onOpened, onRestored)) return
     val browser = limit.state.proInBrowser
     val daily = ResetTime.localClock(resetAt) != null
     val parentContext = androidx.compose.ui.platform.LocalContext.current

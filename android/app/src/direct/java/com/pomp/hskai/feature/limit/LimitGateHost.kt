@@ -82,10 +82,10 @@ fun rememberLimitGate(
 @Composable
 fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Unit,
     modifier: androidx.compose.ui.Modifier, offer: com.pomp.hskai.data.api.ProOfferDto? = null,
-    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}): Boolean {
+    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}, onRestored: () -> Unit = {}): Boolean {
     if (!limit.state.canSubscribe) return false
     var discount by remember(sourceKey) { mutableStateOf<com.pomp.hskai.feature.subscription.ExitReply?>(null) }
-    if (offer != null && !proOfferDecided(offer, sourceKey, limit, onClose, onPractice, onOpened) { discount = it }) return true
+    if (offer != null && !proOfferDecided(offer, sourceKey, limit, onClose, onPractice, onOpened, onRestored) { discount = it }) return true
     val parentContext = LocalContext.current
     val parentConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
     val parentDensity = androidx.compose.ui.platform.LocalDensity.current

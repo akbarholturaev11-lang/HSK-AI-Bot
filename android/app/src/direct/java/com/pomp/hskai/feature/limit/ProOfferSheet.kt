@@ -26,8 +26,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -79,13 +82,13 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.launch
 
-private enum class OfferStep { SHEET, LEAVING, PLANS }
+private enum class OfferStep { SHEET, WATCHING, LEAVING, PLANS }
 
 /**
  * The server's Pro offer at a limit, the native twin of the web `hsk-pro-offer.js`.
  *
  * The server decides what is offered and to whom. This shows it, starts the
- * free Pro and returns the learner to the lesson; nothing here waits for a
+ * free Pro or plays the video that gives one lesson back, and returns the learner to the lesson; nothing here waits for a
  * request before it opens or closes. True once the plans are the next step;
  * until then the sheet, or nothing, stands here.
  */
@@ -97,12 +100,16 @@ internal fun proOfferDecided(
     onClose: () -> Unit,
     onPractice: () -> Unit,
     onOpened: () -> Unit,
+    onRestored: () -> Unit,
     onDiscount: (ExitReply) -> Unit,
 ): Boolean {
     val context = LocalContext.current
     val app = context.applicationContext as HskAiApplication
     var step by remember(sourceKey) { mutableStateOf(if (offer.isCurrent()) OfferStep.SHEET else OfferStep.PLANS) }
     var asked by remember(sourceKey) { mutableStateOf(false) }
+    var shown by remember(sourceKey) { mutableStateOf(false) }
+    var film by remember(sourceKey) { mutableStateOf(offer.video?.film()) }
+    var filmFailed by remember(sourceKey) { mutableStateOf(false) }
     val close by rememberUpdatedState(onClose)
     val goOn by rememberUpdatedState(onOpened)
     val report: (String) -> Unit = { action ->
@@ -112,6 +119,7 @@ internal fun proOfferDecided(
     }
 
     val opened = stringResource(R.string.hsk_course_pro_offer_opened)
+    val lessonBack = stringResource(R.string.hsk_course_pro_offer_watch_done)
     val until = proUntil(
         stringResource(R.string.hsk_course_pro_offer_until),
         stringResource(R.string.hsk_course_pro_offer_months),
@@ -139,8 +147,20 @@ internal fun proOfferDecided(
                 close()
             }
         }
+        OfferStep.WATCHING -> RestoreVideo(
+            film = film ?: return false,
+            repository = remember { LimitRestoreRepository(app.nativeApi(LimitRestoreApi::class.java),
+                app.authRepository::accessToken, app.authRepository::invalidateSession) },
+            onLeave = { step = OfferStep.SHEET },
+            onBroken = { film = null; filmFailed = true; step = OfferStep.SHEET },
+            onRestored = {
+                Toast.makeText(context, lessonBack, Toast.LENGTH_LONG).show()
+                limit.actions.onRecheck()
+                onRestored()
+            },
+        )
         OfferStep.SHEET -> {
-            LaunchedEffect(Unit) { report("shown") }
+            LaunchedEffect(Unit) { if (!shown) { shown = true; report("shown") } }
             ProOfferSheet(
                 offer = offer,
                 busy = limit.state.trialStarting || (asked && limit.state.trialError.isEmpty()),
@@ -166,6 +186,8 @@ internal fun proOfferDecided(
                     }
                 },
                 onPractice = onPractice,
+                videoFailed = filmFailed,
+                onWatch = { filmFailed = false; step = OfferStep.WATCHING }.takeIf { film != null },
             )
         }
     }
@@ -181,6 +203,8 @@ internal fun ProOfferSheet(
     onAccept: () -> Unit,
     onLater: () -> Unit,
     onPractice: () -> Unit,
+    videoFailed: Boolean = false,
+    onWatch: (() -> Unit)? = null,
 ) {
     val tomorrow = offer.left == 0 && opensTomorrow(offer.opensAt)
     AssistantModalBottomSheet(
@@ -211,8 +235,8 @@ internal fun ProOfferSheet(
                     else if (tomorrow) stringResource(R.string.hsk_course_pro_offer_tomorrow)
                     else ResetTime.localClock(offer.opensAt).orEmpty(), Modifier.weight(1f), null) { ClockArt() }
             }
-            if (failed) {
-                Text(stringResource(R.string.hsk_course_trial_fail), color = ProColors.CtaDeep, fontSize = 14.sp,
+            if (failed || videoFailed) {
+                Text(stringResource(if (failed) R.string.hsk_course_trial_fail else R.string.hsk_course_pro_offer_watch_fail), color = ProColors.CtaDeep, fontSize = 14.sp,
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 12.dp))
             } else if (offer.isTrial) {
                 Text(stringResource(R.string.hsk_course_pro_offer_fine), color = ProColors.Muted, fontSize = 14.sp,
@@ -221,6 +245,14 @@ internal fun ProOfferSheet(
             CheckoutPrimary(stringResource(if (offer.isTrial) R.string.hsk_course_pro_offer_start
                 else R.string.hsk_course_pro_offer_buy).uppercase(), busy = busy,
                 modifier = Modifier.testTag("pro-offer-go"), onClick = onAccept)
+            if (onWatch != null) OutlinedButton(onClick = onWatch, enabled = !busy, shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(2.dp, ProColors.Line), modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
+                    .heightIn(min = 52.dp).testTag("pro-offer-watch"),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = ProColors.Surface, contentColor = PompColors.Blue)) {
+                Icon(Icons.Default.PlayArrow, null, modifier = Modifier.padding(end = 6.dp).size(22.dp))
+                Text(stringResource(R.string.hsk_course_pro_offer_watch), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center)
+            }
             TextButton(onClick = onLater, modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 48.dp)
                 .testTag("pro-offer-later")) {
                 Text(stringResource(if (tomorrow) R.string.hsk_course_pro_offer_later_tomorrow

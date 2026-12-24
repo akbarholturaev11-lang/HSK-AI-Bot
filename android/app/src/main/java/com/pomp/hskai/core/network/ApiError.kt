@@ -152,6 +152,12 @@ sealed interface ApiError {
                 "friend_nudge_unavailable",
                 -> R.string.error_unknown
 
+                // Read by RestoreVideo, which says it in its own words.
+                "restore_too_early",
+                "restore_not_available",
+                "restore_not_found",
+                -> R.string.error_unknown
+
                 "mistake_review_empty" -> R.string.error_no_mistakes
 
                 "challenge_cooldown" -> R.string.error_challenge_cooldown

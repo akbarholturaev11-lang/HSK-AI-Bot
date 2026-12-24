@@ -674,6 +674,14 @@
     <string name="hsk_course_pro_offer_title" formatted="false">Дарсҳои ройгони имрӯза тамом шуданд</string>
     <string name="hsk_course_pro_offer_tomorrow" formatted="false">Фардо</string>
     <string name="hsk_course_pro_offer_until" formatted="false">То {day} {month} аз они шумо</string>
+    <string name="hsk_course_pro_offer_watch" formatted="false">Дидани ролик: +1 дарс</string>
+    <string name="hsk_course_pro_offer_watch_ad" formatted="false">Реклама</string>
+    <string name="hsk_course_pro_offer_watch_close" formatted="false">Пӯшидан</string>
+    <string name="hsk_course_pro_offer_watch_done" formatted="false">1 дарс баргашт</string>
+    <string name="hsk_course_pro_offer_watch_fail" formatted="false">Ролик кушода нашуд. Роҳи дигарро интихоб кунед.</string>
+    <string name="hsk_course_pro_offer_watch_left" formatted="false">Боз {n} сония</string>
+    <string name="hsk_course_pro_offer_watch_link" formatted="false">Дидани маҳсулот</string>
+    <string name="hsk_course_pro_offer_watch_play" formatted="false">Давом додан</string>
     <string name="hsk_course_profile_answers" formatted="false">ҷавоби арзёбишуда</string>
     <string name="hsk_course_profile_free" formatted="false">Ройгон</string>
     <string name="hsk_course_profile_note" formatted="false">Танҳо ҷавобҳои санҷидашуда · маълумоти кӯҳна метавонад нопурра бошад</string>

@@ -674,6 +674,14 @@
     <string name="hsk_course_pro_offer_title" formatted="false">Бесплатные уроки на сегодня закончились</string>
     <string name="hsk_course_pro_offer_tomorrow" formatted="false">Завтра</string>
     <string name="hsk_course_pro_offer_until" formatted="false">Ваш до {day} {month}</string>
+    <string name="hsk_course_pro_offer_watch" formatted="false">Посмотреть ролик: +1 урок</string>
+    <string name="hsk_course_pro_offer_watch_ad" formatted="false">Реклама</string>
+    <string name="hsk_course_pro_offer_watch_close" formatted="false">Закрыть</string>
+    <string name="hsk_course_pro_offer_watch_done" formatted="false">Вам вернулся 1 урок</string>
+    <string name="hsk_course_pro_offer_watch_fail" formatted="false">Ролик не открылся. Выберите другой вариант.</string>
+    <string name="hsk_course_pro_offer_watch_left" formatted="false">Ещё {n} с</string>
+    <string name="hsk_course_pro_offer_watch_link" formatted="false">Посмотреть товар</string>
+    <string name="hsk_course_pro_offer_watch_play" formatted="false">Продолжить</string>
     <string name="hsk_course_profile_answers" formatted="false">проверенных ответов</string>
     <string name="hsk_course_profile_free" formatted="false">Бесплатно</string>
     <string name="hsk_course_profile_note" formatted="false">Только проверенные ответы · история может быть неполной</string>
