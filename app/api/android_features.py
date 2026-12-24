@@ -93,6 +93,7 @@ from app.services.ad_placement_service import (
 )
 from app.services.entitlements.gate_shadow import shadow_compare_gate
 from app.services.pro_trial_service import ProTrialService, REASON_NOT_APPLICABLE
+from app.services import learner_zone
 from app.services.trial_risk_service import TrialRiskService
 from app.services.referral_service import (
     REFERRAL_TRIAL_REQUIRED_ACTIVE,
@@ -1675,7 +1676,7 @@ def create_android_features_router(
         try:
             if set(request.query_params) - {"tz"}:
                 raise AndroidFeatureError("android_request_invalid", status_code=422)
-            timezone_offset = _timezone_offset(request)
+            timezone_offset = learner_zone.learner_offset(request, _timezone_offset(request), settings_obj)
             async with session_factory() as session:
                 user = await _user(session, request)
                 result = await gamification_service_factory(session).leaderboard(
@@ -1707,7 +1708,7 @@ def create_android_features_router(
         try:
             if set(request.query_params) - {"tz"}:
                 raise AndroidFeatureError("android_request_invalid", status_code=422)
-            timezone_offset = _timezone_offset(request)
+            timezone_offset = learner_zone.learner_offset(request, _timezone_offset(request), settings_obj)
             async with session_factory() as session:
                 user = await _user(session, request)
                 service = referral_service_factory(session)

@@ -1665,6 +1665,25 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(422, bad.status_code)
 
+    async def test_a_foreign_zone_under_a_hand_set_clock_gets_the_learners_day(self):
+        """OpenSpec `learner-zone`: Moscow is chosen in the phone, its screen shows Tashkent."""
+        headers = await self._bearer()
+
+        async def visit(tz, hours):
+            clock = str(int(time_module.time() * 1000) + hours * 3_600_000)
+            response = await self.client.get(f"/api/v3/android/course/map?tz={tz}",
+                                             headers=headers | {"X-Phone-Clock": clock})
+            self.assertEqual(200, response.status_code)
+            async with self.sessions() as session:
+                profile = await CourseMiniAppProfileService(session).get_or_create(1)
+                return response.json().get("learner_zone"), profile.timezone_offset_minutes
+
+        self.assertEqual((None, 180), await visit(180, 2))
+        self.settings.LEARNER_ZONE_FIX_ENABLED = True
+        self.assertEqual(("Etc/GMT-5", 300), await visit(180, 2))
+        # The learner has set the phone right: its own zone counts again, and the clients are told so.
+        self.assertEqual((None, 300), await visit(300, 0))
+
     async def test_completion_rejects_a_client_supplied_user(self):
         headers = await self._bearer()
         response = await self.client.post(

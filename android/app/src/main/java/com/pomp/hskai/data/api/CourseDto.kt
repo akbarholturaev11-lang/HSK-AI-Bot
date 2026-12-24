@@ -76,6 +76,8 @@ data class CourseMapDto(
     @SerialName("run") val run: CourseRunDto? = null,
     /** Home presence switches; absent from older servers, which keeps the brand icon. */
     @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
+    /** Only where the phone's own zone is wrong ([com.pomp.hskai.core.time.LearnerZone]). */
+    @SerialName("learner_zone") val learnerZone: String? = null,
     /** Course friends are open for this learner; without it nothing about them is asked or shown. */
     @SerialName("friends") val friends: Boolean = false,
     /** The reminder asks are open for this learner; absent leaves the app as it was. */

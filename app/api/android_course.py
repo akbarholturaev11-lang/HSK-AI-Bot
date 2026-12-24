@@ -37,6 +37,7 @@ from app.api.miniapp_preferences import MomentAck
 from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
 from app.services.hsk30_feature_service import Hsk30FeatureService
+from app.services import learner_zone
 from app.services.course_v3_dictionary import (
     dictionary_for_language,
     dictionary_version,
@@ -389,9 +390,10 @@ def create_android_course_router(
             async with session_factory() as session:
                 result = await service_factory(session, settings_obj).course_map(
                     bearer_access_token(request),
-                    timezone_offset_minutes=offset,
+                    timezone_offset_minutes=learner_zone.learner_offset(request, offset, settings_obj),
                     **optional,
                 )
+                result.update(learner_zone.map_fields(request, offset, settings_obj))
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:
             return course_error_response(exc)
@@ -452,7 +454,8 @@ def create_android_course_router(
                     daily_minutes=payload.daily_minutes,
                     start_mode=payload.start_mode,
                     language=payload.language,
-                    timezone_offset_minutes=payload.timezone_offset_minutes,
+                    timezone_offset_minutes=learner_zone.learner_offset(
+                        request, payload.timezone_offset_minutes, settings_obj),
                     activation_variant=payload.activation_variant,
                     **({"goals": payload.goals, "streak_target_days": payload.streak_target_days,
                         "preferred_focus": payload.preferred_focus}

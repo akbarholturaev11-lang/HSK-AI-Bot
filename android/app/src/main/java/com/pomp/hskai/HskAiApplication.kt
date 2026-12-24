@@ -123,6 +123,7 @@ class HskAiApplication : Application() {
         super.onCreate()
         // First, so a crash anywhere below is recorded.
         runCatching { diagnostics.start() }
+        com.pomp.hskai.core.time.LearnerZone.start(this)
         // The API pool (shared by the assistant client) must not hand a request
         // a socket of the network the phone just left; see NetworkHandover.
         evictPooledConnectionsOnNetworkChange(this) {
@@ -173,6 +174,11 @@ class HskAiApplication : Application() {
     private val httpClientDelegate = lazy {
         OkHttpClient.Builder()
             .addInterceptor(OriginGuardInterceptor(BuildConfig.API_ORIGIN))
+            // The phone's own clock beside its own zone; the server compares the two (LearnerZone).
+            .addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder()
+                    .header(com.pomp.hskai.core.time.LearnerZone.CLOCK_HEADER, System.currentTimeMillis().toString()).build())
+            }
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)

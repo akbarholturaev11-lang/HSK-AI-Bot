@@ -6,14 +6,17 @@ const html = fs.readFileSync('app/static/course-v3.html', 'utf8');
 const start = html.indexOf('/* D29 Smart zone bootstrap:');
 const end = html.indexOf('/* End D29 Smart zone bootstrap. */', start);
 assert(start > 0 && end > start);
-const source = html.slice(start, end);
+const zone = html.indexOf('function phoneZone(){');
+const zoneEnd = html.indexOf('function phoneClock(){', zone);
+assert(zone > 0 && zoneEnd > zone);
+const source = html.slice(zone, zoneEnd) + html.slice(start, end);
 const id = '11111111-2222-4333-8444-555555555555';
 const initial = {ok:true,revision:0,time_mode:'auto',timezone_name:null,master_enabled:false};
 let checks = 0;
 function fixture(pref=initial, options={}) {
   const calls=[];
   const context={INIT_DATA:'signed-synthetic',Promise,Number,AbortController,setTimeout,clearTimeout,
-    Intl:{DateTimeFormat:()=>({resolvedOptions:()=>({timeZone:'Asia/Tashkent'})})},
+    Intl:{DateTimeFormat:()=>({resolvedOptions:()=>({timeZone:options.phone||'Asia/Tashkent'})})},
     window:{crypto:{randomUUID:()=>id}},
     fetch:async(url,opts)=>{
       calls.push({url,opts});
@@ -23,6 +26,7 @@ function fixture(pref=initial, options={}) {
       return {ok:true,json:async()=>pref};
     }};
   vm.createContext(context);vm.runInContext(source,context);
+  if(options.learner)context.LEARNER_ZONE={phone:'Europe/Moscow',zone:options.learner};
   return {context,calls,run:()=>context._ensureSmartTimezone()};
 }
 (async()=>{
@@ -46,6 +50,17 @@ function fixture(pref=initial, options={}) {
   assert.deepEqual(JSON.parse(provisional.calls[1].opts.body),{request_id:id,expected_revision:0,timezone_name:'Asia/Tashkent'});checks++;
   const lockedEtc=fixture({...initial,timezone_name:'Etc/GMT-5',time_mode:'manual_locked'});
   assert.equal(await lockedEtc.run(),false);assert.equal(lockedEtc.calls.length,1);checks++;
+  // LEARNER ZONE: Moscow is chosen in the phone, its screen shows Tashkent, and the map said so.
+  const wrong={phone:'Europe/Moscow',learner:'Etc/GMT-5'};
+  for(const [saved,sent] of [[null,'Etc/GMT-5'],['Europe/Moscow','Etc/GMT-5']]){
+    const f=fixture({...initial,timezone_name:saved},wrong);assert.equal(await f.run(),true);assert.equal(f.calls.length,2);
+    assert.equal(JSON.parse(f.calls[1].opts.body).timezone_name,sent);checks++;
+  }
+  // Already right, or right by another device: nothing to write.
+  for(const saved of ['Etc/GMT-5','Asia/Tashkent']){const f=fixture({...initial,timezone_name:saved},wrong);assert.equal(await f.run(),true);assert.equal(f.calls.length,1);checks++;}
+  // The learner has set the phone right since: its own zone speaks again.
+  const mended=fixture({...initial,timezone_name:'Etc/GMT-5'},{...wrong,phone:'Asia/Tashkent'});
+  assert.equal(await mended.run(),true);assert.equal(JSON.parse(mended.calls[1].opts.body).timezone_name,'Asia/Tashkent');checks++;
   const sameEtc=fixture({...initial,timezone_name:'Asia/Tashkent'});
   assert.equal(await sameEtc.run(),true);assert.equal(sameEtc.calls.length,1);checks++;
   for(const pref of [

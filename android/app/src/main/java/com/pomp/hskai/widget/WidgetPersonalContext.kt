@@ -1,5 +1,6 @@
 package com.pomp.hskai.widget
 
+import com.pomp.hskai.core.time.sameClock
 import com.pomp.hskai.core.time.serverInstant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -48,7 +49,7 @@ data class WidgetPersonalContext(
     fun current(snapshot: WidgetSnapshot, epoch: String, now: ZonedDateTime): Boolean =
         requestEpoch == epoch && level == snapshot.level &&
             snapshot.zoneId == now.zone.id && snapshot.localDay == now.toLocalDate().toString() &&
-            (timezoneName == null || timezoneName == now.zone.id && localDay == snapshot.localDay) &&
+            (timezoneName == null || sameClock(timezoneName, now.zone, now.toInstant()) && localDay == snapshot.localDay) &&
             !now.toInstant().isBefore(serverInstant(generatedAt)) &&
             now.toInstant().isBefore(serverInstant(validUntil))
 
@@ -162,7 +163,8 @@ data class WidgetPersonalContext(
             return c.takeIf { session.contextBinding == it.binding && it.revision >= session.contextRevision &&
                 it.generatedMillis >= session.contextGeneratedMillis && it.requestEpoch == session.epoch &&
                 it.level == snapshot.level &&
-                (it.timezoneName == null || it.timezoneName == snapshot.zoneId && it.localDay == snapshot.localDay) }
+                (it.timezoneName == null || it.localDay == snapshot.localDay && runCatching {
+                    sameClock(it.timezoneName, ZoneId.of(snapshot.zoneId), serverInstant(it.generatedAt)) }.getOrDefault(false)) }
         }
 
         /** The same, while that day lasts for the learner. It opens nothing: every tap asks the server again. */

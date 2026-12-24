@@ -33,7 +33,7 @@ The owner chose Duolingo's hours for a learner with a streak: 16:00, 20:00, 22:0
 - The time is the server's. Every answer brings its moment; the phone keeps it with its own time since boot, which nobody can move (`ServerClock`). Half of the request's wait is added, so the error is half a wait at most.
 - A restart ends that count. Until the next answer the phone's clock is used without its last known error. If the phone then says that its clock was changed, or the two counts part by a minute, the hour is a guess: the widgets keep their number and look, and only the running time is hidden.
 - A phone that wakes with a dead clock stays at the last moment the server is known to have reached.
-- The time zone stays the phone's own; correcting it is a separate step.
+- The time zone is the phone's own, unless the server finds it wrong by whole hours (`learner-zone`).
 
 ## The card's life
 

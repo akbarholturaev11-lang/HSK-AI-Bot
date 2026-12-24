@@ -33,8 +33,8 @@ import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskSkeletonBlock
 import com.pomp.hskai.core.design.components.HSK_SKELETON_TAG
 import com.pomp.hskai.core.design.components.HskSceneSurface
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.core.time.serverInstant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -178,7 +178,7 @@ private fun InboxNoticeRow(row: InboxRow, onAction: (String) -> Unit, externalCh
         val locale = LocalConfiguration.current.locales[0]
         val stamp = remember(row.createdAt, locale) {
             runCatching { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
-                .format(serverInstant(row.createdAt).atZone(ZoneId.systemDefault())) }.getOrDefault("")
+                .format(serverInstant(row.createdAt).atZone(LearnerZone.current())) }.getOrDefault("")
         }
         val meta = listOfNotNull(payment?.let { "№${it.paymentId} · ${it.amount} ${it.currency}" }, stamp.takeIf { it.isNotBlank() }).joinToString(" · ")
         if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodyMedium, color = PompColors.InkSecondary)

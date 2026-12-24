@@ -5,6 +5,7 @@ import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.time.LearnerNow
 import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.core.time.ServerClock
+import com.pomp.hskai.core.time.sameClock
 import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.widget.WidgetStore
@@ -173,7 +174,7 @@ internal class SmartStudyBridge(
                         val ttl = Duration.between(issued, expires).toMillis()
                         val sameDay = grant.localDay == moment.atZone(ZoneId.of(grant.timezoneName)).toLocalDate().toString()
                         val accepted = expires > issued && age >= 0 && age < ttl &&
-                            currentZone == startZone && currentZone == grant.timezoneName && sameDay &&
+                            currentZone == startZone && sameClock(grant.timezoneName, look.zone, moment) && sameDay &&
                             (hint == null || hint.localDay == grant.localDay) &&
                             !grant.courseKey.isNullOrBlank() && (grant.lessonOrder ?: 0) > 0 && permission()
                         if (com.pomp.hskai.BuildConfig.QA_BUILD && !accepted) {
@@ -181,7 +182,7 @@ internal class SmartStudyBridge(
                                 Duration.between(moment, Instant.now()).toMillis()+
                                 " elapsed_ms="+age+" ttl_ms="+ttl+
                                 " same_zone="+(currentZone==startZone)+
-                                " grant_zone="+(currentZone==grant.timezoneName)+
+                                " grant_zone="+sameClock(grant.timezoneName, look.zone, moment)+
                                 " same_day="+sameDay+
                                 " target="+(!grant.courseKey.isNullOrBlank() && (grant.lessonOrder ?: 0)>0))
                         }

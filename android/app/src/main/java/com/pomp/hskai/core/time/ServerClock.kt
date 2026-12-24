@@ -12,12 +12,15 @@ import kotlinx.serialization.Serializable
 /**
  * One look at this phone's clocks. [wall] is the clock on the screen and may be
  * wrong by any amount; [elapsed] is the time since start number [boot], which
- * nobody can move.
+ * nobody can move. [zone] is the learner's ([LearnerZone]), [phone] the one set in the phone.
  */
-data class PhoneLook(val wall: Long, val elapsed: Long, val boot: Int, val zone: ZoneId) {
+data class PhoneLook(val wall: Long, val elapsed: Long, val boot: Int, val zone: ZoneId, val phone: ZoneId = zone) {
     companion object {
-        fun of(context: Context) = PhoneLook(System.currentTimeMillis(), SystemClock.elapsedRealtime(),
-            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0), ZoneId.systemDefault())
+        fun of(context: Context): PhoneLook {
+            val phone = ZoneId.systemDefault()
+            return PhoneLook(System.currentTimeMillis(), SystemClock.elapsedRealtime(),
+                Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0), LearnerZone.of(phone), phone)
+        }
     }
 }
 

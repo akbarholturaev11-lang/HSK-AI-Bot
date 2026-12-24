@@ -18,10 +18,10 @@ import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.data.api.AndroidPushApi
 import com.pomp.hskai.data.api.PushPreferencesRequest
 import com.pomp.hskai.data.api.PushTokenRequest
-import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlinx.coroutines.channels.Channel
@@ -155,7 +155,7 @@ class PaymentDecisionMonitor internal constructor(
                 "Bearer $accessToken",
                 PushPreferencesRequest(
                     studyRemindersEnabled = session.reminderEnabled,
-                    timezoneName = ZoneId.systemDefault().id,
+                    timezoneName = LearnerZone.current().id,
                     notificationsAllowed = AccountNotifications.canPost(app),
                 ),
             )

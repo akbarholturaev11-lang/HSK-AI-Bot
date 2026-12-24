@@ -113,7 +113,10 @@ class WidgetGoldenTests(unittest.TestCase):
             ({"binding":"b"*64}, "widget_session_changed"),
             ({"epoch":"00000000-0000-4000-8000-000000000002"}, "widget_session_changed"),
             ({"level":"nhsk1"}, "widget_context_changed"),
-            ({"timezone_name":"UTC"}, "widget_context_changed"),
+            ({"timezone_name":"Asia/Tashkent"}, "widget_context_changed"),
+            ({"timezone_name":None}, "widget_context_changed"),
+            # The same time on the clock under another name is the same zone.
+            ({"timezone_name":"UTC"}, "widget_context_current"),
             ({"local_day":"2026-10-30"}, "widget_context_changed"),
             ({"minimum_revision":value.revision+1}, "widget_context_replayed"),
             ({"last_generated_at":value.generated_at+timedelta(seconds=1)}, "widget_context_replayed"),

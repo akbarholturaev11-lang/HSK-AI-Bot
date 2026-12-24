@@ -235,6 +235,11 @@ class Settings(BaseSettings):
     # Older builds stay on Telegram. Check it against the real X8 release
     # before opening; an empty or wrong value keeps every phone on Telegram.
     SMART_REMINDER_PLATFORM_MIN_ANDROID: str = "1.7.38"
+    # X9, second step: a phone whose zone is set wrong (Moscow chosen, the screen
+    # shows Tashkent) gets the day of the time on its screen, on every client.
+    # Closed. Open it once the Android build with it is in use: an older build
+    # keeps sending the wrong zone and would move the day back at each visit.
+    LEARNER_ZONE_FIX_ENABLED: bool = False
     # Optional private Cloudflare R2 mirror for 24-hour aggregate snapshots;
     # no browser/client credentials, public URLs or raw feedback are stored.
     ADMIN_PWA_R2_AGGREGATE_ENABLED: bool = False

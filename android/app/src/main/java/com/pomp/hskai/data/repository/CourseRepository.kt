@@ -6,6 +6,7 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.settings.LessonResumePoint
 import com.pomp.hskai.core.hanzi.CharacterStrokes
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.data.local.BundledStrokes
 import com.pomp.hskai.data.local.WordAudioSource
 import androidx.compose.ui.geometry.Offset
@@ -178,6 +179,7 @@ class CourseRepository(
                     cached(ApiError.Unknown)
                 } else {
                     val fetchedAt = now()
+                    if (sent != null) LearnerZone.told(sent.phone, dto.learnerZone)
                     dao.upsert(
                         CourseMapCacheEntity(
                             level = dto.level,

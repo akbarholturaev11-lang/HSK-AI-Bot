@@ -173,7 +173,7 @@ it. The running clock SHALL never start from a counted day.
 ### Requirement: The learner's time is the server's
 The day, the hours, midnight and the running clock SHALL be counted from the server's time, heard with every
 answer (`home_presence.server_time_ms`) and carried on by the phone's time since boot. The phone's own clock
-SHALL play no part while the phone stays on. The time zone stays the phone's.
+SHALL play no part while the phone stays on. The time zone is the phone's, unless the server names another (`learner-zone`).
 
 #### Scenario: A phone clock twenty minutes wrong
 - **WHEN** the phone's clock is 5 or 20 minutes ahead or behind

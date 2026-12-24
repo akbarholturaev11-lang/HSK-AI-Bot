@@ -290,6 +290,17 @@ class SmartStudyBridgeTest {
         }
     }
 
+    @Test fun `a reminder belongs to a clock, not to the name of its zone`() = runTest {
+        // The account keeps `Etc/UTC`; the phone calls the same time otherwise.
+        for (name in listOf("Etc/GMT", "Africa/Abidjan")) {
+            val f=Fixture(); f.setup(); f.zone=name; f.bridge().run()
+            assertEquals(name,1,f.posts)
+        }
+        val other=Fixture(); other.setup(); other.zone="Etc/GMT-1"; other.bridge().run()
+        assertEquals("another time on the clock",0,other.posts)
+        assertEquals(StudyPostOutcome.DECLINED_BEFORE_POST.wire, other.receipts.single().outcome)
+    }
+
     @Test fun `a zone changed while the claim waits never posts`() = runTest {
         val f=Fixture(); f.setup(); f.onClaim={ f.zone="Asia/Tashkent" }; f.bridge().run()
         assertEquals(0,f.posts)

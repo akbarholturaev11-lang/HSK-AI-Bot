@@ -29,7 +29,8 @@ Execution evidence is in the [Master Plan](SMART_REMINDER_MASTER_PLAN.md).
 > `issued_at + age` in the grant's zone, and the day a request reserves is the
 > server's own (`local_day`, now also in the `due` answer; without it the grant
 > brings the day). One grant, one reminder and every other check are unchanged.
-> The phone's chosen zone must still be the grant's zone.
+> The learner's zone (`LearnerZone`, usually the phone's own) must still have the
+> grant's time on the clock; its name may differ (Tashkent, Dushanbe, `Etc/GMT-5`).
 >
 > The same day a second cause was found: the grant's times were written with
 > `+00:00`, which `Instant.parse` reads only since Java 12 (Android 14). Android

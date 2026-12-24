@@ -3,6 +3,7 @@ package com.pomp.hskai.widget
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.core.time.ServerClock
 import com.pomp.hskai.data.api.CourseMapDto
@@ -70,7 +71,7 @@ internal class WidgetRefreshBridge(
             is ApiResult.Failure -> { if (endsTheFacts(result.error)) store.failedRefresh(ticket); return }
         }
         val sent = phone()
-        val offset = sent.zone.rules.getOffset(Instant.ofEpochMilli(local.now(sent).millis)).totalSeconds / 60
+        val offset = sent.phone.rules.getOffset(Instant.ofEpochMilli(local.now(sent).millis)).totalSeconds / 60
         val response = fetch(proof.token, ticket.epoch, offset)
         if (response is ApiResult.Failure) {
             if (response.error is ApiError.SessionExpired) invalidate(proof.generation)
@@ -80,12 +81,13 @@ internal class WidgetRefreshBridge(
         val raw = (response as ApiResult.Success).value
         val dto = runCatching { json.decodeFromJsonElement(CourseMapDto.serializer(), raw) }.getOrNull()
         commitCurrent(proof.generation) {
+            if (dto?.ok == true) LearnerZone.told(sent.phone, dto.learnerZone)
             val look = phone()
             val context = raw["widget_context"]?.takeUnless { it == JsonNull }
             // An older server stamps only the context.
             val told = dto?.homePresence?.serverTimeMs?.takeIf { it > 0 } ?: WidgetPersonalContext.parse(context)?.generatedMillis
             told?.let { store.hear(ticket.epoch, ServerClock.heard(it, sent.elapsed, look)) }
-            if (dto == null || !dto.ok || dto.units.isEmpty() || sent.zone.id != look.zone.id) {
+            if (dto == null || !dto.ok || dto.units.isEmpty() || sent.phone.id != look.phone.id) {
                 store.failedRefresh(ticket)
             } else {
                 val now = store.read().now(look)

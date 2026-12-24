@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.core.time.ServerClock
 import com.pomp.hskai.data.api.*
@@ -241,6 +242,30 @@ class WidgetPersonalContextTest {
         assertEquals(ServerClock(PersonalFixtures.now(raw).toInstant().toEpochMilli(), 9_000, 1), store.read().clock)
     }
 
+    @Test fun `a phone with a foreign zone asks with it and keeps the day of the zone it is told`() = runTest {
+        val store = WidgetStore(ContextPreferences()); store.linked()
+        val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(store.read().epoch)))
+        val foreign = ZoneId.of("Etc/GMT+2")
+        var asked: Int? = null
+        try {
+            WidgetRefreshBridge(store, { ApiResult.Success(AuthRepository.AuthenticatedSession("synthetic", 7)) },
+                { _, accept -> accept(); true }, { error("No invalidation") }, fetch = { _, _, offset ->
+                    asked = offset
+                    ApiResult.Success(JsonObject(frame(raw) + ("learner_zone" to JsonPrimitive("Etc/GMT"))))
+                }, phone = { look(error = 120).copy(zone = LearnerZone.of(foreign), phone = foreign) }).refresh()
+            // What the phone says goes out as it is: the rule belongs to the server alone.
+            assertEquals(-120, asked)
+            val session = store.read()
+            assertEquals("Etc/GMT", session.snapshot!!.zoneId)
+            val now = session.now(look(error = 120).copy(zone = LearnerZone.of(foreign), phone = foreign))
+            assertEquals(PersonalFixtures.now(raw).toInstant(), now.at.toInstant())
+            // `Etc/UTC` in the learner's facts and `Etc/GMT` here are one clock.
+            assertEquals("before_study", WidgetVisualResolver.resolve(session, now.at).personalPhase)
+        } finally {
+            LearnerZone.told(foreign, null)
+        }
+    }
+
     @Test fun `late old session success and failure cannot affect the replacement account`() = runTest {
         for (failure in listOf(false,true)) {
             val store=WidgetStore(ContextPreferences());store.linked()
@@ -294,7 +319,7 @@ class WidgetPersonalContextTest {
         val raw = changed(pairs = arrayOf("request_epoch" to JsonPrimitive(store.read().epoch)))
         var landed = false
         bridge(store, answer = { landed = true; ApiResult.Success(frame(raw)) },
-            phone = { look().let { if (landed) it.copy(zone = ZoneId.of("Asia/Tashkent")) else it } }).refresh()
+            phone = { look().let { if (landed) ZoneId.of("Asia/Tashkent").let { moved -> it.copy(zone = moved, phone = moved) } else it } }).refresh()
         assertNull(store.read().snapshot)
     }
 
