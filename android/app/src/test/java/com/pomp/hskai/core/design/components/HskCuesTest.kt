@@ -39,14 +39,14 @@ class HskCuesTest {
         Golden(HskMoment.FILL, 21960, listOf(665.5, 1611.2, 430.0, 8.8)),
         Golden(HskMoment.FULL, 33600, listOf(1017.6, 1494.0, 183.9, 8.1)),
         Golden(HskMoment.GAIN, 10320, listOf(1014.9, 135.3, 17.2, 1.5)),
-        Golden(HskMoment.ASK, 19920, listOf(502.3, 876.2, 79.1, 4.6)),
-        Golden(HskMoment.FRIENDS, 33120, listOf(1195.6, 1092.6, 89.8, 6.2)),
-        Golden(HskMoment.FOUND, 16080, listOf(1256.4, 281.4, 31.2, 2.9)),
         Golden(HskMoment.SOAR, 22560, listOf(498.9, 1053.9, 1876.9, 1734.4)),
         Golden(HskMoment.EVOLVE, 48384, listOf(2722.8, 374.6, 124.2, 82.9)),
         Golden(HskMoment.STOKE, 16752, listOf(1054.8, 521.2, 44.5, 3.1)),
         Golden(HskMoment.REGAIN, 41760, listOf(1158.3, 2204.6, 197.3, 8.4)),
         Golden(HskMoment.TWICE, 37200, listOf(449.6, 0.6, 1051.2, 18.2)),
+        Golden(HskMoment.ASK, 19920, listOf(502.3, 876.2, 79.1, 4.6)),
+        Golden(HskMoment.FRIENDS, 33120, listOf(1195.6, 1092.6, 89.8, 6.2)),
+        Golden(HskMoment.FOUND, 16080, listOf(1256.4, 281.4, 31.2, 2.9)),
     )
 
     @Test
