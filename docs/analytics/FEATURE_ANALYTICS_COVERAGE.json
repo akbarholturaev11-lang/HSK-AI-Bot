@@ -5460,9 +5460,10 @@
             "chain_test": "tests/test_monitoring_telegram_chain.py::TelegramMonitoringChainTests::test_signed_web_report_reaches_inbox_without_a_message_or_kpi_event"
           },
           "server": {
-            "status": "partial",
+            "status": "covered",
             "reporter": "app/services/monitoring/backend.py",
-            "reason": "Backend reporter records route 5xx and unhandled errors; Priority failure-to-Inbox chain evidence pending."
+            "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_voice_failures_reach_inbox_without_private_words",
+            "reason": "Speech recognition failures reach the Inbox as voice_provider; an unexpected Live relay or voice model failure is filed under the learner's client at its own live site. Expected refusals and limits stay out."
           }
         }
       },
@@ -5861,8 +5862,7 @@
       "referrals:server",
       "subscription_entries:iphone_pwa",
       "subscription_entries:telegram",
-      "subscription_entries:server",
-      "voice_practice:server"
+      "subscription_entries:server"
     ],
     "exemptions": [
       {
