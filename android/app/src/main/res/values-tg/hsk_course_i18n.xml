@@ -871,40 +871,35 @@
     <string name="hsk_course_streak_display_few" formatted="false">рӯз пайдарпай!</string>
     <string name="hsk_course_streak_display_many" formatted="false">рӯз пайдарпай!</string>
     <string name="hsk_course_streak_display_one" formatted="false">рӯз пайдарпай!</string>
-    <string name="hsk_course_streak_journey_almost" formatted="false">Каме монд, силсила бармегардад!</string>
-    <string name="hsk_course_streak_journey_back" formatted="false">Силсиларо баргардондед! Ба пеш!</string>
-    <string name="hsk_course_streak_journey_begin" formatted="false">Имрӯз дарс гузаред, силсила оғоз мешавад!</string>
-    <string name="hsk_course_streak_journey_boost" formatted="false">{n} дақиқа XP ду баробар!</string>
-    <string name="hsk_course_streak_journey_boost_on" formatted="false">2× XP фаъол шуд</string>
+    <string name="hsk_course_streak_journey_almost" formatted="false">Каме монд!</string>
+    <string name="hsk_course_streak_journey_back" formatted="false">Силсила баргашт!</string>
+    <string name="hsk_course_streak_journey_begin" formatted="false">Силсиларо оғоз кунед!</string>
+    <string name="hsk_course_streak_journey_boost" formatted="false">{n} дақиқа 2× XP!</string>
     <string name="hsk_course_streak_journey_calendar" formatted="false">Тақвим</string>
     <string name="hsk_course_streak_journey_card" formatted="false">Силсилаи {n}‑рӯзаро баргардонед!</string>
     <string name="hsk_course_streak_journey_change" formatted="false">Тағйир додан</string>
     <string name="hsk_course_streak_journey_choose" formatted="false">Интихоб</string>
     <string name="hsk_course_streak_journey_clock" formatted="false">{m} дақ {s} с</string>
-    <string name="hsk_course_streak_journey_days_left" formatted="false">ҳамагӣ {n} рӯз монд</string>
-    <string name="hsk_course_streak_journey_dont" formatted="false">Силсиларо напартоед!</string>
-    <string name="hsk_course_streak_journey_evolved" formatted="false">Оташи шумо нав шуд! Навбатӣ дар {n} рӯз.</string>
+    <string name="hsk_course_streak_journey_days_left" formatted="false">{n} рӯз монд</string>
+    <string name="hsk_course_streak_journey_dont" formatted="false">Таслим нашавед!</string>
+    <string name="hsk_course_streak_journey_evolved" formatted="false">Оташ нав шуд!</string>
     <string name="hsk_course_streak_journey_freeze" formatted="false">Яхкунӣ</string>
     <string name="hsk_course_streak_journey_goal" formatted="false">Мақсади силсила</string>
-    <string name="hsk_course_streak_journey_keep" formatted="false">Фардо ҳам хонед, {n} рӯз мешавад!</string>
+    <string name="hsk_course_streak_journey_keep" formatted="false">Фардо {n} рӯз мешавад!</string>
     <string name="hsk_course_streak_journey_kept" formatted="false">Рӯзи бо яхкунӣ нигоҳдошта</string>
     <string name="hsk_course_streak_journey_last_day" formatted="false">имрӯз рӯзи охирин</string>
     <string name="hsk_course_streak_journey_lessons_left" formatted="false">Боз {n} дарс</string>
     <string name="hsk_course_streak_journey_lost" formatted="false">рӯзи силсиларо баргардонед!</string>
-    <string name="hsk_course_streak_journey_miss" formatted="false">Шуморо ёд кардем!</string>
-    <string name="hsk_course_streak_journey_more" formatted="false">Боз {n} рӯз, ва оташ нав мешавад!</string>
+    <string name="hsk_course_streak_journey_more" formatted="false">Боз {n} рӯз, оташ нав мешавад!</string>
     <string name="hsk_course_streak_journey_next" formatted="false">Моҳи оянда</string>
-    <string name="hsk_course_streak_journey_of" formatted="false">{n} / {goal} рӯз</string>
-    <string name="hsk_course_streak_journey_pick" formatted="false">Барои силсила мақсади нав гузоред!</string>
+    <string name="hsk_course_streak_journey_pick" formatted="false">Мақсади нав гузоред!</string>
     <string name="hsk_course_streak_journey_previous" formatted="false">Моҳи гузашта</string>
     <string name="hsk_course_streak_journey_record" formatted="false">Силсилаи дарозтарин</string>
     <string name="hsk_course_streak_journey_returned" formatted="false">Рӯзи баргардонида</string>
     <string name="hsk_course_streak_journey_start" formatted="false">Оғози дарс</string>
-    <string name="hsk_course_streak_journey_swipe" formatted="false">Барои навсозии оташ ба боло кашед</string>
     <string name="hsk_course_streak_journey_title" formatted="false">Силсила</string>
-    <string name="hsk_course_streak_journey_today" formatted="false">Имрӯз дарс гузаред, силсила дароз мешавад!</string>
-    <string name="hsk_course_streak_journey_why" formatted="false">Ба мақсад расед, оташ боз нав мешавад</string>
-    <string name="hsk_course_streak_journey_year" formatted="false">Имрӯз расо як сол шуд!</string>
+    <string name="hsk_course_streak_journey_today" formatted="false">Силсиларо дароз кунед!</string>
+    <string name="hsk_course_streak_journey_year" formatted="false">Расо як сол!</string>
     <string name="hsk_course_study_time_auto" formatted="false">Панда худаш ёбад</string>
     <string name="hsk_course_study_time_by_panda" formatted="false">Панда меёбад</string>
     <string name="hsk_course_study_time_cta" formatted="false">Фардо соати {time}!</string>

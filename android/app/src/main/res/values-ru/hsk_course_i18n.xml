@@ -871,40 +871,35 @@
     <string name="hsk_course_streak_display_few" formatted="false">дня в ударе!</string>
     <string name="hsk_course_streak_display_many" formatted="false">дней в ударе!</string>
     <string name="hsk_course_streak_display_one" formatted="false">день в ударе!</string>
-    <string name="hsk_course_streak_journey_almost" formatted="false">Ещё чуть-чуть, и он снова ваш!</string>
-    <string name="hsk_course_streak_journey_back" formatted="false">Вы вернули ударный режим! Вперёд!</string>
-    <string name="hsk_course_streak_journey_begin" formatted="false">Пройдите урок сегодня, и режим начнётся!</string>
-    <string name="hsk_course_streak_journey_boost" formatted="false">{n} минут двойного XP!</string>
-    <string name="hsk_course_streak_journey_boost_on" formatted="false">2× XP включён</string>
+    <string name="hsk_course_streak_journey_almost" formatted="false">Ещё чуть-чуть!</string>
+    <string name="hsk_course_streak_journey_back" formatted="false">Ударный режим вернулся!</string>
+    <string name="hsk_course_streak_journey_begin" formatted="false">Начните ударный режим!</string>
+    <string name="hsk_course_streak_journey_boost" formatted="false">{n} минут 2× XP!</string>
     <string name="hsk_course_streak_journey_calendar" formatted="false">Календарь</string>
     <string name="hsk_course_streak_journey_card" formatted="false">Верните [свой|свои|свои] {n} [день|дня|дней] в ударе!</string>
     <string name="hsk_course_streak_journey_change" formatted="false">Изменить</string>
     <string name="hsk_course_streak_journey_choose" formatted="false">Выбрать</string>
     <string name="hsk_course_streak_journey_clock" formatted="false">{m} мин {s} с</string>
     <string name="hsk_course_streak_journey_days_left" formatted="false">[остался|осталось|осталось] {n} [день|дня|дней]</string>
-    <string name="hsk_course_streak_journey_dont" formatted="false">Не бросайте ударный режим!</string>
-    <string name="hsk_course_streak_journey_evolved" formatted="false">Огонь обновился! Следующий на {n}-й день.</string>
+    <string name="hsk_course_streak_journey_dont" formatted="false">Не сдавайтесь!</string>
+    <string name="hsk_course_streak_journey_evolved" formatted="false">Огонь обновился!</string>
     <string name="hsk_course_streak_journey_freeze" formatted="false">Заморозка</string>
     <string name="hsk_course_streak_journey_goal" formatted="false">Цель ударного режима</string>
-    <string name="hsk_course_streak_journey_keep" formatted="false">Занимайтесь и завтра, будет {n}!</string>
+    <string name="hsk_course_streak_journey_keep" formatted="false">Завтра будет {n}!</string>
     <string name="hsk_course_streak_journey_kept" formatted="false">День сохранён заморозкой</string>
     <string name="hsk_course_streak_journey_last_day" formatted="false">сегодня последний день</string>
     <string name="hsk_course_streak_journey_lessons_left" formatted="false">Ещё {n} [урок|урока|уроков]</string>
     <string name="hsk_course_streak_journey_lost" formatted="false">[день|дня|дней] в ударе. Верните [его|их|их]!</string>
-    <string name="hsk_course_streak_journey_miss" formatted="false">Мы скучали!</string>
     <string name="hsk_course_streak_journey_more" formatted="false">Ещё {n} [день|дня|дней], и огонь обновится!</string>
     <string name="hsk_course_streak_journey_next" formatted="false">Следующий месяц</string>
-    <string name="hsk_course_streak_journey_of" formatted="false">{n} / {goal} дней</string>
-    <string name="hsk_course_streak_journey_pick" formatted="false">Поставьте новую цель для ударного режима!</string>
+    <string name="hsk_course_streak_journey_pick" formatted="false">Поставьте новую цель!</string>
     <string name="hsk_course_streak_journey_previous" formatted="false">Предыдущий месяц</string>
     <string name="hsk_course_streak_journey_record" formatted="false">Ударный рекорд</string>
     <string name="hsk_course_streak_journey_returned" formatted="false">Возвращённый день</string>
     <string name="hsk_course_streak_journey_start" formatted="false">Начать урок</string>
-    <string name="hsk_course_streak_journey_swipe" formatted="false">Смахните вверх, чтобы обновить огонь</string>
     <string name="hsk_course_streak_journey_title" formatted="false">Ударный режим</string>
-    <string name="hsk_course_streak_journey_today" formatted="false">Пройдите урок сегодня, и режим продлится!</string>
-    <string name="hsk_course_streak_journey_why" formatted="false">Достигнете цели, и огонь снова обновится</string>
-    <string name="hsk_course_streak_journey_year" formatted="false">Сегодня ровно год, как вы занимаетесь!</string>
+    <string name="hsk_course_streak_journey_today" formatted="false">Продлите ударный режим!</string>
+    <string name="hsk_course_streak_journey_year" formatted="false">Ровно год!</string>
     <string name="hsk_course_study_time_auto" formatted="false">Пусть Панда подберёт</string>
     <string name="hsk_course_study_time_by_panda" formatted="false">Подберёт Панда</string>
     <string name="hsk_course_study_time_cta" formatted="false">Завтра в {time}!</string>

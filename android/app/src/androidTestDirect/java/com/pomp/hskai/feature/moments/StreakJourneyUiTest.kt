@@ -25,6 +25,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -178,7 +179,7 @@ class StreakJourneyUiTest {
         waitTag("earnback-lit-1")
         compose.onNodeWithTag("earnback-empty-2", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("earnback-left").assertExists()
-        compose.onNodeWithText("Yana 1 ta dars, atigi 2 kun qoldi").assertExists()
+        compose.onNodeWithText("Yana 1 ta dars, 2 kun qoldi").assertExists()
         shot("way-back")
         compose.onNodeWithTag("earnback-later").performScrollTo().performClick()
         assertEquals(0 to 1, done.get() to later.get())
@@ -217,7 +218,7 @@ class StreakJourneyUiTest {
         compose.onNodeWithTag("renew-flame").performTouchInput { swipeUp(startY = centerY, endY = centerY - 500f, durationMillis = 200) }
         waitGone("renew-hint")
         shot("landing")
-        compose.waitUntil(8_000) { compose.onAllNodes(hasText("Olovingiz yangilandi! Keyingisi 75 kunda.")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(8_000) { compose.onAllNodes(hasText("Olov yangilandi!")).fetchSemanticsNodes().isNotEmpty() }
         compose.waitUntil(8_000) { compose.onAllNodes(hasText("Keyingi maqsad", ignoreCase = true)).fetchSemanticsNodes().any { SemanticsProperties.Disabled !in it.config } }
         shot("renewed")
         compose.onNodeWithText("Keyingi maqsad", ignoreCase = true).performClick()
@@ -259,7 +260,7 @@ class StreakJourneyUiTest {
         refuse = false
         compose.onNodeWithTag("streak-goal-save").performClick()
         compose.waitUntil(8_000) { done.get() == 1 }
-        compose.onNodeWithText("52 / 100 kun").assertExists()
+        compose.onNodeWithContentDescription("52 / 100").assertExists()
         assertEquals(listOf(100, 100), saved)
         compose.onNodeWithTag("streak-close").performClick()
         assertEquals(1, later.get())
@@ -298,7 +299,7 @@ class StreakJourneyUiTest {
     fun theReturnGreetsOnceAndStartsALesson() {
         show { StreakReturnSheet(10, onShown = { later.incrementAndGet() }, onStudy = { done.incrementAndGet() }, onDismiss = {}) }
         waitTag("streak-return-start")
-        compose.onNodeWithText("10 daqiqa davomida XP ikki barobar!").assertExists()
+        compose.onNodeWithText("10 daqiqa 2× XP!").assertExists()
         Thread.sleep(800)
         shot("return")
         compose.onNodeWithTag("streak-return-start").performScrollTo().performClick()

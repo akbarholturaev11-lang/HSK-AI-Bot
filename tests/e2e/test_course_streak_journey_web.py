@@ -173,7 +173,7 @@ def test_the_window_shows_the_month_the_goal_and_the_reserve(browser, host):  # 
     assert cells(page, "f") == ["8", "17"] and cells(page, "t") == ["24"] and len(cells(page, "r")) == 24
     # Bands begin and end at the week's edges.
     assert cells(page, "a") == ["1", "7", "14", "21"] and cells(page, "z") == ["6", "13", "20", "24"]
-    assert text(page, ".stk-c") == "52 / 75 kun" and "23" in text(page, ".stk-w")
+    assert page.locator(".stk-r").get_attribute("aria-label") == "52 / 75" and text(page, ".stk-w") == "Yana 23 kun, olov yangilanadi!"
     assert [t.split("\n")[0] for t in page.locator(".stk-two b").all_inner_texts()] == ["52 kun", "1 / 2"]
     assert page.locator(".wrap").evaluate("e => e.inert") and wide(page, "#streak") == []
     # Telegram has a back button of its own.
@@ -229,11 +229,11 @@ def test_the_goal_is_changed_in_the_window(browser, host):  # noqa: F811
     web.refuse = "save"
     page.locator('[data-stk="save"]').click()
     page.wait_for_function("document.querySelector('.stk-goals .e').textContent")
-    assert text(page, ".stk-c") == "52 / 75 kun"
+    assert page.locator(".stk-r").get_attribute("aria-label") == "52 / 75"
     web.refuse = None
     page.locator('[data-stk="save"]').click()
     page.wait_for_function("!document.querySelector('.stk-goals')")
-    assert text(page, ".stk-c") == "52 / 100 kun" and web.sent == [{"streak_target_days": 100}] * 2
+    assert page.locator(".stk-r").get_attribute("aria-label") == "52 / 100" and web.sent == [{"streak_target_days": 100}] * 2
     assert page.evaluate("MAP.study_setup.streak_target_days") == 100
     assert heard(page) == ["tick", "set"]
     web.done()
@@ -243,7 +243,7 @@ def test_the_goal_is_changed_in_the_window(browser, host):  # noqa: F811
 def test_the_lost_streak_after_a_lesson_and_on_the_course(browser, host):  # noqa: F811
     web = Journey(browser, host, BACK, BROKEN, journey_=journey(earnback=lost(2), goal=goal(None, 7, 14, 30)), motion="no-preference")
     page = web.page
-    assert "12 kunlik seriyani qaytaring!" in text(page, ".stk-card") and "Yana 1 ta dars, atigi 2 kun qoldi" in text(page, ".stk-card")
+    assert "12 kunlik seriyani qaytaring!" in text(page, ".stk-card") and "Yana 1 ta dars, 2 kun qoldi" in text(page, ".stk-card")
     page.evaluate("loadCues()")
     listen(page)
     web.lesson(now=2, prev=1, counted=True)
@@ -280,8 +280,8 @@ def test_after_the_first_lesson_the_ignition_comes_first(browser):  # noqa: F811
     assert page.locator(".stk-earn").count() == 0
     page.locator("#lu-cta").click()
     page.locator(".stk-earn").wait_for()
-    assert text(page, ".stk-heard") == "Seriyani tashlab qo'ymang!" and page.locator(".stk-three .on").count() == 1
-    assert "Yana 2 ta dars, atigi 3 kun qoldi" in text(page, ".stk-left")
+    assert text(page, ".stk-heard") == "Taslim bo'lmang!" and page.locator(".stk-three .on").count() == 1
+    assert "Yana 2 ta dars, 3 kun qoldi" in text(page, ".stk-left")
     web.done()
 
 
@@ -320,6 +320,7 @@ def test_the_finger_renews_the_flame_and_the_goals_go_on(browser, host):  # noqa
     listen(page)
     web.lesson(now=50, prev=49, moment=REACHED)
     page.locator(".stk-renew .stk-up").wait_for()
+    assert text(page, ".stk-up") == "Yuqoriga suring"
     assert not page.locator("#lu-cta").is_visible() and text(page, ".stk-renew .mo-xp") == "+350 XP"
     old = page.locator(".stk-big").inner_html()
     box = page.locator(".stk-big").bounding_box()
@@ -334,14 +335,14 @@ def test_the_finger_renews_the_flame_and_the_goals_go_on(browser, host):  # noqa
     assert page.locator(".stk-renew.soar").count() == 0, "a small move is not a swipe"
     drag(80)
     page.locator(".stk-renew.landed").wait_for()
-    assert text(page, ".stk-heard") == "Olovingiz yangilandi! Keyingisi 75 kunda."
+    assert text(page, ".stk-heard") == "Olov yangilandi!"
     assert page.locator(".stk-big").inner_html() != old and page.locator(".stk-up").count() == 0
     page.locator("#lu-cta").wait_for(state="visible")
     assert heard(page)[-2:] == ["soar", "evolve"]
     web.shot("renewed")
     page.locator("#lu-cta").click()
     assert [" ".join(t.split()) for t in page.locator(".mo-opt").all_inner_texts()] == ["75 kun +525 XP", "100 kun +700 XP", "150 kun +1050 XP"]
-    assert "Seriya uchun yangi maqsad qo'ying!" in text(page, ".mo-title")
+    assert "Yangi maqsad qo'ying!" in text(page, ".mo-title")
     page.locator('.mo-opt[data-goal="75"]').click()
     page.locator("#lu-cta").click()
     page.wait_for_function("!document.querySelector('#levelup').classList.contains('on')")
@@ -355,7 +356,7 @@ def test_the_year_by_keyboard_and_without_motion(browser):  # noqa: F811
     web.lesson(now=365, prev=364, moment={**REACHED, "key": f"goal-reached:{TODAY}:365", "streak": 365, "xp": 2555, "goal": goal(None)})
     page.locator(".stk-up").press("Enter")
     page.locator(".stk-renew.landed").wait_for()
-    assert text(page, ".stk-heard") == "Bugun roppa-rosa bir yil bo'ldi!"
+    assert text(page, ".stk-heard") == "Roppa-rosa bir yil!"
     page.locator("#lu-cta").click()
     page.wait_for_function("!document.querySelector('#levelup').classList.contains('on')")
     assert [b["moment"]["action"] for b in web.sent] == ["shown", "close"]
@@ -369,7 +370,7 @@ def test_the_day_of_the_return(browser, host):  # noqa: F811
     web = Journey(browser, host, away, journey_=journey(boost={"factor": 2, "minutes": 10, "seconds_left": None}), motion="no-preference")
     page = web.page
     page.locator("#sheet.on .stk-hello").wait_for()
-    assert text(page, ".stk-hello h2") == "Qaytganingiz yaxshi!" and text(page, ".stk-hello p") == "10 daqiqa davomida XP ikki barobar!"
+    assert text(page, ".stk-hello .stk-say") == "Qaytganingiz yaxshi!" and text(page, ".stk-hello h2") == "10 daqiqa 2× XP!"
     page.wait_for_timeout(1300)
     web.shot("return")
     page.locator(".stk-hello .stk-main").click()

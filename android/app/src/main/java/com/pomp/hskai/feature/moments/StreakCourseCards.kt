@@ -73,7 +73,7 @@ internal fun StreakCourseCards(journey: StreakJourneyDto, onStudy: () -> Unit, m
                 Text("2×", color = Color(0xFF3A2C08), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             }
             Text(
-                stringResource(R.string.hsk_course_streak_journey_boost_on), color = PompColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                "XP", color = PompColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
             )
             Text(
@@ -114,7 +114,7 @@ internal fun StreakReturnSheet(minutes: Int, onShown: () -> Unit, onStudy: () ->
                         )
                     },
                 )
-                JourneyBubble(stringResource(R.string.hsk_course_streak_journey_miss), Modifier.align(Alignment.TopCenter).padding(top = 18.dp))
+                JourneyBubble(stringResource(R.string.moments_line_comeback), Modifier.align(Alignment.TopCenter).padding(top = 18.dp))
                 Box(
                     Modifier.align(Alignment.BottomCenter).offset(x = 96.dp, y = (-48).dp).rotate(8f).size(68.dp).background(Color.White, CircleShape).padding(5.dp)
                         .background(Color(0xFFF4C95D), CircleShape),
@@ -122,13 +122,9 @@ internal fun StreakReturnSheet(minutes: Int, onShown: () -> Unit, onStudy: () ->
                 ) { Text("2×", color = Color(0xFF3A2C08), fontSize = 25.sp, fontWeight = FontWeight.Black) }
             }
             Text(
-                stringResource(R.string.moments_line_comeback),
+                journeyText(R.string.hsk_course_streak_journey_boost, minutes),
                 style = TextStyle(color = HybridLooks.Ink, fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading),
                 modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
-            )
-            Text(
-                journeyText(R.string.hsk_course_streak_journey_boost, minutes), color = HybridLooks.InkSoft, fontSize = 18.sp, lineHeight = 24.sp,
-                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
             )
             HskPrimaryButton(
                 text = stringResource(R.string.hsk_course_streak_journey_start).uppercase(), onClick = onStudy,

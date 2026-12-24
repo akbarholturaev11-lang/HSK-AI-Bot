@@ -445,7 +445,10 @@ private fun GoalPart(goal: MomentGoalDto, streak: Int, motion: Boolean, onChange
         if (target != null) {
             val run = remember(target) { Animatable(if (motion) 0f else 1f) }
             LaunchedEffect(target) { run.animateTo(1f, tween(800, delayMillis = 250, easing = FastOutSlowInEasing)) }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxWidth().testTag("streak-goal-bar").clearAndSetSemantics { contentDescription = "$streak / $target" },
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = 36.dp).height(20.dp).background(PompColors.Divider), contentAlignment = Alignment.CenterStart) {
                     Box(Modifier.fillMaxWidth((streak / target.toFloat() * run.value).coerceIn(0.06f, 1f)).fillMaxHeight().background(Orange)) {
                         Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp, top = 5.dp).height(4.dp).background(Color.White.copy(alpha = 0.4f), CircleShape))
@@ -456,10 +459,6 @@ private fun GoalPart(goal: MomentGoalDto, streak: Int, motion: Boolean, onChange
                     GoalLeaf(target, Modifier.size(42.dp, 44.dp))
                 }
             }
-            Text(
-                journeyText(R.string.hsk_course_streak_journey_of, streak, "goal" to target), color = PompColors.InkSecondary, fontSize = 15.sp,
-                fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 12.dp, start = 4.dp).testTag("streak-goal-count"),
-            )
         }
         Text(
             if (target != null) journeyText(R.string.hsk_course_streak_journey_more, target - streak) else stringResource(R.string.hsk_course_streak_journey_pick),
@@ -499,11 +498,7 @@ private fun GoalSheet(goal: MomentGoalDto, save: suspend (Int) -> Boolean, onDis
             Text(
                 stringResource(R.string.hsk_course_streak_journey_pick),
                 style = TextStyle(color = PompColors.Ink, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading),
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.hsk_course_streak_journey_why), color = PompColors.InkSecondary, fontSize = 16.sp, lineHeight = 22.sp,
-                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
+                modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
             )
             goal.choices.forEach { n ->
                 val chosen = n == picked

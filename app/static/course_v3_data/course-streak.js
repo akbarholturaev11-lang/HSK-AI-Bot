@@ -177,10 +177,10 @@
     var h = scene(PAL.warm, rig("idle", "surprise"), before, K.copy().reached);
     var node = K.stage(moment, {
       done: ctx.done, source: ctx.source, shareText: sharing(n),
-      pick: esc(msg("pick")) + '<small class="stk-why">' + esc(msg("why")) + "</small>"
+      pick: '<span class="stk-pick">' + esc(msg("pick")) + "</span>"
     }, box(h, "stk-renew", count(Math.max(0, n - 1), n) + '<div class="mo-label in">' + esc(K.label(n)) + "</div>"
       + (Number(moment.xp) > 0 ? '<div class="mo-xp in">+' + Number(moment.xp) + " XP</div>" : "")
-      + '<div class="stk-up" role="button" tabindex="0">' + esc(msg("swipe")) + line('<path d="M6 12l6-6 6 6M6 19l6-6 6 6"/>', 3.4) + "</div>"), true);
+      + '<div class="stk-up" role="button" tabindex="0">' + esc(K.copy().swipe) + line('<path d="M6 12l6-6 6 6M6 19l6-6 6 6"/>', 3.4) + "</div>"), true);
     if (!node) return false;
     var big = $(".stk-big", node), stage = K.el("lu-stage");
     K.el("levelup").classList.add("mo-nocta");
@@ -206,7 +206,7 @@
       big.innerHTML = flame(now);
       if (!K.calm()) big.insertAdjacentHTML("afterend", '<div class="stk-flash"></div><div class="stk-burst">' + new Array(13).join("<i></i>") + "</div>");
       $(".stk-up", node).remove();
-      var words = last ? msg("year") : choices.length ? msg("evolved", { n: choices[0] }) : K.copy().reached;
+      var words = last ? msg("year") : choices.length ? msg("evolved") : K.copy().reached;
       $(".mo-st-pd", node).innerHTML = rig("correct", last ? "trophy" : "streak");
       $(".stk-say", node).textContent = $(".stk-heard", node).textContent = words;
       if (root.courseStrip) root.courseStrip();
@@ -248,7 +248,7 @@
   function refresh() {
     var dock = $("#s-course .stk-dock"), seconds = boostLeft(), e = shown() && !root.foundationMustComeFirst() && view().earnback, html = "";
     if (dock) {
-      if (shown() && seconds > 0) html += '<div class="stk-boost"><i>2×</i><span>' + esc(msg("boostOn")) + '</span><em role="timer">' + esc(clock(seconds)) + "</em></div>";
+      if (shown() && seconds > 0) html += '<div class="stk-boost"><i>2×</i><span>XP</span><em role="timer">' + esc(clock(seconds)) + "</em></div>";
       if (e) html += '<button type="button" class="stk-card" onclick="HskStreak.study()">' + lostCard(e) + "</button>";
       dock.innerHTML = html;
     }
@@ -266,8 +266,8 @@
     K.handle(moment.key);
     K.report(moment.key, "shown");
     var guide = root.HSKCharacters ? root.HSKCharacters.pandaWardrobe("guide", "wave", false) : "", h = K.hero({ pal: PAL.warm, panda: guide });
-    root.App.openSheet('<div class="stk-hello"><div class="mo-hy' + (h.calm ? " calm" : "") + '" style="' + h.vars + '">' + h.html + '<span class="stk-say">' + esc(msg("miss")) + '</span><span class="stk-x2" aria-hidden="true">2×</span></div><h2>'
-      + esc(K.copy().comeback) + "</h2><p>" + esc(msg("boost", { n: boost.minutes })) + '</p><button type="button" class="stk-main" onclick="HskStreak.begin()">' + esc(msg("start")) + "</button></div>");
+    root.App.openSheet('<div class="stk-hello"><div class="mo-hy' + (h.calm ? " calm" : "") + '" style="' + h.vars + '">' + h.html + '<span class="stk-say">' + esc(K.copy().comeback) + '</span><span class="stk-x2" aria-hidden="true">2×</span></div><h2>'
+      + esc(msg("boost", { n: boost.minutes })) + '</h2><button type="button" class="stk-main" onclick="HskStreak.begin()">' + esc(msg("start")) + "</button></div>");
     K.cue("twice", "med", [523, 659, 1047, 1568]);
     return true;
   }
@@ -332,7 +332,7 @@
     var goal = view().goal || {}, target = goal.current > n ? goal.current : 0;
     if (!target && !(goal.choices || []).length) return "";
     return '<div class="stk-h"><h2>' + esc(msg("goal")) + '</h2><button type="button" data-stk="goal">' + esc(msg(target ? "change" : "choose")) + '</button></div><div class="stk-box">'
-      + (target ? '<div class="stk-r">' + leaf(0) + '<div class="t"><i style="width:' + Math.max(6, Math.round(n / target * 100)) + '%"></i></div>' + leaf(target) + '</div><div class="stk-c">' + esc(msg("of", { n: n, goal: target })) + '</div><div class="stk-w">' + esc(msg("more", { n: target - n })) + "</div>"
+      + (target ? '<div class="stk-r" role="img" aria-label="' + n + " / " + target + '">' + leaf(0) + '<div class="t"><i style="width:' + Math.max(6, Math.round(n / target * 100)) + '%"></i></div>' + leaf(target) + '</div><div class="stk-w">' + esc(msg("more", { n: target - n })) + "</div>"
         : '<div class="stk-w">' + esc(msg("pick")) + "</div>") + "</div>";
   }
   function draw() {
@@ -407,7 +407,7 @@
     picked = goal.choices.indexOf(goal.current) >= 0 ? goal.current : 0;
     sheet = doc.createElement("div");
     sheet.className = "stk-goals";
-    sheet.innerHTML = '<div class="in" role="dialog" aria-modal="true" aria-labelledby="stk-pick"><h2 id="stk-pick">' + esc(msg("pick")) + "</h2><p>" + esc(msg("why")) + '</p><div role="radiogroup" aria-labelledby="stk-pick">'
+    sheet.innerHTML = '<div class="in" role="dialog" aria-modal="true" aria-labelledby="stk-pick"><h2 id="stk-pick">' + esc(msg("pick")) + '</h2><div role="radiogroup" aria-labelledby="stk-pick">'
       + goal.choices.map(function (n) {
         return '<button type="button" class="o" role="radio" data-stk="pick" data-n="' + n + '" aria-checked="' + (n === picked) + '"><span class="i">' + flame(n) + "</span><span>" + esc(days(n)) + "</span><small>+" + Number(goal.xp[String(n)]) + " XP</small></button>";
       }).join("") + '</div><div class="e" role="status"></div><button type="button" class="stk-main" data-stk="save"' + (picked ? "" : " disabled") + ">" + esc(c.cta) + "</button></div>";

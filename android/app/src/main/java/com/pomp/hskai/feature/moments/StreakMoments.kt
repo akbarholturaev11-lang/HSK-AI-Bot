@@ -1350,16 +1350,6 @@ private fun GoalScene(
                     textAlign = TextAlign.Center,
                 )
             }
-            if (journeyNext) {
-                Text(
-                    text = stringResource(R.string.hsk_course_streak_journey_why),
-                    color = MomentSoft,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 320.dp),
-                )
-            }
             Box(
                 modifier = Modifier
                     .padding(top = 8.dp, bottom = 18.dp)

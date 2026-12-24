@@ -456,9 +456,9 @@ internal fun RenewScene(moment: StreakMoment, onFinish: () -> Unit) {
     val words = when {
         !landed || (next == null && !year) -> stringResource(R.string.moments_line_reached)
         year -> stringResource(R.string.hsk_course_streak_journey_year)
-        else -> journeyText(R.string.hsk_course_streak_journey_evolved, next)
+        else -> stringResource(R.string.hsk_course_streak_journey_evolved)
     }
-    val swipe = stringResource(R.string.hsk_course_streak_journey_swipe)
+    val swipe = stringResource(R.string.moments_swipe)
     Box(
         Modifier
             .fillMaxSize()
