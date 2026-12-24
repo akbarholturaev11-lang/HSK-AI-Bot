@@ -91,6 +91,7 @@ import com.pomp.hskai.data.api.LessonWidgetDto
 import com.pomp.hskai.data.api.WidgetLooksDto
 import com.pomp.hskai.widget.SceneCard
 import com.pomp.hskai.widget.WidgetPlacedNotice
+import com.pomp.hskai.widget.WidgetSample
 import com.pomp.hskai.widget.WidgetScenes
 import com.pomp.hskai.widget.rememberWidgetPin
 import java.time.LocalDate
@@ -175,7 +176,7 @@ internal fun NewScene(
     onDone: () -> Unit,
 ) {
     val scene = WidgetScenes.new(looks) ?: return
-    val pin = rememberWidgetPin()
+    val pin = rememberWidgetPin(WidgetSample(scene, days))
     var accepted by remember(offer) { mutableStateOf(false) }
     val leave by rememberUpdatedState {
         report("close")

@@ -102,9 +102,11 @@ one bounded fresh-command retry. ON cannot enable local posting before an exact
 acknowledgement. Account generation/link fences reject obsolete callbacks;
 known settings revisions also invalidate older widget context frames.
 
-Native first use can fill a missing IANA zone from `ZoneId.systemDefault()`;
-Mini App uses the actual `Intl` observation with the existing signed header.
-Both preserve known zones and manual clocks and never initialize consent from
+Native first use can fill a missing IANA zone from `LearnerZone.current()`;
+Mini App uses `deviceZone()` with the existing signed header. Both are the
+phone's own zone unless the course map named another (`learner-zone`, D44); then
+the account's zone is also replaced if it is this phone's own wrong one.
+Otherwise both preserve known zones and manual clocks and never initialize consent from
 an OS permission, offset, token or app open. Browser initialization is best
 effort, coalesced and nonblocking. Its map exposure must be exactly true,
 derived from the existing enabled runtime and an owned operator-held routing

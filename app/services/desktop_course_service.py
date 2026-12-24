@@ -322,6 +322,8 @@ class DesktopCourseService:
             # ALR-05: the freeze reserve, covered days this week and the Pro repair.
             "streak_freezes": gamification.get("streak_freezes"),
             "streak_repair": gamification.get("streak_repair"),
+            # ALR-33/34/35: the same block as the Mini App map; None while closed.
+            "streak_journey": gamification.get("streak_journey"),
             # ALR-22: the Android widget's panda looks and special state.
             "widget_looks": gamification.get("widget_looks"),
             "widget_special": gamification.get("widget_special"),

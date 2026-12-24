@@ -17,7 +17,7 @@ def module(moments):
     script = r'''
 const vm=require("vm"),arg=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const window={LANG:"uz"};
-vm.runInNewContext(arg.src,{window,document:{}});
+vm.runInNewContext(arg.src,{window,document:{getElementById:()=>null}});
 const M=window.HSKMoments,copy={};
 for (const lang of ["uz","ru","tj"]) { const c=M._copy[lang]; copy[lang]=[c.reached,c.nextGoal,c.record]; }
 process.stdout.write(JSON.stringify({copy, valid:arg.moments.map(m=>M._milestone.valid(m))}));
@@ -48,7 +48,7 @@ class MilestoneWebTests(unittest.TestCase):
 
     def test_the_lesson_and_home_paths_draw_it(self):
         source = MODULE.read_text(encoding="utf-8")
-        self.assertIn("pending = valid(moment) || validMilestone(moment) || validFreeze(moment) ? moment : null;", source)
+        self.assertIn("pending = valid(moment) || validMilestone(moment) || validFreeze(moment) || validWon(moment) ? moment : null;", source)
         self.assertIn("if (reached && Number(reached.streak) === Number(streak.now))", source)
         self.assertIn("if (reached) { renderMilestone(reached, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }", source)
 

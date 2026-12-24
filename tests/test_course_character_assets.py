@@ -32,6 +32,9 @@ CARD_SHELL_ASSETS = {
     "hsk-panda-scenes.js": "application/javascript",
     "hsk-panda-results.js": "application/javascript",
     "hsk-result.js": "application/javascript",
+    # A character drawn in a lesson; loaded only when the plan brings one.
+    "hsk-writing-card.css": "text/css",
+    "hsk-writing-card.js": "application/javascript",
 }
 
 # The dock the standalone practice pages share. Serving these is allowlisted

@@ -51,7 +51,7 @@ def create_limit_restore_router(*, session_factory, settings_obj) -> APIRouter:
                     if body.video is not None:
                         view_id = await limit_restore.start(
                             session, user, settings_obj, video_id=body.video, client=AD_CLIENT[surface],
-                            country=limit_restore.phone_place(request.headers, settings_obj))
+                            country=limit_restore.phone_place(request, settings_obj))
                         result = {"ok": True, "view_id": view_id}
                     else:
                         await limit_restore.finish(session, user, view_id=body.view_id)

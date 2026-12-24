@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.course
 
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
@@ -141,6 +142,7 @@ import com.pomp.hskai.domain.model.QuestDouble
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.feature.limit.LimitGate
 import com.pomp.hskai.feature.limit.SectionLimitOverlay
+import com.pomp.hskai.feature.moments.StreakCourseCards
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.coroutineScope
@@ -173,6 +175,9 @@ fun CourseScreen(
     onOpenQuests: () -> Unit = {},
     questsSeen: QuestsSeen = remember { QuestsSeen() },
     onOpenQuestChest: () -> Unit = {},
+    /** The streak journey: its window, and a lesson from its card. Nothing opens while it is closed. */
+    onOpenStreak: () -> Unit = {},
+    onStreakStudy: () -> Unit = {},
     onRetry: () -> Unit,
     onOpenPractice: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -219,6 +224,8 @@ fun CourseScreen(
                         val viewportHeight = listState.layoutInfo.viewportSize.height
                         val foundationVisible = map.level.equals("hsk1", ignoreCase = true) && map.foundation != null
                         val foundationMustComeFirst = foundationVisible && map.foundation?.mustComeFirst == true
+                        // The lost streak and the ten minutes stand above the path, as on the web.
+                        val journey = map.progress.streakJourney.takeUnless { foundationMustComeFirst }
 
                         LaunchedEffect(
                             map.currentLesson?.order,
@@ -236,7 +243,7 @@ fun CourseScreen(
                             }
                             if (rowIndex >= 0 && viewportHeight > 0) {
                                 listState.scrollToItem(
-                                    index = rowIndex + if (foundationVisible) 1 else 0,
+                                    index = rowIndex + (if (journey != null) 1 else 0) + if (foundationVisible) 1 else 0,
                                     scrollOffset = -(viewportHeight * 0.42f).roundToInt(),
                                 )
                             }
@@ -253,6 +260,7 @@ fun CourseScreen(
                                     pendingTrackSwitch = targetTrack to targetLevel
                                 },
                                 onOpenCourseChoice = { showCourseChoice = true },
+                                onOpenStreak = onOpenStreak.takeIf { map.progress.streakJourney != null },
                             )
                             if (!foundationMustComeFirst) {
                                 map.today?.takeIf { it.tasks.isNotEmpty() }?.let { today ->
@@ -282,6 +290,9 @@ fun CourseScreen(
                                     bottom = 8.dp + LocalMainBottomInset.current,
                                 ),
                             ) {
+                                if (journey != null) {
+                                    item(key = "streak-journey") { StreakCourseCards(journey, onStudy = onStreakStudy) }
+                                }
                                 if (foundationVisible) {
                                     item {
                                         map.foundation?.let { FoundationEntry(it, cardShell = map.cardShell) }
@@ -977,6 +988,7 @@ private fun CourseHeader(
     isSwitchingTrack: Boolean,
     onSwitchTrack: (String, String?) -> Unit,
     onOpenCourseChoice: () -> Unit,
+    onOpenStreak: (() -> Unit)?,
 ) {
     val hsk30 = map.hsk30
     val activeTrack = hsk30?.activeTrack
@@ -1018,6 +1030,7 @@ private fun CourseHeader(
             map.progress.streak,
             stringResource(R.string.today_streak),
             key = "streak",
+            onClick = onOpenStreak,
         )
         map.lessonLimit?.takeIf { it.icon }?.let { LimitCrown(it, onOpenLimit) }
     }
@@ -1098,6 +1111,7 @@ private fun StatChip(
     value: Int,
     label: String,
     key: String,
+    onClick: (() -> Unit)? = null,
 ) {
     // NXT-022 verified counter, like `countVerifiedChips` on the web: when the
     // server-reported total grows (back from a lesson, say), the figure counts
@@ -1118,6 +1132,10 @@ private fun StatChip(
     }
     Row(
         modifier = Modifier
+            .then(
+                if (onClick != null) Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
+                    .testTag("course-$key").defaultMinSize(minHeight = 44.dp) else Modifier,
+            )
             .padding(horizontal = 4.dp, vertical = 4.dp)
             .semantics { contentDescription = "$label: $value" },
         verticalAlignment = Alignment.CenterVertically,

@@ -6,6 +6,7 @@ routes must explicitly resolve the actor and enforce CSRF on state mutation.
 
 from __future__ import annotations
 
+from app.services import learner_zone
 from app.services.activity_feedback_service import (
     ActivityFeedbackService, ActivityFeedbackError,
     _pwa_feedback_choices, _pwa_feedback_context_exists, _pwa_feedback_prompt_eligible,
@@ -1404,7 +1405,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 joined = await service.referral_repo.count_by_referrer(actor)
                 active = await service.get_trial_activation_progress(actor)
                 source = await service.list_miniapp_referrals(
-                    actor, timezone_offset_minutes=tz, limit=30,
+                    actor, timezone_offset_minutes=learner_zone.learner_offset(request, tz, settings_obj), limit=30,
                 )
                 code = str(actor.referral_code or "")
                 await db.commit()
@@ -1646,7 +1647,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     actor, level=payload.level, goal=payload.goal,
                     daily_minutes=payload.daily_minutes,
                     start_mode=payload.start_mode, language=payload.language,
-                    timezone_offset_minutes=payload.timezone_offset_minutes,
+                    timezone_offset_minutes=learner_zone.learner_offset(
+                        request, payload.timezone_offset_minutes, settings_obj),
                     activation_variant=payload.activation_variant,
                     goals=payload.goals,
                     streak_target_days=payload.streak_target_days,
@@ -1669,7 +1671,6 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         """Read-only eligibility for the verified browser account, never a grant."""
         from app.services.pro_trial_service import ProTrialService, REASON_NOT_APPLICABLE
         from app.services.trial_risk_service import TrialRiskService
-        from app.services.entitlements.state import EntitlementState, access_expires_at, resolve_state
         try:
             require_pwa_enabled(settings_obj)
             # Browser cookie owns this read; no Telegram initData is trusted.
@@ -1692,10 +1693,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 # A lost /trial/start HTTP response must be recoverable by
                 # reading this *verified actor's* current entitlement. A
                 # used trial flag alone is not proof that Pro is now active.
-                active = resolve_state(actor) == EntitlementState.TRIAL_ACTIVE
-                expires = access_expires_at(actor, EntitlementState.TRIAL_ACTIVE) if active else None
-                verdict = {**verdict, "active": active,
-                           "ends_at": expires.isoformat() if expires else None}
+                verdict = {**verdict, **ProTrialService.running(actor)}
             return JSONResponse({"ok": True, "trial": verdict},
                                 headers={**_NO_STORE, "X-HSK-PWA-User-ID": str(actor.id)})
         except PwaAuthError as exc:
@@ -2522,6 +2520,34 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             logging.getLogger(__name__).exception("PWA year review failed")
             return _error(PwaAuthError("year_review_unavailable", status_code=503))
 
+    @router.post("/api/v3/pwa/streak/month")
+    async def pwa_streak_month(request: Request):
+        """One month of the verified browser owner's streak calendar (read-only)."""
+        from app.api.miniapp_preferences import PreferencesError, streak_month_asked, streak_month_response
+        from app.services import course_streak_journey
+
+        try:
+            require_same_origin(request, settings_obj)
+            if request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+            asked = await streak_month_asked(request)
+            async with session_factory() as db:
+                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                    request.cookies.get(PWA_SESSION_COOKIE),
+                    request.headers.get("X-HSK-PWA-CSRF"),
+                )
+                month = await course_streak_journey.calendar(db, settings_obj, actor.id, asked)
+            return streak_month_response(month)
+        except PwaAuthError as exc:
+            return _error(exc)
+        except PreferencesError as exc:
+            return _error(PwaAuthError(exc.code, status_code=exc.status_code))
+        except ValueError:
+            return streak_month_response(None, invalid=True)
+        except Exception:
+            logging.getLogger(__name__).exception("PWA streak month failed")
+            return _error(PwaAuthError("streak_month_unavailable", status_code=503))
+
     @router.post("/api/v3/pwa/language")
     async def pwa_set_language(request: Request):
         """Save the very same users.language consumed by Telegram course/QA."""
@@ -2899,7 +2925,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 )
                 result = await CourseGamificationService(db).leaderboard(
                     actor,
-                    timezone_offset_minutes=payload.timezone_offset_minutes,
+                    timezone_offset_minutes=learner_zone.learner_offset(
+                        request, payload.timezone_offset_minutes, settings_obj),
                 )
                 await db.commit()
                 add_rating_refs(result, actor, settings_obj)

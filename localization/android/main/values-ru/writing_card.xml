@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cards to draw, type or assemble inside a lesson.
+     The web holds the same lines in hsk-writing-card.js; a test compares them. -->
+<resources>
+    <string name="writing_card_trace">Нарисуйте иероглиф: «%1$s»</string>
+    <string name="writing_card_trace_short">Нарисуйте иероглиф</string>
+    <string name="writing_card_recall">Дорисуйте иероглиф</string>
+    <string name="writing_card_type">Напишите это слово</string>
+    <string name="writing_card_type_field">Пишите через пиньинь</string>
+    <string name="writing_card_type_no_keyboard">Нет клавиатуры пиньинь</string>
+    <string name="writing_card_type_latin">Переключите клавиатуру на китайскую</string>
+    <string name="writing_card_blocks">Что вы услышали?</string>
+    <string name="writing_card_blocks_slow">Медленно</string>
+</resources>

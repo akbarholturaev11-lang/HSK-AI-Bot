@@ -30,6 +30,8 @@ class HomePresenceResourcesTest {
         // On the light secured card an earlier studied day stays visible; today keeps its own mark.
         assertNotEquals(HomePresenceResources.day("studied", false, "complete"), studied)
         assertEquals(HomePresenceResources.day("studied", true, "complete"), today)
+        // On the last hour's dark red an open day needs a darker mark.
+        assertNotEquals(HomePresenceResources.day("none", true, "last_hour"), HomePresenceResources.day("none", true))
     }
 
     @Test fun `semantic actions open the existing authenticated routes`() {

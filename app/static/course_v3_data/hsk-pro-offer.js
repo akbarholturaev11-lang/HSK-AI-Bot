@@ -23,7 +23,7 @@
     if (!css || !css.sheet) return null; // never a sheet without its look
     if (!offer || !SOURCES[offer.door] || offer.door === "lesson_icon" && !icon || offer.offer !== "trial" && offer.offer !== "price") return null;
     if (offer.left > 0) return offer; // the learner tapped the crown while lessons are left
-    return Date.parse(offer.opens_at) > Date.now() ? offer : null; // already open again: the map is old
+    return Date.parse(offer.opens_at) > root.serverNow() ? offer : null; // already open again: the map is old
   }
   function lesson(idx) { return typeof idx === "number" ? root.allLessons()[idx] : null; }
 
@@ -32,14 +32,20 @@
   var CROWN = '<svg viewBox="0 0 64 52"><defs><linearGradient id="po-crown" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F6C945"/><stop offset=".55" stop-color="#E9A916"/><stop offset="1" stop-color="#E04A40"/></linearGradient></defs><path d="M6 12l13 11L32 4l13 19 13-11-5 30H11z" fill="url(#po-crown)" stroke="#B9820A" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="44" width="42" height="7" rx="3.5" fill="#E04A40"/></svg>';
   var CARDS = '<svg viewBox="0 0 60 48"><rect x="6" y="9" width="34" height="34" rx="7" fill="#BFE5CF" transform="rotate(-9 23 26)"/><rect x="20" y="6" width="34" height="36" rx="7" fill="#2FA06A"/><text x="37" y="32" font-size="22" font-weight="800" text-anchor="middle" fill="#fff">字</text></svg>';
   var CLOCK = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#D9E7F1" stroke="#2F6F9E" stroke-width="4"/><path d="M24 13v11l8 5" fill="none" stroke="#2F6F9E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
   var RING = '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="22" r="17" opacity=".35"/><circle class="po-part" cx="22" cy="22" r="17" pathLength="1"/><path d="M16.5 16.5l11 11M27.5 16.5l-11 11"/></svg>';
   var SOUND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.4V5.6L7.4 9.5z" fill="currentColor"/><path class="po-on" d="M15.4 9.2a4 4 0 010 5.6M17.9 6.7a7.5 7.5 0 010 10.6"/><path class="po-off" d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4"/></svg>';
 
-  /* ---------- when the lessons open: the phone's own calendar ---------- */
+  /* ---------- when the lessons open: the learner's own day, by the server's clock ---------- */
+  function local(at) {
+    var date = new Date(at);
+    try {
+      var there = new Date(date.toLocaleString("en-US", { timeZone: root.deviceZone(), hourCycle: "h23" }));
+      return isNaN(there) ? date : there;
+    } catch (error) { return date; }
+  }
   function opens(at) {
-    var date = new Date(at), next = new Date();
+    var date = local(at), next = local(root.serverNow());
     next.setDate(next.getDate() + 1);
     if (date.toDateString() === next.toDateString()) return { tomorrow: true, text: msg("tomorrow") };
     return { tomorrow: false, text: ("0" + date.getHours()).slice(-2) + ":" + ("0" + date.getMinutes()).slice(-2) };
@@ -277,7 +283,7 @@
     root.startLesson(idx);
   }
   function opened(endsAt) {
-    var date = new Date(endsAt);
+    var date = local(endsAt);
     said(msg("opened"), msg("until", { day: date.getDate(), month: msg("months").split("|")[date.getMonth()] }));
   }
   function said(title, line) {

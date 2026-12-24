@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.services import course_moments
+from app.services import course_moments, course_streak_journey
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import is_hsk30_level
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
@@ -48,6 +48,7 @@ from app.services.home_presence import home_presence_flags
 from app.services.smart_reminder_preferences import (
     SmartReminderActor, SmartReminderError, SmartReminderPreferencesService,
 )
+from app.services.streak_countdown import is_open, read_rest
 from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
@@ -218,8 +219,6 @@ class AndroidCourseService(DesktopCourseService):
         await self.session.commit()
         if loop is not None:
             result["learning_loop"] = loop
-        # Home presence: what the Android home screen may follow for this learner.
-        result["home_presence"] = home_presence_flags(self.settings, context.user)
         if widget_request is not None:
             current = await self._context(access_token)
             actor = SmartReminderActor(current.user.id, "android", device_id=current.device.id,
@@ -228,6 +227,14 @@ class AndroidCourseService(DesktopCourseService):
                 actor, widget_request, expected_level=result["level"],
                 authenticated_until=datetime.fromtimestamp(current.claims["exp"], timezone.utc),
             )
+        # Home presence: what the Android home screen may follow for this learner.
+        # The rest times go with the widgets' own request; a plain map asks nothing of Smart.
+        listed = is_open(self.settings, context.user.id)
+        rest = await read_rest(self.session, context.user.id) if listed or widget_request is not None else None
+        now = datetime.now(timezone.utc)
+        result["home_presence"] = home_presence_flags(
+            self.settings, context.user, rest=rest and rest.wire(), now=now,
+            countdown=listed and not rest.tonight(now))
         return result
 
     async def switch_course_track(
@@ -674,6 +681,17 @@ class AndroidCourseService(DesktopCourseService):
         context = await self._context(access_token)
         return {"ok": True, "review": await course_year_review.review_for(self.session, context.user.id)}
 
+    async def streak_month(self, access_token: str, month: str | None) -> dict:
+        """The same month of the streak calendar as the Mini App and the PWA."""
+        context = await self._context(access_token)
+        try:
+            value = await course_streak_journey.calendar(self.session, self.settings, context.user.id, month)
+        except ValueError as exc:
+            raise DesktopCourseError("android_request_invalid", status_code=422) from exc
+        if value is None:
+            raise DesktopCourseError("streak_month_unavailable", status_code=404)
+        return {"ok": True, "month": value}
+
     async def set_study_preferences(
         self,
         access_token: str,
@@ -700,10 +718,13 @@ class AndroidCourseService(DesktopCourseService):
         if (not study_answer and streak_target_days is None and moment is None and not streak_repair
                 and study_time is None and offer_report is None and optin is None):
             raise DesktopCourseError("android_request_invalid", status_code=422)
-        if streak_target_days is not None and streak_target_days not in course_moments.GOAL_CHOICES:
+        if streak_target_days is not None and streak_target_days not in course_moments.GOAL_LADDER:
             raise DesktopCourseError("android_request_invalid", status_code=422)
 
         context = await self._context(access_token)
+        if streak_target_days is not None and not course_streak_journey.goal_allowed(
+                self.settings, context.user.id, streak_target_days):
+            raise DesktopCourseError("android_request_invalid", status_code=422)
         progress = await self._progress(context.user, for_update=True)
         service = CourseMiniAppProfileService(self.session)
         profile = await service.get_or_create(context.user.id)

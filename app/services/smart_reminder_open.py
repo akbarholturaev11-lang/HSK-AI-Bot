@@ -76,8 +76,10 @@ class SmartReminderOpenService:
             channel = "android" if actor.kind == "android" else "telegram"
             if job["selected_channel"] != channel or not job["policy_version"].startswith("smart-" + channel + "-v1:"):
                 return ack("open_source_unconfirmed")
+            # D43: a job Telegram took over keeps its unshown phone attempt.
             attempts = (await session.execute(select(SmartReminderAttempt.__table__).where(
-                SmartReminderAttempt.job_id == job_id).limit(2))).mappings().all()
+                SmartReminderAttempt.job_id == job_id, SmartReminderAttempt.channel == channel)
+                .limit(2))).mappings().all()
             if len(attempts) != 1:
                 return ack("open_source_unconfirmed")
             attempt = attempts[0]

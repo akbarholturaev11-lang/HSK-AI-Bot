@@ -161,6 +161,23 @@ class CourseLessonMistakeMaterialServiceTests(unittest.TestCase):
 
         self.assertEqual(items, [])
 
+    def test_a_phrase_heard_as_blocks_is_checked_against_the_audio(self):
+        def heard(tokens):
+            lesson = CourseLessonMistakeMaterialService._load_lesson("hsk1", 2)
+            section, card_no = next(
+                (i, n) for i, section in enumerate(lesson["sections"], 1) if section["section_purpose"] == "practice"
+                for n, card in enumerate(section["cards"], 1) if card["type"] == "listening_choice")
+            return CourseLessonMistakeMaterialService.canonicalize_items(
+                level="hsk1", lesson_order=2, lang="uz",
+                items=[{"material_ref": f"lesson:hsk1:2:section:{section}:card:{card_no}", "selected_tokens": tokens}])
+
+        item, = heard(["没", "系", "关"])
+        self.assertEqual((item["selected_answer"], item["correct_answer"], item["format"]),
+                         ("没系关", "没关系！", "listening_choice"))
+        # The right answer, a wrong length and anything but characters are not mistakes.
+        for tokens in (["没", "关", "系"], ["没"], ["没", "关", "系", "不"], ["a", "b", "c"], ["没关", "系系"], [], "没系关", [None] * 3):
+            self.assertEqual(heard(tokens), [], tokens)
+
     def test_builder_validates_tokens_and_derives_chinese_sentence(self):
         items = CourseLessonMistakeMaterialService.canonicalize_items(
             level="hsk1",

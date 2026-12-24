@@ -245,6 +245,19 @@ def test_without_an_offer_the_old_window_opens(course, offer):
     assert host.reports == [] and host.errors == []
 
 
+def test_a_phone_with_a_wrong_clock_and_zone_shows_the_learners_own_hour(course):
+    # The phone runs two days ahead: by its own clock the lessons would be open already.
+    ahead, home = timedelta(days=2), timezone(timedelta(hours=14))
+    today = (datetime.now(timezone.utc) - ahead).astimezone(home).replace(hour=5, minute=30, second=0, microsecond=0)
+    host = course(offered("trial", opens=(today + timedelta(days=2)).astimezone(timezone.utc)))
+    host.page.evaluate("ahead => { SERVER_AHEAD = -ahead; LEARNER_ZONE = {phone: phoneZone(), zone: 'Etc/GMT-14'}; }",
+                       ahead.total_seconds() * 1000)
+    sheet = host.tap()
+    assert sheet.locator(".po-wait span").inner_text() == "05:30"
+    assert sheet.locator(".po-later").inner_text().lower() == words("uz")["proOffer.later"].lower()
+    assert host.errors == []
+
+
 def crowned(offer, left=2):
     """The course while lessons are still left: the server shows the crown and what is behind it."""
     data = _checkpoint_map("hsk1", allowed=True)

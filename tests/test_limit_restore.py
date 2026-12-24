@@ -2,6 +2,7 @@
 import json
 import unittest
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
@@ -143,13 +144,30 @@ class RestoreTests(unittest.IsolatedAsyncioTestCase):
         self.settings.SHOP_P7_ENABLED = False
         self.assertIsNone(await self.video(), "a closed bridge closes its videos")
 
+    def place(self, headers):
+        return limit_restore.phone_place(SimpleNamespace(headers=headers), self.settings, now=self.now)
+
+    async def test_a_foreign_zone_under_a_hand_set_clock_is_corrected_by_the_shared_rule(self):
+        def moscow(hours):
+            at = self.now + timedelta(hours=hours)
+            return {"X-HSK-Time-Zone": "Europe/Moscow", "X-Phone-Clock": str(int(at.timestamp() * 1000))}
+
+        self.assertIsNone(self.place(moscow(2)), "the rule is closed")
+        self.settings.LEARNER_ZONE_FIX_ENABLED = True
+        self.assertEqual(self.place(moscow(2)), limit_restore.UTC_5)
+        self.assertIsNone(self.place(moscow(0)), "Moscow with the right clock is Moscow")
+        self.assertIsNone(self.place(moscow(3)))
+        # A right zone under a wrong clock: the learner's own zone is not UTC+5 then.
+        self.assertIsNone(self.place({**moscow(2), "X-HSK-Time-Zone": "Asia/Dushanbe"}))
+
     async def test_the_phones_zone_names_the_country_only_when_no_header_does(self):
         cases = [({"X-HSK-Time-Zone": "Asia/Dushanbe"}, "TJ"), ({"X-HSK-Time-Zone": "Etc/GMT-5"}, limit_restore.UTC_5),
                  ({"X-HSK-Time-Zone": "Asia/Dushanbe", "X-Country": "RU"}, "RU"),
                  ({"X-HSK-Time-Zone": "Asia/Tashkent"}, None), ({"X-HSK-Time-Zone": "Europe/Moscow"}, None),
-                 ({"X-HSK-Time-Zone": "TJ"}, None), ({}, None)]
+                 ({"X-HSK-Time-Zone": "TJ"}, None), ({"X-HSK-Time-Zone": "../etc/passwd"}, None),
+                 ({"X-HSK-Time-Zone": "America"}, None), ({}, None)]
         for headers, place in cases:
-            self.assertEqual(limit_restore.phone_place(headers, self.settings), place, headers)
+            self.assertEqual(self.place(headers), place, headers)
         # A bare UTC+5 is Uzbekistan as well: only a learner who reads Tajik is taken for Tajikistan.
         for language, video in (("uz", None), ("ru", None), ("tj", FIRST)):
             async with self.sessions() as session:

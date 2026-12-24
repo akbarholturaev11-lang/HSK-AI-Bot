@@ -5,11 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.data.api.AndroidInboxResponse
 import com.pomp.hskai.data.api.InboxNoticeDto
 import com.pomp.hskai.data.api.InboxPaymentDto
 import com.pomp.hskai.data.repository.FeatureRepository
-import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -46,7 +46,7 @@ internal fun inboxRows(feed: AndroidInboxResponse, externalCheckout: Boolean): L
             })
         }
     return (rows.filter { externalCheckout || it.action !in setOf("subscription", "hsk30_subscription") } + payments)
-        .sortedByDescending { runCatching { Instant.parse(it.createdAt).toEpochMilli() }.getOrDefault(0) }
+        .sortedByDescending { runCatching { serverInstant(it.createdAt).toEpochMilli() }.getOrDefault(0) }
 }
 
 data class InboxUiState(

@@ -782,7 +782,7 @@ def create_miniapp_entitlements_router(
             if not user:
                 return JSONResponse(status_code=403, content={"ok": False, "error": "access_start_first"})
             return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.TELEGRAM,
-                                                country=phone_place(request.headers, settings_obj))
+                                                country=phone_place(request, settings_obj))
 
     @router.post("/api/v3/pwa/lesson/start")
     async def pwa_course_lesson_start(request: Request):
@@ -828,7 +828,7 @@ def create_miniapp_entitlements_router(
                     {"ok": False, "error": "pwa_session_required"}, status_code=401,
                 )
             return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.PWA,
-                                                country=phone_place(request.headers, settings_obj))
+                                                country=phone_place(request, settings_obj))
 
     async def _limits_for_user(session, user, feature: str):
         if feature == "mistake_review":

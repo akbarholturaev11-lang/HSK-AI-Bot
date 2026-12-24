@@ -59,6 +59,9 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     "widget_offer_shown", "widget_offer_answered",
     # A widget leaves the home screen while the app is closed.
     "android_widget_removed",
+    # The countdown card is drawn by itself, and its tap is already counted
+    # as the notification's own open.
+    "android_streak_countdown_shown", "android_streak_countdown_opened",
     # The app open already refreshed the learner; keeping an opened section
     # passive leaves every activity number as it was.
     "practice_section_opened",

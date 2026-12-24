@@ -109,7 +109,7 @@ const {host, src} = JSON.parse(require("fs").readFileSync(0, "utf8"));
 const store = new Map([["hsk_moments_handled_v1",'["year:2026"]']]);
 function openTab(pwa, id, storage=true) {
   const w = {PWA_COURSE_HOST:pwa, PWA_COURSE_USER_ID:id, tg:{initDataUnsafe:{user:{id}}},
-    TextEncoder, crypto:require("crypto").webcrypto,
+    document:{getElementById:()=>null}, TextEncoder, crypto:require("crypto").webcrypto,
     sessionStorage:storage?{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}:null};
   w.window=w;
   vm.runInNewContext(host+"\n"+src,w);

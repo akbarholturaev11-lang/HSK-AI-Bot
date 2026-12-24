@@ -95,6 +95,8 @@ function harness({ scope = "u1", now = Date.UTC(2026, 10, 17), shell = null } = 
     esc: (s) => String(s).replace(/[<>&"]/g, ""),
     // The shared card shell is off unless a test passes one (server `card_shell`).
     shellOn: () => !!shell, HSKLessonShell: shell, tr: (v) => v,
+    // The drawing card lives in its own module; this harness has no such card.
+    writingAgain: () => false, writingStop() {},
     localUserScope: () => userScope,
     flowLessonOrder: () => order,
     cancelLessonPron() {}, setWriteBtn() {}, saveLessonResume() {}, speak() {}, beep() {}, haptic() {},

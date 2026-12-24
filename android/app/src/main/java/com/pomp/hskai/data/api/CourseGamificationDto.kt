@@ -52,6 +52,42 @@ data class CourseGamificationDto(
     @SerialName("widget_looks") val widgetLooks: WidgetLooksDto? = null,
     /** ALR-39: only with the first lesson of a day, for a learner who has Quests. */
     @SerialName("double_xp") val doubleXp: DoubleXpDto? = null,
+    /** The streak journey; only for a learner who has it. */
+    @SerialName("streak_journey") val streakJourney: StreakJourneyDto? = null,
+)
+
+/**
+ * ALR-33, ALR-34, ALR-35: `course_streak_journey.view`. The way back to a lost
+ * streak, the next goals and the ten minutes after a long pause. Without it the
+ * streak is as it was.
+ */
+@Serializable
+data class StreakJourneyDto(
+    @SerialName("version") val version: Int = 0,
+    @SerialName("earnback") val earnback: StreakEarnbackDto? = null,
+    @SerialName("goal") val goal: MomentGoalDto? = null,
+    @SerialName("boost") val boost: StreakBoostDto? = null,
+    /** This award was a lesson and it counted towards the lost streak. */
+    @SerialName("counted") val counted: Boolean = false,
+)
+
+@Serializable
+data class StreakEarnbackDto(
+    @SerialName("lost") val lost: Int = 0,
+    @SerialName("done") val done: Int = 0,
+    @SerialName("need") val need: Int = 0,
+    @SerialName("until") val until: String? = null,
+    /** Today is one of them: 1 means today is the last day. */
+    @SerialName("days_left") val daysLeft: Int = 0,
+)
+
+@Serializable
+data class StreakBoostDto(
+    @SerialName("factor") val factor: Int = 2,
+    @SerialName("minutes") val minutes: Int = 10,
+    /** Null until the first lesson of the return starts the clock. */
+    @SerialName("seconds_left") val secondsLeft: Int? = null,
+    @SerialName("until_ms") val untilMs: Long? = null,
 )
 
 /** ALR-39: what the day after a day with a lesson added to [CourseGamificationDto.awardedXp], and whether tomorrow doubles. */
@@ -122,6 +158,9 @@ data class CourseMomentDto(
     @SerialName("longest_streak") val longestStreak: Int = 0,
     /** ALR-31: present only when an `ignite` moment may ask for a study time. */
     @SerialName("study_time") val studyTime: StudyTimeOfferDto? = null,
+    /** ALR-33: the streak that `earnback_done` brought back and its missed days of the last week. */
+    @SerialName("lost") val lost: Int = 0,
+    @SerialName("returned") val returned: List<String> = emptyList(),
 )
 
 /** ALR-31: the time tomorrow's button names; null after midnight, when it names none. */

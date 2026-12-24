@@ -15,6 +15,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 
@@ -22,7 +23,7 @@ from app.db.models.bot_setting import BotSetting
 from app.db.models.course_ad import CourseAdView
 from app.db.models.course_mistake import CourseMistake
 from app.db.models.user import User
-from app.services import course_daily_window
+from app.services import course_daily_window, learner_zone
 from app.services.account_identity import actual_telegram_id, owner_clause
 from app.services.ad_placement_service import (
     CREATIVE_TARGET_CLIENTS,
@@ -116,9 +117,20 @@ def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
-def phone_place(headers, settings_obj) -> str | None:
-    """The trusted country of the request, else what the phone's time zone says; None is unknown."""
-    return request_country(headers, settings_obj) or PLACE_OF_ZONE.get(headers.get("X-HSK-Time-Zone") or "")
+def phone_place(request, settings_obj, *, now: datetime | None = None) -> str | None:
+    """The trusted country of the request, else what the phone's time zone says; None is unknown.
+
+    A phone sends its own zone and clock on every host; `learner_zone` alone decides
+    whether it keeps a foreign zone under a clock set by hand.
+    """
+    now, zone = now or datetime.now(timezone.utc), request.headers.get("X-HSK-Time-Zone") or ""
+    try:
+        offset = int(now.astimezone(ZoneInfo(zone)).utcoffset().total_seconds() // 60)
+    except (KeyError, OSError, ValueError):
+        offset = None  # not a zone
+    fixed = learner_zone.corrected(request, offset, settings_obj, now=now)
+    return request_country(request.headers, settings_obj) or PLACE_OF_ZONE.get(
+        zone if fixed is None else learner_zone.legacy_zone(fixed // 60))
 
 
 def fit(tags, *, level: str, weak) -> int:

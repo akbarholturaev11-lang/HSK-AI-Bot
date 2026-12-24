@@ -5,9 +5,12 @@ import androidx.datastore.preferences.core.*
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.LearnerNow
+import com.pomp.hskai.core.time.PhoneLook
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.widget.WidgetStore
 import com.pomp.hskai.widget.WidgetSnapshot
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.async
@@ -29,13 +32,20 @@ class SmartStudyBridgeTest {
         var store = WidgetStore(prefs)
         val job = UUID.randomUUID().toString()
         val grantId = UUID.randomUUID().toString()
+        /** The server's time. The bridge never asks this machine what time it is. */
         var now = ZonedDateTime.parse("2026-10-29T21:00:00Z[Etc/UTC]")
+        var zone = "Etc/UTC"
+        /** Null is a server from before the day was named together with the job. */
+        var dueDay: () -> String? = { now.toLocalDate().toString() }
         var elapsed = 1L
         var generation = 1L
         var allowed = true
         var posts = 0
         var openHint: SmartStudyOpenHint? = null
         var message: SmartStudyMessage? = null
+        /** The time the reminder is posted by, and how wrong this phone's own clock is. */
+        var moment: LearnerNow? = null
+        var phoneError = 0L
         var claims = 0
         var observations = 0
         var required = true
@@ -59,7 +69,7 @@ class SmartStudyBridgeTest {
                 ApiResult.Success(currentCap.copy(generation=currentCap.generation+1, protocolVersion=1,
                     autonomousDisabled=true,notificationsAllowed=body.notificationsAllowed,fresh=true))
             },
-            due = { ApiResult.Success(SmartStudyDue(true,1,false,job,2,3,1)) },
+            due = { ApiResult.Success(SmartStudyDue(true,1,false,job,2,3,1,dueDay())) },
             claim = { _, _, body ->
                 claims++
                 assertEquals(body.requestId,store.read().studyOperations.single().requestId)
@@ -70,7 +80,9 @@ class SmartStudyBridgeTest {
                 if (claimFails) ApiResult.Failure(ApiError.Offline) else ApiResult.Success(change(grant))
             },
             receipt = { _, _, body -> receipts += body; ApiResult.Success(SmartStudyReceiptAck(ack,1)) },
-            permission = { allowed }, post = { _, hint, text -> openHint = hint; message = text; posts++; onPost() }, clock = { now }, elapsed = { elapsed })
+            permission = { allowed }, post = { _, hint, text, at ->
+                openHint = hint; message = text; moment = at; posts++; onPost()
+            }, phone = { PhoneLook(now.toInstant().toEpochMilli() + elapsed + phoneError, elapsed, 1, ZoneId.of(zone)) })
     }
 
     @Test fun `open reporting uses current auth outside locks and no posting path`() = runTest {
@@ -192,7 +204,8 @@ class SmartStudyBridgeTest {
 
     @Test fun `expiry timezone day and malformed target never post`() = runTest {
         val changes: List<(SmartStudyGrant)->SmartStudyGrant> = listOf(
-            { it.copy(expiresAt="2026-10-29T20:59:00Z") }, { it.copy(issuedAt="2026-10-29T21:01:00Z") },
+            { it.copy(expiresAt="2026-10-29T20:59:00Z") }, { it.copy(issuedAt="2026-10-29T21:06:00Z") },
+            { it.copy(timezoneName=null) }, { it.copy(localDay=null) },
             { it.copy(timezoneName="Asia/Tashkent") }, { it.copy(localDay="2026-10-28") },
             { it.copy(lessonOrder=0) }, { it.copy(courseKey=null) }, { it.copy(expiresAt="bad") })
         for (change in changes) {
@@ -216,6 +229,94 @@ class SmartStudyBridgeTest {
     @Test fun `monotonic elapsed deadline prevents rollback from extending grant`() = runTest {
         val f=Fixture(); f.setup(); f.onClaim={ f.elapsed+=300_000 }; f.bridge().run()
         assertEquals(0,f.posts)
+    }
+
+    /** X8: a phone one second behind the server lost every reminder. This machine's own clock plays the phone. */
+    @Test fun `a phone clock wrong by any amount still shows the reminder`() = runTest {
+        val phone = ZonedDateTime.now(java.time.ZoneOffset.UTC)
+        val wrongBySeconds = listOf(0L, 1, 60, 5 * 60, 11 * 60, 20 * 60, 2 * 3600, 26 * 3600, 400 * 86_400L)
+        for (seconds in wrongBySeconds + wrongBySeconds.map { -it }) {
+            val f=Fixture(); f.setup()
+            // Away from midnight: the day's end has a test of its own.
+            f.now = phone.plusSeconds(seconds).withZoneSameInstant(java.time.ZoneId.of("Etc/UTC"))
+                .let { if (it.hour == 23 && it.minute >= 50) it.minusMinutes(20) else it }
+            val day = f.now.toLocalDate().toString()
+            f.onClaim = { f.elapsed += 300 }
+            f.bridge().run(SmartStudyHint(f.job, day))
+            assertEquals("server ahead of the phone by $seconds s", 1, f.posts)
+            assertEquals(StudyPostOutcome.POSTED_UNVERIFIED.wire, f.receipts.single().outcome)
+            assertEquals(day, f.store.read().lastReminderDay)
+        }
+    }
+
+    @Test fun `a grant whose times carry an offset is posted`() = runTest {
+        val f=Fixture(); f.setup()
+        f.change={ it.copy(issuedAt="2026-10-29T21:00:00.123456+00:00", expiresAt="2026-10-29T21:05:00+00:00") }
+        f.bridge().run(); assertEquals(1,f.posts)
+    }
+
+    @Test fun `the wrong clock changes neither the deadline nor one grant one reminder`() = runTest {
+        val f=Fixture(); f.setup(); f.now=ZonedDateTime.now(java.time.ZoneOffset.UTC).plusDays(3).withHour(12)
+            .withZoneSameInstant(java.time.ZoneId.of("Etc/UTC"))
+        f.onClaim={ f.elapsed+=299_999 }; f.bridge().run(); f.bridge().run()
+        assertEquals("one millisecond before the deadline", 1, f.posts); assertEquals(1, f.claims)
+        val late=Fixture(); late.setup(); late.now=f.now
+        late.onClaim={ late.elapsed+=300_000 }; late.bridge().run()
+        assertEquals("the deadline itself", 0, late.posts)
+        assertEquals(StudyPostOutcome.DECLINED_BEFORE_POST.wire, late.receipts.single().outcome)
+    }
+
+    @Test fun `the day is the server's moment in the grant's zone and ends at its midnight`() = runTest {
+        val f=Fixture(); f.setup(); f.now=ZonedDateTime.parse("2026-10-29T23:59:58Z[Etc/UTC]")
+        f.onClaim={ f.elapsed+=1_000 }; f.bridge().run(); assertEquals(1,f.posts)
+        val late=Fixture(); late.setup(); late.now=f.now
+        late.onClaim={ late.elapsed+=2_000 }; late.bridge().run(); assertEquals("midnight has come",0,late.posts)
+        val east=Fixture(); east.setup(); east.zone="Asia/Tashkent"
+        east.now=ZonedDateTime.parse("2026-10-30T00:30:00+05:00[Asia/Tashkent]")
+        east.bridge().run()
+        assertEquals("still the 29th in UTC, already the 30th for the learner", 1, east.posts)
+        assertEquals("2026-10-30", east.store.read().lastReminderDay)
+    }
+
+    @Test fun `a phone with a wrong clock posts by the server's time and tells it to the widgets`() = runTest {
+        for (error in listOf(-1_440L, -20L, -5L, -1L, 0L, 1L, 5L, 20L, 1_440L)) {
+            val f=Fixture(); f.phoneError=error*60_000; f.setup(); f.onClaim={ f.elapsed+=4_000 }; f.bridge().run()
+            assertEquals("$error",1,f.posts)
+            // Half of the four seconds of the request.
+            assertEquals("$error",f.now.plusSeconds(2).toInstant(),f.moment!!.at.toInstant())
+            assertTrue("$error",f.moment!!.exact)
+            val clock=f.store.read().clock!!
+            assertEquals("$error",f.moment!!.millis,clock.millis(PhoneLook(0,f.elapsed,1,ZoneId.of("Etc/UTC"))))
+        }
+    }
+
+    @Test fun `a reminder belongs to a clock, not to the name of its zone`() = runTest {
+        // The account keeps `Etc/UTC`; the phone calls the same time otherwise.
+        for (name in listOf("Etc/GMT", "Africa/Abidjan")) {
+            val f=Fixture(); f.setup(); f.zone=name; f.bridge().run()
+            assertEquals(name,1,f.posts)
+        }
+        val other=Fixture(); other.setup(); other.zone="Etc/GMT-1"; other.bridge().run()
+        assertEquals("another time on the clock",0,other.posts)
+        assertEquals(StudyPostOutcome.DECLINED_BEFORE_POST.wire, other.receipts.single().outcome)
+    }
+
+    @Test fun `a zone changed while the claim waits never posts`() = runTest {
+        val f=Fixture(); f.setup(); f.onClaim={ f.zone="Asia/Tashkent" }; f.bridge().run()
+        assertEquals(0,f.posts)
+    }
+
+    @Test fun `a server that does not name the day still gives one reminder a day`() = runTest {
+        val f=Fixture(); f.setup(); f.dueDay={ null }; f.bridge().run()
+        assertEquals(1,f.posts)
+        assertEquals("the grant brought the day","2026-10-29",f.store.read().studyOperations.single().localDay)
+        assertNull("another job of the same day is refused",
+            f.store.reserveStudy(f.store.read().epoch, UUID.randomUUID().toString(), "2026-10-29"))
+        val other=f.store.reserveStudy(f.store.read().epoch, UUID.randomUUID().toString(), null)!!
+        f.store.postStudy(f.store.read().epoch, other.requestId, UUID.randomUUID().toString(), "2026-10-29",
+            valid={ true }, post={ f.posts++; StudyPostOutcome.POSTED_UNVERIFIED })
+        assertEquals(1,f.posts)
+        assertEquals(StudyPostOutcome.DECLINED_BEFORE_POST.wire,f.store.read().studyOperations.last().outcome)
     }
 
     @Test fun `notify exception is unknown and consumed local day is never refunded`() = runTest {
@@ -252,6 +353,9 @@ class SmartStudyBridgeTest {
         f.bridge().run(SmartStudyHint(f.job,"2026-10-28"))
         f.bridge().run(legacyHint=true)
         assertEquals(0,f.claims); assertEquals(0,f.posts)
+        // Without the day in the answer the job's identity decides, and the grant's own day is checked last.
+        f.dueDay={ null }; f.bridge().run(SmartStudyHint(f.job,"2026-10-28"))
+        assertEquals(1,f.claims); assertEquals(0,f.posts)
     }
 
     @Test fun `capability reporting follows durable autonomous disable and never grants consent`() = runTest {

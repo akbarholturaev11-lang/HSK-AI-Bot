@@ -27,3 +27,31 @@ When an Android Smart job is due and unclaimed, the runtime SHALL send one data-
 
 - **WHEN** `SMART_REMINDER_ANDROID_WAKE_ENABLED` is not exactly true
 - **THEN** no hint is sent and the phone claims on its periodic run
+
+### Requirement: The phone's wall clock does not decide a reminder
+
+The phone SHALL judge a live grant without its wall clock. The deadline SHALL be measured by the time since boot from before the claim request, and the local day SHALL be the server's issue time carried on by that measure, in the grant's time zone. The day reserved before the claim SHALL come from the server: from the `due` answer, or from the grant when the answer has none. One grant SHALL still give at most one reminder, and one local day at most one reminder.
+
+#### Scenario: Clock behind the server
+
+- **WHEN** the phone's clock is one second or twenty minutes behind the server and a due job is claimed
+- **THEN** the reminder is shown
+
+#### Scenario: Clock ahead of the server
+
+- **WHEN** the phone's clock is twenty minutes or a whole day ahead of the server
+- **THEN** the reminder is shown, once
+
+#### Scenario: Late answer
+
+- **WHEN** more time since boot has passed than the grant's lifetime, or the learner's midnight has come by the server's time
+- **THEN** no reminder is shown and the phone reports `client_declined_before_post`
+
+### Requirement: Every supported Android version reads the grant's times
+
+The server SHALL write a grant's times in UTC with a `Z` suffix, and the app SHALL also read an explicit offset.
+
+#### Scenario: Android 8 to 13
+
+- **WHEN** a phone whose `Instant.parse` refuses `+00:00` receives a grant
+- **THEN** it reads the times and shows the reminder

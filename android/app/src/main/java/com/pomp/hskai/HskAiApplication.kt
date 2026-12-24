@@ -29,6 +29,7 @@ import com.pomp.hskai.data.api.AndroidOnboardingApi
 import com.pomp.hskai.data.api.AndroidGuestOnboardingApi
 import com.pomp.hskai.feature.onboarding.GuestLiDraftStore
 import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
+import com.pomp.hskai.data.api.AndroidStreakMonthApi
 import com.pomp.hskai.data.api.AndroidYearReviewApi
 import com.pomp.hskai.data.api.AndroidAdaptiveApi
 import com.pomp.hskai.data.api.AndroidLearningLoopApi
@@ -48,6 +49,7 @@ import com.pomp.hskai.data.repository.DictionaryRepository
 import com.pomp.hskai.data.repository.FeatureRepository
 import com.pomp.hskai.data.repository.OnboardingRepository
 import com.pomp.hskai.data.repository.StudyPreferencesRepository
+import com.pomp.hskai.data.repository.StreakMonthRepository
 import com.pomp.hskai.data.repository.YearReviewRepository
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -124,6 +126,7 @@ class HskAiApplication : Application() {
         super.onCreate()
         // First, so a crash anywhere below is recorded.
         runCatching { diagnostics.start() }
+        com.pomp.hskai.core.time.LearnerZone.start(this)
         // The API pool (shared by the assistant client) must not hand a request
         // a socket of the network the phone just left; see NetworkHandover.
         evictPooledConnectionsOnNetworkChange(this) {
@@ -175,6 +178,11 @@ class HskAiApplication : Application() {
         OkHttpClient.Builder()
             .addInterceptor(OriginGuardInterceptor(BuildConfig.API_ORIGIN))
             .addInterceptor(ClientPlaceInterceptor(BuildConfig.DISTRIBUTION_CHANNEL))
+            // The phone's own clock beside its own zone; the server compares the two (LearnerZone).
+            .addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder()
+                    .header(com.pomp.hskai.core.time.LearnerZone.CLOCK_HEADER, System.currentTimeMillis().toString()).build())
+            }
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -318,6 +326,14 @@ class HskAiApplication : Application() {
         )
     }
 
+    val streakMonthRepository: StreakMonthRepository by lazy {
+        StreakMonthRepository(
+            api = retrofit.create(AndroidStreakMonthApi::class.java),
+            accessToken = authRepository::accessToken,
+            onSessionExpired = authRepository::invalidateSession,
+        )
+    }
+
     private val database: HskAiDatabase by lazy {
         Room.databaseBuilder(this, HskAiDatabase::class.java, HskAiDatabase.NAME)
             .fallbackToDestructiveMigration(dropAllTables = true)
@@ -339,6 +355,7 @@ class HskAiApplication : Application() {
             // UIUX-008: an emoji the system font cannot draw would be a blank
             // or tofu card; that word is left out of the picture deck.
             pictureDrawable = { emoji -> android.graphics.Paint().hasGlyph(emoji) },
+            phone = { com.pomp.hskai.core.time.PhoneLook.of(this) },
         )
     }
 

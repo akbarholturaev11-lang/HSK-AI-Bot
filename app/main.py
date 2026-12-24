@@ -345,6 +345,7 @@ from app.services.course_moments import run_view
 from app.bot.keyboards.subscription_churn import subscription_expired_offer_keyboard
 from app.bot.keyboards.course import homework_retry_keyboard
 from app.bot.keyboards.subscription import subscription_miniapp_keyboard
+from app.services import learner_zone
 from app.bot.utils.i18n import t
 from app.bot.utils.trial_value_flow import send_trial_quiz_value_teaser
 from app.bot.utils.menu_bar import send_menu_bar
@@ -2549,6 +2550,9 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-lesson-shell.css": "text/css",
     "hsk-lesson-shell.js": "application/javascript",
     "hsk-lesson-rhythm.js": "application/javascript",
+    # A character drawn in a lesson; asked for only when a lesson brings one.
+    "hsk-writing-card.css": "text/css",
+    "hsk-writing-card.js": "application/javascript",
     "hsk-panda-scenes.js": "application/javascript",
     "hsk-panda-results.js": "application/javascript",
     "hsk-result.js": "application/javascript",
@@ -2683,6 +2687,9 @@ async def course_v3_data_file(filename: str):
         # The Pro offer at a limit: loaded only when a refusal carries it.
         "hsk-pro-offer.js": "application/javascript",
         "hsk-pro-offer.css": "text/css",
+        # The streak journey: loaded by course-v3.html only for learners who have it.
+        "course-streak.js": "application/javascript",
+        "course-streak.css": "text/css",
         "iphone-pwa-perf.js": "application/javascript",
         # Reminder asks: loaded by course-v3.html only in the installed iPhone app.
         "iphone-pwa-optin.js": "application/javascript",
@@ -2926,12 +2933,14 @@ async def _course_v3_map_for_user(
     profile_svc = CourseMiniAppProfileService(session)
     profile = await profile_svc.get_or_create(user.id)
     tz_raw = request.query_params.get("tz")
+    phone_offset = None
     if tz_raw is not None:
         try:
-            offset_minutes = max(-720, min(840, int(tz_raw)))
+            phone_offset = max(-720, min(840, int(tz_raw)))
         except (TypeError, ValueError):
             pass
         else:
+            offset_minutes = learner_zone.learner_offset(request, phone_offset, settings)
             profile.timezone_offset_minutes = offset_minutes
             # Eslatmalar ham shu zonada yuborilsin — foydalanuvchidan
             # vaqt zonasini so'ramaymiz, telefon aytganini olamiz.
@@ -2958,6 +2967,7 @@ async def _course_v3_map_for_user(
     initials = "".join(p[:1].upper() for p in display_name.split()[:2]) or "阿"
 
     data["authenticated"] = True
+    data.update(learner_zone.map_fields(request, phone_offset, settings))
     data["smart_preferences_available"] = await automatic_timezone_initialization_allowed(session, user.id, settings)
     data["bot_username"] = bot_username_value()
     data["level"] = resolved_level
@@ -2977,6 +2987,8 @@ async def _course_v3_map_for_user(
         # ALR-05: the freeze reserve, covered days this week and the Pro repair.
         "streak_freezes": gamification.get("streak_freezes"),
         "streak_repair": gamification.get("streak_repair"),
+        # ALR-33/34/35: winning a streak back, goals after 50 days, the return; None while closed.
+        "streak_journey": gamification.get("streak_journey"),
         # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
         # ALR-19/30: otherwise the year in review or the month's recap, once;
         # ``recap_badge`` keeps it on the course map for the rest of its window.
@@ -3067,7 +3079,7 @@ async def _course_v3_map_for_user(
         session, settings, user, data["lesson_limit"],
         client=pro_offer.PWA if default_source == "pwa_course_v3" else pro_offer.TELEGRAM,
         practice_open=today_service.practice_open,
-        country=phone_place(request.headers, settings),
+        country=phone_place(request, settings),
     )
 
     # Mayda tushuntirish blokchalari. Ro'yxat bo'sh bo'lishi — normal
@@ -3212,7 +3224,8 @@ async def v3_invite_payload(request: Request, lang: str = "uz"):
         await user_repo.ensure_referral_code(user)
         active_count = await service.get_trial_activation_progress(user)
         joined_count = await service.referral_repo.count_by_referrer(user)
-        referrals = await service.list_miniapp_referrals(user, timezone_offset_minutes=tz_offset)
+        referrals = await service.list_miniapp_referrals(
+            user, timezone_offset_minutes=learner_zone.learner_offset(request, tz_offset, settings))
         from app.services.referral_service import public_apps_url
         link = public_apps_url(settings, user.referral_code, trial=True)
         full_lang, full_text = await service.build_trial_progress_text(user)
@@ -6030,7 +6043,8 @@ async def miniapp_onboarding(request: Request):
 
     payload = await request.json()
     try:
-        timezone_offset = int(payload.get("timezone_offset_minutes") or 0)
+        timezone_offset = learner_zone.learner_offset(
+            request, int(payload.get("timezone_offset_minutes") or 0), settings)
         async with async_session_maker() as session:
             result = await CourseMiniAppOnboardingService(session).complete(
                 telegram_id,
@@ -6380,7 +6394,7 @@ async def miniapp_gamification(request: Request):
             except (TypeError, ValueError):
                 tz_offset = None
         result = await CourseGamificationService(session).leaderboard(
-            user, timezone_offset_minutes=tz_offset
+            user, timezone_offset_minutes=learner_zone.learner_offset(request, tz_offset, settings)
         )
         await session.commit()
         add_rating_refs(result, user, settings)

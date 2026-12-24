@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One day of the five in presence_last_hour_medium.xml; the same measures as a column of presence_widget_medium.xml. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="36"
+    android:orientation="vertical" android:weightSum="57" tools:ignore="Orientation">
+    <TextView android:id="@+id/presence_day_label" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="21" android:paddingStart="2dp" android:paddingEnd="2dp" android:fontFamily="@font/widget_round_extrabold"
+        android:fontVariationSettings="'wght' 800" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1"
+        android:gravity="center" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15sp"
+        android:autoSizeStepGranularity="1sp" android:textColor="#FFE3E0" android:importantForAccessibility="no" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" tools:ignore="UselessLeaf" />
+    <ImageView android:id="@+id/presence_day_dot" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="27" android:paddingStart="1dp" android:paddingEnd="1dp" android:scaleType="fitCenter"
+        android:src="@drawable/presence_day_none" tools:ignore="ContentDescription" />
+</LinearLayout>

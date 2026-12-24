@@ -14,12 +14,11 @@
 | Where the video is tied to its product | In the Shop, on the product's card (owner, 2026-12-24) | One place knows the product, its sale and its video; HSK AI only chooses, plays and gives the lesson |
 | Shop's «once in 3 days» rule | Does not apply | The learner asks for the video |
 | Country | The trusted header first. Without one, the phone's time zone: `Asia/Dushanbe` is Tajikistan; UTC+5 without a city is Tajikistan only for a learner who reads Tajik; anything else is unknown (`phone_place`) | The owner's exception for this video alone (2026-12-24): no header comes to the server, and a wrong guess costs one video, never money or Pro. The other Shop features keep the trusted header only |
-
 | What is on the picture | A filling ring that becomes the cross, the sound, the product button (owner, 2026-12-24) | The owner wants nothing else on the video. The words «Reklama» and the seconds stay only for a screen reader |
 
 ## Limits to know
 
-- The server receives no trusted country header today, so the time zone decides. A learner in Dushanbe whose phone keeps Moscow time gets no Shop video until the zone is corrected (`learner-zone`, PR 497): the web page then sends the corrected zone by itself, Android needs the step in `tasks.md`.
+- The server receives no trusted country header today, so the time zone decides. A learner in Dushanbe whose phone keeps Moscow time under a clock set by hand is recognised only while `LEARNER_ZONE_FIX_ENABLED` is open (`learner-zone`); with the right clock and Moscow time the phone stays unknown.
 - A Shop video needs a fresh catalogue snapshot from the Shop. The snapshot takes a `video` only on the Shop's own origin, 5–120 seconds long, with the interface languages it is for; a wrong one refuses the whole snapshot.
 - The Shop has to answer byte ranges and allow the file to be played from another site, or iPhones will not play it.
 - Views of Shop videos are counted together, not for each product; the Shop sees the visits to the product.

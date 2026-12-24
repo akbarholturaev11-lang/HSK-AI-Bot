@@ -13,6 +13,7 @@ from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.desktop import DesktopDevice, DesktopSession
 from app.db.models.learner_pwa_push import LearnerPwaPushSubscription
 from app.db.models.smart_reminder import SmartReminderCapability, SmartReminderConsent, SmartReminderPreference
+from app.services.smart_reminder_platform import first_choice
 from app.services.smart_reminder_policy import _aware_utc
 from app.services.smart_reminder_policy_context import MAX_POLICY_ROWS, _LESSON_REF, verified_studies
 from app.services.smart_reminder_preferences import (
@@ -208,11 +209,15 @@ class SmartReminderDestinationService:
         from app.services.learner_pwa_push import sender_config
         return sender_config(settings) is not None
 
-    async def select(self, actor, *, job_id, history_since, native_owner=True):
+    async def select(self, actor, *, job_id, history_since, native_owner=True, platform_choice=False):
         """``native_owner=False``: the account's reviewed owner is Telegram or
         PWA, so its phones are no destination (their claim needs a native
         review). ALR-14 (b): with long-lived phone reports an Android phone
-        would otherwise outrank Telegram and leave the day unplanned."""
+        would otherwise outrank Telegram and leave the day unplanned.
+
+        ``platform_choice`` (D43, opened accounts only): a Telegram or PWA
+        owner's phones count too, and only the first platform of the owner's
+        order that has a destination stays in the choice."""
         since = _aware_utc(history_since)
         with self.session.no_autoflush:
             pref = await SmartReminderPreferencesService(self.session).read(actor)
@@ -266,7 +271,7 @@ class SmartReminderDestinationService:
                 destinations.append(Destination(actor.user_id, "telegram", valid_until=until))
             switch_off = await self.session.scalar(select(CourseMiniAppProfile.notifications_enabled).where(
                 CourseMiniAppProfile.user_id == actor.user_id)) is False
-            for device in devices if native_owner else ():
+            for device in devices if native_owner or platform_choice else ():
                 # Every listed phone reported notifications allowed (D34 default).
                 if android_phone_consent(consents, device["id"], allowed=True, switch_off=switch_off) != "on":
                     continue
@@ -298,6 +303,8 @@ class SmartReminderDestinationService:
                     active = _utc(device["last_seen_at"]) if device["last_seen_at"] is not None else None
                     destinations.append(Destination(actor.user_id, "pwa", device["id"],
                         min(until, _utc(device["session_until"])), active))
+            if platform_choice and pref["channel_mode"] != "manual_locked":
+                destinations = await first_choice(self.session, actor.user_id, destinations, now)
             permitted = [d for d in destinations if pref["channel_mode"] != "manual_locked" or d.channel == pref["preferred_channel"]]
             evidence = (await self.study_reader(self.session, actor.user_id, level=job["course_key"],
                 history_since=since, observed_at=now) if len(permitted) > 1 else DestinationEvidence())

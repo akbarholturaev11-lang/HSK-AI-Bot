@@ -71,6 +71,8 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.ProColors
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.text.ResetTime
+import com.pomp.hskai.core.time.AppClock
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.data.api.ProOfferDto
 import com.pomp.hskai.data.api.ProOfferReportDto
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet
@@ -353,12 +355,13 @@ private fun ClockArt() {
     }
 }
 
-/** Whether the lessons open on tomorrow's date by the phone's own calendar; otherwise a clock time is shown. */
-internal fun opensTomorrow(opensAt: String?, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Boolean =
+/** Whether the lessons open on tomorrow's date where the learner lives; otherwise a clock time is shown. */
+internal fun opensTomorrow(opensAt: String?, now: Instant = Instant.ofEpochMilli(AppClock.now()),
+    zone: ZoneId = LearnerZone.current()): Boolean =
     ResetTime.instant(opensAt)?.atZone(zone)?.toLocalDate() == now.atZone(zone).toLocalDate().plusDays(1)
 
-/** «{day}-{month}gacha sizniki» with the phone's own date, or null when the server named no end. */
-internal fun proUntil(template: String, months: String, until: String?, zone: ZoneId = ZoneId.systemDefault()): String? {
+/** «{day}-{month}gacha sizniki» with the learner's own date, or null when the server named no end. */
+internal fun proUntil(template: String, months: String, until: String?, zone: ZoneId = LearnerZone.current()): String? {
     val date = ResetTime.instant(until)?.atZone(zone)?.toLocalDate() ?: return null
     val month = months.split("|").getOrNull(date.monthValue - 1) ?: return null
     return template.replace("{day}", date.dayOfMonth.toString()).replace("{month}", month)

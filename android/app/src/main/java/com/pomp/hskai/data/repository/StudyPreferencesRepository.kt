@@ -65,6 +65,26 @@ class StudyPreferencesRepository(
         return ApiResult.Success(payload.streakTargetDays)
     }
 
+    /** The streak goal chosen in the streak window; true only when the server now holds exactly [days]. */
+    suspend fun setStreakGoal(days: Int): Boolean {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return false
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall {
+            api.setStudyPreferences(
+                authorization = "Bearer $token",
+                body = StudyPreferencesRequestDto(streakTargetDays = days),
+            )
+        }
+        if (result is ApiResult.Failure) {
+            if (result.error is ApiError.SessionExpired) onSessionExpired()
+            return false
+        }
+        val payload = (result as ApiResult.Success).value
+        return payload.ok && payload.streakTargetDays == days
+    }
+
     /**
      * ALR-31: reads or changes the account's study time. The answer is the time
      * the server now uses, so the caller can tell a saved choice from a refused one.

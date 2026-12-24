@@ -2,6 +2,8 @@ package com.pomp.hskai.data.api
 
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.text.ResetTime
+import com.pomp.hskai.core.time.AppClock
+import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -61,8 +63,8 @@ data class ProOfferDto(
 ) {
     val isTrial: Boolean get() = offer == "trial"
 
-    /** A map kept from yesterday offers nothing: its lessons are open again. */
-    fun isCurrent(now: java.time.Instant = java.time.Instant.now()): Boolean =
+    /** A map kept from yesterday offers nothing: its lessons are open again. The server's clock says so. */
+    fun isCurrent(now: Instant = Instant.ofEpochMilli(AppClock.now())): Boolean =
         door.isNotBlank() && (isTrial || offer == "price") &&
             (left > 0 || ResetTime.instant(opensAt)?.isAfter(now) == true)
 }
@@ -116,6 +118,8 @@ data class CourseMapDto(
     @SerialName("run") val run: CourseRunDto? = null,
     /** Home presence switches; absent from older servers, which keeps the brand icon. */
     @SerialName("home_presence") val homePresence: HomePresenceDto? = null,
+    /** Only where the phone's own zone is wrong ([com.pomp.hskai.core.time.LearnerZone]). */
+    @SerialName("learner_zone") val learnerZone: String? = null,
     /** Course friends are open for this learner; without it nothing about them is asked or shown. */
     @SerialName("friends") val friends: Boolean = false,
     /** The reminder asks are open for this learner; absent leaves the app as it was. */
@@ -309,6 +313,8 @@ data class CourseProgressDto(
     @SerialName("widget_special") val widgetSpecial: WidgetSpecialDto? = null,
     /** Home presence: today and the four days before it (studied, freeze, repair or none). */
     @SerialName("recent_days") val recentDays: List<RecentDayDto> = emptyList(),
+    /** ALR-33 to ALR-35: the streak journey, only for a learner who has it. */
+    @SerialName("streak_journey") val streakJourney: StreakJourneyDto? = null,
 )
 
 /** Home presence: one day of the widget calendar, exactly as the server kept it. */
@@ -324,6 +330,20 @@ data class HomePresenceDto(
     @SerialName("version") val version: Int = 0,
     /** The launcher icon may follow the learner's day (server allowlist, default off). */
     @SerialName("dynamic_icon") val dynamicIcon: Boolean = false,
+    /** The running clock of a streak that ends tonight (server allowlist, default off; never in quiet time). */
+    @SerialName("countdown") val countdown: Boolean = false,
+    /** The server's time at this very answer; the phone carries it on by its time since boot. */
+    @SerialName("server_time_ms") val serverTimeMs: Long = 0,
+    /** Null where this answer did not read it: the last one known stays. */
+    @SerialName("rest") val rest: HomePresenceRestDto? = null,
+)
+
+/** When the learner asked to be left alone: a rest until a moment, and quiet hours (`HH:MM`) of every day. */
+@Serializable
+data class HomePresenceRestDto(
+    @SerialName("pause_until_ms") val pauseUntilMs: Long? = null,
+    @SerialName("quiet_start") val quietStart: String? = null,
+    @SerialName("quiet_end") val quietEnd: String? = null,
 )
 
 /** ALR-22: the widget's Panda collection, exactly as the server keeps it. */

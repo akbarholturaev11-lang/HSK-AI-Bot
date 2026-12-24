@@ -895,6 +895,35 @@
     <string name="hsk_course_streak_display_few" formatted="false">kun ketma-ket!</string>
     <string name="hsk_course_streak_display_many" formatted="false">kun ketma-ket!</string>
     <string name="hsk_course_streak_display_one" formatted="false">kun ketma-ket!</string>
+    <string name="hsk_course_streak_journey_almost" formatted="false">Oz qoldi!</string>
+    <string name="hsk_course_streak_journey_back" formatted="false">Seriya qaytdi!</string>
+    <string name="hsk_course_streak_journey_begin" formatted="false">Seriyani boshlang!</string>
+    <string name="hsk_course_streak_journey_boost" formatted="false">{n} daqiqa 2× XP!</string>
+    <string name="hsk_course_streak_journey_calendar" formatted="false">Kalendar</string>
+    <string name="hsk_course_streak_journey_card" formatted="false">{n} kunlik seriyani qaytaring!</string>
+    <string name="hsk_course_streak_journey_change" formatted="false">O\'zgartirish</string>
+    <string name="hsk_course_streak_journey_choose" formatted="false">Tanlash</string>
+    <string name="hsk_course_streak_journey_clock" formatted="false">{m} daq {s} s</string>
+    <string name="hsk_course_streak_journey_days_left" formatted="false">{n} kun qoldi</string>
+    <string name="hsk_course_streak_journey_dont" formatted="false">Taslim bo\'lmang!</string>
+    <string name="hsk_course_streak_journey_evolved" formatted="false">Olov yangilandi!</string>
+    <string name="hsk_course_streak_journey_freeze" formatted="false">Muzlatish</string>
+    <string name="hsk_course_streak_journey_goal" formatted="false">Seriya maqsadi</string>
+    <string name="hsk_course_streak_journey_keep" formatted="false">Ertaga {n} kun bo\'ladi!</string>
+    <string name="hsk_course_streak_journey_kept" formatted="false">Muzlatish saqlagan kun</string>
+    <string name="hsk_course_streak_journey_last_day" formatted="false">bugun oxirgi kun</string>
+    <string name="hsk_course_streak_journey_lessons_left" formatted="false">Yana {n} ta dars</string>
+    <string name="hsk_course_streak_journey_lost" formatted="false">kunlik seriyani qaytaring!</string>
+    <string name="hsk_course_streak_journey_more" formatted="false">Yana {n} kun, olov yangilanadi!</string>
+    <string name="hsk_course_streak_journey_next" formatted="false">Keyingi oy</string>
+    <string name="hsk_course_streak_journey_pick" formatted="false">Yangi maqsad qo\'ying!</string>
+    <string name="hsk_course_streak_journey_previous" formatted="false">Oldingi oy</string>
+    <string name="hsk_course_streak_journey_record" formatted="false">Eng uzun seriya</string>
+    <string name="hsk_course_streak_journey_returned" formatted="false">Qaytarilgan kun</string>
+    <string name="hsk_course_streak_journey_start" formatted="false">Darsni boshlash</string>
+    <string name="hsk_course_streak_journey_title" formatted="false">Seriya</string>
+    <string name="hsk_course_streak_journey_today" formatted="false">Seriyani uzaytiring!</string>
+    <string name="hsk_course_streak_journey_year" formatted="false">Roppa-rosa bir yil!</string>
     <string name="hsk_course_study_time_auto" formatted="false">Panda o\'zi topsin</string>
     <string name="hsk_course_study_time_by_panda" formatted="false">Panda topadi</string>
     <string name="hsk_course_study_time_cta" formatted="false">Ertaga {time} da!</string>

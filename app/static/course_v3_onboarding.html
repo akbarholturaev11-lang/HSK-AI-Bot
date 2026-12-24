@@ -146,7 +146,7 @@ button:disabled{cursor:default}
   </footer>
 </div>
 <script src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
-<script src="/course_v3_data/hsk-course-i18n.js?v=20261223-bcd11f3295e8"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-f1bc6deecc67"></script>
+<script src="/course_v3_data/hsk-course-i18n.js?v=20261224-4cb5f03786c6"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-f1bc6deecc67"></script>
 <script>
 var params=new URLSearchParams(location.search||"");
 var LANG=(params.get("lang")||"ru");if(["uz","ru","tj"].indexOf(LANG)<0)LANG="ru";
@@ -312,7 +312,7 @@ try{
 var pendingHsk30Draft=INIT_DATA&&track==="hsk30"?{level:sel,restore:hasSavedTrack}:null;
 if(pendingHsk30Draft){track="hsk20";sel="beginner"}
 var ONB_SESSION_ID=(function(){try{var k="hsk_v3_onb_session_id",v=sessionStorage.getItem(k);if(!v){v="onb-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v)}return v}catch(e){return"onb-"+Date.now()}})();
-function apiHeaders(){return{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA}}
+function apiHeaders(){/* X-Phone-Clock beside the phone's zone: learner_zone.py. */return{"Content-Type":"application/json","X-Phone-Clock":String(Date.now()),"X-Telegram-Init-Data":INIT_DATA}}
 function postJson(url,body,signal,keepalive){
   if(!PWA_ONBOARDING_HOST)return fetch(url,{
     method:"POST",headers:apiHeaders(),
@@ -324,7 +324,7 @@ function postJson(url,body,signal,keepalive){
   delete payload.initData;delete payload.user_id;delete payload.telegram_id;
   return onboardingPwaActor().then(function(actor){
     return fetch("/api/v3/pwa/onboarding",{
-      method:"POST",headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":actor.csrf},
+      method:"POST",headers:{"Content-Type":"application/json","X-Phone-Clock":String(Date.now()),"X-HSK-PWA-CSRF":actor.csrf},
       credentials:"same-origin",cache:"no-store",redirect:"error",
       body:JSON.stringify(payload),signal:signal
     });
