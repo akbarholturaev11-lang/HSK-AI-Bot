@@ -2542,6 +2542,9 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-lesson-shell.css": "text/css",
     "hsk-lesson-shell.js": "application/javascript",
     "hsk-lesson-rhythm.js": "application/javascript",
+    # A character drawn in a lesson; asked for only when a lesson brings one.
+    "hsk-writing-card.css": "text/css",
+    "hsk-writing-card.js": "application/javascript",
     "hsk-panda-scenes.js": "application/javascript",
     "hsk-panda-results.js": "application/javascript",
     "hsk-result.js": "application/javascript",

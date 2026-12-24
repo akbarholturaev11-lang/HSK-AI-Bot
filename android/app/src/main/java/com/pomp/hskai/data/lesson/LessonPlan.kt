@@ -5,10 +5,12 @@ import com.pomp.hskai.domain.model.LearningLoopPlanItem
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.PictureReviewCard
 import com.pomp.hskai.domain.model.PictureWord
+import com.pomp.hskai.domain.model.WritingTask
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 
 /**
@@ -81,6 +83,57 @@ object LessonPlan {
             learningLoop = learningLoop(plan["learning_loop"], planned, probe),
             learningLoopProbe = probe,
             segmentStarts = segmentStarts(plan["learning_loop"], planned),
+            writing = writing(plan["writing"], planned, language),
+        )
+    }
+
+    private const val WRITING_VERSION = 1
+    private const val MAX_WRITING = 2
+    private const val MAX_STROKES = 32
+    private val PATH = Regex("^[MLQCZmlqcz0-9\\s.,-]+$")
+
+    /**
+     * The drawing cards (`lesson_plan.writing`), each on an ordinary practice
+     * or review card that is still in the lesson. Anything malformed keeps the
+     * ordinary card, which stays in the lesson either way.
+     */
+    private fun writing(element: JsonElement?, lesson: Lesson, language: AppLanguage): Map<String, WritingTask> {
+        val block = element as? JsonObject ?: return emptyMap()
+        if (block.int("version") != WRITING_VERSION) return emptyMap()
+        val refs = lesson.sections.filter { it.purpose in TRIMMABLE }.flatMap { it.cards }.map { it.materialRef }.toSet()
+        return (block["cards"] as? JsonArray).orEmpty().take(MAX_WRITING).mapNotNull { item ->
+            val card = item as? JsonObject ?: return@mapNotNull null
+            val ref = LessonParser.materialRef(
+                lesson.level, lesson.order,
+                card.int("section_no") ?: return@mapNotNull null,
+                card.int("card_no") ?: return@mapNotNull null,
+            ).takeIf { it in refs } ?: return@mapNotNull null
+            writingTask(card, language)?.let { ref to it }
+        }.toMap()
+    }
+
+    private fun writingTask(card: JsonObject, language: AppLanguage): WritingTask? {
+        fun text(key: String) = (card[key] as? JsonPrimitive)?.contentOrNull().orEmpty()
+        val recall = when (text("mode")) { "trace" -> false; "recall" -> true; else -> return null }
+        val outlines = (card["strokes"] as? JsonArray).orEmpty().map { stroke ->
+            (stroke as? JsonPrimitive)?.contentOrNull()?.takeIf(PATH::matches) ?: return null
+        }
+        val medians = (card["medians"] as? JsonArray).orEmpty().map { median ->
+            (median as? JsonArray).orEmpty().map { point ->
+                val xy = (point as? JsonArray)?.map { (it as? JsonPrimitive)?.floatOrNull ?: return null } ?: return null
+                if (xy.size != 2) return null
+                xy[0] to xy[1]
+            }.takeIf { it.size >= 2 } ?: return null
+        }
+        val given = card.int("given") ?: return null
+        val char = text("char")
+        val hanzi = text("zh")
+        if (outlines.size !in 1..MAX_STROKES || medians.size != outlines.size || given !in outlines.indices) return null
+        if (char.isEmpty() || char !in hanzi) return null
+        return WritingTask(
+            recall = recall, char = char, hanzi = hanzi, pinyin = text("pinyin"),
+            meaning = (card["meaning"] as? JsonObject)?.let { pick(it, language) }.orEmpty(),
+            given = given, outlines = outlines, medians = medians,
         )
     }
 

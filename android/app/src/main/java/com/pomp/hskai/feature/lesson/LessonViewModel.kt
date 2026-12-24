@@ -1,6 +1,7 @@
 package com.pomp.hskai.feature.lesson
 
 
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -277,6 +278,11 @@ data class LessonUiState(
     val rhythm: LessonRhythm? = null,
     /** The Panda card in the middle of the lesson, before the next card. */
     val halfCard: Boolean = false,
+    /**
+     * A character to draw in the place of [currentCard], or, the second time,
+     * in front of it. Never graded: nothing above changes for it.
+     */
+    val writing: LessonWritingState? = null,
 ) {
     val cards: List<LessonCard> get() = lesson?.cards.orEmpty()
     val currentCard: LessonCard? get() = cards.getOrNull(cardIndex)
@@ -434,6 +440,9 @@ class LessonViewModel(
     private var pronunciationJob: Job? = null
     /** The picture deck's reveal/leave timers. */
     private var pictureJob: Job? = null
+    /** The stroke the drawing card writes for the learner. */
+    private var writingJob: Job? = null
+    private var writingLater: WritingLater? = null
 
     /** Planned personal reviews by the card index they stand in front of. */
     private val adaptivePending = sortedMapOf<Int, AdaptiveItemDto>()
@@ -496,6 +505,7 @@ class LessonViewModel(
         n1CheckHistoryKnown = true
         resetAdaptive()
         resetLearningLoop()
+        resetWriting()
         resumeSnapshot = null
         _state.value = LessonUiState()
         load()
@@ -509,6 +519,7 @@ class LessonViewModel(
         resetAdaptive()
         observeLoopExit(send = true)
         resetLearningLoop()
+        resetWriting()
         resumeSnapshot = null
         stopAudio()
         stopPronunciation()
@@ -545,6 +556,7 @@ class LessonViewModel(
                     val startIndex = saved.coerceIn(0, (cards - 1).coerceAtLeast(0))
                     val rhythm = rhythmStart?.let { LessonRhythm.start(it, cards, startIndex, snapshot.completionAllowed) }
                     cardShownAtMs = android.os.SystemClock.elapsedRealtime()
+                    resetWriting()
                     _state.value = LessonUiState(
                         isLoading = false,
                         lesson = snapshot.lesson,
@@ -556,6 +568,7 @@ class LessonViewModel(
                         isStale = snapshot.isStale,
                         rhythm = rhythm,
                         answerStreak = rhythm?.run ?: 0,
+                        writing = writingFor(snapshot.lesson, startIndex),
                     )
                     loadAdaptive(generation)
                     loadLearningLoop()
@@ -958,7 +971,7 @@ class LessonViewModel(
     /** Moves past the feedback bar to the next card, or finishes the lesson. */
     fun advance() {
         // The review's own Continue clears it; nothing advances behind it.
-        if (_state.value.adaptive != null || _state.value.learningLoop != null || _state.value.halfCard) return
+        if (_state.value.adaptive != null || _state.value.learningLoop != null || _state.value.halfCard || _state.value.writing != null) return
         moveOn()
     }
 
@@ -1003,7 +1016,8 @@ class LessonViewModel(
         val shownAt = android.os.SystemClock.elapsedRealtime()
         val spent = (shownAt - cardShownAtMs) / 1000f
         cardShownAtMs = shownAt
-        val review = if (loop == null) takeAdaptive(next) else null
+        val again = if (loop == null) takeWriting(next) else null
+        val review = if (loop == null && again == null) takeAdaptive(next) else null
         _state.update {
             it.copy(
                 cardIndex = next,
@@ -1017,9 +1031,72 @@ class LessonViewModel(
                 learningLoop = loop,
                 halfCard = false,
                 rhythm = it.rhythm?.spent(spent)?.copy(cue = null),
+                writing = again ?: writingFor(current.lesson, next),
             )
         }
         prepareLearningLoop()
+    }
+
+    // ---------------------------------------------------------- drawing cards
+    // openspec/changes/course-lesson-formats. The card a drawing stands in for
+    // stays in the deck, so the lesson's length, refs and resume do not move.
+
+    /** Only in the shared card shell, which is also where the rhythm lives. */
+    private fun writingFor(lesson: Lesson?, index: Int): LessonWritingState? =
+        if (rhythmStart == null) null
+        else lesson?.cards?.getOrNull(index)?.let { lesson.writing[it.materialRef] }?.let { LessonWritingState(it) }
+
+    private fun takeWriting(index: Int): LessonWritingState? =
+        writingLater?.takeIf { index >= it.at }?.let {
+            writingLater = null
+            LessonWritingState(it.task, again = true)
+        }
+
+    private fun resetWriting() {
+        writingJob?.cancel()
+        writingJob = null
+        writingLater = null
+    }
+
+    /** One stroke of the finger; the third wrong one is drawn by the card. */
+    fun drawStroke(points: List<Offset>) {
+        val before = _state.value.writing ?: return
+        val after = before.judge(points)
+        if (after === before) return
+        _state.update { it.copy(writing = after) }
+        if (!after.telling) return
+        writingJob = viewModelScope.launch {
+            delay(LessonWritingState.REVEAL_MILLIS)
+            _state.update { state -> state.copy(writing = state.writing?.told()) }
+        }
+    }
+
+    /** Not a mistake: the drawing comes back once, a few cards later. */
+    fun skipWriting() {
+        val current = _state.value
+        val writing = current.writing ?: return
+        if (writing.done) return
+        writingJob?.cancel()
+        if (!writing.again) {
+            val checksAt = current.lesson?.sections.orEmpty().takeWhile { it.purpose !in ADAPTIVE_STOP_PURPOSES }.sumOf { it.cards.size }
+            writingLater = writingReturn(current.cardIndex, current.totalCards, checksAt)?.let { WritingLater(writing.task, it) }
+        }
+        leaveWriting(writing)
+    }
+
+    fun continueWriting() {
+        val writing = _state.value.writing ?: return
+        if (writing.done) leaveWriting(writing)
+    }
+
+    private fun leaveWriting(writing: LessonWritingState) {
+        stopAudio()
+        if (!writing.again) {
+            moveOn()
+            return
+        }
+        // The card behind it has waited; it may be a drawing of its own.
+        _state.update { it.copy(isAudioLoading = false, audioError = null, writing = writingFor(it.lesson, it.cardIndex)) }
     }
 
     /** Known rechecks and, after "I can't listen now", listening cards are not shown. */

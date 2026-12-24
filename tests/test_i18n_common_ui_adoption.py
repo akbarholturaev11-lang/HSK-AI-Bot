@@ -525,8 +525,9 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             # 2026-12-22: the shared card shell reuses "buildSent" as the title of a
             # sentence card, "listen" for its speaker (lesson, review, Starter 0) and
             # "check" on the button that grades a sentence card (five places).
-            "buildSent": 2, "dialog": 1, "listen": 5, "matchPairs": 1,
-            "say": 12, "check": 7, "next": 4, "rightAns": 2,
+            # The drawing card (2026-12-24) uses "listen", "check" and "next" once each.
+            "buildSent": 2, "dialog": 1, "listen": 6, "matchPairs": 1,
+            "say": 12, "check": 8, "next": 5, "rightAns": 2,
             "you": 4,
         }
         for key, count in selections.items():
@@ -605,7 +606,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         # UIUX-008: the picture deck reuses the same reviewed keys (say/correct/wrong).
         # 2026-12-06: the Learning Loop scene/mission bar reuses next/correct/wrong.
-        from_global = {"correct": 12, "wrong": 9}
+        from_global = {"correct": 13, "wrong": 9}
         from_local = {
             "trialLeft": 1, "trialLeftHours": 1, "trialLeftSoon": 2,
             "lockedLesson": 1, "payTitle": 1,

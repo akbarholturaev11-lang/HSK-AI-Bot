@@ -22,12 +22,36 @@ data class Lesson(
     val learningLoopProbe: LearningLoopPlanItem? = null,
     /** Local deck offsets after the first group. Never course-map positions. */
     val segmentStarts: List<Int> = emptyList(),
+    /** Drawing cards by the `material_ref` of the card each stands in for. */
+    val writing: Map<String, WritingTask> = emptyMap(),
 ) {
     val cards: List<LessonCard> get() = sections.flatMap { it.cards }
 
     /** Cards that have a right answer and therefore count toward accuracy. */
     val gradedCards: List<LessonCard> get() = cards.filter { it.isGraded }
 }
+
+/**
+ * A character the learner draws in the place of an ordinary card
+ * (openspec/changes/course-lesson-formats). Never graded, like the picture
+ * deck. The server sends the strokes with the lesson plan; a lesson opened from
+ * the phone's own copy has no plan and shows its ordinary cards.
+ */
+data class WritingTask(
+    /** `false`: follow every stroke; `true`: add the strokes that are missing. */
+    val recall: Boolean,
+    /** The one character of [hanzi] that is drawn. */
+    val char: String,
+    val hanzi: String,
+    val pinyin: String,
+    /** In the learner's language. */
+    val meaning: String,
+    /** Strokes that are already there when the card opens. */
+    val given: Int,
+    val outlines: List<String>,
+    /** The centre line of each stroke as x, y pairs on hanzi-writer's grid. */
+    val medians: List<List<Pair<Float, Float>>>,
+)
 
 data class LessonSection(
     /** Server-assigned, used to build `material_ref`. */

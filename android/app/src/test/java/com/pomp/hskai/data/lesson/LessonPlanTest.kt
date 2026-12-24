@@ -269,4 +269,55 @@ class LessonPlanTest {
         val (_, without) = applied("""{"version":1,"omit":[]}""")
         assertEquals(refs(without), refs(withLoop))
     }
+
+    // ------------------------------------------------------ drawing cards
+
+    private val strokes = """"strokes":["M 1 2 L 3 4 Z","M 5 6 Q 7 8 9 10 Z"],"medians":[[[1,2],[3,4]],[[5,6],[7,8]]]"""
+
+    private fun writing(
+        place: String = """"section_no":2,"card_no":3""",
+        body: String = strokes,
+        char: String = "你",
+        given: Int = 0,
+        mode: String = "trace",
+        version: Int = 1,
+    ) = applied(
+        """{"version":1,"omit":[{"section_no":2,"card_no":1}],"writing":{"version":$version,"cards":[
+            {"mode":"$mode",$place,"char":"$char","zh":"你好","pinyin":"nǐ hǎo","meaning":{"uz":"salom","ru":"привет","tj":"салом"},"given":$given,$body}]}}""",
+        language = AppLanguage.RUSSIAN,
+    ).second
+
+    @Test
+    fun `a drawing stands on an ordinary card and the deck keeps its length`() {
+        val lesson = writing()
+        val (ref, task) = lesson.writing.entries.single()
+        assertEquals("lesson:hsk1:3:section:2:card:3", ref)
+        assertEquals(7, lesson.cards.size)
+        assertEquals(1, lesson.cards.count { it.materialRef == ref })
+        assertEquals("привет", task.meaning)
+        assertEquals(2, task.outlines.size)
+        assertEquals(1f to 2f, task.medians[0][0])
+        assertFalse(task.recall)
+        assertTrue(writing(mode = "recall", given = 1).writing.values.single().recall)
+    }
+
+    @Test
+    fun `a drawing with no place or damaged strokes is dropped`() {
+        val damaged = listOf(
+            writing(place = """"section_no":2,"card_no":1"""), // left out by the plan
+            writing(place = """"section_no":1,"card_no":1"""), // teaching is never replaced
+            writing(place = """"section_no":4,"card_no":1"""), // nor is a final check
+            writing(char = "再"),
+            writing(given = 2),
+            writing(mode = "free"),
+            writing(version = 2),
+            writing(body = """"strokes":["M 1 2 L 3 4 Z"],"medians":[]"""),
+            writing(body = """"strokes":["<svg>"],"medians":[[[1,2],[3,4]]]"""),
+            writing(body = """"strokes":["M 1 2 Z"],"medians":[[[1,"x"],[3,4]]]"""),
+        )
+        damaged.forEach { lesson ->
+            assertTrue(lesson.writing.isEmpty())
+            assertEquals(7, lesson.cards.size)
+        }
+    }
 }

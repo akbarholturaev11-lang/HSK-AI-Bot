@@ -164,6 +164,10 @@ fun LessonScreen(
     /** The rhythm of the shared card shell: "I can't listen now" and the middle card's Continue. */
     onSkipListening: () -> Unit = {},
     onContinueHalf: () -> Unit = {},
+    /** A character drawn with the finger: one stroke, skip, its own Continue. */
+    onDrawStroke: (List<Offset>) -> Unit = {},
+    onSkipWriting: () -> Unit = {},
+    onContinueWriting: () -> Unit = {},
     /** Settings can leave through the same guard as Android Back. */
     settingsSheet: @Composable (onExit: () -> Unit) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -232,6 +236,15 @@ fun LessonScreen(
                     review = state.adaptive,
                     onAnswer = onAnswerAdaptive,
                     onContinue = onContinueAdaptive,
+                    onPlayAudio = onPlayAudio,
+                    onOpenPinyinSettings = onOpenPinyinSettings,
+                )
+                state.writing != null && shell -> LessonWriting(
+                    state = state,
+                    writing = state.writing,
+                    onStroke = onDrawStroke,
+                    onSkip = onSkipWriting,
+                    onContinue = onContinueWriting,
                     onPlayAudio = onPlayAudio,
                     onOpenPinyinSettings = onOpenPinyinSettings,
                 )
@@ -937,6 +950,8 @@ internal fun FeedbackPanel(
     maxHeight: Dp,
     /** The run's extra line, only in the shared card shell. */
     cue: RhythmCue? = null,
+    /** Said instead of «right» or «wrong». */
+    title: String? = null,
 ) {
     val accent = if (answer.isCorrect) PompColors.Jade else PompColors.Flame
     val statusInk = if (answer.isCorrect) PompColors.JadeInk else PompColors.FlameInk
@@ -962,7 +977,7 @@ internal fun FeedbackPanel(
                     modifier = Modifier.size(30.dp),
                 )
                 Text(
-                    text = stringResource(if (answer.isCorrect) R.string.hsk_course_test_exam_tf_true else R.string.hsk_course_test_exam_tf_false),
+                    text = title ?: stringResource(if (answer.isCorrect) R.string.hsk_course_test_exam_tf_true else R.string.hsk_course_test_exam_tf_false),
                     fontSize = 22.sp,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight.Bold,

@@ -2730,6 +2730,9 @@ private fun LessonHost(
         onContinueLearningLoop = model::continueLearningLoop,
         onSkipListening = model::skipListening,
         onContinueHalf = model::continueHalf,
+        onDrawStroke = model::drawStroke,
+        onSkipWriting = model::skipWriting,
+        onContinueWriting = model::continueWriting,
         onSpeakLearningLoop = model::speakLearningLoopLine,
         settingsSheet = { guardedExit ->
             if (pinyinSheetOpen) {

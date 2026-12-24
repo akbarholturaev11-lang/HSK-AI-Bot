@@ -7,7 +7,8 @@ qo'shadi, klientlar (PWA/Mini App `course-v3.html` va Android) esa:
   asl pozitsiyadan hisoblanadi, shuning uchun server qayta baholashi va P3
   overlay'lari buzilmaydi;
 * `picture_review` so'zlarini bitta dars qadami sifatida, ustma-ust
-  kartochkalar ko'rinishida chiqaradi.
+  kartochkalar ko'rinishida chiqaradi;
+* `writing` dagi kartani ko'rsatilgan oddiy karta O'RNIDA chizdiradi (ALR-42).
 
 Uzunlik o'quvchining onboardingdagi "Kuniga necha daqiqa?" javobiga
 (`daily_minutes`) va maqsadiga bog'liq. Faqat `practice`/`retention_review`
@@ -111,6 +112,20 @@ CARD_SKILL = {
     "dialog_cloze": "grammar",
 }
 
+# Drawing cards (openspec/changes/course-lesson-formats). A card stands in for
+# one of these recognition cards, so a lesson never gets longer. The payload
+# carries the strokes: one source for the web and Android, nothing more to fetch.
+STROKES_ROOT = Path(__file__).resolve().parents[2] / "android/app/src/main/assets/strokes"
+WRITING_VERSION = 1
+WRITING_REPLACES = frozenset({
+    "meaning_guess", "translation_choice", "hanzi_choice", "pinyin_choice", "quick_quiz",
+})
+# A character of one stroke is not a drawing, one of eleven is a test of patience.
+WRITING_STROKES = range(2, 11)
+WRITING_RECALL_MIN_STROKES = 4
+WRITING_COMFORT = 6          # of the possible characters, the closest to six strokes
+WRITING_GAP = 2              # cards between two drawings
+WRITING_LOOK_BACK = 6        # parts to look back for a character to recall
 
 PROBE_POLICY = "learning_loop_probe_v1"
 # A probe-only context has no part material to pin; the planner checks no
@@ -653,6 +668,117 @@ def build_lesson_plan(
     return plan
 
 
+# ----------------------------------------------------------------- writing ---
+
+@lru_cache(maxsize=512)
+def _strokes(char: str) -> dict | None:
+    """The bundled strokes of one character, or None when we have none."""
+    if len(char) != 1 or not "\u4e00" <= char <= "\u9fff":
+        return None
+    try:
+        raw = json.loads((STROKES_ROOT / f"{ord(char)}.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    strokes, medians = raw.get("strokes"), raw.get("medians")
+    if not isinstance(strokes, list) or not isinstance(medians, list) or len(strokes) != len(medians):
+        return None
+    return {"strokes": strokes, "medians": medians}
+
+
+def writing_word(level: str, lesson_order: int, *, min_strokes: int = 0) -> dict | None:
+    """The one new character of a part that is worth drawing, always the same."""
+    parts = _level_parts(level)
+    words = next((part[2] for part in parts if part[0] == int(lesson_order)), ())
+    known = {char for part in parts if part[0] < int(lesson_order) for word in part[2] for char in word["zh"]}
+    best = None  # ((met before, distance from a comfortable size, place in the part), word, char)
+    place = 0
+    for word in words:
+        for char in word["zh"]:
+            place += 1
+            data = _strokes(char)
+            count = len(data["strokes"]) if data else 0
+            if count not in WRITING_STROKES or count < min_strokes:
+                continue
+            key = (char in known, abs(count - WRITING_COMFORT), place)
+            if best is None or key < best[0]:
+                best = (key, word, char)
+    return {"char": best[2], **best[1]} if best else None
+
+
+def writing_cards(lesson: dict, plan: dict | None, *, level: str, lesson_order: int,
+                  minutes: int) -> list[dict]:
+    """Up to two drawing cards, each in the place of a card the plan kept.
+
+    `trace` follows the strokes of a new character of this part; `recall` adds
+    the missing strokes to the character of an earlier part. When a part has
+    room for one, the two take turns from part to part.
+    """
+    omitted = {(item["section_no"], item["card_no"]) for item in (plan or {}).get("omit") or []}
+    slots, shown = [], 0  # (place in the delivered lesson, section, card)
+    for index, section in enumerate(lesson.get("sections") or [], start=1):
+        if not isinstance(section, dict):
+            continue
+        number = int(section.get("section_no") or index)
+        purpose = str(section.get("section_purpose") or "")
+        for card_no, card in enumerate(section.get("cards") or [], start=1):
+            if not isinstance(card, dict) or (number, card_no) in omitted:
+                continue
+            shown += 1
+            if purpose in TRIMMABLE_PURPOSES and card.get("type") in WRITING_REPLACES and not _protected(card):
+                slots.append((shown, number, card_no))
+    if not slots:
+        return []
+    fresh = writing_word(level, lesson_order)
+    earlier = None
+    for back in range(1, WRITING_LOOK_BACK + 1):
+        earlier = writing_word(level, lesson_order - back, min_strokes=WRITING_RECALL_MIN_STROKES)
+        if earlier and (fresh is None or earlier["char"] != fresh["char"]):
+            break
+        earlier = None
+    first, last = slots[0], slots[-1]
+    both = fresh and earlier and minutes > min(UNITS_BY_MINUTES) and last[0] - first[0] > WRITING_GAP
+    if both:
+        chosen = [("trace", first, fresh), ("recall", last, earlier)]
+    elif earlier and (fresh is None or int(lesson_order) % 2 == 0):
+        chosen = [("recall", last, earlier)]
+    elif fresh:
+        chosen = [("trace", first, fresh)]
+    else:
+        return []
+    cards = []
+    for mode, (_, section_no, card_no), word in chosen:
+        data = _strokes(word["char"])
+        cards.append({
+            "mode": mode, "section_no": section_no, "card_no": card_no,
+            "char": word["char"], "zh": word["zh"], "pinyin": word["pinyin"],
+            "meaning": {key: str(value) for key, value in word["meaning"].items() if key in ("uz", "ru", "tj")},
+            # How many strokes are already there when the card opens.
+            "given": len(data["strokes"]) // 2 if mode == "recall" else 0,
+            **data,
+        })
+    return cards
+
+
+def _with_writing(plan: dict | None, lesson: dict, settings_obj, *, user_id: int, level: str,
+                  lesson_order: int, minutes: int) -> dict | None:
+    """The plan with drawing cards; the plan as it was on any doubt.
+
+    A part with a Learning Loop plan keeps its measured composition.
+    """
+    if (plan or {}).get("learning_loop") is not None or not enabled_for(
+            settings_obj, user_id, prefix="COURSE_WRITING_CARDS", salt="course-writing-cards"):
+        return plan
+    try:
+        cards = writing_cards(lesson, plan, level=level, lesson_order=lesson_order, minutes=minutes)
+    except Exception:  # noqa: BLE001 — chizish kartasi darsni yiqitmaydi
+        logger.exception("Writing cards failed for %s/%s", level, lesson_order)
+        return plan
+    if not cards:
+        return plan
+    base = plan or {"version": PLAN_VERSION, "daily_minutes": int(minutes or DEFAULT_MINUTES), "omit": []}
+    return {**base, "writing": {"version": WRITING_VERSION, "cards": cards}}
+
+
 # ----------------------------------------------------------------- rollout ---
 
 def rollout_bucket(user_id: int, salt: str = "course-lesson-plan") -> int:
@@ -707,12 +833,14 @@ async def lesson_plan_for(session, settings_obj, *, user_id: int, level: str,
         minutes = int(getattr(profile, "daily_minutes", None) or DEFAULT_MINUTES)
         focus = getattr(profile, "preferred_focus", None)
         words = learned_picture_words(level, lesson_order, int(lesson.get("source_lesson") or 0))
-        return build_lesson_plan(
+        plan = build_lesson_plan(
             lesson, level=level, lesson_order=lesson_order, minutes=minutes,
             goal=goal, goals=goals, focus=focus, seed=str(int(user_id)),
             picture_words=words,
             learning_loop=learning_loop,
         )
+        return _with_writing(plan, lesson, settings_obj, user_id=int(user_id), level=level,
+                             lesson_order=lesson_order, minutes=minutes)
     except Exception:  # noqa: BLE001 — reja hech qachon darsni yiqitmaydi
         logger.exception("Lesson plan failed for user %s %s/%s", user_id, level, lesson_order)
         return None

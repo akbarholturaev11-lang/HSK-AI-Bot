@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A character drawn with the finger inside a lesson.
+     The web holds the same lines in hsk-writing-card.js; a test compares them. -->
+<resources>
+    <string name="writing_card_trace">«%1$s» belgisini chizing</string>
+    <string name="writing_card_trace_short">Belgini chizing</string>
+    <string name="writing_card_recall">Qolgan chiziqlarni chizing</string>
+</resources>

@@ -1,0 +1,26 @@
+/* A character drawn with the finger (hsk-writing-card.js). Loaded only when a
+   lesson brings such a card, and drawn only in the shared card shell. */
+html.hsk-shell .flow .hw{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;width:100%;min-height:0}
+html.hsk-shell .flow .hw-word{align-self:stretch;display:flex;align-items:center;gap:12px;min-height:58px;padding:2px 0 10px}
+html.hsk-shell .flow .hw-word .sh-ph{align-items:flex-start}
+html.hsk-shell .flow .hw-zh{font-size:27px;line-height:1.2;color:var(--ink)}
+html.hsk-shell .flow .hw-zh i{font-style:normal;color:var(--sh-blue)}
+html.hsk-shell .flow .hw-zh .hw-blank{color:transparent;box-shadow:inset 0 -3px 0 var(--sh-blue)}
+/* The square gives way on a small screen: the button and the skip stay in sight. */
+html.hsk-shell .flow .hw-box{position:relative;flex:none;margin-top:clamp(0px,calc((100dvh - 600px)*.09),24px);width:min(100%,340px,calc(100dvh - 392px));min-width:200px;aspect-ratio:1;border-radius:24px;background:var(--card);box-shadow:0 0 0 2px var(--line);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+html.hsk-shell .flow .hw-box svg{display:block;width:100%;height:100%;pointer-events:none}
+.hw-grid{fill:none;stroke:var(--line);stroke-width:5;stroke-dasharray:20 20}
+.hw-s{fill:var(--line);transition:fill .16s ease-out}
+.hw-s.now,.hw-s.told{fill:var(--sh-blue)}
+.hw-s.on{fill:var(--ink)}
+.hw-done .hw-s{animation:hwDone .26s ease-out}
+@keyframes hwDone{50%{fill:var(--sh-jade)}}
+.hw-dots{fill:none;stroke:#fff;stroke-width:20;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 38}
+.hw-start{fill:var(--sh-blue);stroke:var(--card);stroke-width:14}
+.hw-arrow{fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round}
+.hw-pen{fill:none;stroke:var(--ink);stroke-width:44;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.hw-pen.off{stroke:var(--cin);opacity:0;transition:opacity .42s ease-out}
+html.hsk-shell .flow .hw-hint{min-height:22px;margin-top:10px;font-size:15px;line-height:1.35;font-weight:700;text-align:center;color:var(--cin-ink,var(--cin))}
+html.hsk-shell .flow .hw-skip{min-height:44px;margin-top:auto;padding:6px 14px;border:0;background:none;font-family:inherit;font-size:15px;line-height:1.3;font-weight:800;color:var(--ink2)}
+html.hsk-shell .flow .hw-skip:disabled{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.hw-s,.hw-pen.off{transition:none}.hw-done .hw-s{animation:none}}
