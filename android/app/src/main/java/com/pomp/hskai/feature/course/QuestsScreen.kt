@@ -88,6 +88,9 @@ import com.pomp.hskai.core.design.components.HskNewLabel
 import com.pomp.hskai.core.design.components.PandaPose
 import com.pomp.hskai.core.design.components.hskTrack
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.core.time.AppClock
+import com.pomp.hskai.core.time.LearnerZone
+import com.pomp.hskai.core.time.serverInstant
 import com.pomp.hskai.domain.model.CourseQuests
 import com.pomp.hskai.domain.model.QuestChestState
 import com.pomp.hskai.domain.model.QuestInvite
@@ -96,7 +99,6 @@ import com.pomp.hskai.domain.model.QuestPerson
 import com.pomp.hskai.domain.model.QuestWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.OffsetDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -229,7 +231,7 @@ internal fun QuestsScreen(
     onOpenWeekChest: () -> Unit,
     onRefresh: () -> Unit,
     onBack: () -> Unit,
-    now: () -> Long = System::currentTimeMillis,
+    now: () -> Long = AppClock::now,
     seen: QuestsSeen = remember { QuestsSeen() },
     friends: QuestFriendActions = NoFriends,
     myAvatarKey: String = "",
@@ -641,16 +643,16 @@ internal fun questTimeLeft(millis: Long, days: String, hours: String, minutes: S
 }
 
 /** Both end at the learner's midnight; counted here, because a saved map has an old remainder. */
-internal fun QuestWeek.endsAtMillis(zone: ZoneId = ZoneId.systemDefault()): Long? =
-    endsAt?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() } ?: runCatching { LocalDate.parse(start).plusDays(7).startMillis(zone) }.getOrNull()
+internal fun QuestWeek.endsAtMillis(zone: ZoneId = LearnerZone.current()): Long? =
+    endsAt?.let { runCatching { serverInstant(it).toEpochMilli() }.getOrNull() } ?: runCatching { LocalDate.parse(start).plusDays(7).startMillis(zone) }.getOrNull()
 
-internal fun QuestMonth.endsAtMillis(zone: ZoneId = ZoneId.systemDefault()): Long? =
+internal fun QuestMonth.endsAtMillis(zone: ZoneId = LearnerZone.current()): Long? =
     runCatching { YearMonth.parse(month).plusMonths(1).atDay(1).startMillis(zone) }.getOrNull()
 
 /** What the second one of the week has: the friend, or the Panda. */
 private val QuestWeek.other get() = mate?.xp ?: panda
 
-private fun tomorrowMillis(now: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+private fun tomorrowMillis(now: Long, zone: ZoneId = LearnerZone.current()): Long =
     Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(1).startMillis(zone)
 
 private object NoFriends : QuestFriendActions {

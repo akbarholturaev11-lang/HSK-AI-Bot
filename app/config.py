@@ -82,6 +82,10 @@ class Settings(BaseSettings):
     # until a live launcher pass on each device family approves the variants.
     ANDROID_DYNAMIC_APP_ICON_ENABLED: bool = False
     ANDROID_DYNAMIC_APP_ICON_ALLOWED_USERS: str = ""
+    # Streak countdown on Android: the evening reminder card and the widgets'
+    # last hour, for an explicit allowlist of internal user ids ("*" is everyone).
+    ANDROID_STREAK_COUNTDOWN_ENABLED: bool = False
+    ANDROID_STREAK_COUNTDOWN_ALLOWED_USERS: str = ""
     PWA_VOICE_LIVE_ENABLED: bool = False
     # Learner iPhone Web Push stays independently disabled until explicit QA/release gates pass.
     PWA_PUSH_ENABLED: bool = False
@@ -231,6 +235,20 @@ class Settings(BaseSettings):
     # Owner test accounts (comma-separated canonical user IDs) that join the
     # first rollout stage early; every consent/fence/drain guard still applies.
     SMART_REMINDER_EARLY_USER_IDS: str = ""
+    # D43 platform choice (Android in use first, Telegram as the reserve).
+    # Closed: no account and 0 percent. The owner opens every stage: his own
+    # account IDs, then 10, then 100. A larger percent keeps the earlier accounts.
+    SMART_REMINDER_PLATFORM_CHOICE_USER_IDS: str = ""
+    SMART_REMINDER_PLATFORM_CHOICE_PERCENT: int = 0
+    # First Android build that judges a grant without the phone's clock (X8).
+    # Older builds stay on Telegram. Check it against the real X8 release
+    # before opening; an empty or wrong value keeps every phone on Telegram.
+    SMART_REMINDER_PLATFORM_MIN_ANDROID: str = "1.7.38"
+    # X9, second step: a phone whose zone is set wrong (Moscow chosen, the screen
+    # shows Tashkent) gets the day of the time on its screen, on every client.
+    # Closed. Open it once the Android build with it is in use: an older build
+    # keeps sending the wrong zone and would move the day back at each visit.
+    LEARNER_ZONE_FIX_ENABLED: bool = False
     # Optional private Cloudflare R2 mirror for 24-hour aggregate snapshots;
     # no browser/client credentials, public URLs or raw feedback are stored.
     ADMIN_PWA_R2_AGGREGATE_ENABLED: bool = False

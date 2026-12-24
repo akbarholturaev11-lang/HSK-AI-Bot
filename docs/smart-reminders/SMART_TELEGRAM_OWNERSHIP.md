@@ -16,6 +16,13 @@ operator endpoint, scheduler, producer, real transport, template or canary.
 > excludes capability generation/timestamps. Paragraphs below describe the
 > original manual protocol and its unchanged guards.
 
+> **D43 (2026-12-24, closed by default).** For opened accounts a Telegram owner
+> no longer means a Telegram message: the owner row stays, and the planner may
+> give the day's job to a phone in use. When that phone surely showed nothing,
+> `app/services/smart_reminder_reserve.py` passes the same job to Telegram, and
+> the claim and send below follow unchanged. A phone attempt the server knows
+> was never shown does not block them. See `SMART_REMINDER_PLATFORM_CHOICE.md`.
+
 ## Sticky ownership, separate from consent
 
 `0135_smart_reminder_routing` adds one canonical User-owned row: `held` or

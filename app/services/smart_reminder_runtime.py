@@ -19,6 +19,7 @@ from app.db.models.user import User
 from app.services.smart_reminder_android import SmartReminderAndroidService, read_android_admission
 from app.services.smart_reminder_cadence import OBSERVED_RULES
 from app.services.smart_reminder_planner import PlanningResult, SmartReminderPlanner
+from app.services.smart_reminder_platform import platform_choice_open
 from app.services.smart_reminder_policy import _aware_utc, day_window
 from app.services.smart_reminder_policy_context import read_observed_learning
 from app.services.smart_reminder_preferences import SmartReminderError, SmartReminderPreferencesService, _utc
@@ -28,6 +29,7 @@ from app.services.smart_reminder_rollout import (
 from app.services.smart_reminder_shadow_queue import JOB
 from app.services.smart_reminder_destination import PWA_POLICY_VERSION
 from app.services.smart_reminder_pwa import SmartReminderPwaService
+from app.services.smart_reminder_reserve import REFUSED, SILENT, SmartReminderReserveService
 from app.services.smart_reminder_shadow_worker import SmartReminderShadowWorker
 from app.services.smart_reminder_telegram_content import send_telegram_content
 
@@ -48,6 +50,9 @@ ANDROID_WAKE_MEMORY = 4096
 # backlog never times the tick out (three timeouts pause the rollout).
 DUE_BATCH = 64
 WORK_BUDGET = 0.6
+# D43: a job Telegram could not take yet (its review is being renewed) waits
+# this long, so it never holds back the others; the phone may still ask.
+RESERVE_RETRY = timedelta(minutes=5)
 
 
 async def send_android_wake(settings, sessions, targets, *, ttl_seconds):
@@ -74,6 +79,7 @@ class SmartReminderRuntime:
         self.telegram_send = telegram_send
         self.android_wake = android_wake
         self._woken = {}
+        self._unmoved = {}
         # Explicit: only the production rules runtime moves accounts itself.
         self.admission = admission is True
         self.clock = clock or (lambda: datetime.now(timezone.utc))
@@ -251,7 +257,49 @@ class SmartReminderRuntime:
                 await self.rollout.account_failed()
         return started
 
-    async def _wake_android(self):
+    def _admissions(self):
+        return SmartReminderAdmissionService(self.sessions, clock=self.clock,
+            telegram_ready=self.telegram_ready,
+            android_ready=callable(self.android_admission_reader), pwa_ready=self.pwa_ready,
+            batch=ADMISSION_BATCH, cursors=self._admission_cursors)
+
+    async def _attest(self, user_id):
+        """D43: renew a due account's review out of turn. The review names the
+        installed app build, so an update on the day would refuse both the
+        phone and Telegram until the rotation came round, hours later."""
+        if not self.admission or not platform_choice_open(user_id):
+            return False
+        try:
+            return await self._admissions().admit(user_id) == 'reviewed'
+        except ValueError:  # Also SmartReminderError: the account changed meanwhile.
+            return False
+
+    async def _reserve(self, deadline):
+        """D43: pass jobs a phone surely did not show to Telegram; the due pass sends them."""
+        now = _aware_utc(self.clock())
+        self._unmoved = {job_id: at for job_id, at in self._unmoved.items() if at > now - RESERVE_RETRY}
+        reserve = SmartReminderReserveService(self.sessions, self._planner().telegram,
+            android_version=self.android(None).policy_version, clock=self.clock)
+        moved = 0
+        for user_id, job_id in await reserve.waiting(skip=self._unmoved):
+            if not self.ready or self._monotonic() >= deadline: break
+            since = now - self.history_window
+            try:
+                try:
+                    reason = await reserve.hand_over(user_id, job_id, history_since=since)
+                except SmartReminderError:
+                    if not await self._attest(user_id): raise
+                    reason = await reserve.hand_over(user_id, job_id, history_since=since)
+            except SmartReminderError:
+                reason = None  # Telegram cannot serve this account now; the phone keeps its turn.
+            except Exception:
+                logger.warning('Smart runtime reserve unavailable')
+                reason = None
+            if reason in {SILENT, REFUSED}: moved += 1
+            else: self._unmoved[job_id] = now
+        return moved
+
+    async def _wake_android(self, deadline):
         """Hint each due, unclaimed Android job's selected phone once."""
         now = _aware_utc(self.clock())
         for job_id, sent in list(self._woken.items()):
@@ -259,7 +307,7 @@ class SmartReminderRuntime:
                 del self._woken[job_id]
         async with self.sessions() as session:
             version = self.android(session).policy_version
-            rows = (await session.execute(select(JOB.c.id, JOB.c.local_day, JOB.c.selected_device_id,
+            rows = (await session.execute(select(JOB.c.id, JOB.c.user_id, JOB.c.local_day, JOB.c.selected_device_id,
                 JOB.c.expires_at, AndroidPushToken.token).join(AndroidPushToken,
                 AndroidPushToken.device_id == JOB.c.selected_device_id).where(
                 JOB.c.state == 'pending', JOB.c.scheduled_at <= now, JOB.c.expires_at > now,
@@ -269,6 +317,9 @@ class SmartReminderRuntime:
         rows = [row for row in rows if row['id'] not in self._woken][:ANDROID_WAKE_BATCH]
         if not rows or not self.ready:
             return 0
+        for user_id in {row['user_id'] for row in rows}:
+            if self._monotonic() >= deadline: break
+            await self._attest(user_id)
         from app.services.android_push_service import AndroidPushTarget
         targets = [AndroidPushTarget(token=row['token'], device_id=row['selected_device_id'], data={
             'kind': 'smart_study_reminder', 'version': '1', 'job_id': row['id'],
@@ -288,18 +339,19 @@ class SmartReminderRuntime:
             return ()
         if self.admission:
             try:
-                await SmartReminderAdmissionService(self.sessions, clock=self.clock,
-                    telegram_ready=self.telegram_ready,
-                    android_ready=callable(self.android_admission_reader), pwa_ready=self.pwa_ready,
-                    batch=ADMISSION_BATCH,
-                    cursors=self._admission_cursors).step(stage)
+                await self._admissions().step(stage)
             except Exception:
                 logger.warning('Smart runtime admission unavailable')
                 await self.rollout.account_failed()
         results = []
+        if self.telegram_ready:
+            try:
+                await self._reserve(deadline)
+            except Exception:
+                logger.warning('Smart runtime reserve unavailable')
         if self.android_wake_ready:
             try:
-                await self._wake_android()
+                await self._wake_android(deadline)
             except Exception:
                 logger.warning('Smart runtime Android wake unavailable')
         due = await self._due(stage)

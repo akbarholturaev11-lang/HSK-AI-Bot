@@ -1,7 +1,7 @@
 package com.pomp.hskai.widget
 
-import java.time.Duration
-import java.time.Instant
+import com.pomp.hskai.core.time.sameClock
+import com.pomp.hskai.core.time.serverInstant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -44,19 +44,39 @@ data class WidgetPersonalContext(
     @SerialName("action_requires_authorization") val actionRequiresAuthorization: Boolean,
     @SerialName("last_observed_study_at") val lastObservedStudyAt: String? = null,
 ) {
-    val generatedMillis: Long get() = Instant.parse(generatedAt).toEpochMilli()
+    val generatedMillis: Long get() = serverInstant(generatedAt).toEpochMilli()
 
     fun current(snapshot: WidgetSnapshot, epoch: String, now: ZonedDateTime): Boolean =
         requestEpoch == epoch && level == snapshot.level &&
             snapshot.zoneId == now.zone.id && snapshot.localDay == now.toLocalDate().toString() &&
-            (timezoneName == null || timezoneName == now.zone.id && localDay == snapshot.localDay) &&
-            !now.toInstant().plus(CLOCK_SLACK).isBefore(Instant.parse(generatedAt)) &&
-            now.toInstant().isBefore(Instant.parse(validUntil))
+            (timezoneName == null || sameClock(timezoneName, now.zone, now.toInstant()) && localDay == snapshot.localDay) &&
+            !now.toInstant().isBefore(serverInstant(generatedAt)) &&
+            now.toInstant().isBefore(serverInstant(validUntil))
+
+    /**
+     * The phase at [now]. The server's own word holds until [validUntil], which
+     * is its access proof or the next boundary of the day. The facts under it
+     * stay true until midnight: the study time, the rest, today's result. So
+     * after that moment they answer by the same rule, and an evening never
+     * turns calm because a proof ran out.
+     */
+    fun phaseAt(now: ZonedDateTime, rest: WidgetRest?): String {
+        if (now.toInstant().isBefore(serverInstant(validUntil))) return phase
+        val study = timeLocal?.let(LocalTime::parse)
+        return when {
+            phase == "completed" || phase == "neutral" -> phase
+            phase == "unavailable" -> "neutral"
+            // An older server does not tell the rest, so its last word stands.
+            rest == null && phase !in STUDY_PHASES -> phase
+            else -> rest?.phase(now, study) ?: when {
+                study == null -> "neutral"
+                now.toLocalTime() < study -> "before_study"
+                else -> "study_time_reached"
+            }
+        }
+    }
 
     companion object {
-        /** A phone clock may run a little behind the server's: a fresh answer is not one from the future.
-         * Replays stay out by [generatedMillis] and [revision], the day and zone by the checks above. */
-        val CLOCK_SLACK: Duration = Duration.ofMinutes(10)
         private val json = Json { ignoreUnknownKeys = false }
         private val keys = setOf("version", "policy_version", "binding", "request_epoch", "revision",
             "generated_at", "valid_until", "level", "track", "local_day", "timezone_name",
@@ -99,10 +119,10 @@ data class WidgetPersonalContext(
             require(UUID.fromString(c.requestEpoch).toString() == c.requestEpoch && c.revision >= 0)
             require(c.level.matches(Regex("n?hsk[1-4]")))
             require(c.track == if (c.level.startsWith("n")) "hsk30" else "hsk20")
-            val generated = Instant.parse(c.generatedAt)
-            val until = Instant.parse(c.validUntil)
+            val generated = serverInstant(c.generatedAt)
+            val until = serverInstant(c.validUntil)
             require(generated < until)
-            c.lastObservedStudyAt?.let { require(Instant.parse(it) <= generated) }
+            c.lastObservedStudyAt?.let { require(serverInstant(it) <= generated) }
             require((c.localDay == null) == (c.timezoneName == null))
             if (c.localDay != null) {
                 require(c.timezoneName in ZoneId.getAvailableZoneIds())
@@ -135,12 +155,22 @@ data class WidgetPersonalContext(
             c
         }.getOrNull()
 
-        fun current(session: WidgetSession, now: ZonedDateTime): WidgetPersonalContext? {
+        /** What this link was told about the snapshot's own day, whatever became of the access proof. */
+        fun known(session: WidgetSession): WidgetPersonalContext? {
             if (!session.linked) return null
             val snapshot = session.snapshot ?: return null
             val c = parse(snapshot.personalContext) ?: return null
             return c.takeIf { session.contextBinding == it.binding && it.revision >= session.contextRevision &&
-                it.generatedMillis >= session.contextGeneratedMillis && it.current(snapshot, session.epoch, now) }
+                it.generatedMillis >= session.contextGeneratedMillis && it.requestEpoch == session.epoch &&
+                it.level == snapshot.level &&
+                (it.timezoneName == null || it.localDay == snapshot.localDay && runCatching {
+                    sameClock(it.timezoneName, ZoneId.of(snapshot.zoneId), serverInstant(it.generatedAt)) }.getOrDefault(false)) }
+        }
+
+        /** The same, while that day lasts for the learner. It opens nothing: every tap asks the server again. */
+        fun today(session: WidgetSession, now: ZonedDateTime): WidgetPersonalContext? = known(session)?.takeIf {
+            session.snapshot?.localDay == now.toLocalDate().toString() && session.snapshot.zoneId == now.zone.id &&
+                !now.toInstant().isBefore(serverInstant(it.generatedAt))
         }
     }
 }

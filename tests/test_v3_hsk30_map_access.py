@@ -27,6 +27,7 @@ from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.user_repo import UserRepository
+from app.services import learner_zone
 from app.services.course_lesson_plan_service import card_shell_fields
 from app.services.course_moments import run_view
 from app.services.course_access_policy_service import CourseAccessPolicyService

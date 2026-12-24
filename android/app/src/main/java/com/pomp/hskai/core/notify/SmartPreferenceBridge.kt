@@ -4,6 +4,7 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.data.api.SmartStudyPreferenceAck
 import com.pomp.hskai.data.api.SmartStudyPreferencePatch
 import com.pomp.hskai.data.api.SmartStudyPreferences
@@ -23,7 +24,8 @@ internal class SmartPreferenceBridge(
     private val patch: suspend (String, SmartStudyPreferencePatch) -> ApiResult<SmartStudyPreferenceAck>,
     private val stopLocal: suspend () -> Unit,
     private val queueSync: (String) -> Unit = {},
-    private val zone: () -> String = { ZoneId.systemDefault().id },
+    private val zone: () -> String = { LearnerZone.current().id },
+    private val phoneZone: () -> String = { ZoneId.systemDefault().id },
 ) {
     private val mutex = Mutex()
 
@@ -108,7 +110,12 @@ internal class SmartPreferenceBridge(
                 return@withLock ApiResult.Success(Unit)
             }
             val observedZone = zone().takeIf { it in ZoneId.getAvailableZoneIds() }
-            if (latest == null && pref.timezoneName != null) {
+            // Only two saved zones are replaced: the phone's own that proved wrong, and a fixed
+            // one, which stood for want of a better (the Mini App treats it the same way).
+            val renamed = observedZone != null && observedZone != pref.timezoneName &&
+                (pref.timezoneName == phoneZone() ||
+                    pref.timezoneName?.startsWith("Etc/GMT") == true && !observedZone.startsWith("Etc/"))
+            if (latest == null && pref.timezoneName != null && !renamed) {
                 commitCurrent(proof.generation) {
                     store.reconcileStudyPreference(local.epoch, pref.revision, pref.phoneEnabled())
                 }
@@ -117,7 +124,7 @@ internal class SmartPreferenceBridge(
             }
             val frozen = latest?.let {
                 store.freezeStudyPreference(local.epoch, it.requestId, pref.revision,
-                    observedZone.takeIf { pref.timezoneName == null })
+                    observedZone.takeIf { pref.timezoneName == null || renamed })
             }
             if (latest != null && frozen == null) return@withLock ApiResult.Success(Unit)
             if (frozen == null && observedZone == null) return@withLock ApiResult.Success(Unit)

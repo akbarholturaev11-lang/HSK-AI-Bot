@@ -40,6 +40,8 @@ class SmartStudyProtocolTest {
         val grant=UUID.randomUUID().toString()
         var claims=0; var posts=0
         val receipts=mutableListOf<SmartStudyReceipt>()
+        fun serverNow()=ZonedDateTime.now().plusMinutes(11)
+        var serverDay=""
         store.linked(); store.setReminder(true)
         val bridge=SmartStudyBridge(store,
             session={ ApiResult.Success(AuthRepository.AuthenticatedSession("synthetic-no-network",1)) },
@@ -50,21 +52,23 @@ class SmartStudyProtocolTest {
             due={ ApiResult.Success(SmartStudyDue(true,1,false,job,2,3,1)) },
             claim={ _, _, body ->
                 claims++
-                val now=ZonedDateTime.now()
+                // The phone is eleven minutes behind the server: its wall clock has no say (ALR-14 d).
+                val now=serverNow()
+                serverDay=now.toLocalDate().toString()
                 ApiResult.Success(SmartStudyGrant(true,1,true,job,grant,body.localEpoch,
                     now.toInstant().toString(),now.plusMinutes(1).toInstant().toString(),2,3,1,
                     now.toLocalDate().toString(),now.zone.id,"hsk1",5))
             },
             receipt={ _, _, body -> receipts+=body; ApiResult.Success(SmartStudyReceiptAck(true,1)) },
             permission={ StudyNotifications.canPost(context) },
-            post={ _, _, _ ->
+            post={ _, _, _, _ ->
                 posts++
                 val persisted=runBlocking { store.read() }
                 assertEquals(StudyPostOutcome.UNKNOWN.wire,persisted.studyOperations.single().outcome)
                 assertEquals(grant,persisted.studyOperations.single().grantId)
-                assertEquals(ZonedDateTime.now().toLocalDate().toString(),persisted.lastReminderDay)
+                assertEquals(serverDay,persisted.lastReminderDay)
                 StudyNotifications.postReminderOutcome(context,Reminder.DAILY_GOAL)
-            },elapsed=android.os.SystemClock::elapsedRealtime)
+            },phone={ com.pomp.hskai.core.time.PhoneLook.of(context) })
         try {
             coroutineScope { listOf(async { bridge.run() },async { bridge.run() }).awaitAll() }
             assertEquals(if(expectPermission) 1 else 0,claims)

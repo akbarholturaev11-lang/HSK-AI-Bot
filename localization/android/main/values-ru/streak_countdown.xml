@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The running clock of a streak that ends tonight. The first line follows the time: "2:02:21 / to save the streak".
+     The second is read by a screen reader in place of the running seconds. -->
+<resources>
+    <string name="streak_countdown_line">чтобы сохранить серию</string>
+    <string name="streak_countdown_spoken">Урок до полуночи сохранит серию</string>
+</resources>

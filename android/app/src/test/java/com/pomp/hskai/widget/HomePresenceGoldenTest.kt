@@ -1,5 +1,6 @@
 package com.pomp.hskai.widget
 
+import com.pomp.hskai.core.time.LearnerNow
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -34,6 +35,8 @@ class HomePresenceGoldenTest {
         },
         lessonInProgress = raw["lesson_in_progress"]?.jsonPrimitive?.booleanOrNull == true,
         studyMinute = raw["study_minute"].int(), phase = raw["phase"].str() ?: "neutral",
+        countdown = raw["countdown"]?.jsonPrimitive?.booleanOrNull == true,
+        quietMinutes = (raw["quiet_minutes"] as? JsonArray).orEmpty().map { it.jsonPrimitive.int },
     )
 
     private fun text(value: PresenceText?): JsonElement = if (value == null) JsonNull else buildJsonObject {
@@ -54,10 +57,12 @@ class HomePresenceGoldenTest {
         } else put("line", text(card.line))
     }
 
+    private fun moment(now: ZonedDateTime) = LearnerNow(now, 0, exact = true)
+
     private fun encode(frame: PresenceFrame) = buildJsonObject {
         put("version", frame.version); put("state", frame.state)
         put("small", card(frame.small, medium = false)); put("medium", card(frame.medium, medium = true))
-        put("icon", frame.icon); put("action", frame.action)
+        put("icon", frame.icon); put("action", frame.action); put("countdown", frame.countdown)
         put("recompute_minute", frame.recomputeMinute?.let(::JsonPrimitive) ?: JsonNull)
     }
 
@@ -68,6 +73,39 @@ class HomePresenceGoldenTest {
             val name = case.jsonObject["name"].str()
             val frame = HomePresence.project(facts(case.jsonObject.getValue("facts").jsonObject))
             assertEquals(name, case.jsonObject.getValue("frame"), encode(frame))
+        }
+    }
+
+    /**
+     * The reference counts facts over the night; the phone counts its cached
+     * answer and asks the engine. Both must draw the same card.
+     */
+    @Test fun `an old answer carried over the night gives the reference frame`() {
+        val utc = ZoneId.of("Etc/UTC")
+        val rolls = golden.getValue("rolls").jsonArray
+        assertTrue(rolls.size >= 15)
+        for (row in rolls) {
+            val name = row.jsonObject["name"].str()
+            val told = facts(row.jsonObject.getValue("facts").jsonObject)
+            val fetched = told.localDate.atTime(told.minute / 60, told.minute % 60).atZone(utc)
+            // A return band comes from the last study the server observed.
+            val context = if (told.returnBand == 0) null else JsonObject(PersonalFixtures.raw() + mapOf(
+                "version" to JsonPrimitive(2), "policy_version" to JsonPrimitive("smart-widget-context-v2"),
+                "generated_at" to JsonPrimitive(fetched.toInstant().toString()),
+                "valid_until" to JsonPrimitive(fetched.plusMinutes(15).toInstant().toString()),
+                "local_day" to JsonPrimitive(told.localDate.toString()),
+                "last_observed_study_at" to JsonPrimitive(fetched.minusDays(listOf(0L, 7, 30, 90)[told.returnBand]).toInstant().toString())))
+            val session = WidgetSession(epoch = told.key, linked = true, contextBinding = PersonalFixtures.BINDING,
+                snapshot = WidgetSnapshot(fetched.toInstant().toEpochMilli(), told.localDate.toString(), utc.id, "hsk1", 6,
+                    told.xp, told.streak, false, false, streakRecordedToday = told.secured, special = told.special,
+                    freezes = told.freezes, repairUntil = told.repairUntil?.toString(), repairStreak = told.repairStreak,
+                    recentDays = told.recentDays.map { (date, kind) -> WidgetRecentDay(date.toString(), kind) },
+                    countdown = told.countdown, personalContext = context,
+                    rest = if (row.jsonObject["resting"]?.jsonPrimitive?.booleanOrNull == true)
+                        WidgetRest(quietStart = "00:00", quietEnd = "00:00") else null))
+            val minute = row.jsonObject["minute"].int()!!
+            val now = LocalDate.parse(row.jsonObject["to"].str()).atTime(minute / 60, minute % 60).atZone(utc)
+            assertEquals(name, row.jsonObject.getValue("frame"), encode(HomePresence.frame(session, moment(now), told.lessonInProgress)))
         }
     }
 
@@ -111,13 +149,13 @@ class HomePresenceGoldenTest {
         val unlinked = WidgetSession(epoch = "e", linked = false, snapshot = snapshot)
         val access = WidgetStateResolver.resolve(unlinked, now)
         val frame = HomePresence.project(HomePresence.facts(unlinked, access,
-            WidgetVisualResolver.resolve(unlinked, now), now, lessonInProgress = true))
+            WidgetVisualResolver.resolve(unlinked, now), moment(now), lessonInProgress = true))
         assertEquals("signed_out", frame.state)
         assertNull(frame.small.count)
         assertEquals("default", frame.icon)
         val stale = WidgetSession(epoch = "e", linked = true, snapshot = snapshot.copy(localDay = "2026-12-21"))
         val staleFrame = HomePresence.project(HomePresence.facts(stale, WidgetStateResolver.resolve(stale, now),
-            WidgetVisualResolver.resolve(stale, now), now, lessonInProgress = true))
+            WidgetVisualResolver.resolve(stale, now), moment(now), lessonInProgress = true))
         assertEquals("offline", staleFrame.state)
         assertTrue(staleFrame.medium.calendar.isEmpty())
     }
@@ -132,14 +170,14 @@ class HomePresenceGoldenTest {
         val session = WidgetSession(epoch = "e", linked = true, snapshot = snapshot)
         val access = WidgetStateResolver.resolve(session, now)
         assertEquals(WidgetAccess.ACTIVE, access)
-        val facts = HomePresence.facts(session, access, WidgetVisualResolver.resolve(session, now), now, false)
+        val facts = HomePresence.facts(session, access, WidgetVisualResolver.resolve(session, now), moment(now), false)
         assertEquals(570, facts.minute)
         val frame = HomePresence.project(facts)
         assertEquals("frozen", frame.state)
         assertEquals("frozen", frame.icon)
         assertEquals(listOf("studied", "studied", "studied", "freeze", "none"), frame.medium.calendar.map { it.kind })
         val resumed = HomePresence.project(HomePresence.facts(session, access,
-            WidgetVisualResolver.resolve(session, now), now, lessonInProgress = true))
+            WidgetVisualResolver.resolve(session, now), moment(now), lessonInProgress = true))
         assertEquals("resume_lesson", resumed.action)
     }
 }

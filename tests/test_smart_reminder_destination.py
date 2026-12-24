@@ -51,7 +51,8 @@ class DestinationPolicyTests(unittest.TestCase):
         self.assertEqual((result.reason, result.channel, result.device_id), ("single_eligible_destination", "android", "only"))
         self.assertIsNone(result.observed_results)
         self.assertFalse(result.dispatch_allowed)
-        with self.assertRaises(ValueError):
+        # Python 3.13 answers with a TypeError.
+        with self.assertRaises((ValueError, TypeError)):
             replace(result, dispatch_allowed=True)
 
     def test_pwa_is_a_single_selected_destination_and_manual_native_lock_excludes_it(self):

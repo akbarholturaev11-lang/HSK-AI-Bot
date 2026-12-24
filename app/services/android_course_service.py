@@ -47,6 +47,7 @@ from app.services.home_presence import home_presence_flags
 from app.services.smart_reminder_preferences import (
     SmartReminderActor, SmartReminderError, SmartReminderPreferencesService,
 )
+from app.services.streak_countdown import is_open, read_rest
 from app.services.study_time import StudyTimeChange
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
@@ -209,8 +210,6 @@ class AndroidCourseService(DesktopCourseService):
         await self.session.commit()
         if loop is not None:
             result["learning_loop"] = loop
-        # Home presence: what the Android home screen may follow for this learner.
-        result["home_presence"] = home_presence_flags(self.settings, context.user)
         if widget_request is not None:
             current = await self._context(access_token)
             actor = SmartReminderActor(current.user.id, "android", device_id=current.device.id,
@@ -219,6 +218,14 @@ class AndroidCourseService(DesktopCourseService):
                 actor, widget_request, expected_level=result["level"],
                 authenticated_until=datetime.fromtimestamp(current.claims["exp"], timezone.utc),
             )
+        # Home presence: what the Android home screen may follow for this learner.
+        # The rest times go with the widgets' own request; a plain map asks nothing of Smart.
+        listed = is_open(self.settings, context.user.id)
+        rest = await read_rest(self.session, context.user.id) if listed or widget_request is not None else None
+        now = datetime.now(timezone.utc)
+        result["home_presence"] = home_presence_flags(
+            self.settings, context.user, rest=rest and rest.wire(), now=now,
+            countdown=listed and not rest.tonight(now))
         return result
 
     async def switch_course_track(

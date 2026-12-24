@@ -1,9 +1,9 @@
 package com.pomp.hskai.feature.studytime
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.pomp.hskai.core.time.LearnerZone
 import com.pomp.hskai.data.api.StudyTimeChangeDto
 import com.pomp.hskai.data.api.StudyTimeDto
-import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -35,10 +35,10 @@ internal object StudyTimes {
     }
 
     /** Kept softly: a learned habit replaces it later. */
-    fun keep(clock: String) = StudyTimeChangeDto("keep", STREAK, clock, ZoneId.systemDefault().id)
+    fun keep(clock: String) = StudyTimeChangeDto("keep", STREAK, clock, LearnerZone.current().id)
 
     /** Fixed until the learner changes it. */
-    fun fix(clock: String, place: String) = StudyTimeChangeDto("fixed", place, clock, ZoneId.systemDefault().id)
+    fun fix(clock: String, place: String) = StudyTimeChangeDto("fixed", place, clock, LearnerZone.current().id)
 
     fun auto(place: String) = StudyTimeChangeDto("auto", place)
 

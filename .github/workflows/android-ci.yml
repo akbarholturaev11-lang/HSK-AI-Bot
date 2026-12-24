@@ -26,6 +26,7 @@ on:
       - "scripts/sync_profile_avatar_drawables.mjs"
       - "scripts/panda_presence_art.mjs"
       - "scripts/widget_scene_art.mjs"
+      - "scripts/streak_countdown_art.*"
       - "scripts/sync_panda_pose_drawables.mjs"
       - "tests/test_android_*.py"
       - "tests/test_course_card_contract.py"
@@ -61,6 +62,7 @@ on:
       - "scripts/sync_profile_avatar_drawables.mjs"
       - "scripts/panda_presence_art.mjs"
       - "scripts/widget_scene_art.mjs"
+      - "scripts/streak_countdown_art.*"
       - "scripts/sync_panda_pose_drawables.mjs"
       - "tests/test_android_*.py"
       - "tests/test_course_card_contract.py"
@@ -178,6 +180,9 @@ jobs:
       - name: Check the Panda result scenes are the web's own
         working-directory: .
         run: node scripts/build_panda_result_scenes.mjs --check
+      - name: Check the streak countdown pictures are the approved drawing
+        working-directory: .
+        run: node scripts/streak_countdown_art.mjs --check
 
       # The dictionary draws from the bundled data, so a character the Mini App
       # has and the APK does not is a blank card on a phone with no signal.
@@ -209,7 +214,7 @@ jobs:
         uses: ./.github/actions/android-flow-regressions
         # Two fresh AVD boots, builds and all 360+ cases need a joint budget.
         # Per-test assertions/timeouts remain unchanged.
-        timeout-minutes: 55
+        timeout-minutes: 60
 
       - name: Assemble debug
         run: ./gradlew --no-daemon assemblePlayDebug assembleDirectDebug
