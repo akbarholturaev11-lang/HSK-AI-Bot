@@ -145,9 +145,9 @@ def serve(args: argparse.Namespace) -> None:
     uvicorn.run(
         app, host=args.host, port=args.port, log_level="info", access_log=False,
         ssl_certfile=str(args.tls_dir / "server.pem"), ssl_keyfile=str(args.tls_dir / "server.key"),
-        # Above OkHttp's pooled-connection reuse in a measured run; uvicorn's
-        # 5 s default closes idle HTTP/1.1 sockets that the app then reuses.
-        timeout_keep_alive=75,
+        # Above the five minutes OkHttp keeps an idle connection; a server that
+        # closes it first makes the app reuse a dead socket and look offline.
+        timeout_keep_alive=330,
     )
 
 
@@ -159,6 +159,10 @@ def _push(adb: str, serial: str, job_id: str, local_day: str) -> bool:
     base = [adb, "-s", serial]
     subprocess.run(base + ["root"], capture_output=True, text=True, timeout=30)
     subprocess.run(base + ["wait-for-device"], capture_output=True, timeout=30)
+    # A high-priority Firebase push opens the network for a sleeping app for a short time;
+    # without it Android 15+ blocks the app and the reminder's requests fail.
+    subprocess.run(base + ["shell", "cmd", "deviceidle", "tempwhitelist", "-d", "20000", QA_PACKAGE],
+                   capture_output=True, timeout=30)
     sent = subprocess.run(base + [
         "shell", "am", "broadcast", "-a", "com.google.android.c2dm.intent.RECEIVE",
         "-n", f"{QA_PACKAGE}/com.google.firebase.iid.FirebaseInstanceIdReceiver",
@@ -302,6 +306,15 @@ async def _presence(telegram_id: int, state: str, zone_name: str, study_time: st
         async with async_session_maker() as session:
             user_id = (await session.execute(text("select id from users where telegram_id = :t"),
                                              {"t": telegram_id})).scalar_one()
+            if state != "empty":
+                # First: the foundation gives its own points today, and the state below replaces them.
+                user = await session.get(User, user_id)
+                done = await CourseMiniAppProfileService(session).complete_foundation(
+                    user, foundation_id=COURSE_FOUNDATION_ID, foundation_version=COURSE_FOUNDATION_VERSION,
+                    event_id=f"lab-presence-foundation-{telegram_id}", source="android_course")
+                if not done["ok"]:
+                    raise SystemExit(f"foundation: {done['error']}")
+                await session.flush()
             await session.execute(text("delete from course_xp_events where user_id = :u"), {"u": user_id})
             for back in range(streak if last else 0):
                 day = last - timedelta(days=back)
@@ -343,13 +356,6 @@ async def _presence(telegram_id: int, state: str, zone_name: str, study_time: st
                 await session.execute(text(
                     "delete from course_miniapp_events where user_id = :u and event_name = 'lesson_completed'"),
                     {"u": user_id})
-            if state != "empty":
-                user = await session.get(User, user_id)
-                done = await CourseMiniAppProfileService(session).complete_foundation(
-                    user, foundation_id=COURSE_FOUNDATION_ID, foundation_version=COURSE_FOUNDATION_VERSION,
-                    event_id=f"lab-presence-foundation-{telegram_id}", source="android_course")
-                if not done["ok"]:
-                    raise SystemExit(f"foundation: {done['error']}")
             await session.commit()
             return f"{telegram_id} is now '{state}' on {today} {zone_name}, study time {study_time or 'unknown'}"
     finally:
@@ -415,6 +421,8 @@ async def _reminder(args: argparse.Namespace) -> str:
             raise SystemExit("that is already tomorrow in this zone; choose fewer minutes or another zone")
         # One reminder a day: today's is forgotten, so the command can be repeated.
         await row("delete from smart_reminder_jobs where user_id = :u and day_end_utc > now()", u=user_id)
+        # A Telegram reminder marks the day outside the jobs too.
+        await row("update course_progress set last_reminder_sent_at = null where user_id = :u", u=user_id)
         # A QA build has no Firebase keys and never registers a push address itself.
         await row("insert into android_push_tokens (device_id, token, registered_at, updated_at, "
                   "study_reminders_enabled, timezone_name, notifications_allowed) "
