@@ -295,7 +295,9 @@ function aboveKeyboard(input) {
   if (!view || !flow) return function () {};
   function fit() {
     var hidden = global.innerHeight - view.height;
-    var open = hidden > 80 && doc.activeElement === input;
+    // A tap on the button takes the focus first: nothing moves under the finger
+    // until the keyboard itself is gone.
+    var open = hidden > 80 && (doc.activeElement === input || flow.classList.contains("ht-keys"));
     flow.classList.toggle("ht-keys", open);
     flow.style.top = open ? view.offsetTop + "px" : "";
     flow.style.bottom = open ? Math.max(0, hidden - view.offsetTop) + "px" : "";
@@ -303,7 +305,6 @@ function aboveKeyboard(input) {
   var on = ["resize", "scroll"];
   on.forEach(function (name) { view.addEventListener(name, fit); });
   input.addEventListener("focus", fit);
-  input.addEventListener("blur", fit);
   return function () {
     on.forEach(function (name) { view.removeEventListener(name, fit); });
     flow.classList.remove("ht-keys"); flow.style.top = flow.style.bottom = "";

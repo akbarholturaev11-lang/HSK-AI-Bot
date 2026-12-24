@@ -341,6 +341,12 @@ def test_the_button_stays_above_the_keyboard(browser):
     page.wait_for_function("getComputedStyle(document.querySelector('#flow')).bottom === '334px'")
     edge = page.evaluate("""() => { const box = q => document.querySelector(q).getBoundingClientRect(); return [box('#f-cta').bottom, box('.ht-in').top, box('.hw-skip').bottom, box('#f-cta').top]; }""")
     assert edge[0] <= 510 and edge[1] >= 30 and edge[2] <= edge[3] + 1, edge
+    # The tap on the button takes the focus away first; the button must not move under the finger.
+    assert page.evaluate("() => { document.activeElement.blur(); return document.querySelector('#flow').style.bottom; }") == "334px"
+    page.evaluate("() => { visualViewport.height = innerHeight; visualViewport.offsetTop = 0; visualViewport.dispatchEvent(new Event('resize')); }")
+    assert page.evaluate("document.querySelector('#flow').style.bottom") == ""
+    page.locator(".ht-in").click()
+    page.evaluate("() => { visualViewport.height = 480; visualViewport.dispatchEvent(new Event('resize')); }")
     page.locator(".ht-in").fill(card["zh"])
     page.locator("#f-cta").click()
     page.wait_for_selector("#f-bar.show.ok")
