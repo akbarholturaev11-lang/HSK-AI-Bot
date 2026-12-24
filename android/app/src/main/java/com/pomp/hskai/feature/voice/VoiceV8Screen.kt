@@ -1053,7 +1053,8 @@ private fun V8Dialogue(
     val alpha by animateFloatAsState(if (shown) 1f else 0f, spec(reduced, 300, EaseCss), label = "dialogueAlpha")
     val shift by animateFloatAsState(if (shown) 0f else -13f, spec(reduced, 350, EaseCss), label = "dialogueShift")
     val list = rememberLazyListState()
-    LaunchedEffect(messages.size) {
+    // The last message grows word by word and later gets its translation.
+    LaunchedEffect(messages.size, messages.lastOrNull()) {
         if (messages.isNotEmpty()) {
             delay(30)
             list.animateScrollToItem(messages.lastIndex)

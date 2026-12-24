@@ -1,5 +1,6 @@
 package com.pomp.hskai.core.audio
 
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,6 +30,28 @@ class LiveVoicePlaybackBufferTest {
         val current = buffer.take()
         assertTrue(buffer.isCurrent(current))
         assertArrayEquals(byteArrayOf(5, 6), current.pcm)
+    }
+
+    @Test fun playbackStartsWithAReserveSoUnevenArrivalIsNotHeard() {
+        val buffer = LiveVoicePlaybackBuffer()
+        val arrived = AtomicInteger()
+        val atStart = AtomicInteger()
+        val player = Thread { buffer.take(); atStart.set(arrived.get()) }
+        player.start()
+        // The player is already waiting when a reply begins.
+        while (player.state != Thread.State.WAITING) Thread.sleep(1)
+        repeat(20) { buffer.offer(ByteArray(960)); arrived.incrementAndGet(); Thread.sleep(5) }
+        player.join()
+        // 150 ms of speech is 7.5 chunks of 20 ms.
+        assertTrue("playback began after $atStart chunks", atStart.get() >= 7)
+    }
+
+    @Test fun aReplyShorterThanTheReserveIsStillSpoken() {
+        val buffer = LiveVoicePlaybackBuffer()
+        buffer.offer(byteArrayOf(1, 2))
+        val started = System.nanoTime()
+        assertArrayEquals(byteArrayOf(1, 2), buffer.take().pcm)
+        assertTrue((System.nanoTime() - started) / 1_000_000 < 1_000)
     }
 
     @Test fun anOversizedReplyCannotGrowTheQueueWithoutBound() {

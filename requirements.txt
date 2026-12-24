@@ -17,6 +17,9 @@ exceptiongroup==1.3.1
 fastapi==0.116.1
 frozenlist==1.8.0
 google-genai==2.15.0
+# Transitive via google-genai, but pinned explicitly: the Qwen Live voice opens
+# its provider socket with it directly.
+websockets==16.1.1
 # Transitive via google-genai, but pinned explicitly: OIDC ID token
 # verification for Google/Apple sign-in depends on both directly.
 google-auth==2.58.0

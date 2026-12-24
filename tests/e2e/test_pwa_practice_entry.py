@@ -278,6 +278,22 @@ def test_pronunciation_again_keeps_the_finished_screen_until_the_new_start(brows
     assert errors == []
 
 
+def test_an_unheard_try_is_not_counted_against_the_word(browser):
+    fixture = PracticePage()
+    page, _, errors = open_practice(fixture, browser, "pronunciation")
+    frame = child(page, "pronunciation")
+    frame.wait_for_function(READY["pronunciation"])
+    answer = """answer => { window.pronunciationUpload = () => Promise.resolve({ok: true, json: () => Promise.resolve(answer)});
+      chunks = [new Blob([new Uint8Array(2000)])]; mediaRecorder = {mimeType: 'audio/webm', state: 'inactive'}; onStopped(); }"""
+    for _ in range(4):
+        frame.evaluate(answer, {"ok": True, "score": 0, "passed": False, "unclear": True, "heard": ""})
+        frame.wait_for_function("!busy")
+    assert frame.evaluate("[tries, RESULTS.length, document.getElementById('fb').textContent]") == [0, 0, ""]
+    frame.evaluate(answer, {"ok": True, "score": 50, "passed": False, "heard": "卖"})
+    frame.wait_for_function("tries === 1")
+    assert errors == []
+
+
 def test_the_boot_fallback_offers_retry_after_20_s_and_retry_recovers(browser):
     fixture = PracticePage()
     fixture.hold.add(GATE)
