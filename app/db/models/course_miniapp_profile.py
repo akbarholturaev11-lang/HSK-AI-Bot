@@ -25,7 +25,8 @@ class CourseMiniAppProfile(Base):
             name="goal",
         ),
         CheckConstraint("daily_minutes IN (5, 10, 15, 20, 30)", name="daily_minutes"),
-        CheckConstraint("streak_target_days IS NULL OR streak_target_days IN (7, 14, 30, 50)", name="streak_target_days"),
+        CheckConstraint("streak_target_days IS NULL OR streak_target_days IN "
+                        "(7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365)", name="streak_target_days"),
         # ALR-05: the reserve of streak freezes.
         CheckConstraint("streak_freezes >= 0 AND streak_freezes <= 2", name="streak_freezes"),
         CheckConstraint(

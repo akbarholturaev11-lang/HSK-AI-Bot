@@ -54,6 +54,17 @@
     {
       "source": "course",
       "storage": "localStorage",
+      "key": "hsk_v3_no_pinyin_keys",
+      "expected_operations": [
+        "getItem",
+        "setItem"
+      ],
+      "category": "setup_prompt_throttle",
+      "account_data_review": false
+    },
+    {
+      "source": "course",
+      "storage": "localStorage",
       "key": "hsk_v3_setup_asked",
       "expected_operations": [
         "getItem",

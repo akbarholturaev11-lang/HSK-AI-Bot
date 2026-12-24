@@ -147,6 +147,72 @@ internal enum class HskMoment(val notes: List<HskNote>, val buzz: List<HskBuzz>)
         listOf(HskBuzz(0, 30, 190)),
     ),
 
+    /** The finger throws the flame up: it gathers height for 880 ms. */
+    SOAR(
+        listOf(
+            HskNote(0, HskVoice.Swell, 131, 523, 0.13, 880), HskNote(0, HskVoice.Noise, 620, 620, 0.05, 860),
+            HskNote(290, HskVoice.Swell, 196, 784, 0.05, 590),
+        ),
+        listOf(
+            HskBuzz(0, 290, 50), HskBuzz(290, 430, 170),
+        ),
+    ),
+
+    /** It lands in its new colour; the sparks around it go out one after another. */
+    EVOLVE(
+        listOf(
+            HskNote(0, HskVoice.Thud, 196, 52, 0.35, 1150), HskNote(0, HskVoice.Noise, 620, 620, 0.2, 900),
+            HskNote(0, HskVoice.Noise, 2400, 2400, 0.06, 520), HskNote(0, HskVoice.Pluck, 392, 392, 0.09, 700),
+            HskNote(90, HskVoice.Pluck, 523, 523, 0.1, 700), HskNote(163, HskVoice.Pluck, 659, 659, 0.1, 700),
+            HskNote(235, HskVoice.Pluck, 784, 784, 0.1, 760), HskNote(325, HskVoice.Pluck, 1047, 1047, 0.12, 1100),
+            HskNote(325, HskVoice.Pluck, 1319, 1319, 0.07, 1100), HskNote(840, HskVoice.Pluck, 1568, 1568, 0.05, 420),
+            HskNote(1232, HskVoice.Pluck, 2093, 2093, 0.04, 420), HskNote(1566, HskVoice.Pluck, 1760, 1760, 0.03, 390),
+        ),
+        listOf(
+            HskBuzz(0, 110, 255), HskBuzz(110, 420, 140), HskBuzz(840, 30, 120), HskBuzz(1232, 30, 90),
+            HskBuzz(1566, 30, 60),
+        ),
+    ),
+
+    /** A lesson lights one of the three flames that win the streak back. */
+    STOKE(
+        listOf(
+            HskNote(0, HskVoice.Thud, 220, 110, 0.2, 170), HskNote(0, HskVoice.Noise, 900, 900, 0.05, 120),
+            HskNote(0, HskVoice.Pluck, 587, 587, 0.1, 280), HskNote(133, HskVoice.Pluck, 880, 880, 0.12, 505),
+        ),
+        listOf(
+            HskBuzz(0, 50, 180), HskBuzz(133, 30, 150),
+        ),
+    ),
+
+    /** The lost streak is back: the flame gathers, catches at 420 ms, and the missed days are ticked from 780 ms. */
+    REGAIN(
+        listOf(
+            HskNote(0, HskVoice.Swell, 165, 392, 0.1, 410), HskNote(0, HskVoice.Noise, 700, 700, 0.04, 390),
+            HskNote(420, HskVoice.Thud, 180, 60, 0.33, 900), HskNote(420, HskVoice.Noise, 620, 620, 0.18, 800),
+            HskNote(420, HskVoice.Pluck, 523, 523, 0.1, 560), HskNote(500, HskVoice.Pluck, 659, 659, 0.1, 560),
+            HskNote(580, HskVoice.Pluck, 784, 784, 0.1, 600), HskNote(670, HskVoice.Pluck, 1047, 1047, 0.12, 1010),
+            HskNote(780, HskVoice.Thud, 900, 700, 0.05, 30), HskNote(942, HskVoice.Thud, 900, 700, 0.05, 30),
+            HskNote(1034, HskVoice.Thud, 900, 700, 0.05, 30),
+        ),
+        listOf(
+            HskBuzz(0, 410, 60), HskBuzz(420, 150, 240), HskBuzz(570, 200, 130), HskBuzz(780, 16, 100),
+            HskBuzz(942, 16, 100), HskBuzz(1034, 16, 120),
+        ),
+    ),
+
+    /** Welcome back: a breath, then the badge of the double XP lands at 780 ms. */
+    TWICE(
+        listOf(
+            HskNote(0, HskVoice.Noise, 1500, 1500, 0.05, 310), HskNote(0, HskVoice.Pluck, 523, 523, 0.09, 320),
+            HskNote(90, HskVoice.Pluck, 659, 659, 0.09, 360), HskNote(780, HskVoice.Thud, 205, 82, 0.22, 380),
+            HskNote(780, HskVoice.Pluck, 1047, 1047, 0.12, 420), HskNote(860, HskVoice.Pluck, 1568, 1568, 0.12, 630),
+        ),
+        listOf(
+            HskBuzz(0, 20, 90), HskBuzz(90, 20, 100), HskBuzz(780, 60, 220), HskBuzz(860, 30, 140),
+        ),
+    ),
+
     /** A request flies away and lands. */
     ASK(
         listOf(

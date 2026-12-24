@@ -21,12 +21,14 @@ data class RhythmStart(
     val saved: Boolean = false,
     /** The Panda card in the middle, switched off in the lesson settings. */
     val half: Boolean = true,
+    /** The learner has said lately that this phone has no pinyin keyboard. */
+    val noPinyinKeyboard: Boolean = false,
 ) {
     companion object {
         private const val FIRST_LESSONS = 3
         private const val LONG_BREAK_DAYS = 8
 
-        fun of(map: CourseMap?, lesson: CourseLesson, today: LocalDate, half: Boolean): RhythmStart? {
+        fun of(map: CourseMap?, lesson: CourseLesson, today: LocalDate, half: Boolean, noPinyinKeyboard: Boolean = false): RhythmStart? {
             if (map == null || !map.cardShell) return null
             val progress = map.progress
             val done = lesson.status == LessonStatus.DONE
@@ -40,6 +42,7 @@ data class RhythmStart(
                 calm = !done && (progress.completedLessons < FIRST_LESSONS || idle >= LONG_BREAK_DAYS),
                 saved = fresh,
                 half = half,
+                noPinyinKeyboard = noPinyinKeyboard,
             )
         }
 

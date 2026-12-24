@@ -260,7 +260,8 @@ process.stdout.write(JSON.stringify({
             self.assertNotIn("hsk_course_first_lesson_next", text)
         # A completed part waits for the ad and the refreshed map, then offers
         # the next part only when the server shows it current and open.
-        self.assertIn("if (completed) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)", android)
+        # "Later" on the way back to a lost streak is the only thing that leaves the sheet out.
+        self.assertIn("if (completed && !rest) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)", android)
         self.assertIn("if (adRequest != null || courseState.isRefreshing) return@LaunchedEffect", android)
         self.assertIn("!courseState.isStale && it.level == pending.level", android)
         self.assertIn("it.order == pending.finishedOrder + 1", android)
@@ -283,7 +284,7 @@ process.stdout.write(JSON.stringify({
     def test_no_new_course_copy(self):
         for locale, suffix in (("uz", ""), ("ru", "-ru"), ("tj", "-tg")):
             messages = json.loads((ROOT / f"localization/ui/{locale}/course.json").read_text(encoding="utf-8"))["messages"]
-            self.assertEqual(len(messages), 1332)
+            self.assertEqual(len(messages), 1361)
             self.assertNotIn("firstLessonNext.title", messages)
             generated = (ROOT / f"android/app/src/main/res/values{suffix}/hsk_course_i18n.xml").read_text(encoding="utf-8")
             self.assertNotIn("hsk_course_first_lesson_next", generated)

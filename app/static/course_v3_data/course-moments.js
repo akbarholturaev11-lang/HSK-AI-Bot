@@ -16,7 +16,8 @@
 (function (root) {
   "use strict";
 
-  var GOALS = [7, 14, 30, 50];
+  /* The first four are everybody's; the rest belongs to the streak journey (course-streak.js). */
+  var GOALS = [7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365];
   var SWIPE_PX = 56;
   var TYPE_MS = 42;
   var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
@@ -403,7 +404,14 @@
     7: ["#FFC800", "#FF9600", "#FFE99A"],
     14: ["#FF9F1A", "#FF6B2C", "#FFD19A"],
     30: ["#FF4B5C", "#FF8A00", "#FFB27A"],
-    50: ["#E0408A", "#FF4B4B", "#FFB4C2"]
+    50: ["#E0408A", "#FF4B4B", "#FFB4C2"],
+    75: ["#8E5BFF", "#E0408A", "#EBCBFF"],
+    100: ["#3E9BFF", "#8E5BFF", "#D3E6FF"],
+    150: ["#17C3B2", "#3E9BFF", "#CFF7F2"],
+    200: ["#63D471", "#17B3A0", "#E2FBE4"],
+    250: ["#FF5FA2", "#8E5BFF", "#FFD9EA"],
+    300: ["#FFB020", "#E0408A", "#FFEBC2"],
+    365: ["#FFE27A", "#FF9A1F", "#FFFFFF"]
   };
   var HEAT = { 7: 0.15, 14: 0.35, 30: 0.6, 50: 0.9 };
   var SCALE = { 7: 0.84, 14: 0.94, 30: 1.04, 50: 1.14 };
@@ -827,7 +835,7 @@
     var c = copy();
     /* After a goal is reached the streak is already longer than one day, so
        «n times» would not be true; the next goal keeps the plain headline. */
-    if (active && active.moment && active.moment.kind === "goal_reached") return "<span>" + esc(c.pick) + "</span>";
+    if (active && active.moment && active.moment.kind === "goal_reached") return "<span>" + (active.pick || esc(c.pick)) + "</span>";
     /* Duolingo's headline shape, honest numbers: the goal is asked only on a
        streak's first day, so reaching n days makes the streak n times longer. */
     return "<span>" + (n ? fill(c.goalIs, { n: Number(n) }) : esc(c.pick)) + "</span>";
@@ -838,7 +846,7 @@
     var c = copy(), moment = active.moment, stage = el("lu-stage");
     var xp = (moment.goal && moment.goal.xp) || {};
     var offered = moment.goal && moment.goal.choices && moment.goal.choices.length
-      ? GOALS.filter(function (n) { return moment.goal.choices.indexOf(n) >= 0; }) : GOALS;
+      ? GOALS.filter(function (n) { return moment.goal.choices.indexOf(n) >= 0; }) : GOALS.slice(0, 4);
     var current = moment.goal && offered.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
     showShare(false);
     showTime(false);
@@ -882,9 +890,9 @@
     box.querySelector(".mo-title").innerHTML = goalTitle(n);
     var mid = box.querySelector(".mid");
     mid.innerHTML = flameSvg(FLAMES[n]);
-    mid.style.setProperty("--mo-scale", SCALE[n]);
-    mid.style.transform = "scale(" + SCALE[n] + ")";
-    el("levelup").style.setProperty("--mo-heat", HEAT[n]);
+    mid.style.setProperty("--mo-scale", SCALE[n] || 1.14);
+    mid.style.transform = "scale(" + (SCALE[n] || 1.14) + ")";
+    el("levelup").style.setProperty("--mo-heat", HEAT[n] || 0.9);
     box.querySelector(".mo-err").textContent = "";
     el("lu-cta").disabled = false;
     if (!quiet) haptic("light");
@@ -1009,13 +1017,13 @@
   }
   function hero(name) {
     ensureStyle();
-    var spec = HY[name] || HY.lesson, P = ST_PAL[spec[0]];
+    var own = name && name.pal ? name : null, spec = own ? null : HY[name] || HY.lesson, P = own ? own.pal : ST_PAL[spec[0]];
     return {
       vars: "--st-top:" + P.top + ";--st-mid:" + P.mid + ";--st-deep:" + P.deep + ";--st-ped:" + P.ped + ";--st-ink:" + P.ink + ";--st-soft:" + P.soft,
       calm: calm(),
       html: '<div class="mo-hy-top" aria-hidden="true"><div class="mo-st-hero"><div class="mo-st-rays"></div><div class="mo-st-glow"></div>'
         + '<i class="mo-st-sp s1"></i><i class="mo-st-sp s2"></i><i class="mo-st-sp s3"></i><i class="mo-st-sp s4"></i>'
-        + '<div class="mo-st-ped"></div><div class="mo-st-pd">' + hyPanda(spec) + "</div></div></div>"
+        + '<div class="mo-st-ped"></div><div class="mo-st-pd">' + (own ? own.panda : hyPanda(spec)) + "</div></div></div>"
     };
   }
   function hybridOn(on) {
@@ -1078,6 +1086,47 @@
       else if (next === "checkpoint" || next === "next") root.App.openCheckpointNext();
       else root.App.closeLevelUp();
     };
+  }
+
+  /* The streak journey (course-streak.js, openspec/changes/course-streak-journey)
+     draws its own steps on this stage. It is on the page only for a learner whose
+     map has `streak_journey`; without it every screen here is as it was. */
+  var WON_KEY = /^earnback-done:\d{4}-\d{2}-\d{2}$/;
+  function journey() { return root.HskStreak && root.HskStreak.shown() ? root.HskStreak : null; }
+  function validWon(moment) {
+    return !!(moment && moment.kind === "earnback_done" && typeof moment.key === "string" && WON_KEY.test(moment.key)
+      && Number(moment.streak) > 0);
+  }
+  function wonBack() {
+    if (validWon(pending) && !isHandled(pending.key)) return pending;
+    var fromMap = root.MAP && root.MAP.progress && root.MAP.progress.moment;
+    return validWon(fromMap) && !isHandled(fromMap.key) ? fromMap : null;
+  }
+  /* After the day's own screen: how much is left until the lost streak is back. */
+  function onward(next, then, streak) {
+    var go = leave(next, then);
+    return function () { if (!(streak.journey && journey() && journey().earn(ways(next, then), streak))) go(); };
+  }
+  function ways(next, then) {
+    var own = typeof then === "function", go = leave(next, then);
+    /* The button of the step starts a lesson, so a next part that is ready opens; "later" goes to the course. */
+    return { go: go, later: own || next !== "next" ? go : function () { root.App.closeLevelUp(); }, home: !own && !next };
+  }
+  function stageFor(moment, ctx, html, hybrid) {
+    var ov = el("levelup"), stage = el("lu-stage");
+    if (!ov || !stage || !el("lu-cta")) return null;
+    ensureStyle();
+    if (moment.key) { markHandled(moment.key); pending = null; report(moment.key, "shown"); }
+    active = { moment: moment, done: ctx.done, source: ctx.source, lit: true, goal: 0, saving: false, shareText: ctx.shareText, pick: ctx.pick };
+    ov.classList.remove("cine", "flying", "sales-bridge", "mo-nocta");
+    ov.classList.add("mo-mode");
+    showShare(false);
+    hybridOn(hybrid);
+    stage.innerHTML = html;
+    stage.scrollTop = 0;
+    ov.classList.add("on");
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    return stage.firstElementChild;
   }
 
   function renderDaily(streak, done) {
@@ -1210,6 +1259,7 @@
     var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
     if (!ov || !stage || !cta) return false;
     var c = copy(), n = Number(moment.streak), label = dayLabel(n), reached = moment.kind === "goal_reached";
+    if (reached && journey() && journey().renew(moment, ctx)) return true;
     var xp = reached ? count(moment.xp) : 0;
     var more = reached && moment.goal && moment.goal.choices && moment.goal.choices.length > 0;
     ensureStyle();
@@ -1691,7 +1741,7 @@
       active = null;
       cleanup();
       var App = root.App, streak = root._pendingStreak;
-      if (streak && streak.extended && Number(streak.now) > 0 && App && App.showStreakScreen) App.showStreakScreen();
+      if (streak && (streak.extended || streak.journey) && Number(streak.now) > 0 && App && App.showStreakScreen) App.showStreakScreen();
       else if (App && App.closeLevelUp) App.closeLevelUp();
     });
     ov.classList.add("on");
@@ -1801,7 +1851,7 @@
     /* Lesson completion response: remember the server's moment, if any. */
     capture: function (gamification) {
       var moment = gamification && gamification.moment;
-      pending = valid(moment) || validMilestone(moment) || validFreeze(moment) ? moment : null;
+      pending = valid(moment) || validMilestone(moment) || validFreeze(moment) || validWon(moment) ? moment : null;
       earned = gamification && Number(gamification.freeze_earned) === 1 ? 1 : 0;
       /* ALR-21: today's goal reached by this lesson. */
       if (gamification && validBeat(gamification.daily_goal_reached)) {
@@ -1815,23 +1865,27 @@
     takeOver: function (next, streak, then) {
       var moment = candidate();
       if (!moment || !streak || Number(streak.now) !== 1) return false;
-      return render(moment, { source: streak, done: leave(next, then) });
+      return render(moment, { source: streak, done: onward(next, then, streak) });
     },
     /* ALR-16b: every other day the streak grows uses the same layout, lit at
        once, with no swipe and nothing reported to the server. */
     daily: function (next, streak, then) {
-      if (!streak || !streak.extended || !(Number(streak.now) > 0)) return false;
+      if (!streak || !(streak.extended || streak.journey) || !(Number(streak.now) > 0)) return false;
+      /* The lesson that won the lost streak back, on a new day or later on the same one. */
+      var won = journey() && wonBack();
+      if (won && Number(won.streak) === Number(streak.now) && journey().regained(won, { source: streak, done: leave(next, then) })) return true;
       var reached = milestone();
       /* ALR-18: the day the goal is reached or a record is set replaces the day's line. */
       if (reached && Number(reached.streak) === Number(streak.now)) {
-        return renderMilestone(reached, { source: streak, done: leave(next, then) });
+        return renderMilestone(reached, { source: streak, done: onward(next, then, streak) });
       }
       /* ALR-05: the day a freeze kept the streak replaces the day's line. */
       var kept = freezeMoment();
       if (kept && Number(kept.streak) === Number(streak.now)) {
-        return renderFreeze(kept, { source: streak, done: leave(next, then) });
+        return renderFreeze(kept, { source: streak, done: onward(next, then, streak) });
       }
-      return renderDaily(streak, leave(next, then));
+      if (streak.journey && journey() && journey().earn(ways(next, then), streak)) return true;
+      return !!streak.extended && renderDaily(streak, leave(next, then));
     },
     /* Course home, idle only: a streak started elsewhere (voice, practice,
        the bot) is still marked once. Never during a lesson or a sheet. */
@@ -1845,6 +1899,10 @@
         if (owner !== ledger() || !homeIdle()) return;
         var moment = candidate();
         if (moment) { render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
+        /* A streak won back elsewhere, then the learner's return after a long pause. */
+        var J = journey(), won = J && wonBack();
+        if (won && J.regained(won, { source: root.MAP.progress, done: closeOverlay })) return;
+        if (J && J.welcome()) return;
         /* ALR-18: a goal reached or a record set elsewhere (voice, practice). */
         var reached = milestone();
         if (reached) { renderMilestone(reached, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
@@ -1859,6 +1917,13 @@
         if (validYear(year) && !isHandled(year.key)) loadYear(year);
         else if (validRecap(year) && !isHandled(year.key)) renderStory("month", year, closeOverlay);
       }
+    },
+    /* For course-streak.js: the stage and its small helpers. */
+    kit: {
+      el: el, calm: calm, cue: cue, haptic: haptic, later: later, report: report, handled: isHandled, handle: markHandled, copy: copy, fill: fill,
+      hero: hero, flame: function (stage) { return flameSvg(FLAMES[stage] || stage); }, label: dayLabel, week: weekHtml, stage: stageFor,
+      button: setCta, share: function (text) { if (text) { var was = active; active = { shareText: text }; share(); active = was; } else showShare(true); },
+      goals: renderGoal, finish: finish, bonus: showEarned, open: function () { return active; }, goalList: GOALS
     },
     /* ALR-10: the path chest's freeze reward, in the learner's language. */
     freezeEarned: function () { return copy().freezeEarned; },

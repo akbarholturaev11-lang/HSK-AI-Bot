@@ -82,6 +82,7 @@ object CourseMapper {
                 widgetLooks = dto.progress.widgetLooks,
                 widgetSpecial = dto.progress.widgetSpecial,
                 recentDays = dto.progress.recentDays,
+                streakJourney = dto.progress.streakJourney,
             ),
             user = CourseUser(
                 name = dto.user.name,

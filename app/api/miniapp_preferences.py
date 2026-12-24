@@ -23,8 +23,9 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.config import settings
 from app.repositories.user_repo import UserRepository
-from app.services import course_moments, study_time
+from app.services import course_moments, course_streak_journey, study_time
 from app.services.course_miniapp_profile_service import (
     COURSE_DAILY_MINUTES,
     CourseMiniAppProfileService,
@@ -74,7 +75,7 @@ class MomentAck(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     key: str = Field(
-        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|week):\d{4}-\d{2}-\d{2}|widget-look:\d{4}-\d{2}-\d{2}:\d{1,2}|month:\d{4}-\d{2})$",
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|earnback-done|comeback|week):\d{4}-\d{2}-\d{2}|widget-look:\d{4}-\d{2}-\d{2}:\d{1,2}|month:\d{4}-\d{2})$",
         max_length=32,
     )
     action: Literal["shown", "goal", "close", "share", "done"]
@@ -93,8 +94,9 @@ class CoursePreferencesUpdate(BaseModel):
     # yubormaslik "tegma" degani. Avtoga qaytarish uchun `auto` yuboriladi.
     daily_goal_xp: Optional[Annotated[int, Field(ge=10, le=500)]] = None
     daily_goal_auto: bool = False
-    # Bu maydon mavjud CourseMiniAppProfile CHECK constraintiga mos.
-    streak_target_days: Optional[Literal[7, 14, 30, 50]] = None
+    # Bu maydon mavjud CourseMiniAppProfile CHECK constraintiga mos. 50 dan
+    # yuqorisi faqat seriya yo'li ochiq o'quvchida (course_streak_journey).
+    streak_target_days: Optional[Literal[7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365]] = None
     # ALR-15: acknowledging a moment rides on this call so Telegram and the
     # PWA share one authenticated path; the goal is saved in the same request.
     moment: Optional[MomentAck] = None
@@ -149,6 +151,29 @@ async def validated_preferences_payload(
         raise PreferencesError("preferences_request_invalid", status_code=422) from exc
 
 
+class StreakMonthRequest(BaseModel):
+    """The month the streak window shows; none is the learner's current one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    month: Optional[str] = Field(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+async def streak_month_asked(request: Request) -> str | None:
+    return (await validated_preferences_payload(request, StreakMonthRequest)).month
+
+
+def streak_month_response(month: dict | None, *, invalid: bool = False) -> JSONResponse:
+    """Closed for this learner is a plain 404, as if it did not exist."""
+    if invalid:
+        status, content = 422, {"ok": False, "error": "preferences_request_invalid"}
+    elif month is None:
+        status, content = 404, {"ok": False, "error": "streak_month_unavailable"}
+    else:
+        status, content = 200, {"ok": True, "month": month}
+    return JSONResponse(status_code=status, content=content, headers={"Cache-Control": "no-store"})
+
+
 async def apply_study_time(session, user, actor, change: StudyTimeChange) -> dict:
     """ALR-31: one learner's study time through the journaled Smart writer."""
     try:
@@ -183,6 +208,8 @@ async def apply_course_preferences(service, user_id: int, payload: CoursePrefere
     if payload.preferred_focus is not None:
         profile.preferred_focus = payload.preferred_focus
     if payload.streak_target_days is not None:
+        if not course_streak_journey.goal_allowed(settings, user_id, payload.streak_target_days):
+            raise PreferencesError("preferences_request_invalid", status_code=422)
         profile.streak_target_days = int(payload.streak_target_days)
     if payload.daily_goal_auto:
         await service.set_daily_goal_xp(profile, None)
@@ -280,6 +307,33 @@ def create_miniapp_preferences_router(
                 content={"ok": False, "error": "year_review_unavailable"},
                 headers={"Cache-Control": "no-store"},
             )
+
+    @router.post("/api/v3/streak/month")
+    async def miniapp_streak_month(request: Request):
+        """One month of the signed Telegram learner's own streak calendar (read-only)."""
+        try:
+            asked = await streak_month_asked(request)
+            init_data = str(request.headers.get("X-Telegram-Init-Data", "") or "")[:MAX_INIT_DATA_CHARS]
+            telegram_id = (
+                extract_verified_webapp_user_id(init_data, settings_obj.BOT_TOKEN) if init_data else None
+            )
+            if not telegram_id:
+                raise PreferencesError("invalid_telegram_init_data", status_code=401)
+            async with session_factory() as session:
+                user = await UserRepository(session).get_by_telegram_id(int(telegram_id))
+                if not user:
+                    raise PreferencesError("access_start_first", status_code=403)
+                month = await course_streak_journey.calendar(session, settings_obj, user.id, asked)
+            return streak_month_response(month)
+        except PreferencesError as exc:
+            return JSONResponse(status_code=exc.status_code, content={"ok": False, "error": exc.code},
+                                headers={"Cache-Control": "no-store"})
+        except ValueError:
+            return streak_month_response(None, invalid=True)
+        except Exception:
+            logger.exception("Mini App streak month failed")
+            return JSONResponse(status_code=503, content={"ok": False, "error": "streak_month_unavailable"},
+                                headers={"Cache-Control": "no-store"})
 
     @router.post("/api/v3/preferences")
     async def miniapp_preferences(request: Request):

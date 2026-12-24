@@ -30,12 +30,17 @@ from app.services.course_lesson_plan_service import (
     card_shell_fields,
     enabled_for,
     learned_picture_words,
+    WRITING_REPLACES,
+    WRITING_STROKES,
     lesson_plan_for,
     rollout_bucket,
     skill_weights,
     with_lesson_plan,
+    writing_cards,
+    writing_word,
 )
 from app.services.course_v3_parts import total_parts
+from app.services.pinyin_syllables import characters, toneless
 
 
 def _card(card_type, **extra):
@@ -715,6 +720,143 @@ class RolloutTests(unittest.TestCase):
         on = {uid for uid in range(1, 200) if card_shell_fields(half, uid)}
         self.assertTrue(50 < len(on) < 150)
         self.assertNotEqual(on, {uid for uid in range(1, 200) if rollout_bucket(uid) < 50})
+
+
+class WritingCardTests(unittest.TestCase):
+    """ALR-42: a card to draw, type or assemble stands in for a card of a real part."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.parts = []
+        for level in ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"):
+            for order in range(1, total_parts(level) + 1):
+                path = plan_service.COURSE_V3_DATA_ROOT / level / f"lesson_{order:02d}.json"
+                lesson = json.loads(path.read_text(encoding="utf-8"))
+                for minutes in (5, 10):
+                    plan = build_lesson_plan(lesson, level=level, lesson_order=order, minutes=minutes, goal="hsk_exam",
+                                             seed="7", picture_words=[])
+                    cards = writing_cards(lesson, plan, level=level, lesson_order=order, minutes=minutes)
+                    cls.parts.append((level, order, minutes, lesson, plan, cards))
+
+    @staticmethod
+    def drawn(cards):
+        return [card for card in cards if card["mode"] in ("trace", "recall")]
+
+    def test_every_part_has_a_written_card_in_the_place_of_a_kept_practice_card(self):
+        for level, order, minutes, lesson, plan, cards in self.parts:
+            with self.subTest(level=level, order=order, minutes=minutes):
+                written = [card for card in cards if card["mode"] != "blocks"]
+                self.assertIn(len(written), (1,) if minutes == 5 else (1, 2))
+                self.assertLessEqual(len(cards) - len(written), 1)
+                omitted = {(item["section_no"], item["card_no"]) for item in (plan or {}).get("omit") or []}
+                sections = {section.get("section_no") or i: section
+                            for i, section in enumerate(lesson["sections"], 1)}
+                places = {(card["section_no"], card["card_no"]) for card in cards}
+                self.assertEqual(len(places), len(cards))
+                self.assertFalse(places & omitted)
+                for card in cards:
+                    section = sections[card["section_no"]]
+                    original = section["cards"][card["card_no"] - 1]
+                    self.assertIn(section["section_purpose"], TRIMMABLE_PURPOSES)
+                    self.assertIn(original["type"], ("listening_choice",) if card["mode"] == "blocks" else WRITING_REPLACES)
+                    self.assertFalse(original.get("objective_id") or original.get("learning_objective"))
+
+    def test_the_character_is_new_or_already_met_and_has_its_strokes(self):
+        for level, order, minutes, lesson, _, cards in self.parts:
+            own = "".join(word["zh"] for word in lesson.get("active_words") or [])
+            earlier = "".join(word["zh"] for part in plan_service._level_parts(level) if part[0] < order for word in part[2])
+            for card in self.drawn(cards):
+                with self.subTest(level=level, order=order, minutes=minutes, mode=card["mode"]):
+                    self.assertIn(card["char"], own if card["mode"] == "trace" else earlier)
+                    self.assertIn(card["char"], card["zh"])
+                    self.assertIn(len(card["strokes"]), WRITING_STROKES)
+                    self.assertEqual(len(card["strokes"]), len(card["medians"]))
+                    self.assertTrue(all(card["meaning"].get(language) for language in ("uz", "ru", "tj")), card["zh"])
+                    self.assertEqual(card["given"], len(card["strokes"]) // 2 if card["mode"] == "recall" else 0)
+
+    def test_every_kind_appears_and_two_never_draw_the_same_character(self):
+        kinds = Counter(card["mode"] for *_, cards in self.parts for card in cards)
+        self.assertEqual(set(kinds), set(plan_service.WRITING_KINDS))
+        self.assertGreater(min(kinds.values()), sum(kinds.values()) * .15, kinds)
+        for level, order, _, _, _, cards in self.parts:
+            self.assertEqual(len({card["char"] for card in self.drawn(cards)}), len(self.drawn(cards)), (level, order))
+
+    def test_a_typed_word_is_a_new_one_and_never_comes_in_the_first_parts(self):
+        for level, order, _, lesson, _, cards in self.parts:
+            for card in (card for card in cards if card["mode"] == "type"):
+                with self.subTest(level=level, order=order):
+                    self.assertGreaterEqual(order, plan_service.WRITING_TYPE_FROM)
+                    self.assertIn(card["zh"], [word["zh"] for word in lesson["active_words"]])
+                    self.assertRegex(card["zh"], "^[\u4e00-\u9fff]{1,4}$")
+                    self.assertTrue(card["pinyin"])
+                    self.assertEqual(set(card), {"mode", "section_no", "card_no", "zh", "pinyin", "meaning"})
+
+    def test_blocks_say_the_phrase_of_their_card_and_no_wrong_one_sounds_alike(self):
+        for level, order, _, lesson, _, cards in self.parts:
+            for card in (card for card in cards if card["mode"] == "blocks"):
+                with self.subTest(level=level, order=order):
+                    section = next(s for i, s in enumerate(lesson["sections"], 1) if (s.get("section_no") or i) == card["section_no"])
+                    self.assertEqual(section["cards"][card["card_no"] - 1]["audio_text"], card["zh"])
+                    self.assertEqual("".join(card["answer"]), characters(card["zh"]))
+                    bank = [block["zh"] for block in card["blocks"]]
+                    extra = list((Counter(bank) - Counter(card["answer"])).elements())
+                    self.assertEqual(len(bank), len(card["answer"]) + len(extra))
+                    self.assertTrue(1 <= len(extra) <= plan_service.BLOCKS_EXTRA)
+                    self.assertNotEqual(bank[:len(card["answer"])], card["answer"])
+                    sound = {block["zh"]: toneless(block["pinyin"]) for block in card["blocks"]}
+                    self.assertFalse({sound[char] for char in extra} & {sound[char] for char in card["answer"]})
+                    # Only characters this learner has met by now.
+                    met = {char for part in plan_service._level_parts(level) if part[0] <= order for word in part[2] for char in word["zh"]}
+                    self.assertLessEqual(set(extra), met)
+
+    def test_the_same_part_always_brings_the_same_cards(self):
+        for level, order, minutes, lesson, plan, cards in self.parts[::40]:
+            self.assertEqual(cards, writing_cards(lesson, plan, level=level, lesson_order=order, minutes=minutes))
+
+    def test_one_kind_can_be_taken_out(self):
+        for gone in plan_service.WRITING_KINDS:
+            left = [kind for kind in plan_service.WRITING_KINDS if kind != gone]
+            seen = Counter(card["mode"] for level, order, minutes, lesson, plan, _ in self.parts[::7]
+                           for card in writing_cards(lesson, plan, level=level, lesson_order=order, minutes=minutes, kinds=left))
+            self.assertEqual(set(seen), set(left))
+
+    def test_the_payload_stays_small(self):
+        sizes = [len(json.dumps(cards, ensure_ascii=False)) for *_, cards in self.parts]
+        self.assertLess(max(sizes), 12_000)
+        self.assertLess(sum(sizes) / len(sizes), 4_000)
+
+    def test_a_character_without_strokes_is_never_chosen(self):
+        with patch.object(plan_service, "_strokes", return_value=None):
+            self.assertIsNone(writing_word("hsk1", 2))
+            lesson = next(part[3] for part in self.parts if part[:2] == ("hsk1", 2))
+            cards = writing_cards(lesson, None, level="hsk1", lesson_order=2, minutes=10)
+            self.assertEqual(self.drawn(cards), [])
+        for unsafe in ("", "ab", "a", "..", "你好", "/"):
+            self.assertIsNone(plan_service._strokes(unsafe))
+
+    def test_the_switch_the_measured_lesson_and_a_failure_keep_the_plan(self):
+        lesson = next(part[3] for part in self.parts if part[:2] == ("nhsk1", 12))
+        kwargs = {"user_id": 7, "level": "nhsk1", "lesson_order": 12, "minutes": 10}
+        plan = {"version": 1, "daily_minutes": 10, "omit": []}
+        off = SimpleNamespace(COURSE_WRITING_CARDS_ENABLED=False, COURSE_WRITING_CARDS_ALLOWLIST="7")
+        on = SimpleNamespace(COURSE_WRITING_CARDS_ENABLED=True, COURSE_WRITING_CARDS_ROLLOUT_PERCENT=0,
+                             COURSE_WRITING_CARDS_ALLOWLIST="7")
+        with_writing = plan_service._with_writing
+        self.assertIs(with_writing(plan, lesson, SimpleNamespace(), **kwargs), plan)
+        self.assertIs(with_writing(plan, lesson, off, **kwargs), plan)
+        self.assertIs(with_writing(plan, lesson, on, **{**kwargs, "user_id": 8}), plan)
+        measured = {**plan, "learning_loop": {"version": 1}}
+        self.assertIs(with_writing(measured, lesson, on, **kwargs), measured)
+        with patch.object(plan_service, "writing_cards", side_effect=RuntimeError), self.assertLogs(plan_service.logger, "ERROR"):
+            self.assertIs(with_writing(plan, lesson, on, **kwargs), plan)
+        drawn = with_writing(plan, lesson, on, **kwargs)
+        self.assertNotIn("writing", plan)
+        self.assertEqual(drawn["writing"]["version"], 1)
+        on.COURSE_WRITING_CARDS_KINDS = " trace , unknown"
+        self.assertEqual([card["mode"] for card in with_writing(plan, lesson, on, **kwargs)["writing"]["cards"]], ["trace"])
+        # A part whose plan changes nothing still gets its drawing.
+        alone = with_writing(None, lesson, on, **kwargs)
+        self.assertEqual((alone["version"], alone["omit"]), (1, []))
 
 
 class LessonPlanForTests(unittest.IsolatedAsyncioTestCase):

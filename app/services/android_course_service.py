@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.services import course_moments
+from app.services import course_moments, course_streak_journey
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import is_hsk30_level
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
@@ -663,6 +663,17 @@ class AndroidCourseService(DesktopCourseService):
         context = await self._context(access_token)
         return {"ok": True, "review": await course_year_review.review_for(self.session, context.user.id)}
 
+    async def streak_month(self, access_token: str, month: str | None) -> dict:
+        """The same month of the streak calendar as the Mini App and the PWA."""
+        context = await self._context(access_token)
+        try:
+            value = await course_streak_journey.calendar(self.session, self.settings, context.user.id, month)
+        except ValueError as exc:
+            raise DesktopCourseError("android_request_invalid", status_code=422) from exc
+        if value is None:
+            raise DesktopCourseError("streak_month_unavailable", status_code=404)
+        return {"ok": True, "month": value}
+
     async def set_study_preferences(
         self,
         access_token: str,
@@ -687,10 +698,13 @@ class AndroidCourseService(DesktopCourseService):
         if (not study_answer and streak_target_days is None and moment is None and not streak_repair
                 and study_time is None and optin is None):
             raise DesktopCourseError("android_request_invalid", status_code=422)
-        if streak_target_days is not None and streak_target_days not in course_moments.GOAL_CHOICES:
+        if streak_target_days is not None and streak_target_days not in course_moments.GOAL_LADDER:
             raise DesktopCourseError("android_request_invalid", status_code=422)
 
         context = await self._context(access_token)
+        if streak_target_days is not None and not course_streak_journey.goal_allowed(
+                self.settings, context.user.id, streak_target_days):
+            raise DesktopCourseError("android_request_invalid", status_code=422)
         progress = await self._progress(context.user, for_update=True)
         service = CourseMiniAppProfileService(self.session)
         profile = await service.get_or_create(context.user.id)

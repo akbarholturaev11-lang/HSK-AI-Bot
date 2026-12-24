@@ -35,5 +35,8 @@ internal object HybridLooks {
         StreakMoment.Kind.FREEZE_USED -> HybridLook(StoryLook.ICE, PandaScene.Attention)
         StreakMoment.Kind.GOAL_REACHED -> HybridLook(StoryLook.GOLD, PandaScene.Gift)
         StreakMoment.Kind.RECORD -> HybridLook(StoryLook.VIOLET, PandaScene.Cheer)
+        // Drawn by StreakJourneyScenes with the flame behind the Panda.
+        StreakMoment.Kind.EARNBACK -> HybridLook(StoryLook.NIGHT, PandaScene.Course)
+        StreakMoment.Kind.EARNBACK_DONE -> HybridLook(StoryLook.FLAME, PandaScene.Celebration)
     }
 }
