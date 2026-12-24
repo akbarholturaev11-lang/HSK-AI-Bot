@@ -123,6 +123,7 @@ jobs:
               tests/e2e/test_learner_flat_utility_icons.py
               tests/e2e/test_card_shell.py
               tests/e2e/test_result_scenes.py
+              tests/e2e/test_ending_status_strip.py
               tests/e2e/test_lesson_rhythm.py
               tests/e2e/test_course_friends_web.py
               tests/e2e/test_new_label.py

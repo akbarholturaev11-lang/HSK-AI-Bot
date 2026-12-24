@@ -455,24 +455,33 @@
     root.App.show("rating", "friends");
     lookUp(code).then(function (problem) { if (problem) root.toast(problem, 2600); });
   }
+  /* Friend quests and friends' reminders wait for the first switch. */
+  function toggle(key, label, hint) {
+    var dead = key !== "friends_on" && !data.friends_on, on = !dead && !!data[key];
+    return '<button type="button" class="fr-set" role="switch" aria-checked="' + on + '" data-fr="' + (on ? "off" : "on") + '" data-key="' + key + '"' + (dead ? " disabled" : "")
+      + "><span>" + esc(label) + "<small>" + esc(hint) + '</small></span><span class="toggle' + (on ? " on" : "") + '"></span></button>';
+  }
   function openSettings() {
     var blocked = people("blocked");
-    sheet(title(root.pl().settings) + '<button type="button" class="fr-set" role="switch" aria-checked="' + !!data.friends_on + '" data-fr="' + (data.friends_on ? "off" : "on")
-      + '"><span>' + esc(root.rl().friends) + "<small>" + esc(msg("switchHint")) + '</small></span><span class="toggle' + (data.friends_on ? " on" : "") + '"></span></button>'
+    sheet(title(root.pl().settings) + toggle("friends_on", root.rl().friends, msg("switchHint"))
+      + ("quests_on" in data ? toggle("quests_on", root.courseMessage("quests.friendTitle", ""), msg("questSwitchHint")) + toggle("reminders_on", msg("remindSwitch"), msg("remindSwitchHint")) : "")
       + section(msg("blockedList"), blocked.map(function (p) {
         return '<div class="fr-row">' + avatar(p) + '<span class="fr-nm">' + esc(name(p)) + "</span>" + button("sm", "unblock", msg("unblock"), "", refAttr(p)) + "</div>";
       }).join("")), "friends-settings");
   }
-  function switchFriends(on) {
+  function change(key, on) {
     if (sending) return;
     sending = true;
     root.momentCue("tick");
     var inSheet = $("#sheet").classList.contains("friends-settings");
-    post("settings", { friends_on: on }).then(function () { return load(true); }).catch(function (error) {
+    var body = {};
+    body[key] = on;
+    post("settings", body).then(function () { return load(true); }).catch(function (error) {
       root.toast(msg("actionError"), 2400); report("save_unconfirmed", error);
     }).then(function () {
       sending = false;
       if (data && !data.friends_on) loadInvited();
+      if (root.MAP && root.MAP.quests) root.refreshCourseProgress(true); // the week with a friend follows
       if (inSheet && $("#sheet").classList.contains("friends-settings")) openSettings();
     });
   }
@@ -529,8 +538,8 @@
     more: more,
     close: function () { root.App.closeSheet(); },
     retry: function () { failed = false; renderScreen(); load(true); },
-    on: function () { switchFriends(true); },
-    off: function () { switchFriends(false); },
+    on: function (el) { change(el.dataset.key || "friends_on", true); },
+    off: function (el) { change(el.dataset.key || "friends_on", false); },
     settings: openSettings,
     invite: function () { root.openInviteSheet(); },
     code: openCodeSheet,

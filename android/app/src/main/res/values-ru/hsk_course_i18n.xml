@@ -296,6 +296,9 @@
     <string name="hsk_course_friends_off_hint" formatted="false">Друзья вас не видят, заявки не приходят. Список сохранён.</string>
     <string name="hsk_course_friends_off_title" formatted="false">Друзья выключены</string>
     <string name="hsk_course_friends_open_rating" formatted="false">Открыть рейтинг</string>
+    <string name="hsk_course_friends_quest_switch_hint" formatted="false">Если выключить, друзья не смогут вас позвать.</string>
+    <string name="hsk_course_friends_remind_switch" formatted="false">Напоминания от друзей</string>
+    <string name="hsk_course_friends_remind_switch_hint" formatted="false">Напоминания об уроках не изменятся.</string>
     <string name="hsk_course_friends_remove" formatted="false">Удалить из друзей</string>
     <string name="hsk_course_friends_remove_ask" formatted="false">Удалить из друзей?</string>
     <string name="hsk_course_friends_remove_hint" formatted="false">Уведомление не придёт.</string>
@@ -765,14 +768,44 @@
     <string name="hsk_course_pwa_settings_study_time" formatted="false">Время занятий</string>
     <string name="hsk_course_quests_badge" formatted="false">Значок {month}!</string>
     <string name="hsk_course_quests_days" formatted="false">{n} день|дня|дней</string>
+    <string name="hsk_course_quests_double_earn" formatted="false">Пройдите урок сегодня: завтра 2× XP</string>
+    <string name="hsk_course_quests_double_locked" formatted="false">Первый урок завтра: 2× XP</string>
+    <string name="hsk_course_quests_double_ready" formatted="false">Первый урок сегодня: 2× XP</string>
+    <string name="hsk_course_quests_double_tomorrow" formatted="false">Завтра первый урок: 2× XP</string>
+    <string name="hsk_course_quests_friend_began" formatted="false">Задание с другом началось!</string>
+    <string name="hsk_course_quests_friend_calls" formatted="false">{name} зовёт вас учиться вместе</string>
+    <string name="hsk_course_quests_friend_cancel" formatted="false">Отменить предложение</string>
+    <string name="hsk_course_quests_friend_done" formatted="false">Вы справились вместе!</string>
+    <string name="hsk_course_quests_friend_full" formatted="false">Цель набрана!</string>
+    <string name="hsk_course_quests_friend_goal" formatted="false">Наберите вместе {n} XP</string>
+    <string name="hsk_course_quests_friend_left" formatted="false">{name}: пока без занятий. Хватит одного урока.</string>
+    <string name="hsk_course_quests_friend_not_now" formatted="false">Сейчас не получится</string>
+    <string name="hsk_course_quests_friend_offer" formatted="false">Предложить</string>
+    <string name="hsk_course_quests_friend_offered" formatted="false">Предложение отправлено</string>
+    <string name="hsk_course_quests_friend_see" formatted="false">Открыть задание</string>
+    <string name="hsk_course_quests_friend_start" formatted="false">Начать с другом</string>
+    <string name="hsk_course_quests_friend_till" formatted="false">{n} XP до конца недели</string>
+    <string name="hsk_course_quests_friend_title" formatted="false">Задание с другом</string>
+    <string name="hsk_course_quests_friend_waits" formatted="false">{name}: ждём ответа</string>
+    <string name="hsk_course_quests_friend_who" formatted="false">С кем?</string>
+    <string name="hsk_course_quests_friend_your_turn" formatted="false">Остался один ваш урок.</string>
     <string name="hsk_course_quests_hours" formatted="false">{n} ч</string>
     <string name="hsk_course_quests_minutes" formatted="false">{n} мин</string>
     <string name="hsk_course_quests_month_goal" formatted="false">Откройте {n} сундуков</string>
     <string name="hsk_course_quests_months" formatted="false">января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря</string>
+    <string name="hsk_course_quests_nudge" formatted="false">Напомнить</string>
+    <string name="hsk_course_quests_nudge_later" formatted="false">Не сейчас</string>
+    <string name="hsk_course_quests_nudge_send" formatted="false">Отправить</string>
+    <string name="hsk_course_quests_nudge_sent" formatted="false">Напоминание отправлено</string>
+    <string name="hsk_course_quests_nudge_title" formatted="false">Напоминание другу</string>
     <string name="hsk_course_quests_open" formatted="false">Открыть сундук</string>
     <string name="hsk_course_quests_opened" formatted="false">Сундук открыт</string>
     <string name="hsk_course_quests_pace" formatted="false">{n} XP каждый день</string>
     <string name="hsk_course_quests_panda" formatted="false">Панда</string>
+    <string name="hsk_course_quests_say_go" formatted="false">Вперёд!</string>
+    <string name="hsk_course_quests_say_great" formatted="false">Отлично!</string>
+    <string name="hsk_course_quests_say_together" formatted="false">Давайте учиться вместе!</string>
+    <string name="hsk_course_quests_say_waiting" formatted="false">Я вас жду</string>
     <string name="hsk_course_quests_tile" formatted="false">Задания</string>
     <string name="hsk_course_quests_title" formatted="false">Задания {month}</string>
     <string name="hsk_course_quests_week" formatted="false">Задание недели</string>

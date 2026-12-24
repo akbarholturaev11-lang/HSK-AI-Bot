@@ -198,8 +198,8 @@ private object ResultIcons {
 internal data class ResultFigure(val tone: ResultTone, val icon: ImageVector?, val value: String, val label: String, val name: String = "")
 
 @Composable
-internal fun xpFigure(xp: Int, sign: Boolean = false) =
-    ResultFigure(ResultTone.GOLD, ResultIcons.Bolt, if (sign) "+$xp" else "$xp", "XP", stringResource(R.string.hsk_course_level_stats_xp))
+internal fun xpFigure(xp: Int, sign: Boolean = false, doubled: Boolean = false) =
+    ResultFigure(ResultTone.GOLD, ResultIcons.Bolt, if (sign) "+$xp" else "$xp", if (doubled) "2× XP" else "XP", stringResource(R.string.hsk_course_level_stats_xp))
 
 @Composable
 internal fun accuracyFigure(accuracy: Int, label: String? = null) = ResultFigure(

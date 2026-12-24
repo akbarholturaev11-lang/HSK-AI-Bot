@@ -54,12 +54,13 @@ class Web:
     """One course page of one host with a small stateful friends server."""
 
     def __init__(self, playwright, host, *, lang="uz", width=390, people=None, open_=True,
-                 friends_on=True, child=False, query="", alias=None, waiting=None):
+                 friends_on=True, child=False, query="", alias=None, waiting=None, switches=None):
         self.host, self.lang, self.open, self.friends_on, self.child = host, lang, open_, friends_on, child
         self.people = full() if people is None else people
         self.alias = alias or {}  # the rating's name of a protected learner
         # Who asked from the rating while this learner's age is unknown; None: it is known.
         self.waiting = waiting
+        self.switches = switches  # friend quests and reminders, sent only to a learner who has Quests
         self.fail, self.hold, self.held = set(), set(), []
         self.calls, self.errors = [], []
         self.browser = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
@@ -158,6 +159,7 @@ class Web:
         if command == "overview":
             answer = {"ok": True, "enabled": self.open}
             if self.open:
+                answer.update(self.switches or {})
                 order = {state: at for at, state in enumerate(("asks_you", "friend", "asked", "blocked", "none"))}
                 answer.update(friends_on=self.friends_on, rating_add=not self.child,
                               age_needed=self.waiting is not None, waiting=len(self.waiting or []), invite={"code": CODE, "link": LINK, "qr": qr_rows()},
@@ -168,6 +170,9 @@ class Web:
             self.people += [] if self.child else self.waiting
             self.waiting = None
             return route.fulfill(json={"ok": True, "age_needed": False, "rating_add": not self.child})
+        if command == "settings" and "friends_on" not in body:
+            self.switches.update(body)
+            return route.fulfill(json={"ok": True, **self.switches})
         if command == "settings":
             self.friends_on = body["friends_on"]
             return route.fulfill(json={"ok": True, "friends_on": self.friends_on})
@@ -411,6 +416,32 @@ def test_switch_off_keeps_invites_and_switch_on_brings_everyone_back(web, host):
     w.shot("off")
     page.locator('#s-rating .fr-box [data-fr="on"]').click()
     page.locator('#s-rating [data-fr="open"][data-ref="r6"]').wait_for()
+
+
+@hosts
+@pytest.mark.parametrize("lang,rows", [
+    ("uz", ["Do'stlar", "Do'st vazifasi", "Do'stlardan eslatma"]), ("ru", ["Друзья", "Задание с другом", "Напоминания от друзей"]),
+    ("tj", ["Дӯстон", "Вазифа бо дӯст", "Ёдоварӣ аз дӯстон"])])
+def test_the_two_switches_of_friend_quests_wait_for_the_first(web, host, lang, rows):
+    w = web(host, lang=lang, width=320, switches={"quests_on": True, "reminders_on": True})
+    page = w.page
+    w.open_friends()
+    page.locator('.fr-head [data-fr="settings"]:not([disabled])').click()
+    switches = page.locator('#sheet [role="switch"]')
+    state = "all => all.map(e => [e.getAttribute('aria-checked'), e.disabled])"
+    assert page.eval_on_selector_all('#sheet [role="switch"] > span:first-child', "all => all.map(e => e.firstChild.textContent)") == rows
+    assert switches.evaluate_all(state) == [["true", False]] * 3
+    w.fits()
+    w.shot("settings-quests")
+    switches.nth(2).click()
+    page.locator('#sheet [data-key="reminders_on"][aria-checked="false"]').wait_for()
+    assert [body for name, body in w.calls if name == "settings"] == [{"reminders_on": False}]
+    switches.nth(0).click()
+    page.locator('#sheet [data-key="friends_on"][aria-checked="false"]').wait_for()
+    assert switches.evaluate_all(state) == [["false", False], ["false", True], ["false", True]]
+    switches.nth(0).click()
+    page.locator('#sheet [data-key="quests_on"][aria-checked="true"]').wait_for()
+    assert switches.evaluate_all(state) == [["true", False], ["true", False], ["false", False]]  # each keeps its own state
 
 
 @hosts

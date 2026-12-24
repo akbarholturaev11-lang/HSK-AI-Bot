@@ -313,6 +313,21 @@ class FriendsViewModelTest {
         assertEquals(R.string.hsk_course_friends_action_error, f.state.notice?.textRes)
     }
 
+    @Test fun `the switches of friend quests are saved one by one`() = friendsTest { f ->
+        loaded(f, list.copy(questsOn = true, remindersOn = true))
+        f.vm.setQuestSwitch(questsOn = false); f.vm.setQuestSwitch(remindersOn = false); runCurrent()
+        assertEquals("friendsSettings" to FriendsSettingsRequest(questsOn = false), f.calls.last())
+        assertEquals(2, f.calls.size)
+        assertEquals(true, f.state.data?.questsOn) // until the server has it
+        f.ok(FriendsSettingsResponse(true)); runCurrent()
+        assertEquals(false to true, f.state.data?.questsOn to f.state.data?.remindersOn)
+        f.vm.setQuestSwitch(remindersOn = false); runCurrent()
+        assertEquals(FriendsSettingsRequest(remindersOn = false), f.calls.last().second)
+        f.refuse(503, "friends_unavailable"); runCurrent()
+        assertEquals(true, f.state.data?.remindersOn)
+        assertEquals(R.string.hsk_course_friends_action_error, f.state.notice?.textRes)
+    }
+
     @Test fun `under the age rule only a code or an invitation adds`() = friendsTest { f ->
         val dana = FriendPersonDto("d".repeat(32), "Dana")
         loaded(f)

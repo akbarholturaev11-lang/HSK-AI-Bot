@@ -27,8 +27,12 @@ data class InboxRow(
 internal fun inboxRows(feed: AndroidInboxResponse, externalCheckout: Boolean): List<InboxRow> {
     val rows = feed.notifications.map {
         // The stored action is "rating", which versions without Friends open.
-        val friends = it.key == "friend_request" || it.key == "friend_accepted"
-        InboxRow("course-${it.id}", it.createdAt, notice = it, action = if (friends) "friends" else it.action)
+        val action = when {
+            it.key == "friend_request" || it.key == "friend_accepted" -> "friends"
+            it.key.startsWith("friend_quest_") || it.key.startsWith("friend_nudge") -> "quests"
+            else -> it.action
+        }
+        InboxRow("course-${it.id}", it.createdAt, notice = it, action = action)
     } +
         feed.notices.map { InboxRow("account-${it.id}", it.createdAt, notice = it, action = it.action) }
     val payments = (feed.paymentReviews + listOfNotNull(feed.paymentAction)).distinctBy { it.paymentId }

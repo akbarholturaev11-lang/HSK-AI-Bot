@@ -148,6 +148,8 @@ sealed interface ApiError {
                 // The day or the plan changed meanwhile; the fresh map says how.
                 "quest_chest_not_ready",
                 "quests_closed",
+                "friend_quest_unavailable",
+                "friend_nudge_unavailable",
                 -> R.string.error_unknown
 
                 "mistake_review_empty" -> R.string.error_no_mistakes

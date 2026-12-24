@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -35,10 +36,15 @@ import com.pomp.hskai.data.api.CourseUnitDto
 import com.pomp.hskai.data.api.CourseUserDto
 import com.pomp.hskai.data.api.LocalizedText
 import com.pomp.hskai.data.api.QuestChestDto
+import com.pomp.hskai.data.api.QuestDoubleDto
+import com.pomp.hskai.data.api.QuestFriendsDto
 import com.pomp.hskai.data.api.QuestMonthDto
+import com.pomp.hskai.data.api.QuestPersonDto
 import com.pomp.hskai.data.api.QuestWeekDto
 import com.pomp.hskai.data.repository.CourseMapSnapshot
 import com.pomp.hskai.data.repository.CourseMapper
+import com.pomp.hskai.domain.model.QuestInvite
+import com.pomp.hskai.domain.model.QuestPerson
 import com.pomp.hskai.feature.assistant.AssistantBinding
 import com.pomp.hskai.feature.assistant.LocalAssistant
 import com.pomp.hskai.feature.assistant.ScreenRegistry
@@ -72,7 +78,7 @@ class CourseQuestsScreenTest {
         snapshot = CourseMapSnapshot(CourseMapper.toDomain(CourseMapDto(
             ok = true, level = "hsk1", user = CourseUserDto(language = "uz"), quests = quests,
             today = CourseTodayDto(goalXp = 50, doneXp = 20, total = 2, done = done, complete = done == 2, tasks = listOf(
-                CourseTodayTaskDto(type = "lesson", ref = "1", done = done > 0),
+                CourseTodayTaskDto(type = "continue_lesson", ref = "1", done = done > 0),
                 CourseTodayTaskDto(type = "review", done = done > 1),
             )),
             units = listOf(CourseUnitDto(
@@ -195,6 +201,128 @@ class CourseQuestsScreenTest {
         compose.waitForIdle()
         compose.onAllNodesWithTag(QUESTS_PAGE_TAG).assertCountEquals(0)
         assertEquals(1, left)
+    }
+
+    private val bek = QuestPersonDto(personRef = "b".repeat(32), name = "Bek", streak = 3)
+    private val said = mutableListOf<Any>()
+    private val friends = object : QuestFriendActions {
+        override fun choosePartner() { said += "who" }
+        override fun offer(person: QuestPerson) { said += "offer ${person.name}" }
+        override fun cancelOffer() { said += "cancel" }
+        override fun answer(invite: QuestInvite, accept: Boolean) { said += accept }
+        override fun askReminder() { said += "remind" }
+        override fun remind(line: QuestLine) { said += line }
+        override fun closeQuestSheet() { said += "close" }
+        override fun questNoticeShown() = Unit
+        override fun questBeganSeen() = Unit
+    }
+
+    private fun showPage() = compose.setContent {
+        PompHskAiTheme { QuestsScreen(shown.value, onOpenWeekChest = {}, onRefresh = { said += "refresh" }, onBack = {}, friends = friends) }
+    }
+
+    private fun show(state: CourseUiState) {
+        compose.runOnIdle { shown.value = state }
+        compose.waitForIdle()
+    }
+
+    private fun press(id: Int) = text(id).performScrollTo().performClick()
+
+    private fun named(id: Int, name: String) = context.getString(id).replace("{name}", name)
+
+    @Test fun theWeekAsksAnswersAndIsSharedWithAFriend() {
+        // Friends move without this learner, so the page asks for the present state once.
+        shown.value = state(quests().copy(friends = QuestFriendsDto(canOffer = true)))
+        showPage()
+        compose.waitForIdle()
+        assertEquals(listOf<Any>("refresh"), said)
+        press(R.string.hsk_course_quests_friend_start)
+
+        show(state(quests().copy(friends = QuestFriendsDto(waiting = bek))))
+        text(R.string.hsk_course_quests_friend_start).assertDoesNotExist()
+        compose.onNodeWithText(named(R.string.hsk_course_quests_friend_waits, "Bek")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.hsk_course_quests_friend_cancel)).performClick()
+
+        show(state(quests().copy(friends = QuestFriendsDto(invites = listOf(bek.copy(goal = 600))))))
+        compose.onNodeWithText(named(R.string.hsk_course_quests_friend_calls, "Bek")).performScrollTo().assertIsDisplayed()
+        press(R.string.hsk_course_friends_decline)
+        press(R.string.hsk_course_friends_accept)
+
+        fun shared(me: Int, xp: Int, nudge: Boolean, chest: String = "locked") = quests().copy(week = QuestWeekDto(
+            start = "2026-12-21", goal = 600, me = me, chest = chest, friend = bek.copy(xp = xp, canNudge = nudge)))
+        show(state(shared(215, 190, nudge = true)))
+        compose.onNodeWithText("405 / 600").performScrollTo().assertIsDisplayed()
+        text(R.string.hsk_course_quests_panda).assertDoesNotExist()
+        press(R.string.hsk_course_quests_nudge)
+
+        // The goal is full, but the chest waits for the friend's own lesson.
+        show(state(shared(640, 0, nudge = false)))
+        compose.onNodeWithText("600 / 600").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(named(R.string.hsk_course_quests_friend_left, "Bek")).performScrollTo().assertIsDisplayed()
+        text(R.string.hsk_course_quests_nudge).assertDoesNotExist()
+        assertEquals(listOf<Any>("refresh", "who", "cancel", false, true, "remind"), said)
+    }
+
+    @Test fun theSheetsOfferTheChosenFriendAndSendTheChosenLine() {
+        val chen = QuestPerson("c", "Chen", "", 0, studiedToday = true)
+        shown.value = state(quests()).copy(questSheet = QuestSheet.Partners(listOf(chen, QuestPerson("b", "Bek", "", 3, false))))
+        showPage()
+        compose.onNodeWithText("Bek").performClick()
+        text(R.string.hsk_course_quests_friend_offer).performClick()
+        show(shown.value.copy(questSheet = QuestSheet.Reminder))
+        text(R.string.hsk_course_quests_say_go).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.hsk_course_quests_say_together), substring = true).performClick()
+        compose.onNodeWithText(QuestLine.TOGETHER.hanzi).assertIsDisplayed()
+        text(R.string.hsk_course_quests_nudge_send).performClick()
+        assertEquals(listOf("offer Bek", QuestLine.TOGETHER), said.filter { it != "refresh" })
+    }
+
+    @Test fun tomorrowsDoubleIsOnThePageAndOnTheLessonOfThePlan() {
+        val ready = quests().copy(double = QuestDoubleDto("ready"))
+        shown.value = state(quests().copy(double = QuestDoubleDto("earn")), done = 0)
+        val page = mutableStateOf(true)
+        compose.setContent {
+            if (page.value) PompHskAiTheme { QuestsScreen(shown.value, onOpenWeekChest = {}, onRefresh = {}, onBack = {}) } else Course()
+        }
+        text(R.string.hsk_course_quests_double_earn).performScrollTo().assertIsDisplayed()
+        show(state(ready, done = 0))
+        text(R.string.hsk_course_quests_double_ready).performScrollTo().assertIsDisplayed()
+
+        val marked = SemanticsMatcher("a step that says 2× XP") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.endsWith(", 2× XP") }
+        }
+        compose.runOnIdle { page.value = false }
+        compose.waitForIdle()
+        compose.onAllNodes(marked, useUnmergedTree = true).assertCountEquals(1)
+        show(state(quests().copy(double = QuestDoubleDto("locked")), done = 0))
+        compose.onAllNodes(marked, useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun theTileCountsTheChestAndTheFriendsWhoAsk() {
+        shown.value = state(quests(week = "ready").copy(friends = QuestFriendsDto(invites = listOf(bek.copy(goal = 600)))))
+        compose.setContent { Course() }
+        compose.onNodeWithText("2", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(named(R.string.hsk_course_quests_friend_calls, "Bek"), substring = true).assertIsDisplayed()
+    }
+
+    @Test fun theSharedWeekBeginsAndEndsBetweenTheTwo() {
+        val person = QuestPerson("b", "Bek", "", 3, false)
+        val began = mutableStateOf(true)
+        var left = 0
+        compose.setContent {
+            PompHskAiTheme {
+                if (began.value) QuestBeganScreen(person, "", onContinue = { left++ })
+                else QuestOpeningScreen(QuestOpening(listOf(QuestReward.Xp(20)), friend = person), onContinue = { left++ })
+            }
+        }
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.onNodeWithText("Bek").assertIsDisplayed()
+        text(R.string.hsk_course_quests_friend_see).performClick()
+        assertEquals(1, left)
+        compose.runOnIdle { began.value = false }
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.onNodeWithText("Bek").assertIsDisplayed()
+        compose.onNodeWithText("+20 XP").assertIsDisplayed()
     }
 
     /** On a phone with a camera cutout the window once started lower than it was measured, and the only button left the screen. */

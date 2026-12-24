@@ -3,14 +3,16 @@
  * course-v3.html loads it only when the verified map has a `quests` block;
  * without that every screen stays as it was. The day's list is the plan card
  * of the map (`MAP.today`): this module only draws the chest that waits there
- * and opens it. The page behind the tile holds the month and the week. The
- * server decides every state and reward.
+ * and opens it. The page behind the tile holds the month and the week, which a
+ * friend can share instead of the Panda (openspec/changes/course-friends). The
+ * server decides every state and reward, and who can study with whom.
  */
 (function (root) {
   "use strict";
   if (!root || root.HskQuests) return;
   var doc = root.document;
   var page = null, over = null, opening = false, ticker = 0, after = null;
+  var mate = null, sending = false, picked = "", said = 0; // the friend of the chest that opens, a command under way, the choice in a sheet
   var seen = {}, chestSeen = null, points = false, plus = false; // what the learner has already watched move
 
   function msg(key, values) {
@@ -51,6 +53,9 @@
   var CLOSED = BOX + '<g class="qs-lid"><path d="M12 54V40a32 32 0 0 1 32-32h72a32 32 0 0 1 32 32v14z" fill="#DB4C42"/><path d="M12 54V40A32 32 0 0 1 36 9v45zM124 54V9a32 32 0 0 1 24 31v14z" fill="#F4B92E"/><path d="M42 20h76" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M8 48h144v9H8z" fill="#F4B92E"/><path d="M8 54h144v3H8z" fill="#D9970F"/></g>'
     + '<rect x="62" y="46" width="36" height="34" rx="13" fill="#F4B92E"/><rect x="68" y="52" width="24" height="22" rx="8" fill="#8E2620"/><circle cx="80" cy="60" r="4" fill="#FFE3A0"/><path d="M78 61h4l1.5 8h-7z" fill="#FFE3A0"/>';
   var CHEST = '<svg viewBox="0 0 160 132" aria-hidden="true">' + CLOSED + "</svg>";
+  /* The chest of a week with a friend has their word on its lock. */
+  var FRIEND_CHEST = CHEST.replace(/<rect x="62".*(?=<\/svg>)/, '<rect x="56" y="42" width="48" height="48" rx="13" fill="#F4B92E"/><rect x="62" y="48" width="36" height="36" rx="8" fill="#8E2620"/>'
+    + '<text class="han" lang="zh" x="80" y="75" text-anchor="middle" font-size="26" font-weight="700" fill="#FFE3A0">友</text>');
   /* The same box with its lid standing behind it and the prize inside. */
   function openChestArt(prize) {
     return '<path d="M14 58V34a22 22 0 0 1 22-22h88a22 22 0 0 1 22 22v24z" fill="#F4B92E"/><path d="M24 58V37a15 15 0 0 1 15-15h82a15 15 0 0 1 15 15v21z" fill="#8E2620"/>' + prize + BOX
@@ -76,6 +81,7 @@
   function stage(content) { return '<svg viewBox="0 0 200 216" aria-hidden="true">' + content + "</svg>"; }
   function chestStage(kind) {
     var prize = kind === "both" ? coin(55, 35, 21) + flake(106, 35, 21) : kind === "freeze" ? flake(80, 31, 24) : coin(48, 40, 15) + coin(113, 40, 15) + coin(80, 32, 22);
+    if (mate) return stage('<g class="' + (kind ? "qs-pop" : "qs-shake") + '"><g transform="translate(4 30) scale(1.2)">' + (kind ? openChestArt(prize) : inner(FRIEND_CHEST)) + "</g></g>") + duo(mate);
     return stage('<ellipse cx="100" cy="208" rx="86" ry="8" opacity=".14"/>' + (kind
       ? '<g class="qs-joy">' + joy(ARMS_UP) + '</g><g class="qs-pop"><g transform="translate(20 84)">' + openChestArt(prize) + "</g></g>"
       : behind(looking(0, 1.8)) + '<g class="qs-shake"><g transform="translate(20 84)">' + CLOSED + "</g>" + paw(58, 95, -8) + paw(142, 95, 8) + "</g>"));
@@ -101,8 +107,32 @@
     for (i = 0; i < coins; i++) html += '<i class="qs-coin" style="--i:' + i + ";--x:" + ((i % 2 ? 1 : -1) * (6 + (i * 5) % 14)) + '%"><svg viewBox="0 0 40 42">' + coin(20, 19, 18) + "</svg></i>";
     return '<div class="qs-fx" aria-hidden="true">' + html + "</div>";
   }
-  /* A learner without an avatar: a plain silhouette in their own colour. */
-  var LEARNER = '<svg class="qs-me" viewBox="0 0 100 107"><path d="M50 8c17 0 28 11 28 29v5c4 0 7 3 7 8s-3 8-8 8c-3 13-13 21-27 21s-24-8-27-21c-5 0-8-3-8-8s3-8 7-8v-5C22 19 33 8 50 8z"/><path d="M40 74h20v13c14 1 23 11 27 29H13c4-18 13-28 27-29z"/></svg>';
+  /* A learner: a plain silhouette in their own colour. */
+  var LEARNER = '<svg viewBox="0 0 100 107"><path d="M50 8c17 0 28 11 28 29v5c4 0 7 3 7 8s-3 8-8 8c-3 13-13 21-27 21s-24-8-27-21c-5 0-8-3-8-8s3-8 7-8v-5C22 19 33 8 50 8z"/><path d="M40 74h20v13c14 1 23 11 27 29H13c4-18 13-28 27-29z"/></svg>';
+  function figure(kind) { return LEARNER.replace("<svg", '<svg class="qs-' + kind + '"'); }
+  /* People who study together are shown by themselves, never by the Panda. */
+  function nameOf(p) { return p.name || "HSK Student"; }
+  function avatar(p) {
+    return '<span class="qs-av' + (p.avatar_key ? " art" : "") + '" aria-hidden="true">' + (p.avatar_key ? root.pwaAvatarArt(p.avatar_key) : esc(Array.from(nameOf(p))[0].toUpperCase())) + "</span>";
+  }
+  function myself() { var me = root.PROF || {}; return { name: me.avatar || "学", avatar_key: me.avatar_key }; }
+  function duo(p) {
+    return '<span class="qs-duo"><span>' + avatar(myself()) + "<b>" + esc(root.courseMessage("you", "")) + "</b></span><span>" + avatar(p) + "<b>" + esc(nameOf(p)) + "</b></span></span>";
+  }
+  /* The lines a friend's reminder can say: the Chinese is met early in HSK 1, the picture says the mood. */
+  function sticker(art) { return '<svg viewBox="0 0 64 64" aria-hidden="true">' + art + "</svg>"; }
+  function part(d, fill) { return '<path d="' + d + '" fill="' + fill + '"/>'; }
+  var LINES = [
+    ["go", "加油！", "jiāyóu", part("M31 3c3 13 20 19 20 37a19.5 19.5 0 0 1-39 0c0-9 5-14 9-19 0 6 2 9 5 10 0-10 1-19 5-28z", "#F26B3A") + part("M32 29c2 7 10 10 10 18a10.5 10.5 0 0 1-21 0c0-8 8-10 11-18z", "#FFC93C") + part("M32 43c1 4 4 5 4 9a4.5 4.5 0 0 1-9 0c0-4 4-5 5-9z", "#FFF1C2")],
+    ["together", "一起学习吧！", "yìqǐ xuéxí ba", part("M4 15h56v38H36l-4 4-4-4H4z", "#C23A32") + part("M8 11c9-3 18-2 24 4v37c-6-5-15-6-24-3z", "#FFF8E8") + part("M56 11c-9-3-18-2-24 4v37c6-5 15-6 24-3z", "#F2E4C6")
+      + '<path d="M13 21c5-1 9 0 13 2M13 29c5-1 9 0 13 2M13 37c5-1 9 0 13 2M51 21c-5-1-9 0-13 2M51 29c-5-1-9 0-13 2M51 37c-5-1-9 0-13 2" stroke="#C9AE7C" stroke-width="2.6" fill="none" stroke-linecap="round"/>'],
+    ["great", "太好了！", "tài hǎo le", part("M32 5c2 0 3 1 4 3l6 12 13 2c4 1 5 5 2 8l-9 9 2 14c0 4-3 6-7 4l-11-6-11 6c-4 2-7 0-7-4l2-14-9-9c-3-3-2-7 2-8l13-2 6-12c1-2 2-3 4-3z", "#FFC23A") + part("M32 5c2 0 3 1 4 3l6 12 13 2c4 1 5 5 2 8l-9 9 2 14c0 4-3 6-7 4l-11-6z", "#F0A41C")
+      + '<path d="M19 27l7-1 3-7" stroke="#FFF1C2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+    ["waiting", "我等你。", "wǒ děng nǐ", '<path d="M24 5c-5 5 4 8 0 14M36 5c-5 5 4 8 0 14" stroke="#B9AD98" stroke-width="3.6" fill="none" stroke-linecap="round"/>' + part("M8 25h44c1 17-5 27-16 28H24C13 52 7 42 8 25z", "#2E9E6B") + part("M8 25h44l-1 7H9z", "#C98A3A") + part("M16 56h28c0 3-3 5-6 5H22c-3 0-6-2-6-5z", "#1F7A51") + part("M24 40c4-4 8-4 12 0-4 4-8 4-12 0z", "#DFF3E7")]
+  ];
+  function says(line) { return msg("say" + line[0].charAt(0).toUpperCase() + line[0].slice(1)); }
+  var BELL = sticker('<g transform="rotate(12 32 32)">' + part("M32 8c12 0 17 9 17 19 0 10 3 13 6 17H9c3-4 6-7 6-17C15 17 20 8 32 8z", "#FFC23A") + part("M32 8c12 0 17 9 17 19 0 10 3 13 6 17H36c4-8 4-28-4-36z", "#F0A41C") + part("M25 47h14c0 5-3 8-7 8s-7-3-7-8z", "#B47A08")
+    + '</g><path d="M5 20c0-6 3-10 7-13M59 26c1-5 0-9-2-13" stroke="#8FC7EC" stroke-width="3.4" fill="none" stroke-linecap="round"/>');
   function snow(key) {
     if (["12", "01", "02"].indexOf(String(key).slice(5, 7)) < 0) return "";
     return '<svg class="qs-snow" viewBox="0 0 190 120" fill="currentColor" aria-hidden="true">' + [[58, 48, 2.6], [70, 22, 2], [52, 84, 2.2], [96, 12, 2.6], [132, 8, 1.8], [176, 26, 2.6], [182, 62, 2.2], [168, 92, 1.8], [30, 64, 1.6]].map(function (dot) {
@@ -112,10 +142,10 @@
 
   /* ---------- the tile and the chest of the plan card on Course ---------- */
   function paintCourse() {
-    var dock = $("#s-course .qst-dock"), q = quests(), ready = !!q && q.week.chest === "ready";
+    var dock = $("#s-course .qst-dock"), q = quests(), asks = q ? invites(q) : [], ready = !!q && q.week.chest === "ready", waiting = asks.length + (ready ? 1 : 0);
     if (dock) dock.innerHTML = !q ? "" : '<button type="button" class="qst' + (plus ? " bump" : "") + '" onclick="HskQuests.open()" aria-label="'
-      + esc(msg("title", { month: month(q.month.month) }) + (ready ? ". " + msg("open") : "")) + '"><span class="qst-in" aria-hidden="true">' + CHEST + "<b>" + esc(msg("tile")) + "</b></span>"
-      + (ready ? '<span class="qst-n" aria-hidden="true">1</span>' : "") + (plus ? '<span class="qst-plus" aria-hidden="true">+1</span>' : "") + root.newTag("quests") + "</button>";
+      + esc(msg("title", { month: month(q.month.month) }) + (ready ? ". " + msg("open") : "") + asks.map(function (p) { return ". " + msg("friendCalls", { name: nameOf(p) }); }).join("")) + '"><span class="qst-in" aria-hidden="true">' + CHEST + "<b>" + esc(msg("tile")) + "</b></span>"
+      + (waiting ? '<span class="qst-n" aria-hidden="true">' + waiting + "</span>" : "") + (plus ? '<span class="qst-plus" aria-hidden="true">+1</span>' : "") + root.newTag("quests") + "</button>";
     doc.querySelectorAll("#s-course .tgo-chest .qs-art").forEach(function (el) { el.innerHTML = CHEST; });
     var gift = $("#s-course .tnode.gift");
     var waits = q && q.chest ? q.chest.day + q.chest.chest : "";
@@ -125,6 +155,15 @@
       if (chestSeen !== null && waits !== chestSeen) gift.classList.add("arrive"); // earned just now
     }
     if (q) chestSeen = waits;
+    /* The day's first lesson after a day with a lesson: its step in the plan says so. */
+    var lesson = q && q.double && q.double.state === "ready" && root.MAP.today
+      ? root.MAP.today.tasks.findIndex(function (task) { return task.type === "continue_lesson" && !task.done; }) : -1;
+    ["#s-course .tpath .tnode", ".rl-task"].forEach(function (steps) {
+      var step = doc.querySelectorAll(steps)[lesson];
+      if (!step || step.querySelector(".qs-x2")) return;
+      step.insertAdjacentHTML("beforeend", '<b class="qs-x2">2×</b>');
+      if (step.hasAttribute("aria-label")) step.setAttribute("aria-label", step.getAttribute("aria-label") + ", 2× XP");
+    });
   }
 
   /* ---------- the page: the month and the week, never the day's tasks ---------- */
@@ -138,19 +177,48 @@
       return '<i class="' + part[0] + '" style="width:' + Math.min(100, part[1] / goal * 100) + '%"></i>';
     }).join("") + "</div><span>" + text + '</span><span aria-hidden="true" style="clip-path:inset(0 ' + (100 - sum / goal * 100) + '% 0 0)">' + text + "</span></div>";
   }
-  function share(kind, name, xp, note) {
-    return '<div class="qs-share"><u class="' + kind + '" aria-hidden="true"></u><b>' + esc(name) + (note ? "<small>" + esc(note) + "</small>" : "") + "</b><em>" + xp + " XP</em></div>";
+  function share(kind, name, xp, note, look) {
+    return '<div class="qs-share"><u class="' + kind + '" aria-hidden="true"></u><b>' + esc(name) + (note ? "<small" + (look ? ' class="' + look + '"' : "") + ">" + note + "</small>" : "") + "</b><em>" + xp + " XP</em></div>";
+  }
+  function invites(q) { return q.friends && q.friends.invites || []; }
+  function button(action, label, look, art) {
+    return '<button type="button" class="qs-btn' + (look ? " " + look : "") + '" onclick="HskQuests.' + action + '()">' + (art ? '<span class="qs-ic" aria-hidden="true">' + art + "</span>" : "") + esc(label) + "</button>";
+  }
+  function scene(second) { return '<div class="qs-scene' + (second ? "" : " two") + '" aria-hidden="true"><i>' + figure("me") + "</i><i>" + (second || figure("mate")) + "</i></div>"; }
+  /* The learner's week: with a friend, with a friend's question, or with the Panda. */
+  function week(q) {
+    var w = q.week, asks = invites(q)[0], friend = w.friend, offers = q.friends || {}, html = "", second;
+    if (asks) return head(msg("friendTitle"), w) + scene() + '<p class="qs-goal wide">' + esc(msg("friendCalls", { name: nameOf(asks) })) + "<small>" + esc(msg("friendTill", { n: asks.goal })) + "</small></p>"
+      + '<div class="qs-two">' + button("decline", root.courseMessage("friends.decline", ""), "light") + button("accept", root.courseMessage("friends.accept", "")) + "</div>";
+    if (friend) {
+      var full = w.me + friend.xp >= w.goal, done = w.chest !== "locked";
+      html = head(msg("friendTitle"), w) + scene() + '<p class="qs-goal">' + esc(done ? msg("friendDone") : full ? msg("friendFull") : msg("friendGoal", { n: w.goal })) + "</p>";
+      second = share("mate", nameOf(friend), friend.xp, friend.studied_today ? '<i class="ti ti-check" aria-hidden="true"></i>' + esc(root.courseMessage("friends.studiedToday", "")) : "", "on");
+      if (full && !done) second += '</div><div class="qs-lead">' + esc(friend.xp ? msg("friendYourTurn") : msg("friendLeft", { name: nameOf(friend) }));
+    } else {
+      html = head(msg("week"), w) + scene(crop(panda("happy"), "8 0 84 90")) + '<p class="qs-goal">' + esc(msg("weekGoal", { n: w.goal })) + "</p>";
+      second = share("mate", msg("panda"), w.panda, esc(msg("pace", { n: w.pace })));
+    }
+    return html + '<div class="qs-line">' + bar([["me", Math.min(w.me, w.goal)], ["mate", friend ? friend.xp : w.panda]], w.goal) + '<span class="qs-end ' + w.chest + '">' + (friend ? FRIEND_CHEST : CHEST) + "</span></div>"
+      + '<div class="qs-shares">' + share("me", root.courseMessage("you", ""), w.me) + second + "</div>"
+      + (w.chest === "ready" ? button("openWeek", msg("open")) : w.chest === "opened" ? '<span class="qs-said">' + esc(msg("opened")) + "</span>" : "")
+      + (friend && friend.can_nudge ? button("remind", msg("nudge"), "light", BELL) : "")
+      + (offers.waiting ? '<div class="qs-wait"><i class="ti ti-clock" aria-hidden="true"></i><span>' + esc(msg("friendWaits", { name: nameOf(offers.waiting) })) + '</span><button type="button" onclick="HskQuests.cancelOffer()" aria-label="' + esc(msg("friendCancel")) + '"><i class="ti ti-x" aria-hidden="true"></i></button></div>'
+        : offers.can_offer ? button("choose", msg("friendStart"), "", '<i class="ti ti-users"></i>') : "");
+  }
+  function head(title, part) { return '<div class="qs-sec"><h2>' + esc(title) + "</h2>" + time(part) + "</div>"; }
+  /* A lesson today doubles the first lesson of tomorrow. */
+  function doubled(q) {
+    var d = q.double;
+    return d ? '<div class="qs-double ' + d.state + '"><b class="qs-x2" aria-hidden="true">2×</b><span>' + esc(msg({ earn: "doubleEarn", locked: "doubleLocked", ready: "doubleReady" }[d.state])) + "</span>" + (d.state === "ready" ? time(d) : "") + "</div>" : "";
   }
   function body() {
-    var q = quests(), m = q.month, w = q.week;
+    var q = quests(), m = q.month;
     return '<div class="qs-band">' + snow(m.month) + '<div class="qs-top"><button type="button" class="qs-back hsk-native-back-duplicate" onclick="HskQuests.close()" aria-label="'
       + esc(root.courseMessage("pwaProgress.back", "")) + '"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><div><h1 id="qs-title" tabindex="-1">' + esc(msg("title", { month: month(m.month) })) + "</h1>" + time(m) + "</div></div>"
       + '<div class="qs-box"><div class="qs-peek" aria-hidden="true"><span>' + crop(looking(-1.3, 1.6), "10 3 80 68") + '</span><i></i><i></i></div><p class="qs-goal">' + esc(msg("monthGoal", { n: m.goal })) + '</p><div class="qs-line">'
       + bar([["mate", Math.min(m.opened, m.goal)]], m.goal) + '<svg class="qs-end round" viewBox="0 0 120 120" aria-hidden="true">' + medal(m.month, m.opened >= m.goal) + "</svg></div></div></div>"
-      + '<div class="qs-week"><div class="qs-sec"><h2>' + esc(msg("week")) + "</h2>" + time(w) + '</div><div class="qs-scene" aria-hidden="true"><i>' + LEARNER + "</i><i>" + crop(panda("happy"), "8 0 84 90") + "</i></div>"
-      + '<p class="qs-goal">' + esc(msg("weekGoal", { n: w.goal })) + '</p><div class="qs-line">' + bar([["me", Math.min(w.me, w.goal)], ["mate", w.panda]], w.goal) + '<span class="qs-end ' + w.chest + '">' + CHEST + "</span></div>"
-      + '<div class="qs-shares">' + share("me", root.courseMessage("you", ""), w.me) + share("mate", msg("panda"), w.panda, msg("pace", { n: w.pace })) + "</div>"
-      + (w.chest === "ready" ? '<button type="button" class="qs-btn" onclick="HskQuests.openWeek()">' + esc(msg("open")) + "</button>" : w.chest === "opened" ? '<span class="qs-said">' + esc(msg("opened")) + "</span>" : "") + "</div>";
+      + '<div class="qs-week">' + week(q) + doubled(q) + "</div>";
   }
   function refresh() {
     paintCourse();
@@ -158,14 +226,16 @@
     if (!quests()) { close(); return; } // closed for this learner while the page was open
     var held = doc.activeElement && page.contains(doc.activeElement);
     page.innerHTML = body();
+    root.courseStrip(); // its edge was a part of the page
     if (held) page.querySelector("#qs-title").focus({ preventScroll: true });
     if (!over) grow();
   }
   /* A bar moves from where the learner last saw it, one after another, and rings when it stops. */
   function grow() {
-    var q = quests(), turn = 0;
-    [["month", q.month.month, q.month.opened, q.month.goal], ["week", q.week.start, q.week.me + q.week.panda, q.week.goal]].forEach(function (row, index) {
+    var q = quests(), turn = 0, w = q.week, friend = w.friend;
+    [["month", q.month.month, q.month.opened, q.month.goal], ["week", w.start + (friend ? friend.person_ref : ""), w.me + (friend ? friend.xp : w.panda), w.goal]].forEach(function (row, index) {
       var now = Math.min(1, row[2] / row[3]), before = seen[row[0]], bar = page.querySelectorAll(".qs-bar")[index];
+      if (!bar) return; // a friend's question stands there
       var from = before && before.of === row[1] ? before.at : 0;
       seen[row[0]] = { of: row[1], at: now };
       if (now <= from || root.fxOff()) return;
@@ -180,9 +250,15 @@
     var q = quests();
     return !!q && (secondsOf(q.month) <= 0 || (q.week.seconds_left > 0 && secondsOf(q.week) <= 0));
   }
+  var FRESH_MS = 60000;
   function tick() {
     if (outdated()) root.refreshCourseProgress();
     else if (!over && quests()) refresh();
+  }
+  /* The colour that this screen has at its top, for the strip above the page (courseStrip in course-v3.html). */
+  function top() {
+    var layer = over || page, band = page && page.querySelector(".qs-band");
+    return layer ? root.getComputedStyle(layer).getPropertyValue(over ? "--qs-top" : band && band.getBoundingClientRect().bottom <= 0 ? "--paper" : "--qs-band").trim() : "";
   }
   function behindLayer() {
     [$("#s-course"), $("#nav")].forEach(function (el) { if (el) el.inert = !!(page || over); });
@@ -191,6 +267,7 @@
     doc.removeEventListener("keydown", onKey);
     if (page || over) doc.addEventListener("keydown", onKey);
     root.NavBack.sync();
+    root.courseStrip();
   }
   function onKey(event) {
     var top = root.NavBack.top();
@@ -203,11 +280,13 @@
     page = doc.createElement("section");
     page.id = "quests";
     page.setAttribute("aria-labelledby", "qs-title");
+    page.addEventListener("scroll", root.courseStrip, { passive: true });
     doc.body.appendChild(page);
     behindLayer();
     ticker = root.setInterval(tick, 30000);
     refresh();
-    if (outdated()) root.refreshCourseProgress();
+    // A friend's part moves without this learner.
+    if (outdated() || (quests().friends || quests().week.friend) && Date.now() - quests().seenAt > FRESH_MS) root.refreshCourseProgress();
     if (page) page.querySelector("#qs-title").focus({ preventScroll: true });
   }
   function close() {
@@ -234,6 +313,7 @@
     over.innerHTML = '<div class="qs-txt">' + texts.map(function (text) { return "<b>" + esc(text) + "</b>"; }).join("") + '</div><div class="qs-art">' + (fx === undefined || root.fxOff() ? "" : around(fx)) + art + '</div><div class="qs-foot">'
       + (texts.length ? '<button type="button" class="qs-btn" onclick="HskQuests.back()">' + esc(root.chestT().cont) + "</button>" : "") + "</div>";
     over.setAttribute("aria-label", texts.join(", ") || msg("open"));
+    root.courseStrip();
     if (texts.length) over.querySelector(".qs-btn").focus({ preventScroll: true });
   }
   function leave() {
@@ -247,12 +327,15 @@
       root.momentCue("gain");
     }
     points = false;
+    mate = null;
     root.renderCourse(); // the card, the chips and the tile follow the answer
     refresh();
   }
-  /* Back and the button: first the reward, then the badge, then where the learner was. */
+  /* Back and the button: a sheet over the page first; then the reward, the badge, and where the learner was. */
+  function sheetOpen() { return !over && !!page && $("#sheet").classList.contains("on"); }
   function back() {
-    if (over) {
+    if (sheetOpen()) root.App.closeSheet();
+    else if (over) {
       if (opening) return;
       var next = after;
       after = null;
@@ -301,15 +384,9 @@
     root.haptic("light");
     return function () { stop(); root.clearInterval(hand); };
   }
-  /* The closed chest shakes while the server answers, then opens by itself. */
-  function take(chest, day) {
-    if (opening) return;
-    var map = root.MAP, scope = root.localUserScope(), started = Date.now();
+  function post(command, body) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
-    opening = true;
-    show("", [], chestStage(""), 0);
-    var quiet = knock();
-    root.boundedSectionRequest(root._apiPost("/api/v3/quests/chest", { chest: chest, day: day }, controller ? { signal: controller.signal } : {})
+    return root.boundedSectionRequest(root._apiPost("/api/v3/quests/" + command, body, controller ? { signal: controller.signal } : {})
       .then(function (response) {
         return response.json().then(function (answer) {
           if (response.ok && answer && answer.ok) return answer;
@@ -317,7 +394,21 @@
           error.status = response.status;
           throw error;
         }, function (error) { error.status = response.status; throw error; });
-      }), controller).then(function (answer) {
+      }), controller);
+  }
+  function unsaved(error) {
+    root.toast(root.serverSaveErrorText(), 2200);
+    if (root.HskDiag) root.HskDiag.report("learning_rewards", "save_unconfirmed", "course_v3", error.status >= 400 ? error.status : error);
+  }
+  /* The closed chest shakes while the server answers, then opens by itself. */
+  function take(chest, day) {
+    if (opening) return;
+    var map = root.MAP, scope = root.localUserScope(), started = Date.now();
+    opening = true;
+    mate = chest === "week" ? map.quests.week.friend || null : null;
+    show("", [], chestStage(""), 0);
+    var quiet = knock();
+    post("chest", { chest: chest, day: day }).then(function (answer) {
       return new Promise(function (resolve) {
         if (root.fxOff()) { resolve(answer); return; }
         // A breath of silence before the lid flies up.
@@ -340,13 +431,85 @@
       leave();
       // The day or the plan changed meanwhile: show what is true now.
       if (error.status === 404 || error.status === 409) { root.refreshCourseProgress(true); return; }
-      root.toast(root.serverSaveErrorText(), 2200);
-      if (root.HskDiag) root.HskDiag.report("learning_rewards", "save_unconfirmed", "course_v3", error.status >= 400 ? error.status : error);
+      unsaved(error);
     });
   }
   function openChest() { var q = quests(); if (q && q.chest) take(q.chest.chest, q.chest.day); }
   function openWeek() { var q = quests(); if (q && q.week.chest === "ready") take("week", q.week.start); }
 
+  /* ---------- the week with a friend: the question, the answer, the reminder ---------- */
+  function friend(action, extra, done) {
+    if (sending || !quests()) return;
+    var map = root.MAP, scope = root.localUserScope();
+    sending = true;
+    post("friend", Object.assign({ action: action }, extra)).then(function (answer) {
+      if (root.localUserScope() !== scope || !root.MAP) return;
+      if (answer.quests) root.MAP.quests = answer.quests;
+      if (root.MAP !== map || root.PROGRESS_REFRESH) root.refreshCourseProgress(true); // an older read is on its way
+      done(answer);
+    }).catch(function (error) {
+      if (root.localUserScope() !== scope) return;
+      if ($("#sheet .qs-sheet")) root.App.closeSheet();
+      if (error.status !== 404 && error.status !== 409) { unsaved(error); return; }
+      // The friend is taken, or the week is ending: show what is true now.
+      root.toast(msg("friendNotNow"), 2200);
+      root.refreshCourseProgress(true);
+    }).then(function () { sending = false; });
+  }
+  function settled(text) {
+    return function () {
+      if ($("#sheet .qs-sheet")) root.App.closeSheet();
+      refresh();
+      if (page && !page.contains(doc.activeElement)) page.querySelector("#qs-title").focus({ preventScroll: true });
+      if (text) { root.momentCue("ask"); root.toast(text, 2200); }
+    };
+  }
+  function sheet(html, name) { root.App.openSheet('<div class="qs-sheet ' + name + '">' + html + "</div>"); }
+  function choose() {
+    sheet("<h2>" + esc(msg("friendWho")) + '</h2><div class="qs-who" role="radiogroup" aria-labelledby="hsk-sheet-title" aria-busy="true"><span class="qs-sk"></span><span class="qs-sk"></span></div>', "who");
+    friend("partners", {}, function (answer) {
+      var list = $("#sheet .qs-who");
+      if (!list) return;
+      if (!answer.people.length) { settled(msg("friendNotNow"))(); root.refreshCourseProgress(true); return; }
+      picked = answer.people[0].person_ref;
+      list.removeAttribute("aria-busy");
+      list.innerHTML = answer.people.map(function (p) {
+        return '<button type="button" role="radio" class="qs-pick" aria-checked="' + (p.person_ref === picked) + '" data-ref="' + esc(p.person_ref) + '" onclick="HskQuests.pick(this)">' + avatar(p) + "<span>" + esc(nameOf(p)) + '<small>' + (p.streak ? '<i class="ti ti-flame" aria-hidden="true"></i>' + Number(p.streak) : "")
+          + (p.studied_today ? '<em><i class="ti ti-check" aria-hidden="true"></i>' + esc(root.courseMessage("friends.studiedToday", "")) + "</em>" : "") + '</small></span><i class="ti ti-check" aria-hidden="true"></i></button>';
+      }).join("");
+      list.insertAdjacentHTML("afterend", button("offer", msg("friendOffer")));
+    });
+  }
+  /* One choice of a radio group: the friend, or the line of the reminder. */
+  function pick(el) {
+    el.parentNode.querySelectorAll("[role=radio]").forEach(function (other) { other.setAttribute("aria-checked", String(other === el)); });
+    root.momentCue("tick");
+    if (el.dataset.ref) picked = el.dataset.ref;
+    else { said = Number(el.dataset.line); $("#sheet .qs-say").innerHTML = bubble(); }
+  }
+  function bubble() {
+    var line = LINES[said];
+    return '<div class="qs-bubble" aria-live="polite">' + sticker(line[3]) + '<div><b class="han" lang="zh">' + line[1] + '</b><i lang="zh-Latn">' + line[2] + "</i><span>" + esc(says(line)) + "</span></div></div>" + avatar(myself());
+  }
+  function remind() {
+    said = 0;
+    sheet("<h2>" + esc(msg("nudgeTitle")) + '</h2><div class="qs-say">' + bubble() + '</div><div class="qs-lines" role="radiogroup" aria-labelledby="hsk-sheet-title">' + LINES.map(function (line, i) {
+      return '<button type="button" role="radio" aria-checked="' + !i + '" data-line="' + i + '" aria-label="' + esc(line[1] + " " + says(line)) + '" onclick="HskQuests.pick(this)">' + sticker(line[3]) + "</button>";
+    }).join("") + "</div>" + button("nudge", msg("nudgeSend")) + '<button type="button" class="qs-later" onclick="App.closeSheet()">' + esc(msg("nudgeLater")) + "</button>", "nudge");
+  }
+  /* The two stand by their chest: the shared week has begun. */
+  function begin(answer) {
+    if (!answer.started) { settled("")(); return; }
+    mate = answer.started;
+    show("begin", [msg("friendBegan")], chestStage(""));
+    over.querySelector(".qs-btn").textContent = msg("friendSee");
+    root.momentCue("friends");
+  }
+  function answerWith(action, done) { var p = quests() && invites(quests())[0]; if (p) friend(action, { person_ref: p.person_ref }, done); }
+
   root.loadCues(); // the first press must already sound
-  root.HskQuests = { open: open, close: close, back: back, openChest: openChest, openWeek: openWeek, refresh: refresh, backTarget: function () { return over || page; } };
+  root.HskQuests = { open: open, close: close, back: back, openChest: openChest, openWeek: openWeek, refresh: refresh, top: top, backTarget: function () { return sheetOpen() ? $("#sheet") : over || page; },
+    choose: choose, pick: pick, remind: remind, offer: function () { friend("offer", { person_ref: picked }, function (answer) { if (answer.started) { root.App.closeSheet(); begin(answer); } else settled(msg("friendOffered"))(); }); },
+    nudge: function () { friend("nudge", { line: LINES[said][0] }, settled(msg("nudgeSent"))); }, cancelOffer: function () { friend("cancel", {}, settled("")); },
+    decline: function () { answerWith("decline", settled("")); }, accept: function () { answerWith("accept", begin); } };
 })(window);

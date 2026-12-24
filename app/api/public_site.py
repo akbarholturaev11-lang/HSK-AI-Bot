@@ -258,7 +258,7 @@ a{color:#8b3929;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #8b3929
 small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:16px;padding-top:12px;border-top:1px solid #d8d0c5;font-size:12px}
 </style></head><body><main>
 <h1>HSK AI Privacy Policy</h1>
-<p><small>Effective date: 3 November 2026</small></p>
+<p><small>Effective date: __EFFECTIVE_DATE__</small></p>
 <h2>Who operates HSK AI</h2>
 <p>Pomp HSK AI operates HSK AI, a Chinese-learning service available through its Android app, Telegram bot and Mini App, desktop clients and website. This policy explains what information we process, why we use it, who may receive it, and how you can request deletion. Questions about privacy can be sent to <a href="mailto:hskaiapp@gmail.com">hskaiapp@gmail.com</a> or through <a href="https://t.me/hskai_support_bot">the official HSK AI Support bot</a>.</p>
 <h2>Information we collect and use</h2>
@@ -287,7 +287,10 @@ __FRIENDS_DISCLOSURE__<h2>Service providers and sharing</h2>
 <p>We may revise this policy as the application changes. The effective date at the top identifies this version; material changes will be reflected here and communicated through the service when appropriate.</p>
 <nav class="legal-links" aria-label="HSK AI legal and support links"><a href="/">HSK AI</a><a href="/privacy">Privacy Policy</a><a href="/privacy#security">Security</a><a href="/account-deletion">Account Deletion</a><a href="/privacy/google-sign-in/">Google Sign-In Privacy</a><a href="/terms">Terms of Use</a><a href="https://t.me/hskai_support_bot">Support</a></nav>
 </main></body></html>"""
-        body = body.replace("__FRIENDS_DISCLOSURE__", FRIENDS_DISCLOSURE if open_to_everyone(settings_obj) else "")
+        friends = open_to_everyone(settings_obj)
+        body = body.replace("__FRIENDS_DISCLOSURE__", FRIENDS_DISCLOSURE if friends else "")
+        # The paragraph about friends makes a new version of the policy.
+        body = body.replace("__EFFECTIVE_DATE__", "23 December 2026" if friends else "3 November 2026")
         body = body.replace("__AUTOMATIC_DIAGNOSTICS_DISCLOSURE__", html_escape(AUTOMATIC_DIAGNOSTICS_DISCLOSURE))
         return HTMLResponse(_legal_canonical(body, origin, "/privacy"), headers={
             "Cache-Control": "public, max-age=300",

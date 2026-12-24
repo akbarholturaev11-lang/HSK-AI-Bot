@@ -1153,7 +1153,7 @@ internal fun InitialsAvatar(
 }
 
 /** ALR-28: the profile's own canonical Panda avatars (scripts/sync_profile_avatar_drawables.mjs). */
-private fun ratingAvatarDrawable(key: String): Int = when (key) {
+internal fun ratingAvatarDrawable(key: String): Int = when (key) {
     "panda_streak" -> R.drawable.profile_avatar_panda_streak
     "panda_worried" -> R.drawable.profile_avatar_panda_worried
     else -> R.drawable.profile_avatar_panda_cheer

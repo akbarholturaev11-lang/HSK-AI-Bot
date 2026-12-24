@@ -462,13 +462,71 @@ def test_trial_invite_on_iphone_opens_pwa_and_retains_optional_bot_link(desktop_
     context.close()
 
 
+FRIEND_BOT = "https://t.me/darsi_chini_bot?start=fr_a1b2c3d4"
+# The browser checks for the app itself; without it, the bot opens.
+FRIEND_APP = (
+    "intent://friend/a1b2c3d4#Intent;scheme=pomp-hsk-ai;package=com.pomp.hskai;"
+    "S.browser_fallback_url=https%3A%2F%2Ft.me%2Fdarsi_chini_bot%3Fstart%3Dfr_a1b2c3d4;end"
+)
+_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
+_ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36"
+
+
+@pytest.mark.parametrize("agent, query, goes", [
+    (_IPHONE, "", FRIEND_BOT),
+    # HSK AI was open in this Safari before: the app may be on the Home Screen.
+    (_IPHONE, "&known=1", None),
+    (_ANDROID, "", FRIEND_APP),
+    # Browsers inside other apps cannot open an app by address.
+    (_ANDROID.replace("Pixel 8", "Pixel 8; wv"), "", FRIEND_BOT),
+    (_ANDROID + " Telegram-Android/11.4.2", "&known=1", FRIEND_BOT),
+    ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36", "", None),
+    ("Mozilla/5.0 (compatible; Googlebot/2.1)", "", None),
+])
+def test_friend_link_goes_on_by_what_opened_it(desktop_download_url, browser, agent, query, goes):
+    context, page, errors = _page(browser, viewport={"width": 390, "height": 844}, user_agent=agent)
+    opened = []
+    context.route("https://t.me/**", lambda route: (opened.append(route.request.url), route.fulfill(
+        body="<title>bot</title>", content_type="text/html"))[1])
+    # A desktop browser cannot open an Android address: read where the page sends it.
+    page.add_init_script("""window.setTimeout = (original => (run, wait, ...rest) => {
+      window.friendGoes = window.friendGoes || String(run).includes("location.href = route");
+      return original(run, wait, ...rest);
+    })(window.setTimeout);""")
+    link = f"{desktop_download_url}?ref=a1b2c3d4&mode=trial&friend=1&lang=uz{query}"
+    page.goto(link, wait_until="load")
+    if goes == FRIEND_BOT:
+        page.wait_for_url(FRIEND_BOT)
+        page.go_back(wait_until="load")  # The page is still there, with the code.
+        playwright.expect(page.locator("[data-friend-guide]")).to_be_visible()
+    page.wait_for_timeout(300)
+    assert opened == ([FRIEND_BOT] if goes == FRIEND_BOT else [])
+    assert page.locator("[data-friend-code]").input_value() == "A1B2C3D4"
+    if goes != FRIEND_BOT:
+        assert bool(page.evaluate("window.friendGoes")) is (goes is not None)
+        assert page.evaluate("sessionStorage.getItem('hsk_friend_route')") == ("a1b2c3d4" if goes else None)
+    if goes == FRIEND_APP:
+        assert page.locator("[data-friend-open]").get_attribute("href") == FRIEND_APP
+    context.close()
+
+
+def test_an_ordinary_invitation_never_leaves_the_page(desktop_download_url, browser):
+    context, page, errors = _page(browser, viewport={"width": 390, "height": 844}, user_agent=_IPHONE)
+    page.goto(f"{desktop_download_url}?ref=a1b2c3d4&mode=trial&lang=uz", wait_until="networkidle")
+    assert page.evaluate("sessionStorage.getItem('hsk_friend_route')") is None
+    assert urlsplit(page.url).path == urlsplit(desktop_download_url).path and errors == []
+    context.close()
+
+
 @pytest.mark.parametrize("device, opens", [
-    ("Linux; Android 14; Pixel 8", "pomp-hsk-ai://friend/a1b2c3d4"),
+    ("Linux; Android 14; Pixel 8", FRIEND_APP),
     ("iPhone; CPU iPhone OS 18_0 like Mac OS X", "/iphone-pwa?lang=ru"),
 ])
 def test_friend_link_offers_the_installed_app_first(desktop_download_url, browser, device, opens):
     context, page, errors = _page(browser, viewport={"width": 320, "height": 640},
         user_agent=f"Mozilla/5.0 ({device}) AppleWebKit/605.1.15 Mobile", has_touch=True)
+    # As after Back: this tab has been sent on already.
+    page.add_init_script("sessionStorage.setItem('hsk_friend_route', 'a1b2c3d4')")
     page.goto(f"{desktop_download_url}?ref=a1b2c3d4&mode=trial&lang=ru", wait_until="networkidle")
     guide = page.locator("[data-friend-guide]")
     assert guide.is_hidden()  # an ordinary invite stays the invite page

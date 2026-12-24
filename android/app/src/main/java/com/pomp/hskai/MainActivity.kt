@@ -220,6 +220,9 @@ import java.time.LocalDate
 import androidx.lifecycle.lifecycleScope
 import com.pomp.hskai.core.design.components.LocalNewLabels
 import com.pomp.hskai.core.design.components.NewLabels
+import com.pomp.hskai.core.design.components.HskMoment
+import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.feature.course.QuestBeganDialog
 import kotlinx.coroutines.flow.first
 import com.pomp.hskai.widget.*
 import kotlinx.coroutines.delay
@@ -1524,7 +1527,17 @@ private fun AppRoot(
 
             // A quest chest opens over whatever asked for it: the plan card or the Quests page.
             courseState.questOpening?.let { opening ->
-                QuestOpeningDialog(opening, onContinue = courseViewModel::continueQuestOpening)
+                QuestOpeningDialog(opening, onContinue = courseViewModel::continueQuestOpening, myAvatarKey = profileState.profile?.user?.avatarKey.orEmpty())
+            }
+            courseState.questBegan?.let { friend ->
+                QuestBeganDialog(friend, myAvatarKey = profileState.profile?.user?.avatarKey.orEmpty(), onContinue = courseViewModel::questBeganSeen)
+            }
+            val questCues = rememberHskCues()
+            LaunchedEffect(courseState.questNotice) {
+                val notice = courseState.questNotice ?: return@LaunchedEffect
+                if (notice != R.string.hsk_course_quests_friend_not_now) questCues.play(HskMoment.ASK)
+                android.widget.Toast.makeText(context, notice, android.widget.Toast.LENGTH_SHORT).show()
+                courseViewModel.questNoticeShown()
             }
             LaunchedEffect(courseState.questError) {
                 val error = courseState.questError ?: return@LaunchedEffect
@@ -1620,6 +1633,11 @@ private fun AppRoot(
                         when (action) {
                             "course" -> selectedTab = MainTab.COURSE
                             "rating" -> selectedTab = MainTab.RATING
+                            "quests" -> {
+                                selectedTab = MainTab.COURSE
+                                courseViewModel.load()
+                                questsOpen = courseState.map?.quests != null
+                            }
                             "friends" -> {
                                 ratingViewModel.selectTab(RatingTab.FRIENDS)
                                 selectedTab = MainTab.RATING
@@ -1639,6 +1657,8 @@ private fun AppRoot(
                     onRefresh = courseViewModel::load,
                     onBack = { questsOpen = false },
                     seen = courseViewModel.questsSeen,
+                    friends = courseViewModel,
+                    myAvatarKey = profileState.profile?.user?.avatarKey.orEmpty(),
                 )
             } else if (openChallenge != null) {
                 val duel = openChallenge!!
@@ -1890,6 +1910,8 @@ private fun AppRoot(
                             { OfflineBanner(retrying = retry.retrying, onRetry = retry::retryNow) }
                         },
                         topBand = optin?.takeIf { selectedTab == MainTab.COURSE && !offline }?.band(),
+                        // The shared shell's ending is coloured up to the clock, like a lesson's.
+                        underStatusBar = practiceImmersive && practiceState.isFinished && cardShell,
                     ) { tab, contentModifier ->
                         when (tab) {
                             MainTab.COURSE -> {

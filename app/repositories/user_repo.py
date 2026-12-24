@@ -519,6 +519,7 @@ class UserRepository:
         from app.db.models.course_ad import CourseAdView
         from app.db.models.course_attempts import CourseAttempt
         from app.db.models.course_challenge import CourseChallenge
+        from app.db.models.course_friend_quest import CourseFriendQuest
         from app.db.models.course_friendship import CourseFriendship
         from app.db.models.course_feature_usage import CourseFeatureUsage
         from app.db.models.course_miniapp_event import CourseMiniAppEvent
@@ -831,12 +832,11 @@ class UserRepository:
             )
         )
 
-        # Friendships, requests and blocks, whichever side this learner is on.
-        await self.session.execute(
-            sql_delete(CourseFriendship).where(
-                or_(CourseFriendship.user_low_id == uid, CourseFriendship.user_high_id == uid)
+        # Friendships, requests, blocks and weeks with a friend, whichever side this learner is on.
+        for table in (CourseFriendQuest, CourseFriendship):
+            await self.session.execute(
+                sql_delete(table).where(or_(table.user_low_id == uid, table.user_high_id == uid))
             )
-        )
 
         # Referral rowning ikki tomoni ham o'chirilayotgan userga tegishli iz.
         await self.session.execute(

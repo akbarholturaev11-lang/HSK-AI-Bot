@@ -47,9 +47,17 @@ ALR-43. This file is the only checklist. A box means verified local or CI eviden
 
 - [x] 4.1 `PROJECT_MEMORY.md` topic line.
 - [ ] 4.2 Owner's check on a real phone.
+  Found on the owner's iPhone (2026-12-23): the strip with the clock stayed cream over the red page. Now it takes the colour that the page or the chest screen has at its top, and so does Telegram's header; `test_what_is_above_the_page_has_the_colour_of_its_top`, `test_quests_take_the_status_bar_from_the_band_and_give_it_back`. The phone showed that this was not enough (2026-12-23, evening): the strip stayed cream, and a swipe back uncovered a red path without its header. The strip follows what is stuck to the top edge, not `theme-color`; Quests has a thin edge there now, nothing behind the course is coloured, and the header stays (`tests/e2e/status_strip.py`, `test_a_swipe_back_shows_the_course_as_it_was`). To be seen on the phone again.
 - [ ] 4.3 Merge and the flag, each with the owner's permission.
 
-## Later, separate PRs
+## 5. Tomorrow's 2× XP (ALR-39; owner, 2026-12-23: finish it with the friend quest)
 
-- Tomorrow's 2× XP reward.
-- The friend quest in the weekly place (`course-friends`).
+- [x] 5.1 Server: the first lesson after a day with a lesson gives its XP twice, once a day; the state in the course map and in the lesson's own answer.
+  Evidence (2026-12-23): `tests/test_course_quests_service.py`, `tests/test_course_quests_postgres.py` (three lessons at the same moment, one doubled; the real routes of the three surfaces).
+- [x] 5.2 Mini App and PWA: the row on the Quests page, «2×» on the lesson step of the card, the lesson result.
+  Evidence (2026-12-23): `tests/e2e/test_course_friend_quests_web.py` on both hosts in Chromium.
+- [x] 5.3 Android: the same places. Verify: unit and screen tests of both flavours in CI.
+  Evidence (2026-12-23): Android CI, https://github.com/akbarholturaev11-lang/HSK-AI-Bot/actions/runs/51302042768, commit 07902c8d0: `CourseQuestsTest`, `CourseQuestsScreenTest`, `LessonStreakCelebrationTest`. No real phone.
+- [ ] 5.4 The owner sees it on a real phone, two days in a row.
+
+The friend quest in the weekly place is in `course-friends`, stage 3.

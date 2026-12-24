@@ -693,7 +693,8 @@
     "shopCustomer.return": "Вернуться в тот же браузер",
     "shopCustomer.invalid": "Запрос недействителен или истёк. Начните вход заново из магазина.",
     "friends.openText": "Нажмите, чтобы добавить друга.",
-    "friends.openButton": "Добавить в друзья"
+    "friends.openButton": "Добавить в друзья",
+    "friends.openQuest": "Открыть задание"
   },
   "namespace": "bot",
   "references": {

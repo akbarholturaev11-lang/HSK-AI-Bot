@@ -17,6 +17,7 @@ from playwright.sync_api import expect, sync_playwright
 from app.services import course_optin as rules
 from tests.e2e.sounds import heard, listen  # noqa: E402
 from tests.e2e.test_card_shell import START, cards
+from tests.e2e.test_ending_status_strip import one_colour
 from tests.e2e.test_pwa_learning_parity import LearningPage
 from tests.e2e.test_result_scenes import FINISH
 from tests.test_hsk_cues_contract import ROOT
@@ -205,6 +206,44 @@ def test_the_banner_asks_from_its_own_button_and_leaves_with_the_permission(brow
     assert [row["event"] for row in fixture.events] == [
         "optin_shown", "optin_answered", "optin_system_result", "reminder_state_changed"]
     assert fixture.faults == []
+
+
+def test_quests_take_the_status_bar_from_the_band_and_give_it_back(browser):
+    fixture = no_sheet(OptinPage())
+    fixture.data["quests"] = {
+        "local_day": "2026-12-23", "chest": None,
+        "week": {"start": "2026-12-21", "goal": 390, "me": 30, "panda": 60, "pace": 20, "chest": "locked", "seconds_left": 400000},
+        "month": {"month": "2026-12", "opened": 1, "goal": 20, "seconds_left": 700000}}
+    page = fixture.open(browser)
+    page.locator("#hsk-optin-bar").wait_for()
+    tint = "colour => document.querySelector('meta[name=theme-color]').content === colour"
+    page.wait_for_function(tint, arg="#2F6F9E")
+    page.wait_for_function("window.HskQuests")
+    for _ in range(2):
+        page.evaluate("HskQuests.open()")
+        page.wait_for_function(tint, arg="#B5322B")
+        # Any sheet over the page makes the band look again; it must not take the colour now.
+        page.evaluate("document.querySelector('#sheet').classList.toggle('on')")
+        page.evaluate("document.querySelector('#sheet').classList.toggle('on')")
+        page.wait_for_timeout(50)
+        page.wait_for_function(tint, arg="#B5322B")
+        page.evaluate("HskQuests.close()")
+        page.wait_for_function(tint, arg="#2F6F9E")
+    page.evaluate("App.show('profile')")
+    page.wait_for_function(tint, arg="#FDF9F0")
+    assert fixture.faults == []
+
+
+def test_the_band_takes_the_status_bar_back_after_an_ending(browser):
+    page = no_sheet(OptinPage()).open(browser)
+    page.locator("#hsk-optin-bar").wait_for()
+    tint = "colour => document.querySelector('meta[name=theme-color]').content === colour"
+    page.wait_for_function(tint, arg="#2F6F9E")
+    page.evaluate("window._pendingStreak = null; App.showLevelUp('level', {ok: true, gamification: {awarded_xp: 5}}, {src: 1})")
+    page.locator("#levelup.on").wait_for()
+    assert one_colour(page) != "#2F6F9E"
+    page.evaluate("document.querySelector('#levelup').classList.remove('on')")
+    page.wait_for_function(tint, arg="#2F6F9E")
 
 
 def test_a_refused_phone_is_shown_the_way_and_everything_goes_when_it_is_allowed(browser):

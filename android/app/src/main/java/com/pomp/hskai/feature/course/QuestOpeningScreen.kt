@@ -85,7 +85,7 @@ private fun openingLook(stage: QuestStage): OpeningLook = when (stage) {
 
 /** Over the tabs, left only through its button or Back once the server has answered. */
 @Composable
-internal fun QuestOpeningDialog(opening: QuestOpening, onContinue: () -> Unit) {
+internal fun QuestOpeningDialog(opening: QuestOpening, onContinue: () -> Unit, myAvatarKey: String = "") {
     Dialog(
         onDismissRequest = {},
         properties = DialogProperties(
@@ -96,13 +96,13 @@ internal fun QuestOpeningDialog(opening: QuestOpening, onContinue: () -> Unit) {
         ),
     ) {
         FullScreenDialogInsets()
-        QuestOpeningScreen(opening, onContinue)
+        QuestOpeningScreen(opening, onContinue, myAvatarKey)
     }
 }
 
 /** One press is enough: the closed chest knocks for a moment, opens by itself and pours out what was in it. */
 @Composable
-internal fun QuestOpeningScreen(opening: QuestOpening, onContinue: () -> Unit) {
+internal fun QuestOpeningScreen(opening: QuestOpening, onContinue: () -> Unit, myAvatarKey: String = "") {
     val context = LocalContext.current
     val cues = rememberHskCues()
     val motion = remember { questMotionOn() }
@@ -215,10 +215,11 @@ internal fun QuestOpeningScreen(opening: QuestOpening, onContinue: () -> Unit) {
                 }
             }
             Box(contentAlignment = Alignment.Center) {
-                QuestStageArt(stage, month = opening.badge.orEmpty(), side = side, at = { clock.value }, hold = hold, hard = hard)
+                QuestStageArt(stage, month = opening.badge.orEmpty(), side = side, at = { clock.value }, hold = hold, hard = hard, friend = opening.friend != null)
                 if (motion) {
                     QuestSparkle(stage, if (stage == QuestStage.BADGE) 0 else QuestMotion.coins(xp), { clock.value }, Modifier.matchParentSize())
                 }
+                opening.friend?.takeIf { stage != QuestStage.BADGE }?.let { QuestPair(it, myAvatarKey, look.ink, Modifier.align(Alignment.BottomCenter)) }
             }
             Column(Modifier.weight(.18f).widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.Bottom) {
                 if (rewards != null) {

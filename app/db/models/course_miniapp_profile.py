@@ -87,6 +87,9 @@ class CourseMiniAppProfile(Base):
     notifications_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # Course friends: off hides the learner from friends and stops requests.
     friends_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
+    # A week studied with a friend, and the reminder that friend may send.
+    friend_quests_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
+    friend_reminders_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
 
     # App profile customisation is deliberately separate from Telegram identity
     # data. Telegram can refresh users.full_name/users.username at any time;

@@ -4,6 +4,7 @@ import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.data.api.CourseLessonDto
 import com.pomp.hskai.data.api.CourseMapDto
 import com.pomp.hskai.data.api.CourseQuestsDto
+import com.pomp.hskai.data.api.QuestPersonDto
 import com.pomp.hskai.domain.model.CourseFoundation
 import com.pomp.hskai.domain.model.CourseHsk30
 import com.pomp.hskai.domain.model.CourseHsk30Access
@@ -23,7 +24,12 @@ import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.LessonStatus
 import com.pomp.hskai.domain.model.QuestChest
 import com.pomp.hskai.domain.model.QuestChestState
+import com.pomp.hskai.domain.model.QuestDouble
+import com.pomp.hskai.domain.model.QuestFriends
+import com.pomp.hskai.domain.model.QuestInvite
+import com.pomp.hskai.domain.model.QuestMate
 import com.pomp.hskai.domain.model.QuestMonth
+import com.pomp.hskai.domain.model.QuestPerson
 import com.pomp.hskai.domain.model.QuestWeek
 import com.pomp.hskai.domain.model.RewardChest
 import com.pomp.hskai.domain.model.TodayTask
@@ -210,9 +216,27 @@ object CourseMapper {
                 "opened" -> QuestChestState.OPENED
                 else -> QuestChestState.LOCKED
             },
+            mate = dto.week.friend?.let { QuestMate(questPerson(it), xp = it.xp, canNudge = it.canNudge) },
+            endsAt = dto.week.endsAt,
         ),
         month = QuestMonth(month = dto.month.month, opened = dto.month.opened, goal = dto.month.goal),
+        double = when (dto.double?.state) {
+            "earn" -> QuestDouble.EARN
+            "locked" -> QuestDouble.LOCKED
+            "ready" -> QuestDouble.READY
+            else -> null
+        },
+        friends = dto.friends?.let { friends ->
+            QuestFriends(
+                canOffer = friends.canOffer,
+                waiting = friends.waiting?.let(::questPerson),
+                invites = friends.invites.map { QuestInvite(questPerson(it), goal = it.goal) },
+            )
+        },
     )
+
+    fun questPerson(dto: QuestPersonDto) = QuestPerson(
+        ref = dto.personRef, name = dto.name, avatarKey = dto.avatarKey, streak = dto.streak, studiedToday = dto.studiedToday)
 
     private fun CourseLessonDto.toDomain(language: AppLanguage) = CourseLesson(
         order = order,

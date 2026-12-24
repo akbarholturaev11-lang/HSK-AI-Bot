@@ -623,6 +623,20 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.headers["location"], target)
         self.assertEqual((await self.client.get("/api/v3/pwa-auth/session")).json()["user_id"], 1)
 
+    async def test_the_course_page_marks_the_browser_only_for_friend_links(self):
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+
+        await self.callback(await self.begin())
+        async with self.sessions() as db:
+            db.add(CourseMiniAppProfile(user_id=1, onboarding_completed_at=datetime.now(timezone.utc)))
+            await db.commit()
+        closed = await self.client.get("/iphone-pwa/course")
+        self.assertEqual((closed.status_code, closed.headers.get("set-cookie")), (200, None))
+        with patch.object(self.settings, "COURSE_FRIENDS_ENABLED", True, create=True):
+            marked = (await self.client.get("/iphone-pwa/course")).headers["set-cookie"]
+        self.assertTrue(marked.startswith("__Host-hskai-known=1; HttpOnly; Max-Age=31536000; Path=/;"))
+        self.assertIn("Secure", marked)
+
     async def test_cancelled_public_offer_is_not_resumed(self):
         await self.client.get("/iphone-pwa?intent=trial")
         await self.client.get("/iphone-pwa?auth=cancelled")

@@ -25,6 +25,7 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.data.api.CourseGamificationDto
 import com.pomp.hskai.data.api.CourseLearningReviewDto
+import com.pomp.hskai.data.api.DoubleXpDto
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -147,6 +148,24 @@ class LessonStreakCelebrationTest {
         compose.runOnIdle { showPlan.value = true }
         waitForText(hint)
         compose.onNodeWithText(strings.getString(R.string.hsk_course_learning_result_review)).assertDoesNotExist()
+    }
+
+    @Test fun aDoubledFirstLessonSaysSoAndPromisesTomorrow() {
+        val doubled = outcome(updated = false).let { it.copy(gamification = it.gamification.copy(awardedXp = 30, doubleXp = DoubleXpDto(xp = 15, tomorrow = true))) }
+        val shown = mutableStateOf(doubled)
+        compose.setContent {
+            PompHskAiTheme { key(shown.value) { LessonCompletionCelebration(shown.value, isCheckpoint = true, onExit = {}) } }
+        }
+        val tomorrow = strings.getString(R.string.hsk_course_quests_double_tomorrow)
+        waitForText(tomorrow)
+        waitForText("2× XP")
+        // Without Quests, and for a repeated answer, the result is the one before.
+        for (plain in listOf(doubled.copy(gamification = doubled.gamification.copy(doubleXp = null)), doubled.copy(duplicate = true))) {
+            compose.runOnIdle { shown.value = plain }
+            waitForText(strings.getString(R.string.hsk_course_level_stats_xp))
+            compose.onNodeWithText(tomorrow).assertDoesNotExist()
+            compose.onNodeWithText("2× XP").assertDoesNotExist()
+        }
     }
 
     @Test fun freshCheckpointStreakFollowsTheResultBeforeReturningToCourse() {

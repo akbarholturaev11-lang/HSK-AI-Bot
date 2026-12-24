@@ -199,7 +199,12 @@ class Settings(BaseSettings):
     COURSE_REMINDER_OPTIN_ALLOWLIST: str = ""
     # SHA-256 fingerprints (AA:BB:…, comma-separated) of the certificates that
     # sign the published Android app. They let the app open /i/<code> itself.
-    ANDROID_APP_LINK_SHA256: str = ""
+    # Public, not a secret: the release workflow's RELEASE_CERT_SHA256. If Play
+    # signs with another key, set both here, comma-separated.
+    ANDROID_APP_LINK_SHA256: str = (
+        "BC:E6:8C:94:59:D5:A9:5C:76:07:85:C7:D4:A5:2A:AD:"
+        "E5:D9:57:EE:26:F8:28:08:4E:06:E7:BA:44:1D:85:02"
+    )
     # Observes existing Smart shadow reservations only; grants no delivery.
     SMART_REMINDER_SHADOW_ENABLED: bool = False
     # D25 ordinary runtime with the automatic four-stage rollout and admission.

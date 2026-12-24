@@ -50,6 +50,15 @@ data class CourseGamificationDto(
     @SerialName("daily_goal_reached") val dailyGoalReached: DailyGoalReachedDto? = null,
     /** ALR-22: the widget's Panda collection after this completion. */
     @SerialName("widget_looks") val widgetLooks: WidgetLooksDto? = null,
+    /** ALR-39: only with the first lesson of a day, for a learner who has Quests. */
+    @SerialName("double_xp") val doubleXp: DoubleXpDto? = null,
+)
+
+/** ALR-39: what the day after a day with a lesson added to [CourseGamificationDto.awardedXp], and whether tomorrow doubles. */
+@Serializable
+data class DoubleXpDto(
+    @SerialName("xp") val xp: Int = 0,
+    @SerialName("tomorrow") val tomorrow: Boolean = false,
 )
 
 /** ALR-21: the learner's daily goal and today's XP, both the server's. */

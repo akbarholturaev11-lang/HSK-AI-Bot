@@ -30,15 +30,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.components.LocalCardShell
+import com.pomp.hskai.core.navigation.LocalMainBottomInset
 import com.pomp.hskai.data.api.MistakeReviewCompleteResponse
 
-/**
- * Exact two-argument result surface used by PracticeScreen.
- *
- * MistakesScreen keeps its three-argument variant for callers that need a
- * custom Modifier. This overload makes the normal completion path use the
- * shared panda/gamification hero without disturbing the review flow itself.
- */
+/** The ending of a mistakes review: in the shared card shell the same page as a drill or a test. */
 @Composable
 internal fun MistakesReviewResult(
     result: MistakeReviewCompleteResponse,
@@ -57,6 +53,26 @@ internal fun MistakesReviewResult(
     }
     val advance: () -> Unit = {
         if (outcome.hasStreakEvent) streakStep = true else onDone()
+    }
+    // One more screen follows when the streak moved, so the button says so
+    // rather than promising to close.
+    val primary = stringResource(if (outcome.hasStreakEvent) R.string.hsk_common_action_continue else R.string.mistakes_done)
+    val left = if (result.remaining > 0) {
+        "${stringResource(R.string.mistakes_result_remaining)}: ${result.remaining}"
+    } else {
+        stringResource(R.string.mistakes_result_all)
+    }
+
+    if (LocalCardShell.current) {
+        PracticeResultPage(
+            outcome = outcome,
+            primary = primary,
+            onPrimary = advance,
+            title = if (result.cleared > 0) stringResource(R.string.result_fixed) else null,
+            text = if (result.cleared > 0) stringResource(R.string.mistakes_result_cleared, result.cleared) + " · " + left else left,
+            bottomInset = LocalMainBottomInset.current,
+        )
+        return
     }
 
     PracticeCompletionClip(outcome = outcome) {
@@ -98,11 +114,7 @@ internal fun MistakesReviewResult(
                     }
                 }
                 Text(
-                    text = if (result.remaining > 0) {
-                        "${stringResource(R.string.mistakes_result_remaining)}: ${result.remaining}"
-                    } else {
-                        stringResource(R.string.mistakes_result_all)
-                    },
+                    text = left,
                     fontSize = 14.sp,
                     color = PompColors.InkSecondary,
                     textAlign = TextAlign.Center,
@@ -125,13 +137,7 @@ internal fun MistakesReviewResult(
                 Icon(Icons.Filled.Check, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    // One more screen follows when the streak moved, so the button
-                    // says so rather than promising to close.
-                    text = if (outcome.hasStreakEvent) {
-                        stringResource(R.string.hsk_common_action_continue)
-                    } else {
-                        stringResource(R.string.mistakes_done)
-                    },
+                    text = primary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                 )

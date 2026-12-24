@@ -34,7 +34,7 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 - [x] 2.3 Android: the same, plus the HTTPS app link. Verify: unit tests, lint, both flavours.
   Built (2026-12-22): compiles for both flavours; unit tests and lint pass in CI. The whole Direct emulator list ran on `7fbc70d7`: 199 tests, the Friends ones passed, one failed outside Friends (`LiOnboardingChoicesTest.systemBackFromRestoredTask…`, "Pressed back and killed the app"). On `71fbbf6a` two failed outside Friends: that one and `SubscriptionCheckoutHostTest.supportSheetReturnsToTheSameManualDraft`. Both are old: in 98 finished Direct lists of this repository they failed 30 and 12 times, also on `main`. Their set-up now waits for the real stop and the resumed state (`knowledge/bugs/android-course-and-checkout-lifecycle.md`). On PR 481 (`266477f5`, run 51088109433) both lists finished without a failure: Direct 205, Play 161. **Not proven:** the screens of 2.9 and 2.10 with a live server (`docs/learning-retention/course-quests/DEVICE_QA_TASK.md`).
 - [ ] 2.4 `/i/<code>`, `assetlinks.json`, the QR matrix, the bot's `fr_` payload. Verify: a test for each row of the table in design.md; a decoder test for the QR; an existing learner without an inviter gets no referral; the owner scans it with an Android phone, an iPhone and Telegram, and each result is written here.
-  Built (2026-12-22): `tests/test_course_friends_link.py`; the QR drawn by the page was decoded back to its link. **Waits for the owner:** the scans, and `ANDROID_APP_LINK_SHA256` (question 7).
+  Built (2026-12-22): `tests/test_course_friends_link.py`; the QR drawn by the page was decoded back to its link. The page goes on by what opened it (2026-12-23): `test_friend_link_goes_on_by_what_opened_it` with seven user agents in Chromium; the certificate default is compared with the release workflow. **Waits for the owner:** the scans, and the look at Play App Signing (question 7).
 - [x] 2.5 Notices for a request (one a day) and an acceptance. Verify: no name in stored rows; how installed Android versions draw them is written down.
   Evidence (2026-12-22): four notice rules in `tests/test_course_friends_service.py`, on SQLite and PostgreSQL; `InboxViewModelTest`; the PWA inbox in a browser. Installed versions: design.md, "Stage 2: clients".
 - [x] 2.6 Admin numbers and client failure reports. Verify: a chain test from a request to the Admin number, and the coverage checker.
@@ -47,16 +47,22 @@ The only checklist for this work. A checkbox records verified evidence, not inte
 - [x] 2.10 Unknown age: safe between strangers, asked once at the right moment (question 13, answered on 2026-12-22). Verify: nothing is asked elsewhere, the first answer counts, two answers at once, no birth year stored.
   Evidence (2026-12-22): the unknown age tests in the same two files; `test_an_unknown_age_is_asked_once_where_it_is_needed`, `test_somebody_who_waits_opens_the_question_once`, `test_a_child_who_tells_the_year_is_led_to_the_code` and `test_a_code_or_an_invitation_needs_no_age` on both hosts in Chromium, and the window in three languages at 320, 390 and 430 px; `/privacy` updated. The window follows the owner's review of the first screenshots. Android: unit and screen tests wait for CI, as in 2.3. The new Tajik texts need a native reader too.
 
-## 3. Friend quest and its reminder (blocked)
+## 3. Friend quest and its reminder
 
-Blocked until the owner says the quests hub is on `main` and friendships are visible in production.
+Quests and Friends are on `main` (2026-12-23). The owner lifted the stop the same day: finish Quests, the friend quest included, in one plan. It stays closed until both switches are on.
 
 - [x] 3.0 HTML prototype of the quest card, offer, reminder sheet, start, finish and switches, in UZ, RU and TJ. Done when the owner approves it.
   Drawn (2026-12-22): `docs/learning-retention/course-friends/prototype/friends-stage3.html`, 17 screens at 320 and 390 px, light and dark, redrawn closer to the owner's frames, with the Course map tile that opens Quests. No product code. The owner approved it the same day and asked that the day's plan and Quests never disagree; the daily part now draws the same plan as the Course map.
-- [ ] 3.1 Settle with the owner, against the hub's real code: one plan for the day and every row of "Connected places" (`design.md`), the calls, the week window, an idle partner, the goal numbers (owner-run read), the preset lines, reachability.
-- [ ] 3.2 Server: `course_friend_quests`, the two switches, offer, accept, decline, progress, reminder. Verify: every scenario of course-friend-quest.
-- [ ] 3.3 Clients inside the hub's card. Verify: as in stage 2.
-- [ ] 3.4 Draft PR; stop.
+- [x] 3.1 Settle against the hub's real code: one plan for the day and every row of "Connected places" (`design.md`), the calls, the week window, an idle partner, the goal numbers, the preset lines, reachability.
+  Settled (2026-12-23) in design.md, "Stage 3 as built". The goal numbers are the proposal, not a read of production; they are three constants. **Waits for the owner:** question 10, and the numbers after the first weeks.
+- [x] 3.2 Server: `course_friend_quests`, the two switches, offer, accept, decline, progress, reminder. Verify: every scenario of course-friend-quest.
+  Evidence (2026-12-23): `tests/test_course_friend_quests.py` on SQLite and PostgreSQL; `tests/test_course_friend_quests_postgres.py` with the migration up and down, both people acting at once and the three signed-in surfaces.
+- [x] 3.3 Mini App and PWA inside the hub's card. Verify: as in stage 2.
+  Evidence (2026-12-23): `tests/e2e/test_course_friend_quests_web.py` and the two switches in `tests/e2e/test_course_friends_web.py`, on both hosts in Chromium: every state of the approved prototype in three languages at 320 and 390 px, light and dark, a failed and a slow answer. WebKit in CI. No real iPhone.
+- [x] 3.4 Android: the same. Verify: unit and screen tests, lint, both flavours in CI.
+  Evidence (2026-12-23): Android CI, https://github.com/akbarholturaev11-lang/HSK-AI-Bot/actions/runs/51302042768, commit 07902c8d0: unit tests and lint of Play and Direct, and `CourseQuestsScreenTest` and `FriendsScreenTest` on the emulator in both flavours. No real phone.
+- [ ] 3.5 Draft PR with screenshots; stop. Opening is the owner's step.
+- [ ] 3.6 Two real phones: ask, accept, remind, open the shared chest (`docs/learning-retention/course-quests/DEVICE_QA_TASK.md`, 3b). The Tajik texts need a native reader.
 
 ## Workflow
 

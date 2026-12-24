@@ -26,7 +26,7 @@ from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Resp
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 from app.services import pro_offer
-from app.services.course_friends_service import add_rating_refs
+from app.services.course_friends_service import add_rating_refs, link_open
 from app.services.native_oauth_service import NativeOAuthError, available_providers
 from app.services.monitoring.backend import report_server_failure
 from app.services.identity_link_service import IdentityLinkError
@@ -38,6 +38,8 @@ from app.services.pwa_auth_service import (
     PWA_OAUTH_AGE_SECONDS,
     PWA_OAUTH_COOKIE,
     PWA_TELEGRAM_COOKIE,
+    PWA_KNOWN_AGE_SECONDS,
+    PWA_KNOWN_COOKIE,
     PWA_SESSION_COOKIE,
     PWA_SESSION_AGE_SECONDS,
     PwaAuthError,
@@ -967,11 +969,17 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 intent = _purpose(request, cookie)
                 if intent:
                     return await _resume_subscription(db, user, cookie, intent)
-            return _pwa_inline_html(request, "app/static/course-v3.html", {
+            page = _pwa_inline_html(request, "app/static/course-v3.html", {
                 "Referrer-Policy": "no-referrer",
                 "X-Content-Type-Options": "nosniff",
                 "X-Frame-Options": "DENY",
             })
+            if link_open(settings_obj):
+                page.set_cookie(
+                    PWA_KNOWN_COOKIE, "1", max_age=PWA_KNOWN_AGE_SECONDS,
+                    path="/", secure=True, httponly=True, samesite="lax",
+                )
+            return page
         except PwaAuthError as exc:
             if exc.code == "pwa_session_required":
                 return RedirectResponse(

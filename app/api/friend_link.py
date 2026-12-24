@@ -1,9 +1,11 @@
 """`/i/<code>`: the one web address behind the friend link and its QR.
 
 It only redirects, so a shared link or a printed QR never breaks: a learner
-signed in to HSK AI in this browser gets "add friend", everybody else today's
-invite page. It shows no name and creates nothing. An installed Android app
-opens these addresses itself once `/.well-known/assetlinks.json` names it.
+signed in to HSK AI in this browser gets "add friend", everybody else the invite
+page. That page knows what opened it and goes on by itself: to the Android app, or
+to the Telegram bot (`friendRoute` in `desktop-download-page.js`). It shows no name
+and creates nothing. An installed Android app opens these addresses before any
+browser once `/.well-known/assetlinks.json` names it.
 """
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.services.course_friends_service import is_open, link_open
-from app.services.pwa_auth_service import PWA_SESSION_COOKIE, PwaAuthError, PwaAuthService
+from app.services.pwa_auth_service import PWA_KNOWN_COOKIE, PWA_SESSION_COOKIE, PwaAuthError, PwaAuthService
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +60,10 @@ def create_friend_link_router(*, session_factory, settings_obj):
             target = f"/iphone-pwa/course?friend={code}"
         else:
             target = f"/apps?ref={code}&mode=trial&friend=1"
+            if request.cookies.get(PWA_KNOWN_COOKIE):
+                # No page can see an app on the iPhone Home Screen. This browser
+                # had HSK AI, so the app is probably there: let the learner choose.
+                target += "&known=1"
         return RedirectResponse(target, status_code=302, headers=_HEADERS)
 
     @router.get("/.well-known/assetlinks.json", include_in_schema=False)

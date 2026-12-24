@@ -58,6 +58,14 @@ class QuestsPostgresTests(rules.QuestsRules, unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.chest())
 
 
+    async def test_two_first_lessons_at_the_same_moment_are_doubled_once(self):
+        await self.studied(day=rules.DAY - timedelta(days=1), xp=20)
+        self.enterContext(patch.object(rules.CourseGamificationService, "_local_day", return_value=rules.DAY))
+        self.enterContext(patch.object(rules.double_xp, "settings", rules.OPEN))
+        results = await asyncio.wait_for(asyncio.gather(*(self.award(f"part:{n}") for n in range(3))), 20)
+        self.assertEqual(sorted(result.get("double_xp", {}).get("xp", 0) for result in results), [0, 0, 20])
+
+
 @needs_postgres
 class QuestsSurfacesTests(unittest.IsolatedAsyncioTestCase):
     """The same day on the Mini App, the learner PWA and Android, each through its own sign-in."""
@@ -98,8 +106,9 @@ class QuestsSurfacesTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(uid=uid):
                 first = await self.map(uid)
                 day = first["quests"]["local_day"]
-                self.assertEqual(set(first["quests"]), {"local_day", "chest", "week", "month"})
+                self.assertEqual(set(first["quests"]), {"local_day", "chest", "double", "week", "month"})
                 self.assertIsNone(first["quests"]["chest"])
+                self.assertEqual(first["quests"]["double"]["state"], "earn")
                 refused = await self.open(uid, {"chest": "first", "day": day})
                 self.assertEqual((refused.status_code, refused.json()),
                                  (409, {"ok": False, "error": "quest_chest_not_ready"}))
@@ -117,8 +126,9 @@ class QuestsSurfacesTests(unittest.IsolatedAsyncioTestCase):
                                  (200, [{"type": "xp", "value": 5}], "no-store"))
                 after, told = (await self.map(uid)), opened.json()["quests"]
                 for view in (after["quests"], told):
-                    for part in ("week", "month"):
+                    for part in ("week", "month", "double"):
                         view[part].pop("seconds_left")
+                self.assertEqual(told["double"], {"state": "locked"})
                 self.assertEqual((after["quests"], after["today"]["done_xp"]), (told, 15))
                 self.assertEqual((told["chest"], told["month"]["opened"], told["week"]["me"]), (None, 1, 15))
 
