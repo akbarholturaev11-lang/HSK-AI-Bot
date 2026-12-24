@@ -21,6 +21,8 @@ import com.pomp.hskai.data.api.QuestMonthDto
 import com.pomp.hskai.data.api.QuestPersonDto
 import com.pomp.hskai.data.api.QuestRewardDto
 import com.pomp.hskai.data.api.QuestWeekDto
+import com.pomp.hskai.data.api.RewardChestDto
+import com.pomp.hskai.data.api.RewardChestOpenResponse
 import com.pomp.hskai.data.local.CourseMapCacheEntity
 import com.pomp.hskai.data.local.CourseMapDao
 import com.pomp.hskai.data.repository.CourseRepository
@@ -71,8 +73,8 @@ class CourseQuestsTest {
         month = QuestMonthDto(month = "2026-12", opened = opened, goal = 20),
     )
 
-    private fun map(quests: CourseQuestsDto?) = CourseMapDto(
-        ok = true, level = "hsk4", progress = CourseProgressDto(xp = 2371),
+    private fun map(quests: CourseQuestsDto?, pathChest: Boolean = false) = CourseMapDto(
+        ok = true, level = "hsk4", progress = CourseProgressDto(xp = 2371, rewardChest = RewardChestDto(ready = pathChest)),
         units = listOf(CourseUnitDto(number = 1, lessons = listOf(CourseLessonDto(order = 1, status = "current")))),
         today = CourseTodayDto(goalXp = 50, doneXp = 20, tasks = listOf(CourseTodayTaskDto(type = "continue_lesson", done = true))),
         quests = quests,
@@ -84,6 +86,7 @@ class CourseQuestsTest {
         val asked = mutableListOf<QuestChestRequest>()
         var mapCalls = 0
         var answer: () -> Response<QuestChestResponse> = { error("unexpected chest") }
+        var pathChests = 0
         val commands = mutableListOf<QuestFriendRequest>()
         var command: () -> Response<QuestFriendResponse> = { error("unexpected command") }
 
@@ -98,6 +101,10 @@ class CourseQuestsTest {
                 "openQuestChest" -> {
                     asked += args!![1] as QuestChestRequest
                     answer()
+                }
+                "openRewardChest" -> {
+                    pathChests++
+                    Response.success(RewardChestOpenResponse(ok = true, rewardType = "freeze", rewardValue = 1))
                 }
                 "questFriend" -> {
                     commands += args!![1] as QuestFriendRequest
@@ -146,6 +153,51 @@ class CourseQuestsTest {
         assertEquals(13, server.model.state.value.map!!.quests!!.month.opened)
         server.model.continueQuestOpening()
         assertNull(server.model.state.value.questOpening)
+    }
+
+    @Test
+    fun `after a lesson one chest opens by itself and the plan's is the first`() = runTest(dispatcher) {
+        val server = Server(map(quests(), pathChest = true), map(quests(null), pathChest = true), map(quests(null)))
+        server.answer = {
+            Response.success(QuestChestResponse(ok = true, rewards = listOf(QuestRewardDto("xp", 5)), quests = quests(null)))
+        }
+        runCurrent()
+        assertFalse(server.model.state.value.chestOnScreen)
+        server.model.openEarnedChest()
+        assertTrue("the next part waits for it", server.model.state.value.chestOnScreen)
+        runCurrent()
+        assertEquals(1, server.asked.size)
+        assertEquals(0, server.pathChests)
+        server.model.continueQuestOpening()
+        assertFalse(server.model.state.value.chestOnScreen)
+
+        server.model.openEarnedChest() // the next lesson: the chest of the path has waited
+        assertTrue(server.model.state.value.chestOnScreen)
+        runCurrent()
+        assertEquals(1, server.pathChests)
+        assertTrue(server.model.state.value.chestRewardIsFreeze)
+        assertTrue(server.model.state.value.chestOnScreen)
+        server.model.consumeChestReward()
+        assertFalse(server.model.state.value.chestOnScreen)
+
+        server.model.openEarnedChest() // nothing is left
+        assertFalse(server.model.state.value.chestOnScreen)
+        assertEquals(1, server.asked.size + server.pathChests - 1)
+    }
+
+    @Test
+    fun `an old map opens no chest after a lesson`() = runTest(dispatcher) {
+        val server = Server(map(quests(), pathChest = true), null)
+        runCurrent()
+        server.model.load()
+        runCurrent()
+        assertTrue(server.model.state.value.isStale)
+        server.model.openEarnedChest()
+        runCurrent()
+        assertFalse(server.model.state.value.chestOnScreen)
+        assertEquals(2, server.mapCalls)
+        assertTrue(server.asked.isEmpty())
+        assertEquals(0, server.pathChests)
     }
 
     @Test

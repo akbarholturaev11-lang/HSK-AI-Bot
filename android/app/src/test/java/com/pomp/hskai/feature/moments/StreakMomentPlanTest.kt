@@ -377,6 +377,17 @@ class StreakMomentPlanTest {
     }
 
     @Test
+    fun theFirstDayShowsTheFreezeEveryLearnerStartsWith() {
+        val ignite = CourseMomentDto(kind = "ignite", key = "ignite:2026-12-17", trigger = "first")
+        val first = snapshot(1, ignite).copy(freezeEarned = 1)
+        val moment = checkNotNull(StreakMoments.afterCompletion(first, duplicate = false, handled = emptySet()))
+        assertEquals(StreakMoment.Kind.IGNITE, moment.kind)
+        assertTrue(moment.freezeEarned)
+        assertFalse(checkNotNull(StreakMoments.afterCompletion(snapshot(1, ignite), duplicate = false, handled = emptySet())).freezeEarned)
+        assertFalse(checkNotNull(StreakMoments.afterCompletion(first, duplicate = true, handled = emptySet())).freezeEarned)
+    }
+
+    @Test
     fun theSeventhDayShowsTheEarnedFreeze() {
         val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(7).copy(freezeEarned = 1), duplicate = false))
         assertEquals(StreakMoment.Kind.DAILY, moment.kind)

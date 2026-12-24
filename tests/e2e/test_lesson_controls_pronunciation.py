@@ -68,7 +68,7 @@ def test_pronunciation_layout_skip_and_forced_exit(page, language, skip, height,
     page.set_viewport_size({"width": 390, "height": height})
     errors = open_lesson(page, language)
     pronunciation(page)
-    before = page.evaluate("({i:Flow.i,hp:HP,graded:Flow.graded||0})")
+    before = page.evaluate("({i:Flow.i,graded:Flow.graded||0})")
     character = page.locator(".lesson-pron-character").bounding_box()
     phrase = page.locator(".lesson-pron-phrase").bounding_box()
     mic = page.locator("#pron-btn").bounding_box()
@@ -84,7 +84,6 @@ def test_pronunciation_layout_skip_and_forced_exit(page, language, skip, height,
     page.screenshot(path=str(tmp_path / f"pron-{language}-{height}.png"))
     page.get_by_role("button", name=skip).click()
     assert page.evaluate("Flow.i") == before["i"] + 1
-    assert page.evaluate("HP") == before["hp"]
     assert page.evaluate("Flow.graded||0") == before["graded"]
     assert not page.locator("#f-body.has-lesson-pron").count()
     page.evaluate("App.exitFlow()")

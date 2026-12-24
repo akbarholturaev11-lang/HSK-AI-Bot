@@ -262,7 +262,9 @@ process.stdout.write(JSON.stringify({
         # the next part only when the server shows it current and open.
         # "Later" on the way back to a lost streak is the only thing that leaves the sheet out.
         self.assertIn("if (completed && !rest) pendingNextPart = NextPartOffer(currentLevel, finishedOrder)", android)
-        self.assertIn("if (adRequest != null || courseState.isRefreshing) return@LaunchedEffect", android)
+        # An earned chest opens first, once after a lesson; the next part waits for it too.
+        self.assertIn("if (adRequest != null || courseState.isRefreshing || courseState.chestOnScreen) return@LaunchedEffect", android)
+        self.assertLess(android.index("courseViewModel.openEarnedChest()"), android.index("nextPartSheet = pending.copy(next = next)"))
         self.assertIn("!courseState.isStale && it.level == pending.level", android)
         self.assertIn("it.order == pending.finishedOrder + 1", android)
         self.assertIn("next.status == com.pomp.hskai.domain.model.LessonStatus.CURRENT", android)

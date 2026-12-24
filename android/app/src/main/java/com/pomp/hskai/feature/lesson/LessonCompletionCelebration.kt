@@ -2,13 +2,10 @@ package com.pomp.hskai.feature.lesson
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import android.animation.ValueAnimator
 import android.os.Build
@@ -26,13 +23,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,29 +38,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.zIndex
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
-import com.pomp.hskai.data.api.LearningLoopGoal
-import com.pomp.hskai.data.api.LearningLoopMission
 import com.pomp.hskai.data.api.LessonAskDto
 import com.pomp.hskai.feature.moments.LocalStreakMoments
 import com.pomp.hskai.feature.moments.MomentLedger
@@ -80,7 +64,6 @@ import com.pomp.hskai.feature.optin.LessonClosing
 import com.pomp.hskai.feature.optin.LessonEndOffer
 import com.pomp.hskai.feature.optin.LocalReminderOptin
 import com.pomp.hskai.feature.optin.NewScene
-import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskCelebrationStage
@@ -89,10 +72,6 @@ import com.pomp.hskai.core.design.components.HskCue
 import com.pomp.hskai.core.design.components.HskEntrance
 import com.pomp.hskai.core.design.components.HskFadeIn
 import com.pomp.hskai.core.design.components.HskReveal
-import com.pomp.hskai.core.design.components.HskStageInkMuted
-import com.pomp.hskai.core.design.components.HskStageInkOn
-import com.pomp.hskai.core.design.components.HskStageTile
-import com.pomp.hskai.core.design.components.HskStageTileBorder
 import com.pomp.hskai.core.design.components.HskStreakCelebration
 import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.design.components.hskPlayCue
@@ -130,6 +109,8 @@ internal fun LessonCompletionCelebration(
     rankBoard: LessonRankBoard? = null,
     rankUp: LessonRankUp? = null,
     showTodayPlanHint: Boolean = false,
+    /** How far the learner is in this HSK lesson; null draws no line. */
+    way: LessonWay? = null,
     onExit: () -> Unit,
 ) {
     val gamification = outcome.gamification
@@ -281,7 +262,7 @@ internal fun LessonCompletionCelebration(
     if (scene == CelebrationScene.COMPLETE) {
         LaunchedEffect(sceneIndex) { revealedIndex = sceneIndex }
         if (shell) {
-            ShellResult(outcome = outcome, isLast = sceneIndex >= scenes.lastIndex, onNext = advance)
+            ShellResult(outcome = outcome, way = way, isLast = sceneIndex >= scenes.lastIndex, onNext = advance)
             return
         }
         HybridResult(
@@ -290,6 +271,15 @@ internal fun LessonCompletionCelebration(
             isLast = sceneIndex >= scenes.lastIndex,
             onNext = advance,
         )
+        return
+    }
+
+    // The steps after it keep its light layout (owner, 2026-12-25); they had stayed on the old dark stage.
+    if (scene == CelebrationScene.DETAIL || scene == CelebrationScene.RANK_UP) {
+        LaunchedEffect(sceneIndex) { revealedIndex = sceneIndex }
+        val primary = stringResource(nextActionLabel(outcome, sceneIndex >= scenes.lastIndex))
+        if (scene == CelebrationScene.DETAIL) LearnedStep(outcome, showTodayPlanHint, primary, advance)
+        else if (verifiedRankUp != null) RankUpStep(verifiedRankUp, rankBoard, RANK_SLIDE_DELAY_MS, primary, advance)
         return
     }
 
@@ -312,16 +302,7 @@ internal fun LessonCompletionCelebration(
                     onReveal = { if (sceneIndex == index) revealedIndex = index },
                 )
             } else {
-                RevealedScene(
-                    scene = active,
-                    outcome = outcome,
-                    isCheckpoint = isCheckpoint,
-                    rankUp = verifiedRankUp,
-                    rankBoard = rankBoard,
-                    showTodayPlanHint = showTodayPlanHint,
-                    isLast = index >= scenes.lastIndex,
-                    onNext = advance,
-                )
+                StreakScene(outcome = outcome, isLast = index >= scenes.lastIndex, onNext = advance)
             }
         }
     }
@@ -337,114 +318,27 @@ private enum class CelebrationScene(val entrance: HskEntrance) {
 /** `showRankUp()`: the rows swap and the confetti falls 420 ms after the scene opens. */
 private const val RANK_SLIDE_DELAY_MS = 420L
 
-/**
- * A scene after its entrance. The character that just landed waits in the
- * corner (`.lu-panda`); on the streak screen it sits by the flame instead.
- */
+/** The flame after its entrance, for a server that sends no streak moment. */
 @Composable
-private fun RevealedScene(
-    scene: CelebrationScene,
-    outcome: LessonOutcome.Completed,
-    isCheckpoint: Boolean,
-    rankUp: LessonRankUp?,
-    rankBoard: LessonRankBoard?,
-    showTodayPlanHint: Boolean,
-    isLast: Boolean,
-    onNext: () -> Unit,
-) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        val corner = when (scene) {
-            CelebrationScene.COMPLETE, CelebrationScene.DETAIL, CelebrationScene.RANK_UP -> LessonCharacter.Panda
-            CelebrationScene.STREAK -> null
-        }
-        val inlineCharacter = LocalDensity.current.fontScale >= 1.5f
-        if (corner != null && !inlineCharacter) {
-            LessonCharacterStage(
-                character = corner,
-                mood = LessonCharacterMood.Celebrate,
-                reaction = LessonCharacterReaction.Pop,
-                reactionKey = scene,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(top = 24.dp, end = 24.dp)
-                    .size(84.dp),
-            )
-        }
-        // The scene and the button share the column rather than being stacked
-        // in a Box: the streak screen carries a week row and a goal card now,
-        // and on a short phone the two would otherwise overlap.
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(horizontal = 24.dp),
-        ) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            ) {
-                // Centred while the scene fits and scrollable once it does not:
-                // inside a scroll the height is unbounded, so the inner column
-                // is given the viewport as its minimum for Center to mean
-                // anything.
-                val sceneMinHeight = maxHeight
+private fun StreakScene(outcome: LessonOutcome.Completed, isLast: Boolean, onNext: () -> Unit) {
+    // The scene and the button share the column rather than being stacked in a
+    // Box: on a short phone the week row and the button would overlap.
+    Column(modifier = Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 24.dp)) {
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            // Centred while the scene fits and scrollable once it does not.
+            val sceneMinHeight = maxHeight
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = sceneMinHeight)
-                            .padding(vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        // At large type the character belongs to the scroll content;
-                        // a fixed overlay would cover headings and review feedback.
-                        if (corner != null && inlineCharacter) {
-                            LessonCharacterStage(
-                                character = corner,
-                                mood = LessonCharacterMood.Celebrate,
-                                reaction = LessonCharacterReaction.Pop,
-                                reactionKey = scene,
-                                modifier = Modifier
-                                    .align(Alignment.End)
-                                    .padding(bottom = PompSpacing.Small)
-                                    .size(84.dp),
-                            )
-                        }
-                        when (scene) {
-                            CelebrationScene.COMPLETE -> Unit // drawn by HybridResult
-                            CelebrationScene.DETAIL -> LearningDetailScene(outcome, showTodayPlanHint)
-                            CelebrationScene.STREAK -> HskStreakCelebration(outcome.gamification)
-                            CelebrationScene.RANK_UP -> rankUp?.let { RankUpScene(it, rankBoard) }
-                        }
-                    }
-                }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = sceneMinHeight).padding(vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) { HskStreakCelebration(outcome.gamification) }
             }
-
-            val nextQuestion = outcome.learningLoop?.nextQuestion.orEmpty()
-            if (scene == CelebrationScene.DETAIL && nextQuestion.isNotBlank()) {
-                Text(
-                    text = "${stringResource(R.string.hsk_course_learning_loop_next_learn)}: $nextQuestion",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = HskStageInkMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = PompSpacing.Small),
-                )
-            }
-            HskFadeIn(durationMillis = 400) {
-                PrimaryAction(
-                    text = stringResource(nextActionLabel(outcome, isLast)),
-                    onClick = onNext,
-                )
-            }
-            Spacer(Modifier.height(20.dp))
         }
+        HskFadeIn(durationMillis = 400) {
+            PrimaryAction(text = stringResource(nextActionLabel(outcome, isLast)), onClick = onNext)
+        }
+        Spacer(Modifier.height(20.dp))
     }
 }
 
@@ -465,7 +359,7 @@ private val LessonOutcome.Completed.hasLearningDetail: Boolean
  * three real numbers. The chain after it (detail, streak, rank) is unchanged.
  */
 @Composable
-private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNext: () -> Unit) {
+private fun ShellResult(outcome: LessonOutcome.Completed, way: LessonWay?, isLast: Boolean, onNext: () -> Unit) {
     val xp = if (outcome.duplicate) 0 else outcome.gamification.awardedXp.coerceAtLeast(0)
     val accuracy = ResultRules.accuracy(outcome.correct, outcome.graded)
     val newWords = outcome.learningLoop?.newWords
@@ -478,14 +372,17 @@ private fun ShellResult(outcome: LessonOutcome.Completed, isLast: Boolean, onNex
         cue = cue,
         title = stringResource(scene.title, record),
         figures = listOfNotNull(
-            xpFigure(xp, doubled = outcome.doubled),
+            if (xp > 0) xpFigure(xp, doubled = outcome.doubled) else null,
             if (accuracy >= 0) accuracyFigure(accuracy) else null,
             words ?: if (outcome.elapsedSeconds > 0) timeFigure(outcome.elapsedSeconds) else null,
         ),
         primary = stringResource(if (xp > 0) R.string.result_claim else nextActionLabel(outcome, isLast)),
         onPrimary = onNext,
-        modifier = Modifier.navigationBarsPadding(),
+        modifier = Modifier.background(Color.White).navigationBarsPadding(),
+        // On a short phone the picture gives the line its room.
+        long = way != null && LocalConfiguration.current.screenHeightDp < 640,
     ) {
+        if (way != null) LessonWayLine(way, Modifier.padding(bottom = 12.dp))
         DailyGoalBeat.figures(outcome.gamification, outcome.duplicate)?.let { figures ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { HskReveal(delayMillis = 1610) { GoalBeatRow(figures) } }
         }
@@ -678,97 +575,6 @@ private fun CompletionScene(
     }
 }
 
-/**
- * The result's second step: the mission card when the Learning Loop sent one
- * (it takes the topic's place), then the review of a mistake if there was one.
- */
-@Composable
-private fun LearningDetailScene(outcome: LessonOutcome.Completed, showTodayPlanHint: Boolean) {
-    val mission = outcome.learningLoop?.mission
-    val learningResult = outcome.learningResult
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
-    ) {
-        if (mission != null) {
-            HskReveal(delayMillis = 0) { LoopMissionCard(mission, outcome.learningLoop?.goal) }
-            learningResult?.review?.let { review ->
-                HskReveal(delayMillis = 90) {
-                    LearningResultBlock(learningResult.copy(title = "", subtitle = "", review = review), showTodayPlanHint)
-                }
-            }
-        } else if (learningResult != null) {
-            // The first step already said the lesson is done; here the topic is the headline.
-            HskReveal(delayMillis = 0) { LearningResultBlock(learningResult, showTodayPlanHint) }
-        }
-    }
-}
-
-@Composable
-private fun LearningResultBlock(result: LessonLearningResult, showTodayPlanHint: Boolean) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
-    ) {
-        if (result.title.isNotBlank() && result.title != stringResource(R.string.lesson_done_title)) {
-            Text(
-                text = result.title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = HskStageInkOn,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-        }
-        if (result.subtitle.isNotBlank() && result.subtitle != result.title) {
-            Text(
-                text = result.subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = HskStageInkMuted,
-                textAlign = TextAlign.Center,
-            )
-        }
-        val review = result.review
-        if (review != null) {
-            Text(
-                text = stringResource(R.string.hsk_course_learning_result_review),
-                style = MaterialTheme.typography.labelLarge,
-                color = HskStageInkOn,
-                modifier = Modifier.padding(top = PompSpacing.Small),
-            )
-            Text(
-                text = review.prompt,
-                style = MaterialTheme.typography.bodyMedium,
-                color = HskStageInkMuted,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = review.correction,
-                style = MaterialTheme.typography.titleMedium,
-                color = HskStageInkOn,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-        }
-        val hint = when {
-            review != null -> R.string.hsk_course_learning_result_review_hint
-            showTodayPlanHint -> R.string.hsk_course_learning_result_next_hint
-            else -> null
-        }
-        if (hint != null) {
-            Text(
-                text = stringResource(hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = HskStageInkMuted,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
 /** Stable per completion, so the headline does not reshuffle on recomposition. */
 private fun LessonOutcome.Completed.seed(): Int =
     correct * 31 + graded * 7 + gamification.awardedXp
@@ -837,226 +643,5 @@ private fun HybridTile(label: String, value: String, pal: StoryPal, modifier: Mo
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-/**
- * The Mini App's rank board: who is above, you, and the learner this lesson
- * overtook. Without names it stays the plain before/after line rather than
- * inventing a board nobody can read.
- *
- * When the board is there, you and the learner you passed start in each
- * other's places and swap (`.ru-row` with `data-from`), so the overtaking is
- * seen rather than only read.
- */
-@Composable
-private fun RankUpScene(rankUp: LessonRankUp, board: LessonRankBoard?) {
-    HskReveal(delayMillis = 0) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = stringResource(R.string.lesson_rank_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = HskStageInkOn,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = if (board != null) {
-                    stringResource(R.string.lesson_rank_sub, board.passedName)
-                } else {
-                    "#${rankUp.before} → #${rankUp.after}"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = HskStageInkMuted,
-                textAlign = TextAlign.Center,
-            )
-            if (board != null) {
-                Spacer(Modifier.height(PompSpacing.Large))
-                val slide = remember { Animatable(0f) }
-                LaunchedEffect(Unit) {
-                    delay(RANK_SLIDE_DELAY_MS)
-                    slide.animateTo(1f, tween(durationMillis = 700, easing = RankSlideEase))
-                }
-                val meIndex = board.rows.indexOfFirst { it.isMe }
-                board.rows.forEachIndexed { index, row ->
-                    // You come up from the passed learner's row; they drop
-                    // from yours.
-                    val from = when {
-                        row.isMe -> 1f
-                        meIndex >= 0 && index == meIndex + 1 -> -1f
-                        else -> 0f
-                    }
-                    RankRow(
-                        row = row,
-                        modifier = Modifier
-                            .zIndex(if (row.isMe) 1f else 0f)
-                            .graphicsLayer {
-                                translationY = from * (1f - slide.value) * RANK_ROW_PITCH.toPx()
-                            },
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** `transition: transform .7s cubic-bezier(.3,.85,.3,1)` on `.ru-row`. */
-private val RankSlideEase = CubicBezierEasing(.3f, .85f, .3f, 1f)
-
-/** One row plus the gap under it — how far a swap moves a row. */
-private val RANK_ROW_PITCH = 60.dp
-
-@Composable
-private fun RankRow(row: LessonRankRow, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (row.isMe) PompColors.LightCinnabar else HskStageTile,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(bottom = PompSpacing.XSmall),
-    ) {
-        Row(
-            modifier = Modifier.padding(PompSpacing.Medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
-        ) {
-            Text(
-                text = "${row.rank}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (row.isMe) PompColors.LightOnCinnabar else HskStageInkMuted,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Surface(
-                shape = RoundedCornerShape(PompSpacing.Small),
-                color = if (row.isMe) Color.White else HskStageTileBorder,
-                modifier = Modifier.size(32.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = row.avatar,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (row.isMe) PompColors.LightCinnabarDark else HskStageInkOn,
-                    )
-                }
-            }
-            Text(
-                text = row.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (row.isMe) PompColors.LightOnCinnabar else HskStageInkOn,
-                fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = "${row.xp}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (row.isMe) PompColors.LightOnCinnabar else HskStageInkMuted,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
-}
-
-/**
- * The Learning Loop mission in the result's value-first slot (design D8).
- * "Endi qila olasiz" only after the server verified a first unaided answer in
- * this task's mode, and then with that mode named; nothing is overstated.
- */
-@Composable
-private fun LoopMissionCard(mission: LearningLoopMission, goal: LearningLoopGoal?) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = HskStageTile,
-        border = BorderStroke(1.dp, HskStageTileBorder),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            val accent = if (mission.demonstrated) PompColors.Jade else PompColors.Gold
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier
-                    .background(accent.copy(alpha = 0.18f), RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            ) {
-                Icon(
-                    imageVector = if (mission.demonstrated) Icons.Filled.CheckCircle else Icons.Filled.TrackChanges,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(14.dp),
-                )
-                Text(
-                    text = stringResource(
-                        if (mission.demonstrated) R.string.hsk_course_learning_loop_status_demonstrated
-                        else R.string.hsk_course_learning_loop_status_practised,
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = HskStageInkOn,
-                )
-            }
-            Text(
-                text = mission.statement,
-                style = MaterialTheme.typography.titleMedium,
-                color = HskStageInkOn,
-                fontWeight = FontWeight.Bold,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(mission.zh, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, color = HskStageInkOn)
-                if (mission.pinyin.isNotBlank()) {
-                    Text(mission.pinyin, style = MaterialTheme.typography.bodyMedium, color = PompColors.Gold)
-                }
-                if (mission.translation.isNotBlank()) {
-                    Text(mission.translation, style = MaterialTheme.typography.bodyMedium, color = HskStageInkMuted)
-                }
-            }
-            if (mission.demonstrated) {
-                Text(
-                    text = stringResource(
-                        if (mission.tiles) R.string.hsk_course_learning_loop_mode_tiles
-                        else R.string.hsk_course_learning_loop_mode_choice,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = HskStageInkMuted,
-                )
-            }
-            when (goal) {
-                is LearningLoopGoal.Exam -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(R.string.hsk_course_learning_loop_goal_exam)
-                                .replace("{level}", ratingLevelLabel(goal.level)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = HskStageInkMuted,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            text = "${goal.seen} / ${goal.total}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = HskStageInkOn,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { goal.seen.toFloat() / goal.total },
-                        color = PompColors.Jade,
-                        trackColor = HskStageTileBorder,
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                        gapSize = 0.dp,
-                        drawStopIndicator = {},
-                    )
-                }
-                is LearningLoopGoal.Tasks -> Text(
-                    text = stringResource(R.string.hsk_course_learning_loop_goal_tasks).replace("{count}", "${goal.count}"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = HskStageInkMuted,
-                )
-                null -> Unit
-            }
-        }
     }
 }

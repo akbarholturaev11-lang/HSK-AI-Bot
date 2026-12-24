@@ -30,10 +30,10 @@ data class LearningLoopMission(
 )
 
 sealed interface LearningLoopGoal {
-    /** HSK exam goal: words met of this level's list (observed lower bound). */
+    /** Words met of this level's list (observed lower bound). */
     data class Exam(val level: String, val seen: Int, val total: Int) : LearningLoopGoal
 
-    /** Any other goal: tasks done on your own so far. */
+    /** Without that list: tasks done on your own so far. */
     data class Tasks(val count: Int) : LearningLoopGoal
 }
 
@@ -65,9 +65,10 @@ private fun parseMission(mission: JsonObject): LearningLoopMission? {
 }
 
 private fun parseGoal(goal: JsonObject): LearningLoopGoal? {
-    if (goal.text("emphasis") == "recognition_coverage") {
-        val coverage = goal["recognition_coverage"] as? JsonObject ?: return null
-        val total = coverage.int("vocabulary_words_total")?.takeIf { it > 0 } ?: return null
+    // The words of the level, a line that grows, for every goal (owner, 2026-12-25).
+    val coverage = goal["recognition_coverage"] as? JsonObject
+    val total = coverage?.int("vocabulary_words_total") ?: 0
+    if (coverage != null && total > 0) {
         val seen = (coverage.int("exposed_words") ?: 0).coerceIn(0, total)
         return LearningLoopGoal.Exam(level = coverage.text("level").orEmpty(), seen = seen, total = total)
     }

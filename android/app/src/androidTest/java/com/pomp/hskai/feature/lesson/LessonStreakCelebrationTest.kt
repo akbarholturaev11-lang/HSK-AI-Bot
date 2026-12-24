@@ -56,7 +56,8 @@ class LessonStreakCelebrationTest {
 
     private fun waitForText(text: String) {
         compose.waitUntil(timeoutMillis = 10_000) {
-            runCatching { compose.onNodeWithText(text).assertIsDisplayed() }.isSuccess
+            // The light steps draw their button in capitals.
+            runCatching { compose.onNodeWithText(text, ignoreCase = true).assertIsDisplayed() }.isSuccess
         }
     }
 
@@ -112,7 +113,7 @@ class LessonStreakCelebrationTest {
             waitForText(stepAction)
             compose.onNodeWithText("Hello").assertDoesNotExist()
             compose.onAllNodes(hasClickAction()).assertCountEquals(1)
-            compose.onNodeWithText(stepAction).performClick()
+            compose.onNodeWithText(stepAction, ignoreCase = true).performClick()
             // Step two: what was learned, and the one action that leaves.
             waitForText(expectedAction)
             waitForText("你好")
@@ -123,7 +124,7 @@ class LessonStreakCelebrationTest {
             compose.onNodeWithText(resources.getString(R.string.hsk_course_learning_result_next_hint))
                 .assertDoesNotExist()
             compose.onAllNodes(hasClickAction()).assertCountEquals(1)
-            compose.onNodeWithText(expectedAction).performClick()
+            compose.onNodeWithText(expectedAction, ignoreCase = true).performClick()
             assertEquals(index + 1, exits)
         }
     }
@@ -142,7 +143,7 @@ class LessonStreakCelebrationTest {
         val hint = strings.getString(R.string.hsk_course_learning_result_next_hint)
         val stepAction = strings.getString(R.string.hsk_common_action_continue)
         waitForText(stepAction)
-        compose.onNodeWithText(stepAction).performClick()
+        compose.onNodeWithText(stepAction, ignoreCase = true).performClick()
         waitForText("你好")
         compose.onNodeWithText(hint).assertDoesNotExist()
         compose.runOnIdle { showPlan.value = true }
@@ -177,7 +178,7 @@ class LessonStreakCelebrationTest {
         val days = strings.getString(R.string.lesson_streak_days)
         waitForText(next)
         compose.onNodeWithText(days).assertDoesNotExist()
-        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithText(next, ignoreCase = true).performClick()
         waitForText(days)
         // ALR-16b: the streak scene is the full-screen moment. Its count rolls
         // from 5 to 6 inside a clipped box, so the test checks that the
@@ -203,7 +204,7 @@ class LessonStreakCelebrationTest {
             compose.runOnIdle { active.value = value }
             waitForText(back)
             compose.onNodeWithText(days).assertDoesNotExist()
-            compose.onNodeWithText(back).performClick()
+            compose.onNodeWithText(back, ignoreCase = true).performClick()
             assertEquals(index + 1, exits)
         }
     }
@@ -217,14 +218,14 @@ class LessonStreakCelebrationTest {
         val rankTitle = strings.getString(R.string.lesson_rank_title)
         val back = strings.getString(R.string.lesson_back_to_course)
         waitForText(next)
-        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithText(next, ignoreCase = true).performClick()
         waitForText(days)
         tapMomentButton()
         waitForText(rankTitle)
         compose.onNodeWithText("#14 → #9").assertIsDisplayed()
         assertEquals(0, exits)
         waitForText(back)
-        compose.onNodeWithText(back).performClick()
+        compose.onNodeWithText(back, ignoreCase = true).performClick()
         assertEquals(1, exits)
     }
 
@@ -239,10 +240,10 @@ class LessonStreakCelebrationTest {
         val rankTitle = strings.getString(R.string.lesson_rank_title)
         val back = strings.getString(R.string.lesson_back_to_course)
         waitForText(next)
-        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithText(next, ignoreCase = true).performClick()
         waitForText(rankTitle)
         compose.onNodeWithText("#14 → #9").assertIsDisplayed()
-        compose.onNodeWithText(back).performClick()
+        compose.onNodeWithText(back, ignoreCase = true).performClick()
         assertEquals(1, exits)
     }
 
@@ -260,7 +261,7 @@ class LessonStreakCelebrationTest {
         val rankTitle = strings.getString(R.string.lesson_rank_title)
         waitForText(back)
         compose.onNodeWithText(rankTitle).assertDoesNotExist()
-        compose.onNodeWithText(back).performClick()
+        compose.onNodeWithText(back, ignoreCase = true).performClick()
         assertEquals(1, exits)
     }
 

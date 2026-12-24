@@ -179,16 +179,6 @@
     },
     {
       "file": "app/static/course-v3.html",
-      "line": 4435,
-      "id": "ui.course_v3.oneHeartText.copy1",
-      "locale_value_sha256": {
-        "uz": "b2190e366ae2de914a3e7e70ad05e28fbe437b899f587143fc49426703cdca85",
-        "ru": "fa3661f4881da2515d03a1d07a6d6428d3df072bb7ea1aaa8c218fccefc1af43",
-        "tj": "747b2eec262d7dc0f369e1c1fb12e598688d860db288bc10273e33c1f42ae89a"
-      }
-    },
-    {
-      "file": "app/static/course-v3.html",
       "line": 4475,
       "id": "ui.course_v3.lessonCharacterLabel.copy1",
       "locale_value_sha256": {

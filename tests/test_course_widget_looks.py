@@ -289,6 +289,7 @@ class WidgetLookFlowChecks:
     async def test_a_lost_streak_shows_as_broken_until_the_next_lesson(self):
         start = date(2026, 12, 1)
         await self.run_days(start, 4)
+        await self.set_profile(streak_freezes=0)
         broken = await self.snapshot(start + timedelta(days=5))
         self.assertEqual(broken["streak"], 0)
         self.assertEqual(broken["widget_special"], {"kind": "streak_broken", "streak": 4})
