@@ -479,7 +479,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 10310,
+      "line": 10311,
       "anchor": "LANG===\"ru\"",
       "category": "access_copy",
       "reason": "Test entitlement/limit progress label",
