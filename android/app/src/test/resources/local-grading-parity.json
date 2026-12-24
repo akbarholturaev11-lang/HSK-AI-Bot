@@ -3969,7 +3969,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -3994,7 +3994,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -4019,7 +4019,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -4043,7 +4043,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -4061,13 +4061,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -4081,13 +4081,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -4101,13 +4101,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -4121,13 +4121,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -4142,7 +4142,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -4162,7 +4162,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -4182,7 +4182,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -4202,7 +4202,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -4228,7 +4228,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -4253,7 +4253,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -4278,7 +4278,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -4302,7 +4302,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10035,7 +10035,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10060,7 +10060,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10085,7 +10085,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10109,7 +10109,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10127,13 +10127,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -10147,13 +10147,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -10167,13 +10167,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -10187,13 +10187,13 @@
 "id": "t:10003:sentence_meaning",
 "key": {
 "answer_index": 2,
-"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"correct_answer": "arzimaydi (so'zma-so'z: rahmat aytmang)",
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "2011-yilning sentabrida tanishgan",
 "U xitoylik (ayol).",
-"iltimos (so'zma-so'z: rahmat yo'q)",
+"arzimaydi (so'zma-so'z: rahmat aytmang)",
 "Bugun 1-sentabr."
 ]
 },
@@ -10208,7 +10208,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -10228,7 +10228,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -10248,7 +10248,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -10268,7 +10268,7 @@
 "key": {
 "answer_index": 1,
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [
 "我想喝茶",
@@ -10294,7 +10294,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10319,7 +10319,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10344,7 +10344,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [
@@ -10368,7 +10368,7 @@
 "谢"
 ],
 "correct_answer": "不谢",
-"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+"explanation": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)"
 },
 "options": [],
 "tokens": [

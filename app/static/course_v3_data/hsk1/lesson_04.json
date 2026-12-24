@@ -43,7 +43,7 @@
       "pinyin": "bú kèqi",
       "pos": "expr.",
       "meaning": {
-        "uz": "iltimos, muammo yo'q",
+        "uz": "arzimaydi",
         "ru": "пожалуйста, не за что",
         "tj": "хоҳиш мекунам, мушкиле нест"
       }
@@ -79,7 +79,7 @@
           "zh": "不谢",
           "pinyin": "bú xiè",
           "translation": {
-            "uz": "iltimos (so'zma-so'z: rahmat yo'q)",
+            "uz": "arzimaydi (so'zma-so'z: rahmat aytmang)",
             "ru": "пожалуйста (дословно: не благодари)",
             "tj": "хоҳиш мекунам"
           }
@@ -88,7 +88,7 @@
           "zh": "不客气",
           "pinyin": "bú kèqi",
           "translation": {
-            "uz": "iltimos, muammo yo'q",
+            "uz": "arzimaydi",
             "ru": "не за что, пожалуйста",
             "tj": "хоҳиш мекунам, мушкиле нест"
           }
@@ -209,7 +209,7 @@
           "zh": "不客气！",
           "pinyin": "Bú kèqi!",
           "text": {
-            "uz": "Iltimos (muammo yo'q)!",
+            "uz": "Arzimaydi!",
             "ru": "Не за что!",
             "tj": "Хоҳиш мекунам!"
           }
@@ -339,7 +339,7 @@
             "pinyin": "bú kèqi",
             "pos": "expr.",
             "meaning": {
-              "uz": "iltimos, muammo yo'q",
+              "uz": "arzimaydi",
               "ru": "пожалуйста, не за что",
               "tj": "хоҳиш мекунам, мушкиле нест"
             }
@@ -359,7 +359,7 @@
           },
           "options": [
             {
-              "uz": "iltimos, muammo yo'q",
+              "uz": "arzimaydi",
               "ru": "пожалуйста, не за что",
               "tj": "хоҳиш мекунам, мушкиле нест"
             },
@@ -381,7 +381,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "不客气 = iltimos, muammo yo'q (bú kèqi)",
+            "uz": "不客气 = arzimaydi (bú kèqi)",
             "ru": "不客气 = пожалуйста, не за что (bú kèqi)",
             "tj": "不客气 = хоҳиш мекунам, мушкиле нест (bú kèqi)"
           }
@@ -457,7 +457,7 @@
             [
               "不客气",
               {
-                "uz": "iltimos, muammo yo'q",
+                "uz": "arzimaydi",
                 "ru": "пожалуйста, не за что",
                 "tj": "хоҳиш мекунам, мушкиле нест"
               }
@@ -508,7 +508,7 @@
                 "zh": "不谢",
                 "pinyin": "bú xiè",
                 "translation": {
-                  "uz": "iltimos (so'zma-so'z: rahmat yo'q)",
+                  "uz": "arzimaydi (so'zma-so'z: rahmat aytmang)",
                   "ru": "пожалуйста (дословно: не благодари)",
                   "tj": "хоҳиш мекунам"
                 }
@@ -517,7 +517,7 @@
                 "zh": "不客气",
                 "pinyin": "bú kèqi",
                 "translation": {
-                  "uz": "iltimos, muammo yo'q",
+                  "uz": "arzimaydi",
                   "ru": "не за что, пожалуйста",
                   "tj": "хоҳиш мекунам, мушкиле нест"
                 }
@@ -615,7 +615,7 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«iltimos (so'zma-so'z: rahmat yo'q)» — xitoychada qaysi biri?",
+            "uz": "«arzimaydi (so'zma-so'z: rahmat aytmang)» — xitoychada qaysi biri?",
             "ru": "«пожалуйста (дословно: не благодари)» — какое предложение по-китайски?",
             "tj": "«хоҳиш мекунам» — кадом ҷумла ба хитоӣ аст?"
           },
@@ -715,7 +715,7 @@
               "tj": "ташаккур гуфтан, раҳмат"
             },
             {
-              "uz": "iltimos, muammo yo'q",
+              "uz": "arzimaydi",
               "ru": "пожалуйста, не за что",
               "tj": "хоҳиш мекунам, мушкиле нест"
             },

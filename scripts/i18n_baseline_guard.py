@@ -27,6 +27,17 @@ REVIEWED_N1_TEACHER_GREETING = (
     "a745936a5a904fa47369ead9993414dfe3054496",
     "e3b563ebcde63683f757394593db6c802e9405a9",
 )
+# Owner, 2026-12-25: the Uzbek of 不客气 and 不谢 said «iltimos» (please). Only these
+# three phrases of these files may differ, and undoing them must give the frozen bytes back.
+REVIEWED_WELCOME_FILES = frozenset((
+    "app/static/course_v3_data/hsk1/lesson_04.json", "app/static/course_v3_data/hsk1/lesson_05.json",
+    "app/static/course_content/hsk1/lesson_02.json", "app/static/course_data/hsk1.json",
+))
+REVIEWED_WELCOME = (  # corrected, original; the longest first
+    ("arzimaydi (so'zma-so'z: rahmat aytmang)", "iltimos (so'zma-so'z: rahmat yo'q)"),
+    ("Arzimaydi!", "Iltimos (muammo yo'q)!"),
+    ("arzimaydi", "iltimos, muammo yo'q"),
+)
 LESSON_FILE = re.compile(
     r"^app/static/course_v3_data/(hsk[1-4]|nhsk[1-3])/lesson_(\d+)\.json$"
 )
@@ -40,6 +51,15 @@ def git_blob_sha1(raw: bytes) -> str:
     """Compute Git's blob ID without Git or an external dependency."""
     header = b"blob " + str(len(raw)).encode("ascii") + b"\x00"
     return hashlib.sha1(header + raw).hexdigest()
+
+
+def before_welcome_correction(relative: str, raw: bytes) -> bytes | None:
+    """The file with only the corrected phrases undone; None when that is not its story."""
+    if relative not in REVIEWED_WELCOME_FILES or any(original.encode() in raw for _, original in REVIEWED_WELCOME):
+        return None
+    for corrected, original in REVIEWED_WELCOME:
+        raw = raw.replace(corrected.encode(), original.encode())
+    return raw
 
 
 def _safe_relative_path(path: object) -> bool:
@@ -74,6 +94,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
     nhsk2_reviews = nhsk2_review.manifest(root)
     nhsk2_reviewed_count = 0
     reviewed_n1_greeting_count = 0
+    welcome_count = 0
     approved = {}
     upstream = {}
     if reviewed_ui is not None:
@@ -183,6 +204,12 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
                                   and (relative, expected, current_blob) == REVIEWED_N1_TEACHER_GREETING):
                                 reviewed_n1_greeting_count += 1
                                 issue = None
+                            elif ((before := before_welcome_correction(relative, raw)) is not None
+                                  and (git_blob_sha1(before) == expected
+                                       or group == "lessons" and relative in ru_reviews
+                                       and reviewed_target_matches(relative, before, expected, ru_reviews[relative]))):
+                                welcome_count += 1
+                                issue = None
                             else:
                                 issue = "source_bytes_changed"
                     if lesson_match:
@@ -246,6 +273,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         "reviewed_ui_changes": approved_count,
         "reviewed_russian_card_changes": ru_reviewed_count,
         "reviewed_n1_greeting_changes": reviewed_n1_greeting_count,
+        "reviewed_welcome_corrections": welcome_count,
         "reviewed_nhsk2_example_changes": nhsk2_reviewed_count,
         "verified_upstream_main_changes": upstream_count,
         "status": ("review_required" if rows else
