@@ -301,6 +301,7 @@ jobs:
             tests/test_android_live_voice_gate.py \
             tests/test_android_live_voice_relay.py \
             tests/test_qwen_live_voice.py \
+            tests/test_pronunciation_scoring.py \
             tests/test_voice_practice_course_context.py \
             tests/test_android_bug_report_flow_contract.py \
             tests/test_android_hsk30_profile_books_contract.py \

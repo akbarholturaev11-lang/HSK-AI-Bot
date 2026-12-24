@@ -9910,6 +9910,7 @@ var PRON=(function(){
         var heard=(o&&o.j&&o.j.heard)||"";
         clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||mt,ext:_ext,size:blob.size,code:(o&&o.j&&o.j.code)||""});
         if(!o.ok||!o.j||o.j.ok!==true){onErr(o);return}
+        if(o.j.unclear){setHint(L().retry);return} /* nothing was heard: no verdict */
         applyScore(Number(o.j.score)||0,heard);
       })
       .catch(function(){busy=false;if(!live())return;clog("mic_neterr","",{});setHint(L().netErr)});

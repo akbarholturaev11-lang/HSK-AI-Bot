@@ -1,12 +1,10 @@
 from app.bot.generated.bot_i18n import bot_locale_map
 import asyncio
 import time
-import difflib
 import json
 import logging
 import random
 import re
-import unicodedata
 import uuid
 from collections import Counter
 from datetime import datetime, timezone
@@ -33,25 +31,11 @@ from app.services.course_word_mastery_service import CourseWordMasteryService
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_lesson_service import CourseMiniAppLessonService
 from app.services.learning_signals import LearningSignalsService
+from app.services.pronunciation_scoring import pronunciation_score
 from app.services import course_v3_vocab
 
 
 logger = logging.getLogger(__name__)
-
-PINYIN_UMLAUT_TRANSLATION = str.maketrans(
-    {
-        "ü": "v",
-        "ǖ": "v",
-        "ǘ": "v",
-        "ǚ": "v",
-        "ǜ": "v",
-        "Ü": "v",
-        "Ǖ": "v",
-        "Ǘ": "v",
-        "Ǚ": "v",
-        "Ǜ": "v",
-    }
-)
 
 # Bepul (obunasiz) user KUNIGA shuncha AI Voice sessiya ochadi. Ilgari bu
 # umrbod hisoblanardi — bir marta ishlatgan user boshqa hech qachon ocholmasdi.
@@ -76,6 +60,7 @@ VOICE_COMPLETION_MIN_TURNS = 7
 # nomlanadi, shunda end_session ularni to'g'ridan-to'g'ri uzata oladi.
 VOICE_ERROR_TYPES = frozenset({"grammar", "word", "pronunciation"})
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
+MAX_PRONOUNCE_TARGET_CHARS = 120
 # Klaviatura orqali yuborilgan xabar uzunligi (Mini App'da ham 200 belgi cheklovi bor).
 MAX_TEXT_CHARS = 200
 # Javobga endi 2 ta "nima deyish mumkin" taklifi ham kiradi (~70 token).
@@ -1511,41 +1496,6 @@ class VoicePracticeService:
     def _cjk_chars(text: str) -> list[str]:
         return [c for c in str(text or "") if "一" <= c <= "鿿"]
 
-    @staticmethod
-    def _normalize_pinyin(text: str) -> str:
-        raw = str(text or "").translate(PINYIN_UMLAUT_TRANSLATION).lower().replace("u:", "v")
-        decomposed = unicodedata.normalize("NFKD", raw)
-        without_marks = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-        return re.sub(r"[^a-z0-9]+", " ", without_marks).strip()
-
-    @classmethod
-    def _pinyin_score(cls, target_pinyin: str, heard: str) -> int:
-        target = re.sub(r"[^a-z]+", "", cls._normalize_pinyin(target_pinyin))
-        heard_norm = cls._normalize_pinyin(heard)
-        heard_compact = re.sub(r"[^a-z]+", "", heard_norm)
-        if not target or not heard_compact:
-            return 0
-        if target == heard_compact or target in heard_compact or heard_compact in target:
-            shorter = min(len(target), len(heard_compact))
-            longer = max(len(target), len(heard_compact))
-            if longer and shorter / longer >= 0.72:
-                return 100
-        return int(round(difflib.SequenceMatcher(None, target, heard_compact).ratio() * 100))
-
-    @classmethod
-    def _pronunciation_score(cls, target: str, heard: str, target_pinyin: str = "") -> int:
-        target_chars = cls._cjk_chars(target)
-        hanzi_score = 0
-        if target_chars:
-            heard_counts = Counter(cls._cjk_chars(heard))
-            matched = 0
-            for ch in target_chars:
-                if heard_counts.get(ch, 0) > 0:
-                    heard_counts[ch] -= 1
-                    matched += 1
-            hanzi_score = int(round(matched / len(target_chars) * 100))
-        return max(hanzi_score, cls._pinyin_score(target_pinyin, heard))
-
     async def score_pronunciation(
         self,
         telegram_id: int,
@@ -1559,7 +1509,7 @@ class VoicePracticeService:
     ) -> dict:
         if not settings.ai_enabled:
             raise VoicePracticeError("AI_UNAVAILABLE", "Voice AI sozlanmagan.", 503)
-        if not self._cjk_chars(target):
+        if not self._cjk_chars(target) or len(target) > MAX_PRONOUNCE_TARGET_CHARS:
             raise VoicePracticeError("INVALID_TARGET", "Talaffuz uchun so'z topilmadi.")
         if not audio_bytes:
             raise VoicePracticeError("EMPTY_AUDIO", "Audio bo'sh.")
@@ -1613,8 +1563,9 @@ class VoicePracticeService:
             raise VoicePracticeError("AI_FAILED", "Voice AI failed. Try again.", 502) from error
 
         heard = (transcription_result.content or "").strip()
-        if not self._cjk_chars(heard) and not re.search(r"[A-Za-z]", heard):
-            # Nothing recognisable was heard (silence, noise, a cut recording).
+        score = pronunciation_score(target, heard, target_pinyin)
+        if score is None:
+            # Nothing Chinese was heard (silence, noise, a cut recording).
             # That is not evidence of a wrong pronunciation: no mastery or
             # mistake write, and callers can show "say it again" instead of
             # guessing a verdict. `score`/`passed` keep the old shape (0/False).
@@ -1628,7 +1579,6 @@ class VoicePracticeService:
                 "target_pinyin": target_pinyin,
                 "budget_notice": self._budget_notice_payload(record),
             }
-        score = self._pronunciation_score(target, heard, target_pinyin)
         passed = score >= PRONOUNCE_PASS_SCORE
         # Interval takrori: to'g'ri talaffuz so'zni siyraklashtiradi, xato
         # uni bugunga qaytaradi. Ball SERVERDA hisoblangani uchun bu yozuvga
