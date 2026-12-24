@@ -72,6 +72,8 @@ CONTENT_ONLY = {
     "course_v3_data/course-moments.js",
     # Friends draws the icons the font lacks as inline SVG; "code" and "search" are its actions.
     "course_v3_data/course-friends.js",
+    # Its one icon is the speaker's class; "blocks" is a kind of card.
+    "assets/characters/hsk-writing-card.js",
     # The reminder asks draw inline SVG only; "point" is a Panda pose.
     "course_v3_data/iphone-pwa-optin.js",
 }

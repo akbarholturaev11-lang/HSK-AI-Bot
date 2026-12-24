@@ -1,8 +1,12 @@
 package com.pomp.hskai.data.lesson
 
 import com.pomp.hskai.core.i18n.AppLanguage
+import com.pomp.hskai.domain.model.BlocksTask
+import com.pomp.hskai.domain.model.HanziBlock
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.PictureReviewCard
+import com.pomp.hskai.domain.model.TypingTask
+import com.pomp.hskai.domain.model.WritingTask
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -47,12 +51,12 @@ class LessonPlanTest {
     private val choice =
         """{"type":"hanzi_choice","prompt":"?","title":"?","options":["你","好"],"correct_index":0,"explanation":"?"}"""
 
-    private fun payload(plan: String?): JsonObject = json.parseToJsonElement(
+    private fun payload(plan: String?, practice: String = choice): JsonObject = json.parseToJsonElement(
         """
         {"source_lesson":1,"part_no":1,"part_count":1,"checkpoint":false,"title":"1","subtitle":"1",
          "sections":[
           {"section_no":1,"section_purpose":"grammar","cards":[$choice,$choice]},
-          {"section_no":2,"section_purpose":"practice","cards":[$choice,$choice,$choice]},
+          {"section_no":2,"section_purpose":"practice","cards":[$practice,$practice,$practice]},
           {"section_no":3,"section_purpose":"retention_review","cards":[$choice,$choice]},
           {"section_no":4,"section_purpose":"learning_exit_check","cards":[$choice]}
          ]${if (plan == null) "" else ""","lesson_plan":$plan"""}}
@@ -72,9 +76,10 @@ class LessonPlanTest {
     private fun applied(
         plan: String?,
         language: AppLanguage = AppLanguage.UZBEK,
+        practice: String = choice,
         isDrawable: (String) -> Boolean = { true },
     ): Pair<Lesson, Lesson> {
-        val body = payload(plan)
+        val body = payload(plan, practice)
         val parsed = LessonParser.parse(payload = body, level = "hsk1", lessonOrder = 3, language = language)
         return parsed to LessonPlan.apply(parsed, body, language, isDrawable)
     }
@@ -268,5 +273,88 @@ class LessonPlanTest {
         val (_, withLoop) = applied(loopPlan())
         val (_, without) = applied("""{"version":1,"omit":[]}""")
         assertEquals(refs(without), refs(withLoop))
+    }
+
+    // ------------------------------------------------------ drawing cards
+
+    private val strokes = """"strokes":["M 1 2 L 3 4 Z","M 5 6 Q 7 8 9 10 Z"],"medians":[[[1,2],[3,4]],[[5,6],[7,8]]]"""
+
+    private fun writing(
+        place: String = """"section_no":2,"card_no":3""",
+        body: String = strokes,
+        char: String = "你",
+        given: Int = 0,
+        mode: String = "trace",
+        version: Int = 1,
+    ) = applied(
+        """{"version":1,"omit":[{"section_no":2,"card_no":1}],"writing":{"version":$version,"cards":[
+            {"mode":"$mode",$place,"char":"$char","zh":"你好","pinyin":"nǐ hǎo","meaning":{"uz":"salom","ru":"привет","tj":"салом"},"given":$given,$body}]}}""",
+        language = AppLanguage.RUSSIAN,
+    ).second
+
+    @Test
+    fun `a drawing stands on an ordinary card and the deck keeps its length`() {
+        val lesson = writing()
+        val (ref, standIn) = lesson.writing.entries.single()
+        val task = standIn as WritingTask
+        assertEquals("lesson:hsk1:3:section:2:card:3", ref)
+        assertEquals(7, lesson.cards.size)
+        assertEquals(1, lesson.cards.count { it.materialRef == ref })
+        assertEquals("привет", task.meaning)
+        assertEquals(2, task.outlines.size)
+        assertEquals(1f to 2f, task.medians[0][0])
+        assertFalse(task.recall)
+        assertTrue((writing(mode = "recall", given = 1).writing.values.single() as WritingTask).recall)
+    }
+
+    @Test
+    fun `a drawing with no place or damaged strokes is dropped`() {
+        val damaged = listOf(
+            writing(place = """"section_no":2,"card_no":1"""), // left out by the plan
+            writing(place = """"section_no":1,"card_no":1"""), // teaching is never replaced
+            writing(place = """"section_no":4,"card_no":1"""), // nor is a final check
+            writing(char = "再"),
+            writing(given = 2),
+            writing(mode = "free"),
+            writing(version = 2),
+            writing(body = """"strokes":["M 1 2 L 3 4 Z"],"medians":[]"""),
+            writing(body = """"strokes":["<svg>"],"medians":[[[1,2],[3,4]]]"""),
+            writing(body = """"strokes":["M 1 2 Z"],"medians":[[[1,"x"],[3,4]]]"""),
+        )
+        damaged.forEach { lesson ->
+            assertTrue(lesson.writing.isEmpty())
+            assertEquals(7, lesson.cards.size)
+        }
+    }
+
+    private fun words(card: String, type: String = "listening_choice") = applied(
+        """{"version":1,"omit":[],"writing":{"version":1,"cards":[{"section_no":2,"card_no":2,$card}]}}""",
+        practice = """{"type":"$type","prompt":"?","title":"?","audio_text":"没关系！","options":["没关系！","好"],"correct_index":0,"explanation":"?"}""",
+    ).second.writing.values.singleOrNull()
+
+    @Test
+    fun `a typed word is characters only`() {
+        assertEquals(TypingTask("高兴", "gāoxìng"), words(""""mode":"type","zh":"高兴","pinyin":"gāoxìng"""", type = "hanzi_choice"))
+        listOf("", "gao", "高 兴", "高兴!").forEach { zh ->
+            assertNull(zh, words(""""mode":"type","zh":"$zh","pinyin":"x""""))
+        }
+    }
+
+    @Test
+    fun `blocks stand only on a listening card and can say its phrase`() {
+        fun blocks(answer: String = """["没","关","系"]""", bank: String = "关没不系", type: String = "listening_choice") = words(
+            """"mode":"blocks","zh":"没关系！","pinyin":"Méi guānxi!","answer":$answer,
+            "blocks":[${bank.map { """{"zh":"$it","pinyin":"p"}""" }.joinToString(",")}]""", type,
+        )
+        assertEquals(
+            BlocksTask("没关系！", listOf("没", "关", "系"), "关没不系".map { HanziBlock(it.toString(), "p") }),
+            blocks(),
+        )
+        assertNull("another card is not a listening one", blocks(type = "hanzi_choice"))
+        assertNull("a block is missing", blocks(bank = "关不系好"))
+        assertNull("nothing to choose from", blocks(bank = "关没系"))
+        assertNull("another phrase", blocks(answer = """["没","系","关"]"""))
+        assertNull("not characters", blocks(bank = "关没a系"))
+        assertNull(blocks(answer = "[]"))
     }
 }

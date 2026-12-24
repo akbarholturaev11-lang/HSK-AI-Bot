@@ -183,6 +183,15 @@ class Settings(BaseSettings):
     COURSE_CARD_SHELL_ROLLOUT_PERCENT: int = 100
     # Comma-separated canonical user IDs that always see it while enabled.
     COURSE_CARD_SHELL_ALLOWLIST: str = ""
+    # Cards to draw, type or assemble (openspec/changes/course-lesson-formats). They
+    # come with the lesson plan and are drawn only in the shared card look.
+    COURSE_WRITING_CARDS_ENABLED: bool = False
+    # Stable user-id bucket (0-100) that gets them while enabled.
+    COURSE_WRITING_CARDS_ROLLOUT_PERCENT: int = 0
+    # Comma-separated canonical user IDs that always get them while enabled.
+    COURSE_WRITING_CARDS_ALLOWLIST: str = ""
+    # Which kinds of them: one can be taken out without the others.
+    COURSE_WRITING_CARDS_KINDS: str = "trace,recall,type,blocks"
     # Quests (openspec/changes/course-quests-hub). On = open to every learner.
     # While off, only the listed comma-separated user IDs have it.
     COURSE_QUESTS_ENABLED: bool = False

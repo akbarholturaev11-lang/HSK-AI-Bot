@@ -13,6 +13,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from app.services.pinyin_syllables import characters
 
 LESSON_MISTAKE_MATERIAL_VERSION = 2
 LEARNING_REVIEW_TEXT_LIMIT = 200
@@ -253,6 +254,19 @@ class CourseLessonMistakeMaterialService:
             return selected_by_index if selected_by_index == selected_by_text else None
         return selected_by_index if selected_by_index is not None else selected_by_text
 
+    @staticmethod
+    def _selected_blocks(raw: dict, card: dict) -> str | None:
+        """What was heard, put together from single characters (`lesson_plan.writing`).
+
+        The blocks stand in for a listening card, so the answer is its phrase.
+        """
+        blocks, wanted = raw.get("selected_tokens"), characters(card.get("audio_text"))
+        if card.get("type") != "listening_choice" or not isinstance(blocks, list) or not wanted:
+            return None
+        built = "".join(str(block) for block in blocks[:len(wanted) + 1])
+        # A wrong answer has the phrase's length and nothing but characters.
+        return built if built != wanted and characters(built) == built and len(built) == len(wanted) else None
+
     @classmethod
     def _choice_item(cls, raw: dict, card: dict, material: dict, lang: str) -> dict | None:
         options = cls._localized_list(card.get("options"), lang)
@@ -262,7 +276,7 @@ class CourseLessonMistakeMaterialService:
             return None
         if len(options) < 2 or not 0 <= answer_index < len(options):
             return None
-        selected_answer = cls._selected_choice(raw, options)
+        selected_answer = cls._selected_choice(raw, options) or cls._selected_blocks(raw, card)
         if selected_answer is None:
             return None
         correct_answer = options[answer_index]

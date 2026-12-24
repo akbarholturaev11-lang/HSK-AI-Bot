@@ -4,8 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +39,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +53,7 @@ import com.pomp.hskai.core.hanzi.BRUSH_WIDTH_RATIO
 import com.pomp.hskai.core.hanzi.HanziGrid
 import com.pomp.hskai.core.hanzi.StrokeAnimation
 import com.pomp.hskai.core.hanzi.medianPath
+import com.pomp.hskai.core.hanzi.handwriting
 import com.pomp.hskai.core.hanzi.parseStroke
 import com.pomp.hskai.core.hanzi.partial
 import com.pomp.hskai.core.hanzi.strokeDurationMillis
@@ -281,7 +278,6 @@ private fun WritingCanvas(
 ) {
     val outlines = remember(writing.strokes) { writing.strokes.outlines.mapNotNull(::parseStroke) }
     val medians = remember(writing.strokes) { writing.strokes.medians.map(::medianPath) }
-    val submit by rememberUpdatedState(onStroke)
     var drawing by remember { mutableStateOf<List<Offset>>(emptyList()) }
     var lastDrawn by remember { mutableStateOf<List<Offset>>(emptyList()) }
     var rejected by remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -308,27 +304,14 @@ private fun WritingCanvas(
         modifier = modifier
             .padding(18.dp)
             .testTag(WRITING_CANVAS_TAG)
-            .pointerInput(writing.acceptsStrokes) {
-                if (!writing.acceptsStrokes) return@pointerInput
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    down.consume()
-                    val points = mutableListOf(down.position)
-                    drawing = points.toList()
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) break
-                        points += change.position
-                        drawing = points.toList()
-                        change.consume()
-                    }
-                    val side = minOf(size.width, size.height).toFloat()
-                    lastDrawn = points.toList()
-                    drawing = emptyList()
-                    submit(points.map { HanziGrid.toGrid(it, side) })
-                }
-            },
+            .handwriting(
+                enabled = writing.acceptsStrokes,
+                onLine = { drawing = it },
+                onStroke = { points, side ->
+                    lastDrawn = points
+                    onStroke(points.map { HanziGrid.toGrid(it, side) })
+                },
+            ),
     ) {
         val side = size.minDimension
         val matrix = HanziGrid.matrix(side)
