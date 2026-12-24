@@ -1,6 +1,6 @@
 """Local backend for the Android lab tests and measurements (NXT-001 3.2-3.7).
 
-Five commands, all run from the repository root with the project virtualenv:
+Seven commands, all run from the repository root with the project virtualenv:
 
     serve     The real app.main routes over TLS for an emulator, without bot
               polling or schedulers, with a random unusable bot token and no
@@ -11,6 +11,9 @@ Five commands, all run from the repository root with the project virtualenv:
               ``--hold-file F``: while F exists, a request whose path starts
               with one of F's lines waits until F is removed (at most 60 s),
               the "server held" case of the 1.3-style timings.
+              ``--smart`` runs the study reminder too: a Telegram message is
+              only logged (``SMART TELEGRAM``), and the push that wakes the
+              phone goes out through adb (``--wake-serial``).
     approver  Stands in for the bot's Telegram confirmation. It follows the
               device log and, for each ``HskLab: approve <telegram id> <name>``
               line a lab test writes, approves the newest pending Android link
@@ -33,6 +36,14 @@ Five commands, all run from the repository root with the project virtualenv:
               shared chest is ready
               (docs/learning-retention/course-quests/DEVICE_QA_TASK.md).
 
+    reminder  Sets a lab account's study reminder a few minutes from now, with
+              the day-long waits of the real server skipped, or shows with
+              ``--show`` where today's reminder went. Needs ``serve --smart``
+              (docs/smart-reminders/DEVICE_QA_TASK.md).
+
+    account   Gives a lab account a trial or a short access that ends in
+              ``--minutes``, or two messages of different days.
+
 Only synthetic Telegram ids in LAB_ID_RANGE are accepted. The database must
 be a scratch Postgres on loopback; see android/README.md, "Lab".
 """
@@ -50,7 +61,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 LAB_ID_RANGE = range(990_000_000, 990_001_000)
+QA_PACKAGE = "com.pomp.hskai.qa"
 APPROVE_LINE = re.compile(r"HskLab[^:]*: approve (\d+) (.+)$")
 
 
@@ -78,6 +91,12 @@ def serve(args: argparse.Namespace) -> None:
     if args.adaptive:
         os.environ["COURSE_ADAPTIVE_ENABLED"] = "true"
         os.environ["COURSE_ADAPTIVE_ROLLOUT_PERCENT"] = "100"
+    if args.smart:
+        os.environ["SMART_REMINDER_ENABLED"] = os.environ["SMART_REMINDER_TELEGRAM_ENABLED"] = "true"
+        # The first accounts of the scratch database need no wait for a rollout stage.
+        os.environ["SMART_REMINDER_EARLY_USER_IDS"] = ",".join(map(str, range(1, 200)))
+        # The lab build is this source, whatever its version says.
+        os.environ["SMART_REMINDER_PLATFORM_MIN_ANDROID"] = "1.0.0"
     import uvicorn
 
     from app.db.session import engine, init_db
@@ -87,9 +106,13 @@ def serve(args: argparse.Namespace) -> None:
     async def lifespan(_app):
         await init_db()
         await _seed_lessons()
+        smart = _smart_runtime(app, args) if args.smart else None
         try:
             yield
         finally:
+            if smart is not None:
+                smart.cancel()
+                await asyncio.gather(smart, return_exceptions=True)
             await engine.dispose()
 
     app.router.lifespan_context = lifespan
@@ -126,6 +149,69 @@ def serve(args: argparse.Namespace) -> None:
         # 5 s default closes idle HTTP/1.1 sockets that the app then reuses.
         timeout_keep_alive=75,
     )
+
+
+def _push(adb: str, serial: str, job_id: str, local_day: str) -> bool:
+    """The app's own data push, sent by adb: a QA build has no Firebase keys.
+
+    Android takes it only from root, so the emulator needs a Google APIs image,
+    not a Google Play one."""
+    base = [adb, "-s", serial]
+    subprocess.run(base + ["root"], capture_output=True, text=True, timeout=30)
+    subprocess.run(base + ["wait-for-device"], capture_output=True, timeout=30)
+    sent = subprocess.run(base + [
+        "shell", "am", "broadcast", "-a", "com.google.android.c2dm.intent.RECEIVE",
+        "-n", f"{QA_PACKAGE}/com.google.firebase.iid.FirebaseInstanceIdReceiver",
+        "--es", "kind", "smart_study_reminder", "--es", "version", "1",
+        "--es", "job_id", job_id, "--es", "local_day", local_day], capture_output=True, text=True, timeout=30)
+    return sent.returncode == 0 and "Broadcast completed" in sent.stdout and "Exception" not in sent.stderr
+
+
+def _smart_runtime(app, args: argparse.Namespace):
+    """The server's own reminder runtime; only its two ways out are the lab's."""
+    from types import SimpleNamespace
+
+    from app.config import settings
+    from app.db.session import async_session_maker
+    from app.services.smart_reminder_runtime import build_rules_runtime
+
+    log = logging.getLogger("lab.smart")
+    sent = 0
+
+    async def telegram(envelope):
+        nonlocal sent
+        sent += 1
+        log.info("SMART TELEGRAM %s: %s", envelope.telegram_id, " ".join(envelope.content.text.split()))
+        return SimpleNamespace(message_id=sent)
+
+    async def wake(targets, *, ttl_seconds):
+        results = []
+        for target in targets:
+            woken = bool(args.wake_serial) and await asyncio.to_thread(
+                _push, args.adb, args.wake_serial, target.data["job_id"], target.data["local_day"])
+            log.info("SMART WAKE %s", "sent to the phone" if woken else "NOT sent: check --wake-serial and adb root")
+            results.append(woken)
+        return results
+
+    runtime = build_rules_runtime(settings, async_session_maker, None)
+    runtime.telegram_send, runtime.android_wake = telegram, wake
+    app.state.smart_reminder_runtime = runtime
+    runtime.bind(app)
+
+    async def run():
+        said = None
+        while True:
+            try:
+                reasons = sorted({result.reason for result in await runtime.tick()})
+                if reasons and reasons != said:
+                    # Why an account has no reminder: "foundation_required", "personal_time_passed"...
+                    log.info("SMART accounts: %s", ", ".join(reasons))
+                said = reasons
+            except Exception:
+                log.exception("SMART step failed")
+            await asyncio.sleep(15)
+
+    return asyncio.create_task(run())
 
 
 async def _held(hold_file: Path | None, path: str, log: logging.Logger) -> None:
@@ -274,6 +360,160 @@ def presence(args: argparse.Namespace) -> None:
     _configure(args.database_url, args.signing_secret.read_text().strip())
     study_time = None if args.study_time == "none" else args.study_time
     print(asyncio.run(_presence(_lab_account(args.telegram_id), args.state, args.zone, study_time)))
+
+
+async def _show_reminder(session, user_id: int) -> str:
+    from sqlalchemy import text
+
+    lines = []
+    for job in (await session.execute(text(
+            "select id, local_day, timezone_name, scheduled_at, state, selected_channel, reason_code "
+            "from smart_reminder_jobs where user_id = :u order by local_day desc, created_at desc limit 3"),
+            {"u": user_id})).mappings():
+        lines.append(f"{job['local_day']} {job['scheduled_at']:%H:%M} UTC ({job['timezone_name']}): "
+                     f"{job['selected_channel'] or 'no app yet'}, {job['state']}, {job['reason_code']}")
+        for step in (await session.execute(text(
+                "select channel, state, reason_code, coalesce(resolved_at, started_at, prepared_at) as at "
+                "from smart_reminder_attempts where job_id = :j order by prepared_at"), {"j": job["id"]})).mappings():
+            lines.append(f"    {step['at']:%H:%M:%S} UTC {step['channel']}: {step['state']}, {step['reason_code']}")
+    return "\n".join(lines) or "no reminder yet"
+
+
+async def _reminder(args: argparse.Namespace) -> str:
+    import math
+    from datetime import datetime, time, timedelta, timezone
+    from uuid import uuid4
+    from zoneinfo import ZoneInfo
+
+    from sqlalchemy import text
+
+    from app.db.session import async_session_maker, engine
+    from app.services.smart_reminder_preferences import SmartReminderError
+    from app.services.smart_reminder_rollout import SmartReminderAdmissionService
+
+    async def row(query: str, **values):
+        async with async_session_maker.begin() as session:
+            result = await session.execute(text(query), values)
+            return result.mappings().first() if result.returns_rows else None
+
+    try:
+        user = await row("select id from users where telegram_id = :t", t=args.telegram_id)
+        if user is None:
+            raise SystemExit("sign in with this account on the emulator first")
+        user_id = user["id"]
+        if args.show:
+            async with async_session_maker() as session:
+                return await _show_reminder(session, user_id)
+        device = await row("select id from desktop_devices where user_id = :u and platform = 'android' and "
+                           "revoked_at is null order by created_at desc limit 1", u=user_id)
+        if device is None:
+            raise SystemExit("this account has no signed-in Android app")
+        zone = ZoneInfo(args.zone)
+        local = datetime.now(zone)
+        at = datetime.fromtimestamp(math.ceil((local.timestamp() + args.minutes * 60) / 60) * 60, zone)
+        if at.date() != local.date():
+            raise SystemExit("that is already tomorrow in this zone; choose fewer minutes or another zone")
+        # One reminder a day: today's is forgotten, so the command can be repeated.
+        await row("delete from smart_reminder_jobs where user_id = :u and day_end_utc > now()", u=user_id)
+        # A QA build has no Firebase keys and never registers a push address itself.
+        await row("insert into android_push_tokens (device_id, token, registered_at, updated_at, "
+                  "study_reminders_enabled, timezone_name, notifications_allowed) "
+                  "values (:d, :k, now(), now(), false, :zone, true) on conflict (device_id) do update set "
+                  "timezone_name = :zone, updated_at = now()", d=device["id"], k=f"lab-{device['id']}", zone=args.zone)
+        # An earlier sign-in of the same emulator is not a second phone.
+        await row("delete from android_push_tokens where device_id in (select id from desktop_devices "
+                  "where user_id = :u and id <> :d)", u=user_id, d=device["id"])
+        if args.unopened:
+            await row("update course_miniapp_events set created_at = created_at - interval '8 days' "
+                      "where user_id = :u and created_at > now() - interval '8 days' and (event_name = "
+                      "'android_app_opened' or event_name = 'lesson_completed' and source = 'android_course')", u=user_id)
+        await row("insert into smart_reminder_preferences (user_id, master_enabled, time_mode, manual_time_local, "
+                  "timezone_name, channel_mode, preferred_channel, revision) "
+                  "values (:u, true, 'manual_locked', :at, :zone, :mode, :only, 1) "
+                  "on conflict (user_id) do update set master_enabled = true, time_mode = 'manual_locked', "
+                  "manual_time_local = :at, timezone_name = :zone, channel_mode = :mode, preferred_channel = :only, "
+                  "quiet_start = null, quiet_end = null, pause_until = null, "
+                  "revision = smart_reminder_preferences.revision + 1",
+                  u=user_id, at=time(at.hour, at.minute), zone=args.zone,
+                  mode="manual_locked" if args.only else "auto", only=args.only)
+
+        admission = SmartReminderAdmissionService(
+            async_session_maker, telegram_ready=True, android_ready=True, pwa_ready=False)
+        reported, pushed, step = False, 0, ""
+        for _ in range(30):
+            try:
+                step = await admission.admit(user_id)
+            except SmartReminderError as error:  # The running server moved the same account.
+                step = error.code
+            if not reported:
+                if args.serial and pushed % 5 == 0:
+                    # The hold tells the phone to ask the server; a push makes it report now,
+                    # also that its notifications were switched off.
+                    await asyncio.to_thread(_push, args.adb, args.serial, str(uuid4()), at.date().isoformat())
+                pushed += 1
+                await asyncio.sleep(3)
+                reported = args.no_phone or await row(
+                    "select 1 from smart_reminder_capabilities where device_id = :d and "
+                    "study_notifications_allowed and expires_at > now()", d=device["id"]) is not None
+            if reported and step in {"current", "admitted", "reviewed"}:
+                break
+            # The real server waits a day here for reminders that were sent the old way.
+            await row("update smart_reminder_routing set quiesced_at = now() - interval '25 hours' "
+                      "where user_id = :u", u=user_id)
+            await asyncio.sleep(0.2)
+        else:
+            raise SystemExit("the phone has not reported to the server: allow notifications in the app, "
+                             "check --serial, or pass --no-phone" if not reported else f"account not ready: {step}")
+        return f"{args.telegram_id}: reminder at {at:%H:%M} {args.zone} ({at.astimezone(timezone.utc):%H:%M} UTC)"
+    finally:
+        await engine.dispose()
+
+
+def reminder(args: argparse.Namespace) -> None:
+    _lab_account(args.telegram_id)
+    if not args.show and not args.zone:
+        raise SystemExit("--zone is required")
+    _configure(args.database_url, args.signing_secret.read_text().strip())
+    print(asyncio.run(_reminder(args)))
+
+
+async def _account(telegram_id: int, state: str, minutes: int) -> str:
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy import text
+
+    from app.db.models.course_user_notification import CourseUserNotification
+    from app.db.session import async_session_maker, engine
+
+    now = datetime.now(timezone.utc)
+    ends = now + timedelta(minutes=minutes)
+    try:
+        async with async_session_maker.begin() as session:
+            user_id = (await session.execute(text("select id from users where telegram_id = :t"),
+                                             {"t": telegram_id})).scalar_one_or_none()
+            if user_id is None:
+                raise SystemExit("sign in with this account on the emulator first")
+            if state == "messages":
+                for days, title in ((3, "Lab: eski xabar"), (0, "Lab: yangi xabar")):
+                    at = now - timedelta(days=days)
+                    session.add(CourseUserNotification(
+                        user_id=user_id, telegram_id=telegram_id, key="lesson_time", language="uz", title=title,
+                        body=title, dedupe_key=f"lab:{at:%Y%m%d%H%M%S}", created_at=at))
+                return f"{telegram_id}: two messages, one three days old"
+            short = state == "short"
+            await session.execute(text(
+                "update users set status = :status, payment_status = 'none', start_date = :start, end_date = :end, "
+                "pro_trial_started_at = :tstart, pro_trial_ends_at = :tend, pro_trial_revoked_at = null where id = :u"),
+                {"u": user_id, "status": "active" if short else "free", "start": now if short else None,
+                 "end": ends if short else None, "tstart": None if short else now, "tend": None if short else ends})
+            return f"{telegram_id}: {state} until {ends:%Y-%m-%d %H:%M:%S} UTC"
+    finally:
+        await engine.dispose()
+
+
+def account(args: argparse.Namespace) -> None:
+    _configure(args.database_url, args.signing_secret.read_text().strip())
+    print(asyncio.run(_account(_lab_account(args.telegram_id), args.state, args.minutes)))
 
 
 FRIEND_STATES = ("friend-asks", "friend-full", "friend-ready")
@@ -452,8 +692,11 @@ def main() -> None:
     serve_args.add_argument("--port", type=int, default=8443)
     serve_args.add_argument("--adaptive", action="store_true", help="turn on the in-lesson personal review")
     serve_args.add_argument("--hold-file", type=Path, help="hold requests whose path starts with a line of it")
+    serve_args.add_argument("--smart", action="store_true", help="run the study reminder; Telegram is only logged")
+    serve_args.add_argument("--adb", default=ADB)
+    serve_args.add_argument("--wake-serial", help="the emulator that gets the reminder's push, with --smart")
     approver_args = commands.add_parser("approver")
-    approver_args.add_argument("--adb", default=str(Path.home() / "Library/Android/sdk/platform-tools/adb"))
+    approver_args.add_argument("--adb", default=ADB)
     approver_args.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"))
     seed_args = commands.add_parser("seed-mistakes")
     seed_args.add_argument("--telegram-id", type=int, required=True)
@@ -469,11 +712,26 @@ def main() -> None:
     quests_args.add_argument("--telegram-id", type=int, required=True)
     quests_args.add_argument("--state", choices=QUESTS_STATES, required=True)
     quests_args.add_argument("--friend-id", type=int, help="the second lab account, for the friend-* states")
+    reminder_args = commands.add_parser("reminder")
+    reminder_args.add_argument("--telegram-id", type=int, required=True)
+    reminder_args.add_argument("--zone", help="the emulator's time zone, e.g. Asia/Tashkent")
+    reminder_args.add_argument("--minutes", type=int, default=3, help="minutes from now")
+    reminder_args.add_argument("--only", choices=("telegram", "android"), help="the app the learner chose")
+    reminder_args.add_argument("--unopened", action="store_true", help="the app was last opened over a week ago")
+    reminder_args.add_argument("--adb", default=ADB)
+    reminder_args.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"))
+    reminder_args.add_argument("--no-phone", action="store_true", help="do not wait for the phone's report")
+    reminder_args.add_argument("--show", action="store_true", help="only show where the last reminders went")
+    account_args = commands.add_parser("account")
+    account_args.add_argument("--telegram-id", type=int, required=True)
+    account_args.add_argument("--state", choices=("trial", "short", "messages"), required=True)
+    account_args.add_argument("--minutes", type=int, default=3, help="minutes until the trial or short access ends")
     args = parser.parse_args()
     if not args.database_url:
         parser.error("--database-url or LAB_DATABASE_URL is required")
     {"serve": serve, "approver": approver, "seed-mistakes": seed_mistakes,
-     "presence": presence, "quests": quests}[args.command](args)
+     "presence": presence, "quests": quests, "reminder": reminder,
+     "account": account}[args.command](args)
 
 
 if __name__ == "__main__":
