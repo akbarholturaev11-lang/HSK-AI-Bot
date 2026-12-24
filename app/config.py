@@ -226,6 +226,15 @@ class Settings(BaseSettings):
     # Owner test accounts (comma-separated canonical user IDs) that join the
     # first rollout stage early; every consent/fence/drain guard still applies.
     SMART_REMINDER_EARLY_USER_IDS: str = ""
+    # D43 platform choice (Android in use first, Telegram as the reserve).
+    # Closed: no account and 0 percent. The owner opens every stage: his own
+    # account IDs, then 10, then 100. A larger percent keeps the earlier accounts.
+    SMART_REMINDER_PLATFORM_CHOICE_USER_IDS: str = ""
+    SMART_REMINDER_PLATFORM_CHOICE_PERCENT: int = 0
+    # First Android build that judges a grant without the phone's clock (X8).
+    # Older builds stay on Telegram. Check it against the real X8 release
+    # before opening; an empty or wrong value keeps every phone on Telegram.
+    SMART_REMINDER_PLATFORM_MIN_ANDROID: str = "1.7.38"
     # Optional private Cloudflare R2 mirror for 24-hour aggregate snapshots;
     # no browser/client credentials, public URLs or raw feedback are stored.
     ADMIN_PWA_R2_AGGREGATE_ENABLED: bool = False

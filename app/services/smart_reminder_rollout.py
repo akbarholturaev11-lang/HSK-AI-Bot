@@ -34,6 +34,7 @@ import hashlib
 import json
 import logging
 import time as monotonic
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import and_, func, or_, select, update
 
@@ -381,6 +382,7 @@ class _Facts:
     fence_until: datetime | None
     active_job: bool
     derived_zone: str | None = None
+    phone_zone: str | None = None
 
 
 class SmartReminderAdmissionService:
@@ -482,6 +484,7 @@ class SmartReminderAdmissionService:
 
     async def _facts(self, user_id, telegram, android, pwa=None):
         from app.services.learner_pwa_push import active_subscriptions
+        from app.services.smart_reminder_platform import platform_choice_open
         from app.services.smart_reminder_preferences import SmartReminderPreferencesService, pwa_study_consent
         from app.services.smart_reminder_shadow_queue import JOB
         from app.services.smart_reminder_telegram import ROUTING, _android_inventory
@@ -502,6 +505,9 @@ class SmartReminderAdmissionService:
                 CourseProgress.user_id == user_id))
             subscribed = (pwa is not None and self.pwa_ready and
                           bool(await active_subscriptions(session, user_id, now=now, limit=1)))
+            opened = platform_choice_open(user_id)  # D43
+            phone_zone = (await self._phone_zone(session, user_id, pref["timezone_name"], now)
+                          if opened and android is not None and not active else None)
         window = now + MIN_REVIEW_WINDOW
         locked = pref["channel_mode"] == "manual_locked"
         open_ = pref["master_enabled"] is not False and inventory is not None
@@ -526,8 +532,14 @@ class SmartReminderAdmissionService:
             # lock, which already makes telegram_ok false). With 15-minute phone
             # reports the native path was in practice never available, so this
             # keeps today's owner for every Telegram account.
+            # D43: for an opened account the owner is only who the server
+            # reviewed; the planner sends the day's job to the phone, the PWA
+            # or Telegram. So the owner never moves with a phone, and an
+            # opened PWA account can use its phone too.
             if telegram_ok:
                 path = "telegram"
+            elif pwa_ok and opened:
+                path = "pwa"
             elif native:
                 path, fence_until = "android", native_until
             elif pwa_ok:
@@ -537,7 +549,33 @@ class SmartReminderAdmissionService:
         elif (telegram_ok or pwa_ok) and row is None and pref["time_mode"] == "auto":
             derived = legacy_zone(offset)
         return _Facts(path, dict(row) if row else None, pref["revision"], epoch, inventory, fence_until, active,
-            derived)
+            derived, phone_zone)
+
+    @staticmethod
+    async def _phone_zone(session, user_id, zone, now):
+        """The phone's own zone for an account that still has a fixed `Etc/GMT` one.
+
+        That zone came from a whole-hour offset (`legacy_zone`), and a phone
+        shows a reminder only in its own zone, so such an account could never
+        use its phone. Only the name changes: the clock must read the same now.
+        """
+        from app.db.models.android_push import AndroidPushToken
+        from app.db.models.smart_reminder import SmartReminderCapability
+        if not zone or not zone.startswith("Etc/GMT"):
+            return None
+        zones = (await session.scalars(select(AndroidPushToken.timezone_name).join(DesktopDevice,
+            DesktopDevice.id == AndroidPushToken.device_id).join(SmartReminderCapability,
+            SmartReminderCapability.device_id == DesktopDevice.id).where(DesktopDevice.user_id == user_id,
+            DesktopDevice.platform == "android", DesktopDevice.revoked_at.is_(None),
+            SmartReminderCapability.user_id == user_id, SmartReminderCapability.expires_at > now)
+            .distinct().limit(2))).all()
+        if len(zones) != 1 or zones[0].startswith("Etc/"):
+            return None
+        try:
+            same = now.astimezone(ZoneInfo(zones[0])).utcoffset() == now.astimezone(ZoneInfo(zone)).utcoffset()
+        except (ZoneInfoNotFoundError, ValueError):
+            return None
+        return zones[0] if same else None
 
     async def admit(self, user_id):
         """Advance one account by at most one admission step."""
@@ -550,6 +588,9 @@ class SmartReminderAdmissionService:
         facts = await self._facts(user_id, telegram, android, pwa)
         if facts.path is None and facts.derived_zone is not None:
             await self._derive_zone(telegram or pwa, facts.revision, facts.derived_zone)
+            facts = await self._facts(user_id, telegram, android, pwa)
+        elif facts.phone_zone is not None:
+            await self._derive_zone(android, facts.revision, facts.phone_zone)
             facts = await self._facts(user_id, telegram, android, pwa)
         if facts.path is None:
             return "not_eligible"

@@ -2,6 +2,14 @@
 
 Execution evidence is in the [Master Plan](SMART_REMINDER_MASTER_PLAN.md).
 
+> **D43 (2026-12-24, closed by default).** For opened accounts a phone may also
+> claim a job that names it under a reviewed Telegram or PWA owner, with its own
+> fresh report. After 15 minutes without a claim (5 before midnight), or after
+> `client_declined_before_post`, the job passes to Telegram: a later `due`
+> answers `android_no_due_job`, a later claim gets 404, and a repeated receipt
+> still gets its first answer. The wire format is unchanged. See
+> `SMART_REMINDER_PLATFORM_CHOICE.md`.
+
 > **Delivery fix (2026-12-14, ALR-14 b, `openspec/changes/smart-reminder-android-delivery`).**
 > Production had never issued an Android Smart grant: the capability report
 > expired with the 15-minute access token, and the review and the planned job

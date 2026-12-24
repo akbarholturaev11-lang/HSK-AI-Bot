@@ -395,6 +395,12 @@ class SmartReminderRoutingService:
             return review.generation
 
 
+def phone_attempt_unshown(attempt):
+    """The phone said it could not show it, or no grant ever left the server."""
+    return attempt["channel"] == "android" and (attempt["state"] == "confirmed_not_displayed" or
+        attempt["state"] == "cancelled" and attempt["started_at"] is None)
+
+
 class SmartReminderTelegramService:
     def __init__(self, settings, sessions, *, calibration=None, coverage_reader=None, clock=None,
                  analysis_observer=None, rollout_reader=None):
@@ -443,8 +449,11 @@ class SmartReminderTelegramService:
 
     @staticmethod
     async def _attempt(session, row):
-        return (await session.execute(select(ATTEMPT).where(ATTEMPT.c.job_id == row["id"])
+        """Attempts that count for Telegram. D43: a phone attempt the server
+        knows was never shown is kept as evidence, and does not."""
+        rows = (await session.execute(select(ATTEMPT).where(ATTEMPT.c.job_id == row["id"])
             .with_for_update())).mappings().all()
+        return [a for a in rows if not phone_attempt_unshown(a)]
 
     @staticmethod
     def _prepared(attempt, row, now):
