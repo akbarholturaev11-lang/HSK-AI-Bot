@@ -18,6 +18,7 @@ import com.pomp.hskai.widget.HomePresence
 import com.pomp.hskai.widget.LastHour
 import com.pomp.hskai.widget.LastHourViews
 import com.pomp.hskai.widget.PresenceFacts
+import java.time.Duration
 import java.time.ZonedDateTime
 import org.junit.After
 import org.junit.Assert.*
@@ -132,7 +133,8 @@ class StreakCardTest {
         val plain = standing()!!
         assertEquals("Dars", plain.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
         assertEquals(0, plain.flags and Notification.FLAG_NO_CLEAR)
-        assertEquals(0L, plain.timeoutAfter)
+        // No end of its own tonight; Android 16 gives every notification three days.
+        assertTrue("${plain.timeoutAfter}", plain.timeoutAfter == 0L || plain.timeoutAfter > Duration.ofDays(1).toMillis())
     }
 
     @Test fun theLastHourIsDrawnInEverySize() {

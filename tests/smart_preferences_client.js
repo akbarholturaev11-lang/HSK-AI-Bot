@@ -26,7 +26,8 @@ function fixture(pref=initial, options={}) {
       return {ok:true,json:async()=>pref};
     }};
   vm.createContext(context);vm.runInContext(source,context);
-  if(options.learner)context.LEARNER_ZONE={phone:'Europe/Moscow',zone:options.learner};
+  // The page itself starts with null, before any map has named the learner's zone.
+  context.LEARNER_ZONE=options.learner?{phone:'Europe/Moscow',zone:options.learner}:null;
   return {context,calls,run:()=>context._ensureSmartTimezone()};
 }
 (async()=>{
