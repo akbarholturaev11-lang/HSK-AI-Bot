@@ -71,6 +71,8 @@ jobs:
         run: |
           node tests/test_pwa_navigation_preload.js
           node tests/test_pwa_push_worker.js
+      - name: Protect Live Voice playback and reconnect
+        run: node --test tests/test_voice_live_audio.mjs
       - name: Detect code paths for behavior regressions
         id: scope
         shell: bash

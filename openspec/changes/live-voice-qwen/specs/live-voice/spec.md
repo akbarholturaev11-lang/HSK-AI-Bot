@@ -30,11 +30,30 @@ The partner's queued speech SHALL be cleared only when the voice model confirms 
 
 #### Scenario: A noise in the room
 - **WHEN** a loud sound is heard but the model does not confirm a turn
-- **THEN** the partner may become quieter for a moment and then finishes the sentence
+- **THEN** the partner goes on and finishes the sentence
 
 #### Scenario: The learner interrupts
 - **WHEN** the model confirms the learner's turn
 - **THEN** the partner falls silent, the words already spoken stay in the chat, and the next reply starts without old sound
+
+### Requirement: The partner explains in the learner's language
+The partner SHALL speak Chinese, except to explain. It SHALL explain by voice in the learner's own language (Uzbek, Russian or Tajik) after a clear mistake and whenever the learner asks for an explanation, and then return to Chinese.
+
+#### Scenario: A clear mistake
+- **WHEN** the learner makes a clear, important mistake in Chinese
+- **THEN** the partner says in the learner's language what was wrong, says the right Chinese sentence and goes on with the conversation
+
+#### Scenario: The learner asks
+- **WHEN** the learner asks in any language to explain something
+- **THEN** the partner explains it shortly in the learner's language with a Chinese example
+
+#### Scenario: The partner has corrected the mistake aloud
+- **WHEN** the partner's spoken words already contain the correction
+- **THEN** the chat does not repeat it, and it is still in the result and in mistake review
+
+#### Scenario: The partner let the mistake pass
+- **WHEN** the check finds a clear mistake that the partner did not correct
+- **THEN** the chat shows the correction under the learner's line
 
 ### Requirement: An interrupted turn is kept and counted
 A turn whose reply was interrupted SHALL be saved with its words and its provider cost, once.
@@ -69,6 +88,6 @@ The server SHALL choose the voice model per learner from its settings. A client 
 - **WHEN** the owner empties the list
 - **THEN** new conversations run on the previous model without a release
 
-#### Scenario: A model without a price
-- **WHEN** the chosen model has no price in the cost table
-- **THEN** Live does not open on it
+#### Scenario: A model that is not fully set up
+- **WHEN** Qwen has no key, no secure address or no price in the cost table
+- **THEN** the conversation runs on the previous model

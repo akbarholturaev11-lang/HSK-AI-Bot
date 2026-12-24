@@ -50,7 +50,7 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - Resource follow-up (2026-12-14) — [4.7–4.10](openspec/changes/perf-pwa-android-backend/tasks.md#server-cost-follow-up-requested-on-2026-12-13) implemented and locally tested. Removed Telegram avatar fetch/cache, skipped idle scheduler rows, added compact profiles, reused dictionary bytes and bounded speech fallback. iPhone 17 simulator median first paint 1681 → 800 ms; one run is 1717 ms and icons regress. Keep VERIFY for physical-device acceptance, live p95 and comparable production RAM/cost. The canonical checklist records tradeoffs, test migration and remaining checks.
 
 ### NXT-002 — AI Voice: ustozdek tabiiy gapirish va uzilishlarni kamaytirish
-- Status: PLANNED
+- Status: IN_PROGRESS
 - Added: 2026-11-18
 - Priority: normal (NXT-001 dan keyin, egasi o‘zgartirmasa)
 - Goal: HSK AI ovozli mashg‘ulotlari haqiqiy xitoy tili ustoziga o‘xshab tabiiy, izchil, tez va uzilishlarsiz o‘tishi; o‘quvchi gapiga moslashib, xatosini foydali tuzatishi.
@@ -59,8 +59,10 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - Acceptance: Real qurilmada davomli nutq, javob boshlanish kechikishi, audio uzilishlar, noto‘g‘ri interruptlar, qayta ulanish, pedagogik sifat va bir suhbat narxi solishtirilib, regressiya testlari o‘tgach `VERIFY`ga o‘tadi.
 - Owner qo‘shimchasi (2026-12-04): Arzon, tabiiy real-time voice API muqobillarini benchmark qiling: birinchi nomzod Alibaba Qwen Omni Flash Realtime, keyin Google Gemini Live va OpenAI Realtime Mini; GPT-Live sifat benchmarki, amaldagi provider esa baseline bo‘lsin. Ish boshlanishida haqiqiy model ID, API mavjudligi, region va rasmiy amaldagi tariflarni tekshiring. Bir xil HSK 3–4 xitoycha dialoglarda (tonlar, talaffuz/grammatika xatolarini tuzatish, darajaga mos javob, barge-in, turn-taking, latency, audio uzilish/reconnect) real qurilmada sifatni solishtiring. 5/10/30 daqiqalik sessiyalarda kirish/chiqish audio, qayta hisoblanadigan kontekst, cache, idle va boshqa billable usage bilan haqiqiy tannarxni o‘lchang; Pro marjasi, kvota/abuse himoyasi, timeout/fallback, maxfiylik va mavjud PWA/Android voice arxitekturasiga mosligini baholang. Natijada dalilli provider tavsiyasi va xarajat limiti bering; GPT-Live darajasidagi sifat yoki oldingi taxminiy narxlar isbotlangan deb qabul qilinmasin. Model migratsiyasi yoki yangi pullik infratuzilma faqat egasi keyin tasdiqlasa boshlansin.
 - Egasi qarori (2026-12-24): ovoz modeli — Alibaba **Qwen**. Ijro ro‘yxati va topilgan sabablar faqat bitta joyda: [OpenSpec live-voice-qwen](openspec/changes/live-voice-qwen/tasks.md). Reja taklifi: Gemini Live qaytish yo‘li bo‘lib qoladi, OpenAI variantlari sinalmaydi, aniq Qwen modelini 3.1-sinov tanlaydi.
-- Implementation: Reja tayyor (2026-12-24); kod hali o‘zgartirilmagan.
-- Main audit (2026-12-02): Mavjud Live Voice kodi bor (`app/static/voice-live.js`, `app/services/android_live_voice_service.py`); bu NXT-002 dagi sifat, uzilish, latency va model/xarajat solishtiruvi yakunlanganini isbotlamaydi. PLANNED saqlansin.
+- Egasi qo‘shimchasi (2026-12-24): avval topilgan muammolar tuzatilsin, Qwen kodi sinovsiz ham yozilsin; AI xatoni va so‘ralgan narsani o‘quvchining o‘z tilida ovoz bilan tushuntirsin, ovozda tuzatilgan xato chatda takrorlanmasin.
+- Implementation: 1–2-paketlar, ona tilida tushuntirish va Qwen ulagichi yozildi (2026-12-24, `claude/vigilant-rubin-xrhmeh`, hali `main`da emas). Qwen default o‘chiq va haqiqiy xizmatda sinalmagan.
+- Remaining: haqiqiy qo‘ng‘iroqlarni eshitish (2.5), Qwen sinovi (3.1, 3.4), taqqoslash (4.2–4.3), ochish (5.x). `qwen-audio-3.1-realtime-flash` rasmiy tillar ro‘yxatida rus bor, o‘zbek va tojik yo‘q.
+- Main audit (2026-12-02): Mavjud Live Voice kodi bor (`app/static/voice-live.js`, `app/services/android_live_voice_service.py`); bu NXT-002 dagi sifat, uzilish, latency va model/xarajat solishtiruvi yakunlanganini isbotlamaydi. Ish 2026-12-24 da boshlandi.
 
 ## UI/UX rejadagi tugallanmagan ishlar (2026-11-18 main auditi)
 

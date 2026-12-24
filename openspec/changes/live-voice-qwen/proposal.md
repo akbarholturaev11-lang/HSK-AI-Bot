@@ -11,9 +11,10 @@ This is the execution list of `NXT-002`. The quality targets stay in [ANDROID_LI
 - **Words at once.** The learner's words appear while they speak and the partner's words appear with the voice. Pinyin, translation and the correction are added to the same bubbles when they are ready.
 - **The voice never waits for the check.** Today the relay stops reading the voice until the text check of the last turn is finished (up to 18 s; the limit was reached in production). The check moves beside the voice.
 - **The voice does not break.** A noise in the room no longer cuts the partner on the web, both clients keep a short reserve of sound, and the web reconnects as Android already does.
+- **The partner explains in the learner's language.** After a clear mistake, or when the learner asks, it explains by voice in Uzbek, Russian or Tajik and returns to Chinese. A correction said aloud is not repeated in the chat (owner, 2026-12-24).
 - **An interrupted turn is kept.** Its words stay in the chat and its cost is counted. Today both are dropped.
-- **Qwen as the voice model** behind the existing relay, opened by one list of users. Gemini Live stays as the way back.
-- **A better teacher.** Instructions, pace and pause length follow the HSK level, tested on the same dialogs for both models.
+- **Qwen as the voice model** behind the existing relay, opened by one list of users and closed by default. By the owner's word the code is written before it is tried on the real service. Gemini Live stays as the way back.
+- **A better teacher.** Pace and pause length follow the HSK level, tested on the same dialogs for both models.
 
 ## Capabilities
 
@@ -27,7 +28,7 @@ None.
 
 ## Impact
 
-- **Server:** `app/api/android_live_voice.py`, `app/services/android_live_voice_service.py`, `app/services/voice_practice_service.py` (only the split of the check from the saved turn), one price line per model in `ai_usage_budget_service.py`, four settings. No migration, no new route, no new service.
+- **Server:** `app/api/android_live_voice.py`, `app/services/android_live_voice_service.py`, `app/services/qwen_live_service.py` (new, the Qwen connection only), `app/services/voice_practice_service.py` (the check's answer and a cost without a turn), one price line in `ai_usage_budget_service.py`, four settings. No migration and no new route.
 - **Web (PWA and Telegram together):** `voice-live.js`, `voice-live-worklet.js`, `iphone-pwa-voice.html`.
 - **Android:** `LiveVoiceSocket.kt`, `VoiceViewModel.kt`, `LiveVoicePlaybackBuffer.kt`. It reaches learners with the next release.
 - **An installed older Android app** ignores the new events and keeps working as today.
