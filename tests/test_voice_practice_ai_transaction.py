@@ -11,6 +11,7 @@ SQLite runs always. Set PWA_PARITY_TEST_DATABASE_URL to repeat every check on
 real PostgreSQL in a disposable schema. There, another connection also takes
 the user row and the budget row with FOR UPDATE NOWAIT during each AI call.
 """
+import asyncio
 import json
 import os
 import unittest
@@ -228,6 +229,45 @@ class VoiceAITransactionChecks:
         self.assertEqual(["我昨天去了。"] * 2, item.corrections)
         self.assertEqual([("我昨天去了。", "grammar")] * 2,
                          [(turn["correction"], turn["error_type"]) for turn in item.history])
+
+    async def test_the_result_waits_for_the_relay_to_store_the_last_turn(self):
+        async with self.sessions() as session:
+            (await session.get(VoicePracticeSession, "live-1")).live_connection_token = "relay"
+            await session.commit()
+
+        async def never(*_args, **_kwargs):
+            await asyncio.Event().wait()
+
+        async def relay():
+            over = asyncio.Event()
+            asyncio.get_running_loop().call_later(0.05, over.set)
+            async with self.sessions() as session:
+                service = VoicePracticeService(session)
+                with patch.object(AIService, "complete_messages_with_usage", never):
+                    await service.process_live_turn(
+                        TELEGRAM_ID, session_id="live-1", transcription="你好", assistant_text="你好！",
+                        provider_usage=_usage(""), hurry=over)
+                (await session.get(VoicePracticeSession, "live-1")).live_connection_token = None
+                await session.commit()
+
+        async def end():
+            async with self.sessions() as session:
+                return await VoicePracticeService(session).end_session(TELEGRAM_ID, "live-1")
+
+        _, result = await asyncio.wait_for(asyncio.gather(relay(), end()), 4)
+
+        self.assertEqual(1, result["message_count"])
+        sources, _, turns = await self._stored()
+        self.assertEqual((["voice_live_audio"], 1), (sources, turns["live-1"]))
+
+    async def test_an_abandoned_relay_does_not_hold_the_result(self):
+        async with self.sessions() as session:
+            item = await session.get(VoicePracticeSession, "live-1")
+            item.live_connection_token = "dead"
+            await session.commit()
+            with patch("app.services.voice_practice_service.LIVE_RELEASE_WAIT_SECONDS", 0.2):
+                result = await VoicePracticeService(session).end_session(TELEGRAM_ID, "live-1")
+        self.assertEqual(0, result["message_count"])
 
     async def test_a_live_turn_without_words_costs_money_but_not_the_daily_conversation(self):
         result = await self._run("record_live_usage", session_id="live-1", provider_usage=_usage(""))

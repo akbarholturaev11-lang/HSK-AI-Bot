@@ -34,7 +34,7 @@ Rejected: sending pieces (each client would need its own joining rules) and a se
 
 ### The check runs beside the voice, in order
 
-One worker per connection takes finished turns from a queue and calls the existing `process_live_turn`. Turns stay in order and the row is written by one writer, so `history` needs no new locking. When the conversation ends the worker gets three seconds to finish; a turn whose check is still not ready by then is lost, as every last turn was before. The access, budget and cost checks inside it still end the conversation as today, at most one turn later.
+One worker per connection takes finished turns from a queue and calls the existing `process_live_turn`. Turns stay in order and the row is written by one writer, so `history` needs no new locking. When the conversation ends the worker gets four seconds: after 1.5 s the waiting turns are stored without their check, and the request for the result waits until the relay has released the session. A page that leaves Live keeps asking for the switch for longer than that. The access, budget and cost checks inside it still end the conversation as today, at most one turn later.
 
 `turn_complete` no longer means "now listening". Both clients take their state from `ai_text final`, `interrupted` and playback, so a late check cannot unmute a microphone or change the orb.
 

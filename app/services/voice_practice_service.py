@@ -1,5 +1,6 @@
 from app.bot.generated.bot_i18n import bot_locale_map
 import asyncio
+import time
 import difflib
 import json
 import logging
@@ -64,6 +65,9 @@ FREE_PRONOUNCE_DAILY = 25
 # Talaffuz "o'tdi" chegarasi. Klient ham shu qiymatni ko'rsatadi
 # (course_v3_pronunciation.html: score>=60), shuning uchun bitta joyda.
 PRONOUNCE_PASS_SCORE = 60
+# A little longer than the Live relay needs to store its last turns
+# (SAVE_GRACE_SECONDS in app/api/android_live_voice.py).
+LIVE_RELEASE_WAIT_SECONDS = 5
 # API compatibility: 0 means no per-session dialogue cap.
 MAX_DIALOGS_PER_SESSION = 0
 # Keep the existing learning-completion milestone independent of the cap.
@@ -379,6 +383,10 @@ class VoicePracticeError(Exception):
         self.code = code
         self.message = message
         self.status_code = status_code
+
+
+class _LiveCheckSkipped(Exception):
+    """The call ended before the evaluator answered."""
 
 
 class VoicePracticeService:
@@ -1296,13 +1304,16 @@ class VoicePracticeService:
         transcription: str,
         assistant_text: str,
         provider_usage: AIUsageResult | None = None,
+        hurry: asyncio.Event | None = None,
     ) -> dict:
         """Persist one completed Live turn and enrich it for the course UI.
 
         The relay calls this beside the voice, so speech never waits for the
         text evaluator. If enrichment
         fails, the transcript is still stored and counts as the same one
-        dialogue turn as the existing upload-based flow.
+        dialogue turn as the existing upload-based flow. `hurry` is set when
+        the call has ended: the turn is then stored without waiting for the
+        evaluator, so that the learner's result includes it.
         """
         user_text = str(transcription or "").strip()[:500]
         spoken_reply = str(assistant_text or "").strip()[:500]
@@ -1344,7 +1355,7 @@ class VoicePracticeService:
         try:
             if settings.ai_enabled:
                 ai = AIService()
-                result = await asyncio.wait_for(
+                result = await self._check_unless_hurried(
                     ai.complete_messages_with_usage(
                         messages=[
                             {
@@ -1357,7 +1368,10 @@ class VoicePracticeService:
                                     "explain in the learner's language: give pinyin and translation of the Chinese part only, "
                                     "and empty strings if there is none. "
                                     "Set correction to null if the learner sentence is acceptable, or is a question or request "
-                                    "in the learner's own language. Correct only clear, "
+                                    "in the learner's own language. The transcriber expects Chinese and may turn speech in "
+                                    "another language into meaningless Chinese characters: if the learner line makes no sense, "
+                                    "or the partner answered it as a question about the language, correction must be null. "
+                                    "Correct only clear, "
                                     "important Chinese grammar, word-choice, or pronunciation errors visible in the "
                                     "transcript; never invent a pronunciation error. error_type is grammar, word, "
                                     "pronunciation, or none. partner_corrected is true only if the partner's spoken line itself "
@@ -1385,8 +1399,10 @@ class VoicePracticeService:
                         temperature=0.2,
                         gemini_model=GEMINI_FAST_MODEL,
                     ),
-                    timeout=18,
+                    hurry, timeout=18,
                 )
+                if result is None:
+                    raise _LiveCheckSkipped
                 data = json.loads(result.content)
                 reply = self._clean_reply(
                     json.dumps(
@@ -1403,6 +1419,8 @@ class VoicePracticeService:
                 )
                 partner_corrected = data.get("partner_corrected") is True
                 evaluation_usage = result
+        except _LiveCheckSkipped:
+            pass
         except Exception:  # noqa: BLE001 — spoken turn must survive evaluator failures
             logger.exception("Android Live Voice turn enrichment failed for user %s", telegram_id)
 
@@ -1456,6 +1474,23 @@ class VoicePracticeService:
             "session_cost_usd": round(item.live_cost_usd, 8),
             "budget_notice": self._budget_notice_payload(provider_record, evaluation_record),
         }
+
+    @staticmethod
+    async def _check_unless_hurried(call, hurry: asyncio.Event | None, *, timeout: float):
+        """The evaluator's answer, or None once the call is over and `hurry` is set."""
+        if hurry is None:
+            return await asyncio.wait_for(call, timeout)
+        check, ended = asyncio.ensure_future(call), asyncio.ensure_future(hurry.wait())
+        try:
+            await asyncio.wait({check, ended}, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            if check.done():
+                return check.result()
+            if hurry.is_set():
+                return None
+            raise asyncio.TimeoutError
+        finally:
+            check.cancel()
+            ended.cancel()
 
     async def record_live_usage(
         self, telegram_id: int, *, session_id: str, provider_usage: AIUsageResult,
@@ -1709,8 +1744,25 @@ class VoicePracticeService:
             logger.exception("Pronunciation mistake write failed for user %s", telegram_id)
             await self._safe_rollback()
 
+    async def _wait_for_live_relay(self, item) -> None:
+        """Let the Live relay store the last turns before the result is counted.
+
+        The client closes its socket and asks for the result at once. The relay
+        releases its connection when it is done; an abandoned one is not
+        waited for longer than LIVE_RELEASE_WAIT_SECONDS.
+        """
+        deadline = time.monotonic() + LIVE_RELEASE_WAIT_SECONDS
+        while getattr(item, "live_connection_token", None) and time.monotonic() < deadline:
+            # No transaction stays open while waiting.
+            await self.session.commit()
+            await asyncio.sleep(0.15)
+            await self.session.refresh(item)
+
     async def end_session(self, telegram_id: int, session_id: str) -> dict:
         item = await self._get_active_session(telegram_id, session_id)
+        await self._wait_for_live_relay(item)
+        if item.status != "active":
+            raise VoicePracticeError("SESSION_NOT_FOUND", "Voice session not found.", 404)
         ended_at = datetime.now(timezone.utc)
         started_at = item.started_at
         if started_at.tzinfo is None:

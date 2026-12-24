@@ -27,7 +27,8 @@ class HskVoiceCapture extends AudioWorkletProcessor {
           this.weight = 0;
           this.sum = 0;
           if (this.position === 320) {
-            this.port.postMessage(this.buffer, [this.buffer]);
+            // Pages opened before a deploy read this same shape.
+            this.port.postMessage({ type: "pcm", data: this.buffer }, [this.buffer]);
             this.buffer = new ArrayBuffer(640);
             this.view = new DataView(this.buffer);
             this.position = 0;

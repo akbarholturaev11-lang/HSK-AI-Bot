@@ -49,7 +49,9 @@ MAX_AUDIO_CHUNK_BYTES = 16_000
 PCM_INPUT_BYTES_PER_SECOND = 16_000 * 2
 PCM_OUTPUT_BYTES_PER_SECOND = 24_000 * 2
 # How long a finished call waits for its last turn to be checked and stored.
-SAVE_GRACE_SECONDS = 3
+SAVE_GRACE_SECONDS = 4
+# After this part of it, waiting turns are stored without their check.
+CHECK_GRACE_SECONDS = 1.5
 
 
 @dataclass(frozen=True)
@@ -601,6 +603,7 @@ def create_android_live_voice_router(
                                     transcription=done.user_text,
                                     assistant_text=spoken_reply,
                                     provider_usage=done.usage,
+                                    hurry=call_over,
                                 )
                             else:
                                 result = await service.record_live_usage(
@@ -615,6 +618,7 @@ def create_android_live_voice_router(
                             return "budget_limit"
                     return None
 
+                call_over = asyncio.Event()
                 saver = asyncio.create_task(save_turns())
                 voice = [asyncio.create_task(receive_from_client()), asyncio.create_task(relay_provider())]
                 done, _ = await asyncio.wait(
@@ -629,6 +633,7 @@ def create_android_live_voice_router(
                         finish(cut_off)
                     finish(turn)
                     finished.put_nowait(None)
+                    asyncio.get_running_loop().call_later(CHECK_GRACE_SECONDS, call_over.set)
                     await asyncio.wait({saver}, timeout=SAVE_GRACE_SECONDS)
                     if not saver.done():
                         saver.cancel()

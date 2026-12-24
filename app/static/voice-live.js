@@ -55,9 +55,9 @@
       this.input.connect(this.capture);
       this.capture.connect(this.silent).connect(this.context.destination);
       this.capture.port.onmessage = event => {
-        if (!this.ready || this.closed) return;
+        if (!this.ready || this.closed || event.data.type !== "pcm") return;
         if (this.socket.bufferedAmount > 64000) { this.lost("live_network_slow"); return; }
-        try { this.socket.send(event.data); } catch (_) { this.lost(); }
+        try { this.socket.send(event.data.data); } catch (_) { this.lost(); }
       };
     }
 

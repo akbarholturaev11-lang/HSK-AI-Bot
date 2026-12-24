@@ -19,7 +19,8 @@ for (const rate of [16000, 44100, 48000, 96000]) {
     for (let offset = 0; offset < input.length; offset += 128) capture.process([[input.slice(offset, offset + 128)]]);
     // A loud sound is only sent on: the server alone decides about interrupting.
     assert.equal(messages.length, 5);
-    for (const packet of messages) {
+    for (const { type, data: packet } of messages) {
+      assert.equal(type, "pcm");
       assert.equal(packet.byteLength, 640);
       const view = new DataView(packet);
       for (let i = 0; i < 320; i++) assert.equal(view.getInt16(i * 2, true), -8192);

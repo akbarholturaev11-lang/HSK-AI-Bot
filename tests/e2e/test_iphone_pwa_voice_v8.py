@@ -101,6 +101,9 @@ def open_voice(static_server, *, live=True, remaining=3):
                                                                             "translation": "Salom, men talabaman"}]}})
         if path == "/api/v3/pwa/voice/session/mode":
             payload = json.loads(body)
+            if log.get("busy"):
+                log["busy"] -= 1
+                return route.fulfill(status=409, json={"ok": False, "code": "LIVE_SESSION_BUSY"})
             log["modes"].append(payload["mode"])
             return route.fulfill(json={"ok": True, "session_id": payload["session_id"], "mode": payload["mode"]})
         if path == "/api/v3/pwa/voice/message":
@@ -278,6 +281,21 @@ def test_live_drop_is_picked_up_again_and_only_then_falls_back_to_recorded_turns
         wait_until(page, lambda: log["modes"] == ["live", "turn"], "session must return to turn mode")
         expect(page.locator("#micmuted")).not_to_have_class(re.compile(r"\boff\b"))
         assert log["sockets"] == 4
+        assert not log["errors"]
+    finally:
+        close()
+
+
+def test_the_page_leaves_live_even_while_the_relay_stores_the_last_turn(static_server):
+    page, log, close = open_voice(static_server)
+    try:
+        wait_until(page, lambda: len(log["pcm"]) >= 1, "Live must connect")
+        log["busy"] = 6  # the relay still holds its lock for six requests (1.1 s)
+        log["socket"].send(json.dumps({"type": "error", "code": "live_audio_rate_exceeded"}))
+        expect(status(page)).to_have_text(UZ["voiceV8.statusTurn"])
+        page.locator("#micmuted").click()
+        wait_until(page, lambda: log["modes"][-1] == "live" and "turn" in log["modes"], "the switch must succeed")
+        assert log["busy"] == 0
         assert not log["errors"]
     finally:
         close()

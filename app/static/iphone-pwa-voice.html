@@ -184,7 +184,7 @@ button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:tran
 </style>
   <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261223-4749860c54ef"></script>
 <script src="/course_v3_data/hsk-course-i18n.js?v=20261224-169f114cb9f1"></script>
-<script defer src="/voice-live.js?v=20261224-3cf4e5134dd1"></script>
+<script defer src="/voice-live.js?v=20261224-6bd0eb2e7f12"></script>
 </head>
 <body>
 <div id="app" aria-label="HSK AI Voice">
@@ -443,7 +443,8 @@ async function startSession(){if(sessionId)return sessionId;if(!ACTIVE)throw new
  const context=data.course_context||{};lessonWords=hintEntries([...(Array.isArray(context.words)?context.words:[]),...(Array.isArray(context.review_words)?context.review_words:[])],'meaning');
  const o=data.opening_message;hintSuggestions=[];setHintSuggestions(o&&o.suggestions);if(o&&o.chinese_reply)appendMessage(o.chinese_reply,'ai',{pinyin:o.pinyin,translation:o.translation});
  setState('ready');return sessionId}
-async function setSessionMode(next){const sid=sessionId;if(!sid)return;for(let attempt=0;;attempt++){try{const r=await apiJson(VOICE_API.mode,{session_id:sid,mode:next});if(r.mode!==next)throw new VoiceApiError('voice_mode_invalid');if(sid===sessionId)sessionMode=next;return}catch(e){if(e.code==='LIVE_SESSION_BUSY'&&attempt<4){await new Promise(resolve=>setTimeout(resolve,150));continue}throw e}}}
+let modeSwitch=null; // Live has just broken: recorded turns wait for the server to leave it
+async function setSessionMode(next){const sid=sessionId;if(!sid)return;for(let attempt=0;;attempt++){try{const r=await apiJson(VOICE_API.mode,{session_id:sid,mode:next});if(r.mode!==next)throw new VoiceApiError('voice_mode_invalid');if(sid===sessionId)sessionMode=next;return}catch(e){/* The relay keeps its lock while it stores the last turn (up to 4 s). */if(e.code==='LIVE_SESSION_BUSY'&&attempt<14&&sid===sessionId){await new Promise(resolve=>setTimeout(resolve,attempt<4?150:500));continue}throw e}}}
 async function endSession({quiet=false}={}){if(endPromise)return endPromise;const sid=sessionId;sessionId=null;epoch++;liveReady=false;pendingLive=null;stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});setMicVisual(false);if(!sid||!ACTIVE)return null;endPromise=(async()=>{try{return await apiJson(VOICE_API.end,{session_id:sid})}catch(e){if(!quiet)handleError(e);return null}finally{endPromise=null}})();return endPromise}
 async function hardReset(){epoch++;stopTts();if(liveVoice){try{liveVoice.stop()}catch(_){}liveVoice=null}await stopRecorder({cancel:true});sessionId=null;sessionMode='turn';liveReady=false;pendingLive=null;setMicVisual(false)}
 async function submit(){const value=prompt.value.trim();if(!value||busy||leaving||app.classList.contains('ended'))return;if(value.length>MAX_CHARS){showToast(msg('voiceV8.maxChars'));return}if(liveReady&&!liveVoice?.ready)return;primeAudio();busy=true;prompt.value='';sendIcon();prompt.blur();setMode('chat');const started=epoch;
@@ -451,14 +452,14 @@ async function submit(){const value=prompt.value.trim();if(!value||busy||leaving
   if(recording)await stopRecorder({cancel:true});
   if(!sessionId)await startSession();if(started!==epoch)return;const line=appendMessage(value,'user');
   if(liveReady&&liveVoice){pendingLive={text:value,el:line};if(!liveVoice.sendText(value))throw new VoiceApiError('live_voice_unavailable');setState('thinking')}
-  else{const sid=sessionId;setState('thinking');const form=new FormData();form.append('session_id',sid);form.append('text',value);const result=await apiForm(form);if(started!==epoch||sid!==sessionId)return;appendTurn(result,true);await speakTurn(result.chinese_reply);if(state==='thinking')setState('turn')}}
+  else{const sid=sessionId;setState('thinking');const form=new FormData();form.append('session_id',sid);form.append('text',value);await modeSwitch;const result=await apiForm(form);if(started!==epoch||sid!==sessionId)return;appendTurn(result,true);await speakTurn(result.chinese_reply);if(state==='thinking')setState('turn')}}
  catch(e){if(started!==epoch)return;prompt.value=value;sendIcon();handleError(e)}finally{busy=false;sendIcon()}}
 $('send').addEventListener('click',submit);prompt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});document.querySelectorAll('[data-i18n-example]').forEach(btn=>btn.addEventListener('click',()=>{layer('plusLayer',false);prompt.value=btn.dataset.example||'';sendIcon();submit()}));
 function liveCallbacks(){liveRows.clear();return {playbackRate:()=>1,
  onstate(value){if(!sessionId||!liveReady)return;if(value==='listening')setState(liveMicOn()?'listening':'ready');else if(value==='speaking')setState('speaking');else if(value==='analyzing')setState('thinking');else if(value==='reconnecting'){liveRows.clear();setState('reconnect')}},
  ontext(data){if(sessionId&&liveReady)showLiveWords(data.turn,data.type==='ai_text'?'ai':'user',data.text)},
  onturn(data){if(!sessionId||!liveReady)return;describe(showLiveWords(data.turn,'user',data.transcription),{correction:data.correction});describe(showLiveWords(data.turn,'ai',data.chinese_reply),{pinyin:data.pinyin,translation:data.translation});noteTurn(data)},
- onerror(code){if(!liveReady)return;liveReady=false;liveVoice=null;pendingLive=null;setMicVisual(false);if(code==='live_session_expired'||LIVE_TERMINAL.includes(code)){finishSession();return}if(sessionId)setSessionMode('turn').catch(()=>{});sessionMode='turn';setState(code==='live_network_slow'?'slow':'turn')}}}
+ onerror(code){if(!liveReady)return;liveReady=false;liveVoice=null;pendingLive=null;setMicVisual(false);if(code==='live_session_expired'||LIVE_TERMINAL.includes(code)){finishSession();return}if(sessionId)modeSwitch=setSessionMode('turn').catch(()=>{}).finally(()=>{modeSwitch=null});sessionMode='turn';setState(code==='live_network_slow'?'slow':'turn')}}}
 function micDenied(error){return /^(?:NotAllowedError|SecurityError|NotFoundError)$/.test(String(error?.name||''))}
 async function recordingAction(){if(busy||leaving||app.classList.contains('ended'))return;primeAudio();
  if(liveReady&&liveVoice){const tracks=liveVoice.stream?.getAudioTracks()||[];const currentlyOn=tracks.some(x=>x.enabled);for(const track of tracks)track.enabled=!currentlyOn;setMicVisual(!currentlyOn,currentlyOn);setState(currentlyOn?'ready':'listening');return}
@@ -472,7 +473,7 @@ async function recordingAction(){if(busy||leaving||app.classList.contains('ended
   if(!sessionId)await startSession();
   if(started!==epoch||leaving)throw new VoiceApiError('cancelled');
   if(liveCandidate&&liveAvailable){
-   try{if(sessionMode!=='live')await setSessionMode('live');await liveCandidate.connect(sessionId,IS_TG?TG_WEBAPP.initData:'',actor.csrf);if(started!==epoch||leaving)throw new VoiceApiError('cancelled');liveVoice=liveCandidate;liveReady=true;liveCandidate=null;turnStream.getTracks().forEach(x=>x.stop());turnStream=null;setMicVisual(true);setState('listening');return}
+   try{await modeSwitch;if(sessionMode!=='live')await setSessionMode('live');await liveCandidate.connect(sessionId,IS_TG?TG_WEBAPP.initData:'',actor.csrf);if(started!==epoch||leaving)throw new VoiceApiError('cancelled');liveVoice=liveCandidate;liveReady=true;liveCandidate=null;turnStream.getTracks().forEach(x=>x.stop());turnStream=null;setMicVisual(true);setState('listening');return}
    catch(error){try{liveCandidate?.stop()}catch(_){}liveCandidate=null;liveVoice=null;liveReady=false;const code=String(error?.code||error?.message||'');if(code==='cancelled'||started!==epoch)throw error;if(LIVE_TERMINAL.includes(code)){turnStream.getTracks().forEach(x=>x.stop());turnStream=null;await finishSession();return}try{await setSessionMode('turn')}catch(_){}sessionMode='turn'}
   }
   if(liveCandidate){liveCandidate.stop();liveCandidate=null}
@@ -484,7 +485,7 @@ async function beginRecorder(audio){if(!window.MediaRecorder){audio.getTracks().
 async function stopRecorder({cancel=false}={}){const r=recording;if(!r)return;recording=null;clearTimeout(r.timer);setMicVisual(false);const blob=await new Promise(resolve=>{if(!r.media||r.media.state==='inactive'){resolve(null);return}r.media.onstop=()=>resolve(cancel?null:new Blob(r.chunks,{type:r.media.mimeType||'audio/webm'}));try{r.media.stop()}catch(_){resolve(null)}});r.stream.getTracks().forEach(x=>x.stop());if(cancel||!blob||leaving)return;
  if(blob.size<1200||Date.now()-r.started<400){setState('turn');showToast(msg('courseVoiceInline.tooShort'));return}
  const sid=sessionId,started=epoch;if(!sid)return;busy=true;setState('thinking');
- try{const kind=blob.type.toLowerCase();const ext=kind.includes('mp4')?'mp4':kind.includes('ogg')?'ogg':'webm';const form=new FormData();form.append('session_id',sid);form.append('audio',blob,'voice.'+ext);const data=await apiForm(form);if(started!==epoch||sid!==sessionId)return;appendTurn(data);await speakTurn(data.chinese_reply);if(state==='thinking')setState('turn')}
+ try{const kind=blob.type.toLowerCase();const ext=kind.includes('mp4')?'mp4':kind.includes('ogg')?'ogg':'webm';const form=new FormData();form.append('session_id',sid);form.append('audio',blob,'voice.'+ext);await modeSwitch;const data=await apiForm(form);if(started!==epoch||sid!==sessionId)return;appendTurn(data);await speakTurn(data.chinese_reply);if(state==='thinking')setState('turn')}
  catch(e){if(started===epoch)handleError(e)}finally{busy=false;sendIcon()}}
 $('micmuted').addEventListener('click',recordingAction);
 function closeUiDialogs(){$('endModal').classList.remove('show');document.querySelectorAll('.sheetLayer.open').forEach(el=>layer(el.id,false))}
