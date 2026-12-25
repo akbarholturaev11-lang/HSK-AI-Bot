@@ -270,7 +270,7 @@ def test_recovered_pwa_phrases_preserve_search_save_and_independent_actions(widt
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.on('request',lambda request:requests.append(request.url) if '/api/' in request.url else None)
             page.route(BASE_URL+'/**',_serve_static)
-            page.route('**/ready-phrases-v1.json',lambda route:pending_catalog.append(route))
+            page.route('**/ready-phrases-v1.json*',lambda route:pending_catalog.append(route))
             page.goto(BASE_URL+f'/iphone-pwa/phrases?lang={language}&theme={theme}',wait_until='domcontentloaded')
             page.locator('.phrase-skeleton').first.wait_for()
             anchors={'query':'#query','filters':'#filters','count':'#count'}
@@ -282,7 +282,7 @@ def test_recovered_pwa_phrases_preserve_search_save_and_independent_actions(widt
             cards=page.locator('.phrase')
             assert cards.count()==300
             assert_reserved_layout(loading,capture_geometry(page,anchors))
-            page.unroute('**/ready-phrases-v1.json')
+            page.unroute('**/ready-phrases-v1.json*')
             assert page.locator('.phrase-details:not([hidden])').count()==0
             assert cards.first.locator('.hanzi').inner_text()==catalog['phrases'][0]['zh']
             _phrase_audio_source(page)
@@ -391,7 +391,7 @@ def test_recovered_phrase_catalog_failure_retry_and_missing_bundle_fallback():
             page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,reduced_motion='reduce')
             pending=[]
             page.route(BASE_URL+'/**',_serve_static)
-            page.route('**/ready-phrases-v1.json',lambda route:pending.append(route))
+            page.route('**/ready-phrases-v1.json*',lambda route:pending.append(route))
             page.goto(BASE_URL+'/iphone-pwa/phrases?lang=ru',wait_until='domcontentloaded')
             page.locator('.phrase-skeleton').first.wait_for()
             before=page.locator('#query').bounding_box()
@@ -415,7 +415,7 @@ def test_recovered_phrase_catalog_failure_retry_and_missing_bundle_fallback():
             page.route('**/hsk-course-i18n.js*',lambda route:route.fulfill(status=503,body=''))
             # Resume the real static fixture; DOMContentLoaded does not promise
             # that the fallback's async catalog request has reached the route.
-            page.unroute('**/ready-phrases-v1.json')
+            page.unroute('**/ready-phrases-v1.json*')
             page.reload(wait_until='domcontentloaded')
             page.locator('.pinyin').first.wait_for()
             assert page.locator('.phrase-play,.phrase-toggle').count()==0
