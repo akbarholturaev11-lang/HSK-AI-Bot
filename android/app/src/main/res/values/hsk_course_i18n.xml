@@ -658,6 +658,22 @@
     <string name="hsk_course_pro_expiry_limited" formatted="false">LIMITSIZ REJIMNI YO‘QOTISH</string>
     <string name="hsk_course_pro_expiry_restore" formatted="false">PRO\'NI TIKLASH</string>
     <string name="hsk_course_pro_expiry_title" formatted="false">HSK AI Pro obunasi muddati tugadi.</string>
+    <string name="hsk_course_pro_offer_buy" formatted="false">Pro olish</string>
+    <string name="hsk_course_pro_offer_fine" formatted="false">Karta kerak emas, o\'zi tugaydi.</string>
+    <string name="hsk_course_pro_offer_free" formatted="false">Bepul</string>
+    <string name="hsk_course_pro_offer_get" formatted="false">Olish</string>
+    <string name="hsk_course_pro_offer_later" formatted="false">Bepul davom etaman</string>
+    <string name="hsk_course_pro_offer_later_tomorrow" formatted="false">Ertaga bepul davom etaman</string>
+    <string name="hsk_course_pro_offer_left" formatted="false">Bugun {count} ta bepul dars bor</string>
+    <string name="hsk_course_pro_offer_lesson" formatted="false">Ko\'proq dars</string>
+    <string name="hsk_course_pro_offer_lessons" formatted="false">Darslar</string>
+    <string name="hsk_course_pro_offer_months" formatted="false">yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr</string>
+    <string name="hsk_course_pro_offer_opened" formatted="false">Pro ochildi</string>
+    <string name="hsk_course_pro_offer_practice" formatted="false">Mashq</string>
+    <string name="hsk_course_pro_offer_start" formatted="false">Bepul olish</string>
+    <string name="hsk_course_pro_offer_title" formatted="false">Bugungi bepul darslar tugadi</string>
+    <string name="hsk_course_pro_offer_tomorrow" formatted="false">Ertaga</string>
+    <string name="hsk_course_pro_offer_until" formatted="false">{day}-{month}gacha sizniki</string>
     <string name="hsk_course_profile_answers" formatted="false">baholangan javob</string>
     <string name="hsk_course_profile_free" formatted="false">Bepul</string>
     <string name="hsk_course_profile_note" formatted="false">Faqat tekshirilgan javoblar · eski tarix to\'liq bo\'lmasligi mumkin</string>
@@ -1187,13 +1203,13 @@
     <string name="hsk_course_track_try_again" formatted="false">Qayta urinib ko\'rish</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro faol</string>
     <string name="hsk_course_trial_body" formatted="false">Barcha asosiy imkoniyatlarni sinab ko\'rasiz. Avtomatik pul yechilmaydi.</string>
-    <string name="hsk_course_trial_cta" formatted="false">7 kun bepul sinash</string>
+    <string name="hsk_course_trial_cta" formatted="false">Bepul olish</string>
     <string name="hsk_course_trial_fail" formatted="false">Hozir ochib bo\'lmadi</string>
     <string name="hsk_course_trial_left" formatted="false">{n} kun qoldi</string>
     <string name="hsk_course_trial_left_hours" formatted="false">Bugun tugaydi · {n} soat qoldi</string>
     <string name="hsk_course_trial_left_soon" formatted="false">Bugun tugaydi · 1 soatdan kam</string>
-    <string name="hsk_course_trial_on" formatted="false">HSK AI Pro 7 kunga ochildi</string>
-    <string name="hsk_course_trial_title" formatted="false">HSK AI Pro — 7 kun bepul</string>
+    <string name="hsk_course_trial_on" formatted="false">HSK AI Pro ochildi</string>
+    <string name="hsk_course_trial_title" formatted="false">HSK AI Pro — bepul</string>
     <string name="hsk_course_trial_used" formatted="false">Sinov muddatidan foydalangansiz</string>
     <string name="hsk_course_unit" formatted="false">Bo\'lim</string>
     <string name="hsk_course_unlock_btn" formatted="false">HSK AI Pro ⭐️</string>

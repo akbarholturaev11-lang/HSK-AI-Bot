@@ -29,9 +29,9 @@ class DailyGoalLeftTests(unittest.TestCase):
         self.assertNotRegex(MINI_APP, r"\+\(dailyGoal\s*-\s*todayXp\)\s*\+")
 
     def test_the_goal_and_the_progress_are_still_shown(self):
-        # The daily ring clamps progress at 100% and the goal stays visible
-        # in settings after the compact profile redesign.
-        self.assertIn("r=Math.min(dx/dailyGoal,1)", MINI_APP)
+        # The header ring is gone (owner, 2026-12-23): today's plan shows the
+        # progress beside the goal, and the goal itself is set in Settings.
+        self.assertIn("(plan.done_xp||0)+'</b>/'+(plan.goal_xp||0)", MINI_APP)
         self.assertIn('dailyGoal+" XP"', MINI_APP)
 
 

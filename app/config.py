@@ -217,6 +217,11 @@ class Settings(BaseSettings):
     # and they can only find each other.
     COURSE_FRIENDS_ENABLED: bool = False
     COURSE_FRIENDS_ALLOWLIST: str = ""
+    # Pro offer doors (app/services/pro_offer.py), comma-separated names. Empty =
+    # every client keeps its previous Pro windows. Listed comma-separated user
+    # IDs have every door while it is still closed for the others.
+    PRO_OFFER_DOORS: str = ""
+    PRO_OFFER_ALLOWLIST: str = ""
     # Reminder asks and widget offers (openspec/changes/course-reminder-optin).
     # On = open to every learner. While off, only the listed user IDs have it.
     COURSE_REMINDER_OPTIN_ENABLED: bool = False

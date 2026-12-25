@@ -40,6 +40,7 @@ from app.services.desktop_course_service import (
 )
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
 from app.services.course_v3_parts import is_skip_test_part, total_parts
+from app.services import pro_offer
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services import course_optin
 from app.services import study_time as study_time_service
@@ -139,6 +140,7 @@ class AndroidCourseService(DesktopCourseService):
         timezone_offset_minutes: int | None = None,
         widget_request: WidgetContextRequest | None = None,
         learning_loop_capability: str | None = None,
+        offer_client: str | None = None,
     ) -> dict:
         """Return Course v3 plus the same server-owned Starter 0 state as Mini App."""
         if widget_request is not None:
@@ -156,6 +158,10 @@ class AndroidCourseService(DesktopCourseService):
         context = await self._context(access_token)
         foundation = await self._foundation_status(context.user)
         result["foundation"] = foundation
+        if offer_client is not None:
+            await pro_offer.attach_lessons(
+                self.session, self.settings, context.user, result["lesson_limit"],
+                client=offer_client, practice_open=self.practice_open)
         from app.services.subscription_expiry_notice import subscription_expiry_payload
         result.update(await subscription_expiry_payload(self.session, context.user))
         from app.services.course_friends_service import is_open as friends_open
@@ -295,15 +301,23 @@ class AndroidCourseService(DesktopCourseService):
         lesson_order: int,
         access_ref: str = "",
         learning_loop_capability: str | None = None,
+        offer_client: str | None = None,
     ) -> dict[str, Any]:
         context = await self._require_foundation_complete(access_token)
         # The parent commits before returning, which expires ORM objects.
         user_id, telegram_id = context.user.id, context.user.telegram_id
-        result = await super().lesson(
-            access_token,
-            lesson_order=lesson_order,
-            access_ref=access_ref,
-        )
+        try:
+            result = await super().lesson(
+                access_token,
+                lesson_order=lesson_order,
+                access_ref=access_ref,
+            )
+        except DesktopCourseError as exc:
+            if offer_client is not None:
+                await pro_offer.attach(
+                    self.session, self.settings, context.user, exc.detail, "lesson_limit",
+                    client=offer_client)
+            raise
         await self._record_lesson_start(user_id=user_id, telegram_id=telegram_id, result=result)
         result = with_android_card_count(result)
         # UIUX-008: only a lesson the learner can complete gets a plan; the
@@ -686,6 +700,8 @@ class AndroidCourseService(DesktopCourseService):
         moment=None,
         streak_repair: bool = False,
         study_time: StudyTimeChange | None = None,
+        offer_report: pro_offer.OfferReport | None = None,
+        offer_client: str = "",
         optin: course_optin.OptinReport | None = None,
     ) -> dict:
         """Persist the same progressive-personalization answers as Mini App."""
@@ -696,7 +712,7 @@ class AndroidCourseService(DesktopCourseService):
             and daily_goal_xp is None
         )
         if (not study_answer and streak_target_days is None and moment is None and not streak_repair
-                and study_time is None and optin is None):
+                and study_time is None and offer_report is None and optin is None):
             raise DesktopCourseError("android_request_invalid", status_code=422)
         if streak_target_days is not None and streak_target_days not in course_moments.GOAL_LADDER:
             raise DesktopCourseError("android_request_invalid", status_code=422)
@@ -751,6 +767,8 @@ class AndroidCourseService(DesktopCourseService):
         # The same acknowledgement as the Mini App's preferences call, applied
         # after the goal so `moment_completed` records the saved value.
         await course_moments.record_ack(self.session, profile, context.user.id, moment)
+        await pro_offer.record_report(self.session, self.settings, profile, context.user.id,
+                                      offer_report, client=offer_client)
         chosen = {}
         if study_time is not None:
             # ALR-31: the same journaled writer and answer as the web clients.

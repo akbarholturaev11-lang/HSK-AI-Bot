@@ -95,8 +95,8 @@
     <string name="li_copy_optb" formatted="false">你好 nǐ hǎo</string>
     <string name="li_copy_optok" formatted="false">谢谢 xièxie</string>
     <string name="li_copy_probody" formatted="false">Попробуете все основные возможности. Деньги автоматически не спишутся.</string>
-    <string name="li_copy_procta" formatted="false">Попробовать 7 дней бесплатно</string>
-    <string name="li_copy_protitle" formatted="false">HSK AI Pro — 7 дней бесплатно</string>
+    <string name="li_copy_procta" formatted="false">Получить бесплатно</string>
+    <string name="li_copy_protitle" formatted="false">HSK AI Pro — бесплатно</string>
     <string name="li_copy_profile" formatted="false">Не потеряйте свой прогресс! Давайте создадим вам профиль.</string>
     <string name="li_copy_q1" formatted="false">«Спасибо» по-китайски?</string>
     <string name="li_copy_signupsub" formatted="false">Выберите способ создания аккаунта</string>
@@ -111,7 +111,7 @@
     <string name="li_copy_t3s" formatted="false">Узнавайте свой уровень с помощью упражнений и тестов.</string>
     <string name="li_copy_timeq" formatted="false">Сколько минут в день у вас есть?</string>
     <string name="li_copy_timesub" formatted="false">От этого зависит длина плана на день.</string>
-    <string name="li_copy_trialon" formatted="false">HSK AI Pro открыт на 7 дней</string>
+    <string name="li_copy_trialon" formatted="false">HSK AI Pro открыт</string>
     <string name="li_copy_versionhint" formatted="false">Выбранная версия определит учебники курса.</string>
     <string name="li_copy_voiceme" formatted="false">Хорошо, спасибо!</string>
     <string name="li_copy_voicetr" formatted="false">Привет! Как дела?</string>
@@ -132,7 +132,7 @@
     <string name="li_progoal_travel_title" formatted="false">Общайтесь по-китайски в поездке</string>
     <string name="li_progoal_work_china_subtitle" formatted="false">Тренируйте повседневные рабочие диалоги и важные слова.</string>
     <string name="li_progoal_work_china_title" formatted="false">Развивайте китайский для работы</string>
-    <string name="li_trialoffer_activated" formatted="false">7 бесплатных дней активированы</string>
+    <string name="li_trialoffer_activated" formatted="false">Бесплатный Pro открыт</string>
     <string name="li_trialoffer_begin" formatted="false">Начинаем 🔥</string>
     <string name="li_trialoffer_daily" formatted="false">Ваш ритм — {minutes} минут в день.</string>
     <string name="li_trialoffer_streak" formatted="false">Ваша цель серии — {days} дней подряд.</string>

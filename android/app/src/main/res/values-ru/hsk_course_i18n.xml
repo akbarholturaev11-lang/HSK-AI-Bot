@@ -658,6 +658,22 @@
     <string name="hsk_course_pro_expiry_limited" formatted="false">ПОТЕРЯТЬ БЕЗЛИМИТ</string>
     <string name="hsk_course_pro_expiry_restore" formatted="false">ВОССТАНОВИТЬ PRO</string>
     <string name="hsk_course_pro_expiry_title" formatted="false">Срок действия подписки HSK AI Pro истёк.</string>
+    <string name="hsk_course_pro_offer_buy" formatted="false">Получить Pro</string>
+    <string name="hsk_course_pro_offer_fine" formatted="false">Карта не нужна, всё закончится само.</string>
+    <string name="hsk_course_pro_offer_free" formatted="false">Бесплатно</string>
+    <string name="hsk_course_pro_offer_get" formatted="false">Получить</string>
+    <string name="hsk_course_pro_offer_later" formatted="false">Продолжу бесплатно</string>
+    <string name="hsk_course_pro_offer_later_tomorrow" formatted="false">Продолжу бесплатно завтра</string>
+    <string name="hsk_course_pro_offer_left" formatted="false">Бесплатных уроков сегодня: {count}</string>
+    <string name="hsk_course_pro_offer_lesson" formatted="false">Больше уроков</string>
+    <string name="hsk_course_pro_offer_lessons" formatted="false">Уроки</string>
+    <string name="hsk_course_pro_offer_months" formatted="false">января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря</string>
+    <string name="hsk_course_pro_offer_opened" formatted="false">Pro открыт</string>
+    <string name="hsk_course_pro_offer_practice" formatted="false">Практика</string>
+    <string name="hsk_course_pro_offer_start" formatted="false">Получить бесплатно</string>
+    <string name="hsk_course_pro_offer_title" formatted="false">Бесплатные уроки на сегодня закончились</string>
+    <string name="hsk_course_pro_offer_tomorrow" formatted="false">Завтра</string>
+    <string name="hsk_course_pro_offer_until" formatted="false">Ваш до {day} {month}</string>
     <string name="hsk_course_profile_answers" formatted="false">проверенных ответов</string>
     <string name="hsk_course_profile_free" formatted="false">Бесплатно</string>
     <string name="hsk_course_profile_note" formatted="false">Только проверенные ответы · история может быть неполной</string>
@@ -1187,13 +1203,13 @@
     <string name="hsk_course_track_try_again" formatted="false">Попробовать снова</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro активен</string>
     <string name="hsk_course_trial_body" formatted="false">Попробуете все основные возможности. Деньги автоматически не спишутся.</string>
-    <string name="hsk_course_trial_cta" formatted="false">Попробовать 7 дней бесплатно</string>
+    <string name="hsk_course_trial_cta" formatted="false">Получить бесплатно</string>
     <string name="hsk_course_trial_fail" formatted="false">Сейчас не получилось</string>
     <string name="hsk_course_trial_left" formatted="false">осталось дней: {n}</string>
     <string name="hsk_course_trial_left_hours" formatted="false">Заканчивается сегодня · осталось часов: {n}</string>
     <string name="hsk_course_trial_left_soon" formatted="false">Заканчивается сегодня · меньше часа</string>
-    <string name="hsk_course_trial_on" formatted="false">HSK AI Pro открыт на 7 дней</string>
-    <string name="hsk_course_trial_title" formatted="false">HSK AI Pro — 7 дней бесплатно</string>
+    <string name="hsk_course_trial_on" formatted="false">HSK AI Pro открыт</string>
+    <string name="hsk_course_trial_title" formatted="false">HSK AI Pro — бесплатно</string>
     <string name="hsk_course_trial_used" formatted="false">Пробный период уже использован</string>
     <string name="hsk_course_unit" formatted="false">Раздел</string>
     <string name="hsk_course_unlock_btn" formatted="false">HSK AI Pro ⭐️</string>

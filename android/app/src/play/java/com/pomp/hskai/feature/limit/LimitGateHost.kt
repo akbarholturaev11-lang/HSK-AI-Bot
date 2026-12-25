@@ -38,9 +38,11 @@ fun rememberLimitGate(
     trialEligible: Boolean = false,
     trialStarting: Boolean = false,
     trialError: String = "",
-    onStartTrial: () -> Unit = {},
+    onStartTrial: (String) -> Unit = {},
     onLimitPresented: () -> Unit = {},
     onLimitDismissed: () -> Unit = {},
+    accessActive: Boolean = false,
+    accessUntil: String? = null,
 ): LimitGate {
     val context = LocalContext.current
     // A re-check that changed nothing has to say so: a subscription that
@@ -68,6 +70,8 @@ fun rememberLimitGate(
             // Consumption-only today; native Google Play Billing can later
             // expose purchases without routing to the direct checkout.
             canSubscribe = false,
+            accessActive = accessActive,
+            accessUntil = accessUntil,
         ),
         actions = LimitGateActions(
             onPresented = onLimitPresented,
@@ -101,4 +105,5 @@ private fun openExternal(context: Context, url: String): Boolean {
 /** Play does not compile a purchase surface or provider transport. */
 @Composable
 fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Unit,
-    modifier: androidx.compose.ui.Modifier): Boolean = false
+    modifier: androidx.compose.ui.Modifier, offer: com.pomp.hskai.data.api.ProOfferDto? = null,
+    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}): Boolean = false

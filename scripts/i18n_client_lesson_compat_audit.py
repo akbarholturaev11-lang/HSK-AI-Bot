@@ -188,7 +188,7 @@ def contract(sources: dict[str, str]) -> dict:
             "repository_sends_bearer": 'api.lesson("Bearer $token", lessonOrder, accessRef)' in android_repo,
             "service_inherits_lesson_policy": _has(
                 android_service,
-                r'async def lesson\([\s\S]{0,460}await super\(\)\.lesson\(',
+                r'async def lesson\([\s\S]{0,560}await super\(\)\.lesson\(',
             ),
             "offline_cache_limited_to_transport_failures": _has(
                 android_repo,

@@ -927,6 +927,10 @@ private fun AppRoot(
             LaunchedEffect(Unit) {
                 if (!BuildConfig.EXTERNAL_CHECKOUT_ENABLED) checkoutVisible = false
             }
+            // A trial or an admin-approved payment changes every section's
+            // access. Re-read spent sections when the server confirms it.
+            val accessActive = profileState.trial?.active == true ||
+                profileState.profile?.subscription?.isPaid == true
             val limitGate = rememberLimitGate(
                 repository = app.featureRepository,
                 viewModelStoreOwner = sessionOwner,
@@ -948,7 +952,9 @@ private fun AppRoot(
                 trialEligible = profileState.trial?.eligible == true,
                 trialStarting = profileState.trialStarting,
                 trialError = profileState.trialError,
-                onStartTrial = profileViewModel::startTrial,
+                onStartTrial = { door -> profileViewModel.startTrial(door) },
+                accessActive = accessActive,
+                accessUntil = profileState.trial?.takeIf { it.active }?.endsAt,
                 onLimitPresented = {
                     limitOverlayVisible = true
                     if (!adsUnlockedAfterLimit) {
@@ -958,10 +964,6 @@ private fun AppRoot(
                 onLimitDismissed = { limitOverlayVisible = false },
             )
 
-            // A trial or an admin-approved payment changes every section's
-            // access. Re-read spent sections when the server confirms it.
-            val accessActive = profileState.trial?.active == true ||
-                profileState.profile?.subscription?.isPaid == true
             // Recheck a short server-owned access period once at its end.
             // The existing foreground refresh remains the fallback if hidden/offline.
             val shortAccess = profileState.profile?.subscription
@@ -1982,7 +1984,6 @@ private fun AppRoot(
                                 var recapRequest by remember { mutableStateOf<String?>(null) }
                                 CourseScreen(
                                     state = courseState,
-                                    dailyGoal = dailyGoal,
                                     limit = limitGate,
                                     hints = hints,
                                     onDismissHint = hintsViewModel::dismiss,
@@ -1991,7 +1992,6 @@ private fun AppRoot(
                                         if (offline) lessonNeedsInternet() else skipTestLesson = lesson
                                     },
                                     onTodayTask = ::openTodayTask,
-                                    onOpenGoal = { goalPickerOpen = true },
                                     onOpenChest = courseViewModel::openRewardChest,
                                     onChestRewardConsumed = courseViewModel::consumeChestReward,
                                     onUnlockAnimationConsumed = courseViewModel::consumeLessonUnlock,
@@ -2011,6 +2011,7 @@ private fun AppRoot(
                                     onOpenStreak = { streakOpen = true },
                                     onStreakStudy = ::studyFromStreak,
                                     onRetry = courseViewModel::load,
+                                    onOpenPractice = { openPracticeTab() },
                                     modifier = contentModifier,
                                 )
                                 if (expiryNoticeVisible) {
@@ -3083,11 +3084,9 @@ private fun OfflineCourseEntry(
     }
     CourseScreen(
         state = courseState,
-        dailyGoal = DailyGoal.DEFAULT,
         limit = LimitGate(),
         onLesson = {},
         onTodayTask = {},
-        onOpenGoal = {},
         onOpenChest = {},
         onChestRewardConsumed = {},
         onRetry = onRetry,

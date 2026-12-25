@@ -7,6 +7,7 @@ import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
 import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.MomentAckDto
 import com.pomp.hskai.data.api.OptinReportDto
+import com.pomp.hskai.data.api.ProOfferReportDto
 import com.pomp.hskai.data.api.StudyPreferencesRequestDto
 import com.pomp.hskai.data.api.StudyTimeChangeDto
 import com.pomp.hskai.data.api.StudyTimeDto
@@ -128,6 +129,14 @@ class StudyPreferencesRepository(
         val payload = (result as ApiResult.Success).value
         if (!payload.ok) return ApiResult.Failure(ApiError.Unknown)
         return ApiResult.Success(payload.optin)
+    }
+
+    /** Counts an answer to a Pro offer. Nothing waits for it, and a lost report changes nothing. */
+    suspend fun reportProOffer(report: ProOfferReportDto) {
+        val token = (accessToken() as? ApiResult.Success)?.value ?: return
+        apiCall {
+            api.setStudyPreferences("Bearer $token", StudyPreferencesRequestDto(proOffer = report))
+        }
     }
 
     /**

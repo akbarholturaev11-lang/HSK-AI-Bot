@@ -73,6 +73,20 @@ class CourseMapperTest {
         assertEquals(LessonAccess.PremiumLocked, lessons[3].access)
     }
 
+    @Test
+    fun `the Pro offer comes only from the server`() {
+        val json = Json { ignoreUnknownKeys = true }
+        val offered = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,
+            "lesson_limit":{"allowed":false,"offer":{"door":"lesson_limit","offer":"trial","practice":true,"back_to":"lesson"}}}"""))
+        assertTrue(offered.lessonLimit!!.offer!!.isTrial && offered.lessonLimit!!.offer!!.practice)
+        val today = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":false}}"""))
+        assertNull(today.lessonLimit!!.offer)
+        assertFalse(today.lessonLimit!!.icon)
+        val crown = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":true,
+            "remaining":1,"icon":true,"offer":{"door":"lesson_icon","offer":"price","opens_at":null,"left":1}}}""")).lessonLimit!!
+        assertTrue(crown.icon && crown.offer!!.isCurrent())
+    }
+
     /** Off is an absent field; a version this app does not know keeps the old look. */
     @Test
     fun `only the known card shell version changes the look of the cards`() {

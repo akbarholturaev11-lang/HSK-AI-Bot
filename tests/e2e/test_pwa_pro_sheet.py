@@ -275,6 +275,7 @@ def test_course_prefetches_only_at_a_preview_lesson_start_and_on_profile():
     # The half opens the sheet with the same source.
     assert 'App.exitFlow();App.openPaywall("lockedLesson")' in source
     # NXT-019 (package 3): the shared course code sends that limit to the same
-    # sheet with the same source on both hosts (no longer the PWA bridge).
+    # sheet with the same source on both hosts (no longer the PWA bridge). When
+    # the server sent an offer, its small sheet comes first (pro-conversion-journey).
     assert 'var source=ctx==="pronLimit"?"v3_pronunciation_limit":"v3_locked_lesson";' in source
-    assert "if(openLimitPro(source))return;" in source
+    assert 'if(ctx!=="pronLimit"&&window.HskProOffer&&HskProOffer.open(ctx)||openLimitPro(source))return;' in source

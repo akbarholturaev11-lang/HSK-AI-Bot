@@ -4530,7 +4530,8 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         block = source[start:stop]
         service = block[:block.index('@app.get("/api/v3/map")')]
         self.assertIn("LessonAccessService(session).apply_map(", service)
-        self.assertIn("CourseTodayService(session).payload(", service)
+        self.assertIn("today_service = CourseTodayService(session)", service)
+        self.assertIn("await today_service.payload(", service)
         self.assertIn("CourseSalesExperimentService(session).resolve_offer(", service)
         self.assertIn("CourseTrackService(session).hsk30_access(user)", service)
         self.assertIn("progress_repo.get_by_user_id(user.id, for_update=True)", service)

@@ -27,7 +27,11 @@ progress va Voice/AI sarfi saqlanadi. Oynani yopish kutilayotgan so‘rovni beko
 Direct APK’da Pro va alohida HSK 3.0 xaridi mavjud chek/admin oqimi bilan
 `users.id`ga yoziladi. Referral kodi yangi hisob yaratilishidan oldin qabul
 qilinadi; bonus va chegirmaning mavjud shartlari saqlanadi. Play hozircha
-xaridsiz, shu hisobdagi kirish holatini o‘qiydi. Universal o‘zgarishlarni
+xaridsiz, shu hisobdagi kirish holatini o‘qiydi; uning limit ekrani avvalgidek.
+Direct’da shu limitda server `offer` bersa `ProOfferSheet` chiqadi, bermasa
+avvalgi to‘lov oynasi. Qoida faqat serverda: `app/services/pro_offer.py`. Kurs sarlavhasidagi kunlik
+maqsad aylanasi olib tashlangan; o‘rnida server `lesson_limit.icon` bersa toj
+(`LimitCrown`) turadi va shu oynani ochadi, Play’da esa qolgan darslar sonini aytadi. Universal o‘zgarishlarni
 `main`/production’ga chiqarish hali bloklangan; qabul shartlari
 `docs/UNIVERSAL_NATIVE_ACCOUNTS.md`da.
 

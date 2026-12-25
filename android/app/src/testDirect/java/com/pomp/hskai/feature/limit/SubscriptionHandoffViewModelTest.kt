@@ -473,6 +473,7 @@ private class FakeFeatureApi(
 
     override suspend fun trialStart(
         authorization: String,
+        door: String?,
     ): Response<AndroidTrialStartResponse> = error("unexpected call")
 
     override suspend fun dismissHint(

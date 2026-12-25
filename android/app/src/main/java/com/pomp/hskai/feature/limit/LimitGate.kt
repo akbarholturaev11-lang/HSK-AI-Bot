@@ -25,7 +25,7 @@ data class LimitGateState(
      */
     val recheckFoundNothing: Boolean = false,
     /**
-     * Whether the server says this account may still take the 7-day Pro trial.
+     * Whether the server says this account may still take the free Pro trial.
      *
      * The client never decides this. One Telegram account gets one trial and
      * only the server knows whether it has been taken, so this is read from
@@ -50,6 +50,9 @@ data class LimitGateState(
      * differ — a screen must never ask which build it is running in.
      */
     val canSubscribe: Boolean = false,
+    /** Pro or the free Pro is on, and until when. A learner who gets it at a limit goes on from there. */
+    val accessActive: Boolean = false,
+    val accessUntil: String? = null,
 )
 
 /**
@@ -72,7 +75,7 @@ data class LimitGateActions(
     /** Opens the configured support contact. Never a payment page. */
     val onSupport: () -> Unit = {},
     /**
-     * Starts the 7-day Pro trial.
+     * Starts the free Pro from the offer of the given door.
      *
      * This is where the removed "continue with an ad" button used to sit. An
      * ad no longer opens anything, so the slot it left is the free trial —
@@ -80,7 +83,7 @@ data class LimitGateActions(
      * purchase, so the Google Play build may offer it too: the store rule
      * forbids taking payment outside the app, not giving something away.
      */
-    val onStartTrial: () -> Unit = {},
+    val onStartTrial: (String) -> Unit = {},
 )
 
 /** The pair a screen passes down to whatever limit block its channel builds. */

@@ -16,7 +16,6 @@ RESOURCES = {
     "course_choice_version": ("course", "hsk_course_course_picker_version"),
     "course_choice_level": ("course", "hsk_course_course_picker_level"),
     "course_choice_confirm": ("course", "hsk_course_course_picker_confirm"),
-    "today_xp": ("course", "hsk_course_xp"),
     "profile_xp": ("course", "hsk_course_xp"),
     "course_checkpoint": ("course", "hsk_course_part_sections_r"),
     "lesson_check": ("course", "hsk_course_check"),
@@ -44,7 +43,7 @@ FILE_RESOURCES = {
     ),
     "android/app/src/main/java/com/pomp/hskai/feature/course/CourseScreen.kt": (
         "nav_course", "course_choice_title", "course_choice_version",
-        "course_choice_level", "course_choice_confirm", "today_xp",
+        "course_choice_level", "course_choice_confirm",
         "course_checkpoint",
     ),
     "android/app/src/main/java/com/pomp/hskai/feature/course/SkipTestScreen.kt": (
@@ -95,7 +94,7 @@ def read_strings(locale_dir, file_name):
 
 class AndroidProfileCourseCatalogTests(unittest.TestCase):
     def test_all_selected_values_match_in_all_locales(self):
-        self.assertEqual(len(RESOURCES), 30)
+        self.assertEqual(len(RESOURCES), 29)
         for locale, directory in LOCALES.items():
             original = read_strings(directory, "strings.xml")
             common = read_strings(directory, "hsk_common_i18n.xml")

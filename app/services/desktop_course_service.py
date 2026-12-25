@@ -377,7 +377,8 @@ class DesktopCourseService:
         access_policy = await CourseAccessPolicyService(self.session).get_policy()
         quests = CourseQuestsService(self.session, self.settings)
         await quests.keep_last_plan(user, profile=profile, progress=progress)
-        today = await CourseTodayService(self.session).payload(
+        today_service = CourseTodayService(self.session)
+        today = await today_service.payload(
             user,
             profile=profile,
             progress=progress,
@@ -402,6 +403,7 @@ class DesktopCourseService:
         await LessonAccessService(self.session).apply_map(
             data, user, level=level, completed=completed
         )
+        self.practice_open = today_service.practice_open
         await self.session.commit()
         return data
 

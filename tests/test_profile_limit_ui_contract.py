@@ -215,7 +215,7 @@ class AndroidLimitParityTests(unittest.TestCase):
         overlay = Path(
             "android/app/src/main/java/com/pomp/hskai/feature/limit/SectionLimitOverlay.kt"
         ).read_text(encoding="utf-8")
-        self.assertIn("if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier)) return", overlay)
+        self.assertIn("if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier, offer, onPractice, onOpened)) return", overlay)
         self.assertIn("usePlatformDefaultWidth = false, decorFitsSystemWindows = false", overlay)
         self.assertIn("FullScreenDialogInsets()", overlay)
         self.assertIn("fillMaxSize().background(ProColors.Paper).safeDrawingPadding()", overlay)

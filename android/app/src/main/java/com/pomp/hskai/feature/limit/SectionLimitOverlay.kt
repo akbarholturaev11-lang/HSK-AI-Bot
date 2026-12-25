@@ -24,9 +24,10 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.ProColors
 import com.pomp.hskai.core.design.components.FullScreenDialogInsets
 import com.pomp.hskai.core.text.ResetTime
+import com.pomp.hskai.data.api.ProOfferDto
 import com.pomp.hskai.feature.assistant.AssistantHidden
 
-/** Direct reuses the inline Pro checkout. Play presents the same calm full-screen
+/** Direct shows the server's offer or the inline Pro checkout. Play presents the same calm full-screen
  * task anatomy with its permitted access recheck, never an external purchase. */
 @Composable
 fun SectionLimitOverlay(
@@ -37,13 +38,17 @@ fun SectionLimitOverlay(
     modifier: Modifier = Modifier,
     reason: String? = null,
     resetAt: String? = null,
+    offer: ProOfferDto? = null,
+    onPractice: () -> Unit = {},
+    /** Pro came on while an offer was here: go on from where the limit stopped the learner. */
+    onOpened: () -> Unit = {},
 ) {
     AssistantHidden()
     DisposableEffect(Unit) {
         limit.actions.onPresented()
         onDispose { limit.actions.onDismissed() }
     }
-    if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier)) return
+    if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier, offer, onPractice, onOpened)) return
     val daily = ResetTime.localClock(resetAt) != null
     val parentContext = androidx.compose.ui.platform.LocalContext.current
     val parentConfiguration = androidx.compose.ui.platform.LocalConfiguration.current

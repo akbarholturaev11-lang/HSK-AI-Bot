@@ -25,8 +25,6 @@ TODAY = {"goal_xp": 40, "done_xp": 25, "streak": 4, "total": 3, "done": 1, "comp
 
 SKELETON = {
     "chip1": "#s-course .pcs-head .pcs-chip:nth-of-type(1)",
-    "chip2": "#s-course .pcs-head .pcs-chip:nth-of-type(2)",
-    "ring": "#s-course .pcs-head .pcs-ring",
     "plan": "#s-course .pcs-plan-c",
     "plan_step1": "#s-course .pcs-tstep:nth-child(1) .pcs-tnode",
     "plan_step2": "#s-course .pcs-tstep:nth-child(2) .pcs-tnode",
@@ -42,8 +40,6 @@ SKELETON = {
 # The plan path's first child is its connecting line, so its steps start at 2.
 READY = {
     "chip1": "#s-course .htop .chip:nth-of-type(1)",
-    "chip2": "#s-course .htop .chip:nth-of-type(2)",
-    "ring": "#s-course .htop .goalring",
     "plan": "#s-course .tplan-c",
     "plan_step1": "#s-course .tpath > .tstep:nth-child(2) .tnode",
     "plan_step2": "#s-course .tpath > .tstep:nth-child(3) .tnode",

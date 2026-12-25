@@ -53,9 +53,9 @@
     <string name="sub_renewal_confirm_body">Текущий срок закончится %1$s. Если добавить тариф «%2$s», новый срок будет до %3$s.</string>
     <string name="sub_renewal_edit">Изменить тариф</string>
     <string name="sub_change_payment">Изменить способ оплаты</string>
-    <string name="sub_trial_title">7 дней Pro бесплатно</string>
+    <string name="sub_trial_title">Pro бесплатно</string>
     <string name="sub_trial_body">Попробуете все основные возможности. Деньги автоматически не спишутся.</string>
-    <string name="sub_trial_button">Попробовать 7 дней бесплатно</string>
+    <string name="sub_trial_button">Получить бесплатно</string>
     <string name="sub_trial_failed">Сейчас не получилось.</string>
     <string name="sub_plan_fast">Попробовать</string>
     <string name="sub_plan_best">Лучший выбор</string>

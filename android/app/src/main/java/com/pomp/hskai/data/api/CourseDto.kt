@@ -1,6 +1,9 @@
 package com.pomp.hskai.data.api
 
 import com.pomp.hskai.core.i18n.AppLanguage
+import com.pomp.hskai.core.text.ResetTime
+import com.pomp.hskai.core.time.AppClock
+import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -34,7 +37,35 @@ data class CourseLessonLimitDto(
     @SerialName("limit_text") val limitText: String? = null,
     @SerialName("reset_at") val resetAt: String? = null,
     @SerialName("remaining") val remaining: Int? = null,
+    @SerialName("limit") val limit: Int? = null,
+    /** Sent only to a learner whose Pro offer is open; without it the limit window is the previous one. */
+    @SerialName("offer") val offer: ProOfferDto? = null,
+    /** The crown in the course header: this learner's lessons are counted and the place is open. */
+    @SerialName("icon") val icon: Boolean = false,
 )
+
+/**
+ * What the server offers at a limit (`app/services/pro_offer.py`): the free Pro
+ * once, or the price. The app only shows the answer and holds no rule of its own.
+ */
+@Serializable
+data class ProOfferDto(
+    @SerialName("door") val door: String = "",
+    /** `trial`, `price` or `none`. */
+    @SerialName("offer") val offer: String = "",
+    @SerialName("opens_at") val opensAt: String? = null,
+    /** Whether Practice is open to a free learner now. */
+    @SerialName("practice") val practice: Boolean = false,
+    /** Lessons still left today when the learner opened it with the crown; 0 at a limit. */
+    @SerialName("left") val left: Int = 0,
+) {
+    val isTrial: Boolean get() = offer == "trial"
+
+    /** A map kept from yesterday offers nothing: its lessons are open again. The server's clock says so. */
+    fun isCurrent(now: Instant = Instant.ofEpochMilli(AppClock.now())): Boolean =
+        door.isNotBlank() && (isTrial || offer == "price") &&
+            (left > 0 || ResetTime.instant(opensAt)?.isAfter(now) == true)
+}
 
 @Serializable
 data class CourseMapDto(

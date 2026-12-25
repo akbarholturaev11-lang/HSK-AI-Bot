@@ -150,6 +150,9 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "moment_completed",
     # ALR-31: the learner saved a study time (server-recorded on every client).
     "study_time_saved",
+    # A Pro offer door (app/services/pro_offer.py) was seen / answered.
+    "pro_offer_shown",
+    "pro_offer_answered",
     # Reminder asks and widget offers (server-recorded from the preferences
     # call of the PWA and Android; `screen`, `reason`, `times` and `channel`).
     "optin_shown",

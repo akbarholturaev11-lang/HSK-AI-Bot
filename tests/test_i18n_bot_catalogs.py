@@ -24,13 +24,14 @@ class BotCatalogTests(unittest.TestCase):
     def test_original_effective_tables_are_preserved_exactly(self):
         tables = materialize_tables(read_sources())
         expected = {
-            "TEXTS": "4a085a75d7a161a57098ca1d4767b39ee3b1ae2794faba21f78c3c385338163f",
+            "TEXTS": "8830079c0a293632203abf999bdbbb6af48e2141e4b9f69db0a1196c1ca1f9ae",
             "COURSE_I18N": "13d80a296ad414f320ac01d7d894ada0238f30b590bae7c03d2211c0de7cc30e",
         }
         from app.bot.utils.i18n import COURSE_I18N, TEXTS
         self.assertEqual(tables, {"TEXTS": TEXTS, "COURSE_I18N": COURSE_I18N})
         # The original 276 Bot compatibility keys remain byte-for-byte
-        # unchanged. One explicitly approved partner rejection key extends
+        # unchanged, except the five Trial lines that no longer name a number
+        # of days (owner, 2026-12-23: the admin sets the length). One explicitly approved partner rejection key extends
         # each locale without changing any existing effective message.
         partner_rejected_key = "partner_rejected_notification"
         # Approved app (iPhone PWA) feedback variants for current features.

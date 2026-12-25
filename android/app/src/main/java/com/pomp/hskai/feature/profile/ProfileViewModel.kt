@@ -133,11 +133,11 @@ class ProfileViewModel(
      * 7 kunlik bepul Pro. Muvaffaqiyatda profil qayta yuklanadi, chunki obuna
      * holati ham, limitlar ham o'zgargan bo'ladi.
      */
-    fun startTrial() {
+    fun startTrial(door: String? = null) {
         if (_state.value.trialStarting) return
         _state.update { it.copy(trialStarting = true, trialError = "") }
         viewModelScope.launch {
-            when (val result = repository.trialStart()) {
+            when (val result = repository.trialStart(door)) {
                 is ApiResult.Success ->
                     if (result.value.ok) {
                         _state.update { it.copy(trialStarting = false) }

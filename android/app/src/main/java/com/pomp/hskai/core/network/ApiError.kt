@@ -39,6 +39,7 @@ sealed interface ApiError {
         val limitText: String? = null,
         val resetAt: String?,
         override val messageRes: Int,
+        val offer: com.pomp.hskai.data.api.ProOfferDto? = null,
     ) : ApiError
 
     /** The user dismissed the provider sheet. Shown as nothing, not an error. */

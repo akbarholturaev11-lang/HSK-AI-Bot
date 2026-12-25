@@ -315,6 +315,8 @@ fun LessonScreen(
                 // Qachon ochilishini server aytadi, bu yerda hisoblanmaydi.
                 resetAt = spent.resetAt,
                 onClose = onExit,
+                // Once Pro is on, the lesson host loads this lesson again by itself.
+                offer = spent.offer,
             )
         }
     }

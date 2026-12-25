@@ -152,14 +152,18 @@ async def owner_login_browser_checks(output):
             app.include_router(factory(settings_obj=settings, session_factory=fixture.sessions))
         calls = []
         lose_registration_response = False
+        # Every session here shares one in-memory connection: a page request that ends between
+        # an insert of this test and its commit would roll the insert back.
+        one_connection = asyncio.Lock()
         async def serve(route):
             nonlocal lose_registration_response
             request = route.request
             assert request.url.startswith(ORIGIN + '/'), 'Unexpected external browser request'
             path = request.url.removeprefix(ORIGIN)
             calls.append(path)
-            async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
-                response = await client.request(request.method, path, headers=await request.all_headers(),
+            headers = await request.all_headers()
+            async with one_connection, AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
+                response = await client.request(request.method, path, headers=headers,
                                                 content=request.post_data_buffer)
             if lose_registration_response and path.endswith('/auth/passkey/register/verify') and response.status_code == 200:
                 # Commit occurred. The simulated gateway failure conceals the
@@ -214,7 +218,7 @@ async def owner_login_browser_checks(output):
                 # The visible target is a synthetic second row. WebAuthn can
                 # only use the other credential to sign its exact removal.
                 target = str(uuid4())
-                async with fixture.sessions.begin() as db:
+                async with one_connection, fixture.sessions.begin() as db:
                     db.add(AdminPwaCredential(
                         id=target, user_id=101, credential_id=target.encode("ascii"),
                         public_key=cose_es256_public_key(ec.generate_private_key(ec.SECP256R1())),

@@ -658,6 +658,22 @@
     <string name="hsk_course_pro_expiry_limited" formatted="false">АЗ ДАСТ ДОДАНИ ДАСТРАСИИ БЕМАҲДУД</string>
     <string name="hsk_course_pro_expiry_restore" formatted="false">БАРҚАРОР КАРДАНИ PRO</string>
     <string name="hsk_course_pro_expiry_title" formatted="false">Муҳлати обунаи HSK AI Pro ба охир расид.</string>
+    <string name="hsk_course_pro_offer_buy" formatted="false">Гирифтани Pro</string>
+    <string name="hsk_course_pro_offer_fine" formatted="false">Корт лозим нест, худаш тамом мешавад.</string>
+    <string name="hsk_course_pro_offer_free" formatted="false">Ройгон</string>
+    <string name="hsk_course_pro_offer_get" formatted="false">Гирифтан</string>
+    <string name="hsk_course_pro_offer_later" formatted="false">Ройгон идома медиҳам</string>
+    <string name="hsk_course_pro_offer_later_tomorrow" formatted="false">Фардо ройгон идома медиҳам</string>
+    <string name="hsk_course_pro_offer_left" formatted="false">Имрӯз {count} дарси ройгон ҳаст</string>
+    <string name="hsk_course_pro_offer_lesson" formatted="false">Дарсҳои бештар</string>
+    <string name="hsk_course_pro_offer_lessons" formatted="false">Дарсҳо</string>
+    <string name="hsk_course_pro_offer_months" formatted="false">январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр</string>
+    <string name="hsk_course_pro_offer_opened" formatted="false">Pro кушода шуд</string>
+    <string name="hsk_course_pro_offer_practice" formatted="false">Машқ</string>
+    <string name="hsk_course_pro_offer_start" formatted="false">Ройгон гирифтан</string>
+    <string name="hsk_course_pro_offer_title" formatted="false">Дарсҳои ройгони имрӯза тамом шуданд</string>
+    <string name="hsk_course_pro_offer_tomorrow" formatted="false">Фардо</string>
+    <string name="hsk_course_pro_offer_until" formatted="false">То {day} {month} аз они шумо</string>
     <string name="hsk_course_profile_answers" formatted="false">ҷавоби арзёбишуда</string>
     <string name="hsk_course_profile_free" formatted="false">Ройгон</string>
     <string name="hsk_course_profile_note" formatted="false">Танҳо ҷавобҳои санҷидашуда · маълумоти кӯҳна метавонад нопурра бошад</string>
@@ -1187,13 +1203,13 @@
     <string name="hsk_course_track_try_again" formatted="false">Боз кӯшиш кардан</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro фаъол</string>
     <string name="hsk_course_trial_body" formatted="false">Ҳамаи имкониятҳои асосиро месанҷед. Худкор пул гирифта намешавад.</string>
-    <string name="hsk_course_trial_cta" formatted="false">7 рӯз ройгон санҷидан</string>
+    <string name="hsk_course_trial_cta" formatted="false">Ройгон гирифтан</string>
     <string name="hsk_course_trial_fail" formatted="false">Ҳозир нашуд</string>
     <string name="hsk_course_trial_left" formatted="false">{n} рӯз монд</string>
     <string name="hsk_course_trial_left_hours" formatted="false">Имрӯз тамом мешавад · {n} соат монд</string>
     <string name="hsk_course_trial_left_soon" formatted="false">Имрӯз тамом мешавад · камтар аз 1 соат</string>
-    <string name="hsk_course_trial_on" formatted="false">HSK AI Pro ба 7 рӯз кушода шуд</string>
-    <string name="hsk_course_trial_title" formatted="false">HSK AI Pro — 7 рӯз ройгон</string>
+    <string name="hsk_course_trial_on" formatted="false">HSK AI Pro кушода шуд</string>
+    <string name="hsk_course_trial_title" formatted="false">HSK AI Pro — ройгон</string>
     <string name="hsk_course_trial_used" formatted="false">Шумо аллакай санҷишро истифода бурдед</string>
     <string name="hsk_course_unit" formatted="false">Фасл</string>
     <string name="hsk_course_unlock_btn" formatted="false">HSK AI Pro ⭐️</string>

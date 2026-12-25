@@ -40,10 +40,9 @@ def test_shell_renders_without_api_and_preserves_telegram_launch(pwa):
             assert page.locator("#s-course .pwa-initial-shell").is_visible()
             assert page.locator("#nav").is_visible()
             assert page.locator("#nav button").count() == 5
-            # Same parts as the real course screen: header (level, two chips,
-            # goal ring), plan card, foundation card, two lesson bars, path.
-            assert page.locator("#s-course .pcs-head .pcs-chip").count() == 2
-            assert page.locator("#s-course .pcs-head .pcs-ring").count() == 1
+            # Same parts as the real course screen: header (level, two chips),
+            # plan card, foundation card, two lesson bars, path.
+            assert page.locator("#s-course .pcs-head .pcs-chip").count() == 1
             assert page.locator("#s-course .pcs-plan .pcs-tnode").count() == 3
             assert page.locator("#s-course .pcs-found").count() == 1
             assert page.locator("#s-course .pcs-uban").count() == 2

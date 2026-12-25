@@ -61,7 +61,7 @@ class AndroidCanonicalCatalogTests(unittest.TestCase):
                 ROOT / SOURCE / "direct" / folder / "checkout_parity.xml").getroot()}
             self.assertIn("Pro", native["checkout_exit_title"])
             self.assertIn("20%", native["checkout_exit_body"])
-            self.assertIn({"uz": "birinchi", "ru": "первый", "tj": "аввал"}[locale], native["checkout_exit_body"])
+            self.assertIn({"uz": "birinchi", "ru": "первый", "tj": "аввал"}[locale], native["checkout_exit_body"].lower())
             for suffix, key in (("accept", "accept"), ("decline", "decline"), ("renewal", "renewal")):
                 text = re.search(r'\b' + key + r':"([^"]*)"', block).group(1)
                 self.assertEqual(native["checkout_exit_" + suffix], text, (locale, key))

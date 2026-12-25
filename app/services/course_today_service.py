@@ -44,6 +44,8 @@ class CourseTodayService:
         self.session = session
         self.access = CourseMiniAppAccessService(session)
         self.signals = LearningSignalsService(session)
+        # Known once the plan is built: a free practice is left today.
+        self.practice_open: bool | None = None
 
     async def _access_view(self, user, *, level, current_part, is_paid, access_policy) -> dict:
         """Har vazifa hozir ochiqmi: open / ad / locked.
@@ -60,7 +62,8 @@ class CourseTodayService:
         # Training tests and mistake review share the same entitlement action.
         # Reading it twice would repeat policy/usage DB checks on every map load.
         practice_status = await self.access.daily_status(user, PRACTICE_FEATURE)
-        practice_access = ACCESS_OPEN if practice_status.get("allowed") else ACCESS_LOCKED
+        self.practice_open = bool(practice_status.get("allowed"))
+        practice_access = ACCESS_OPEN if self.practice_open else ACCESS_LOCKED
         view[PRACTICE_FEATURE] = practice_access
         view["mistake_review"] = practice_access
 

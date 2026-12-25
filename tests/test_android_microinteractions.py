@@ -60,8 +60,9 @@ class AndroidVerifiedCounterTests(unittest.TestCase):
 
     def test_chips_take_the_server_progress_values(self):
         self.assertIn("map.progress.streak,", COURSE)
-        self.assertIn("map.progress.xp,", COURSE)
-        self.assertNotIn("map.progress.xp.toString()", COURSE)
+        # Owner, 2026-12-24: the gem with the XP total left the course header.
+        self.assertNotIn("Icons.Filled.Diamond", COURSE)
+        self.assertNotIn("map.progress.xp,", COURSE)
 
     def test_counts_up_only_when_the_total_grows(self):
         self.assertIn("rememberSaveable(key) { mutableStateOf(value) }", self.chip)

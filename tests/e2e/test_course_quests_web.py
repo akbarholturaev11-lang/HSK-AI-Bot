@@ -239,7 +239,7 @@ def test_the_chest_opens_once_and_the_card_goes_on(web):
     assert it.page.locator("#qs-over").count() == 0 and it.page.locator("#quests").count() == 0
     assert it.steps() == ["done", "now", "next", "next"]
     assert it.page.locator(".tplan-h b").inner_text() == "25"
-    assert "2" in it.page.locator('#s-course [data-progress="xp"]').inner_text()
+    assert it.page.locator('#s-course [data-progress="xp"]').count() == 0
     it.shot("after")
     # The same button now leads to the next task.
     assert it.page.locator(".tplan .tgo").get_attribute("onclick") == it.page.evaluate("todayTaskAction(MAP.today.tasks[1])")

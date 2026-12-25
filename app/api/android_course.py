@@ -34,8 +34,10 @@ from app.api.desktop_course import (
     validated_course_payload,
 )
 from app.api.miniapp_preferences import MomentAck
+from app.services import pro_offer
 from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
+from app.services.pro_offer import OfferReport
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services import learner_zone
 from app.services.course_v3_dictionary import (
@@ -133,6 +135,8 @@ class AndroidStudyPreferencesRequest(BaseModel):
     streak_repair: bool = False
     # ALR-31: the learner's own study time, as in the Mini App and the PWA.
     study_time: StudyTimeChange | None = None
+    # What the learner did with a Pro offer, as on the web clients.
+    pro_offer: OfferReport | None = None
     # What happened to a reminder ask or a widget offer on this phone.
     optin: OptinReport | None = None
 
@@ -140,6 +144,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
     def _at_least_one_change(self):
         if (
             self.goal is None
+            and self.pro_offer is None
             and self.daily_minutes is None
             and self.preferred_focus is None
             and self.daily_goal_xp is None
@@ -227,6 +232,12 @@ def _timezone_offset(request: Request) -> int | None:
             status_code=422,
         )
     return offset
+
+
+def _offer_client(request: Request) -> dict:
+    """Which build asks; an app that does not say it gets no offer."""
+    channel = request.headers.get("X-HSK-Android-Channel")
+    return {} if channel is None else {"offer_client": pro_offer.android_client(channel)}
 
 
 def _widget_request(request: Request) -> WidgetContextRequest | None:
@@ -391,7 +402,7 @@ def create_android_course_router(
                 result = await service_factory(session, settings_obj).course_map(
                     bearer_access_token(request),
                     timezone_offset_minutes=learner_zone.learner_offset(request, offset, settings_obj),
-                    **optional,
+                    **optional, **_offer_client(request),
                 )
                 result.update(learner_zone.map_fields(request, offset, settings_obj))
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
@@ -577,7 +588,7 @@ def create_android_course_router(
                     bearer_access_token(request),
                     lesson_order=lesson_order,
                     access_ref=access_ref,
-                    **_loop_capability(request),
+                    **_loop_capability(request), **_offer_client(request),
                 )
             result = _legacy_n1_lesson_payload(
                 result,
@@ -777,6 +788,8 @@ def create_android_course_router(
                     moment=payload.moment,
                     streak_repair=payload.streak_repair,
                     study_time=payload.study_time,
+                    **({"offer_report": payload.pro_offer, "offer_client": pro_offer.android_client(
+                        request.headers.get("X-HSK-Android-Channel"))} if payload.pro_offer else {}),
                     optin=payload.optin,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})

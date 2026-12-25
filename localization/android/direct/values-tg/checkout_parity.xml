@@ -18,10 +18,10 @@
     <string name="checkout_country_ru">Русия</string>
     <string name="checkout_country_cn">Чин</string>
     <string name="checkout_country_other">Давлати дигар</string>
-    <string name="checkout_exit_title" formatted="false">Ҳозир Pro гиред</string>
-    <string name="checkout_exit_body" formatted="false">Агар ҳозир Pro гиред, барои пардохти аввал 20% тахфиф мегиред.</string>
-    <string name="checkout_exit_accept" formatted="false">Гирифтани тахфиф</string>
-    <string name="checkout_exit_decline" formatted="false">Не, ташаккур</string>
+    <string name="checkout_exit_title" formatted="false">Агар ҳозир Pro гиред, бо 20% тахфиф медиҳем</string>
+    <string name="checkout_exit_body" formatted="false">20% тахфиф барои пардохти аввал</string>
+    <string name="checkout_exit_accept" formatted="false">Ҳозир мегирам</string>
+    <string name="checkout_exit_decline" formatted="false">Баъдтар</string>
     <string name="checkout_exit_renewal" formatted="false">Пардохти навбатӣ бо нархи муқаррарӣ аст. Тамдиди худкорро бекор кардан мумкин.</string>
     <string name="checkout_cancel_confirm">Тамдиди худкорро хомӯш мекунед? Pro то охири мӯҳлати пардохтшуда кор мекунад.</string>
     <string name="checkout_email_invalid">Суроғаи email-ро дуруст ворид кунед.</string>

@@ -5,6 +5,7 @@ import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.CourseOptinDto
 import com.pomp.hskai.data.api.CourseRunDto
 import com.pomp.hskai.data.api.HomePresenceDto
+import com.pomp.hskai.data.api.ProOfferDto
 import com.pomp.hskai.data.api.RecentDayDto
 import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakJourneyDto
@@ -283,6 +284,12 @@ data class CourseLessonLimit(
     val limitText: String?,
     val resetAt: String?,
     val remaining: Int? = null,
+    /** Null while the Pro offer is closed for this learner. */
+    val offer: ProOfferDto? = null,
+    /** Whether the course header shows the crown that opens the limit. */
+    val icon: Boolean = false,
+    /** How many lessons a day the plan has. */
+    val limit: Int? = null,
 ) {
     // A reserved current part may still be allowed with zero slots left.
     val blocksNewLesson: Boolean get() = !allowed || remaining == 0

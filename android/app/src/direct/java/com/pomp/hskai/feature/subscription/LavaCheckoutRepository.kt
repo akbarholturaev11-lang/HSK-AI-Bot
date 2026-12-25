@@ -19,7 +19,7 @@ data class LavaStart(val plan_type: String, val email: String, val mode: String,
 @Serializable
 data class LavaId(val checkout_id: Int)
 @Serializable
-data class ExitAction(val action: String)
+data class ExitAction(val action: String, val source: String? = null)
 @Serializable
 data class LavaPlan(val plan_type: String = "", val months: Int = 0, val days: Int = 0,
     val amount: String? = null, val currency: String = "", val base_amount: String? = null, val discount_percent: Int? = null)
@@ -79,5 +79,6 @@ class LavaCheckoutRepository(private val api: AndroidLavaApi,
         }
     suspend fun status(id: Int) = call { api.status(it, LavaId(id)) }
     suspend fun cancel() = call { api.cancel(it, emptyMap()) }
-    suspend fun exitOffer(action: String) = call { api.exitOffer(it, ExitAction(action)) }
+    /** The server gives the 20% offer only to a learner who stopped at a limit, so it hears where. */
+    suspend fun exitOffer(action: String) = call { api.exitOffer(it, ExitAction(action, origin.takeIf(String::isNotBlank))) }
 }
