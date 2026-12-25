@@ -170,22 +170,24 @@
     var ad = view.offer.video, play = view.play = { need: ad.duration_seconds, played: 0, last: 0, moved: Date.now() };
     sheet.className = "po-watching";
     sheet.innerHTML = '<div class="po-video" role="dialog" aria-modal="true" aria-label="' + msg("watchAd") + '" tabindex="-1">'
-      + '<video playsinline webkit-playsinline loop preload="auto"></video><button type="button" class="po-play" aria-label="' + msg("watchPlay") + '">' + PLAY + "</button>"
+      + '<video playsinline webkit-playsinline preload="auto"></video><button type="button" class="po-play" aria-label="' + msg("watchPlay") + '">' + PLAY + "</button>"
       + '<button type="button" class="po-ring" disabled>' + RING + '</button><button type="button" class="po-sound">' + SOUND + "</button>"
       + (ad.link_url ? '<button type="button" class="po-link">' + (ad.button_text ? root.esc(ad.button_text) : msg("watchLink")) + "</button>" : "") + "</div>";
     var video = play.video = sheet.querySelector("video"), link = sheet.querySelector(".po-link"), sound = sheet.querySelector(".po-sound");
     play.ring = sheet.querySelector(".po-ring");
     play.ring.onclick = leave;
     video.onclick = sheet.querySelector(".po-play").onclick = function () { if (video.paused) roll(); else video.pause(); };
-    video.onpause = video.onplaying = function () { if (sheet) sheet.classList.toggle("po-paused", video.paused && !play.done); };
-    video.onerror = function () { if (view.play === play && !play.done) broken(); };
+    video.onpause = video.onplaying = function () { if (sheet) sheet.classList.toggle("po-paused", video.paused && !video.ended && !play.done); };
+    // Seen to its end once, it is watched: a file shorter than its stated time goes round again, but nothing hangs on that round.
+    video.onended = function () { play.whole = true; if (play.need - play.played > 1) roll(); };
+    video.onerror = function () { if (view.play === play && !play.done && !play.whole) broken(); };
     sound.onclick = function () { video.muted = !video.muted; hear(); };
     if (link) link.onclick = function () { video.pause(); visit(ad.link_url); };
     function hear() {
       sound.classList.toggle("po-mute", video.muted);
       sound.setAttribute("aria-label", root.courseMessage(video.muted ? "beginnerIntro.voiceOff" : "beginnerIntro.voiceOn", ""));
     }
-    function roll() { var going = video.play(); if (going) going.catch(function () { if (sheet) sheet.classList.add("po-paused"); }); }
+    function roll() { var going = video.play(); if (going) going.catch(function () { if (sheet && !play.whole) sheet.classList.add("po-paused"); }); }
     video.src = ad.media_url;
     hear();
     roll(); // inside the tap, so the phone lets it play with sound
@@ -201,10 +203,11 @@
       else setTimeout(function () { if (view.play === play) begin(play, id); }, 2500); // no network yet
     });
   }
-  /* Only the seconds in which the video really plays on the screen are counted. */
+  /* Only the seconds in which the video really plays on the screen are counted, and after its end the few that are left. */
   function tick(play) {
     var now = Date.now(), video = play.video;
-    if (play.played < play.need && play.last && !video.paused && video.readyState > 2 && !doc.hidden) {
+    var runs = play.whole ? !video.paused || video.ended || video.error : !video.paused && video.readyState > 2;
+    if (play.played < play.need && play.last && runs && !doc.hidden) {
       play.played += Math.min(500, now - play.last) / 1000;
       play.moved = now;
     }
@@ -226,7 +229,6 @@
       if (view.play !== play) return;
       play.done = true;
       clearInterval(play.timer);
-      play.video.loop = false; // it stops on its last picture
       cross(play, true);
     }).catch(function (error) {
       if (view.play !== play) return;
@@ -240,7 +242,7 @@
     if (!play) return;
     view.play = null;
     clearInterval(play.timer);
-    play.video.onerror = play.video.onpause = null;
+    play.video.onerror = play.video.onpause = play.video.onended = null;
     play.video.pause(); play.video.removeAttribute("src"); play.video.load();
   }
   function broken() {

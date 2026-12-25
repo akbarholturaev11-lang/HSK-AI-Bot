@@ -163,6 +163,10 @@ internal fun RestoreVideo(
     var view by remember { mutableStateOf<Int?>(null) }
     var restored by remember { mutableStateOf(false) }
     var still by remember { mutableStateOf(false) }
+    // Seen to its end once, it is watched: a break in a second round takes nothing away.
+    var whole by remember { mutableStateOf(false) }
+    var stopped by remember { mutableStateOf(false) }
+    val running = playing || stopped
     var muted by remember { mutableStateOf(false) }
     val watched = played >= film.seconds * 1000L
     val player = remember {
@@ -172,7 +176,12 @@ internal fun RestoreVideo(
             repeatMode = Player.REPEAT_MODE_ONE
             addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
-                override fun onPlayerError(error: PlaybackException) { if (!restored) broken() }
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) whole = true
+                }
+                override fun onPlayerError(error: PlaybackException) {
+                    if (whole) stopped = true else if (!restored) broken()
+                }
             })
             setMediaItem(MediaItem.fromUri(film.url))
             playWhenReady = true
@@ -185,9 +194,9 @@ internal fun RestoreVideo(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); player.release() }
     }
-    LaunchedEffect(playing, watched) {
+    LaunchedEffect(running, watched) {
         var last = SystemClock.elapsedRealtime()
-        while (playing && !watched) {
+        while (running && !watched) {
             delay(200)
             val now = SystemClock.elapsedRealtime()
             played += (now - last).coerceAtMost(500)
@@ -195,9 +204,9 @@ internal fun RestoreVideo(
         }
     }
     // A video that stands still for a while must not hold the learner: the cross comes without the lesson.
-    LaunchedEffect(playing, watched) {
+    LaunchedEffect(running, watched) {
         still = false
-        if (!playing || watched) { delay(5_000); still = true }
+        if (!running || watched) { delay(5_000); still = true }
     }
     LaunchedEffect(Unit) { view = repository.begin(film.id).also { if (it == null) broken() } }
     LaunchedEffect(view, watched) {
@@ -217,7 +226,7 @@ internal fun RestoreVideo(
             FullScreenDialogInsets()
             RestoreVideoScreen(
                 part = (played / (film.seconds * 1000f)).coerceIn(0f, 1f), seconds = film.seconds,
-                playing = playing || restored, closable = restored || still, muted = muted,
+                playing = running || restored, closable = restored || still, muted = muted,
                 linkText = if (film.link == null) null else film.linkText ?: stringResource(R.string.hsk_course_pro_offer_watch_link),
                 onSound = { muted = !muted; player.volume = if (muted) 0f else 1f },
                 onToggle = { if (player.isPlaying) player.pause() else player.play() },

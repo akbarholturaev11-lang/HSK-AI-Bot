@@ -68,6 +68,11 @@ Over the video the page SHALL show only three things: a ring in the top left cor
 - **WHEN** the learner taps the bottom button
 - **THEN** the video pauses and the product's own page opens; with no words from the ad the button says «Mahsulotni ko'rish» in the learner's language
 
+#### Scenario: The file breaks after its end
+
+- **WHEN** the video was seen to its end once, is shorter than its stated time and does not start again
+- **THEN** the remaining seconds are still counted and the lesson comes back
+
 #### Scenario: The video stands still
 
 - **WHEN** the video has not moved for five seconds, because it is paused or the network is lost
