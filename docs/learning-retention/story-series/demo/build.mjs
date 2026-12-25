@@ -1,0 +1,13 @@
+import fs from 'fs';import vm from 'vm';
+const R=new URL('../../../../',import.meta.url).pathname,g={};vm.runInNewContext(fs.readFileSync(R+'app/static/assets/characters/hsk-character-pack.js','utf8'),Object.assign(g,{window:g,globalThis:g}));
+const need={panda:['idle','talk','wrong'],monkey:['idle','talk','proud','wrong'],crane:['idle','talk','dismissive','celebrate']},CAST={};
+for(const id in need){CAST[id]={};for(const m of need[id])CAST[id][m]=g.HSKCharacters.render(id,m).replace(/<svg [^>]*viewBox="0 0 (\d+) (\d+)"[^>]*>/,'<svg width="$1" height="$2" viewBox="0 0 $1 $2" overflow="visible">')}
+const L=JSON.parse(fs.readFileSync('lines.json'));
+const T=[['太 热 了 ！','Juda issiq!'],['今天 比 昨天 更 热 。','Bugun kechagidan ham issiq.'],['我们 怎么 去 ？','Qanday boramiz?'],['别 担心 ， 我 可以 帮 你 。','Xavotir olma, yordam beraman.'],['我 想 请 你 帮 个 忙 。','Sendan bir yordam so‘ramoqchi edim.'],['不行 ！','Yo‘q, bo‘lmaydi!'],['他 在 哪儿 呢 ？','U qayerda?']];
+L.forEach((l,i)=>{l.tok=T[i][0].split(' ');l.tr=T[i][1];if(l.tok.join('')!==l.zh)throw l.zh});
+const D={'太':['tài','juda, haddan tashqari','HSK 1'],'热':['rè','issiq','HSK 1'],'了':['le','holat o‘zgarganini bildiradi; 太…了 — «juda …»','HSK 1'],'今天':['jīntiān','bugun','HSK 1'],'比':['bǐ','…dan (taqqoslash)','HSK 2'],'昨天':['zuótiān','kecha','HSK 1'],'更':['gèng','yanada, ko‘proq','HSK 2'],'我们':['wǒmen','biz','HSK 1'],'怎么':['zěnme','qanday','HSK 1'],'去':['qù','bormoq','HSK 1'],'别':['bié','…ma (taqiq): qilma','HSK 2'],'担心':['dānxīn','xavotir olmoq','HSK 3'],'我':['wǒ','men','HSK 1'],'可以':['kěyǐ','mumkin, qila olmoq','HSK 2'],'帮':['bāng','yordam bermoq','HSK 2'],'你':['nǐ','sen','HSK 1'],'想':['xiǎng','xohlamoq','HSK 1'],'请':['qǐng','iltimos qilmoq','HSK 1'],'个':['gè','«dona», umumiy o‘lchov so‘zi','HSK 1'],'忙':['máng','band; 帮忙 — yordam bermoq','帮忙: HSK 3'],'不行':['bùxíng','bo‘lmaydi, mumkin emas','行: HSK 4'],'他':['tā','u (erkak)','HSK 1'],'在':['zài','biror joyda bo‘lmoq','HSK 1'],'哪儿':['nǎr','qayerda','HSK 1'],'呢':['ne','savolni yumshatadi: «-chi, ekan»','HSK 1']};
+const W={};for(const k in D){const f=k==='不行'?'buxing.mp3':R+'offline_audio/words/'+[...k].map(c=>c.codePointAt(0)).join('_')+'.mp3';W[k]={p:D[k][0],m:D[k][1],lv:D[k][2],a:'data:audio/mpeg;base64,'+fs.readFileSync(f).toString('base64')}}
+for(const l of L)for(const t of l.tok)if(!W[t]&&!/[，。！？]/.test(t))throw t;
+let h=fs.readFileSync('page.html','utf8');const put=(k,v)=>{h=h.split(k).join(v)};
+put('/*CAST*/',JSON.stringify(CAST));put('/*LINES*/',JSON.stringify(L));put('/*WORDS*/',JSON.stringify(W));put('/*TRACK*/','data:audio/mpeg;base64,'+fs.readFileSync('track.mp3').toString('base64'));
+fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/index.html',h);console.log(h.length,JSON.stringify(CAST).length);
