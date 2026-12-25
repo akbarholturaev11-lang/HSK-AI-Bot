@@ -61,8 +61,11 @@ def format_size(size: Any) -> str:
     return f"{value // 1024} KB"
 
 
-def download_pwa_href(params) -> str:
+def download_pwa_href(params, language: str = "ru") -> str:
     """Carry only public campaign labels, never account or referral proof.
+
+    A page served in Uzbek or Tajik passes its own language on; the Russian
+    one, which is also the default, leaves the choice to ``?lang=``.
 
     The script-free link must not lose the same entry context used by the
     existing download JavaScript. These labels do not prove an account origin.
@@ -76,8 +79,9 @@ def download_pwa_href(params) -> str:
                 fields[key] = values[0]
     tags = attribution(fields)
     tags = {key: value for key, value in tags.items() if value.strip()}
-    if fields.get("lang") in ("uz", "ru", "tj"):
-        tags = {"lang": fields["lang"], **tags}
+    chosen = language if language != "ru" else fields.get("lang")
+    if chosen in ("uz", "ru", "tj"):
+        tags = {"lang": chosen, **tags}
     return with_attribution("/iphone-pwa", tags)
 
 
@@ -89,7 +93,7 @@ def downloads_section(status: dict[str, Any], *, origin: str, language: str = "r
     unavailable = UNAVAILABLE.get(language, UNAVAILABLE["ru"])
     # iOS is a working browser PWA, not an unpublished native installer.
     rows = [
-        f'<li class="is-webapp"><a href="{escape(download_pwa_href(query_params), quote=True)}">'
+        f'<li class="is-webapp"><a href="{escape(download_pwa_href(query_params, language=language), quote=True)}">'
         '<b>iOS (PWA)</b>'
         f'<span>{escape(PWA_ACTION.get(language, PWA_ACTION["ru"]))}</span>'
         '</a></li>'
