@@ -529,9 +529,9 @@ for _path, _page in PAGES.items():
         _page["sections"].extend(PUBLIC_STANDARD_TERMS[_page["lang"]][2:5])
 
 NAV_LABELS = {
-    "tg": {"courses": "Курсҳои HSK", "features": "Имкониятҳо", "guide": "Роҳнамо", "download": "Боргирӣ", "language": "Забон", "more": "Меню", "home": "Саҳифаи асосӣ", "skip": "Гузаштан ба муҳтавои асосӣ"},
-    "ru": {"courses": "Курсы HSK", "features": "Возможности", "guide": "Руководство", "download": "Скачать", "language": "Язык", "more": "Меню", "home": "Главная", "skip": "Перейти к основному содержимому"},
-    "uz": {"courses": "HSK kurslari", "features": "Imkoniyatlar", "guide": "Qo‘llanma", "download": "Yuklab olish", "language": "Til", "more": "Menyu", "home": "Bosh sahifa", "skip": "Asosiy mazmunga o‘tish"},
+    "tg": {"courses": "Курсҳои HSK", "features": "Имкониятҳо", "guide": "Роҳнамо", "download": "Боргирӣ", "language": "Забон", "more": "Меню", "start": "Ройгон оғоз кардан", "home": "Саҳифаи асосӣ", "skip": "Гузаштан ба муҳтавои асосӣ"},
+    "ru": {"courses": "Курсы HSK", "features": "Возможности", "guide": "Руководство", "download": "Скачать", "language": "Язык", "more": "Меню", "start": "Начать бесплатно", "home": "Главная", "skip": "Перейти к основному содержимому"},
+    "uz": {"courses": "HSK kurslari", "features": "Imkoniyatlar", "guide": "Qo‘llanma", "download": "Yuklab olish", "language": "Til", "more": "Menyu", "start": "Bepul boshlash", "home": "Bosh sahifa", "skip": "Asosiy mazmunga o‘tish"},
 }
 
 RELATED_LINKS = {
