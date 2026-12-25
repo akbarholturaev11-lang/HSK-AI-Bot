@@ -34,10 +34,11 @@ LIST = "/api/v3/pwa/mistakes"
 EXAM = "/api/v3/pwa/exams/start"
 REVIEW = "/api/v3/pwa/mistakes/review/start"
 # The first usable state of each page (the lab's PRACTICE_READY).
+# `child` returns before the page's own script ran, so a list may not be there yet when it is asked for.
 READY = {
-    "recognition": "quiz.length > 0 && document.querySelectorAll('.tile').length === 4",
-    "pronunciation": "list.length > 0 && document.getElementById('ctrl').style.display === 'flex'",
-    "memorize": "deck.length > 0 && document.querySelector('#body').innerText !== '…'",
+    "recognition": "typeof quiz !== 'undefined' && quiz.length > 0 && document.querySelectorAll('.tile').length === 4",
+    "pronunciation": "typeof list !== 'undefined' && list.length > 0 && document.getElementById('ctrl').style.display === 'flex'",
+    "memorize": "typeof deck !== 'undefined' && deck.length > 0 && document.querySelector('#body').innerText !== '…'",
     "test": "document.querySelectorAll('#ex-list .ex').length > 0",
     "mistakes": "!!document.querySelector('#content .item')",
 }
