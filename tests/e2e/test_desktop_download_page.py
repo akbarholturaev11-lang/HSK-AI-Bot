@@ -10,7 +10,6 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from starlette.datastructures import QueryParams
 
 from app.public_site.render import download_link
 
@@ -43,8 +42,8 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         # Exercise the real shared renderer with isolated local assets. The
         # public-site ASGI tests separately verify routing and response headers.
-        from app.public_site.content import PAGES, REFERENCE_PAGES
-        from app.api.public_site import PUBLIC_DOWNLOAD_PATHS
+        # This job installs no web framework, so nothing here may import one.
+        from app.public_site.content import DOWNLOAD_PAGES, PAGES, REFERENCE_PAGES
         from app.public_site.download_page import render_download_page
         from app.public_site.render import render_page, render_reference_page
 
@@ -101,11 +100,12 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
                 disposition='attachment; filename="HSK-AI.apk"',
             )
             return
-        if path in PUBLIC_DOWNLOAD_PATHS:
+        if path in {"/apps", "/desktop-download", *(page["path"] for page in DOWNLOAD_PAGES.values())}:
+            query = parse_qs(urlsplit(self.path).query)
             html = render_download_page(
                 (STATIC_ROOT / "desktop-download.html").read_text(encoding="utf-8"),
                 {"platforms": {}}, path=path, origin="https://hskai.app",
-                query_params=QueryParams(urlsplit(self.path).query),
+                query_params=SimpleNamespace(getlist=lambda key: query.get(key, [])),
             )
             self._send_bytes(html.encode("utf-8"), content_type="text/html; charset=utf-8")
             return

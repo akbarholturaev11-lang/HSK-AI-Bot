@@ -9,8 +9,6 @@ already translated, each at its own address.
 from html import escape
 import re
 
-from starlette.datastructures import QueryParams
-
 from app.bot.generated.course_i18n import COURSE_MESSAGES
 from app.public_site.app_downloads_render import (
     download_pwa_href,
@@ -107,10 +105,8 @@ def render_download_page(html, status, *, path, origin, query_params=None):
     html = re.sub(r'(<meta (?:name|property)="(?:og:url|og:image|twitter:image)" content=")(?=/)', rf"\1{origin}", html)
     if language != "ru":
         html = _translated(html, language)
-        kept = query_params.multi_items() if query_params is not None else []
-        query_params = QueryParams([item for item in kept if item[0] != "lang"] + [("lang", code)])
     # The static footer and the script-free list share one safe PWA handoff.
-    pwa = escape(download_pwa_href(query_params), quote=True)
+    pwa = escape(download_pwa_href(query_params, language=code), quote=True)
     html = html.replace('href="/iphone-pwa"', f'href="{pwa}"')
     section = downloads_section(status, origin=origin, language=code, query_params=query_params)
     html = html.replace(APP_DOWNLOADS_MARKER, section, 1)
