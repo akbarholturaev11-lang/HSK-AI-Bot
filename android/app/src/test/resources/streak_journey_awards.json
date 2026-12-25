@@ -160,7 +160,7 @@
    "boost": null
   },
   "streak_freezes": {
-   "count": 0,
+   "count": 1,
    "max": 2,
    "days": []
   },
@@ -201,7 +201,7 @@
    }
   },
   "streak_freezes": {
-   "count": 0,
+   "count": 1,
    "max": 2,
    "days": []
   },
@@ -268,7 +268,7 @@
    "counted": true
   },
   "streak_freezes": {
-   "count": 0,
+   "count": 1,
    "max": 2,
    "days": []
   },

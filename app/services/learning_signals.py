@@ -42,6 +42,7 @@ LISTENING_FORMATS = {"listening_choice", "listen_and_fill", "listening"}
 # o'lchash "sovg'a ochgan kun" ni "o'qigan kun" deb ko'rsatardi.
 LEARNING_ACTIVITY_TYPES = (
     "lesson",
+    "lesson_repeat",
     "section",
     "chapter",
     "book_lesson",

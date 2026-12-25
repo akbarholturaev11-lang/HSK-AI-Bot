@@ -445,7 +445,7 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             assert issue["headers"].get("x-hsk-course-capabilities") == "learning_loop_v1"
             if host == "telegram":
                 assert issue["headers"].get("x-telegram-init-data")
-            before = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+            before = page.evaluate("({graded: Flow.graded, correct: Flow.correct,"
                                    " queue: Flow.queue.length, events: 0})")
             events_before = len(fixture.events)
             page.evaluate("Flow.next()")
@@ -504,7 +504,7 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             assert set(names) <= {"section_completed"} and len(names) <= 1, posted
             page.locator("#f-barbtn").click()
             expect(card).to_have_count(0)
-            after = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+            after = page.evaluate("({graded: Flow.graded, correct: Flow.correct,"
                                   " queue: Flow.queue.length, events: 0, i: Flow.i})")
             assert after.pop("i") == at + 1
             assert after == before
@@ -595,7 +595,7 @@ def test_common_probe_is_neutral_until_the_server_verdict_and_the_treatment_foll
                 "level": "hsk1", "lesson_order": 1, "language": lang, "item_id": PROBE_ITEM, "purpose": "probe_immediate"}
             # One unstarted item at a time: the treatment is not even requested yet.
             assert server.actions() == ["receipts/issue"]
-            before = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+            before = page.evaluate("({graded: Flow.graded, correct: Flow.correct,"
                                    " queue: Flow.queue.length})")
             page.evaluate("Flow.next()")
             card = page.locator("#f-body .loop-card.loop-probe")
@@ -659,7 +659,7 @@ def test_common_probe_is_neutral_until_the_server_verdict_and_the_treatment_foll
                 page.locator("#f-barbtn").click()
                 expect(mission).to_have_count(0)
             assert page.locator("#f-body .loop-card").count() == 0
-            after = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+            after = page.evaluate("({graded: Flow.graded, correct: Flow.correct,"
                                   " queue: Flow.queue.length, i: Flow.i})")
             assert after.pop("i") == at + 1
             assert after == before

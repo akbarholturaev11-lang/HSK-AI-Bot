@@ -30,7 +30,7 @@ BOOST_MINUTES = 10
 # What can start the ten minutes and is doubled in them (Starter 0 is a lesson too).
 LESSON_TYPES = ("lesson", "foundation")
 # Chests can be opened on a day without study.
-NOT_STUDY = ("quest_chest",)
+NOT_STUDY = ("quest_chest", "reward_chest")
 
 
 def is_open(settings_obj, user_id: int) -> bool:

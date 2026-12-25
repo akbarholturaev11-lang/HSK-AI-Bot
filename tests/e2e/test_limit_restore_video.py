@@ -112,6 +112,21 @@ def test_every_request_that_may_name_a_video_says_where_the_phone_is(course):  #
     assert page_zone and {"map", "limits/restore"} <= set(zones) and set.union(*zones.values()) == {page_zone}, zones
 
 
+def test_a_break_after_the_end_does_not_take_the_lesson(course):  # noqa: F811
+    """The file is shorter than its stated time; Safari may lose it when it goes round again."""
+    host = course(with_video(seconds=4))
+    server, sheet = Restore(host), host.tap()
+    sheet.locator(".po-watch").click()
+    host.page.evaluate("document.querySelector('#hsk-pro-offer video').addEventListener('ended', () => { window.whole = true; })")
+    host.page.wait_for_function("window.whole")
+    sheet.locator("video").evaluate("video => { video.src = '/missing.webm'; }")
+    host.page.wait_for_function("!document.querySelector('.po-ring').disabled")
+    assert server.calls == ["video", "view_id"]
+    sheet.locator(".po-ring").click()
+    host.page.wait_for_function("document.querySelector('#flow.on,#sheet.on')")
+    assert host.errors == []
+
+
 @pytest.mark.parametrize("way", ["back", "escape"])
 def test_leaving_the_video_gives_nothing_and_returns_to_the_offer(course, way):  # noqa: F811
     host = course(with_video("price", 60), discount=True)

@@ -677,7 +677,7 @@ class DesktopCourseService:
         completed = int(progress.completed_lessons_count or 0)
         gamification_service = CourseGamificationService(self.session)
         if lesson_order <= completed:
-            snapshot = await gamification_service.snapshot(user)
+            snapshot = await gamification_service.award_repeat(user, level=level, lesson_order=lesson_order)
             await self.session.commit()
             next_level = None
             next_level_pending = None
@@ -688,7 +688,7 @@ class DesktopCourseService:
                 next_lesson=lesson_order + 1 if lesson_order < total else None,
                 completed_lessons_count=completed,
                 gamification=snapshot,
-                duplicate=True,
+                duplicate=snapshot["duplicate"],
                 next_level=next_level,
                 next_level_pending=next_level_pending,
             )
