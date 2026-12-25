@@ -19,8 +19,13 @@
 .site-header .start-link:active { background:#96342d; }
 .site-header .start-link:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .site-header details.mobile-nav { display:none; }
-@media (max-width:960px) {
-  /* Room for the start button: the globe alone stands for the language. */
+@media (max-width:1023px) {
+  /* Room for the start button, also with a wide system font: the globe alone
+     stands for the language and the row is a little tighter. */
+  .site-header { gap:12px; }
+  .site-header .main-nav { gap:12px; }
+  .site-header .main-nav a { font-size:13px; }
+  .site-header .start-link { padding-inline:14px; }
   .site-header .language-switch summary span { display:none; }
 }
 @media (max-width:850px) {

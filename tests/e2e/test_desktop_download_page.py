@@ -590,8 +590,9 @@ def test_localized_home_header_icons_have_no_mobile_backplates(desktop_download_
         context.close()
 
 
-@pytest.mark.parametrize("width", (851, 960, 961, 1280))
-def test_desktop_header_has_room_for_the_start_button(desktop_download_url, browser, width):
+@pytest.mark.parametrize("wide_font", (False, True))
+@pytest.mark.parametrize("width", (851, 1023, 1024, 1280))
+def test_desktop_header_has_room_for_the_start_button(desktop_download_url, browser, width, wide_font):
     origin = desktop_download_url.rsplit("/", 1)[0]
     context, page, errors = _page(browser, viewport={"width": width, "height": 800})
     context.route("**/*", lambda route: None if ".mp4" in route.request.url else (
@@ -599,6 +600,8 @@ def test_desktop_header_has_room_for_the_start_button(desktop_download_url, brow
     try:
         for path in ("/ru/", "/uz/", "/tj/"):
             page.goto(origin + path, wait_until="domcontentloaded")
+            if wide_font:  # The page takes the system font, and some are much wider.
+                page.add_style_tag(content='body { font-family:"DejaVu Sans",Verdana,sans-serif !important }')
             boxes = [page.locator(".site-header " + part).bounding_box() for part in (
                 ".brand", ".main-nav a:first-child", ".main-nav a:last-child", ".language-switch", ".start-link")]
             for left, right in ((0, 1), (2, 3), (3, 4)):
