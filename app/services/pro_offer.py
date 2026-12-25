@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.services.entitlements import actions as A
 from app.services.entitlements.decision import LEGACY_LIMIT_ERROR
-from app.services.entitlements.state import EntitlementState, resolve_state
+from app.services.entitlements.state import EntitlementState
 
 logger = logging.getLogger(__name__)
 
@@ -70,21 +69,6 @@ LIMIT_SOURCES = frozenset({
     "practice_mistakes", "recognition_limit", "pronunciation_limit", "voice_limit",
 })
 
-# In these places (TJ, UZ, RU, CN) the Google Play build turns its "check access"
-# button into "Get Pro", which opens the subscription window in the browser; the
-# rest keeps today's screen (owner, 2026-12-23). The phone's time zone decides;
-# its language does not, because Russian is common in Dushanbe.
-PLAY_PRO_ZONES = frozenset({
-    "Asia/Dushanbe", "Asia/Tashkent", "Asia/Samarkand",
-    "Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing", "Asia/Harbin", "Asia/Kashgar", "PRC",
-    "Europe/Moscow", "Europe/Kaliningrad", "Europe/Samara", "Europe/Volgograd", "Europe/Kirov",
-    "Europe/Astrakhan", "Europe/Saratov", "Europe/Ulyanovsk", "Asia/Yekaterinburg", "Asia/Omsk",
-    "Asia/Novosibirsk", "Asia/Barnaul", "Asia/Tomsk", "Asia/Novokuznetsk", "Asia/Krasnoyarsk",
-    "Asia/Irkutsk", "Asia/Chita", "Asia/Yakutsk", "Asia/Khandyga", "Asia/Vladivostok",
-    "Asia/Ust-Nera", "Asia/Magadan", "Asia/Sakhalin", "Asia/Srednekolymsk", "Asia/Kamchatka",
-    "Asia/Anadyr", "W-SU",
-})
-
 SERVED = frozenset({EntitlementState.PRO_ACTIVE, EntitlementState.TEMP_ACCESS, EntitlementState.BLOCKED})
 
 
@@ -103,12 +87,6 @@ def is_open(settings_obj, user_id: int, door_key: str = "lesson_limit") -> bool:
 def android_client(channel: str | None) -> str:
     """A build that does not name its channel is Play, the strict side."""
     return ANDROID_DIRECT if channel == "direct" else ANDROID_PLAY
-
-
-def play_opens_browser(settings_obj, user, client: str, time_zone: str) -> bool:
-    """Google Play keeps its own limit screen; only the button's action differs here."""
-    return (client == ANDROID_PLAY and time_zone in PLAY_PRO_ZONES
-            and resolve_state(user) not in SERVED and is_open(settings_obj, user.id))
 
 
 def decide(*, state: str, trial_unused: bool) -> str:
@@ -191,18 +169,6 @@ async def discount_allowed(session, settings_obj, user, source: str | None) -> b
     if not is_open(settings_obj, user.id):
         return True
     return source in LIMIT_SOURCES and not await trial_unused(session, user)
-
-
-async def record_browser_opening(session, user_id: int) -> None:
-    """Google Play's button opened the subscription window; once a day for each learner."""
-    from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
-
-    day = datetime.now(timezone.utc).date().isoformat()
-    await CourseMiniAppAnalyticsService(session).record_server_event(
-        event_name="pro_offer_answered", user_id=user_id, source="pro_offer",
-        dedupe_key=f"pro-offer:play-browser:{day}",
-        payload={"door": "limit_screen", "moment": LIMIT_REACHED, "offer": PRICE,
-                 "client": ANDROID_PLAY, "action": "accept"})
 
 
 class OfferReport(BaseModel):

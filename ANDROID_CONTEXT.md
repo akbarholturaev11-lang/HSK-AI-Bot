@@ -26,11 +26,8 @@ progress va Voice/AI sarfi saqlanadi. Oynani yopish kutilayotgan so‘rovni beko
 
 Direct APK’da Pro va alohida HSK 3.0 xaridi mavjud chek/admin oqimi bilan
 `users.id`ga yoziladi. Referral kodi yangi hisob yaratilishidan oldin qabul
-qilinadi; bonus va chegirmaning mavjud shartlari saqlanadi. Play o‘zida hozircha
-xaridsiz, shu hisobdagi kirish holatini o‘qiydi. Limit oynasida server
-`pro_in_browser` bersa (egasining kaliti + TJ/UZ/RU/CN vaqt zonasi),
-`Kirishni tekshirish` o‘rnida `Pro olish` turadi va telefon brauzerida shu
-hisob bilan obuna oynasi ochiladi; kalit yopiq bo‘lsa ekran avvalgidek.
+qilinadi; bonus va chegirmaning mavjud shartlari saqlanadi. Play hozircha
+xaridsiz, shu hisobdagi kirish holatini o‘qiydi; uning limit ekrani avvalgidek.
 Direct’da shu limitda server `offer` bersa `ProOfferSheet` chiqadi, bermasa
 avvalgi to‘lov oynasi. Qoida faqat serverda: `app/services/pro_offer.py`. Kurs sarlavhasidagi kunlik
 maqsad aylanasi olib tashlangan; o‘rnida server `lesson_limit.icon` bersa toj
@@ -43,7 +40,7 @@ maqsad aylanasi olib tashlangan; o‘rnida server `lesson_limit.icon` bersa toj
 | | `direct` | `play` |
 |---|---|---|
 | Kanal | bot, sayt, Telegram | Google Play |
-| Ilova ichida tashqi to'lov | bor | **yo'q** |
+| Tashqi to'lov yo'li | bor | **yo'q** |
 | O'zini yangilash | bor | **yo'q** |
 
 Farq runtime flag emas, **alohida source set**: `src/direct/` va `src/play/`.

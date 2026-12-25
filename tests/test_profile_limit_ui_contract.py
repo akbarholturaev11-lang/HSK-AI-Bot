@@ -222,9 +222,7 @@ class AndroidLimitParityTests(unittest.TestCase):
         self.assertIn("ProPanda(Modifier.size(148.dp))", overlay)
         self.assertIn("Icon(Icons.Default.HeadsetMic", overlay)
         self.assertIn('Modifier.size(48.dp).testTag("limit-support")', overlay)
-        # One button: the access recheck, or Pro in the browser where the server allows it.
-        self.assertIn("Button(onClick = { if (browser) limit.actions.onUnlock(sourceKey) else limit.actions.onRecheck() }", overlay)
-        self.assertEqual(overlay.count("            Button(onClick = "), 1)
+        self.assertEqual(overlay.count("Button(onClick = limit.actions.onRecheck"), 1)
         self.assertIn("R.string.play_limit_check_access", overlay)
         self.assertIn("onClick = onClose", overlay)
         self.assertNotIn("onStartTrial", overlay)

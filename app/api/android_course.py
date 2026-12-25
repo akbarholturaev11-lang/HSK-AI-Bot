@@ -235,12 +235,9 @@ def _timezone_offset(request: Request) -> int | None:
 
 
 def _offer_client(request: Request) -> dict:
-    """Which build asks and where the phone is; an app that sends neither gets no offer."""
-    zone = request.headers.get("X-HSK-Time-Zone")
-    if zone is None:
-        return {}
-    client = pro_offer.android_client(request.headers.get("X-HSK-Android-Channel"))
-    return {"offer_client": (client, zone[:64])}
+    """Which build asks; an app that does not say it gets no offer."""
+    channel = request.headers.get("X-HSK-Android-Channel")
+    return {} if channel is None else {"offer_client": pro_offer.android_client(channel)}
 
 
 def _widget_request(request: Request) -> WidgetContextRequest | None:

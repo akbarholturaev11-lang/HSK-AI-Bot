@@ -140,7 +140,7 @@ class AndroidCourseService(DesktopCourseService):
         timezone_offset_minutes: int | None = None,
         widget_request: WidgetContextRequest | None = None,
         learning_loop_capability: str | None = None,
-        offer_client: tuple[str, str] | None = None,
+        offer_client: str | None = None,
     ) -> dict:
         """Return Course v3 plus the same server-owned Starter 0 state as Mini App."""
         if widget_request is not None:
@@ -159,11 +159,9 @@ class AndroidCourseService(DesktopCourseService):
         foundation = await self._foundation_status(context.user)
         result["foundation"] = foundation
         if offer_client is not None:
-            if pro_offer.play_opens_browser(self.settings, context.user, *offer_client):
-                result["pro_in_browser"] = True
             await pro_offer.attach_lessons(
                 self.session, self.settings, context.user, result["lesson_limit"],
-                client=offer_client[0], practice_open=self.practice_open)
+                client=offer_client, practice_open=self.practice_open)
         from app.services.subscription_expiry_notice import subscription_expiry_payload
         result.update(await subscription_expiry_payload(self.session, context.user))
         from app.services.course_friends_service import is_open as friends_open
@@ -303,7 +301,7 @@ class AndroidCourseService(DesktopCourseService):
         lesson_order: int,
         access_ref: str = "",
         learning_loop_capability: str | None = None,
-        offer_client: tuple[str, str] | None = None,
+        offer_client: str | None = None,
     ) -> dict[str, Any]:
         context = await self._require_foundation_complete(access_token)
         # The parent commits before returning, which expires ORM objects.
@@ -318,7 +316,7 @@ class AndroidCourseService(DesktopCourseService):
             if offer_client is not None:
                 await pro_offer.attach(
                     self.session, self.settings, context.user, exc.detail, "lesson_limit",
-                    client=offer_client[0])
+                    client=offer_client)
             raise
         await self._record_lesson_start(user_id=user_id, telegram_id=telegram_id, result=result)
         result = with_android_card_count(result)
