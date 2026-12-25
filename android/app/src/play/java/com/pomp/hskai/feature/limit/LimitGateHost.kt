@@ -106,4 +106,4 @@ private fun openExternal(context: Context, url: String): Boolean {
 @Composable
 fun ChannelLimitCheckout(sourceKey: String, limit: LimitGate, onClose: () -> Unit,
     modifier: androidx.compose.ui.Modifier, offer: com.pomp.hskai.data.api.ProOfferDto? = null,
-    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}): Boolean = false
+    onPractice: () -> Unit = {}, onOpened: () -> Unit = {}, onRestored: () -> Unit = {}): Boolean = false

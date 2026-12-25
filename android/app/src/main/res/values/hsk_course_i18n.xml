@@ -674,6 +674,14 @@
     <string name="hsk_course_pro_offer_title" formatted="false">Bugungi bepul darslar tugadi</string>
     <string name="hsk_course_pro_offer_tomorrow" formatted="false">Ertaga</string>
     <string name="hsk_course_pro_offer_until" formatted="false">{day}-{month}gacha sizniki</string>
+    <string name="hsk_course_pro_offer_watch" formatted="false">Rolik ko\'rish: +1 dars</string>
+    <string name="hsk_course_pro_offer_watch_ad" formatted="false">Reklama</string>
+    <string name="hsk_course_pro_offer_watch_close" formatted="false">Yopish</string>
+    <string name="hsk_course_pro_offer_watch_done" formatted="false">1 ta dars qaytdi</string>
+    <string name="hsk_course_pro_offer_watch_fail" formatted="false">Rolik ochilmadi. Boshqa yo\'lni tanlang.</string>
+    <string name="hsk_course_pro_offer_watch_left" formatted="false">Yana {n} soniya</string>
+    <string name="hsk_course_pro_offer_watch_link" formatted="false">Mahsulotni ko\'rish</string>
+    <string name="hsk_course_pro_offer_watch_play" formatted="false">Davom ettirish</string>
     <string name="hsk_course_profile_answers" formatted="false">baholangan javob</string>
     <string name="hsk_course_profile_free" formatted="false">Bepul</string>
     <string name="hsk_course_profile_note" formatted="false">Faqat tekshirilgan javoblar · eski tarix to\'liq bo\'lmasligi mumkin</string>

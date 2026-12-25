@@ -49,8 +49,9 @@ from app.repositories.ad_campaign_repo import AdCampaignRepository
 from app.services.broadcast_translation_service import encode_localized_broadcast_text
 from app.services.course_ad_service import COURSE_AD_MEDIA_ROOT, CourseAdService
 from app.services.ad_placement_service import (
-    AD_PLACEMENTS,
+    CREATIVE_PLACEMENTS,
     CREATIVE_TARGET_CLIENTS,
+    PLACEMENT_LIMIT_RESTORE,
     creative_target_clients_of,
     normalize_creative_target_clients,
 )
@@ -69,6 +70,7 @@ from app.services.course_sales_experiment_service import (
 from app.services.shop_recommendation_policy import (
     SHOP_RECOMMENDATION_POLICY_KEY, ShopRecommendationPolicy,
 )
+from app.services.limit_restore import LIMIT_RESTORE_KEY, MAX_DAILY_CAP, LimitRestoreSettings
 from app.services.shop_premium_qr import PREMIUM_QR_POLICY_KEY, PremiumQrPolicy
 from app.services.shop_milestones import MILESTONE_POLICY_KEY, MilestonePolicy
 from app.services.desktop_app_promo_settings_service import (
@@ -82,14 +84,15 @@ from app.services.desktop_app_promo_settings_service import (
 logger = logging.getLogger(__name__)
 _SETTINGS = {"sales_experiment": SALES_EXPERIMENT_SETTINGS_KEY,
              "desktop_promo": DESKTOP_APP_PROMO_SETTINGS_KEY,
+             "limit_restore": LIMIT_RESTORE_KEY,
              "shop_recommendations": SHOP_RECOMMENDATION_POLICY_KEY,
              "premium_qr_offer": PREMIUM_QR_POLICY_KEY,
              "shop_milestones": MILESTONE_POLICY_KEY}
 # The learner Shop recommendation policy is parent-owned, but it stays hidden
 # (absent from reads, refused on writes) until the Shop bridge is authorized.
 _SHOP_GATED = frozenset({"shop_recommendations", "premium_qr_offer", "shop_milestones"})
-_SHOP_POLICIES = {"shop_recommendations": ShopRecommendationPolicy, "premium_qr_offer": PremiumQrPolicy,
-                  "shop_milestones": MilestonePolicy}
+_POLICIES = {"shop_recommendations": ShopRecommendationPolicy, "premium_qr_offer": PremiumQrPolicy,
+             "shop_milestones": MilestonePolicy, "limit_restore": LimitRestoreSettings}
 
 
 def _setting_kinds(settings_obj):
@@ -248,7 +251,8 @@ class CourseAdCreateChange(StrictModel):
     language: Literal["all", "uz", "ru", "tj"]
     copies: CourseAdCopies
     ad_type: Literal["odiy", "hamkorlik", "bot", "dars_yakuni"] = "odiy"
-    placements: Annotated[list[Literal["lesson_end", "screen_center"]], Field(min_length=1, max_length=2)]
+    placements: Annotated[list[Literal["lesson_end", "screen_center", "limit_restore"]],
+                          Field(min_length=1, max_length=3)]
     target_clients: Annotated[list[Literal["miniapp", "pwa", "android"]], Field(max_length=3)] | None = None
     duration_seconds: Annotated[int, Field(strict=True, ge=5, le=120)] = 7
 
@@ -271,7 +275,7 @@ class CourseAdCreateChange(StrictModel):
     def unique_placements(cls, value):
         if len(value) != len(set(value)):
             raise ValueError("Select unique placements")
-        return [placement for placement in AD_PLACEMENTS if placement in value]
+        return [placement for placement in CREATIVE_PLACEMENTS if placement in value]
 
     @field_validator("link_url")
     @classmethod
@@ -308,6 +312,8 @@ class CourseAdCreateChange(StrictModel):
                 raise ValueError("A multilingual CTA needs all three copies")
         if self.media_type == "photo" and self.media_size > _PWA_COURSE_AD_IMAGE_MAX_BYTES:
             raise ValueError("Creative image is too large")
+        if PLACEMENT_LIMIT_RESTORE in self.placements and self.media_type != "video":
+            raise ValueError("Only a video can give a lesson back")
         return self
 
     def source_copy(self):
@@ -458,6 +464,22 @@ class ShopRecommendationChange(StrictModel):
     snapshot_max_age_hours: Annotated[int, Field(ge=1, le=168)]
 
 
+class LimitRestoreChange(StrictModel):
+    kind: Literal["limit_restore"]
+    enabled: bool
+    daily_cap: Annotated[int, Field(ge=1, le=MAX_DAILY_CAP)]
+    clients: Annotated[list[Literal["miniapp", "pwa", "android"]], Field(min_length=1, max_length=3)]
+    source: Literal["shop", "shop_then_ads"]
+    region: Literal["TJ", "all"]
+
+    @field_validator("clients")
+    @classmethod
+    def unique_clients(cls, value):
+        if len(value) != len(set(value)):
+            raise ValueError("Select unique platforms")
+        return [client for client in CREATIVE_TARGET_CLIENTS if client in value]
+
+
 class PremiumQrChange(StrictModel):
     kind: Literal["premium_qr_offer"]
     enabled: bool
@@ -482,7 +504,7 @@ class ShopMilestoneChange(StrictModel):
         return self
 
 
-MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange | ShopRecommendationChange | PremiumQrChange | ShopMilestoneChange,
+MarketingChange = Annotated[SalesExperimentChange | DesktopPromoChange | CourseAdChange | CourseAdCreateChange | CampaignDraftChange | ShopRecommendationChange | PremiumQrChange | ShopMilestoneChange | LimitRestoreChange,
                             Field(discriminator="kind")]
 
 
@@ -529,8 +551,8 @@ def _setting_payload(kind, row):
             "mode", "treatment_percent", "effective_treatment_percent", "started_at", "saved_at")}
     elif kind == "shop_recommendations":
         result = ShopRecommendationPolicy.from_raw(raw).public_payload()
-    elif kind in _SHOP_POLICIES:
-        result = _SHOP_POLICIES[kind].from_raw(raw).storage_payload()
+    elif kind in _POLICIES:
+        result = _POLICIES[kind].from_raw(raw).storage_payload()
     else:
         settings = DesktopAppPromoSettings.from_raw(raw)
         result = {key: value for key, value in settings.storage_payload().items()
@@ -914,8 +936,8 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                 await CourseSalesExperimentService(db).save_settings(
                     change.model_dump(exclude={"kind"}), updated_by_telegram_id=actor.telegram_id)
                 _, result = await _target(db, change)
-            elif change.kind in _SHOP_POLICIES:
-                policy = _SHOP_POLICIES[change.kind].from_payload(
+            elif change.kind in _POLICIES:
+                policy = _POLICIES[change.kind].from_payload(
                     change.model_dump(exclude={"kind"}), saved_at=now.isoformat())
                 await BotSettingRepository(db).set(
                     _SETTINGS[change.kind],

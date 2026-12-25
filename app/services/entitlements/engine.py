@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from weakref import WeakKeyDictionary
 
@@ -201,6 +201,19 @@ class EntitlementEngine:
             used = max(used, await self._lifetime_feature_used(user, legacy_key))
         return used
 
+    async def _with_restored(self, user, action: str, rule: ActionLimit, used: int, offset: int) -> ActionLimit:
+        """A video the learner watched to the end gives one more lesson today.
+
+        Read only when the allowance is spent, so an ordinary start costs nothing.
+        """
+        if (action != A.LESSON_START or rule.unlimited or rule.limit == 0 or used < rule.limit
+                or rule.window == WINDOW_LIFETIME):
+            return rule
+        from app.services.limit_restore import restored_today
+
+        extra = await restored_today(self.session, user, offset_minutes=offset)
+        return replace(rule, limit=rule.limit + extra) if extra else rule
+
     # --- qarorlar ---------------------------------------------------------
 
     def _decide(
@@ -282,6 +295,7 @@ class EntitlementEngine:
         snap = snapshot or await self.snapshot(user, now=now)
         rule = (await self.config()).limit_for(snap.state, action)
         used = 0 if rule.unlimited else await self.used_for(user, action, rule)
+        rule = await self._with_restored(user, action, rule, used, snap.offset_minutes)
         return self._decide(
             action=action,
             snapshot=snap,
@@ -328,6 +342,7 @@ class EntitlementEngine:
             )
 
         used = await self.used_for(user, action, rule)
+        rule = await self._with_restored(user, action, rule, used, snap.offset_minutes)
         legacy_key = A.LEGACY_FEATURE_KEYS.get(action, action)
         result = await self._access.consume_daily_use(
             user,

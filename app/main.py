@@ -92,6 +92,7 @@ from app.api.desktop_download import create_desktop_download_router
 from app.api.desktop_subscription import create_desktop_subscription_router
 from app.api.desktop_practice import create_desktop_practice_router
 from app.api.admin_entitlements import create_admin_entitlements_router
+from app.api.limit_restore import create_limit_restore_router
 from app.api.miniapp_ads import create_miniapp_ads_router
 from app.api.miniapp_entitlements import (
     COURSE_AD_GATE_FEATURES,
@@ -187,6 +188,7 @@ from app.services.app_promo_decision_service import AppPromoDecisionService
 from app.services.user_device_inventory_service import UserDeviceInventoryService
 from app.services.course_notification_service import CourseNotificationService
 from app.services import pro_offer
+from app.services.limit_restore import phone_place
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.entitlements.state import EntitlementState, access_expires_at, resolve_state
 from app.services.android_analytics_service import AndroidAnalyticsService
@@ -1076,6 +1078,10 @@ app.include_router(
 )
 # P7 HSK AI ⇄ Shop learner bridge (§11.3/§11.4): OFF until SHOP_P7_* is valid.
 app.include_router(create_shop_learner_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+# One lesson back for a watched video: OFF until the owner turns it on in the admin.
+app.include_router(create_limit_restore_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 # Default-OFF neutral receipts, separate from official results and XP.
@@ -3073,6 +3079,7 @@ async def _course_v3_map_for_user(
         session, settings, user, data["lesson_limit"],
         client=pro_offer.PWA if default_source == "pwa_course_v3" else pro_offer.TELEGRAM,
         practice_open=today_service.practice_open,
+        country=phone_place(request, settings),
     )
 
     # Mayda tushuntirish blokchalari. Ro'yxat bo'sh bo'lishi — normal

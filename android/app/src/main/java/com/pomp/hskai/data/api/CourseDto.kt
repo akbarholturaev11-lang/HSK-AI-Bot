@@ -58,6 +58,8 @@ data class ProOfferDto(
     @SerialName("practice") val practice: Boolean = false,
     /** Lessons still left today when the learner opened it with the crown; 0 at a limit. */
     @SerialName("left") val left: Int = 0,
+    /** A video that gives one lesson back. The server names it only to Direct and only at a limit. */
+    @SerialName("video") val video: ProOfferVideoDto? = null,
 ) {
     val isTrial: Boolean get() = offer == "trial"
 
@@ -66,6 +68,15 @@ data class ProOfferDto(
         door.isNotBlank() && (isTrial || offer == "price") &&
             (left > 0 || ResetTime.instant(opensAt)?.isAfter(now) == true)
 }
+
+@Serializable
+data class ProOfferVideoDto(
+    @SerialName("id") val id: String = "",
+    @SerialName("media_url") val mediaUrl: String = "",
+    @SerialName("link_url") val linkUrl: String? = null,
+    @SerialName("button_text") val buttonText: String? = null,
+    @SerialName("duration_seconds") val durationSeconds: Int = 0,
+)
 
 @Serializable
 data class CourseMapDto(

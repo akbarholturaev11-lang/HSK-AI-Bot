@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse
 from app.repositories.user_repo import UserRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services import pro_offer
+from app.services.limit_restore import phone_place
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.course_lesson_completion_proof import issue_lesson_completion_proof
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
@@ -679,7 +680,8 @@ def create_miniapp_entitlements_router(
                 {"ok": False, "error": "invalid_feature"}, status_code=400,
             )
 
-    async def _start_lesson_for_user(session, user, payload: dict, order: int, *, client: str):
+    async def _start_lesson_for_user(session, user, payload: dict, order: int, *, client: str,
+                                     country: str | None = None):
         # Shared entitlement, quota, proof and progress logic; both transports
         # resolve their own canonical actor before reaching this function.
         level = content_level(user.level)
@@ -745,7 +747,8 @@ def create_miniapp_entitlements_router(
                 ),
             }
         else:
-            await pro_offer.attach(session, settings_obj, user, result, "lesson_limit", client=client)
+            await pro_offer.attach(session, settings_obj, user, result, "lesson_limit", client=client,
+                                   country=country)
         await session.commit()
         # Display-only grammar translations are returned ONLY after the
         # existing authenticated, unlocked, successful consume=True gate.
@@ -778,7 +781,8 @@ def create_miniapp_entitlements_router(
             user = await UserRepository(session).get_by_telegram_id_for_update(telegram_id)
             if not user:
                 return JSONResponse(status_code=403, content={"ok": False, "error": "access_start_first"})
-            return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.TELEGRAM)
+            return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.TELEGRAM,
+                                                country=phone_place(request, settings_obj))
 
     @router.post("/api/v3/pwa/lesson/start")
     async def pwa_course_lesson_start(request: Request):
@@ -823,7 +827,8 @@ def create_miniapp_entitlements_router(
                 return _private_content_response(
                     {"ok": False, "error": "pwa_session_required"}, status_code=401,
                 )
-            return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.PWA)
+            return await _start_lesson_for_user(session, user, payload, order, client=pro_offer.PWA,
+                                                country=phone_place(request, settings_obj))
 
     async def _limits_for_user(session, user, feature: str):
         if feature == "mistake_review":

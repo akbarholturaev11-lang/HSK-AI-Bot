@@ -14,6 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.services import limit_restore
 from app.services.entitlements import actions as A
 from app.services.entitlements.decision import LEGACY_LIMIT_ERROR
 from app.services.entitlements.state import EntitlementState
@@ -21,6 +22,8 @@ from app.services.entitlements.state import EntitlementState
 logger = logging.getLogger(__name__)
 
 TELEGRAM, PWA, ANDROID_DIRECT, ANDROID_PLAY = "telegram", "pwa", "android_direct", "android_play"
+# The same clients in the admin's ad settings; Google Play offers nothing.
+AD_CLIENTS = {TELEGRAM: "miniapp", PWA: "pwa", ANDROID_DIRECT: "android"}
 TRIAL, PRICE, NONE = "trial", "price", "none"
 
 LIMIT_REACHED, LOCKED_TAP, AFTER_SUCCESS = "limit_reached", "locked_tap", "after_success"
@@ -117,10 +120,11 @@ def _spent(status: dict) -> bool | None:
 
 
 async def attach(session, settings_obj, user, status: dict, door_key: str, *, client: str,
-                 practice_open: bool | None = None) -> None:
+                 practice_open: bool | None = None, country: str | None = None) -> None:
     """Add ``offer`` to a limit answer; a closed door returns before any work.
 
     ``practice_open`` is what the caller already knows; unknown is left out.
+    At a spent limit ``video`` is the one the learner may watch for a lesson.
     """
     if not is_open(settings_obj, user.id, door_key):
         return
@@ -129,6 +133,8 @@ async def attach(session, settings_obj, user, status: dict, door_key: str, *, cl
         return
     try:
         code = decide(state=status.get("state"), trial_unused=await trial_unused(session, user))
+        video = (await limit_restore.offer(session, user, settings_obj, client=AD_CLIENTS[client], country=country)
+                 if door.moment == LIMIT_REACHED else None)
     except Exception:  # noqa: BLE001 - the refusal itself never waits for an offer
         logger.exception("pro offer decision failed")
         from app.services.monitoring.backend import report_server_failure
@@ -141,11 +147,13 @@ async def attach(session, settings_obj, user, status: dict, door_key: str, *, cl
         offer["practice"] = practice_open
     if not _spent(status):
         offer["left"] = status["remaining"]
+    if video is not None:
+        offer["video"] = video
     status["offer"] = offer
 
 
 async def attach_lessons(session, settings_obj, user, status: dict, *, client: str,
-                         practice_open: bool | None = None) -> None:
+                         practice_open: bool | None = None, country: str | None = None) -> None:
     """The course map: the crown in the header, and the offer behind it or behind the limit.
 
     A learner without a counted lesson limit (Pro) has no crown.
@@ -156,7 +164,7 @@ async def attach_lessons(session, settings_obj, user, status: dict, *, client: s
     if is_open(settings_obj, user.id, "lesson_icon"):
         status["icon"] = True
     await attach(session, settings_obj, user, status, "lesson_limit" if spent else "lesson_icon",
-                 client=client, practice_open=practice_open)
+                 client=client, practice_open=practice_open, country=country)
 
 
 def trial_source(settings_obj, user_id: int, door_key: str | None, default: str) -> str:

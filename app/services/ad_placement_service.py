@@ -38,6 +38,10 @@ AD_PLACEMENTS_KEY = "ad_placements_v1"
 PLACEMENT_LESSON_END = "lesson_end"
 PLACEMENT_SCREEN_CENTER = "screen_center"
 AD_PLACEMENTS = (PLACEMENT_LESSON_END, PLACEMENT_SCREEN_CENTER)
+#: O'zi chiqadigan joy EMAS: limit tugaganda o'quvchining o'zi tanlaydigan rolik
+#: (app/services/limit_restore.py). Sozlamasi ham, kunlik soni ham alohida.
+PLACEMENT_LIMIT_RESTORE = "limit_restore"
+CREATIVE_PLACEMENTS = (*AD_PLACEMENTS, PLACEMENT_LIMIT_RESTORE)
 
 AUDIENCE_FREE_ONLY = "free_only"
 AUDIENCE_EVERYONE = "everyone"
@@ -197,7 +201,7 @@ def normalize_placements(value) -> str:
     """
     raw = str(value or "")
     found = [item.strip().lower() for item in raw.split(",")]
-    kept = [item for item in AD_PLACEMENTS if item in found]
+    kept = [item for item in CREATIVE_PLACEMENTS if item in found]
     return ",".join(kept) if kept else PLACEMENT_SCREEN_CENTER
 
 
@@ -447,9 +451,15 @@ class AdPlacementService:
         Media tekshiruvi esa saqlanadi — fayli yo'q reklama WebView'da qora
         ekran beradi.
         """
+        return await self._playable(normalize_placement(placement), language, client)
+
+    async def videos_for_restore(self, *, language: str | None, client: str) -> list:
+        return [ad for ad in await self._playable(PLACEMENT_LIMIT_RESTORE, language, client)
+                if CourseAdService.normalize_media_type(ad.media_type) == "video"]
+
+    async def _playable(self, placement: str, language: str | None, client: str | None) -> list:
         from app.db.models.course_ad import CourseAdCreative
 
-        placement = normalize_placement(placement)
         stmt = (
             self.ads._select_without_blob()
             .where(CourseAdCreative.is_active.is_(True))
@@ -610,7 +620,7 @@ class AdPlacementService:
         ).all()
         totals = {
             placement: {client: {"views": 0, "completed": 0} for client in (*AD_CLIENTS, "unknown")}
-            for placement in AD_PLACEMENTS
+            for placement in CREATIVE_PLACEMENTS
         }
         for placement, client, views, completed in rows:
             if placement not in totals:

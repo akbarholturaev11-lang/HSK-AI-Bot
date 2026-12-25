@@ -41,6 +41,7 @@ from app.services.hsk30_unlock_service import Hsk30UnlockService
 from app.services import pro_offer
 from app.services.study_miniapp_service import StudyMiniAppService
 from app.services.telegram_webapp_auth import extract_verified_webapp_user_id
+from app.services.limit_restore import phone_place
 
 
 BOT_TOKEN = "12345:map-test-token"

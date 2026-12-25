@@ -106,8 +106,10 @@ class ClientContractTests(unittest.TestCase):
 
     def test_the_web_sends_the_clock_wherever_it_sends_the_zone(self):
         course = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
-        # The map on both hosts, the invite on both screens, the rating with and without a deadline.
-        self.assertEqual(course.count("phoneClock()"), 1 + 2 + 3 + 2)
+        # The map on both hosts, the invite on both screens, the rating with and without a deadline,
+        # and the zone's name for the limit video (limit_restore.phone_place).
+        self.assertEqual(course.count("phoneClock()"), 1 + 2 + 3 + 2 + 1)
+        self.assertIn('{"X-HSK-Time-Zone":phoneZone()},phoneClock()', course)
         self.assertEqual(course.count("resolvedOptions().timeZone"), 1)
         for page in ("course_v3_onboarding.html", "course_v3_data/li-onboarding-runtime.js"):
             text = (ROOT / "app/static" / page).read_text(encoding="utf-8")

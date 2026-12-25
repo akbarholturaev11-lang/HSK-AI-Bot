@@ -166,6 +166,8 @@ fun LessonScreen(
     /** The rhythm of the shared card shell: "I can't listen now" and the middle card's Continue. */
     onSkipListening: () -> Unit = {},
     onContinueHalf: () -> Unit = {},
+    /** The refused lesson opens again after a watched video gave one lesson back. */
+    onReload: () -> Unit = {},
     /** A character drawn with the finger: one stroke, skip, its own Continue. */
     onDrawStroke: (List<Offset>) -> Unit = {},
     onSkipWriting: () -> Unit = {},
@@ -317,6 +319,7 @@ fun LessonScreen(
                 onClose = onExit,
                 // Once Pro is on, the lesson host loads this lesson again by itself.
                 offer = spent.offer,
+                onRestored = onReload,
             )
         }
     }
