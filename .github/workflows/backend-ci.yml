@@ -281,12 +281,12 @@ jobs:
           DATABASE_URL: "postgresql+asyncpg://qa:qa@127.0.0.1:1/qa"
           REDIS_URL: "redis://127.0.0.1:1/0"
         run: python -m unittest tests.test_learner_zone tests.test_native_account_lifecycle tests.test_course_level_up_goal_beat_web tests.test_course_moments_daily tests.test_course_moments_milestones_web tests.test_course_recap_cards tests.test_course_streak_freeze_web
-      - name: Verify that every Pro offer comes from the server's one list of doors
+      - name: Verify that every Pro offer comes from the server's one list of doors, and the lesson given back for a video
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
           DATABASE_URL: "postgresql+asyncpg://qa:qa@127.0.0.1:1/qa"
           REDIS_URL: "redis://127.0.0.1:1/0"
-        run: python -m unittest tests.test_pro_offer_doors
+        run: python -m unittest tests.test_pro_offer_doors tests.test_limit_restore tests.test_limit_restore_admin
       - name: Verify in-lesson adaptive review never changes official lesson results
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
@@ -585,8 +585,8 @@ jobs:
         run: python -m pytest -q tests/e2e/test_course_quests_web.py tests/e2e/test_course_friend_quests_web.py
       - name: Verify the streak journey in Telegram and PWA
         run: python -m pytest -q tests/e2e/test_course_streak_journey_web.py
-      - name: Verify the Pro offer at a lesson limit in Telegram and PWA
-        run: python -m pytest -q tests/e2e/test_pro_offer_sheet.py
+      - name: Verify the Pro offer at a lesson limit and its video in Telegram and PWA
+        run: python -m pytest -q tests/e2e/test_pro_offer_sheet.py tests/e2e/test_limit_restore_video.py
 
   miniapp-ui:
     runs-on: ubuntu-24.04

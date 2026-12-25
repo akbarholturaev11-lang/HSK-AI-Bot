@@ -1039,7 +1039,8 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                         views=page.locator(".ad-placement-stats")
                         await expect(views).to_be_visible()
                         missing=views.get_by_role("row").filter(has_text="Номаълум")
-                        assert await missing.get_by_role("cell").all_text_contents()==["1","0"]
+                        # The third column: videos watched for a lesson at the limit.
+                        assert await missing.get_by_role("cell").all_text_contents()==["1","0","0"]
                         await views.scroll_into_view_if_needed()
                         await page.screenshot(path=str(output/f"ad-placement-views-{width}.png"))
                         assert await page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
