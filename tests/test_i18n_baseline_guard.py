@@ -4,7 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.i18n_baseline_guard import check_baseline, git_blob_sha1, VERIFIED_UPSTREAM_MAIN_COMMIT
+from scripts.i18n_baseline_guard import (
+    BASELINE_FILE, REVIEWED_WELCOME, REVIEWED_WELCOME_FILES, ROOT, VERIFIED_UPSTREAM_MAIN_COMMIT,
+    before_welcome_correction, check_baseline, git_blob_sha1,
+)
 
 
 def fixture(path: Path, payload: str, *, track: str = "hsk1") -> dict:
@@ -51,6 +54,22 @@ class BaselineGuardTests(unittest.TestCase):
             path.write_text('{"level":"hsk1","lesson_id":1,"subtitle":"changed"}')
             findings = check_baseline(root, baseline)["findings"]
             self.assertEqual(findings[0]["issue"], "source_bytes_changed")
+
+    def test_you_are_welcome_is_the_only_difference_of_its_files(self):
+        """Owner, 2026-12-25: 不客气 and 不谢 were «iltimos» (please) in Uzbek."""
+        frozen = {row["path"]: row["git_blob_sha1"] for rows in json.loads(
+            BASELINE_FILE.read_text(encoding="utf-8"))["sources"].values() for row in rows}
+        for relative in sorted(REVIEWED_WELCOME_FILES):
+            with self.subTest(file=relative):
+                raw = (ROOT / relative).read_bytes()
+                before = before_welcome_correction(relative, raw)
+                self.assertNotEqual(before, raw)
+                if not relative.endswith("lesson_05.json"):  # that one also has a reviewed Russian card
+                    self.assertEqual(git_blob_sha1(before), frozen[relative])
+                # Any other edit, or a phrase left behind, is still a blocker.
+                self.assertNotEqual(git_blob_sha1(before_welcome_correction(relative, raw + b" ")), frozen[relative])
+                self.assertIsNone(before_welcome_correction(relative, raw + REVIEWED_WELCOME[2][1].encode()))
+        self.assertIsNone(before_welcome_correction("app/static/course_v3_data/hsk1/lesson_06.json", b"arzimaydi"))
 
     def test_missing_file_is_review_blocker(self):
         with tempfile.TemporaryDirectory() as directory:

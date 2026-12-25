@@ -1,8 +1,8 @@
 {
-  "digest": "5d87cd49cf11b354c3ffa0672c8904d8e9f829514eb2cce5eafa3db8e178b415",
+  "digest": "109f870af69c7fe7e22f6967570c23f1b5773810ba4c3567a891265ed2ad00cf",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
-  "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
+  "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
   "tasks": [
     {
       "exposure_id": "hsk1.respond_thanks.v1",
@@ -28,7 +28,7 @@
             "pinyin": "Bú kèqi!",
             "source_ref": "dialogues.1.dialogue.1",
             "speaker": "B",
-            "translation": "Iltimos (muammo yo'q)!",
+            "translation": "Arzimaydi!",
             "zh": "不客气！"
           }
         ]
@@ -54,7 +54,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -81,7 +81,7 @@
             "pinyin": "Bú kèqi!",
             "source_ref": "dialogues.1.dialogue.1",
             "speaker": "B",
-            "translation": "Iltimos (muammo yo'q)!",
+            "translation": "Arzimaydi!",
             "zh": "不客气！"
           }
         ]
@@ -107,7 +107,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "iltimos, muammo yo'q",
+          "arzimaydi",
           "rahmat aytmoq, rahmat",
           "xayr, ko'rishguncha",
           "sizlar (ko'plik)"
@@ -138,7 +138,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -154,7 +154,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "iltimos, muammo yo'q",
+          "arzimaydi",
           "rahmat aytmoq, rahmat",
           "xayr, ko'rishguncha",
           "sizlar (ko'plik)"
@@ -169,7 +169,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -200,7 +200,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -231,7 +231,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -247,7 +247,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "iltimos, muammo yo'q",
+          "arzimaydi",
           "siz (rasmiy/hurmat)",
           "xayr, ko'rishguncha",
           "rahmat aytmoq, rahmat"
@@ -262,7 +262,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -278,7 +278,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "iltimos, muammo yo'q",
+          "arzimaydi",
           "siz (rasmiy/hurmat)",
           "xayr, ko'rishguncha",
           "rahmat aytmoq, rahmat"
@@ -293,7 +293,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -324,7 +324,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     },
     {
@@ -355,7 +355,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
       "version": 1
     }
   ],
