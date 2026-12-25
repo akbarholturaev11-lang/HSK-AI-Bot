@@ -452,6 +452,8 @@ this narrow fix does not make publicly served lesson JSON private.
   frozen file back byte for byte. `tests/test_i18n_baseline_guard.py` refuses a returned mistake, a word of two alphabets and tiles that
   do not spell their sentence.
 - **After such a change:** seeds, `hsk-words.js`, `hsk-data.js`, ready phrases (`build_ready_phrases.py`), the Android and Desktop copies,
-  the Learning Loop review records and compiler, `android/tools/build_local_grading_fixture.py`, and the `?v=` keys of the changed files.
+  the Learning Loop review records and compiler, `android/tools/build_local_grading_fixture.py`,
+  `android/tools/build_dictionary_insights.py` (it builds `hsk-examples.json`, never edit that by hand), and the `?v=` keys of the
+  changed files.
 - **Known and not changed:** HSK 2-4 have the same kinds of mistakes (for example Latin letters in `бираваm`, `медидaм`, and 三块五 read as
   five fen in HSK 2 lesson 11).
