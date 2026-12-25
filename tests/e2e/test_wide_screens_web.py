@@ -8,6 +8,9 @@ The same files serve the PWA and Telegram, and a phone keeps its own look.
 import json
 import mimetypes
 import os
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 import pytest
@@ -217,6 +220,47 @@ def test_a_new_word_hangs_on_a_scroll_and_a_question_is_asked_once(browser, shel
     assert page.failures == []
 
 
+def test_a_slow_page_still_gets_the_keyboard(browser):
+    """The head asks for the wide files, so they can run before the lesson's own markup has come."""
+    html = (STATIC / "course-v3.html").read_bytes()
+    cut = html.index(b'<nav class="nav" id="nav">')
+    asked = threading.Event()
+
+    class Slow(BaseHTTPRequestHandler):
+        def do_GET(self):
+            path = urlsplit(self.path).path
+            page = path == "/course-v3.html"
+            found = STATIC / path.lstrip("/")
+            body = html if page else found.read_bytes() if found.is_file() else b"{}"
+            self.send_response(200 if page or found.is_file() else 404)
+            self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if page:
+                self.wfile.write(body[:cut])
+                self.wfile.flush()
+                asked.wait(10)
+                time.sleep(.7)  # the module has run by now
+                body = body[cut:]
+            self.wfile.write(body)
+            if path.endswith("/course-wide-lesson.js"):
+                asked.set()
+
+        def log_message(self, *_):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Slow)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.goto(f"http://127.0.0.1:{server.server_port}/course-v3.html?lang=uz&level=hsk1&onboarded=1", wait_until="domcontentloaded")
+        assert asked.is_set()
+        page.wait_for_function("window.HskWideLesson && window.HskCourseLandscape")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def test_the_keyboard_answers_hears_and_goes_on(browser):
     fixture, page = opened(browser, "pwa", shell=False, width=1440, height=900)
     page.wait_for_function("window.HskWideLesson")
@@ -278,7 +322,7 @@ def test_practice_pages_use_the_window(browser, host, shell):
     for kind in ("recognition", "pronunciation", "memorize", "test", "mistakes"):
         page.evaluate("k => RESOURCE.openPractice('/course_v3_' + k + '.html?lang=uz&level=hsk1')", kind)
         frame = practice(page, kind)
-        frame.wait_for_function(READY[kind])
+        shown(frame, kind)
         frame.wait_for_timeout(300)
         seen = frame.evaluate("""() => { const W = innerWidth, H = innerHeight, b = document.querySelector('.wrap').getBoundingClientRect();
           return {wrap: [b.left, b.right], wide: document.documentElement.scrollWidth, w: W, h: H,
@@ -295,6 +339,12 @@ def test_practice_pages_use_the_window(browser, host, shell):
         page.evaluate("RESOURCE.closePracticeFrame(document.querySelector('#pwa-practice-layer iframe').contentWindow)")
         page.wait_for_function("!document.querySelector('#pwa-practice-layer iframe')")
     assert page.failures == []
+
+
+def shown(frame, kind):
+    """Ready and on the screen: the frame waits hidden, with no size at all, until its page asks to be shown."""
+    frame.wait_for_function(READY[kind])
+    frame.wait_for_function("innerWidth > 0")
 
 
 def practice(page, kind):
@@ -328,7 +378,7 @@ def test_a_laptops_low_window_cuts_nothing(browser, shell):
     for kind in ("recognition", "pronunciation", "memorize", "test"):
         page.evaluate("k => RESOURCE.openPractice('/course_v3_' + k + '.html?lang=ru&level=hsk1')", kind)
         frame = practice(page, kind)
-        frame.wait_for_function(READY[kind])
+        shown(frame, kind)
         frame.wait_for_timeout(300)
         assert frame.evaluate(CUT, "button,.opt,.tile,.word,.py,.mn,.bigchar,.pcoach-bubble") == [], kind
         page.evaluate("RESOURCE.closePracticeFrame(document.querySelector('#pwa-practice-layer iframe').contentWindow)")
@@ -340,7 +390,7 @@ def test_a_test_question_and_a_mistakes_review_fit_the_window(browser):
     fixture, page = opened(browser, "pwa", shell=False, width=900, height=700)
     page.evaluate("RESOURCE.openPractice('/course_v3_test.html?lang=uz&level=hsk1')")
     frame = practice(page, "test")
-    frame.wait_for_function(READY["test"])
+    shown(frame, "test")
     frame.evaluate("""runExam({id: 'e', level: 'hsk1', questions: [{id: 'q', format: 'text_choice', section: 'reading',
       prompt: 'Tarjimani tanlang', sentence: '你好', options: ['Salom', 'Xayr', 'Rahmat', 'Kechirasiz']}]})""")
     frame.wait_for_selector("#exam.on .opt")
@@ -352,7 +402,7 @@ def test_a_test_question_and_a_mistakes_review_fit_the_window(browser):
     page.wait_for_function("!document.querySelector('#pwa-practice-layer iframe')")
     page.evaluate("RESOURCE.openPractice('/course_v3_mistakes.html?lang=uz&level=hsk1')")
     frame = practice(page, "mistakes")
-    frame.wait_for_function(READY["mistakes"])
+    shown(frame, "mistakes")
     frame.locator("#content button[onclick='startReview()']").click()
     frame.wait_for_selector("#review:not([hidden]) .rv-opt")
     frame.locator(".rv-opt").first.click()

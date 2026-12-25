@@ -4,8 +4,7 @@
  * the sound, Enter the next step, Escape the way out. */
 (function (root) {
   "use strict";
-  var doc = root.document, flow = doc.getElementById("flow"), body = doc.getElementById("f-body"), wide = root.matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)");
-  if (!flow || !body || root.HskWideLesson) return;
+  var doc = root.document, flow, body, wide = root.matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)");
 
   function seen(el) { return !!el && !el.disabled && el.getClientRects().length > 0 && root.getComputedStyle(el).visibility !== "hidden"; }
   function text(el) {
@@ -37,7 +36,7 @@
     return !wide.matches || !flow.classList.contains("on") || !!doc.querySelector("#sheet.on,.writeov.on,.levelup.on,.upov.on,.tour.on")
       || Array.prototype.some.call(doc.querySelectorAll("[role=dialog][aria-modal=true]"), seen);
   }
-  doc.addEventListener("keydown", function (event) {
+  function key(event) {
     if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || busy()) return;
     var target = event.target, tag = target && target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target && target.isContentEditable) return;
@@ -49,8 +48,16 @@
     if (!seen(press) || press.style.pointerEvents === "none") return;
     event.preventDefault();
     press.click();
-  });
-  if (root.MutationObserver) new root.MutationObserver(mark).observe(body, { childList: true, subtree: true });
-  mark();
-  root.HskWideLesson = { mark: mark };
+  }
+  function start() {
+    flow = doc.getElementById("flow");
+    body = doc.getElementById("f-body");
+    if (!flow || !body || root.HskWideLesson) return;
+    doc.addEventListener("keydown", key);
+    if (root.MutationObserver) new root.MutationObserver(mark).observe(body, { childList: true, subtree: true });
+    mark();
+    root.HskWideLesson = { mark: mark };
+  }
+  /* The page's head asks for this file: on a slow line it runs before the lesson's own markup has come. */
+  if (doc.getElementById("f-body")) start(); else doc.addEventListener("DOMContentLoaded", start);
 })(window);
