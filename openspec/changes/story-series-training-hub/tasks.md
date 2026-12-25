@@ -7,7 +7,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 - [ ] 0.1 The plan is accepted. Verify: the owner's answer, with its date, is written into this line.
 - [ ] 0.2 Clickable mock: the five tabs, Trenirovka, the feed, the word sheet, the check, the end of a part, the limit, empty, loading, offline and failed. Verify: 320 and 390 px, UZ/RU/TJ, light and dark, no overflow; the owner approves it.
   First round (2026-12-25): both pages, word, AI, check, limit and another series, Uzbek only, light and dark, 320, 375 and 390 px. Still to draw after the look is approved: RU and TJ, loading, empty, offline, failed.
-  Second round (2026-12-25): picture signs, sizes from 320×568 to 430×932, Lenta without the tab bar, buttons on tap, three dots, the short word sheet with two ready questions.
+  Second round (2026-12-25): picture signs, sizes from 320×568 to 430×932, Lenta without the tab bar, buttons on tap, three dots, the short word sheet with two ready questions, the sheet that rises for a talk.
 - [ ] 0.3 The open questions of `design.md` are answered. Verify: the answers replace the section.
 
 ## 1. Media proof

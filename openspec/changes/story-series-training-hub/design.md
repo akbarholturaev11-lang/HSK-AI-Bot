@@ -28,7 +28,8 @@ Mock: `docs/learning-retention/story-series/prototype`, second round after the o
 - **Lenta** is the name of the series tab. The picture is on top, the text runs under it: all lines, the current one framed, words with pinyin, a short meaning under every word and one translation.
 - **Lenta takes the whole screen: no tab bar and no words over the picture.** A tap on the picture brings Back, stop and three dots for about two seconds; they stay while the part is paused. Three dots hold pinyin, word meanings, translation, speed, the parts and another series. The learner leaves with Back or a sideways swipe, through the existing `NavBack` (Telegram's own button and Android Back included).
 - **The word sheet is compact:** save is a sign in the top right corner, listening a sign beside the meaning, and below stands the field for the AI with two ready questions.
-- **In the place of comments stands «AI’dan so‘rang».** It opens a compact sheet from below over the paused part; the picture stays in sight.
+- **In the place of comments stands «AI’dan so‘rang».** It opens a compact sheet from below over the paused part.
+- **A talk lifts the sheet.** With the first question, or when the field is touched, it rises almost to the top and leaves a strip of the picture (9 % of the height, at least 56 px). A tap on the strip or a pull on the top edge closes it. Inside, the text is 15 px, bubbles are narrow and the word above shrinks, so several answers fit at once. With the keyboard open the sheet follows the visible height.
 - «Tayyor gaplar» is not in the owner's list of cards. The mock leaves it out; whether it moves into the dictionary or is removed is an open question.
 
 ## Goals / Non-Goals

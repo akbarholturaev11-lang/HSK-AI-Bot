@@ -102,30 +102,35 @@ grid-template-rows:auto minmax(118px,calc(var(--k)*184)) minmax(90px,calc(var(--
 #dim{position:absolute;inset:0;z-index:6;background:#0007;opacity:0;visibility:hidden;transition:opacity .2s}#dim.on{opacity:1;visibility:visible}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:max(72%,min(90%,480px));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 18px calc(16px + var(--sb));transform:translateY(103%);visibility:hidden;transition:transform .24s ease-out,visibility .24s}
 .sheet.on{transform:none;visibility:visible}
-.sheet::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+.sheet{--gap:calc(max(56px,9cqh) + var(--st))}.sheet.tall{height:calc(100% - var(--gap));max-height:none;transition:height .28s ease-out,transform .24s ease-out,visibility .24s}
+.sheet.tall .log{flex:1}.sheet .h{touch-action:none;margin:-20px -18px 0;padding:20px 18px 0}
+#word.tall .zh{font-size:calc(var(--k)*36)}#word.tall #wp{font-size:calc(var(--k)*18)}#word.tall .m{margin:2px 0 4px}#word.tall #wm{font-size:max(15px,calc(var(--k)*16))}
+.sheet::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line);pointer-events:none}
 .sheet .h{flex:none;display:flex;align-items:center;gap:calc(var(--k)*14)}
 .ib{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--cin2);background:light-dark(#F7F0E2,#0B4C66)}.ib svg{width:23px}
 #word .zh{font:600 calc(var(--k)*50)/1.1 var(--zh)}#word .g{flex:1}
 #wp{font-size:calc(var(--k)*21);font-weight:700;color:var(--cin2);display:block}#ws{font-size:max(13px,calc(var(--k)*14));color:var(--ink2)}#ws i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--u,#7f8b94);margin-right:6px}
 #keep{align-self:flex-start}#keep[aria-pressed=true]{background:light-dark(#FAF0D3,#584819);color:light-dark(#A86F00,#FFDB82)}
 .m{flex:none;display:flex;align-items:center;gap:12px;margin:calc(var(--k)*8) 0 calc(var(--k)*6)}#wm{font-size:calc(var(--k)*19);font-weight:600}
-#ai .h{padding-bottom:12px;border-bottom:1px solid var(--line)}
+#ai .h{padding-bottom:10px;border-bottom:1px solid var(--line)}
 #ai .h b{font:600 max(16px,calc(var(--k)*19))/1.3 var(--zh);display:block}#ai .h small{font-size:14px;color:var(--ink2)}
 #ai .h button{margin-left:auto}
-.log{overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;scrollbar-width:none}.log:empty{padding:0}
-.log>*{flex:none;max-width:92%;border-radius:18px;padding:10px 14px;font-size:max(14.5px,calc(var(--k)*16));line-height:1.42;white-space:pre-line}
+.log{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0;scrollbar-width:none;overscroll-behavior:contain}.log:empty{padding:0}
+.log>*{flex:none;max-width:86%;border-radius:16px;padding:7px 12px;font-size:max(14px,calc(var(--k)*15));line-height:1.38;white-space:pre-line}
 .log .me{align-self:flex-end;background:var(--cin);color:var(--oncin);border-bottom-right-radius:6px}
 .log .it{align-self:flex-start;background:light-dark(#F7F0E2,#0B4C66);border-bottom-left-radius:6px}
-.log .full{width:100%;max-width:none;white-space:normal;display:grid;gap:10px}
-.ch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px}.ch>b{font:600 calc(var(--k)*36)/1.1 var(--zh);min-width:1.2em}
-.ch span{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:13px;background:var(--card);font-size:14px}.ch span b{font:600 21px/1.25 var(--zh)}
-.ch p{flex:1}.ex b{display:block;font:600 max(17px,calc(var(--k)*19))/1.35 var(--zh)}
+.log .full{white-space:normal;display:grid;gap:7px}
+.ch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px}.ch>b{font:600 calc(var(--k)*28)/1.1 var(--zh);min-width:1.15em}
+.ch span{display:flex;align-items:center;gap:5px;padding:2px 9px;border-radius:11px;background:var(--card);font-size:13.5px}.ch span b{font:600 18px/1.3 var(--zh)}
+.ch p{flex:1}.ex b{display:block;font:600 max(16px,calc(var(--k)*17))/1.35 var(--zh)}
 .sheet .opt{grid-template-columns:1fr 1fr}.sheet .opt button{background:var(--card);color:var(--ink);min-height:44px}
 .chips{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 12px}.chips:empty{padding:0 0 4px}
 .chips button{min-height:44px;padding:4px 15px;border-radius:22px;border:1.5px solid var(--cin2);color:var(--cin2);font-weight:600;font-size:max(14px,calc(var(--k)*15))}
 .sheet form{flex:none;display:flex;gap:8px}.sheet input{flex:1;height:50px;border-radius:25px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:0 18px;font:16px var(--ui)}
 form button{flex:none;width:50px;height:50px;border-radius:50%;background:var(--cin);color:var(--oncin);display:grid;place-items:center}form svg{width:22px}
 #word .chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}#word .chips button{text-align:center;line-height:1.2;min-height:50px;border-radius:17px;padding:4px 10px}
+#word.tall .chips{display:flex}#word.tall .chips button{min-height:44px;padding:4px 15px;border-radius:22px}
+.sheet input:focus-visible{outline:2px solid var(--cin2);outline-offset:0}
 /* settings */
 #set{overflow-y:auto}#set h2{font-size:18px;margin-bottom:4px}
 .sw{flex:none;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:calc(var(--k)*54);font-size:16px;font-weight:600;border-bottom:1px solid var(--line)}
@@ -234,10 +239,16 @@ function more(){$('fin').innerHTML='<h2>Vukong qayerga tushdi?</h2><button class
 function limit(){pause();$('fin').innerHTML='<h2>Bugungi 3 qism tugadi</h2><p>4-qism ertaga ochiladi</p><button class="act" id="pro">Pro bilan hozir ko‘rish</button><button class="act alt" id="re">Ko‘rganlarimni takrorlash</button>';$('fin').classList.add('on');$('pro').onclick=()=>toast('Pro oynasi ochiladi');$('re').onclick=()=>{au.currentTime=0;play()}}
 /* ---------- sheets ---------- */
 const SH=['word','ai','set'];
-function open(id){resume=resume||!au.paused;pause();over(false);for(const s of SH)$(s).classList.toggle('on',s===id);$('dim').classList.add('on')}
+function open(id){resume=resume||!au.paused;pause();over(false);for(const s of SH){$(s).classList.toggle('on',s===id);$(s).classList.remove('tall');$(s).style.height=''}$('dim').classList.add('on')}
 function close(){for(const s of SH)$(s).classList.remove('on');$('dim').classList.remove('on');if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur()}
 const done=()=>{close();const r=resume;resume=false;r?play():over(true)};
 $('dim').onclick=$('aix').onclick=done;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('dim').classList.contains('on'))done();else if(scr==='lenta')back()});
+/* a talk with the AI lifts the sheet; the strip left on top still closes it */
+function lift(s){const e=$(s);if(e.classList.contains('tall'))return;const h=e.offsetHeight;e.style.height=h+'px';e.classList.add('tall');void e.offsetHeight;e.style.height=''}
+for(const s of SH){const e=$(s),h=e.querySelector('.h');if(!h)continue;let y=null;
+ h.addEventListener('pointerdown',v=>{if(!v.target.closest('button')){y=v.clientY;h.setPointerCapture(v.pointerId)}});
+ h.addEventListener('pointermove',v=>{if(y!==null){e.style.transition='none';e.style.transform=`translateY(${Math.max(0,v.clientY-y)}px)`}});
+ const end=v=>{if(y===null)return;const d=v.clientY-y;y=null;e.style.transition=e.style.transform='';if(d>80)done()};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 /* settings */
 function sets(){$('ser').textContent=second?'Yo‘qolgan sumka':'Olovli tog‘';open('set')}
 $('dots').onclick=sets;$('oth').onclick=()=>{resume=false;other()};
@@ -246,7 +257,8 @@ $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x
 $('parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.textContent!=='1')return toast('Namuna: bu qism hali chizilmagan');au.currentTime=0;frame(0);resume=true;done()};
 /* ---------- questions: prepared ones need no AI ---------- */
 const part=(s,q)=>$(s).querySelector(q);
-function bubble(s,c,t){const p=document.createElement('div');p.className=c;typeof t==='string'?p.textContent=t:p.append(...t);part(s,'.log').append(p);part(s,'.log').scrollTop=1e6;return p}
+function bubble(s,c,t){lift(s);const p=document.createElement('div');p.className=c;typeof t==='string'?p.textContent=t:p.append(...t);part(s,'.log').append(p);part(s,'.log').scrollTop=1e6;return p}
+for(const s of['word','ai'])part(s,'input').onfocus=()=>lift(s);
 for(const s of['word','ai'])part(s,'form').onsubmit=e=>{e.preventDefault();const i=part(s,'input'),v=i.value.trim();if(!v)return;i.value='';bubble(s,'me',v);if(left)left--;setTimeout(()=>bubble(s,'it','Ilovada bu yerda AI javob beradi. Maketda faqat tayyor savollar ishlaydi.\nBugun yana '+left+' ta savol.'),350)};
 /* a word */
 const speak=()=>{say.src=WORDS[w0].a;say.play().catch(()=>{})};

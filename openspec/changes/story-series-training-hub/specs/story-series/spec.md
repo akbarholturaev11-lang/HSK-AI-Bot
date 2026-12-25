@@ -49,7 +49,7 @@ The word sheet SHALL offer to help remember the word and to explain its characte
 
 ### Requirement: A learner can ask about the line
 
-While a part is open, the client SHALL offer to ask the AI about the current line in a sheet that keeps the picture in sight. Prepared questions with checked answers SHALL come first and SHALL NOT be limited or call an AI provider. A typed question SHALL use the learner's existing AI text limit.
+While a part is open, the client SHALL offer to ask the AI about the current line in a sheet that opens compact, rises when a question is asked and always leaves a strip of the picture on top. Prepared questions with checked answers SHALL come first and SHALL NOT be limited or call an AI provider. A typed question SHALL use the learner's existing AI text limit.
 
 #### Scenario: A prepared question
 
