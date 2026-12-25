@@ -11,7 +11,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from app.public_site.account_deletion_render import render_account_deletion
-from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, FRIENDS_DISCLOSURE, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
+from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PAGES, DOWNLOAD_PATH, FRIENDS_DISCLOSURE, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     BOT_URL,
     GOOGLE_SIGNIN_RU_ALIAS,
@@ -33,14 +33,16 @@ STATIC = Path(__file__).resolve().parents[1] / "static"
 GOOGLE_VERIFICATION_FILENAME = "google4575dc78c69e5824.html"
 GOOGLE_VERIFICATION_CONTENT = b"google-site-verification: google4575dc78c69e5824.html"
 PUBLIC_CONTENT_PATHS = tuple(PAGES) + tuple(REFERENCE_PAGES)
-SITEMAP_PATHS = tuple(path for path in PAGES if path != HOME_RU_ALIAS) + tuple(path for path, page in REFERENCE_PAGES.items() if not page.get("noindex")) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
+# /download itself is Russian; the other languages have their own address.
+LOCALIZED_DOWNLOAD_PATHS = tuple(page["path"] for page in DOWNLOAD_PAGES.values() if page["path"] != DOWNLOAD_PATH)
+SITEMAP_PATHS = tuple(path for path in PAGES if path != HOME_RU_ALIAS) + tuple(path for path, page in REFERENCE_PAGES.items() if not page.get("noindex")) + (DOWNLOAD_PATH, *LOCALIZED_DOWNLOAD_PATHS, "/privacy", "/terms", "/account-deletion") + tuple(
     path for path in GOOGLE_SIGNIN_PRIVACY_PAGES if path != GOOGLE_SIGNIN_RU_ALIAS
 )
 
 # People type and share these without the final slash; they lead to the page.
 SLASHLESS_PATHS = {
     path.rstrip("/"): path
-    for path in (*PUBLIC_CONTENT_PATHS, *GOOGLE_SIGNIN_PRIVACY_PAGES)
+    for path in (*PUBLIC_CONTENT_PATHS, *LOCALIZED_DOWNLOAD_PATHS, *GOOGLE_SIGNIN_PRIVACY_PAGES)
     if path != "/" and path.endswith("/")
 }
 
@@ -53,7 +55,7 @@ DOWNLOAD_PAGE_ASSETS = (
 # Keep the Railway-generated hostname for bot/webhook/API/OAuth traffic.
 # Only existing public marketing and legal GET URLs move to the official host.
 LEGACY_RAILWAY_PUBLIC_HOST = "telegram-chinese-bot-production.up.railway.app"
-PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, "/apps", "/desktop-download", "/desktop-download.html")
+PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, *LOCALIZED_DOWNLOAD_PATHS, "/apps", "/desktop-download", "/desktop-download.html")
 LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PUBLIC_CONTENT_PATHS) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset(PUBLIC_DOWNLOAD_PATHS) | frozenset({
     "/privacy", "/terms", "/account-deletion",
 })
@@ -395,6 +397,7 @@ __FRIENDS_DISCLOSURE__<h2>Service providers and sharing</h2>
         # Use the existing localized canonical catalog rather than a Russian-only
         # hand-maintained directory that can omit new useful public content.
         page_links = "\n".join(f"- {page['title']}: {origin}{path}" for path, page in PAGES.items())
+        download_links = "\n".join(f"- {page['title']}: {origin}{page['path']}" for page in DOWNLOAD_PAGES.values())
         reference_links = "\n".join(
             f"- {page['title']}: {origin}{path}"
             for path, page in REFERENCE_PAGES.items() if not page.get("noindex")
@@ -429,7 +432,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 ## Официальные страницы
 {page_links}
 - Браузерная HSK AI PWA: {origin}/iphone-pwa
-- Скачать официальные приложения: {origin}/download
+{download_links}
 - Политика конфиденциальности: {origin}/privacy
 - Безопасность: {origin}/privacy#security
 - Удаление аккаунта: {origin}/account-deletion

@@ -62,6 +62,16 @@ a:hover { text-decoration-thickness:2px }
 .site-article h2,.legal-page h2 { font-size:24px }
 .site-article h3 { margin-top:24px; padding:20px 20px 0; background:var(--paper); border-radius:12px 12px 0 0 }
 .site-article ul { margin:0; background:var(--paper); padding:12px 20px 20px 40px; border-radius:0 0 12px 12px }
+.site-article table { width:100%; margin-top:12px; table-layout:fixed; border-collapse:collapse }
+.site-article :is(th,td) { padding:10px 12px 10px 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:baseline; font-weight:400; overflow-wrap:anywhere }
+.site-article th[scope="row"] { font-weight:700 }
+.site-article tbody tr:last-child > * { border-bottom:0 }
+.site-article thead th { color:var(--muted); font-size:14px }
+.site-article section p + table { margin-top:16px }
+.article-contents,.article-sources { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px }
+.article-contents { padding-bottom:16px }
+.article-contents a,.article-sources a { display:inline-flex; align-items:center; min-height:44px }
+.article-sources { margin-bottom:16px; padding-top:8px; border-top:1px solid var(--line); color:var(--muted); font-size:14px }
 [lang="zh-Hans"] { font-size:21px }
 .related-links,.legal-page .site-header,.legal-page .language-switch,.legal-page .site-footer,
 .footer-languages,.site-footer details div,.official-footer-links section div {

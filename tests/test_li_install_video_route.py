@@ -83,7 +83,8 @@ class PublicDownloadRouteTests(unittest.IsolatedAsyncioTestCase):
             render.return_value = HTMLResponse("<html>download</html>")
             async with AsyncClient(transport=ASGITransport(app=app),
                                    base_url=official, follow_redirects=False) as client:
-                for path in ("/download", "/apps", "/desktop-download", "/desktop-download.html"):
+                for path in ("/download", "/uz/download/", "/tj/download/",
+                             "/apps", "/desktop-download", "/desktop-download.html"):
                     with self.subTest(path=path):
                         moved = await client.head(old + path + "?lang=uz&token=secret")
                         self.assertEqual(moved.status_code, 301)
@@ -93,8 +94,13 @@ class PublicDownloadRouteTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(response.content, b"")
                 event.assert_not_called()
                 visit.assert_not_awaited()
-                self.assertEqual(render.await_count, 4)
+                self.assertEqual(render.await_count, 6)
                 response = await client.get("/download?utm_source=test")
                 self.assertEqual(response.status_code, 200)
                 event.assert_called_once()
                 visit.assert_awaited_once()
+                # The page is asked for by its address, so its language is certain.
+                await client.get("/uz/download/?utm_source=test")
+                self.assertEqual(render.await_args.args[0], "/uz/download/")
+                self.assertEqual(event.call_args.args[1], "/uz/download/")
+                self.assertEqual(visit.await_count, 2)
