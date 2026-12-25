@@ -14,9 +14,9 @@
 .site-header .language-menu a:hover, .site-header .language-menu button:hover,
 .site-header .language-menu a[aria-current="page"], .site-header .language-menu button[aria-pressed="true"] { background:var(--paper-deep); color:var(--ink); }
 .site-header .language-switch a[aria-current="page"] { background:var(--paper-deep); color:var(--ink); }
-.site-header .start-link { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:10px 18px; border-radius:12px; background:#202124; color:#fff; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
-.site-header .start-link:hover { background:#38393b; }
-.site-header .start-link:active { background:#000; }
+.site-header .start-link { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:10px 18px; border-radius:12px; background:var(--cinnabar); color:#fff; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.site-header .start-link:hover { background:#b23f35; }
+.site-header .start-link:active { background:#96342d; }
 .site-header .start-link:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .site-header details.mobile-nav { display:none; }
 @media (max-width:960px) {

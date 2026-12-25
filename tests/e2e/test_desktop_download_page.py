@@ -686,6 +686,7 @@ def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(des
     playwright.expect(language).to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
     start = page.locator(".site-header .start-link")
     playwright.expect(start).to_have_text("Начать бесплатно")
+    playwright.expect(start).to_have_css("background-color", "rgb(199, 70, 59)")  # brand cinnabar
     assert start.get_attribute("href") == "/iphone-pwa?login=1&lang=ru"
     assert start.bounding_box()["x"] > language.bounding_box()["x"] + language.bounding_box()["width"]
     page.locator(".site-header .language-switch summary").click()
