@@ -1,8 +1,8 @@
 {
-  "digest": "b72e0e5ff092c448ea080504cd49bc7df3b0591ce6db0061dd00dd7cdd688523",
+  "digest": "d8f38b5f760127c6a2fe1caf3d43067b11071ddbe4631e8db31ee6503b11c2e6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
   "tasks": [
     {
       "exposure_id": "hsk1.request_tea.v1",
@@ -60,7 +60,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -119,7 +119,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -135,9 +135,9 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "ин (исми ишора)",
+          "ин (ҷонишини ишоратӣ)",
           "чанд (аз 10 зиёд)",
-          "косаи пиёла",
+          "пиёла, стакан",
           "калимаи шуморавии умумӣ (дона/воҳид)"
         ],
         "pinyin": "gè",
@@ -150,7 +150,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -166,9 +166,9 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "ин (исми ишора)",
+          "ин (ҷонишини ишоратӣ)",
           "чанд (аз 10 зиёд)",
-          "косаи пиёла",
+          "пиёла, стакан",
           "калимаи шуморавии умумӣ (дона/воҳид)"
         ],
         "pinyin": "gè",
@@ -181,7 +181,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -197,9 +197,9 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "ин (исми ишора)",
+          "ин (ҷонишини ишоратӣ)",
           "чанд (аз 10 зиёд)",
-          "косаи пиёла",
+          "пиёла, стакан",
           "калимаи шуморавии умумӣ (дона/воҳид)"
         ],
         "pinyin": "bēizi",
@@ -212,7 +212,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -228,9 +228,9 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "ин (исми ишора)",
+          "ин (ҷонишини ишоратӣ)",
           "чанд (аз 10 зиёд)",
-          "косаи пиёла",
+          "пиёла, стакан",
           "калимаи шуморавии умумӣ (дона/воҳид)"
         ],
         "pinyin": "bēizi",
@@ -243,7 +243,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -260,8 +260,8 @@
         "explanation": "",
         "options": [
           "калимаи шуморавии умумӣ (дона/воҳид)",
-          "ин (исми ишора)",
-          "косаи пиёла",
+          "ин (ҷонишини ишоратӣ)",
+          "пиёла, стакан",
           "чанд (аз 10 зиёд)"
         ],
         "pinyin": "zhè",
@@ -274,7 +274,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -291,8 +291,8 @@
         "explanation": "",
         "options": [
           "калимаи шуморавии умумӣ (дона/воҳид)",
-          "ин (исми ишора)",
-          "косаи пиёла",
+          "ин (ҷонишини ишоратӣ)",
+          "пиёла, стакан",
           "чанд (аз 10 зиёд)"
         ],
         "pinyin": "zhè",
@@ -305,7 +305,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -321,10 +321,10 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "косаи пиёла",
+          "пиёла, стакан",
           "калимаи шуморавии умумӣ (дона/воҳид)",
           "чанд (аз 10 зиёд)",
-          "ин (исми ишора)"
+          "ин (ҷонишини ишоратӣ)"
         ],
         "pinyin": "duōshao",
         "prompt": "多少",
@@ -336,7 +336,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     },
     {
@@ -352,10 +352,10 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "косаи пиёла",
+          "пиёла, стакан",
           "калимаи шуморавии умумӣ (дона/воҳид)",
           "чанд (аз 10 зиёд)",
-          "ин (исми ишора)"
+          "ин (ҷонишини ишоратӣ)"
         ],
         "pinyin": "duōshao",
         "prompt": "多少",
@@ -367,7 +367,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "source_sha": "3e33d1aaf3a42f602269120caaa299750a640e57fd7d020bbfd240dd79e5ab01",
       "version": 1
     }
   ],

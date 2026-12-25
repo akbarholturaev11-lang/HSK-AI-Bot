@@ -43,7 +43,7 @@
       "pinyin": "zài",
       "pos": "v./prep.",
       "meaning": {
-        "uz": "joylashmoq / -da, -da (joy ko'rsatgich)",
+        "uz": "joylashmoq / -da (joy ko'rsatkichi)",
         "ru": "находиться / в, на (показатель места)",
         "tj": "будан / дар (нишондиҳандаи ҷой)"
       }
@@ -98,7 +98,7 @@
       "pinyin": "zài",
       "pos": "prep.",
       "meaning": {
-        "uz": "-da, -da (joy ko'rsatgich)",
+        "uz": "-da (joy ko'rsatkichi)",
         "ru": "в, на (показатель места)",
         "tj": "дар (нишондиҳандаи ҷой)"
       }
@@ -166,7 +166,7 @@
       "meaning": {
         "uz": "ota, dada",
         "ru": "папа, отец",
-        "tj": "бобо, падар"
+        "tj": "падар, дада"
       }
     }
   ],
@@ -373,7 +373,7 @@
           "zh": "我在学校工作。",
           "pinyin": "Wǒ zài xuéxiào gōngzuò.",
           "text": {
-            "uz": "Men maktabda ishlaymen.",
+            "uz": "Men maktabda ishlayman.",
             "ru": "Я работаю в школе.",
             "tj": "Ман дар мактаб кор мекунам."
           }
@@ -597,7 +597,7 @@
             [
               "在",
               {
-                "uz": "-da, -da (joy ko'rsatgich)",
+                "uz": "-da (joy ko'rsatkichi)",
                 "ru": "в, на (показатель места)",
                 "tj": "дар (нишондиҳандаи ҷой)"
               }
@@ -633,7 +633,7 @@
               "tj": "гурба"
             },
             {
-              "uz": "joylashmoq / -da, -da (joy ko'rsatgich)",
+              "uz": "joylashmoq / -da (joy ko'rsatkichi)",
               "ru": "находиться / в, на (показатель места)",
               "tj": "будан / дар (нишондиҳандаи ҷой)"
             },
@@ -672,7 +672,7 @@
             [
               "在",
               {
-                "uz": "joylashmoq / -da, -da (joy ko'rsatgich)",
+                "uz": "joylashmoq / -da (joy ko'rsatkichi)",
                 "ru": "находиться / в, на (показатель места)",
                 "tj": "будан / дар (нишондиҳандаи ҷой)"
               }

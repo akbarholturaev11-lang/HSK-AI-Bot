@@ -226,7 +226,7 @@
       "zh": "前面那个人叫什么名字？",
       "pinyin": "Qiánmiàn nàge rén jiào shénme míngzi?",
       "translations": {
-        "uz": "Oldidagi odam nomi nima?",
+        "uz": "Oldindagi odamning ismi nima?",
         "ru": "Как зовут человека спереди?",
         "tj": "Номи одами пешаш чист?"
       }
@@ -238,9 +238,9 @@
       "zh": "后面那个人呢？他叫什么名字？",
       "pinyin": "Hòumiàn nàge rén ne? Tā jiào shénme míngzi?",
       "translations": {
-        "uz": "Orqasidagi odam-chi? Uning ismi nima?",
+        "uz": "Orqadagi odam-chi? Uning ismi nima?",
         "ru": "А человек сзади? Как его зовут?",
-        "tj": "Одами қафоаш чӣ? Номаш чист?"
+        "tj": "Одами қафояш чӣ? Номаш чист?"
       }
     },
     {
@@ -252,7 +252,7 @@
       "translations": {
         "uz": "Siz bilan tanishganimdan juda xursandman, Xonim Li!",
         "ru": "Очень рад познакомиться с вами, мисс Ли!",
-        "tj": "Аз шиноси бо шумо бисёр хурсандам, хонум Ли!"
+        "tj": "Аз шиносоӣ бо шумо бисёр хурсандам, хонум Ли!"
       }
     },
     {
@@ -276,7 +276,7 @@
       "translations": {
         "uz": "Siz bilan tanishganimdan men ham juda xursandman!",
         "ru": "Мне тоже очень приятно познакомиться с вами!",
-        "tj": "Аз шиноси бо шумо ман ҳам бисёр хурсандам!"
+        "tj": "Аз шиносоӣ бо шумо ман ҳам бисёр хурсандам!"
       }
     },
     {
@@ -1042,7 +1042,7 @@
       "zh": "明天星期六，你去学校吗？",
       "pinyin": "Míngtiān xīngqī liù, nǐ qù xuéxiào ma?",
       "translations": {
-        "uz": "Ertaga shanba — maktabga borасанmi?",
+        "uz": "Ertaga shanba — maktabga borasanmi?",
         "ru": "Завтра суббота — ты идёшь в школу?",
         "tj": "Фардо шанбе — ту ба мактаб меравӣ?"
       }
@@ -1306,7 +1306,7 @@
       "zh": "昨天上午你在做什么呢？",
       "pinyin": "Zuótiān shàngwǔ nǐ zài zuò shénme ne?",
       "translations": {
-        "uz": "Kecha ertalab nima qilyotgan edingiz?",
+        "uz": "Kecha ertalab nima qilayotgan edingiz?",
         "ru": "Что вы делали вчера утром?",
         "tj": "Дирӯз субҳ чӣ мекардед?"
       }
@@ -1704,7 +1704,7 @@
       "translations": {
         "uz": "Piyola stol ichida.",
         "ru": "Стакан внутри стола.",
-        "tj": "Пиёла дохили мӣз аст."
+        "tj": "Пиёла дохили миз аст."
       }
     },
     {
@@ -1714,9 +1714,9 @@
       "zh": "他叫谢朋，在商店工作。",
       "pinyin": "Tā jiào Xiè Péng, zài shāngdiàn gōngzuò.",
       "translations": {
-        "uz": "Uning ismi She Pen, do'konda ishlaydi.",
+        "uz": "Uning ismi Se Pen, do'konda ishlaydi.",
         "ru": "Его зовут Се Пэн — он работает в магазине.",
-        "tj": "Номаш Ше Пен аст, дар дӯкон кор мекунад."
+        "tj": "Номаш Се Пэн аст, дар дӯкон кор мекунад."
       }
     },
     {
@@ -1966,9 +1966,9 @@
       "zh": "听张先生说，您是坐飞机来北京的？",
       "pinyin": "Tīng Zhāng xiānsheng shuō, nín shì zuò fēijī lái Běijīng de?",
       "translations": {
-        "uz": "Janob Jan aytishicha, siz Pekinga samolyot bilan kelgansiz?",
+        "uz": "Janob Jang aytishicha, siz Pekinga samolyot bilan kelgansiz?",
         "ru": "Господин Чжан сказал, что вы прилетели в Пекин на самолёте?",
-        "tj": "Ҷаноб Чжан гуфт, ки шумо ба Пекин бо ҳавопаймо омадед?"
+        "tj": "Ҷаноби Чжан гуфт, ки шумо ба Пекин бо ҳавопаймо омадед?"
       }
     },
     {
@@ -2220,7 +2220,7 @@
       "translations": {
         "uz": "Janob Li-chi?",
         "ru": "А господин Ли?",
-        "tj": "Ҷаноб Ли чӣ?"
+        "tj": "Ҷаноби Ли чӣ?"
       }
     },
     {
@@ -2614,7 +2614,7 @@
       "zh": "她呢？她是你同学吗？",
       "pinyin": "Tā ne? Tā shì nǐ tóngxué ma?",
       "translations": {
-        "uz": "U-chi? U ham sening sinfdoshing?",
+        "uz": "U-chi? U ham sening sinfdoshingmi?",
         "ru": "А она? Она тоже твой одноклассник?",
         "tj": "Вай чӣ? Оё вай ҳам ҳамсинфи ту аст?"
       }
@@ -2722,7 +2722,7 @@
       "zh": "你妈妈会说汉语吗？",
       "pinyin": "Nǐ māma huì shuō Hànyǔ ma?",
       "translations": {
-        "uz": "Onangi xitoycha gapira oladimi?",
+        "uz": "Onangiz xitoycha gapira oladimi?",
         "ru": "Ваша мама умеет говорить по-китайски?",
         "tj": "Оё модаратон метавонад ба забони чинӣ гап бизанад?"
       }
@@ -2760,7 +2760,7 @@
       "translations": {
         "uz": "Men maktabga boraman.",
         "ru": "Я иду в школу.",
-        "tj": "Ман ба мактаб мераваm."
+        "tj": "Ман ба мактаб меравам."
       }
     },
     {
@@ -2820,7 +2820,7 @@
       "translations": {
         "uz": "Stol ustida nima bor?",
         "ru": "Что на столе?",
-        "tj": "Болои мӣз чӣ аст?"
+        "tj": "Болои миз чӣ аст?"
       }
     },
     {
@@ -2832,7 +2832,7 @@
       "translations": {
         "uz": "Stol ustida bitta kompyuter va bitta kitob bor.",
         "ru": "На столе стоит компьютер и лежит книга.",
-        "tj": "Болои мӣз як компютер ва як китоб аст."
+        "tj": "Болои миз як компютер ва як китоб аст."
       }
     },
     {
@@ -3144,7 +3144,7 @@
       "translations": {
         "uz": "Sog'ligim unchalik yaxshi emas. Ob-havo juda issiq, ovqat yegim kelmayapti.",
         "ru": "Здоровье не очень. Погода слишком жаркая, есть не хочется.",
-        "tj": "Саломатиям зияд хуб нест. Обу ҳаво хеле гарм аст, хӯрок хӯрданам намеояд."
+        "tj": "Саломатиям чандон хуб нест. Обу ҳаво хеле гарм аст, хӯрок хӯрданам намеояд."
       }
     },
     {

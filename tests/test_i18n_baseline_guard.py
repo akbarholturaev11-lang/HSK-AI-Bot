@@ -1,12 +1,14 @@
 """P0 blob baseline and stable lesson identity guard."""
+from collections import Counter
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
 from scripts.i18n_baseline_guard import (
     BASELINE_FILE, REVIEWED_WELCOME, REVIEWED_WELCOME_FILES, ROOT, VERIFIED_UPSTREAM_MAIN_COMMIT,
-    before_welcome_correction, check_baseline, git_blob_sha1,
+    before_hsk1_corrections, before_welcome_correction, check_baseline, git_blob_sha1, hsk1_corrections,
 )
 
 
@@ -61,7 +63,7 @@ class BaselineGuardTests(unittest.TestCase):
             BASELINE_FILE.read_text(encoding="utf-8"))["sources"].values() for row in rows}
         for relative in sorted(REVIEWED_WELCOME_FILES):
             with self.subTest(file=relative):
-                raw = (ROOT / relative).read_bytes()
+                raw = before_hsk1_corrections(relative, (ROOT / relative).read_bytes(), hsk1_corrections(ROOT))
                 before = before_welcome_correction(relative, raw)
                 self.assertNotEqual(before, raw)
                 if not relative.endswith("lesson_05.json"):  # that one also has a reviewed Russian card
@@ -70,6 +72,77 @@ class BaselineGuardTests(unittest.TestCase):
                 self.assertNotEqual(git_blob_sha1(before_welcome_correction(relative, raw + b" ")), frozen[relative])
                 self.assertIsNone(before_welcome_correction(relative, raw + REVIEWED_WELCOME[2][1].encode()))
         self.assertIsNone(before_welcome_correction("app/static/course_v3_data/hsk1/lesson_06.json", b"arzimaydi"))
+
+    def test_hsk1_corrections_are_the_only_other_difference_of_the_course(self):
+        """Owner, 2026-12-25: wrong and misspelled translations of the old HSK 1 course."""
+        review = hsk1_corrections(ROOT)
+        lesson = "app/static/course_v3_data/hsk1/lesson_16.json"
+        raw = (ROOT / lesson).read_bytes()
+        frozen = {row["path"]: row["git_blob_sha1"] for rows in json.loads(
+            BASELINE_FILE.read_text(encoding="utf-8"))["sources"].values() for row in rows}
+        ru_reviewed = json.loads((ROOT / "localization/baselines/reviewed_ru_reverse_builders.json").read_text(
+            encoding="utf-8"))["files"]
+        # Lessons 1-3 were already reviewed on main in another form than the first snapshot.
+        frozen.update({path: row["upstream_main_sha1"] for path, row in json.loads((
+            ROOT / "localization/baselines/reviewed_main_source_changes.json").read_text(encoding="utf-8"))["files"].items()})
+        proven = 0
+        for relative, expected in frozen.items():
+            if not relative.startswith(tuple(review["files"])):
+                self.assertEqual(before_hsk1_corrections(relative, b"\xd0\xbc\xd0\xb8\xd0\xb7", review), b"\xd0\xbc\xd0\xb8\xd0\xb7")
+                continue
+            if relative in ru_reviewed or relative in REVIEWED_WELCOME_FILES:
+                continue  # check_baseline undoes those reviews after this one
+            now = (ROOT / relative).read_bytes()
+            self.assertEqual(git_blob_sha1(before_hsk1_corrections(relative, now, review)), expected, relative)
+            proven += 1
+        self.assertGreater(proven, 50)
+        self.assertNotEqual(git_blob_sha1(before_hsk1_corrections(lesson, raw + b" ", review)), frozen[lesson])
+
+    def test_no_corrected_mistake_is_left_where_learners_read_it(self):
+        review = hsk1_corrections(ROOT)
+        lessons = [path for name in review["files"] for path in (
+            sorted((ROOT / name).glob("*.json")) if name.endswith("/") else [ROOT / name])]
+        words = [ROOT / name for name in ("app/static/hsk-words.js", "app/static/hsk-data.js",
+                 "android/app/src/main/assets/hsk-words.js", "desktop/ui/data/vocabulary.js",
+                 "app/static/course_v3_data/ready-phrases-v1.json", "android/app/src/main/assets/hsk-examples.json")]
+        seeds = sorted((ROOT / "scripts").glob("seed_hsk1_lesson_*.py"))
+        # Right where no scene says which: 饭店 is also a restaurant.
+        depends_on_scene = {row["from"] for row in review["corrections"] if row["zh"].startswith("饭店")}
+        for path in (*lessons, *words, *seeds):
+            text = path.read_text(encoding="utf-8").replace("yumshatuvchi yuklama", "")
+            for row in review["corrections"]:
+                if row["from"] in depends_on_scene and path not in lessons and path not in seeds:
+                    continue
+                if row["from"].startswith('"') and path not in lessons:
+                    continue
+                with self.subTest(file=path.name, phrase=row["to"]):
+                    self.assertNotIn(row["from"], text)
+
+    def test_hsk1_words_use_one_alphabet_and_tiles_spell_their_sentence(self):
+        mixed = re.compile("[\u0600-\u06ff]|[A-Za-z][\u0400-\u04ff]|[\u0400-\u04ff][A-Za-z]")
+        squeeze = lambda text: re.sub(r"[\s.,!?()—;:«»]", "", text)
+
+        def walk(value):
+            if isinstance(value, dict):
+                if isinstance(value.get("tj"), str) and isinstance(value.get("uz"), str):
+                    yield value
+                for item in value.values():
+                    yield from walk(item)
+            elif isinstance(value, list):
+                for item in value:
+                    yield from walk(item)
+
+        for path in sorted((ROOT / "app/static/course_v3_data/hsk1").glob("lesson_*.json")):
+            lesson = json.loads(path.read_text(encoding="utf-8"))
+            for text in walk(lesson):
+                for lang in ("uz", "ru", "tj"):
+                    self.assertIsNone(mixed.search(text.get(lang) or ""), (path.name, text.get(lang)))
+            for card in (card for section in lesson["sections"] for card in section["cards"]):
+                if card.get("type") != "reverse_builder":
+                    continue
+                for lang, answer in card["answer_tokens"].items():
+                    self.assertEqual(squeeze("".join(answer)), squeeze(card["translation"][lang]), (path.name, lang))
+                    self.assertFalse(Counter(answer) - Counter(card["tokens"][lang]), (path.name, lang))
 
     def test_missing_file_is_review_blocker(self):
         with tempfile.TemporaryDirectory() as directory:

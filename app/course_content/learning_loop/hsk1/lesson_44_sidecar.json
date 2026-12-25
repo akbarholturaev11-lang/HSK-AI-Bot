@@ -45,14 +45,14 @@
       "tj": "Ба чинӣ чӣ тавр мегӯед, ки хеле гарм буд?",
       "uz": "Kuchli issiqni xitoycha qanday ifodalaysiz?"
     },
-    "next_source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+    "next_source_sha": "deb664aa83e28b9bd0b8a83210fd39c1e97a881afe70bcc0d19d7f3d1db5e0ce",
     "next_task_id": "hsk1.describe_heat.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "435ca9ec6b119a10bd8e7b2aadc804f64160e759c9baf3e35cb19b931c127c53",
+    "source_sha": "7bd703cc9ede0eb8df8207c991e3a3a7afec1fb46b69823a3f7105e4ff2a050b",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "d1984e8ad3251c82596c97c880b6b7a0e8147e754b4342c0950489d487dbef02",
+  "digest": "0f368a208e3e6be1b7fe128ce345048f6d5c743ded370ceb02c6a1d8f7964e53",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "c7af2b7d265bf8d2b0542ffca5702a11f09b8e7eb924d3a2222e033c83b38b25"
+  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
 }

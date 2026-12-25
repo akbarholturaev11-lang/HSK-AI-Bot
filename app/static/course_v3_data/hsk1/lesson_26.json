@@ -21,7 +21,7 @@
       "pinyin": "xiǎng",
       "pos": "mod.",
       "meaning": {
-        "uz": "xohlamoq, istаmoq",
+        "uz": "xohlamoq, istamoq",
         "ru": "хотеть, желать",
         "tj": "хостан, орзу доштан"
       }
@@ -272,7 +272,7 @@
             "pinyin": "xiǎng",
             "pos": "mod.",
             "meaning": {
-              "uz": "xohlamoq, istаmoq",
+              "uz": "xohlamoq, istamoq",
               "ru": "хотеть, желать",
               "tj": "хостан, орзу доштан"
             }
@@ -297,7 +297,7 @@
               "tj": "нӯшидан"
             },
             {
-              "uz": "xohlamoq, istаmoq",
+              "uz": "xohlamoq, istamoq",
               "ru": "хотеть, желать",
               "tj": "хостан, орзу доштан"
             },
@@ -314,7 +314,7 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "想 = xohlamoq, istаmoq (xiǎng)",
+            "uz": "想 = xohlamoq, istamoq (xiǎng)",
             "ru": "想 = хотеть, желать (xiǎng)",
             "tj": "想 = хостан, орзу доштан (xiǎng)"
           }
@@ -463,7 +463,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "想 — xohlamoq, istаmoq (xiǎng)",
+            "uz": "想 — xohlamoq, istamoq (xiǎng)",
             "ru": "想 — хотеть, желать (xiǎng)",
             "tj": "想 — хостан, орзу доштан (xiǎng)"
           }
@@ -474,7 +474,7 @@
             [
               "想",
               {
-                "uz": "xohlamoq, istаmoq",
+                "uz": "xohlamoq, istamoq",
                 "ru": "хотеть, желать",
                 "tj": "хостан, орзу доштан"
               }
@@ -706,7 +706,7 @@
               "tj": "чой"
             },
             {
-              "uz": "xohlamoq, istаmoq",
+              "uz": "xohlamoq, istamoq",
               "ru": "хотеть, желать",
               "tj": "хостан, орзу доштан"
             }

@@ -1,8 +1,8 @@
 {
-  "digest": "59d2a9bf41e92516444072a33148a22c0db2c1213e7ee6413595a0e93b2ad6ff",
+  "digest": "8b1bdb0486ac7b1a152378e8d5f1417d3893301908cfeaa8ed5a99284ede4068",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
   "tasks": [
     {
       "exposure_id": "hsk1.request_tea.v1",
@@ -60,7 +60,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -119,7 +119,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -136,7 +136,7 @@
         "explanation": "",
         "options": [
           "юан (забони гуфтугӯӣ)",
-          "он, он (исми ишора)",
+          "он, ҳамон (ҷонишини ишоратӣ)",
           "хеле, басо",
           "пул"
         ],
@@ -150,7 +150,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -167,7 +167,7 @@
         "explanation": "",
         "options": [
           "юан (забони гуфтугӯӣ)",
-          "он, он (исми ишора)",
+          "он, ҳамон (ҷонишини ишоратӣ)",
           "хеле, басо",
           "пул"
         ],
@@ -181,7 +181,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -199,7 +199,7 @@
         "options": [
           "ту (якка)",
           "юан (забони гуфтугӯӣ)",
-          "он, он (исми ишора)",
+          "он, ҳамон (ҷонишини ишоратӣ)",
           "пул"
         ],
         "pinyin": "kuài",
@@ -212,7 +212,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -230,7 +230,7 @@
         "options": [
           "ту (якка)",
           "юан (забони гуфтугӯӣ)",
-          "он, он (исми ишора)",
+          "он, ҳамон (ҷонишини ишоратӣ)",
           "пул"
         ],
         "pinyin": "kuài",
@@ -243,7 +243,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -261,7 +261,7 @@
         "options": [
           "пул",
           "юан (забони гуфтугӯӣ)",
-          "он, он (исми ишора)",
+          "он, ҳамон (ҷонишини ишоратӣ)",
           "ту (якка)"
         ],
         "pinyin": "nà",
@@ -274,7 +274,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     },
     {
@@ -292,7 +292,7 @@
         "options": [
           "пул",
           "юан (забони гуфтугӯӣ)",
-          "он, он (исми ишора)",
+          "он, ҳамон (ҷонишини ишоратӣ)",
           "ту (якка)"
         ],
         "pinyin": "nà",
@@ -305,7 +305,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "source_sha": "3074fccfcdd810352681b6d5987955a1dec1de1da66b21e592d34f6abc77008b",
       "version": 1
     }
   ],
