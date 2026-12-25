@@ -582,12 +582,12 @@ class AuthRepository(
             // The server retires the stored token the moment it answers. A screen
             // that closes meanwhile (or the update wall taking its place) must not
             // take the new one with it: the retired token signs the learner out.
-            withContext(NonCancellable) { rotate(stored) }
+            withContext(NonCancellable) { renewSession(stored) }
         }
     }
 
     /** Swaps [stored] for a new pair and keeps it. Runs under [refreshMutex], to the end once begun. */
-    private suspend fun rotate(stored: String): ApiResult<String> =
+    private suspend fun renewSession(stored: String): ApiResult<String> =
         when (val result = apiCall(DiagTags.SESSION_RESTORE) { api.refresh(RefreshRequest(stored)) }) {
             is ApiResult.Failure -> {
                 if (result.error is ApiError.SessionExpired) {

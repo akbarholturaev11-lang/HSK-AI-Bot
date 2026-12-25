@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from scripts.course_ru_builder_review import blob, encode, entries, replace, reviewed_target_matches
+from scripts.i18n_baseline_guard import before_welcome_correction
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,6 +19,8 @@ class RussianBuilderReviewTests(unittest.TestCase):
         for filename, review in reviews.items():
             with self.subTest(filename=filename):
                 raw = (ROOT / filename).read_bytes()
+                # A later owner correction of three Uzbek phrases is undone the way the guard undoes it.
+                raw = before_welcome_correction(filename, raw) or raw
                 original = replace(raw, filename, review, backwards=True)
                 self.assertEqual(blob(original), original_blobs[filename])
                 self.assertEqual(replace(original, filename, review), raw)
