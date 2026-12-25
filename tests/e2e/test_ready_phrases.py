@@ -177,6 +177,42 @@ def test_phrasebook_loads_outside_telegram_with_shared_theme_tokens():
             browser.close()
 
 
+def test_the_answer_to_thanks_is_found_by_the_word_uzbek_uses():
+    """不客气 answers «rahmat»: «arzimaydi» finds it, «muammo yo'q» was a wrong meaning."""
+    with sync_playwright() as playwright:
+        try:
+            browser = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch(headless=True)
+        except Exception as exc:
+            pytest.skip(f"Playwright Chromium is not installed: {exc}")
+
+        page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
+        page.set_default_timeout(8000)
+        page_errors = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.route(f"{BASE_URL}/**", _serve_static)
+        page.route("https://**/*", lambda route: route.fulfill(status=200, body=""))
+        try:
+            page.goto(f"{BASE_URL}/hsk-lugat.html?lang=uz", wait_until="domcontentloaded")
+            page.locator(".row").first.wait_for()
+            page.locator("#search").fill("arzimaydi")
+            word = page.locator(".row").filter(has=page.locator(".h", has_text=re.compile("^不客气$")))
+            word.first.wait_for()
+            assert word.first.locator(".m").inner_text() == "arzimaydi"
+            page.locator("#search").fill("不客气")
+            word.first.wait_for()
+            assert "muammo" not in " ".join(page.locator(".row .m").all_text_contents())
+
+            page.goto(f"{BASE_URL}/hsk-gaplar.html?lang=uz", wait_until="domcontentloaded")
+            page.locator(".phrase").first.wait_for()
+            page.locator("#query").fill("arzimaydi")
+            phrase = page.locator(".phrase").filter(has_text="不客气！")
+            phrase.first.locator(".phrase-toggle").click()
+            assert phrase.first.locator(".translation").inner_text() == "Arzimaydi!"
+            assert page_errors == []
+        finally:
+            browser.close()
+
+
 def test_android_ready_phrases_search_follows_compact_back_control():
     screen = (
         Path(__file__).resolve().parents[2]
