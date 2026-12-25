@@ -38,6 +38,10 @@ MODEL_PRICING_USD_PER_1M = {
     # qo'llash qasddan yuqoriroq hisob beradi; xarajat past ko'rsatilmaydi.
     # Manba: Gemini API pricing, 2026-10-02.
     "gemini-3.8-live": (3.00, 12.00),
+    # Qwen jonli ovozi, Singapur narxi. Audio tarifi matn tokenlariga ham
+    # qo'llanadi (matn arzonroq), ya'ni xarajat past ko'rsatilmaydi.
+    # Manba: Alibaba Cloud Model Studio pricing, 2026-12-24.
+    "qwen-audio-3.1-realtime-flash": (0.93, 1.87),
     "gemini-3.5-flash": (1.50, 9.00),
     # DIQQAT: bu aksiya narxi — 2026-12-31 gacha. 2027-01-01 dan
     # (1.50, 7.50) bo'ladi. O'sha sanada shu qatorni yangilash kerak,

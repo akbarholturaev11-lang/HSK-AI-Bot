@@ -46,9 +46,11 @@ class VoiceViewModelTest {
         override val events = MutableSharedFlow<LiveVoiceEvent>(extraBufferCapacity = 16)
         override val maxSeconds = 180
         var closes = 0
+        var micOff = false
+        val sentTexts = mutableListOf<String>()
         override fun sendAudio(pcm: ByteArray) = Unit
-        override fun sendText(text: String) = Unit
-        override fun setMuted(muted: Boolean) = Unit
+        override fun sendText(text: String) { sentTexts += text }
+        override fun setMuted(muted: Boolean) { micOff = muted }
         override fun close() {
             closes++
             // Emulate the old socket reporting its deliberate close as loss.
@@ -215,7 +217,7 @@ class VoiceViewModelTest {
             f.first.events.tryEmit(LiveVoiceEvent.TurnComplete(LiveVoiceTurn(
                 transcription = "你好", chineseReply = "你好！", pinyin = "nǐ hǎo", translation = "salom",
                 correction = null, suggestions = emptyList(), remainingLimit = 3,
-                turnCount = 8, maxDialogs = 0, shouldEnd = false,
+                turnCount = 8, maxDialogs = 0, shouldEnd = false, number = 1,
             ))); runCurrent()
             assertTrue(f.vm.state.value.hasSession)
             f.first.events.tryEmit(LiveVoiceEvent.Failed("live_connection_lost")); runCurrent()
@@ -229,6 +231,88 @@ class VoiceViewModelTest {
             assertTrue(f.vm.state.value.error is ApiError.Server)
             advanceTimeBy(10_000); runCurrent()
             assertEquals(4, f.connections)
+        } finally { f.dispose(); runCurrent() }
+    }
+
+    private fun check(number: Int, said: String, reply: String, translation: String, correction: String? = null) =
+        LiveVoiceEvent.TurnComplete(LiveVoiceTurn(
+            transcription = said, chineseReply = reply, pinyin = "pīnyīn", translation = translation,
+            correction = correction, suggestions = emptyList(), remainingLimit = 3,
+            turnCount = number, maxDialogs = 0, shouldEnd = false, number = number,
+        ))
+
+    private fun Fixture.say(event: LiveVoiceEvent) { first.events.tryEmit(event) }
+
+    private fun Fixture.words() = vm.state.value.lines.filter { it.liveTurn != null }
+        .map { it.speaker to it.hanzi.ifBlank { it.text } }
+
+    @Test fun wordsAppearAsTheyAreSaidAndALateCheckFillsItsOwnTurn() = runTest(dispatcher) {
+        val f = Fixture()
+        try {
+            f.vm.ensureStatusLoaded(); runCurrent()
+            f.vm.startSession("hsk1", "uz"); runCurrent()
+            f.say(LiveVoiceEvent.UserText(1, "我昨天")); runCurrent()
+            assertEquals(listOf(VoiceSpeaker.USER to "我昨天"), f.words())
+            f.say(LiveVoiceEvent.UserText(1, "我昨天去"))
+            f.say(LiveVoiceEvent.AiText(1, "你去哪儿了？", isFinal = true))
+            f.say(LiveVoiceEvent.UserText(2, "学校"))
+            f.say(LiveVoiceEvent.Audio(ByteArray(960)))
+            f.say(LiveVoiceEvent.AiText(2, "好！", isFinal = false)); runCurrent()
+            val spoken = listOf(
+                VoiceSpeaker.USER to "我昨天去", VoiceSpeaker.AI to "你去哪儿了？",
+                VoiceSpeaker.USER to "学校", VoiceSpeaker.AI to "好！",
+            )
+            assertEquals(spoken, f.words())
+            assertTrue(f.vm.state.value.isAiSpeaking)
+
+            f.vm.toggleRecording(); runCurrent() // the learner mutes the microphone
+            f.say(check(1, "我昨天去", "你去哪儿了？", "Qayerga bording?", "我昨天去了")); runCurrent()
+            assertEquals(spoken, f.words())
+            val reply = f.vm.state.value.lines.first { it.translation == "Qayerga bording?" }
+            assertEquals("你去哪儿了？", reply.hanzi)
+            assertEquals("我昨天去了", reply.correction)
+            // The late check changes neither who is speaking nor the microphone.
+            assertTrue(f.vm.state.value.isAiSpeaking)
+            assertTrue(f.vm.state.value.isLiveMuted)
+            assertTrue(f.first.micOff)
+        } finally { f.dispose(); runCurrent() }
+    }
+
+    @Test fun aTypedLineIsShownOnceAndTheMicrophoneReturnsAfterItsAnswer() = runTest(dispatcher) {
+        val f = Fixture()
+        try {
+            f.vm.ensureStatusLoaded(); runCurrent()
+            f.vm.startSession("hsk1", "uz"); runCurrent()
+            f.vm.sendTypedMessage("我不忙"); runCurrent()
+            assertEquals(listOf("我不忙"), f.first.sentTexts)
+            assertTrue(f.first.micOff)
+            f.say(LiveVoiceEvent.UserText(1, "我不忙"))
+            f.say(LiveVoiceEvent.Audio(ByteArray(960))); runCurrent()
+            assertEquals(1, f.vm.state.value.lines.count { it.speaker == VoiceSpeaker.USER })
+            assertFalse(f.vm.state.value.isSending)
+            assertTrue(f.first.micOff)
+            f.say(LiveVoiceEvent.AiText(1, "太好了！", isFinal = true)); runCurrent()
+            advanceTimeBy(100); runCurrent()
+            assertFalse(f.first.micOff)
+            assertFalse(f.vm.state.value.isLiveMuted)
+            assertFalse(f.vm.state.value.isAiSpeaking)
+            f.say(check(1, "我不忙", "太好了！", "Zo'r!", "我不忙。")); runCurrent()
+            assertEquals(1, f.vm.state.value.lines.count { it.speaker == VoiceSpeaker.USER })
+            assertEquals("我不忙。", voiceV8Messages(f.vm.state.value.lines).single { it.user }.correction)
+        } finally { f.dispose(); runCurrent() }
+    }
+
+    @Test fun wordsRecognisedAfterTheReplyBeganStandAboveIt() = runTest(dispatcher) {
+        val f = Fixture()
+        try {
+            f.vm.ensureStatusLoaded(); runCurrent()
+            f.vm.startSession("hsk1", "uz"); runCurrent()
+            f.say(LiveVoiceEvent.AiText(1, "你好！", isFinal = false))
+            f.say(LiveVoiceEvent.UserText(1, "你好")); runCurrent()
+            assertEquals(listOf(VoiceSpeaker.USER to "你好", VoiceSpeaker.AI to "你好！"), f.words())
+            // An explanation in the learner's language has no translation line.
+            f.say(check(1, "你好", "Bu salomlashish.", "")); runCurrent()
+            assertEquals("", voiceV8Messages(f.vm.state.value.lines).last().translation)
         } finally { f.dispose(); runCurrent() }
     }
 

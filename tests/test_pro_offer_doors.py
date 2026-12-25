@@ -131,23 +131,6 @@ class RuleTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(pro_offer.is_open(opened(), 9, "no_such_door"))
         self.assertFalse(pro_offer.is_open(SimpleNamespace(), 7))
 
-    def test_play_offers_pro_only_in_the_four_countries(self):
-        free = User(id=5, telegram_id=1, status="free", payment_status="none")
-        paid = User(id=6, telegram_id=2, status="active", payment_status="approved",
-                    end_date=datetime.now(timezone.utc) + timedelta(days=9))
-
-        def button(zone, learner=free, client=pro_offer.ANDROID_PLAY, flags=opened()):
-            return pro_offer.play_opens_browser(flags, learner, client, zone)
-
-        for zone in ("Asia/Dushanbe", "Asia/Tashkent", "Asia/Samarkand", "Europe/Moscow", "Asia/Vladivostok",
-                     "Asia/Shanghai", "Asia/Urumqi"):
-            self.assertTrue(button(zone), zone)
-        for zone in ("Asia/Almaty", "Europe/Kiev", "Europe/Istanbul", "America/New_York", "Asia/Hong_Kong", "UTC", ""):
-            self.assertFalse(button(zone), zone)
-        self.assertFalse(button("Asia/Tashkent", learner=paid))
-        self.assertFalse(button("Asia/Tashkent", client=pro_offer.ANDROID_DIRECT))
-        self.assertFalse(button("Asia/Tashkent", flags=SimpleNamespace(PRO_OFFER_DOORS="")))
-
     async def test_an_unknown_reason_or_a_failed_decision_leaves_the_refusal_alone(self):
         learner = User(id=5, telegram_id=1)
         for status in ({"allowed": True, "error": None}, {"allowed": False, "error": "hsk30_unlock_required"}):
@@ -329,7 +312,7 @@ class OfferTransportTests(unittest.IsolatedAsyncioTestCase):
         self.settings.PRO_OFFER_DOORS = ""
         self.assertEqual(pro_offer.trial_source(self.settings, 1, "lesson_limit", "miniapp_trial"), "miniapp_trial")
 
-    async def test_the_android_map_gives_direct_an_offer_and_play_a_button(self):
+    async def test_the_android_map_gives_direct_an_offer_and_play_none(self):
         async with self.sessions() as session:
             await CourseMiniAppProfileService(session).get_or_create(1)
             await session.commit()
@@ -341,10 +324,8 @@ class OfferTransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.status_code, 200, response.text)
             return response.json()
 
-        self.assertIs((await course("play")).get("pro_in_browser"), True)
-        for data in (await course("direct"), await course("play", **{"X-HSK-Time-Zone": "Asia/Almaty"}),
-                     await course("play", **{"X-HSK-Time-Zone": None})):
-            self.assertNotIn("pro_in_browser", data)
+        for data in (await course("direct"), await course("play"),
+                     await course("direct", **{"X-HSK-Android-Channel": None})):
             self.assertNotIn("offer", data["lesson_limit"])
         async with self.sessions() as session:
             await BotSettingRepository(session).set(ENTITLEMENT_LIMITS_KEY, json.dumps({
@@ -354,11 +335,11 @@ class OfferTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((spent["allowed"], spent["offer"]["offer"]), (False, "trial"))
         self.assertIn("practice", spent["offer"])
         self.assertNotIn("offer", (await course("play"))["lesson_limit"])
+        self.assertNotIn("offer", (await course("direct", **{"X-HSK-Android-Channel": None}))["lesson_limit"])
         for host, path in (("telegram", "/api/v3/lesson/start"), ("pwa", "/api/v3/pwa/lesson/start")):
             refused = await self.client.post(path, headers=self.headers(host), json={"level": "hsk1", "lesson_id": 1})
             self.assertEqual(refused.json()["offer"]["offer"], "trial", (host, refused.text))
         self.settings.PRO_OFFER_DOORS = ""
-        self.assertNotIn("pro_in_browser", await course("play"))
         self.assertNotIn("offer", (await course("direct"))["lesson_limit"])
 
 

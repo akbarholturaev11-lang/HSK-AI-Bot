@@ -124,8 +124,6 @@ data class CourseMapDto(
     @SerialName("friends") val friends: Boolean = false,
     /** The reminder asks are open for this learner; absent leaves the app as it was. */
     @SerialName("optin") val optin: CourseOptinDto? = null,
-    /** Google Play only: the limit window's button opens the subscription window in the browser. */
-    @SerialName("pro_in_browser") val proInBrowser: Boolean = false,
 )
 
 /** Today's run of correct answers and the learner's best; [record] only after a lesson that beat it. */

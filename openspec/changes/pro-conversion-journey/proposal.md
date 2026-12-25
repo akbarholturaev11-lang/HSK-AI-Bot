@@ -43,7 +43,7 @@ None under `openspec/specs/`.
 | --- | --- |
 | Telegram Mini App, iPhone PWA | All items, one shared window, same release |
 | Android Direct | All items, after a new release |
-| Android Play | Today's screen, no price and no payment form. In Tajikistan, Uzbekistan, Russia and China its button opens the subscription window in the browser |
+| Android Play | Today's screen, no price and no payment form |
 | Desktop | Nothing. The answer has no client-specific shape, so it can be connected later |
 
 - **Data:** no migration, no new table, no new route.

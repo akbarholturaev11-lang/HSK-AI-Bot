@@ -328,8 +328,6 @@ data class CourseMap(
     val friends: Boolean = false,
     /** The reminder asks due now; null while they are closed, and nothing about them is shown. */
     val optin: CourseOptinDto? = null,
-    /** Google Play only: the limit window's button opens the subscription window in the browser. */
-    val proInBrowser: Boolean = false,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

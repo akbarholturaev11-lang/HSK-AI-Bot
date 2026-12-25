@@ -127,8 +127,7 @@ Panda gets six new states: flying with a bell, foam finger, sitting with teary e
 - Like the sample, the sheet has no X.
 - **20% belongs to the limit only** (owner, 2026-12-23). A learner without an unused Trial who leaves a limit window sees it once, whether from the sheet or from the plans opened from it. The plans opened from anywhere else close at once. The server checks the place the request names, so an older client cannot bring it back. A learner who still has the Trial does not see it and keeps the discount for later (question 3).
 - **Words of the 20% sheet** (owner, 2026-12-23): «Agar hozir Pro olsang, 20% chegirma bilan beramiz», «Hozir olaman», «Keyinroq». The offer keeps today's rule: after «Keyinroq» it may come back within its 24 hours, so the button does not say that the discount is lost. With the old text gone, nothing says that the discount is for the first payment only: the next screen says just «20% chegirma qo'llandi». Proposed for that line: «Birinchi to'lovga 20% chegirma» / «Скидка 20% на первый платёж» / «20% тахфиф барои пардохти аввал» (question 12).
-- **Play** (owner, 2026-12-23, the later answer). Today's limit screen stays as it is, everywhere. Only its button changes, and only when the phone's time zone is in Tajikistan, Uzbekistan, Russia or China: «Check access» becomes «Get Pro». It opens the subscription window in the phone's browser, already signed in to the same account, through the existing one-use link `/api/v3/android-auth/website-handoff`. When the learner comes back, the app reads the access again, as it already does. No price, plan or payment form is inside the app. The server decides (`pro_offer.play_opens_browser`, field `pro_in_browser` of the course map) from the zone sent with the request; the checkout's own rule is not reused, because it also compares the phone's language, so a phone in Dushanbe set to Russian would count as «other».
-- **Risk of the Play button.** It changes the earlier rule «no way out of the app to pay» for this store version. Google's Payments policy is the owner's risk to accept; it was named to the owner before opening. The switch is closed by default and takes effect without a new app version.
+- **Play**: today's limit screen stays as it is, everywhere, and gets no offer. The owner's idea of a button that opens the subscription window in the browser is a separate, later pull request (owner, 2026-12-25), because it touches Google's Payments policy.
 - **Direct** keeps the plan and the drawings: the three-card sheet.
 - Three tests forbid the Trial here on purpose. They change in the same PR, with the owner's answer to question 1 as the reason: `test_course_v3_static_data.py`, `test_profile_limit_ui_contract.py`, `test_trial_entry_points.py`.
 
@@ -198,7 +197,7 @@ For the owner; the numbers follow the owner's list.
 4. Conditions and caps of the lesson-end offer? Stage 5 waits.
 5. Pauses 1, 3, 7, 30 days? Stage 4 waits.
 6. Two gift days? Stage 7 waits.
-7. What may Play do at a limit? **Answered: today's screen everywhere; in Tajikistan, Uzbekistan, Russia and China its button opens the subscription window in the browser, signed in to the same account.**
+7. What may Play do at a limit? **Answered: today's screen everywhere. A button that opens the browser in four countries comes later, on its own (owner, 2026-12-25).**
 8. One free try of a new Pro feature? **Answered: yes for a cheap one; ask each time for one that costs money on every use.**
 9. Renewal line beside the price? **Answered 2026-12-23: no.** The country choice moves above the button.
 10. Where does the 20% offer appear? **Answered: only at a limit.**

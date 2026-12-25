@@ -65,7 +65,7 @@ def open_voice(static_server, *, live=True, remaining=3):
     page = context.new_page()
     page.set_default_timeout(10000)
     log = {"errors": [], "starts": [], "modes": [], "messages": [], "ends": [],
-           "socket": None, "auth": None, "pcm": [], "text": [], "stops": 0, "remaining": remaining}
+           "socket": None, "sockets": 0, "auth": None, "pcm": [], "text": [], "stops": 0, "remaining": remaining}
     page.on("pageerror", lambda error: log["errors"].append(str(error)))
     page.add_init_script("""(() => {
       window.__voiceStreams=[];
@@ -101,6 +101,9 @@ def open_voice(static_server, *, live=True, remaining=3):
                                                                             "translation": "Salom, men talabaman"}]}})
         if path == "/api/v3/pwa/voice/session/mode":
             payload = json.loads(body)
+            if log.get("busy"):
+                log["busy"] -= 1
+                return route.fulfill(status=409, json={"ok": False, "code": "LIVE_SESSION_BUSY"})
             log["modes"].append(payload["mode"])
             return route.fulfill(json={"ok": True, "session_id": payload["session_id"], "mode": payload["mode"]})
         if path == "/api/v3/pwa/voice/message":
@@ -130,6 +133,7 @@ def open_voice(static_server, *, live=True, remaining=3):
 
     def relay(socket):
         log["socket"] = socket
+        log["sockets"] += 1
 
         def message(data):
             if isinstance(data, bytes):
@@ -189,10 +193,22 @@ def test_live_conversation_streams_pcm_types_mutes_and_ends_on_time_limit(static
         expect(page.locator("#micmuted")).to_have_class(re.compile(r"\boff\b"))
         expect(page.locator("#micmuted")).to_have_attribute("aria-label", UZ["voiceV8.micOff"])
 
-        log["socket"].send(json.dumps({"type": "turn_complete", "turn_count": 1, "transcription": "我很好",
-                                       "chinese_reply": "你今天忙吗？", "pinyin": "nǐ jīntiān máng ma?",
-                                       "translation": "Bugun bandmisiz?", "session_should_end": False}))
+        def send(**event):
+            log["socket"].send(json.dumps(event))
+
+        # The words are on screen while they are spoken, before any check.
+        send(type="user_text", turn=1, text="我很")
+        expect(page.locator("#dialogue .msg.user")).to_have_text("我很")
+        send(type="user_text", turn=1, text="我很好")
+        send(type="ai_text", turn=1, text="你今天", final=False)
+        send(type="ai_text", turn=1, text="你今天忙吗？", final=True)
         expect(page.locator("#dialogue .msg.user")).to_have_text("我很好")
+        expect(page.locator("#dialogue .msg.ai").last).to_have_text("你今天忙吗？")
+        # The next turn begins; the late check of the first one fills its own lines.
+        send(type="user_text", turn=2, text="嗯")
+        send(type="turn_complete", turn=1, turn_count=1, transcription="我很好", chinese_reply="你今天忙吗？",
+             pinyin="nǐ jīntiān máng ma?", translation="Bugun bandmisiz?", session_should_end=False)
+        expect(page.locator("#dialogue .msg.user")).to_have_text(["我很好", "嗯"])
         last_ai = page.locator("#dialogue .msg.ai").last
         expect(last_ai.locator(".han")).to_have_text("你今天忙吗？")
         expect(last_ai.locator(".sub.pinyin")).to_be_hidden()
@@ -203,6 +219,14 @@ def test_live_conversation_streams_pcm_types_mutes_and_ends_on_time_limit(static
         wait_until(page, lambda: log["text"] == ["我不忙"], "typed text must go through the Live socket")
         assert log["messages"] == []
         expect(status(page)).to_have_text(UZ["voiceV8.statusThinking"])
+        # The typed line is shown once and gets its correction under it.
+        send(type="user_text", turn=3, text="我不忙")
+        send(type="ai_text", turn=3, text="太好了！", final=True)
+        expect(status(page)).to_have_text(UZ["voiceV8.statusListening"])
+        send(type="turn_complete", turn=3, turn_count=2, transcription="我不忙", chinese_reply="太好了！",
+             pinyin="tài hǎo le", translation="Zo'r!", correction="我不忙。", session_should_end=False)
+        expect(page.locator("#dialogue .msg.user .han")).to_have_text(["我很好", "嗯", "我不忙"])
+        expect(page.locator("#dialogue .msg.user").last).to_contain_text("✓ 我不忙。")
 
         page.locator("#micmuted").click()
         expect(page.locator("#micmuted")).to_have_attribute("aria-label", UZ["voiceV8.micDisabled"])
@@ -216,7 +240,7 @@ def test_live_conversation_streams_pcm_types_mutes_and_ends_on_time_limit(static
         expect(page.locator(".restart p")).to_have_text(UZ["voiceV8.statusEnd"])
         # The ended screen keeps the conversation and offers restart or exit.
         expect(page.locator("#dialogue .msg.user").first).to_be_visible()
-        expect(page.locator("#dialogue .msg.ai").last.locator(".han")).to_have_text("你今天忙吗？")
+        expect(page.locator("#dialogue .msg.ai").last.locator(".han")).to_have_text("太好了！")
         expect(page.locator("#restart")).to_have_text(UZ["voiceV8.restart"])
         expect(page.locator("#exitEnded")).to_have_text(UZ["voicePage.exit"])
         # Not only present: on top of the black voice screen and clickable.
@@ -232,14 +256,46 @@ def test_live_conversation_streams_pcm_types_mutes_and_ends_on_time_limit(static
         close()
 
 
-def test_live_drop_falls_back_to_recorded_turns(static_server):
+def test_live_drop_is_picked_up_again_and_only_then_falls_back_to_recorded_turns(static_server):
     page, log, close = open_voice(static_server)
     try:
+        page.evaluate("window.setTimeout=((real)=>(run,ms,...rest)=>real(run,ms>=1200&&ms<=3600?ms/20:ms,...rest))(window.setTimeout)")
         wait_until(page, lambda: log["auth"] is not None and len(log["pcm"]) >= 1, "Live must connect")
+        log["socket"].send(json.dumps({"type": "user_text", "turn": 1, "text": "你好"}))
+        expect(page.locator("#dialogue .msg.user")).to_have_text("你好")
+        log["socket"].close()
+        expect(status(page)).to_have_text(UZ["voiceV8.statusReconnect"])
+        wait_until(page, lambda: log["sockets"] == 2, "the call must reconnect")
+        expect(status(page)).to_have_text(UZ["voiceV8.statusListening"])
+        # Turns are numbered anew on the new connection: old lines stay as they are.
+        log["socket"].send(json.dumps({"type": "user_text", "turn": 1, "text": "再见"}))
+        expect(page.locator("#dialogue .msg.user")).to_have_text(["你好", "再见"])
+        assert log["modes"] == ["live"] and page.evaluate("window.__voiceStreams.length") == 1
+
+        for sockets in (3, 4):
+            log["socket"].close()
+            wait_until(page, lambda: log["sockets"] == sockets, "the call must reconnect")
+            expect(status(page)).to_have_text(UZ["voiceV8.statusListening"])
         log["socket"].close()
         expect(status(page)).to_have_text(UZ["voiceV8.statusTurn"])
         wait_until(page, lambda: log["modes"] == ["live", "turn"], "session must return to turn mode")
         expect(page.locator("#micmuted")).not_to_have_class(re.compile(r"\boff\b"))
+        assert log["sockets"] == 4
+        assert not log["errors"]
+    finally:
+        close()
+
+
+def test_the_page_leaves_live_even_while_the_relay_stores_the_last_turn(static_server):
+    page, log, close = open_voice(static_server)
+    try:
+        wait_until(page, lambda: len(log["pcm"]) >= 1, "Live must connect")
+        log["busy"] = 6  # the relay still holds its lock for six requests (1.1 s)
+        log["socket"].send(json.dumps({"type": "error", "code": "live_audio_rate_exceeded"}))
+        expect(status(page)).to_have_text(UZ["voiceV8.statusTurn"])
+        page.locator("#micmuted").click()
+        wait_until(page, lambda: log["modes"][-1] == "live" and "turn" in log["modes"], "the switch must succeed")
+        assert log["busy"] == 0
         assert not log["errors"]
     finally:
         close()

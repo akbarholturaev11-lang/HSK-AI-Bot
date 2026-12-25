@@ -90,23 +90,6 @@ class SectionLimitOverlayTest {
         assertTrue(action.fetchSemanticsNode().boundsInRoot.bottom <= root.bottom)
         compose.onNodeWithContentDescription(context.getString(R.string.action_close)).assertIsDisplayed()
     }
-    @Test fun whereTheServerAllowsItThePlayButtonOpensProAndNothingElseChanges() {
-        org.junit.Assume.assumeFalse(com.pomp.hskai.BuildConfig.EXTERNAL_CHECKOUT_ENABLED)
-        val opens = mutableListOf<String>()
-        var checks = 0
-        compose.setContent {
-            PompHskAiTheme {
-                SectionLimitOverlay("Voice", "voice_limit", LimitGate(state = LimitGateState(proInBrowser = true),
-                    actions = LimitGateActions(onUnlock = { opens += it }, onRecheck = { checks++ })), {})
-            }
-        }
-        compose.onNodeWithText(context.getString(R.string.play_limit_required)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.play_limit_description)).assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.play_limit_check_access)).assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.hsk_course_pro_offer_buy)).assertIsDisplayed().performClick()
-        compose.runOnIdle { assertEquals(listOf("voice_limit"), opens); assertEquals(0, checks) }
-    }
-
     @Test fun headphonesOpenTheConfiguredSupportContact() {
         var supportOpens = 0
         compose.setContent {

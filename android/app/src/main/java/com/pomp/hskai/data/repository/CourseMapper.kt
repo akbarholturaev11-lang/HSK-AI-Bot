@@ -197,7 +197,6 @@ object CourseMapper {
             homePresence = dto.homePresence,
             friends = dto.friends,
             optin = dto.optin,
-            proInBrowser = dto.proInBrowser,
         )
     }
 
