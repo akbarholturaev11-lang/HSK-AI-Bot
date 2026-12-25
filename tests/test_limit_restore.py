@@ -219,6 +219,11 @@ class RestoreTests(unittest.IsolatedAsyncioTestCase):
         await self.save(enabled=False)
         self.assertIsNone(await self.video())
         await self.save()
+        # While the limit window is open to testers only, the address gives the others nothing.
+        self.settings.PRO_OFFER_DOORS, self.settings.PRO_OFFER_ALLOWLIST = "", "77"
+        self.assertEqual((await self.post(video=FIRST))[0], 409)
+        self.settings.PRO_OFFER_ALLOWLIST = "77,1"
+        self.assertEqual((await self.post(video=FIRST))[0], 200)
         async with self.sessions() as session:
             learner = await session.get(User, 1)
             learner.status, learner.payment_status = "active", "approved"
