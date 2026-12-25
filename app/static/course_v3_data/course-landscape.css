@@ -3,7 +3,7 @@
  * the landscape is the Course tab once the module has marked its map with .cl.
  */
 @font-face{font-family:"HSK Brush";src:url("/assets/landscape/hsk-brush-titles.woff2?v=20261225-a73c13e69160") format("woff2");font-display:swap}
-@media (min-width:900px){
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
 :root{--rail:104px;--shell:none;
   --cl-ink:#211D17;--cl-ink2:#4F473C;--cl-sky:#F2D79E;--cl-under:#FDF9F0;--cl-plate:#FFFDF7;--cl-line:#E5D3A8;--cl-card:#FFFFFF;--cl-gold:#D9A441;
   --cl-cta:#B23530;--cl-on-cta:#FFF8E8;--cl-accent:#B23530;--cl-now:#D63F36;--cl-halo:#F4B8AE;--cl-lock:#FDF9F0;--cl-lock-ink:#6F6555;--cl-lock-line:#CDBF9F;
@@ -181,7 +181,7 @@ html.hsk-web #s-course .cl .ctop>.htop,.cl .ctop>.cl-pager{display:flex;align-it
 .cl-all button:focus-visible{outline:3px solid var(--cl-ink);outline-offset:2px}
 @keyframes clUp{from{opacity:0;transform:translateY(8px)}}
 }
-@media (min-width:900px) and (max-width:1199px){
+@media (min-width:1000px) and (max-width:1199px),(min-width:900px) and (min-height:480px) and (max-width:1199px){
 :root{--rail:84px}
 #nav.nav{padding-inline:6px}
 #nav.nav button,#nav.nav .center .lbl{font-size:12px}

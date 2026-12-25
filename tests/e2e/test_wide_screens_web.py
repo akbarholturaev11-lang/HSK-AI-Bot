@@ -101,6 +101,38 @@ def test_a_phone_signs_in_as_before(browser, kind):
     assert page.failures == []
 
 
+# ---- a phone on its side
+
+@pytest.mark.parametrize("size", [(844, 390), (932, 430), (956, 440)])
+@pytest.mark.parametrize("host", HOSTS)
+def test_a_phone_on_its_side_keeps_its_own_look(browser, host, size):
+    """The largest phones are wider than 900 on their side, and too low for a desktop layout."""
+    fixture, page = opened(browser, host, shell=False)
+    asked = []
+    page.on("request", lambda request: asked.append(request.url))
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    for tab in ("mashq", "voice", "rating", "profile", "course"):
+        page.locator(f"#nav button[data-s={tab}]").click()
+        page.wait_for_timeout(120)
+        left, top, right, bottom = page.locator("#nav").evaluate(BOX)
+        assert right - left > 2 * (bottom - top) and top > size[1] / 2, "the bottom bar became a rail"
+    assert page.evaluate("[!!window.HskCourseLandscape, document.querySelectorAll('link[href*=\"course-wide\"],link[href*=landscape]').length]") == [False, 0]
+    assert not [url for url in asked if "landscape" in url or "course-wide" in url]
+    assert page.failures == []
+
+
+def test_the_dictionary_of_a_phone_on_its_side_opens_one_word_at_a_time(browser):
+    page = static_page(browser, "/hsk-lugat.html", "hsk-lugat.html", (932, 430), query="lang=uz&theme=light&embedded=1")
+    page.wait_for_selector("#list .row")
+    page.locator("#list .row").nth(1).click()
+    page.locator("#view-detail").wait_for()
+    assert not page.locator("#view-list").is_visible()
+    page.evaluate("HSKResourceBack()")
+    page.locator("#view-list").wait_for()
+    assert not page.locator("#view-detail").is_visible()
+    assert page.failures == []
+
+
 # ---- the tabs
 
 @pytest.mark.parametrize("size", [(900, 700), (1440, 900)])

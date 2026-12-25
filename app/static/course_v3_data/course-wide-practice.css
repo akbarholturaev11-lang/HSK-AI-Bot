@@ -1,12 +1,12 @@
 /* Practice pages on a wide screen (from 900px), both web hosts: recognition,
  * pronunciation, memorize, tests, mistakes, dictionary and ready phrases. Each
- * page links it last with media="(min-width:900px)"; colours are the page's own.
+ * page links it last with media="(min-width:1000px),(min-width:900px) and (min-height:480px)"; colours are the page's own.
  * A list opens beside its dark plate with one brush character; a drill stands in
  * the middle with its answers in a row, like a lesson (course-wide-lesson.css).
  * body:not(#_) only lifts these rules above the page's and the card shell's.
  */
 @font-face{font-family:"HSK Brush";src:url("/assets/landscape/hsk-brush-titles.woff2?v=20261225-a73c13e69160") format("woff2");font-display:swap}
-@media (min-width:900px){
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
 body:not(#_){--edge:44px;--col:min(1000px,100vw - 2*var(--edge))}
 body:not(#_).hsk-scene-page::before,body:not(#_).hsk-scene-page .rv::before,body:not(#_).hsk-scene-page .done::before{display:none}
 body:not(#_)>.wrap{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;max-height:none;margin:0;padding:0;overflow:hidden}

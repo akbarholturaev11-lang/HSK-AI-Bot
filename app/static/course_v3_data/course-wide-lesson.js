@@ -4,7 +4,7 @@
  * the sound, Enter the next step, Escape the way out. */
 (function (root) {
   "use strict";
-  var doc = root.document, flow = doc.getElementById("flow"), body = doc.getElementById("f-body"), wide = root.matchMedia("(min-width:900px)");
+  var doc = root.document, flow = doc.getElementById("flow"), body = doc.getElementById("f-body"), wide = root.matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)");
   if (!flow || !body || root.HskWideLesson) return;
 
   function seen(el) { return !!el && !el.disabled && el.getClientRects().length > 0 && root.getComputedStyle(el).visibility !== "hidden"; }

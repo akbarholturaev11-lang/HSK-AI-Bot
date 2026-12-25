@@ -4,7 +4,7 @@
  * loading state is the phone's own. The rail names the open tab, so the title is
  * left to screen readers. Nothing is said twice.
  */
-@media (min-width:900px){
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
 /* A window moves the focus to its heading for a screen reader; no frame around it. */
 /* ---- the Pro offer at a limit: a window in the middle ---- */
 body #hsk-pro-offer{align-items:center}

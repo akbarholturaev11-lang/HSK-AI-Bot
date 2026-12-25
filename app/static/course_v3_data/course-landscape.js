@@ -10,7 +10,7 @@
 (function (root) {
   "use strict";
   if (!root || root.HskCourseLandscape) return;
-  var doc = root.document, wide = root.matchMedia("(min-width:900px)");
+  var doc = root.document, wide = root.matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)");
   /* Where the parts stand, in the painting's own points; the same numbers as
      NODES in scripts/build_course_landscapes.py. */
   var W = 1336, H = 790, ROADS = {

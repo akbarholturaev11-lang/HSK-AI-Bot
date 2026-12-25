@@ -5,7 +5,7 @@
  * lower right, and a new word hangs on a scroll before the landscape.
  * course-wide-lesson.js marks short answers and adds the keyboard.
  */
-@media (min-width:900px){
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
 #flow{--edge:44px;--foot:108px;--col:min(1000px,100vw - 2*var(--edge));box-sizing:border-box;max-width:none;justify-content:center;padding:96px 0 calc(var(--foot) + 20px);background:var(--cl-under);box-shadow:none}
 #flow.on::before{display:none!important}
 /* Nothing to press below: no strip either. */
@@ -164,7 +164,7 @@ html #levelup.mo-hy-on .lu-cta{position:absolute;right:64px;bottom:36px;align-se
 #levelup.mo-st-on #lu-cta{display:none}
 .mo-st .mo-st-line,.mo-st .mo-st-quip{max-width:560px}
 }
-@media (min-width:900px) and (max-height:760px){
+@media (min-width:1000px) and (max-height:760px),(min-width:900px) and (min-height:480px) and (max-height:760px){
 #flow{--foot:88px;padding-top:84px}
 #flow .ftop{padding-top:18px}
 html:not(.hsk-shell) #flow .fstage{top:64px}

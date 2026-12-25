@@ -60,25 +60,34 @@ class CourseLandscapeTests(unittest.TestCase):
         self.assertIn('"hsk-brush-titles.woff2"', route)
 
     def test_a_phone_keeps_its_own_look(self):
-        """Every rule waits for a wide window, and only the wide script asks for the course's files."""
+        """Every rule waits for a wide window, and only the wide script asks for the course's files.
+
+        The largest phones on their side are 926 to 956 wide and at most 440 high: from 900 the window must also be high.
+        """
+        wide = "(min-width:1000px),(min-width:900px) and (min-height:480px)"
         for name, css in SHEETS.items():
             depth, outside = 0, []
             for line in re.sub(r"/\*.*?\*/", "", css, flags=re.S).splitlines():
-                if depth == 0 and line.strip() and not re.match(r"@media \(min-width:(?:900|1600)px\)|@font-face", line):
+                gates = line.split("{", 1)[0].removeprefix("@media ").split(",")
+                high = [gate for gate in gates if re.match(r"\(min-width:(?:1000|1600)px\)|\(min-width:900px\) and (?:\(min-height:(?:480|560)px\)|\(prefers-reduced-motion:reduce\)$)", gate)]
+                if depth == 0 and line.strip() and not line.startswith("@font-face") and (not line.startswith("@media ") or high != gates):
                     outside.append(line)
                 depth += line.count("{") - line.count("}")
             with self.subTest(sheet=name):
                 self.assertEqual((depth, outside), (0, []))
         self.assertEqual(HTML.count("course-landscape.css"), 1)
         loader = next(line for line in HTML.splitlines() if "course-landscape.css" in line)
-        self.assertIn('matchMedia("(min-width:900px)")', loader)
+        for name, source in {"course-v3.html": loader, "course-landscape.js": JS, "course-wide-lesson.js": WIDE["course-wide-lesson.js"],
+                             "hsk-lugat.html": PAGES["hsk-lugat.html"].replace("'", '"')}.items():
+            self.assertIn(f'matchMedia("{wide}")', source, name)
         self.assertEqual(set(re.findall(r"course-(?:landscape|wide-\w+)\.\w+", loader)), (set(SHEETS) | set(SCRIPTS)) - set(LINKED) - {"course-wide-entry.js"})
         self.assertNotRegex(HTML, r'<(?:link|script)[^>]+course-(?:landscape|wide)')
         for sheet, pages in LINKED.items():
             self.assertEqual({name for name, text in PAGES.items() if sheet in text}, pages)
             for page in pages:
                 with self.subTest(page=page):
-                    self.assertRegex(PAGES[page], rf'<link rel="?stylesheet"? media="\(min-width:900px\)[^"]*" href="/course_v3_data/{sheet}\?v=')
+                    media = "(min-width:900px) and (min-height:560px)" if page in ENTRY else wide
+                    self.assertRegex(PAGES[page], rf'<link rel="?stylesheet"? media="{re.escape(media)}" href="/course_v3_data/{sheet}\?v=')
 
     def test_one_screen_for_both_hosts(self):
         for name, source in {**SHEETS, **SCRIPTS}.items():
