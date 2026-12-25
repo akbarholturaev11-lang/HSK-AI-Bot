@@ -33,11 +33,12 @@ GATE = "/api/v3/pwa/practice/daily-gate"
 LIST = "/api/v3/pwa/mistakes"
 EXAM = "/api/v3/pwa/exams/start"
 REVIEW = "/api/v3/pwa/mistakes/review/start"
-# The first usable state of each page (the lab's PRACTICE_READY).
+# The first usable state of each page (the lab's PRACTICE_READY). The frame can be
+# asked before its own script has run: an undeclared name is "not yet", not an error.
 READY = {
-    "recognition": "quiz.length > 0 && document.querySelectorAll('.tile').length === 4",
-    "pronunciation": "list.length > 0 && document.getElementById('ctrl').style.display === 'flex'",
-    "memorize": "deck.length > 0 && document.querySelector('#body').innerText !== '…'",
+    "recognition": "typeof quiz !== 'undefined' && quiz.length > 0 && document.querySelectorAll('.tile').length === 4",
+    "pronunciation": "typeof list !== 'undefined' && list.length > 0 && document.getElementById('ctrl').style.display === 'flex'",
+    "memorize": "typeof deck !== 'undefined' && deck.length > 0 && document.querySelector('#body').innerText !== '…'",
     "test": "document.querySelectorAll('#ex-list .ex').length > 0",
     "mistakes": "!!document.querySelector('#content .item')",
 }
