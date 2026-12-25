@@ -550,15 +550,18 @@
     var localized = copy();
     document.documentElement.lang = state.language === "tj" ? "tg" : state.language;
     var navigationCopy = (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.desktop_download_page.navigationCopy.copy1",{
-      uz: { courses: "HSK kurslari", features: "Imkoniyatlar", guide: "Qo‘llanma", download: "Yuklab olish", language: "O‘zbekcha", start: "Bepul boshlash" },
-      ru: { courses: "Курсы HSK", features: "Возможности", guide: "Руководство", download: "Скачать", language: "Русский", start: "Начать бесплатно" },
-      tj: { courses: "Курсҳои HSK", features: "Имкониятҳо", guide: "Роҳнамо", download: "Боргирӣ", language: "Тоҷикӣ", start: "Ройгон оғоз кардан" }
+      uz: { courses: "HSK kurslari", features: "Imkoniyatlar", guide: "Qo‘llanma", download: "Yuklab olish", language: "O‘zbekcha" },
+      ru: { courses: "Курсы HSK", features: "Возможности", guide: "Руководство", download: "Скачать", language: "Русский" },
+      tj: { courses: "Курсҳои HSK", features: "Имкониятҳо", guide: "Роҳнамо", download: "Боргирӣ", language: "Тоҷикӣ" }
     })[state.language];
     document.querySelectorAll("[data-nav-i18n]").forEach(function (node) {
       var value = navigationCopy[node.dataset.navI18n];
       if (value) node.textContent = value;
     });
     setText("[data-site-selected-lang]", navigationCopy.language);
+    setText(".site-header .start-link", {
+      uz: "Bepul boshlash", ru: "Начать бесплатно", tj: "Ройгон оғоз кардан"
+    }[state.language]);
     var mobileMenu = document.querySelector(".site-header .mobile-nav summary");
     if (mobileMenu) {
       var menuLabel = {uz: "Menyu", ru: "Меню", tj: "Меню"}[state.language];

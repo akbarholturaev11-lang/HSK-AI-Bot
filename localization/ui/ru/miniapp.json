@@ -409,7 +409,6 @@
     "ui.desktop_download_page.navigationCopy.copy1.guide": "Руководство",
     "ui.desktop_download_page.navigationCopy.copy1.download": "Скачать",
     "ui.desktop_download_page.navigationCopy.copy1.language": "Русский",
-    "ui.desktop_download_page.navigationCopy.copy1.start": "Начать бесплатно",
     "ui.course_v3.levelSoon.templates.title": "{level} · Скоро",
     "ui.course_v3.levelSoon.templates.body": "Этот уровень HSK 3.0 ещё не открыт. Прогресс на текущем доступном уровне сохранён.",
     "ui.course_v3.levelCompletion.templates.h": "{level} пройден!",
@@ -2719,9 +2718,6 @@
         },
         "language": {
           "message": "ui.desktop_download_page.navigationCopy.copy1.language"
-        },
-        "start": {
-          "message": "ui.desktop_download_page.navigationCopy.copy1.start"
         }
       }
     },

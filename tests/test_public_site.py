@@ -622,7 +622,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                             f'&amp;utm_source=instagram">{words[language]}</a>')
                     self.assertEqual(html.count(link), 1)
         download = Path("app/static/desktop-download.html").read_text(encoding="utf-8")
-        self.assertIn('data-site-nav="start" data-nav-i18n="start" href="/iphone-pwa?login=1&amp;lang=ru"', download)
+        self.assertIn('data-site-nav="start" href="/iphone-pwa?login=1&amp;lang=ru"', download)
 
     async def test_panda_behind_the_hero_loads_only_on_the_home_page(self):
         script = "/public-assets/panda-scenes.js?v=1"
