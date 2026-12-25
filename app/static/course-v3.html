@@ -344,7 +344,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .fx{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:17px;line-height:1}
 .fpbar{flex:1;height:9px;background:var(--line);border-radius:6px;overflow:hidden}
 .fpbar>i{display:block;height:100%;width:0;background:var(--cin);border-radius:6px;transition:width .3s}
-.fheart{display:flex;align-items:center;gap:3px;color:var(--cin2);font-size:15px;font-weight:500}
+.node.chest.ready .ring{border-color:var(--gold);animation:pl 1.6s ease-out infinite}@media(prefers-reduced-motion:reduce){.node.chest.ready .ring{animation:none}}
 .fstage{padding:4px 18px 0;font-size:11px;color:var(--cin2);font-weight:600;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px}
 .fcount{font-size:12px;font-weight:600;color:var(--cin2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fcount:empty{display:none}
@@ -826,29 +826,29 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .lu-rw{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:11px 14px;text-align:center;min-width:72px}
 .lu-rw b{display:block;font-size:18px;font-weight:600;color:var(--gold)}.lu-rw small{font-size:11px;color:rgba(255,255,255,.7)}
 .lu-rw.a-jade{border-color:rgba(72,217,154,.45)}.lu-rw.a-jade b{color:#48D99A}
-.lu-result-note{margin-top:14px;color:rgba(255,255,255,.72);font-size:13px;line-height:1.4;text-align:center}
+.lu-result-note{margin-top:14px;color:#665D50;font-size:14px;line-height:1.4;text-align:center}
 .lu-stage:has(.lu-learning-topic){min-height:0;overflow-y:auto;justify-content:safe center}
 .lu-stage:has(.lu-learning-topic)>*,.lu-stage:has(.lu-learning-topic)+.lu-cta{flex-shrink:0}
 .lu-learning-topic,.lu-learning-review{width:100%;max-width:320px;overflow-wrap:anywhere}
-.lu-learning-topic{display:grid;gap:4px;margin:0 0 18px;color:rgba(255,255,255,.84);font-size:15px}
-.lu-learning-topic .han{color:#fff;font-size:20px}
-.lu-learning-review{display:grid;gap:5px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}
-.lu-learning-review strong{color:var(--gold)}
-.lu-review-prompt{color:rgba(255,255,255,.84)}.lu-review-correction{font-weight:600}
+.lu-learning-topic{display:grid;gap:4px;margin:0 0 18px;color:#665D50;font-size:16px}
+.lu-learning-topic .han{color:#211D17;font-size:24px;font-weight:700}
+.lu-learning-review{display:grid;gap:5px;margin-top:14px;padding-top:12px;border-top:1px solid #EDE6DA}
+.lu-learning-review strong{color:var(--st-ink)}
+.lu-review-prompt{color:#665D50}.lu-review-correction{font-weight:700;color:#211D17}
 .lu-learning-review .lu-result-note{margin-top:4px}
-.lu-detail{width:100%;max-width:340px;margin:auto}
-.lu-detail .lu-learning-topic{margin:0}
-.lu-loop-mission{gap:12px;justify-items:center;text-align:center}
-.lu-loop-mission strong{color:#fff;font-size:21px;font-weight:600;line-height:1.3}
-.lu-example{width:100%;box-sizing:border-box;display:grid;gap:4px;padding:16px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
-.lu-loop-mission .lu-example .han{font-size:30px;line-height:1.25}
-.lu-loop-py{color:var(--gold);font-size:14px}.lu-loop-tr{color:rgba(255,255,255,.75);font-size:14px}
-.lu-loop-mode{font-size:13px;line-height:1.4;color:rgba(255,255,255,.7)}
+.lu-detail{width:100%;max-width:390px;margin:10px auto 0;padding:0 20px;box-sizing:border-box}
+.lu-detail .lu-learning-topic,.lu-detail .lu-learning-review{margin:0 auto;max-width:none}.lu-detail .lu-learning-review{margin-top:16px}
+.lu-loop-mission{gap:14px;justify-items:center;text-align:center}
+.lu-loop-mission strong{font-size:17px;font-weight:600;line-height:1.35}
+.lu-example{width:100%;box-sizing:border-box;display:grid;gap:4px;padding:16px 14px;border-radius:20px;background:var(--st-soft)}
+.lu-loop-mission .lu-example .han{font-size:40px;line-height:1.2;color:var(--st-ink)}
+.lu-loop-py{color:var(--st-ink);font-size:18px;font-weight:600}.lu-loop-tr{color:#211D17;font-size:17px}
+.lu-loop-mode{font-size:14px;line-height:1.4}
 .lu-loop-mission .lu-result-note{margin-top:2px}
-.lu-goal{width:100%;display:grid;gap:7px;text-align:left}
-.lu-goal>span{display:flex;justify-content:space-between;gap:10px}.lu-goal>span b{color:#fff;font-weight:600}
-.lu-goal i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.lu-goal i b{display:block;height:100%;border-radius:3px;background:var(--gold)}
-.lu-loop-status{justify-self:center;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:3px 10px}.lu-loop-status.ok{color:#48D99A;border-color:rgba(72,217,154,.45)}
+.lu-goal{width:100%;display:grid;gap:7px;text-align:left;font-weight:700}
+.lu-goal>span{display:flex;justify-content:space-between;gap:10px}.lu-goal>span b{color:#211D17}
+.lu-goal i{display:block;height:14px;border-radius:7px;background:#EDE6DA;overflow:hidden}.lu-goal i b{display:block;height:100%;border-radius:7px;background:var(--st-top)}
+#levelup.mo-hy-on h2.lu-loop-status{margin:0;font-size:clamp(25px,8.2vw,32px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:var(--st-ink)}
 .lu-cta-txt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-width:0}.lu-cta-txt small{font-size:12px;font-weight:400;opacity:.86;line-height:1.3;overflow-wrap:anywhere}
 .loop-next-q{margin:0 0 16px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;gap:12px;align-items:center;text-align:left}
 .loop-next-q .lnq-ic{flex:0 0 34px;height:34px;border-radius:11px;background:var(--cinbg);color:var(--cin2);display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -866,14 +866,14 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .lu-conf{position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;opacity:0;z-index:3;pointer-events:none}
 .lu-conf.fall{opacity:1;transition:transform 1.7s ease-in,opacity 1.7s}
 .ru-wrap{width:100%;display:flex;flex-direction:column;align-items:center}
-.ru-board{width:100%;max-width:300px;margin:8px auto 0}
-.ru-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);border-radius:12px;padding:11px 13px;margin-bottom:6px;transition:transform .7s cubic-bezier(.3,.85,.3,1)}
+.ru-board{width:100%;max-width:390px;margin:8px auto 0;padding:0 20px;box-sizing:border-box}
+.ru-row{display:flex;align-items:center;gap:11px;background:var(--st-soft);border-radius:14px;padding:11px 13px;margin-bottom:6px;transition:transform .7s cubic-bezier(.3,.85,.3,1)}
 .ru-row.me{background:var(--cin)}
-.ru-rk{width:20px;text-align:center;font-weight:600;font-size:14px;color:rgba(255,255,255,.7)}
-.ru-row.me .ru-rk{color:#fff}
-.ru-av{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#fff}
+.ru-rk{width:20px;text-align:center;font-weight:700;font-size:15px;color:#665D50}
+.ru-row.me :is(.ru-rk,.ru-nm,.ru-xp){color:#fff;font-weight:700}
+.ru-av{width:32px;height:32px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--st-ink)}
 .ru-row.me .ru-av{background:var(--card);color:var(--cin2)}
-.ru-nm{flex:1;font-size:14px;color:#fff}.ru-xp{font-size:13px;color:rgba(255,255,255,.78);font-weight:500}
+.ru-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:16px;color:#211D17}.ru-xp{font-size:15px;color:#665D50;font-weight:600}
 .tour{position:fixed;inset:0;z-index:55;display:none;max-width:var(--read);margin:0 auto}
 .tour.on{display:block}
 .tour-spot{position:absolute;border:2px solid var(--gold);border-radius:16px;box-shadow:0 0 0 2000px rgba(20,17,13,.6);transition:all .35s ease;pointer-events:none}
@@ -1409,18 +1409,18 @@ html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-
   .rl-task.lock{opacity:.55}
   .rl-done{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--jade);font-weight:500}
 }
-/* ---- Phase 4: character feedback + heart motion ---- */
+/* ---- Phase 4: character feedback ---- */
 #f-msg{display:flex;align-items:center;gap:10px}
 #f-msg>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
 #f-msg .fpanda.hsk-character-stage{width:46px;height:46px;min-width:46px;min-height:46px}
 #f-msg .fpanda .hsk-character{width:100%;height:100%}
-.fheart.hp-hit{animation:hskHpHit .42s ease}
-.fheart.hp-last{animation:hskHpLast 1.1s ease 2}
-.fheart.hp-zero{animation:hskHpZero .5s ease}
-@keyframes hskHpHit{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-8deg)}100%{transform:scale(1)}}
-@keyframes hskHpLast{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.16);filter:drop-shadow(0 0 10px rgba(224,74,64,.45))}}
-@keyframes hskHpZero{0%{transform:scale(1)}40%{transform:scale(.88);opacity:.7}100%{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){.fheart.hp-hit,.fheart.hp-last,.fheart.hp-zero{animation:none!important}}
+/* The steps after a lesson's result (what was learned, the league): a smaller Panda, so that one screen holds the step. */
+.mo-hy:has(.lu-detail,.ru-wrap) .mo-hy-top{height:min(38vh,320px)}
+@media(max-height:620px){
+  .mo-hy:has(.lu-detail,.ru-wrap) .mo-hy-top{height:28vh}
+  .mo-hy:has(.lu-detail,.ru-wrap) .mo-st-pd{width:21vh;margin-left:-10.5vh}
+  .lu-loop-mission{gap:9px!important}.lu-detail .lu-example{padding:9px 12px}
+}
 .hsk-lesson-reaction{
   position:fixed;right:16px;bottom:calc(92px + var(--safe-b));z-index:38;
   width:76px;height:82px;min-height:82px;pointer-events:none;opacity:0;
@@ -1845,7 +1845,7 @@ var finishHskLaunchSplash=(function(){
   </div>
 
   <div class="flow" id="flow">
-    <div class="ftop"><button class="fx fgear" onclick="App.pinyinSheet()"><i class="ti ti-settings"></i></button><div class="fpbar"><i id="f-prog"></i></div><span class="fcount" id="f-count"></span><span class="fheart"><i class="ti ti-heart"></i><span id="f-hp">5</span></span></div>
+    <div class="ftop"><button class="fx fgear" onclick="App.pinyinSheet()"><i class="ti ti-settings"></i></button><div class="fpbar"><i id="f-prog"></i></div><span class="fcount" id="f-count"></span></div>
     <div class="fstage" id="f-stage"></div>
     <div class="fcoach-dock" id="f-coach-dock"><div class="fcoach hsk-character-stage" id="f-coach" aria-hidden="true"></div><div class="fcoach-col"><p class="fcoach-bubble" id="f-coach-bubble"></p><div class="fcoach-slot" id="f-coach-slot"></div></div></div>
     <div class="fbody" id="f-body"></div>
@@ -2698,7 +2698,7 @@ CHECKOUT_NAVIGATING=false; if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP)return;
 var COURSE_SESSION_ID=(function(){try{if(window.crypto&&typeof crypto.randomUUID==="function")return crypto.randomUUID()}catch(e){}return "v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)})();var LESSON_COMPLETION_PROOF="";
 /* Learning Loop 3.3: this renderer declares the capability; arm, mode and admission stay server-owned. */
 var LOOP_CAPABLE=!!((INIT_DATA||PWA_COURSE_HOST)&&typeof window.createLearningLoopReceiptLease==="function"&&COURSE_SESSION_ID.indexOf("v3-")!==0);
-function placeHeaders(){return Object.assign({"X-HSK-Time-Zone":phoneZone()},phoneClock())}function loopHeaders(){return Object.assign(placeHeaders(),LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{})}/* Quests hub Stage 1: one record per opened Practice section and where it was opened from. No learner content, and nothing waits for it. A second tap, a step back or a locked screen is not an opening. */var PRACTICE_TAB_SEEN="course",PRACTICE_FROM_LINK=false;function practiceOpened(section,entry){var id="";try{id=crypto.randomUUID()}catch(e){id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}trackCourseEvent("practice_section_opened",{event_id:id,section:section,entry:entry||{mashq:"hub",voice:"tab",course:"course",profile:"profile"}[SCREEN]||"other"})}
+function placeHeaders(){return Object.assign({"X-HSK-Time-Zone":phoneZone()},phoneClock())}function loopHeaders(){return Object.assign(placeHeaders(),LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{})}/* Quests hub Stage 1: one record per opened Practice section and where it was opened from. No learner content, and nothing waits for it. A second tap, a step back or a locked screen is not an opening. */var PRACTICE_TAB_SEEN="course",PRACTICE_FROM_LINK=false;function practiceOpened(section,entry){var id="";try{id=crypto.randomUUID()}catch(e){id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}trackCourseEvent("practice_section_opened",{event_id:id,section:section,entry:entry||{mashq:"hub",voice:"tab",course:"course",profile:"profile"}[SCREEN]||"other"})}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#s-course .qst"))practiceOpened("quests")},true);
 function trackCourseEvent(event,payload,opts){
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve({ok:false,skipped:true});
   if(PWA_COURSE_HOST&&["foundation_started","card_seen","interaction_completed","section_started","section_completed","lesson_started","test_started","training_started","mistake_review_started","practice_section_opened"].indexOf(event)<0)return Promise.resolve({ok:false,skipped:true});
@@ -2973,7 +2973,7 @@ function haptic(t){try{if(!tg&&window.HskPwaFx){HskPwaFx.haptic(t);return}tg&&tg
 var ac;function beep(seq){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime;seq.forEach(function(f,k){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);var s=t+k*0.09;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.12,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+0.16);o.start(s);o.stop(s+0.18)})}catch(e){}}
 
 /* ---------- App ---------- */
-var MAP=null,SCREEN="course",PWA_PREBOOT_TAB=null,PWA_COURSE_LOAD_FAILED=false,SCREEN_HISTORY=[],NAVBACK_SCREEN_CHANGE=false,HP=5,notifOn=true,dailyGoal=50,PROF={},ratingLoaded=false,ratingPending=false,RATING_OWNER=null,pendingRankUp=null;
+var MAP=null,SCREEN="course",PWA_PREBOOT_TAB=null,PWA_COURSE_LOAD_FAILED=false,SCREEN_HISTORY=[],NAVBACK_SCREEN_CHANGE=false,notifOn=true,dailyGoal=50,PROF={},ratingLoaded=false,ratingPending=false,RATING_OWNER=null,pendingRankUp=null;
 /* Kunlik reja sozlamalari serverdan (map javobidagi `study_setup`).
    Ilgari `dailyGoal` faqat shu yerdagi o'zgaruvchi edi va ilova qayta
    ochilganda foydalanuvchi tanlovi yo'qolardi. */
@@ -3391,7 +3391,7 @@ var App={
     /* ALR-29 (owner 2026-12-15): no hanzi emblem and no dragon. The canonical
        Panda stands in the centre of a hybrid screen (colour and shine on top,
        white below) in this result's own pose; a flawless lesson is gold. */
-    var rs=(t0==="lesson"||t0==="checkpoint")&&window.HSKLessonShell&&HSKLessonShell.on()&&window.HSKResult&&window.HSKPandaResults&&window.HSKMoments&&HSKMoments.hybrid?HSKResult.lesson({lang:LANG,correct:Flow&&Flow.correct,graded:Flow&&Flow.graded,seconds:Flow&&Flow.startedAt?Math.max(1,spent):0,xp:awardedXp,xpLabel:xpName,tile:loopTile,names:statLbl,record:g&&g.run?g.run.record:0}):null;var hy=rs?rs:window.HSKMoments&&HSKMoments.hero?HSKMoments.hero(t0==="checkpoint"||t0==="level"||t0==="xp"?t0:(Flow&&Flow.graded&&acc===100?"perfect":"lesson")):null;
+    var rs=(t0==="lesson"||t0==="checkpoint")&&window.HSKLessonShell&&HSKLessonShell.on()&&window.HSKResult&&window.HSKPandaResults&&window.HSKMoments&&HSKMoments.hybrid?HSKResult.lesson({lang:LANG,correct:Flow&&Flow.correct,graded:Flow&&Flow.graded,seconds:Flow&&Flow.startedAt?Math.max(1,spent):0,xp:awardedXp,xpLabel:xpName,tile:loopTile,names:statLbl,record:g&&g.run?g.run.record:0,way:extra&&extra.way}):null;var hy=rs?rs:window.HSKMoments&&HSKMoments.hero?HSKMoments.hero(t0==="checkpoint"||t0==="level"||t0==="xp"?t0:(Flow&&Flow.graded&&acc===100?"perfect":"lesson")):null;
     var resultPanda=$("#lu-panda");
     var confirmed=t0==="lesson"&&data&&data.ok===true&&!data.duplicate&&!g.duplicate;
     var presented=!hy&&pandaPresentation(resultPanda,confirmed?
@@ -3403,8 +3403,8 @@ var App={
       var heading=learningLesson?esc(lu.lessonH):V.h;
       /* Bir ekranda bitta fikr (egasi, 2026-12-07): 1-qadam — bayram va natija plitkalari;
          o'rganilgan narsa (vazifa yoki mavzu va xato tahlili) bo'lsa, u alohida 2-qadamda. */
-      var detail=learningLesson||loopMission?topic+review:"";
-      var body='<h2>'+heading+'</h2>'+(detail?'':'<p>'+V.p+'</p>')+rewards;if(rs)body='<h2>'+(t0==="checkpoint"?V.h:esc(rs.title))+'</h2>'+(t0==="checkpoint"&&!detail?'<p>'+V.p+'</p>':'')+rs.cards;body+=x2Tomorrow;
+      var detail=hy&&(learningLesson||loopMission)?topic+review:"";
+      var body='<h2>'+heading+'</h2>'+(detail?'':'<p>'+V.p+'</p>')+rewards;if(rs)body='<h2>'+(t0==="checkpoint"?V.h:esc(rs.title))+'</h2>'+(t0==="checkpoint"&&!detail?'<p>'+V.p+'</p>':'')+rs.cards+rs.way;body+=x2Tomorrow;
       $("#lu-stage").innerHTML=hy?'<div class="mo-hy lu-hy'+(rs?' rs-lu':'')+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html+body+'</div>':body;if(rs)HSKResult.start($("#lu-stage"),rs.scene);
       if(hy)HSKMoments.hybrid(true);
       /* A completed part whose next part is ready ends on that part's sheet. */
@@ -3412,8 +3412,8 @@ var App={
       var finalClick=(showStreak?"event.stopPropagation();":"")+(firstCp?(showStreak?"App.showStreakScreen('checkpoint')":"App.openCheckpointNext()"):toNextPart?(showStreak?"App.showStreakScreen('next')":"App.openCheckpointNext()"):(showStreak?"App.showStreakScreen()":"App.closeLevelUp()"));
       var nextLabel=courseMessage("nextLessonOpen",LANG==="ru"?"Открыть следующий урок":LANG==="tj"?"Кушодани дарси оянда":"Keyingi darsni ochish");
       var continueLabel=rs&&rs.claim?esc(rs.claim):learningLesson?esc(courseMessage("learningResult.continue",lu.cont)):lu.cont;
-      var loopQ=loopFrame&&toNextPart?loopNextQuestion(loopFrame):"";
-      var finalCta='<i class="ti ti-arrow-right"></i> '+(loopQ?'<span class="lu-cta-txt"><span>'+continueLabel+'</span><small>'+esc(loopQ)+'</small></span>':(firstCp&&!showStreak?nextLabel:continueLabel));
+      var loopQ=loopFrame&&toNextPart?loopNextQuestion(loopFrame):"",lastLabel=!detail?continueLabel:learningLesson?esc(courseMessage("learningResult.continue",lu.cont)):lu.cont; /* the XP is taken on the first step */
+      var finalCta='<i class="ti ti-arrow-right"></i> '+(loopQ?'<span class="lu-cta-txt"><span>'+lastLabel+'</span><small>'+esc(loopQ)+'</small></span>':(firstCp&&!showStreak?nextLabel:lastLabel));
       window._luDetail=detail?{html:detail,click:finalClick,cta:finalCta}:null;
       $("#lu-cta").setAttribute("onclick",detail?"event.stopPropagation();App.luDetail()":finalClick);
       $("#lu-cta").innerHTML=detail?'<i class="ti ti-arrow-right"></i> '+continueLabel:finalCta;
@@ -3428,8 +3428,8 @@ var App={
   luDetail:function(){
     var d=window._luDetail,stage=$("#lu-stage"),cta=$("#lu-cta");window._luDetail=null;
     if(!d||!stage||!cta||!$("#levelup").classList.contains("on"))return;
-    $("#levelup").classList.remove("mo-hy-on"); /* ALR-29: the hybrid look is the result's; this step stays on the stage, as on Android */
-    stage.innerHTML='<div class="lu-detail">'+d.html+'</div>';stage.scrollTop=0;
+    var hy=HSKMoments.hero("learned"); /* the result's own light layout (owner, 2026-12-25) */
+    stage.innerHTML='<div class="mo-hy lu-hy'+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html+'<div class="lu-detail">'+d.html+'</div></div>';stage.scrollTop=0;
     cta.setAttribute("onclick",d.click);cta.innerHTML=d.cta;haptic("light");
   },
   /* Duolingo uslubidagi alanga ekrani — dars tugagach */
@@ -3499,16 +3499,16 @@ var App={
 	    if(meU)rows.push({rk:ranks.after,a:meU.a||PROF.avatar||"阿",n:courseMessage("you",T().you),xp:ratingScore(meU).toLocaleString("ru"),me:1,from:aboveU?1:0});
 	    if(belowU)rows.push({rk:belowU.rank,a:belowU.a,n:belowU.n,xp:(belowU.weeklyXp||0).toLocaleString("ru"),from:-1});
 	    if(!rows.length)rows=[{rk:ranks.after,a:PROF.avatar||"阿",n:courseMessage("you",T().you),xp:currentUserWeeklyXp().toLocaleString("ru"),me:1,from:0}];
-    /* Yaqin kadr: panda uzoqdan otilib chiqadi — taxta shundan keyin ochiladi */
-    cinePanda("zoom","celebrate",function(){
-      $("#lu-panda").innerHTML=pandaChar("celebrate");
-      $("#lu-stage").innerHTML='<div class="ru-wrap"><h2>'+r.title+'</h2><p>'+r.sub+'</p><div class="ru-board">'+rows.map(function(u){return '<div class="ru-row '+(u.me?"me":"")+'" data-from="'+(u.from||0)+'"><span class="ru-rk">'+u.rk+'</span><span class="ru-av'+(u.me?" han":"")+'">'+u.a+'</span><span class="ru-nm">'+esc(u.n)+'</span><span class="ru-xp">'+u.xp+'</span></div>'}).join("")+'</div></div>';
+    /* The result's own light layout (owner, 2026-12-25): straight after a result the old dark board was white on white. */
+    var light=window.HSKMoments&&HSKMoments.hero,hy=light?HSKMoments.hero("climb"):{vars:"",html:""};if(light)HSKMoments.hybrid(true);$("#lu-panda").innerHTML="";
+      $("#lu-stage").innerHTML='<div class="mo-hy lu-hy'+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html+'<div class="ru-wrap"><h2>'+r.title+'</h2><p>'+r.sub+'</p><div class="ru-board">'+rows.map(function(u){return '<div class="ru-row '+(u.me?"me":"")+'" data-from="'+(u.from||0)+'"><span class="ru-rk">'+u.rk+'</span><span class="ru-av'+(u.me?" han":"")+'">'+u.a+'</span><span class="ru-nm">'+esc(u.n)+'</span><span class="ru-xp">'+u.xp+'</span></div>'}).join("")
+        +'</div></div></div>';$("#lu-stage").scrollTop=0;
       $("#levelup").classList.add("on");
       document.querySelectorAll("#lu-stage .ru-row").forEach(function(row){var f=+row.dataset.from;if(f)row.style.transform="translateY("+(f*58)+"px)"});
-      setTimeout(function(){document.querySelectorAll("#lu-stage .ru-row").forEach(function(row){row.style.transform="translateY(0)"});luRain();beep([784,988,1175,1318]);haptic("ok")},420);
-      $("#lu-cta").setAttribute("onclick",returnDest==="checkpoint_next"?"App.openCheckpointNext()":"App.closeLevelUp('rating')");$("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+r.cont;
+      setTimeout(function(){document.querySelectorAll("#lu-stage .ru-row").forEach(function(row){row.style.transform="translateY(0)"});if(!fxOff())luRain();beep([784,988,1175,1318]);haptic("ok")},420);
+      $("#lu-cta").setAttribute("onclick",returnDest==="checkpoint_next"?"App.openCheckpointNext()":"App.closeLevelUp('rating')");
+      $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+r.cont;
       $("#lu-cta").disabled=false;
-    });
   },
   /* Reytingda haqiqatan ko'tarilgan bo'lsa — reyting ekraniga, aks holda
      o'quvchi kurs xaritasiga qaytadi (bo'sh reyting oynasi ochilmaydi). */
@@ -3563,7 +3563,7 @@ var App={
     if(dest==="checkpoint_next"){window._pendingCourseUnlockOrder=0;window._pendingCourseUnlockRetries=0}
     var go=function(){
       if(dest==="rating"){App.show("rating");renderRating()}
-      else{App.show("course");renderAll()}
+      else{App.show("course");renderAll()}if(dest==="rating")onward();else lessonGift(onward)},onward=function(){
       if(dest!=="rating"&&dest!=="checkpoint_next")setTimeout(animatePendingCourseUnlock,140);
       if(desktopLesson&&window.PompDesktopDownload&&window.PompDesktopDownload.queuePromo){
         window.PompDesktopDownload.queuePromo("lesson_end_promo",{lesson_id:desktopLesson});
@@ -3597,8 +3597,8 @@ var App={
     go();
   },
   /* Sovg'a sandig'i: yo'ldagi chest bosilganda */
-  openChest:function(){
-    var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
+  openChest:function(then){
+    CHEST_THEN=typeof then==="function"?then:null;var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
     if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}
     if(!rc||!rc.ready){
       var prog=rc?Math.max(0,Math.min(100,Math.round((typeof rc.next_xp==="number"?80-rc.next_xp:(rc.progress||0))/80*100))):0,leftXp=rc?(rc.next_xp||0):0; /* ALR-10: one chest per hundred XP */
@@ -3612,7 +3612,7 @@ var App={
     _apiPost("/api/miniapp/reward-chest/open",{})
       .then(function(r){return r.json()})
       .then(function(d){
-        if(!d.ok){toast(serverSaveErrorText(d.error),2200);return}
+        if(!d.ok){toast(serverSaveErrorText(d.error),2200);chestThen();return}
         if(MAP&&MAP.progress){
           if(d.xp)MAP.progress.xp=d.xp;
           if(typeof d.daily_xp!=="undefined")MAP.progress.daily_xp=d.daily_xp;
@@ -3621,7 +3621,7 @@ var App={
         if(MAP&&MAP.progress&&d.streak_freezes)MAP.progress.streak_freezes=d.streak_freezes;
         App.renderChestOverlay(Number(d.reward_value||0),d);
       })
-      .catch(function(){toast(serverSaveErrorText(),2200)});
+      .catch(function(){toast(serverSaveErrorText(),2200);chestThen()});
   },
   renderChestOverlay:function(val,receipt){
     var ct=chestT();
@@ -3658,7 +3658,7 @@ var App={
     if(hy||presented)revealChest();
     else cinePanda("roll","roll",revealChest);
   },
-  closeChest:function(){var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");ov.classList.remove("mo-hy-on");var c=$("#lu-cine");if(c)c.innerHTML="";renderAll()},
+  closeChest:function(){var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");ov.classList.remove("mo-hy-on");var c=$("#lu-cine");if(c)c.innerHTML="";renderAll();chestThen()},
   runTour:function(){markTourSeen();var t=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.t.copy1",{
     ru:{
       c:"Вот ваш курс! Каждый кружок — это урок. Нажми на узел и начни учиться.",
@@ -3736,7 +3736,7 @@ var App={
     try{if(tg&&tg.openLink){tg.openLink(c);return}}catch(e){}
     try{location.href=c}catch(e){}},
   openVoiceCall:function(role){if(RESOURCE.openVoice(role))return;VOICE.open(role)},
-  openFriends:function(){var back=friendsReady()&&SCREEN==="rating"&&ratingTabCur!=="friends";App.show("rating","friends");FRIENDS_BACK=back},
+  openFriends:function(){var back=friendsReady()&&SCREEN==="rating"&&ratingTabCur!=="friends";if(friendsReady()&&(SCREEN!=="rating"||back))practiceOpened("friends");App.show("rating","friends");FRIENDS_BACK=back},
   /* HSK AI rasmiy sahifasini tashqarida ochadi. URL ro'yxatdan olinadi —
      klient hech qachon ixtiyoriy manzil ochmaydi. */
   openSettings:function(){
@@ -4548,7 +4548,7 @@ function rememberLimitText(d){
     : (d.lesson_limit&&typeof d.lesson_limit.limit_text==="string"?d.lesson_limit.limit_text:"");
   if(text)LIMIT_TEXT=text;
   proOfferSync(d);if(d.units)cardShellSync(d);return d;
-}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261222-9052454652f8","/assets/characters/hsk-panda-scenes.js?v=20261222-2f29279c8d5f","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2","/assets/characters/hsk-lesson-rhythm.js?v=20261223-1cc5ae00fd38"],CARD_RESULT_ASSETS=["/assets/characters/hsk-panda-results.js?v=20261222-76aba1eff010","/assets/characters/hsk-result.js?v=20261223-b08abffe5d74"],CARD_SHELL_LOAD=null,CARD_RESULT_LOAD=null;/* The ending loads while a lesson runs and is never waited for: until it is there the previous result is drawn. */ function cardResultLoad(){if(CARD_RESULT_LOAD||!shellOn())return;CARD_RESULT_LOAD=CARD_RESULT_ASSETS.map(function(src){var el=document.createElement("script");el.async=false;el.src=src;el.onerror=function(){CARD_RESULT_LOAD=null};document.head.appendChild(el);return el})}function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}/* The run of correct answers and what it shows (hsk-lesson-rhythm.js), only with the card shell. `Flow.rhythm` is set for a lesson and a skip test; a challenge has none, its answers are graded after the round. */ function rhythmStart(l){var p=(MAP&&MAP.progress)||{},r=MAP&&MAP.run,on=shellOn()&&window.HSKLessonRhythm;if(!on){Flow.rhythm=null;return}var fresh=!!(l&&r&&l.status!=="done"&&!l.preview_half),idle=p.last_activity_date&&p.local_date?Math.round((Date.parse(p.local_date)-Date.parse(p.last_activity_date))/864e5)-1:0;Flow.rhythm=HSKLessonRhythm.start({run:fresh&&p.local_date===browserLocalIso()?r.n:0,best:fresh?r.best:0,calm:!!l&&l.status!=="done"&&((Number(p.completed)||0)<3||idle>=8),half:l&&!l.preview_half&&rhythmHalf()?Flow.queue.length:0});if(Flow.rhythm.half&&Flow.i>=Flow.rhythm.half)Flow.rhythm.half=0;Flow.rhythm.saved=fresh;Flow.streak=Flow.rhythm.run;HSKLessonRhythm.heat(Flow.streak)}function rhythmEnd(){Flow.rhythm=null;if(window.HSKLessonRhythm){HSKLessonRhythm.heat(0);HSKLessonRhythm.clear()}}function rhythmHalf(set){try{if(set!==undefined)localStorage.setItem("hsk_v3_half",set?"1":"0");return localStorage.getItem("hsk_v3_half")!=="0"}catch(e){return true}}function answerSound(ok,good,bad){if(Flow.rhythm&&window.HSKCues)momentCue(HSKLessonRhythm.sound(Flow.rhythm,ok));else{beep(ok?good:bad);haptic(ok?"ok":"no")}}/* One pair of a matching card; the last one is the card's own answer. */ function pairSound(ok){if(Flow.rhythm&&window.HSKCues)momentCue(ok?"tile":"no");else{beep(ok?[660,880]:[200,150]);if(!ok)haptic("no")}}function rhythmListening(c){return !!c&&(c.type==="listening_choice"||c.type==="listen_choice"||c.type==="_word_listen")&&!c.objective_id}/* Cards that are not shown: known rechecks and, after "I can't listen now", the listening ones. An exit ticket's own listening card stays, the lesson cannot end without it. */ function skipFlowCards(i){var from;do{from=i;i=skipN1PilotRechecks(i);while(Flow.rhythm&&Flow.rhythm.mute&&rhythmListening(Flow.queue[i]))i++}while(i!==from);return i}function rhythmMute(){if(Flow.answered||!Flow.rhythm)return;Flow.rhythm.mute=true;Flow.answered=true;Flow.next()}function rhythmCard(c){if(!Flow.rhythm||(Foundation&&Foundation.active))return;HSKLessonRhythm.tick(Flow.rhythm,Flow.i,Date.now());if(Flow.lessonIdx!==null&&!Flow.answered&&Flow.queue[Flow.i]===c&&rhythmListening(c)&&!document.querySelector("#f-body .rh-mute"))$("#f-body").insertAdjacentHTML("beforeend",'<button type="button" class="rh-mute" onclick="rhythmMute()">'+esc(HSKLessonRhythm.copy(LANG).mute)+'</button>')}function rhythmMiddle(){if(!Flow.rhythm||!HSKLessonRhythm.halfDue(Flow.rhythm,Flow.i+1,Flow.queue.length))return false;var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");setWriteBtn("");$("#f-body").innerHTML=HSKLessonRhythm.halfHtml(LANG,"");var host=document.querySelector("#f-body .rh-half .cpd");HSKLessonShell.arrange({type:"_cheer"},{tr:tr});HSKLessonRhythm.scene(host,"half","-14 -14 146 142");var cta=$("#f-cta");cta.style.display="flex";cta.innerHTML=esc(courseMessage("cont",T().cont));haptic("light");return true}function rhythmQuit(){if(!Flow.rhythm||Flow.lessonIdx===null||(Foundation&&Foundation.active))return false;App.openSheet(HSKLessonRhythm.quitHtml(LANG,HSKLessonRhythm.minutes(Flow.rhythm,Flow.queue.length-Flow.i-(Flow.answered?1:0)),lessonCharacterHtml("panda","wrong")));$("#sheet").classList.add("lesson-exit-confirm");HSKLessonRhythm.scene(document.querySelector("#sheet .rh-quit .lex-panda"),"stay","0 0 100 110");return true}function rhythmSettingHtml(){if(!Flow.rhythm||Flow.lessonIdx===null)return"";var on=rhythmHalf();return '<button class="opt-row rh-set'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" onclick="rhythmToggle()"><i class="ti ti-star"></i> '+esc(HSKLessonRhythm.copy(LANG).setting)+(on?'<span class="chk"><i class="ti ti-check"></i></span>':"")+'</button>'}function rhythmToggle(){var on=rhythmHalf(!rhythmHalf());if(!on&&Flow.rhythm)Flow.rhythm.half=0;App.pinyinSheet()}function shellArrange(c){if(!shellOn()||!c)return;cardResultLoad();var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});rhythmCard(c);$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))} /* Cards to draw, type or assemble (server `lesson_plan.writing`, hsk-writing-card.js): one is shown in the place of an ordinary card, only in the card shell and only when its file is there; otherwise the ordinary card is shown. Drawing and typing are never graded: hearts, score, run and resume stay as they are. `blocks` is its listening card answered with syllables, so it is graded as that card. */ var WRITING_ASSETS=["/assets/characters/hsk-writing-card.css?v=20261224-bb526199c05d","/assets/characters/hsk-writing-card.js?v=20261224-190f0be16dea"],WRITING_LOAD=null,WRITING_BACK=3,Writing={later:null,card:null};function writingLoad(){if(WRITING_LOAD)return;WRITING_LOAD=WRITING_ASSETS.map(function(src){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else el.src=src;el.onerror=function(){WRITING_LOAD=null};document.head.appendChild(el);return el})}function writingFor(plan,sNo,cardNo){var w=plan&&plan.writing;if(!w||Number(w.version)!==1||!Array.isArray(w.cards)||!shellOn())return null;var found=w.cards.filter(function(x){return x&&Number(x.section_no)===Number(sNo)&&Number(x.card_no)===cardNo})[0]||null;if(found)writingLoad();return found}function writingReady(card){return !!card&&shellOn()&&Flow.lessonIdx!==null&&!Flow.test&&!Flow.challenge&&!!window.HSKWriting&&HSKWriting.valid(card)&&(card.mode!=="type"||writingKeys())}/* "No pinyin keyboard": this phone is not asked again for a month, the ordinary card comes instead. */function writingKeys(missing){try{if(missing)localStorage.setItem("hsk_v3_no_pinyin_keys",String(Date.now()));return !(Date.now()-Number(localStorage.getItem("hsk_v3_no_pinyin_keys")||0)<2592e6)}catch(e){return !missing}}function writingTrack(card,result){var o=flowLessonOrder();if(!o||!result)return;trackCourseEvent("interaction_completed",{lesson_order:o,card_index:Flow.i+1,card_type:"writing_"+card.mode,correct:result.shown===0,strokes_shown:card.char?result.shown:undefined,strokes_missed:card.char?result.missed:undefined,tries_missed:card.char?undefined:result.missed,dedupe_key:lessonEventKey("interaction_completed",o,"writing:"+card.mode+":"+(card.char||card.zh))})}function writingAnswer(card,built){var c=Flow.queue[Flow.i],ok=built.join("")===card.answer.join("");if(Flow.answered||!c)return;Flow.answered=true;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;else{var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}answerSound(ok,[660,880],[200,150]);showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),ok?esc(tr(c.explanation)):esc(courseMessage("rightAns",T().rightAns)+" "+card.zh))}/* `again`: the second showing, between two cards; Flow.i already points at the next one. */function writingDraw(card,again){var body=$("#f-body"),cta=$("#f-cta");Writing.card=card;cancelLessonPron();hideBar();setWriteBtn("");HSKLessonShell.before(Flow.next);HSKLessonShell.dock(false);body.className=body.className.replace(/\b(?:sh-[a-z]+|has-lesson-pron)\b/g,"").trim();cta.innerHTML=esc(courseMessage("check",T().check));cta.style.display="none";HSKWriting.show(card,{body:body,stage:$("#f-stage"),lang:LANG,meaning:tr(card.meaning),skip:(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.skipText.copy1",{uz:"O‘tkazib yuborish",ru:"Пропустить",tj:"Гузарондан"})[LANG],listen:courseMessage("listen",T().listen),still:fxOff(),cue:momentCue,wrong:courseMessage("wrong",T().wrong),check:function(ready,run){HSKLessonShell.checkable(ready,courseMessage("check",T().check),run)},slow:function(zh){speak(zh,true)},answer:function(built){if(Writing.card===card)writingAnswer(card,built)},done:function(result){if(Writing.card!==card)return;Flow.answered=true;writingTrack(card,result);if(result.drawn>0)momentCue("right1");$("#f-bar").className="fbar show ok";$("#f-msg").innerHTML="<span>"+esc(result.drawn>0?courseMessage("correct",T().correct):T().done)+"</span>";var btn=$("#f-barbtn");btn.textContent=courseMessage("next",T().next);if(again)btn.onclick=writingOn},skipped:function(){if(Writing.card!==card)return;if(card.mode==="type"){Writing.card=null;writingKeys(true);if(Flow.queue[Flow.i])Flow.queue[Flow.i]._write=null;renderFlowCard();return}if(again){writingOn();return}var q=Flow.queue,stop=Flow.i+1;while(stop<q.length&&!adaptiveStop(q[stop]))stop++;var at=Math.min(Flow.i+1+WRITING_BACK,stop,q.length-1);Writing.later=at>Flow.i+1?{card:card,at:at,queue:q}:null;Flow.answered=true;Flow.next()}});setTimeout(function(){if(Writing.card===card)speak(card.zh)},350)}function writingTurn(c){var card=c&&c._write;if(Writing.later&&Writing.later.queue!==Flow.queue)Writing.later=null;Writing.card=null;if(!writingReady(card))return false;trackFlowCard({type:"writing_"+card.mode,_sNo:c._sNo,_sTitle:c._sTitle,_sPurpose:c._sPurpose});if(Flow.rhythm)HSKLessonRhythm.tick(Flow.rhythm,Flow.i,Date.now());writingDraw(card,false);if(card.blocks)rhythmCard(c);return true}function writingAgain(){var l=Writing.later;if(!l||l.queue!==Flow.queue||Flow.i<l.at)return false;Writing.later=null;if(Flow.i>=Flow.queue.length||!writingReady(l.card))return false;saveLessonResume();writingDraw(l.card,true);return true}function writingOn(){var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;Writing.card=null;Flow.answered=false;hideBar();if(Flow.i>=Flow.queue.length)flowDone();else renderFlowCard()}function writingStop(){Writing.later=null;Writing.card=null;if(window.HSKWriting)HSKWriting.stop();var btn=$("#f-barbtn");if(btn&&btn.onclick===writingOn)btn.onclick=Flow.next}
+}/* One card shell (server `card_shell`, off by default). The assets load only when it is on; the look never changes inside an open lesson. */ var CARD_SHELL_ASSETS=["/assets/characters/hsk-lesson-shell.css?v=20261225-9a19698f8649","/assets/characters/hsk-panda-scenes.js?v=20261222-2f29279c8d5f","/assets/characters/hsk-lesson-shell.js?v=20261222-fc97e3da4bb2","/assets/characters/hsk-lesson-rhythm.js?v=20261223-1cc5ae00fd38"],CARD_RESULT_ASSETS=["/assets/characters/hsk-panda-results.js?v=20261222-76aba1eff010","/assets/characters/hsk-result.js?v=20261225-05b166e12fcb"],CARD_SHELL_LOAD=null,CARD_RESULT_LOAD=null;/* The ending loads while a lesson runs and is never waited for: until it is there the previous result is drawn. */ function cardResultLoad(){if(CARD_RESULT_LOAD||!shellOn())return;CARD_RESULT_LOAD=CARD_RESULT_ASSETS.map(function(src){var el=document.createElement("script");el.async=false;el.src=src;el.onerror=function(){CARD_RESULT_LOAD=null};document.head.appendChild(el);return el})}function shellOn(){return !!(window.HSKLessonShell&&HSKLessonShell.on())}function cardShellSync(d){var want=Number(d.card_shell)===2;cardShellSync.want=want;function apply(){var f=$("#flow");if(!window.HSKLessonShell||f&&f.classList.contains("on"))return;HSKLessonShell.set(cardShellSync.want)}if(want&&!CARD_SHELL_LOAD)CARD_SHELL_LOAD=Promise.all(CARD_SHELL_ASSETS.map(function(src){return new Promise(function(done,fail){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else{el.async=false;el.src=src}el.onload=done;el.onerror=fail;document.head.appendChild(el)})})).catch(function(e){CARD_SHELL_LOAD=null;throw e});if(CARD_SHELL_LOAD)CARD_SHELL_LOAD.then(apply,function(){});else apply()}/* The run of correct answers and what it shows (hsk-lesson-rhythm.js), only with the card shell. `Flow.rhythm` is set for a lesson and a skip test; a challenge has none, its answers are graded after the round. */ function rhythmStart(l){var p=(MAP&&MAP.progress)||{},r=MAP&&MAP.run,on=shellOn()&&window.HSKLessonRhythm;if(!on){Flow.rhythm=null;return}var fresh=!!(l&&r&&l.status!=="done"&&!l.preview_half),idle=p.last_activity_date&&p.local_date?Math.round((Date.parse(p.local_date)-Date.parse(p.last_activity_date))/864e5)-1:0;Flow.rhythm=HSKLessonRhythm.start({run:fresh&&p.local_date===browserLocalIso()?r.n:0,best:fresh?r.best:0,calm:!!l&&l.status!=="done"&&((Number(p.completed)||0)<3||idle>=8),half:l&&!l.preview_half&&rhythmHalf()?Flow.queue.length:0});if(Flow.rhythm.half&&Flow.i>=Flow.rhythm.half)Flow.rhythm.half=0;Flow.rhythm.saved=fresh;Flow.streak=Flow.rhythm.run;HSKLessonRhythm.heat(Flow.streak)}function rhythmEnd(){Flow.rhythm=null;if(window.HSKLessonRhythm){HSKLessonRhythm.heat(0);HSKLessonRhythm.clear()}}function rhythmHalf(set){try{if(set!==undefined)localStorage.setItem("hsk_v3_half",set?"1":"0");return localStorage.getItem("hsk_v3_half")!=="0"}catch(e){return true}}function answerSound(ok,good,bad){if(Flow.rhythm&&window.HSKCues)momentCue(HSKLessonRhythm.sound(Flow.rhythm,ok));else{beep(ok?good:bad);haptic(ok?"ok":"no")}}/* One pair of a matching card; the last one is the card's own answer. */ function pairSound(ok){if(Flow.rhythm&&window.HSKCues)momentCue(ok?"tile":"no");else{beep(ok?[660,880]:[200,150]);if(!ok)haptic("no")}}function rhythmListening(c){return !!c&&(c.type==="listening_choice"||c.type==="listen_choice"||c.type==="_word_listen")&&!c.objective_id}/* Cards that are not shown: known rechecks and, after "I can't listen now", the listening ones. An exit ticket's own listening card stays, the lesson cannot end without it. */ function skipFlowCards(i){var from;do{from=i;i=skipN1PilotRechecks(i);while(Flow.rhythm&&Flow.rhythm.mute&&rhythmListening(Flow.queue[i]))i++}while(i!==from);return i}function rhythmMute(){if(Flow.answered||!Flow.rhythm)return;Flow.rhythm.mute=true;Flow.answered=true;Flow.next()}function rhythmCard(c){if(!Flow.rhythm||(Foundation&&Foundation.active))return;HSKLessonRhythm.tick(Flow.rhythm,Flow.i,Date.now());if(Flow.lessonIdx!==null&&!Flow.answered&&Flow.queue[Flow.i]===c&&rhythmListening(c)&&!document.querySelector("#f-body .rh-mute"))$("#f-body").insertAdjacentHTML("beforeend",'<button type="button" class="rh-mute" onclick="rhythmMute()">'+esc(HSKLessonRhythm.copy(LANG).mute)+'</button>')}function rhythmMiddle(){if(!Flow.rhythm||!HSKLessonRhythm.halfDue(Flow.rhythm,Flow.i+1,Flow.queue.length))return false;var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");setWriteBtn("");$("#f-body").innerHTML=HSKLessonRhythm.halfHtml(LANG,"");var host=document.querySelector("#f-body .rh-half .cpd");HSKLessonShell.arrange({type:"_cheer"},{tr:tr});HSKLessonRhythm.scene(host,"half","-14 -14 146 142");var cta=$("#f-cta");cta.style.display="flex";cta.innerHTML=esc(courseMessage("cont",T().cont));haptic("light");return true}function rhythmQuit(){if(!Flow.rhythm||Flow.lessonIdx===null||(Foundation&&Foundation.active))return false;App.openSheet(HSKLessonRhythm.quitHtml(LANG,HSKLessonRhythm.minutes(Flow.rhythm,Flow.queue.length-Flow.i-(Flow.answered?1:0)),lessonCharacterHtml("panda","wrong")));$("#sheet").classList.add("lesson-exit-confirm");HSKLessonRhythm.scene(document.querySelector("#sheet .rh-quit .lex-panda"),"stay","0 0 100 110");return true}function rhythmSettingHtml(){if(!Flow.rhythm||Flow.lessonIdx===null)return"";var on=rhythmHalf();return '<button class="opt-row rh-set'+(on?" on":"")+'" role="switch" aria-checked="'+on+'" onclick="rhythmToggle()"><i class="ti ti-star"></i> '+esc(HSKLessonRhythm.copy(LANG).setting)+(on?'<span class="chk"><i class="ti ti-check"></i></span>':"")+'</button>'}function rhythmToggle(){var on=rhythmHalf(!rhythmHalf());if(!on&&Flow.rhythm)Flow.rhythm.half=0;App.pinyinSheet()}function shellArrange(c){if(!shellOn()||!c)return;cardResultLoad();var q=Foundation&&Foundation.active?Foundation.queue:Flow.queue,t=c.type;if(shellArrange.q!==q){shellArrange.q=q;shellArrange.map=HSKLessonShell.pinyinMap(q)}HSKLessonShell.arrange(c,{tr:tr,pinyin:shellArrange.map,listenLabel:courseMessage("listen",T().listen),buildTitle:courseMessage("buildSent",T().buildSent),contLabel:courseMessage("cont",T().cont),stageLabel:c._sTitle||""});rhythmCard(c);$("#flow").classList.toggle("sh-pen",!!writeChar&&(t==="active_word"||t==="_word_flash"))} /* Cards to draw, type or assemble (server `lesson_plan.writing`, hsk-writing-card.js): one is shown in the place of an ordinary card, only in the card shell and only when its file is there; otherwise the ordinary card is shown. Drawing and typing are never graded: hearts, score, run and resume stay as they are. `blocks` is its listening card answered with syllables, so it is graded as that card. */ var WRITING_ASSETS=["/assets/characters/hsk-writing-card.css?v=20261224-bb526199c05d","/assets/characters/hsk-writing-card.js?v=20261224-190f0be16dea"],WRITING_LOAD=null,WRITING_BACK=3,Writing={later:null,card:null};function writingLoad(){if(WRITING_LOAD)return;WRITING_LOAD=WRITING_ASSETS.map(function(src){var css=/\.css\?/.test(src),el=document.createElement(css?"link":"script");if(css){el.rel="stylesheet";el.href=src}else el.src=src;el.onerror=function(){WRITING_LOAD=null};document.head.appendChild(el);return el})}function writingFor(plan,sNo,cardNo){var w=plan&&plan.writing;if(!w||Number(w.version)!==1||!Array.isArray(w.cards)||!shellOn())return null;var found=w.cards.filter(function(x){return x&&Number(x.section_no)===Number(sNo)&&Number(x.card_no)===cardNo})[0]||null;if(found)writingLoad();return found}function writingReady(card){return !!card&&shellOn()&&Flow.lessonIdx!==null&&!Flow.test&&!Flow.challenge&&!!window.HSKWriting&&HSKWriting.valid(card)&&(card.mode!=="type"||writingKeys())}/* "No pinyin keyboard": this phone is not asked again for a month, the ordinary card comes instead. */function writingKeys(missing){try{if(missing)localStorage.setItem("hsk_v3_no_pinyin_keys",String(Date.now()));return !(Date.now()-Number(localStorage.getItem("hsk_v3_no_pinyin_keys")||0)<2592e6)}catch(e){return !missing}}function writingTrack(card,result){var o=flowLessonOrder();if(!o||!result)return;trackCourseEvent("interaction_completed",{lesson_order:o,card_index:Flow.i+1,card_type:"writing_"+card.mode,correct:result.shown===0,strokes_shown:card.char?result.shown:undefined,strokes_missed:card.char?result.missed:undefined,tries_missed:card.char?undefined:result.missed,dedupe_key:lessonEventKey("interaction_completed",o,"writing:"+card.mode+":"+(card.char||card.zh))})}function writingAnswer(card,built){var c=Flow.queue[Flow.i],ok=built.join("")===card.answer.join("");if(Flow.answered||!c)return;Flow.answered=true;Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;else rememberLessonMistake(c,{selected_tokens:built});answerSound(ok,[660,880],[200,150]);showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),ok?esc(tr(c.explanation)):esc(courseMessage("rightAns",T().rightAns)+" "+card.zh))}/* `again`: the second showing, between two cards; Flow.i already points at the next one. */function writingDraw(card,again){var body=$("#f-body"),cta=$("#f-cta");Writing.card=card;cancelLessonPron();hideBar();setWriteBtn("");HSKLessonShell.before(Flow.next);HSKLessonShell.dock(false);body.className=body.className.replace(/\b(?:sh-[a-z]+|has-lesson-pron)\b/g,"").trim();cta.innerHTML=esc(courseMessage("check",T().check));cta.style.display="none";HSKWriting.show(card,{body:body,stage:$("#f-stage"),lang:LANG,meaning:tr(card.meaning),skip:(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.skipText.copy1",{uz:"O‘tkazib yuborish",ru:"Пропустить",tj:"Гузарондан"})[LANG],listen:courseMessage("listen",T().listen),still:fxOff(),cue:momentCue,wrong:courseMessage("wrong",T().wrong),check:function(ready,run){HSKLessonShell.checkable(ready,courseMessage("check",T().check),run)},slow:function(zh){speak(zh,true)},answer:function(built){if(Writing.card===card)writingAnswer(card,built)},done:function(result){if(Writing.card!==card)return;Flow.answered=true;writingTrack(card,result);if(result.drawn>0)momentCue("right1");$("#f-bar").className="fbar show ok";$("#f-msg").innerHTML="<span>"+esc(result.drawn>0?courseMessage("correct",T().correct):T().done)+"</span>";var btn=$("#f-barbtn");btn.textContent=courseMessage("next",T().next);if(again)btn.onclick=writingOn},skipped:function(){if(Writing.card!==card)return;if(card.mode==="type"){Writing.card=null;writingKeys(true);if(Flow.queue[Flow.i])Flow.queue[Flow.i]._write=null;renderFlowCard();return}if(again){writingOn();return}var q=Flow.queue,stop=Flow.i+1;while(stop<q.length&&!adaptiveStop(q[stop]))stop++;var at=Math.min(Flow.i+1+WRITING_BACK,stop,q.length-1);Writing.later=at>Flow.i+1?{card:card,at:at,queue:q}:null;Flow.answered=true;Flow.next()}});setTimeout(function(){if(Writing.card===card)speak(card.zh)},350)}function writingTurn(c){var card=c&&c._write;if(Writing.later&&Writing.later.queue!==Flow.queue)Writing.later=null;Writing.card=null;if(!writingReady(card))return false;trackFlowCard({type:"writing_"+card.mode,_sNo:c._sNo,_sTitle:c._sTitle,_sPurpose:c._sPurpose});if(Flow.rhythm)HSKLessonRhythm.tick(Flow.rhythm,Flow.i,Date.now());writingDraw(card,false);if(card.blocks)rhythmCard(c);return true}function writingAgain(){var l=Writing.later;if(!l||l.queue!==Flow.queue||Flow.i<l.at)return false;Writing.later=null;if(Flow.i>=Flow.queue.length||!writingReady(l.card))return false;saveLessonResume();writingDraw(l.card,true);return true}function writingOn(){var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;Writing.card=null;Flow.answered=false;hideBar();if(Flow.i>=Flow.queue.length)flowDone();else renderFlowCard()}function writingStop(){Writing.later=null;Writing.card=null;if(window.HSKWriting)HSKWriting.stop();var btn=$("#f-barbtn");if(btn&&btn.onclick===writingOn)btn.onclick=Flow.next}
 function serverSaveErrorText(code,serverText){
   if(code==="free_feature_limit_reached"){
     var limit=(typeof serverText==="string"&&serverText)?serverText:LIMIT_TEXT;
@@ -4781,7 +4781,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
       if(n.kind==="lesson"&&n.l.status!=="current"&&k%5===2){var ph=mascP[mcnt++%mascP.length];mascot='<div class="pmasc '+(off>=0?"l":"r")+'" style="'+(off>=0?"left:8px":"right:8px")+';animation-delay:'+((k%4)*0.4)+'s" aria-hidden="true"><div class="pmasc-bub">'+esc(ph)+'</div>'+pandaChar("happy",{anim:false})+'</div>'}
       /* yo'lakcha bezagi: pandasiz qatorlarda, node'ning qarshi tomonida */
       if(!mascot&&k%2===1){decor='<div class="decor'+((ui*3+k)%3===0?" sm":"")+'" style="'+(off>=0?"left:16px":"right:16px")+'" aria-hidden="true">'+scenerySvg(ui*5+k)+'</div>'}
-      if(n.kind==="chest"){cls="chest";inner='<i class="ti ti-gift"></i>';clk='onclick="App.openChest()"'}
+      if(n.kind==="chest"){cls=chestWaits(u)?"chest ready":"chest";inner='<i class="ti ti-gift"></i>';clk='onclick="App.openChest()"'}
       else if(n.kind==="boss"){cls="boss";inner='<i class="ti ti-star"></i>';lbl=tr(n.m.title).split(" ")[0]||"Sinov"}
       else{
         var st=n.l.status;cls=st;
@@ -5005,7 +5005,7 @@ function startSkipTest(idx){
   _apiPost("/api/v3/lesson/skip-test",{level:attempt.level||"hsk1",lesson_id:l.n}).then(function(r){return r.json().then(function(d){if(!r.ok||d.ok!==true){var e=new Error(d.error||"skip_test_denied");e.data=d;throw e}return d})}).then(function(d){
     if(!sameSkipTarget(attempt)||d.level!==attempt.level||Number(d.lesson_order)!==Number(l.n))return;var q=buildTestQueue(d);
     if(!q.length){toast(skipI18n().notReady,2500);return}
-    SKIP_ATTEMPT=attempt;Flow.queue=q;Flow.i=0;Flow.correct=0;Flow.graded=0;Flow.streak=0;Flow.mistakes=[];Flow.test={idx:idx};Flow.challenge=null;Flow.lessonIdx=null;Flow.ad=null;rhythmStart(null);setLessonFlowControls();HP=5;$("#f-hp").textContent=HP;
+    SKIP_ATTEMPT=attempt;Flow.queue=q;Flow.i=0;Flow.correct=0;Flow.graded=0;Flow.streak=0;Flow.mistakes=[];Flow.test={idx:idx};Flow.challenge=null;Flow.lessonIdx=null;Flow.ad=null;rhythmStart(null);setLessonFlowControls();
     trackCourseEvent("test_started",{source:"course_v3_skip_test",lesson_order:l.n,dedupe_key:lessonEventKey("skip_test_started",l.n)});
     $("#flow").classList.add("on");renderFlowCard();
   }).catch(function(e){if(sameSkipTarget(attempt))skipDenied(e,idx,skipI18n().notReady)}).finally(function(){SKIP_REQUEST=false});
@@ -5127,8 +5127,8 @@ Foundation.start=function(data,opts){
   Foundation.queue=restart?(data.cards||[]).slice():Foundation.restoreQueue(saved);
   Foundation.i=restart?0:Math.max(0,Math.min(Number(saved.i||0),Math.max(0,Foundation.queue.length-1)));
   Foundation.active=true;Foundation.answered=false;Foundation.finishing=false;
-  var heart=document.querySelector("#flow .fheart"),gear=document.querySelector("#flow .fgear"),close=document.querySelector("#flow .fx");
-  if(heart)heart.style.display="none";if(gear)gear.style.display=Foundation.required?"none":"";if(close)close.style.visibility=Foundation.required?"hidden":"visible";
+  var gear=document.querySelector("#flow .fgear"),close=document.querySelector("#flow .fx");
+  if(gear)gear.style.display=Foundation.required?"none":"";if(close)close.style.visibility=Foundation.required?"hidden":"visible";
   var cta=$("#f-cta"),bar=$("#f-barbtn");if(cta){cta.disabled=false;cta.onclick=Foundation.next}if(bar)bar.onclick=Foundation.next;
   setWriteBtn("");hideBar();rhythmEnd();$("#flow").classList.add("on");
   trackCourseEvent("foundation_started",{foundation_version:Number(data.version||1),foundation_id:data.id||"starter0_hsk1",dedupe_key:["foundation_started",Foundation.attemptSession,data.id,data.version].join(":")});
@@ -5143,8 +5143,8 @@ function startFoundationFromMap(restart,afterComplete){
     toast(unavailable,2600);
     if(required){
       Foundation.active=true;Foundation.required=true;Foundation.afterComplete=afterComplete||null;
-      var close=document.querySelector("#flow .fx"),heart=document.querySelector("#flow .fheart"),gear=document.querySelector("#flow .fgear");
-      if(close)close.style.visibility="hidden";if(heart)heart.style.display="none";if(gear)gear.style.display="none";
+      var close=document.querySelector("#flow .fx"),gear=document.querySelector("#flow .fgear");
+      if(close)close.style.visibility="hidden";if(gear)gear.style.display="none";
       $("#f-body").innerHTML='<div class="foundation-step"><i class="ti ti-wifi-off"></i> '+esc(courseMessage("foundation.zeroTitle",LANG==="ru"?"Основы с нуля":LANG==="tj"?"Асосҳо аз сифр":"0 dan asoslar"))+'</div><div class="foundation-hero"><h2>'+esc(unavailable)+'</h2><p>'+esc(courseMessage("foundation.internetRetry",LANG==="ru"?"Проверьте интернет и повторите загрузку.":LANG==="tj"?"Интернетро санҷед ва аз нав бор кунед.":"Internetni tekshiring va qayta yuklang."))+'</p></div>';
       var cta=$("#f-cta");cta.style.display="flex";cta.disabled=false;cta.innerHTML='<i class="ti ti-refresh"></i> '+esc(courseMessage("foundation.retry",LANG==="ru"?"Повторить":LANG==="tj"?"Аз нав":"Qayta urinish"));
       cta.onclick=function(){Foundation.active=false;startFoundationFromMap(false,afterComplete)};$("#flow").classList.add("on");return;
@@ -5444,8 +5444,8 @@ function trackSectionCompleted(c,nextIndex){
   });
 }
 function setLessonFlowControls(){
-  var heart=document.querySelector("#flow .fheart"),gear=document.querySelector("#flow .fgear");
-  if(heart)heart.style.display="flex";if(gear){gear.style.display="";gear.setAttribute("aria-label",courseMessage("lessonSettings.title",LANG==="ru"?"Настройки урока":LANG==="tj"?"Танзимоти дарс":"Dars sozlamalari"))}
+  var gear=document.querySelector("#flow .fgear");
+  if(gear){gear.style.display="";gear.setAttribute("aria-label",courseMessage("lessonSettings.title",LANG==="ru"?"Настройки урока":LANG==="tj"?"Танзимоти дарс":"Dars sozlamalari"))}
   var cta=$("#f-cta"),bar=$("#f-barbtn");if(cta)cta.onclick=Flow.next;if(bar)bar.onclick=Flow.next;
   var close=document.querySelector("#flow .fx");if(close)close.style.visibility="visible";
 }
@@ -5526,7 +5526,7 @@ function startLesson(idx,opts){
       activation_variant:opts.activationVariant||activationVariant(),
       dedupe_key:lessonEventKey("lesson_started",l.n)
     });
-    HP=5;$("#f-hp").textContent=HP;
+    /* It opens only on the level it was started for. */
     var revealLesson=function(){
       if(!MAP||MAP.level!==lv)return;
       if(MAP.course_access_locked){showHsk30AccessGate();return}
@@ -5662,12 +5662,12 @@ function skipN1PilotRechecks(index){
 function flowProg(){$("#f-prog").style.width=Math.round(Flow.i/Flow.queue.length*100)+"%"}
 function hideBar(){$("#f-bar").className="fbar";if(Flow.rhythm)HSKLessonRhythm.clear()}
 function flowCurrentCard(){return Flow.queue&&Flow.queue[Flow.i]?Flow.queue[Flow.i]:null}
-function oneHeartText(){
-  return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.oneHeartText.copy1",{uz:"Oxirgi yurak",ru:"Последнее сердце",tj:"Дили охирин"})[LANG]||"Oxirgi yurak";
-}
+/* The explanation names the word with its pinyin and meaning: the answer is added only when it is not in it. */
+function wrongNote(c,rightText){var why=tr(c.explanation)||"",right=c.options&&c.options[c.correct_index]?optText(c.options[c.correct_index]):"";
+  return !why?rightText:right&&why.indexOf(right)>=0?why:rightText+" · "+why}
 function feedbackCharacterId(card,ok){
-  card=card||{};var t=String(card.type||"");if(shellOn())return"panda";
-  if(!ok&&HP===1)return"rabbit";
+  if(shellOn())return"panda";
+  card=card||{};var t=String(card.type||"");
   if(t==="pronunciation")return"panda";
   if(t==="_grammar"||t==="gap_fill")return"crane";
   if(t==="_dialogue"||t==="match_pairs"||t==="dialog_context"||t==="dialog_cloze"||t==="quick_quiz"||t==="sentence_builder"||t==="builder"||t==="reverse_builder")return"monkey";
@@ -5676,15 +5676,15 @@ function feedbackCharacterId(card,ok){
   return"panda";
 }
 function feedbackReaction(card,ok){
-  if(Flow.challenge&&card&&(card.correct_index===null||typeof card.correct_index==="undefined"))return"proud";
-  if(!ok&&HP===1)return"oneHeart";
+  if(Flow.challenge&&card&&
+    (card.correct_index===null||typeof card.correct_index==="undefined"))return"proud";
   if(ok&&card&&card._exitTicket)return"proud";
   if(ok&&(Flow.streak||0)>=4)return"celebrate";
   return ok?"jump":"wrong";
 }
+/* The character pack's mood for a reaction. */
 function feedbackMoodFromReaction(reaction){
   if(reaction==="wrong")return"wrong";
-  if(reaction==="oneHeart")return"one-heart";
   if(reaction==="celebrate")return"celebrate";
   if(reaction==="proud")return"proud";
   if(reaction==="dismiss")return"dismissive";
@@ -5809,20 +5809,20 @@ function animatePendingCourseUnlock(){
     setTimeout(function(){node.classList.remove("unlock-reveal")},1250);
   },fxOff()?20:260);
 }
-function animateHeartState(prev,next){
-  var heart=document.querySelector("#flow .fheart");if(!heart)return;
-  heart.classList.remove("hp-hit","hp-last","hp-zero");void heart.offsetWidth;
-  if(next<prev){
-    heart.classList.add("hp-hit");
-    if(next===1)heart.classList.add("hp-last");
-    if(next===0)heart.classList.add("hp-zero");
-  }
+/* One earned chest opens as soon as the learner is back from a lesson (owner, 2026-12-25), the plan's before the path's; one that cannot open now waits in its place. */
+function lessonGift(done){
+  var rc=MAP&&MAP.progress&&MAP.progress.reward_chest,html=document.documentElement,open=function(){return html.classList.contains("qs-open")};
+  if(!questsChest()){if(rc&&rc.ready)App.openChest(done);else done();return}
+  questsModule().then(function(){
+    HskQuests.openChest();if(!open()){done();return} /* the module marks the page while its layer is open */
+    var eye=new MutationObserver(function(){if(!open()){eye.disconnect();done()}});eye.observe(html,{attributes:true,attributeFilter:["class"]});
+  },function(){questsUnreachable();done()});
 }
 function showBar(ok,msg,sub){
-  var b=$("#f-bar");b.className="fbar show "+(ok?"ok":"no");
-  var card=flowCurrentCard(),displaySub=sub;
-  if(!ok&&HP===1)displaySub=displaySub?(displaySub+" · "+oneHeartText()):oneHeartText();
-  $("#f-msg").innerHTML='<span class="fpanda hsk-character-stage" id="fbar-char" aria-hidden="true"></span><span>'+msg+(displaySub?'<small>'+displaySub+'</small>':'')+'</span>';
+  var b=$("#f-bar");
+  b.className="fbar show "+(ok?"ok":"no");
+  var card=flowCurrentCard();
+  $("#f-msg").innerHTML='<span class="fpanda hsk-character-stage" id="fbar-char" aria-hidden="true"></span><span>'+msg+(sub?'<small>'+sub+'</small>':'')+'</span>';
   $("#f-barbtn").textContent=!ok&&shellOn()?GRT().done:courseMessage("next",T().next);
   setTimeout(function(){try{b.scrollIntoView({block:"end"})}catch(e){}},20);
   Flow.streak=ok?(Flow.streak||0)+1:0;
@@ -6038,7 +6038,7 @@ function skWeekGoalHtml(source){
     tj:{title:"Ҳафтаи шумо",left:"Боз {n} рӯз — ҳафта пурра пӯшида мешавад",done:"Ҳафтаи пурра. Ягон рӯз партофта нашуд!"}})[LANG];
   return '<div class="sk-weekgoal'+(count===7?" done":"")+'"><div class="sk-weekhead"><b>'+W.title+'</b><span>'+count+' / 7</span></div><div class="sk-weekbar"><i style="width:'+Math.round(count/7*100)+'%"></i></div><div style="font-size:11px;color:rgba(255,255,255,.58);margin-top:7px">'+(count===7?W.done:W.left.replace("{n}",left))+'</div></div>';
 }
-function chestT(){return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.chestT.copy1",{
+/* What follows the path's chest when it opened by itself after a lesson. */var CHEST_THEN=null;function chestThen(){var then=CHEST_THEN;CHEST_THEN=null;if(then)then()}/* Not every unit has a chest: the open one nearest to the current lesson shows that it waits. */function chestWaits(u){var rc=MAP.progress&&MAP.progress.reward_chest,units=MAP.units||[],at=units.findIndex(function(x){return (x.lessons||[]).some(function(l){return l.status==="current"})});return !!(rc&&rc.ready)&&u===units.filter(function(x){return x.status!=="locked"&&x.milestone}).sort(function(a,b){return Math.abs(units.indexOf(a)-at)-Math.abs(units.indexOf(b)-at)})[0]}function chestT(){return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.chestT.copy1",{
   ru:{freeze:"+1 заморозка",soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
   uz:{freeze:"+1 muzlatish",soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
   tj:{freeze:"+1 яхкунӣ",soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
@@ -6304,11 +6304,11 @@ function renderCheer(){
       "Наистед: як хато тамоми дарсро вайрон намекунад."]})[LANG]||[];
   var idx=Math.floor(Math.random()*M.length),msg=M[idx]||"";if(msg)msg=courseMessage("lessonFlow.encouragement"+(idx+1),msg);
   setWriteBtn("");hideBar();
-  var cheerChar=HP===1?"rabbit":"panda";
-  $("#f-body").innerHTML='<div class="cheer"><div class="cpd hsk-character-stage" style="min-height:92px">'+lessonCharacterHtml(cheerChar,HP===1?"one-heart":"correct")+'</div><div class="cbub">'+esc(msg)+'</div></div>';
+  $("#f-body").innerHTML='<div class="cheer"><div class="cpd hsk-character-stage" style="min-height:92px">'
+    +lessonCharacterHtml("panda","correct")+'</div><div class="cbub">'+esc(msg)+'</div></div>';
   setTimeout(function(){
     var ch=document.querySelector("#f-body .cheer .cpd");if(!ch)return;if(shellOn()){HSKLessonShell.arrange({type:"_cheer"},{tr:tr});return}
-    if(window.HSKCharacterMotion)HSKCharacterMotion.play(ch,HP===1?"oneHeart":"proud");
+    if(window.HSKCharacterMotion)HSKCharacterMotion.play(ch,"proud");
     else pandaFx(ch,"pop");
   },30);
   var cta=$("#f-cta");cta.style.display="flex";cta.innerHTML='<i class="ti ti-arrow-right"></i> '+courseMessage("cont",T().cont);
@@ -6633,15 +6633,15 @@ Flow.pick=function(el,k){
   if(!ok)el.classList.add("bad");
   if(!ok)rememberLessonMistake(c,{selected_index:k,selected_answer:optText(c.options&&c.options[k])});
   answerSound(ok,[660,880],[200,150]);
-  if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP)}
-  var rightText=courseMessage("rightAns",T().rightAns)+" "+(c.options&&typeof c.options[c.correct_index]!=="undefined"?optText(c.options[c.correct_index]):"");
+  var rightText=courseMessage("rightAns",T().rightAns)+" "
+    +(c.options&&typeof c.options[c.correct_index]!=="undefined"?optText(c.options[c.correct_index]):"");
   /* HSK 3.0 N1 pilot: explain WHY an answer is right or wrong. The content
      itself opts in; normal course/challenge feedback remains unchanged. */
   if((c.learning_feedback==="n1_context_v1"||(MAP&&normalizeLevel(MAP.level)==="nhsk1"&&c.explanation))&&!Flow.challenge){
     var why=tr(c.explanation);
     showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),ok?esc(why):esc(rightText)+" · "+esc(why));
   }else{
-    showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),ok?tr(c.explanation):rightText);
+    showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),ok?tr(c.explanation):wrongNote(c,rightText));
   }
 };
 function cardBuilder(c){
@@ -6656,7 +6656,7 @@ function cardBuilder(c){
   }
   window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0||shellOn()&&line.length>=(c.answer_tokens||[]).length)return;line.push(i);draw();if(line.length===(c.answer_tokens||[]).length&&!shellOn()){check()}};
   window._bldUn=function(pos){if(Flow.answered)return;line.splice(pos,1);draw()};
-  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens);Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;answerSound(ok,[660,880],[200,150]);if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc((c.answer_tokens||[]).join(" "))+" — "+esc(tr(c.explanation))):((c.answer_tokens||[]).join(" ")+" — "+tr(c.explanation)))}
+  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=JSON.stringify(built)===JSON.stringify(c.answer_tokens);Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;answerSound(ok,[660,880],[200,150]);if(!ok)rememberLessonMistake(c,{selected_tokens:built});showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc((c.answer_tokens||[]).join(" "))+" — "+esc(tr(c.explanation))):((c.answer_tokens||[]).join(" ")+" — "+tr(c.explanation)))}
   draw();
 }
 function cardReverse(c){
@@ -6677,7 +6677,7 @@ function cardReverse(c){
   }
   window._bldAdd=function(i){if(Flow.answered)return;if(line.indexOf(i)>=0||shellOn()&&line.length>=ans.length)return;line.push(i);draw();if(line.length===ans.length&&!shellOn()){check()}};
   window._bldUn=function(pos){if(Flow.answered)return;line.splice(pos,1);draw()};
-  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=built.join(" ")===ans.join(" ");Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;answerSound(ok,[660,880],[200,150]);if(!ok){var prevHp=HP;HP=Math.max(0,HP-1);$("#f-hp").textContent=HP;animateHeartState(prevHp,HP);rememberLessonMistake(c,{selected_tokens:built})}showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc(ans.join(" "))+" — "+esc(tr(c.explanation))):(ans.join(" ")+" — "+(c.zh||"")))}
+  function check(){Flow.answered=true;var built=line.map(function(bi){return bank[bi]});var ok=built.join(" ")===ans.join(" ");Flow.graded=(Flow.graded||0)+1;if(ok)Flow.correct=(Flow.correct||0)+1;answerSound(ok,[660,880],[200,150]);if(!ok)rememberLessonMistake(c,{selected_tokens:built});showBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong),c.learning_feedback==="n1_context_v1"?(esc(ans.join(" "))+" — "+esc(tr(c.explanation))):(ans.join(" ")+" — "+(c.zh||"")))}
   draw();
 }
 function cardMatch(c){
@@ -7498,9 +7498,9 @@ function loopResultFrame(d,owner,level){
 }
 function loopGoalHtml(g){
   if(!g||typeof g!=="object")return "";
-  if(g.emphasis==="recognition_coverage"){
-    var c=g.recognition_coverage;
-    if(!c||!(Number(c.vocabulary_words_total)>0))return "";
+  /* The words of the level: a line that grows, for every goal. */
+  var c=g.recognition_coverage;
+  if(c&&Number(c.vocabulary_words_total)>0){
     var seen=Math.max(0,Number(c.exposed_words)||0),total=Number(c.vocabulary_words_total),pct=Math.min(100,Math.round(seen/total*100));
     return '<div class="lu-result-note lu-goal"><span><span>'+esc(loopFill(loopText("goalExam"),{level:courseLevelLabel(c.level)}))+'</span><b>'+seen+' / '+total+'</b></span><i aria-hidden="true"><b style="width:'+pct+'%"></b></i></div>';
   }
@@ -7513,10 +7513,10 @@ function loopGoalHtml(g){
 function loopMissionHtml(f){
   var m=f&&f.mission,ex=m&&m.example;
   if(!m||typeof m.statement!=="string"||!ex||typeof ex.zh!=="string")return "";
-  var shown=m.status==="demonstrated_in_task_mode";
-  return '<div class="lu-learning-topic lu-loop-mission"><span class="lu-loop-status'+(shown?' ok':'')+'"><i class="ti ti-'+(shown?'circle-check':'target')+'" aria-hidden="true"></i> '
-    +esc(loopText(shown?"statusDemonstrated":"statusPractised"))+'</span>'
-    +'<strong>'+esc(m.statement)+'</strong>'
+  var shown=m.status==="demonstrated_in_task_mode",told=typeof ex.translation==="string"&&ex.translation.trim()&&m.statement.indexOf(ex.translation.trim())>=0;
+  return '<div class="lu-learning-topic lu-loop-mission"><h2 class="lu-loop-status'+(shown?' ok':'')+'">'
+    +esc(loopText(shown?"statusDemonstrated":"statusPractised"))+'</h2>'
+    +(told?'':'<strong>'+esc(m.statement)+'</strong>') /* the card below already says it */
     +'<div class="lu-example"><span class="han" lang="zh">'+esc(ex.zh)+'</span>'
     +(ex.pinyin?'<span class="lu-loop-py">'+esc(ex.pinyin)+'</span>':'')+(ex.translation?'<span class="lu-loop-tr">'+esc(ex.translation)+'</span>':'')+'</div>'
     /* "O'zingiz" faqat server tasdiqlagan mustaqil javobda va qaysi usulda ekani bilan (oshirib aytilmaydi). */
@@ -7835,7 +7835,7 @@ function streakStep(g){return !!(g.streak_journey&&(g.moment&&g.moment.kind==="e
   ratingLoaded=false;
 }
 
-function applyLessonDone(cur,d,showLearningResult,loopResult){
+function lessonWay(cur,fresh){/* the parts of this HSK lesson: how many are finished now, and how many were before */var unit=(MAP.units||[]).find(function(u){return (u.lessons||[]).indexOf(cur)>=0}),parts=unit&&unit.lessons||[],done=parts.filter(function(l){return l.status==="done"}).length;return parts.length>1?{title:tr(unit.title)||"",done:done,from:done-(fresh?1:0),total:parts.length}:null}function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
     window._pendingPwaLessonFeedback={kind:"lesson",confirmed:true,lessonId:Number(cur&&cur.n)||0,
@@ -7844,7 +7844,7 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
   clearLessonResume((MAP&&MAP.level)||"hsk1",cur&&cur.n);
   clearLessonMastery((MAP&&MAP.level)||"hsk1",cur&&cur.n);
   var al=allLessons();
-  cur.status="done";cur.stars=3;cur.locked_premium=false;
+  var fresh=cur.status!=="done";cur.status="done";cur.stars=3;cur.locked_premium=false;
   window._pendingDesktopLessonPromo=Number(cur&&cur.n)||0;
   /* Dars yakuni reklamasi — bayram ekranlari tugagach (closeLevelUp) chiqadi.
      Kimga chiqishini SERVER aytadi (joy auditoriyasi), shuning uchun bu
@@ -7881,7 +7881,7 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
   }
   /* Checkpoint (HSK darsining yakuniy qismi) — kattaroq bayram varianti. */
   App.showLevelUp(cur&&cur.checkpoint?"checkpoint":"lesson",d,{
-    src:cur&&cur.src,learningLesson:showLearningResult?cur:null,loopResult:loopResult||null
+    src:cur&&cur.src,learningLesson:showLearningResult?cur:null,loopResult:loopResult||null,way:lessonWay(cur,fresh)
   });
 }
 function flowDone(){
@@ -8640,7 +8640,7 @@ function startChallengeRound(id){
     if(!d||!d.ok){openChallengeById(id);return}
     var q=(d.session&&d.session.questions||[]).map(challengeCard).filter(Boolean);
     if(!q.length){toast(c.err,2400);return}
-    Flow.queue=q;Flow.i=0;Flow.correct=0;Flow.graded=0;Flow.streak=0;Flow.mistakes=[];Flow.test=null;Flow.challenge={id:Number(id),answers:[]};Flow.lessonIdx=null;Flow.ad=null;rhythmEnd();setLessonFlowControls();HP=5;$("#f-hp").textContent=HP;
+    Flow.queue=q;Flow.i=0;Flow.correct=0;Flow.graded=0;Flow.streak=0;Flow.mistakes=[];Flow.test=null;Flow.challenge={id:Number(id),answers:[]};Flow.lessonIdx=null;Flow.ad=null;rhythmEnd();setLessonFlowControls();
     $("#flow").classList.add("on");renderFlowCard();
   }).catch(function(){toast(c.err,2400)});
 }
@@ -11218,7 +11218,7 @@ window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App
     function launchBootIntents(skipAppOpenAd){PRO_EXPIRY_BOOT_READY=true;if(initialLesson>0||challengeId>0||friendCode||toQuests||sp.get("tour")==="1")PRO_EXPIRY_DEFER_UNTIL=Date.now()+800;
       openInitialLesson();
       if(challengeId>0)setTimeout(function(){openChallengeById(challengeId)},180);
-      if(friendCode)friendsModule().then(function(){HskFriends.openCode(friendCode)}).catch(function(){});else if(toQuests)openQuests();
+      if(friendCode)friendsModule().then(function(){HskFriends.openCode(friendCode)}).catch(function(){});else if(toQuests){practiceOpened("quests","link");openQuests()}
       if(sp.get("tour")==="1"){var td=false;try{td=!!localStorage.getItem("hsk_v3_tour")}catch(e){}if(!td)setTimeout(function(){App.runTour()},500)}
       if(skipAppOpenAd){HSK30_PROMO_PENDING=true;flushPendingCenterAd();return}
       var requestedTab=sp.get("tab"),tourRequested=sp.get("tour")==="1";
@@ -11529,7 +11529,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261224-c3f5d728c6ec"></script>
+<script src="/course_v3_data/course-moments.js?v=20261225-f8b89dbda876"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261222-63b6a9f8a683"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261223-c6f5c32a38e2"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

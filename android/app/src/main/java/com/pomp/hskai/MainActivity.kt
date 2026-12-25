@@ -187,6 +187,7 @@ import com.pomp.hskai.feature.lesson.LessonEntryOverlay
 import com.pomp.hskai.feature.lesson.LearningLoopLeaseGuard
 import com.pomp.hskai.feature.lesson.LessonScreen
 import com.pomp.hskai.feature.lesson.LessonViewModel
+import com.pomp.hskai.feature.lesson.LessonWay
 import com.pomp.hskai.feature.lesson.RhythmHalfSwitch
 import com.pomp.hskai.feature.lesson.RhythmStart
 import com.pomp.hskai.feature.ad.AdScreen
@@ -1211,9 +1212,15 @@ private fun AppRoot(
             // refreshed server map is in: the next part opens as a sheet only
             // when the server already shows it current and open. Otherwise the
             // learner stays on the map and the usual lesson feedback follows.
-            LaunchedEffect(pendingNextPart, courseState.map, courseState.isRefreshing, adRequest) {
+            // A chest the lesson has earned opens first, one after one lesson.
+            LaunchedEffect(pendingNextPart, courseState.map, courseState.isRefreshing, adRequest, courseState.chestOnScreen) {
                 val pending = pendingNextPart ?: return@LaunchedEffect
-                if (adRequest != null || courseState.isRefreshing) return@LaunchedEffect
+                if (adRequest != null || courseState.isRefreshing || courseState.chestOnScreen) return@LaunchedEffect
+                if (!pending.chestAsked) {
+                    pendingNextPart = pending.copy(chestAsked = true)
+                    if (!offline) courseViewModel.openEarnedChest()
+                    return@LaunchedEffect
+                }
                 pendingNextPart = null
                 val map = courseState.map?.takeIf { !courseState.isStale && it.level == pending.level }
                 val next = map?.lessons?.firstOrNull { it.order == pending.finishedOrder + 1 }
@@ -1282,6 +1289,13 @@ private fun AppRoot(
                     practiceOpened(PracticeSection.HUB, practiceEntry)
                 }
                 if (selectedTab != MainTab.PRACTICE) practiceEntry = PracticeEntry.TAB
+            }
+            LaunchedEffect(questsOpen) {
+                if (questsOpen) practiceOpened(PracticeSection.QUESTS, PracticeEntry.COURSE)
+            }
+            val friendsShown = hasFriends && selectedTab == MainTab.RATING && ratingState.tab == RatingTab.FRIENDS
+            LaunchedEffect(friendsShown) {
+                if (friendsShown) practiceOpened(PracticeSection.FRIENDS, PracticeEntry.OTHER)
             }
 
             // Lessons report progress to the server, so offline they say so
@@ -2711,6 +2725,8 @@ private fun LessonHost(
     onExit: (completed: Boolean, firstStudy: Boolean) -> Unit,
 ) {
     val lesson = launch.lesson
+    // As it was when the lesson began: the map may already be a newer one at its end.
+    val way = remember(launch.attemptKey) { map?.let { LessonWay.of(it.units, lesson) } }
     val resumeStore = remember(app, viewModelStoreOwner) { app.appSettings.sessionLessonResumeStore() }
     val model: LessonViewModel = viewModel(
         key = "lesson-$level-${lesson.order}",
@@ -2775,6 +2791,7 @@ private fun LessonHost(
         limit = limit,
         pinyin = pinyin,
         showTodayPlanHint = showTodayPlanHint,
+        way = way,
         onAnswerChoice = model::answerChoice,
         onAnswerBuilder = model::answerBuilder,
         onAnswerPairs = model::answerMatchPairs,
@@ -2988,6 +3005,7 @@ private data class NextPartOffer(
     val level: String,
     val finishedOrder: Int,
     val next: CourseLesson? = null,
+    val chestAsked: Boolean = false,
 )
 
 internal data class DrillLaunch(

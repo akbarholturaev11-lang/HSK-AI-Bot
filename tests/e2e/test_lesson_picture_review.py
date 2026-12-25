@@ -158,7 +158,7 @@ def test_correct_answer_flips_and_leaves_without_touching_lesson_score(page, tmp
 
     page.route("**/api/voice-practice/pronounce", respond)
     open_deck(page)
-    before = page.evaluate("({i:Flow.i,hp:HP,graded:Flow.graded||0,correct:Flow.correct||0,mistakes:(Flow.mistakes||[]).length})")
+    before = page.evaluate("({i:Flow.i,graded:Flow.graded||0,correct:Flow.correct||0,mistakes:(Flow.mistakes||[]).length})")
     first = front_word(page)
     say(page)
     card = page.locator(".pic-card.pic-ok")
@@ -173,7 +173,7 @@ def test_correct_answer_flips_and_leaves_without_touching_lesson_score(page, tmp
     card.click()
     page.wait_for_function("document.querySelectorAll('.pic-card.pic-gone').length===1")
     assert front_word(page) != first
-    after = page.evaluate("({i:Flow.i,hp:HP,graded:Flow.graded||0,correct:Flow.correct||0,mistakes:(Flow.mistakes||[]).length})")
+    after = page.evaluate("({i:Flow.i,graded:Flow.graded||0,correct:Flow.correct||0,mistakes:(Flow.mistakes||[]).length})")
     assert after == before
     assert page.evaluate("stopped") == 1
     assert not errors
@@ -223,14 +223,14 @@ def test_unclear_audio_gives_no_verdict(page):
 def test_skip_moves_on_without_counting_and_ends_the_step(page):
     errors = open_planned_lesson(page, "ru")
     open_deck(page)
-    before = page.evaluate("({i:Flow.i,hp:HP,graded:Flow.graded||0,correct:Flow.correct||0})")
+    before = page.evaluate("({i:Flow.i,graded:Flow.graded||0,correct:Flow.correct||0})")
     for _ in range(3):
         page.locator(".pic-review .pr-skip").click()
         page.wait_for_timeout(420)
     page.wait_for_function(f"Flow.i==={before['i'] + 1}")
     assert page.locator(".pic-review").count() == 0
-    after = page.evaluate("({hp:HP,graded:Flow.graded||0,correct:Flow.correct||0})")
-    assert after == {"hp": before["hp"], "graded": before["graded"], "correct": before["correct"]}
+    after = page.evaluate("({graded:Flow.graded||0,correct:Flow.correct||0})")
+    assert after == {"graded": before["graded"], "correct": before["correct"]}
     assert not errors
 
 

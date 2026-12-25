@@ -135,6 +135,8 @@ fun LessonScreen(
     limit: LimitGate? = null,
     pinyin: PinyinVisibility,
     showTodayPlanHint: Boolean = false,
+    /** How far the learner is in this HSK lesson, for the result. */
+    way: LessonWay? = null,
     onAnswerChoice: (ChoiceCard, Int) -> Unit,
     onAnswerBuilder: (LessonCard, List<String>) -> Unit,
     onAnswerPairs: (MatchPairsCard) -> Unit,
@@ -224,6 +226,7 @@ fun LessonScreen(
                         isCheckpoint = state.lesson?.isCheckpoint == true,
                         rankBoard = state.rankBoard,
                         showTodayPlanHint = showTodayPlanHint,
+                        way = way,
                         onExit = onExit,
                     )
                 outcome is LessonOutcome.Failed -> FailedBlock(outcome, onRetryCompletion, onExit)

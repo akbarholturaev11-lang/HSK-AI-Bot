@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 
 from app.config import settings
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
@@ -29,6 +29,10 @@ LEAGUES = (
     ("Gold", 1500, 3000),
     ("Sapphire", 3000, None),
 )
+# A finished lesson studied again. A day of repeats never gives more than one new lesson (20 XP).
+REPEAT_TYPE, REPEAT_XP, REPEATS_A_DAY = "lesson_repeat", 5, 4
+# The answer to a completion can be lost, and the client then sends it again: no repeat yet.
+REPEAT_AFTER = timedelta(hours=1)
 
 
 class CourseGamificationService:
@@ -211,7 +215,8 @@ class CourseGamificationService:
                                      previous_activity_date=resumed_from,
                                      first_activity_today=first_activity_today,
                                      hour=now.hour, after_freeze=bool(frozen_days))
-        freeze_earned = freezes.earn_for_streak(profile, streak=streak, first_activity_today=first_activity_today)
+        freeze_earned = (freezes.earn_for_streak(profile, streak=streak, first_activity_today=first_activity_today)
+                         or freezes.starter(profile, first_activity_today=first_activity_today))
         plan_freeze_used(profile, day=day, streak=streak, days=len(frozen_days),
                          remaining=freezes.reserve(profile))
         event = CourseXpEvent(
@@ -319,6 +324,31 @@ class CourseGamificationService:
             snapshot["streak_journey"]["counted"] = won_back["counted"]
         return snapshot
 
+    async def award_repeat(self, user, *, level: str, lesson_order: int) -> dict:
+        """A completion of a lesson that is already finished.
+
+        Studied again on a later day it is study like any other: it keeps the streak and
+        gives a little XP, once a day for each lesson. The same completion sent twice, and
+        what is over the day's limit, only gets the current state (``duplicate``).
+        """
+        profile = await self.profiles.get_or_create(user.id)
+        day, part = self._local_day(profile.timezone_offset_minutes), f"v3-part:{level}:{lesson_order}"
+        rows = (await self.session.execute(select(
+            CourseXpEvent.activity_type, CourseXpEvent.activity_date, CourseXpEvent.created_at,
+        ).where(CourseXpEvent.user_id == user.id, or_(
+            CourseXpEvent.activity_ref == f"{part}:complete",
+            and_(CourseXpEvent.activity_type == REPEAT_TYPE, CourseXpEvent.activity_date == day),
+        )))).all()
+        repeats = sum(kind == REPEAT_TYPE for kind, _, _ in rows)
+        recent = datetime.now(timezone.utc) - REPEAT_AFTER
+        just_finished = any(kind != REPEAT_TYPE and (
+            finished == day or (at if at.tzinfo else at.replace(tzinfo=timezone.utc)) > recent)
+            for kind, finished, at in rows)
+        if just_finished or repeats >= REPEATS_A_DAY:
+            return await self.snapshot(user, profile=profile, duplicate=True)
+        return await self.award(user, activity_type=REPEAT_TYPE, base_xp=REPEAT_XP, level=level,
+                                activity_ref=f"{part}:repeat:{day.isoformat()}")
+
     async def grant_bonus(self, user, profile, *, activity_type: str, activity_ref: str, xp: int, day: date) -> None:
         """Record a reward that is not study: it never starts, keeps or resumes a
         streak. The caller holds the learner's row lock and has checked the ref."""
@@ -395,8 +425,8 @@ class CourseGamificationService:
                     CourseXpEvent.week_start == week_start,
                     CourseXpEvent.activity_date.between(recent_from, day),
                 ),
-                # A quest chest can be opened on a day without study.
-                CourseXpEvent.activity_type != "quest_chest",
+                # A chest can be opened on a day without study.
+                CourseXpEvent.activity_type.not_in(journey.NOT_STUDY),
             )
             .distinct()
             .order_by(CourseXpEvent.activity_date)
@@ -409,9 +439,8 @@ class CourseGamificationService:
         last_activity_date = profile.last_activity_date
         display_streak = self.visible_streak(profile, day)
         chest_progress = int(profile.xp_total or 0) % 100
-        # ALR-10: each hundred of XP opens one chest.
-        chest_ready = (chest_progress >= 80 and int(profile.xp_total or 0) > 0
-                       and not freezes.chest_opened(profile, profile.xp_total))
+        # ALR-10: each hundred of XP earns one chest, and it waits for the learner.
+        chest_ready = freezes.chest_ready(profile, profile.xp_total)
         weekly_reset_at, weekly_reset_seconds = self._weekly_reset(profile.timezone_offset_minutes)
         return {
             "xp": int(profile.xp_total or 0),
@@ -451,8 +480,7 @@ class CourseGamificationService:
                 "ready": chest_ready,
                 "progress": chest_progress,
                 "next_xp": (0 if chest_ready
-                            else 180 - chest_progress if chest_progress >= 80
-                            else 80 - chest_progress),
+                            else (freezes.CHEST_AT - chest_progress) % 100 or 100),
             },
         }
 
@@ -624,10 +652,9 @@ class CourseGamificationService:
             return {"ok": True, "reward_type": "freeze", "reward_value": 1,
                     **await self.snapshot(user, profile=profile)}
         reward_xp = (5, 10, 20)[opened_at % 3]
-        reward = await self.award(
-            user,
-            activity_type="reward_chest",
-            activity_ref=f"reward-chest:{user.id}:{profile.xp_total // 100}:{profile.xp_total}",
-            base_xp=reward_xp,
-        )
-        return {"ok": True, "reward_type": "xp", "reward_value": reward_xp, **reward}
+        # A chest can wait for days, so its XP is a gift and never keeps a streak.
+        day = self._local_day(profile.timezone_offset_minutes)
+        await self.grant_bonus(user, profile, activity_type="reward_chest", xp=reward_xp, day=day,
+                               activity_ref=f"reward-chest:{user.id}:{opened_at // 100}:{opened_at}")
+        return {"ok": True, "reward_type": "xp", "reward_value": reward_xp,
+                **await self.snapshot(user, profile=profile, awarded_xp=reward_xp, activity_date=day)}

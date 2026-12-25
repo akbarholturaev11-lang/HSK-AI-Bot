@@ -25,7 +25,7 @@ START = """o => {
     test: null, challenge: null, exitRequired: [], pilotFailures: {}, _cheered: false, _wrongPending: false, startedAt: Date.now()});
   const lesson = Object.assign({}, allLessons()[0], {status: 'current', preview_half: false}, o.lesson || {});
   rhythmStart(lesson);
-  HP = 5; document.querySelector('#flow').classList.add('on'); renderFlowCard();
+  document.querySelector('#flow').classList.add('on'); renderFlowCard();
 }"""
 STATE = """() => {
   const q = s => document.querySelector(s), text = s => (q(s) || {textContent: ''}).textContent;
@@ -190,7 +190,7 @@ def test_listening_can_be_put_off_for_this_lesson_only(browser):
     assert page.text_content(".rh-mute") == "Hozir eshita olmayman"
     page.click(".rh-mute")
     page.wait_for_function("Flow.i === 3")
-    assert page.evaluate("[Flow.graded, Flow.mistakes.length, HP, Flow.streak]") == [1, 0, 5, 1]
+    assert page.evaluate("[Flow.graded, Flow.mistakes.length, Flow.streak]") == [1, 0, 1]
     reply(page)
     # The exit ticket's own listening card stays and offers no way round it.
     page.wait_for_function("Flow.i === 4")

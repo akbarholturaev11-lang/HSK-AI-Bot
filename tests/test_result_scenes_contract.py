@@ -118,9 +118,10 @@ class ResultScenesContractTests(unittest.TestCase):
         self.assertEqual(lesson["claim"], "XP olish")
         for said in ("TAJRIBA: 37, XP", "ANIQLIK: 92%, Ajoyib", "VAQT: 5:34, Tez"):
             self.assertIn(f'aria-label="{said}"', lesson["cards"])
-        # A repeated completion credits nothing, so nothing is offered.
+        # A completion that credits nothing offers nothing and shows no "0 XP" either.
         self.assertEqual(self.web["repeat"]["claim"], "")
-        self.assertIn(">0<", self.web["repeat"]["cards"])
+        self.assertNotIn(">0<", self.web["repeat"]["cards"])
+        self.assertNotIn("rs-g", self.web["repeat"]["cards"])
         self.assertNotIn("<b>1</b>", self.web["hostile"]["cards"])
         self.assertIn("&lt;b&gt;1&lt;/b&gt;", self.web["hostile"]["cards"])
 

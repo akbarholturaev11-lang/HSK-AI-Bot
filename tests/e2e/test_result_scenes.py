@@ -215,3 +215,76 @@ def test_without_the_shell_every_ending_is_the_previous_one(browser):
     assert frame.locator(".rs-page").count() == 0
     assert not any(name in path for path in fixture.requests for name in ("hsk-result.js", "hsk-panda-results.js"))
     assert page.failures == []
+
+
+WAY = {"title": "7-dars · 你好", "done": 3, "from": 2, "total": 5}
+LOOP = {"version": 1, "mission": {
+    "status": "practised", "statement": "Я узнаю китайское слово со значением «изначально, вообще-то».",
+    "example": {"zh": "本来", "pinyin": "běnlái", "translation": "изначально, вообще-то"}},
+    "goal": {"emphasis": "demonstrated_tasks", "demonstrated_by_mode": {"choice": 4},
+             "recognition_coverage": {"level": "hsk4", "exposed_words": 142, "vocabulary_words_total": 600}}}
+# Every text on the light part of the stage, with the contrast of its colour on the nearest painted background.
+READABLE = r"""() => {
+  const rgb = text => (/rgba?\(([^)]*)\)/.exec(text) || ['', '0,0,0,0'])[1].split(',').map(Number);
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const under = el => { for (; el; el = el.parentElement) { const c = rgb(getComputedStyle(el).backgroundColor); if (c.length < 4 || c[3] > .5) return c.slice(0, 3); } return [255, 255, 255]; };
+  return [...document.querySelectorAll('#lu-stage .lu-detail *, #lu-stage .ru-wrap *')].filter(el =>
+    [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(el => {
+      const a = lum(rgb(getComputedStyle(el).color).slice(0, 3)), b = lum(under(el));
+      return [el.textContent.trim(), Math.round(10 * (Math.max(a, b) + .05) / (Math.min(a, b) + .05)) / 10];
+    });
+}"""
+
+
+@pytest.mark.parametrize("host, width, height", [("pwa", 390, 844), ("telegram", 320, 568)])
+def test_progress_stands_under_the_figures_and_the_learned_step_is_light(browser, host, width, height):
+    """Owner, 2026-12-25: no progress under the congratulations, and the second step had stayed in the old dark look."""
+    _, page = ending(browser, host, language="ru", width=width, height=height)
+    page.evaluate(FINISH, dict(correct=10, graded=12, seconds=180, xp=20, extra={"src": 7, "way": WAY, "loopResult": LOOP}))
+    line = page.locator(".rs-way")
+    line.wait_for()
+    assert line.get_attribute("aria-label") == "7-dars · 你好, 3 / 5"
+    assert line.locator("b").inner_text() == "3 / 5"
+    page.wait_for_function("document.querySelector('.rs-way u').style.width === '60%'")
+    assert page.locator("#lu-cta").inner_text().upper() == "ЗАБРАТЬ XP"
+    page.locator("#lu-cta").click()
+    page.locator(".lu-detail").wait_for()
+    assert page.evaluate("document.querySelector('#levelup').classList.contains('mo-hy-on')")
+    # The card says the word and its meaning; the sentence that repeats them is not drawn, and the XP is taken once.
+    assert page.locator(".lu-loop-mission strong").count() == 0
+    assert page.locator(".lu-example .han").inner_text() == "本来"
+    assert page.locator(".lu-goal > span > b").inner_text() == "142 / 600"
+    assert page.locator("#lu-cta").inner_text().upper() == "ПРОДОЛЖИТЬ"
+    assert min(value for _, value in page.evaluate(READABLE)) >= 4.5, page.evaluate(READABLE)
+    assert page.evaluate("(s => s.scrollHeight <= s.clientHeight)(document.querySelector('#lu-stage'))")
+    assert page.failures == []
+
+
+@pytest.mark.parametrize("way, width", [(dict(WAY, **{"from": 3}), "60%"), (dict(WAY, done=5, **{"from": 4}), "100%")])
+def test_the_progress_line_moves_only_for_a_part_finished_now(browser, way, width):
+    _, page = ending(browser)
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate(FINISH, dict(correct=10, graded=12, seconds=180, xp=5, extra={"src": 7, "way": way}))
+    assert page.evaluate("document.querySelector('.rs-way u').style.width") == ("60%" if way["from"] == 3 else "80%")
+    page.wait_for_timeout(2300)
+    assert page.evaluate("document.querySelector('.rs-way u').style.width") == width
+    page.evaluate(FINISH, dict(correct=10, graded=12, seconds=180, xp=0, extra={"src": 7}))
+    assert page.locator(".rs-way").count() == 0
+    # No XP, no XP card: a finished lesson past the day's limit.
+    assert page.locator(".rs-c").count() == 2
+
+
+def test_the_league_board_after_a_result_is_readable(browser):
+    """It was white on white when it came straight after the result, before the next part."""
+    _, page = ending(browser, "telegram", language="uz")
+    page.evaluate(FINISH, dict(correct=10, graded=12, seconds=180, xp=20))
+    page.evaluate("""() => {
+      const u = (rank, name, xp, me) => ({rank, name, display_name: name, weekly_xp: xp, league_points: xp, is_current_user: !!me});
+      pendingRankUp = {before: 9, after: 7, board: [u(6, 'Aziz', 340), u(7, 'Siz', 320, true), u(8, 'Bek', 310)]};
+      App.openCheckpointNext();
+    }""")
+    page.locator(".ru-row.me").wait_for()
+    assert page.locator(".ru-row").count() == 3
+    assert min(value for _, value in page.evaluate(READABLE)) >= 4, page.evaluate(READABLE)
+    page.wait_for_function("!document.querySelector('#lu-cta').disabled")
+    assert page.failures == []

@@ -30,7 +30,7 @@ SHELL_FILES = ("hsk-lesson-shell.css", "hsk-panda-scenes.js", "hsk-lesson-shell.
 START = """cards => {
   Object.assign(Flow, {queue: cards, i: 0, correct: 0, graded: 0, streak: 0, mistakes: [], lessonIdx: null,
     test: null, challenge: null, exitRequired: [], pilotFailures: {}});
-  HP = 5; document.querySelector('#flow').classList.add('on'); renderFlowCard();
+  document.querySelector('#flow').classList.add('on'); renderFlowCard();
 }"""
 LAYOUT = """() => {
   const W = innerWidth, flow = document.querySelector('#flow'), seen = e => {

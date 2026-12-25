@@ -604,7 +604,8 @@ class AndroidOptinTests(unittest.IsolatedAsyncioTestCase):
                 CourseMiniAppEvent.event_name == "lesson_completed"))
             self.assertNotIn("optin", stored)
             second = await service.complete(token, lesson_order=2, event_id=event_id[:-1] + "7")
-            self.assertEqual((second["optin"]["ask"]["reason"], second["optin"]["widget"]["screen"]), ("streak", "E3"))
+            # A learner starts with a freeze, so its reason is the first that holds.
+            self.assertEqual((second["optin"]["ask"]["reason"], second["optin"]["widget"]["screen"]), ("freeze", "E3"))
             look = {"key": "widget_look:1"}
             self.assertEqual((await service.course_map(token))["optin"]["look"], look)
             shown = await service.set_study_preferences(token, optin=OptinReport(key="widget_day:1", action="shown"))

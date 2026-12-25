@@ -341,7 +341,7 @@ private const val TILES_LAND_MS = 1300L
 private const val TILE_STEP_MS = 140L
 
 /** The brand button's own red, the same on the white page in both themes. */
-private val ResultRed = Color(0xFFE04A40)
+internal val ResultRed = Color(0xFFE04A40)
 
 @Composable
 private fun ResultReveal(delayMillis: Int, still: Boolean, content: @Composable () -> Unit) {

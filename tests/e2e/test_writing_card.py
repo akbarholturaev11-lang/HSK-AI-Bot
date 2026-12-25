@@ -31,14 +31,14 @@ START = """([lesson, at, wait]) => {
   const queue = buildQueue(lesson, {});
   Object.assign(Flow, {queue, i: at === null ? queue.findIndex(c => c._write) : at, correct: 0, graded: 0, streak: 3, mistakes: [],
     lessonIdx: 0, test: null, challenge: null, exitRequired: [], pilotFailures: {}, rhythm: null});
-  HP = 5; window.__events = [];
+  window.__events = [];
   const track = window.trackCourseEvent; window.trackCourseEvent = (name, data) => { __events.push([name, data]); };
   window.__said = []; window.speak = (text, slow) => __said.push(slow === true ? [text, 'slow'] : text);
   const draw = () => { document.querySelector('#flow').classList.add('on'); renderFlowCard(); };
   if (!wait) { draw(); return; }
   return new Promise(done => { (function look() { window.HSKWriting ? (draw(), done()) : setTimeout(look, 20); })(); });
 }"""
-SCORE = "[Flow.graded, Flow.correct, Flow.streak, HP, Flow.mistakes.length]"
+SCORE = "[Flow.graded, Flow.correct, Flow.streak, Flow.mistakes.length]"
 
 
 def planned(number=12, level="nhsk1", minutes=20, modes=("trace", "recall")):
@@ -133,7 +133,7 @@ def test_a_wrong_stroke_is_refused_and_the_third_one_is_written_for_the_learner(
     page.wait_for_selector("#f-bar.show.ok")
     done = page.evaluate("__events.filter(e => e[0] === 'interaction_completed')[0][1]")
     assert done["correct"] is False and done["strokes_shown"] == 1 and done["strokes_missed"] == 3
-    assert page.evaluate(SCORE) == [0, 0, 3, 5, 0]
+    assert page.evaluate(SCORE) == [0, 0, 3, 0]
     assert page.failures == []
 
 
@@ -191,7 +191,7 @@ def test_a_skipped_card_comes_back_once_and_the_lesson_goes_on(browser, host):
     # The card that waited is the next one; the button is the lesson's own again.
     assert page.evaluate("[Flow.i, Flow.answered, document.querySelector('#f-barbtn').onclick === Flow.next]") == [4, False, True]
     assert page.locator(".hw").count() == 0
-    assert page.evaluate(SCORE) == [0, 0, 3, 5, 0]
+    assert page.evaluate(SCORE) == [0, 0, 3, 0]
     # Skipped again, it is gone.
     page.evaluate("Flow.i = 0; renderFlowCard()")
     page.locator(".hw-skip").click()
@@ -378,7 +378,7 @@ def test_blocks_are_graded_like_their_listening_card(browser, host):
     assert page.locator(".hb-line .hb").count() == len(card["answer"]) and not page.evaluate("Flow.answered")
     page.locator("#f-cta").click()
     page.wait_for_selector("#f-bar.show.ok")
-    assert page.evaluate(SCORE) == [1, 1, 4, 5, 0]
+    assert page.evaluate(SCORE) == [1, 1, 4, 0]
     assert answered(page) == [["card_seen", "writing_blocks", None], ["interaction_completed", "writing_blocks", True]]
     # Wrong order: a heart, the end of the run, and a mistake the server can check.
     page.evaluate(START, [data, None, True])
@@ -387,7 +387,7 @@ def test_blocks_are_graded_like_their_listening_card(browser, host):
     page.wait_for_selector("#f-bar.show.no")
     assert card["zh"] in page.locator("#f-msg").inner_text()
     assert page.locator(".hb-line .hb").first.is_visible()
-    assert page.evaluate(SCORE) == [1, 0, 0, 4, 1]
+    assert page.evaluate(SCORE) == [1, 0, 0, 1]
     mistake = page.evaluate("Flow.mistakes[0]")
     assert mistake["selected_tokens"] == card["answer"][::-1]
     checked, = CourseLessonMistakeMaterialService.canonicalize_items(
