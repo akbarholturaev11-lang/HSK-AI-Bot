@@ -779,7 +779,7 @@
               "tj": "аз ҳама, бештар"
             },
             {
-              "uz": "tanish bo'lmoq, uchrashmoq",
+              "uz": "tanimoq, tanishmoq",
               "ru": "знать, познакомиться",
               "tj": "шинохтан, шинос шудан"
             },
@@ -791,7 +791,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "认识 = tanish bo'lmoq, uchrashmoq (rènshi)",
+            "uz": "认识 = tanimoq, tanishmoq (rènshi)",
             "ru": "认识 = знать, познакомиться (rènshi)",
             "tj": "认识 = шинохтан, шинос шудан (rènshi)"
           },
@@ -801,7 +801,7 @@
             "zh": "认识",
             "pinyin": "rènshi",
             "meaning": {
-              "uz": "tanish bo'lmoq, uchrashmoq",
+              "uz": "tanimoq, tanishmoq",
               "ru": "знать, познакомиться",
               "tj": "шинохтан, шинос шудан"
             }

@@ -210,7 +210,7 @@
           "zh": "你是学生吗？",
           "pinyin": "Nǐ shì xuésheng ma?",
           "translation": {
-            "uz": "Siz talabamisisz?",
+            "uz": "Siz talabamisiz?",
             "ru": "Вы студент?",
             "tj": "Оё шумо донишҷӯ ҳастед?"
           }
@@ -219,7 +219,7 @@
           "zh": "你是美国人吗？",
           "pinyin": "Nǐ shì Měiguó rén ma?",
           "translation": {
-            "uz": "Siz amerikalikmisiniz?",
+            "uz": "Siz amerikalikmisiz?",
             "ru": "Вы американец?",
             "tj": "Оё шумо амрикоӣ ҳастед?"
           }
@@ -455,7 +455,7 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«Siz amerikalikmisiniz?» — xitoychada qaysi biri?",
+            "uz": "«Siz amerikalikmisiz?» — xitoychada qaysi biri?",
             "ru": "«Вы американец?» — какое предложение по-китайски?",
             "tj": "«Оё шумо амрикоӣ ҳастед?» — кадом ҷумла ба хитоӣ аст?"
           },

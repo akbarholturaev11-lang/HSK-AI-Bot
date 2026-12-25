@@ -167,7 +167,7 @@
           "zh": "昨天上午你在做什么呢？",
           "pinyin": "Zuótiān shàngwǔ nǐ zài zuò shénme ne?",
           "text": {
-            "uz": "Kecha ertalab nima qilyotgan edingiz?",
+            "uz": "Kecha ertalab nima qilayotgan edingiz?",
             "ru": "Что вы делали вчера утром?",
             "tj": "Дирӯз субҳ чӣ мекардед?"
           }
@@ -218,7 +218,7 @@
           "text": {
             "uz": "82304155, bu O'qituvchi Li ning telefon raqamimi?",
             "ru": "82304155 — это телефон учителя Ли?",
-            "tj": "82304155, ин рақами телефони устод Лӣ аст?"
+            "tj": "82304155, ин рақами телефони устод Ли аст?"
           }
         },
         {
@@ -309,7 +309,7 @@
             {
               "uz": "allo (telefonda)",
               "ru": "алло (по телефону)",
-              "tj": "алло (аз телефон)"
+              "tj": "алло (дар телефон)"
             }
           ],
           "correct_index": 1,
@@ -707,7 +707,7 @@
             {
               "uz": "allo (telefonda)",
               "ru": "алло (по телефону)",
-              "tj": "алло (аз телефон)"
+              "tj": "алло (дар телефон)"
             },
             {
               "uz": "ertalab (tushgacha)",

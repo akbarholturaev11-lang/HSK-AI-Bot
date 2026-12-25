@@ -88,7 +88,7 @@
           "zh": "下午三点十分。",
           "pinyin": "Xiàwǔ sān diǎn shí fēn.",
           "translation": {
-            "uz": "Tushdan keyin soat uch o'nda.",
+            "uz": "Tushdan keyin soat uchdan o'n daqiqa o'tdi.",
             "ru": "Десять минут четвёртого дня.",
             "tj": "Баъдазнисфирӯзӣ соати се ва даҳ дақиқа."
           }
@@ -128,7 +128,7 @@
           "zh": "现在十点十分。",
           "pinyin": "Xiànzài shí diǎn shí fēn.",
           "text": {
-            "uz": "Hozir soat o'nda o'n daqiqa.",
+            "uz": "Hozir soat o'ndan o'n daqiqa o'tdi.",
             "ru": "Сейчас десять минут одиннадцатого.",
             "tj": "Ҳоло соат даҳ ва даҳ дақиқа аст."
           }
@@ -256,7 +256,7 @@
           "zh": "能。",
           "pinyin": "Néng.",
           "text": {
-            "uz": "Ha, qila olaman.",
+            "uz": "Ha, qayta olaman.",
             "ru": "Да, смогу.",
             "tj": "Ҳа, метавонам."
           }
@@ -560,7 +560,7 @@
                 "zh": "下午三点十分。",
                 "pinyin": "Xiàwǔ sān diǎn shí fēn.",
                 "translation": {
-                  "uz": "Tushdan keyin soat uch o'nda.",
+                  "uz": "Tushdan keyin soat uchdan o'n daqiqa o'tdi.",
                   "ru": "Десять минут четвёртого дня.",
                   "tj": "Баъдазнисфирӯзӣ соати се ва даҳ дақиқа."
                 }
@@ -707,14 +707,14 @@
             {
               "uz": "stol, parta",
               "ru": "стол",
-              "tj": "мӣз"
+              "tj": "миз"
             }
           ],
           "correct_index": 3,
           "explanation": {
             "uz": "桌子 = stol, parta (zhuōzi)",
             "ru": "桌子 = стол (zhuōzi)",
-            "tj": "桌子 = мӣз (zhuōzi)"
+            "tj": "桌子 = миз (zhuōzi)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -724,7 +724,7 @@
             "meaning": {
               "uz": "stol, parta",
               "ru": "стол",
-              "tj": "мӣз"
+              "tj": "миз"
             }
           }
         },

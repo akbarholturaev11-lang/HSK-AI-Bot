@@ -1,8 +1,8 @@
 {
-  "digest": "fb7120bd8eff16a1e66f6d44edf0e584f5eebd023b255de50c166edceb4b3352",
+  "digest": "e5d1f4fe73383f28b68c6510d429c7adfb13dd0e5a57b987d7a5b53e188af1ac",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
   "tasks": [
     {
       "exposure_id": "hsk1.describe_heat.v1",
@@ -58,7 +58,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -115,7 +115,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -133,7 +133,7 @@
         "options": [
           "sovuq",
           "soat (soat uchun o'lchov so'zi)",
-          "xonim, mademoiselle",
+          "xonim, oyimqiz",
           "yomg'ir yog'moq"
         ],
         "pinyin": "lěng",
@@ -146,7 +146,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -164,7 +164,7 @@
         "options": [
           "sovuq",
           "soat (soat uchun o'lchov so'zi)",
-          "xonim, mademoiselle",
+          "xonim, oyimqiz",
           "yomg'ir yog'moq"
         ],
         "pinyin": "lěng",
@@ -177,7 +177,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -193,7 +193,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "xonim, mademoiselle",
+          "xonim, oyimqiz",
           "hozir, shu vaqtda",
           "yomg'ir yog'moq",
           "sovuq"
@@ -208,7 +208,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -224,7 +224,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "xonim, mademoiselle",
+          "xonim, oyimqiz",
           "hozir, shu vaqtda",
           "yomg'ir yog'moq",
           "sovuq"
@@ -239,7 +239,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -258,7 +258,7 @@
           "yomg'ir yog'moq",
           "gapirmoq, aytmoq",
           "sovuq",
-          "xonim, mademoiselle"
+          "xonim, oyimqiz"
         ],
         "pinyin": "xiǎojiě",
         "prompt": "小姐",
@@ -270,7 +270,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     },
     {
@@ -289,7 +289,7 @@
           "yomg'ir yog'moq",
           "gapirmoq, aytmoq",
           "sovuq",
-          "xonim, mademoiselle"
+          "xonim, oyimqiz"
         ],
         "pinyin": "xiǎojiě",
         "prompt": "小姐",
@@ -301,7 +301,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "source_sha": "2032fdf678a3b988d6a3bc637fbc40bf101505cf616a47ab072deb1aef7dd702",
       "version": 1
     }
   ],

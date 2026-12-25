@@ -53,14 +53,14 @@
       "tj": "Ҳангоми шиносоӣ номатонро чӣ тавр мегӯед?",
       "uz": "Tanishganda ismingizni qanday aytasiz?"
     },
-    "next_source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+    "next_source_sha": "1bb8c6aa373baf436a91008a9306f31257abca6b9ca48a54188733c83a5ac922",
     "next_task_id": "hsk1.introduce_name.v1.mission",
     "probe_task_ids": [],
     "source_sha": "b4e4ca07d2e3a0185b0978bfd6a53a50c78c115808ae55979165613aafd53919",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "92b371f2f1fa5a89ef7e3d285c16e24f38569273419d265198d9255b7de75477",
+  "digest": "0ceb655b4a78cfb2dbdb02d9ba938d16d663da9ec158b117dcaeca7396a1a247",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "c7af2b7d265bf8d2b0542ffca5702a11f09b8e7eb924d3a2222e033c83b38b25"
+  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
 }

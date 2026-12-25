@@ -1,8 +1,8 @@
 {
-  "digest": "78c3a007571b060c0348dd9b335705fc62de4a2b9f9d04c2ce1ce9100f0bcae3",
+  "digest": "8b7a2114ee19f9c8352298fce955a64e753eb4dccccb500d82630f301f74761b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
   "tasks": [
     {
       "exposure_id": "hsk1.state_reading_now.v1",
@@ -62,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
       "version": 1
     },
     {
@@ -141,7 +141,7 @@
         "options": [
           "qo'ng'iroq qilmoq, telefon qilmoq",
           "guruch, pishirilgan guruch",
-          "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+          "yumshatuvchi yuklama (taklif yoki maslahat uchun)",
           "yuan (so'zlashuv)"
         ],
         "pinyin": "dǎ diànhuà",
@@ -154,7 +154,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
       "version": 1
     },
     {
@@ -172,7 +172,7 @@
         "options": [
           "qo'ng'iroq qilmoq, telefon qilmoq",
           "guruch, pishirilgan guruch",
-          "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+          "yumshatuvchi yuklama (taklif yoki maslahat uchun)",
           "yuan (so'zlashuv)"
         ],
         "pinyin": "dǎ diànhuà",
@@ -185,7 +185,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
       "version": 1
     },
     {
@@ -203,8 +203,8 @@
         "options": [
           "qo'ng'iroq qilmoq, telefon qilmoq",
           "issiq",
-          "xohlamoq, istаmoq",
-          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+          "xohlamoq, istamoq",
+          "yumshatuvchi yuklama (taklif yoki maslahat uchun)"
         ],
         "pinyin": "ba",
         "prompt": "吧",
@@ -216,7 +216,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
       "version": 1
     },
     {
@@ -234,8 +234,8 @@
         "options": [
           "qo'ng'iroq qilmoq, telefon qilmoq",
           "issiq",
-          "xohlamoq, istаmoq",
-          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+          "xohlamoq, istamoq",
+          "yumshatuvchi yuklama (taklif yoki maslahat uchun)"
         ],
         "pinyin": "ba",
         "prompt": "吧",
@@ -247,7 +247,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
       "version": 1
     }
   ],

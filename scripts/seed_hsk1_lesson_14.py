@@ -99,8 +99,8 @@ LESSON = {
             "block_no": 1,
             "section_label": "课文 1",
             "scene_uz": "Yotoqxonada — kecha nima qilding",
-            "scene_ru": "В комнате — что делал вчера",
-            "scene_tj": "Дар хоб — дирӯз чӣ кардӣ",
+            "scene_ru": "В общежитии — что делал вчера",
+            "scene_tj": "Дар хобгоҳ — дирӯз чӣ кардӣ",
             "dialogue": [
                 {"speaker": "A", "zh": "昨天上午你去哪儿了？",   "pinyin": "Zuótiān shàngwǔ nǐ qù nǎr le?",
                  "uz": "Kecha ertalab qayerga bordingiz?",
@@ -381,7 +381,7 @@ LESSON = {
                  "hint_ru": "Да/нет, используйте 都",
                  "hint_tj": "Ҳа/не, бо 都"},
                 {"prompt": "桌子上的东西都是谁的？",
-                 "hint_uz": "Kimin narsalari ekanligini ayting",
+                 "hint_uz": "Kimning narsalari ekanligini ayting",
                  "hint_ru": "Скажите, чьи это вещи",
                  "hint_tj": "Гӯед, ин чизҳои кӣ аст"},
             ]

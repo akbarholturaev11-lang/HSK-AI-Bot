@@ -38,6 +38,8 @@ REVIEWED_WELCOME = (  # corrected, original; the longest first
     ("Arzimaydi!", "Iltimos (muammo yo'q)!"),
     ("arzimaydi", "iltimos, muammo yo'q"),
 )
+# Owner, 2026-12-25: wrong or misspelled translations of the old HSK 1 course, one list.
+REVIEWED_HSK1_FILE = Path("localization/baselines/reviewed_hsk1_translations.json")
 LESSON_FILE = re.compile(
     r"^app/static/course_v3_data/(hsk[1-4]|nhsk[1-3])/lesson_(\d+)\.json$"
 )
@@ -59,6 +61,29 @@ def before_welcome_correction(relative: str, raw: bytes) -> bytes | None:
         return None
     for corrected, original in REVIEWED_WELCOME:
         raw = raw.replace(corrected.encode(), original.encode())
+    return raw
+
+
+def hsk1_corrections(root: Path) -> dict | None:
+    path = root / REVIEWED_HSK1_FILE
+    if not path.is_file():
+        return None
+    review = json.loads(path.read_text(encoding="utf-8"))
+    rows = review.get("corrections")
+    if (review.get("schema_version") != 1 or not isinstance(rows, list) or not rows
+            or not all(isinstance(name, str) and name.startswith("app/static/") for name in review.get("files", [None]))
+            or not all(isinstance(row, dict) and set(row) == {"lang", "zh", "from", "to", "kind"}
+                       and all(isinstance(value, str) and value for value in row.values())
+                       and row["lang"] in ("uz", "ru", "tj") and row["from"] != row["to"] for row in rows)):
+        raise ValueError("invalid HSK 1 translation review")
+    return review
+
+
+def before_hsk1_corrections(relative: str, raw: bytes, review: dict | None) -> bytes:
+    """The file with only the reviewed corrections undone, last first; other files as they are."""
+    if review and relative.startswith(tuple(review["files"])):
+        for row in reversed(review["corrections"]):
+            raw = raw.replace(row["to"].encode(), row["from"].encode())
     return raw
 
 
@@ -95,6 +120,8 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
     nhsk2_reviewed_count = 0
     reviewed_n1_greeting_count = 0
     welcome_count = 0
+    hsk1_review = hsk1_corrections(root)
+    hsk1_count = 0
     approved = {}
     upstream = {}
     if reviewed_ui is not None:
@@ -168,6 +195,10 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
             else:
                 try:
                     raw = path.read_bytes()
+                    # Everything below judges the file as it was before these corrections.
+                    undone = before_hsk1_corrections(relative, raw, hsk1_review)
+                    hsk1_count += undone != raw
+                    raw = undone
                     if len(raw) != item["bytes"]:
                         issue = "byte_size_changed"
                     current_blob = git_blob_sha1(raw)
@@ -274,6 +305,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         "reviewed_russian_card_changes": ru_reviewed_count,
         "reviewed_n1_greeting_changes": reviewed_n1_greeting_count,
         "reviewed_welcome_corrections": welcome_count,
+        "reviewed_hsk1_translation_files": hsk1_count,
         "reviewed_nhsk2_example_changes": nhsk2_reviewed_count,
         "verified_upstream_main_changes": upstream_count,
         "status": ("review_required" if rows else

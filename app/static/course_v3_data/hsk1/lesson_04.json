@@ -56,7 +56,7 @@
       "meaning": {
         "uz": "xayr, ko'rishguncha",
         "ru": "до свидания, пока",
-        "tj": "хайр, то дидан"
+        "tj": "хайр, то дидор"
       }
     }
   ],
@@ -180,7 +180,7 @@
           "zh": "不谢！",
           "pinyin": "Bú xiè!",
           "text": {
-            "uz": "Iltimos!",
+            "uz": "Rahmatga arzimaydi!",
             "ru": "Пожалуйста!",
             "tj": "Хоҳиш мекунам!"
           }
@@ -376,7 +376,7 @@
             {
               "uz": "xayr, ko'rishguncha",
               "ru": "до свидания, пока",
-              "tj": "хайр, то дидан"
+              "tj": "хайр, то дидор"
             }
           ],
           "correct_index": 0,
@@ -396,7 +396,7 @@
             "meaning": {
               "uz": "xayr, ko'rishguncha",
               "ru": "до свидания, пока",
-              "tj": "хайр, то дидан"
+              "tj": "хайр, то дидор"
             }
           }
         },
@@ -407,7 +407,7 @@
           "translation": {
             "uz": "xayr, ko'rishguncha",
             "ru": "до свидания, пока",
-            "tj": "хайр, то дидан"
+            "tj": "хайр, то дидор"
           }
         },
         {
@@ -432,7 +432,7 @@
           "explanation": {
             "uz": "再见 = xayr, ko'rishguncha (zàijiàn)",
             "ru": "再见 = до свидания, пока (zàijiàn)",
-            "tj": "再见 = хайр, то дидан (zàijiàn)"
+            "tj": "再见 = хайр, то дидор (zàijiàn)"
           }
         },
         {
@@ -467,7 +467,7 @@
               {
                 "uz": "xayr, ko'rishguncha",
                 "ru": "до свидания, пока",
-                "tj": "хайр, то дидан"
+                "tj": "хайр, то дидор"
               }
             ]
           ],
@@ -677,7 +677,7 @@
           "translation": {
             "uz": "xayr, ko'rishguncha",
             "ru": "до свидания, пока",
-            "tj": "хайр, то дидан"
+            "tj": "хайр, то дидор"
           }
         }
       ]
@@ -748,7 +748,7 @@
           "prompt": {
             "uz": "'xayr, ko'rishguncha' xitoycha qaysi?",
             "ru": "'до свидания, пока' по-китайски?",
-            "tj": "'хайр, то дидан' ба хитоӣ кадом аст?"
+            "tj": "'хайр, то дидор' ба хитоӣ кадом аст?"
           },
           "title": {
             "uz": "Xitoycha qanday?",
@@ -765,7 +765,7 @@
           "explanation": {
             "uz": "xayr, ko'rishguncha = 再见 (zàijiàn)",
             "ru": "до свидания, пока = 再见 (zàijiàn)",
-            "tj": "хайр, то дидан = 再见 (zàijiàn)"
+            "tj": "хайр, то дидор = 再见 (zàijiàn)"
           },
           "review_mix": true,
           "review_origin": "current",
@@ -775,7 +775,7 @@
             "meaning": {
               "uz": "xayr, ko'rishguncha",
               "ru": "до свидания, пока",
-              "tj": "хайр, то дидан"
+              "tj": "хайр, то дидор"
             }
           }
         }

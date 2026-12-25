@@ -39,7 +39,7 @@ LESSON = {
         {"no": 4, "zh": "再见",   "pinyin": "zàijiàn",  "pos": "v.",
          "uz": "xayr, ko'rishguncha",
          "ru": "до свидания, пока",
-         "tj": "хайр, то дидан"},
+         "tj": "хайр, то дидор"},
     ], ensure_ascii=False),
 
     "dialogue_json": json.dumps([
@@ -55,7 +55,7 @@ LESSON = {
                  "ru": "Спасибо!",
                  "tj": "Раҳмат!"},
                 {"speaker": "B", "zh": "不谢！", "pinyin": "Bú xiè!",
-                 "uz": "Iltimos!",
+                 "uz": "Rahmatga arzimaydi!",
                  "ru": "Пожалуйста!",
                  "tj": "Хоҳиш мекунам!"},
             ]
