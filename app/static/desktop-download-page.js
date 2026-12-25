@@ -559,6 +559,9 @@
       if (value) node.textContent = value;
     });
     setText("[data-site-selected-lang]", navigationCopy.language);
+    setText(".site-header .start-link", {
+      uz: "Bepul boshlash", ru: "Начать бесплатно", tj: "Ройгон оғоз кардан"
+    }[state.language]);
     var mobileMenu = document.querySelector(".site-header .mobile-nav summary");
     if (mobileMenu) {
       var menuLabel = {uz: "Menyu", ru: "Меню", tj: "Меню"}[state.language];
