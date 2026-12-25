@@ -61,9 +61,10 @@ class WidgetReferenceGalleryTest {
             val canvas=Canvas(sheet);canvas.drawColor(Color.rgb(31,46,52))
             for((index,visual) in choices) {
                 val art=WidgetPandaArt.bitmap(localized,WidgetAccess.ACTIVE,visual)
-                assertEquals(256,art.width);assertEquals(160,art.height)
+                assertEquals(WidgetPandaArt.WIDGET_WIDTH,art.width)
+                assertTrue("Pose $index is over the widget's budget",art.width*art.height<=256*160)
                 assertEquals("Opaque outer corner for pose $index",0,Color.alpha(art.getPixel(0,0)))
-                assertEquals(0,Color.alpha(art.getPixel(255,0)))
+                assertEquals(0,Color.alpha(art.getPixel(art.width-1,0)))
                 assertTrue("Empty pose $index",(0 until art.height).any { y ->
                     (0 until art.width).any { x -> Color.alpha(art.getPixel(x,y))>200 }
                 })

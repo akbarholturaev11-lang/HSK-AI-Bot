@@ -41,7 +41,9 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskMoment
+import com.pomp.hskai.core.design.components.ShellShortest
 import com.pomp.hskai.core.design.components.rememberHskCues
+import com.pomp.hskai.core.design.components.shellHeight
 import com.pomp.hskai.domain.model.BlocksTask
 import com.pomp.hskai.domain.model.HanziBlock
 
@@ -65,6 +67,8 @@ internal fun LessonBlocks(
     val cues = rememberHskCues()
     var line by rememberSaveable(task.hanzi, stateSaver = listSaver<List<Int>, Int>(save = { it }, restore = { it })) { mutableStateOf(emptyList()) }
     val full = line.size == task.answer.size
+    // The same step as `hsk-writing-card.css`: on a short phone the bank must not start under the button.
+    val short = shellHeight() < ShellShortest
     fun change(next: List<Int>) {
         line = next
         cues.play(HskMoment.TILE)
@@ -72,20 +76,20 @@ internal fun LessonBlocks(
     }
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium)) {
-            ShellSpeaker(loading = isAudioLoading, onClick = onPlay, size = 80.dp)
+            ShellSpeaker(loading = isAudioLoading, onClick = onPlay, size = if (short) 64.dp else 80.dp)
             SlowButton(enabled = !isAudioLoading, onClick = onPlaySlow)
         }
-        Spacer(Modifier.height(PompSpacing.Large))
+        Spacer(Modifier.height(if (short) 10.dp else PompSpacing.Large))
         HorizontalDivider(thickness = 2.dp, color = PompColors.Divider)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(vertical = 10.dp).testTag(BLOCKS_LINE_TAG),
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (short) 78.dp else 88.dp).padding(vertical = if (short) 6.dp else 10.dp).testTag(BLOCKS_LINE_TAG),
         ) {
             line.forEach { index -> HanziBlockTile(task.blocks[index], showPinyin, enabled = !isAnswered) { change(line - index) } }
         }
         HorizontalDivider(thickness = 2.dp, color = PompColors.Divider)
-        Spacer(Modifier.height(PompSpacing.Large))
+        Spacer(Modifier.height(if (short) 12.dp else PompSpacing.Large))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

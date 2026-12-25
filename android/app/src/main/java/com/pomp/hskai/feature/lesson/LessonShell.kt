@@ -64,8 +64,10 @@ import com.pomp.hskai.core.design.components.PandaPaw
 import com.pomp.hskai.core.design.components.PandaProp
 import com.pomp.hskai.core.design.components.PandaScene
 import com.pomp.hskai.core.design.components.PandaSceneArt
+import com.pomp.hskai.core.design.components.ShellShort
 import com.pomp.hskai.core.design.components.hskMotionOff
 import com.pomp.hskai.core.design.components.pandaSceneArt
+import com.pomp.hskai.core.design.components.shellHeight
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
@@ -262,7 +264,11 @@ internal fun ShellAsk(
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             // Large type needs the width more than the Panda does.
-            panda(if (LocalDensity.current.fontScale > 1.3f) Modifier.size(width = 72.dp, height = 79.dp) else Modifier.size(width = 112.dp, height = 123.dp))
+            panda(when {
+                LocalDensity.current.fontScale > 1.3f -> Modifier.size(width = 72.dp, height = 79.dp)
+                shellHeight() < ShellShort -> Modifier.size(width = 92.dp, height = 102.dp)
+                else -> Modifier.size(width = 112.dp, height = 123.dp)
+            })
             if (bubble != null || onSpeak != null) {
                 HskSpeechBubble(
                     tail = HskBubbleTail.Start,
@@ -410,7 +416,7 @@ internal fun ShellPairCell(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (shellHeight() < ShellShort) 60.dp else 72.dp)
                 .selectable(selected = selected, enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics {
                     contentDescription = text
@@ -715,6 +721,7 @@ internal fun ShellRaised(
 /** One word tile. [ghost] keeps a used tile's place, so the bank never jumps. */
 @Composable
 internal fun ShellTile(text: String, enabled: Boolean, ghost: Boolean = false, onClick: () -> Unit) {
+    val short = shellHeight() < ShellShort
     val shape = RoundedCornerShape(15.dp)
     val edge = if (ghost) Color.Transparent else PompColors.Divider
     Box(Modifier.padding(4.dp).padding(bottom = 2.dp)) {
@@ -725,7 +732,7 @@ internal fun ShellTile(text: String, enabled: Boolean, ghost: Boolean = false, o
             shape = shape,
             color = if (ghost) PompColors.Divider else PompColors.PaperRaised,
             border = BorderStroke(2.dp, edge),
-            modifier = Modifier.heightIn(min = 52.dp).widthIn(min = 52.dp).alpha(if (enabled || ghost) 1f else .45f)
+            modifier = Modifier.heightIn(min = if (short) 48.dp else 52.dp).widthIn(min = 52.dp).alpha(if (enabled || ghost) 1f else .45f)
                 .then(if (ghost) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
             Text(
@@ -737,18 +744,19 @@ internal fun ShellTile(text: String, enabled: Boolean, ghost: Boolean = false, o
                     lineHeight = 30.sp,
                 ),
                 color = if (ghost) Color.Transparent else PompColors.Ink,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = if (short) 7.dp else 9.dp),
             )
         }
     }
 }
 
-/** Ruled lines the sentence is laid on, instead of a box. */
+/** Ruled lines the sentence is laid on, instead of a box: one to start with on a short phone, so the tiles stay in sight. */
 @Composable
 internal fun Modifier.shellLines(): Modifier {
     val line = PompColors.Divider
-    return this.heightIn(min = 134.dp).drawBehind {
-        val step = 66.dp.toPx()
+    val short = shellHeight() < ShellShort
+    return this.heightIn(min = if (short) 64.dp else 134.dp).drawBehind {
+        val step = (if (short) 62.dp else 66.dp).toPx()
         var y = step
         while (y <= size.height + 1f) {
             drawLine(line, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx())
