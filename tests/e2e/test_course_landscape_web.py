@@ -265,8 +265,9 @@ def test_the_chest_the_quests_and_the_year_keep_their_actions(browser, host):
     page = desk.page
     page.locator(".cl .ctop .qst").wait_for()
     assert page.locator(".cl .ctop .rcb").is_visible()
-    tops = page.evaluate("[...document.querySelectorAll('.cl .ctop :is(.qst,.rcb,.htop,.cl-pager)')].map(e => Math.round(e.getBoundingClientRect().height))")
-    assert tops == [48] * 4
+    # Reduced motion gives every change a 0.01ms transition: the old height may last one frame.
+    page.wait_for_function("""() => { const all = [...document.querySelectorAll('.cl .ctop :is(.qst,.rcb,.htop,.cl-pager)')];
+      return all.length === 4 && all.every(e => Math.round(e.getBoundingClientRect().height) === 48) }""")
     desk.shot(f"{host}-bar")
     page.evaluate("() => { window.__chest = 0; App.openChest = () => { __chest++ } }")
     page.locator(f"{NODE}.chest").click()
@@ -406,6 +407,7 @@ def test_an_open_lesson_hides_the_screen_behind_it(browser):
     desk = Desk(browser)
     page = desk.page
     page.evaluate("document.querySelector('#flow').classList.add('on')")
+    page.wait_for_function("!document.querySelector('#hsk-launch-splash:not(.is-done)')")  # Telegram's one-second logo
     # Nothing of the course can be reached or seen beside the lesson.
     assert page.locator("#flow").bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 900}
     assert page.evaluate("[[2, 2], [52, 300], [1400, 880]].every(([x, y]) => document.elementFromPoint(x, y).closest('#flow'))")

@@ -371,8 +371,11 @@ def test_the_dictionary_keeps_its_list_beside_the_word(browser):
     # On a phone Back returns from the word to the list, as before.
     page.set_viewport_size({"width": 390, "height": 844})
     assert not page.locator("#view-list").is_visible()
+    # WebKit tells a kept matchMedia about the new width with the next frame.
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
     page.evaluate("HSKResourceBack()")
-    assert page.locator("#view-list").is_visible() and not page.locator("#view-detail").is_visible()
+    page.locator("#view-list").wait_for()
+    assert not page.locator("#view-detail").is_visible()
     assert page.failures == []
 
 
