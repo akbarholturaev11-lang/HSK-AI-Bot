@@ -6,6 +6,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 
 - [ ] 0.1 The plan is accepted. Verify: the owner's answer, with its date, is written into this line.
 - [ ] 0.2 Clickable mock: the five tabs, Trenirovka, the feed, the word sheet, the check, the end of a part, the limit, empty, loading, offline and failed. Verify: 320 and 390 px, UZ/RU/TJ, light and dark, no overflow; the owner approves it.
+  First round (2026-12-25): both pages, word, AI, check, limit and another series, Uzbek only, light and dark, 320, 375 and 390 px. Still to draw after the look is approved: RU and TJ, loading, empty, offline, failed.
 - [ ] 0.3 The open questions of `design.md` are answered. Verify: the answers replace the section.
 
 ## 1. Media proof
@@ -22,6 +23,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 - [ ] 2.5 `story.part` in the limits, and one closed door in `DOORS`. Verify: free, trial, Pro, expired and Play tests; `tests/test_pro_offer_doors.py`.
 - [ ] 2.6 Flow `story_series`, section `stories`, `voice` in `HUB_CARDS`, the Admin panel with the date of the change. Verify: route-to-Admin chain test per platform; `analytics-integrity` CI.
 - [ ] 2.7 `feature_code`, `ROUTE_MAP`, registry cells, clean-up of old lookups. Verify: failure-to-Inbox chain test; monitoring checker CI.
+- [ ] 2.8 The assistant on the two web hosts, with the line as context, on the existing service and limit. Verify: ownership, limit, failure and replay tests; the Android route is unchanged.
 
 ## 3. Trenirovka on the web, both hosts together
 
@@ -51,7 +53,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 ## 7. Content for the pilot
 
 - [ ] 7.1 Voices: the source is chosen with the owner. Verify: a sample line per character is approved by ear.
-- [ ] 7.2 Three series of five parts, HSK 1 and 2. Verify: the content check passes, and a person who knows Chinese reads every line and translation.
+- [ ] 7.2 Three series of five parts, HSK 1 and 2, with prepared questions for every line in three languages. Verify: the content check passes, and a person who knows Chinese reads every line and translation.
 
 ## 8. Pilot and rollout
 

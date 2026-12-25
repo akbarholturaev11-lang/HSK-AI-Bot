@@ -14,8 +14,17 @@ What the audit found and what it changes in the plan:
 | `tab=mashq` is written into push targets, the service worker, reminder links and the standalone practice pages; `practice` and `voice` into Android links | Both old names stay valid for good, as aliases |
 | One row of `course_miniapp_events` costs about 2–3 KB with its twelve indexes (table statistics) | Taps and views in a video feed must not become event rows |
 | The app has no WebView; it has Media3 for ad videos | The common format is a plain video file, not our web animation |
-| The demo at 540×960 is about 1.1 MB for 31 s, with no visible loss next to 720×1280 | One file per part is light enough for mobile data |
+| The demo at 540×960 is about 1.1 MB for 31 s, with no visible loss next to 720×1280; 720×608 has 16 % fewer pixels | One file per part is light enough for mobile data |
 | Words, sounds, meanings and the part in which a word is taught already exist (`hsk-words.js`, `/audio/words`, `course_v3_word_index.py`) | A tap and the selection need no AI and no new data source |
+
+## Direction from the owner, 2026-12-25
+
+Mock: `docs/learning-retention/story-series/prototype` (built page; every state of the first round). It waits for the owner's answer.
+
+- **Trenirovka:** AI Voice as one wide card, then two coloured cards, «Lug‘at» and «HSK Test», then recognition, pronunciation and mistakes. For the last three the mock shows rows and small cards; rows are proposed, because the number waiting today and the long Russian names fit.
+- **Lenta** is the name of the series tab. The picture is on top, the text runs under it: all lines, the current one framed, words with pinyin, a short meaning under every word and one translation.
+- **In the place of comments stands «AI’dan so‘rang».** It opens a compact sheet from below over the paused part; the picture stays in sight.
+- «Tayyor gaplar» is not in the owner's list of cards. The mock leaves it out; whether it moves into the dictionary or is removed is an open question.
 
 ## Goals / Non-Goals
 
@@ -53,20 +62,33 @@ The owner's rule: move if that takes fewer resources, otherwise remove from the 
 
 | | Move | Remove from the root |
 |---|---|---|
-| Work | The card moves with the other five; no file is touched only for it | About 65 code, test and catalog files on the server and both clients, plus documents |
+| Work | One entry in the dictionary on the web and on Android | About 65 code, test and catalog files on the server and both clients, plus documents |
 | Server | Static files, no database, no AI | None |
 | Installed Android versions | Same as today | Keep the section anyway |
 | Risk | None of its own | A 404 for cached pages unless the address keeps redirecting |
 
-So it moves, as the last card. To stop paying for a rarely opened page, it leaves the PWA background download list and loses its «NEW» badge code. If fewer than 5 % of Trenirovka visitors open it in the first 30 days, task group 9 removes it from the root. The owner can order that step at once; nothing else depends on it.
+So it moves. The owner's layout of 2026-12-25 has no card for it, so its place would be the dictionary; if the owner does not want it there, task group 9 runs instead. To stop paying for a rarely opened page, it leaves the PWA background download list and loses its «NEW» badge code. If fewer than 5 % of Trenirovka visitors open it in the first 30 days, task group 9 removes it from the root. The owner can order that step at once; nothing else depends on it.
 
 ### 4. A part is a video file plus our own layer
 
-- **File:** MP4, H.264, 540×960, 30 fps, AAC mono 64 kbit/s, fast start, no subtitles in the picture, at most 1.5 MB. The poster is WebP, at most 30 KB. Names contain the content hash and are cached for a year.
+- **File:** MP4, H.264, 720×608 (the picture fills the width and about 40 % of the height, the text needs the rest), 30 fps, AAC mono 64 kbit/s, fast start, no subtitles in the picture, at most 1.5 MB. The poster is WebP, at most 30 KB. Names contain the content hash and are cached for a year.
 - **Layer:** lines with start and end times, words with pinyin, three translations, the check and the end question. It comes with the feed answer, so it needs no separate request.
 - Hanzi, pinyin and words are drawn by each client, so they are sharp, can be tapped and follow the interface language.
 
 *Rejected:* our web animation in the clients. It is about six times lighter than the first video file, but Android would need a WebView or a second drawing engine, and other video sources could never be shown. It stays the way a picture is *made*. *Rejected:* streaming with several qualities: parts are too short to gain from it.
+
+**The text and the feed both move up and down.** So a swipe on the picture, or its button, goes to another series; a swipe on the text only scrolls the text. A line that is touched starts the part from that line. The text stops following the voice for a few seconds after the learner scrolls it.
+
+**Under every word a line shows how the learner knows it:** new, due for review, or known. The data exists already (`course_word_mastery`), and it answers more than a colour per part of speech would.
+
+### 4b. Questions to the AI
+
+- **Prepared first.** Every line comes with one to three questions and answers, written and checked with the part, in three languages. They cost nothing per tap and are not limited.
+- **A typed question** goes to the existing assistant (`AssistantService`, limit `ai.text`), which already accepts the screen as context: the series, the part and the line. Android has its route; the two web hosts need one on the same service. The answer is short, and the conversation is kept where the assistant keeps it today.
+- An AI failure closes nothing: the sheet says so, keeps the text of the question and still offers the prepared ones.
+- Measured by existing assistant numbers with the entry `stories`, plus the number of prepared questions opened, in the row of the part.
+
+*Rejected:* AI for every question. The likely questions of a line are known in advance, and a prepared answer is quicker, checked and free.
 
 ### 5. Media host
 
@@ -186,6 +208,7 @@ Rollback at any step is the switch. No step needs a downgrade of the database.
 Closed with the mock, before code; none changes the architecture:
 
 - Free parts per day (proposal 3) and whether the trial gets 10.
-- «Trenirovka» in Russian and Tajik: «Тренировка» in both, or «Тамрин» in Tajik.
-- The name of the Series tab: «Seriallar» / «Сериалы» / «Сериалҳо» is the working name.
-- The order of the cards in Trenirovka.
+- «Trenirovka» in Russian and Tajik: «Тренировка» in both, or «Тамрин» in Tajik. Measured in the mock at 320 px: «Trenirovka» fits its cell (51 of 56 px), «Тренировка» is 4 px wider than the cell and needs a check beside «Рейтинг».
+- «Lenta» in Russian and Tajik: «Лента» in both is the working name.
+- Rows or small cards for the last three tools.
+- «Tayyor gaplar»: into the dictionary, or removed from the root (task group 9).

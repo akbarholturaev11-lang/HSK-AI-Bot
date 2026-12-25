@@ -9,11 +9,11 @@ It needs an OpenSpec change because it adds a module, a table set, an entitlemen
 ## What Changes
 
 - **Tabs.** Course / **Series** / **Trenirovka** (centre) / Rating / Profile. Series takes the place of Practice; Trenirovka takes the place of AI Voice.
-- **Trenirovka** holds the AI Voice call and every Practice tool: dictionary, recognition, pronunciation, test centre, mistakes, ready phrases. Old links and pushes to Practice or AI Voice open it.
-- **Series.** A vertical feed of 30–45 second parts. Hanzi, pinyin and a translation run under the picture; a tap on a word shows its meaning, plays it and can save it. Each part ends on a question of the story, one short check and «Davomini ko‘rish». A swipe goes to another series.
+- **Trenirovka** holds the AI Voice call and every Practice tool: dictionary, HSK test, recognition, pronunciation, mistakes. Old links and pushes to Practice or AI Voice open it.
+- **Series («Lenta»).** A feed of 30–45 second parts. Hanzi, pinyin, a short meaning and a translation run under the picture; a tap on a word shows its meaning, plays it and can save it. «AI’dan so‘rang» opens a compact sheet: prepared questions first, a typed one goes to the existing assistant. Each part ends on a question of the story, one short check and «Davomini ko‘rish». A swipe goes to another series.
 - **Content is prepared in advance.** No AI call, no transcoding and no media traffic on the application server per view.
 - **Saved words** become account data and get a «Saved» filter in the dictionary (this part of NXT-007 only).
-- **Ready phrases move, they are not rebuilt.** See `design.md`, decision 3. Removal from the root stays prepared as its own step.
+- **Ready phrases** have no card of their own in the owner's layout. They move into the dictionary or are removed from the root: `design.md`, decision 3, waits for the owner.
 - **Analytics, monitoring and performance budgets are part of the first server stage**, not a later one.
 - Everything sits behind one switch, off by default. Off means every client looks and behaves as it does today.
 

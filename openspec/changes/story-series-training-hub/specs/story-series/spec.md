@@ -8,7 +8,7 @@ Short serial videos teach Chinese through a story that a learner wants to contin
 
 ### Requirement: The feed opens where the learner stopped
 
-The feed SHALL open on the next unfinished part of the series the learner watches. Without one it SHALL open on a series of the learner's level and track. A swipe SHALL lead to another series, and the main button at the end of a part SHALL lead to the next part of the same series.
+The feed SHALL open on the next unfinished part of the series the learner watches. Without one it SHALL open on a series of the learner's level and track. A swipe on the picture SHALL lead to another series, a swipe on the text SHALL only scroll the text, and the main button at the end of a part SHALL lead to the next part of the same series.
 
 #### Scenario: Return on the next day
 
@@ -28,6 +28,20 @@ While a part plays, the client SHALL show the line in hanzi with pinyin and a tr
 
 - **WHEN** the learner taps a word and closes it
 - **THEN** the part goes on from the moment of the tap
+
+### Requirement: A learner can ask about the line
+
+While a part is open, the client SHALL offer to ask the AI about the current line in a sheet that keeps the picture in sight. Prepared questions with checked answers SHALL come first and SHALL NOT be limited or call an AI provider. A typed question SHALL use the learner's existing AI text limit.
+
+#### Scenario: A prepared question
+
+- **WHEN** the learner taps a prepared question
+- **THEN** its answer appears at once, also when the AI limit of the day is spent
+
+#### Scenario: The AI does not answer
+
+- **WHEN** a typed question fails
+- **THEN** the sheet says so, keeps the question, and the part can go on
 
 ### Requirement: Every part ends with one check
 
@@ -59,7 +73,7 @@ The server SHALL decide whether a new part may start, by the daily limit of the 
 
 ### Requirement: Viewing costs the application server no media and no AI
 
-Media SHALL be delivered from a separate media host. A view SHALL NOT call an AI or speech provider and SHALL NOT transcode. Tapping words SHALL NOT send a request per tap for measurement.
+Media SHALL be delivered from a separate media host. Watching, tapping words and opening prepared answers SHALL NOT call an AI or speech provider and SHALL NOT transcode; only a question typed by the learner may. Tapping words SHALL NOT send a request per tap for measurement.
 
 #### Scenario: Ten taps in a part
 
