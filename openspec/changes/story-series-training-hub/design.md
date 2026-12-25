@@ -19,10 +19,15 @@ What the audit found and what it changes in the plan:
 
 ## Direction from the owner, 2026-12-25
 
-Mock: `docs/learning-retention/story-series/prototype` (built page; every state of the first round). It waits for the owner's answer.
+Mock: `docs/learning-retention/story-series/prototype`, second round after the owner's notes. It waits for the owner's answer.
 
-- **Trenirovka:** AI Voice as one wide card, then two coloured cards, «Lug‘at» and «HSK Test», then recognition, pronunciation and mistakes. For the last three the mock shows rows and small cards; rows are proposed, because the number waiting today and the long Russian names fit.
+- **Trenirovka:** the voice call as one wide card, then two coloured cards, «Lug‘at» and «HSK Test», then recognition, pronunciation and mistakes as rows with the number waiting today.
+- **Every card carries a picture sign that says what it is without its name:** speech bubbles at the Voice Orb, a book with a glass, a checked test sheet, a character with its picture, a microphone, a cross that becomes a tick. App characters are not required here.
+- **The voice card has a natural title, not a product name:** «AI bilan jonli suhbat» / «Живой разговор с AI» / «Суҳбати зинда бо AI», button «Gaplashish» / «Поговорить» / «Гап задан».
+- **Both sections scale with the phone.** One unit follows the width and the height of the screen, so all six cards fit without scrolling from 320×568 up; the text of the cards and the transcript never goes under 12 px and a target is at least 44 px high. The longest Russian and Tajik names were measured at 320 px.
 - **Lenta** is the name of the series tab. The picture is on top, the text runs under it: all lines, the current one framed, words with pinyin, a short meaning under every word and one translation.
+- **Lenta takes the whole screen: no tab bar and no words over the picture.** A tap on the picture brings Back, stop and three dots for about two seconds; they stay while the part is paused. Three dots hold pinyin, word meanings, translation, speed, the parts and another series. The learner leaves with Back or a sideways swipe, through the existing `NavBack` (Telegram's own button and Android Back included).
+- **The word sheet is compact:** save is a sign in the top right corner, listening a sign beside the meaning, and below stands the field for the AI with two ready questions.
 - **In the place of comments stands «AI’dan so‘rang».** It opens a compact sheet from below over the paused part; the picture stays in sight.
 - «Tayyor gaplar» is not in the owner's list of cards. The mock leaves it out; whether it moves into the dictionary or is removed is an open question.
 
@@ -77,7 +82,7 @@ So it moves. The owner's layout of 2026-12-25 has no card for it, so its place w
 
 *Rejected:* our web animation in the clients. It is about six times lighter than the first video file, but Android would need a WebView or a second drawing engine, and other video sources could never be shown. It stays the way a picture is *made*. *Rejected:* streaming with several qualities: parts are too short to gain from it.
 
-**The text and the feed both move up and down.** So a swipe on the picture, or its button, goes to another series; a swipe on the text only scrolls the text. A line that is touched starts the part from that line. The text stops following the voice for a few seconds after the learner scrolls it.
+**The text and the feed both move up and down.** So a swipe on the picture, or «Boshqa serial» under the three dots, goes to another series; a swipe on the text only scrolls the text. A line that is touched starts the part from that line. The text stops following the voice for a few seconds after the learner scrolls it.
 
 **Under every word a line shows how the learner knows it:** new, due for review, or known. The data exists already (`course_word_mastery`), and it answers more than a colour per part of speech would.
 
@@ -85,6 +90,8 @@ So it moves. The owner's layout of 2026-12-25 has no card for it, so its place w
 
 - **Prepared first.** Every line comes with one to three questions and answers, written and checked with the part, in three languages. They cost nothing per tap and are not limited.
 - **A typed question** goes to the existing assistant (`AssistantService`, limit `ai.text`), which already accepts the screen as context: the series, the part and the line. Android has its route; the two web hosts need one on the same service. The answer is short, and the conversation is kept where the assistant keeps it today.
+- **A word has two ready questions, answered by an algorithm, not by AI:** «Eslab qolishga yordam ber» and «Ieroglifni tushuntir». The parts of the character, its story and an example sentence already exist in three languages (`hanzi-parts.json`, `hsk-examples.json` in the Android assets: all 1055 characters of the HSK 1–4 word list, 643 of 664 of the HSK 3.0 list; the numbers from two to nine are among the missing). The layer of a part carries the rows of its own words, so a tap makes no request. A word without a row hides the question it cannot answer.
+- The first answer ends with one check, «qaysi biri?»; its result goes to the learning loop like the check of a part.
 - An AI failure closes nothing: the sheet says so, keeps the text of the question and still offers the prepared ones.
 - Measured by existing assistant numbers with the entry `stories`, plus the number of prepared questions opened, in the row of the part.
 
@@ -210,5 +217,4 @@ Closed with the mock, before code; none changes the architecture:
 - Free parts per day (proposal 3) and whether the trial gets 10.
 - «Trenirovka» in Russian and Tajik: «Тренировка» in both, or «Тамрин» in Tajik. Measured in the mock at 320 px: «Trenirovka» fits its cell (51 of 56 px), «Тренировка» is 4 px wider than the cell and needs a check beside «Рейтинг».
 - «Lenta» in Russian and Tajik: «Лента» in both is the working name.
-- Rows or small cards for the last three tools.
 - «Tayyor gaplar»: into the dictionary, or removed from the root (task group 9).

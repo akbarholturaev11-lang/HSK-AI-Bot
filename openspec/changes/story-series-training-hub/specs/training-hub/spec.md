@@ -8,7 +8,7 @@ One tab, Trenirovka, holds everything a learner does to practise: the AI Voice c
 
 ### Requirement: One tab for all practice
 
-Trenirovka SHALL be the centre tab and SHALL show the AI Voice call first, then the dictionary and the HSK test, then recognition, pronunciation and mistakes, with what waits today beside the last three. Every tool SHALL behave, count its limit and save its result as before the move.
+Trenirovka SHALL be the centre tab and SHALL show the AI Voice call first, then the dictionary and the HSK test, then recognition, pronunciation and mistakes, with what waits today beside the last three. Every card SHALL carry a sign of its own, and all cards SHALL fit without scrolling on a 320×568 screen. Every tool SHALL behave, count its limit and save its result as before the move.
 
 #### Scenario: A practice result after the move
 

@@ -29,6 +29,24 @@ While a part plays, the client SHALL show the line in hanzi with pinyin and a tr
 - **WHEN** the learner taps a word and closes it
 - **THEN** the part goes on from the moment of the tap
 
+### Requirement: The picture stays clean and the way out is always there
+
+The series screen SHALL cover the tab bar and SHALL NOT put text over the picture. A tap on the picture SHALL show Back, stop and settings, and they SHALL leave on their own while the part plays. Back and a sideways swipe SHALL both return to the screen the learner came from.
+
+#### Scenario: Leaving a part
+
+- **WHEN** the learner swipes sideways over the text or the picture
+- **THEN** the part stops, its place is kept, and the previous screen with its tab bar is shown
+
+### Requirement: Help with a word needs no AI
+
+The word sheet SHALL offer to help remember the word and to explain its characters. Both answers SHALL be put together from checked dictionary data in the learner's language, without an AI call and without a limit.
+
+#### Scenario: A word without data
+
+- **WHEN** the dictionary has no parts for the characters of a word
+- **THEN** the question it cannot answer is not offered, and the field for the AI stays
+
 ### Requirement: A learner can ask about the line
 
 While a part is open, the client SHALL offer to ask the AI about the current line in a sheet that keeps the picture in sight. Prepared questions with checked answers SHALL come first and SHALL NOT be limited or call an AI provider. A typed question SHALL use the learner's existing AI text limit.

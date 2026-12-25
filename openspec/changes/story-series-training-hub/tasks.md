@@ -7,6 +7,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 - [ ] 0.1 The plan is accepted. Verify: the owner's answer, with its date, is written into this line.
 - [ ] 0.2 Clickable mock: the five tabs, Trenirovka, the feed, the word sheet, the check, the end of a part, the limit, empty, loading, offline and failed. Verify: 320 and 390 px, UZ/RU/TJ, light and dark, no overflow; the owner approves it.
   First round (2026-12-25): both pages, word, AI, check, limit and another series, Uzbek only, light and dark, 320, 375 and 390 px. Still to draw after the look is approved: RU and TJ, loading, empty, offline, failed.
+  Second round (2026-12-25): picture signs, sizes from 320×568 to 430×932, Lenta without the tab bar, buttons on tap, three dots, the short word sheet with two ready questions.
 - [ ] 0.3 The open questions of `design.md` are answered. Verify: the answers replace the section.
 
 ## 1. Media proof
@@ -37,7 +38,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 
 - [ ] 4.1 The lazily loaded module: feed, one video element, layer, word sheet, check, end of a part, limit. Verify: e2e on both hosts and engines, with pause, swipe, Back, tab change and return from the background.
 - [ ] 4.2 Skeleton, empty, failed and offline states; reduced motion; screen-reader names. Verify: geometry test and an accessibility pass.
-- [ ] 4.3 Gestures: pull-to-refresh off, Telegram vertical swipe off on this tab, Back registered. Verify: `test_pwa_swipe_back.py` and a real phone.
+- [ ] 4.3 Gestures: pull-to-refresh off, Telegram vertical swipe off on this tab, Back and the sideways swipe through `NavBack`. Verify: `test_pwa_swipe_back.py` and a real phone.
 - [ ] 4.4 Budgets of `design.md` 8. Verify: before and after with `measure_pwa_lab.py`; a CI check for module size, Course requests and part size.
 
 ## 5. Saved words
@@ -54,6 +55,7 @@ The only checklist of this change. A box means verified evidence. Nothing is bui
 
 - [ ] 7.1 Voices: the source is chosen with the owner. Verify: a sample line per character is approved by ear.
 - [ ] 7.2 Three series of five parts, HSK 1 and 2, with prepared questions for every line in three languages. Verify: the content check passes, and a person who knows Chinese reads every line and translation.
+- [ ] 7.3 Parts, story and example rows of the words of every part in its layer, from the dictionary assets; the 21 characters without a row are written or left out. Verify: a test names every missing row.
 
 ## 8. Pilot and rollout
 
