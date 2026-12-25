@@ -8,11 +8,15 @@ Owner decision 2026-12-14 ("gemless Duolingo"):
   continues as if the days were kept, and a ``freeze_used`` moment is planned.
 - A streak run earns +1 freeze the day it reaches ``EARN_AT_STREAK`` days.
   The streak only grows inside a run, so that day comes once per run.
+- Every learner gets one freeze to start with, once, with the first study of a
+  day (``starter``), so that a missed second day does not end a streak that has
+  just begun (owner, 2026-12-25).
 - Pro learners may repair a broken streak once a calendar month, within 48
   hours of the break (the two local days after the missed day). Free learners
   have no repair.
 - The path chest gives a freeze while the reserve is below the maximum,
-  otherwise XP, and each hundred of XP opens one chest.
+  otherwise XP. Each hundred of XP earns one chest at its ``CHEST_AT``-th XP. It
+  waits until it is opened; chests that were passed by do not pile up.
 
 - ALR-33, free for everyone: a broken streak of ``EARNBACK_MIN_STREAK`` days or
   more can be won back with ``need`` lessons within a few local days of the
@@ -29,6 +33,7 @@ from datetime import date, timedelta
 
 FREEZE_MAX = 2
 EARN_AT_STREAK = 7
+CHEST_AT = 80
 # The streak shows as broken from the start of the second day after the last
 # active day; the repair is offered on that day and the next (48 hours).
 REPAIR_FIRST_GAP = 2
@@ -113,6 +118,19 @@ def use_freezes(profile, day: date) -> list[date]:
 def earn_for_streak(profile, *, streak: int, first_activity_today: bool) -> int:
     """+1 freeze the day a run reaches 7 days, while the reserve has room."""
     if not first_activity_today or int(streak or 0) != EARN_AT_STREAK or reserve(profile) >= FREEZE_MAX:
+        return 0
+    profile.streak_freezes = reserve(profile) + 1
+    return 1
+
+
+def starter(profile, *, first_activity_today: bool) -> int:
+    """The one freeze every learner starts with; with a full reserve there is nothing to add."""
+    state = _state(profile)
+    if not first_activity_today or state.get("starter"):
+        return 0
+    state["starter"] = 1
+    _store(profile, state)
+    if reserve(profile) >= FREEZE_MAX:
         return 0
     profile.streak_freezes = reserve(profile) + 1
     return 1
@@ -310,11 +328,13 @@ def covered_days(profile, day: date, first: date, last: date) -> list[dict]:
 
 
 def chest_index(xp_total: int) -> int:
-    return max(0, int(xp_total or 0)) // 100
+    """The hundred whose chest is the last one earned; -1 before the first chest."""
+    return (max(0, int(xp_total or 0)) + 100 - CHEST_AT) // 100 - 1
 
 
-def chest_opened(profile, xp_total: int) -> bool:
-    return _state(profile).get("chest") == chest_index(xp_total)
+def chest_ready(profile, xp_total: int) -> bool:
+    opened = _state(profile).get("chest")
+    return chest_index(xp_total) > (opened if isinstance(opened, int) else -1)
 
 
 def mark_chest(profile, xp_total: int) -> None:

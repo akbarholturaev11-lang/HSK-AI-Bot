@@ -1171,7 +1171,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(friends.locator('tbody tr').first.locator('td')).to_have_text([labels['analyticsFriendsSourcerating'],'1','1','100%'])
                         await expect(friends.locator('.stat-info-row',has_text=labels['analyticsFriendsPairs'])).to_contain_text('1')
                         practice=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsPracticeSections']))
-                        await expect(practice.locator('tbody tr')).to_have_count(9)
+                        await expect(practice.locator('tbody tr')).to_have_count(11)  # nine of Practice, Quests and Friends
                         await expect(practice.locator('tbody tr').nth(0).locator('td')).to_have_text([labels['analyticsPracticehub'],'2','2','0','—'])
                         await expect(practice.locator('tbody tr').nth(1).locator('td')).to_have_text([labels['analyticsPracticedictionary'],'1','2','1','50%'])
                         await expect(practice.locator('tbody tr').last.locator('td').last).to_have_text('—')

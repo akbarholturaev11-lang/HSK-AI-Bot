@@ -2611,7 +2611,6 @@ def test_challenge_question_is_blind_until_server_submit(page):
     page.locator("#f-body .opt").nth(1).click()
 
     expect(page.locator("#f-msg")).to_contain_text("Javob qabul qilindi")
-    assert page.locator("#f-hp").inner_text() == "5"
     assert page.evaluate("Flow.challenge.answers") == [
         {"question_id": "challenge:q1", "selected_index": 1}
     ]

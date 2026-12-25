@@ -781,6 +781,7 @@
       if (!active || !box.isConnected) return;
       box.classList.remove("firing");
       box.classList.add("lit");
+      showEarned(box);
       showTime(true);
       play(box, line, tomorrowText(), seeYou);
     }
@@ -1001,7 +1002,8 @@
     level: ["violet", "rig", "fist"], xp: ["gold", "rig", "trophy"], daily: ["flame", "rig", "streak"],
     freeze: ["ice", "rig", "surprise"], reached: ["gold", "rig", "trophy"], record: ["violet", "rig", "fist"],
     repair: ["flame", "guide", "think"], repaired: ["flame", "rig", "streak"], chest: ["gold", "rig", "gift"],
-    chestFreeze: ["ice", "rig", "gift"], levelUp: ["indigo", "guide", "cheer"]
+    chestFreeze: ["ice", "rig", "gift"], levelUp: ["indigo", "guide", "cheer"], learned: ["violet", "guide", "read"],
+    climb: ["indigo", "rig", "fist"]
   };
   var HY_RIG = { streak: ["correct", "streak"], gift: ["correct", "gift"] };
   function hyPanda(spec) {

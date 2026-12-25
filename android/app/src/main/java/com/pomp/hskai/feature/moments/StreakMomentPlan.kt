@@ -147,18 +147,19 @@ internal object StreakMoments {
         val ice = iceDays(gamification.streakFreezes?.days)
         val journey = gamification.streakJourney
         // ALR-33: after a lesson that counted, how much is left until the lost streak is back.
+        val earned = gamification.freezeEarned == 1
         val way = journey?.earnback?.takeIf { journey.counted && !duplicate && !gamification.duplicate && validEarnback(it) }
             ?.let { earnback(it, gamification.streak, week, ice) }
         if (gamification.streak == 1) {
-            ignite(gamification.moment, week, handled)?.let { return it.copy(iceDays = ice, after = way) }
+            ignite(gamification.moment, week, handled)
+                ?.let { return it.copy(iceDays = ice, freezeEarned = earned && !duplicate, after = way) }
         }
         if (duplicate || gamification.duplicate || gamification.streak <= 0) return null
         val n = gamification.streak
         // The lesson that won the streak back, on a new day or later on the same one.
         if (journey != null) won(gamification.moment, week, handled, gamification.previousStreak)?.takeIf { it.to == n }
-            ?.let { return it.copy(iceDays = ice, freezeEarned = gamification.freezeEarned == 1) }
+            ?.let { return it.copy(iceDays = ice, freezeEarned = earned) }
         if (!gamification.streakUpdated) return way
-        val earned = gamification.freezeEarned == 1
         // ALR-18: the day the goal is reached or a record is set replaces the day's line.
         milestone(gamification.moment, week, handled, journey != null)?.takeIf { it.to == n }
             ?.let { return it.copy(iceDays = ice, freezeEarned = earned, after = way) }

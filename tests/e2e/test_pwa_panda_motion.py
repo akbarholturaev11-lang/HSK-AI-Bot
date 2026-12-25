@@ -31,7 +31,7 @@ def open_lesson(page):
             type:'meaning_guess', title:'Ma’nosini tanlang', prompt:'你好',
             options:['Salom','Rahmat'], correct_index:0
         }));
-        HP=5; Flow.i=0; Flow.streak=0; Flow.graded=0; Flow.correct=0;
+        Flow.i=0; Flow.streak=0; Flow.graded=0; Flow.correct=0;
         document.getElementById('flow').classList.add('on');
         renderFlowCard();
     }""")
@@ -58,13 +58,13 @@ def test_panda_on_real_answer_buttons_and_existing_cast(page):
             assert not coach.evaluate("el => el.getAnimations({subtree:true}).length")
             page.evaluate("document.getElementById('combo').classList.remove('on')")
     assert poses[0] != poses[1] and poses[2] == poses[0]
-    assert page.evaluate("[Flow.graded,Flow.correct,Flow.streak,HP]") == [6,5,0,4]
+    assert page.evaluate("[Flow.graded,Flow.correct,Flow.streak]") == [6,5,0]
     page.evaluate("""() => {
-        Flow.i++; HP=2; renderFlowCard();
+        Flow.i++; renderFlowCard();
         document.querySelectorAll('#f-body .opt')[1].click();
     }""")
-    expect(coach).to_have_attribute("data-character","rabbit")
-    expect(coach.locator(".hsk-character--rabbit")).to_have_count(1)
+    # A second mistake is not a last heart any more: the same Panda stays.
+    expect(coach).to_have_attribute("data-character","panda")
     assert not errors
 
 

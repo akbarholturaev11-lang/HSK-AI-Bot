@@ -103,21 +103,42 @@ function card(tone, icon, value, label, name) {
 function cards(list) { list = list.filter(Boolean); return list.length ? '<div class="lu-rewards rs-cards">' + list.join("") + "</div>" : ""; }
 function accuracyCard(c, acc, name, label) { return acc < 0 ? "" : card(acc < 70 ? "o" : "j", "aim", acc + "%", label || c.acc[accuracyBand(acc)], name); }
 
-/* o: {lang, correct, graded, seconds, xp, xpLabel, record, names:{xp,acc,time}, tile:[value,label]} */
+/* {title, done, from, total}: the parts of the HSK lesson, a line that goes on from where it was. */
+function way(w) {
+  var total = count(w && w.total), done = Math.min(total, count(w && w.done)), from = Math.min(done, count(w && w.from));
+  if (total < 2) return "";
+  return '<div class="rs-way" role="img" aria-label="' + esc((w.title ? w.title + ", " : "") + done + " / " + total) + '" data-to="' + 100 * done / total + '">'
+    + "<div><span>" + esc(w.title) + "</span><b>" + done + " / " + total + '</b></div><i><u style="width:' + 100 * (calm() ? done : from) / total + '%"></u></i></div>';
+}
+
+/* o: {lang, correct, graded, seconds, xp, xpLabel, record, names:{xp,acc,time}, tile:[value,label], way} */
 function lesson(o) {
   var c = copy(o.lang), scene = pick(group(o)), out = hero(scene), names = o.names || {}, acc = percent(count(o.correct), count(o.graded));
   out.scene = scene;
   out.title = c[scene].replace("{n}", count(o.record));
   out.claim = count(o.xp) > 0 ? c.claim : "";
   out.cards = cards([
-    card("g", "bolt", count(o.xp), o.xpLabel || "XP", names.xp), accuracyCard(c, acc, names.acc),
+    count(o.xp) > 0 ? card("g", "bolt", count(o.xp), o.xpLabel || "XP", names.xp) : "", accuracyCard(c, acc, names.acc),
     o.tile ? card("b", "", o.tile[0], o.tile[1]) : o.seconds > 0 ? card("b", "clock", clock(o.seconds), c.time[timeBand(o.seconds)], names.time) : ""
   ]);
+  out.way = way(o.way);
   return out;
+}
+
+/* The line moves once the figures have landed, with the sound of a bar that fills. */
+function go(root) {
+  var line = root && root.querySelector(".rs-way"), fill = line && line.querySelector("u");
+  if (!fill || calm() || fill.style.width === line.dataset.to + "%") return;
+  global.setTimeout(function () {
+    if (!fill.isConnected) return;
+    fill.style.width = line.dataset.to + "%";
+    if (global.momentCue) global.momentCue(line.dataset.to === "100" ? "full" : "fill");
+  }, 1950);
 }
 
 /* Starts the scene inside `root`; under reduced motion it draws one still pose. */
 function start(root, scene) {
+  go(root);
   var host = root && root.querySelector(".rs-sn"), R = global.HSKPandaResults, P = global.HSKPandaScenes;
   if (!host || !R || !P) return false;
   return P.play(host, scene, { box: R.box, seconds: R.seconds, smooth: true, still: calm(), rest: R.rest(scene) });

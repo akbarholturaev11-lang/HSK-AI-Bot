@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
@@ -22,6 +22,7 @@ from app.api.miniapp_preferences import (
 from app.db.base import Base
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.user import User
 from app.services import course_moments
 from app.services import course_streak_freeze as freezes
@@ -98,10 +99,33 @@ class FreezeRuleTests(unittest.TestCase):
 
     def test_one_chest_per_hundred_xp(self):
         profile = _profile()
-        self.assertFalse(freezes.chest_opened(profile, 185))
+        self.assertEqual([freezes.chest_ready(profile, xp) for xp in (0, 79, 80, 99)], [False, False, True, True])
         freezes.mark_chest(profile, 185)
-        self.assertTrue(freezes.chest_opened(profile, 199))
-        self.assertFalse(freezes.chest_opened(profile, 285))
+        self.assertEqual([freezes.chest_ready(profile, xp) for xp in (185, 199, 279, 285)],
+                         [False, False, False, True])
+
+    def test_the_next_lesson_does_not_take_an_unopened_chest_away(self):
+        """Until 2026-12-25 a chest was open only from 80 to 99 of its hundred: the next
+        lesson (+20) took it away."""
+        profile = _profile()
+        for xp in (85, 105, 130, 160):
+            self.assertTrue(freezes.chest_ready(profile, xp), xp)
+        # A hundred that was jumped over (75 to 100) still has its chest.
+        self.assertTrue(freezes.chest_ready(_profile(streak_freeze_state='{"chest": 0}'), 200))
+        # Chests that were passed by are one chest, not a pile.
+        freezes.mark_chest(profile, 1160)
+        self.assertFalse(freezes.chest_ready(profile, 1160))
+        self.assertTrue(freezes.chest_ready(profile, 1180))
+
+    def test_every_learner_starts_with_one_freeze_once(self):
+        profile = _profile()
+        self.assertEqual(freezes.starter(profile, first_activity_today=False), 0)
+        self.assertEqual(freezes.starter(profile, first_activity_today=True), 1)
+        self.assertEqual(profile.streak_freezes, 1)
+        self.assertEqual(freezes.starter(profile, first_activity_today=True), 0)
+        full = _profile(streak_freezes=2)
+        self.assertEqual(freezes.starter(full, first_activity_today=True), 0)
+        self.assertEqual(full.streak_freezes, 2)
 
     def test_repair_is_pro_only_and_inside_48_hours(self):
         for gap, offered in ((1, False), (2, True), (3, True), (4, False)):
@@ -306,13 +330,22 @@ class FreezeFlowChecks:
         self.assertEqual(after["moment"]["kind"], "ignite")
         self.assertEqual((await self.profile()).streak_freezes, 1)
 
-    async def test_the_seventh_day_earns_one_freeze(self):
-        snapshot = await self.run_days(date(2026, 12, 1), 7)
-        self.assertEqual(snapshot["freeze_earned"], 1)
-        self.assertEqual(snapshot["streak_freezes"]["count"], 1)
+    async def test_the_first_and_the_seventh_day_earn_one_freeze_each(self):
+        first = await self.run_days(date(2026, 12, 1), 1)
+        self.assertEqual((first["freeze_earned"], first["streak_freezes"]["count"]), (1, 1))
+        for n in range(1, 7):
+            snapshot = await self.award(date(2026, 12, 1) + timedelta(days=n), f"day-{n + 1}")
+            self.assertEqual(snapshot["freeze_earned"], int(n == 6), n)
+        self.assertEqual(snapshot["streak_freezes"]["count"], 2)
         eighth = await self.award(date(2026, 12, 8), "day-8")
         self.assertEqual(eighth["freeze_earned"], 0)
-        self.assertEqual((await self.profile()).streak_freezes, 1)
+        self.assertEqual((await self.profile()).streak_freezes, 2)
+
+    async def test_a_new_learner_who_misses_the_second_day_keeps_the_streak(self):
+        await self.award(date(2026, 12, 1), "first-day")
+        back = await self.award(date(2026, 12, 3), "third-day")
+        self.assertEqual((back["streak"], back["streak_reset"], back["freeze_used"]), (2, False, 1))
+        self.assertEqual((back["streak_freezes"]["count"], back["freeze_earned"]), (0, 0))
 
     async def test_the_path_chest_gives_a_freeze_then_xp(self):
         await self.set_profile(xp_total=185)
@@ -337,13 +370,64 @@ class FreezeFlowChecks:
                 xp = await CourseGamificationService(session).open_reward_chest(user)
             await session.commit()
         self.assertEqual(xp["reward_type"], "xp")
-        self.assertGreater(xp["xp"], 285)
-        self.assertEqual((await self.profile()).streak_freezes, 2)
+        self.assertEqual((xp["xp"], xp["awarded_xp"]), (285 + xp["reward_value"], xp["reward_value"]))
+        profile = await self.profile()
+        self.assertEqual(profile.streak_freezes, 2)
+        # A chest can be opened on a day without study: it is not study itself.
+        self.assertEqual((profile.current_streak, profile.last_activity_date), (0, None))
+        self.assertEqual((xp["streak"], xp["week_activity_dates"]), (0, []))
+
+    async def repeat(self, day, order, user_id=1):
+        async with self.sessions() as session:
+            user = await session.get(User, user_id)
+            with patch.object(CourseGamificationService, "_local_day", return_value=day):
+                snapshot = await CourseGamificationService(session).award_repeat(
+                    user, level="hsk1", lesson_order=order)
+            await session.commit()
+            return snapshot
+
+    async def finished(self, day, *orders, ago=timedelta(days=1)):
+        """Lessons finished on ``day``; the rows are as old as the days between."""
+        for order in orders:
+            await self.award(day, f"v3-part:hsk1:{order}:complete")
+        async with self.sessions() as session:
+            await session.execute(update(CourseXpEvent).values(created_at=datetime.now(timezone.utc) - ago))
+            await session.commit()
+
+    async def test_a_finished_lesson_studied_again_keeps_the_streak(self):
+        await self.finished(DAY, 1)
+        again = await self.repeat(DAY + timedelta(days=1), 1)
+        self.assertEqual((again["streak"], again["streak_updated"], again["duplicate"]), (2, True, False))
+        self.assertEqual(again["awarded_xp"], 5 + 5)  # the repeat and the day's streak bonus
+        # The same lesson once more on that day gives nothing.
+        twice = await self.repeat(DAY + timedelta(days=1), 1)
+        self.assertEqual((twice["awarded_xp"], twice["duplicate"], twice["streak"]), (0, True, 2))
+
+    async def test_a_completion_sent_twice_is_not_a_repeat(self):
+        await self.finished(DAY, 1)
+        self.assertEqual((await self.repeat(DAY, 1))["awarded_xp"], 0)
+        # Finished at 23:59, its lost answer asked for again after midnight.
+        await self.finished(DAY, 2, ago=timedelta(minutes=2))
+        late = await self.repeat(DAY + timedelta(days=1), 2)
+        self.assertEqual((late["awarded_xp"], late["duplicate"], late["streak_updated"]), (0, True, False))
+
+    async def test_a_day_of_repeats_gives_no_more_than_a_new_lesson(self):
+        await self.finished(DAY, *range(1, 7))
+        day = DAY + timedelta(days=1)
+        answers = [await self.repeat(day, order) for order in range(1, 7)]
+        self.assertEqual([answer["awarded_xp"] for answer in answers], [10, 5, 5, 5, 0, 0])
+        self.assertEqual([answer["duplicate"] for answer in answers], [False] * 4 + [True] * 2)
+        async with self.sessions() as session:
+            kinds = (await session.execute(select(CourseXpEvent.activity_type).where(
+                CourseXpEvent.activity_date == day))).scalars().all()
+        # Not a lesson of its own: lesson counts and tomorrow's 2x XP stay with new lessons.
+        self.assertEqual(set(kinds), {"lesson_repeat"})
 
     async def test_pro_repair_through_the_preferences_call(self):
         start = date(2026, 12, 1)
         await self.run_days(start, 9, user_id=2)
-        # Day 7 earned one freeze, which cannot cover two missed days.
+        # One freeze cannot cover two missed days.
+        await self.set_profile(user_id=2, streak_freezes=1)
         broken = start + timedelta(days=11)
         snap = await self.snapshot(broken, user_id=2)
         self.assertEqual(snap["streak"], 0)

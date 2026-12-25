@@ -19,6 +19,9 @@ enum class PracticeSection(val key: String) {
     TESTS("tests"),
     MISTAKES("mistakes"),
     VOICE("voice"),
+    // Not Practice, but the same question: who opens Quests and Friends at all.
+    QUESTS("quests"),
+    FRIENDS("friends"),
 }
 
 enum class PracticeEntry(val key: String) {
@@ -27,6 +30,7 @@ enum class PracticeEntry(val key: String) {
     COURSE("course"),
     PROFILE("profile"),
     LINK("link"),
+    OTHER("other"),
 }
 
 const val PRACTICE_OPEN_EVENT = "practice_section_opened"
