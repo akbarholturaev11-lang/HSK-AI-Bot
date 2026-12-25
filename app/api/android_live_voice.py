@@ -8,6 +8,7 @@ import anyio
 import base64
 import json
 import logging
+import statistics
 import time
 import uuid
 from dataclasses import dataclass
@@ -26,10 +27,12 @@ from app.services.account_identity import account_user_id, actual_telegram_id, o
 from app.services.android_live_voice_service import (
     connect_gemini_live,
     live_voice_available,
+    live_voice_model,
     pwa_live_voice_available,
 )
 from app.services.ai_service import AIUsageResult
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
+from app.services.qwen_live_service import connect_qwen_live
 from app.services.pwa_auth_service import (
     PWA_SESSION_COOKIE, PwaAuthError, PwaAuthService, pwa_allowed_origins, pwa_enabled,
 )
@@ -45,6 +48,10 @@ logger = logging.getLogger(__name__)
 MAX_AUDIO_CHUNK_BYTES = 16_000
 PCM_INPUT_BYTES_PER_SECOND = 16_000 * 2
 PCM_OUTPUT_BYTES_PER_SECOND = 24_000 * 2
+# How long a finished call waits for its last turn to be checked and stored.
+SAVE_GRACE_SECONDS = 4
+# After this part of it, waiting turns are stored without their check.
+CHECK_GRACE_SECONDS = 1.5
 
 
 @dataclass(frozen=True)
@@ -68,18 +75,44 @@ def _bearer_token(value: str | None) -> str:
     return token.strip() if separator and scheme.lower() == "bearer" else ""
 
 
+@dataclass
+class LiveTurn:
+    """One exchange: what the learner said or typed, and the partner's reply."""
+
+    number: int
+    spoken: str = ""
+    typed: str = ""
+    reply: str = ""
+    audio_bytes: int = 0
+    usage: AIUsageResult | None = None
+
+    @property
+    def user_text(self) -> str:
+        return f"{self.spoken.strip()} {self.typed}".strip()
+
+    @property
+    def replied(self) -> bool:
+        return bool(self.reply or self.audio_bytes)
+
+
 def _append_transcript(current: str, chunk: str) -> str:
-    next_text = str(chunk or "").strip()
-    if not next_text:
-        return current
+    """Add the next piece of a transcript.
+
+    Chinese pieces may repeat the end of the previous one, which is dropped.
+    In Uzbek, Russian and Tajik a repeated letter is spelling and the spaces
+    separate words, so those pieces are added as they are.
+    """
+    chunk = str(chunk or "")
     if not current:
-        return next_text
-    if next_text.startswith(current):
-        return next_text
-    overlap = min(len(current), len(next_text))
-    while overlap and current[-overlap:] != next_text[:overlap]:
+        return chunk.lstrip()
+    if not "\u4e00" <= chunk[:1] <= "\u9fff":
+        return current + chunk
+    if chunk.startswith(current):
+        return chunk
+    overlap = min(len(current), len(chunk))
+    while overlap and current[-overlap:] != chunk[:overlap]:
         overlap -= 1
-    return (current + next_text[overlap:]).strip()
+    return current + chunk[overlap:]
 
 
 def _usage_result(metadata, model: str) -> AIUsageResult | None:
@@ -124,7 +157,7 @@ def create_android_live_voice_router(
     session_factory,
     settings_obj,
     voice_service_factory: Callable[..., VoicePracticeService] = VoicePracticeService,
-    provider_connector=connect_gemini_live,
+    provider_connector=None,
 ) -> APIRouter:
     router = APIRouter(tags=["android-live-voice"])
 
@@ -180,6 +213,28 @@ def create_android_live_voice_router(
         session_id = str(websocket.query_params.get("session_id") or "").strip()
         miniapp_telegram_id = None
         pwa_csrf = None
+        opened_at = time.monotonic()
+        # One line per call goes to the log: no ids and no words.
+        call = {"model": "-", "resumed": False, "turns": 0, "interruptions": 0, "end": "client_left"}
+        reply_waits: list[float] = []
+
+        def log_call() -> None:
+            # Production keeps warnings and drops info, so this is a warning.
+            logger.warning(
+                "LIVE_VOICE client=%s model=%s resumed=%s seconds=%d turns=%d interruptions=%d reply_ms=%s end=%s",
+                transport, call["model"], call["resumed"], time.monotonic() - opened_at,
+                call["turns"], call["interruptions"],
+                int(statistics.median(reply_waits) * 1000) if reply_waits else "-", call["end"],
+            )
+
+        async def refuse(code: str) -> None:
+            call["end"] = code
+            try:
+                await websocket.send_json({"type": "error", "code": code})
+                await websocket.close(code=1008)
+            except (WebSocketDisconnect, RuntimeError):
+                pass
+
         if transport != "android":
             # Browser credentials stay in the first frame, never in URLs or logs.
             try:
@@ -207,16 +262,12 @@ def create_android_live_voice_router(
                 if not isinstance(session_id, str) or not 8 <= len(session_id) <= 120:
                     raise ValueError("Invalid auth")
             except (ValueError, TypeError, asyncio.TimeoutError, WebSocketDisconnect):
-                try:
-                    code = "pwa_request_invalid" if transport == "pwa" else "INVALID_INIT_DATA"
-                    await websocket.send_json({"type": "error", "code": code})
-                    await websocket.close(code=1008)
-                except WebSocketDisconnect:
-                    pass
+                await refuse("pwa_request_invalid" if transport == "pwa" else "INVALID_INIT_DATA")
+                log_call()
                 return
         elif not token or not 8 <= len(session_id) <= 120:
-            await websocket.send_json({"type": "error", "code": "android_request_invalid"})
-            await websocket.close(code=1008)
+            await refuse("android_request_invalid")
+            log_call()
             return
 
         connection_token = str(uuid.uuid4())
@@ -307,11 +358,15 @@ def create_android_live_voice_router(
                 )
 
             if max_seconds <= 0:
-                await websocket.send_json({"type": "error", "code": "live_session_expired"})
-                await websocket.close(code=1008)
+                await refuse("live_session_expired")
                 return
 
-            async with provider_connector(settings_obj, live_item) as provider_session:
+            model = live_voice_model(settings_obj, actor)
+            call.update(model=model, resumed=bool(live_item.history))
+            connect = provider_connector or (
+                connect_qwen_live if model.startswith("qwen") else connect_gemini_live
+            )
+            async with connect(settings_obj, live_item) as provider_session:
                 from google.genai import types
 
                 await websocket.send_json(
@@ -328,13 +383,61 @@ def create_android_live_voice_router(
 
                 async def send_event(payload: dict) -> None:
                     async with send_lock:
-                        await websocket.send_json(payload)
+                        # A client that has left ends the call in
+                        # receive_from_client; its last turn is still stored.
+                        if WebSocketState.DISCONNECTED in (websocket.client_state, websocket.application_state):
+                            return
+                        try:
+                            await websocket.send_json(payload)
+                        except WebSocketDisconnect:
+                            pass
 
-                audio_stats = {"input_bytes": 0}
-                typed_inputs: asyncio.Queue[str] = asyncio.Queue()
+                input_audio_bytes = 0
+                output_audio_bytes = 0
+                turn = LiveTurn(number=1)
+                # The provider reports the cost of a reply the learner cut off
+                # only after the cut, so that turn waits here for it.
+                cut_off: LiveTurn | None = None
+                typed_waiting: list[str] = []
+                last_words_at: float | None = None
+                finished: asyncio.Queue[LiveTurn | None] = asyncio.Queue()
 
-                async def receive_from_android():
-                    input_bytes = 0
+                async def show_user_text() -> None:
+                    nonlocal last_words_at
+                    last_words_at = time.monotonic()
+                    await send_event({"type": "user_text", "turn": turn.number, "text": turn.user_text})
+
+                async def take_typed() -> None:
+                    """A typed line belongs to the first turn not answered yet."""
+                    if typed_waiting and not turn.replied:
+                        turn.typed = " ".join([turn.typed, *typed_waiting]).strip()
+                        typed_waiting.clear()
+                        await show_user_text()
+
+                def finish(done: LiveTurn) -> None:
+                    if done.usage is None and done.replied:
+                        # Conservative fallback: streamed audio is charged
+                        # once for each completed model turn.
+                        prompt_tokens = int(
+                            (
+                                input_audio_bytes / PCM_INPUT_BYTES_PER_SECOND
+                                + output_audio_bytes / PCM_OUTPUT_BYTES_PER_SECOND
+                            )
+                            * done.number
+                            * 25
+                        ) + 1000
+                        output_tokens = int(done.audio_bytes / PCM_OUTPUT_BYTES_PER_SECOND * 25)
+                        done.usage = AIUsageResult(
+                            content="",
+                            model=model,
+                            prompt_tokens=prompt_tokens,
+                            completion_tokens=output_tokens,
+                            total_tokens=prompt_tokens + output_tokens,
+                        )
+                    finished.put_nowait(done)
+
+                async def receive_from_client():
+                    nonlocal input_audio_bytes
                     started_at = time.monotonic()
                     while True:
                         message = await websocket.receive()
@@ -343,20 +446,24 @@ def create_android_live_voice_router(
                         text = message.get("text")
                         if text is not None:
                             if len(text) > 1000:
+                                call["end"] = "android_request_invalid"
                                 await send_event({"type": "error", "code": "android_request_invalid"})
                                 return
                             try:
                                 command = json.loads(text)
                             except json.JSONDecodeError:
+                                call["end"] = "android_request_invalid"
                                 await send_event({"type": "error", "code": "android_request_invalid"})
                                 return
                             if command.get("type") == "stop":
+                                call["end"] = "stop"
                                 return
                             if command.get("type") == "text":
                                 typed_text = str(command.get("text") or "").strip()[:200]
                                 if typed_text:
+                                    typed_waiting.append(typed_text)
+                                    await take_typed()
                                     await provider_session.send_realtime_input(text=typed_text)
-                                    await typed_inputs.put(typed_text)
                                 continue
                             if command.get("type") == "ping":
                                 await send_event({"type": "pong"})
@@ -365,14 +472,15 @@ def create_android_live_voice_router(
                         if not audio:
                             continue
                         if len(audio) > MAX_AUDIO_CHUNK_BYTES:
+                            call["end"] = "live_audio_chunk_too_large"
                             await send_event({"type": "error", "code": "live_audio_chunk_too_large"})
                             return
-                        input_bytes += len(audio)
-                        audio_stats["input_bytes"] += len(audio)
+                        input_audio_bytes += len(audio)
                         elapsed = max(0.0, time.monotonic() - started_at)
                         # A small lead tolerates network batching while preventing
                         # clients from replaying minutes of audio in a short burst.
-                        if input_bytes / PCM_INPUT_BYTES_PER_SECOND > elapsed + 5:
+                        if input_audio_bytes / PCM_INPUT_BYTES_PER_SECOND > elapsed + 5:
+                            call["end"] = "live_audio_rate_exceeded"
                             await send_event({"type": "error", "code": "live_audio_rate_exceeded"})
                             return
                         await provider_session.send_realtime_input(
@@ -382,19 +490,9 @@ def create_android_live_voice_router(
                             )
                         )
 
-                async def send_to_android():
-                    user_text = ""
-                    assistant_text = ""
-                    latest_usage = None
-                    total_output_bytes = 0
-                    session_output_bytes = 0
-                    session_cost_usd = 0.0
-                    completed_turns = 0
-                    budget_cap = max(
-                        0.01,
-                        float(getattr(settings_obj, "ANDROID_VOICE_LIVE_SESSION_BUDGET_USD", 0.15) or 0.15),
-                    )
-                    model = str(getattr(settings_obj, "ANDROID_VOICE_LIVE_MODEL", "gemini-3.8-live"))
+                async def relay_provider():
+                    """Pass words and sound on as they come; never wait for a check."""
+                    nonlocal turn, cut_off, output_audio_bytes, last_words_at
                     async for response in _receive_live_responses(provider_session):
                         resumption = getattr(response, "session_resumption_update", None)
                         resumption_handle = str(getattr(resumption, "new_handle", "") or "")
@@ -412,134 +510,159 @@ def create_android_live_voice_router(
                                 await session.commit()
                         usage = _usage_result(getattr(response, "usage_metadata", None), model)
                         if usage is not None:
-                            latest_usage = usage
+                            (cut_off or turn).usage = usage
                         content = getattr(response, "server_content", None)
                         if content is None:
                             continue
-                        input_transcription = getattr(content, "input_transcription", None)
-                        if input_transcription:
-                            user_text = _append_transcript(user_text, getattr(input_transcription, "text", ""))
-                        if getattr(content, "interrupted", False):
-                            assistant_text = ""
-                            await send_event({"type": "interrupted"})
-                            continue
-                        output_transcription = getattr(content, "output_transcription", None)
-                        if output_transcription:
-                            assistant_text = _append_transcript(
-                                assistant_text,
-                                getattr(output_transcription, "text", ""),
+                        heard = getattr(content, "input_transcription", None)
+                        heard_text = str(getattr(heard, "text", "") or "")
+                        if heard_text:
+                            # Qwen sends the whole line again with each update.
+                            turn.spoken = (
+                                heard_text if getattr(heard, "whole", False)
+                                else _append_transcript(turn.spoken, heard_text)
                             )
+                            await show_user_text()
+                        if getattr(content, "interrupted", False):
+                            await send_event({"type": "interrupted"})
+                            if turn.replied:
+                                call["interruptions"] += 1
+                                cut_off, turn = turn, LiveTurn(number=turn.number + 1)
+                                await take_typed()
+                            continue
+                        said = getattr(content, "output_transcription", None)
+                        said_text = str(getattr(said, "text", "") or "")
                         model_turn = getattr(content, "model_turn", None)
-                        for part in getattr(model_turn, "parts", []) if model_turn else []:
+                        sounds = []
+                        for part in (getattr(model_turn, "parts", None) or []) if model_turn else []:
                             inline = getattr(part, "inline_data", None)
-                            if not inline:
-                                continue
-                            audio_data = getattr(inline, "data", b"")
-                            if isinstance(audio_data, str):
+                            data = getattr(inline, "data", b"") if inline else b""
+                            if isinstance(data, str):
                                 try:
-                                    audio_bytes = base64.b64decode(audio_data, validate=True)
+                                    data = base64.b64decode(data, validate=True)
                                 except ValueError:
-                                    audio_bytes = b""
-                            else:
-                                audio_bytes = bytes(audio_data or b"")
-                            if audio_bytes:
-                                total_output_bytes += len(audio_bytes)
-                                session_output_bytes += len(audio_bytes)
-                                await send_event(
-                                    {"type": "audio", "data": base64.b64encode(audio_bytes).decode("ascii")}
-                                )
-
+                                    data = b""
+                            if data:
+                                sounds.append(bytes(data))
+                        if (said_text or sounds) and cut_off is not None:
+                            finish(cut_off)
+                            cut_off = None
+                        if said_text:
+                            turn.reply = _append_transcript(turn.reply, said_text)
+                            await send_event({
+                                "type": "ai_text", "turn": turn.number, "text": turn.reply.strip(), "final": False,
+                            })
+                        for audio in sounds:
+                            if not turn.audio_bytes and last_words_at is not None:
+                                reply_waits.append(time.monotonic() - last_words_at)
+                                last_words_at = None
+                            turn.audio_bytes += len(audio)
+                            output_audio_bytes += len(audio)
+                            await send_event({"type": "audio", "data": base64.b64encode(audio).decode("ascii")})
                         if getattr(content, "turn_complete", False):
-                            while not typed_inputs.empty():
-                                user_text = _append_transcript(user_text, typed_inputs.get_nowait())
-                            if user_text and assistant_text:
-                                if latest_usage is None:
-                                    # Conservative fallback: streamed audio is
-                                    # charged once for each completed model turn.
-                                    prompt_tokens = int(
-                                        (
-                                            (audio_stats["input_bytes"] / PCM_INPUT_BYTES_PER_SECOND)
-                                            + (session_output_bytes / PCM_OUTPUT_BYTES_PER_SECOND)
-                                        )
-                                        * max(1, completed_turns + 1)
-                                        * 25
-                                    ) + 1000
-                                    output_tokens = int(
-                                        (total_output_bytes / PCM_OUTPUT_BYTES_PER_SECOND) * 25
-                                    )
-                                    latest_usage = AIUsageResult(
-                                        content="",
-                                        model=model,
-                                        prompt_tokens=prompt_tokens,
-                                        completion_tokens=output_tokens,
-                                        total_tokens=prompt_tokens + output_tokens,
-                                    )
-                                async with session_factory() as session:
-                                    if transport == "pwa":
-                                        # Recheck after provider I/O so a logout/account
-                                        # switch during the call cannot persist a turn.
-                                        await PwaAuthService(session, settings_obj).mutation_actor(
-                                            websocket.cookies.get(PWA_SESSION_COOKIE), pwa_csrf,
-                                        )
-                                    turn = await voice_service_factory(session).process_live_turn(
-                                        actor,
-                                        session_id=session_id,
-                                        transcription=user_text,
-                                        assistant_text=assistant_text,
-                                        provider_usage=latest_usage,
-                                    )
-                                session_cost_usd = float(turn.get("session_cost_usd") or session_cost_usd)
-                                completed_turns = int(turn.get("turn_count") or completed_turns + 1)
-                                await send_event({"type": "turn_complete", **turn})
-                                user_text = ""
-                                assistant_text = ""
-                                latest_usage = None
-                                total_output_bytes = 0
-                                if turn.get("session_should_end"):
-                                    await send_event({"type": "session_limit"})
-                                    return
-                                if session_cost_usd >= budget_cap:
-                                    await send_event({"type": "budget_limit"})
-                                    return
-                            else:
-                                # Do not charge or count an incomplete transcript.
-                                user_text = ""
-                                assistant_text = ""
-                                latest_usage = None
-                                total_output_bytes = 0
+                            if cut_off is not None:
+                                # This closes the reply that was cut off; the
+                                # learner's next words are already in `turn`.
+                                finish(cut_off)
+                                cut_off = None
+                                continue
+                            if turn.replied:
+                                await send_event({
+                                    "type": "ai_text", "turn": turn.number, "text": turn.reply.strip(), "final": True,
+                                })
+                            finish(turn)
+                            turn = LiveTurn(number=turn.number + 1)
+                            await take_typed()
 
-                client_task = asyncio.create_task(receive_from_android())
-                provider_task = asyncio.create_task(send_to_android())
-                done, pending = await asyncio.wait(
-                    {client_task, provider_task},
-                    timeout=max_seconds,
-                    return_when=asyncio.FIRST_COMPLETED,
+                async def save_turns() -> str | None:
+                    """Check and store finished turns in order, beside the voice.
+
+                    Returns the limit that ends the call, if one was reached.
+                    """
+                    budget_cap = max(
+                        0.01,
+                        float(getattr(settings_obj, "ANDROID_VOICE_LIVE_SESSION_BUDGET_USD", 0.15) or 0.15),
+                    )
+                    while (done := await finished.get()) is not None:
+                        spoken_reply = done.reply.strip()
+                        complete = bool(done.user_text and spoken_reply)
+                        if not complete and done.usage is None:
+                            continue
+                        async with session_factory() as session:
+                            if transport == "pwa":
+                                # Recheck after provider I/O so a logout/account
+                                # switch during the call cannot persist a turn.
+                                await PwaAuthService(session, settings_obj).mutation_actor(
+                                    websocket.cookies.get(PWA_SESSION_COOKIE), pwa_csrf,
+                                )
+                            service = voice_service_factory(session)
+                            if complete:
+                                result = await service.process_live_turn(
+                                    actor,
+                                    session_id=session_id,
+                                    transcription=done.user_text,
+                                    assistant_text=spoken_reply,
+                                    provider_usage=done.usage,
+                                    hurry=call_over,
+                                )
+                            else:
+                                result = await service.record_live_usage(
+                                    actor, session_id=session_id, provider_usage=done.usage,
+                                )
+                        if complete:
+                            call["turns"] += 1
+                            await send_event({"type": "turn_complete", **result, "turn": done.number})
+                        if result.get("session_should_end"):
+                            return "session_limit"
+                        if float(result.get("session_cost_usd") or 0.0) >= budget_cap:
+                            return "budget_limit"
+                    return None
+
+                call_over = asyncio.Event()
+                saver = asyncio.create_task(save_turns())
+                voice = [asyncio.create_task(receive_from_client()), asyncio.create_task(relay_provider())]
+                done, _ = await asyncio.wait(
+                    {saver, *voice}, timeout=max_seconds, return_when=asyncio.FIRST_COMPLETED,
                 )
-                if not done:
-                    await websocket.send_json({"type": "time_limit"})
-                for task in pending:
+                for task in voice:
                     task.cancel()
-                if pending:
-                    await asyncio.gather(*pending, return_exceptions=True)
-                for task in done:
-                    if task.cancelled():
+                await asyncio.gather(*voice, return_exceptions=True)
+                if not saver.done():
+                    # The last words of the call are kept too.
+                    if cut_off is not None:
+                        finish(cut_off)
+                    finish(turn)
+                    finished.put_nowait(None)
+                    asyncio.get_running_loop().call_later(CHECK_GRACE_SECONDS, call_over.set)
+                    await asyncio.wait({saver}, timeout=SAVE_GRACE_SECONDS)
+                    if not saver.done():
+                        saver.cancel()
+                        await asyncio.gather(saver, return_exceptions=True)
+                limit = "time_limit" if not done else None
+                for task in (*(task for task in voice if task in done), saver):
+                    error = None if task.cancelled() else task.exception()
+                    if error is None:
                         continue
-                    error = task.exception()
-                    if error:
-                        raise error
-                if websocket.client_state == WebSocketState.CONNECTED:
+                    if task is saver and voice[0] in done and isinstance(error, (PwaAuthError, VoicePracticeError)):
+                        # The learner has already ended the conversation; a
+                        # refusal to store its last turn is not news to them.
+                        continue
+                    raise error
+                if not saver.cancelled() and not saver.exception():
+                    limit = saver.result() or limit
+                if limit:
+                    call["end"] = limit
+                    await send_event({"type": limit})
+                elif voice[1] in done:
+                    call["end"] = "provider_closed"
+                if WebSocketState.DISCONNECTED not in (websocket.client_state, websocket.application_state):
                     await websocket.close(code=1000)
         except (DesktopAuthError, PwaAuthError, VoicePracticeError) as exc:
-            code = getattr(exc, "code", "live_voice_unavailable")
-            logger.info("Live Voice refused: %s", code)
-            try:
-                await websocket.send_json({"type": "error", "code": code})
-                await websocket.close(code=1008)
-            except Exception:  # noqa: BLE001
-                pass
+            await refuse(getattr(exc, "code", "live_voice_unavailable"))
         except WebSocketDisconnect:
             pass
         except Exception:  # noqa: BLE001
+            call["end"] = "failed"
             from app.services.monitoring import catalog
             from app.services.monitoring.backend import report_server_failure
             path = getattr(websocket.scope.get("route"), "path", None)
@@ -555,6 +678,7 @@ def create_android_live_voice_router(
             except Exception:  # noqa: BLE001
                 pass
         finally:
+            log_call()
             if actor is not None:
                 try:
                     with anyio.CancelScope(shield=True):

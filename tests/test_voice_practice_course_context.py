@@ -581,7 +581,7 @@ class PronunciationUnclearTests(unittest.IsolatedAsyncioTestCase):
         return service, result
 
     async def test_empty_transcript_is_unclear_and_writes_nothing(self):
-        for heard in ("", "   ", "...", "。！"):
+        for heard in ("", "   ", "...", "。！", "Thank you."):
             service, result = await self._score(heard)
             self.assertTrue(result["unclear"], heard)
             self.assertFalse(result["passed"])
@@ -593,6 +593,12 @@ class PronunciationUnclearTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("unclear", result)
         self.assertFalse(result["passed"])
         service._record_pronunciation_mastery.assert_awaited_once()
+
+    async def test_the_same_sound_in_other_characters_passes(self):
+        service, result = await self._score("平果")
+        self.assertTrue(result["passed"])
+        self.assertTrue(service._record_pronunciation_mastery.await_args.kwargs["correct"])
+        service._record_pronunciation_mistake.assert_not_awaited()
 
     async def test_right_word_passes(self):
         service, result = await self._score("苹果")
