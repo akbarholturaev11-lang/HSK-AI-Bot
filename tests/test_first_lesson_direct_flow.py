@@ -26,7 +26,7 @@ function run(lesson, opts) {
   const ctx = {
     events, window:{}, MAP:{level:'hsk4'}, SCREEN:'course',
     allLessons:()=>[{n:1,status:'done'}, lesson],
-    isPremiumLocked:l=>!!l.locked_premium,
+    isPremiumLocked:l=>!!l.locked_premium, landscapeOn:()=>!!opts.landscape,
     openLessonSheet:idx=>{events.push('sheet:'+idx);ctx.sheetOn=!opts.noSheet},
     $:()=>({classList:{contains:()=>ctx.sheetOn}}),
     setTimeout:fn=>{if(opts.switchLevel)ctx.MAP.level='nhsk1';fn()},
@@ -41,6 +41,7 @@ process.stdout.write(JSON.stringify({
   pro:run({n:2,status:'current',locked_premium:true},{}),
   locked:run({n:2,status:'locked'},{}),
   otherLevel:run({n:2,status:'current'},{switchLevel:true}),
+  landscape:run({n:2,status:'current'},{landscape:true}),
   firstCheckpoint:run({n:4,status:'locked'},{firstCheckpoint:true,noSheet:true}),
 }));
 """;
@@ -49,8 +50,9 @@ process.stdout.write(JSON.stringify({
         ).stdout)
         # The sheet opens and study setup/feedback wait for its close.
         self.assertEqual(values["open"], {"events": ["sheet:1"], "deferred": True})
-        # Pro-locked, not-yet-open or stale-level parts keep the course map.
-        for case in ("pro", "locked", "otherLevel"):
+        # Pro-locked, not-yet-open or stale-level parts keep the course map, and
+        # so does the wide landscape: its card already shows the next part.
+        for case in ("pro", "locked", "otherLevel", "landscape"):
             self.assertEqual(values[case], {"events": ["prompts"], "deferred": False})
         # The first HSK1 checkpoint keeps its original sheet/skip-test/paywall path.
         self.assertEqual(values["firstCheckpoint"], {"events": ["sheet:1", "prompts"], "deferred": False})
