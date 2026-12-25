@@ -2698,6 +2698,14 @@ async def course_v3_data_file(filename: str):
         # The wide course screen: loaded by course-v3.html only from 900px on.
         "course-landscape.js": "application/javascript",
         "course-landscape.css": "text/css",
+        "course-wide-tabs.css": "text/css",
+        "course-wide-practice.css": "text/css",
+        "course-wide-voice.css": "text/css",
+        "course-wide-lesson.js": "application/javascript",
+        "course-wide-lesson.css": "text/css",
+        # Sign-in and onboarding on a wide screen.
+        "course-wide-entry.js": "application/javascript",
+        "course-wide-entry.css": "text/css",
         # The Pro offer at a limit: loaded only when a refusal carries it.
         "hsk-pro-offer.js": "application/javascript",
         "hsk-pro-offer.css": "text/css",

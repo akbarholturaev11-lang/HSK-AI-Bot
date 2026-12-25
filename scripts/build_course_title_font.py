@@ -3,7 +3,8 @@
 
 The vertical titles on the landscape (course-landscape.css, "HSK Brush") use Ma
 Shan Zheng, an SIL OFL 1.1 font of about 5 MB. Only the characters that stand in
-a lesson title of `course_v3_data/{hsk1..4,nhsk1..3}.json` are kept. The licence travels with the font (OFL-MaShanZheng.txt).
+a lesson title of `course_v3_data/{hsk1..4,nhsk1..3}.json`, and those painted on
+the practice tiles (course-wide-tabs.css), are kept. The licence travels with the font (OFL-MaShanZheng.txt).
 
 Build (needs `fonttools` and `brotli`; source: npm @fontsource/ma-shan-zheng
 5.3.2, unpacked, the directory that holds LICENSE and files/)::
@@ -25,11 +26,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app/static/assets/landscape"
 FONT = OUT / "hsk-brush-titles.woff2"
 CHARS = OUT / "hsk-brush-titles.txt"
+TILES = "字句认声考错级"
 LEVELS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
 
 
 def needed():
-    chars = set()
+    chars = set(TILES)
     for level in LEVELS:
         course = json.loads((ROOT / f"app/static/course_v3_data/{level}.json").read_text(encoding="utf-8"))
         for unit in course["units"]:

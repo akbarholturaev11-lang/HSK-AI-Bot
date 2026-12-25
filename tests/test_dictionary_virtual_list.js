@@ -23,7 +23,7 @@ const words = Array.from({length:2400}, (_, i) => ({
 }));
 const ctx = {
   listEl:fake, listResults:[],activeWords:words,searchEl,countEl,searchClear:clear,
-  currentLang:"uz",UI:{uz:{emptyTitle:"No words",emptySub:"Try again",countResults:n=>n+" results",countAll:n=>n+" words"}},
+  currentLang:"uz",currentWord:null,UI:{uz:{emptyTitle:"No words",emptySub:"Try again",countResults:n=>n+" results",countAll:n=>n+" words"}},
   filterCountLabel:()=>"All", text:m=>m.uz,formatDictionaryLevel:lv=>lv,
   normPinyin:v=>v.toLowerCase(),escapeHtml:v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;"),
   requestAnimationFrame:fn=>{frame=fn;return 1},

@@ -394,7 +394,7 @@ def test_the_rail_serves_every_tab(browser, host, theme):
         assert page.locator("#s-course").is_visible() == (tab == "course")
         if tab != "course":
             box = page.locator(f"#s-{tab}").bounding_box()
-            assert box["width"] <= 480 and abs(box["x"] + box["width"] / 2 - (104 + 1440) / 2) < 2
+            assert (box["x"], box["width"]) == (104, 1336)  # the whole stage; its look: test_wide_screens_web.py
         assert page.evaluate("document.documentElement.scrollWidth") == 1440
     if theme:
         page.wait_for_function("getComputedStyle(document.querySelector('.path:not([hidden]) .cl-paint')).backgroundImage.includes('-night.svg')")
@@ -406,6 +406,6 @@ def test_an_open_lesson_hides_the_screen_behind_it(browser):
     desk = Desk(browser)
     page = desk.page
     page.evaluate("document.querySelector('#flow').classList.add('on')")
-    assert page.evaluate("getComputedStyle(document.querySelector('#flow')).maxWidth") == "480px"
-    # Nothing of the course can be reached or seen beside the reading column.
-    assert page.evaluate("getComputedStyle(document.querySelector('#flow')).boxShadow").endswith("0px 0px 0px 1440px")
+    # Nothing of the course can be reached or seen beside the lesson.
+    assert page.locator("#flow").bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 900}
+    assert page.evaluate("[[2, 2], [52, 300], [1400, 880]].every(([x, y]) => document.elementFromPoint(x, y).closest('#flow'))")

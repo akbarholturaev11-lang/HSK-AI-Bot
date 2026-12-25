@@ -423,7 +423,7 @@ html.li-trial-offer .li-pro-welcome-panda .hip-pd-blink{transform-box:fill-box;t
 }
 </style>
 <link rel="stylesheet" href="/course_v3_data/li-onboarding-install.css?v=20261114-c3f73ad6df67">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261223-4749860c54ef"></script>
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261223-4749860c54ef"></script><link rel="stylesheet" media="(min-width:900px) and (min-height:560px)" href="/course_v3_data/course-wide-entry.css?v=20261225-0411f5cb6085">
 </head>
 <body>
 <div class="wrap">
@@ -596,7 +596,7 @@ function render(animate){
   document.documentElement.lang=LANG==="tj"?"tg":LANG;
   var st=document.getElementById("stage"),top=document.getElementById("top"),ft=document.getElementById("footer"),html="",foot="";
   var dark=screen==="pro"||TRIAL_STEPS.indexOf(screen)>=0;
-  document.body.classList.toggle("dark",dark);document.querySelector(".wrap").classList.toggle("dark",dark);
+  document.body.dataset.screen=screen;document.body.classList.toggle("dark",dark);document.querySelector(".wrap").classList.toggle("dark",dark);
   top.innerHTML=topBar();top.hidden=!top.innerHTML;
   switch(screen){
     case "account":
@@ -750,5 +750,6 @@ if(T[LANG]&&window.HSKCharacters&&typeof window.HSKCharacters.render==="function
 <script src="/course_v3_data/hsk-common-i18n.js"></script>
 <script src="/course_v3_data/li-onboarding-install.js?v=20261114-b32fe2d0770a"></script>
 <script src="/course_v3_data/li-onboarding-runtime.js?v=20261224-0761619768ec" onerror="liCriticalAssetFailed()"></script>
+<script>/* Wide screens only: Li walks between the steps. */if(window.matchMedia&&matchMedia("(min-width:900px)").matches){var walk=document.createElement("script");walk.src="/course_v3_data/course-wide-entry.js?v=20261225-07ccf38e48bf";document.head.appendChild(walk)}</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
  * course-v3.html together with course-landscape.js. The rail serves every tab;
  * the landscape is the Course tab once the module has marked its map with .cl.
  */
-@font-face{font-family:"HSK Brush";src:url("/assets/landscape/hsk-brush-titles.woff2?v=20261225-64385867c95e") format("woff2");font-display:swap}
+@font-face{font-family:"HSK Brush";src:url("/assets/landscape/hsk-brush-titles.woff2?v=20261225-a73c13e69160") format("woff2");font-display:swap}
 @media (min-width:900px){
 :root{--rail:104px;--shell:none;
   --cl-ink:#211D17;--cl-ink2:#4F473C;--cl-sky:#F2D79E;--cl-under:#FDF9F0;--cl-plate:#FFFDF7;--cl-line:#E5D3A8;--cl-card:#FFFFFF;--cl-gold:#D9A441;
@@ -16,7 +16,6 @@
 /* ---------- the rail: the phone's bottom bar, moved to the side ---------- */
 .wrap{max-width:none;margin:0 0 0 var(--rail)}
 .scr{padding-bottom:36px}
-#s-settings{max-width:var(--read);margin:0 auto}
 .hsk-scene-page::before{left:var(--rail)}
 #hint-float{left:var(--rail)}
 #nav.nav{left:0;right:auto;top:0;bottom:0;width:var(--rail);max-width:none;height:auto;margin:0;padding:calc(84px + var(--safe-t)) 10px 16px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;
@@ -36,8 +35,6 @@
 :root[data-hsk-theme="dark"] #nav.nav button:hover{background:#073B55}
 :root[data-hsk-theme="dark"] #nav.nav button.on{background:#20BCEB;color:#002F49}
 :root[data-hsk-theme="dark"] #nav.nav .center .fab{background:radial-gradient(circle at 34% 28%,#E9F9FE,#20BCEB 46%,#0B4C66)}
-/* A lesson keeps its reading column; the screen behind it is plain paper. */
-.flow{box-shadow:0 0 0 100vmax var(--paper)}
 
 /* ---------- Course ---------- */
 #s-course.on:not(:has(>.cl)){max-width:940px;margin:0 auto}
