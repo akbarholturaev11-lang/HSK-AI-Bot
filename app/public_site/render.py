@@ -44,9 +44,17 @@ LANGUAGE_NAMES = {"tg": "Тоҷикӣ", "ru": "Русский", "uz": "O‘zbekc
 # The default legal notice and legacy explicit Russian URL have identical copy.
 GOOGLE_SIGNIN_RU_CANONICAL = "/privacy/google-sign-in/"
 GOOGLE_SIGNIN_RU_ALIAS = "/privacy/google-sign-in/ru/"
+# The root is Russian, so /ru/ shows the same copy. The language links need it.
+HOME_RU_CANONICAL = "/"
+HOME_RU_ALIAS = "/ru/"
 # Search-friendly real variants of the same brand, in preference order.
 # The site's primary name remains HSK AI, with a single canonical root.
 BRAND_ALTERNATE_NAMES = ("HSKAI", "HSK-AI", "HSK Ai", "HSK AI App", "hskai.app")
+
+
+def canonical_path(path):
+    """The one address search engines should keep for a page."""
+    return HOME_RU_CANONICAL if path == HOME_RU_ALIAS else path
 
 
 def translated_path(path, lang):
@@ -156,7 +164,7 @@ def structured_data(path, origin):
          "applicationCategory": "EducationalApplication", "operatingSystem": ["Android", "macOS", "Windows", "Telegram Mini App", "iOS (PWA)"],
          "url": origin + "/", "installUrl": origin + DOWNLOAD_PATH, "inLanguage": ["ru", "tg", "uz"],
          "description": PAGES["/"]["intro"], "publisher": {"@id": origin + "/#organization"}},
-        {"@type": "WebPage", "@id": origin + path + "#page", "url": origin + path,
+        {"@type": "WebPage", "@id": origin + canonical_path(path) + "#page", "url": origin + canonical_path(path),
          "name": page["title"], "description": page["description"], "inLanguage": page["lang"],
          "isPartOf": {"@id": origin + "/#website"}, "about": {"@id": origin + "/#application"}},
     ]
@@ -278,11 +286,11 @@ def render_page(path, settings_obj, tags=None):
     page = PAGES[path]
     lang = page["lang"]
     origin = public_origin(settings_obj)
-    canonical = origin + path
+    canonical = origin + canonical_path(path)
     esc = escape
     group = page.get("translation_group")
     alternates = PAGE_TRANSLATIONS.get(group, {lang: path})
-    hreflang = "".join(f'<link rel="alternate" hreflang="{code}" href="{esc(origin + dest)}">'
+    hreflang = "".join(f'<link rel="alternate" hreflang="{code}" href="{esc(origin + canonical_path(dest))}">'
                        for code, dest in alternates.items())
     verification = ""
     for field, name in (("GOOGLE_SITE_VERIFICATION", "google-site-verification"),
