@@ -1,8 +1,8 @@
 {
-  "digest": "24f0fde8ec5940eaf53b510e602b679f6332e21a74a1bc6d0d39b72d90db6be4",
+  "digest": "43857dee362a5ebe225a12def58543f872215fb2d13a13e6747d8c3eb1f88e4a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
   "tasks": [
     {
       "exposure_id": "hsk1.introduce_classmate.v1",
@@ -60,7 +60,7 @@
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -119,7 +119,7 @@
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -150,7 +150,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -181,7 +181,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -198,7 +198,7 @@
         "explanation": "",
         "options": [
           "вай (мард)",
-          "чӣ (савол бозгашт)",
+          "чӣ (саволи бозгашт)",
           "ҳамсинф, ҳамдарс",
           "дӯст"
         ],
@@ -212,7 +212,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -229,7 +229,7 @@
         "explanation": "",
         "options": [
           "вай (мард)",
-          "чӣ (савол бозгашт)",
+          "чӣ (саволи бозгашт)",
           "ҳамсинф, ҳамдарс",
           "дӯст"
         ],
@@ -243,7 +243,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -274,7 +274,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     },
     {
@@ -305,7 +305,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
       "version": 1
     }
   ],

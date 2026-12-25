@@ -53,14 +53,14 @@
       "tj": "Ҷои коратонро ба чинӣ чӣ тавр мегӯед?",
       "uz": "Ish joyingizni xitoycha qanday aytasiz?"
     },
-    "next_source_sha": "c21ef0691c6c21f9ab013165360a262b9f8a403ebf2475aa0cb211ee6e7108dd",
+    "next_source_sha": "8a5019978ee8185c9d4f2c2683e352b70301f61dcd862b204c95aecf1aa5c908",
     "next_task_id": "hsk1.state_workplace.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "be0e1ad7efc3b607922296eb8a7ad58f567c123b17a5755a706220bd57d38b56",
+    "source_sha": "b06973919c0777bac954aa93d914e8f684f0a73d6fed6f35317df4840c8b96a1",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "ac1545f2fb316517caf5209316b8dd45e04b6ec54d0133b2971d32dd5836641a",
+  "digest": "635577bd9c05131dbba8c6f92e990532929915667b802da7a43652b436407c91",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "c7af2b7d265bf8d2b0542ffca5702a11f09b8e7eb924d3a2222e033c83b38b25"
+  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
 }

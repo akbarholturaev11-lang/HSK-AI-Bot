@@ -54,18 +54,18 @@
       "tj": "Ҳангоми шиносоӣ номатонро чӣ тавр мегӯед?",
       "uz": "Tanishganda ismingizni qanday aytasiz?"
     },
-    "next_source_sha": "303181099bdf993b80466317d60267e5d11823aae7d1c7b1584f68ccc43561bc",
+    "next_source_sha": "a304c8f5bfff198e8e458c2b5d8a2e4287b4236d8f67970afbcb9d25ef8e782e",
     "next_task_id": "hsk1.introduce_name.v1.mission",
     "probe_task_ids": [
       "hsk1.introduce_name.v1.probe.0",
       "hsk1.introduce_name.v1.probe.2",
       "hsk1.introduce_name.v1.probe.3"
     ],
-    "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+    "source_sha": "1bb8c6aa373baf436a91008a9306f31257abca6b9ca48a54188733c83a5ac922",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "157ae811cea712cd4f14e4d050cd37cc83dad979ca06b7d302f102a62752c89f",
+  "digest": "2130b9a38d23e2c636fb39d807b4b0637a72427abf3bc00e120fe34cefbb0b4e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3"
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
 }

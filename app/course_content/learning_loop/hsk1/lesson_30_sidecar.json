@@ -50,11 +50,11 @@
       "hsk1.request_tea.v1.probe.2",
       "hsk1.request_tea.v1.probe.3"
     ],
-    "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+    "source_sha": "b27fe4f3ebac9ed5115446f112a1eb2b5a6e558fe28f32f69d533e6c8ece6fbb",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "386a5a280b95d60d20167a8145de3074b3ed870d87b9923bd610acb1b76eedac",
+  "digest": "0626a5c5006af4b7b6f947e7e8f4f1504a3cdf915018d039dc8dc02cf07ad089",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3"
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
 }

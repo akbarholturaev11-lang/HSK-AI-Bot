@@ -51,14 +51,14 @@
       "tj": "Чӣ тавр мегӯед, ки бо кадом нақлиёт омадед?",
       "uz": "Qanday transportda kelganingizni qanday aytasiz?"
     },
-    "next_source_sha": "3d8f1ee7d55a2c5bb8f29394c32d58a513869976e4df862ce872325c6c42558c",
+    "next_source_sha": "4aae8e9e0364f67d2080128808ac13a145cef0c83b9cd52d87a66de76265e97f",
     "next_task_id": "hsk1.state_arrival_transport.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "21852f4999d5be0a07674670236ccffb8f5c3ddc841f0431744c06ec4b23b16f",
+    "source_sha": "2861e826caa421b651ee4b2bad2b3d13efc6ee1d00f7028797952aed9eb4b9a4",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "1a8fb0bdfa02c94f226d2edb550dc3ad5dfcf037f79aa53dc89ad045614f6b6a",
+  "digest": "db383972b2ed483b0ee5c77769d0794f9bc7993796a1b956566b5f543cbceea0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "c7af2b7d265bf8d2b0542ffca5702a11f09b8e7eb924d3a2222e033c83b38b25"
+  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
 }

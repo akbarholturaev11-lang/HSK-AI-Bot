@@ -203,9 +203,9 @@ LESSON = {
             ),
             "examples": [
                 {"zh": "你是学生吗？",   "pinyin": "Nǐ shì xuésheng ma?",
-                 "uz": "Siz talabamisisz?", "ru": "Вы студент?", "tj": "Оё шумо донишҷӯ ҳастед?"},
+                 "uz": "Siz talabamisiz?", "ru": "Вы студент?", "tj": "Оё шумо донишҷӯ ҳастед?"},
                 {"zh": "你是美国人吗？", "pinyin": "Nǐ shì Měiguó rén ma?",
-                 "uz": "Siz amerikalikmisiniz?", "ru": "Вы американец?", "tj": "Оё шумо амрикоӣ ҳастед?"},
+                 "uz": "Siz amerikalikmisiz?", "ru": "Вы американец?", "tj": "Оё шумо амрикоӣ ҳастед?"},
                 {"zh": "你叫李月吗？",   "pinyin": "Nǐ jiào Lǐ Yuè ma?",
                  "uz": "Ismingiz Li Yuemi?", "ru": "Вас зовут Ли Юэ?", "tj": "Оё номи шумо Ли Юэ аст?"},
             ]

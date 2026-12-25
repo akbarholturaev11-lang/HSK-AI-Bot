@@ -27,7 +27,7 @@ LESSON = {
         {"no": 1,  "zh": "喂",    "pinyin": "wèi",       "pos": "int.",
          "uz": "allo (telefonda)",
          "ru": "алло (по телефону)",
-         "tj": "алло (аз телефон)"},
+         "tj": "алло (дар телефон)"},
         {"no": 2,  "zh": "也",    "pinyin": "yě",        "pos": "adv.",
          "uz": "ham, shuningdek",
          "ru": "тоже, также",
@@ -61,7 +61,7 @@ LESSON = {
          "ru": "звонить по телефону",
          "tj": "занг задан, телефон кардан"},
         {"no": 10, "zh": "吧",    "pinyin": "ba",        "pos": "part.",
-         "uz": "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+         "uz": "yumshatuvchi yuklama (taklif yoki maslahat uchun)",
          "ru": "смягчающая частица (для предложений или советов)",
          "tj": "зарраи мулоим (барои пешниҳод ё маслиҳат)"},
         {"no": 11, "zh": "大卫",  "pinyin": "Dàwèi",     "pos": "pn.",
@@ -104,7 +104,7 @@ LESSON = {
             "scene_tj": "Дар қаҳвахона — дирӯз чӣ кардӣ",
             "dialogue": [
                 {"speaker": "A", "zh": "昨天上午你在做什么呢？",          "pinyin": "Zuótiān shàngwǔ nǐ zài zuò shénme ne?",
-                 "uz": "Kecha ertalab nima qilyotgan edingiz?",
+                 "uz": "Kecha ertalab nima qilayotgan edingiz?",
                  "ru": "Что вы делали вчера утром?",
                  "tj": "Дирӯз субҳ чӣ мекардед?"},
                 {"speaker": "B", "zh": "我在睡觉呢。你呢？",              "pinyin": "Wǒ zài shuì jiào ne. Nǐ ne?",
@@ -131,7 +131,7 @@ LESSON = {
                 {"speaker": "A", "zh": "82304155，这是李老师的电话吗？",     "pinyin": "Bā èr sān líng sì yāo wǔ wǔ, zhè shì Lǐ lǎoshī de diànhuà ma?",
                  "uz": "82304155, bu O'qituvchi Li ning telefon raqamimi?",
                  "ru": "82304155 — это телефон учителя Ли?",
-                 "tj": "82304155, ин рақами телефони устод Лӣ аст?"},
+                 "tj": "82304155, ин рақами телефони устод Ли аст?"},
                 {"speaker": "B", "zh": "不是，她的电话是82304156。",         "pinyin": "Bú shì, tā de diànhuà shì bā èr sān líng sì yāo wǔ liù.",
                  "uz": "Yo'q, uning telefon raqami 82304156.",
                  "ru": "Нет, её номер 82304156.",
@@ -152,7 +152,7 @@ LESSON = {
         {
             "no": 1,
             "title_zh": "在……呢",
-            "title_uz": "Hozirgi davom harakat 在……呢",
+            "title_uz": "Hozir sodir bo'layotgan harakat 在……呢",
             "title_ru": "Продолжающееся действие 在……呢",
             "title_tj": "Амали идомаёбандаи ҳозира 在……呢",
             "rule_uz": (
@@ -242,7 +242,7 @@ LESSON = {
         {
             "no": 3,
             "title_zh": "吧",
-            "title_uz": "吧 — yumshatuvchi yukla",
+            "title_uz": "吧 — yumshatuvchi yuklama",
             "title_ru": "Частица 吧 — смягчение",
             "title_tj": "Зарраи 吧 — мулоимкунӣ",
             "rule_uz": (
@@ -267,7 +267,7 @@ LESSON = {
                 "Намуна:\n"
                 "你下午打吧。— Баъдазнисфирӯзӣ занг бизанед.\n"
                 "今天我们在家吃饭吧。— Имрӯз дар хона хӯрок хӯрем.\n"
-                "请坐吧。— Хоҳиш мекунам, биниш."
+                "请坐吧。— Хоҳиш мекунам, шинед."
             ),
             "examples": [
                 {"zh": "你下午打吧。",           "pinyin": "Nǐ xiàwǔ dǎ ba.",
@@ -275,7 +275,7 @@ LESSON = {
                 {"zh": "我们一起去吧。",         "pinyin": "Wǒmen yīqǐ qù ba.",
                  "uz": "Keling birga boraylik.", "ru": "Давайте пойдём вместе.", "tj": "Биёед якҷоя равем."},
                 {"zh": "请坐吧。",               "pinyin": "Qǐng zuò ba.",
-                 "uz": "Marhamat, o'tiring.", "ru": "Пожалуйста, садитесь.", "tj": "Хоҳиш мекунам, биниш."},
+                 "uz": "Marhamat, o'tiring.", "ru": "Пожалуйста, садитесь.", "tj": "Хоҳиш мекунам, шинед."},
             ]
         },
     ], ensure_ascii=False),

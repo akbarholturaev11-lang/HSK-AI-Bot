@@ -51,7 +51,7 @@
       "tj": "Ба шахсе, ки узр пурсид, чӣ ҷавоб медиҳед?",
       "uz": "Uzr so‘ragan kishiga qanday javob berasiz?"
     },
-    "next_source_sha": "8cd4c5fbb46e50c793ad1b707db51fa4e6d4ea2180e4964bb64676f7104ed1a1",
+    "next_source_sha": "ef37d2525d4a858a80097137740681e4adf5030f82c66bf9ac4ad36595975409",
     "next_task_id": "hsk1.respond_apology.v1.mission",
     "probe_task_ids": [
       "hsk1.respond_apology.v1.probe.0",
@@ -62,7 +62,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "f8c8950e3f467b3304b87e35cf47283b437198a578c2aa14750321ba3818c5fe",
+  "digest": "3c8d28ff34509e3a3302a02adaea30efa5cee6326de15f9daa44d66c36b047a1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3"
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
 }

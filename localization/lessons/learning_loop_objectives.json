@@ -175,7 +175,7 @@
         "ru",
         "tj"
       ],
-      "context_sha": "cc42e76c4030c7222d4f8d42f6d57f8bcc1202b2c7e118990a0c93671465bfc8"
+      "context_sha": "9570cdbad3b978eed92afff094944d044995fa110d5ee43acd80daf01bad3d7f"
     },
     {
       "id": "hsk1.family_count.v1",
@@ -267,7 +267,7 @@
         "ru",
         "tj"
       ],
-      "context_sha": "8ad933333114720a101060c8768ac1f8d955955c7c7e5598e20da71c132b81ed"
+      "context_sha": "a0fedbb3facfc4f0a8af97702f00850cab78f758ee493e24958fb17ff3483f2e"
     },
     {
       "id": "hsk1.state_weekday.v1",
@@ -349,7 +349,7 @@
         "tj"
       ],
       "qa_note": "想 expresses desire, not learned ability 会. The source asks about drinking and the reply specifies tea; no completed purchase or order delivery is implied.",
-      "context_sha": "75fb147cd531b998f226530e80440f6d0006babfe2a484d25721edf5c18cc105",
+      "context_sha": "210a3379c0559b27bf2fa7ea8c5a9c0d7cce16d24d5b4c2e8466f12bc2437d47",
       "tokens": [
         "我",
         "想",
@@ -394,24 +394,12 @@
         "tj"
       ],
       "qa_note": "在 precedes the workplace and 工作. Correct the Uzbek first-person verb; the school/job are stipulated role facts, not learner account attributes.",
-      "context_sha": "0c8355ee326277d276561047a9a34dd122b3a2397251086a75a997a0cdf55bd2",
+      "context_sha": "770ac57480e8aaf43f9be9955b3f5bc3e7c9c9468e10bd3668b72e8bdaee9b07",
       "tokens": [
         "我",
         "在",
         "学校",
         "工作"
-      ],
-      "display_overrides": [
-        {
-          "source_line": 1,
-          "original_digest": "7ccba2dcba4da159630a6647b9bcd3220b1b7372066d9148eb68380dbc070209",
-          "values": {
-            "uz": "Men maktabda ishlayman.",
-            "ru": "Я работаю в школе.",
-            "tj": "Ман дар мактаб кор мекунам."
-          },
-          "reason": "Correct Uzbek first-person ishlaymen to ishlayman; keep present tense, workplace and actor."
-        }
       ]
     },
     {
@@ -451,7 +439,7 @@
         "tj"
       ],
       "qa_note": "The source existential 有 states location and one of each object. It does not specify standing/lying. Correct Tajik мӣз to миз; the prompt fixes item order to avoid rejecting a valid swapped list.",
-      "context_sha": "6655309a8730456f82b7b67684882650e5cfe53964329f48e3f404457509efd3",
+      "context_sha": "15aefa8775b180905a7ef4f2ad2149ed4d5737b4b865eb196f5fd3ec6c058fe8",
       "tokens": [
         "桌子",
         "上",
@@ -466,18 +454,8 @@
       ],
       "display_overrides": [
         {
-          "source_line": 0,
-          "original_digest": "bf318e360f045e45a8fee115f3059f61fe4f1c1edf53bc3a7cb500ed477dd0c2",
-          "values": {
-            "uz": "Stol ustida nima bor?",
-            "ru": "Что на столе?",
-            "tj": "Болои миз чӣ аст?"
-          },
-          "reason": "Use standard Tajik spelling миз."
-        },
-        {
           "source_line": 1,
-          "original_digest": "2be68110055cc89477508d0bbbadc87780ec47900a51b63d6a2187280e10e8d8",
+          "original_digest": "67faab4387d840a63e9f213fd7965842baffff6efa32bf15553621d19f4ed1ea",
           "values": {
             "uz": "Stol ustida bitta kompyuter va bitta kitob bor.",
             "ru": "На столе один компьютер и одна книга.",
@@ -524,7 +502,7 @@
         "tj"
       ],
       "qa_note": "十点十分 is 10:10. Russian десять минут одиннадцатого already means 10:10 and stays. Correct unnatural Uzbek wording; no real device clock is claimed.",
-      "context_sha": "c3036c626f4d5926e92010d6efec5f78ff65e56fbd849e1dce3b476cf18d2a24",
+      "context_sha": "91d215781e712d351c32e24714c3e60180713fadd82d3700780619cd9991b7ed",
       "tokens": [
         "现在",
         "十",
@@ -535,7 +513,7 @@
       "display_overrides": [
         {
           "source_line": 1,
-          "original_digest": "a9ac5d14c8c4532ee1ea6d73aadf4704c9c02d1024608984b5d1babd9a78a16e",
+          "original_digest": "ceaac456b19957e0c5ce8911876191fb2ca53c09554da795a141bf5c9d8373fc",
           "values": {
             "uz": "Hozir soat o‘ndan o‘n daqiqa o‘tdi.",
             "ru": "Сейчас десять минут одиннадцатого.",
@@ -727,7 +705,7 @@
         "tj"
       ],
       "qa_note": "是...的 highlights transport in an already completed arrival, not a future plan. All three source scene labels locate the speakers outside a hotel; resolve ambiguous 饭店 as hotel in the cue, not restaurant. Keep plural we and no broader transport ability claim.",
-      "context_sha": "9f762b71bfe02691828a44f2b894022ff1ab5b86a7935cbdb9aa7214cc1194cb",
+      "context_sha": "4cc62a8da97696cc35ec54f64ec13376378c9d47a513f7a6423023deb2089fb5",
       "tokens": [
         "我们",
         "是",
@@ -735,18 +713,6 @@
         "出租车",
         "来",
         "的"
-      ],
-      "display_overrides": [
-        {
-          "source_line": 0,
-          "original_digest": "2d88db8052d6829ca610ce6bea175f99f084c4e282052e9a8dc75099af31dae7",
-          "values": {
-            "uz": "Siz mehmonxonaga qanday keldingiz?",
-            "ru": "Как вы добрались до гостиницы?",
-            "tj": "Шумо ба меҳмонхона чӣ гуна омадед?"
-          },
-          "reason": "The full source block scene is explicitly at a hotel in UZ/RU/TJ; resolve 饭店 consistently with that context."
-        }
       ]
     },
     {
