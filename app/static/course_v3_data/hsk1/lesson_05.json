@@ -43,7 +43,7 @@
       "pinyin": "bú kèqi",
       "pos": "expr.",
       "meaning": {
-        "uz": "iltimos, muammo yo'q",
+        "uz": "arzimaydi",
         "ru": "пожалуйста, не за что",
         "tj": "хоҳиш мекунам, мушкиле нест"
       }
@@ -79,7 +79,7 @@
           "zh": "不谢",
           "pinyin": "bú xiè",
           "translation": {
-            "uz": "iltimos (so'zma-so'z: rahmat yo'q)",
+            "uz": "arzimaydi (so'zma-so'z: rahmat aytmang)",
             "ru": "пожалуйста (дословно: не благодари)",
             "tj": "хоҳиш мекунам"
           }
@@ -88,7 +88,7 @@
           "zh": "不客气",
           "pinyin": "bú kèqi",
           "translation": {
-            "uz": "iltimos, muammo yo'q",
+            "uz": "arzimaydi",
             "ru": "не за что, пожалуйста",
             "tj": "хоҳиш мекунам, мушкиле нест"
           }
@@ -209,7 +209,7 @@
           "zh": "不客气！",
           "pinyin": "Bú kèqi!",
           "text": {
-            "uz": "Iltimos (muammo yo'q)!",
+            "uz": "Arzimaydi!",
             "ru": "Не за что!",
             "tj": "Хоҳиш мекунам!"
           }
@@ -311,7 +311,7 @@
           "zh": "不谢",
           "pinyin": "bú xiè",
           "translation": {
-            "uz": "iltimos (so'zma-so'z: rahmat yo'q)",
+            "uz": "arzimaydi (so'zma-so'z: rahmat aytmang)",
             "ru": "Не за что!",
             "tj": "хоҳиш мекунам"
           },
@@ -356,7 +356,7 @@
             ]
           },
           "explanation": {
-            "uz": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)",
+            "uz": "不谢 — arzimaydi (so'zma-so'z: rahmat aytmang)",
             "ru": "不谢 — пожалуйста (дословно: не благодари)",
             "tj": "不谢 — хоҳиш мекунам"
           }
@@ -375,7 +375,7 @@
           },
           "options": [
             {
-              "uz": "iltimos, muammo yo'q",
+              "uz": "arzimaydi",
               "ru": "пожалуйста, не за что",
               "tj": "хоҳиш мекунам, мушкиле нест"
             },
@@ -449,7 +449,7 @@
             [
               "不客气",
               {
-                "uz": "iltimos, muammo yo'q",
+                "uz": "arzimaydi",
                 "ru": "пожалуйста, не за что",
                 "tj": "хоҳиш мекунам, мушкиле нест"
               }
