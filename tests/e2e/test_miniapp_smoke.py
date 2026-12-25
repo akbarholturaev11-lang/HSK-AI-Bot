@@ -879,10 +879,10 @@ def test_telegram_course_uses_the_shared_liquid_glass_navigation(page):
 
 
 def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
-    """Telegram Desktop: bo'sh joy yon ustunga ketadi, kartalar cho'zilmaydi.
+    """Telegram Desktop: dars manzara bo'lib ochiladi, reja pastki tasmaga ketadi.
 
-    Yo'lakcha va butun o'qish oqimi o'z kengligida qoladi — matn ustuni
-    kengayib ketmasligi kerak.
+    Mobil kartalar cho'zilmaydi va o'qish oqimi o'z kengligida qoladi — matn
+    ustuni kengayib ketmasligi kerak (manzara: test_course_landscape_web.py).
     """
     mock_price_preview(page)
     mock_telegram_ready(page)
@@ -902,24 +902,29 @@ def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
     expect(page.locator("#s-course .tplan")).to_be_visible()
 
     page.set_viewport_size({"width": 1280, "height": 900})
-    page.wait_for_timeout(200)
+    expect(page.locator("#s-course .cl-card")).to_be_visible()
 
-    # Keng ekran: yon ustun ochiladi, so'qmoq takrorlanmaydi.
+    # Keng ekran: reja tasmasi ochiladi, so'qmoq takrorlanmaydi.
     expect(page.locator("#s-course .crail")).to_be_visible()
     expect(page.locator("#s-course .tplan")).to_be_hidden()
     expect(page.locator(".crail .rl-task")).to_have_count(2)
-    # Chaqiriq tugmasi keng ekranda ham bor — yon ustun ichida.
-    expect(page.locator(".crail .tgo")).to_be_visible()
+    # Dars yo'lda, uning tugmasi kartada: tasmada faqat rejaning qolgani turadi.
+    expect(page.locator(".cl-card .cl-cta")).to_be_visible()
+    expect(page.locator(".crail .rl-task").first).to_be_hidden()
+    expect(page.locator(".crail .rl-task").last).to_be_visible()
+    expect(page.locator(".crail .tgo")).to_be_hidden()
 
     widths = page.evaluate(
         """() => ({
-            path: document.querySelector('#s-course .cmain').getBoundingClientRect().width,
+            nav: document.querySelector('#nav').getBoundingClientRect().height,
+            card: document.querySelector('.cl-card').getBoundingClientRect().width,
             flow: parseInt(getComputedStyle(document.querySelector('#flow')).maxWidth, 10),
             shell: document.querySelector('.wrap').getBoundingClientRect().width,
         })"""
     )
     assert widths["shell"] > 480, "keng ekranda qobiq kengayishi kerak"
-    assert widths["path"] <= 480, "yo'lakcha cho'zilmasligi kerak"
+    assert widths["card"] <= 480, "karta cho'zilmasligi kerak"
+    assert widths["nav"] == 900, "pastki menyu keng ekranda chap tomonda turadi"
     assert widths["flow"] == 480, "dars oqimi hech qachon kengaymaydi"
 
 
