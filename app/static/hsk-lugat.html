@@ -1772,7 +1772,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 
   function handleDictionaryBack(){
     if(!strokeModal.classList.contains('hidden')){ closeStrokeOrder(); return; }
-    if(!viewDetail.classList.contains('hidden') && !sideBySide.matches){ closeDetailView(); return; }
+    if(sideBySide.matches){ goBackToStudy(); return; } if(!viewDetail.classList.contains('hidden')){ closeDetailView(); return; }
     goBackToStudy();
   }
   backBtn.addEventListener('click', handleDictionaryBack);
