@@ -8,6 +8,7 @@ from urllib.parse import urlencode, urlsplit
 
 from app.public_site.content import (
     DOWNLOAD_CTA,
+    DOWNLOAD_PAGES,
     DOWNLOAD_PATH,
     GOOGLE_SIGNIN_PRIVACY_PAGES,
     HOME_PATHS,
@@ -41,6 +42,8 @@ OFFICIAL_SOCIAL_LINKS = (
 )
 ATTRIBUTION_KEYS = ("source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content")
 LANGUAGE_NAMES = {"tg": "Тоҷикӣ", "ru": "Русский", "uz": "O‘zbekcha"}
+# Addresses and ?lang= say "tj" where the HTML language is "tg".
+LANGUAGE_CODES = {"tg": "tj", "ru": "ru", "uz": "uz"}
 # The default legal notice and legacy explicit Russian URL have identical copy.
 GOOGLE_SIGNIN_RU_CANONICAL = "/privacy/google-sign-in/"
 GOOGLE_SIGNIN_RU_ALIAS = "/privacy/google-sign-in/ru/"
@@ -88,6 +91,12 @@ def attribution(params):
 
 def with_attribution(path, tags):
     return path + ("?" + urlencode(tags) if tags else "")
+
+
+def download_link(lang, tags=None):
+    """The reader's own download page; Russian lives at /download itself."""
+    page = {"lang": "ru"} if lang == "ru" else {}
+    return with_attribution(DOWNLOAD_PAGES[lang]["path"], {**page, **(tags or {})})
 
 
 def official_footer_links(lang, path=None, tags=None):
@@ -204,7 +213,7 @@ def render_hsk_public_sample(lang):
 def platform_actions(lang, tags):
     copy = SITE_DESIGN[lang]
     return '<div class="platform-actions">' + ''.join(
-        f'<a data-site-nav="download" class="install-link" href="{escape(with_attribution(DOWNLOAD_PATH, {"lang": "tj" if lang == "tg" else lang, "platform": platform, **tags}), quote=True)}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>{escape(copy[platform])}</a>'
+        f'<a data-site-nav="download" class="install-link" href="{escape(download_link(lang, {"platform": platform, **tags}), quote=True)}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>{escape(copy[platform])}</a>'
         for platform in ("android", "ios")
     ) + '</div>'
 
@@ -254,7 +263,7 @@ def design_header(path, lang, tags):
         ("courses", PAGE_PATHS["hsk"].get(lang, "/tj/hsk/")),
         ("features", PAGE_PATHS["guide-features"].get(lang, "/tj/guide/features/")),
         ("guide", PAGE_PATHS["guide"].get(lang, "/tj/guide/")),
-        ("download", with_attribution(DOWNLOAD_PATH, {"lang": "tj" if lang == "tg" else lang})),
+        ("download", download_link(lang, tags)),
     )
     active_nav = (
         "courses" if page.get("translation_group") == "hsk"
@@ -264,7 +273,7 @@ def design_header(path, lang, tags):
     )
     aria_current = ' aria-current="page"'
     nav_items = "".join(
-        f'<a data-site-nav="{key}" href="{esc(with_attribution(dest, tags) if key != "download" else with_attribution(DOWNLOAD_PATH, {"lang": "tj" if lang == "tg" else lang, **tags}))}"'
+        f'<a data-site-nav="{key}" href="{esc(dest if key == "download" else with_attribution(dest, tags))}"'
         f'{aria_current if key == active_nav else ""}>'
         f'{esc(labels[key])}</a>'
         for key, dest in nav_paths
@@ -309,7 +318,7 @@ def render_page(path, settings_obj, tags=None):
         for i, (title, body) in enumerate(page["sections"]))
     related = RELATED_LINKS.get(page.get("content_group"), {}).get(lang, ())
     copy = SITE_DESIGN[lang]
-    download_url = with_attribution(DOWNLOAD_PATH, {"lang": "tj" if lang == "tg" else lang, **tags})
+    download_url = download_link(lang, tags)
     download = f'<a data-site-nav="download" class="install-link" href="{esc(download_url)}">{esc(DOWNLOAD_CTA[lang])}</a>'
     if path in HOME_PATHS.values():
         body_kind = "home-page"
@@ -371,7 +380,7 @@ def render_page(path, settings_obj, tags=None):
 <link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png">
 <link rel="stylesheet" href="/public-assets/site.css?v=13">
 <link rel="stylesheet" href="/public-assets/navigation.css?v=4">
-<script src="/public-assets/language.js?v=6" defer></script>
+<script src="/public-assets/language.js?v=7" defer></script>
 {media_script}
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page {body_kind}">{header_html}
@@ -441,7 +450,7 @@ def render_reference_page(path, settings_obj, tags=None):
     header_html = design_header(path, lang, tags or {}) if localized else '<header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>'
     footer_html = design_footer(lang, tags or {}, path) if localized else '<footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a><a href="/ru/">Русский</a><a href="/uz/">O‘zbekcha</a><a href="/tj/">Тоҷикӣ</a><a href="/knowledge/">Knowledge base (English)</a><a href="/release-notes/">Release notes (English)</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="mailto:hskaiapp@gmail.com">Support</a></footer>'
     navigation_assets = ('<link rel="stylesheet" href="/public-assets/navigation.css?v=4">'
-                         '<script src="/public-assets/language.js?v=6" defer></script>') if localized else ""
+                         '<script src="/public-assets/language.js?v=7" defer></script>') if localized else ""
     body_kind = "guide-page" if localized else "legal-page"
     article_class = ' class="site-article"' if localized else ""
     related = (f'<nav><ul>{links}</ul></nav>' if localized

@@ -583,6 +583,48 @@ CTA = {"tg": "Ботро дар Telegram кушоед", "ru": "Открыть б
 DOWNLOAD_CTA = {"tg": "Барномаҳои HSK AI-ро боргирӣ кунед",
                 "ru": "Скачать приложения HSK AI",
                 "uz": "HSK AI ilovalarini yuklab olish"}
+# The download page has one address per language; /download is the Russian one.
+# Its other words come from downloadPage.* of the course catalogue.
+DOWNLOAD_PAGES = {
+    "tg": {
+        "path": "/tj/download/",
+        "title": "Боргирии HSK AI — Android, iPhone, Windows ва macOS",
+        "description": "Барномаҳои расмии HSK AI барои Android, Windows ва macOS. Барои iPhone ва iPad — PWA, ки тавассути Safari ба экрани асосӣ илова мешавад.",
+        "h1": "Боргирии HSK AI",
+        # Before the script runs: the Android steps, as most visitors come by phone.
+        "steps": (
+            ("APK-ро боргирӣ кунед", "Тугмаи боло файлро ба телефони шумо мегузорад."),
+            ("Файлро кушоед ва насб кунед", "Файли боргиришударо пахш кунед → «Насб кардан»."),
+            ("Ба HSK AI ворид шавед", "Бо Google, Apple ё Telegram-и дастрас ворид шавед. Барои обуна ва пешрафти пешина роҳи ба ҳамон ҳисоби HSK AI пайвастшударо истифода баред."),
+        ),
+    },
+    "ru": {
+        "path": DOWNLOAD_PATH,
+        "title": "Скачать HSK AI — Android, macOS, Windows и PWA для iPhone",
+        "description": "Официальные приложения HSK AI для Android, macOS и Windows. Для iPhone и iPad — PWA с установкой через Safari на экран «Домой».",
+        "h1": "Скачать HSK AI",
+    },
+    "uz": {
+        "path": "/uz/download/",
+        "title": "HSK AI yuklab olish — Android, iPhone, Windows va macOS",
+        "description": "Android, Windows va macOS uchun rasmiy HSK AI ilovalari. iPhone va iPad uchun — Safari orqali bosh ekranga qo‘shiladigan PWA.",
+        "h1": "HSK AI’ni yuklab olish",
+        "steps": (
+            ("APK faylni yuklang", "Yuqoridagi tugma faylni telefoningizga saqlaydi."),
+            ("Faylni oching va o‘rnating", "Yuklangan faylni bosing → «O‘rnatish»."),
+            ("HSK AI hisobingizga kiring", "Ilovada mavjud Google, Apple yoki Telegram bilan kiring. Oldingi obuna va progress uchun o‘sha HSK AI hisobiga bog‘langan kirish usulidan foydalaning."),
+        ),
+    },
+}
+# Russian words of the page file that the course catalogue does not hold.
+DOWNLOAD_PAGE_WORDS = {
+    "Выбрать язык": {"tg": "Интихоби забон", "uz": "Tilni tanlash"},
+    "Меню": {"tg": "Меню", "uz": "Menyu"},
+    "Устройство": {"tg": "Дастгоҳ", "uz": "Qurilma"},
+    "Установка HSK AI PWA на iPhone": {"tg": "Насби HSK AI PWA дар iPhone", "uz": "HSK AI PWA’ni iPhone’ga o‘rnatish"},
+    "Официальные соцсети": {"tg": "Шабакаҳои расмӣ", "uz": "Rasmiy ijtimoiy tarmoqlar"},
+    "Поддержка и документы": {"tg": "Дастгирӣ ва маълумот", "uz": "Yordam va hujjatlar"},
+}
 
 
 # Public HSK sample headings; the actual examples use the existing safe course projection.
@@ -765,7 +807,7 @@ def build_release_pages(records):
                 "release_id": slug, "version": release["version"],
                 "platform": release["platform"], "source_url": release["source_url"],
                 "sections": [("update", copy["title"], copy["body"])],
-                "links": [(NEWS_PATHS[lang], labels[0]), ("/download", "HSK AI")],
+                "links": [(NEWS_PATHS[lang], labels[0]), (DOWNLOAD_PAGES[lang]["path"], "HSK AI")],
                 "corrections": [(item["date"], item["copy"][lang]) for item in release.get("corrections", ())],
             }
     for lang, path in NEWS_PATHS.items():

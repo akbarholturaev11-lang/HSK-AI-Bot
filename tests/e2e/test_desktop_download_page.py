@@ -7,9 +7,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from types import SimpleNamespace
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from starlette.datastructures import QueryParams
+
+from app.public_site.render import download_link
 
 playwright = pytest.importorskip("playwright.sync_api")
 
@@ -41,6 +44,8 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
         # Exercise the real shared renderer with isolated local assets. The
         # public-site ASGI tests separately verify routing and response headers.
         from app.public_site.content import PAGES, REFERENCE_PAGES
+        from app.api.public_site import PUBLIC_DOWNLOAD_PATHS
+        from app.public_site.download_page import render_download_page
         from app.public_site.render import render_page, render_reference_page
 
         if path in PAGES:
@@ -96,8 +101,14 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
                 disposition='attachment; filename="HSK-AI.apk"',
             )
             return
-        if path == "/desktop-download":
-            self.path = "/desktop-download.html"
+        if path in PUBLIC_DOWNLOAD_PATHS:
+            html = render_download_page(
+                (STATIC_ROOT / "desktop-download.html").read_text(encoding="utf-8"),
+                {"platforms": {}}, path=path, origin="https://hskai.app",
+                query_params=QueryParams(urlsplit(self.path).query),
+            )
+            self._send_bytes(html.encode("utf-8"), content_type="text/html; charset=utf-8")
+            return
         # Production FastAPI maps these public aliases, so the static browser
         # fixture must serve them too (otherwise mobile header CSS is absent).
         aliases = {
@@ -871,7 +882,7 @@ def test_localized_search_intent_pilot_browser_contract(
                     playwright.expect(article.get_by_text("我学中文。", exact=False).first).to_be_visible()
                 download = page.locator("main .article-action a.install-link")
                 playwright.expect(download).to_be_visible()
-                playwright.expect(download).to_have_attribute("href", f"/download?lang={locale}")
+                playwright.expect(download).to_have_attribute("href", download_link("tg" if locale == "tj" else locale))
                 cards = page.locator("main .related-links a")
                 assert cards.count() > 0
                 for index in range(cards.count()):
@@ -901,7 +912,7 @@ def test_news_switches_language_without_leaving_the_article(desktop_download_url
         page.locator('.language-menu [data-site-lang="tg"]').click()
         playwright.expect(page).to_have_url(f"{origin}/tj/{article}")
         page.locator(".mobile-nav summary").click()
-        assert page.locator('.mobile-nav-links [data-site-nav="download"]').get_attribute("href") == "/download?lang=tj"
+        assert page.locator('.mobile-nav-links [data-site-nav="download"]').get_attribute("href") == "/tj/download/"
         assert page.evaluate("document.documentElement.scrollWidth") == 390
         assert not errors, errors
     finally:
@@ -923,7 +934,7 @@ def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled
                 for section in (".home-hero", ".final-acquisition"):
                     action = page.locator(section + " a.install-link").nth(i)
                     playwright.expect(action).to_be_visible()
-                    assert action.get_attribute("href") == f"/download?lang={locale}&platform={platform}"
+                    assert action.get_attribute("href") == download_link("tg" if locale == "tj" else locale, {"platform": platform})
             assert video.bounding_box()["y"] > page.locator(".platform-actions").first.bounding_box()["y"]
             if enabled:
                 page.wait_for_function("document.querySelector('video').currentTime > 0")
@@ -946,3 +957,64 @@ def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled
         assert not errors, errors
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_uzbek_and_tajik_download_pages_are_complete(desktop_download_url, browser, enabled):
+    """A visitor from search gets one language, with and without the script."""
+    from app.public_site.content import DOWNLOAD_PAGES
+
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    for width in (320, 390, 1280):
+        context, page, errors = _page(browser, java_script_enabled=enabled, viewport={"width": width, "height": 844})
+        for lang, code in (("uz", "uz"), ("tg", "tj")):
+            copy = DOWNLOAD_PAGES[lang]
+            page.goto(f"{origin}{copy['path']}?platform=android", wait_until="networkidle")
+            assert page.locator("html").get_attribute("lang") == lang
+            assert page.title() == copy["title"]
+            playwright.expect(page.locator("h1")).to_have_text(copy["h1"])
+            playwright.expect(page.locator('[data-step-title="one"]')).to_have_text(copy["steps"][0][0])
+            assert page.locator('.site-header [data-language][aria-current="page"]').get_attribute("data-language") == code
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, lang)
+            assert page.url == f"{origin}{copy['path']}?platform=android"
+        assert errors == []
+        context.close()
+
+
+def test_language_link_keeps_the_visit_and_opens_the_other_address(desktop_download_url, browser):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, viewport={"width": 1280, "height": 900})
+    page.goto(f"{origin}/uz/download/?ref=a1b2c3d4&mode=trial&utm_source=instagram&request={'b' * 32}", wait_until="networkidle")
+    page.locator('button[data-platform="windows"]').click()
+    for code, path, lang in (("tj", "/tj/download/", None), ("ru", "/download", ["ru"]), ("uz", "/uz/download/", None)):
+        page.locator(".site-header .language-switch summary").click()
+        page.locator(f'.site-header [data-language="{code}"]').click()
+        page.wait_for_url(lambda url, path=path: urlsplit(url).path == path)
+        query = parse_qs(urlsplit(page.url).query)
+        assert query.pop("lang", None) == lang
+        assert query == {"ref": ["a1b2c3d4"], "mode": ["trial"], "utm_source": ["instagram"],
+                         "request": ["b" * 32], "platform": ["windows"]}
+        playwright.expect(page.locator('button[data-platform="windows"]')).to_have_attribute("aria-pressed", "true")
+    # Centred like the platform choice below; the "you are on a phone" block is not for a computer.
+    middle = page.evaluate("""() => ["h1", ".hero-lead", ".platform-picker"].map((name) => {
+      const text = document.createRange(); text.selectNodeContents(document.querySelector(name));
+      const box = text.getBoundingClientRect(); return Math.round(box.left + box.width / 2); })""")
+    assert max(middle) - min(middle) <= 2, middle
+    playwright.expect(page.locator("[data-mobile-transfer]")).to_be_hidden()
+    assert errors == []
+    context.close()
+
+
+def test_plain_download_address_still_follows_a_remembered_language(desktop_download_url, browser):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, viewport={"width": 1280, "height": 900})
+    page.goto(f"{origin}/download", wait_until="networkidle")
+    playwright.expect(page.locator("h1")).to_have_text("Скачать HSK AI")
+    page.goto(f"{origin}/uz/", wait_until="load")
+    page.goto(f"{origin}/download", wait_until="networkidle")
+    assert page.locator("html").get_attribute("lang") == "uz"
+    playwright.expect(page.locator("h1")).to_have_text("Yuklab olish")
+    assert page.title() == "Yuklab olish — HSK AI"
+    assert page.locator('.site-header [data-language][aria-current="page"]').get_attribute("data-language") == "uz"
+    assert errors == []
+    context.close()
