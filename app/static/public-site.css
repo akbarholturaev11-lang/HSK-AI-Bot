@@ -160,8 +160,17 @@ details .official-footer-links { display:block; margin-top:0 }
   content:""; position:absolute; inset:6% max(-32%, min(0px, 162px - 22vw)); z-index:-1;
   background:radial-gradient(closest-side, #ffffffad, transparent);
 }
+/* A faint Panda behind the hero takes a new pose with every colour change. */
+.home-hero { position:relative; isolation:isolate }
+.scene-pandas { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none }
+.scene-pandas span { position:absolute; top:3%; left:calc(50% - min(26vw,320px)); width:min(44vw,540px); rotate:4deg; opacity:0 }
+.scene-pandas span:nth-child(even) { top:0; left:calc(50% - min(48vw,600px)); rotate:-7deg }
+.scene-pandas svg { display:block; width:100%; height:auto }
+.scene-pandas .is-on { opacity:.055 }
 @media (prefers-reduced-motion:no-preference) {
   .home-page { transition:background-color 1.15s ease-in-out }
+  .scene-pandas span { transform:translateY(16px) scale(.97); transition:opacity 1.15s ease-in-out,transform 1.15s ease-in-out }
+  .scene-pandas .is-on { transform:none }
   .home-page[data-scene="path"],.home-page[data-scene="dialogue"] { --scene:color-mix(in srgb,var(--gold) 32%,var(--paper)) }
   .home-page[data-scene="word"] { --scene:color-mix(in srgb,var(--cinnabar) 24%,var(--paper)) }
   .home-page[data-scene="voice"] { --scene:color-mix(in srgb,var(--jade) 24%,var(--paper)) }
@@ -169,4 +178,6 @@ details .official-footer-links { display:block; margin-top:0 }
 }
 @media (max-width:850px) {
   .home-hero .product-proof::before { inset:0 -12% }
+  .scene-pandas span { top:0; left:22%; width:min(88vw,440px) }
+  .scene-pandas span:nth-child(even) { left:-12% }
 }

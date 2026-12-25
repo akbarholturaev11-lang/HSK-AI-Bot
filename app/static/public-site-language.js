@@ -31,7 +31,9 @@
     document.querySelectorAll("[data-site-nav]").forEach(function (link) {
       var key = link.getAttribute("data-site-nav");
       var dest = PAGES[key] && PAGES[key][lang];
-      if (key === "download") dest = "/download?lang=" + (lang === "tg" ? "tj" : lang);
+      var code = lang === "tg" ? "tj" : lang;
+      if (key === "download") dest = "/download?lang=" + code;
+      if (key === "start") dest = "/iphone-pwa?login=1&lang=" + code;
       if (!dest) return;
       var old = new URL(link.href, window.location.href);
       var next = new URL(dest, window.location.origin);
