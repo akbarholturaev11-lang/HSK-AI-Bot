@@ -4,6 +4,7 @@
 
 - The **only** header redesign is for mobile widths (`@media (max-width:850px)` in `app/static/public-site-navigation.css`).
 - The mobile header keeps **brand + globe icon + three-line menu**. The two menus are mutually exclusive, close on Escape/outside click, and use the mobile-scoped shared `/public-assets/language.js?v=4` controller; desktop language-menu dismissal behavior remains unchanged. Language options remain UZ/RU/TJ; menu links are the existing courses, features, guide and download routes. Do not change desktop header layout.
+- **Owner change, 2026-12-25 (desktop, above 850px):** the language control loses its card, and «Bepul boshlash / Начать бесплатно / Ройгон оғоз кардан» stands beside it on every page with this header. It opens the browser app's sign-in window, `/iphone-pwa?login=1&lang=uz|ru|tj`, with allowlisted campaign tags only. Up to 960px the globe alone stands for the language, so the row fits. The mobile header is unchanged.
 - The browser download page's `ios` platform is now **PWA**, linking to `/iphone-pwa?lang=uz|ru|tj` rather than the bot. Anonymous UTM/source tags are forwarded only from the allowlist; referral and device-link secrets are not forwarded. This is the product download route on any viewport.
 - Preserve macOS DMG, Windows EXE and Android APK downloads, status API contract, device detection and download attribution. Social-browser Android fallback to the Telegram APK delivery bot remains separate from the iOS CTA.
 - If an iPhone referral link arrives, primary action remains PWA. A **separate secondary Telegram referral link** retains the existing `ri_` code/2-message verification, because PWA referral credit is not independently established. Do not claim PWA referrer credit without proof.
@@ -20,7 +21,7 @@ Reuse exactly `/assets/onboarding/iphone-home-screen.mp4` (the same file as the 
 ## Regression checks
 
 1. At 390px: navigation row hidden, globe only, accessible three-line menu with four working links, RU/TJ/UZ language changes, no horizontal overflow.
-2. At desktop 1280px: original inline navigation and language-name selector remain; no visible mobile menu.
+2. At desktop 1280px: original inline navigation, the language-name selector without a card and the start button; no visible mobile menu.
 3. iOS on mobile and desktop: primary CTA `/iphone-pwa?lang=<selected>`, Safari three-step guide and video. Validate guest Li onboarding redirects and language continuity, including invalid `lang` query rejection. The video must never auto-play.
 4. iOS referral: optional bot link with the `ri_` start payload; main CTA remains PWA. Android in-app social APK fallback must still say Telegram and deliver `apk_web` payloads.
 5. Android, macOS, Windows: existing download URLs, install guides and mobile transfer stay intact.

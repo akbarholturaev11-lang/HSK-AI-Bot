@@ -409,6 +409,7 @@
     "ui.desktop_download_page.navigationCopy.copy1.guide": "Qo‘llanma",
     "ui.desktop_download_page.navigationCopy.copy1.download": "Yuklab olish",
     "ui.desktop_download_page.navigationCopy.copy1.language": "O‘zbekcha",
+    "ui.desktop_download_page.navigationCopy.copy1.start": "Bepul boshlash",
     "ui.course_v3.levelSoon.templates.title": "{level} · Tez orada",
     "ui.course_v3.levelSoon.templates.body": "Bu HSK 3.0 darajasi hali ochilmagan. Hozir mavjud darajani tugatgan progress saqlanadi.",
     "ui.course_v3.levelCompletion.templates.h": "{level} tugadi!",
@@ -4241,6 +4242,9 @@
         },
         "language": {
           "message": "ui.desktop_download_page.navigationCopy.copy1.language"
+        },
+        "start": {
+          "message": "ui.desktop_download_page.navigationCopy.copy1.start"
         }
       }
     },

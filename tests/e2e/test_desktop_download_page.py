@@ -107,6 +107,7 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
             "/public-assets/media.js": "/public-site-media.js",
             "/public-assets/pro-panda.js": "/assets/characters/hsk-pro-panda.js",
             "/public-assets/character-pack.js": "/assets/characters/hsk-character-pack.js",
+            "/public-assets/panda-scenes.js": "/assets/characters/hsk-panda-scenes.js",
             **{"/public-assets/" + file.name: "/assets/site-preview/" + file.name
                for file in (STATIC_ROOT / "assets/site-preview").glob("product-*")},
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",
@@ -589,6 +590,55 @@ def test_localized_home_header_icons_have_no_mobile_backplates(desktop_download_
         context.close()
 
 
+@pytest.mark.parametrize("width", (851, 960, 961, 1280))
+def test_desktop_header_has_room_for_the_start_button(desktop_download_url, browser, width):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, viewport={"width": width, "height": 800})
+    context.route("**/*", lambda route: None if ".mp4" in route.request.url else (
+        route.continue_() if route.request.url.startswith(origin + "/") else route.abort()))
+    try:
+        for path in ("/ru/", "/uz/", "/tj/"):
+            page.goto(origin + path, wait_until="domcontentloaded")
+            boxes = [page.locator(".site-header " + part).bounding_box() for part in (
+                ".brand", ".main-nav a:first-child", ".main-nav a:last-child", ".language-switch", ".start-link")]
+            for left, right in ((0, 1), (2, 3), (3, 4)):
+                assert boxes[left]["x"] + boxes[left]["width"] + 12 <= boxes[right]["x"], (path, left)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+def test_the_panda_behind_the_hero_changes_with_the_colour(desktop_download_url, browser):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, viewport={"width": 1180, "height": 800})
+    # The recording never answers, so the test alone moves its clock.
+    context.route("**/*", lambda route: None if ".mp4" in route.request.url else (
+        route.continue_() if route.request.url.startswith(origin + "/") else route.abort()))
+    try:
+        page.goto(origin + "/ru/", wait_until="domcontentloaded")
+        layer = page.locator(".home-hero .scene-pandas")
+        playwright.expect(layer).to_have_attribute("aria-hidden", "true")
+        playwright.expect(layer).to_have_css("pointer-events", "none")
+        shown = layer.locator(".is-on")
+        playwright.expect(shown).to_have_attribute("data-pose", "cheer")
+        for seconds, scene, pose in ((2, "path", "teach"), (5, "word", "write"), (8, "voice", "listen"),
+                                     (12, "dialogue", "say"), (16, "ai", "ask"), (0, "map", "cheer")):
+            page.evaluate("""seconds => {
+              const video = document.querySelector("[data-product-video]");
+              Object.defineProperty(video, "currentTime", {get: () => seconds, configurable: true});
+              video.dispatchEvent(new Event("timeupdate"));
+            }""", seconds)
+            assert page.evaluate("document.body.dataset.scene") == scene
+            playwright.expect(shown).to_have_count(1)
+            playwright.expect(shown).to_have_attribute("data-pose", pose)
+        # Barely visible: it must never compete with the heading over it.
+        playwright.expect(shown).to_have_css("opacity", "0.055")
+        assert not errors, errors
+    finally:
+        context.close()
+
+
 def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(desktop_download_url, browser):
     context, page, errors = _page(
         browser,
@@ -598,6 +648,7 @@ def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(des
     )
     page.goto(f"{desktop_download_url}?platform=ios&lang=ru", wait_until="networkidle")
     playwright.expect(page.locator(".site-header .main-nav")).to_be_hidden()
+    playwright.expect(page.locator(".site-header .start-link")).to_be_hidden()
     playwright.expect(page.locator(".site-header .mobile-nav")).to_be_visible()
     playwright.expect(page.locator(".site-header .language-switch summary span")).to_be_hidden()
     playwright.expect(page.locator(".site-header .mobile-nav summary")).to_have_attribute("aria-label", "Меню")
@@ -629,10 +680,20 @@ def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(des
     playwright.expect(page.locator(".site-header .main-nav")).to_be_visible()
     playwright.expect(page.locator(".site-header .mobile-nav")).to_be_hidden()
     playwright.expect(page.locator(".site-header .language-switch summary span")).to_be_visible()
-    # The desktop language switch retains its original surface.
-    assert page.locator(".site-header details.language-switch").evaluate(
-        "element => getComputedStyle(element).backgroundColor"
-    ) != "rgba(0, 0, 0, 0)"
+    # Owner, 2026-12-25: no card under the language, the start button beside it.
+    language = page.locator(".site-header details.language-switch")
+    playwright.expect(language).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    playwright.expect(language).to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+    start = page.locator(".site-header .start-link")
+    playwright.expect(start).to_have_text("Начать бесплатно")
+    assert start.get_attribute("href") == "/iphone-pwa?login=1&lang=ru"
+    assert start.bounding_box()["x"] > language.bounding_box()["x"] + language.bounding_box()["width"]
+    page.locator(".site-header .language-switch summary").click()
+    page.locator('.site-header [data-language="uz"]').click()
+    playwright.expect(start).to_have_text("Bepul boshlash")
+    assert start.get_attribute("href") == "/iphone-pwa?login=1&lang=uz"
+    page.locator(".site-header .language-switch summary").click()
+    page.locator('.site-header [data-language="ru"]').click()
     # The new mutual-exclusion/outside-click controls are mobile-only.
     page.locator(".site-header .language-switch summary").click()
     page.locator(".hero h1").click()

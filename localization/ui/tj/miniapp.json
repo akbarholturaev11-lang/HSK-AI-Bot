@@ -409,6 +409,7 @@
     "ui.desktop_download_page.navigationCopy.copy1.guide": "Роҳнамо",
     "ui.desktop_download_page.navigationCopy.copy1.download": "Боргирӣ",
     "ui.desktop_download_page.navigationCopy.copy1.language": "Тоҷикӣ",
+    "ui.desktop_download_page.navigationCopy.copy1.start": "Ройгон оғоз кардан",
     "ui.course_v3.levelSoon.templates.title": "{level} · Ба зудӣ",
     "ui.course_v3.levelSoon.templates.body": "Ин сатҳи HSK 3.0 ҳоло кушода нашудааст. Пешрафти сатҳи дастраси ҳозира нигоҳ дошта мешавад.",
     "ui.course_v3.levelCompletion.templates.h": "{level} тамом!",
@@ -2718,6 +2719,9 @@
         },
         "language": {
           "message": "ui.desktop_download_page.navigationCopy.copy1.language"
+        },
+        "start": {
+          "message": "ui.desktop_download_page.navigationCopy.copy1.start"
         }
       }
     },

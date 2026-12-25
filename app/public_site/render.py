@@ -277,8 +277,11 @@ def design_header(path, lang, tags):
     nav_aria = {"tg": "Паймоиши асосӣ", "ru": "Основная навигация", "uz": "Asosiy navigatsiya"}[lang]
     mobile_nav = f'<details class="mobile-nav"><summary aria-label="{esc(labels["more"])}" title="{esc(labels["more"])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav class="mobile-nav-links" aria-label="{nav_aria}">{nav_items}</nav></details>'
     language_menu_label = {"tg": "Интихоби забон", "ru": "Выбрать язык", "uz": "Tilni tanlash"}[lang]
+    # Desktop only: the browser app's sign-in window, where a new learner also opens an account.
+    start_url = with_attribution("/iphone-pwa", {"login": "1", "lang": "tj" if lang == "tg" else lang, **tags})
+    start = f'<a class="start-link" data-site-nav="start" href="{esc(start_url)}">{esc(labels["start"])}</a>'
     return f'''<a class="skip-link" href="#main-content">{esc(labels["skip"])}</a><header class="site-header"><a data-site-nav="home" class="brand" href="{esc(with_attribution(HOME_PATHS[lang], tags))}"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a>
-<nav class="main-nav" aria-label="{nav_aria}">{nav_items}</nav><details class="language-switch"><summary aria-label="{esc(language_menu_label)}" title="{esc(language_menu_label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>{esc(LANGUAGE_NAMES[lang])}</span></summary><div class="language-menu">{nav}</div></details>{mobile_nav}</header>'''
+<nav class="main-nav" aria-label="{nav_aria}">{nav_items}</nav><details class="language-switch"><summary aria-label="{esc(language_menu_label)}" title="{esc(language_menu_label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>{esc(LANGUAGE_NAMES[lang])}</span></summary><div class="language-menu">{nav}</div></details>{start}{mobile_nav}</header>'''
 
 
 def render_page(path, settings_obj, tags=None):
@@ -345,8 +348,11 @@ def render_page(path, settings_obj, tags=None):
         # ALR-28: the shared character pack first, so the Pro Panda is the canonical one.
         media_script = ('<script src="/public-assets/character-pack.js?v=1" defer></script>'
                         '<script src="/public-assets/pro-panda.js?v=2" defer></script>')
+    elif body_kind == "home-page":
+        # The faint Panda behind the hero: the same drawing with moving joints.
+        media_script = '<script src="/public-assets/panda-scenes.js?v=1" defer></script>'
     if body_kind in ("home-page", "subscription-page"):
-        media_script += '<script src="/public-assets/media.js?v=5" defer></script>'
+        media_script += '<script src="/public-assets/media.js?v=6" defer></script>'
     footer_html = design_footer(lang, tags, path)
     schema = json.dumps(structured_data(path, origin), ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
@@ -363,9 +369,9 @@ def render_page(path, settings_obj, tags=None):
 <meta name="twitter:title" content="{esc(page['title'])}"><meta name="twitter:description" content="{esc(page['description'])}">
 <meta name="twitter:image" content="{esc(origin)}/public-assets/social-cover.webp?v=2">
 <link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png">
-<link rel="stylesheet" href="/public-assets/site.css?v=12">
-<link rel="stylesheet" href="/public-assets/navigation.css?v=3">
-<script src="/public-assets/language.js?v=5" defer></script>
+<link rel="stylesheet" href="/public-assets/site.css?v=13">
+<link rel="stylesheet" href="/public-assets/navigation.css?v=4">
+<script src="/public-assets/language.js?v=6" defer></script>
 {media_script}
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page {body_kind}">{header_html}
@@ -434,8 +440,8 @@ def render_reference_page(path, settings_obj, tags=None):
     source_heading = "Official sources and further reading" if path == "/knowledge/" else labels[6]
     header_html = design_header(path, lang, tags or {}) if localized else '<header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>'
     footer_html = design_footer(lang, tags or {}, path) if localized else '<footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a><a href="/ru/">Русский</a><a href="/uz/">O‘zbekcha</a><a href="/tj/">Тоҷикӣ</a><a href="/knowledge/">Knowledge base (English)</a><a href="/release-notes/">Release notes (English)</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="mailto:hskaiapp@gmail.com">Support</a></footer>'
-    navigation_assets = ('<link rel="stylesheet" href="/public-assets/navigation.css?v=3">'
-                         '<script src="/public-assets/language.js?v=5" defer></script>') if localized else ""
+    navigation_assets = ('<link rel="stylesheet" href="/public-assets/navigation.css?v=4">'
+                         '<script src="/public-assets/language.js?v=6" defer></script>') if localized else ""
     body_kind = "guide-page" if localized else "legal-page"
     article_class = ' class="site-article"' if localized else ""
     related = (f'<nav><ul>{links}</ul></nav>' if localized
@@ -448,7 +454,7 @@ def render_reference_page(path, settings_obj, tags=None):
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=12">
+<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=13">
 {navigation_assets}<script type="application/ld+json">{schema}</script></head>
 <body class="public-page {body_kind}">{header_html}
 <main id="main-content" tabindex="-1"><article{article_class}><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{reviewed}{toc_html}{sections}{related}</article></main>
@@ -487,7 +493,7 @@ def render_google_signin_privacy(path, settings_obj):
 <meta name="robots" content="index,follow"><link rel="canonical" href="{esc(canonical)}">{alternates}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{esc(canonical)}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=12"></head>
+<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=13"></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="40" height="40" alt="">HSK AI</a><nav class="language-switch" aria-label="Language">{language_links}</nav></header>
 <main><article><p class="eyebrow">HSK AI · GOOGLE SIGN-IN</p><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{sections}</article></main>
 <footer class="site-footer"><span class="footer-brand">HSK AI · {esc(page["title"])} · {esc(page["updated"])}</span>{footer_links}</footer></body></html>'''

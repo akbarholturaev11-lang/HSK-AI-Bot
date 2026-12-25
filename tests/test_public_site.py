@@ -16,7 +16,7 @@ from app.api.public_site import (
     create_public_site_router,
     indexnow_payload,
 )
-from app.public_site.content import DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGE_TRANSLATIONS, PAGES, REFERENCE_PAGES
+from app.public_site.content import DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, NEWS_PATHS, PAGE_TRANSLATIONS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     GOOGLE_SIGNIN_RU_ALIAS, GOOGLE_SIGNIN_RU_CANONICAL, HOME_RU_ALIAS, HOME_RU_CANONICAL,
     attribution, canonical_path, public_origin,
@@ -611,6 +611,28 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                                 for _, body in guide["sections"]))
             self.assertTrue(any("Safari" in body and "PWA" in body
                                 for _, body in faq["sections"]))
+
+    async def test_start_button_opens_the_browser_sign_in_window(self):
+        words = {"tg": "Ройгон оғоз кардан", "ru": "Начать бесплатно", "uz": "Bepul boshlash"}
+        for language, code in (("tg", "tj"), ("ru", "ru"), ("uz", "uz")):
+            for path in (HOME_PATHS[language], f"/{code}/hsk/", NEWS_PATHS[language]):
+                with self.subTest(path=path):
+                    html = (await self.client.get(path + "?utm_source=instagram&ref=secret")).text
+                    link = (f'<a class="start-link" data-site-nav="start" href="/iphone-pwa?login=1&amp;lang={code}'
+                            f'&amp;utm_source=instagram">{words[language]}</a>')
+                    self.assertEqual(html.count(link), 1)
+        download = Path("app/static/desktop-download.html").read_text(encoding="utf-8")
+        self.assertIn('data-site-nav="start" data-nav-i18n="start" href="/iphone-pwa?login=1&amp;lang=ru"', download)
+
+    async def test_panda_behind_the_hero_loads_only_on_the_home_page(self):
+        script = "/public-assets/panda-scenes.js?v=1"
+        for path in HOME_PATHS.values():
+            html = (await self.client.get(path)).text
+            self.assertLess(html.index(script), html.index("/public-assets/media.js"))
+        self.assertNotIn(script, (await self.client.get("/ru/hsk/")).text)
+        served = await self.client.get(script)
+        self.assertEqual(served.status_code, 200)
+        self.assertIn("HSKPandaScenes", served.text)
 
     async def test_product_first_header_language_and_download_contract(self):
         # Content remains crawlable without JavaScript, with one URL per locale.
