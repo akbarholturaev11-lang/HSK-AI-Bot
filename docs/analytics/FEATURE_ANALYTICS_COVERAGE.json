@@ -4840,7 +4840,7 @@
     },
     {
       "path": "app/services/voice_practice_service.py",
-      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path. 2026-12-01 (NXT-001 4.5): upload turns, pronunciation scoring and Live turn evaluation commit before each AI call, and an upload turn writes its transcription usage row after the reply call instead of before it. The same ai_usage_events rows (source, model, tokens, cost, owner) are written; a failed reply still writes none. Access decisions, quotas, the voice_started/voice_completed events and responses are unchanged; tests/test_voice_practice_ai_transaction.py checks the stored rows on SQLite and PostgreSQL. 2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (voice, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every voice_practice event, its payload, client attribution, schedule rule, XP and access are unchanged. NXT-001. Pronunciation uses a bounded fallback deadline. Existing success and failure writers, audio ownership, grading and usage metrics remain unchanged."
+      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path. 2026-12-01 (NXT-001 4.5): upload turns, pronunciation scoring and Live turn evaluation commit before each AI call, and an upload turn writes its transcription usage row after the reply call instead of before it. The same ai_usage_events rows (source, model, tokens, cost, owner) are written; a failed reply still writes none. Access decisions, quotas, the voice_started/voice_completed events and responses are unchanged; tests/test_voice_practice_ai_transaction.py checks the stored rows on SQLite and PostgreSQL. 2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (voice, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every voice_practice event, its payload, client attribution, schedule rule, XP and access are unchanged. NXT-001. Pronunciation uses a bounded fallback deadline. Existing success and failure writers, audio ownership, grading and usage metrics remain unchanged. 2026-12-24 (NXT-002): the Live relay calls process_live_turn beside the voice loop; a correction the partner already said aloud is stored as before but left out of the chat response, and record_live_usage writes the existing voice_live_audio usage row for a reply without words to store, without counting a dialogue turn. An interrupted reply is now stored and counted like any other turn. The voice_started/voice_completed events, their writers, payloads and client attribution, quotas and XP are unchanged; tests/test_voice_practice_ai_transaction.py and tests/test_android_live_voice_relay.py cover it. 2026-12-24 (pronunciation): the score compares sounds, tones and order (app/services/pronunciation_scoring.py) instead of characters, so the existing mastery and mistake rows get a more exact pass or fail; a try without any Chinese in it writes neither. No event, writer, quota or usage row changed; tests/test_pronunciation_scoring.py covers it."
     },
     {
       "path": "app/api/course_adaptive.py",
@@ -5460,9 +5460,10 @@
             "chain_test": "tests/test_monitoring_telegram_chain.py::TelegramMonitoringChainTests::test_signed_web_report_reaches_inbox_without_a_message_or_kpi_event"
           },
           "server": {
-            "status": "partial",
+            "status": "covered",
             "reporter": "app/services/monitoring/backend.py",
-            "reason": "Backend reporter records route 5xx and unhandled errors; Priority failure-to-Inbox chain evidence pending."
+            "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_voice_failures_reach_inbox_without_private_words",
+            "reason": "Speech recognition failures reach the Inbox as voice_provider; an unexpected Live relay or voice model failure is filed under the learner's client at its own live site. Expected refusals and limits stay out."
           }
         }
       },
@@ -5861,8 +5862,7 @@
       "referrals:server",
       "subscription_entries:iphone_pwa",
       "subscription_entries:telegram",
-      "subscription_entries:server",
-      "voice_practice:server"
+      "subscription_entries:server"
     ],
     "exemptions": [
       {

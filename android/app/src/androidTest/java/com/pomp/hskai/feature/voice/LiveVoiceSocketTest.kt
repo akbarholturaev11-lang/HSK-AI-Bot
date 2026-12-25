@@ -57,6 +57,21 @@ class LiveVoiceSocketTest {
         collector.cancelAndJoin(); connection.close()
     }
 
+    @Test fun wordsAndTheirLaterCheckCarryTheSameTurn() = runBlocking {
+        val (connection, socket) = readyConnection()
+        val received = mutableListOf<LiveVoiceEvent>()
+        val collector = launch(start = CoroutineStart.UNDISPATCHED) { connection.events.collect { received += it } }
+        val listener = connection.listener()
+        listener.onMessage(socket, """{"type":"user_text","turn":2,"text":"我昨天去"}""")
+        listener.onMessage(socket, """{"type":"ai_text","turn":2,"text":"好！","final":true}""")
+        listener.onMessage(socket, """{"type":"turn_complete","turn":2,"transcription":"我昨天去","chinese_reply":"好！","turn_count":5}""")
+        kotlinx.coroutines.yield()
+        assertEquals(LiveVoiceEvent.UserText(2, "我昨天去"), received[0])
+        assertEquals(LiveVoiceEvent.AiText(2, "好！", isFinal = true), received[1])
+        assertEquals(2, (received[2] as LiveVoiceEvent.TurnComplete).turn.number)
+        collector.cancelAndJoin(); connection.close()
+    }
+
     @Test fun providerLimitsRemainTerminalAfterTheSocketCloses() = runBlocking {
         for (reason in listOf("budget_limit", "time_limit", "session_limit")) {
             val (connection, socket) = readyConnection()

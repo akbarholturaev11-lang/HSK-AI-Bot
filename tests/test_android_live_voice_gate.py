@@ -60,6 +60,21 @@ class AndroidLiveVoiceGateTests(unittest.TestCase):
         self.assertEqual("你好世界", _append_transcript("你好", "好世界"))
         self.assertEqual("你好世界", _append_transcript("你好", "你好世界"))
 
+    def test_words_of_other_languages_keep_spaces_and_double_letters(self):
+        self.assertEqual("Siz bu yerda", _append_transcript("Siz bu", " yerda"))
+        self.assertEqual("katta", _append_transcript("kat", "ta"))
+        self.assertEqual("нужно 了", _append_transcript("нужно ", "了"))
+
+    def test_the_partner_explains_in_the_learners_language_only_when_needed(self):
+        for language, name in (("uz", "Uzbek"), ("ru", "Russian"), ("tj", "Tajik")):
+            with self.subTest(language=language):
+                prompt = live_voice_system_instruction(SimpleNamespace(
+                    role="friend", level="hsk1", language=language, target_words=[], plan_json={}, history=[],
+                ))
+                self.assertIn(f"Use {name} only to explain, then always return to Chinese", prompt)
+                self.assertIn(f"in one short {name} sentence what was wrong", prompt)
+                self.assertIn("the learner asks, in any language, for an explanation", prompt)
+
     def test_live_roleplay_keeps_safety_above_untrusted_reconnect_history(self):
         from app.services.ai_safety import LEARNING_SAFETY_INSTRUCTION
 
