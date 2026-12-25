@@ -362,7 +362,8 @@ def test_the_window_can_change_its_width(browser, host):
     assert desk.asked == []
     page.set_viewport_size({"width": 1200, "height": 800})
     page.locator(".cl-card").wait_for()
-    assert page.locator("#nav").bounding_box()["height"] == 800
+    # The stylesheets are asked for only now: wait for the rail.
+    page.wait_for_function("() => { const b = document.querySelector('#nav').getBoundingClientRect(); return b.x === 0 && b.height === innerHeight }")
     page.set_viewport_size({"width": 700, "height": 900})
     page.wait_for_function("!document.querySelector('#s-course .cl')")
     assert page.locator("#s-course .path").count() == 20 and page.locator("#s-course .bubble").is_visible()

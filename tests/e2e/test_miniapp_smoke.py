@@ -903,6 +903,7 @@ def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
 
     page.set_viewport_size({"width": 1280, "height": 900})
     expect(page.locator("#s-course .cl-card")).to_be_visible()
+    page.wait_for_function("() => { const b = document.querySelector('#nav').getBoundingClientRect(); return b.x === 0 && b.height === innerHeight }")
 
     # Keng ekran: reja tasmasi ochiladi, so'qmoq takrorlanmaydi.
     expect(page.locator("#s-course .crail")).to_be_visible()
@@ -5017,9 +5018,11 @@ def test_liquid_glass_bottom_nav_renders_without_extra_stylesheet_request(page):
     assert dark_border != skin["lightBorder"]
     for width in (900, 916, 940, 1280):
         page.set_viewport_size({"width": width, "height": 900})
+        # From 900px the same buttons are a rail along the left edge. A window that
+        # was a phone asks for the wide stylesheets only now, so wait for them.
+        page.wait_for_function("() => { const b = document.querySelector('#nav').getBoundingClientRect(); return b.x === 0 && b.height === innerHeight }")
         desktop_box = nav.bounding_box()
         assert desktop_box is not None
-        # From 900px the same buttons are a rail along the left edge.
         assert (desktop_box["x"], desktop_box["y"], desktop_box["height"]) == (0, 0, 900), (width, desktop_box)
         assert 84 <= desktop_box["width"] <= 104, (width, desktop_box)
 
