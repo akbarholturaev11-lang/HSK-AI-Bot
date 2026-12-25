@@ -41,9 +41,9 @@ process.stdout.write(JSON.stringify(result));
 
 
 class MiniappInlineCatalogTests(unittest.TestCase):
-    def test_76_migrated_ui_maps_preserve_every_value_and_order(self):
+    def test_migrated_ui_maps_preserve_every_value_and_order(self):
         rows = fixtures()
-        self.assertEqual(len(rows), 76)
+        self.assertEqual(len(rows), 75)  # 2026-12-25: the last-heart line went with the hearts
         output = run_node((ROOT / TARGET).read_text(), rows)
         for row, result in zip(rows, output["rows"]):
             with self.subTest(key=row["id"]):

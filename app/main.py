@@ -3662,7 +3662,7 @@ async def _v3_complete_lesson_for_canonical_actor(
     completed = int(getattr(progress, "completed_lessons_count", 0) or 0)
     gamification = CourseGamificationService(session)
     if lesson_order <= completed:
-        snapshot = await gamification.snapshot(user)
+        snapshot = await gamification.award_repeat(user, level=resolved_level, lesson_order=lesson_order)
         next_level = None
         next_level_pending = None
         if total_parts and lesson_order >= total_parts:
@@ -3675,7 +3675,7 @@ async def _v3_complete_lesson_for_canonical_actor(
         return JSONResponse(
             content={
                 "ok": True,
-                "duplicate": True,
+                "duplicate": snapshot["duplicate"],
                 **optin,
                 "completed_lesson": lesson_order,
                 "completed_lessons_count": completed,

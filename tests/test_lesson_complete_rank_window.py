@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from uuid import uuid4
 
-from sqlalchemy import event, select, text
+from sqlalchemy import event, select, text, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -152,6 +152,22 @@ class RankWindowChecks:
             )).scalar_one()
         self.assertGreater(rank, 0)
         self.assertEqual(stored, rank)
+
+    async def test_a_finished_lesson_can_be_studied_again_through_the_route(self):
+        await self.league(2)
+        self.assertEqual((await self.complete(1))[0]["gamification"]["streak"], 1)
+        retry, _, _ = await self.complete(1)
+        self.assertEqual((retry["duplicate"], retry["gamification"]["awarded_xp"]), (True, 0))
+        async with self.sessions() as session:
+            long_ago = datetime.now(timezone.utc) - timedelta(days=9)
+            await session.execute(update(CourseXpEvent).where(CourseXpEvent.user_id == TARGET).values(
+                created_at=long_ago, activity_date=long_ago.date()))
+            await session.execute(update(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id == TARGET).values(
+                last_activity_date=long_ago.date()))
+            await session.commit()
+        again, _, reads = await self.complete(1)
+        self.assertEqual((again["duplicate"], again["completed_lessons_count"], reads), (False, 1, []))
+        self.assertEqual((again["gamification"]["awarded_xp"], again["gamification"]["streak_updated"]), (10, True))
 
     async def complete(self, order):
         """One real V3 completion, as the Telegram route runs it.

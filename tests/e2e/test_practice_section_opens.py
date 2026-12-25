@@ -95,3 +95,30 @@ def test_a_failing_record_never_blocks_the_section(browser, host):  # noqa: F811
     page.locator('#nav [data-s="mashq"]').click()
     page.locator("#m-dict").click()
     assert page.locator("#resourceov.on").count() == 1
+
+
+@pytest.mark.parametrize("host", ["telegram", "pwa"])
+def test_quests_and_friends_are_recorded_when_they_are_opened(browser, host):  # noqa: F811
+    from tests.e2e.test_course_quests_web import Web
+    it = Web(browser, host)
+    seen = []
+
+    def record(route):
+        body = route.request.post_data_json
+        if body.get("event") == "practice_section_opened":
+            seen.append(body)
+        route.fulfill(json={"ok": True, "recorded": True})
+
+    it.page.route(f"**{PATHS[host]}", record)
+    it.page.locator("#s-course .qst").click()
+    it.page.locator("#quests").wait_for()
+    assert opened(it.page, seen) == [("quests", "course")]
+    it.page.evaluate("HskQuests.close()")
+    # Friends counts only for a learner who has it, and not again while it is open.
+    it.page.evaluate("App.openFriends()")
+    assert len(opened(it.page, seen)) == 1
+    it.page.evaluate("""() => { window.friendsReady = () => true;
+      App.show = (screen, tab) => { SCREEN = screen; ratingTabCur = tab || 'league'; };
+      App.show('profile'); App.openFriends(); App.openFriends(); }""")
+    assert opened(it.page, seen)[1:] == [("friends", "profile")]
+    it.page.close()

@@ -25,7 +25,17 @@ class LearningLoopResultParseTest {
     }
 
     @Test
-    fun `other goals count tasks done on your own`() {
+    fun `every goal gets the line of words when the server sends it`() {
+        val result = parse(
+            """{"version":1,"mission":{"statement":"S","example":{"zh":"好"}},
+              "goal":{"emphasis":"demonstrated_tasks","demonstrated_by_mode":{"tiles":4},
+              "recognition_coverage":{"level":"hsk4","exposed_words":142,"vocabulary_words_total":600}}}"""
+        )!!
+        assertEquals(LearningLoopGoal.Exam("hsk4", 142, 600), result.goal)
+    }
+
+    @Test
+    fun `without the words of a level tasks done on your own are counted`() {
         val result = parse(
             """{"version":1,"mission":{"statement":"S","status":"demonstrated_in_task_mode","response_mode":"tiles","example":{"zh":"好"}},
               "goal":{"emphasis":"demonstrated_tasks","demonstrated_by_mode":{"recognition_choice":2,"tiles":1,"listening_choice":-4}}}"""

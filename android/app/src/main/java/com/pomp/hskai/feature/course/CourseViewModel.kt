@@ -74,6 +74,9 @@ data class CourseUiState(
 ) {
     val map get() = snapshot?.map
     val isStale get() = snapshot?.isStale == true
+
+    /** A chest is opening or shows its reward. */
+    val chestOnScreen get() = questOpening != null || isOpeningChest || chestRewardXp != null
 }
 
 /** One server course map owns path, daily plan, XP, streak and reward state. */
@@ -369,6 +372,16 @@ class CourseViewModel(
     fun openQuestChest() {
         val chest = _state.value.map?.quests?.chest ?: return
         openQuest(chest.kind, chest.day)
+    }
+
+    /**
+     * One earned chest after a lesson, without a tap (owner, 2026-12-25): the
+     * plan's before the path's. One that is not on the map yet, or cannot open
+     * now, stays where it waits.
+     */
+    fun openEarnedChest() {
+        val map = _state.value.map?.takeIf { !_state.value.isStale } ?: return
+        if (map.quests?.chest != null) openQuestChest() else openRewardChest()
     }
 
     /** Opens the chest of the week with the Panda. */
