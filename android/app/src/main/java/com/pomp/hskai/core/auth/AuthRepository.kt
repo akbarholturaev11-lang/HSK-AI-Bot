@@ -475,7 +475,8 @@ class AuthRepository(
 
     /** Transfers this verified account to the public site, in either Android flavor. */
     suspend fun openWebsite(url: String, launch: (String) -> Boolean): ApiResult<Unit> {
-        val destination = websiteDestination(url) ?: return ApiResult.Failure(ApiError.Unknown)
+        val destination = if (url == PRO_IN_BROWSER_URL) "/iphone-pwa/checkout"
+            else websiteDestination(url) ?: return ApiResult.Failure(ApiError.Unknown)
         val session = when (val proof = authenticatedSession()) {
             is ApiResult.Failure -> return proof
             is ApiResult.Success -> proof.value
@@ -743,6 +744,10 @@ class AuthRepository(
 internal fun isUsablePendingProof(requestId: String, pollingSecret: String, expiresIn: Int): Boolean =
     Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}").matches(requestId) &&
         pollingSecret.length in 32..512 && !pollingSecret.any(Char::isWhitespace) && expiresIn in 1..1800
+
+/** The subscription window, opened in the browser by the Google Play limit window. The server
+ * issues the proof only to a learner it allowed (`pro_offer.play_opens_browser`). */
+internal const val PRO_IN_BROWSER_URL = "https://hskai.app/iphone-pwa/checkout"
 
 /** Legal, provider, API and checkout links keep their own transport. The server
  * checks the actual public-page inventory before issuing a one-time proof. */

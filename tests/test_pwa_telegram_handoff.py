@@ -28,6 +28,7 @@ from sqlalchemy.pool import StaticPool
 from app.api.pwa_auth import create_pwa_auth_router
 from app.db.base import Base
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
+from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.desktop import DesktopDevice, DesktopLinkRequest, DesktopSession
 from app.db.models.user import User
 from app.services.desktop_app_promo_settings_service import save_desktop_app_promo_settings
@@ -227,6 +228,30 @@ class AndroidWebsiteHandoffTests(HandoffFixture):
         self.assertEqual((await self.issue(bearer=desktop)).status_code,403)
         self.settings.PWA_AUTH_ENABLED=False
         self.assertEqual((await self.issue()).status_code,503)
+
+    async def test_the_limit_button_opens_the_subscription_window_in_the_same_account(self):
+        # Google Play's "Get Pro" button: closed by default, then one-use and
+        # bound to the learner who pressed it (app/services/pro_offer.py).
+        self.assertEqual((await self.issue('/iphone-pwa/checkout')).status_code,422)
+        self.settings.PRO_OFFER_DOORS='lesson_limit,lesson_icon'
+        self.assertEqual((await self.issue('/iphone-pwa/checkout')).status_code,422)
+        self.settings.PRO_OFFER_DOORS='play_button'
+        for destination in ('/iphone-pwa/checkout?plan=x','/iphone-pwa/checkout/','/iphone-pwa/course'):
+            self.assertEqual((await self.issue(destination)).status_code,422,destination)
+        await self.routing(False)
+        first=await self.native_secret(destination='/iphone-pwa/checkout')
+        token=await self.native_secret(destination='/iphone-pwa/checkout')
+        self.assertEqual((await self.redeem(first)).status_code,401)
+        reply=await self.redeem(token)
+        self.assertEqual((reply.status_code,reply.json()),(200,{'ok':True,'status':'complete','resume_subscription':True}))
+        self.assertEqual(await self.session_user(),3)
+        async with self.sessions() as db:
+            db.add(CourseMiniAppProfile(user_id=3,onboarding_completed_at=datetime.now(timezone.utc)))
+            await db.commit()
+        opened=await self.browser.get('/iphone-pwa',follow_redirects=False)
+        self.assertEqual((opened.status_code,opened.headers['location']),(303,'/iphone-pwa/checkout'))
+        self.assertEqual((await self.redeem(token)).status_code,401)
+        self.assertEqual(await self.count(CourseMiniAppEvent,CourseMiniAppEvent.event_name=='pro_offer_answered'),1)
 
     async def test_safe_campaign_tags_only_and_bound_path(self):
         response=await self.issue('/uz/guide/?utm_source=android&utm_campaign=test&token=private&next=https://evil.test&source=a&source=b')
