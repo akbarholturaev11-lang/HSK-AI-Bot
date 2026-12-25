@@ -834,7 +834,7 @@ document.documentElement.dataset.hskDesignScreen = "phrases";
       function loadCatalog() {
         elements.error.hidden = true;
         showPwaPhraseSkeleton();
-        fetch("/course_v3_data/ready-phrases-v1.json", { cache: "force-cache" })
+        fetch("/course_v3_data/ready-phrases-v1.json?v=20261225", { cache: "force-cache" })
           .then(function (response) { if (!response.ok) throw new Error("phrasebook unavailable"); return response.json(); })
           .then(function (data) {
             if (!data || !Array.isArray(data.categories) || !Array.isArray(data.phrases)) throw new Error("phrasebook has invalid data");
