@@ -75,7 +75,7 @@ class SectionTests(unittest.TestCase):
         for label in ("iOS (PWA)", "macOS", "Windows", "Android"):
             self.assertIn(label, html)
         self.assertIn("/downloads/android", html)
-        self.assertIn('href="/iphone-pwa"', html)
+        self.assertIn('href="/iphone-pwa?lang=uz"', html)
         self.assertIn("1.1.1 (3)", html)
         self.assertIn("3.7 MB", html)
 

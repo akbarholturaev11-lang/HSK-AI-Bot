@@ -487,6 +487,9 @@
   };
 
   function initialLanguage() {
+    // /uz/download/ and /tj/download/ arrive already in their language.
+    var page = /^\/(uz|tj)\//.exec(window.location.pathname);
+    if (page) return page[1];
     var requested = String(params.get("lang") || "").toLowerCase();
     if (supportedLanguages.indexOf(requested) >= 0) return requested;
     var remembered = window.HSKSiteLanguage && window.HSKSiteLanguage.get();
@@ -548,7 +551,13 @@
 
   function applyLanguage() {
     var localized = copy();
-    document.documentElement.lang = state.language === "tj" ? "tg" : state.language;
+    var htmlLanguage = state.language === "tj" ? "tg" : state.language;
+    if (document.documentElement.lang !== htmlLanguage) {
+      // /download, opened by someone who chose another language earlier.
+      document.documentElement.lang = htmlLanguage;
+      document.title = localized.title + " — HSK AI";
+      setText("#page-title", localized.title);
+    }
     var navigationCopy = (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.desktop_download_page.navigationCopy.copy1",{
       uz: { courses: "HSK kurslari", features: "Imkoniyatlar", guide: "Qo‘llanma", download: "Yuklab olish", language: "O‘zbekcha" },
       ru: { courses: "Курсы HSK", features: "Возможности", guide: "Руководство", download: "Скачать", language: "Русский" },
@@ -573,14 +582,10 @@
       var value = localized[node.dataset.i18n];
       if (typeof value === "string") node.textContent = value;
     });
-    document.querySelectorAll("[data-language]").forEach(function (button) {
-      button.setAttribute(
-        "aria-pressed",
-        button.dataset.language === state.language ? "true" : "false"
-      );
+    document.querySelectorAll("[data-language]").forEach(function (link) {
+      if (link.dataset.language === state.language) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     });
-    var languageMenu = document.querySelector(".site-header .language-switch");
-    if (languageMenu) languageMenu.open = false;
     renderPlatform();
   }
 
@@ -1040,14 +1045,14 @@
     window.history.replaceState({}, "", nextUrl);
   }
 
-  function setLanguage(language) {
-    if (supportedLanguages.indexOf(language) < 0) return;
-    state.language = language;
-    resetTransferFeedback();
-    applyLanguage();
-    var nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set("lang", language);
-    window.history.replaceState({}, "", nextUrl);
+  function keepVisitDetails(link) {
+    // The page in the other language must still know the platform, the
+    // invitation, the download request and the campaign of this visit.
+    var next = new URL(link.href);
+    new URLSearchParams(window.location.search).forEach(function (value, key) {
+      if (key !== "lang") next.searchParams.set(key, value);
+    });
+    link.href = next.pathname + next.search;
   }
 
   function loadRelease() {
@@ -1173,10 +1178,8 @@
         setPlatform(button.dataset.platform);
       });
     });
-    document.querySelectorAll("[data-language]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        setLanguage(button.dataset.language);
-      });
+    document.querySelectorAll("[data-language]").forEach(function (link) {
+      link.addEventListener("click", function () { keepVisitDetails(link); });
     });
 
     var iosVideo = document.querySelector("[data-ios-video]");
