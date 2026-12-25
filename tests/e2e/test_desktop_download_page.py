@@ -1018,3 +1018,26 @@ def test_plain_download_address_still_follows_a_remembered_language(desktop_down
     assert page.locator('.site-header [data-language][aria-current="page"]').get_attribute("data-language") == "uz"
     assert errors == []
     context.close()
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_search_articles_fit_the_screen_and_lead_on(desktop_download_url, browser, enabled):
+    from app.public_site.content import PAGE_TRANSLATIONS, PAGES
+
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    for width in (320, 1280):
+        context, page, errors = _page(browser, java_script_enabled=enabled, viewport={"width": width, "height": 844})
+        for group in ("hsk1-words", "hsk-versions", "bu-mei"):
+            for lang, path in PAGE_TRANSLATIONS[group].items():
+                page.goto(origin + path, wait_until="load")
+                playwright.expect(page.locator("h1")).to_have_text(PAGES[path]["h1"])
+                playwright.expect(page.locator("main table").first).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+                playwright.expect(page.locator("main .article-action a")).to_have_attribute("href", download_link(lang))
+        page.goto(origin + "/uz/hsk-1-words/", wait_until="load")
+        page.locator('.article-contents a[href="#section8"]').click()
+        assert page.locator("#section8").evaluate("node => Math.abs(node.getBoundingClientRect().top)") < 40
+        page.locator('.related-links a[href="/uz/hsk-3-0-vs-2-0/"]').click()
+        page.wait_for_url(origin + "/uz/hsk-3-0-vs-2-0/")
+        assert errors == []
+        context.close()
