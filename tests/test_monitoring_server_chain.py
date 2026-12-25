@@ -229,6 +229,78 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                 failure="server_5xx", site="v3_tts", sessions=sessions,
                 reporter=reporter, trigger=provider_failure, inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_voice_failures_reach_inbox_without_private_words(self):
+        from sqlalchemy import select
+
+        from app.api.android_live_voice import create_android_live_voice_router
+        from app.db.models.diagnostic import DiagnosticIncident
+        from app.db.models.voice_practice_session import VoicePracticeSession
+        from app.services.ai_provider import AIProviderChain
+        from tests.monitoring_chain import admin_client
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            with patch.object(backend, "reporter", reporter):
+                # A recorded turn: every speech recognition provider fails.
+                chain = AIProviderChain.__new__(AIProviderChain)
+                chain._gemini_key, chain._openai = None, object()
+                chain._openai_transcribe = AsyncMock(side_effect=RuntimeError("private sentence"))
+
+                async def recognition_failure():
+                    with self.assertRaises(RuntimeError):
+                        await chain.transcribe(audio_bytes=b"x", filename="x.wav", mime_type="audio/wav", prompt="")
+
+                await assert_monitoring_chain(
+                    self, platform="server", feature="voice_practice", failure="provider_failed",
+                    site="voice_provider", sessions=sessions, reporter=reporter,
+                    trigger=recognition_failure, inbox_route="/api/admin/v1/inbox/list")
+
+                # A Live conversation: the relay cannot open its voice model.
+                # The incident is filed under the learner's client.
+                async with sessions() as db, db.begin():
+                    db.add(VoicePracticeSession(
+                        id="synthetic-live", user_id=1, user_telegram_id=1001, role="friend",
+                        level="hsk1", language="uz", voice="female", mode="live"))
+
+                def unreachable(settings_obj, item):
+                    raise RuntimeError("private sentence and key")
+
+                app = FastAPI()
+                app.include_router(create_android_live_voice_router(
+                    session_factory=sessions, provider_connector=unreachable, settings_obj=SimpleNamespace(
+                        ANDROID_VOICE_LIVE_ENABLED=True, ANDROID_VOICE_LIVE_ALLOWED_USERS="*",
+                        ANDROID_VOICE_LIVE_MODEL="gemini-3.8-live", ANDROID_VOICE_LIVE_MAX_SECONDS=180,
+                        ANDROID_VOICE_LIVE_SESSION_BUDGET_USD=0.15,
+                        GEMINI_API_KEY="test-only", GEMINI_BILLING_TIER="paid")))
+                sent = []
+
+                async def send(message):
+                    sent.append(message)
+
+                with patch("app.api.android_live_voice.DesktopAuthService.authenticate", AsyncMock(
+                        return_value=SimpleNamespace(user=SimpleNamespace(id=1, telegram_id=1001)))):
+                    await app({
+                        "type": "websocket", "path": "/api/v3/android/voice/live", "root_path": "",
+                        "scheme": "wss", "query_string": b"session_id=synthetic-live",
+                        "headers": [(b"authorization", b"Bearer test-token")], "subprotocols": [],
+                        "client": ("127.0.0.1", 54321), "server": ("example.test", 443),
+                        "http_version": "1.1", "asgi": {"version": "3.0", "spec_version": "2.4"},
+                    }, AsyncMock(return_value={"type": "websocket.connect"}), send)
+                await reporter.drain()
+
+            self.assertEqual(sent[-1]["code"], 1011)
+            self.assertNotIn("private", str(sent))
+            async with sessions() as db:
+                incident = (await db.execute(select(DiagnosticIncident).where(
+                    DiagnosticIncident.site_code == "android_voice_live"))).scalar_one()
+                self.assertIsNone((await db.get(VoicePracticeSession, "synthetic-live")).live_connection_token)
+            self.assertEqual((incident.platform, incident.feature_code, incident.failure_code),
+                             ("android", "voice_practice", "server_exception"))
+            async with admin_client(sessions) as admin:
+                response = await admin.post("/api/admin/v1/inbox/list", json={"source": "diagnostic", "platform": "android"})
+            self.assertEqual([row["source_id"] for row in response.json()["items"]], [incident.id])
+            self.assertNotIn("private", response.text)
+
     async def test_learning_loop_retention_failure_reaches_inbox_without_private_content(self):
         from app.services.course_exercise_receipt_service import cleanup_receipt_retention
 

@@ -1,5 +1,7 @@
 **HSK AI — Android Live Voice implementatsiya rejasi**
 
+> **2026-12-24:** keyingi ish ro‘yxati — [OpenSpec live-voice-qwen](../openspec/changes/live-voice-qwen/tasks.md). Bu fayl tarixiy manba; §8 dagi sifat mezonlari amalda.
+
 Sana: 2026-10-02, Asia/Shanghai. Tekshirilgan tarixiy kod: `a348fb16`.
 O'sha snapshot holati: birinchi implementatsiya yozilgan, Android `direct` va
 `play` flavor Kotlin compile o'tgan, `Pixel_8` emulyatorida ilova ochilgan.

@@ -8,7 +8,7 @@ internal class LiveVoicePlaybackBuffer {
 
     private val queue = ArrayBlockingQueue<Chunk>(600)
     private val lock = Any()
-    private var queuedBytes = 0
+    @Volatile private var queuedBytes = 0
     @Volatile private var generation = 0L
 
     fun offer(pcm: ByteArray): Boolean = synchronized(lock) {
@@ -18,12 +18,24 @@ internal class LiveVoicePlaybackBuffer {
         true
     }
 
+    /**
+     * The next chunk to play. After silence (a new reply, or a late network)
+     * it first lets a small reserve gather, so that uneven arrival is not
+     * heard as breaks; a reply shorter than the reserve waits no longer.
+     */
     fun take(): Chunk {
-        val chunk = queue.take()
+        val chunk = queue.poll() ?: queue.take().also(::gatherReserve)
         synchronized(lock) {
             if (isCurrent(chunk)) queuedBytes -= chunk.pcm.size
         }
         return chunk
+    }
+
+    private fun gatherReserve(first: Chunk) {
+        val deadline = System.nanoTime() + RESERVE_MS * 1_000_000
+        while (isCurrent(first) && queuedBytes < RESERVE_MS * BYTES_PER_MS && System.nanoTime() < deadline) {
+            Thread.sleep(5)
+        }
     }
 
     fun isCurrent(chunk: Chunk): Boolean = chunk.generation == generation
@@ -35,8 +47,9 @@ internal class LiveVoicePlaybackBuffer {
     }
 
     private companion object {
-        // 12 seconds at 24 kHz PCM16 mono, under 600 KB. This is capacity,
-        // not a startup delay: the player consumes the first chunk at once.
-        const val MAX_BYTES = 24_000 * 2 * 12
+        const val BYTES_PER_MS = 48 // 24 kHz PCM16 mono
+        const val RESERVE_MS = 150L
+        // 12 seconds, under 600 KB: capacity, not a delay.
+        const val MAX_BYTES = BYTES_PER_MS * 1_000 * 12
     }
 }

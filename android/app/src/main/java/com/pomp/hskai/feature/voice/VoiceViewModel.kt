@@ -43,6 +43,8 @@ data class VoiceLine(
     val pinyin: String = "",
     val translation: String = "",
     val correction: String? = null,
+    /** The Live exchange these words belong to: they grow and get their check in place. */
+    val liveTurn: String? = null,
 )
 
 enum class VoiceSpeaker { USER, AI }
@@ -120,6 +122,11 @@ class VoiceViewModel(
     private var recordOnStart = false
     /** V8: the typed line already shown, so its echo is not added twice. */
     private var typedEcho: String? = null
+    /** The microphone is off only until the typed line is answered. */
+    private var mutedForTyping = false
+    /** When the reply received so far will have been spoken, in nanoTime ms. */
+    private var playbackEndsAt = 0L
+    private var replyEndJob: Job? = null
 
     /**
      * Reads one Chinese reply aloud.
@@ -397,6 +404,8 @@ class VoiceViewModel(
             val connection = liveConnection ?: return
             connection.setMuted(true)
             liveVoiceAudioEngine?.setMuted(true)
+            mutedForTyping = mutedForTyping || !current.isLiveMuted
+            replyEndJob?.cancel()
             connection.sendText(trimmed)
             typedEcho = trimmed
             _state.update {
@@ -486,6 +495,9 @@ class VoiceViewModel(
         liveReconnectJob = null
         liveEventsJob?.cancel()
         liveEventsJob = null
+        replyEndJob?.cancel()
+        playbackEndsAt = 0L
+        mutedForTyping = false
         val connection = liveConnection
         liveConnection = null
         connection?.close()
@@ -610,6 +622,7 @@ class VoiceViewModel(
             return
         }
         val muted = !current.isLiveMuted
+        mutedForTyping = false
         liveConnection?.setMuted(muted)
         liveVoiceAudioEngine?.setMuted(muted)
         _state.update {
@@ -638,7 +651,9 @@ class VoiceViewModel(
         val generation = liveGeneration
         when (event) {
             is LiveVoiceEvent.Audio -> {
-                _state.update { it.copy(isAiSpeaking = true) }
+                replyEndJob?.cancel()
+                playbackEndsAt = maxOf(playbackEndsAt, nowMs()) + event.pcm.size / PLAYBACK_BYTES_PER_MS
+                _state.update { it.copy(isAiSpeaking = true, isSending = false) }
                 val engine = liveVoiceAudioEngine
                 if (engine != null) {
                     val queued = withContext(liveIoDispatcher) {
@@ -661,37 +676,37 @@ class VoiceViewModel(
                     }
                 }
                 if (generation != liveGeneration) return
+                replyEndJob?.cancel()
+                playbackEndsAt = 0L
                 _state.update { it.copy(isAiSpeaking = false) }
             }
+            is LiveVoiceEvent.UserText -> showLearnerWords(event.number, event.text)
+            is LiveVoiceEvent.AiText -> {
+                _state.update { it.copy(lines = it.lines.withWords(liveTurn(event.number), VoiceSpeaker.AI) { line ->
+                    line.copy(hanzi = event.text)
+                }) }
+                if (event.isFinal) replyEnded()
+            }
             is LiveVoiceEvent.TurnComplete -> {
+                // The check may arrive while the next turn is already being
+                // spoken, so it changes only the lines of its own turn.
                 val turn = event.turn
-                val echoed = typedEcho != null && turn.transcription == typedEcho
-                typedEcho = null
-                liveReconnectAttempts = 0
-                liveConnection?.setMuted(false)
-                liveVoiceAudioEngine?.setMuted(false)
+                showLearnerWords(turn.number, turn.transcription)
                 _state.update {
                     it.copy(
-                        isSending = false,
-                        isRecording = true,
-                        isLiveMuted = false,
-                        isAiSpeaking = false,
                         turnCount = turn.turnCount,
                         maxDialogs = turn.maxDialogs,
                         remainingLimit = turn.remainingLimit,
                         suggestions = turn.suggestions.ifEmpty { it.suggestions },
-                        lines = it.lines + listOfNotNull(
-                            VoiceLine(speaker = VoiceSpeaker.USER, text = turn.transcription)
-                                .takeUnless { echoed || turn.transcription.isBlank() },
-                            VoiceLine(
-                                speaker = VoiceSpeaker.AI,
-                                text = turn.translation.ifBlank { turn.chineseReply },
+                        lines = it.lines.withWords(liveTurn(turn.number), VoiceSpeaker.AI) { line ->
+                            line.copy(
+                                text = turn.translation,
                                 hanzi = turn.chineseReply,
                                 pinyin = turn.pinyin,
                                 translation = turn.translation,
                                 correction = turn.correction,
-                            ),
-                        ),
+                            )
+                        },
                     )
                 }
                 if (turn.shouldEnd) endSession()
@@ -716,6 +731,48 @@ class VoiceViewModel(
             }
             is LiveVoiceEvent.Failed -> {
                 recoverLiveConnection(event.reason, allowTurnFallback = _state.value.turnCount == 0)
+            }
+        }
+    }
+
+    /** Exchanges are numbered anew on every connection. */
+    private fun liveTurn(number: Int) = "$liveGeneration-$number"
+
+    private fun nowMs() = System.nanoTime() / 1_000_000
+
+    private fun showLearnerWords(number: Int, words: String) {
+        if (words.isBlank()) return
+        // The typed line is on screen since it was sent: the server's copy takes its place.
+        val typed = typedEcho?.takeIf(words::endsWith)
+        if (typed != null) typedEcho = null
+        _state.update {
+            val shown = if (typed == null) -1 else it.lines.indexOfLast { line ->
+                line.speaker == VoiceSpeaker.USER && line.liveTurn == null && line.text == typed
+            }
+            val lines = if (shown < 0) it.lines else it.lines.filterIndexed { index, _ -> index != shown }
+            it.copy(lines = lines.withWords(liveTurn(number), VoiceSpeaker.USER) { line -> line.copy(text = words) })
+        }
+    }
+
+    /** The last words have arrived; the learner's turn starts once they have been spoken. */
+    private fun replyEnded() {
+        liveReconnectAttempts = 0
+        replyEndJob?.cancel()
+        replyEndJob = viewModelScope.launch {
+            delay((playbackEndsAt - nowMs()).coerceAtLeast(0))
+            val unmute = mutedForTyping
+            mutedForTyping = false
+            if (unmute) {
+                liveConnection?.setMuted(false)
+                liveVoiceAudioEngine?.setMuted(false)
+            }
+            _state.update {
+                it.copy(
+                    isSending = false,
+                    isAiSpeaking = false,
+                    isLiveMuted = it.isLiveMuted && !unmute,
+                    isRecording = it.isRecording || unmute,
+                )
             }
         }
     }
@@ -937,9 +994,25 @@ class VoiceViewModel(
     private companion object {
         const val MAX_LIVE_RECONNECTS = 3
         const val LIVE_RECONNECT_DELAY_MS = 1_200L
+        const val PLAYBACK_BYTES_PER_MS = 48 // 24 kHz PCM16 mono
         val LIVE_TERMINAL_REASONS = setOf(
             "budget_limit", "time_limit", "live_session_expired", "LIMIT_EXCEEDED",
             "SESSION_EXPIRED", "SESSION_ENDED", "SESSION_NOT_FOUND",
         )
     }
+}
+
+/** Changes the line of this exchange and speaker, adding it on its first words. */
+internal fun List<VoiceLine>.withWords(
+    turn: String,
+    speaker: VoiceSpeaker,
+    change: (VoiceLine) -> VoiceLine,
+): List<VoiceLine> {
+    val at = indexOfLast { it.liveTurn == turn && it.speaker == speaker }
+    if (at >= 0) return mapIndexed { index, line -> if (index == at) change(line) else line }
+    val line = change(VoiceLine(speaker = speaker, text = "", liveTurn = turn))
+    // The learner's words may be recognised after the reply has begun.
+    val reply = indexOfFirst { it.liveTurn == turn }
+    val place = if (speaker == VoiceSpeaker.USER && reply >= 0) reply else size
+    return take(place) + line + drop(place)
 }
