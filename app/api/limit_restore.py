@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from app.api.course_adaptive import Surface, _RequestError, authenticated_course_user
 from app.api.monitoring_intake import read_bounded_json
-from app.services import limit_restore
+from app.services import limit_restore, pro_offer
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.monitoring.intake import IntakeRejected
 from app.services.pwa_auth_service import PwaAuthError
@@ -49,6 +49,8 @@ def create_limit_restore_router(*, session_factory, settings_obj) -> APIRouter:
                 async with session_factory() as session:
                     user = await authenticated_course_user(session, request, surface, settings_obj)
                     if body.video is not None:
+                        if not pro_offer.is_open(settings_obj, user.id):  # the video lives in the limit window alone
+                            raise limit_restore.RestoreError("restore_not_available")
                         view_id = await limit_restore.start(
                             session, user, settings_obj, video_id=body.video, client=AD_CLIENT[surface],
                             country=limit_restore.phone_place(request, settings_obj))
