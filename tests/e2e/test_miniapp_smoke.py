@@ -879,10 +879,10 @@ def test_telegram_course_uses_the_shared_liquid_glass_navigation(page):
 
 
 def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
-    """Telegram Desktop: bo'sh joy yon ustunga ketadi, kartalar cho'zilmaydi.
+    """Telegram Desktop: dars manzara bo'lib ochiladi, reja pastki tasmaga ketadi.
 
-    Yo'lakcha va butun o'qish oqimi o'z kengligida qoladi — matn ustuni
-    kengayib ketmasligi kerak.
+    Mobil kartalar cho'zilmaydi; dars butun oynani oladi, lekin uning matn
+    ustuni cheklangan (test_course_landscape_web.py, test_wide_screens_web.py).
     """
     mock_price_preview(page)
     mock_telegram_ready(page)
@@ -902,25 +902,34 @@ def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
     expect(page.locator("#s-course .tplan")).to_be_visible()
 
     page.set_viewport_size({"width": 1280, "height": 900})
-    page.wait_for_timeout(200)
+    expect(page.locator("#s-course .cl-card")).to_be_visible()
+    page.wait_for_function("() => { const b = document.querySelector('#nav').getBoundingClientRect(); return b.x === 0 && b.height === innerHeight }")
 
-    # Keng ekran: yon ustun ochiladi, so'qmoq takrorlanmaydi.
+    # Keng ekran: reja tasmasi ochiladi, so'qmoq takrorlanmaydi.
     expect(page.locator("#s-course .crail")).to_be_visible()
     expect(page.locator("#s-course .tplan")).to_be_hidden()
     expect(page.locator(".crail .rl-task")).to_have_count(2)
-    # Chaqiriq tugmasi keng ekranda ham bor — yon ustun ichida.
-    expect(page.locator(".crail .tgo")).to_be_visible()
+    # Dars yo'lda, uning tugmasi kartada: tasmada faqat rejaning qolgani turadi.
+    expect(page.locator(".cl-card .cl-cta")).to_be_visible()
+    expect(page.locator(".crail .rl-task").first).to_be_hidden()
+    expect(page.locator(".crail .rl-task").last).to_be_visible()
+    expect(page.locator(".crail .tgo")).to_be_hidden()
 
     widths = page.evaluate(
         """() => ({
-            path: document.querySelector('#s-course .cmain').getBoundingClientRect().width,
-            flow: parseInt(getComputedStyle(document.querySelector('#flow')).maxWidth, 10),
+            nav: document.querySelector('#nav').getBoundingClientRect().height,
+            card: document.querySelector('.cl-card').getBoundingClientRect().width,
+            flow: getComputedStyle(document.querySelector('#flow')).maxWidth,
+            text: (() => { const flow = document.querySelector('#flow'); flow.classList.add('on');
+                const width = document.querySelector('#f-body').getBoundingClientRect().width; flow.classList.remove('on'); return width; })(),
             shell: document.querySelector('.wrap').getBoundingClientRect().width,
         })"""
     )
     assert widths["shell"] > 480, "keng ekranda qobiq kengayishi kerak"
-    assert widths["path"] <= 480, "yo'lakcha cho'zilmasligi kerak"
-    assert widths["flow"] == 480, "dars oqimi hech qachon kengaymaydi"
+    assert widths["card"] <= 480, "karta cho'zilmasligi kerak"
+    assert widths["nav"] == 900, "pastki menyu keng ekranda chap tomonda turadi"
+    assert widths["flow"] == "none", "dars keng ekranda butun oynani oladi"
+    assert 480 < widths["text"] <= 1040, "darsning matn ustuni cheksiz kengaymaydi"
 
 
 def test_course_v3_today_plan_marks_a_locked_task_instead_of_hiding_it(page):
@@ -5009,10 +5018,13 @@ def test_liquid_glass_bottom_nav_renders_without_extra_stylesheet_request(page):
     assert dark_border != skin["lightBorder"]
     for width in (900, 916, 940, 1280):
         page.set_viewport_size({"width": width, "height": 900})
+        # From 900px the same buttons are a rail along the left edge. A window that
+        # was a phone asks for the wide stylesheets only now, so wait for them.
+        page.wait_for_function("() => { const b = document.querySelector('#nav').getBoundingClientRect(); return b.x === 0 && b.height === innerHeight }")
         desktop_box = nav.bounding_box()
         assert desktop_box is not None
-        assert desktop_box["x"] >= 12, (width, desktop_box)
-        assert desktop_box["x"] + desktop_box["width"] <= width - 12
+        assert (desktop_box["x"], desktop_box["y"], desktop_box["height"]) == (0, 0, 900), (width, desktop_box)
+        assert 84 <= desktop_box["width"] <= 104, (width, desktop_box)
 
 def test_practice_tab_is_usable_during_unfinished_background_load(page):
     """A slow script or embedded resource may preload, but cannot gate Mashq."""
