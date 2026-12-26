@@ -1140,7 +1140,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await expect(page.locator('[data-action="hsk30Settings"]').first).to_be_visible()
                 await page.locator('[data-course-tab="access"]').click()
                 await expect(page.locator('[data-action="courseSettings"]')).to_be_visible()
-                await expect(page.locator('[data-course-window] >> option')).to_have_count(20)
+                await expect(page.locator('[data-course-window] >> option')).to_have_count(22)
                 before_policy=await audit_count()
                 await page.locator('[data-action="courseSettings"]').click()
                 await page.locator('#courseMode').select_option('free_until')

@@ -349,7 +349,10 @@ class CommandTests(unittest.TestCase):
         self.folder = Path(folder.name)
         (self.folder / "stories").mkdir()
         self.file = self.folder / "stories/fire-mountain.json"
-        shutil.copyfile(content.ROOT / "fire-mountain.json", self.file)
+        series = content.load(content.ROOT / "fire-mountain.json")
+        part = series.parts[0]  # as before its video was made
+        part.video, part.light, part.poster, part.seconds = "", "", "", 0
+        self.file.write_text(series.model_dump_json(), encoding="utf-8")
         root = patch.object(content, "ROOT", self.folder / "stories")
         root.start()
         self.addCleanup(root.stop)
