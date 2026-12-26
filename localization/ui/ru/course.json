@@ -56,6 +56,8 @@
     "nav.voice": "AI Voice",
     "nav.rating": "Рейтинг",
     "nav.profile": "Профиль",
+    "nav.training": "Тренировка",
+    "nav.stories": "Лента",
     "pwaPush.enable": "Включить push-уведомления",
     "pwaPush.disable": "Отключить push",
     "pwaPush.title": "Push-уведомления iPhone",
@@ -1387,6 +1389,17 @@
     "downloadPage.friendApp": "Открыть в приложении",
     "downloadPage.friendSite": "Открыть на сайте",
     "downloadPage.friendTelegram": "Открыть в Telegram",
-    "downloadPage.friendCode": "Код для приложения"
+    "downloadPage.friendCode": "Код для приложения",
+    "training.voice": "Живой разговор с AI",
+    "training.talk": "Поговорить",
+    "training.dict": "Словарь",
+    "training.test": "Тест HSK",
+    "training.pron": "Произношение",
+    "training.words.one": "{n} слово",
+    "training.words.few": "{n} слова",
+    "training.words.many": "{n} слов",
+    "training.words.other": "{n} слова",
+    "training.items.other": "{n}",
+    "stories.none": "Готовим первый сериал"
   }
 }

@@ -528,6 +528,8 @@
     <string name="hsk_course_nav_mashq" formatted="false">Практика</string>
     <string name="hsk_course_nav_profile" formatted="false">Профиль</string>
     <string name="hsk_course_nav_rating" formatted="false">Рейтинг</string>
+    <string name="hsk_course_nav_stories" formatted="false">Лента</string>
+    <string name="hsk_course_nav_training" formatted="false">Тренировка</string>
     <string name="hsk_course_nav_voice" formatted="false">AI Voice</string>
     <string name="hsk_course_new_label" formatted="false">Новое</string>
     <string name="hsk_course_new_section_badge" formatted="false">НОВОЕ</string>
@@ -890,6 +892,7 @@
     <string name="hsk_course_sheet_close_label" formatted="false">Закрыть</string>
     <string name="hsk_course_sheet_dialog_label" formatted="false">Диалог HSK AI</string>
     <string name="hsk_course_stage" formatted="false">этап</string>
+    <string name="hsk_course_stories_none" formatted="false">Готовим первый сериал</string>
     <string name="hsk_course_streak" formatted="false">дней</string>
     <string name="hsk_course_streak_display_cont" formatted="false">Продолжить</string>
     <string name="hsk_course_streak_display_few" formatted="false">дня в ударе!</string>
@@ -1209,6 +1212,16 @@
     <string name="hsk_course_track_test_soon_body" formatted="false">Новый формат экзаменов HSK 3.0 ещё готовится.</string>
     <string name="hsk_course_track_test_soon_title" formatted="false">Тесты HSK 3.0</string>
     <string name="hsk_course_track_try_again" formatted="false">Попробовать снова</string>
+    <string name="hsk_course_training_dict" formatted="false">Словарь</string>
+    <string name="hsk_course_training_items_other" formatted="false">{n}</string>
+    <string name="hsk_course_training_pron" formatted="false">Произношение</string>
+    <string name="hsk_course_training_talk" formatted="false">Поговорить</string>
+    <string name="hsk_course_training_test" formatted="false">Тест HSK</string>
+    <string name="hsk_course_training_voice" formatted="false">Живой разговор с AI</string>
+    <string name="hsk_course_training_words_few" formatted="false">{n} слова</string>
+    <string name="hsk_course_training_words_many" formatted="false">{n} слов</string>
+    <string name="hsk_course_training_words_one" formatted="false">{n} слово</string>
+    <string name="hsk_course_training_words_other" formatted="false">{n} слова</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro активен</string>
     <string name="hsk_course_trial_body" formatted="false">Попробуете все основные возможности. Деньги автоматически не спишутся.</string>
     <string name="hsk_course_trial_cta" formatted="false">Получить бесплатно</string>

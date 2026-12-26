@@ -217,6 +217,11 @@ class Settings(BaseSettings):
     # and they can only find each other.
     COURSE_FRIENDS_ENABLED: bool = False
     COURSE_FRIENDS_ALLOWLIST: str = ""
+    # Lenta and Trenirovka in place of Practice and AI Voice
+    # (openspec/changes/story-series-training-hub). On = open to every learner.
+    # While off, only the listed comma-separated user IDs have them.
+    COURSE_STORIES_ENABLED: bool = False
+    COURSE_STORIES_ALLOWLIST: str = ""
     # Pro offer doors (app/services/pro_offer.py), comma-separated names. Empty =
     # every client keeps its previous Pro windows. Listed comma-separated user
     # IDs have every door while it is still closed for the others.

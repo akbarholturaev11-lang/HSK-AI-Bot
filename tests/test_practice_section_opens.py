@@ -84,6 +84,18 @@ class PracticeUseCases:
         self.assertEqual((android["dictionary"]["learners"], android["dictionary"]["opens"]), (1, 1))
         self.assertIsNone(android["dictionary"]["hub_percent"])  # no hub visitor on Android yet
 
+    async def test_the_voice_card_of_trenirovka_gets_a_share_and_its_date(self):
+        await self.seed(opened(1, "hub", "tab", ago(days=9)), opened(1, "voice", "tab", ago(days=9)))
+        before = await self.use()
+        self.assertIsNone(before["training_since"])
+        self.assertIsNone({row["key"]: row for row in before["sections"]}["voice"]["hub_percent"])
+        await self.seed(opened(4, "hub", "tab", ago(days=2)), opened(4, "voice", "hub", ago(days=2)),
+                        opened(4, "voice", "hub", ago(days=1)), accounts=(4,))
+        after = await self.use()
+        voice = {row["key"]: row for row in after["sections"]}["voice"]
+        self.assertEqual(after["training_since"], ago(days=2).isoformat())
+        self.assertEqual((voice["learners"], voice["from_hub"], voice["hub_percent"]), (2, 1, 50.0))
+
     async def metrics(self):
         async with self.sessions() as db:
             values = {"overall": await learning_metrics(db, period="monthly", since=ago(days=30), now=NOW)}

@@ -333,7 +333,7 @@ from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
-from app.services import course_optin
+from app.services import course_optin, course_training_hub
 from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.services.course_lesson_plan_service import card_shell_fields
@@ -2635,6 +2635,9 @@ async def course_v3_data_file(filename: str):
         # Course friends: loaded by course-v3.html only for learners who have it.
         "course-friends.js": "application/javascript",
         "course-friends.css": "text/css",
+        # Trenirovka: loaded by course-v3.html only for learners who have it.
+        "course-training.js": "application/javascript",
+        "course-training.css": "text/css",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
@@ -2857,6 +2860,8 @@ async def _course_v3_map_for_user(
                     "error": hsk30_access.reason,
                     "level": target_band,
                     "hsk30_access": hsk30_access.payload(),
+                    # Which tabs to draw; the lock is on the tools, not on the tab.
+                    **({"training": {}} if course_training_hub.is_open(settings, user) else {}),
                     **expiry,
                     **({"user": {"language": resolved_lang}} if expiry.get("pro_expiry_notice") else {}),
                 },
@@ -2996,6 +3001,9 @@ async def _course_v3_map_for_user(
     data["notifications"] = await CourseNotificationService(session).list_for_user(user)
     if friends_open(settings, user):
         data["friends"] = True
+    if course_training_hub.is_open(settings, user):
+        data["training"] = await course_training_hub.payload(
+            session, user, local_date=gamification["local_date"], site="v3_course_map")
     data["admin_contact"] = admin_contact_url(await BotSettingRepository(session).get(ADMIN_CONTACT_KEY))
     access_policy = await CourseAccessPolicyService(session).get_policy()
     data["access_policy"] = access_policy.public_payload()

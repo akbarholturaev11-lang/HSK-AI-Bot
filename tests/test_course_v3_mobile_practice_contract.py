@@ -60,10 +60,13 @@ class CourseMobilePracticeContractTests(unittest.TestCase):
         start = SOURCE.index("  show:function(s,ratingSource){")
         end = SOURCE.index("    var previous=SCREEN;", start)
         show = SOURCE[start:end]
-        self.assertIn("courseTrackStatus(true)", show)
-        self.assertIn("if(refreshed&&refreshed.allowed)", show)
-        self.assertIn("renderHsk30AccessGate(loaded)", show)
-        self.assertIn("if(MASHQ_ACCESS_PENDING)return", show)
+        self.assertIn('if(s==="mashq"&&!practiceAllowed(', show)
+        gate = SOURCE[SOURCE.index("function practiceAllowed(retry){"):]
+        gate = gate[:gate.index("\n}\n")]
+        self.assertIn("courseTrackStatus(true)", gate)
+        self.assertIn("if(refreshed&&refreshed.allowed)", gate)
+        self.assertIn("renderHsk30AccessGate(loaded)", gate)
+        self.assertIn("if(MASHQ_ACCESS_PENDING)return", gate)
 
 
 if __name__ == "__main__":

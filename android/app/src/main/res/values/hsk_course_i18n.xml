@@ -528,6 +528,8 @@
     <string name="hsk_course_nav_mashq" formatted="false">Mashq</string>
     <string name="hsk_course_nav_profile" formatted="false">Profil</string>
     <string name="hsk_course_nav_rating" formatted="false">Reyting</string>
+    <string name="hsk_course_nav_stories" formatted="false">Lenta</string>
+    <string name="hsk_course_nav_training" formatted="false">Trenirovka</string>
     <string name="hsk_course_nav_voice" formatted="false">AI Voice</string>
     <string name="hsk_course_new_label" formatted="false">Yangi</string>
     <string name="hsk_course_new_section_badge" formatted="false">YANGI</string>
@@ -890,6 +892,7 @@
     <string name="hsk_course_sheet_close_label" formatted="false">Yopish</string>
     <string name="hsk_course_sheet_dialog_label" formatted="false">HSK AI oynasi</string>
     <string name="hsk_course_stage" formatted="false">bosqich</string>
+    <string name="hsk_course_stories_none" formatted="false">Birinchi serial tayyorlanmoqda</string>
     <string name="hsk_course_streak" formatted="false">kun</string>
     <string name="hsk_course_streak_display_cont" formatted="false">Davom etish</string>
     <string name="hsk_course_streak_display_few" formatted="false">kun ketma-ket!</string>
@@ -1209,6 +1212,16 @@
     <string name="hsk_course_track_test_soon_body" formatted="false">Yangi HSK 3.0 imtihon formati tayyorlanmoqda.</string>
     <string name="hsk_course_track_test_soon_title" formatted="false">HSK 3.0 testlari</string>
     <string name="hsk_course_track_try_again" formatted="false">Qayta urinib ko\'rish</string>
+    <string name="hsk_course_training_dict" formatted="false">Lug\'at</string>
+    <string name="hsk_course_training_items_other" formatted="false">{n} ta</string>
+    <string name="hsk_course_training_pron" formatted="false">Talaffuz</string>
+    <string name="hsk_course_training_talk" formatted="false">Gaplashish</string>
+    <string name="hsk_course_training_test" formatted="false">HSK Test</string>
+    <string name="hsk_course_training_voice" formatted="false">AI bilan jonli suhbat</string>
+    <string name="hsk_course_training_words_few" formatted="false">{n} so\'z</string>
+    <string name="hsk_course_training_words_many" formatted="false">{n} so\'z</string>
+    <string name="hsk_course_training_words_one" formatted="false">{n} so\'z</string>
+    <string name="hsk_course_training_words_other" formatted="false">{n} so\'z</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro faol</string>
     <string name="hsk_course_trial_body" formatted="false">Barcha asosiy imkoniyatlarni sinab ko\'rasiz. Avtomatik pul yechilmaydi.</string>
     <string name="hsk_course_trial_cta" formatted="false">Bepul olish</string>

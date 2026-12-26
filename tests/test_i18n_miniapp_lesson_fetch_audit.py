@@ -31,7 +31,7 @@ class MiniAppLessonFetchIntentTests(unittest.TestCase):
         # 2026-12-22: ALR-31 study-time helpers and Settings row, then the course friends hooks; the three reads are byte-identical.
         self.assertEqual(
             [row["line"] for row in report["calls"]],
-            [2957, 4163, 5506],
+            [2958, 4169, 5512],
         )
         self.assertIn('fetch("/api/v3/lesson/sales-preview"', self.source)
         self.assertIn('fetch("/api/v3/lesson/foundation"', self.source)

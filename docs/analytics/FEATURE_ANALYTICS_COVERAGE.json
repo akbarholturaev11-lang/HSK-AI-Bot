@@ -3271,11 +3271,11 @@
         },
         "telegram": {
           "status": "partial",
-          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_telegram, written by the signed Mini App event route. Counts from collected_since on; locked screens are not openings."
+          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_telegram, written by the signed Mini App event route. Counts from collected_since on; locked screens are not openings. From training_since on (the first voice call opened from a card) hub also counts Trenirovka, the tab that joins Practice and AI Voice."
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_iphone_pwa, written by the PWA session event route. Counts from collected_since on; locked screens are not openings."
+          "reason": "Quests hub Stage 1: opened Practice sections by the route-owned source practice_iphone_pwa, written by the PWA session event route. Counts from collected_since on; locked screens are not openings. From training_since on (the first voice call opened from a card) hub also counts Trenirovka, the tab that joins Practice and AI Voice."
         },
         "macos": {
           "status": "not_instrumented",

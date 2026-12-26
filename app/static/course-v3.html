@@ -113,7 +113,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 /* Compact secondary tab headers; keep the native safe area in .wrap. */
 .scr:not(#s-course)>.htop{padding-top:6px}
 .section-title,.profile-title{margin:0;color:var(--ink);font-size:var(--hsk-section-title-size,20px);line-height:var(--hsk-section-title-line-height,1.2);font-weight:700;letter-spacing:-.01em}
-.section-title{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* Comparable web root headers share a reserved row, including first paint.Minimum height only: long localized titles may grow with their content. */html.hsk-web #s-course .ctop>.htop,html.hsk-web :is(#s-mashq,#s-profile,#s-voice)>.htop,html.hsk-web :is(#s-mashq,#s-profile,#s-voice)>.pwa-initial-shell>.htop{min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);gap:var(--hsk-space-2);}html.hsk-web :is(#s-course,#s-mashq,#s-profile,#s-voice) .htop>h1{font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}html.hsk-web #s-profile .profile-head-actions{gap:var(--hsk-space-2)}html.hsk-web #s-profile .profile-head-actions :is(.profile-settings,.profile-pro-cta,.pwa-profile-action){width:44px;height:44px;flex:0 0 44px;}/* Known Practice copy wraps with the ready row typography, not font-specific pixel presets. */html.hsk-web[lang] #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(n)>.pwa-practice-row:nth-child(n){min-height:68px}html.hsk-web #s-mashq .pwa-practice-row .rt b{display:block;font-size:15px;font-weight:500}html.hsk-web #s-mashq .pwa-practice-row .rt small{font-size:13px;line-height:1.35;color:var(--ink2)}html.hsk-web #s-mashq .pwa-practice-row .ar{width:auto;height:auto;flex-shrink:1;font-size:20px;color:var(--ink3)}
+.section-title{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* Comparable web root headers share a reserved row, including first paint.Minimum height only: long localized titles may grow with their content. */html.hsk-web #s-course .ctop>.htop,html.hsk-web :is(#s-mashq,#s-stories,#s-profile,#s-voice)>.htop,html.hsk-web :is(#s-mashq,#s-profile,#s-voice)>.pwa-initial-shell>.htop{min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);gap:var(--hsk-space-2);}html.hsk-web :is(#s-course,#s-mashq,#s-profile,#s-voice) .htop>h1{font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}html.hsk-web #s-profile .profile-head-actions{gap:var(--hsk-space-2)}html.hsk-web #s-profile .profile-head-actions :is(.profile-settings,.profile-pro-cta,.pwa-profile-action){width:44px;height:44px;flex:0 0 44px;}/* Known Practice copy wraps with the ready row typography, not font-specific pixel presets. */html.hsk-web[lang] #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(n)>.pwa-practice-row:nth-child(n){min-height:68px}html.hsk-web #s-mashq .pwa-practice-row .rt b{display:block;font-size:15px;font-weight:500}html.hsk-web #s-mashq .pwa-practice-row .rt small{font-size:13px;line-height:1.35;color:var(--ink2)}html.hsk-web #s-mashq .pwa-practice-row .ar{width:auto;height:auto;flex-shrink:1;font-size:20px;color:var(--ink3)}
 .profile-settings{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink2);box-shadow:0 2px 8px rgba(33,29,23,.08);cursor:pointer}
 .profile-settings i{font-size:21px}
 .profile-settings:focus-visible{outline:2px solid var(--cin);outline-offset:2px}
@@ -945,7 +945,7 @@ html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-
 .daily-xp-options .opt-row{min-height:48px}
 .st-sheet .opt-row{min-height:52px;justify-content:space-between;cursor:pointer}.st-sheet .opt-row small{font-size:15px;color:var(--ink2)}.st-sheet .opt-row.on small{color:inherit}
 .st-own input{border:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:right;padding:0;min-width:0;max-width:60%}.st-own input:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
-.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}.st-kept{animation:stKept .42s ease-out;transform-origin:100% 50%}.st-list [data-time].on small{animation:stKept .3s ease-out}@keyframes stKept{0%{transform:scale(.7);opacity:.3}55%{transform:scale(1.16);opacity:1}100%{transform:none}}@media(prefers-reduced-motion:reduce){.st-kept,.st-list [data-time].on small{animation:none}}.hsk-ntag{position:absolute;z-index:5;top:50%;left:100%;height:24px;margin-top:-12px;padding:0 5px;overflow:hidden;pointer-events:none;font-style:normal;animation:hskNtagHere 1ms}.hsk-ntag>b{display:block;height:24px;padding:0 10px;border-radius:12px;background:#1F7A4E;color:#fff;font-size:12px;font-weight:800;line-height:24px;white-space:nowrap;visibility:hidden;transform:translateX(-115%);transition:transform .34s cubic-bezier(.5,0,.75,0),visibility 0s .34s}.hsk-ntag.left{left:auto;right:100%}.hsk-ntag.left>b{transform:translateX(115%)}.hsk-ntag.on>b{visibility:visible;transform:none;transition:transform .42s cubic-bezier(.2,1.1,.4,1),visibility 0s}.hsk-ntag.row{position:relative;display:inline-block;top:auto;left:auto;flex:none;margin:0;vertical-align:middle}@keyframes hskNtagHere{from{outline-color:transparent}to{outline-color:transparent}}
+.st-sheet .st-err{min-height:20px;margin:2px 0 8px;font-size:14px;color:var(--cin2);text-align:center}.st-sheet .scta{min-height:52px;font-weight:700}.st-sheet .scta:disabled{opacity:.45}.st-kept{animation:stKept .42s ease-out;transform-origin:100% 50%}.st-list [data-time].on small{animation:stKept .3s ease-out}@keyframes stKept{0%{transform:scale(.7);opacity:.3}55%{transform:scale(1.16);opacity:1}100%{transform:none}}@media(prefers-reduced-motion:reduce){.st-kept,.st-list [data-time].on small{animation:none}}.hsk-ntag{position:absolute;z-index:5;top:50%;left:100%;height:24px;margin-top:-12px;padding:0 5px;overflow:hidden;pointer-events:none;font-style:normal;animation:hskNtagHere 1ms}.hsk-ntag>b{display:block;height:24px;padding:0 10px;border-radius:12px;background:#1F7A4E;color:#fff;font-size:12px;font-weight:800;line-height:24px;white-space:nowrap;visibility:hidden;transform:translateX(-115%);transition:transform .34s cubic-bezier(.5,0,.75,0),visibility 0s .34s}.hsk-ntag.left{left:auto;right:100%}.hsk-ntag.left>b{transform:translateX(115%)}.hsk-ntag.on>b{visibility:visible;transform:none;transition:transform .42s cubic-bezier(.2,1.1,.4,1),visibility 0s}.hsk-ntag.tab{top:-22px;left:50%;margin:0;transform:translateX(-50%)}.nav .center .hsk-ntag.tab{top:-28px}.hsk-ntag.tab>b{transform:translateY(115%)}.hsk-ntag.tab.on>b{transform:none}.hsk-ntag.row{position:relative;display:inline-block;top:auto;left:auto;flex:none;margin:0;vertical-align:middle}@keyframes hskNtagHere{from{outline-color:transparent}to{outline-color:transparent}}
 .st-sheet .st-auto{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:var(--ink2);font-family:inherit;font-size:15px;font-weight:600}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
 /* course header: a plain streak and, while the lesson limit counts, the crown (server `lesson_limit.icon`) */
@@ -1773,6 +1773,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
   <div class="scr on" id="s-course"><div class="loading">…</div><div class="pwa-initial-shell" role="status" aria-label="Загрузка курса" aria-busy="true"><div class="pcs-top" aria-hidden="true"><div class="pcs-head"><i class="pwa-layout-ink pcs-level"></i><span class="pcs-chip"><i class="pwa-layout-ink"></i></span></div><div class="pcs-plan"><div class="pcs-plan-c"><i class="pcs-plan-h"></i><div class="pcs-tpath"><span class="pcs-tstep"><i class="pcs-tnode"></i><i class="pcs-tlbl"></i></span><span class="pcs-tstep dn"><i class="pcs-tnode"></i><i class="pcs-tlbl"></i></span><span class="pcs-tstep"><i class="pcs-tnode"></i><i class="pcs-tlbl"></i></span></div><i class="pcs-tgo"></i></div></div></div><div class="pcs-main" aria-hidden="true"><div class="pcs-found"><i class="pwa-layout-ink pcs-fi"></i><span class="pcs-ft"><i class="pwa-layout-ink pcs-fh"></i><i class="pwa-layout-ink pcs-fs"></i><i class="pwa-layout-ink pcs-fs"></i><i class="pwa-layout-ink pcs-fs pcs-f3"></i></span><i class="pwa-layout-ink pcs-fb"></i></div><i class="pwa-layout-ink pcs-uban"></i><div class="pcs-path"><svg class="pcs-trail" width="200" height="262" viewBox="-100 0 200 262" aria-hidden="true" focusable="false"><path d="M0 40C0 82 60 82 60 124C60 166 74 166 74 208"/><path class="dot" d="M0 40C0 82 60 82 60 124C60 166 74 166 74 208"/></svg><div class="pcs-prow"><span class="pcs-nw" style="transform:translateX(0px)"><i class="pwa-layout-ink pcs-node"></i><i class="pwa-layout-ink pcs-nl"></i><i class="pwa-layout-ink pcs-nn"></i></span></div><div class="pcs-prow"><span class="pcs-nw" style="transform:translateX(60px)"><i class="pwa-layout-ink pcs-node"></i><i class="pwa-layout-ink pcs-nl"></i><i class="pwa-layout-ink pcs-nn"></i></span></div><div class="pcs-prow"><span class="pcs-nw" style="transform:translateX(74px)"><i class="pwa-layout-ink pcs-node"></i><i class="pwa-layout-ink pcs-nl"></i><i class="pwa-layout-ink pcs-nn"></i></span></div></div><i class="pwa-layout-ink pcs-uban"></i><div class="pcs-path"><svg class="pcs-trail" width="200" height="262" viewBox="-100 0 200 262" aria-hidden="true" focusable="false"><path d="M32 40C32 82 -34 82 -34 124C-34 166 -74 166 -74 208"/><path class="dot" d="M32 40C32 82 -34 82 -34 124C-34 166 -74 166 -74 208"/></svg><div class="pcs-prow"><span class="pcs-nw" style="transform:translateX(32px)"><i class="pwa-layout-ink pcs-node"></i><i class="pwa-layout-ink pcs-nl"></i><i class="pwa-layout-ink pcs-nn"></i></span></div><div class="pcs-prow"><span class="pcs-nw" style="transform:translateX(-34px)"><i class="pwa-layout-ink pcs-node"></i><i class="pwa-layout-ink pcs-nl"></i><i class="pwa-layout-ink pcs-nn"></i></span></div><div class="pcs-prow"><span class="pcs-nw" style="transform:translateX(-74px)"><i class="pwa-layout-ink pcs-node"></i><i class="pwa-layout-ink pcs-nl"></i><i class="pwa-layout-ink pcs-nn"></i></span></div></div></div></div></div>
   <div class="scr" id="s-mashq"><div class="pwa-initial-shell pwa-mashq-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop"><h1 class="section-title" data-pwa-shell-label="mashq">Практика</h1></div><div class="phead"><div class="sub"><span class="pwa-layout-ink pwa-practice-sub" aria-hidden="true"></span></div></div><div class="sech"><span class="pwa-layout-ink pwa-practice-group-title" aria-hidden="true"></span></div><div class="mashq-group"><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div></div><div class="sech"><span class="pwa-layout-ink pwa-practice-group-title" aria-hidden="true"></span></div><div class="mashq-group"><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div></div></div></div>
   <div class="scr" id="s-voice"><div class="pwa-initial-shell pwa-voice-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop"><h1 class="section-title" data-pwa-shell-label="voice">AI Voice</h1></div><div class="voicebox" aria-hidden="true"><div class="pd"><span class="pwa-layout-ink pwa-voice-panda" aria-hidden="true"></span></div><h3><span class="pwa-layout-ink pwa-voice-title" aria-hidden="true"></span></h3><p><span class="pwa-layout-ink pwa-voice-description" aria-hidden="true"></span></p><p class="voice-quota"><span class="pwa-layout-ink pwa-voice-quota" aria-hidden="true"></span></p><span class="pwa-layout-ink pwa-voice-call" aria-hidden="true"></span></div></div></div>
+  <div class="scr" id="s-stories"></div>
   <div class="scr" id="s-rating"><div class="pwa-initial-shell pwa-rating-shell" role="status" aria-busy="true" aria-label="Загрузка"><h1 class="section-title rating-title" data-pwa-shell-label="rating">Рейтинг</h1><div class="pwa-rating-body"><div class="rating-podium" aria-hidden="true"><div class="rating-podium-list"><div class="rating-podium-item"><div class="rating-cup"><span class="pwa-layout-ink pwa-rating-trophy" aria-hidden="true"></span></div><div class="rating-pedestal"><span class="rating-cup-label pwa-layout-ink pwa-rating-tier"></span></div></div><div class="rating-podium-item main"><div class="rating-cup"><span class="pwa-layout-ink pwa-rating-trophy" aria-hidden="true"></span></div><div class="rating-pedestal"><span class="rating-cup-label pwa-layout-ink pwa-rating-tier"></span></div></div><div class="rating-podium-item"><div class="rating-cup"><span class="pwa-layout-ink pwa-rating-trophy" aria-hidden="true"></span></div><div class="rating-pedestal"><span class="rating-cup-label pwa-layout-ink pwa-rating-tier"></span></div></div></div><div class="rating-podium-meta"><span class="pwa-layout-ink pwa-rating-member" aria-hidden="true"></span></div></div><div class="rating-podium-queue" aria-hidden="true"><span class="pwa-layout-ink pwa-rating-topfive" aria-hidden="true"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="med pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="med pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="med pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="rk pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="rk pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div></div></div></div>
   <div class="scr" id="s-profile"><div class="pwa-initial-shell pwa-profile-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop profile-head"><h1 class="profile-title" data-pwa-shell-label="profile">Профиль</h1><div class="profile-head-actions"><span class="pwa-layout-ink pwa-profile-action" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-action" aria-hidden="true"></span></div></div><div class="phero" aria-hidden="true"><span class="pav pwa-layout-ink"></span><div class="profile-hero-content"><div class="profile-identity-row"><span class="pwa-layout-ink pwa-profile-name" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-badge" aria-hidden="true"></span></div></div></div><div class="pwa-profile-promo-slot" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-section"></span><span class="pwa-layout-ink pwa-profile-badge"></span></div><div class="sech p45-profile-streak-heading"><span class="pwa-layout-ink pwa-profile-section" aria-hidden="true"></span><span class="pwa-layout-ink" style="width:44px;height:44px" aria-hidden="true"></span></div><div class="card2 pwa-profile-calendar" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-calendar-content" aria-hidden="true"></span></div><div class="profile-friends-link" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-friends" aria-hidden="true"></span></div><div class="sech"><span class="pwa-layout-ink pwa-profile-section" aria-hidden="true"></span></div><div class="profile-compact-ach" aria-hidden="true"><div class="arow"><span class="pwa-layout-ink pwa-profile-ach-icon" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-ach-text" aria-hidden="true"></span></div></div></div></div>
   <section class="scr" id="s-settings" aria-labelledby="hsk-pwa-settings-title"></section>
@@ -1787,7 +1788,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
     <button class="center" data-s="voice"><span class="fab"><i class="ti ti-microphone"></i></span><span class="lbl" data-i="voice">AI Voice</span></button>
     <button data-s="rating"><i class="ti ti-trophy"></i><span data-i="rating">Рейтинг</span></button>
     <button data-s="profile"><i class="ti ti-user"></i><span data-i="profile">Профиль</span></button>
-  </nav><script>(function(){/* NXT-019: both web hosts localize the first-paint shells. */var d={ru:{course:"Курс",mashq:"Практика",voice:"AI Voice",rating:"Рейтинг",profile:"Профиль"},uz:{course:"Kurs",mashq:"Mashq",voice:"AI Voice",rating:"Reyting",profile:"Profil"},tj:{course:"Курс",mashq:"Машқ",voice:"AI Voice",rating:"Рейтинг",profile:"Профил"}};var lang="ru";try{lang=new URLSearchParams(location.search).get("lang")||"ru"}catch(e){}var w=d[lang]||d.ru;document.documentElement.lang=d[lang]?lang:"ru";var busy={ru:"Загрузка",uz:"Yuklanmoqda",tj:"Бор шуда истодааст"}[lang]||"Загрузка";document.querySelectorAll(".pwa-initial-shell").forEach(function(n){n.setAttribute("aria-label",busy)});document.querySelectorAll("#nav [data-i]").forEach(function(n){if(w[n.dataset.i])n.textContent=w[n.dataset.i]});document.querySelectorAll("[data-pwa-shell-label]").forEach(function(n){if(w[n.dataset.pwaShellLabel])n.textContent=w[n.dataset.pwaShellLabel]})})();</script>
+  </nav><script>(function(){/* NXT-019: both web hosts localize the first-paint shells. */var d={ru:{course:"Курс",mashq:"Практика",voice:"AI Voice",rating:"Рейтинг",profile:"Профиль"},uz:{course:"Kurs",mashq:"Mashq",voice:"AI Voice",rating:"Reyting",profile:"Profil"},tj:{course:"Курс",mashq:"Машқ",voice:"AI Voice",rating:"Рейтинг",profile:"Профил"}};var lang="ru";try{lang=new URLSearchParams(location.search).get("lang")||"ru"}catch(e){}var w=d[lang]||d.ru;/* Lenta and Trenirovka take the places of Practice and AI Voice (course-training.js). The map comes after the first frame, so the device remembers the last answer with its two names. */window.hskTabs=function(on){function icon(tab,name,shape){var i=tab.querySelector(".ti");i.className="ti"+(on?"":" ti-"+name);i.innerHTML=on?hskTabs.svg(shape):""}var nav=document.getElementById("nav"),side=nav.children[1],mid=nav.children[2],title=document.querySelector("#s-voice .pwa-initial-shell h1");side.dataset.s=side.querySelector("[data-i]").dataset.i=on?"stories":"mashq";icon(side,"cards",hskTabs.reel);mid.querySelector("[data-i]").dataset.i=on?"training":"voice";icon(mid,"microphone",hskTabs.barbell);if(title)title.dataset.pwaShellLabel=on?"training":"voice"};/* The icon font has neither shape (the approved mock's). */hskTabs.svg=function(d){return '<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" style="display:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};hskTabs.reel='<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>';hskTabs.barbell='<path d="M2 12h1M6 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1M9 12h6M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M22 12h-1"/>';var kept=null;try{kept=JSON.parse(localStorage.getItem("hsk_v3_tabs")||"null")}catch(e){}window.HSK_TABS_KEPT=!!(kept&&kept.stories&&kept.training);if(window.HSK_TABS_KEPT){hskTabs(true);w=Object.assign({},w,kept)}document.documentElement.lang=d[lang]?lang:"ru";var busy={ru:"Загрузка",uz:"Yuklanmoqda",tj:"Бор шуда истодааст"}[lang]||"Загрузка";document.querySelectorAll(".pwa-initial-shell").forEach(function(n){n.setAttribute("aria-label",busy)});document.querySelectorAll("#nav [data-i]").forEach(function(n){if(w[n.dataset.i])n.textContent=w[n.dataset.i]});document.querySelectorAll("[data-pwa-shell-label]").forEach(function(n){if(w[n.dataset.pwaShellLabel])n.textContent=w[n.dataset.pwaShellLabel]})})();</script>
 <script>
 var finishHskLaunchSplash=(function(){
   /* NXT-019: this runs after the first-paint shells and before, and apart
@@ -1880,7 +1881,7 @@ var finishHskLaunchSplash=(function(){
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261224-6bd0eb2e7f12"></script>
-<script defer src="/course_v3_data/ads.js?v=20261223-0ece8270439f"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261224-4cb5f03786c6"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-f1bc6deecc67"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261223-0ece8270439f"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261224-f882e735b4c1"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-f1bc6deecc67"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -1971,7 +1972,7 @@ function prepareHsk30AccessBoundary(status){
   setSelectedLevel(level);
   // Keep persisted progress untouched; remove cached exercises from the UI.
   MAP=Object.assign({},MAP||{},{level:level,label:courseLevelLabel(level),units:[],
-    progress:MAP&&MAP.progress||{xp:0,streak:0,completed:0},course_access_locked:true,
+    progress:MAP&&MAP.progress||{xp:0,streak:0,completed:0},course_access_locked:true,training:trainingOn()?(MAP&&MAP.training||{}):null,
     lesson_limit:{hsk30_access:access||{allowed:false}}});
   App.exitFlow();
   ["secov","resourceov","writeov","paywall"].forEach(function(id){var node=document.getElementById(id);if(node)node.classList.remove("on")});
@@ -1981,7 +1982,7 @@ function prepareHsk30AccessBoundary(status){
     +'<p style="font-weight:600;color:var(--ink)">'+esc(title)+'</p><p>'+esc(body)+'</p>'
     +'<button onclick="showHsk30AccessGate()">'+esc(t.tryAgain)+'</button>'
     +'<button onclick="switchCourseTrack(\'hsk20\',null)">'+esc(t.backTo20)+'</button></div>';
-  ["s-course","s-mashq"].forEach(function(id){document.getElementById(id).innerHTML=html});
+  ["s-course","s-mashq"].forEach(function(id){document.getElementById(id).innerHTML=html});syncTabs();
 }
 function refreshHsk30Access(){
   if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP||currentCourseTrack()!=="hsk30"||document.visibilityState==="hidden"||CHECKOUT_NAVIGATING||internalNavigationActive())return Promise.resolve(false);
@@ -2698,7 +2699,7 @@ CHECKOUT_NAVIGATING=false; if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP)return;
 var COURSE_SESSION_ID=(function(){try{if(window.crypto&&typeof crypto.randomUUID==="function")return crypto.randomUUID()}catch(e){}return "v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)})();var LESSON_COMPLETION_PROOF="";
 /* Learning Loop 3.3: this renderer declares the capability; arm, mode and admission stay server-owned. */
 var LOOP_CAPABLE=!!((INIT_DATA||PWA_COURSE_HOST)&&typeof window.createLearningLoopReceiptLease==="function"&&COURSE_SESSION_ID.indexOf("v3-")!==0);
-function placeHeaders(){return Object.assign({"X-HSK-Time-Zone":phoneZone()},phoneClock())}function loopHeaders(){return Object.assign(placeHeaders(),LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{})}/* Quests hub Stage 1: one record per opened Practice section and where it was opened from. No learner content, and nothing waits for it. A second tap, a step back or a locked screen is not an opening. */var PRACTICE_TAB_SEEN="course",PRACTICE_FROM_LINK=false;function practiceOpened(section,entry){var id="";try{id=crypto.randomUUID()}catch(e){id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}trackCourseEvent("practice_section_opened",{event_id:id,section:section,entry:entry||{mashq:"hub",voice:"tab",course:"course",profile:"profile"}[SCREEN]||"other"})}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#s-course .qst"))practiceOpened("quests")},true);
+function placeHeaders(){return Object.assign({"X-HSK-Time-Zone":phoneZone()},phoneClock())}function loopHeaders(){return Object.assign(placeHeaders(),LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{})}/* Quests hub Stage 1: one record per opened Practice section and where it was opened from. No learner content, and nothing waits for it. A second tap, a step back or a locked screen is not an opening. */var PRACTICE_TAB_SEEN="course",PRACTICE_FROM_LINK=false;function practiceOpened(section,entry){var id="";try{id=crypto.randomUUID()}catch(e){id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}trackCourseEvent("practice_section_opened",{event_id:id,section:section,entry:entry||{mashq:"hub",voice:trainingOn()?"hub":"tab",course:"course",profile:"profile"}[SCREEN]||"other"})}document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#s-course .qst"))practiceOpened("quests")},true);
 function trackCourseEvent(event,payload,opts){
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve({ok:false,skipped:true});
   if(PWA_COURSE_HOST&&["foundation_started","card_seen","interaction_completed","section_started","section_completed","lesson_started","test_started","training_started","mistake_review_started","practice_section_opened"].indexOf(event)<0)return Promise.resolve({ok:false,skipped:true});
@@ -3114,7 +3115,26 @@ document.addEventListener("keydown",function(event){
     event.preventDefault();first.focus();
   }
 });
-var MASHQ_ACCESS_PENDING=null;
+var MASHQ_ACCESS_PENDING=null,PRACTICE_RETRY=null;
+/* HSK 3.0 without access: the old Practice tab stays closed, in Trenirovka only its tools do. */
+function practiceAllowed(retry){
+  if(!isHsk30Level((MAP&&MAP.level)||getSelectedLevel()))return true;
+  var status=COURSE_TRACK_STATE,access=status&&status.tracks&&status.tracks.hsk30&&status.tracks.hsk30.access;
+  if(access&&access.allowed)return true;
+  /* Refresh cached denials after checkout. Actual practice still passes
+     its server daily gate, so stale display state cannot grant access. */
+  if(MASHQ_ACCESS_PENDING)return false;
+  PRACTICE_RETRY=retry;
+  MASHQ_ACCESS_PENDING=courseTrackStatus(true).then(function(loaded){
+    var refreshed=loaded&&loaded.tracks&&loaded.tracks.hsk30&&loaded.tracks.hsk30.access;
+    if(refreshed&&refreshed.allowed){retry();return}
+    renderHsk30AccessGate(loaded);
+  }).catch(function(){
+    var t=trackUi();
+    App.openSheet('<div class="shead"><div class="tr" style="font-size:17px;color:var(--ink)">'+esc(t.hsk30Title)+'</div><div class="tr">'+esc(t.tryAgain)+'</div></div><button class="sec" style="width:100%" onclick="PRACTICE_RETRY()">'+esc(t.tryAgain)+'</button>');
+  }).then(function(){MASHQ_ACCESS_PENDING=null});
+  return false;
+}
 var PWA_CHECKOUT_FRAME=null,PWA_CHECKOUT_RETURN_FOCUS=null,PWA_CHECKOUT_THEME=null,PWA_CHECKOUT_COVER=null; /* NXT-001 2.12 (PWA, decision 16): until the checkout or trial page paints, the layer shows that page's header (title, a working close at the child's place) and, after 150 ms, bars shaped like its first screen; no loading text. Checkout reveals at its first paint (RESOURCE.layerPainted), trial when its page drops li-trial-pending; `load` is the fallback. After 20 s: the existing error with Retry. */ function pwaCheckoutCoverOpen(layer,frame,trial){var c=document.createElement("div"),b=document.createElement("button");c.className="resource-status resource-cover pco-cover "+(trial?"is-trial":"is-checkout");c.setAttribute("role","status");c.setAttribute("aria-busy","true");c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+(trial?'<i class="pwa-layout-ink pco-panda"></i><i class="pwa-layout-ink pco-cta"></i>':'<i class="pwa-layout-ink pco-step"></i><i class="pwa-layout-ink pco-label"></i><i class="pco-plan is-a"></i><i class="pco-plan is-b"></i><i class="pco-plan is-c"></i><i class="pco-select"></i><i class="pco-foot"></i><i class="pwa-layout-ink pco-pay"></i><i class="pco-help"></i>')+'</div>'+(trial?'<div class="pco-top"><div class="pco-brand">HSK AI <strong>PRO</strong></div></div>':'<div class="pco-title">HSK AI PRO</div>');c.firstChild.textContent=courseMessage("resourceFrame.loading","");b.type="button";b.className=trial?"pco-x":"pco-back";b.setAttribute("aria-label",commonMessage("action.close",""));b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+'M6 6l12 12M18 6 6 18'+'"/></svg>';b.onclick=function(){pwaCheckoutBack()};c.appendChild(b);pwaCheckoutCoverDrop();PWA_CHECKOUT_COVER=c;c._bars=setTimeout(function(){c.classList.add("is-bars")},150);pwaCheckoutTimer(c,frame);frame.addEventListener("load",function(){pwaCheckoutLoaded(frame)});layer.appendChild(c)} function pwaCheckoutTimer(c,frame){clearTimeout(c._timer);c._timer=setTimeout(function(){if(PWA_CHECKOUT_COVER===c&&PWA_CHECKOUT_FRAME===frame)pwaCheckoutError()},20000)} function pwaCheckoutCoverDrop(){var c=PWA_CHECKOUT_COVER;if(!c)return null;PWA_CHECKOUT_COVER=null;clearTimeout(c._bars);clearTimeout(c._timer);if(c._watch)c._watch.disconnect();return c} function pwaCheckoutReveal(){var c=pwaCheckoutCoverDrop();if(!c)return;var focused=c.contains(document.activeElement);c.remove();if(focused&&PWA_CHECKOUT_FRAME)try{PWA_CHECKOUT_FRAME.focus({preventScroll:true})}catch(e){}} function pwaCheckoutLoaded(frame){var c=PWA_CHECKOUT_COVER,d=null,w=frame.contentWindow;if(!c||PWA_CHECKOUT_FRAME!==frame)return;try{d=frame.contentDocument}catch(e){}if(d&&d.URL==="about:blank")return;if(!d||!d.documentElement||!checkoutLayerOwnUrl(d.URL)){pwaCheckoutError();return}var html=d.documentElement;function painted(){w.requestAnimationFrame(function(){w.requestAnimationFrame(function(){if(PWA_CHECKOUT_COVER===c)pwaCheckoutReveal()})})}function held(){return html.classList.contains("li-trial-pending")||html.classList.contains("hsk-checkout-pending")} /* checkout: until its first prices answer (owner, 2026-11-30) */ if(!held()){painted();return}if(c._watch)c._watch.disconnect();c._watch=new MutationObserver(function(){if(held())return;c._watch.disconnect();painted()});c._watch.observe(html,{attributes:true,attributeFilter:["class"]})} function pwaCheckoutError(){var c=PWA_CHECKOUT_COVER;if(!c||c.classList.contains("is-error"))return;clearTimeout(c._bars);clearTimeout(c._timer);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent="";var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-checkout-retry","");r.onclick=pwaCheckoutRetry;e.append(p,r);c.appendChild(e)} function pwaCheckoutRetry(){var c=PWA_CHECKOUT_COVER,f=PWA_CHECKOUT_FRAME,e;if(!c||!f)return;e=c.querySelector(".resource-cover-error");if(e)e.remove();c.classList.remove("is-error");c.setAttribute("aria-busy","true");c.firstChild.textContent=courseMessage("resourceFrame.loading","");if(c._watch){c._watch.disconnect();c._watch=null}pwaCheckoutTimer(c,f);f.src=f.getAttribute("src");var b=c.querySelector(".pco-back,.pco-x");if(b)b.focus({preventScroll:true})}
 function pwaCheckoutBack(){
   if(!PWA_CHECKOUT_FRAME)return false;
@@ -3199,26 +3219,11 @@ var App={
     return closeCheckoutLayer(child,afterRefresh);
   },
   setLang:function(l){if(!I18N[l])return;LANG=l;syncDocumentLanguage();renderAll()},
-  show:function(s,ratingSource){if(!MAP||PWA_COURSE_LOAD_FAILED){if(PWA_COURSE_LOAD_FAILED)s="course";var allow=["course","mashq","voice","rating","profile"];if(allow.indexOf(s)<0)s="course";if(!PWA_COURSE_LOAD_FAILED)PWA_PREBOOT_TAB=s;SCREEN=s;document.querySelectorAll(".scr").forEach(function(el){el.classList.toggle("on",el.id==="s-"+s)});document.querySelectorAll("#nav button").forEach(function(btn){var yes=btn.dataset.s===s;btn.classList.toggle("on",yes);if(yes)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});return;}
+  show:function(s,ratingSource){if(trainingOn()){if(s==="mashq")s="voice"}else if(s==="stories")s="course";
+    if(!MAP||PWA_COURSE_LOAD_FAILED){if(PWA_COURSE_LOAD_FAILED)s="course";var allow=["course","mashq","stories","voice","rating","profile"];if(allow.indexOf(s)<0)s="course";if(!PWA_COURSE_LOAD_FAILED)PWA_PREBOOT_TAB=s;SCREEN=s;document.querySelectorAll(".scr").forEach(function(el){el.classList.toggle("on",el.id==="s-"+s)});document.querySelectorAll("#nav button").forEach(function(btn){var yes=btn.dataset.s===s;btn.classList.toggle("on",yes);if(yes)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});if(trainingOn()&&(s==="voice"||s==="stories"))trainingScreen(s);return;}
     if(s==="rating"){ratingTabCur=ratingSource==="friends"?"friends":"league";FRIENDS_BACK=false}
     syncCourseTelegramChrome();
-    if(s==="mashq"&&isHsk30Level((MAP&&MAP.level)||getSelectedLevel())){
-      var status=COURSE_TRACK_STATE,access=status&&status.tracks&&status.tracks.hsk30&&status.tracks.hsk30.access;
-      if(!access||!access.allowed){
-        /* Refresh cached denials after checkout. Actual practice still passes
-           its server daily gate, so stale display state cannot grant access. */
-        if(MASHQ_ACCESS_PENDING)return;
-        MASHQ_ACCESS_PENDING=courseTrackStatus(true).then(function(loaded){
-          var refreshed=loaded&&loaded.tracks&&loaded.tracks.hsk30&&loaded.tracks.hsk30.access;
-          if(refreshed&&refreshed.allowed){App.show("mashq");return}
-          renderHsk30AccessGate(loaded);
-        }).catch(function(){
-          var t=trackUi();
-          App.openSheet('<div class="shead"><div class="tr" style="font-size:17px;color:var(--ink)">'+esc(t.hsk30Title)+'</div><div class="tr">'+esc(t.tryAgain)+'</div></div><button class="sec" style="width:100%" onclick="App.show(&quot;mashq&quot;)">'+esc(t.tryAgain)+'</button>');
-        }).then(function(){MASHQ_ACCESS_PENDING=null});
-        return;
-      }
-    }
+    if(s==="mashq"&&!practiceAllowed(function(){App.show("mashq")}))return;
     var previous=SCREEN;
     if(previous!==s&&!NAVBACK_SCREEN_CHANGE){
       SCREEN_HISTORY.push(previous);
@@ -3233,13 +3238,14 @@ var App={
     /* kurs ekrani: yo'lakcha boshidan emas, user turgan darsdan ochiladi */
     if(s==="course"){       /* Both web hosts paint the course tab before its trails. */if(typeof requestAnimationFrame==="function"){         requestAnimationFrame(function(){requestAnimationFrame(function(){           if(SCREEN!=="course")return;           drawTrails();scrollToCurrentNode();         })});       }else{drawTrails();scrollToCurrentNode()}     }else{window.scrollTo(0,0)}
     if(s==="course"&&previous!=="course"){refreshCourseProgress();queueHsk30PromoCheck()}
-    if(PRACTICE_TAB_SEEN!==s){PRACTICE_TAB_SEEN=s;if(s==="mashq"&&!NAVBACK_SCREEN_CHANGE)practiceOpened("hub",PRACTICE_FROM_LINK?"link":"tab")}if(s==="mashq"){
+    if(PRACTICE_TAB_SEEN!==s){PRACTICE_TAB_SEEN=s;if(s===(trainingOn()?"voice":"mashq")&&!NAVBACK_SCREEN_CHANGE)practiceOpened("hub",PRACTICE_FROM_LINK?"link":"tab")}if(s==="mashq"){
       /* The bundled Practice cards do not depend on local preloads finishing.
          HSK 3.0 server access still gates the tab above this block. */
       if(!$("#s-mashq").firstElementChild||$("#s-mashq").querySelector(".pwa-initial-shell"))renderMashq();
       schedulePracticeBackgroundLoad();
     }
-    if(s==="voice")renderVoice();
+    if(s==="voice"){renderVoice();if(trainingOn())schedulePracticeBackgroundLoad()}
+    if(s==="stories")trainingScreen(s);
     if(s==="rating")renderRating();
     if(s!=="profile"&&window.HskProfileCarousel)window.HskProfileCarousel.pause();
     if(s==="profile"){
@@ -3714,7 +3720,7 @@ var App={
       {s:"voice",k:"v",d:t.v},
       {s:"rating",k:"r",d:t.r},
       {s:"profile",k:"p",d:t.p}
-    ]};
+    ]};if(trainingOn())TOUR.steps=trainingTour(TOUR.steps);
     $("#tour-skip").textContent=t.skip;$("#tour").classList.add("on");tourRender();},
   tourNext:function(){if(TOUR.i<TOUR.steps.length-1){TOUR.i++;tourRender()}else{App.tourEnd()}},
   tourEnd:function(){stopTourAudio();markTourSeen();$("#tour").classList.remove("on")},
@@ -4102,7 +4108,7 @@ function schedulePracticeBackgroundLoad(){
     setTimeout(function(){
       var warmInIdle=function(){
         PRACTICE_BACKGROUND_SCHEDULED=false;
-        if(SCREEN!=="mashq")return;
+        if(SCREEN!==(trainingOn()?"voice":"mashq"))return;
         prefetchPracticeAssets();
         if(!PWA_COURSE_HOST){if(window.RESOURCE)RESOURCE.warm();}
       };
@@ -4891,7 +4897,7 @@ function proExpirySeenKey(){return "hsk_v3_pro_expiry_seen:v1:"+localUserScope()
   if(res&&res.data)return false;
   if(res&&res.blocked)showBlockedGate(res.support_url);
   else if(res&&res.hsk30Soon)showHsk30LevelSoon(res.level);
-  else if(res&&res.hsk30Gate){setSelectedLevel(res.level||"nhsk1");if(MAP)MAP.level=getSelectedLevel();if(!showBlockedCourseExpiry(res.deniedMap))showHsk30AccessGate()}
+  else if(res&&res.hsk30Gate){if(!MAP&&res.deniedMap){window.HSK_TABS_KEPT=!!res.deniedMap.training;syncTabs()}setSelectedLevel(res.level||"nhsk1");if(MAP)MAP.level=getSelectedLevel();if(!showBlockedCourseExpiry(res.deniedMap))showHsk30AccessGate()}
   // A browser session has no bot to return to: an expired PWA session goes
   // back to the iPhone sign-in page instead of the Telegram auth gate.
   else if(res&&res.auth===false){if(PWA_COURSE_HOST)location.replace("/iphone-pwa");else showAuthGate()}
@@ -7641,7 +7647,7 @@ function narrate(key,text){
 function foundationSpeak(text){if(window.Foundation&&Foundation._audioTimer){clearTimeout(Foundation._audioTimer);Foundation._audioTimer=null}stopTourAudio();speak(text)}
 function tourRender(noSpeak){var st=TOUR.steps[TOUR.i];App.show(st.s);
   var t=TOUR.t,dots=TOUR.steps.map(function(_,k){return '<i class="'+(k===TOUR.i?"on":"")+'"></i>'}).join("");
-  $("#tour-coach").innerHTML='<div class="ch"><div class="pd">'+pandaChar("happy")+'</div><div class="ct"><b>'+courseMessage("nav."+st.s,T().nav[st.s])+'</b><small>'+(TOUR.i+1)+" / "+TOUR.steps.length+'</small></div><button class="vt '+(TOURV?"on":"")+'" onclick="App.toggleTourVoice()"><i class="ti ti-'+(TOURV?"volume":"volume-off")+'"></i> '+t.voice+'</button></div><div class="desc">'+st.d+'</div><div class="row"><div class="dots">'+dots+'</div><button class="nx" onclick="App.tourNext()">'+(TOUR.i<TOUR.steps.length-1?t.next:t.done)+'</button></div>';
+  $("#tour-coach").innerHTML='<div class="ch"><div class="pd">'+pandaChar("happy")+'</div><div class="ct"><b>'+(st.title||courseMessage("nav."+st.s,T().nav[st.s]))+'</b><small>'+(TOUR.i+1)+" / "+TOUR.steps.length+'</small></div><button class="vt '+(TOURV?"on":"")+'" onclick="App.toggleTourVoice()"><i class="ti ti-'+(TOURV?"volume":"volume-off")+'"></i> '+t.voice+'</button></div><div class="desc">'+st.d+'</div><div class="row"><div class="dots">'+dots+'</div><button class="nx" onclick="App.tourNext()">'+(TOUR.i<TOUR.steps.length-1?t.next:t.done)+'</button></div>';
   if(!noSpeak)tourSpeak(st.d,st.k);
   function placeSpot(){
     var el=st.sel?document.querySelector(st.sel):null;
@@ -7975,6 +7981,7 @@ function showVoiceQuotaError(quota){
   quota.hidden=false;
 } /* PWA AI Voice home (V8): the call opens on the free-conversation topic. */ function voiceHomeTopic(){ var label=courseMessage("voiceV8.topicFree","");return (label?esc(label)+' · ':'')+'<span lang="zh">自由聊天</span>'; }
 function renderVoice(){
+  if(trainingOn()){trainingScreen("voice");return}
   var t=T();
   $("#s-voice").innerHTML='<div class="htop"><h1 class="section-title">AI Voice</h1></div>'
     +'<div class="voicebox"><div class="pd">'+'<span class="v8-home-orb" aria-hidden="true"></span>'+'</div><h3>'+courseMessage("voiceTitle",t.voiceTitle)+'</h3><p>'+voiceHomeTopic()+'</p><p class="voice-quota" id="voice-quota" role="status" aria-live="polite" hidden></p><button onclick="App.openVoiceCall()"><i class="ti ti-phone"></i> '+courseMessage("voiceStart",t.voiceStart)+'</button></div>';
@@ -8398,6 +8405,43 @@ function ratingPodiumHtml(memberCount){
     +' <span aria-hidden="true">·</span><i class="ti ti-clock" aria-hidden="true"></i> '+esc(ratingCountdownText())+' '+esc(r.left)+'</div></div>';
 }
 
+/* Lenta and Trenirovka (course-training.js, openspec/changes/story-series-training-hub): the map field
+   `training` is the switch of the two tabs and the numbers on their cards. Without it Practice and AI Voice
+   are as before; `mashq` and `voice` both open Trenirovka. A page that cannot load gives the old tabs back. */
+var TRAINING_JS="/course_v3_data/course-training.js?v=20261225-a7fd68191c08",TRAINING_CSS="/course_v3_data/course-training.css?v=20261225-bc1a2242a57b",TRAINING_MODULE=null;
+function trainingOn(){return MAP?!!MAP.training:!!window.HSK_TABS_KEPT}
+function trainingModule(){
+  if(!TRAINING_MODULE)TRAINING_MODULE=loadSection(TRAINING_CSS,TRAINING_JS).catch(function(error){TRAINING_MODULE=null;throw error});
+  return TRAINING_MODULE;
+}
+function trainingScreen(tab){
+  return trainingModule().then(function(){if(trainingOn())HskTraining.screen(tab)}).catch(function(){if(!MAP||!MAP.training)return;if(window.HskDiag&&navigator.onLine!==false)HskDiag.report("practice","load_failed","practice","recovered");MAP.training=null;renderAll()});
+}
+function syncTabs(){
+  var on=trainingOn(),nav=$("#nav"),names={stories:courseMessage("nav.stories",""),training:courseMessage("nav.training","")};
+  hskTabs(on);
+  nav.querySelectorAll("[data-i]").forEach(function(s){s.textContent=courseMessage("nav."+s.dataset.i,T().nav[s.dataset.i])});
+  try{if(on)localStorage.setItem("hsk_v3_tabs",JSON.stringify(names));else localStorage.removeItem("hsk_v3_tabs")}catch(e){}
+  if(on)$("#s-mashq").replaceChildren(); /* its cards carry the same ids */
+  nav.querySelectorAll("[data-ntag]").forEach(function(tag){if(!on)tag.remove()});
+  if(on&&MAP&&!nav.querySelector("[data-ntag]")){nav.children[1].insertAdjacentHTML("beforeend",newTag("stories","tab"));nav.children[2].insertAdjacentHTML("beforeend",newTag("training","tab"))}
+  if(MAP&&(on?SCREEN==="mashq":SCREEN==="stories"))App.show(on?"voice":"course");
+}
+/* The tour shows the same cards on their new page; its words and voice stay. */
+function trainingTour(steps){
+  var at=steps.findIndex(function(st){return st.k==="m"}),voice=steps.find(function(st){return st.k==="v"}),page={s:"voice",title:courseMessage("nav.training","")};
+  steps=steps.filter(function(st){return st.k!=="m"&&st!==voice}).map(function(st){return st.s==="mashq"?Object.assign({},st,page):st});
+  steps.splice(at,0,Object.assign({},voice,page,{sel:"#m-voice"}));
+  return steps;
+}
+function loadSection(css,js){
+  return Promise.all([["link",{rel:"stylesheet",href:css}],["script",{src:js}]].map(function(part){
+    return new Promise(function(resolve,reject){
+      var el=Object.assign(document.createElement(part[0]),part[1]);
+      el.onload=resolve;el.onerror=function(){el.remove();reject(new Error("section_asset"))};document.head.appendChild(el);
+    });
+  }));
+}
 /* Course friends (course-friends.js, openspec/changes/course-friends): one module for both web hosts,
    loaded only when the verified map says this learner has Friends. Without it every screen is as before. */
 var FRIENDS_MODULE=null,FRIENDS_BACK=false;
@@ -8405,12 +8449,7 @@ var FRIENDS_JS="/course_v3_data/course-friends.js?v=20261223-c23c43d66bea",FRIEN
 function friendsReady(){return !!(MAP&&MAP.friends&&window.HskFriends)}
 function friendsModule(){
   if(!MAP||!MAP.friends)return Promise.reject(new Error("friends_closed"));
-  if(!FRIENDS_MODULE)FRIENDS_MODULE=Promise.all([["link",{rel:"stylesheet",href:FRIENDS_CSS}],["script",{src:FRIENDS_JS}]].map(function(part){
-    return new Promise(function(resolve,reject){
-      var el=Object.assign(document.createElement(part[0]),part[1]);
-      el.onload=resolve;el.onerror=function(){reject(new Error("friends_asset"))};document.head.appendChild(el);
-    });
-  })).catch(function(error){FRIENDS_MODULE=null;throw error});
+  if(!FRIENDS_MODULE)FRIENDS_MODULE=loadSection(FRIENDS_CSS,FRIENDS_JS).catch(function(error){FRIENDS_MODULE=null;throw error});
   return FRIENDS_MODULE;
 }
 /* The code of a friend's QR: from the link, or left once by the install page of the same browser. */
@@ -8851,8 +8890,8 @@ function maybeShowPlanChoice(){
    Bo'lim tanishtiruvi uzoq tanaffusdan keyin qayta chiqishi mumkin; buni ham
    server hal qiladi, klient faqat ko'rsatadi. */
 function hintsFor(section){
-  var list=(MAP&&MAP.hints)||[];
-  return list.filter(function(h){return h&&h.section===section&&!hintDismissedLocally(h.key)});
+  var list=(MAP&&MAP.hints)||[],on=trainingOn(); /* Trenirovka: news of Practice moves with it, the two old introductions do not. */
+  return list.filter(function(h){return h&&(on&&h.section==="mashq"?"voice":h.section)===section&&!(on&&/^hint_section_(practice|voice)$/.test(h.key))&&!hintDismissedLocally(h.key)});
 }
 var HINTS_CLOSED={};
 function hintDismissedLocally(key){return !!HINTS_CLOSED[key]}
@@ -11139,8 +11178,8 @@ window.VOICE=VOICE;
 
 function renderAll(){
   if(window.HSKMoments)HSKMoments.home(); /* ALR-15: checks idle course home itself */
-  document.querySelectorAll("#nav [data-i]").forEach(function(s){s.textContent=courseMessage("nav."+s.dataset.i,T().nav[s.dataset.i])});hydratePwaPracticeShell();
-  if(MAP){scheduleShortAccessRefresh(MAP.user);renderCourse();if(SCREEN==="mashq"||($("#s-mashq").firstElementChild&&!$("#s-mashq").querySelector(".pwa-initial-shell")))renderMashq();if(SCREEN==="rating")renderRating();if(SCREEN==="profile")renderProfile();if(SCREEN==="voice")renderVoice();maybeShowProExpiryNotice()}
+  syncTabs();hydratePwaPracticeShell();
+  if(MAP){scheduleShortAccessRefresh(MAP.user);renderCourse();if(SCREEN==="mashq"||($("#s-mashq").firstElementChild&&!$("#s-mashq").querySelector(".pwa-initial-shell")))renderMashq();if(SCREEN==="rating")renderRating();if(SCREEN==="profile")renderProfile();if(SCREEN==="voice")renderVoice();if(SCREEN==="stories")trainingScreen(SCREEN);maybeShowProExpiryNotice()}
 }
 navInit();
 $("#sheet").onclick=function(){App.closeSheet()};
@@ -11214,6 +11253,7 @@ window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App
       },80);
     }
     var challengeId=Number(sp.get("challenge_id")||0),friendCode=MAP.friends?takeFriendCode(sp):"",toQuests=takeQuestsLink(sp);
+    if(MAP.training)trainingModule().catch(function(){}); /* so its page opens at once */
     if(MAP.friends)friendsModule().then(function(){if(SCREEN==="rating"&&ratingTabCur!=="friends")_renderRatingContent();if(SCREEN==="profile")HskFriends.counts()}).catch(function(){});
     function launchBootIntents(skipAppOpenAd){PRO_EXPIRY_BOOT_READY=true;if(initialLesson>0||challengeId>0||friendCode||toQuests||sp.get("tour")==="1")PRO_EXPIRY_DEFER_UNTIL=Date.now()+800;
       openInitialLesson();
@@ -11426,7 +11466,7 @@ var NavBack={
     if(PWA_COURSE_HOST&&NavBack.ownsHorizontalSwipe(ev.target))return;
     if(!NavBack.canGoBack())return;
     var el=NavBack.target();if(!el)return;var top=NavBack.top();
-    var width=window.innerWidth||360,root=!!(PWA_COURSE_HOST&&!top&&/^(mashq|voice|rating|profile|settings)$/.test(SCREEN)&&!NavBack._wide()); /* 2.5: with reduced motion a root tab does not follow the finger; the swipe still goes back one step. */
+    var width=window.innerWidth||360,root=!!(PWA_COURSE_HOST&&!top&&/^(mashq|stories|voice|rating|profile|settings)$/.test(SCREEN)&&!NavBack._wide()); /* 2.5: with reduced motion a root tab does not follow the finger; the swipe still goes back one step. */
     NavBack._s={x:t.clientX,y:t.clientY,el:el,live:false,dead:false,w:width,root:root,hold:!!(PWA_COURSE_HOST&&top&&(top.id==="flow"||top.inner&&top.inner()))||(root&&NavBack._reduced()),
       min:PWA_COURSE_HOST?Math.min(56,Math.max(32,width-t.clientX-8)):NavBack.MIN};if(root&&!NavBack._s.hold&&t.clientX<=NavBack.SYS_EDGE)NavBack.peek(NavBack._s); /* 2.5: a touch in the edge strip lays the peek out now, under the still opaque tab, so the drag's first frame does not pay for it. */
     /* This drag owns the back step. Claim a touch that starts in the
@@ -11512,7 +11552,7 @@ var NavBack={
        funksiyalariga tegmaslik uchun MutationObserver ishlatiladi. */
     try{
       var ids=NavBack.LAYERS.map(function(l){return l.id}).concat(NavBack.BLOCK)
-        .concat(["s-course","s-mashq","s-voice","s-rating","s-profile","resourceov"]);
+        .concat(["s-course","s-mashq","s-stories","s-voice","s-rating","s-profile","resourceov"]);
       var ob=new MutationObserver(function(){NavBack.sync();flushPendingCenterAd()});
       ids.forEach(function(id){var e=document.getElementById(id);if(e)ob.observe(e,{attributes:true,attributeFilter:["class"]})});
     }catch(e){}

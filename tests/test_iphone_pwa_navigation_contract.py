@@ -48,7 +48,7 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
             "/* Limit holatini", 1
         )[0]
         self.assertIn("if(!PWA_COURSE_HOST){if(window.RESOURCE)RESOURCE.warm();}", body)
-        self.assertIn('if(SCREEN!=="mashq")return', body)
+        self.assertIn('if(SCREEN!==(trainingOn()?"voice":"mashq"))return', body)
         # On-demand dictionary entry remains available in both hosts.
         self.assertIn('openDict:function(){RESOURCE.open("dict")}', COURSE)
 

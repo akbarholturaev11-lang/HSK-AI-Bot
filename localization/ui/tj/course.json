@@ -56,6 +56,8 @@
     "nav.voice": "AI Voice",
     "nav.rating": "Рейтинг",
     "nav.profile": "Профил",
+    "nav.training": "Тренировка",
+    "nav.stories": "Лента",
     "pwaPush.enable": "Фаъол кардани push-огоҳиҳо",
     "pwaPush.disable": "Хомӯш кардани push",
     "pwaPush.title": "Огоҳиҳои push дар iPhone",
@@ -1387,6 +1389,17 @@
     "downloadPage.friendApp": "Кушодан дар барнома",
     "downloadPage.friendSite": "Кушодан дар сайт",
     "downloadPage.friendTelegram": "Кушодан дар Telegram",
-    "downloadPage.friendCode": "Рамз барои барнома"
+    "downloadPage.friendCode": "Рамз барои барнома",
+    "training.voice": "Сӯҳбати зинда бо AI",
+    "training.talk": "Гап задан",
+    "training.dict": "Луғат",
+    "training.test": "Тести HSK",
+    "training.pron": "Талаффуз",
+    "training.words.one": "{n} калима",
+    "training.words.few": "{n} калима",
+    "training.words.many": "{n} калима",
+    "training.words.other": "{n} калима",
+    "training.items.other": "{n}",
+    "stories.none": "Сериали аввал омода мешавад"
   }
 }

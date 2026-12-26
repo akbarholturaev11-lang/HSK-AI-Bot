@@ -528,6 +528,8 @@
     <string name="hsk_course_nav_mashq" formatted="false">Машқ</string>
     <string name="hsk_course_nav_profile" formatted="false">Профил</string>
     <string name="hsk_course_nav_rating" formatted="false">Рейтинг</string>
+    <string name="hsk_course_nav_stories" formatted="false">Лента</string>
+    <string name="hsk_course_nav_training" formatted="false">Тренировка</string>
     <string name="hsk_course_nav_voice" formatted="false">AI Voice</string>
     <string name="hsk_course_new_label" formatted="false">Нав</string>
     <string name="hsk_course_new_section_badge" formatted="false">НАВ</string>
@@ -890,6 +892,7 @@
     <string name="hsk_course_sheet_close_label" formatted="false">Пӯшидан</string>
     <string name="hsk_course_sheet_dialog_label" formatted="false">Муколамаи HSK AI</string>
     <string name="hsk_course_stage" formatted="false">зина</string>
+    <string name="hsk_course_stories_none" formatted="false">Сериали аввал омода мешавад</string>
     <string name="hsk_course_streak" formatted="false">рӯз</string>
     <string name="hsk_course_streak_display_cont" formatted="false">Идома</string>
     <string name="hsk_course_streak_display_few" formatted="false">рӯз пайдарпай!</string>
@@ -1209,6 +1212,16 @@
     <string name="hsk_course_track_test_soon_body" formatted="false">Формати нави имтиҳони HSK 3.0 ҳоло омода мешавад.</string>
     <string name="hsk_course_track_test_soon_title" formatted="false">Тестҳои HSK 3.0</string>
     <string name="hsk_course_track_try_again" formatted="false">Боз кӯшиш кардан</string>
+    <string name="hsk_course_training_dict" formatted="false">Луғат</string>
+    <string name="hsk_course_training_items_other" formatted="false">{n}</string>
+    <string name="hsk_course_training_pron" formatted="false">Талаффуз</string>
+    <string name="hsk_course_training_talk" formatted="false">Гап задан</string>
+    <string name="hsk_course_training_test" formatted="false">Тести HSK</string>
+    <string name="hsk_course_training_voice" formatted="false">Сӯҳбати зинда бо AI</string>
+    <string name="hsk_course_training_words_few" formatted="false">{n} калима</string>
+    <string name="hsk_course_training_words_many" formatted="false">{n} калима</string>
+    <string name="hsk_course_training_words_one" formatted="false">{n} калима</string>
+    <string name="hsk_course_training_words_other" formatted="false">{n} калима</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro фаъол</string>
     <string name="hsk_course_trial_body" formatted="false">Ҳамаи имкониятҳои асосиро месанҷед. Худкор пул гирифта намешавад.</string>
     <string name="hsk_course_trial_cta" formatted="false">Ройгон гирифтан</string>

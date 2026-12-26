@@ -1,0 +1,31 @@
+/* Trenirovka (course-training.js), on both web hosts. --k is one design pixel of a 390x820 screen:
+   every size follows the phone, so the six cards fit without scrolling from 320x568 up. */
+.tn-hub,.tn-none{--k:clamp(.69px,min(calc(100vw / 390),calc(100vh / 820)),1.12px)}
+@supports (height:100dvh){.tn-hub,.tn-none{--k:clamp(.69px,min(calc(100vw / 390),calc(100dvh / 820)),1.12px)}}
+.tn-hub{display:grid;gap:calc(var(--k)*12);padding:0 16px calc(var(--k)*14)}
+.tn-hub button{border:0;margin:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tn-hub button:focus-visible,.tn-none button:focus-visible{outline:3px solid var(--cin2);outline-offset:2px}
+.tn-voice{position:relative;overflow:hidden;width:100%;height:max(118px,calc(var(--k)*176));padding:calc(var(--k)*20);border-radius:calc(var(--k)*26);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;background:#0c0807}
+.tn-hub .tn-voice{color:#fff}
+.tn-voice strong{position:relative;z-index:1;width:60%;font-size:calc(var(--k)*27);line-height:1.12;font-weight:700;letter-spacing:-.02em}
+.tn-go{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:max(38px,calc(var(--k)*48));padding:0 calc(var(--k)*18);border-radius:24px;background:#E04A40;font-size:max(14px,calc(var(--k)*16));font-weight:700}
+.tn-go .ti{font-size:20px}
+.tn-orb{position:absolute;right:calc(var(--k)*10);top:50%;height:82%;aspect-ratio:1;transform:translateY(-50%)}
+.tn-pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--k)*12)}
+.tn-big{position:relative;overflow:hidden;height:max(90px,calc(var(--k)*146));padding:calc(var(--k)*15) calc(var(--k)*16);border-radius:calc(var(--k)*26);display:flex;align-items:flex-start}
+.tn-big strong{position:relative;z-index:1;font-size:calc(var(--k)*21);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+.tn-big .tn-pic{position:absolute;right:5%;bottom:-4%;height:74%;aspect-ratio:1.1;overflow:visible}
+.tn-hub .tn-big#m-dict{background:linear-gradient(135deg,#17734a,#3cbd80);color:#fff}
+.tn-hub .tn-big#m-test{background:linear-gradient(135deg,#FFB02E,#FFD66B);color:#3A2C08}
+.tn-rows{display:grid;gap:calc(var(--k)*10)}
+.tn-row{width:100%;min-height:max(48px,calc(var(--k)*76));padding:calc(var(--k)*4) calc(var(--k)*18) calc(var(--k)*4) calc(var(--k)*14);border-radius:calc(var(--k)*24);display:flex;align-items:center;gap:calc(var(--k)*14)}
+.tn-hub .tn-row{color:var(--ink)}
+.tn-row .tn-pic{flex:none;height:max(42px,calc(var(--k)*64));aspect-ratio:1.1;overflow:visible}
+.tn-row strong{flex:1;min-width:0;font-size:max(15px,calc(var(--k)*18));line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.tn-row span{flex:none;font-size:max(13px,calc(var(--k)*15));font-weight:600;color:var(--ink2);white-space:nowrap}
+#m-recog.tn-row{background:#DDECF8}#m-pron.tn-row{background:#FFE9C9}#m-mist.tn-row{background:#FBDDD7}
+:root[data-hsk-theme="dark"] #m-recog.tn-row{background:var(--hsk-blue-soft)}:root[data-hsk-theme="dark"] #m-pron.tn-row{background:var(--hsk-gold-soft)}:root[data-hsk-theme="dark"] #m-mist.tn-row{background:var(--hsk-flame-soft)}
+.tn-none{display:grid;justify-items:center;gap:14px;padding:18vh 32px 0;text-align:center}
+.tn-reel{font-size:44px;color:var(--ink2)}.tn-none p{margin:0;font-size:17px;line-height:1.4;color:var(--ink)}
+.tn-none button{min-height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--cin);color:var(--cin-ink);font:700 16px/1.2 var(--hsk-font-ui)}
+@media (prefers-reduced-motion:no-preference){.tn-hub button{transition:transform 120ms ease-out}.tn-hub button:active{transform:scale(.98)}}
