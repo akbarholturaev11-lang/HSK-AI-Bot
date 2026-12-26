@@ -226,7 +226,9 @@ class Settings(BaseSettings):
     COURSE_STORIES_MEDIA_URL: str = ""
     # Pro offer doors (app/services/pro_offer.py), comma-separated names. Empty =
     # every client keeps its previous Pro windows. Listed comma-separated user
-    # IDs have every door while it is still closed for the others.
+    # IDs have every door while it is still closed for the others. `play_button` is
+    # Google Play's own: its limit button then opens the subscription window in the browser.
+    # `play_telegram` sends its learners a Telegram message after the day's last free lesson.
     PRO_OFFER_DOORS: str = ""
     PRO_OFFER_ALLOWLIST: str = ""
     # Reminder asks and widget offers (openspec/changes/course-reminder-optin).

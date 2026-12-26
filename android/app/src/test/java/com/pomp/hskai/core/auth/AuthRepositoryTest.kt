@@ -790,6 +790,22 @@ class AuthRepositoryTest {
         assertEquals("native-access", repo.accessToken().success())
     }
 
+    @Test fun `the Google Play limit window asks for the subscription window of the same account`() = runTest {
+        var received: WebsiteHandoffRequest? = null
+        val api = object : FakeAuthApi() {
+            override suspend fun refresh(body: RefreshRequest) = Response.success(
+                RefreshResponse(true, "native-access", 900, "rotated"))
+            override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> {
+                received = body
+                return Response.success(WebsiteHandoffResponse(true, websiteUrl, 120))
+            }
+        }
+        val opened = mutableListOf<String>()
+        assertTrue(repository(api, FakeCredentialStore("refresh")).openWebsite(PRO_IN_BROWSER_URL) { opened.add(it) } is ApiResult.Success)
+        assertEquals("/iphone-pwa/checkout", received!!.destination)
+        assertEquals(listOf(websiteUrl), opened)
+    }
+
     @Test fun `late website transfer cannot open after logout or account replacement`() = runTest {
         for (replace in listOf(false, true)) {
             val started = kotlinx.coroutines.CompletableDeferred<Unit>()

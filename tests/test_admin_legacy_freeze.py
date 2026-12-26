@@ -196,7 +196,7 @@ admin_payments:admin_payment_approve_handler prefix:admin_payment:approve:
 admin_payments:admin_payment_reject_handler prefix:admin_payment:reject:
 admin_payments:admin_payment_reject_reason_select_handler prefix:admin_payment:reject_reason:
 admin_payments:admin_payment_reject_with_reason_handler prefix:admin_payment:reject_with:
-admin_pwa:decide_admin_pwa_approval regex:^admin_pwa:(approve|deny):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$
+admin_pwa:decide_admin_pwa_approval regex:^admin_pwa:(approve|deny|recover):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$
 """.strip().splitlines())
 
 
