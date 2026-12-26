@@ -50,11 +50,11 @@
       "hsk2.prefer_eating_home.v1.probe.2",
       "hsk2.prefer_eating_home.v1.probe.3"
     ],
-    "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+    "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "34b81af29d004f5584e00b84048d2ea66403992bdab72723dae6b0a5d13511e9",
+  "digest": "6aaabe0a55b5023f365d761c43ac8c547c9a59cdbd5b2bd9e45deb9a2a99943b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

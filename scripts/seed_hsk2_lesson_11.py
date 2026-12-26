@@ -13,8 +13,8 @@ LESSON = {
     "lesson_order": 11,
     "lesson_code": "HSK2-L11",
     "title": "他比我大三岁",
-    "goal": json.dumps({"uz": "'Bǐ' qiyoslash konstruktsiyasini, fe'l sifatdoshini aniqlovchi sifatida ishlatishni va 'kěnéng' yordamchi fe'lini o'rganish.", "ru": "Изучение конструкции сравнения 'bǐ', использования глагольных конструкций в роли определения и модального глагола 'kěnéng'.", "tj": "Омӯзиши конструксияи муқоисавии 'bǐ', истифодаи сохтҳои феълӣ ҳамчун муайянкунанда ва феъли ёрирасони 'kěnéng'."}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda biz odamlarni va narsalarni qiyoslashni o'rganamiz. Raqs, bozor va maktab muhitidagi suhbatlar orqali 'bǐ' (dan ko'proq/katta/yaxshi) konstruktsiyasini mashq qilamiz. Shuningdek, fe'l birikmalarini aniqlovchi sifatida ishlatishni va ehtimolni bildiruvchi 'kěnéng' so'zini o'zlashtiramiz.", "ru": "На этом уроке мы учимся сравнивать людей и предметы. Отрабатываем конструкцию 'bǐ' (больше/старше/лучше, чем) через диалоги в кафе, магазине и школе. Также усваиваем использование глагольных конструкций в роли определения и слово 'kěnéng', выражающее вероятность.", "tj": "Дар ин дарс мо ёд мегирем одамон ва чизҳоро муқоиса кунем. Конструксияи 'bǐ' (аз… бештар/калонтар/беҳтар)-ро бо ёрии гуфтугӯҳо дар кафе, бозор ва мактаб машқ мекунем. Инчунин истифодаи сохтҳои феълиро ҳамчун муайянкунанда ва калимаи 'kěnéng'-и ифодакунандаи эҳтимолро аз бар мекунем."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "'Bǐ' qiyoslash konstruksiyasini, fe'l sifatdoshini aniqlovchi sifatida ishlatishni va 'kěnéng' yordamchi fe'lini o'rganish.", "ru": "Изучение конструкции сравнения 'bǐ', использования глагольных конструкций в роли определения и модального глагола 'kěnéng'.", "tj": "Омӯзиши конструксияи муқоисавии 'bǐ', истифодаи сохтҳои феълӣ ҳамчун муайянкунанда ва феъли ёрирасони 'kěnéng'."}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda biz odamlarni va narsalarni qiyoslashni o'rganamiz. Qo'shiq zali, bozor va maktab muhitidagi suhbatlar orqali 'bǐ' (dan ko'proq/katta/yaxshi) konstruksiyasini mashq qilamiz. Shuningdek, fe'l birikmalarini aniqlovchi sifatida ishlatishni va ehtimolni bildiruvchi 'kěnéng' so'zini o'zlashtiramiz.", "ru": "На этом уроке мы учимся сравнивать людей и предметы. Отрабатываем конструкцию 'bǐ' (больше/старше/лучше, чем) через диалоги в кафе, магазине и школе. Также усваиваем использование глагольных конструкций в роли определения и слово 'kěnéng', выражающее вероятность.", "tj": "Дар ин дарс мо ёд мегирем одамон ва чизҳоро муқоиса кунем. Конструксияи 'bǐ' (аз… бештар/калонтар/беҳтар)-ро бо ёрии гуфтугӯҳо дар кафе, бозор ва мактаб машқ мекунем. Инчунин истифодаи сохтҳои феълиро ҳамчун муайянкунанда ва калимаи 'kěnéng'-и ифодакунандаи эҳтимолро аз бар мекунем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "唱歌", "pinyin": "chànggē", "pos": "v.", "uz": "qo'shiq aytmoq", "ru": "петь песню", "tj": "суруд хондан"},
         {"no": 2, "zh": "男", "pinyin": "nán", "pos": "adj.", "uz": "erkak, o'g'il", "ru": "мужской, мальчик", "tj": "мард, писар"},
@@ -26,7 +26,7 @@ LESSON = {
         {"no": 8, "zh": "说话", "pinyin": "shuōhuà", "pos": "v.", "uz": "gapirmoq, so'zlamoq", "ru": "говорить, разговаривать", "tj": "гап задан, сухан гуфтан"},
         {"no": 9, "zh": "可能", "pinyin": "kěnéng", "pos": "aux.", "uz": "ehtimol, mumkin", "ru": "возможно, может быть", "tj": "эҳтимол, мумкин аст"},
         {"no": 10, "zh": "去年", "pinyin": "qùnián", "pos": "n.", "uz": "o'tgan yil", "ru": "в прошлом году", "tj": "соли гузашта"},
-        {"no": 11, "zh": "姓", "pinyin": "xìng", "pos": "v.", "uz": "familiyasi … bo'lmoq", "ru": "иметь фамилию…", "tj": "насабаш … буданаш"}
+        {"no": 11, "zh": "姓", "pinyin": "xìng", "pos": "v.", "uz": "familiyasi … bo'lmoq", "ru": "иметь фамилию…", "tj": "насаби … доштан"}
     ], ensure_ascii=False),
     "dialogue_json": json.dumps([
         {
@@ -36,7 +36,7 @@ LESSON = {
             "scene_ru": "В зале для пения",
             "scene_tj": "Дар толори сурудхонӣ",
             "dialogue": [
-                {"speaker": "A", "zh": "王方，昨天和你一起唱歌的人是谁？", "pinyin": "Wáng Fāng, zuótiān hé nǐ yìqǐ chànggē de rén shì shéi?", "uz": "Van Fan, kecha siz bilan birga qo'shiq aytgan odam kim edi?", "ru": "Ван Фан, кто это был вчера, когда ты пел(а) вместе с тобой?", "tj": "Ван Фан, дирӯз он касе ки бо ту якҷоя суруд мехонд кӣ буд?"},
+                {"speaker": "A", "zh": "王方，昨天和你一起唱歌的人是谁？", "pinyin": "Wáng Fāng, zuótiān hé nǐ yìqǐ chànggē de rén shì shéi?", "uz": "Van Fan, kecha siz bilan birga qo'shiq aytgan odam kim edi?", "ru": "Ван Фан, кто тот человек, который вчера пел вместе с тобой?", "tj": "Ван Фан, дирӯз он касе ки бо ту якҷоя суруд мехонд кӣ буд?"},
                 {"speaker": "B", "zh": "一个朋友。", "pinyin": "Yí ge péngyou.", "uz": "Bir do'stim.", "ru": "Один друг.", "tj": "Як дӯстам."},
                 {"speaker": "A", "zh": "什么朋友？是不是男朋友？", "pinyin": "Shénme péngyou? Shì bú shì nán péngyou?", "uz": "Qanday do'st? Yigit do'stingizmi?", "ru": "Что за друг? Это случайно не парень?", "tj": "Чӣ гуна дӯст? Магар дӯсти писарат аст?"},
                 {"speaker": "B", "zh": "不是不是，我同学介绍的，昨天第一次见。", "pinyin": "Bú shì bú shì, wǒ tóngxué jièshào de, zuótiān dì yī cì jiàn.", "uz": "Yo'q yo'q, sinfdoshim tanishtirgan, kecha birinchi marta uchrashdik.", "ru": "Нет-нет, познакомил однокурсник, вчера виделись первый раз.", "tj": "Не не, ҳамсинфам шинос кард, дирӯз бори аввал дидем."}
@@ -63,7 +63,7 @@ LESSON = {
             "scene_tj": "Дар мағоза",
             "dialogue": [
                 {"speaker": "A", "zh": "今天的西瓜怎么卖？", "pinyin": "Jīntiān de xīguā zěnme mài?", "uz": "Bugungi tarvuz qancha?", "ru": "Сколько стоит сегодня арбуз?", "tj": "Тарбузи имрӯза чанд пул аст?"},
-                {"speaker": "B", "zh": "三块五一斤。", "pinyin": "Sān kuài wǔ yì jīn.", "uz": "Bir jin uchun uch yuan besh fen.", "ru": "Три юаня пятьдесят за полкило.", "tj": "Барои як ҷин се юан панҷ феник."},
+                {"speaker": "B", "zh": "三块五一斤。", "pinyin": "Sān kuài wǔ yì jīn.", "uz": "Bir jini uch yarim yuan.", "ru": "Три юаня пятьдесят за полкило.", "tj": "Як ҷин сею ним юан."},
                 {"speaker": "A", "zh": "比昨天便宜。", "pinyin": "Bǐ zuótiān piányi.", "uz": "Kechaga qaraganda arzon.", "ru": "Дешевле, чем вчера.", "tj": "Аз дирӯз арзонтар аст."},
                 {"speaker": "B", "zh": "是，苹果也比昨天便宜一些。您来点儿吧。", "pinyin": "Shì, píngguǒ yě bǐ zuótiān piányi yìxiē. Nín lái diǎnr ba.", "uz": "Ha, olma ham kechaga qaraganda biroz arzon. Biroz oling.", "ru": "Да, яблоки тоже немного дешевле, чем вчера. Берите немного.", "tj": "Бале, себ ҳам аз дирӯз каме арзонтар аст. Каме гиред."}
             ]
@@ -75,7 +75,7 @@ LESSON = {
             "scene_ru": "В школе",
             "scene_tj": "Дар мактаб",
             "dialogue": [
-                {"speaker": "A", "zh": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "pinyin": "Qiánbian shuōhuà de nà ge rén shì bú shì wǒ de Hànyǔ lǎoshī? Nǐ kěnéng bù rènshi tā.", "uz": "Oldinda gapirgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimas ehtimol.", "ru": "Тот человек впереди, который говорит, не мой ли преподаватель китайского? Ты, наверное, её не знаешь.", "tj": "Оё он касе ки пеш гап мезанад муаллими забони чинии ман нест? Эҳтимол шумо ӯро намешиносед."},
+                {"speaker": "A", "zh": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "pinyin": "Qiánbian shuōhuà de nà ge rén shì bú shì wǒ de Hànyǔ lǎoshī? Nǐ kěnéng bù rènshi tā.", "uz": "Oldinda gapirayotgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimasligingiz mumkin.", "ru": "Тот человек впереди, который говорит, не мой ли преподаватель китайского? Ты, наверное, её не знаешь.", "tj": "Оё он касе ки пеш гап мезанад муаллими забони чинии ман нест? Эҳтимол шумо ӯро намешиносед."},
                 {"speaker": "B", "zh": "是新来的汉语老师吗？", "pinyin": "Shì xīn lái de Hànyǔ lǎoshī ma?", "uz": "Yangi kelgan xitoy tili o'qituvchisimi?", "ru": "Это новый преподаватель китайского?", "tj": "Оё ин муаллими нави забони чинӣ аст?"},
                 {"speaker": "A", "zh": "是去年来的，她姓王，28岁。", "pinyin": "Shì qùnián lái de, tā xìng Wáng, èrshíbā suì.", "uz": "O'tgan yil kelgan, familiyasi Van, 28 yoshda.", "ru": "Пришла в прошлом году, её фамилия Ван, 28 лет.", "tj": "Соли гузашта омад, насабаш Ван аст, 28 сол дорад."},
                 {"speaker": "B", "zh": "她比我们老师小两岁。", "pinyin": "Tā bǐ wǒmen lǎoshī xiǎo liǎng suì.", "uz": "U bizning o'qituvchimizdan ikki yosh kichik.", "ru": "Она на два года моложе нашего учителя.", "tj": "Ӯ аз муаллими мо ду сол хурдтар аст."}
@@ -91,10 +91,10 @@ LESSON = {
             "title_tj": "Сохти феълӣ ҳамчун муайянкунанда",
             "rule_uz": "Xitoy tilida fe'l birikmasi yoki gap bo'lagi ot oldidan aniqlovchi bo'lib kelishi mumkin. Bu holda aniqlovchi bilan ot orasiga '的' yuklamasi qo'yiladi. Masalan: '看报纸的女孩子' (gazeta o'qiyotgan qiz).",
             "rule_ru": "В китайском языке глагольная конструкция или часть предложения может выступать определением перед существительным. В этом случае между определением и существительным ставится частица '的'. Например: '看报纸的女孩子' (девушка, читающая газету).",
-            "rule_tj": "Дар забони чинӣ сохти феълӣ ё бахши ҷумла метавонад пеш аз исм ҳамчун муайянкунанда бояд. Дар ин ҳол байни муайянкунанда ва исм зарраи '的' гузошта мешавад. Масалан: '看报纸的女孩子' (духтаре ки рӯзнома мехонад).",
+            "rule_tj": "Дар забони чинӣ сохти феълӣ ё бахши ҷумла метавонад пеш аз исм ҳамчун муайянкунанда биёяд. Дар ин ҳол байни муайянкунанда ва исм ҳиссачаи '的' гузошта мешавад. Масалан: '看报纸的女孩子' (духтаре ки рӯзнома мехонад).",
             "examples": [
                 {"zh": "左边看报纸的女孩子是我姐姐。", "pinyin": "Zuǒbian kàn bàozhǐ de nǚ háizi shì wǒ jiějie.", "uz": "Chap tomondagi gazeta o'qiyotgan qiz mening opam.", "ru": "Девушка слева, читающая газету, — моя старшая сестра.", "tj": "Духтаре ки тарафи чап рӯзнома мехонад хоҳари калонии ман аст."},
-                {"zh": "前边说话的那个人是老师。", "pinyin": "Qiánbian shuōhuà de nà ge rén shì lǎoshī.", "uz": "Oldinda gapirgan odam o'qituvchi.", "ru": "Тот человек впереди, который говорит, — учитель.", "tj": "Он касе ки пеш гап мезанад муаллим аст."}
+                {"zh": "前边说话的那个人是老师。", "pinyin": "Qiánbian shuōhuà de nà ge rén shì lǎoshī.", "uz": "Oldinda gapirayotgan odam o'qituvchi.", "ru": "Тот человек впереди, который говорит, — учитель.", "tj": "Он касе ки пеш гап мезанад муаллим аст."}
             ]
         },
         {
@@ -121,7 +121,7 @@ LESSON = {
             "rule_ru": "Модальный глагол 'kěnéng' означает 'возможно, может быть' и ставится перед глаголом. Выражает предположение о неизвестных ситуациях. Отрицательная форма: '不可能' (невозможно).",
             "rule_tj": "Феъли ёрирасони 'kěnéng' маъниаш 'эҳтимол, мумкин аст' буда пеш аз феъл меояд. Вай тахминро дар бораи вазъиятҳои номаълум ифода мекунад. Шакли инкорӣ: '不可能' (ғайриимкон аст).",
             "examples": [
-                {"zh": "你可能不认识她。", "pinyin": "Nǐ kěnéng bù rènshi tā.", "uz": "Siz uni tanimas ehtimol.", "ru": "Возможно, ты её не знаешь.", "tj": "Эҳтимол шумо ӯро намешиносед."},
+                {"zh": "你可能不认识她。", "pinyin": "Nǐ kěnéng bù rènshi tā.", "uz": "Siz uni tanimasligingiz mumkin.", "ru": "Возможно, ты её не знаешь.", "tj": "Эҳтимол шумо ӯро намешиносед."},
                 {"zh": "他可能今天来。", "pinyin": "Tā kěnéng jīntiān lái.", "uz": "U ehtimol bugun keladi.", "ru": "Возможно, он придёт сегодня.", "tj": "Эҳтимол ӯ имрӯз меояд."}
             ]
         }
@@ -162,7 +162,7 @@ LESSON = {
             "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
                 {"prompt_uz": "他比我大三岁。", "prompt_ru": "他比我大三岁。", "prompt_tj": "他比我大三岁。", "answer": "U mendan uch yosh katta.", "pinyin": "Tā bǐ wǒ dà sān suì."},
-                {"prompt_uz": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "prompt_ru": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "prompt_tj": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "answer": "Oldinda gapirgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimas ehtimol.", "pinyin": "Qiánbian shuōhuà de nà ge rén shì bú shì wǒ de Hànyǔ lǎoshī? Nǐ kěnéng bù rènshi tā."},
+                {"prompt_uz": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "prompt_ru": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "prompt_tj": "前边说话的那个人是不是我的汉语老师？你可能不认识她。", "answer": "Oldinda gapirayotgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimasligingiz mumkin.", "pinyin": "Qiánbian shuōhuà de nà ge rén shì bú shì wǒ de Hànyǔ lǎoshī? Nǐ kěnéng bù rènshi tā."},
             ]
         }
     ], ensure_ascii=False),
@@ -171,7 +171,7 @@ LESSON = {
         {"no": 2, "answers": ["比", "三", "可能", "话"]},
         {"no": 3, "answers": [
             "U mendan uch yosh katta.",
-            "Oldinda gapirgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimas ehtimol.",
+            "Oldinda gapirayotgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimasligingiz mumkin.",
         ]}
     ], ensure_ascii=False),
     "homework_json": json.dumps([

@@ -109,9 +109,9 @@
           "zh": "这块手表是你的吗？",
           "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
           "text": {
-            "uz": "Bu qo'l soati seniki ekanmi?",
+            "uz": "Bu qo'l soati senikimi?",
             "ru": "Эти часы твои?",
-            "tj": "Ин соати дасти аз они туст?"
+            "tj": "Ин соати дастӣ аз они туст?"
           }
         },
         {
@@ -180,7 +180,7 @@
           "text": {
             "uz": "Eshit, gazeta olib keladiganmi keldi?",
             "ru": "Слышишь, это не газетчик пришёл?",
-            "tj": "Гӯш кун, оё рӯзнома оварандаи омад?"
+            "tj": "Гӯш кун, оё рӯзномарасон омад?"
           }
         },
         {
@@ -188,9 +188,9 @@
           "zh": "我看一下。不是，是送牛奶的。",
           "pinyin": "Wǒ kàn yíxià. Bú shì, shì sòng niúnǎi de.",
           "text": {
-            "uz": "Bir qarayayin. Yo'q, sut olib keladigan.",
+            "uz": "Bir qarayin. Yo'q, sut olib keladigan.",
             "ru": "Посмотрю. Нет, это молочник.",
-            "tj": "Як нигоҳ мекунам. На, шир оварандаи аст."
+            "tj": "Як нигоҳ мекунам. На, ин ширрасон аст."
           }
         }
       ]
@@ -258,7 +258,7 @@
           "text": {
             "uz": "Mening stakanimni ko'rdingmi?",
             "ru": "Ты видел мою кружку?",
-            "tj": "Оё косачаи маро дидӣ?"
+            "tj": "Оё пиёлаи маро дидӣ?"
           }
         },
         {
@@ -268,7 +268,7 @@
           "text": {
             "uz": "Bu yerda bir nechta stakan bor, qaysi biri seniki?",
             "ru": "Здесь есть несколько кружек, которая твоя?",
-            "tj": "Инҷо чанд косача ҳаст, кадомаш аз они туст?"
+            "tj": "Дар ин ҷо чанд пиёла ҳаст, кадомаш аз они туст?"
           }
         },
         {
@@ -276,7 +276,7 @@
           "zh": "左边那个红色的是我的。",
           "pinyin": "Zuǒbian nàge hóngsè de shì wǒ de.",
           "text": {
-            "uz": "Chap tomondagi qizil rangi meniki.",
+            "uz": "Chap tomondagi qizili meniki.",
             "ru": "Вон та красная, слева — моя.",
             "tj": "Он сурхе, ки тарафи чап аст, аз они ман аст."
           }
@@ -286,7 +286,7 @@
           "zh": "给你。",
           "pinyin": "Gěi nǐ.",
           "text": {
-            "uz": "Ol, shunga.",
+            "uz": "Mana, ol.",
             "ru": "Держи.",
             "tj": "Бигир."
           }
@@ -424,7 +424,7 @@
             {
               "uz": "qo'l soati",
               "ru": "наручные часы",
-              "tj": "соати дасти"
+              "tj": "соати дастӣ"
             },
             {
               "uz": "gazeta",
@@ -748,7 +748,7 @@
             {
               "uz": "qo'l soati",
               "ru": "наручные часы",
-              "tj": "соати дасти"
+              "tj": "соати дастӣ"
             }
           ],
           "correct_index": 1,
@@ -795,7 +795,7 @@
             {
               "uz": "qo'l soati",
               "ru": "наручные часы",
-              "tj": "соати дасти"
+              "tj": "соати дастӣ"
             },
             {
               "uz": "haqiqatan, juda (ta'kidlash uchun)",

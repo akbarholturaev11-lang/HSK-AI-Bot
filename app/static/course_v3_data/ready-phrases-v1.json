@@ -420,7 +420,7 @@
       "translations": {
         "uz": "Men futbol o'ynashni eng ko'p yaxshi ko'raman.",
         "ru": "Больше всего я люблю играть в футбол.",
-        "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."
+        "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."
       }
     },
     {
@@ -468,7 +468,7 @@
       "translations": {
         "uz": "U holda juda charchagan bo'lsa kerak?",
         "ru": "Наверное, он очень устаёт?",
-        "tj": "Пас ӯ хеле хаста мешавад?"
+        "tj": "Пас, шояд ӯ хеле хаста мешавад?"
       }
     },
     {
@@ -490,7 +490,7 @@
       "zh": "一米八几。",
       "pinyin": "Yì mǐ bā jǐ.",
       "translations": {
-        "uz": "Bir metr saksoni bir necha santimetr.",
+        "uz": "Bir metr saksondan oshadi.",
         "ru": "Метр восемьдесят с чем-то.",
         "tj": "Як метру ҳаштоду чанд."
       }
@@ -514,9 +514,9 @@
       "zh": "你怎么知道这么多啊？",
       "pinyin": "Nǐ zěnme zhīdào zhème duō a?",
       "translations": {
-        "uz": "Sen bularni qanday bilasan?",
+        "uz": "Sen buncha ko'p narsani qayerdan bilasan?",
         "ru": "Откуда ты так много знаешь?",
-        "tj": "Чӣ тавр ин қадар медонӣ?"
+        "tj": "Аз куҷо ин қадар бисёр медонӣ?"
       }
     },
     {
@@ -526,9 +526,9 @@
       "zh": "这块手表是你的吗？",
       "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
       "translations": {
-        "uz": "Bu qo'l soati seniki ekanmi?",
+        "uz": "Bu qo'l soati senikimi?",
         "ru": "Эти часы твои?",
-        "tj": "Ин соати дасти аз они туст?"
+        "tj": "Ин соати дастӣ аз они туст?"
       }
     },
     {
@@ -552,7 +552,7 @@
       "translations": {
         "uz": "Futbol o'ynashni yaxshi ko'rasanmi?",
         "ru": "Тебе нравится играть в футбол?",
-        "tj": "Оё ту футбол бозӣ кардан ро дӯст медорӣ?"
+        "tj": "Оё ту футбол бозӣ карданро дӯст медорӣ?"
       }
     },
     {
@@ -612,7 +612,7 @@
       "translations": {
         "uz": "Tashqarida havo juda yaxshi, chiqib sport qilaylik!",
         "ru": "На улице хорошая погода, выйдем позанимаемся спортом!",
-        "tj": "Берун хаво хуб аст, биёем чоре варзиш кунем!"
+        "tj": "Берун ҳаво хуб аст, биёед баромада, каме варзиш кунем!"
       }
     },
     {
@@ -636,7 +636,7 @@
       "translations": {
         "uz": "Siz xato raqamga terdingiz, bizda Chjan Xuan ismli odam yo'q.",
         "ru": "Вы набрали неправильный номер, у нас нет человека по имени Чжан Хуань.",
-        "tj": "Шумо рақами хато зададед, дар ин ҷо Чжан Хуан нест."
+        "tj": "Шумо рақами нодуруст гирифтед, дар ин ҷо касе бо номи Чжан Хуан нест."
       }
     },
     {
@@ -792,7 +792,7 @@
       "translations": {
         "uz": "Stol ostida mushuk bor.",
         "ru": "Под столом есть кошка.",
-        "tj": "Зери мӯия як гурба аст."
+        "tj": "Зери миз як гурба ҳаст."
       }
     },
     {
@@ -839,7 +839,7 @@
       "pinyin": "Sān diǎn duō.",
       "translations": {
         "uz": "Uchdan keyin (taxminan).",
-        "ru": "Около трёх (чуть после).",
+        "ru": "Чуть позже трёх.",
         "tj": "Каме баъд аз соати се."
       }
     },
@@ -912,7 +912,7 @@
       "translations": {
         "uz": "Eshit, gazeta olib keladiganmi keldi?",
         "ru": "Слышишь, это не газетчик пришёл?",
-        "tj": "Гӯш кун, оё рӯзнома оварандаи омад?"
+        "tj": "Гӯш кун, оё рӯзномарасон омад?"
       }
     },
     {
@@ -934,9 +934,9 @@
       "zh": "我看一下。不是，是送牛奶的。",
       "pinyin": "Wǒ kàn yíxià. Bú shì, shì sòng niúnǎi de.",
       "translations": {
-        "uz": "Bir qarayayin. Yo'q, sut olib keladigan.",
+        "uz": "Bir qarayin. Yo'q, sut olib keladigan.",
         "ru": "Посмотрю. Нет, это молочник.",
-        "tj": "Як нигоҳ мекунам. На, шир оварандаи аст."
+        "tj": "Як нигоҳ мекунам. На, ин ширрасон аст."
       }
     },
     {
@@ -1464,7 +1464,7 @@
       "translations": {
         "uz": "U kitob o'qiyotgani yo'q, u hozir xitoy taomi pishirishni o'rganayapti.",
         "ru": "Он не читает — он сейчас учится готовить китайскую еду.",
-        "tj": "Ӯ китоб намехонад, ӯ ҳоло тарзи пухтани хӯроки чинӣро меомӯзад."
+        "tj": "Ӯ китоб намехонад, ӯ ҳоло тарзи пухтани хӯроки чиниро меомӯзад."
       }
     },
     {
@@ -1536,7 +1536,7 @@
       "translations": {
         "uz": "Ichmayman, allaqachon ikki stakan ichdim.",
         "ru": "Нет, уже выпил две чашки.",
-        "tj": "Не, аллакай ду косача нӯшидам."
+        "tj": "Не, аллакай ду пиёла нӯшидам."
       }
     },
     {
@@ -1546,7 +1546,7 @@
       "zh": "就做你爱吃的鱼吧。",
       "pinyin": "Jiù zuò nǐ ài chī de yú ba.",
       "translations": {
-        "uz": "Sen sevadigan baliqni pishiraylik, shu bo'ladi.",
+        "uz": "Sen yaxshi ko'radigan baliqni pishira qolaylik.",
         "ru": "Вот приготовлю рыбу, которую ты любишь.",
         "tj": "Маҳз моҳии дӯстдоштатро мепазам."
       }
@@ -1560,7 +1560,7 @@
       "translations": {
         "uz": "Keyingi vaqtda kamroq ichaman, har kuni bir stakan.",
         "ru": "Впредь буду пить меньше — одну чашку в день.",
-        "tj": "Минбаъд камтар менӯшам, ҳар рӯз як косача."
+        "tj": "Минбаъд камтар менӯшам, ҳар рӯз як пиёла."
       }
     },
     {
@@ -1582,9 +1582,9 @@
       "zh": "来一点儿面条吧。",
       "pinyin": "Lái yìdiǎnr miàntiáo ba.",
       "translations": {
-        "uz": "Bir oz lag'mon gapirtiraylik.",
+        "uz": "Ozroq lag'mon buyuraylik.",
         "ru": "Давай закажем немного лапши.",
-        "tj": "Каме лоғмон оварем."
+        "tj": "Каме лоғмон фармоиш диҳем."
       }
     },
     {
@@ -1594,9 +1594,9 @@
       "zh": "好吧，离这儿不远有一个中国饭馆，走几分钟就到了。",
       "pinyin": "Hǎo ba, lí zhèr bù yuǎn yǒu yí ge Zhōngguó fànguǎn, zǒu jǐ fēnzhōng jiù dào le.",
       "translations": {
-        "uz": "Mayli, bu yerdan uzoq bo'lmagan yerda xitoy restoran bor, bir necha daqiqa yursak yetib boramiz.",
+        "uz": "Mayli, bu yerdan uzoq bo'lmagan yerda xitoy restorani bor, bir necha daqiqa yursak yetib boramiz.",
         "ru": "Хорошо, недалеко отсюда есть китайский ресторан, пешком несколько минут.",
-        "tj": "Хуб, аз ин ҷо дур нест як тарабхонаи чинӣ ҳаст, чанд дақиқа пиёда рафтем мерасем."
+        "tj": "Хуб, на он қадар дур аз ин ҷо як тарабхонаи чинӣ ҳаст, чанд дақиқа пиёда равем, мерасем."
       }
     },
     {
@@ -1608,7 +1608,7 @@
       "translations": {
         "uz": "Yaxshi, o'qimayman. Menga bir piyola choy bering.",
         "ru": "Хорошо, не буду читать. Дайте мне чашку чая.",
-        "tj": "Хуб, нахонам. Ба ман як коса чой диҳед."
+        "tj": "Хуб, нахонам. Ба ман як пиёла чой диҳед."
       }
     },
     {
@@ -1620,7 +1620,7 @@
       "translations": {
         "uz": "Hozir tushlikni tayyorlayapti!",
         "ru": "Сейчас готовит обед!",
-        "tj": "Ҳоло нисфирӯзиро тайёр мекунад!"
+        "tj": "Ҳоло хӯроки нисфирӯзиро тайёр мекунад!"
       }
     },
     {
@@ -1812,7 +1812,7 @@
       "translations": {
         "uz": "Mening stakanimni ko'rdingmi?",
         "ru": "Ты видел мою кружку?",
-        "tj": "Оё косачаи маро дидӣ?"
+        "tj": "Оё пиёлаи маро дидӣ?"
       }
     },
     {
@@ -1824,7 +1824,7 @@
       "translations": {
         "uz": "Bu yerda bir nechta stakan bor, qaysi biri seniki?",
         "ru": "Здесь есть несколько кружек, которая твоя?",
-        "tj": "Инҷо чанд косача ҳаст, кадомаш аз они туст?"
+        "tj": "Дар ин ҷо чанд пиёла ҳаст, кадомаш аз они туст?"
       }
     },
     {
@@ -1846,9 +1846,9 @@
       "zh": "颜色还可以，就是有点儿大。",
       "pinyin": "Yánsè hái kěyǐ, jiùshì yǒudiǎnr dà.",
       "translations": {
-        "uz": "Rangi qabul qilarli, faqat biroz katta.",
+        "uz": "Rangi yomon emas, faqat biroz katta.",
         "ru": "Цвет ничего, только немного велик.",
-        "tj": "Ранг қабул аст, фақат каме калон аст."
+        "tj": "Рангаш бад нест, фақат каме калон аст."
       }
     },
     {
@@ -1870,9 +1870,9 @@
       "zh": "这件不错，就买这件吧。",
       "pinyin": "Zhè jiàn búcuò, jiù mǎi zhè jiàn ba.",
       "translations": {
-        "uz": "Bu yamon emas, mana shuni olavering.",
+        "uz": "Bu yomon emas, mana shuni olavering.",
         "ru": "Этот неплохой, вот его и покупай.",
-        "tj": "Ин бад нест, маҳз ҳамин харед."
+        "tj": "Ин бад нест, маҳз ҳаминро харед."
       }
     },
     {
@@ -1896,7 +1896,7 @@
       "translations": {
         "uz": "Bu oqi biroz uzun, u qorasi biroz qimmat.",
         "ru": "Эта белая немного длинная, та чёрная немного дорогая.",
-        "tj": "Ин сафеда каме дароз, он сиёҳа каме гарон."
+        "tj": "Ин сафедаш каме дароз, он сиёҳаш каме гарон."
       }
     },
     {
@@ -1930,7 +1930,7 @@
       "zh": "我看看买什么了。羊肉，鸡蛋，面条，西瓜……真不少！妈妈呢？",
       "pinyin": "Wǒ kànkan mǎi shénme le. Yángròu，jīdàn，miàntiáo，xīguā…… zhēn bù shǎo! Māma ne?",
       "translations": {
-        "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Ona-chi?",
+        "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Oyim-chi?",
         "ru": "Дай посмотрю, что купил. Баранина, яйца, лапша, арбуз… действительно много! А мама?",
         "tj": "Биё бинам чӣ харидӣ. Гӯшти гӯсфанд, тухм, лоғмон, тарбуз… воқеан зиёд! Модар чӣ?"
       }
@@ -2014,7 +2014,7 @@
       "zh": "在去机场的路上。你已经到了吗？",
       "pinyin": "Zài qù jīchǎng de lùshang. Nǐ yǐjīng dào le ma?",
       "translations": {
-        "uz": "Aeroportga ketayotgan yo'ldaman. Sen allaqachon yetib kelding mi?",
+        "uz": "Aeroportga ketayotgan yo'ldaman. Sen allaqachon yetib keldingmi?",
         "ru": "На пути в аэропорт. Ты уже добрался?",
         "tj": "Дар роҳ ба фурудгоҳам. Оё ту аллакай расидӣ?"
       }
@@ -2040,7 +2040,7 @@
       "translations": {
         "uz": "Avtobus juda sekin, nega mashina haydamaysan?",
         "ru": "На автобусе слишком медленно, почему ты не едешь на машине?",
-        "tj": "Бо автобус хеле суст, чаро ту мошин намерони?"
+        "tj": "Бо автобус хеле суст, чаро ту мошин намеронӣ?"
       }
     },
     {
@@ -2064,7 +2064,7 @@
       "translations": {
         "uz": "Mashina ham tez emas, yo'lda mashina juda ko'p!",
         "ru": "На машине тоже не быстро, на дороге слишком много машин!",
-        "tj": "Мошин ҳам тез нест, дар роҳ мошин бисёр зиёд!"
+        "tj": "Мошин ҳам тез нест, дар роҳ мошин хеле бисёр аст!"
       }
     },
     {
@@ -2076,7 +2076,7 @@
       "translations": {
         "uz": "Bu yerdan to'g'ri oldinga boring, oldindagi chorrahaga yetgach o'ngga buriling.",
         "ru": "Идите прямо отсюда, а на ближайшем перекрёстке поверните направо.",
-        "tj": "Аз ин ҷо рост пеш равед, ба чорраҳаи пеш расидед ба тарафи рост гардед."
+        "tj": "Аз ин ҷо рост пеш равед, вақте ба чорраҳаи пеш расидед, ба тарафи рост гардед."
       }
     },
     {
@@ -2088,7 +2088,7 @@
       "translations": {
         "uz": "Muammo yo'q, men avtobus bilan boraman.",
         "ru": "Ничего, я поеду на автобусе.",
-        "tj": "Мушкил нест, ман бо автобус мераваm."
+        "tj": "Мушкил нест, ман бо автобус меравам."
       }
     },
     {
@@ -2230,7 +2230,7 @@
       "zh": "九月去北京旅游最好。",
       "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.",
       "translations": {
-        "uz": "Sent'abrda Pekinga sayohat qilish eng yaxshi.",
+        "uz": "Sentabrda Pekinga sayohat qilish eng yaxshi.",
         "ru": "Лучше всего ехать в Пекин в сентябре.",
         "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."
       }
@@ -2254,9 +2254,9 @@
       "zh": "服务员，我房间的门打不开了。",
       "pinyin": "Fúwùyuán, wǒ fángjiān de mén dǎ bù kāi le.",
       "translations": {
-        "uz": "Ofitsiant, xonamning eshigi ochmayapti.",
+        "uz": "Xizmatchi, xonamning eshigi ochilmayapti.",
         "ru": "Сотрудник, дверь моего номера не открывается.",
-        "tj": "Хизматрасон, дари хонаи ман намекушояд."
+        "tj": "Хизматрасон, дари ҳуҷраи ман кушода намешавад."
       }
     },
     {
@@ -2290,9 +2290,9 @@
       "zh": "好的，我叫人去看看。",
       "pinyin": "Hǎo de, wǒ jiào rén qù kànkan.",
       "translations": {
-        "uz": "Xop, birovni yuborib qarayman.",
+        "uz": "Xo'p, qarab berishga birovni yuboraman.",
         "ru": "Хорошо, пошлю кого-нибудь посмотреть.",
-        "tj": "Хуб, касеро мефиристам бинад."
+        "tj": "Хуб, касеро мефиристам, ки бинад."
       }
     },
     {
@@ -2866,7 +2866,7 @@
       "zh": "左边那个红色的是我的。",
       "pinyin": "Zuǒbian nàge hóngsè de shì wǒ de.",
       "translations": {
-        "uz": "Chap tomondagi qizil rangi meniki.",
+        "uz": "Chap tomondagi qizili meniki.",
         "ru": "Вон та красная, слева — моя.",
         "tj": "Он сурхе, ки тарафи чап аст, аз они ман аст."
       }
@@ -2878,7 +2878,7 @@
       "zh": "给你。",
       "pinyin": "Gěi nǐ.",
       "translations": {
-        "uz": "Ol, shunga.",
+        "uz": "Mana, ol.",
         "ru": "Держи.",
         "tj": "Бигир."
       }
@@ -2902,9 +2902,9 @@
       "zh": "你认识谢先生吗？",
       "pinyin": "Nǐ rènshi Xiè xiānsheng ma?",
       "translations": {
-        "uz": "Xie janobini tanaysanmi?",
+        "uz": "Janob Xieni tanaysanmi?",
         "ru": "Вы знакомы с господином Се?",
-        "tj": "Оё шумо ҷаноби Ксиеро мешиносед?"
+        "tj": "Оё шумо ҷаноби Серо мешиносед?"
       }
     },
     {
@@ -2926,8 +2926,8 @@
       "zh": "这两天怎么没看见小张？",
       "pinyin": "Zhè liǎng tiān zěnme méi kànjian Xiǎo Zhāng?",
       "translations": {
-        "uz": "Bu ikki kunda nega Kichik Jangni ko'rmadim?",
-        "ru": "Почему я не видел Маленького Чжана эти два дня?",
+        "uz": "Nega shu kunlarda Syao Jang ko'rinmayapti?",
+        "ru": "Почему я не видел Сяо Чжана эти два дня?",
         "tj": "Ин ду рӯз чаро Сяо Чжанро надидам?"
       }
     },
@@ -3000,7 +3000,7 @@
       "translations": {
         "uz": "Eshik ochiq turibdi, marhamat kiring.",
         "ru": "Дверь открыта, пожалуйста, входите.",
-        "tj": "Дар кушода истодааст, марҳамат даред."
+        "tj": "Дар кушода истодааст, марҳамат, дароед."
       }
     },
     {
@@ -3034,7 +3034,7 @@
       "zh": "我不认识。",
       "pinyin": "Wǒ bù rènshi.",
       "translations": {
-        "uz": "Men uni tanimas.",
+        "uz": "Men uni tanimayman.",
         "ru": "Не знаю его.",
         "tj": "Ман ӯро намешиносам."
       }
@@ -3046,7 +3046,7 @@
       "zh": "听说你去过中国，还想去吗？",
       "pinyin": "Tīngshuō nǐ qùguo Zhōngguó, hái xiǎng qù ma?",
       "translations": {
-        "uz": "Eshitdimki siz Xitoyga borgansiz, yana bormoqchimisiz?",
+        "uz": "Eshitishimcha, siz Xitoyga borgansiz, yana bormoqchimisiz?",
         "ru": "Говорят, ты бывал(а) в Китае, хочешь съездить снова?",
         "tj": "Шунидам ки шумо ба Чин рафтаед, боз рафтанӣ ҳастед?"
       }
@@ -3082,7 +3082,7 @@
       "zh": "好啊，到时候我给你打电话。",
       "pinyin": "Hǎo a, dào shíhou wǒ gěi nǐ dǎ diànhuà.",
       "translations": {
-        "uz": "Yaxshi, o'sha vaqt kelganda telefon qilaman.",
+        "uz": "Yaxshi, vaqti kelganda telefon qilaman.",
         "ru": "Хорошо, когда придёт время, позвоню тебе.",
         "tj": "Хуб, вақташ расид занг мезанам."
       }
@@ -3178,7 +3178,7 @@
       "zh": "吃药了吗？现在身体怎么样？",
       "pinyin": "Chī yào le ma? Xiànzài shēntǐ zěnmeyàng?",
       "translations": {
-        "uz": "Dori ichdingmi? Hozir sog'liqing qanday?",
+        "uz": "Dori ichdingmi? Hozir sog'lig'ing qanday?",
         "ru": "Ты принял лекарство? Как сейчас самочувствие?",
         "tj": "Оё дору хӯрдӣ? Ҳоло саломатиат чӣ тавр аст?"
       }
@@ -3228,7 +3228,7 @@
       "translations": {
         "uz": "Shifokor dori ichganidan keyin ikki soat choy ichmaslik kerak dedi.",
         "ru": "Доктор сказал, что два часа после приёма лекарства нельзя пить чай.",
-        "tj": "Духтур гуфт, ки ду соат баъд аз доруи хӯрдан чой нӯшидан мумкин нест."
+        "tj": "Духтур гуфт, ки ду соат баъд аз хӯрдани дору чой нӯшидан мумкин нест."
       }
     },
     {
@@ -3250,9 +3250,9 @@
       "zh": "医生让你听我的。",
       "pinyin": "Yīshēng ràng nǐ tīng wǒ de.",
       "translations": {
-        "uz": "Shifokor menga quloq soling dedi.",
+        "uz": "Shifokor gapimga quloq solishingizni aytdi.",
         "ru": "Доктор сказал слушаться меня.",
-        "tj": "Духтур гуфт, ки ба ман гӯш кун."
+        "tj": "Духтур гуфт, ки ба гапи ман гӯш кунӣ."
       }
     },
     {
@@ -3262,7 +3262,7 @@
       "zh": "我睡得也早，我每天晚上十点就睡觉。早睡早起对身体好。",
       "pinyin": "Wǒ shuì de yě zǎo, wǒ měitiān wǎnshang shí diǎn jiù shuìjiào. Zǎo shuì zǎo qǐ duì shēntǐ hǎo.",
       "translations": {
-        "uz": "Men ham erta yotaman, har kuni kechqurun o'n da yotaman. Erta yotib erta turish sog'liq uchun foydali.",
+        "uz": "Men ham erta yotaman, har kuni kechqurun o'nda yotaman. Erta yotib erta turish sog'liq uchun foydali.",
         "ru": "Я тоже ложусь рано, каждый вечер в десять. Рано ложиться и рано вставать полезно для здоровья.",
         "tj": "Ман ҳам барвақт мехобам, ҳар шаб соати даҳ мехобам. Барвақт хобидан ва барвақт бархестан барои саломатӣ муфид аст."
       }
@@ -3478,9 +3478,9 @@
       "zh": "你好！请问张欢在吗？",
       "pinyin": "Nǐ hǎo! Qǐngwèn Zhāng Huān zài ma?",
       "translations": {
-        "uz": "Salom! Iltimos, Chjan Xuan bormi?",
+        "uz": "Salom! Kechirasiz, Chjan Xuan bormi?",
         "ru": "Здравствуйте! Скажите, Чжан Хуань здесь?",
-        "tj": "Салом! Лутфан, Чжан Хуан ҳаст?"
+        "tj": "Салом! Мебахшед, Чжан Хуан ҳаст?"
       }
     },
     {
@@ -3526,7 +3526,7 @@
       "zh": "请问，这儿离新京宾馆远吗？",
       "pinyin": "Qǐngwèn, zhèr lí Xīnjīng Bīnguǎn yuǎn ma?",
       "translations": {
-        "uz": "Iltimos, bu yerdan Syanjin mehmonxonasigacha uzoqmi?",
+        "uz": "Kechirasiz, bu yerdan Sinszin mehmonxonasigacha uzoqmi?",
         "ru": "Скажите, пожалуйста, отсюда до гостиницы Синьцзин далеко?",
         "tj": "Бубахшед, аз ин ҷо то меҳмонхонаи Синьцзин дур аст?"
       }
@@ -3538,7 +3538,7 @@
       "zh": "请问，张先生在吗？",
       "pinyin": "Qǐngwèn, Zhāng xiānsheng zài ma?",
       "translations": {
-        "uz": "Iltimos, Chjan janob bormi?",
+        "uz": "Kechirasiz, janob Chjan bormi?",
         "ru": "Скажите, пожалуйста, господин Чжан здесь?",
         "tj": "Бубахшед, ҷаноби Чжан ҳастанд?"
       }
@@ -3576,7 +3576,7 @@
       "translations": {
         "uz": "Alo, salom, Zhou Ming bormi?",
         "ru": "Алло, здравствуйте, скажите, Чжоу Мин на месте?",
-        "tj": "Алло, салом, Zhou Ming ҳаст?"
+        "tj": "Алло, салом, Чжоу Мин ҳаст?"
       }
     },
     {

@@ -8,9 +8,9 @@
   "checkpoint": false,
   "title": "我相信他们会同意的",
   "subtitle": {
-    "uz": "'Faqat…bo'lsa ham…' shartli gap, '关于' predlogi va 'nafaqat…balki…' biriktiruv bog'lovchisi",
-    "ru": "Условное 'только если…то…', предлог '关于' и союз 'не только…но и…'",
-    "tj": "Шартии 'танҳо агар…пас…', пешоянди '关于' ва пайвандаки 'на танҳо…балки ҳам…'"
+    "uz": "'…bo'lsa bas, …' shartli gapi, '关于' predlogi va 'nafaqat…balki…' biriktiruv bog'lovchisi",
+    "ru": "Условное 'достаточно…, и…', предлог '关于' и союз 'не только…но и…'",
+    "tj": "Шартии 'кифоя аст, ки…', пешоянди '关于' ва пайвандаки 'на танҳо…балки ҳам…'"
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,

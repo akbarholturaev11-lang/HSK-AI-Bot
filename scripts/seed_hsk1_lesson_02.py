@@ -141,7 +141,7 @@ LESSON = {
             "title_tj": "轻声 — садои бетараф",
             "rule_uz": (
                 "Xitoy tilida 5-ton ham bor — neytral ton (轻声).\n"
-                "U qisqa va engil, ton belgisi yo'q.\n"
+                "U qisqa va yengil, ton belgisi yo'q.\n"
                 "Ko'pincha qarindoshlik atamalarida uchraydi.\n"
                 "Misol: 妈妈(māma), 爸爸(bàba), 爷爷(yéye), 奶奶(nǎinai)"
             ),

@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "你把水果拿过来",
   "subtitle": {
-    "uz": "'把'-konstruktsiyasi 3-qism (natija/yo'nalish to'ldiruvchisi bilan), 'avval...keyin...so'ng...' va 'xuddi...kabi' iboralari",
+    "uz": "'把'-konstruksiyasi 3-qism (natija/yo'nalish to'ldiruvchisi bilan), 'avval...keyin...so'ng...' va 'xuddi...kabi' iboralari",
     "ru": "Конструкция '把' часть 3 (с результатным/направленным дополнением), 'сначала...потом...затем...' и 'как/словно'",
     "tj": "Сохти '把' қисми 3 (бо пуркунандаи натиҷа/самт), 'аввал...баъд...пас...' ва 'монанди...' "
   },
@@ -59,9 +59,9 @@
       },
       "title_zh": "像……一样（比较/描述）",
       "rule": {
-        "uz": "'像…一样' tuzilmasi ikki narsani taqqoslash yoki o'xshatish uchun ishlatiladi. '像+narsA+一样+sifat/fe'l'. 'A跟B一样' bilan o'xshash, lekin ko'proq tasvir uchun ishlatiladi.",
-        "ru": "Конструкция '像…一样' используется для сравнения двух вещей или описания. '像+предметA+一样+прилагательное/глагол'. Похоже на 'A跟B一样', но чаще используется для описания.",
-        "tj": "Сохти '像…一样' барои муқоисаи ду чиз ё тавсиф истифода мешавад. '像+чизиА+一样+сифат/феъл'. Ба 'A跟B一样' монанд аст, аммо бештар барои тавсиф истифода мешавад."
+        "uz": "'像…一样' tuzilmasi ikki narsani taqqoslash yoki o'xshatish uchun ishlatiladi. '像+narsa+一样+sifat/fe'l'. 'A跟B一样' bilan o'xshash, lekin ko'proq tasvir uchun ishlatiladi.",
+        "ru": "Конструкция '像…一样' используется для сравнения двух вещей или описания. '像+предмет+一样+прилагательное/глагол'. Похоже на 'A跟B一样', но чаще используется для описания.",
+        "tj": "Сохти '像…一样' барои муқоисаи ду чиз ё тавсиф истифода мешавад. '像+чиз+一样+сифат/феъл'. Ба 'A跟B一样' монанд аст, аммо бештар барои тавсиф истифода мешавад."
       },
       "examples": [
         {
@@ -77,9 +77,9 @@
           "zh": "她唱歌像专业歌手一样好。",
           "pinyin": "Tā chànggē xiàng zhuānyè gēshǒu yīyàng hǎo.",
           "translation": {
-            "uz": "U qo'shiq aytishi professional qo'shiqchi kabi yaxshi.",
+            "uz": "Uning qo'shiq aytishi professional qo'shiqchinikidek yaxshi.",
             "ru": "Она поёт так же хорошо, как профессиональный певец.",
-            "tj": "Вай суруд хондани профессионал хонандаро монанд хуб аст."
+            "tj": "Вай мисли сарояндаи касбӣ хуб месарояд."
           }
         }
       ]
@@ -218,7 +218,7 @@
       "scene": {
         "uz": "Xiaomingning uyida",
         "ru": "У Сяомина дома",
-        "tj": "Дар хонаи Сяоминг"
+        "tj": "Дар хонаи Сяомин"
       },
       "dialogue": [
         {
@@ -524,9 +524,9 @@
             },
             "title_zh": "像……一样（比较/描述）",
             "rule": {
-              "uz": "'像…一样' tuzilmasi ikki narsani taqqoslash yoki o'xshatish uchun ishlatiladi. '像+narsA+一样+sifat/fe'l'. 'A跟B一样' bilan o'xshash, lekin ko'proq tasvir uchun ishlatiladi.",
-              "ru": "Конструкция '像…一样' используется для сравнения двух вещей или описания. '像+предметA+一样+прилагательное/глагол'. Похоже на 'A跟B一样', но чаще используется для описания.",
-              "tj": "Сохти '像…一样' барои муқоисаи ду чиз ё тавсиф истифода мешавад. '像+чизиА+一样+сифат/феъл'. Ба 'A跟B一样' монанд аст, аммо бештар барои тавсиф истифода мешавад."
+              "uz": "'像…一样' tuzilmasi ikki narsani taqqoslash yoki o'xshatish uchun ishlatiladi. '像+narsa+一样+sifat/fe'l'. 'A跟B一样' bilan o'xshash, lekin ko'proq tasvir uchun ishlatiladi.",
+              "ru": "Конструкция '像…一样' используется для сравнения двух вещей или описания. '像+предмет+一样+прилагательное/глагол'. Похоже на 'A跟B一样', но чаще используется для описания.",
+              "tj": "Сохти '像…一样' барои муқоисаи ду чиз ё тавсиф истифода мешавад. '像+чиз+一样+сифат/феъл'. Ба 'A跟B一样' монанд аст, аммо бештар барои тавсиф истифода мешавад."
             },
             "examples": [
               {
@@ -542,9 +542,9 @@
                 "zh": "她唱歌像专业歌手一样好。",
                 "pinyin": "Tā chànggē xiàng zhuānyè gēshǒu yīyàng hǎo.",
                 "translation": {
-                  "uz": "U qo'shiq aytishi professional qo'shiqchi kabi yaxshi.",
+                  "uz": "Uning qo'shiq aytishi professional qo'shiqchinikidek yaxshi.",
                   "ru": "Она поёт так же хорошо, как профессиональный певец.",
-                  "tj": "Вай суруд хондани профессионал хонандаро монанд хуб аст."
+                  "tj": "Вай мисли сарояндаи касбӣ хуб месарояд."
                 }
               }
             ]

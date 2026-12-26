@@ -35,7 +35,7 @@ LESSON = {
             "section_label": "课文 1",
             "title": {"uz": "Imtihon oldidan suhbat", "ru": "Разговор перед экзаменом", "tj": "Суҳбат пеш аз имтиҳон"},
             "dialogue": [
-                {"speaker": "A", "zh": "你最近在复习什么？", "pinyin": "Nǐ zuìjìn zài fùxí shénme?", "uz": "Siz yaqinda nimani takrorlamoqdasiz?", "ru": "Что ты сейчас повторяешь?", "tj": "Шумо охирон чиро такрор мекунед?"},
+                {"speaker": "A", "zh": "你最近在复习什么？", "pinyin": "Nǐ zuìjìn zài fùxí shénme?", "uz": "Siz yaqinda nimani takrorlamoqdasiz?", "ru": "Что ты сейчас повторяешь?", "tj": "Шумо вақтҳои охир чиро такрор мекунед?"},
                 {"speaker": "B", "zh": "数学，数学比历史难多了！", "pinyin": "Shùxué, shùxué bǐ lìshǐ nán duō le!", "uz": "Matematika, matematika tarixdan ancha qiyin!", "ru": "Математику, математика намного сложнее истории!", "tj": "Математика, математика аз таърих хеле душвортар аст!"},
                 {"speaker": "A", "zh": "你数学成绩怎么样？", "pinyin": "Nǐ shùxué chéngjì zěnme yàng?", "uz": "Matematika baholaringiz qanday?", "ru": "Как у тебя оценки по математике?", "tj": "Баҳоҳои математикаи шумо чӣ тавр аст?"},
                 {"speaker": "B", "zh": "不太好，上次考了六十多分，没及格。", "pinyin": "Bú tài hǎo, shàng cì kǎo le liùshí duō fēn, méi jígé.", "uz": "Yaxshi emas, o'tgan safar oltmishdan ko'proq ball oldim, o'tolmadim.", "ru": "Не очень, в прошлый раз набрал больше шестидесяти, но не сдал.", "tj": "На хуб, дафъаи гузашта шасту чанд балл гирифтам, нагузаштам."}
@@ -48,7 +48,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "物理比化学难吗？", "pinyin": "Wùlǐ bǐ huàxué nán ma?", "uz": "Fizika kimyodan qiyinroqmi?", "ru": "Физика сложнее химии?", "tj": "Оё физика аз химия душвортар аст?"},
                 {"speaker": "B", "zh": "物理不如化学难，但都需要复习。", "pinyin": "Wùlǐ bùrú huàxué nán, dàn dōu xūyào fùxí.", "uz": "Fizika kimyo kadar qiyin emas, lekin ikkalasi ham takrorlanishi kerak.", "ru": "Физика не такая сложная, как химия, но обе требуют повторения.", "tj": "Физика ба монанди химия душвор нест, аммо ҳарду такрор мехоҳанд."},
-                {"speaker": "A", "zh": "历史需要记几百个年代，很难！", "pinyin": "Lìshǐ xūyào jì jǐ bǎi gè niándài, hěn nán!", "uz": "Tarix uchun bir necha yuz yilni eslab qolish kerak, juda qiyin!", "ru": "В истории нужно запомнить несколько сотен дат, это очень сложно!", "tj": "Дар таърих чанд садсолаи таърихро ёд кардан лозим аст, хеле душвор!"},
+                {"speaker": "A", "zh": "历史需要记几百个年代，很难！", "pinyin": "Lìshǐ xūyào jì jǐ bǎi gè niándài, hěn nán!", "uz": "Tarix uchun bir necha yuz yilni eslab qolish kerak, juda qiyin!", "ru": "В истории нужно запомнить несколько сотен дат, это очень сложно!", "tj": "Дар таърих чанд сад санаро ёд кардан лозим аст, хеле душвор!"},
                 {"speaker": "B", "zh": "是的，历史比数学还难！", "pinyin": "Shì de, lìshǐ bǐ shùxué hái nán!", "uz": "Ha, tarix matematikadan ham qiyin!", "ru": "Да, история ещё сложнее математики!", "tj": "Ҳа, таърих аз математика ҳам душвортар аст!"}
             ]
         },
@@ -98,10 +98,10 @@ LESSON = {
             "title_tj": "Рақамҳои тахминӣ①: рақам + 多 / 几",
             "rule_uz": "'数词+多' = shu sondan ko'proq (masalan: 三十多 = 30 dan ortiq). '几+量词' = bir necha (masalan: 几天 = bir necha kun, 几百 = bir necha yuz). Ikkalasi ham aniq bo'lmagan miqdorni bildiradi.",
             "rule_ru": "'数词+多' = больше указанного числа (например: 三十多 = больше тридцати). '几+счётное слово' = несколько (например: 几天 = несколько дней, 几百 = несколько сотен). Оба выражают неточное количество.",
-            "rule_tj": "'数词+多' = аз рақами зикршуда бештар (масалан: 三十多 = аз сӣ бештар). '几+ададӣ' = чанд (масалан: 几天 = чанд рӯз, 几百 = чанд сад). Ҳарду миқдори ғайридақиқро ифода мекунанд.",
+            "rule_tj": "'数词+多' = аз рақами зикршуда бештар (масалан: 三十多 = аз сӣ бештар). '几+воҳиди шумориш' = чанд (масалан: 几天 = чанд рӯз, 几百 = чанд сад). Ҳарду миқдори ғайридақиқро ифода мекунанд.",
             "examples": [
                 {"zh": "我考了九十多分。", "pinyin": "Wǒ kǎo le jiǔshí duō fēn.", "uz": "Men to'qson dan ortiq ball oldim.", "ru": "Я набрал больше девяноста баллов.", "tj": "Ман наваду чанд балл гирифтам."},
-                {"zh": "历史需要记几百个年代。", "pinyin": "Lìshǐ xūyào jì jǐ bǎi gè niándài.", "uz": "Tarix uchun bir necha yuz yilni eslab qolish kerak.", "ru": "В истории нужно запомнить несколько сотен дат.", "tj": "Дар таърих чанд садсолаи таърихро ёд кардан лозим аст."}
+                {"zh": "历史需要记几百个年代。", "pinyin": "Lìshǐ xūyào jì jǐ bǎi gè niándài.", "uz": "Tarix uchun bir necha yuz yilni eslab qolish kerak.", "ru": "В истории нужно запомнить несколько сотен дат.", "tj": "Дар таърих чанд сад санаро ёд кардан лозим аст."}
             ]
         },
         {
@@ -138,7 +138,7 @@ LESSON = {
                 {"no": 1, "sentence_zh": "数学比历史难___了！", "sentence_uz": "Matematika tarixdan ancha ___!", "sentence_ru": "Математика намного ___ истории!", "sentence_tj": "Математика аз таърих хеле ___!", "hint": "多"},
                 {"no": 2, "sentence_zh": "我考了六十___分，没及格。", "sentence_uz": "Men oltmish ___ ball oldim, o'tolmadim.", "sentence_ru": "Я набрал больше шестидесяти ___, не сдал.", "sentence_tj": "Ман шасту ___ балл гирифтам, нагузаштам.", "hint": "多"},
                 {"no": 3, "sentence_zh": "物理不___化学难。", "sentence_uz": "Fizika kimyo kadar qiyin ___.", "sentence_ru": "Физика не ___ сложная, как химия.", "sentence_tj": "Физика ба монанди химия ___ нест.", "hint": "如"},
-                {"no": 4, "sentence_zh": "历史需要记___百个年代。", "sentence_uz": "Tarix uchun bir necha ___ yilni eslab qolish kerak.", "sentence_ru": "В истории нужно запомнить несколько ___ дат.", "sentence_tj": "Дар таърих ___ садсолаи таърихро ёд кардан лозим аст.", "hint": "几"}
+                {"no": 4, "sentence_zh": "历史需要记___百个年代。", "sentence_uz": "Tarix uchun bir necha ___ yilni eslab qolish kerak.", "sentence_ru": "В истории нужно запомнить несколько ___ дат.", "sentence_tj": "Дар таърих чанд ___ санаро ёд кардан лозим аст.", "hint": "几"}
             ]
         },
         {

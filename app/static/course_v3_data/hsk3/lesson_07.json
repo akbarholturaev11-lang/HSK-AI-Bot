@@ -70,9 +70,9 @@
       },
       "title_zh": "简单趋向补语",
       "rule": {
-        "uz": "Yo'nalish to'ldiruvchilari fe'lga qo'shilgan 来 yoki 去 dan iborat.\n来 — harakat so'zlovchi tomonga yoki ma'lum nuqtaga qarab;\n去 — harakat so'zlovchidan yoki ma'lum nuqtadan uzoqlashipti.\nQolip: V + 来/去\nMasalan: 回来 (qaytib kelmoq), 进去 (kirib ketmoq), 上来 (yuqoriga chiqib kelmoq),\n         拿回来 (olib qaytmoq), 跑进去 (yugurib kirib ketmoq).",
+        "uz": "Yo'nalish to'ldiruvchilari fe'lga qo'shilgan 来 yoki 去 dan iborat.\n来 — harakat so'zlovchi tomonga yoki ma'lum nuqtaga qarab;\n去 — harakat so'zlovchidan yoki ma'lum nuqtadan uzoqlashadi.\nQolip: V + 来/去\nMasalan: 回来 (qaytib kelmoq), 进去 (kirib ketmoq), 上来 (yuqoriga chiqib kelmoq),\n         拿回来 (olib qaytmoq), 跑进去 (yugurib kirib ketmoq).",
         "ru": "Направленные дополнения состоят из 来 или 去, присоединённых к глаголу.\n来 — движение к говорящему или к определённой точке;\n去 — движение от говорящего или от точки.\nСтруктура: Глагол + 来/去\nНапример: 回来 (вернуться), 进去 (войти), 上来 (подняться),\n          拿回来 (принести обратно), 跑进去 (забежать).",
-        "tj": "Иловаҳои самтнок аз 来 ё 去, ки ба феъл ҳамроҳ мешаванд, иборатанд.\n来 — ҳаракат ба сӯи гӯянда ё нуқтаи муайян;\n去 — ҳаракат аз гӯянда ё аз нуқта.\nСохт: Феъл + 来/去\nМасалан: 回来 (баргаштан), 进去 (дохил шудан), 上来 (боло омадан),\n         拿回来 (бо худ оварадан), 跑进去 (давида дохил шудан)."
+        "tj": "Иловаҳои самтнок аз 来 ё 去, ки ба феъл ҳамроҳ мешаванд, иборатанд.\n来 — ҳаракат ба сӯи гӯянда ё нуқтаи муайян;\n去 — ҳаракат аз гӯянда ё аз нуқта.\nСохт: Феъл + 来/去\nМасалан: 回来 (баргаштан), 进去 (дохил шудан), 上来 (боло омадан),\n         拿回来 (бо худ овардан), 跑进去 (давида дохил шудан)."
       },
       "examples": [
         {
@@ -180,7 +180,7 @@
           "text": {
             "uz": "Alo, salom, Zhou Ming bormi?",
             "ru": "Алло, здравствуйте, скажите, Чжоу Мин на месте?",
-            "tj": "Алло, салом, Zhou Ming ҳаст?"
+            "tj": "Алло, салом, Чжоу Мин ҳаст?"
           }
         },
         {
@@ -632,9 +632,9 @@
             },
             "title_zh": "简单趋向补语",
             "rule": {
-              "uz": "Yo'nalish to'ldiruvchilari fe'lga qo'shilgan 来 yoki 去 dan iborat.\n来 — harakat so'zlovchi tomonga yoki ma'lum nuqtaga qarab;\n去 — harakat so'zlovchidan yoki ma'lum nuqtadan uzoqlashipti.\nQolip: V + 来/去\nMasalan: 回来 (qaytib kelmoq), 进去 (kirib ketmoq), 上来 (yuqoriga chiqib kelmoq),\n         拿回来 (olib qaytmoq), 跑进去 (yugurib kirib ketmoq).",
+              "uz": "Yo'nalish to'ldiruvchilari fe'lga qo'shilgan 来 yoki 去 dan iborat.\n来 — harakat so'zlovchi tomonga yoki ma'lum nuqtaga qarab;\n去 — harakat so'zlovchidan yoki ma'lum nuqtadan uzoqlashadi.\nQolip: V + 来/去\nMasalan: 回来 (qaytib kelmoq), 进去 (kirib ketmoq), 上来 (yuqoriga chiqib kelmoq),\n         拿回来 (olib qaytmoq), 跑进去 (yugurib kirib ketmoq).",
               "ru": "Направленные дополнения состоят из 来 или 去, присоединённых к глаголу.\n来 — движение к говорящему или к определённой точке;\n去 — движение от говорящего или от точки.\nСтруктура: Глагол + 来/去\nНапример: 回来 (вернуться), 进去 (войти), 上来 (подняться),\n          拿回来 (принести обратно), 跑进去 (забежать).",
-              "tj": "Иловаҳои самтнок аз 来 ё 去, ки ба феъл ҳамроҳ мешаванд, иборатанд.\n来 — ҳаракат ба сӯи гӯянда ё нуқтаи муайян;\n去 — ҳаракат аз гӯянда ё аз нуқта.\nСохт: Феъл + 来/去\nМасалан: 回来 (баргаштан), 进去 (дохил шудан), 上来 (боло омадан),\n         拿回来 (бо худ оварадан), 跑进去 (давида дохил шудан)."
+              "tj": "Иловаҳои самтнок аз 来 ё 去, ки ба феъл ҳамроҳ мешаванд, иборатанд.\n来 — ҳаракат ба сӯи гӯянда ё нуқтаи муайян;\n去 — ҳаракат аз гӯянда ё аз нуқта.\nСохт: Феъл + 来/去\nМасалан: 回来 (баргаштан), 进去 (дохил шудан), 上来 (боло омадан),\n         拿回来 (бо худ овардан), 跑进去 (давида дохил шудан)."
             },
             "examples": [
               {
@@ -778,7 +778,7 @@
             {
               "uz": "gap oxirida tasdiq yoki himoya ohangini bildiruvchi yuklama",
               "ru": "частица в конце предложения для подтверждения или пояснения",
-              "tj": "зарра дар охири ҷумла барои тасдиқ ё шарҳ"
+              "tj": "ҳиссача дар охири ҷумла барои тасдиқ ё шарҳ"
             },
             {
               "uz": "oyoq",
@@ -795,7 +795,7 @@
           "explanation": {
             "uz": "啊 = gap oxirida tasdiq yoki himoya ohangini bildiruvchi yuklama (a)",
             "ru": "啊 = частица в конце предложения для подтверждения или пояснения (a)",
-            "tj": "啊 = зарра дар охири ҷумла барои тасдиқ ё шарҳ (a)"
+            "tj": "啊 = ҳиссача дар охири ҷумла барои тасдиқ ё шарҳ (a)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -805,7 +805,7 @@
             "meaning": {
               "uz": "gap oxirida tasdiq yoki himoya ohangini bildiruvchi yuklama",
               "ru": "частица в конце предложения для подтверждения или пояснения",
-              "tj": "зарра дар охири ҷумла барои тасдиқ ё шарҳ"
+              "tj": "ҳиссача дар охири ҷумла барои тасдиқ ё шарҳ"
             }
           }
         },

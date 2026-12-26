@@ -8,7 +8,7 @@
   "checkpoint": true,
   "title": "把重要的东西放在我这儿吧",
   "subtitle": {
-    "uz": "'才' va '就' farqi, '把'-konstruktsiyasi 2-qism va '让+odam+F' iborasi",
+    "uz": "'才' va '就' farqi, '把'-konstruksiyasi 2-qism va '让+odam+F' iborasi",
     "ru": "Разница '才' и '就', конструкция '把' часть 2, выражение '让+человек+Гл'",
     "tj": "Фарқи '才' ва '就', сохти '把' қисми 2, ибораи '让+одам+Ф'"
   },
@@ -208,13 +208,13 @@
     {
       "no": 2,
       "title": {
-        "uz": "把-konstruktsiyasi②: 把 + OB + F + 在/到/给",
+        "uz": "把-konstruksiyasi②: 把 + OB + F + 在/到/给",
         "ru": "Конструкция 把②: 把 + объект + Гл + 在/到/给",
         "tj": "Сохти 把②: 把 + объект + Ф + 在/到/给"
       },
       "title_zh": "把字句②：把 + O + V + 在/到/给",
       "rule": {
-        "uz": "'把'-konstruktsiyasida fe'ldan keyin '在' (joyda), '到' (joyga) yoki '给' (kimgadir) qo'shilishi mumkin. Bu ob'ektning qayerda, qayerga yoki kimga taalluqli ekanini bildiradi.",
+        "uz": "'把'-konstruksiyasida fe'ldan keyin '在' (joyda), '到' (joyga) yoki '给' (kimgadir) qo'shilishi mumkin. Bu obyektning qayerda, qayerga yoki kimga taalluqli ekanini bildiradi.",
         "ru": "В конструкции '把' после глагола может следовать '在' (на/в месте), '到' (к месту) или '给' (кому-то). Это указывает на место, пункт назначения или получателя объекта.",
         "tj": "Дар сохти '把' баъди феъл '在' (дар ҷое), '到' (ба ҷое) ё '给' (ба касе) омада метавонад. Ин ҷойгоҳ, мақсади ҳаракат ё гирандаи объектро нишон медиҳад."
       },
@@ -232,9 +232,9 @@
           "zh": "把书放在桌子上。",
           "pinyin": "Bǎ shū fàng zài zhuōzi shàng.",
           "translation": {
-            "uz": "Kitobni stolda qoldiring.",
+            "uz": "Kitobni stol ustiga qo'ying.",
             "ru": "Положи книгу на стол.",
-            "tj": "Китобро ба болои миз монд."
+            "tj": "Китобро ба болои миз мон."
           }
         }
       ]
@@ -248,7 +248,7 @@
       },
       "title_zh": "让 + 人 + 动词（使役句）",
       "rule": {
-        "uz": "'让' = biror kishini biror narsa qilishiga ruxsat bermoq yoki uni shunday qilishga majbur qilmoq. Tuzilma: subekt + 让 + odam + fe'l. Salbiy: 让……别……",
+        "uz": "'让' = biror kishini biror narsa qilishiga ruxsat bermoq yoki uni shunday qilishga majbur qilmoq. Tuzilma: subyekt + 让 + odam + fe'l. Salbiy: 让……别……",
         "ru": "'让' = позволять кому-то сделать что-то или заставлять кого-то это делать. Структура: подлежащее + 让 + человек + глагол. Отрицание: 让……别……",
         "tj": "'让' = иҷозат додан ба касе барои кардани чизе ё маҷбур кардани вай ба ин амал. Сохт: мубтадо + 让 + одам + феъл. Манфӣ: 让……别……"
       },
@@ -337,7 +337,7 @@
           "zh": "经理生气了，他告诉我，明天8点不到，以后就别来了。",
           "pinyin": "Jīnglǐ shēng qì le, tā gàosu wǒ, míngtiān bā diǎn bú dào, yǐhòu jiù bié lái le.",
           "text": {
-            "uz": "Menejer jahli chiqdi, u menga: ertaga soat 8 da kelmasang, keyin umuman kelma, dedi.",
+            "uz": "Menejerning jahli chiqdi, u menga: ertaga soat 8 da kelmasang, keyin umuman kelma, dedi.",
             "ru": "Менеджер рассердился и сказал мне: если завтра к 8 не придёшь, больше не приходи.",
             "tj": "Мудир хашмгин шуд, гуфт: агар пагоҳ соати 8 нарасӣ, дигар наё."
           }

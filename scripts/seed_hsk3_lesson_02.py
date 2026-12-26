@@ -40,7 +40,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "请问，王经理什么时候回来？", "pinyin": "Qǐngwèn, Wáng jīnglǐ shénme shíhou huílai?", "uz": "Kechirasiz, Vang menejer qachon qaytib keladi?", "ru": "Извините, когда вернётся менеджер Ван?", "tj": "Бубахшед, мудир Ван кай бармегардад?"},
                 {"speaker": "B", "zh": "他先去三楼办公室拿文件，马上就回来。", "pinyin": "Tā xiān qù sān lóu bàngōngshì ná wénjiàn, mǎshàng jiù huílai.", "uz": "U avval uchinchi qavatdagi idoraga hujjat olishga ketdi, hoziroq qaytadi.", "ru": "Он сначала пошёл в кабинет на третьем этаже за документами, сейчас вернётся.", "tj": "Вай аввал ба кабинети ошёнаи сеюм барои ҳуҷҷат рафт, ҳозир бармегардад."},
-                {"speaker": "A", "zh": "好的，那我在这里等他。", "pinyin": "Hǎo de, nà wǒ zài zhèlǐ děng tā.", "uz": "Xo'p, unda men bu yerda uni kutaman.", "ru": "Хорошо, тогда я подожду его здесь.", "tj": "Хуб, пас ман инҷо интизораш мешавам."},
+                {"speaker": "A", "zh": "好的，那我在这里等他。", "pinyin": "Hǎo de, nà wǒ zài zhèlǐ děng tā.", "uz": "Xo'p, unda men bu yerda uni kutaman.", "ru": "Хорошо, тогда я подожду его здесь.", "tj": "Хуб, пас ман ин ҷо интизораш мешавам."},
                 {"speaker": "B", "zh": "请坐，他很快就回来了。", "pinyin": "Qǐng zuò, tā hěn kuài jiù huílai le.", "uz": "Marhamat o'tiring, u juda tez qaytadi.", "ru": "Присаживайтесь, он вернётся очень скоро.", "tj": "Биншинед, вай хеле зуд бармегардад."},
             ]
         },
@@ -77,7 +77,7 @@ LESSON = {
             "scene_ru": "Дома, семейный разговор",
             "scene_tj": "Дар хона, суҳбати оилавӣ",
             "dialogue": [
-                {"speaker": "A", "zh": "你看，我最近是不是瘦了一点儿？", "pinyin": "Nǐ kàn, wǒ zuìjìn shì bu shì shòu le yīdiǎnr?", "uz": "Qara, men so'nggi paytlarda biroz ozibmanmi?", "ru": "Смотри, я в последнее время немного похудел?", "tj": "Бубин, оё ман охирон каме лоғар шудам?"},
+                {"speaker": "A", "zh": "你看，我最近是不是瘦了一点儿？", "pinyin": "Nǐ kàn, wǒ zuìjìn shì bu shì shòu le yīdiǎnr?", "uz": "Qara, men so'nggi paytlarda biroz ozibmanmi?", "ru": "Смотри, я в последнее время немного похудел?", "tj": "Бубин, оё ман вақтҳои охир каме лоғар шудам?"},
                 {"speaker": "B", "zh": "嗯……好像是，但你以前太胖了！", "pinyin": "Ń……hǎoxiàng shì, dàn nǐ yǐqián tài pàng le!", "uz": "Hmm… shunday ko'rinadi, lekin oldin juda semiz bo'lgansiz!", "ru": "Хм… кажется, да, но раньше ты был слишком толстым!", "tj": "Хм... шояд, аммо пеш шумо хеле фарбеҳ будед!"},
                 {"speaker": "A", "zh": "我每天都跑步，从楼上跑到楼下，一共跑十层！", "pinyin": "Wǒ měitiān dōu pǎobù, cóng lóu shàng pǎo dào lóu xià, yīgòng pǎo shí céng!", "uz": "Men har kuni yuguraman, yuqoridan pastga, jami o'n qavat!", "ru": "Я каждый день бегаю — с верхнего этажа до нижнего, всего десять этажей!", "tj": "Ман ҳар рӯз медавам, аз ошёнаи боло то поён, ҷамъ даҳ ошёна!"},
                 {"speaker": "B", "zh": "这么多！难怪你瘦了！坚持下去！", "pinyin": "Zhème duō! Nánguài nǐ shòu le! Jiānchí xiàqù!", "uz": "Bu qadar ko'p! Shunday qilib ozibsiz! Davom eting!", "ru": "Так много! Неудивительно, что ты похудел! Продолжай!", "tj": "Ин қадар зиёд! Не ажаб ки лоғар шудӣ! Давом деҳ!"},
@@ -94,7 +94,7 @@ LESSON = {
             "rule_uz": (
                 "Yo'nalish to'ldiruvchilari fe'lga qo'shilgan 来 yoki 去 dan iborat.\n"
                 "来 — harakat so'zlovchi tomonga yoki ma'lum nuqtaga qarab;\n"
-                "去 — harakat so'zlovchidan yoki ma'lum nuqtadan uzoqlashipti.\n"
+                "去 — harakat so'zlovchidan yoki ma'lum nuqtadan uzoqlashadi.\n"
                 "Qolip: V + 来/去\n"
                 "Masalan: 回来 (qaytib kelmoq), 进去 (kirib ketmoq), 上来 (yuqoriga chiqib kelmoq),\n"
                 "         拿回来 (olib qaytmoq), 跑进去 (yugurib kirib ketmoq)."
@@ -113,7 +113,7 @@ LESSON = {
                 "去 — ҳаракат аз гӯянда ё аз нуқта.\n"
                 "Сохт: Феъл + 来/去\n"
                 "Масалан: 回来 (баргаштан), 进去 (дохил шудан), 上来 (боло омадан),\n"
-                "         拿回来 (бо худ оварадан), 跑进去 (давида дохил шудан)."
+                "         拿回来 (бо худ овардан), 跑进去 (давида дохил шудан)."
             ),
             "examples": [
                 {"zh": "他先去三楼拿文件，马上就回来。", "pinyin": "Tā xiān qù sān lóu ná wénjiàn, mǎshàng jiù huílai.", "uz": "U avval uchinchi qavatga hujjat olishga ketdi, hoziroq qaytadi.", "ru": "Он сначала пошёл на третий этаж за документами, сейчас вернётся.", "tj": "Вай аввал ба ошёнаи сеюм барои ҳуҷҷат рафт, ҳозир бармегардад."},

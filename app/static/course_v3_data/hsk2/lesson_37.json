@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "让我想想再告诉你",
   "subtitle": {
-    "uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishin, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.",
+    "uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishini, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.",
     "ru": "Научиться просить разрешения, откладывать действие; освоить вопросную конструкцию '……好吗', наречие 再, глагол-пивот 让 и удвоение глаголов.",
     "tj": "Омӯзиши хостани иҷозат, ба баъд гузоштани амал; аз бар кардани сохти саволии '……好吗', зарфи 再, феъли пивотии 让 ва такрори феълҳо."
   },
@@ -59,9 +59,9 @@
       },
       "title_zh": "副词“再”",
       "rule": {
-        "uz": "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\nKelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan uchun ishlatiladi.",
+        "uz": "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\nKelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan zamon uchun ishlatiladi.",
         "ru": "Наречие '再' означает 'снова, потом, опять'.\nОбозначает действие, которое будет повторяться или откладывается на потом.\nОтличие от 又: 再 — для будущего, 又 — для прошедшего.",
-        "tj": "Зарфи '再' маъноии 'боз, баъд, дубора'-ро медиҳад.\nАмалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\nФарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
+        "tj": "Зарфи '再' маънои 'боз, баъд, дубора'-ро медиҳад.\nАмалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\nФарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
       },
       "examples": [
         {
@@ -149,7 +149,7 @@
           "text": {
             "uz": "Tashqarida havo juda yaxshi, chiqib sport qilaylik!",
             "ru": "На улице хорошая погода, выйдем позанимаемся спортом!",
-            "tj": "Берун хаво хуб аст, биёем чоре варзиш кунем!"
+            "tj": "Берун ҳаво хуб аст, биёед баромада, каме варзиш кунем!"
           }
         },
         {
@@ -177,7 +177,7 @@
           "zh": "听说大卫病了，我想找时间去看看他。",
           "pinyin": "Tīngshuō Dàwèi bìng le, wǒ xiǎng zhǎo shíjiān qù kànkan tā.",
           "text": {
-            "uz": "Eshitdim, Devid kasal, uни ko'rgani borishga vaqt topmoqchiman.",
+            "uz": "Eshitishimcha, Devid kasal, uni ko'rgani borishga vaqt topmoqchiman.",
             "ru": "Говорят, Дэвид заболел, хочу найти время навестить его.",
             "tj": "Шунидам, Дэвид бемор шуд, мехоҳам вақт ёбам ва ӯро бинам."
           }
@@ -196,9 +196,9 @@
           "zh": "服务员，我房间的门打不开了。",
           "pinyin": "Fúwùyuán, wǒ fángjiān de mén dǎ bù kāi le.",
           "text": {
-            "uz": "Ofitsiant, xonamning eshigi ochmayapti.",
+            "uz": "Xizmatchi, xonamning eshigi ochilmayapti.",
             "ru": "Сотрудник, дверь моего номера не открывается.",
-            "tj": "Хизматрасон, дари хонаи ман намекушояд."
+            "tj": "Хизматрасон, дари ҳуҷраи ман кушода намешавад."
           }
         },
         {
@@ -226,9 +226,9 @@
           "zh": "好的，我叫人去看看。",
           "pinyin": "Hǎo de, wǒ jiào rén qù kànkan.",
           "text": {
-            "uz": "Xop, birovni yuborib qarayman.",
+            "uz": "Xo'p, qarab berishga birovni yuboraman.",
             "ru": "Хорошо, пошлю кого-нибудь посмотреть.",
-            "tj": "Хуб, касеро мефиристам бинад."
+            "tj": "Хуб, касеро мефиристам, ки бинад."
           }
         }
       ]
@@ -257,7 +257,7 @@
           "text": {
             "uz": "Bu oqi biroz uzun, u qorasi biroz qimmat.",
             "ru": "Эта белая немного длинная, та чёрная немного дорогая.",
-            "tj": "Ин сафеда каме дароз, он сиёҳа каме гарон."
+            "tj": "Ин сафедаш каме дароз, он сиёҳаш каме гарон."
           }
         },
         {
@@ -265,9 +265,9 @@
           "zh": "这件红的呢？这是今天新来的。",
           "pinyin": "Zhè jiàn hóng de ne? Zhè shì jīntiān xīn lái de.",
           "text": {
-            "uz": "Bu qizilchi? Bu bugun yangi kelgan.",
+            "uz": "Bu qizili-chi? Bu bugun yangi kelgan.",
             "ru": "А эта красная? Это новинка сегодняшнего дня.",
-            "tj": "Ин сурхча чӣ? Ин имрӯз нав омадааст."
+            "tj": "Ин сурхаш чӣ? Ин имрӯз нав омадааст."
           }
         },
         {
@@ -498,9 +498,9 @@
             },
             "title_zh": "副词“再”",
             "rule": {
-              "uz": "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\nKelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan uchun ishlatiladi.",
+              "uz": "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\nKelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan zamon uchun ishlatiladi.",
               "ru": "Наречие '再' означает 'снова, потом, опять'.\nОбозначает действие, которое будет повторяться или откладывается на потом.\nОтличие от 又: 再 — для будущего, 又 — для прошедшего.",
-              "tj": "Зарфи '再' маъноии 'боз, баъд, дубора'-ро медиҳад.\nАмалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\nФарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
+              "tj": "Зарфи '再' маънои 'боз, баъд, дубора'-ро медиҳад.\nАмалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\nФарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
             },
             "examples": [
               {

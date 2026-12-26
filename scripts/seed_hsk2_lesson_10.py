@@ -14,7 +14,7 @@ LESSON = {
     "lesson_code": "HSK2-L10",
     "title": "别找了，手机在桌子上呢",
     "goal": json.dumps({"uz": "Buyruq gaplarini ('别……了'), 'duì' old ko'makchisini va 'zhèngzài' davom ko'rsatkichini ishlatishni o'rganish.", "ru": "Научиться использовать побудительные предложения ('别……了'), предлог 'duì' и показатель продолжения 'zhèngzài'.", "tj": "Омӯзиши истифодаи ҷумлаҳои фармоишӣ ('别……了'), пешоянди 'duì' ва нишондиҳандаи давомнокии 'zhèngzài'."}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda biz birovga biror narsani to'xtatishni aytish, sog'liq va kundalik hayot mavzularida gaplashishni o'rganamiz. 'Bié……le' (…qilma) va 'búyào……le' (…qilma) konstruktsiyalari orqali buyruq gaplari, shuningdek 'duì' old ko'makchisi bilan foydali iboralar hosil qilamiz.", "ru": "В этом уроке мы учимся говорить кому-то прекратить что-либо, общаться на темы здоровья и повседневной жизни. Формируем побудительные предложения через конструкции 'bié……le' (не делай) и 'búyào……le' (не делай), а также полезные выражения с предлогом 'duì'.", "tj": "Дар ин дарс мо ёд мегирем, ки ба касе гӯем, ки чизеро қатъ кунад, дар бораи саломатӣ ва ҳаёти рӯзмарра гап занем. Бо ёрии сохтҳои 'bié……le' (накун) ва 'búyào……le' (накун) ҷумлаҳои фармоишӣ, инчунин ибораҳои фоиданок бо пешоянди 'duì' месозем."}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda biz birovga biror narsani to'xtatishni aytish, sog'liq va kundalik hayot mavzularida gaplashishni o'rganamiz. 'Bié……le' (…qilma) va 'búyào……le' (…qilma) konstruksiyalari orqali buyruq gaplari, shuningdek 'duì' old ko'makchisi bilan foydali iboralar hosil qilamiz.", "ru": "В этом уроке мы учимся говорить кому-то прекратить что-либо, общаться на темы здоровья и повседневной жизни. Формируем побудительные предложения через конструкции 'bié……le' (не делай) и 'búyào……le' (не делай), а также полезные выражения с предлогом 'duì'.", "tj": "Дар ин дарс мо ёд мегирем, ки ба касе гӯем, ки чизеро қатъ кунад, дар бораи саломатӣ ва ҳаёти рӯзмарра гап занем. Бо ёрии сохтҳои 'bié……le' (накун) ва 'búyào……le' (накун) ҷумлаҳои фармоишӣ, инчунин ибораҳои фоиданок бо пешоянди 'duì' месозем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "课",   "pinyin": "kè",       "pos": "n.",    "uz": "dars, mashg'ulot",                         "ru": "урок, занятие",                            "tj": "дарс, машғулот"},
         {"no": 2, "zh": "帮助", "pinyin": "bāngzhù",  "pos": "v.",    "uz": "yordam bermoq",                            "ru": "помогать",                                 "tj": "кӯмак кардан"},
@@ -22,7 +22,7 @@ LESSON = {
         {"no": 4, "zh": "哥哥", "pinyin": "gēge",      "pos": "n.",    "uz": "aka",                                      "ru": "старший брат",                             "tj": "бародари калонӣ"},
         {"no": 5, "zh": "鸡蛋", "pinyin": "jīdàn",    "pos": "n.",    "uz": "tuxum",                                    "ru": "яйцо",                                     "tj": "тухм"},
         {"no": 6, "zh": "西瓜", "pinyin": "xīguā",    "pos": "n.",    "uz": "tarvuz",                                   "ru": "арбуз",                                    "tj": "тарбуз"},
-        {"no": 7, "zh": "正在", "pinyin": "zhèngzài", "pos": "adv.", "uz": "hozir …qilmoqda (davom etayotgan harakat)","ru": "сейчас … (продолжающееся действие)",       "tj": "ҳоло …қилмоқда (амали ҷорӣ)"},
+        {"no": 7, "zh": "正在", "pinyin": "zhèngzài", "pos": "adv.", "uz": "hozir …qilmoqda (davom etayotgan harakat)","ru": "сейчас … (продолжающееся действие)",       "tj": "ҳоло, айни ҳол (амали ҷорӣ)"},
         {"no": 8, "zh": "手机", "pinyin": "shǒujī",   "pos": "n.",    "uz": "mobil telefon",                            "ru": "мобильный телефон",                        "tj": "телефони мобилӣ"},
         {"no": 9,  "zh": "洗",   "pinyin": "xǐ",       "pos": "v.",    "uz": "yuvmoq",                                   "ru": "мыть, стирать",                            "tj": "шустан"},
         {"no": 10, "zh": "药",   "pinyin": "yào",      "pos": "n.",    "uz": "dori-darmon",                              "ru": "лекарство",                                "tj": "дору"},
@@ -38,7 +38,7 @@ LESSON = {
             "scene_ru": "Дома",
             "scene_tj": "Дар хона",
             "dialogue": [
-                {"speaker": "A", "zh": "别看电视了，明天上午还有汉语课呢。", "pinyin": "Bié kàn diànshì le，míngtiān shàngwǔ hái yǒu Hànyǔ kè ne.", "uz": "Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.", "ru": "Хватит смотреть телевизор, завтра утром ещё есть урок китайского.", "tj": "Дигар телевизор нагард, фардо субҳ боз дарси чинӣ аст."},
+                {"speaker": "A", "zh": "别看电视了，明天上午还有汉语课呢。", "pinyin": "Bié kàn diànshì le，míngtiān shàngwǔ hái yǒu Hànyǔ kè ne.", "uz": "Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.", "ru": "Хватит смотреть телевизор, завтра утром ещё есть урок китайского.", "tj": "Дигар телевизор тамошо накун, фардо субҳ боз дарси чинӣ ҳаст."},
                 {"speaker": "B", "zh": "看电视对学汉语有帮助。", "pinyin": "Kàn diànshì duì xué Hànyǔ yǒu bāngzhù.", "uz": "Televizor ko'rish xitoy tili o'rganishga yordam beradi.", "ru": "Просмотр телевизора помогает в изучении китайского.", "tj": "Тамошои телевизор дар омӯхтани чинӣ кӯмак мекунад."},
                 {"speaker": "A", "zh": "明天的课你都准备好了吗？", "pinyin": "Míngtiān de kè nǐ dōu zhǔnbèi hǎo le ma?", "uz": "Ertangi darsga to'liq tayyorlandingizmi?", "ru": "Ты полностью подготовился к завтрашнему уроку?", "tj": "Оё ту ба дарси фардо пурра омода шудӣ?"},
                 {"speaker": "B", "zh": "都准备好了。", "pinyin": "Dōu zhǔnbèi hǎo le.", "uz": "Hammasi tayyor.", "ru": "Всё готово.", "tj": "Ҳама омода."},
@@ -52,10 +52,10 @@ LESSON = {
             "scene_tj": "Дар беморхона",
             "dialogue": [
                 {"speaker": "A", "zh": "别看报纸了，医生说你要多休息。", "pinyin": "Bié kàn bàozhǐ le，yīshēng shuō nǐ yào duō xiūxi.", "uz": "Gazeta o'qishni bas qil, shifokor ko'proq dam olishing kerak dedi.", "ru": "Хватит читать газету, доктор сказал, что тебе нужно больше отдыхать.", "tj": "Дигар рӯзнома нахон, духтур гуфт, ки ту бояд бештар истироҳат кунӣ."},
-                {"speaker": "B", "zh": "好，不看了。给我一杯茶吧。", "pinyin": "Hǎo，bù kàn le. Gěi wǒ yì bēi chá ba.", "uz": "Yaxshi, o'qimayman. Menga bir piyola choy bering.", "ru": "Хорошо, не буду читать. Дайте мне чашку чая.", "tj": "Хуб, нахонам. Ба ман як коса чой диҳед."},
-                {"speaker": "A", "zh": "医生说吃药后的两个小时不要喝茶。", "pinyin": "Yīshēng shuō chī yàohòu de liǎng ge xiǎoshí búyào hē chá.", "uz": "Shifokor dori ichganidan keyin ikki soat choy ichmaslik kerak dedi.", "ru": "Доктор сказал, что два часа после приёма лекарства нельзя пить чай.", "tj": "Духтур гуфт, ки ду соат баъд аз доруи хӯрдан чой нӯшидан мумкин нест."},
+                {"speaker": "B", "zh": "好，不看了。给我一杯茶吧。", "pinyin": "Hǎo，bù kàn le. Gěi wǒ yì bēi chá ba.", "uz": "Yaxshi, o'qimayman. Menga bir piyola choy bering.", "ru": "Хорошо, не буду читать. Дайте мне чашку чая.", "tj": "Хуб, нахонам. Ба ман як пиёла чой диҳед."},
+                {"speaker": "A", "zh": "医生说吃药后的两个小时不要喝茶。", "pinyin": "Yīshēng shuō chī yàohòu de liǎng ge xiǎoshí búyào hē chá.", "uz": "Shifokor dori ichganidan keyin ikki soat choy ichmaslik kerak dedi.", "ru": "Доктор сказал, что два часа после приёма лекарства нельзя пить чай.", "tj": "Духтур гуфт, ки ду соат баъд аз хӯрдани дору чой нӯшидан мумкин нест."},
                 {"speaker": "B", "zh": "医生还说什么了？", "pinyin": "Yīshēng hái shuō shénme le?", "uz": "Shifokor yana nima dedi?", "ru": "Что ещё сказал доктор?", "tj": "Духтур боз чӣ гуфт?"},
-                {"speaker": "A", "zh": "医生让你听我的。", "pinyin": "Yīshēng ràng nǐ tīng wǒ de.", "uz": "Shifokor menga quloq soling dedi.", "ru": "Доктор сказал слушаться меня.", "tj": "Духтур гуфт, ки ба ман гӯш кун."},
+                {"speaker": "A", "zh": "医生让你听我的。", "pinyin": "Yīshēng ràng nǐ tīng wǒ de.", "uz": "Shifokor gapimga quloq solishingizni aytdi.", "ru": "Доктор сказал слушаться меня.", "tj": "Духтур гуфт, ки ба гапи ман гӯш кунӣ."},
             ]
         },
         {
@@ -66,9 +66,9 @@ LESSON = {
             "scene_tj": "Дар хона",
             "dialogue": [
                 {"speaker": "A", "zh": "你怎么买了这么多东西啊？", "pinyin": "Nǐ zěnme mǎi le zhème duō dōngxi a?", "uz": "Nima uchun bu qadar ko'p narsa sotib oldingiz?", "ru": "Почему ты купил так много всего?", "tj": "Чаро ту ин қадар зиёд чиз харидӣ?"},
-                {"speaker": "B", "zh": "哥哥今天中午回来吃饭。", "pinyin": "Gēge jīntiān zhōngwǔ huílái chīfàn.", "uz": "Aka bugun tushlikka keladi.", "ru": "Старший брат сегодня придёт на обед.", "tj": "Бародари калонӣ имрӯз барои нисфирӯзӣ меояд."},
-                {"speaker": "A", "zh": "我看看买什么了。羊肉，鸡蛋，面条，西瓜……真不少！妈妈呢？", "pinyin": "Wǒ kànkan mǎi shénme le. Yángròu，jīdàn，miàntiáo，xīguā…… zhēn bù shǎo! Māma ne?", "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Ona-chi?", "ru": "Дай посмотрю, что купил. Баранина, яйца, лапша, арбуз… действительно много! А мама?", "tj": "Биё бинам чӣ харидӣ. Гӯшти гӯсфанд, тухм, лоғмон, тарбуз… воқеан зиёд! Модар чӣ?"},
-                {"speaker": "B", "zh": "正在准备午饭呢！", "pinyin": "Zhèngzài zhǔnbèi wǔfàn ne!", "uz": "Hozir tushlikni tayyorlayapti!", "ru": "Сейчас готовит обед!", "tj": "Ҳоло нисфирӯзиро тайёр мекунад!"},
+                {"speaker": "B", "zh": "哥哥今天中午回来吃饭。", "pinyin": "Gēge jīntiān zhōngwǔ huílái chīfàn.", "uz": "Akam bugun tushlikka keladi.", "ru": "Старший брат сегодня придёт на обед.", "tj": "Бародари калониам имрӯз барои хӯроки нисфирӯзӣ меояд."},
+                {"speaker": "A", "zh": "我看看买什么了。羊肉，鸡蛋，面条，西瓜……真不少！妈妈呢？", "pinyin": "Wǒ kànkan mǎi shénme le. Yángròu，jīdàn，miàntiáo，xīguā…… zhēn bù shǎo! Māma ne?", "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Oyim-chi?", "ru": "Дай посмотрю, что купил. Баранина, яйца, лапша, арбуз… действительно много! А мама?", "tj": "Биё бинам чӣ харидӣ. Гӯшти гӯсфанд, тухм, лоғмон, тарбуз… воқеан зиёд! Модар чӣ?"},
+                {"speaker": "B", "zh": "正在准备午饭呢！", "pinyin": "Zhèngzài zhǔnbèi wǔfàn ne!", "uz": "Hozir tushlikni tayyorlayapti!", "ru": "Сейчас готовит обед!", "tj": "Ҳоло хӯроки нисфирӯзиро тайёр мекунад!"},
             ]
         },
         {
@@ -79,8 +79,8 @@ LESSON = {
             "scene_tj": "Дар хона",
             "dialogue": [
                 {"speaker": "A", "zh": "你在找什么？", "pinyin": "Nǐ zài zhǎo shénme?", "uz": "Siz nima qidiryapsiz?", "ru": "Что ты ищешь?", "tj": "Ту чӣ мекобӣ?"},
-                {"speaker": "B", "zh": "你看见我的手机了吗？白色的。", "pinyin": "Nǐ kànjian wǒ de shǒujī le ma? Báisè de.", "uz": "Mening telefonim ko'rdingizmi? Oq rangli.", "ru": "Ты видел мой телефон? Белый.", "tj": "Ту телефони маро дидӣ? Сафеди."},
-                {"speaker": "A", "zh": "别找了，手机在桌子上呢，电脑旁边。", "pinyin": "Bié zhǎo le，shǒujī zài zhuōzi shang ne，diànnǎo pángbiān.", "uz": "Qidirishni bas qil, telefon stol ustida, kompyuter yonida.", "ru": "Хватит искать, телефон на столе, рядом с компьютером.", "tj": "Дигар накоб, телефон рӯи мизи аст, паҳлӯи компютер."},
+                {"speaker": "B", "zh": "你看见我的手机了吗？白色的。", "pinyin": "Nǐ kànjian wǒ de shǒujī le ma? Báisè de.", "uz": "Mening telefonimni ko'rdingizmi? Oq rangli.", "ru": "Ты видел мой телефон? Белый.", "tj": "Ту телефони маро дидӣ? Рангаш сафед."},
+                {"speaker": "A", "zh": "别找了，手机在桌子上呢，电脑旁边。", "pinyin": "Bié zhǎo le，shǒujī zài zhuōzi shang ne，diànnǎo pángbiān.", "uz": "Qidirishni bas qil, telefon stol ustida, kompyuter yonida.", "ru": "Хватит искать, телефон на столе, рядом с компьютером.", "tj": "Дигар накоб, телефон рӯи миз аст, дар паҳлӯи компютер."},
                 {"speaker": "B", "zh": "你看见我的衣服了吗？红色的那件。", "pinyin": "Nǐ kànjian wǒ de yīfu le ma? Hóngsè de nà jiàn.", "uz": "Kiyimlarimni ko'rdingizmi? O'sha qizil ranglisini.", "ru": "Ты видел мою одежду? Ту красную.", "tj": "Ту либосамро дидӣ? Онро, ки сурх аст."},
                 {"speaker": "A", "zh": "那件衣服我帮你洗了，在外边呢。", "pinyin": "Nà jiàn yīfu wǒ bāng nǐ xǐ le，zài wàibian ne.", "uz": "O'sha kiyimni sizga yuvib qo'ydim, tashqarida.", "ru": "Я постирал ту одежду за тебя, она на улице.", "tj": "Ман он либосро барои ту шустам, берун аст."},
             ]
@@ -97,7 +97,7 @@ LESSON = {
                 "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\n"
                 "Bu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n"
                 "'Bié' so'zlashuv tilida ko'proq qo'llanadi.\n"
-                "Gap oxiridagi 'le' holatning o'zgarganligini yoki da'vatni kuchaytiradi."
+                "Gap oxiridagi 'le' holat o'zgarganini bildiradi yoki da'vatni kuchaytiradi."
             ),
             "rule_ru": (
                 "Для приказания прекратить действие используется 'bié……le' или 'búyào……le'.\n"
@@ -107,12 +107,12 @@ LESSON = {
             ),
             "rule_tj": (
                 "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\n"
-                "Ҳар ду маъноии 'дигар накун' доранд.\n"
+                "Ҳар ду маънои 'дигар накун' доранд.\n"
                 "'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\n"
-                "Ҷузъаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
+                "Ҳиссачаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
             ),
             "examples": [
-                {"zh": "别看电视了，去睡觉吧。", "pinyin": "Bié kàn diànshì le, qù shuìjiào ba.", "uz": "Endi televizor ko'rma, uxlash vaqti.", "ru": "Хватит смотреть телевизор, иди спать.", "tj": "Дигар телевизор нагард, барав бихоб."},
+                {"zh": "别看电视了，去睡觉吧。", "pinyin": "Bié kàn diànshì le, qù shuìjiào ba.", "uz": "Televizor ko'rishni bas qil, borib uxla.", "ru": "Хватит смотреть телевизор, иди спать.", "tj": "Дигар телевизор тамошо накун, рав, хоб кун."},
                 {"zh": "不要喝茶了，吃药吧。", "pinyin": "Búyào hē chá le, chī yào ba.", "uz": "Choy ichmay, dori ich.", "ru": "Не пей чай, прими лекарство.", "tj": "Дигар чой нанӯш, дору хӯр."},
             ]
         },
@@ -133,7 +133,7 @@ LESSON = {
                 "Например: 看电视对眼睛不好 (смотреть телевизор вредно для глаз)."
             ),
             "rule_tj": (
-                "Пешоянди '对' маъноии 'барои, нисбат ба'-ро медиҳад.\n"
+                "Пешоянди '对' маънои 'барои, нисбат ба'-ро медиҳад.\n"
                 "Дар сохти 'A 对 B (有) C': A барои B (таъсир дорад/хуб аст/бад аст).\n"
                 "Масалан: 看电视对眼睛不好 (тамошои телевизор барои чашм зиёновар аст)."
             ),
@@ -145,9 +145,9 @@ LESSON = {
         {
             "no": 3,
             "title_zh": "副词\"正在\"和语气助词\"呢\"",
-            "title_uz": "'Zhèngzài' ravishi va 'ne' yuklama (davom etayotgan harakat)",
+            "title_uz": "'Zhèngzài' ravishi va 'ne' yuklamasi (davom etayotgan harakat)",
             "title_ru": "Наречие 'zhèngzài' и частица 'ne' (продолжающееся действие)",
-            "title_tj": "Зарфи 'zhèngzài' ва зарраи 'ne' (амали ҷорӣ)",
+            "title_tj": "Зарфи 'zhèngzài' ва ҳиссачаи 'ne' (амали ҷорӣ)",
             "rule_uz": (
                 "'正在' ravishi fe'l oldidan kelib, harakatning aynan hozir davom etayotganini bildiradi.\n"
                 "Ingliz tilidagi 'am/is/are …-ing' ga o'xshaydi.\n"
@@ -163,11 +163,11 @@ LESSON = {
             "rule_tj": (
                 "Зарфи '正在' пеш аз феъл меояд ва нишон медиҳад амал айни ҳол ҷараён дорад.\n"
                 "Ба 'am/is/are …-ing' дар забони англисӣ монанд аст.\n"
-                "Агар дар охири ҷумла зарраи '呢' илова шавад, ҷараёни ҳолат бештар таъкид мешавад.\n"
+                "Агар дар охири ҷумла ҳиссачаи '呢' илова шавад, ҷараёни ҳолат бештар таъкид мешавад.\n"
                 "Сохт: 正在 + феъл (+呢). Инчунин: 在 + феъл ё феъл + 着 + 呢 истифода мешавад."
             ),
             "examples": [
-                {"zh": "妈妈正在准备午饭呢！", "pinyin": "Māma zhèngzài zhǔnbèi wǔfàn ne!", "uz": "Ona hozir tushlikni tayyorlayapti!", "ru": "Мама сейчас готовит обед!", "tj": "Модар ҳоло нисфирӯзиро тайёр мекунад!"},
+                {"zh": "妈妈正在准备午饭呢！", "pinyin": "Māma zhèngzài zhǔnbèi wǔfàn ne!", "uz": "Oyim hozir tushlikni tayyorlayapti!", "ru": "Мама сейчас готовит обед!", "tj": "Модар ҳоло хӯроки нисфирӯзиро тайёр мекунад!"},
                 {"zh": "你在找什么？", "pinyin": "Nǐ zài zhǎo shénme?", "uz": "Siz nima qidiryapsiz?", "ru": "Что ты ищешь?", "tj": "Ту чӣ мекобӣ?"},
             ]
         },

@@ -1,8 +1,8 @@
 {
-  "digest": "a298655e7e28850efdb7efee2052bdde141c1162ba5bfc2129154bcc75244c52",
+  "digest": "9a621d45cd2e39d7f78392787c2204bc913d999c9d17985e7b9aa76761c10d69",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
   "tasks": [
     {
       "exposure_id": "hsk2.identify_watch_owner.v1",
@@ -68,7 +68,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -135,7 +135,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -152,7 +152,7 @@
         "explanation": "",
         "options": [
           "ҳазор (1000)",
-          "соати дасти",
+          "соати дастӣ",
           "расондан, тӯҳфа кардан",
           "рӯзнома"
         ],
@@ -166,7 +166,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -183,7 +183,7 @@
         "explanation": "",
         "options": [
           "ҳазор (1000)",
-          "соати дасти",
+          "соати дастӣ",
           "расондан, тӯҳфа кардан",
           "рӯзнома"
         ],
@@ -197,7 +197,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -216,7 +216,7 @@
           "расондан, тӯҳфа кардан",
           "рӯзнома",
           "ҳазор (1000)",
-          "соати дасти"
+          "соати дастӣ"
         ],
         "pinyin": "qiān",
         "prompt": "千",
@@ -228,7 +228,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -247,7 +247,7 @@
           "расондан, тӯҳфа кардан",
           "рӯзнома",
           "ҳазор (1000)",
-          "соати дасти"
+          "соати дастӣ"
         ],
         "pinyin": "qiān",
         "prompt": "千",
@@ -259,7 +259,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -278,7 +278,7 @@
           "ҳазор (1000)",
           "расондан, тӯҳфа кардан",
           "рӯзнома",
-          "соати дасти"
+          "соати дастӣ"
         ],
         "pinyin": "bàozhǐ",
         "prompt": "报纸",
@@ -290,7 +290,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -309,7 +309,7 @@
           "ҳазор (1000)",
           "расондан, тӯҳфа кардан",
           "рӯзнома",
-          "соати дасти"
+          "соати дастӣ"
         ],
         "pinyin": "bàozhǐ",
         "prompt": "报纸",
@@ -321,7 +321,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -338,7 +338,7 @@
         "explanation": "",
         "options": [
           "рӯзнома",
-          "соати дасти",
+          "соати дастӣ",
           "ҳазор (1000)",
           "расондан, тӯҳфа кардан"
         ],
@@ -352,7 +352,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     },
     {
@@ -369,7 +369,7 @@
         "explanation": "",
         "options": [
           "рӯзнома",
-          "соати дасти",
+          "соати дастӣ",
           "ҳазор (1000)",
           "расондан, тӯҳфа кардан"
         ],
@@ -383,7 +383,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+      "source_sha": "1d8a04097b9aaef81e005261745baa8ee61fe5667d084398d4cc265b33cbb0a7",
       "version": 1
     }
   ],

@@ -38,6 +38,17 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
+/** The Chinese part of a grammar heading; empty when the learner's own title already has it.
+ *  In HSK 1 the Uzbek words stand after the dash, so nothing after it is shown. */
+export function grammarHanzi(titleZh, title) {
+  const full = String(titleZh || "");
+  if (!title) {
+    return full;
+  }
+  const zh = full.split(" — ")[0].trim();
+  return /[\u3400-\u9fff]/.test(zh) && !title.includes(zh) ? zh : "";
+}
+
 function localizedList(value) {
   let source = value;
   if (source && !Array.isArray(source) && typeof source === "object") {
@@ -166,7 +177,8 @@ export class LessonController {
       add("Translation", pick(word.meaning), 160);
     } else if (type === "_grammar") {
       const grammar = card.g || {};
-      add("Grammar", grammar.title_zh || pick(grammar.title), 120);
+      const title = pick(grammar.title);
+      add("Grammar", grammarHanzi(grammar.title_zh, title) || title, 120);
       add("Rule", pick(grammar.rule), 260);
       const example = Array.isArray(grammar.examples) ? grammar.examples[0] : null;
       if (example) {
@@ -447,13 +459,14 @@ export class LessonController {
 
   renderGrammar(entry) {
     const grammar = entry.card.g || {};
-    const title =
-      pick(grammar.title) || String(grammar.title_zh || "") || t("teachingCard");
+    const own = pick(grammar.title);
+    const title = own || String(grammar.title_zh || "") || t("teachingCard");
     this.content.append(element("h1", "lesson-title", title));
 
     const grammarCard = element("div", "grammar-card");
-    if (grammar.title_zh) {
-      grammarCard.append(element("h2", "", String(grammar.title_zh)));
+    const hanzi = grammarHanzi(grammar.title_zh, own);
+    if (hanzi) {
+      grammarCard.append(element("h2", "", hanzi));
     }
     grammarCard.append(element("p", "", pick(grammar.rule, "—")));
 

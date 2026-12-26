@@ -49,18 +49,18 @@
       "tj": "Мувофиқ будани ҳар ду вариантро чӣ тавр мегӯед?",
       "uz": "Ikki variantning ikkalasi ham mosligini qanday aytasiz?"
     },
-    "next_source_sha": "ffee868cb03a82e1e1f809ed090f705db5bb043cbf8512ac0b244c81ac6b7e57",
+    "next_source_sha": "684571e8deb34a5977225e61e28beebd83b30d23aee5f2f323e04c616e7bb7dc",
     "next_task_id": "hsk3.offer_either_drink.v1.mission",
     "probe_task_ids": [
       "hsk3.offer_either_drink.v1.probe.0",
       "hsk3.offer_either_drink.v1.probe.1",
       "hsk3.offer_either_drink.v1.probe.2"
     ],
-    "source_sha": "70cb55306da4aee986bd3c61236835b27adbfceac9ae82ce6f20637b0bd6c3f8",
+    "source_sha": "5bc2bd4535a30cf50ec71073f3f36d023aa7739c5cb964dbef44d3a0a300e5e0",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "a01fe986d3adf5af795fb703dfffd6675f39569bec9ae1ee595711a23ac794d8",
+  "digest": "1e114920b30ba14b443875ae81681dcb0cb5a50e2bf12eda7808c30eed189d0b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

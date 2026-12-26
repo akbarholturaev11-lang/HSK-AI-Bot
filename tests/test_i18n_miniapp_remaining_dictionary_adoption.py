@@ -141,9 +141,18 @@ class RemainingMiniappDictionaryAdoptionTests(unittest.TestCase):
                 self.assertEqual(catalogs[locale][key], cells[locale])
         # Frozen original MEMO_BASE/MEMO_DATA includes Chinese, pinyin,
         # distractors, near flags and graded cloze/build answer identities.
+        without_translations = subprocess.run(["node", "-e", """
+            const fs=require("fs"),vm=require("vm"),page={};page.window=page;vm.createContext(page);
+            vm.runInContext(fs.readFileSync(process.argv[1],"utf8"),page);
+            process.stdout.write(JSON.stringify([page.MEMO_BASE,page.MEMO_DATA],
+              (key,value)=>["uz","ru","tj"].includes(key)?"":value));
+        """, str(ROOT / "app/static/course_v3_data/memo.js")], capture_output=True, check=True).stdout
+        self.assertEqual(hashlib.sha256(without_translations).hexdigest(),
+                         "e28706f4b8578c846718abe95611a6e81c877ada232b1eaf785d7b0a7e8ed929")
+        # The same payload with the reviewed UZ/RU/TJ corrections of 2026-12-26.
         payload = source.split("// Pinyin + qisqa ma'no", 1)[1]
         self.assertEqual(hashlib.sha256(payload.encode()).hexdigest(),
-                         "6a0e69455a0d774e91ed470ae97a5fcf39830031acecbf7fd48b399c822a425c")
+                         "fcd36c6f80a8fe2fefcfad30c6a0a3a38185f957fdf4fb42ae1ac42411e8e008")
         self.assertIn('adoptMemoUi(window.MEMO_UI,"memorizeUi")', source)
         self.assertNotIn("fetch(", source.split("window.MEMO_BASE", 1)[0])
 

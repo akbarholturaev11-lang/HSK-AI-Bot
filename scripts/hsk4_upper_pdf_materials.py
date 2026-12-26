@@ -120,7 +120,7 @@ HSK4_UPPER_PDF_MATERIALS = {
                 "grammar_nos": [3],
                 "dialogue": [
                     _line("高老师", "听说您跟妻子结婚快二十年了？", "Eshitishimcha, siz rafiqangiz bilan turmush qurganingizga deyarli yigirma yil bo'libdi?"),
-                    _line("李老师", "到6月9号，我们就结婚二十年了。这么多年，我们的生活一直挺幸福的。", "6-iyunga kelib turmush qurganimizga yigirma yil bo'ladi. Shu yillar davomida hayotimiz doim ancha baxtli bo'lgan."),
+                    _line("李老师", "到6月9号，我们就结婚二十年了。这么多年，我们的生活一直挺幸福的。", "9-iyunga kelib turmush qurganimizga yigirma yil bo'ladi. Shu yillar davomida hayotimiz doim ancha baxtli bo'lgan."),
                     _line("高老师", "我和丈夫刚结婚的时候，每天都觉得很新鲜，在一起有说不完的话。但是现在……", "Erim bilan endi turmush qurgan paytimda har kuni hamma narsa yangi tuyulardi, birga bo'lsak gapimiz tugamasdi. Lekin hozir..."),
                     _line("李老师", "两个人共同生活，只有浪漫和新鲜感是不够的。", "Ikki kishi birga yashasa, faqat romantika va yangilik hissi yetarli emas."),
                     _line("高老师", "您说的对！我现在每天看到的都是他的缺点。", "To'g'ri aytasiz! Men hozir har kuni faqat uning kamchiliklarini ko'raman."),
@@ -196,7 +196,7 @@ HSK4_UPPER_PDF_MATERIALS = {
             _word(30, "陪", "péi", "v.", "hamrohlik qilmoq"),
         ],
         "grammar": [
-            _grammar(1, "正好", "aynan, juda mos paytda", "Vaqt, holat yoki imkoniyat juda mos tushganini bildiradi.", "我们下午要去踢足球，正好一起去吧。", "Biz tushdan keyin futbol o'ynashga boramiz, aynan birga boraylik."),
+            _grammar(1, "正好", "aynan, juda mos paytda", "Vaqt, holat yoki imkoniyat juda mos tushganini bildiradi.", "我们下午要去踢足球，正好一起去吧。", "Biz tushdan keyin futbol o'ynashga boramiz, ayni muddao, birga boraylik."),
             _grammar(2, "差不多", "deyarli, taxminan", "Raqam yoki holat to'liq aniq emas, taxminan shunga yaqinligini bildiradi.", "差不多一半儿吧。", "Taxminan yarmi bo'lsa kerak."),
             _grammar(3, "尽管", "garchi ... bo'lsa ham", "Qarama-qarshi vaziyatni tan olib, asosiy natijani keyin beradi.", "尽管已经毕业这么多年，我们还是经常联系的。", "Garchi bitirganimizga shuncha yil bo'lgan bo'lsa ham, biz baribir tez-tez aloqada bo'lamiz."),
             _grammar(4, "却", "lekin, ammo", "Kutilgan natijaga teskari holatni ko'rsatadi.", "一个脾气不好的人虽然不一定让人讨厌，但是却很难跟人交朋友。", "Fe'li yomon odam odamlarni albatta bezdirmasligi mumkin, lekin u bilan do'stlashish qiyin."),
@@ -215,7 +215,7 @@ HSK4_UPPER_PDF_MATERIALS = {
                     _line("小夏", "那就好，快给我讲讲你新交的中国朋友。", "Yaxshi bo'libdi, yangi xitoylik do'sting haqida tezroq aytib ber."),
                     _line("马克", "我们是在图书馆认识的。平时我们常常一起看书、逛街、踢足球。有时候他还给我发一些幽默短信。", "Biz kutubxonada tanishganmiz. Odatda birga kitob o'qiymiz, ko'cha aylanamiz, futbol o'ynaymiz. Ba'zan u menga hazilli SMSlar ham yuboradi."),
                     _line("小夏", "你的这个朋友真不错！下次介绍我们认识认识，怎么样？", "Bu do'sting juda yaxshi ekan! Keyingi safar meni ham tanishtirsang-chi?"),
-                    _line("马克", "没问题！我们下午要去踢足球，正好一起去吧。", "Muammo yo'q! Tushdan keyin futbol o'ynashga boramiz, aynan birga boraylik."),
+                    _line("马克", "没问题！我们下午要去踢足球，正好一起去吧。", "Muammo yo'q! Tushdan keyin futbol o'ynashga boramiz, ayni muddao, birga boraylik."),
                 ],
             },
             {
@@ -375,7 +375,7 @@ HSK4_UPPER_PDF_MATERIALS = {
                 "word_nos": [19, 20, 21, 22, 23],
                 "grammar_nos": [4],
                 "dialogue": [
-                    _line("旁白", "面试的时候，经理对我印象不错，还通知我明天就可以上班了。真没想到，我工作这么顺利。你想知道面试需要注意什么吗？首先，要穿正式的衣服，这会给面试者留下一个好的印象，让他觉得你是一个认真的人。其次，应聘时不要紧张。回答问题时，说得不要太快，声音也不要太小，要相信自己有能力做好。当然，最重要的是回答问题要诚实。", "Intervyu paytida menejer menda yaxshi taassurot oldi, yana menga ertagayoq ishga chiqishim mumkinligini xabar qildi. Rostdan ham o'ylamagandim, ishim shunchalik silliq ketdi. Intervyuda nimalarga e'tibor berish kerakligini bilmoqchimisiz? Avvalo, rasmiy kiyim kiyish kerak, bu intervyu oluvchida yaxshi taassurot qoldiradi va u sizni jiddiy odam deb o'ylaydi. Ikkinchidan, ishga ariza berganda hayajonlanmaslik kerak. Savollarga javob berayotganda juda tez gapirmang, ovozingiz ham juda past bo'lmasin, o'zingizda yaxshi bajarish qobiliyati borligiga ishoning. Albatta, eng muhimi savollarga halol javob berishdir."),
+                    _line("旁白", "面试的时候，经理对我印象不错，还通知我明天就可以上班了。真没想到，我工作这么顺利。你想知道面试需要注意什么吗？首先，要穿正式的衣服，这会给面试者留下一个好的印象，让他觉得你是一个认真的人。其次，应聘时不要紧张。回答问题时，说得不要太快，声音也不要太小，要相信自己有能力做好。当然，最重要的是回答问题要诚实。", "Intervyu paytida menejerda men haqimda yaxshi taassurot qoldi, yana menga ertagayoq ishga chiqishim mumkinligini xabar qildi. Rostdan ham o'ylamagandim, ishim shunchalik silliq ketdi. Intervyuda nimalarga e'tibor berish kerakligini bilmoqchimisiz? Avvalo, rasmiy kiyim kiyish kerak, bu intervyu oluvchida yaxshi taassurot qoldiradi va u sizni jiddiy odam deb o'ylaydi. Ikkinchidan, ishga ariza berganda hayajonlanmaslik kerak. Savollarga javob berayotganda juda tez gapirmang, ovozingiz ham juda past bo'lmasin, o'zingizda yaxshi bajarish qobiliyati borligiga ishoning. Albatta, eng muhimi savollarga halol javob berishdir."),
                 ],
             },
             {

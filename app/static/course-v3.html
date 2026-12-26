@@ -1906,7 +1906,7 @@ function hsk30LiveLevels(){
 }
 function trackLevels(v){return isHsk30Level(v)?hsk30LiveLevels():LEGACY_LEVELS}
 function lessonGateUrl(){return isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?"/course_v3_data/lesson_gate_hsk30.js?v=20260930":"/course_v3_data/lesson_gate.js?v=20260719"}
-function practiceWordsUrl(){return isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?"/course_v3_data/hsk30-words.js?v=20260930":"/hsk-words.js?v=20261226"}
+function practiceWordsUrl(){return isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?"/course_v3_data/hsk30-words.js?v=20261227":"/hsk-words.js?v=20261227"}
 function practiceWords(){return isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?(window.HSK30_WORDS||[]):(typeof WORDS!=="undefined"?WORDS:[])}
 function practiceWordGate(){return isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?(window.HSK30_WORD_GATE||{}):(window.HSK_WORD_GATE||{})}
 var TRACK_UI={
@@ -2851,7 +2851,7 @@ function activationVariant(){
 }
 function T(){return I18N[LANG]}
 function tr(v){return !v?"":(typeof v==="string"?v:(v[LANG]||v.ru||v.uz||""))}function commonMessage(key,fallback){var catalog=window.HSKAI_COMMON_I18N;return catalog&&catalog[LANG]&&Object.prototype.hasOwnProperty.call(catalog[LANG],key)?catalog[LANG][key]:fallback}function courseMessage(key,fallback){var catalog=window.HSKAI_COURSE_I18N;return catalog&&catalog[LANG]&&Object.prototype.hasOwnProperty.call(catalog[LANG],key)?catalog[LANG][key]:fallback}function adoptCourseLocaleDictionary(dictionaries,prefix){var catalog=window.HSKAI_COURSE_I18N||{};Object.keys(dictionaries).forEach(function(locale){var messages=catalog[locale]||{},dict=dictionaries[locale]||{};Object.keys(dict).forEach(function(key){var value=dict[key];if(value&&typeof value==="object"&&!Array.isArray(value)){var nestedPrefix=prefix==="testExam"&&key==="sec"?"testExamSection":(prefix?prefix+".":"")+key;Object.keys(value).forEach(function(subkey){var nested=messages[nestedPrefix+"."+subkey];if(typeof nested==="string"&&nested)value[subkey]=nested})}else{var text=messages[(prefix?prefix+".":"")+key];if(typeof text==="string"&&text)dict[key]=text}})})}adoptCourseLocaleDictionary(I18N,"");adoptCourseLocaleDictionary(TRACK_UI,"track");adoptCourseLocaleDictionary(HSK30_BOOK_COPY,"hsk30Book");
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}function grammarHeading(titleZh,title){titleZh=String(titleZh||"");title=String(title||"");var zh=titleZh.split(" — ")[0].trim();/* HSK 1 has Uzbek words after the dash; the learner reads the title in their own language */return !title.trim()?'<span class="han zh">'+esc(titleZh)+'</span>':/[\u3400-\u9fff]/.test(zh)&&!title.includes(zh)?'<span class="han zh">'+esc(zh)+'</span> '+esc(title):esc(title)}
 function $(s){return document.querySelector(s)}
 var _ttsAudio=null;
 function clog(ev,msg,ex){try{if(!PWA_COURSE_HOST&&window.HskDiag){if(ev==="tts_fallback")HskDiag.report("voice_practice","load_failed","tts_fallback","recovered");if(ev==="mic_nosupport"||ev==="mic_deny"&&(msg==="NotReadableError"||msg==="AbortError"))HskDiag.report("voice_practice","load_failed","mic_unavailable")}var tg=window.Telegram&&window.Telegram.WebApp,c={ua:navigator.userAgent,plat:(tg&&tg.platform)||"",tgver:(tg&&tg.version)||"",page:location.pathname};if(ex)for(var k in ex)c[k]=ex[k];var b=JSON.stringify({event:ev,msg:msg||"",ctx:c});if(navigator.sendBeacon){navigator.sendBeacon("/api/v3/clientlog",new Blob([b],{type:"application/json"}))}else{fetch("/api/v3/clientlog",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true})}}catch(e){}}
@@ -6410,7 +6410,7 @@ function cardBasics(c){
     return html;
   });
   $("#f-body").innerHTML='<span class="kicker k-gram"><i class="ti ti-flag-2"></i> '+esc(bt.kicker)+'</span>'
-    +'<div class="gtitle"><span class="han zh">'+esc(c.title_zh||"")+'</span> '+esc(tr(c.title)||"")+'</div>'
+    +'<div class="gtitle">'+grammarHeading(c.title_zh,tr(c.title))+'</div>'
     +'<div class="teach"><div class="teach-pd">'+lessonCharacterHtml("panda","talk")+'</div><div class="teach-bub"><b>'+esc(gt.teacher)+'</b><div class="teach-say">'+esc(lead)+'</div>'
       +'<div style="display:flex;gap:8px;margin-top:9px"><button class="au" title="'+esc(bt.replay)+'" onclick="window._basNarr()"><i class="ti ti-refresh"></i></button>'
       +'<button class="au'+(NARV?"":" off")+'" id="basvoice" title="'+esc(NARV?bt.voiceOn:bt.voiceOff)+'" onclick="window._basVoice()"><i class="ti ti-'+(NARV?"volume":"volume-off")+'"></i></button></div>'
@@ -6551,7 +6551,7 @@ function cardGrammar(g){
   });
   var lead=R.lead||tr(g.title);
   $("#f-body").innerHTML='<span class="kicker k-gram"><i class="ti ti-bulb"></i> '+courseMessage("grammar",T().grammar)+'</span>'
-    +'<div class="gtitle"><span class="han zh">'+esc(g.title_zh||"")+'</span> '+esc(tr(g.title))+'</div>'
+    +'<div class="gtitle">'+grammarHeading(g.title_zh,tr(g.title))+'</div>'
     +'<div class="teach"><div class="teach-pd">'+lessonCharacterHtml("crane","talk")+'</div><div class="teach-bub"><b>'+esc(lessonCharacterLabel("crane"))+'</b><div class="teach-say">'+esc(lead)+'</div></div></div>'
     +'<div class="gsteps" id="gsteps"></div>'
     +'<button class="gnext" id="gnext" onclick="window._grNext()">'+esc(gt.next)+' <i class="ti ti-arrow-right"></i></button>';
@@ -9843,7 +9843,7 @@ var PRON=(function(){
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
   function live(){return SECTION===API}
   function ensureData(){
-    if(!DATA)DATA=Promise.all([loadJsOnce("hsk-words.js?v=20261226"),loadJsOnce("/course_v3_data/lesson_gate.js?v=20260719")]);
+    if(!DATA)DATA=Promise.all([loadJsOnce("hsk-words.js?v=20261227"),loadJsOnce("/course_v3_data/lesson_gate.js?v=20260719")]);
     return DATA;
   }
 

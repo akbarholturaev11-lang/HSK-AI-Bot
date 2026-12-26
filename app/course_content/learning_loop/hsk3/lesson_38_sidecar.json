@@ -45,14 +45,14 @@
       "tj": "Вобастагии интихоби худро аз ҳамсуҳбат чӣ тавр мегӯед?",
       "uz": "Tanlovga qarab birga harakat qilishni qanday aytasiz?"
     },
-    "next_source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
+    "next_source_sha": "0bb498e3a69cf3ceac7e13f6cedf3d34be1572da6c4791450e1e584429b198d3",
     "next_task_id": "hsk3.follow_seat_choice.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "76b517402bf52a61b79833ca4ec1fb45b975e1d1d24bdb39e5ecadbcac6b7fa5",
+    "source_sha": "9e9fa9e3f09e5801ca4d1f4995f7ff819ab3afe02beca3ba600d4dc047644114",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "60f086b0c84ac20ea8f37e5f0f33b6f3910f9cf1c7104e8fc72a9b989058d981",
+  "digest": "5fee638c1978d104b9bb43d15eb2159be34b88b50bd3c672f87bae20c57184b0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }

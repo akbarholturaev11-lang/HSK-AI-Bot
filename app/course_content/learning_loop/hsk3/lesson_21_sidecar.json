@@ -53,7 +53,7 @@
       "tj": "Чанд хислати одамро чӣ тавр якҷоя мегӯед?",
       "uz": "Bir odamning bir necha sifatini qanday birlashtirasiz?"
     },
-    "next_source_sha": "6f870c5a28bc3bc5d23ff7ba3aa944c372b915343cde434229ef9ef97018a2ba",
+    "next_source_sha": "32c7c0566464d5e74b3a9d0c10c53b63c0c0c772e5814279cfbb84748e65d91b",
     "next_task_id": "hsk3.describe_person_qualities.v1.mission",
     "probe_task_ids": [
       "hsk3.describe_person_qualities.v1.probe.0",
@@ -61,11 +61,11 @@
       "hsk3.describe_person_qualities.v1.probe.2",
       "hsk3.describe_person_qualities.v1.probe.3"
     ],
-    "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+    "source_sha": "f8f143ae96279cb0369156eb97aa11ee3c03e0645122141e1998fa26d67c6d2d",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "81da76cec0720863f604d41d6bae8f5d04f97d7badc04aa15cebd43bc1100f5e",
+  "digest": "8d5e342e3bd85114f60660aa76c106a26a4014dc8128059554c181b937e9b3a9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "我最近越来越胖了",
   "subtitle": {
-    "uz": "'了' o'zgarishni bildirishi, '越来越+Adj' va 'для (了)' maqsad qolipini o'zlashtirish.",
+    "uz": "'了' o'zgarishni bildirishi, '越来越+Adj' va '为(了)' maqsad qolipini o'zlashtirish.",
     "ru": "Освоить 了 как изменение состояния, 越来越+Adj и конструкцию 为(了) для цели.",
     "tj": "Азхудкунии 了 ҳамчун ифодаи тағйирот, 越来越+Adj ва сохти мақсади 为(了)."
   },
@@ -59,27 +59,27 @@
       },
       "title_zh": "\"了\"表示变化",
       "rule": {
-        "uz": "Gap oxiridagi '了' holat yoki vaziyat o'zganiga ishora qiladi.\nMasalan: 天热了。(Havo isidi — avval sovuq edi.)\n         他来了。(U keldi — avval yo'q edi.)\n         我胖了。(Men semir bo'ldim — avval shunday emas edim.)\nBu '了' va harakatning yakunlanishini bildiruvchi '了' dan farq qiladi.\nO'zgarish 了 ko'pincha holat fe'llari (形容词) bilan keladi.",
+        "uz": "Gap oxiridagi '了' holat yoki vaziyat o'zgarganiga ishora qiladi.\nMasalan: 天热了。(Havo isidi — avval sovuq edi.)\n         他来了。(U keldi — avval yo'q edi.)\n         我胖了。(Men semirib ketdim — avval shunday emas edim.)\nBu '了' va harakatning yakunlanishini bildiruvchi '了' dan farq qiladi.\nO'zgarish 了 ko'pincha holat fe'llari (形容词) bilan keladi.",
         "ru": "Частица '了' в конце предложения указывает на изменение состояния или ситуации.\nНапример: 天热了。(Стало жарко — раньше было не так.)\n          他来了。(Он пришёл — раньше его не было.)\n          我胖了。(Я поправился — раньше было иначе.)\nЭто 了 отличается от 了, обозначающего завершение действия.\nОбычно сочетается с прилагательными-состояниями.",
-        "tj": "Зарраи '了' дар охири ҷумла тағйироти ҳол ё вазъиятро нишон медиҳад.\nМасалан: 天热了。(Гарм шуд — пеш чунин набуд.)\n         他来了。(Вай омад — пеш набуд.)\n         我胖了。(Ман фарбеҳ шудам — пеш чунин набудам.)\nИн 了 аз 了-е, ки анҷоми амалро нишон медиҳад, фарқ дорад.\nОдатан бо феълҳои ҳолатӣ (сифатҳо) якҷоя меояд."
+        "tj": "Ҳиссачаи '了' дар охири ҷумла тағйироти ҳол ё вазъиятро нишон медиҳад.\nМасалан: 天热了。(Гарм шуд — пеш чунин набуд.)\n         他来了。(Вай омад — пеш набуд.)\n         我胖了。(Ман фарбеҳ шудам — пеш чунин набудам.)\nИн 了 аз 了-е, ки анҷоми амалро нишон медиҳад, фарқ дорад.\nОдатан бо феълҳои ҳолатӣ (сифатҳо) якҷоя меояд."
       },
       "examples": [
         {
           "zh": "我最近体重越来越重了，不知道怎么办。",
           "pinyin": "Wǒ zuìjìn tǐzhòng yuèláiyuè zhòng le, bù zhīdào zěnme bàn.",
           "translation": {
-            "uz": "So'nggi paytlarda vaznm tobora og'irlashyapti, nima qilishni bilmayapman.",
+            "uz": "So'nggi paytlarda vaznim tobora og'irlashyapti, nima qilishni bilmayapman.",
             "ru": "В последнее время мой вес всё растёт — не знаю, что делать.",
-            "tj": "Охирон вазнам рӯ ба рӯ вазнинтар мешавад, намедонам чӣ кунам."
+            "tj": "Вақтҳои охир вазнам рӯз ба рӯз вазнинтар мешавад, намедонам чӣ кунам."
           }
         },
         {
           "zh": "发烧了，身体越来越不舒服。",
           "pinyin": "Fāshāo le, shēntǐ yuèláiyuè bù shūfu.",
           "translation": {
-            "uz": "Isitma chiqdi, tanasim tobora yomonlashmoqda.",
+            "uz": "Isitma chiqdi, ahvolim tobora yomonlashmoqda.",
             "ru": "Поднялась температура, самочувствие всё хуже.",
-            "tj": "Таб баромад, ҳолатам рӯ ба рӯ бадтар мешавад."
+            "tj": "Таб баромад, ҳолатам рӯз ба рӯз бадтар мешавад."
           }
         }
       ]
@@ -118,7 +118,7 @@
           "zh": "喝杯茶吧，这是我为你买的绿茶，很不错。",
           "pinyin": "Hē bēi chá ba, zhè shì wǒ wèi nǐ mǎi de lǜchá, hěn búcuò.",
           "text": {
-            "uz": "Bir piyola choy ich, bu men sen uchun olgan yashil choy, juda yaxshi.",
+            "uz": "Bir piyola choy ich, bu men sen uchun olgan ko'k choy, juda yaxshi.",
             "ru": "Выпей чашку чая, это зелёный чай, который я купил для тебя, очень неплохой.",
             "tj": "Як пиёла чой нӯш, ин чойи сабзест, ки барои ту харидам, хеле хуб аст."
           }
@@ -228,7 +228,7 @@
       "scene": {
         "uz": "Xiaogangning uyida",
         "ru": "У Сяогана дома",
-        "tj": "Дар хонаи Сяогang"
+        "tj": "Дар хонаи Сяоган"
       },
       "dialogue": [
         {
@@ -248,7 +248,7 @@
           "text": {
             "uz": "Albatta bahor, havo endi unchalik sovuq emas, o'tlar va daraxtlar yashillandi, gullar ham ochildi.",
             "ru": "Конечно весну: погода уже не такая холодная, трава и деревья стали зелёными, цветы тоже раскрылись.",
-            "tj": "Албатта баҳорро: ҳаво дигар он қадар сард нест, алафу дарахтон сабз шуданд, гулҳо ҳам кушоданд."
+            "tj": "Албатта баҳорро: ҳаво дигар он қадар сард нест, алафу дарахтон сабз шуданд, гулҳо ҳам шукуфтанд."
           }
         },
         {
@@ -297,7 +297,7 @@
       "scene": {
         "uz": "Xiaogangning uyida",
         "ru": "У Сяогана дома",
-        "tj": "Дар хонаи Сяогang"
+        "tj": "Дар хонаи Сяоган"
       },
       "dialogue": [
         {
@@ -584,27 +584,27 @@
             },
             "title_zh": "\"了\"表示变化",
             "rule": {
-              "uz": "Gap oxiridagi '了' holat yoki vaziyat o'zganiga ishora qiladi.\nMasalan: 天热了。(Havo isidi — avval sovuq edi.)\n         他来了。(U keldi — avval yo'q edi.)\n         我胖了。(Men semir bo'ldim — avval shunday emas edim.)\nBu '了' va harakatning yakunlanishini bildiruvchi '了' dan farq qiladi.\nO'zgarish 了 ko'pincha holat fe'llari (形容词) bilan keladi.",
+              "uz": "Gap oxiridagi '了' holat yoki vaziyat o'zgarganiga ishora qiladi.\nMasalan: 天热了。(Havo isidi — avval sovuq edi.)\n         他来了。(U keldi — avval yo'q edi.)\n         我胖了。(Men semirib ketdim — avval shunday emas edim.)\nBu '了' va harakatning yakunlanishini bildiruvchi '了' dan farq qiladi.\nO'zgarish 了 ko'pincha holat fe'llari (形容词) bilan keladi.",
               "ru": "Частица '了' в конце предложения указывает на изменение состояния или ситуации.\nНапример: 天热了。(Стало жарко — раньше было не так.)\n          他来了。(Он пришёл — раньше его не было.)\n          我胖了。(Я поправился — раньше было иначе.)\nЭто 了 отличается от 了, обозначающего завершение действия.\nОбычно сочетается с прилагательными-состояниями.",
-              "tj": "Зарраи '了' дар охири ҷумла тағйироти ҳол ё вазъиятро нишон медиҳад.\nМасалан: 天热了。(Гарм шуд — пеш чунин набуд.)\n         他来了。(Вай омад — пеш набуд.)\n         我胖了。(Ман фарбеҳ шудам — пеш чунин набудам.)\nИн 了 аз 了-е, ки анҷоми амалро нишон медиҳад, фарқ дорад.\nОдатан бо феълҳои ҳолатӣ (сифатҳо) якҷоя меояд."
+              "tj": "Ҳиссачаи '了' дар охири ҷумла тағйироти ҳол ё вазъиятро нишон медиҳад.\nМасалан: 天热了。(Гарм шуд — пеш чунин набуд.)\n         他来了。(Вай омад — пеш набуд.)\n         我胖了。(Ман фарбеҳ шудам — пеш чунин набудам.)\nИн 了 аз 了-е, ки анҷоми амалро нишон медиҳад, фарқ дорад.\nОдатан бо феълҳои ҳолатӣ (сифатҳо) якҷоя меояд."
             },
             "examples": [
               {
                 "zh": "我最近体重越来越重了，不知道怎么办。",
                 "pinyin": "Wǒ zuìjìn tǐzhòng yuèláiyuè zhòng le, bù zhīdào zěnme bàn.",
                 "translation": {
-                  "uz": "So'nggi paytlarda vaznm tobora og'irlashyapti, nima qilishni bilmayapman.",
+                  "uz": "So'nggi paytlarda vaznim tobora og'irlashyapti, nima qilishni bilmayapman.",
                   "ru": "В последнее время мой вес всё растёт — не знаю, что делать.",
-                  "tj": "Охирон вазнам рӯ ба рӯ вазнинтар мешавад, намедонам чӣ кунам."
+                  "tj": "Вақтҳои охир вазнам рӯз ба рӯз вазнинтар мешавад, намедонам чӣ кунам."
                 }
               },
               {
                 "zh": "发烧了，身体越来越不舒服。",
                 "pinyin": "Fāshāo le, shēntǐ yuèláiyuè bù shūfu.",
                 "translation": {
-                  "uz": "Isitma chiqdi, tanasim tobora yomonlashmoqda.",
+                  "uz": "Isitma chiqdi, ahvolim tobora yomonlashmoqda.",
                   "ru": "Поднялась температура, самочувствие всё хуже.",
-                  "tj": "Таб баромад, ҳолатам рӯ ба рӯ бадтар мешавад."
+                  "tj": "Таб баромад, ҳолатам рӯз ба рӯз бадтар мешавад."
                 }
               }
             ]
@@ -613,9 +613,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Isitma chiqdi, tanasim tobora yomonlashmoqda.",
+            "uz": "Isitma chiqdi, ahvolim tobora yomonlashmoqda.",
             "ru": "Поднялась температура, самочувствие всё хуже.",
-            "tj": "Таб баромад, ҳолатам рӯ ба рӯ бадтар мешавад."
+            "tj": "Таб баромад, ҳолатам рӯз ба рӯз бадтар мешавад."
           },
           "tokens": [
             "不",

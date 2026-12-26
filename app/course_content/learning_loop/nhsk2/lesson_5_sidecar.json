@@ -50,11 +50,11 @@
       "nhsk2.confirm_and_check_student_identity.v1.probe.2",
       "nhsk2.confirm_and_check_student_identity.v1.probe.3"
     ],
-    "source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
+    "source_sha": "33043a7884c93511184f22345d4ded3b9fdba3c98845e2b6954e61a909558e74",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "400688781c5e368855e63020a18dfd170a85696e29015a9612df98ac0f7e1004",
+  "digest": "fdb526e7abff36df87a062ecca1c2984b786d1f59845c48ea847cc7aad3c0302",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

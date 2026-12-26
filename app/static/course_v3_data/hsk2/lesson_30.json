@@ -8,9 +8,9 @@
   "checkpoint": true,
   "title": "你怎么不吃了",
   "subtitle": {
-    "uz": "Sabab va oqibat haqida gapira olish, 怎么 so'roq olmoshi, miqdor ko'makchilarining takrorlanishi va 因为……所以…… bog'lovchi qolipini o'zlashtirish.",
+    "uz": "Sabab va oqibat haqida gapira olish, 怎么 so'roq olmoshi, sanoq so'zlarning takrorlanishi va 因为……所以…… bog'lovchi qolipini o'zlashtirish.",
     "ru": "Научиться говорить о причине и следствии, вопросительное местоимение 怎么, удвоение счётных слов и союзная конструкция 因为……所以……",
-    "tj": "Омӯзиши гуфтан дар бораи сабаб ва натиҷа, исми саволии 怎么, такрори калимаҳои шуморавӣ ва сохти пайвандакии 因为……所以……"
+    "tj": "Омӯзиши гуфтан дар бораи сабаб ва натиҷа, ҷонишини саволии 怎么, такрори воҳидҳои шумориш ва сохти пайвандакии 因为……所以……"
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -67,7 +67,7 @@
       "meaning": {
         "uz": "mazali (ovqat haqida)",
         "ru": "вкусный (о еде)",
-        "tj": "хӯрданӣ, болаззат (дар бораи хӯрок)"
+        "tj": "бомазза, болаззат (дар бораи хӯрок)"
       }
     },
     {
@@ -153,7 +153,7 @@
       "pinyin": "jiějie",
       "pos": "n.",
       "meaning": {
-        "uz": "katta singl (aka-ukaniki), opa",
+        "uz": "opa",
         "ru": "старшая сестра",
         "tj": "хоҳари калонӣ"
       }
@@ -165,13 +165,13 @@
       "title": {
         "uz": "So'roq olmoshi 怎么",
         "ru": "Вопросительное местоимение 怎么",
-        "tj": "Исми саволии 怎么"
+        "tj": "Ҷонишини саволии 怎么"
       },
       "title_zh": "疑问代词“怎么”",
       "rule": {
         "uz": "'怎么' so'roq olmoshi ikki xil ma'noda ishlatiladi:\n1) 'Qanday qilib? Qanday yo'l bilan?' — usul yoki harakat tarzini so'rashda;\n2) 'Nega? Nima uchun?' — hayrat yoki tushunmovchilik bildiruvchi savolda.\nIkkinchi ma'noda ko'pincha salbiy gaplarda uchraydi.",
         "ru": "Вопросительное местоимение '怎么' используется в двух значениях:\n1) 'Как? Каким образом?' — для вопроса о способе или методе действия;\n2) 'Почему? Как так?' — для выражения удивления или непонимания.\nВо втором значении часто встречается в отрицательных предложениях.",
-        "tj": "Исми саволии '怎么' дар ду маъно истифода мешавад:\n1) 'Чӣ тавр? Бо кадом роҳ?' — барои пурсидани усул ё тарзи амал;\n2) 'Чаро? Чи хел?' — барои ифодаи шигифт ё нофаҳмӣ.\nДар маъноии дуввум аксар вақт дар ҷумлаҳои инкорӣ истифода мешавад."
+        "tj": "Ҷонишини саволии '怎么' дар ду маъно истифода мешавад:\n1) 'Чӣ тавр? Бо кадом роҳ?' — барои пурсидани усул ё тарзи амал;\n2) 'Чаро? Чӣ хел?' — барои ифодаи шигифт ё нофаҳмӣ.\nДар маънои дуввум аксар вақт дар ҷумлаҳои инкорӣ истифода мешавад."
       },
       "examples": [
         {
@@ -197,22 +197,22 @@
     {
       "no": 2,
       "title": {
-        "uz": "Miqdor ko'makchilarining takrorlanishi",
+        "uz": "Sanoq so'zlarning takrorlanishi",
         "ru": "Удвоение счётных слов",
-        "tj": "Такрори калимаҳои шуморавӣ"
+        "tj": "Такрори воҳидҳои шумориш"
       },
       "title_zh": "量词的重叠",
       "rule": {
-        "uz": "Miqdor ko'makchilarini takrorlash orqali 'har bir, har qaysi' ma'nosi hosil qilinadi.\nMasalan, 天天 = har kuni, 年年 = har yili.\nBu qolip davomiylik va takrorlanuvchilikni ta'kidlaydi.",
+        "uz": "Sanoq so'zlarni takrorlash orqali 'har bir, har qaysi' ma'nosi hosil qilinadi.\nMasalan, 天天 = har kuni, 年年 = har yili.\nBu qolip davomiylik va takrorlanuvchilikni ta'kidlaydi.",
         "ru": "Удвоение счётных слов образует значение 'каждый, любой'.\nНапример, 天天 = каждый день, 年年 = каждый год.\nЭта конструкция подчёркивает постоянство и повторяемость.",
-        "tj": "Такрори калимаҳои шуморавӣ маъноии 'ҳар, ҳар як'-ро месозад.\nМасалан, 天天 = ҳар рӯз, 年年 = ҳар сол.\nИн сохт давомнокӣ ва такрорпазириро таъкид мекунад."
+        "tj": "Такрори воҳидҳои шумориш маънои 'ҳар, ҳар як'-ро месозад.\nМасалан, 天天 = ҳар рӯз, 年年 = ҳар сол.\nИн сохт давомнокӣ ва такрорпазириро таъкид мекунад."
       },
       "examples": [
         {
           "zh": "这个星期我天天都吃羊肉。",
           "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu.",
           "translation": {
-            "uz": "Bu hafta har kuni qo'y go'shti edim.",
+            "uz": "Bu hafta har kuni qo'y go'shti yedim.",
             "ru": "На этой неделе я ел баранину каждый день.",
             "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам."
           }
@@ -239,16 +239,16 @@
       "rule": {
         "uz": "'因为……所以……' qolipida sabab va oqibat ko'rsatiladi.\n因为 sabab gapini, 所以 esa oqibat gapini boshlab keladi.\nO'zbek tilidagi 'chunki…, shuning uchun…' iborasiga to'g'ri keladi.\nIkkala qism ham birgalikda yoki alohida ishlatilishi mumkin.",
         "ru": "Конструкция '因为……所以……' выражает причину и следствие.\n因为 вводит предложение с причиной, 所以 — со следствием.\nСоответствует русскому 'потому что…, поэтому…'.\nОбе части могут использоваться вместе или по отдельности.",
-        "tj": "Дар сохти '因为……所以……' сабаб ва натиҷа нишон дода мешавад.\n因为 ҷумлаи сабабро, 所以 ҷумлаи натиҷаро мебарад.\nБа форсии тоҷикӣ 'зеро…, аз ин сабаб…' мувофиқат мекунад.\nҲар ду қисм метавонанд якҷоя ё алоҳида истифода шаванд."
+        "tj": "Дар сохти '因为……所以……' сабаб ва натиҷа нишон дода мешавад.\n因为 ҷумлаи сабабро, 所以 ҷумлаи натиҷаро мебарад.\nБа забони тоҷикӣ 'зеро…, аз ин сабаб…' мувофиқат мекунад.\nҲар ду қисм метавонанд якҷоя ё алоҳида истифода шаванд."
       },
       "examples": [
         {
           "zh": "因为昨天下雨，所以我们都没去。",
           "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù.",
           "translation": {
-            "uz": "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz bormadik.",
+            "uz": "Chunki kecha yomg'ir yog'di, shuning uchun hech birimiz bormadik.",
             "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли.",
-            "tj": "Зеро дирӯз борон меборид, аз ин сабаб мо ҳама наравон."
+            "tj": "Зеро дирӯз борон меборид, аз ин сабаб ҳеҷ кадоми мо нарафтем."
           }
         },
         {
@@ -276,8 +276,8 @@
           "zh": "你知道小王今天什么时候来学校吗？",
           "pinyin": "Nǐ zhīdào Xiǎo Wáng jīntiān shénme shíhou lái xuéxiào ma?",
           "text": {
-            "uz": "Kichik Vang bugun qachon maktabga kelishini bilasanmi?",
-            "ru": "Ты знаешь, когда Маленький Ван придёт в школу сегодня?",
+            "uz": "Syao Vang bugun qachon maktabga kelishini bilasanmi?",
+            "ru": "Ты знаешь, когда Сяо Ван придёт в школу сегодня?",
             "tj": "Оё медонӣ, ки Сяо Ван имрӯз кай ба мактаб меояд?"
           }
         },
@@ -335,7 +335,7 @@
           "zh": "这个星期我天天都吃羊肉，不想吃了。",
           "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu, bù xiǎng chī le.",
           "text": {
-            "uz": "Bu hafta har kuni qo'y go'shti edim, endi yeygim kelmayapti.",
+            "uz": "Bu hafta har kuni qo'y go'shti yedim, endi yeygim kelmayapti.",
             "ru": "На этой неделе я ел баранину каждый день, больше не хочу.",
             "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам, дигар намехоҳам."
           }
@@ -355,9 +355,9 @@
           "zh": "来一点儿面条吧。",
           "pinyin": "Lái yìdiǎnr miàntiáo ba.",
           "text": {
-            "uz": "Bir oz lag'mon gapirtiraylik.",
+            "uz": "Ozroq lag'mon buyuraylik.",
             "ru": "Давай закажем немного лапши.",
-            "tj": "Каме лоғмон оварем."
+            "tj": "Каме лоғмон фармоиш диҳем."
           }
         }
       ]
@@ -374,9 +374,9 @@
           "zh": "昨天你们怎么都没去打篮球？",
           "pinyin": "Zuótiān nǐmen zěnme dōu méi qù dǎ lánqiú?",
           "text": {
-            "uz": "Kecha nega barchang basketbol o'ynamaganga bormadinglar?",
+            "uz": "Kecha nega hech biringiz basketbol o'ynagani bormadingiz?",
             "ru": "Почему вы все вчера не пошли играть в баскетбол?",
-            "tj": "Дирӯз шумо чаро ҳама наравон бозии баскетбол накардед?"
+            "tj": "Дирӯз чаро ҳеҷ кадоми шумо барои баскетбол бозӣ кардан нарафтед?"
           }
         },
         {
@@ -384,9 +384,9 @@
           "zh": "因为昨天下雨，所以我们都没去。我去游泳了。",
           "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù. Wǒ qù yóuyǒng le.",
           "text": {
-            "uz": "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz bormadik. Men suzgani bordim.",
+            "uz": "Chunki kecha yomg'ir yog'di, shuning uchun hech birimiz bormadik. Men suzgani bordim.",
             "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли. Я пошёл плавать.",
-            "tj": "Зеро дирӯз борон меборид, аз ин сабаб мо ҳама наравон. Ман рафтам шино кардам."
+            "tj": "Зеро дирӯз борон меборид, аз ин сабаб ҳеҷ кадоми мо нарафтем. Ман ба шиноварӣ рафтам."
           }
         },
         {
@@ -423,8 +423,8 @@
           "zh": "这两天怎么没看见小张？",
           "pinyin": "Zhè liǎng tiān zěnme méi kànjian Xiǎo Zhāng?",
           "text": {
-            "uz": "Bu ikki kunda nega Kichik Jangni ko'rmadim?",
-            "ru": "Почему я не видел Маленького Чжана эти два дня?",
+            "uz": "Nega shu kunlarda Syao Jang ko'rinmayapti?",
+            "ru": "Почему я не видел Сяо Чжана эти два дня?",
             "tj": "Ин ду рӯз чаро Сяо Чжанро надидам?"
           }
         },
@@ -453,7 +453,7 @@
           "zh": "不是，听说是去看他姐姐。",
           "pinyin": "Bú shì, tīngshuō shì qù kàn tā jiějie.",
           "text": {
-            "uz": "Yo'q, eshitdim, opasini ko'rgani ketgan.",
+            "uz": "Yo'q, eshitishimcha, opasini ko'rgani ketgan.",
             "ru": "Нет, говорят, поехал навестить старшую сестру.",
             "tj": "Не, шунидам, рафтааст хоҳари калониашро бинад."
           }
@@ -479,7 +479,7 @@
               {
                 "uz": "mazali (ovqat haqida)",
                 "ru": "вкусный (о еде)",
-                "tj": "хӯрданӣ, болаззат (дар бораи хӯрок)"
+                "tj": "бомазза, болаззат (дар бораи хӯрок)"
               }
             ],
             [
@@ -543,17 +543,16 @@
           "zh": "来一点儿面条吧。",
           "pinyin": "Lái yìdiǎnr miàntiáo ba.",
           "translation": {
-            "uz": "Bir oz lag'mon gapirtiraylik.",
+            "uz": "Ozroq lag'mon buyuraylik.",
             "ru": "Давай закажем немного лапши.",
-            "tj": "Каме лоғмон оварем."
+            "tj": "Каме лоғмон фармоиш диҳем."
           },
           "tokens": {
             "uz": [
               "lag'mon",
-              "gapirtiraylik",
               "Kichik",
-              "oz",
-              "Bir",
+              "buyuraylik",
+              "Ozroq",
               "Vang"
             ],
             "ru": [
@@ -565,8 +564,9 @@
               "закажем"
             ],
             "tj": [
-              "оварем",
+              "фармоиш",
               "лоғмон",
+              "диҳем",
               "Оё",
               "медонӣ",
               "Каме"
@@ -574,10 +574,9 @@
           },
           "answer_tokens": {
             "uz": [
-              "Bir",
-              "oz",
+              "Ozroq",
               "lag'mon",
-              "gapirtiraylik"
+              "buyuraylik"
             ],
             "ru": [
               "Давай",
@@ -588,13 +587,14 @@
             "tj": [
               "Каме",
               "лоғмон",
-              "оварем"
+              "фармоиш",
+              "диҳем"
             ]
           },
           "explanation": {
-            "uz": "来一点儿面条吧。 — Bir oz lag'mon gapirtiraylik.",
+            "uz": "来一点儿面条吧。 — Ozroq lag'mon buyuraylik.",
             "ru": "来一点儿面条吧。 — Давай закажем немного лапши.",
-            "tj": "来一点儿面条吧。 — Каме лоғмон оварем."
+            "tj": "来一点儿面条吧。 — Каме лоғмон фармоиш диҳем."
           }
         },
         {
@@ -641,9 +641,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«Chunki kecha yomg'ir yog'di, shuning uchun barchimiz bormadik.» — xitoychada qaysi biri?",
+            "uz": "«Chunki kecha yomg'ir yog'di, shuning uchun hech birimiz bormadik.» — xitoychada qaysi biri?",
             "ru": "«Потому что вчера шёл дождь, поэтому мы все не пошли.» — какое предложение по-китайски?",
-            "tj": "«Зеро дирӯз борон меборид, аз ин сабаб мо ҳама наравон.» — кадом ҷумла ба хитоӣ аст?"
+            "tj": "«Зеро дирӯз борон меборид, аз ин сабаб ҳеҷ кадоми мо нарафтем.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -758,8 +758,8 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "你知道小王今天什么时候来学校吗？ — Kichik Vang bugun qachon maktabga kelishini bilasanmi?",
-            "ru": "你知道小王今天什么时候来学校吗？ — Ты знаешь, когда Маленький Ван придёт в школу сегодня?",
+            "uz": "你知道小王今天什么时候来学校吗？ — Syao Vang bugun qachon maktabga kelishini bilasanmi?",
+            "ru": "你知道小王今天什么时候来学校吗？ — Ты знаешь, когда Сяо Ван придёт в школу сегодня?",
             "tj": "你知道小王今天什么时候来学校吗？ — Оё медонӣ, ки Сяо Ван имрӯз кай ба мактаб меояд?"
           }
         },
@@ -871,8 +871,8 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "To'g'ri: 你 — 你知道小王今天什么时候来学校吗？ (Kichik Vang bugun qachon maktabga kelishini bilasanmi?)",
-            "ru": "Верно: 你 — 你知道小王今天什么时候来学校吗？ (Ты знаешь, когда Маленький Ван придёт в школу сегодня?)",
+            "uz": "To'g'ri: 你 — 你知道小王今天什么时候来学校吗？ (Syao Vang bugun qachon maktabga kelishini bilasanmi?)",
+            "ru": "Верно: 你 — 你知道小王今天什么时候来学校吗？ (Ты знаешь, когда Сяо Ван придёт в школу сегодня?)",
             "tj": "Дуруст: 你 — 你知道小王今天什么时候来学校吗？ (Оё медонӣ, ки Сяо Ван имрӯз кай ба мактаб меояд?)"
           }
         },

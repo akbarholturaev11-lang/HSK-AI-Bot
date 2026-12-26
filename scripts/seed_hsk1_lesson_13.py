@@ -16,12 +16,12 @@ LESSON = {
     "goal": json.dumps({
         "uz": "Davom etayotgan harakatlarni ifodalash (在...呢), telefon raqamlari va 吧 yuklamasi",
         "ru": "Выражение текущих действий (在...呢), телефонные номера и частица 吧",
-        "tj": "Баёни амалҳои ҷорӣ (在...呢), рақамҳои телефон ва зарраи 吧",
+        "tj": "Баёни амалҳои ҷорӣ (在...呢), рақамҳои телефон ва ҳиссачаи 吧",
     }, ensure_ascii=False),
     "intro_text": json.dumps({
         "uz": "O'n uchinchi darsda siz hozir sodir bo'layotgan harakatlarni qanday ifodalashni, 在...呢 tuzilmasini va 吧 yuklamasini o'rganasiz. 11 ta yangi so'z, 3 ta dialog.",
         "ru": "В тринадцатом уроке вы научитесь выражать действия, происходящие прямо сейчас, использовать конструкцию 在...呢 и частицу 吧. 11 новых слов, 3 диалога.",
-        "tj": "Дар дарси сездаҳум шумо ёд мегиред, ки амалҳои ҳоло ҷоришударо чӣ тавр баён кунед, сохти 在...呢 ва зарраи 吧 -ро истифода баред. 11 калимаи нав, 3 гуфтугӯ.",
+        "tj": "Дар дарси сездаҳум шумо ёд мегиред, ки амалҳои ҳоло ҷоришударо чӣ тавр баён кунед, сохти 在...呢 ва ҳиссачаи 吧 -ро истифода баред. 11 калимаи нав, 3 гуфтугӯ.",
     }, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "喂",    "pinyin": "wèi",       "pos": "int.",
@@ -63,7 +63,7 @@ LESSON = {
         {"no": 10, "zh": "吧",    "pinyin": "ba",        "pos": "part.",
          "uz": "yumshatuvchi yuklama (taklif yoki maslahat uchun)",
          "ru": "смягчающая частица (для предложений или советов)",
-         "tj": "зарраи мулоим (барои пешниҳод ё маслиҳат)"},
+         "tj": "ҳиссачаи мулоим (барои пешниҳод ё маслиҳат)"},
         {"no": 11, "zh": "大卫",  "pinyin": "Dàwèi",     "pos": "pn.",
          "uz": "David (ism)",
          "ru": "Дэвид (имя)",
@@ -93,7 +93,7 @@ LESSON = {
                 {"speaker": "B", "zh": "他没看书，他在学做中国菜呢。",    "pinyin": "Tā méi kàn shū, tā zài xué zuò Zhōngguó cài ne.",
                  "uz": "U kitob o'qiyotgani yo'q, u hozir xitoy taomi pishirishni o'rganayapti.",
                  "ru": "Он не читает — он сейчас учится готовить китайскую еду.",
-                 "tj": "Ӯ китоб намехонад, ӯ ҳоло тарзи пухтани хӯроки чинӣро меомӯзад."},
+                 "tj": "Ӯ китоб намехонад, ӯ ҳоло тарзи пухтани хӯроки чиниро меомӯзад."},
             ]
         },
         {
@@ -186,7 +186,7 @@ LESSON = {
                 "Сохти 3: 在 + Феъл + 呢 (таъкидӣ)\n\n"
                 "Намуна:\n"
                 "我在看书呢。— Ман ҳоло китоб мехонам.\n"
-                "他在学做中国菜呢。— Ӯ ҳоло тарзи пухтани хӯроки чинӣро меомӯзад.\n\n"
+                "他在学做中国菜呢。— Ӯ ҳоло тарзи пухтани хӯроки чиниро меомӯзад.\n\n"
                 "Инкор: 没(在) + Феъл, бе 呢\n"
                 "他没看书。— Ӯ китоб намехонад.\n"
                 "他们没在工作。— Онҳо кор намекунанд."
@@ -195,7 +195,7 @@ LESSON = {
                 {"zh": "我在看书呢。",         "pinyin": "Wǒ zài kàn shū ne.",
                  "uz": "Men hozir kitob o'qiyapman.", "ru": "Я сейчас читаю книгу.", "tj": "Ман ҳоло китоб мехонам."},
                 {"zh": "他在学做中国菜呢。",   "pinyin": "Tā zài xué zuò Zhōngguó cài ne.",
-                 "uz": "U hozir xitoy taomi pishirishni o'rganayapti.", "ru": "Он учится готовить китайскую еду.", "tj": "Ӯ тарзи пухтани хӯроки чинӣро меомӯзад."},
+                 "uz": "U hozir xitoy taomi pishirishni o'rganayapti.", "ru": "Он учится готовить китайскую еду.", "tj": "Ӯ тарзи пухтани хӯроки чиниро меомӯзад."},
                 {"zh": "她没在工作。",         "pinyin": "Tā méi zài gōngzuò.",
                  "uz": "U ishlamayapti.", "ru": "Она не работает.", "tj": "Ӯ кор намекунад."},
             ]
@@ -234,7 +234,7 @@ LESSON = {
                 {"zh": "大卫也在看书吗？",   "pinyin": "Dàwèi yě zài kàn shū ma?",
                  "uz": "Devid ham kitob o'qiyaptimi?", "ru": "Дэвид тоже читает?", "tj": "Дэвид ҳам китоб мехонад?"},
                 {"zh": "我也喜欢中国菜。",   "pinyin": "Wǒ yě xǐhuan Zhōngguó cài.",
-                 "uz": "Men ham xitoy taomini yaxshi ko'raman.", "ru": "Мне тоже нравится китайская кухня.", "tj": "Ман ҳам хӯроки чинӣро дӯст дорам."},
+                 "uz": "Men ham xitoy taomini yaxshi ko'raman.", "ru": "Мне тоже нравится китайская кухня.", "tj": "Ман ҳам хӯроки чиниро дӯст дорам."},
                 {"zh": "她也是学生。",       "pinyin": "Tā yě shì xuésheng.",
                  "uz": "U ham talaba.", "ru": "Она тоже студентка.", "tj": "Ӯ ҳам донишҷӯ аст."},
             ]
@@ -244,7 +244,7 @@ LESSON = {
             "title_zh": "吧",
             "title_uz": "吧 — yumshatuvchi yuklama",
             "title_ru": "Частица 吧 — смягчение",
-            "title_tj": "Зарраи 吧 — мулоимкунӣ",
+            "title_tj": "Ҳиссачаи 吧 — мулоимкунӣ",
             "rule_uz": (
                 "吧(ba) — taklif, maslahat yoki yumshatilgan buyruqni bildiradi.\n"
                 "Gapning oxirida keladi.\n\n"

@@ -51,18 +51,18 @@
       "tj": "Чӣ тавр мегӯед, ки машғулият ҳанӯз идома дорад?",
       "uz": "Davom etayotgan mashg‘ulotni qanday aytasiz?"
     },
-    "next_source_sha": "43cc3df06e764fb18b75001a5a4d86e56f88c1d14c4d3c683a28588e20e9ae5d",
+    "next_source_sha": "e17a9102fad334e1d05ca808b5cbbeca6c546a07c73ca748015311769bfa10da",
     "next_task_id": "hsk2.report_still_studying.v1.mission",
     "probe_task_ids": [
       "hsk2.report_still_studying.v1.probe.0",
       "hsk2.report_still_studying.v1.probe.1",
       "hsk2.report_still_studying.v1.probe.2"
     ],
-    "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+    "source_sha": "19c287fa56161a9fe24af5ff87d2f2bed8d5d777eaeaa02cfcddf59402625eed",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "791196012981c544d29181f934442aac796779bad58fb79a97c7685fd75fba69",
+  "digest": "d98ae67641923b767cced1d7316a91fb782714bd065dbb6aedaa5b38321367ff",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

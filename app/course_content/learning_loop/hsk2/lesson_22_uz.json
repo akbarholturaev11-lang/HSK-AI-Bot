@@ -1,8 +1,8 @@
 {
-  "digest": "3ec2636708f79ab215a2af43eff66b4b3415bd5ba17a5c92dc62436b22f262d3",
+  "digest": "375805601f7ac38926429174957ab1abe238bd270b8ced60268dca3fe0b0b446",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
   "tasks": [
     {
       "exposure_id": "hsk2.prefer_eating_home.v1",
@@ -74,7 +74,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -147,7 +147,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -164,9 +164,9 @@
         "explanation": "",
         "options": [
           "sayohat qilmoq",
-          "mumkin, yaxshi, qabul qilarli",
+          "mumkin, yaxshi, yomon emas",
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
-          "dona (kiyim uchun ko'makchi)"
+          "dona (kiyim uchun sanoq so'zi)"
         ],
         "pinyin": "ba",
         "prompt": "吧",
@@ -178,7 +178,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -195,9 +195,9 @@
         "explanation": "",
         "options": [
           "sayohat qilmoq",
-          "mumkin, yaxshi, qabul qilarli",
+          "mumkin, yaxshi, yomon emas",
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
-          "dona (kiyim uchun ko'makchi)"
+          "dona (kiyim uchun sanoq so'zi)"
         ],
         "pinyin": "ba",
         "prompt": "吧",
@@ -209,7 +209,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -227,8 +227,8 @@
         "options": [
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
           "nega, nima uchun",
-          "dona (kiyim uchun ko'makchi)",
-          "mumkin, yaxshi, qabul qilarli"
+          "dona (kiyim uchun sanoq so'zi)",
+          "mumkin, yaxshi, yomon emas"
         ],
         "pinyin": "jiàn",
         "prompt": "件",
@@ -240,7 +240,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -258,8 +258,8 @@
         "options": [
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
           "nega, nima uchun",
-          "dona (kiyim uchun ko'makchi)",
-          "mumkin, yaxshi, qabul qilarli"
+          "dona (kiyim uchun sanoq so'zi)",
+          "mumkin, yaxshi, yomon emas"
         ],
         "pinyin": "jiàn",
         "prompt": "件",
@@ -271,7 +271,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -288,9 +288,9 @@
         "explanation": "",
         "options": [
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
-          "dona (kiyim uchun ko'makchi)",
+          "dona (kiyim uchun sanoq so'zi)",
           "sport; sport qilmoq",
-          "hali, yana; qabul qilarli, yaxshi"
+          "hali, yana; yomon emas, yaxshi"
         ],
         "pinyin": "hái",
         "prompt": "还",
@@ -302,7 +302,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -319,9 +319,9 @@
         "explanation": "",
         "options": [
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
-          "dona (kiyim uchun ko'makchi)",
+          "dona (kiyim uchun sanoq so'zi)",
           "sport; sport qilmoq",
-          "hali, yana; qabul qilarli, yaxshi"
+          "hali, yana; yomon emas, yaxshi"
         ],
         "pinyin": "hái",
         "prompt": "还",
@@ -333,7 +333,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -350,8 +350,8 @@
         "explanation": "",
         "options": [
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
-          "dona (kiyim uchun ko'makchi)",
-          "mumkin, yaxshi, qabul qilarli",
+          "dona (kiyim uchun sanoq so'zi)",
+          "mumkin, yaxshi, yomon emas",
           "yugurmoq, chopmoq"
         ],
         "pinyin": "kěyǐ",
@@ -364,7 +364,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     },
     {
@@ -381,8 +381,8 @@
         "explanation": "",
         "options": [
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
-          "dona (kiyim uchun ko'makchi)",
-          "mumkin, yaxshi, qabul qilarli",
+          "dona (kiyim uchun sanoq so'zi)",
+          "mumkin, yaxshi, yomon emas",
           "yugurmoq, chopmoq"
         ],
         "pinyin": "kěyǐ",
@@ -395,7 +395,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
       "version": 1
     }
   ],

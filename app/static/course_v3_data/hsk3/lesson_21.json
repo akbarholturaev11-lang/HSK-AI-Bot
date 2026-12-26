@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "'又……又……', V₁着+V₂ hamroh harakat qolipini va '总是' ravishi bilan doim takrorlanadigan harakatlarni o'zlashtirish.",
     "ru": "Освоить конструкцию 又……又……, сопутствующее действие V₁着+V₂ и привычные действия с наречием 总是.",
-    "tj": "Азхудкунии сохти 又……又……, амали ҳамроҳ V₁着+V₂ ва амалҳои одатии бо қайди 总是."
+    "tj": "Азхудкунии сохти 又……又……, амали ҳамроҳ V₁着+V₂ ва амалҳои одатии бо зарфи 总是."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -79,9 +79,9 @@
           "zh": "小丽又聪明又认真，总是第一个回答问题。",
           "pinyin": "Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí.",
           "translation": {
-            "uz": "Kichik Li ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.",
-            "ru": "Маленькая Ли и умная, и ответственная — всегда первой отвечает на вопросы.",
-            "tj": "Сяо Ли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."
+            "uz": "Xiaoli ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.",
+            "ru": "Сяоли и умная, и ответственная — всегда первой отвечает на вопросы.",
+            "tj": "Сяоли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."
           }
         },
         {
@@ -90,7 +90,7 @@
           "translation": {
             "uz": "Supermarketda juda ko'p ham mazali ham yangi narsalar bor.",
             "ru": "В супермаркете много вкусного и свежего.",
-            "tj": "Дар супермаркет чизҳои ҳам хӯрданӣ ҳам тозаи зиёде ҳаст."
+            "tj": "Дар супермаркет чизҳои ҳам болаззат ҳам тозаи зиёде ҳаст."
           }
         }
       ]
@@ -661,9 +661,9 @@
                 "zh": "小丽又聪明又认真，总是第一个回答问题。",
                 "pinyin": "Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí.",
                 "translation": {
-                  "uz": "Kichik Li ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.",
-                  "ru": "Маленькая Ли и умная, и ответственная — всегда первой отвечает на вопросы.",
-                  "tj": "Сяо Ли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."
+                  "uz": "Xiaoli ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.",
+                  "ru": "Сяоли и умная, и ответственная — всегда первой отвечает на вопросы.",
+                  "tj": "Сяоли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."
                 }
               },
               {
@@ -672,7 +672,7 @@
                 "translation": {
                   "uz": "Supermarketda juda ko'p ham mazali ham yangi narsalar bor.",
                   "ru": "В супермаркете много вкусного и свежего.",
-                  "tj": "Дар супермаркет чизҳои ҳам хӯрданӣ ҳам тозаи зиёде ҳаст."
+                  "tj": "Дар супермаркет чизҳои ҳам болаззат ҳам тозаи зиёде ҳаст."
                 }
               }
             ]

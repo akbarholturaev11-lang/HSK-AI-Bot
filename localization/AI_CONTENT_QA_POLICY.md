@@ -455,5 +455,28 @@ this narrow fix does not make publicly served lesson JSON private.
   the Learning Loop review records and compiler, `android/tools/build_local_grading_fixture.py`,
   `android/tools/build_dictionary_insights.py` (it builds `hsk-examples.json`, never edit that by hand), and the `?v=` keys of the
   changed files.
-- **Known and not changed:** HSK 2-4 have the same kinds of mistakes (for example Latin letters in `бираваm`, `медидaм`, and 三块五 read as
-  five fen in HSK 2 lesson 11).
+
+## HSK 2-4 and what was left in HSK 1 and HSK 3.0 (2026-12-26, owner's request)
+
+- **Method:** the agent read every unique UZ/RU/TJ text of the 55 seed lessons of HSK 2, 3 and 4 against the Chinese. Then two machine
+  checks over all courses: spellings of one word that differ only by a Tajik letter (и/ӣ, у/ӯ, х/ҳ) or an Uzbek apostrophe, and Russian
+  words that a dictionary does not know. Not a native-speaker certification.
+- **Root causes:** wrong meaning (三块五 is 3.5 yuan, not «three yuan five fen»; 老虎 is `бабр`, not leopard; 毛巾 is `сачоқ`; 赚钱 read as
+  «spent»); a word-for-word gloss (铅笔 «lead pencil», 小王 «Little Wang»); grammar terms that exist in no Tajik or Uzbek grammar (`зарра`
+  for a particle, `ko'makchi` for a measure word); letters of another alphabet; and homework that asked Russian and Tajik learners to
+  translate «into Uzbek».
+- **HSK 1 grammar headings:** `title_zh` holds Uzbek words after the dash, so web and Desktop showed them to everyone. Both now draw only
+  the Chinese part, and only when the learner's own title does not have it (`grammarHeading` in `course-v3.html`, `grammarHanzi` in
+  `desktop/ui/js/lesson.js`; Android already did this in `LessonShell.kt`). The frozen field is unchanged.
+- **Where the list lives:** `localization/baselines/reviewed_course_translations.json`. A row changes whole words of one language only
+  (`*` lifts that at its end); `applied` names each corrected file and the places where the right wording stood before; `tiles` holds the
+  word tiles that had to follow their sentence. The guard undoes it before the HSK 1 list and must get every file back byte for byte.
+  `course_ru_builder_review.py` and `course_nhsk2_example_review.py` look past it in the same way.
+- **Tests:** `tests/test_i18n_baseline_guard.py` (only these languages differ, no mistake is left in lessons, seeds, dictionary, phrases or
+  memory texts, one alphabet, tiles spell their sentence, homework names the learner's language) and
+  `tests/test_grammar_heading_language.py`.
+- **More places than in the HSK 1 list:** `memo.js` (memory texts built from the dictionary; `i18n_build_all_catalogs.py --write` renews its
+  key), `android/tools/dictionary_insights/`, `scripts/hsk30/translations/`, `learning_overlays/` and `dictionary_examples_manual.json`,
+  `display_overrides` of `learning_loop_objectives.json` and `localization/baselines/lesson_locale_samples.json`, which repeat lesson lines.
+- **Known and not changed (Chinese, needs the owner):** 不心了 in HSK 2 seed lesson 12 (probably 不少了; it has a recording) and the
+  traditional 看來 for 看来 in HSK 4 seed lesson 11.

@@ -51,7 +51,7 @@
       "tj": "Бо устод боэҳтиром чӣ тавр салом мекунед?",
       "uz": "Ustoz bilan hurmat bilan qanday salomlashasiz?"
     },
-    "next_source_sha": "b22c40ca8ce7a0df29a62b305444e28311f0f202eb3cf517ac625e00cfbf4e0b",
+    "next_source_sha": "2c8641ed296eaba0d7aba164b933d14851fbd6d39c8736158a57dcf2c37322ab",
     "next_task_id": "nhsk1.greet_teacher_politely.v1.mission",
     "probe_task_ids": [
       "nhsk1.greet_teacher_politely.v1.probe.0",
@@ -59,11 +59,11 @@
       "nhsk1.greet_teacher_politely.v1.probe.2",
       "nhsk1.greet_teacher_politely.v1.probe.3"
     ],
-    "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+    "source_sha": "402b863d4c2e0af75af4f3ef1362b35f0661f4a7f23115b036e45aa2ea700c99",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "1f85dd2425b86702d18627d445806556cdbce3e32e9c6553b8230ebb58a61da1",
+  "digest": "60a4c24ff485e2dc3bf6b0ed8cd33eacca99b390af6545c1b12da0446c48c4fe",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

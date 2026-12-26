@@ -192,7 +192,7 @@
       },
       "title_zh": "对……感兴趣",
       "rule": {
-        "uz": "'对……感兴趣' - biror narsaga qiziqishni ifodalash uchun ishlatiladi. '对' + ob'ekt + '感兴趣' tuzilmasi mavjud. '特别感兴趣' esa 'ayniqsa qiziqish' ma'nosini beradi.",
+        "uz": "'对……感兴趣' - biror narsaga qiziqishni ifodalash uchun ishlatiladi. '对' + obyekt + '感兴趣' tuzilmasi mavjud. '特别感兴趣' esa 'ayniqsa qiziqish' ma'nosini beradi.",
         "ru": "'对……感兴趣' используется для выражения интереса к чему-либо. Структура: '对' + объект + '感兴趣'. '特别感兴趣' означает 'особенно интересоваться'.",
         "tj": "'对……感兴趣' барои ифодаи шавқ ба чизе истифода мешавад. Сохт: '对' + объект + '感兴趣'. '特别感兴趣' маънои 'хусусан шавқ доштан'-ро дорад."
       },
@@ -285,7 +285,7 @@
           "zh": "她刚来北京吗？",
           "pinyin": "Tā gāng lái Běijīng ma?",
           "text": {
-            "uz": "U Pekinga hozirgina keldimi?",
+            "uz": "U Pekinga yaqinda keldimi?",
             "ru": "Она только что приехала в Пекин?",
             "tj": "Ӯ нав ба Пекин омад?"
           }
@@ -295,9 +295,9 @@
           "zh": "不，她在北京工作三年了。",
           "pinyin": "Bù, tā zài Běijīng gōngzuò sān nián le.",
           "text": {
-            "uz": "Yo'q, u Pekinda uch yil ishlagan.",
+            "uz": "Yo'q, u uch yildan beri Pekinda ishlaydi.",
             "ru": "Нет, она уже три года работает в Пекине.",
-            "tj": "Не, ӯ дар Пекин се сол кор кардааст."
+            "tj": "Не, ӯ се сол боз дар Пекин кор мекунад."
           }
         },
         {
@@ -405,7 +405,7 @@
           "text": {
             "uz": "Men Xiaoli bilan keyingi oy turmush quraman, o'shanda kelishingdan xursand bo'lamiz.",
             "ru": "Мы с Сяоли в следующем месяце женимся, будем рады, если придёшь.",
-            "tj": "Ман бо Сяоли моҳи дигар оиладор мешавам, он вақт хуш омадед."
+            "tj": "Ман бо Сяоли моҳи дигар оиладор мешавам, он вақт омаданатро интизорем."
           }
         },
         {
@@ -433,7 +433,7 @@
           "zh": "你们不是刚认识吗？",
           "pinyin": "Nǐmen bú shì gāng rènshi ma?",
           "text": {
-            "uz": "Sizlar endigina tanishmaganmidilaring?",
+            "uz": "Sizlar endigina tanishmaganmidinglar?",
             "ru": "Разве вы не только что познакомились?",
             "tj": "Магар шумо нав шинос нашуда будед?"
           }

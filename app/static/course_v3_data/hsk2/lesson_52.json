@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "他比我大三岁",
   "subtitle": {
-    "uz": "'Bǐ' qiyoslash konstruktsiyasini, fe'l sifatdoshini aniqlovchi sifatida ishlatishni va 'kěnéng' yordamchi fe'lini o'rganish.",
+    "uz": "'Bǐ' qiyoslash konstruksiyasini, fe'l sifatdoshini aniqlovchi sifatida ishlatishni va 'kěnéng' yordamchi fe'lini o'rganish.",
     "ru": "Изучение конструкции сравнения 'bǐ', использования глагольных конструкций в роли определения и модального глагола 'kěnéng'.",
     "tj": "Омӯзиши конструксияи муқоисавии 'bǐ', истифодаи сохтҳои феълӣ ҳамчун муайянкунанда ва феъли ёрирасони 'kěnéng'."
   },
@@ -45,7 +45,7 @@
       "meaning": {
         "uz": "familiyasi … bo'lmoq",
         "ru": "иметь фамилию…",
-        "tj": "насабаш … буданаш"
+        "tj": "насаби … доштан"
       }
     }
   ],
@@ -68,7 +68,7 @@
           "zh": "你可能不认识她。",
           "pinyin": "Nǐ kěnéng bù rènshi tā.",
           "translation": {
-            "uz": "Siz uni tanimas ehtimol.",
+            "uz": "Siz uni tanimasligingiz mumkin.",
             "ru": "Возможно, ты её не знаешь.",
             "tj": "Эҳтимол шумо ӯро намешиносед."
           }
@@ -99,7 +99,7 @@
           "pinyin": "Wáng Fāng, zuótiān hé nǐ yìqǐ chànggē de rén shì shéi?",
           "text": {
             "uz": "Van Fan, kecha siz bilan birga qo'shiq aytgan odam kim edi?",
-            "ru": "Ван Фан, кто это был вчера, когда ты пел(а) вместе с тобой?",
+            "ru": "Ван Фан, кто тот человек, который вчера пел вместе с тобой?",
             "tj": "Ван Фан, дирӯз он касе ки бо ту якҷоя суруд мехонд кӣ буд?"
           }
         },
@@ -206,9 +206,9 @@
           "zh": "三块五一斤。",
           "pinyin": "Sān kuài wǔ yì jīn.",
           "text": {
-            "uz": "Bir jin uchun uch yuan besh fen.",
+            "uz": "Bir jini uch yarim yuan.",
             "ru": "Три юаня пятьдесят за полкило.",
-            "tj": "Барои як ҷин се юан панҷ феник."
+            "tj": "Як ҷин сею ним юан."
           }
         },
         {
@@ -245,7 +245,7 @@
           "zh": "前边说话的那个人是不是我的汉语老师？你可能不认识她。",
           "pinyin": "Qiánbian shuōhuà de nà ge rén shì bú shì wǒ de Hànyǔ lǎoshī? Nǐ kěnéng bù rènshi tā.",
           "text": {
-            "uz": "Oldinda gapirgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimas ehtimol.",
+            "uz": "Oldinda gapirayotgan odam mening xitoy tili o'qituvchim emasmi? Siz uni tanimasligingiz mumkin.",
             "ru": "Тот человек впереди, который говорит, не мой ли преподаватель китайского? Ты, наверное, её не знаешь.",
             "tj": "Оё он касе ки пеш гап мезанад муаллими забони чинии ман нест? Эҳтимол шумо ӯро намешиносед."
           }
@@ -391,7 +391,7 @@
             "meaning": {
               "uz": "familiyasi … bo'lmoq",
               "ru": "иметь фамилию…",
-              "tj": "насабаш … буданаш"
+              "tj": "насаби … доштан"
             }
           }
         },
@@ -400,7 +400,7 @@
           "prompt": {
             "uz": "'familiyasi … bo'lmoq' xitoycha qaysi?",
             "ru": "'иметь фамилию…' по-китайски?",
-            "tj": "'насабаш … буданаш' ба хитоӣ кадом аст?"
+            "tj": "'насаби … доштан' ба хитоӣ кадом аст?"
           },
           "title": {
             "uz": "Xitoycha qanday?",
@@ -417,7 +417,7 @@
           "explanation": {
             "uz": "familiyasi … bo'lmoq = 姓 (xìng)",
             "ru": "иметь фамилию… = 姓 (xìng)",
-            "tj": "насабаш … буданаш = 姓 (xìng)"
+            "tj": "насаби … доштан = 姓 (xìng)"
           }
         },
         {
@@ -466,7 +466,7 @@
               {
                 "uz": "familiyasi … bo'lmoq",
                 "ru": "иметь фамилию…",
-                "tj": "насабаш … буданаш"
+                "tj": "насаби … доштан"
               }
             ]
           ],
@@ -507,7 +507,7 @@
                 "zh": "你可能不认识她。",
                 "pinyin": "Nǐ kěnéng bù rènshi tā.",
                 "translation": {
-                  "uz": "Siz uni tanimas ehtimol.",
+                  "uz": "Siz uni tanimasligingiz mumkin.",
                   "ru": "Возможно, ты её не знаешь.",
                   "tj": "Эҳтимол шумо ӯро намешиносед."
                 }
@@ -527,7 +527,7 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Siz uni tanimas ehtimol.",
+            "uz": "Siz uni tanimasligingiz mumkin.",
             "ru": "Возможно, ты её не знаешь.",
             "tj": "Эҳтимол шумо ӯро намешиносед."
           },
@@ -667,7 +667,7 @@
           "prompt": {
             "uz": "'familiyasi … bo'lmoq' xitoycha qaysi?",
             "ru": "'иметь фамилию…' по-китайски?",
-            "tj": "'насабаш … буданаш' ба хитоӣ кадом аст?"
+            "tj": "'насаби … доштан' ба хитоӣ кадом аст?"
           },
           "title": {
             "uz": "Xitoycha qanday?",
@@ -684,7 +684,7 @@
           "explanation": {
             "uz": "familiyasi … bo'lmoq = 姓 (xìng)",
             "ru": "иметь фамилию… = 姓 (xìng)",
-            "tj": "насабаш … буданаш = 姓 (xìng)"
+            "tj": "насаби … доштан = 姓 (xìng)"
           }
         },
         {

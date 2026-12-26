@@ -13,8 +13,8 @@ LESSON = {
     "lesson_order": 7,
     "lesson_code": "HSK2-L07",
     "title": "你家离公司远吗",
-    "goal": json.dumps({"uz": "Masofa, yo'l vaqti va joylashuv haqida gapira olish; 还 ravishining ikkinchi ma'nosini, 就 vaqt ravishinini, 离 old ko'makchisini va 呢 yuklamasini o'zlashtirish.", "ru": "Научиться говорить о расстоянии, времени в пути и местонахождении; освоить второе значение 还, наречие времени 就, предлог 离 и частицу 呢.", "tj": "Омӯзиши гуфтан дар бораи масофа, вақти роҳ ва ҷой; аз бар кардани маъноии дуввуми 还, зарфи вақтии 就, пешояндии 离 ва ҷузъаи 呢."}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda uy, maktab, aeroport va yo'l masofasi haqida suhbat o'rganiladi. Transport vositasi, yo'l davomiyligi va joy topish mavzularida gapira olasiz. Asosiy grammatik mavzular: 还 (hali), 就 (yaqinda, tez), 离 (masofani ifodalash) va 呢 yuklama.", "ru": "В этом уроке изучаются разговоры о доме, школе, аэропорте и расстоянии в дороге. Вы сможете говорить о транспортных средствах, продолжительности пути и нахождении мест. Основные грамматические темы: 还 (ещё), 就 (скоро, быстро), 离 (выражение расстояния) и частица 呢.", "tj": "Дар ин дарс гуфтугӯҳо дар бораи хона, мактаб, фурудгоҳ ва масофаи роҳ омӯхта мешаванд. Шумо метавонед дар бораи воситаи нақлиёт, давомнокии роҳ ва ёфтани ҷой гап занед. Мавзӯҳои асосии грамматикӣ: 还 (ҳанӯз), 就 (зуд, ба зудӣ), 离 (ифодаи масофа) ва ҷузъаи 呢."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Masofa, yo'l vaqti va joylashuv haqida gapira olish; 还 ravishining ikkinchi ma'nosini, 就 vaqt ravishini, 离 old ko'makchisini va 呢 yuklamasini o'zlashtirish.", "ru": "Научиться говорить о расстоянии, времени в пути и местонахождении; освоить второе значение 还, наречие времени 就, предлог 离 и частицу 呢.", "tj": "Омӯзиши гуфтан дар бораи масофа, вақти роҳ ва ҷой; аз бар кардани маънои дуввуми 还, зарфи вақтии 就, пешоянди 离 ва ҳиссачаи 呢."}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda uy, maktab, aeroport va yo'l masofasi haqida suhbat o'rganiladi. Transport vositasi, yo'l davomiyligi va joy topish mavzularida gapira olasiz. Asosiy grammatik mavzular: 还 (hali), 就 (yaqinda, tez), 离 (masofani ifodalash) va 呢 yuklamasi.", "ru": "В этом уроке изучаются разговоры о доме, школе, аэропорте и расстоянии в дороге. Вы сможете говорить о транспортных средствах, продолжительности пути и нахождении мест. Основные грамматические темы: 还 (ещё), 就 (скоро, быстро), 离 (выражение расстояния) и частица 呢.", "tj": "Дар ин дарс гуфтугӯҳо дар бораи хона, мактаб, фурудгоҳ ва масофаи роҳ омӯхта мешаванд. Шумо метавонед дар бораи воситаи нақлиёт, давомнокии роҳ ва ёфтани ҷой гап занед. Мавзӯҳои асосии грамматикӣ: 还 (ҳанӯз), 就 (зуд, ба зудӣ), 离 (ифодаи масофа) ва ҳиссачаи 呢."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "教室",     "pinyin": "jiàoshì",       "pos": "n.",    "uz": "darsxona, sinf xonasi",                   "ru": "классная комната, аудитория",         "tj": "синфхона, толори дарс"},
         {"no": 2,  "zh": "机场",     "pinyin": "jīchǎng",       "pos": "n.",    "uz": "aeroport",                                "ru": "аэропорт",                            "tj": "фурудгоҳ"},
@@ -52,7 +52,7 @@ LESSON = {
             "scene_tj": "Дар роҳ ба фурудгоҳ",
             "dialogue": [
                 {"speaker": "A", "zh": "你现在在哪儿呢？", "pinyin": "Nǐ xiànzài zài nǎr ne?", "uz": "Hozir qayerdasen?", "ru": "Где ты сейчас?", "tj": "Ту ҳоло куҷоӣ?"},
-                {"speaker": "B", "zh": "在去机场的路上。你已经到了吗？", "pinyin": "Zài qù jīchǎng de lùshang. Nǐ yǐjīng dào le ma?", "uz": "Aeroportga ketayotgan yo'ldaman. Sen allaqachon yetib kelding mi?", "ru": "На пути в аэропорт. Ты уже добрался?", "tj": "Дар роҳ ба фурудгоҳам. Оё ту аллакай расидӣ?"},
+                {"speaker": "B", "zh": "在去机场的路上。你已经到了吗？", "pinyin": "Zài qù jīchǎng de lùshang. Nǐ yǐjīng dào le ma?", "uz": "Aeroportga ketayotgan yo'ldaman. Sen allaqachon yetib keldingmi?", "ru": "На пути в аэропорт. Ты уже добрался?", "tj": "Дар роҳ ба фурудгоҳам. Оё ту аллакай расидӣ?"},
                 {"speaker": "A", "zh": "我下飞机了。你还有多长时间能到这儿？", "pinyin": "Wǒ xià fēijī le. Nǐ hái yǒu duō cháng shíjiān néng dào zhèr?", "uz": "Men samolyotdan tushdim. Sening yetib kelishingga qancha vaqt qoldi?", "ru": "Я уже вышел из самолёта. Сколько тебе ещё ехать?", "tj": "Ман аз ҳавопаймо фаромадам. То ба ин ҷо расидани ту чанд вақт мемонад?"},
                 {"speaker": "B", "zh": "二十分钟就到。", "pinyin": "Èrshí fēnzhōng jiù dào.", "uz": "Yigirma daqiqada yetib boraman.", "ru": "Через двадцать минут буду.", "tj": "Дар бист дақиқа мерасам."},
             ]
@@ -66,8 +66,8 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "你家离公司远吗？", "pinyin": "Nǐ jiā lí gōngsī yuǎn ma?", "uz": "Uying kompaniyadan uzoqmi?", "ru": "Ваш дом далеко от компании?", "tj": "Хонаи ту аз ширкат дур аст?"},
                 {"speaker": "B", "zh": "很远，坐公共汽车要一个多小时呢！", "pinyin": "Hěn yuǎn, zuò gōnggòng qìchē yào yí ge duō xiǎoshí ne!", "uz": "Juda uzoq, avtobus bilan bir soatdan ko'proq vaqt ketadi!", "ru": "Очень далеко, на автобусе больше часа!", "tj": "Бисёр дур, бо автобус аз як соат зиёд лозим!"},
-                {"speaker": "A", "zh": "坐公共汽车太慢了，你怎么不开车？", "pinyin": "Zuò gōnggòng qìchē tài màn le, nǐ zěnme bù kāi chē?", "uz": "Avtobus juda sekin, nega mashina haydamaysan?", "ru": "На автобусе слишком медленно, почему ты не едешь на машине?", "tj": "Бо автобус хеле суст, чаро ту мошин намерони?"},
-                {"speaker": "B", "zh": "开车也不快，路上车太多了！", "pinyin": "Kāi chē yě bù kuài, lùshang chē tài duō le!", "uz": "Mashina ham tez emas, yo'lda mashina juda ko'p!", "ru": "На машине тоже не быстро, на дороге слишком много машин!", "tj": "Мошин ҳам тез нест, дар роҳ мошин бисёр зиёд!"},
+                {"speaker": "A", "zh": "坐公共汽车太慢了，你怎么不开车？", "pinyin": "Zuò gōnggòng qìchē tài màn le, nǐ zěnme bù kāi chē?", "uz": "Avtobus juda sekin, nega mashina haydamaysan?", "ru": "На автобусе слишком медленно, почему ты не едешь на машине?", "tj": "Бо автобус хеле суст, чаро ту мошин намеронӣ?"},
+                {"speaker": "B", "zh": "开车也不快，路上车太多了！", "pinyin": "Kāi chē yě bù kuài, lùshang chē tài duō le!", "uz": "Mashina ham tez emas, yo'lda mashina juda ko'p!", "ru": "На машине тоже не быстро, на дороге слишком много машин!", "tj": "Мошин ҳам тез нест, дар роҳ мошин хеле бисёр аст!"},
             ]
         },
         {
@@ -77,10 +77,10 @@ LESSON = {
             "scene_ru": "В дороге",
             "scene_tj": "Дар роҳ",
             "dialogue": [
-                {"speaker": "A", "zh": "今天晚上我们一起吃饭吧，给你过生日。", "pinyin": "Jīntiān wǎnshang wǒmen yìqǐ chīfàn ba, gěi nǐ guò shēngrì.", "uz": "Bugun kechqurun birga ovqatlanaylik, senga tug'ilgan kunni nishonlaymiz.", "ru": "Давай сегодня вечером вместе поужинаем, отметим твой день рождения.", "tj": "Биёед имшаб якҷоя шом бихӯрем, таваллуди туро ҷашн мегирем."},
+                {"speaker": "A", "zh": "今天晚上我们一起吃饭吧，给你过生日。", "pinyin": "Jīntiān wǎnshang wǒmen yìqǐ chīfàn ba, gěi nǐ guò shēngrì.", "uz": "Bugun kechqurun birga ovqatlanaylik, tug'ilgan kuningni nishonlaymiz.", "ru": "Давай сегодня вечером вместе поужинаем, отметим твой день рождения.", "tj": "Биёед имшаб якҷоя шом бихӯрем, таваллуди туро ҷашн мегирем."},
                 {"speaker": "B", "zh": "今天？离我的生日还有一个多星期呢！", "pinyin": "Jīntiān? Lí wǒ de shēngrì hái yǒu yí ge duō xīngqī ne!", "uz": "Bugunmi? Mening tug'ilgan kunim hali bir haftadan ko'proq bor!", "ru": "Сегодня? До моего дня рождения ещё больше недели!", "tj": "Имрӯз? То таваллуди ман ҳанӯз аз як ҳафта зиёд мемонад!"},
                 {"speaker": "A", "zh": "下个星期我要去北京，今天过吧。", "pinyin": "Xià ge xīngqī wǒ yào qù Běijīng, jīntiān guò ba.", "uz": "Kelgusi hafta men Pekinga ketaman, shuning uchun bugun nishonlaymiz.", "ru": "На следующей неделе я еду в Пекин, давай отметим сегодня.", "tj": "Ҳафтаи оянда ман ба Пекин меравам, биёед имрӯз ҷашн гирем."},
-                {"speaker": "B", "zh": "好吧，离这儿不远有一个中国饭馆，走几分钟就到了。", "pinyin": "Hǎo ba, lí zhèr bù yuǎn yǒu yí ge Zhōngguó fànguǎn, zǒu jǐ fēnzhōng jiù dào le.", "uz": "Mayli, bu yerdan uzoq bo'lmagan yerda xitoy restoran bor, bir necha daqiqa yursak yetib boramiz.", "ru": "Хорошо, недалеко отсюда есть китайский ресторан, пешком несколько минут.", "tj": "Хуб, аз ин ҷо дур нест як тарабхонаи чинӣ ҳаст, чанд дақиқа пиёда рафтем мерасем."},
+                {"speaker": "B", "zh": "好吧，离这儿不远有一个中国饭馆，走几分钟就到了。", "pinyin": "Hǎo ba, lí zhèr bù yuǎn yǒu yí ge Zhōngguó fànguǎn, zǒu jǐ fēnzhōng jiù dào le.", "uz": "Mayli, bu yerdan uzoq bo'lmagan yerda xitoy restorani bor, bir necha daqiqa yursak yetib boramiz.", "ru": "Хорошо, недалеко отсюда есть китайский ресторан, пешком несколько минут.", "tj": "Хуб, на он қадар дур аз ин ҷо як тарабхонаи чинӣ ҳаст, чанд дақиқа пиёда равем, мерасем."},
             ]
         },
     ], ensure_ascii=False),
@@ -90,7 +90,7 @@ LESSON = {
             "title_zh": "语气副词“还”（2）",
             "title_uz": "Ravish 还 — ikkinchi ma'nosi (hali, hanuz)",
             "title_ru": "Наречие 还 — второе значение (ещё, по-прежнему)",
-            "title_tj": "Зарф 还 — маъноии дуввум (ҳанӯз, то ҳол)",
+            "title_tj": "Зарфи 还 — маънои дуввум (ҳанӯз, то ҳол)",
             "rule_uz": (
                 "'还' ravishining ikkinchi ma'nosi — 'hali, hanuz'.\n"
                 "Biror holat davom etayotganini yoki biror narsa hali sodir bo'lmaganini bildiradi.\n"
@@ -102,9 +102,9 @@ LESSON = {
                 "Часто используется вместе с частицей 呢."
             ),
             "rule_tj": (
-                "Маъноии дуввуми зарфи '还' — 'ҳанӯз, то ҳол'.\n"
+                "Маънои дуввуми зарфи '还' — 'ҳанӯз, то ҳол'.\n"
                 "Нишон медиҳад, ки ягон ҳолат идома дорад ё ягон чиз ҳанӯз рӯй надодааст.\n"
-                "Аксар вақт бо ҷузъаи 呢 якҷоя истифода мешавад."
+                "Аксар вақт бо ҳиссачаи 呢 якҷоя истифода мешавад."
             ),
             "examples": [
                 {"zh": "他还在教室学习呢。", "pinyin": "Tā hái zài jiàoshì xuéxí ne.", "uz": "U hali darsxonada o'qiyapti.", "ru": "Он ещё занимается в классе.", "tj": "Вай ҳанӯз дар синфхона дарс мехонад."},
@@ -126,7 +126,7 @@ LESSON = {
                 "Подчёркивает, что событие произойдёт быстрее или ближе, чем ожидалось."
             ),
             "rule_tj": (
-                "Зарфи '就' дар ифодаи вақт маъноии 'зуд, ба зудӣ, дарҳол'-ро медиҳад.\n"
+                "Зарфи '就' дар ифодаи вақт маънои 'зуд, ба зудӣ, дарҳол'-ро медиҳад.\n"
                 "Таъкид мекунад, ки ягон ҳодиса тезтар ё наздиктар аз он ки интизор буданд рӯй медиҳад."
             ),
             "examples": [
@@ -157,7 +157,7 @@ LESSON = {
             ),
             "examples": [
                 {"zh": "你家离公司远吗？", "pinyin": "Nǐ jiā lí gōngsī yuǎn ma?", "uz": "Uying kompaniyadan uzoqmi?", "ru": "Ваш дом далеко от компании?", "tj": "Хонаи ту аз ширкат дур аст?"},
-                {"zh": "离这儿不远有一个中国饭馆。", "pinyin": "Lí zhèr bù yuǎn yǒu yí ge Zhōngguó fànguǎn.", "uz": "Bu yerdan uzoq bo'lmagan yerda xitoy restoran bor.", "ru": "Недалеко отсюда есть китайский ресторан.", "tj": "Аз ин ҷо дур нест як тарабхонаи чинӣ ҳаст."},
+                {"zh": "离这儿不远有一个中国饭馆。", "pinyin": "Lí zhèr bù yuǎn yǒu yí ge Zhōngguó fànguǎn.", "uz": "Bu yerdan uzoq bo'lmagan yerda xitoy restorani bor.", "ru": "Недалеко отсюда есть китайский ресторан.", "tj": "На он қадар дур аз ин ҷо як тарабхонаи чинӣ ҳаст."},
             ]
         },
         {
@@ -165,7 +165,7 @@ LESSON = {
             "title_zh": "语气助词“呢”",
             "title_uz": "Modal yuklamasi 呢 (davomiylik, ta'kid, -chi?)",
             "title_ru": "Модальная частица 呢 (продолжение, усиление, -а?)",
-            "title_tj": "Ҷузъаи оҳангии 呢 (давомнокӣ, таъкид, -чӣ?)",
+            "title_tj": "Ҳиссачаи оҳангии 呢 (давомнокӣ, таъкид, -чӣ?)",
             "rule_uz": (
                 "'呢' yuklama gap oxirida kelib davomiylik yoki ta'kidlash bildiradigan ohang hosil qiladi.\n"
                 "Ko'pincha hayrat yoki ta'kid ifodalaydi.\n"
@@ -177,9 +177,9 @@ LESSON = {
                 "В вопросительном предложении имеет значение 'а?, ну?'."
             ),
             "rule_tj": (
-                "Ҷузъаи '呢' дар охири ҷумла оҳанги давомнокӣ ё таъкидро ба вуҷуд меорад.\n"
+                "Ҳиссачаи '呢' дар охири ҷумла оҳанги давомнокӣ ё таъкидро ба вуҷуд меорад.\n"
                 "Аксар вақт шигифт ё таъкидро ифода мекунад.\n"
-                "Дар ҷумлаи саволӣ маъноии '-чӣ? -а?' дорад."
+                "Дар ҷумлаи саволӣ маънои '-чӣ? -а?' дорад."
             ),
             "examples": [
                 {"zh": "坐公共汽车要一个多小时呢！", "pinyin": "Zuò gōnggòng qìchē yào yí ge duō xiǎoshí ne!", "uz": "Avtobus bilan bir soatdan ko'proq vaqt ketadi!", "ru": "На автобусе больше часа!", "tj": "Бо автобус аз як соат зиёд лозим!"},

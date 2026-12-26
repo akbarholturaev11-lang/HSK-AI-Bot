@@ -72,15 +72,15 @@
       "rule": {
         "uz": "'从' old ko'makchisi joy yoki vaqtni bildiradi va 'dan/boshlab' ma'nosini beradi.\nOdatda 'cóng … kāishǐ' (…dan boshlab) yoki 'cóng … dào …' (…dan …gacha) ko'rinishida ishlatiladi.",
         "ru": "Предлог '从' обозначает место или время и означает 'от/с/начиная с'.\nОбычно используется в форме 'cóng … kāishǐ' (начиная с …) или 'cóng … dào …' (от … до …).",
-        "tj": "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маъноии 'аз/аз ибтидои'-ро медиҳад.\nОдатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
+        "tj": "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маънои 'аз/аз ибтидои'-ро медиҳад.\nОдатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
       },
       "examples": [
         {
           "zh": "他从下个星期一开始上班。",
           "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān.",
           "translation": {
-            "uz": "U kelasi dushanba kundan boshlab ishga chiqadi.",
-            "ru": "Он начнёт работать с ближайшего понедельника.",
+            "uz": "U kelasi dushanbadan boshlab ishga chiqadi.",
+            "ru": "Он начнёт работать со следующего понедельника.",
             "tj": "Вай аз душанбаи оянда кор мекунад."
           }
         },
@@ -99,7 +99,7 @@
   "dialogues": [
     {
       "scene": {
-        "uz": "Telefon qo'ng'iroqi",
+        "uz": "Telefon qo'ng'irog'i",
         "ru": "Телефонный разговор",
         "tj": "Занги телефон"
       },
@@ -109,9 +109,9 @@
           "zh": "你好！请问张欢在吗？",
           "pinyin": "Nǐ hǎo! Qǐngwèn Zhāng Huān zài ma?",
           "text": {
-            "uz": "Salom! Iltimos, Chjan Xuan bormi?",
+            "uz": "Salom! Kechirasiz, Chjan Xuan bormi?",
             "ru": "Здравствуйте! Скажите, Чжан Хуань здесь?",
-            "tj": "Салом! Лутфан, Чжан Хуан ҳаст?"
+            "tj": "Салом! Мебахшед, Чжан Хуан ҳаст?"
           }
         },
         {
@@ -121,7 +121,7 @@
           "text": {
             "uz": "Siz xato raqamga terdingiz, bizda Chjan Xuan ismli odam yo'q.",
             "ru": "Вы набрали неправильный номер, у нас нет человека по имени Чжан Хуань.",
-            "tj": "Шумо рақами хато зададед, дар ин ҷо Чжан Хуан нест."
+            "tj": "Шумо рақами нодуруст гирифтед, дар ин ҷо касе бо номи Чжан Хуан нест."
           }
         },
         {
@@ -158,7 +158,7 @@
           "zh": "我第一次跳舞是在七岁的时候。",
           "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.",
           "text": {
-            "uz": "Men birinchi marta etti yoshimda raqs tushganman.",
+            "uz": "Men birinchi marta yetti yoshimda raqs tushganman.",
             "ru": "Я впервые станцевал в семь лет.",
             "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."
           }
@@ -168,7 +168,7 @@
           "zh": "我女儿今年七岁了。我希望她能跟您学跳舞，可以吗？",
           "pinyin": "Wǒ nǚ'ér jīnnián qī suì le. Wǒ xīwàng tā néng gēn nín xué tiàowǔ, kěyǐ ma?",
           "text": {
-            "uz": "Mening qizim bu yil etti yoshga kirdi. Umid qilamanki u sizdan raqs o'rgansa bo'ladimi?",
+            "uz": "Mening qizim bu yil yetti yoshga kirdi. U sizdan raqs o'rgansa, degan umiddaman, bo'ladimi?",
             "ru": "Моей дочери в этом году исполнилось семь лет. Я надеюсь, она сможет учиться танцевать у вас, можно?",
             "tj": "Духтарам имсол ҳафт сола шуд. Умедворам, ки вай метавонад назди шумо рақс ёд гирад, мумкин?"
           }
@@ -217,8 +217,8 @@
           "zh": "从下个星期一开始。",
           "pinyin": "Cóng xià ge xīngqīyī kāishǐ.",
           "text": {
-            "uz": "Kelasi dushanba kundan boshlab.",
-            "ru": "С ближайшего понедельника.",
+            "uz": "Kelasi dushanbadan boshlab.",
+            "ru": "Со следующего понедельника.",
             "tj": "Аз душанбаи оянда."
           }
         },
@@ -564,15 +564,15 @@
             "rule": {
               "uz": "'从' old ko'makchisi joy yoki vaqtni bildiradi va 'dan/boshlab' ma'nosini beradi.\nOdatda 'cóng … kāishǐ' (…dan boshlab) yoki 'cóng … dào …' (…dan …gacha) ko'rinishida ishlatiladi.",
               "ru": "Предлог '从' обозначает место или время и означает 'от/с/начиная с'.\nОбычно используется в форме 'cóng … kāishǐ' (начиная с …) или 'cóng … dào …' (от … до …).",
-              "tj": "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маъноии 'аз/аз ибтидои'-ро медиҳад.\nОдатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
+              "tj": "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маънои 'аз/аз ибтидои'-ро медиҳад.\nОдатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
             },
             "examples": [
               {
                 "zh": "他从下个星期一开始上班。",
                 "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān.",
                 "translation": {
-                  "uz": "U kelasi dushanba kundan boshlab ishga chiqadi.",
-                  "ru": "Он начнёт работать с ближайшего понедельника.",
+                  "uz": "U kelasi dushanbadan boshlab ishga chiqadi.",
+                  "ru": "Он начнёт работать со следующего понедельника.",
                   "tj": "Вай аз душанбаи оянда кор мекунад."
                 }
               },

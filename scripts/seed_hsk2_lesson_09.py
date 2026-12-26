@@ -14,7 +14,7 @@ LESSON = {
     "lesson_code": "HSK2-L09",
     "title": "题太多，我没做完",
     "goal": json.dumps({"uz": "Natija fe'llari, 'cóng' old ko'makchisi va 'dì' tartib ko'rsatkichi yordamida gaplar tuzishni o'rganish.", "ru": "Научиться строить предложения с результативными глаголами, предлогом 'cóng' и порядковым показателем 'dì'.", "tj": "Омӯзиши тартиб додани ҷумлаҳо бо феълҳои натиҷавӣ, пешоянди 'cóng' ва нишондиҳандаи тартиби 'dì'."}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda biz xato qilish, biror narsani boshlamoq va tartib ifodalash bilan bog'liq so'zlarni o'rganamiz. Telefon suhbati, maktab va ish hayotidan olingan voqealar orqali natija bildiruvchi fe'l qo'shimchalaridan foydalanishni mashq qilamiz. Shuningdek, 'cóng' (dan/boshlab) va 'dì' (tartib ko'rsatkichi) kabi muhim grammatik qurilmalarni o'zlashtiramiz.", "ru": "В этом уроке мы изучаем слова, связанные с ошибками, началом чего-либо и выражением порядка. Практикуем использование результативных суффиксов глаголов через телефонный разговор, школьные и рабочие ситуации. Также осваиваем важные грамматические конструкции: 'cóng' (от/начиная с) и 'dì' (порядковый показатель).", "tj": "Дар ин дарс мо калимаҳои марбут ба хато кардан, оғоз кардан ва ифодаи тартибро меомӯзем. Истифодаи суффиксҳои феъли натиҷавиро бо ёрии гуфтугӯи телефонӣ, ҳодисаҳои мактабӣ ва корӣ машқ мекунем. Инчунин сохтҳои муҳими грамматикии 'cóng' (аз/аз ибтидои) ва 'dì' (нишондиҳандаи тартиб)-ро аз бар мекунем."}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda biz xato qilish, biror narsani boshlash va tartib ifodalash bilan bog'liq so'zlarni o'rganamiz. Telefon suhbati, maktab va ish hayotidan olingan voqealar orqali natija bildiruvchi fe'l qo'shimchalaridan foydalanishni mashq qilamiz. Shuningdek, 'cóng' (dan/boshlab) va 'dì' (tartib ko'rsatkichi) kabi muhim grammatik qurilmalarni o'zlashtiramiz.", "ru": "В этом уроке мы изучаем слова, связанные с ошибками, началом чего-либо и выражением порядка. Практикуем использование результативных суффиксов глаголов через телефонный разговор, школьные и рабочие ситуации. Также осваиваем важные грамматические конструкции: 'cóng' (от/начиная с) и 'dì' (порядковый показатель).", "tj": "Дар ин дарс мо калимаҳои марбут ба хато кардан, оғоз кардан ва ифодаи тартибро меомӯзем. Истифодаи суффиксҳои феъли натиҷавиро бо ёрии гуфтугӯи телефонӣ, ҳодисаҳои мактабӣ ва корӣ машқ мекунем. Инчунин сохтҳои муҳими грамматикии 'cóng' (аз/аз ибтидои) ва 'dì' (нишондиҳандаи тартиб)-ро аз бар мекунем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "错",   "pinyin": "cuò",      "pos": "adj.",  "uz": "xato, noto'g'ri",                  "ru": "неправильный, ошибочный",            "tj": "хато, нодуруст"},
         {"no": 2,  "zh": "从",   "pinyin": "cóng",     "pos": "prep.", "uz": "dan, boshlab (joy yoki vaqt)",     "ru": "от, с, начиная с (место или время)", "tj": "аз, аз ибтидои (ҷой ё вақт)"},
@@ -32,12 +32,12 @@ LESSON = {
         {
             "block_no": 1,
             "section_label": "课文 1",
-            "scene_uz": "Telefon qo'ng'iroqi",
+            "scene_uz": "Telefon qo'ng'irog'i",
             "scene_ru": "Телефонный разговор",
             "scene_tj": "Занги телефон",
             "dialogue": [
-                {"speaker": "A", "zh": "你好！请问张欢在吗？", "pinyin": "Nǐ hǎo! Qǐngwèn Zhāng Huān zài ma?", "uz": "Salom! Iltimos, Chjan Xuan bormi?", "ru": "Здравствуйте! Скажите, Чжан Хуань здесь?", "tj": "Салом! Лутфан, Чжан Хуан ҳаст?"},
-                {"speaker": "B", "zh": "你打错了，我们这儿没有叫张欢的。", "pinyin": "Nǐ dǎ cuò le, wǒmen zhèr méiyǒu jiào Zhāng Huān de.", "uz": "Siz xato raqamga terdingiz, bizda Chjan Xuan ismli odam yo'q.", "ru": "Вы набрали неправильный номер, у нас нет человека по имени Чжан Хуань.", "tj": "Шумо рақами хато зададед, дар ин ҷо Чжан Хуан нест."},
+                {"speaker": "A", "zh": "你好！请问张欢在吗？", "pinyin": "Nǐ hǎo! Qǐngwèn Zhāng Huān zài ma?", "uz": "Salom! Kechirasiz, Chjan Xuan bormi?", "ru": "Здравствуйте! Скажите, Чжан Хуань здесь?", "tj": "Салом! Мебахшед, Чжан Хуан ҳаст?"},
+                {"speaker": "B", "zh": "你打错了，我们这儿没有叫张欢的。", "pinyin": "Nǐ dǎ cuò le, wǒmen zhèr méiyǒu jiào Zhāng Huān de.", "uz": "Siz xato raqamga terdingiz, bizda Chjan Xuan ismli odam yo'q.", "ru": "Вы набрали неправильный номер, у нас нет человека по имени Чжан Хуань.", "tj": "Шумо рақами нодуруст гирифтед, дар ин ҷо касе бо номи Чжан Хуан нест."},
                 {"speaker": "A", "zh": "对不起。", "pinyin": "Duìbuqǐ.", "uz": "Kechirasiz.", "ru": "Извините.", "tj": "Бубахшед."},
             ]
         },
@@ -49,8 +49,8 @@ LESSON = {
             "scene_tj": "Дар мактаб",
             "dialogue": [
                 {"speaker": "A", "zh": "您从几岁开始学跳舞？", "pinyin": "Nín cóng jǐ suì kāishǐ xué tiàowǔ?", "uz": "Siz necha yoshdan raqs o'rganishni boshladingiz?", "ru": "С какого возраста вы начали учиться танцевать?", "tj": "Шумо аз чанд солагӣ рақс омӯхтанро оғоз кардед?"},
-                {"speaker": "B", "zh": "我第一次跳舞是在七岁的时候。", "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.", "uz": "Men birinchi marta etti yoshimda raqs tushganman.", "ru": "Я впервые станцевал в семь лет.", "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."},
-                {"speaker": "A", "zh": "我女儿今年七岁了。我希望她能跟您学跳舞，可以吗？", "pinyin": "Wǒ nǚ'ér jīnnián qī suì le. Wǒ xīwàng tā néng gēn nín xué tiàowǔ, kěyǐ ma?", "uz": "Mening qizim bu yil etti yoshga kirdi. Umid qilamanki u sizdan raqs o'rgansa bo'ladimi?", "ru": "Моей дочери в этом году исполнилось семь лет. Я надеюсь, она сможет учиться танцевать у вас, можно?", "tj": "Духтарам имсол ҳафт сола шуд. Умедворам, ки вай метавонад назди шумо рақс ёд гирад, мумкин?"},
+                {"speaker": "B", "zh": "我第一次跳舞是在七岁的时候。", "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.", "uz": "Men birinchi marta yetti yoshimda raqs tushganman.", "ru": "Я впервые станцевал в семь лет.", "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."},
+                {"speaker": "A", "zh": "我女儿今年七岁了。我希望她能跟您学跳舞，可以吗？", "pinyin": "Wǒ nǚ'ér jīnnián qī suì le. Wǒ xīwàng tā néng gēn nín xué tiàowǔ, kěyǐ ma?", "uz": "Mening qizim bu yil yetti yoshga kirdi. U sizdan raqs o'rgansa, degan umiddaman, bo'ladimi?", "ru": "Моей дочери в этом году исполнилось семь лет. Я надеюсь, она сможет учиться танцевать у вас, можно?", "tj": "Духтарам имсол ҳафт сола шуд. Умедворам, ки вай метавонад назди шумо рақс ёд гирад, мумкин?"},
                 {"speaker": "B", "zh": "没问题，非常欢迎。", "pinyin": "Méi wèntí, fēicháng huānyíng.", "uz": "Muammo yo'q, juda xush kelibsiz.", "ru": "Нет проблем, очень рады.", "tj": "Мушкил нест, хуш омадед."},
             ]
         },
@@ -63,7 +63,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "你知道吗？大卫找到工作了。", "pinyin": "Nǐ zhīdào ma? Dàwèi zhǎodào gōngzuò le.", "uz": "Bilasizmi? Devid ish topdi.", "ru": "Знаешь? Дэвид нашёл работу.", "tj": "Медонӣ? Дэвид кор ёфт."},
                 {"speaker": "B", "zh": "太好了！他从什么时候开始上班？", "pinyin": "Tài hǎo le! Tā cóng shénme shíhou kāishǐ shàngbān?", "uz": "Juda yaxshi! U qachondan boshlab ishga chiqadi?", "ru": "Отлично! С какого времени он начнёт работать?", "tj": "Аъло! Вай аз кай кор мекунад?"},
-                {"speaker": "A", "zh": "从下个星期一开始。", "pinyin": "Cóng xià ge xīngqīyī kāishǐ.", "uz": "Kelasi dushanba kundan boshlab.", "ru": "С ближайшего понедельника.", "tj": "Аз душанбаи оянда."},
+                {"speaker": "A", "zh": "从下个星期一开始。", "pinyin": "Cóng xià ge xīngqīyī kāishǐ.", "uz": "Kelasi dushanbadan boshlab.", "ru": "Со следующего понедельника.", "tj": "Аз душанбаи оянда."},
                 {"speaker": "B", "zh": "这是他的第一个工作，希望他能喜欢。", "pinyin": "Zhè shì tā de dì yī ge gōngzuò, xīwàng tā néng xǐhuan.", "uz": "Bu uning birinchi ishi, umid qilamanki yoqadi.", "ru": "Это его первая работа, надеюсь, ему понравится.", "tj": "Ин кори аввалинаш аст, умедворам, ки писандаш ояд."},
             ]
         },
@@ -91,7 +91,7 @@ LESSON = {
             "rule_uz": (
                 "Natija to'ldiruvchisi (结果补语) fe'ldan keyin qo'shilib, harakatning natijasini bildiradi.\n"
                 "Masalan: 听懂 (eshitib tushunmoq), 做完 (tamomlamoq), 找到 (topmoq).\n"
-                "Inkor shaklida 没 yoki 没有 ishlatiladi: 没做完 (tamomlaolmadim)."
+                "Inkor shaklida 没 yoki 没有 ishlatiladi: 没做完 (tamomlay olmadim)."
             ),
             "rule_ru": (
                 "Результативное дополнение (结果补语) добавляется после глагола и выражает результат действия.\n"
@@ -105,7 +105,7 @@ LESSON = {
             ),
             "examples": [
                 {"zh": "我听懂了。", "pinyin": "Wǒ tīngdǒng le.", "uz": "Men eshitib tushundim.", "ru": "Я понял на слух.", "tj": "Ман шунида фаҳмидам."},
-                {"zh": "题太多，我没做完。", "pinyin": "Tí tài duō, wǒ méi zuòwán.", "uz": "Savollar ko'p edi, men tamomlaolmadim.", "ru": "Заданий было много, я не успел закончить.", "tj": "Саволҳо зиёд буданд, ман нарасидам тамом кунам."},
+                {"zh": "题太多，我没做完。", "pinyin": "Tí tài duō, wǒ méi zuòwán.", "uz": "Savollar ko'p edi, men tamomlay olmadim.", "ru": "Заданий было много, я не успел закончить.", "tj": "Саволҳо зиёд буданд, ман нарасидам тамом кунам."},
             ]
         },
         {
@@ -123,11 +123,11 @@ LESSON = {
                 "Обычно используется в форме 'cóng … kāishǐ' (начиная с …) или 'cóng … dào …' (от … до …)."
             ),
             "rule_tj": (
-                "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маъноии 'аз/аз ибтидои'-ро медиҳад.\n"
+                "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маънои 'аз/аз ибтидои'-ро медиҳад.\n"
                 "Одатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
             ),
             "examples": [
-                {"zh": "他从下个星期一开始上班。", "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān.", "uz": "U kelasi dushanba kundan boshlab ishga chiqadi.", "ru": "Он начнёт работать с ближайшего понедельника.", "tj": "Вай аз душанбаи оянда кор мекунад."},
+                {"zh": "他从下个星期一开始上班。", "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān.", "uz": "U kelasi dushanbadan boshlab ishga chiqadi.", "ru": "Он начнёт работать со следующего понедельника.", "tj": "Вай аз душанбаи оянда кор мекунад."},
                 {"zh": "您从几岁开始学跳舞？", "pinyin": "Nín cóng jǐ suì kāishǐ xué tiàowǔ?", "uz": "Siz necha yoshdan raqs o'rganishni boshladingiz?", "ru": "С какого возраста вы начали учиться танцевать?", "tj": "Шумо аз чанд солагӣ рақс омӯхтанро оғоз кардед?"},
             ]
         },
@@ -141,7 +141,7 @@ LESSON = {
                 "'第' prefiksi raqamlardan oldin qo'yilib tartib sonlarini hosil qiladi:\n"
                 "第一 (birinchi), 第二 (ikkinchi) va h.k.\n"
                 "Bu inglizcha '-th' qo'shimchasiga o'xshaydi.\n"
-                "Odiy sanoq sonlardan farqli ravishda narsa-predmetning tartibini bildiradi."
+                "Oddiy sanoq sonlardan farqli ravishda narsa-predmetning tartibini bildiradi."
             ),
             "rule_ru": (
                 "Префикс '第' перед числами образует порядковые числительные:\n"
@@ -152,12 +152,12 @@ LESSON = {
             "rule_tj": (
                 "Пешванди '第' пеш аз ададҳо ададҳои тартибиро месозад:\n"
                 "第一 (якум/аввалин), 第二 (дуввум) ва ғ.\n"
-                "Ба суффикси '-um' дар тоҷикӣ монанд аст.\n"
-                "Дар фарқ аз ададҳои шуморавӣ, тартиби ашёро нишон медиҳад."
+                "Ба суффикси '-ум' дар тоҷикӣ монанд аст.\n"
+                "Бар фарқ аз ададҳои шуморавӣ, тартиби ашёро нишон медиҳад."
             ),
             "examples": [
                 {"zh": "这是他的第一个工作。", "pinyin": "Zhè shì tā de dì yī ge gōngzuò.", "uz": "Bu uning birinchi ishi.", "ru": "Это его первая работа.", "tj": "Ин кори аввалинаш аст."},
-                {"zh": "我第一次跳舞是在七岁的时候。", "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.", "uz": "Men birinchi marta etti yoshimda raqs tushganman.", "ru": "Я впервые танцевал в семь лет.", "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."},
+                {"zh": "我第一次跳舞是在七岁的时候。", "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.", "uz": "Men birinchi marta yetti yoshimda raqs tushganman.", "ru": "Я впервые танцевал в семь лет.", "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."},
             ]
         },
     ], ensure_ascii=False),
@@ -196,8 +196,8 @@ LESSON = {
             "instruction_ru": "Переведите следующие предложения на русский язык:",
             "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
-                {"prompt_uz": "题太多，我没做完。", "prompt_ru": "题太多，我没做完。", "prompt_tj": "题太多，我没做完。", "answer": "Savollar juda ko'p edi, men tamomlaolmadim.", "pinyin": "Tí tài duō, wǒ méi zuòwán."},
-                {"prompt_uz": "他从下个星期一开始上班。", "prompt_ru": "他从下个星期一开始上班。", "prompt_tj": "他从下个星期一开始上班。", "answer": "U kelasi dushanba kundan boshlab ishga chiqadi.", "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān."},
+                {"prompt_uz": "题太多，我没做完。", "prompt_ru": "题太多，我没做完。", "prompt_tj": "题太多，我没做完。", "answer": "Savollar juda ko'p edi, men tamomlay olmadim.", "pinyin": "Tí tài duō, wǒ méi zuòwán."},
+                {"prompt_uz": "他从下个星期一开始上班。", "prompt_ru": "他从下个星期一开始上班。", "prompt_tj": "他从下个星期一开始上班。", "answer": "U kelasi dushanbadan boshlab ishga chiqadi.", "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān."},
             ]
         },
     ], ensure_ascii=False),
@@ -205,8 +205,8 @@ LESSON = {
         {"no": 1, "answers": ["错", "跳舞", "第一", "希望", "懂"]},
         {"no": 2, "answers": ["没", "完", "从", "第"]},
         {"no": 3, "answers": [
-            "Savollar juda ko'p edi, men tamomlaolmadim.",
-            "U kelasi dushanba kundan boshlab ishga chiqadi.",
+            "Savollar juda ko'p edi, men tamomlay olmadim.",
+            "U kelasi dushanbadan boshlab ishga chiqadi.",
         ]},
     ], ensure_ascii=False),
     "homework_json": json.dumps([

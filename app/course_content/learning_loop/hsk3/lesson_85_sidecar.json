@@ -52,7 +52,7 @@
       "tj": "Монеаи асосии ҳолатро чӣ тавр мефаҳмонед?",
       "uz": "Vaziyatdagi asosiy to‘siqni qanday tushuntirasiz?"
     },
-    "next_source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+    "next_source_sha": "6248147b3c4ec4786a35b07dcdfa1a26fb9188023659efed5c9b06de5d0143b6",
     "next_task_id": "hsk3.explain_time_constraint.v1.mission",
     "probe_task_ids": [
       "hsk3.explain_time_constraint.v1.probe.0",
@@ -60,11 +60,11 @@
       "hsk3.explain_time_constraint.v1.probe.2",
       "hsk3.explain_time_constraint.v1.probe.3"
     ],
-    "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+    "source_sha": "177e86ee7c48c57f8e079ca2b2d592ed2ab8104a13bb9495c9a86d10f0ddab93",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "de20a54787a1fdb4f80dffe71eee4dd4a13557a973d3d4ab9236de20663c9066",
+  "digest": "377bf40ebae708f298ad53009621829f183c5e7b611a0d142dea0d09b99f34fb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

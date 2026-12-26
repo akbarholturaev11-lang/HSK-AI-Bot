@@ -179,7 +179,7 @@
       "type": "pinyin_choice",
       "expected_answer": "xièxie",
       "explanation": {
-        "uz": "谢谢 (xièxie) — «rahmat». Birinchi 谢 — to'rtinchi ohang; ikkinchisi odatda engil ohangda aytiladi.",
+        "uz": "谢谢 (xièxie) — «rahmat». Birinchi 谢 — to'rtinchi ohang; ikkinchisi odatda yengil ohangda aytiladi.",
         "ru": "谢谢 (xièxie) — «спасибо». Первый 谢 — четвёртый тон, второй обычно произносится нейтрально.",
         "tj": "谢谢 (xièxie) — «раҳмат». 谢-и аввал оҳанги чорум, дуюм одатан оҳанги сабук дорад."
       }
@@ -251,7 +251,7 @@
       "type": "pinyin_choice",
       "expected_answer": "nǐmen",
       "explanation": {
-        "uz": "你们 (nǐmen) — ko'plikdagi «sizlar»: nǐ + engil ohangli men. 您 (nín) esa bir kishiga hurmat shakli.",
+        "uz": "你们 (nǐmen) — ko'plikdagi «sizlar»: nǐ + yengil ohangli men. 您 (nín) esa bir kishiga hurmat shakli.",
         "ru": "你们 (nǐmen) — «вы» (мн. ч.): nǐ + нейтральный men. 您 (nín) — уважительное «Вы» одному человеку.",
         "tj": "你们 (nǐmen) — «шумо» (ҷамъ): nǐ + men бо оҳанги сабук. 您 (nín) — эҳтиром ба як нафар."
       }

@@ -8,7 +8,7 @@
   "checkpoint": true,
   "title": "别忘了把空调关了",
   "subtitle": {
-    "uz": "把-konstruktsiyasi (1-qism), taxminiy sonlar '左右' va fe'l+了+ob'ekt+了 o'rganish",
+    "uz": "把-konstruksiyasi (1-qism), taxminiy sonlar '左右' va fe'l+了+obyekt+了 o'rganish",
     "ru": "Изучить конструкцию 把 (часть 1), приблизительные числа '左右' и Гл+了+объект+了",
     "tj": "Омӯхтани сохти 把 (қисми 1), рақамҳои тахминии '左右' ва Ф+了+объект+了"
   },
@@ -229,13 +229,13 @@
     {
       "no": 1,
       "title": {
-        "uz": "把-konstruktsiyasi①: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
+        "uz": "把-konstruksiyasi①: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
         "ru": "Конструкция 把①: 把 + объект + Гл + результатное/направленное дополнение",
         "tj": "Сохти 把①: 把 + объект + Ф + пуркунандаи натиҷа/самт"
       },
       "title_zh": "把字句①：把 + O + V + 结果/趋向补语",
       "rule": {
-        "uz": "'把'-konstruktsiyasi ob'ektga nisbatan harakatning natijasini ta'kidlaydi. Tuzilma: Subekt + 把 + ob'ekt + fe'l + natija. Fe'l yolg'iz kelmaydi, oldida yoki keyin qo'shimcha element bo'lishi kerak.",
+        "uz": "'把'-konstruksiyasi obyektga nisbatan harakatning natijasini ta'kidlaydi. Tuzilma: Subyekt + 把 + obyekt + fe'l + natija. Fe'l yolg'iz kelmaydi, oldida yoki keyin qo'shimcha element bo'lishi kerak.",
         "ru": "Конструкция '把' подчёркивает результат действия над объектом. Структура: Подлежащее + 把 + объект + глагол + результат. Глагол не стоит один, нужен дополнительный элемент.",
         "tj": "Сохти '把' натиҷаи амал нисбат ба объектро таъкид мекунад. Сохт: Мубтадо + 把 + объект + феъл + натиҷа. Феъл танҳо намеояд, унсури иловагӣ лозим аст."
       },
@@ -297,7 +297,7 @@
     {
       "no": 3,
       "title": {
-        "uz": "Fe'l + le + ob'ekt + le (harakat tugallangan)",
+        "uz": "Fe'l + le + obyekt + le (harakat tugallangan)",
         "ru": "Глагол + 了 + объект + 了 (действие завершено)",
         "tj": "Феъл + 了 + объект + 了 (амал тамом шудааст)"
       },
@@ -423,7 +423,7 @@
           "text": {
             "uz": "Xo'p. Menejer Wang soat ikki atrofida qo'ng'iroq qildi.",
             "ru": "Хорошо. Менеджер Ван около двух позвонил.",
-            "tj": "Хуб. Мудир Ванг тахминан соати ду занг зад."
+            "tj": "Хуб. Мудир Ван тахминан соати ду занг зад."
           }
         },
         {

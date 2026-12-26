@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "'Bundan tashqari ham/yana' iboralari, so'roq olmoshlarining umumlashtiruvchi qo'llanishi va 'juda' ifodalovchi '极了' o'rganish",
     "ru": "Выражения 'помимо/кроме', обобщающее использование вопросительных местоимений и '极了' (очень)",
-    "tj": "Ибораҳои 'ғайр аз/ба ҷуз', истифодаи умумикунандаи зомирҳои саволӣ ва '极了' (хеле)"
+    "tj": "Ибораҳои 'ғайр аз/ба ҷуз', истифодаи умумикунандаи ҷонишинҳои саволӣ ва '极了' (хеле)"
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -79,9 +79,9 @@
           "zh": "除了血压以外，其他都没问题。",
           "pinyin": "Chúle xuèyā yǐwài, qítā dōu méi wèntí.",
           "translation": {
-            "uz": "Qon bosimdan tashqari, boshqa hamma narsa muammosiz.",
+            "uz": "Qon bosimidan tashqari, boshqa hamma narsa muammosiz.",
             "ru": "Кроме давления, всё остальное без проблем.",
-            "tj": "Ба ғайр аз фишори хун, ҳама чизи дигар мушкиле нест."
+            "tj": "Ба ғайр аз фишори хун, дар чизҳои дигар мушкиле нест."
           }
         },
         {
@@ -601,9 +601,9 @@
                 "zh": "除了血压以外，其他都没问题。",
                 "pinyin": "Chúle xuèyā yǐwài, qítā dōu méi wèntí.",
                 "translation": {
-                  "uz": "Qon bosimdan tashqari, boshqa hamma narsa muammosiz.",
+                  "uz": "Qon bosimidan tashqari, boshqa hamma narsa muammosiz.",
                   "ru": "Кроме давления, всё остальное без проблем.",
-                  "tj": "Ба ғайр аз фишори хун, ҳама чизи дигар мушкиле нест."
+                  "tj": "Ба ғайр аз фишори хун, дар чизҳои дигар мушкиле нест."
                 }
               },
               {

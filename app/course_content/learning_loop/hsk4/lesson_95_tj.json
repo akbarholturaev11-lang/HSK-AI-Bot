@@ -1,8 +1,8 @@
 {
-  "digest": "1094917f3c7d1ada264a54c41f4036658406cdeb507fcdbe5cc4dda4e2aaf12c",
+  "digest": "9aa0dfe79f18a3ef6fa2f09d9171b1c7991485473b3a88d0685a1a8194259e81",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
   "tasks": [
     {
       "exposure_id": "hsk4.acknowledge_language_limits.v1",
@@ -54,7 +54,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -107,7 +107,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -126,7 +126,7 @@
           "новобаста аз",
           "маҷалла",
           "меҳмонхона",
-          "акс ҳол"
+          "дар акси ҳол"
         ],
         "pinyin": "fǒuzé",
         "prompt": "否则",
@@ -138,7 +138,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -157,7 +157,7 @@
           "новобаста аз",
           "маҷалла",
           "меҳмонхона",
-          "акс ҳол"
+          "дар акси ҳол"
         ],
         "pinyin": "fǒuzé",
         "prompt": "否则",
@@ -169,7 +169,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -185,7 +185,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "акс ҳол",
+          "дар акси ҳол",
           "маҷалла",
           "новобаста аз",
           "меҳмонхона"
@@ -200,7 +200,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -216,7 +216,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "акс ҳол",
+          "дар акси ҳол",
           "маҷалла",
           "новобаста аз",
           "меҳмонхона"
@@ -231,7 +231,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -250,7 +250,7 @@
           "меҳмонхона",
           "новобаста аз",
           "маҷалла",
-          "акс ҳол"
+          "дар акси ҳол"
         ],
         "pinyin": "wúlùn",
         "prompt": "无论",
@@ -262,7 +262,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -281,7 +281,7 @@
           "меҳмонхона",
           "новобаста аз",
           "маҷалла",
-          "акс ҳол"
+          "дар акси ҳол"
         ],
         "pinyin": "wúlùn",
         "prompt": "无论",
@@ -293,7 +293,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -311,7 +311,7 @@
         "options": [
           "меҳмонхона",
           "маҷалла",
-          "акс ҳол",
+          "дар акси ҳол",
           "новобаста аз"
         ],
         "pinyin": "zázhì",
@@ -324,7 +324,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     },
     {
@@ -342,7 +342,7 @@
         "options": [
           "меҳмонхона",
           "маҷалла",
-          "акс ҳол",
+          "дар акси ҳол",
           "новобаста аз"
         ],
         "pinyin": "zázhì",
@@ -355,7 +355,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
       "version": 1
     }
   ],

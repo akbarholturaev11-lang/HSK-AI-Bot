@@ -47,11 +47,11 @@
     "next_source_sha": "0f1d698b82af080171f70914c939ca17aa0a3911e8d6c7022cdb1a97da38c746",
     "next_task_id": "hsk4.acknowledge_language_limits.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "0389d56835647427df642b9c4429f59c7882a6ce00550690d8227b8035185fd9",
+    "source_sha": "543ffb180c44c5b717d9b1ed66f36ff9869f7985044bbc11e0896c8a571615e6",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "a647914a2095073fe50dbd97be0e9353ac0c76e5f676cd4a8e9645b3f2a081c7",
+  "digest": "92aeda0e46d4a58e19a0bae18a81ca155739adf46939490e47d35a996d7bad24",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }

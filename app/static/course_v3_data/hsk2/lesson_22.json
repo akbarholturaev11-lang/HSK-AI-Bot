@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "Xarid qilish, ovqatlanish va dam olish haqidagi suhbatlarda o'z fikrini bildira olish; 就 ravishi, 还 ravishi va 有点儿 miqdor birikmasini o'zlashtirish.",
     "ru": "Научиться выражать своё мнение в разговорах о покупках, еде и отдыхе; освоить наречие 就, наречие 还 и конструкцию 有点儿.",
-    "tj": "Баён кардани фикр дар сӯҳбатҳо дар бораи харидорӣ, хӯрок ва истироҳат; азхудкунии зарфи 就, зарфи 还 ва ибораи 有点儿."
+    "tj": "Баён кардани фикр дар суҳбатҳо дар бораи харидорӣ, хӯрок ва истироҳат; азхудкунии зарфи 就, зарфи 还 ва ибораи 有点儿."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -23,7 +23,7 @@
       "meaning": {
         "uz": "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
         "ru": "частица вопроса или предложения (ведь, давай)",
-        "tj": "зарраи савол ё пешниҳод"
+        "tj": "ҳиссачаи савол ё пешниҳод"
       }
     },
     {
@@ -32,7 +32,7 @@
       "pinyin": "jiàn",
       "pos": "m.",
       "meaning": {
-        "uz": "dona (kiyim uchun ko'makchi)",
+        "uz": "dona (kiyim uchun sanoq so'zi)",
         "ru": "штука (счётное слово для одежды)",
         "tj": "дона (воҳиди шумориши либос)"
       }
@@ -43,7 +43,7 @@
       "pinyin": "hái",
       "pos": "adv.",
       "meaning": {
-        "uz": "hali, yana; qabul qilarli, yaxshi",
+        "uz": "hali, yana; yomon emas, yaxshi",
         "ru": "ещё, пока; приемлемо, неплохо",
         "tj": "ҳанӯз, боз; қобили қабул"
       }
@@ -54,9 +54,9 @@
       "pinyin": "kěyǐ",
       "pos": "adj.",
       "meaning": {
-        "uz": "mumkin, yaxshi, qabul qilarli",
+        "uz": "mumkin, yaxshi, yomon emas",
         "ru": "можно, хорошо, приемлемо",
-        "tj": "мумкин, қабул аст"
+        "tj": "мумкин, қобили қабул"
       }
     }
   ],
@@ -81,7 +81,7 @@
           "translation": {
             "uz": "Mana shuni olavering.",
             "ru": "Вот это и покупай.",
-            "tj": "Маҳз ҳамин харед."
+            "tj": "Маҳз ҳаминро харед."
           }
         },
         {
@@ -139,7 +139,7 @@
           "zh": "就做你爱吃的鱼吧。",
           "pinyin": "Jiù zuò nǐ ài chī de yú ba.",
           "text": {
-            "uz": "Sen sevadigan baliqni pishiraylik, shu bo'ladi.",
+            "uz": "Sen yaxshi ko'radigan baliqni pishira qolaylik.",
             "ru": "Вот приготовлю рыбу, которую ты любишь.",
             "tj": "Маҳз моҳии дӯстдоштатро мепазам."
           }
@@ -168,9 +168,9 @@
           "zh": "颜色还可以，就是有点儿大。",
           "pinyin": "Yánsè hái kěyǐ, jiùshì yǒudiǎnr dà.",
           "text": {
-            "uz": "Rangi qabul qilarli, faqat biroz katta.",
+            "uz": "Rangi yomon emas, faqat biroz katta.",
             "ru": "Цвет ничего, только немного велик.",
-            "tj": "Ранг қабул аст, фақат каме калон аст."
+            "tj": "Рангаш бад нест, фақат каме калон аст."
           }
         },
         {
@@ -188,9 +188,9 @@
           "zh": "这件不错，就买这件吧。",
           "pinyin": "Zhè jiàn búcuò, jiù mǎi zhè jiàn ba.",
           "text": {
-            "uz": "Bu yamon emas, mana shuni olavering.",
+            "uz": "Bu yomon emas, mana shuni olavering.",
             "ru": "Этот неплохой, вот его и покупай.",
-            "tj": "Ин бад нест, маҳз ҳамин харед."
+            "tj": "Ин бад нест, маҳз ҳаминро харед."
           }
         }
       ]
@@ -207,7 +207,7 @@
           "zh": "今天去不去打球？",
           "pinyin": "Jīntiān qù bú qù dǎ qiú?",
           "text": {
-            "uz": "Bugun to'p o'ynagani borami?",
+            "uz": "Bugun to'p o'ynagani borasanmi?",
             "ru": "Сегодня идёшь играть в мяч?",
             "tj": "Имрӯз ба бозии тӯб меравӣ?"
           }
@@ -217,8 +217,8 @@
           "zh": "这两天有点儿累，不去打球了。",
           "pinyin": "Zhè liǎng tiān yǒudiǎnr lèi, bù qù dǎ qiú le.",
           "text": {
-            "uz": "Bu ikki kunda biroz charchadim, to'p o'ynagani bormayman.",
-            "ru": "Эти пару дней немного устал, не пойду играть.",
+            "uz": "Shu kunlarda biroz charchadim, to'p o'ynagani bormayman.",
+            "ru": "Последние пару дней немного устаю, не пойду играть.",
             "tj": "Ин ду рӯз каме хаста шудам, ба бозии тӯб намеравам."
           }
         },
@@ -237,9 +237,9 @@
           "zh": "是啊，我觉得听和说还可以，读和写不好，很多字我都不知道是什么意思。",
           "pinyin": "Shì a, wǒ juéde tīng hé shuō hái kěyǐ, dú hé xiě bù hǎo, hěn duō zì wǒ dōu bù zhīdào shì shénme yìsi.",
           "text": {
-            "uz": "Ha, eshitish va gapirish qabul qilarli, o'qish va yozish yomon, juda ko'p ierogliflarning ma'nosini bilmadim.",
-            "ru": "Да, слушание и говорение ничего, а чтение и письмо плохо, многие иероглифы я не знал.",
-            "tj": "Бале, гӯш додан ва гапидан қабул аст, хондан ва навиштан бад, маъноии хеле зиёд иероглифҳоро надонистам."
+            "uz": "Ha, eshitish va gapirish yomon emas, o'qish va yozish yomon, juda ko'p ierogliflarning ma'nosini bilmayman.",
+            "ru": "Да, слушание и говорение ничего, а чтение и письмо плохо, значения многих иероглифов я не знаю.",
+            "tj": "Бале, гӯш додан ва гапидан бад нест, хондан ва навиштан бад, маънои бисёр иероглифҳоро намедонам."
           }
         }
       ]
@@ -268,7 +268,7 @@
           "text": {
             "uz": "Ichmayman, allaqachon ikki stakan ichdim.",
             "ru": "Нет, уже выпил две чашки.",
-            "tj": "Не, аллакай ду косача нӯшидам."
+            "tj": "Не, аллакай ду пиёла нӯшидам."
           }
         },
         {
@@ -288,7 +288,7 @@
           "text": {
             "uz": "Keyingi vaqtda kamroq ichaman, har kuni bir stakan.",
             "ru": "Впредь буду пить меньше — одну чашку в день.",
-            "tj": "Минбаъд камтар менӯшам, ҳар рӯз як косача."
+            "tj": "Минбаъд камтар менӯшам, ҳар рӯз як пиёла."
           }
         }
       ]
@@ -314,7 +314,7 @@
             "meaning": {
               "uz": "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
               "ru": "частица вопроса или предложения (ведь, давай)",
-              "tj": "зарраи савол ё пешниҳод"
+              "tj": "ҳиссачаи савол ё пешниҳод"
             }
           }
         },
@@ -340,7 +340,7 @@
           "explanation": {
             "uz": "吧 = so'roq yoki taklif yuklamasi (shunday emasmi, keling) (ba)",
             "ru": "吧 = частица вопроса или предложения (ведь, давай) (ba)",
-            "tj": "吧 = зарраи савол ё пешниҳод (ba)"
+            "tj": "吧 = ҳиссачаи савол ё пешниҳод (ba)"
           }
         },
         {
@@ -351,7 +351,7 @@
             "pinyin": "jiàn",
             "pos": "m.",
             "meaning": {
-              "uz": "dona (kiyim uchun ko'makchi)",
+              "uz": "dona (kiyim uchun sanoq so'zi)",
               "ru": "штука (счётное слово для одежды)",
               "tj": "дона (воҳиди шумориши либос)"
             }
@@ -362,7 +362,7 @@
           "phrase": "件",
           "pinyin": "jiàn",
           "translation": {
-            "uz": "dona (kiyim uchun ko'makchi)",
+            "uz": "dona (kiyim uchun sanoq so'zi)",
             "ru": "штука (счётное слово для одежды)",
             "tj": "дона (воҳиди шумориши либос)"
           }
@@ -400,7 +400,7 @@
             "pinyin": "hái",
             "pos": "adv.",
             "meaning": {
-              "uz": "hali, yana; qabul qilarli, yaxshi",
+              "uz": "hali, yana; yomon emas, yaxshi",
               "ru": "ещё, пока; приемлемо, неплохо",
               "tj": "ҳанӯз, боз; қобили қабул"
             }
@@ -409,7 +409,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'hali, yana; qabul qilarli, yaxshi' xitoycha qaysi?",
+            "uz": "'hali, yana; yomon emas, yaxshi' xitoycha qaysi?",
             "ru": "'ещё, пока; приемлемо, неплохо' по-китайски?",
             "tj": "'ҳанӯз, боз; қобили қабул' ба хитоӣ кадом аст?"
           },
@@ -426,7 +426,7 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "hali, yana; qabul qilarli, yaxshi = 还 (hái)",
+            "uz": "hali, yana; yomon emas, yaxshi = 还 (hái)",
             "ru": "ещё, пока; приемлемо, неплохо = 还 (hái)",
             "tj": "ҳанӯз, боз; қобили қабул = 还 (hái)"
           }
@@ -439,9 +439,9 @@
             "pinyin": "kěyǐ",
             "pos": "adj.",
             "meaning": {
-              "uz": "mumkin, yaxshi, qabul qilarli",
+              "uz": "mumkin, yaxshi, yomon emas",
               "ru": "можно, хорошо, приемлемо",
-              "tj": "мумкин, қабул аст"
+              "tj": "мумкин, қобили қабул"
             }
           }
         },
@@ -462,9 +462,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "可以 — mumkin, yaxshi, qabul qilarli (kěyǐ)",
+            "uz": "可以 — mumkin, yaxshi, yomon emas (kěyǐ)",
             "ru": "可以 — можно, хорошо, приемлемо (kěyǐ)",
-            "tj": "可以 — мумкин, қабул аст (kěyǐ)"
+            "tj": "可以 — мумкин, қобили қабул (kěyǐ)"
           }
         },
         {
@@ -483,7 +483,7 @@
             {
               "uz": "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
               "ru": "частица вопроса или предложения (ведь, давай)",
-              "tj": "зарраи савол ё пешниҳод"
+              "tj": "ҳиссачаи савол ё пешниҳод"
             },
             {
               "uz": "tayyorlamoq, tayyorgarlik ko'rmoq",
@@ -505,7 +505,7 @@
           "explanation": {
             "uz": "吧 = so'roq yoki taklif yuklamasi (shunday emasmi, keling) (ba)",
             "ru": "吧 = частица вопроса или предложения (ведь, давай) (ba)",
-            "tj": "吧 = зарраи савол ё пешниҳод (ba)"
+            "tj": "吧 = ҳиссачаи савол ё пешниҳод (ba)"
           }
         },
         {
@@ -516,13 +516,13 @@
               {
                 "uz": "so'roq yoki taklif yuklamasi (shunday emasmi, keling)",
                 "ru": "частица вопроса или предложения (ведь, давай)",
-                "tj": "зарраи савол ё пешниҳод"
+                "tj": "ҳиссачаи савол ё пешниҳод"
               }
             ],
             [
               "件",
               {
-                "uz": "dona (kiyim uchun ko'makchi)",
+                "uz": "dona (kiyim uchun sanoq so'zi)",
                 "ru": "штука (счётное слово для одежды)",
                 "tj": "дона (воҳиди шумориши либос)"
               }
@@ -530,7 +530,7 @@
             [
               "还",
               {
-                "uz": "hali, yana; qabul qilarli, yaxshi",
+                "uz": "hali, yana; yomon emas, yaxshi",
                 "ru": "ещё, пока; приемлемо, неплохо",
                 "tj": "ҳанӯз, боз; қобили қабул"
               }
@@ -538,9 +538,9 @@
             [
               "可以",
               {
-                "uz": "mumkin, yaxshi, qabul qilarli",
+                "uz": "mumkin, yaxshi, yomon emas",
                 "ru": "можно, хорошо, приемлемо",
-                "tj": "мумкин, қабул аст"
+                "tj": "мумкин, қобили қабул"
               }
             ]
           ],
@@ -583,7 +583,7 @@
                 "translation": {
                   "uz": "Mana shuni olavering.",
                   "ru": "Вот это и покупай.",
-                  "tj": "Маҳз ҳамин харед."
+                  "tj": "Маҳз ҳаминро харед."
                 }
               },
               {
@@ -603,7 +603,7 @@
           "sentence": {
             "uz": "Mana shuni olavering.",
             "ru": "Вот это и покупай.",
-            "tj": "Маҳз ҳамин харед."
+            "tj": "Маҳз ҳаминро харед."
           },
           "tokens": [
             "准备",
@@ -662,7 +662,7 @@
               "tj": "маҳз, ҳамин; фавран"
             },
             {
-              "uz": "hali, yana; qabul qilarli, yaxshi",
+              "uz": "hali, yana; yomon emas, yaxshi",
               "ru": "ещё, пока; приемлемо, неплохо",
               "tj": "ҳанӯз, боз; қобили қабул"
             },
@@ -674,7 +674,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "还 = hali, yana; qabul qilarli, yaxshi (hái)",
+            "uz": "还 = hali, yana; yomon emas, yaxshi (hái)",
             "ru": "还 = ещё, пока; приемлемо, неплохо (hái)",
             "tj": "还 = ҳанӯз, боз; қобили қабул (hái)"
           }
@@ -696,9 +696,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "可以 — mumkin, yaxshi, qabul qilarli (kěyǐ)",
+            "uz": "可以 — mumkin, yaxshi, yomon emas (kěyǐ)",
             "ru": "可以 — можно, хорошо, приемлемо (kěyǐ)",
-            "tj": "可以 — мумкин, қабул аст (kěyǐ)"
+            "tj": "可以 — мумкин, қобили қабул (kěyǐ)"
           }
         },
         {
@@ -706,7 +706,7 @@
           "phrase": "件",
           "pinyin": "jiàn",
           "translation": {
-            "uz": "dona (kiyim uchun ko'makchi)",
+            "uz": "dona (kiyim uchun sanoq so'zi)",
             "ru": "штука (счётное слово для одежды)",
             "tj": "дона (воҳиди шумориши либос)"
           }
@@ -777,7 +777,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'dona (kiyim uchun ko'makchi)' xitoycha qaysi?",
+            "uz": "'dona (kiyim uchun sanoq so'zi)' xitoycha qaysi?",
             "ru": "'штука (счётное слово для одежды)' по-китайски?",
             "tj": "'дона (воҳиди шумориши либос)' ба хитоӣ кадом аст?"
           },
@@ -794,7 +794,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "dona (kiyim uchun ko'makchi) = 件 (jiàn)",
+            "uz": "dona (kiyim uchun sanoq so'zi) = 件 (jiàn)",
             "ru": "штука (счётное слово для одежды) = 件 (jiàn)",
             "tj": "дона (воҳиди шумориши либос) = 件 (jiàn)"
           },
@@ -804,7 +804,7 @@
             "zh": "件",
             "pinyin": "jiàn",
             "meaning": {
-              "uz": "dona (kiyim uchun ko'makchi)",
+              "uz": "dona (kiyim uchun sanoq so'zi)",
               "ru": "штука (счётное слово для одежды)",
               "tj": "дона (воҳиди шумориши либос)"
             }

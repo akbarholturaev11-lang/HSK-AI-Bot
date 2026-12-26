@@ -96,7 +96,7 @@ LESSON = {
             "title_uz": "…ga qiziqish his qilmoq",
             "title_ru": "Интересоваться …",
             "title_tj": "Ба … шавқ доштан",
-            "rule_uz": "'对……感兴趣' - biror narsaga qiziqishni ifodalash uchun ishlatiladi. '对' + ob'ekt + '感兴趣' tuzilmasi mavjud. '特别感兴趣' esa 'ayniqsa qiziqish' ma'nosini beradi.",
+            "rule_uz": "'对……感兴趣' - biror narsaga qiziqishni ifodalash uchun ishlatiladi. '对' + obyekt + '感兴趣' tuzilmasi mavjud. '特别感兴趣' esa 'ayniqsa qiziqish' ma'nosini beradi.",
             "rule_ru": "'对……感兴趣' используется для выражения интереса к чему-либо. Структура: '对' + объект + '感兴趣'. '特别感兴趣' означает 'особенно интересоваться'.",
             "rule_tj": "'对……感兴趣' барои ифодаи шавқ ба чизе истифода мешавад. Сохт: '对' + объект + '感兴趣'. '特别感兴趣' маънои 'хусусан шавқ доштан'-ро дорад.",
             "examples": [
