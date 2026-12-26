@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "新年就要到了",
   "subtitle": {
-    "uz": "Yaqin kelajakda bo'ladigan voqeani bildiruvchi '要……了' / '快要……了' va '都……了' konstruktsiyalarini o'rganish.",
+    "uz": "Yaqin kelajakda bo'ladigan voqeani bildiruvchi '要……了' / '快要……了' va '都……了' konstruksiyalarini o'rganish.",
     "ru": "Изучение конструкций '要……了' / '快要……了' для выражения ближайшего будущего и конструкции '都……了'.",
     "tj": "Омӯзиши конструксияҳои '要……了' / '快要……了' барои ифодаи оянда ва '都……了'."
   },
@@ -43,7 +43,7 @@
       "pinyin": "sǎn",
       "pos": "n.",
       "meaning": {
-        "uz": "soyabon, qoʻldagi yomg'irdan saqlash",
+        "uz": "soyabon, zontik",
         "ru": "зонт",
         "tj": "чатр"
       }
@@ -130,7 +130,7 @@
           "text": {
             "uz": "Chipta oldingizmi?",
             "ru": "Ты уже купил(а) билет?",
-            "tj": "Оё шумо чиптаи сафар харидаед?"
+            "tj": "Оё шумо чипта харидаед?"
           }
         },
         {
@@ -186,7 +186,7 @@
     },
     {
       "scene": {
-        "uz": "Stantsiyada",
+        "uz": "Stansiyada",
         "ru": "На станции",
         "tj": "Дар истгоҳ"
       },
@@ -198,7 +198,7 @@
           "text": {
             "uz": "Singling nima uchun hali kelmadi? Soat sakkiz qirq bo'lib qoldi!",
             "ru": "Почему твоя сестра ещё не пришла? Уже восемь сорок!",
-            "tj": "Чаро хоҳари хурдиат ҳанӯз наомад? Дигар соати ҳашту чил шуд!"
+            "tj": "Чаро хоҳари хурдиат ҳанӯз наомад? Аллакай соат ҳашту чил шуд!"
           }
         },
         {
@@ -247,7 +247,7 @@
           "text": {
             "uz": "Osmon bulutlandi, ketishim kerak.",
             "ru": "Небо затянулось тучами, мне нужно идти.",
-            "tj": "Осмон абрнок шуд, бояд бираваm."
+            "tj": "Осмон абрнок шуд, ман бояд равам."
           }
         },
         {
@@ -267,7 +267,7 @@
           "text": {
             "uz": "Muammo yo'q, men avtobus bilan boraman.",
             "ru": "Ничего, я поеду на автобусе.",
-            "tj": "Мушкил нест, ман бо автобус мераваm."
+            "tj": "Мушкил нест, ман бо автобус меравам."
           }
         },
         {
@@ -369,7 +369,7 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             },
             {
               "uz": "kun, sana",
@@ -402,7 +402,7 @@
             "pinyin": "sǎn",
             "pos": "n.",
             "meaning": {
-              "uz": "soyabon, qoʻldagi yomg'irdan saqlash",
+              "uz": "soyabon, zontik",
               "ru": "зонт",
               "tj": "чатр"
             }
@@ -428,7 +428,7 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "伞 = soyabon, qoʻldagi yomg'irdan saqlash (sǎn)",
+            "uz": "伞 = soyabon, zontik (sǎn)",
             "ru": "伞 = зонт (sǎn)",
             "tj": "伞 = чатр (sǎn)"
           }
@@ -480,7 +480,7 @@
             [
               "伞",
               {
-                "uz": "soyabon, qoʻldagi yomg'irdan saqlash",
+                "uz": "soyabon, zontik",
                 "ru": "зонт",
                 "tj": "чатр"
               }
@@ -645,7 +645,7 @@
               "tj": "рӯз, сана"
             },
             {
-              "uz": "soyabon, qoʻldagi yomg'irdan saqlash",
+              "uz": "soyabon, zontik",
               "ru": "зонт",
               "tj": "чатр"
             },
@@ -657,12 +657,12 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             }
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "伞 = soyabon, qoʻldagi yomg'irdan saqlash (sǎn)",
+            "uz": "伞 = soyabon, zontik (sǎn)",
             "ru": "伞 = зонт (sǎn)",
             "tj": "伞 = чатр (sǎn)"
           }
@@ -702,9 +702,9 @@
           },
           "options": [
             {
-              "uz": "hamma, barchalar",
+              "uz": "hamma, barcha",
               "ru": "все, каждый",
-              "tj": "ҳама, тамоми"
+              "tj": "ҳама, ҳамагон"
             },
             {
               "uz": "kun, sana",
@@ -714,7 +714,7 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             },
             {
               "uz": "yangi yil",
@@ -724,9 +724,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "大家 = hamma, barchalar (dàjiā)",
+            "uz": "大家 = hamma, barcha (dàjiā)",
             "ru": "大家 = все, каждый (dàjiā)",
-            "tj": "大家 = ҳама, тамоми (dàjiā)"
+            "tj": "大家 = ҳама, ҳамагон (dàjiā)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -734,9 +734,9 @@
             "zh": "大家",
             "pinyin": "dàjiā",
             "meaning": {
-              "uz": "hamma, barchalar",
+              "uz": "hamma, barcha",
               "ru": "все, каждый",
-              "tj": "ҳама, тамоми"
+              "tj": "ҳама, ҳамагон"
             }
           }
         },

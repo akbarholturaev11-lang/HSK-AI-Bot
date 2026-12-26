@@ -50,11 +50,11 @@
       "hsk3.offer_either_drink.v1.probe.2",
       "hsk3.offer_either_drink.v1.probe.3"
     ],
-    "source_sha": "ffee868cb03a82e1e1f809ed090f705db5bb043cbf8512ac0b244c81ac6b7e57",
+    "source_sha": "684571e8deb34a5977225e61e28beebd83b30d23aee5f2f323e04c616e7bb7dc",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2ecd0d7fc581d71e17e670bc997ac6055289b62aeca6d517ac4ce11fbd1a7275",
+  "digest": "704c68c17910af5e65c186a3974b3ca49d5131216b6e5c9f54d30b15d9f743da",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

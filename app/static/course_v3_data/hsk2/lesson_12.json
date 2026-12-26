@@ -70,9 +70,9 @@
       },
       "title_zh": "“的”字短语",
       "rule": {
-        "uz": "'的' qo'shimchasi ot o'rnida ishlatilganda '的' bilan tugagan birikma ot vazifasini bajaradi. Masalan, '红色的' = 'qizil rangli narsa', '送报纸的' = 'gazeta olib keladigan odam'. Bu usul takrorni oldini olish uchun ishlatiladi.",
+        "uz": "'的' qo'shimchasi ot o'rnida ishlatilganda '的' bilan tugagan birikma ot vazifasini bajaradi. Masalan, '红色的' = 'qizil rangli narsa', '送报纸的' = 'gazeta olib keladigan odam'. Bu usul takrorning oldini olish uchun ishlatiladi.",
         "ru": "Когда частица 的 используется вместо существительного, словосочетание, заканчивающееся на 的, выполняет функцию существительного. Например, '红色的' = 'красная вещь', '送报纸的' = 'человек, доставляющий газеты'. Используется для избегания повторений.",
-        "tj": "Вақте ки 的 ба ҷои исм истифода мешавад, ибораи хотимаёфта бо 的 нақши исмро мебозад. Масалан, '红色的' = 'чизи сурх', '送报纸的' = 'одами рӯзнома оваранда'. Барои пешгирии такрор истифода мешавад."
+        "tj": "Вақте ки 的 ба ҷои исм истифода мешавад, ибораи хотимаёфта бо 的 вазифаи исмро иҷро мекунад. Масалан, '红色的' = 'чизи сурх', '送报纸的' = 'касе, ки рӯзнома меорад'. Барои пешгирии такрор истифода мешавад."
       },
       "examples": [
         {
@@ -90,7 +90,7 @@
           "translation": {
             "uz": "Sut olib keladigan odam keldi.",
             "ru": "Пришёл молочник.",
-            "tj": "Шир оварандаи омад."
+            "tj": "Ширрасон омад."
           }
         }
       ]
@@ -109,9 +109,9 @@
           "zh": "这块手表是你的吗？",
           "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
           "text": {
-            "uz": "Bu qo'l soati seniki ekanmi?",
+            "uz": "Bu qo'l soati senikimi?",
             "ru": "Эти часы твои?",
-            "tj": "Ин соати дасти аз они туст?"
+            "tj": "Ин соати дастӣ аз они туст?"
           }
         },
         {
@@ -180,7 +180,7 @@
           "text": {
             "uz": "Eshit, gazeta olib keladiganmi keldi?",
             "ru": "Слышишь, это не газетчик пришёл?",
-            "tj": "Гӯш кун, оё рӯзнома оварандаи омад?"
+            "tj": "Гӯш кун, оё рӯзномарасон омад?"
           }
         },
         {
@@ -188,9 +188,9 @@
           "zh": "我看一下。不是，是送牛奶的。",
           "pinyin": "Wǒ kàn yíxià. Bú shì, shì sòng niúnǎi de.",
           "text": {
-            "uz": "Bir qarayayin. Yo'q, sut olib keladigan.",
+            "uz": "Bir qarayin. Yo'q, sut olib keladigan.",
             "ru": "Посмотрю. Нет, это молочник.",
-            "tj": "Як нигоҳ мекунам. На, шир оварандаи аст."
+            "tj": "Як нигоҳ мекунам. На, ин ширрасон аст."
           }
         }
       ]
@@ -258,7 +258,7 @@
           "text": {
             "uz": "Mening stakanimni ko'rdingmi?",
             "ru": "Ты видел мою кружку?",
-            "tj": "Оё косачаи маро дидӣ?"
+            "tj": "Оё пиёлаи маро дидӣ?"
           }
         },
         {
@@ -268,7 +268,7 @@
           "text": {
             "uz": "Bu yerda bir nechta stakan bor, qaysi biri seniki?",
             "ru": "Здесь есть несколько кружек, которая твоя?",
-            "tj": "Инҷо чанд косача ҳаст, кадомаш аз они туст?"
+            "tj": "Дар ин ҷо чанд пиёла ҳаст, кадомаш аз они туст?"
           }
         },
         {
@@ -276,7 +276,7 @@
           "zh": "左边那个红色的是我的。",
           "pinyin": "Zuǒbian nàge hóngsè de shì wǒ de.",
           "text": {
-            "uz": "Chap tomondagi qizil rangi meniki.",
+            "uz": "Chap tomondagi qizili meniki.",
             "ru": "Вон та красная, слева — моя.",
             "tj": "Он сурхе, ки тарафи чап аст, аз они ман аст."
           }
@@ -286,7 +286,7 @@
           "zh": "给你。",
           "pinyin": "Gěi nǐ.",
           "text": {
-            "uz": "Ol, shunga.",
+            "uz": "Mana, ol.",
             "ru": "Держи.",
             "tj": "Бигир."
           }
@@ -488,7 +488,7 @@
             {
               "uz": "qo'l soati",
               "ru": "наручные часы",
-              "tj": "соати дасти"
+              "tj": "соати дастӣ"
             },
             {
               "uz": "ming (1000)",
@@ -572,9 +572,9 @@
             },
             "title_zh": "“的”字短语",
             "rule": {
-              "uz": "'的' qo'shimchasi ot o'rnida ishlatilganda '的' bilan tugagan birikma ot vazifasini bajaradi. Masalan, '红色的' = 'qizil rangli narsa', '送报纸的' = 'gazeta olib keladigan odam'. Bu usul takrorni oldini olish uchun ishlatiladi.",
+              "uz": "'的' qo'shimchasi ot o'rnida ishlatilganda '的' bilan tugagan birikma ot vazifasini bajaradi. Masalan, '红色的' = 'qizil rangli narsa', '送报纸的' = 'gazeta olib keladigan odam'. Bu usul takrorning oldini olish uchun ishlatiladi.",
               "ru": "Когда частица 的 используется вместо существительного, словосочетание, заканчивающееся на 的, выполняет функцию существительного. Например, '红色的' = 'красная вещь', '送报纸的' = 'человек, доставляющий газеты'. Используется для избегания повторений.",
-              "tj": "Вақте ки 的 ба ҷои исм истифода мешавад, ибораи хотимаёфта бо 的 нақши исмро мебозад. Масалан, '红色的' = 'чизи сурх', '送报纸的' = 'одами рӯзнома оваранда'. Барои пешгирии такрор истифода мешавад."
+              "tj": "Вақте ки 的 ба ҷои исм истифода мешавад, ибораи хотимаёфта бо 的 вазифаи исмро иҷро мекунад. Масалан, '红色的' = 'чизи сурх', '送报纸的' = 'касе, ки рӯзнома меорад'. Барои пешгирии такрор истифода мешавад."
             },
             "examples": [
               {
@@ -592,7 +592,7 @@
                 "translation": {
                   "uz": "Sut olib keladigan odam keldi.",
                   "ru": "Пришёл молочник.",
-                  "tj": "Шир оварандаи омад."
+                  "tj": "Ширрасон омад."
                 }
               }
             ]
@@ -603,7 +603,7 @@
           "sentence": {
             "uz": "Sut olib keladigan odam keldi.",
             "ru": "Пришёл молочник.",
-            "tj": "Шир оварандаи омад."
+            "tj": "Ширрасон омад."
           },
           "tokens": [
             "手表",
@@ -643,7 +643,7 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Bir qarayayin.",
+            "uz": "Bir qarayin.",
             "ru": "Посмотрю.",
             "tj": "Як нигоҳ мекунам."
           },
@@ -737,7 +737,7 @@
             {
               "uz": "qo'l soati",
               "ru": "наручные часы",
-              "tj": "соати дасти"
+              "tj": "соати дастӣ"
             },
             {
               "uz": "gazeta",

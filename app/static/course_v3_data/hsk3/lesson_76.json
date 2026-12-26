@@ -8,7 +8,7 @@
   "checkpoint": true,
   "title": "你把水果拿过来",
   "subtitle": {
-    "uz": "'把'-konstruktsiyasi 3-qism (natija/yo'nalish to'ldiruvchisi bilan), 'avval...keyin...so'ng...' va 'xuddi...kabi' iboralari",
+    "uz": "'把'-konstruksiyasi 3-qism (natija/yo'nalish to'ldiruvchisi bilan), 'avval...keyin...so'ng...' va 'xuddi...kabi' iboralari",
     "ru": "Конструкция '把' часть 3 (с результатным/направленным дополнением), 'сначала...потом...затем...' и 'как/словно'",
     "tj": "Сохти '把' қисми 3 (бо пуркунандаи натиҷа/самт), 'аввал...баъд...пас...' ва 'монанди...' "
   },
@@ -207,13 +207,13 @@
     {
       "no": 1,
       "title": {
-        "uz": "把-konstruktsiyasi③: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
+        "uz": "把-konstruksiyasi③: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
         "ru": "Конструкция 把③: 把 + объект + Гл + результатное/направленное дополнение",
         "tj": "Сохти 把③: 把 + объект + Ф + пуркунандаи натиҷа/самт"
       },
       "title_zh": "把字句③：把 + O + V + 结果补语/趋向补语",
       "rule": {
-        "uz": "'把'-konstruktsiyasida fe'ldan keyin natija to'ldiruvchisi (好、完、干净、成 kabi) yoki yo'nalish to'ldiruvchisi (过来、过去、进来 kabi) keladi. Bu harakatning natijasini yoki yo'nalishini ta'kidlaydi.",
+        "uz": "'把'-konstruksiyasida fe'ldan keyin natija to'ldiruvchisi (好、完、干净、成 kabi) yoki yo'nalish to'ldiruvchisi (过来、过去、进来 kabi) keladi. Bu harakatning natijasini yoki yo'nalishini ta'kidlaydi.",
         "ru": "В конструкции '把' после глагола следует результатное дополнение (好、完、干净、成 и т.д.) или направленное дополнение (过来、过去、进来 и т.д.). Это акцентирует результат или направление действия.",
         "tj": "Дар сохти '把' баъди феъл пуркунандаи натиҷа (好、完、干净、成 ва ғайра) ё пуркунандаи самт (过来、过去、进来 ва ғайра) меояд. Ин натиҷа ё самти амалро таъкид мекунад."
       },
@@ -222,7 +222,7 @@
           "zh": "把苹果洗干净了！",
           "pinyin": "Bǎ píngguǒ xǐ gānjìng le!",
           "translation": {
-            "uz": "Olmani yaxshilab yuvib!",
+            "uz": "Olmani yaxshilab yuving!",
             "ru": "Тщательно помой яблоки!",
             "tj": "Себро хуб бишӯй!"
           }
@@ -247,7 +247,7 @@
       },
       "title_zh": "先……再/又……然后……",
       "rule": {
-        "uz": "'先…再…然后…' tuzilmasi bir nechta harakatning ketma-ketligini bildiradi. '先' = avval, '再' = keyin (shu sub'ekt bajaradi), '然后' = so'ng, keyingi qadam. '先…再…' = A dan keyin B.",
+        "uz": "'先…再…然后…' tuzilmasi bir nechta harakatning ketma-ketligini bildiradi. '先' = avval, '再' = keyin (shu subyekt bajaradi), '然后' = so'ng, keyingi qadam. '先…再…' = A dan keyin B.",
         "ru": "Конструкция '先…再…然后…' выражает последовательность нескольких действий. '先' = сначала, '再' = потом (тот же субъект), '然后' = затем, следующий шаг. '先…再…' = A, потом B.",
         "tj": "Сохти '先…再…然后…' пайдарпаии чанд амалро ифода мекунад. '先' = аввал, '再' = баъд (ҳамон мубтадо), '然后' = сипас, қадами навбатӣ. '先…再…' = A, баъд B."
       },
@@ -281,9 +281,9 @@
       },
       "title_zh": "像……一样（比较/描述）",
       "rule": {
-        "uz": "'像…一样' tuzilmasi ikki narsani taqqoslash yoki o'xshatish uchun ishlatiladi. '像+narsA+一样+sifat/fe'l'. 'A跟B一样' bilan o'xshash, lekin ko'proq tasvir uchun ishlatiladi.",
-        "ru": "Конструкция '像…一样' используется для сравнения двух вещей или описания. '像+предметA+一样+прилагательное/глагол'. Похоже на 'A跟B一样', но чаще используется для описания.",
-        "tj": "Сохти '像…一样' барои муқоисаи ду чиз ё тавсиф истифода мешавад. '像+чизиА+一样+сифат/феъл'. Ба 'A跟B一样' монанд аст, аммо бештар барои тавсиф истифода мешавад."
+        "uz": "'像…一样' tuzilmasi ikki narsani taqqoslash yoki o'xshatish uchun ishlatiladi. '像+narsa+一样+sifat/fe'l'. 'A跟B一样' bilan o'xshash, lekin ko'proq tasvir uchun ishlatiladi.",
+        "ru": "Конструкция '像…一样' используется для сравнения двух вещей или описания. '像+предмет+一样+прилагательное/глагол'. Похоже на 'A跟B一样', но чаще используется для описания.",
+        "tj": "Сохти '像…一样' барои муқоисаи ду чиз ё тавсиф истифода мешавад. '像+чиз+一样+сифат/феъл'. Ба 'A跟B一样' монанд аст, аммо бештар барои тавсиф истифода мешавад."
       },
       "examples": [
         {
@@ -299,9 +299,9 @@
           "zh": "她唱歌像专业歌手一样好。",
           "pinyin": "Tā chànggē xiàng zhuānyè gēshǒu yīyàng hǎo.",
           "translation": {
-            "uz": "U qo'shiq aytishi professional qo'shiqchi kabi yaxshi.",
+            "uz": "Uning qo'shiq aytishi professional qo'shiqchinikidek yaxshi.",
             "ru": "Она поёт так же хорошо, как профессиональный певец.",
-            "tj": "Вай суруд хондани профессионал хонандаро монанд хуб аст."
+            "tj": "Вай мисли сарояндаи касбӣ хуб месарояд."
           }
         }
       ]
@@ -440,7 +440,7 @@
       "scene": {
         "uz": "Xiaomingning uyida",
         "ru": "У Сяомина дома",
-        "tj": "Дар хонаи Сяоминг"
+        "tj": "Дар хонаи Сяомин"
       },
       "dialogue": [
         {
@@ -620,7 +620,7 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«Olmani yaxshilab yuvib!» — xitoychada qaysi biri?",
+            "uz": "«Olmani yaxshilab yuving!» — xitoychada qaysi biri?",
             "ru": "«Тщательно помой яблоки!» — какое предложение по-китайски?",
             "tj": "«Себро хуб бишӯй!» — кадом ҷумла ба хитоӣ аст?"
           },

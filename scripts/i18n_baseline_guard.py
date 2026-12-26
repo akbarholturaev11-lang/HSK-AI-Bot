@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import hashlib
+from itertools import count
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -40,8 +41,13 @@ REVIEWED_WELCOME = (  # corrected, original; the longest first
 )
 # Owner, 2026-12-25: wrong or misspelled translations of the old HSK 1 course, one list.
 REVIEWED_HSK1_FILE = Path("localization/baselines/reviewed_hsk1_translations.json")
+# Owner, 2026-12-26: the same for HSK 2-4 and the remains in HSK 1 and HSK 3.0; newer, so undone first.
+REVIEWED_COURSE_FILE = Path("localization/baselines/reviewed_course_translations.json")
 LESSON_FILE = re.compile(
     r"^app/static/course_v3_data/(hsk[1-4]|nhsk[1-3])/lesson_(\d+)\.json$"
+)
+LESSON_COPY = re.compile(
+    r"^app/static/(course_v3_data/n?hsk[1-4]/|course_content/hsk1/|course_data/hsk)\w+\.json$"
 )
 EXPECTED_TRACKS = frozenset(("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"))
 SOURCE_GROUPS = frozenset((
@@ -87,6 +93,75 @@ def before_hsk1_corrections(relative: str, raw: bytes, review: dict | None) -> b
     return raw
 
 
+def course_corrections(root: Path) -> dict | None:
+    path = root / REVIEWED_COURSE_FILE
+    if not path.is_file():
+        return None
+    review = json.loads(path.read_text(encoding="utf-8"))
+    if review.get("schema_version") != 1 or not review.get("courses"):
+        raise ValueError("invalid course translation review")
+    for course in review["courses"]:
+        rows = course["corrections"]
+        if (not all(set(row) == {"lang", "zh", "from", "to"} and all(row.values())
+                    and row["lang"] in ("uz", "ru", "tj") and row["from"] != row["to"] for row in rows)
+                or not all(LESSON_COPY.match(name) and applied
+                           and all(int(number) < len(rows) for number in applied)
+                           for name, applied in course["applied"].items())):
+            raise ValueError("invalid course translation review")
+    if not all(LESSON_COPY.match(tile["file"]) and tile["lang"] in ("uz", "ru", "tj")
+               and set(tile["from"]) == set(tile["to"]) == {"answer_tokens", "tokens"} for tile in review["tiles"]):
+        raise ValueError("invalid course translation review")
+    return review
+
+
+def _in_language(value, lang: str, edit, inside: bool = False):
+    """The same tree, with edit() on every text of one language, in file order."""
+    if isinstance(value, dict):
+        return {key: _in_language(item, lang, edit, _is_language(key, lang, inside)) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_in_language(item, lang, edit, inside) for item in value]
+    return edit(value) if inside and isinstance(value, str) else value
+
+
+def _is_language(key: str, lang: str, inside: bool) -> bool:
+    for name in ("uz", "ru", "tj"):
+        if key == name or key.endswith("_" + name):
+            return name == lang
+    return inside
+
+
+def before_course_corrections(relative: str, raw: bytes, review: dict | None) -> bytes:
+    """The file with only the reviewed course corrections undone: the tiles, then the rows, last first."""
+    courses = [course for course in (review or {}).get("courses", ()) if relative in course["applied"]]
+    if not courses:
+        return raw
+    try:
+        data = json.loads(raw)
+        for tile in review["tiles"]:
+            if tile["file"] == relative:
+                card = data
+                for step in tile["path"]:
+                    card = card[step]
+                for field, words in tile["from"].items():
+                    if card[field][tile["lang"]] != tile["to"][field]:
+                        return raw
+                    card[field][tile["lang"]] = words
+    except (ValueError, TypeError, KeyError, IndexError):
+        return raw
+    for course in courses:
+        for number, before in sorted(((int(key), value) for key, value in course["applied"][relative].items()), reverse=True):
+            row = course["corrections"][number]
+            right, wrong, right_before, seen = row["to"].strip("*"), row["from"].strip("*"), set(before), count()
+
+            def undo(text: str) -> str:
+                first, *rest = text.split(right)
+                return first + "".join((right if next(seen) in right_before else wrong) + part for part in rest)
+
+            data = _in_language(data, row["lang"], undo)
+    layout = {"indent": 2} if raw.startswith(b"{\n") else {"separators": (",", ":")}
+    return (json.dumps(data, ensure_ascii=False, **layout) + "\n").encode()
+
+
 def _safe_relative_path(path: object) -> bool:
     if not isinstance(path, str) or not path:
         return False
@@ -122,6 +197,8 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
     welcome_count = 0
     hsk1_review = hsk1_corrections(root)
     hsk1_count = 0
+    course_review = course_corrections(root)
+    course_count = 0
     approved = {}
     upstream = {}
     if reviewed_ui is not None:
@@ -196,8 +273,10 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
                 try:
                     raw = path.read_bytes()
                     # Everything below judges the file as it was before these corrections.
-                    undone = before_hsk1_corrections(relative, raw, hsk1_review)
-                    hsk1_count += undone != raw
+                    newest = before_course_corrections(relative, raw, course_review)
+                    course_count += newest != raw
+                    undone = before_hsk1_corrections(relative, newest, hsk1_review)
+                    hsk1_count += undone != newest
                     raw = undone
                     if len(raw) != item["bytes"]:
                         issue = "byte_size_changed"
@@ -306,6 +385,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         "reviewed_n1_greeting_changes": reviewed_n1_greeting_count,
         "reviewed_welcome_corrections": welcome_count,
         "reviewed_hsk1_translation_files": hsk1_count,
+        "reviewed_course_translation_files": course_count,
         "reviewed_nhsk2_example_changes": nhsk2_reviewed_count,
         "verified_upstream_main_changes": upstream_count,
         "status": ("review_required" if rows else

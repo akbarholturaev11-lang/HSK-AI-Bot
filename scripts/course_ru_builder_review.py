@@ -73,6 +73,17 @@ def reviewed_target_matches(path: str, raw: bytes, frozen_sha: str, review: dict
         return False
 
 
+def before_later_corrections(path: str, raw: bytes) -> bytes:
+    """The file as it was when these edits were reviewed: the translation corrections of December 2026 are newer."""
+    if __package__:
+        from . import i18n_baseline_guard as guard
+    else:
+        import i18n_baseline_guard as guard
+    raw = guard.before_course_corrections(path, raw, guard.course_corrections(ROOT))
+    raw = guard.before_hsk1_corrections(path, raw, guard.hsk1_corrections(ROOT))
+    return guard.before_welcome_correction(path, raw) or raw
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
@@ -87,10 +98,11 @@ def main() -> int:
         if args.level and review["level"] != args.level:
             continue
         path = ROOT / relative
-        old = path.read_bytes()
+        now = path.read_bytes()
+        old = before_later_corrections(relative, now)
         expected = review["baseline_git_blob_sha1"]
         if not reviewed_target_matches(relative, old, expected, review):
-            if not args.apply or blob(old) != expected:
+            if not args.apply or blob(now) != expected:
                 raise ValueError(f"Russian builder review proof failed: {relative}")
             new = replace(old, relative, review)
             if not reviewed_target_matches(relative, new, expected, review):

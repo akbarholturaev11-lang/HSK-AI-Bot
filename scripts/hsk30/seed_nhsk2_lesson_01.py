@@ -30,7 +30,7 @@ LESSON = {
         {
             "uz": "Dars aeroportda kutib olish, Pekinga birinchi safar, yordam so‘rash va Pekin o‘rdagi haqidagi to‘rtta matn/dialog orqali yangi tuzilmalarni o‘rgatadi.",
             "ru": "Урок через четыре текста/диалога о встрече в аэропорту, первой поездке в Пекин, просьбе о помощи и пекинской утке вводит новые конструкции.",
-            "tj": "Дарс тавассути чор матн/гуфтугӯ дар бораи пешвозгирӣ дар фурудгоҳ, сафари аввал ба Пекин, дархости кӯмак ва мурғиобии пекинӣ сохторҳои навро меомӯзонад.",
+            "tj": "Дарс тавассути чор матн/гуфтугӯ дар бораи пешвозгирӣ дар фурудгоҳ, сафари аввал ба Пекин, дархости кӯмак ва мурғобии пекинӣ сохторҳои навро меомӯзонад.",
         },
         ensure_ascii=False,
     ),
@@ -55,7 +55,7 @@ LESSON = {
     ),
     "proper_nouns_json": json.dumps(
         [
-            {"zh":"北京烤鸭","pinyin":"Běijīng Kǎoyā","en":"Peking Duck","uz":"Pekin o‘rdagi","ru":"пекинская утка","tj":"мурғиобии пекинӣ"}
+            {"zh":"北京烤鸭","pinyin":"Běijīng Kǎoyā","en":"Peking Duck","uz":"Pekin o‘rdagi","ru":"пекинская утка","tj":"мурғобии пекинӣ"}
         ],
         ensure_ascii=False,
     ),
@@ -117,7 +117,7 @@ LESSON = {
                 "scene_ru":"В гостинице Бай Цзяюэ отправила сообщение Ван Ифэй.",
                 "scene_tj":"Дар меҳмонхона Бай Ҷяюэ ба Ван Ифэй паём фиристод.",
                 "dialogue":[
-                    {"speaker":"Bai Jiayue","zh":"王老师，我们已经到北京了，是您姐姐来接的我们。她请我们吃了北京烤鸭，还给我们介绍了很多东西。我们的中文不太好，有时不太懂她的意思。","pinyin":"Wáng lǎoshī, wǒmen yǐjīng dào Běijīng le, shì nín jiějie lái jiē de wǒmen. Tā qǐng wǒmen chīle Běijīng Kǎoyā, hái gěi wǒmen jièshàole hěn duō dōngxi. Wǒmen de Zhōngwén bú tài hǎo, yǒushí bú tài dǒng tā de yìsi.","uz":"Ustoz Wang, biz allaqachon Pekinga yetib keldik, bizni opangiz kutib oldi. U bizni Pekin o‘rdagiga mehmon qildi va bizga ko‘p narsalarni tanishtirdi. Xitoy tilimiz unchalik yaxshi emas, ba’zan uning ma’nosini yaxshi tushunmaymiz.","ru":"Преподаватель Ван, мы уже приехали в Пекин, нас встретила ваша старшая сестра. Она угостила нас пекинской уткой и многое нам показала и объяснила. Наш китайский пока не очень хороший, иногда мы не совсем понимаем, что она имеет в виду.","tj":"Устод Ван, мо аллакай ба Пекин расидем, апаатон моро пешвоз гирифт. Ӯ моро бо мурғиобии пекинӣ меҳмондорӣ кард ва бисёр чизҳоро муаррифӣ намуд. Забони чинии мо ҳоло он қадар хуб нест, баъзан маънои гуфтаҳояшро хуб намефаҳмем."}
+                    {"speaker":"Bai Jiayue","zh":"王老师，我们已经到北京了，是您姐姐来接的我们。她请我们吃了北京烤鸭，还给我们介绍了很多东西。我们的中文不太好，有时不太懂她的意思。","pinyin":"Wáng lǎoshī, wǒmen yǐjīng dào Běijīng le, shì nín jiějie lái jiē de wǒmen. Tā qǐng wǒmen chīle Běijīng Kǎoyā, hái gěi wǒmen jièshàole hěn duō dōngxi. Wǒmen de Zhōngwén bú tài hǎo, yǒushí bú tài dǒng tā de yìsi.","uz":"Ustoz Wang, biz allaqachon Pekinga yetib keldik, bizni opangiz kutib oldi. U bizni Pekin o‘rdagiga mehmon qildi va bizga ko‘p narsalarni tanishtirdi. Xitoy tilimiz unchalik yaxshi emas, ba’zan uning ma’nosini yaxshi tushunmaymiz.","ru":"Преподаватель Ван, мы уже приехали в Пекин, нас встретила ваша старшая сестра. Она угостила нас пекинской уткой и многое нам показала и объяснила. Наш китайский пока не очень хороший, иногда мы не совсем понимаем, что она имеет в виду.","tj":"Устод Ван, мо аллакай ба Пекин расидем, апаатон моро пешвоз гирифт. Ӯ моро бо мурғобии пекинӣ меҳмондорӣ кард ва бисёр чизҳоро муаррифӣ намуд. Забони чинии мо ҳоло он қадар хуб нест, баъзан маънои гуфтаҳояшро хуб намефаҳмем."}
                 ]
             }
         ],

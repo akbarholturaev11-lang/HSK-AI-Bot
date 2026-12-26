@@ -8,7 +8,7 @@
   "checkpoint": true,
   "title": "让我想想再告诉你",
   "subtitle": {
-    "uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishin, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.",
+    "uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishini, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.",
     "ru": "Научиться просить разрешения, откладывать действие; освоить вопросную конструкцию '……好吗', наречие 再, глагол-пивот 让 и удвоение глаголов.",
     "tj": "Омӯзиши хостани иҷозат, ба баъд гузоштани амал; аз бар кардани сохти саволии '……好吗', зарфи 再, феъли пивотии 让 ва такрори феълҳо."
   },
@@ -163,15 +163,15 @@
     {
       "no": 1,
       "title": {
-        "uz": "Savol qolipi '……，好吗' (bo'ladimi?, xopmi?)",
+        "uz": "Savol qolipi '……，好吗' (bo'ladimi?, xo'pmi?)",
         "ru": "Вопросная конструкция '……，好吗' (хорошо?, ладно?)",
         "tj": "Сохти саволии '……，好吗' (хуб аст?, розӣ?)"
       },
       "title_zh": "疑问句“……，好吗”",
       "rule": {
-        "uz": "'……，好吗？' qolipida biror taklif yoki iltimos yumshoq tarzda bildiriladi.\nGap oxirida '好吗？' qo'shiladi va 'bo'ladimi?, xopmi?' ma'nosini beradi.\nO'zbek tilidagi 'qilamizmi?, bo'ladimi?' iborasiga to'g'ri keladi.",
+        "uz": "'……，好吗？' qolipida biror taklif yoki iltimos yumshoq tarzda bildiriladi.\nGap oxirida '好吗？' qo'shiladi va 'bo'ladimi?, xo'pmi?' ma'nosini beradi.\nO'zbek tilidagi 'qilamizmi?, bo'ladimi?' iborasiga to'g'ri keladi.",
         "ru": "Конструкция '……，好吗？' используется для мягкого предложения или просьбы.\nВ конце предложения добавляется '好吗？' со значением 'хорошо?, ладно?'.\nСоответствует русскому 'сделаем?, ладно?'.",
-        "tj": "Сохти '……，好吗？' барои ба таври нарм пешниҳод ё илтимос кардан истифода мешавад.\nДар охири ҷумла '好吗？' илова мешавад бо маъноии 'хуб аст?, розӣ?'.\nБа тоҷикӣ 'мекунем?, розӣ?' мувофиқат мекунад."
+        "tj": "Сохти '……，好吗？' барои ба таври нарм пешниҳод ё илтимос кардан истифода мешавад.\nДар охири ҷумла '好吗？' илова мешавад бо маънои 'хуб аст?, розӣ?'.\nБа тоҷикӣ 'мекунем?, розӣ?' мувофиқат мекунад."
       },
       "examples": [
         {
@@ -203,9 +203,9 @@
       },
       "title_zh": "副词“再”",
       "rule": {
-        "uz": "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\nKelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan uchun ishlatiladi.",
+        "uz": "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\nKelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan zamon uchun ishlatiladi.",
         "ru": "Наречие '再' означает 'снова, потом, опять'.\nОбозначает действие, которое будет повторяться или откладывается на потом.\nОтличие от 又: 再 — для будущего, 又 — для прошедшего.",
-        "tj": "Зарфи '再' маъноии 'боз, баъд, дубора'-ро медиҳад.\nАмалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\nФарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
+        "tj": "Зарфи '再' маънои 'боз, баъд, дубора'-ро медиҳад.\nАмалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\nФарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
       },
       "examples": [
         {
@@ -237,7 +237,7 @@
       },
       "title_zh": "兼语句",
       "rule": {
-        "uz": "Pivotal gapda birinchi fe'lning to'ldiruvchisi ikkinchi fe'lning egaligini bajaradi.\nMasalan, '让 + kishi + fe'l' qolipida: 让 — ruxsat bermoq/buyurmoq,\nkeyin boshqa kishi va uning harakati keladi.\n'叫 + kishi + fe'l' ham shu qolipga kiradi.",
+        "uz": "Pivotal gapda birinchi fe'lning to'ldiruvchisi ikkinchi fe'lning egasi vazifasini bajaradi.\nMasalan, '让 + kishi + fe'l' qolipida: 让 — ruxsat bermoq/buyurmoq,\nkeyin boshqa kishi va uning harakati keladi.\n'叫 + kishi + fe'l' ham shu qolipga kiradi.",
         "ru": "В пивотальном предложении дополнение первого глагола является подлежащим второго.\nВ конструкции '让 + человек + глагол': 让 — позволять/приказывать,\nзатем следует другой человек и его действие.\n'叫 + человек + глагол' тоже относится к этому типу.",
         "tj": "Дар ҷумлаи пивотӣ пуркунандаи феъли аввал мубтадои феъли дуввум мегардад.\nДар сохти '让 + шахс + феъл': 让 — иҷозат додан/дастур додан,\nбаъд шахси дигар ва амали ӯ меояд.\n'叫 + шахс + феъл' ҳам ба ҳамин намуд дохил мешавад."
       },
@@ -255,9 +255,9 @@
           "zh": "我叫人去看看。",
           "pinyin": "Wǒ jiào rén qù kànkan.",
           "translation": {
-            "uz": "Birovni yuborib qarayman.",
+            "uz": "Qarab berishga birovni yuboraman.",
             "ru": "Пошлю кого-нибудь посмотреть.",
-            "tj": "Касеро мефиристам бинад."
+            "tj": "Касеро мефиристам, ки бинад."
           }
         }
       ]
@@ -271,9 +271,9 @@
       },
       "title_zh": "动词的重叠",
       "rule": {
-        "uz": "Fe'lni takrorlash harakatning qisqa yoki engil bajarilishini bildiradi.\nBir bo'g'inli fe'l AB shaklida (看看, 想想),\nikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\nBu usul muloyim yoki noaniq ifodalar uchun ishlatiladi.",
-        "ru": "Удвоение глагола означает краткое или лёгкое выполнение действия.\nОдносложный глагол удваивается по схеме AB (看看, 想想),\nдвусложный — по схеме ABAB (运动运动).\nИспользуется для смягчённых или неопределённых выражений.",
-        "tj": "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\nФеъли яктаҳарфа бо схемаи AB такрор мешавад (看看, 想想),\nфеъли дутаҳарфа бо схемаи ABAB (运动运动).\nБарои ифодаҳои нарм ё ноаниқ истифода мешавад."
+        "uz": "Fe'lni takrorlash harakatning qisqa yoki yengil bajarilishini bildiradi.\nBir bo'g'inli fe'l AA shaklida (看看, 想想),\nikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\nBu usul muloyim yoki noaniq ifodalar uchun ishlatiladi.",
+        "ru": "Удвоение глагола означает краткое или лёгкое выполнение действия.\nОдносложный глагол удваивается по схеме AA (看看, 想想),\nдвусложный — по схеме ABAB (运动运动).\nИспользуется для смягчённых или неопределённых выражений.",
+        "tj": "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\nФеъли якҳиҷоӣ бо схемаи AA такрор мешавад (看看, 想想),\nфеъли дуҳиҷоӣ бо схемаи ABAB (运动运动).\nБарои ифодаҳои нарм ё ноаниқ истифода мешавад."
       },
       "examples": [
         {
@@ -291,7 +291,7 @@
           "translation": {
             "uz": "Chiqib sport qilaylik.",
             "ru": "Выйдем позанимаемся спортом.",
-            "tj": "Биёем берун чоре варзиш кунем."
+            "tj": "Биёед берун баромада, каме варзиш кунем."
           }
         }
       ]
@@ -361,7 +361,7 @@
           "text": {
             "uz": "Tashqarida havo juda yaxshi, chiqib sport qilaylik!",
             "ru": "На улице хорошая погода, выйдем позанимаемся спортом!",
-            "tj": "Берун хаво хуб аст, биёем чоре варзиш кунем!"
+            "tj": "Берун ҳаво хуб аст, биёед баромада, каме варзиш кунем!"
           }
         },
         {
@@ -389,7 +389,7 @@
           "zh": "听说大卫病了，我想找时间去看看他。",
           "pinyin": "Tīngshuō Dàwèi bìng le, wǒ xiǎng zhǎo shíjiān qù kànkan tā.",
           "text": {
-            "uz": "Eshitdim, Devid kasal, uни ko'rgani borishga vaqt topmoqchiman.",
+            "uz": "Eshitishimcha, Devid kasal, uni ko'rgani borishga vaqt topmoqchiman.",
             "ru": "Говорят, Дэвид заболел, хочу найти время навестить его.",
             "tj": "Шунидам, Дэвид бемор шуд, мехоҳам вақт ёбам ва ӯро бинам."
           }
@@ -408,9 +408,9 @@
           "zh": "服务员，我房间的门打不开了。",
           "pinyin": "Fúwùyuán, wǒ fángjiān de mén dǎ bù kāi le.",
           "text": {
-            "uz": "Ofitsiant, xonamning eshigi ochmayapti.",
+            "uz": "Xizmatchi, xonamning eshigi ochilmayapti.",
             "ru": "Сотрудник, дверь моего номера не открывается.",
-            "tj": "Хизматрасон, дари хонаи ман намекушояд."
+            "tj": "Хизматрасон, дари ҳуҷраи ман кушода намешавад."
           }
         },
         {
@@ -438,9 +438,9 @@
           "zh": "好的，我叫人去看看。",
           "pinyin": "Hǎo de, wǒ jiào rén qù kànkan.",
           "text": {
-            "uz": "Xop, birovni yuborib qarayman.",
+            "uz": "Xo'p, qarab berishga birovni yuboraman.",
             "ru": "Хорошо, пошлю кого-нибудь посмотреть.",
-            "tj": "Хуб, касеро мефиристам бинад."
+            "tj": "Хуб, касеро мефиристам, ки бинад."
           }
         }
       ]
@@ -469,7 +469,7 @@
           "text": {
             "uz": "Bu oqi biroz uzun, u qorasi biroz qimmat.",
             "ru": "Эта белая немного длинная, та чёрная немного дорогая.",
-            "tj": "Ин сафеда каме дароз, он сиёҳа каме гарон."
+            "tj": "Ин сафедаш каме дароз, он сиёҳаш каме гарон."
           }
         },
         {
@@ -477,9 +477,9 @@
           "zh": "这件红的呢？这是今天新来的。",
           "pinyin": "Zhè jiàn hóng de ne? Zhè shì jīntiān xīn lái de.",
           "text": {
-            "uz": "Bu qizilchi? Bu bugun yangi kelgan.",
+            "uz": "Bu qizili-chi? Bu bugun yangi kelgan.",
             "ru": "А эта красная? Это новинка сегодняшнего дня.",
-            "tj": "Ин сурхча чӣ? Ин имрӯз нав омадааст."
+            "tj": "Ин сурхаш чӣ? Ин имрӯз нав омадааст."
           }
         },
         {
@@ -593,7 +593,7 @@
           "prompt": {
             "uz": "«Chiqib sport qilaylik.» — xitoychada qaysi biri?",
             "ru": "«Выйдем позанимаемся спортом.» — какое предложение по-китайски?",
-            "tj": "«Биёем берун чоре варзиш кунем.» — кадом ҷумла ба хитоӣ аст?"
+            "tj": "«Биёед берун баромада, каме варзиш кунем.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",

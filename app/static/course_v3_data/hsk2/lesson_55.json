@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "Holat to'ldiruvchisi ('de' yuklamasi bilan) va 'bǐ' qiyoslash gapining kengaytirilgan shaklini o'rganish.",
     "ru": "Изучение дополнения состояния (с частицей 'de') и расширенной формы конструкции сравнения 'bǐ'.",
-    "tj": "Омӯзиши илова ба ҳолат (бо зарраи 'de') ва шакли васеъшудаи конструксияи муқоисавии 'bǐ'."
+    "tj": "Омӯзиши илова ба ҳолат (бо ҳиссачаи 'de') ва шакли васеъшудаи конструксияи муқоисавии 'bǐ'."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -61,14 +61,14 @@
       "rule": {
         "uz": "Holat to'ldiruvchisi fe'ldan keyin '得(de)' yuklamasi qo'shilib, harakatning qanday bajarilganligini yoki natijani bildiradi. Tuzilish: Fe'l + 得 + sifat/holat. Agar fe'lning to'ldiruvchisi bo'lsa, fe'l takrorlanadi: 做饭做得好. Inkor: 得 dan keyin '不' qo'yiladi: 做得不好.",
         "ru": "Дополнение состояния образуется после глагола с частицей '得(de)' и описывает, как выполняется действие или каков его результат. Структура: Глагол + 得 + прилагательное/состояние. Если у глагола есть дополнение, глагол повторяется: 做饭做得好. Отрицание: после '得' ставится '不': 做得不好.",
-        "tj": "Иловаи ҳолат баъд аз феъл бо зарраи '得(de)' омада, тавсиф мекунад амал чӣ тавр иҷро мешавад ё натиҷааш чист. Сохт: Феъл + 得 + сифат/ҳолат. Агар феъл иловаи хос дошта бошад, феъл такрор мешавад: 做饭做得好. Инкор: баъд аз '得' '不' гузошта мешавад: 做得不好."
+        "tj": "Иловаи ҳолат баъд аз феъл бо ҳиссачаи '得(de)' омада, тавсиф мекунад амал чӣ тавр иҷро мешавад ё натиҷааш чист. Сохт: Феъл + 得 + сифат/ҳолат. Агар феъл иловаи хос дошта бошад, феъл такрор мешавад: 做饭做得好. Инкор: баъд аз '得' '不' гузошта мешавад: 做得不好."
       },
       "examples": [
         {
           "zh": "你穿得太少了。",
           "pinyin": "Nǐ chuān de tài shǎo le.",
           "translation": {
-            "uz": "Siz juda kam kiyingiz.",
+            "uz": "Siz juda yengil kiyinibsiz.",
             "ru": "Ты надел(а) слишком мало.",
             "tj": "Шумо хеле кам пӯшидед."
           }
@@ -109,7 +109,7 @@
           "pinyin": "Liù diǎn duō.",
           "text": {
             "uz": "Oltidan o'tganda.",
-            "ru": "Чуть больше шести.",
+            "ru": "В начале седьмого.",
             "tj": "Каме аз соати шаш гузашта."
           }
         },
@@ -128,7 +128,7 @@
           "zh": "我睡得也早，我每天晚上十点就睡觉。早睡早起对身体好。",
           "pinyin": "Wǒ shuì de yě zǎo, wǒ měitiān wǎnshang shí diǎn jiù shuìjiào. Zǎo shuì zǎo qǐ duì shēntǐ hǎo.",
           "text": {
-            "uz": "Men ham erta yotaman, har kuni kechqurun o'n da yotaman. Erta yotib erta turish sog'liq uchun foydali.",
+            "uz": "Men ham erta yotaman, har kuni kechqurun o'nda yotaman. Erta yotib erta turish sog'liq uchun foydali.",
             "ru": "Я тоже ложусь рано, каждый вечер в десять. Рано ложиться и рано вставать полезно для здоровья.",
             "tj": "Ман ҳам барвақт мехобам, ҳар шаб соати даҳ мехобам. Барвақт хобидан ва барвақт бархестан барои саломатӣ муфид аст."
           }
@@ -208,7 +208,7 @@
           "text": {
             "uz": "Minus o'n daraja bo'lsa kerak?",
             "ru": "Наверное, минус десять градусов?",
-            "tj": "Эҳтимол даҳ дараҷа зер аз сифр бошад?"
+            "tj": "Эҳтимол даҳ дараҷа зери сифр бошад?"
           }
         },
         {
@@ -216,9 +216,9 @@
           "zh": "是啊，你穿得太少了，我们进房间吧。",
           "pinyin": "Shì a, nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba.",
           "text": {
-            "uz": "Ha, siz juda kam kiyingiz, xonaga kiraylik.",
+            "uz": "Ha, siz juda yengil kiyinibsiz, xonaga kiraylik.",
             "ru": "Да, ты слишком мало надел(а), давай зайдём в комнату.",
-            "tj": "Бале, шумо хеле кам пӯшидед, биёед ба хона дарем."
+            "tj": "Бале, шумо хеле кам пӯшидед, биёед ба хона дароем."
           }
         },
         {
@@ -267,7 +267,7 @@
           "text": {
             "uz": "Uzoqda yashash chindan ham charchatadi!",
             "ru": "Жить далеко действительно очень утомительно!",
-            "tj": "Дур зиндагӣ кардан воқеан хеле монандакор аст!"
+            "tj": "Дур зиндагӣ кардан воқеан хеле хастакунанда аст!"
           }
         },
         {
@@ -374,7 +374,7 @@
             {
               "uz": "holat to'ldiruvchisi yuklamasi (fe'ldan keyin)",
               "ru": "частица дополнения состояния (после глагола)",
-              "tj": "зарраи иловаи ҳолат (баъд аз феъл)"
+              "tj": "ҳиссачаи иловаи ҳолат (баъд аз феъл)"
             },
             {
               "uz": "qor",
@@ -516,14 +516,14 @@
             "rule": {
               "uz": "Holat to'ldiruvchisi fe'ldan keyin '得(de)' yuklamasi qo'shilib, harakatning qanday bajarilganligini yoki natijani bildiradi. Tuzilish: Fe'l + 得 + sifat/holat. Agar fe'lning to'ldiruvchisi bo'lsa, fe'l takrorlanadi: 做饭做得好. Inkor: 得 dan keyin '不' qo'yiladi: 做得不好.",
               "ru": "Дополнение состояния образуется после глагола с частицей '得(de)' и описывает, как выполняется действие или каков его результат. Структура: Глагол + 得 + прилагательное/состояние. Если у глагола есть дополнение, глагол повторяется: 做饭做得好. Отрицание: после '得' ставится '不': 做得不好.",
-              "tj": "Иловаи ҳолат баъд аз феъл бо зарраи '得(de)' омада, тавсиф мекунад амал чӣ тавр иҷро мешавад ё натиҷааш чист. Сохт: Феъл + 得 + сифат/ҳолат. Агар феъл иловаи хос дошта бошад, феъл такрор мешавад: 做饭做得好. Инкор: баъд аз '得' '不' гузошта мешавад: 做得不好."
+              "tj": "Иловаи ҳолат баъд аз феъл бо ҳиссачаи '得(de)' омада, тавсиф мекунад амал чӣ тавр иҷро мешавад ё натиҷааш чист. Сохт: Феъл + 得 + сифат/ҳолат. Агар феъл иловаи хос дошта бошад, феъл такрор мешавад: 做饭做得好. Инкор: баъд аз '得' '不' гузошта мешавад: 做得不好."
             },
             "examples": [
               {
                 "zh": "你穿得太少了。",
                 "pinyin": "Nǐ chuān de tài shǎo le.",
                 "translation": {
-                  "uz": "Siz juda kam kiyingiz.",
+                  "uz": "Siz juda yengil kiyinibsiz.",
                   "ru": "Ты надел(а) слишком мало.",
                   "tj": "Шумо хеле кам пӯшидед."
                 }
@@ -543,7 +543,7 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Siz juda kam kiyingiz.",
+            "uz": "Siz juda yengil kiyinibsiz.",
             "ru": "Ты надел(а) слишком мало.",
             "tj": "Шумо хеле кам пӯшидед."
           },
@@ -587,18 +587,18 @@
           "zh": "是啊，你穿得太少了，我们进房间吧。",
           "pinyin": "Shì a, nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba.",
           "translation": {
-            "uz": "Ha, siz juda kam kiyingiz, xonaga kiraylik.",
+            "uz": "Ha, siz juda yengil kiyinibsiz, xonaga kiraylik.",
             "ru": "Да, на тебе слишком мало одежды, зайдём в комнату.",
-            "tj": "Бале, шумо хеле кам пӯшидед, биёед ба хона дарем."
+            "tj": "Бале, шумо хеле кам пӯшидед, биёед ба хона дароем."
           },
           "tokens": {
             "uz": [
               "kiraylik",
               "Siz",
               "xonaga",
-              "kiyingiz",
+              "kiyinibsiz",
               "juda",
-              "kam",
+              "yengil",
               "Ha",
               "siz"
             ],
@@ -625,7 +625,7 @@
               "кам",
               "Бале",
               "ба",
-              "дарем"
+              "дароем"
             ]
           },
           "answer_tokens": {
@@ -633,8 +633,8 @@
               "Ha",
               "siz",
               "juda",
-              "kam",
-              "kiyingiz",
+              "yengil",
+              "kiyinibsiz",
               "xonaga",
               "kiraylik"
             ],
@@ -658,13 +658,13 @@
               "биёед",
               "ба",
               "хона",
-              "дарем"
+              "дароем"
             ]
           },
           "explanation": {
-            "uz": "是啊，你穿得太少了，我们进房间吧。 — Ha, siz juda kam kiyingiz, xonaga kiraylik.",
+            "uz": "是啊，你穿得太少了，我们进房间吧。 — Ha, siz juda yengil kiyinibsiz, xonaga kiraylik.",
             "ru": "是啊，你穿得太少了，我们进房间吧。 — Да, ты слишком мало надел(а), давай зайдём в комнату.",
-            "tj": "是啊，你穿得太少了，我们进房间吧。 — Бале, шумо хеле кам пӯшидед, биёед ба хона дарем."
+            "tj": "是啊，你穿得太少了，我们进房间吧。 — Бале, шумо хеле кам пӯшидед, биёед ба хона дароем."
           }
         },
         {
@@ -684,9 +684,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "是啊，你穿得太少了，我们进房间吧。 — Ha, siz juda kam kiyingiz, xonaga kiraylik.",
+            "uz": "是啊，你穿得太少了，我们进房间吧。 — Ha, siz juda yengil kiyinibsiz, xonaga kiraylik.",
             "ru": "是啊，你穿得太少了，我们进房间吧。 — Да, ты слишком мало надел(а), давай зайдём в комнату.",
-            "tj": "是啊，你穿得太少了，我们进房间吧。 — Бале, шумо хеле кам пӯшидед, биёед ба хона дарем."
+            "tj": "是啊，你穿得太少了，我们进房间吧。 — Бале, шумо хеле кам пӯшидед, биёед ба хона дароем."
           }
         },
         {
@@ -731,7 +731,7 @@
             {
               "uz": "holat to'ldiruvchisi yuklamasi (fe'ldan keyin)",
               "ru": "частица дополнения состояния (после глагола)",
-              "tj": "зарраи иловаи ҳолат (баъд аз феъл)"
+              "tj": "ҳиссачаи иловаи ҳолат (баъд аз феъл)"
             },
             {
               "uz": "nol",

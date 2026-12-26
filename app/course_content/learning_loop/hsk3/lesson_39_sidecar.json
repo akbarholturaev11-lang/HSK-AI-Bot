@@ -9,7 +9,7 @@
       "model": {
         "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
         "ru": "Где ты сядешь, там и я сяду.",
-        "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+        "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо менишинам.",
         "uz": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.",
         "zh": "你坐哪儿我就坐哪儿。"
       },
@@ -53,7 +53,7 @@
       "tj": "Вобастагии интихоби худро аз ҳамсуҳбат чӣ тавр мегӯед?",
       "uz": "Tanlovga qarab birga harakat qilishni qanday aytasiz?"
     },
-    "next_source_sha": "b050941b3ef229a67650cb4645629e8de34c53545c6c5aa8fe95117f630c72ca",
+    "next_source_sha": "31f544f998282af62264439e14e3fce646baa61a81d4fd18579cf562731c4a41",
     "next_task_id": "hsk3.follow_seat_choice.v1.mission",
     "probe_task_ids": [
       "hsk3.follow_seat_choice.v1.probe.0",
@@ -61,11 +61,11 @@
       "hsk3.follow_seat_choice.v1.probe.2",
       "hsk3.follow_seat_choice.v1.probe.3"
     ],
-    "source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
+    "source_sha": "0bb498e3a69cf3ceac7e13f6cedf3d34be1572da6c4791450e1e584429b198d3",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "8b90905704aa3e302ea695264fb5788bf8561538ef7519fb43f3a706d17707ed",
+  "digest": "8070923cc54e35d61efc7968d0067913cee70dafea462dea63e12bc935043e11",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

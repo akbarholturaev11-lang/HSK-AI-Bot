@@ -11,9 +11,9 @@ LESSON = {
     "level": "hsk3",
     "lesson_order": 17,
     "lesson_code": "HSK3-L17",
-    "title": json.dumps({"zh": "谁都有办法看好你的\"病\"", "uz": "Hammaning sizning \"kasalingizni\" davolashga yo'li bor", "ru": "У каждого есть способ вылечить твою \"болезнь\"", "tj": "Ҳар кас усул дорад \"бемориатонро\" табобат кунад"}, ensure_ascii=False),
-    "goal": json.dumps({"uz": "Ikki bo'g'inli fe'l takrori, so'roq olmoshlarining uchinchi maxsus qo'llanishi va '根据' predlogi", "ru": "Удвоение двусложных глаголов, третье особое употребление вопросительных местоимений и предлог '根据'", "tj": "Такрори феълҳои дутаяко, истифодаи сеюми хоси зомирҳои саволӣ ва пешояни '根据'"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda ikki bo'g'inli fe'llarning takrorini (ABAB shakli), so'roq olmoshlarining yana bir maxsus qo'llanishini va '根据' (asosida, ko'ra) predlogini o'rganamiz.", "ru": "В этом уроке мы изучим удвоение двусложных глаголов (форма ABAB), ещё одно особое употребление вопросительных местоимений и предлог '根据' (на основании, согласно).", "tj": "Дар ин дарс мо такрори феълҳои дутаяко (шакли ABAB), боз як истифодаи хоси зомирҳои саволӣ ва пешояни '根据' (дар асоси, мувофиқ)-ро меомӯзем."}, ensure_ascii=False),
+    "title": json.dumps({"zh": "谁都有办法看好你的\"病\"", "uz": "Hammaning sizning \"kasalingizni\" davolashga yo'li bor", "ru": "У каждого есть способ вылечить твою \"болезнь\"", "tj": "Ҳар кас роҳи табобати \"беморӣ\"-атонро медонад"}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Ikki bo'g'inli fe'l takrori, so'roq olmoshlarining uchinchi maxsus qo'llanishi va '根据' predlogi", "ru": "Удвоение двусложных глаголов, третье особое употребление вопросительных местоимений и предлог '根据'", "tj": "Такрори феълҳои дуҳиҷоӣ, истифодаи сеюми хоси ҷонишинҳои саволӣ ва пешоянди '根据'"}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda ikki bo'g'inli fe'llarning takrorini (ABAB shakli), so'roq olmoshlarining yana bir maxsus qo'llanishini va '根据' (asosida, ko'ra) predlogini o'rganamiz.", "ru": "В этом уроке мы изучим удвоение двусложных глаголов (форма ABAB), ещё одно особое употребление вопросительных местоимений и предлог '根据' (на основании, согласно).", "tj": "Дар ин дарс мо такрори феълҳои дуҳиҷоӣ (шакли ABAB), боз як истифодаи хоси ҷонишинҳои саволӣ ва пешоянди '根据' (дар асоси, мувофиқ)-ро меомӯзем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "办法", "pinyin": "bànfǎ", "pos": "n", "uz": "yo'l, usul, chora", "ru": "способ, метод, средство", "tj": "усул, роҳ, чора"},
         {"no": 2, "zh": "根据", "pinyin": "gēnjù", "pos": "prep/n", "uz": "asosida, ko'ra; asos", "ru": "согласно, на основании; основание", "tj": "дар асоси, мувофиқ; асос"},
@@ -35,9 +35,9 @@ LESSON = {
             "section_label": "课文 1",
             "title": {"uz": "Kasallik uchun maslahat", "ru": "Совет при болезни", "tj": "Маслиҳат ҳангоми беморӣ"},
             "dialogue": [
-                {"speaker": "A", "zh": "我最近老是头疼，有什么办法吗？", "pinyin": "Wǒ zuìjìn lǎoshi tóuténg, yǒu shénme bànfǎ ma?", "uz": "Yaqinda boshim doimo og'riyapti, biror chora bormi?", "ru": "У меня в последнее время постоянно болит голова, есть какой-нибудь способ?", "tj": "Охирон сари ман ҳамеша дард мекунад, чорае ҳаст?"},
+                {"speaker": "A", "zh": "我最近老是头疼，有什么办法吗？", "pinyin": "Wǒ zuìjìn lǎoshi tóuténg, yǒu shénme bànfǎ ma?", "uz": "Yaqinda boshim doimo og'riyapti, biror chora bormi?", "ru": "У меня в последнее время постоянно болит голова, есть какой-нибудь способ?", "tj": "Вақтҳои охир сари ман ҳамеша дард мекунад, чорае ҳаст?"},
                 {"speaker": "B", "zh": "根据你的情况，建议你好好休息！", "pinyin": "Gēnjù nǐ de qíngkuàng, jiànyì nǐ hǎohǎo xiūxi!", "uz": "Sizning holatingizga ko'ra, yaxshilab dam olishingizni tavsiya etaman!", "ru": "Исходя из вашей ситуации, советую хорошенько отдохнуть!", "tj": "Мувофиқи ҳолати шумо, тавсия медиҳам хуб-хуб истироҳат кунед!"},
-                {"speaker": "A", "zh": "谁都有办法看好你的\"病\"，对吗？", "pinyin": "Shéi dōu yǒu bànfǎ kàn hǎo nǐ de \"bìng\", duì ma?", "uz": "Hammaning sizning \"kasalingizni\" davolashga yo'li bor, to'g'rimi?", "ru": "У каждого есть способ вылечить твою \"болезнь\", правда?", "tj": "Ҳар кас усул дорад \"бемориатонро\" табобат кунад, дуруст аст?"},
+                {"speaker": "A", "zh": "谁都有办法看好你的\"病\"，对吗？", "pinyin": "Shéi dōu yǒu bànfǎ kàn hǎo nǐ de \"bìng\", duì ma?", "uz": "Hammaning sizning \"kasalingizni\" davolashga yo'li bor, to'g'rimi?", "ru": "У каждого есть способ вылечить твою \"болезнь\", правда?", "tj": "Ҳар кас роҳи табобати \"беморӣ\"-атонро медонад, дуруст аст?"},
                 {"speaker": "B", "zh": "是的！你的病不复杂，注意饮食就好了！", "pinyin": "Shì de! Nǐ de bìng bù fùzá, zhùyì yǐnshí jiù hǎo le!", "uz": "Ha! Sizning kasalingiz murakkab emas, ovqatlanishga e'tibor bersangiz yaxshi bo'ladi!", "ru": "Да! Твоя болезнь не сложная, следи за питанием и всё пройдёт!", "tj": "Ҳа! Бемории шумо мураккаб нест, ба хӯрок диққат диҳед, хуб мешавад!"}
             ]
         },
@@ -81,10 +81,10 @@ LESSON = {
             "title_zh": "双音节动词重叠：ABAB式",
             "title_uz": "Ikki bo'g'inli fe'l takrori: ABAB shakli",
             "title_ru": "Удвоение двусложных глаголов: форма ABAB",
-            "title_tj": "Такрори феълҳои дутаяко: шакли ABAB",
-            "rule_uz": "Ikki bo'g'inli fe'llar (AB) ABAB shaklida takrorlanadi: 讨论讨论 (muho-muho qilmoq), 研究研究, 介绍介绍. Bu shakl harakatni biroz sinab ko'rish yoki engil bajarish ma'nosini bildiradi.",
+            "title_tj": "Такрори феълҳои дуҳиҷоӣ: шакли ABAB",
+            "rule_uz": "Ikki bo'g'inli fe'llar (AB) ABAB shaklida takrorlanadi: 讨论讨论 (biroz muhokama qilmoq), 研究研究, 介绍介绍. Bu shakl harakatni biroz sinab ko'rish yoki yengil bajarish ma'nosini bildiradi.",
             "rule_ru": "Двусложные глаголы (AB) удваиваются по форме ABAB: 讨论讨论 (немного обсудить), 研究研究, 介绍介绍. Эта форма означает попробовать сделать что-то или сделать это немного.",
-            "rule_tj": "Феълҳои дутаяко (AB) ба шакли ABAB такрор мешаванд: 讨论讨论 (каме муҳокима кардан), 研究研究, 介绍介绍. Ин шакл маъно медиҳад, ки чизеро каме санҷед ё каме анҷом диҳед.",
+            "rule_tj": "Феълҳои дуҳиҷоӣ (AB) ба шакли ABAB такрор мешаванд: 讨论讨论 (каме муҳокима кардан), 研究研究, 介绍介绍. Ин шакл маъно медиҳад, ки чизеро каме санҷед ё каме анҷом диҳед.",
             "examples": [
                 {"zh": "我们来讨论讨论这个问题吧。", "pinyin": "Wǒmen lái tǎolùn tǎolùn zhège wèntí ba.", "uz": "Keling, bu muammoni bir oz muhokama qilaylik.", "ru": "Давайте немного обсудим эту проблему.", "tj": "Биё ин масъаларо каме муҳокима кунем."},
                 {"zh": "我来介绍介绍我的朋友。", "pinyin": "Wǒ lái jièshào jièshào wǒ de péngyou.", "uz": "Keling, do'stimni tanishtirib qo'yay.", "ru": "Позвольте немного представить моего друга.", "tj": "Биё дӯстамро каме муаррифӣ кунам."}
@@ -95,10 +95,10 @@ LESSON = {
             "title_zh": "疑问代词活用③：什么时候都/谁都/哪儿都（肯定）",
             "title_uz": "So'roq olmoshlarining maxsus qo'llanishi③: har qachon/har kim/hamma joyda (tasdiq)",
             "title_ru": "Особое употребление вопросительных местоимений③: всегда/каждый/везде (утверждение)",
-            "title_tj": "Истифодаи хоси зомирҳои саволӣ③: ҳар вақт/ҳар кас/ҳама ҷо (тасдиқ)",
+            "title_tj": "Истифодаи хоси ҷонишинҳои саволӣ③: ҳар вақт/ҳар кас/ҳама ҷо (тасдиқ)",
             "rule_uz": "So'roq olmoshlari + 都 + tasdiq fe'l = mutlaq umumlashtirish (tasdiq). Masalan: 什么时候都可以 = har doim mumkin; 谁都可以来 = har kim kela oladi; 哪儿都有 = hamma joyda bor.",
             "rule_ru": "Вопросительное местоимение + 都 + утвердительный глагол = абсолютное обобщение (утверждение). Например: 什么时候都可以 = всегда можно; 谁都可以来 = каждый может прийти; 哪儿都有 = везде есть.",
-            "rule_tj": "Зомири саволӣ + 都 + феъли тасдиқӣ = умумикунонии мутлақ (тасдиқ). Масалан: 什么时候都可以 = ҳар вақт мумкин; 谁都可以来 = ҳар кас омада метавонад; 哪儿都有 = ҳама ҷо ҳаст.",
+            "rule_tj": "Ҷонишини саволӣ + 都 + феъли тасдиқӣ = умумикунонии мутлақ (тасдиқ). Масалан: 什么时候都可以 = ҳар вақт мумкин; 谁都可以来 = ҳар кас омада метавонад; 哪儿都有 = ҳама ҷо ҳаст.",
             "examples": [
                 {"zh": "什么时候都可以来找我！", "pinyin": "Shénme shíhou dōu kěyǐ lái zhǎo wǒ!", "uz": "Har doim menga murojaat qilish mumkin!", "ru": "В любое время можно приходить ко мне!", "tj": "Ҳар вақт ба ман муроҷиат кардан мумкин!"},
                 {"zh": "谁都有办法解决这个问题。", "pinyin": "Shéi dōu yǒu bànfǎ jiějué zhège wèntí.", "uz": "Har kimning bu muammoni hal qilishga yo'li bor.", "ru": "У каждого есть способ решить эту проблему.", "tj": "Ҳар кас роҳе дорад ин масъаларо ҳал кунад."}
@@ -115,7 +115,7 @@ LESSON = {
             "rule_tj": "Пешоянди '根据' = дар асоси, мувофиқ, аз рӯи. Сохт: 根据 + исм/ҷумла + хабар. Ба 'based on / according to'-и инглисӣ монанд аст. Зиёдтар дар тавсия, қарор ё таҳлил истифода мешавад.",
             "examples": [
                 {"zh": "根据你的情况，建议你多休息。", "pinyin": "Gēnjù nǐ de qíngkuàng, jiànyì nǐ duō xiūxi.", "uz": "Holatingizga ko'ra, ko'proq dam olishingizni tavsiya qilaman.", "ru": "Исходя из вашей ситуации, рекомендую больше отдыхать.", "tj": "Мувофиқи ҳолататон, тавсия медиҳам бештар истироҳат кунед."},
-                {"zh": "根据检查结果，你的身体很健康。", "pinyin": "Gēnjù jiǎnchá jiéguǒ, nǐ de shēntǐ hěn jiànkāng.", "uz": "Tekshiruv natijalariga ko'ra, sog'ligingiz juda yaxshi.", "ru": "По результатам осмотра, ваше здоровье очень хорошее.", "tj": "Мувофиқи натиҷаи муоина, саломатиатон хеле хуб аст."}
+                {"zh": "根据检查结果，你的身体很健康。", "pinyin": "Gēnjù jiǎnchá jiéguǒ, nǐ de shēntǐ hěn jiànkāng.", "uz": "Tekshiruv natijalariga ko'ra, sog'lig'ingiz juda yaxshi.", "ru": "По результатам осмотра, ваше здоровье очень хорошее.", "tj": "Мувофиқи натиҷаи муоина, саломатиатон хеле хуб аст."}
             ]
         }
     ], ensure_ascii=False),
@@ -128,7 +128,7 @@ LESSON = {
                 {"no": 2, "uz": "Holatingizga ko'ra, ko'proq dam olishingizni tavsiya qilaman.", "ru": "Исходя из вашей ситуации, рекомендую больше отдыхать.", "tj": "Мувофиқи ҳолататон, тавсия медиҳам бештар истироҳат кунед."},
                 {"no": 3, "uz": "Har doim menga murojaat qilish mumkin!", "ru": "В любое время можно приходить ко мне!", "tj": "Ҳар вақт ба ман муроҷиат кардан мумкин!"},
                 {"no": 4, "uz": "Har kimning bu muammoni hal qilishga yo'li bor.", "ru": "У каждого есть способ решить эту проблему.", "tj": "Ҳар кас роҳе дорад ин масъаларо ҳал кунад."},
-                {"no": 5, "uz": "Tekshiruv natijalariga ko'ra, sog'ligingiz juda yaxshi.", "ru": "По результатам осмотра, ваше здоровье очень хорошее.", "tj": "Мувофиқи натиҷаи муоина, саломатиатон хеле хуб аст."}
+                {"no": 5, "uz": "Tekshiruv natijalariga ko'ra, sog'lig'ingiz juda yaxshi.", "ru": "По результатам осмотра, ваше здоровье очень хорошее.", "tj": "Мувофиқи натиҷаи муоина, саломатиатон хеле хуб аст."}
             ]
         },
         {
@@ -174,13 +174,13 @@ LESSON = {
             "type": "translate_to_native",
             "answers": [
                 {"no": 1, "uz": "O'tgan safar natijalariga ko'ra, bir necha yangi takliflarim bor.", "ru": "На основании прошлых результатов, у меня есть несколько новых предложений.", "tj": "Дар асоси натиҷаҳои дафъаи гузашта, ман чанд пешниҳоди нав дорам."},
-                {"no": 2, "uz": "Hammaning sizning \"kasalingizni\" davolashga yo'li bor!", "ru": "У каждого есть способ вылечить твою \"болезнь\"!", "tj": "Ҳар кас усул дорад \"бемориатонро\" табобат кунад!"}
+                {"no": 2, "uz": "Hammaning sizning \"kasalingizni\" davolashga yo'li bor!", "ru": "У каждого есть способ вылечить твою \"болезнь\"!", "tj": "Ҳар кас роҳи табобати \"беморӣ\"-атонро медонад!"}
             ]
         }
     ], ensure_ascii=False),
     "homework_json": json.dumps([
         {"task_no": 1, "uz": "'根据' predlogini ishlatib, biror tahlil yoki tavsiyaga asoslangan 3 ta jumla yozing (masalan: natijalariga ko'ra, holatiga ko'ra).", "ru": "Напишите 3 предложения с предлогом '根据', основанных на каком-либо анализе или рекомендации.", "tj": "3 ҷумла бо пешоянди '根据' нависед, дар асоси таҳлил ё тавсияе (масалан: аз рӯи натиҷаҳо, аз рӯи ҳолат)."},
-        {"task_no": 2, "uz": "Ikki bo'g'inli fe'llarni ABAB shaklida takrorlab 3 ta jumla tuzing va '什么时候/谁/哪儿+都' iboralaridan ham foydalaning.", "ru": "Составьте 3 предложения с ABAB-удвоением двусложных глаголов и используйте '什么时候/谁/哪儿+都'.", "tj": "3 ҷумла бо такрори ABAB-феълҳои дутаяко тартиб диҳед ва '什么时候/谁/哪儿+都'-ро ҳам истифода баред."}
+        {"task_no": 2, "uz": "Ikki bo'g'inli fe'llarni ABAB shaklida takrorlab 3 ta jumla tuzing va '什么时候/谁/哪儿+都' iboralaridan ham foydalaning.", "ru": "Составьте 3 предложения с ABAB-удвоением двусложных глаголов и используйте '什么时候/谁/哪儿+都'.", "tj": "3 ҷумла бо такрори ABAB-феълҳои дуҳиҷоӣ тартиб диҳед ва '什么时候/谁/哪儿+都'-ро ҳам истифода баред."}
     ], ensure_ascii=False),
     "is_active": True
 }

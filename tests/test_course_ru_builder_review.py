@@ -1,10 +1,13 @@
 from collections import Counter
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
-from scripts.course_ru_builder_review import blob, encode, entries, replace, reviewed_target_matches
-from scripts.i18n_baseline_guard import before_hsk1_corrections, before_welcome_correction, hsk1_corrections
+from scripts.course_ru_builder_review import (
+    before_later_corrections, blob, encode, entries, replace, reviewed_target_matches,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,9 +21,8 @@ class RussianBuilderReviewTests(unittest.TestCase):
         original_blobs = {entry["path"]: entry["git_blob_sha1"] for entry in baseline["sources"]["lessons"]}
         for filename, review in reviews.items():
             with self.subTest(filename=filename):
-                # The two later corrections (2026-12-25: HSK 1 and 不客气) have their own review and proof.
-                raw = before_hsk1_corrections(filename, (ROOT / filename).read_bytes(), hsk1_corrections(ROOT))
-                raw = before_welcome_correction(filename, raw) or raw
+                # The later translation corrections (December 2026) have their own review and proof.
+                raw = before_later_corrections(filename, (ROOT / filename).read_bytes())
                 original = replace(raw, filename, review, backwards=True)
                 self.assertEqual(blob(original), original_blobs[filename])
                 self.assertEqual(replace(original, filename, review), raw)
@@ -31,7 +33,7 @@ class RussianBuilderReviewTests(unittest.TestCase):
 
     def test_rejects_non_russian_and_unrelated_changes(self):
         filename, review = next(iter(entries(ROOT).items()))
-        raw = (ROOT / filename).read_bytes()
+        raw = before_later_corrections(filename, (ROOT / filename).read_bytes())
         expected = review["baseline_git_blob_sha1"]
         self.assertTrue(reviewed_target_matches(filename, raw, expected, review))
         lesson = json.loads(raw)
@@ -42,6 +44,13 @@ class RussianBuilderReviewTests(unittest.TestCase):
         section["cards"][review["card"] - 1]["answer_tokens"]["tj"].append("unexpected")
         self.assertFalse(reviewed_target_matches(filename, encode(lesson), expected, review))
         self.assertFalse(reviewed_target_matches(filename, raw, "0" * 40, review))
+
+    def test_the_command_still_proves_every_file(self):
+        """It failed for HSK 1 after the 2026-12-25 corrections: it compared the corrected file."""
+        done = subprocess.run([sys.executable, "scripts/course_ru_builder_review.py"], cwd=ROOT,
+                              capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stdout), (0, "Verified Russian reverse builders: 15; applied: 0\n"),
+                         done.stderr)
 
     def test_no_inline_editorial_parentheses_remain_in_russian_builder_answers(self):
         for path in (ROOT / "app/static/course_v3_data").glob("*/lesson_*.json"):

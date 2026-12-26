@@ -50,11 +50,11 @@
       "hsk3.explain_time_constraint.v1.probe.2",
       "hsk3.explain_time_constraint.v1.probe.3"
     ],
-    "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+    "source_sha": "a56d08af2908e19f78019dd32aa624cc2bccbe0feae8050b96d9eef00481f63d",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "833f62aced096708c2dacd13216cece925c39774d38d4da793c1d798dc05395b",
+  "digest": "6cd478a6d022bf965e4e4d5c6c9ceec30be842250886a0f9654e73bd3e6aa4c5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

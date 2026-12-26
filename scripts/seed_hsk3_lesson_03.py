@@ -23,7 +23,7 @@ LESSON = {
         {"no": 5,  "zh": "条",    "pinyin": "tiáo",     "pos": "m.",   "uz": "dona (uzun narsalar uchun)",       "ru": "штука (для длинных предметов)",   "tj": "дона (барои чизҳои дароз)"},
         {"no": 6,  "zh": "裤子",  "pinyin": "kùzi",     "pos": "n.",   "uz": "shim",                             "ru": "брюки, штаны",                    "tj": "шалвор"},
         {"no": 7,  "zh": "记得",  "pinyin": "jìde",     "pos": "v.",   "uz": "esida tutmoq",                     "ru": "помнить",                         "tj": "дар хотир доштан"},
-        {"no": 8,  "zh": "新鲜",  "pinyin": "xīnxiān",  "pos": "adj.", "uz": "yangi, toza (oziq-ovqat)",         "ru": "свежий (о продуктах)",            "tj": "тоза, сабза"},
+        {"no": 8,  "zh": "新鲜",  "pinyin": "xīnxiān",  "pos": "adj.", "uz": "yangi, toza (oziq-ovqat)",         "ru": "свежий (о продуктах)",            "tj": "тоза, тару тоза"},
         {"no": 9,  "zh": "甜",    "pinyin": "tián",     "pos": "adj.", "uz": "shirin",                           "ru": "сладкий",                         "tj": "ширин"},
         {"no": 10, "zh": "放",    "pinyin": "fàng",     "pos": "v.",   "uz": "qo'ymoq, joylashtirib qo'ymoq",   "ru": "класть, ставить",                 "tj": "гузоштан, мондан"},
         {"no": 11, "zh": "饮料",  "pinyin": "yǐnliào",  "pos": "n.",   "uz": "ichimlik, sharbat",                "ru": "напиток",                         "tj": "нӯшокӣ, шарбат"},
@@ -71,7 +71,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "您好，您要单人间还是双人间？", "pinyin": "Nínhǎo, nín yào dānrén jiān háishi shuāngrén jiān?", "uz": "Salom, sizga bir kishilik xona kerakmi yoki ikki kishilik?", "ru": "Здравствуйте, вам одноместный или двухместный номер?", "tj": "Салом, ба шумо як нафара хона лозим аст ё ду нафара?"},
                 {"speaker": "B", "zh": "两个人，要一间双人间。房间里有放空调吗？", "pinyin": "Liǎng ge rén, yào yī jiān shuāngrén jiān. Fángjiān lǐ yǒu fàng kōngtiáo ma?", "uz": "Ikki kishi uchun, ikki kishilik xona kerak. Xonada konditsioner bormi?", "ru": "Нас двое, нужен двухместный номер. В комнате есть кондиционер?", "tj": "Ду нафарем, як хонаи ду нафара лозим аст. Дар хона кондитсионер ҳаст?"},
-                {"speaker": "A", "zh": "有，房间里放着空调、电视和冰箱，非常舒服。", "pinyin": "Yǒu, fángjiān lǐ fàng zhe kōngtiáo, diànshì hé bīngxiāng, fēicháng shūfu.", "uz": "Bor, xonada konditsioner, televizor va muzlatgich o'rnatilgan, juda qulay.", "ru": "Да, в номере есть кондиционер, телевизор и холодильник — очень комфортно.", "tj": "Ҳаст, дар хона кондитсионер, телевизор ва яхдон гузошта шудааст, хеле роҳат аст."},
+                {"speaker": "A", "zh": "有，房间里放着空调、电视和冰箱，非常舒服。", "pinyin": "Yǒu, fángjiān lǐ fàng zhe kōngtiáo, diànshì hé bīngxiāng, fēicháng shūfu.", "uz": "Bor, xonada konditsioner, televizor va muzlatkich o'rnatilgan, juda qulay.", "ru": "Да, в номере есть кондиционер, телевизор и холодильник — очень комфортно.", "tj": "Ҳаст, дар хона кондитсионер, телевизор ва яхдон гузошта шудааст, хеле роҳат аст."},
                 {"speaker": "B", "zh": "太好了！这里的环境会让人感觉很舒服！", "pinyin": "Tài hǎo le! Zhèlǐ de huánjìng huì ràng rén gǎnjué hěn shūfu!", "uz": "Juda yaxshi! Bu yerdagi muhit odamga juda qulay his-tuyg'u bag'ishlasa kerak!", "ru": "Замечательно! Обстановка здесь, наверное, делает человека расслабленным!", "tj": "Бисёр хуб! Муҳити ин ҷо ба одам ҳисси роҳатиро мебахшад!"},
             ]
         },
@@ -105,7 +105,7 @@ LESSON = {
                 "或者 — дар изҳор: 你可以A或者B。\n"
                 "Масалан:\n"
                 "  你想喝茶还是果汁？(Савол — чой ё шарбат?)\n"
-                "  你可以坐地铁或者打车。(Изҳор — бо метро ё такси.)"
+                "  你可以坐地铁或者打车。(Изҳор — бо метро ё таксӣ.)"
             ),
             "examples": [
                 {"zh": "你想喝茶还是果汁？", "pinyin": "Nǐ xiǎng hē chá háishi guǒzhī?", "uz": "Choy ichmoqchimisiz yoki mevali sharbat?", "ru": "Ты хочешь чай или сок?", "tj": "Шумо чой мехоҳед ё шарбати мева?"},
@@ -124,7 +124,7 @@ LESSON = {
                 "着 — holatning davomiyligini bildiradi (qo'yilgan, turgan, osilib turgan).\n"
                 "Masalan:\n"
                 "  桌子上放着很多饮料。(Stol ustida ko'p ichimlik turadi.)\n"
-                "  床上躺着一个人。(Ko'rpada bir kishi yotibdi.)\n"
+                "  床上躺着一个人。(Karavotda bir kishi yotibdi.)\n"
                 "  墙上挂着一幅画。(Devorga bir rasm osilgan.)"
             ),
             "rule_ru": (
@@ -147,7 +147,7 @@ LESSON = {
             ),
             "examples": [
                 {"zh": "桌子上放着很多饮料，还有新鲜水果。", "pinyin": "Zhuōzi shàng fàng zhe hěn duō yǐnliào, hái yǒu xīnxiān shuǐguǒ.", "uz": "Stol ustida ko'p ichimlik va yangi mevalar turibdi.", "ru": "На столе стоит много напитков и свежих фруктов.", "tj": "Рӯйи миз нӯшокиҳои зиёд ва меваҳои тоза гузошта шудааст."},
-                {"zh": "房间里放着空调、电视和冰箱。", "pinyin": "Fángjiān lǐ fàng zhe kōngtiáo, diànshì hé bīngxiāng.", "uz": "Xonada konditsioner, televizor va muzlatgich o'rnatilgan.", "ru": "В комнате есть кондиционер, телевизор и холодильник.", "tj": "Дар хона кондитсионер, телевизор ва яхдон гузошта шудааст."},
+                {"zh": "房间里放着空调、电视和冰箱。", "pinyin": "Fángjiān lǐ fàng zhe kōngtiáo, diànshì hé bīngxiāng.", "uz": "Xonada konditsioner, televizor va muzlatkich o'rnatilgan.", "ru": "В комнате есть кондиционер, телевизор и холодильник.", "tj": "Дар хона кондитсионер, телевизор ва яхдон гузошта шудааст."},
             ]
         },
         {
@@ -173,7 +173,7 @@ LESSON = {
                 "Значение определяется по контексту."
             ),
             "rule_tj": (
-                "Калимаи '会' ду маъноии асосӣ дорад:\n"
+                "Калимаи '会' ду маънои асосӣ дорад:\n"
                 "1) Тавонистан: V карда метавонам (малакаи омӯхтагӣ)\n"
                 "   Масалан: 我会游泳。(Ман шино карда метавонам.)\n"
                 "2) Эҳтимол: шояд..., эҳтимол...\n"
@@ -195,7 +195,7 @@ LESSON = {
             "instruction_tj": "Калимаҳои зеринро бо хитоӣ нависед:",
             "items": [
                 {"prompt_uz": "ichimlik, sharbat", "prompt_ru": "напиток", "prompt_tj": "нӯшокӣ", "answer": "饮料", "pinyin": "yǐnliào"},
-                {"prompt_uz": "yangi, toza (oziq-ovqat)", "prompt_ru": "свежий", "prompt_tj": "тоза, сабза", "answer": "新鲜", "pinyin": "xīnxiān"},
+                {"prompt_uz": "yangi, toza (oziq-ovqat)", "prompt_ru": "свежий", "prompt_tj": "тоза, тару тоза", "answer": "新鲜", "pinyin": "xīnxiān"},
                 {"prompt_uz": "qo'ymoq, joylashtirib qo'ymoq", "prompt_ru": "класть, ставить", "prompt_tj": "гузоштан, мондан", "answer": "放", "pinyin": "fàng"},
                 {"prompt_uz": "ehtiyotkor bo'lmoq", "prompt_ru": "быть осторожным", "prompt_tj": "эҳтиёткор будан", "answer": "小心", "pinyin": "xiǎoxīn"},
                 {"prompt_uz": "qulay, yoqimli", "prompt_ru": "удобный, комфортный", "prompt_tj": "роҳат, мувофиқ", "answer": "舒服", "pinyin": "shūfu"},

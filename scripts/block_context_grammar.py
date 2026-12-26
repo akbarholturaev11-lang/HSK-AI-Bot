@@ -234,12 +234,12 @@ _PATTERN_TITLES = {
         "tj": "除了...以外，还... - ғайр аз ин, боз...",
     },
     "被 + kim/nima + V": {
-        "uz": "被-sentence - kimdir ta'sir qilgan holat",
+        "uz": "被-gap - kimdir ta'sir qilgan holat",
         "ru": "被-конструкция - пассивное действие",
         "tj": "Сохти 被 - амали маҷҳул",
     },
     "把 + object + V": {
-        "uz": "把-sentence - obyektga nima qilinganini ko'rsatish",
+        "uz": "把-gap - obyektga nima qilinganini ko'rsatish",
         "ru": "把-конструкция - что сделали с объектом",
         "tj": "Сохти 把 - бо объект чӣ карданд",
     },
@@ -256,7 +256,7 @@ _PATTERN_TITLES = {
     "关于 + mavzu": {
         "uz": "关于 - mavzu haqida",
         "ru": "关于 - о теме",
-        "tj": "关于 - дар бораи мавзуъ",
+        "tj": "关于 - дар бораи мавзӯъ",
     },
     "只有……才……": {
         "uz": "只有...才... - faqat shu shart bilan",

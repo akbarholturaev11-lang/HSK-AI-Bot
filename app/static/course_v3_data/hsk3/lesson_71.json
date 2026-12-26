@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "你把水果拿过来",
   "subtitle": {
-    "uz": "'把'-konstruktsiyasi 3-qism (natija/yo'nalish to'ldiruvchisi bilan), 'avval...keyin...so'ng...' va 'xuddi...kabi' iboralari",
+    "uz": "'把'-konstruksiyasi 3-qism (natija/yo'nalish to'ldiruvchisi bilan), 'avval...keyin...so'ng...' va 'xuddi...kabi' iboralari",
     "ru": "Конструкция '把' часть 3 (с результатным/направленным дополнением), 'сначала...потом...затем...' и 'как/словно'",
     "tj": "Сохти '把' қисми 3 (бо пуркунандаи натиҷа/самт), 'аввал...баъд...пас...' ва 'монанди...' "
   },
@@ -64,13 +64,13 @@
     {
       "no": 1,
       "title": {
-        "uz": "把-konstruktsiyasi③: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
+        "uz": "把-konstruksiyasi③: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
         "ru": "Конструкция 把③: 把 + объект + Гл + результатное/направленное дополнение",
         "tj": "Сохти 把③: 把 + объект + Ф + пуркунандаи натиҷа/самт"
       },
       "title_zh": "把字句③：把 + O + V + 结果补语/趋向补语",
       "rule": {
-        "uz": "'把'-konstruktsiyasida fe'ldan keyin natija to'ldiruvchisi (好、完、干净、成 kabi) yoki yo'nalish to'ldiruvchisi (过来、过去、进来 kabi) keladi. Bu harakatning natijasini yoki yo'nalishini ta'kidlaydi.",
+        "uz": "'把'-konstruksiyasida fe'ldan keyin natija to'ldiruvchisi (好、完、干净、成 kabi) yoki yo'nalish to'ldiruvchisi (过来、过去、进来 kabi) keladi. Bu harakatning natijasini yoki yo'nalishini ta'kidlaydi.",
         "ru": "В конструкции '把' после глагола следует результатное дополнение (好、完、干净、成 и т.д.) или направленное дополнение (过来、过去、进来 и т.д.). Это акцентирует результат или направление действия.",
         "tj": "Дар сохти '把' баъди феъл пуркунандаи натиҷа (好、完、干净、成 ва ғайра) ё пуркунандаи самт (过来、过去、进来 ва ғайра) меояд. Ин натиҷа ё самти амалро таъкид мекунад."
       },
@@ -79,7 +79,7 @@
           "zh": "把苹果洗干净了！",
           "pinyin": "Bǎ píngguǒ xǐ gānjìng le!",
           "translation": {
-            "uz": "Olmani yaxshilab yuvib!",
+            "uz": "Olmani yaxshilab yuving!",
             "ru": "Тщательно помой яблоки!",
             "tj": "Себро хуб бишӯй!"
           }
@@ -229,7 +229,7 @@
       "scene": {
         "uz": "Xiaomingning uyida",
         "ru": "У Сяомина дома",
-        "tj": "Дар хонаи Сяоминг"
+        "tj": "Дар хонаи Сяомин"
       },
       "dialogue": [
         {
@@ -576,13 +576,13 @@
           "g": {
             "no": 1,
             "title": {
-              "uz": "把-konstruktsiyasi③: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
+              "uz": "把-konstruksiyasi③: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
               "ru": "Конструкция 把③: 把 + объект + Гл + результатное/направленное дополнение",
               "tj": "Сохти 把③: 把 + объект + Ф + пуркунандаи натиҷа/самт"
             },
             "title_zh": "把字句③：把 + O + V + 结果补语/趋向补语",
             "rule": {
-              "uz": "'把'-konstruktsiyasida fe'ldan keyin natija to'ldiruvchisi (好、完、干净、成 kabi) yoki yo'nalish to'ldiruvchisi (过来、过去、进来 kabi) keladi. Bu harakatning natijasini yoki yo'nalishini ta'kidlaydi.",
+              "uz": "'把'-konstruksiyasida fe'ldan keyin natija to'ldiruvchisi (好、完、干净、成 kabi) yoki yo'nalish to'ldiruvchisi (过来、过去、进来 kabi) keladi. Bu harakatning natijasini yoki yo'nalishini ta'kidlaydi.",
               "ru": "В конструкции '把' после глагола следует результатное дополнение (好、完、干净、成 и т.д.) или направленное дополнение (过来、过去、进来 и т.д.). Это акцентирует результат или направление действия.",
               "tj": "Дар сохти '把' баъди феъл пуркунандаи натиҷа (好、完、干净、成 ва ғайра) ё пуркунандаи самт (过来、过去、进来 ва ғайра) меояд. Ин натиҷа ё самти амалро таъкид мекунад."
             },
@@ -591,7 +591,7 @@
                 "zh": "把苹果洗干净了！",
                 "pinyin": "Bǎ píngguǒ xǐ gānjìng le!",
                 "translation": {
-                  "uz": "Olmani yaxshilab yuvib!",
+                  "uz": "Olmani yaxshilab yuving!",
                   "ru": "Тщательно помой яблоки!",
                   "tj": "Себро хуб бишӯй!"
                 }
@@ -611,7 +611,7 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Olmani yaxshilab yuvib!",
+            "uz": "Olmani yaxshilab yuving!",
             "ru": "Тщательно помой яблоки!",
             "tj": "Себро хуб бишӯй!"
           },
@@ -663,14 +663,14 @@
           "zh": "把苹果洗干净了！",
           "pinyin": "Bǎ píngguǒ xǐ gānjìng le!",
           "translation": {
-            "uz": "Olmani yaxshilab yuvib!",
+            "uz": "Olmani yaxshilab yuving!",
             "ru": "Тщательно помой яблоки!",
             "tj": "Себро хуб бишӯй!"
           },
           "tokens": {
             "uz": [
               "hozir",
-              "yuvib",
+              "yuving",
               "yaxshilab",
               "Mehmonlar",
               "Olmani"
@@ -694,7 +694,7 @@
             "uz": [
               "Olmani",
               "yaxshilab",
-              "yuvib"
+              "yuving"
             ],
             "ru": [
               "Тщательно",
@@ -708,7 +708,7 @@
             ]
           },
           "explanation": {
-            "uz": "把苹果洗干净了！ — Olmani yaxshilab yuvib!",
+            "uz": "把苹果洗干净了！ — Olmani yaxshilab yuving!",
             "ru": "把苹果洗干净了！ — Тщательно помой яблоки!",
             "tj": "把苹果洗干净了！ — Себро хуб бишӯй!"
           }
@@ -760,7 +760,7 @@
             {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             },
             {
               "uz": "tozalamoq, supurmoq",
@@ -772,7 +772,7 @@
           "explanation": {
             "uz": "礼物 = sovg'a (lǐwù)",
             "ru": "礼物 = подарок (lǐwù)",
-            "tj": "礼物 = туҳфа (lǐwù)"
+            "tj": "礼物 = тӯҳфа (lǐwù)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -782,7 +782,7 @@
             "meaning": {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             }
           }
         },

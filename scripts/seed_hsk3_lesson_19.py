@@ -98,7 +98,7 @@ LESSON = {
             "title_tj": "Муқоисаи феълҳои каузативии 使/叫/让",
             "rule_uz": "Uchtasi ham 'biror kishini biror narsa qilishga majbur qilmoq' ma'nosida. Farq: '使' = rasmiy, yozma uslub (bu holat meni majbur qildi); '叫' = buyurish, ko'proq og'zaki, kichiklarga; '让' = ruxsat berish YOKI majbur qilish — eng ko'p ishlatiladigan.",
             "rule_ru": "Все три означают 'заставить/позволить кому-то сделать что-то'. Разница: '使' = официальный, письменный стиль (это обстоятельство меня заставило); '叫' = приказать, больше устный, к подчинённым; '让' = позволить ИЛИ заставить — наиболее употребительный.",
-            "rule_tj": "Ҳарсе маъноеро доранд, ки 'ба касе иҷозат додан ё маҷбур кардан'. Фарқ: '使' = расмӣ, услуби хаттӣ (ин ҳолат маро маҷбур кард); '叫' = фармондан, бештар шифоҳӣ, ба зердастон; '让' = иҷозат додан ЁД маҷбур кардан — бештар истифодашаванда.",
+            "rule_tj": "Ҳарсе маъноеро доранд, ки 'ба касе иҷозат додан ё маҷбур кардан'. Фарқ: '使' = расмӣ, услуби хаттӣ (ин ҳолат маро маҷбур кард); '叫' = фармондан, бештар шифоҳӣ, ба зердастон; '让' = иҷозат додан Ё маҷбур кардан — бештар истифодашаванда.",
             "examples": [
                 {"zh": "这使我很受鼓励！", "pinyin": "Zhè shǐ wǒ hěn shòu gǔlì!", "uz": "Bu meni juda ilhomlantirdi! (rasmiy)", "ru": "Это очень меня воодушевляет! (официальный)", "tj": "Ин маро хеле илҳом бахшид! (расмӣ)"},
                 {"zh": "他叫我不要告诉别人。", "pinyin": "Tā jiào wǒ bú yào gàosù biérén.", "uz": "U menga boshqalarga aytmaslikni buyurdi.", "ru": "Он велел мне никому не говорить.", "tj": "Вай ба ман фармод, ки ба дигарон нагӯям."}
@@ -135,7 +135,7 @@ LESSON = {
             "type": "fill_blank",
             "title": {"uz": "Bo'sh joyni to'ldiring", "ru": "Заполните пропуск", "tj": "Ҷойи холиро пур кунед"},
             "items": [
-                {"no": 1, "sentence_zh": "你没看___来她变了吗？", "sentence_uz": "Siz uning o'zgarganini sez___ qolmadingizmi?", "sentence_ru": "Ты разве не замет___ что она изменилась?", "sentence_tj": "Шумо пай нaбу___ ки вай тағйир ёфт?", "hint": "出"},
+                {"no": 1, "sentence_zh": "你没看___来她变了吗？", "sentence_uz": "Siz uning o'zgarganini sez___ qolmadingizmi?", "sentence_ru": "Ты разве не замет___ что она изменилась?", "sentence_tj": "Шумо пай набу___ ки вай тағйир ёфт?", "hint": "出"},
                 {"no": 2, "sentence_zh": "孩子们笑___来了！", "sentence_uz": "Bolalar kulib ___!", "sentence_ru": "Дети ___смеялись!", "sentence_tj": "Кӯдакон хандидан ___!", "hint": "起"},
                 {"no": 3, "sentence_zh": "我___那条街道来的。", "sentence_uz": "Men u ko'cha ___ keldim.", "sentence_ru": "Я ___ той улицей пришёл.", "sentence_tj": "Ман аз он кӯча ___ омадам.", "hint": "经过"},
                 {"no": 4, "sentence_zh": "这___我很受鼓励！", "sentence_uz": "Bu meni juda ___!", "sentence_ru": "Это ___ меня воодушевило!", "sentence_tj": "Ин маро ___ кард!", "hint": "使"}

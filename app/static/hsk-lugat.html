@@ -426,14 +426,14 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     document.documentElement.classList.add('fast-writer-sheet');
   }
   if(!window.HSK_FAST_WRITER){
-    document.write('<script src="/hsk-words.js?v=20261226"><\/script>');
-    document.write('<script src="/course_v3_data/hsk30-words.js?v=20260930"><\/script>');
-    document.write('<script src="/course_v3_data/hsk30-dictionary-examples.js?v=20261226"><\/script>');
+    document.write('<script src="/hsk-words.js?v=20261227"><\/script>');
+    document.write('<script src="/course_v3_data/hsk30-words.js?v=20261227"><\/script>');
+    document.write('<script src="/course_v3_data/hsk30-dictionary-examples.js?v=20261227"><\/script>');
     /* Strokes, examples and HSK 4 grammar (~1.1 MB gzip) are read only inside
        a word's detail, and every reader tolerates their absence. Loading them
        without blocking lets the word list appear first on a slow network. */
     var extra = document.createElement('script');
-    extra.src = '/hsk-extra.js?v=20260720';
+    extra.src = '/hsk-extra.js?v=20261227';
     extra.async = true;
     // Stroke readers wait for this instead of timing out on a slow network.
     window.HSK_EXTRA_WAITERS = [];
@@ -1532,7 +1532,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     if(memoLoadPromise) return memoLoadPromise;
     memoLoadPromise = new Promise(function(resolve){
       var s = document.createElement('script');
-      s.src = 'course_v3_data/memo.js?v=20261021-a9ca63df9005';
+      s.src = 'course_v3_data/memo.js?v=20261227';
       s.onload = function(){ resolve(); };
       s.onerror = function(){ resolve(); };
       document.head.appendChild(s);

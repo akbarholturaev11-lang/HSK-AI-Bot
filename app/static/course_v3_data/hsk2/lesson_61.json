@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "Davom etayotgan holatni bildiruvchi '着' yuklamasini, 'wǎng' yo'nalish ko'makchisini va '不是……吗' ritorik savol shaklini o'rganish.",
     "ru": "Изучение частицы '着', обозначающей продолжающееся состояние, предлога направления 'wǎng' и риторической конструкции '不是……吗'.",
-    "tj": "Омӯзиши зарраи '着' ифодакунандаи ҳолати давомдор, пешоянди самт 'wǎng' ва шакли пурсиши риторикии '不是……吗'."
+    "tj": "Омӯзиши ҳиссачаи '着' ифодакунандаи ҳолати давомдор, пешоянди самт 'wǎng' ва шакли пурсиши риторикии '不是……吗'."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -34,7 +34,7 @@
       "meaning": {
         "uz": "tomon, yo'nalish bildiradi",
         "ru": "в сторону, по направлению к",
-        "tj": "ба самти, нишонадиҳандаи самт"
+        "tj": "ба самти, нишондиҳандаи самт"
       }
     },
     {
@@ -79,7 +79,7 @@
           "translation": {
             "uz": "Chorrahaga yetgach o'ngga buriling.",
             "ru": "На перекрёстке поверните направо.",
-            "tj": "Ба чорраҳа расидед ба тарафи рост гардед."
+            "tj": "Вақте ба чорраҳа расидед, ба тарафи рост гардед."
           }
         }
       ]
@@ -100,7 +100,7 @@
           "text": {
             "uz": "Eshik ochiq turibdi, marhamat kiring.",
             "ru": "Дверь открыта, пожалуйста, входите.",
-            "tj": "Дар кушода истодааст, марҳамат даред."
+            "tj": "Дар кушода истодааст, марҳамат, дароед."
           }
         },
         {
@@ -108,7 +108,7 @@
           "zh": "请问，张先生在吗？",
           "pinyin": "Qǐngwèn, Zhāng xiānsheng zài ma?",
           "text": {
-            "uz": "Iltimos, Chjan janob bormi?",
+            "uz": "Kechirasiz, janob Chjan bormi?",
             "ru": "Скажите, пожалуйста, господин Чжан здесь?",
             "tj": "Бубахшед, ҷаноби Чжан ҳастанд?"
           }
@@ -147,7 +147,7 @@
           "zh": "那个正在说话的女孩子是谁？",
           "pinyin": "Nàge zhèngzài shuōhuà de nǚ háizi shì shéi?",
           "text": {
-            "uz": "O'sha hozir gapiriyotgan qiz kim?",
+            "uz": "O'sha hozir gapirayotgan qiz kim?",
             "ru": "Кто та девушка, которая сейчас разговаривает?",
             "tj": "Он духтаре ки ҳоло гап мезанад кист?"
           }
@@ -177,7 +177,7 @@
           "zh": "我不认识。",
           "pinyin": "Wǒ bù rènshi.",
           "text": {
-            "uz": "Men uni tanimas.",
+            "uz": "Men uni tanimayman.",
             "ru": "Не знаю его.",
             "tj": "Ман ӯро намешиносам."
           }
@@ -196,7 +196,7 @@
           "zh": "听说你有女朋友了？我认识她吗？",
           "pinyin": "Tīngshuō nǐ yǒu nǚpéngyou le? Wǒ rènshi tā ma?",
           "text": {
-            "uz": "Eshitdimki, sizda qiz do'st bor? Men uni tanisam?",
+            "uz": "Eshitishimcha, qiz do'stingiz bor ekan? Men uni taniymanmi?",
             "ru": "Говорят, у тебя есть девушка? Я её знаю?",
             "tj": "Шунидам, ту дӯстдухтар дорӣ? Ман ӯро мешиносам?"
           }
@@ -245,7 +245,7 @@
           "zh": "请问，这儿离新京宾馆远吗？",
           "pinyin": "Qǐngwèn, zhèr lí Xīnjīng Bīnguǎn yuǎn ma?",
           "text": {
-            "uz": "Iltimos, bu yerdan Syanjin mehmonxonasigacha uzoqmi?",
+            "uz": "Kechirasiz, bu yerdan Sinszin mehmonxonasigacha uzoqmi?",
             "ru": "Скажите, пожалуйста, отсюда до гостиницы Синьцзин далеко?",
             "tj": "Бубахшед, аз ин ҷо то меҳмонхонаи Синьцзин дур аст?"
           }
@@ -257,7 +257,7 @@
           "text": {
             "uz": "Uzoq emas, yigirma daqiqa yursangiz yetib olasiz.",
             "ru": "Недалеко, двадцать минут пешком — и вы на месте.",
-            "tj": "Дур нест, бист дақиқа рафтед мерасед."
+            "tj": "Дур нест, бист дақиқа роҳ равед, мерасед."
           }
         },
         {
@@ -277,7 +277,7 @@
           "text": {
             "uz": "Bu yerdan to'g'ri oldinga boring, oldindagi chorrahaga yetgach o'ngga buriling.",
             "ru": "Идите прямо отсюда, а на ближайшем перекрёстке поверните направо.",
-            "tj": "Аз ин ҷо рост пеш равед, ба чорраҳаи пеш расидед ба тарафи рост гардед."
+            "tj": "Аз ин ҷо рост пеш равед, вақте ба чорраҳаи пеш расидед, ба тарафи рост гардед."
           }
         }
       ]
@@ -338,7 +338,7 @@
             {
               "uz": "davom etayotgan holatni bildiruvchi yuklama",
               "ru": "частица продолжающегося состояния",
-              "tj": "зарраи ҳолати давомдор"
+              "tj": "ҳиссачаи ҳолати давомдор"
             },
             {
               "uz": "ushlamoq, ko'tarmoq",
@@ -368,7 +368,7 @@
             "meaning": {
               "uz": "tomon, yo'nalish bildiradi",
               "ru": "в сторону, по направлению к",
-              "tj": "ба самти, нишонадиҳандаи самт"
+              "tj": "ба самти, нишондиҳандаи самт"
             }
           }
         },
@@ -394,7 +394,7 @@
           "explanation": {
             "uz": "往 = tomon, yo'nalish bildiradi (wǎng)",
             "ru": "往 = в сторону, по направлению к (wǎng)",
-            "tj": "往 = ба самти, нишонадиҳандаи самт (wǎng)"
+            "tj": "往 = ба самти, нишондиҳандаи самт (wǎng)"
           }
         },
         {
@@ -477,7 +477,7 @@
               {
                 "uz": "tomon, yo'nalish bildiradi",
                 "ru": "в сторону, по направлению к",
-                "tj": "ба самти, нишонадиҳандаи самт"
+                "tj": "ба самти, нишондиҳандаи самт"
               }
             ],
             [
@@ -537,7 +537,7 @@
                 "translation": {
                   "uz": "Chorrahaga yetgach o'ngga buriling.",
                   "ru": "На перекрёстке поверните направо.",
-                  "tj": "Ба чорраҳа расидед ба тарафи рост гардед."
+                  "tj": "Вақте ба чорраҳа расидед, ба тарафи рост гардед."
                 }
               }
             ]
@@ -597,7 +597,7 @@
               {
                 "uz": "tomon, yo'nalish bildiradi",
                 "ru": "в сторону, по направлению к",
-                "tj": "ба самти, нишонадиҳандаи самт"
+                "tj": "ба самти, нишондиҳандаи самт"
               }
             ],
             [
@@ -765,7 +765,7 @@
             {
               "uz": "davom etayotgan holatni bildiruvchi yuklama",
               "ru": "частица продолжающегося состояния",
-              "tj": "зарраи ҳолати давомдор"
+              "tj": "ҳиссачаи ҳолати давомдор"
             }
           ],
           "correct_index": 0,

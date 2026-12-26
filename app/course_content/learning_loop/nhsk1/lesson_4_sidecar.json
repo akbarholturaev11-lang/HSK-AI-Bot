@@ -56,11 +56,11 @@
       "nhsk1.greet_teacher_politely.v1.probe.2",
       "nhsk1.greet_teacher_politely.v1.probe.3"
     ],
-    "source_sha": "b22c40ca8ce7a0df29a62b305444e28311f0f202eb3cf517ac625e00cfbf4e0b",
+    "source_sha": "2c8641ed296eaba0d7aba164b933d14851fbd6d39c8736158a57dcf2c37322ab",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "64935a19ce57ed12f394396f6442d5110aedbdaeeb0d2b991b95ff947b8795db",
+  "digest": "820c3445f1581c45e691ab892e9e22734b646f0bfb55f79ecfd5679d33f4283a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

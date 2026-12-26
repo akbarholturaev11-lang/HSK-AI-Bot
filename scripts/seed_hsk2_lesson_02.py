@@ -21,7 +21,7 @@ LESSON = {
     "intro_text": json.dumps({
         "uz": "Bu darsda sog'liq va sport bilan shug'ullanish mavzusi o'rganiladi. Siz ertalabki yugurish, kun tartibi va kasalxonadan chiqish haqida gaplasha olasiz. Asosiy grammatik mavzular: '是不是' bilan savol tuzish, 每 olmoshi va 多 so'roq olmoshi.",
         "ru": "На этом уроке изучается тема здоровья и занятий спортом. Вы сможете говорить об утренней пробежке, распорядке дня и выписке из больницы. Основные грамматические темы: вопрос с 是不是, местоимение 每 и вопросительное местоимение 多.",
-        "tj": "Дар ин дарс мавзӯи саломатӣ ва машғул шудан бо варзиш омӯхта мешавад. Шумо метавонед дар бораи давидани субҳгоҳӣ, тартиби рӯз ва баромадан аз беморхона сӯҳбат кунед. Мавзӯҳои асосии грамматикӣ: савол бо 是不是, ҷонишини 每 ва ҷонишини саволии 多.",
+        "tj": "Дар ин дарс мавзӯи саломатӣ ва машғул шудан бо варзиш омӯхта мешавад. Шумо метавонед дар бораи давидани субҳгоҳӣ, тартиби рӯз ва баромадан аз беморхона суҳбат кунед. Мавзӯҳои асосии грамматикӣ: савол бо 是不是, ҷонишини 每 ва ҷонишини саволии 多.",
     }, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "生病",  "pinyin": "shēngbìng",  "pos": "v.",    "uz": "kasal bo'lmoq",                     "ru": "заболевать, болеть",               "tj": "бемор шудан, касал шудан"},
@@ -61,7 +61,7 @@ LESSON = {
             "scene_ru": "В больнице",
             "scene_tj": "Дар беморхона",
             "dialogue": [
-                {"speaker": "A", "zh": "吃药了吗？现在身体怎么样？", "pinyin": "Chī yào le ma? Xiànzài shēntǐ zěnmeyàng?", "uz": "Dori ichdingmi? Hozir sog'liqing qanday?", "ru": "Ты принял лекарство? Как сейчас самочувствие?", "tj": "Оё дору хӯрдӣ? Ҳоло саломатиат чӣ тавр аст?"},
+                {"speaker": "A", "zh": "吃药了吗？现在身体怎么样？", "pinyin": "Chī yào le ma? Xiànzài shēntǐ zěnmeyàng?", "uz": "Dori ichdingmi? Hozir sog'lig'ing qanday?", "ru": "Ты принял лекарство? Как сейчас самочувствие?", "tj": "Оё дору хӯрдӣ? Ҳоло саломатиат чӣ тавр аст?"},
                 {"speaker": "B", "zh": "吃了。现在好多了。", "pinyin": "Chī le. Xiànzài hǎo duō le.", "uz": "Ichdim. Hozir ancha yaxshi.", "ru": "Принял. Сейчас намного лучше.", "tj": "Хӯрдам. Ҳоло хеле беҳтар шудам."},
                 {"speaker": "A", "zh": "什么时候能出院？", "pinyin": "Shénme shíhou néng chūyuàn?", "uz": "Qachon kasalxonadan chiqasiz?", "ru": "Когда вы сможете выписаться?", "tj": "Кай аз беморхона баромада метавонед?"},
                 {"speaker": "B", "zh": "医生说下个星期。", "pinyin": "Yīshēng shuō xià ge xīngqī.", "uz": "Shifokor keyingi haftada, dedi.", "ru": "Врач сказал — на следующей неделе.", "tj": "Духтур гуфт ҳафтаи оянда."},
@@ -77,9 +77,9 @@ LESSON = {
                 {"speaker": "A", "zh": "大卫今年多大？", "pinyin": "Dàwèi jīnnián duō dà?", "uz": "Devid bu yil necha yoshda?", "ru": "Сколько лет Дэвиду в этом году?", "tj": "Дэвид имсол чанд сола шудааст?"},
                 {"speaker": "B", "zh": "二十多岁。", "pinyin": "Èrshí duō suì.", "uz": "Yigirma yoshdan oshgan.", "ru": "Больше двадцати лет.", "tj": "Зиёда аз бист сол."},
                 {"speaker": "A", "zh": "他多高？", "pinyin": "Tā duō gāo?", "uz": "Uning bo'yi qancha?", "ru": "Какой у него рост?", "tj": "Қади ӯ чанд аст?"},
-                {"speaker": "B", "zh": "一米八几。", "pinyin": "Yì mǐ bā jǐ.", "uz": "Bir metr saksoni bir necha santimetr.", "ru": "Метр восемьдесят с чем-то.", "tj": "Як метру ҳаштоду чанд."},
-                {"speaker": "A", "zh": "你怎么知道这么多啊？", "pinyin": "Nǐ zěnme zhīdào zhème duō a?", "uz": "Sen bularni qanday bilasan?", "ru": "Откуда ты так много знаешь?", "tj": "Чӣ тавр ин қадар медонӣ?"},
-                {"speaker": "B", "zh": "他是我同学。", "pinyin": "Tā shì wǒ tóngxué.", "uz": "U mening sinfдошim.", "ru": "Он мой однокурсник.", "tj": "Ӯ ҳамсинфи ман аст."},
+                {"speaker": "B", "zh": "一米八几。", "pinyin": "Yì mǐ bā jǐ.", "uz": "Bir metr saksondan oshadi.", "ru": "Метр восемьдесят с чем-то.", "tj": "Як метру ҳаштоду чанд."},
+                {"speaker": "A", "zh": "你怎么知道这么多啊？", "pinyin": "Nǐ zěnme zhīdào zhème duō a?", "uz": "Sen buncha ko'p narsani qayerdan bilasan?", "ru": "Откуда ты так много знаешь?", "tj": "Аз куҷо ин қадар бисёр медонӣ?"},
+                {"speaker": "B", "zh": "他是我同学。", "pinyin": "Tā shì wǒ tóngxué.", "uz": "U mening sinfdoshim.", "ru": "Он мой однокурсник.", "tj": "Ӯ ҳамсинфи ман аст."},
             ]
         },
         {
@@ -90,8 +90,8 @@ LESSON = {
             "scene_tj": "Дар хона",
             "dialogue": [
                 {"speaker": "A", "zh": "张老师星期六也不休息啊？", "pinyin": "Zhāng lǎoshī xīngqīliù yě bù xiūxi a?", "uz": "Zhang o'qituvchi shanba kuni ham dam olmaydi, shundaymi?", "ru": "Учитель Чжан и в субботу не отдыхает?", "tj": "Муаллим Чжан рӯзи шанбе ҳам истироҳат намекунад?"},
-                {"speaker": "B", "zh": "是啊，他这几天很忙，没有时间休息。", "pinyin": "Shì a, tā zhè jǐ tiān hěn máng, méiyǒu shíjiān xiūxi.", "uz": "Ha, u bu bir necha kunda juda band, dam olishga vaqti yo'q.", "ru": "Да, он эти несколько дней очень занят, нет времени отдыхать.", "tj": "Бале, ӯ ин чанд рӯз хеле банд аст, вақт барои истироҳат надорад."},
-                {"speaker": "A", "zh": "那会很累吧？", "pinyin": "Nà huì hěn lèi ba?", "uz": "U holda juda charchagan bo'lsa kerak?", "ru": "Наверное, он очень устаёт?", "tj": "Пас ӯ хеле хаста мешавад?"},
+                {"speaker": "B", "zh": "是啊，他这几天很忙，没有时间休息。", "pinyin": "Shì a, tā zhè jǐ tiān hěn máng, méiyǒu shíjiān xiūxi.", "uz": "Ha, u shu kunlarda juda band, dam olishga vaqti yo'q.", "ru": "Да, он эти несколько дней очень занят, нет времени отдыхать.", "tj": "Бале, ӯ ин чанд рӯз хеле банд аст, вақт барои истироҳат надорад."},
+                {"speaker": "A", "zh": "那会很累吧？", "pinyin": "Nà huì hěn lèi ba?", "uz": "U holda juda charchagan bo'lsa kerak?", "ru": "Наверное, он очень устаёт?", "tj": "Пас, шояд ӯ хеле хаста мешавад?"},
                 {"speaker": "B", "zh": "他每天回来都很累。", "pinyin": "Tā měitiān huílái dōu hěn lèi.", "uz": "U har kuni qaytib kelganida juda charchagan bo'ladi.", "ru": "Он каждый день возвращается очень усталым.", "tj": "Ӯ ҳар рӯз хеле хаста бармегардад."},
             ]
         },
@@ -171,8 +171,8 @@ LESSON = {
             "no": 3,
             "type": "translate_to_uzbek",
             "instruction_uz": "Quyidagi gaplarni o'zbek tiliga tarjima qiling:",
-            "instruction_ru": "Переведите следующие предложения на узбекский язык:",
-            "instruction_tj": "Ҷумлаҳои зеринро ба забони ӯзбекӣ тарҷума кунед:",
+            "instruction_ru": "Переведите следующие предложения на русский язык:",
+            "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
                 {"prompt_uz": "我每天六点起床。", "answer": "Men har kuni soat oltida turaman.", "pinyin": "Wǒ měitiān liù diǎn qǐchuáng."},
                 {"prompt_uz": "他这几天很忙，没有时间休息。", "answer": "U bu bir necha kunda juda band, dam olishga vaqti yo'q.", "pinyin": "Tā zhè jǐ tiān hěn máng, méiyǒu shíjiān xiūxi."},

@@ -13,14 +13,14 @@ LESSON = {
     "lesson_order": 6,
     "lesson_code": "HSK2-L06",
     "title": "你怎么不吃了",
-    "goal": json.dumps({"uz": "Sabab va oqibat haqida gapira olish, 怎么 so'roq olmoshi, miqdor ko'makchilarining takrorlanishi va 因为……所以…… bog'lovchi qolipini o'zlashtirish.", "ru": "Научиться говорить о причине и следствии, вопросительное местоимение 怎么, удвоение счётных слов и союзная конструкция 因为……所以……", "tj": "Омӯзиши гуфтан дар бораи сабаб ва натиҷа, исми саволии 怎么, такрори калимаҳои шуморавӣ ва сохти пайвандакии 因为……所以……"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda kundalik suhbatlarda sabab va oqibatni tushuntirish o'rganiladi. Maktab, restoran, sport zali va idoradagi suhbatlar orqali so'roq qilish va izoh berish ko'nikmasi shakllanadi. Asosiy grammatik mavzular: 怎么 so'roq olmoshi, miqdor ko'makchilarining takrorlanishi va 因为……所以…… bog'lovchi qolipи.", "ru": "В этом уроке изучается объяснение причины и следствия в повседневных разговорах. Навыки спрашивания и объяснения формируются через диалоги в школе, ресторане, спортзале и офисе. Основные грамматические темы: вопросительное местоимение 怎么, удвоение счётных слов и союзная конструкция 因为……所以……", "tj": "Дар ин дарс шарҳ додани сабаб ва натиҷа дар гуфтугӯҳои рӯзмарра омӯхта мешавад. Малакаҳои пурсидан ва шарҳ додан бо ёрии гуфтугӯҳо дар мактаб, тарабхона, толори варзиш ва идора ташаккул меёбанд. Мавзӯҳои асосии грамматикӣ: исми саволии 怎么, такрори калимаҳои шуморавӣ ва сохти пайвандакии 因为……所以……"}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Sabab va oqibat haqida gapira olish, 怎么 so'roq olmoshi, sanoq so'zlarning takrorlanishi va 因为……所以…… bog'lovchi qolipini o'zlashtirish.", "ru": "Научиться говорить о причине и следствии, вопросительное местоимение 怎么, удвоение счётных слов и союзная конструкция 因为……所以……", "tj": "Омӯзиши гуфтан дар бораи сабаб ва натиҷа, ҷонишини саволии 怎么, такрори воҳидҳои шумориш ва сохти пайвандакии 因为……所以……"}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda kundalik suhbatlarda sabab va oqibatni tushuntirish o'rganiladi. Maktab, restoran, sport zali va idoradagi suhbatlar orqali so'roq qilish va izoh berish ko'nikmasi shakllanadi. Asosiy grammatik mavzular: 怎么 so'roq olmoshi, sanoq so'zlarning takrorlanishi va 因为……所以…… bog'lovchi qolipi.", "ru": "В этом уроке изучается объяснение причины и следствия в повседневных разговорах. Навыки спрашивания и объяснения формируются через диалоги в школе, ресторане, спортзале и офисе. Основные грамматические темы: вопросительное местоимение 怎么, удвоение счётных слов и союзная конструкция 因为……所以……", "tj": "Дар ин дарс шарҳ додани сабаб ва натиҷа дар гуфтугӯҳои рӯзмарра омӯхта мешавад. Малакаҳои пурсидан ва шарҳ додан бо ёрии гуфтугӯҳо дар мактаб, тарабхона, толори варзиш ва идора ташаккул меёбанд. Мавзӯҳои асосии грамматикӣ: ҷонишини саволии 怎么, такрори воҳидҳои шумориш ва сохти пайвандакии 因为……所以……"}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "门",     "pinyin": "mén",       "pos": "n.",    "uz": "eshik, darvoza",                  "ru": "дверь, ворота",                    "tj": "дар, дарвоза"},
         {"no": 2,  "zh": "外",     "pinyin": "wài",       "pos": "n.",    "uz": "tashqarisi, tashqi tomon",        "ru": "снаружи, внешняя сторона",         "tj": "берун, тарафи берун"},
         {"no": 3,  "zh": "自行车", "pinyin": "zìxíngchē", "pos": "n.",    "uz": "velosiped",                       "ru": "велосипед",                        "tj": "велосипед"},
         {"no": 4,  "zh": "羊肉",   "pinyin": "yángròu",   "pos": "n.",    "uz": "qo'y go'shti",                   "ru": "баранина",                         "tj": "гӯшти гӯсфанд"},
-        {"no": 5,  "zh": "好吃",   "pinyin": "hǎochī",    "pos": "adj.",  "uz": "mazali (ovqat haqida)",           "ru": "вкусный (о еде)",                  "tj": "хӯрданӣ, болаззат (дар бораи хӯрок)"},
+        {"no": 5,  "zh": "好吃",   "pinyin": "hǎochī",    "pos": "adj.",  "uz": "mazali (ovqat haqida)",           "ru": "вкусный (о еде)",                  "tj": "бомазза, болаззат (дар бораи хӯрок)"},
         {"no": 6,  "zh": "面条",   "pinyin": "miàntiáo",  "pos": "n.",    "uz": "makaron, lag'mon",                "ru": "лапша",                            "tj": "лоғмон, макарон"},
         {"no": 7,  "zh": "打篮球", "pinyin": "dǎ lánqiú", "pos": "v.",    "uz": "basketbol o'ynamoq",              "ru": "играть в баскетбол",               "tj": "баскетбол бозӣ кардан"},
         {"no": 8,  "zh": "因为",   "pinyin": "yīnwèi",    "pos": "conj.", "uz": "chunki, sababi",                  "ru": "потому что, так как",              "tj": "зеро, чунки"},
@@ -28,7 +28,7 @@ LESSON = {
         {"no": 10, "zh": "游泳",   "pinyin": "yóuyǒng",   "pos": "v.",    "uz": "suzmoq",                         "ru": "плавать",                          "tj": "шино кардан"},
         {"no": 11, "zh": "经常",   "pinyin": "jīngcháng", "pos": "adv.",  "uz": "tez-tez, ko'pincha",             "ru": "часто, постоянно",                 "tj": "зуд-зуд, аксар вақт"},
         {"no": 12, "zh": "公斤",   "pinyin": "gōngjīn",   "pos": "m.",    "uz": "kilogram",                       "ru": "килограмм",                        "tj": "килограмм"},
-        {"no": 13, "zh": "姐姐",   "pinyin": "jiějie",    "pos": "n.",    "uz": "katta singl (aka-ukaniki), opa", "ru": "старшая сестра",                   "tj": "хоҳари калонӣ"},
+        {"no": 13, "zh": "姐姐",   "pinyin": "jiějie",    "pos": "n.",    "uz": "opa", "ru": "старшая сестра",                   "tj": "хоҳари калонӣ"},
     ], ensure_ascii=False),
     "dialogue_json": json.dumps([
         {
@@ -38,7 +38,7 @@ LESSON = {
             "scene_ru": "В школе",
             "scene_tj": "Дар мактаб",
             "dialogue": [
-                {"speaker": "A", "zh": "你知道小王今天什么时候来学校吗？", "pinyin": "Nǐ zhīdào Xiǎo Wáng jīntiān shénme shíhou lái xuéxiào ma?", "uz": "Kichik Vang bugun qachon maktabga kelishini bilasanmi?", "ru": "Ты знаешь, когда Маленький Ван придёт в школу сегодня?", "tj": "Оё медонӣ, ки Сяо Ван имрӯз кай ба мактаб меояд?"},
+                {"speaker": "A", "zh": "你知道小王今天什么时候来学校吗？", "pinyin": "Nǐ zhīdào Xiǎo Wáng jīntiān shénme shíhou lái xuéxiào ma?", "uz": "Syao Vang bugun qachon maktabga kelishini bilasanmi?", "ru": "Ты знаешь, когда Сяо Ван придёт в школу сегодня?", "tj": "Оё медонӣ, ки Сяо Ван имрӯз кай ба мактаб меояд?"},
                 {"speaker": "B", "zh": "他已经来了。", "pinyin": "Tā yǐjīng lái le.", "uz": "U allaqachon keldi.", "ru": "Он уже пришёл.", "tj": "Вай аллакай омадааст."},
                 {"speaker": "A", "zh": "你怎么知道他来了？", "pinyin": "Nǐ zěnme zhīdào tā lái le?", "uz": "U kelganini qanday bilding?", "ru": "Как ты узнал, что он пришёл?", "tj": "Ту чӣ тавр донистӣ, ки вай омад?"},
                 {"speaker": "B", "zh": "我在门外看见他的自行车了。", "pinyin": "Wǒ zài mén wài kànjian tā de zìxíngchē le.", "uz": "Eshik tashqarisida uning velosipedini ko'rdim.", "ru": "Я увидел его велосипед за дверью.", "tj": "Ман берун аз дар велосипеди ӯро дидам."},
@@ -52,9 +52,9 @@ LESSON = {
             "scene_tj": "Дар тарабхона",
             "dialogue": [
                 {"speaker": "A", "zh": "今天的羊肉很好吃，你怎么不吃了？", "pinyin": "Jīntiān de yángròu hěn hǎochī, nǐ zěnme bù chī le?", "uz": "Bugungi qo'y go'shti juda mazali, nega yemayapsan?", "ru": "Сегодняшняя баранина очень вкусная, почему ты не ешь?", "tj": "Гӯшти гӯсфанди имрӯз бисёр болаззат аст, ту чаро намехӯрӣ?"},
-                {"speaker": "B", "zh": "这个星期我天天都吃羊肉，不想吃了。", "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu, bù xiǎng chī le.", "uz": "Bu hafta har kuni qo'y go'shti edim, endi yeygim kelmayapti.", "ru": "На этой неделе я ел баранину каждый день, больше не хочу.", "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам, дигар намехоҳам."},
+                {"speaker": "B", "zh": "这个星期我天天都吃羊肉，不想吃了。", "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu, bù xiǎng chī le.", "uz": "Bu hafta har kuni qo'y go'shti yedim, endi yeygim kelmayapti.", "ru": "На этой неделе я ел баранину каждый день, больше не хочу.", "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам, дигар намехоҳам."},
                 {"speaker": "A", "zh": "那你想吃什么？", "pinyin": "Nà nǐ xiǎng chī shénme?", "uz": "Unda nima yemoqchisan?", "ru": "Тогда что ты хочешь поесть?", "tj": "Пас ту чӣ хӯрдан мехоҳӣ?"},
-                {"speaker": "B", "zh": "来一点儿面条吧。", "pinyin": "Lái yìdiǎnr miàntiáo ba.", "uz": "Bir oz lag'mon gapirtiraylik.", "ru": "Давай закажем немного лапши.", "tj": "Каме лоғмон оварем."},
+                {"speaker": "B", "zh": "来一点儿面条吧。", "pinyin": "Lái yìdiǎnr miàntiáo ba.", "uz": "Ozroq lag'mon buyuraylik.", "ru": "Давай закажем немного лапши.", "tj": "Каме лоғмон фармоиш диҳем."},
             ]
         },
         {
@@ -64,8 +64,8 @@ LESSON = {
             "scene_ru": "В спортзале",
             "scene_tj": "Дар толори варзиш",
             "dialogue": [
-                {"speaker": "A", "zh": "昨天你们怎么都没去打篮球？", "pinyin": "Zuótiān nǐmen zěnme dōu méi qù dǎ lánqiú?", "uz": "Kecha nega barchang basketbol o'ynamaganga bormadinglar?", "ru": "Почему вы все вчера не пошли играть в баскетбол?", "tj": "Дирӯз шумо чаро ҳама наравон бозии баскетбол накардед?"},
-                {"speaker": "B", "zh": "因为昨天下雨，所以我们都没去。我去游泳了。", "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù. Wǒ qù yóuyǒng le.", "uz": "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz bormadik. Men suzgani bordim.", "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли. Я пошёл плавать.", "tj": "Зеро дирӯз борон меборид, аз ин сабаб мо ҳама наравон. Ман рафтам шино кардам."},
+                {"speaker": "A", "zh": "昨天你们怎么都没去打篮球？", "pinyin": "Zuótiān nǐmen zěnme dōu méi qù dǎ lánqiú?", "uz": "Kecha nega hech biringiz basketbol o'ynagani bormadingiz?", "ru": "Почему вы все вчера не пошли играть в баскетбол?", "tj": "Дирӯз чаро ҳеҷ кадоми шумо барои баскетбол бозӣ кардан нарафтед?"},
+                {"speaker": "B", "zh": "因为昨天下雨，所以我们都没去。我去游泳了。", "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù. Wǒ qù yóuyǒng le.", "uz": "Chunki kecha yomg'ir yog'di, shuning uchun hech birimiz bormadik. Men suzgani bordim.", "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли. Я пошёл плавать.", "tj": "Зеро дирӯз борон меборид, аз ин сабаб ҳеҷ кадоми мо нарафтем. Ман ба шиноварӣ рафтам."},
                 {"speaker": "A", "zh": "你经常游泳吗？", "pinyin": "Nǐ jīngcháng yóuyǒng ma?", "uz": "Sen tez-tez suzasanmi?", "ru": "Ты часто плаваешь?", "tj": "Оё ту зуд-зуд шино мекунӣ?"},
                 {"speaker": "B", "zh": "这个月我天天都游泳，我现在七十公斤了。", "pinyin": "Zhège yuè wǒ tiāntiān dōu yóuyǒng, wǒ xiànzài qīshí gōngjīn le.", "uz": "Bu oy har kuni suzaman, hozir yetmish kilogram bo'ldim.", "ru": "В этом месяце я плаваю каждый день, сейчас вешу семьдесят килограмм.", "tj": "Ин моҳ ман ҳар рӯз шино мекунам, ҳоло ҳафтод килограмм шудам."},
             ]
@@ -77,10 +77,10 @@ LESSON = {
             "scene_ru": "В офисе",
             "scene_tj": "Дар идора",
             "dialogue": [
-                {"speaker": "A", "zh": "这两天怎么没看见小张？", "pinyin": "Zhè liǎng tiān zěnme méi kànjian Xiǎo Zhāng?", "uz": "Bu ikki kunda nega Kichik Jangni ko'rmadim?", "ru": "Почему я не видел Маленького Чжана эти два дня?", "tj": "Ин ду рӯз чаро Сяо Чжанро надидам?"},
+                {"speaker": "A", "zh": "这两天怎么没看见小张？", "pinyin": "Zhè liǎng tiān zěnme méi kànjian Xiǎo Zhāng?", "uz": "Nega shu kunlarda Syao Jang ko'rinmayapti?", "ru": "Почему я не видел Сяо Чжана эти два дня?", "tj": "Ин ду рӯз чаро Сяо Чжанро надидам?"},
                 {"speaker": "B", "zh": "他去北京了。", "pinyin": "Tā qù Běijīng le.", "uz": "U Pekinga ketdi.", "ru": "Он уехал в Пекин.", "tj": "Вай ба Пекин рафтааст."},
                 {"speaker": "A", "zh": "去北京了？是去旅游吗？", "pinyin": "Qù Běijīng le? Shì qù lǚyóu ma?", "uz": "Pekinga ketdimi? Sayohatgami?", "ru": "Уехал в Пекин? На экскурсию?", "tj": "Ба Пекин рафт? Сайёҳӣ?"},
-                {"speaker": "B", "zh": "不是，听说是去看他姐姐。", "pinyin": "Bú shì, tīngshuō shì qù kàn tā jiějie.", "uz": "Yo'q, eshitdim, opasini ko'rgani ketgan.", "ru": "Нет, говорят, поехал навестить старшую сестру.", "tj": "Не, шунидам, рафтааст хоҳари калониашро бинад."},
+                {"speaker": "B", "zh": "不是，听说是去看他姐姐。", "pinyin": "Bú shì, tīngshuō shì qù kàn tā jiějie.", "uz": "Yo'q, eshitishimcha, opasini ko'rgani ketgan.", "ru": "Нет, говорят, поехал навестить старшую сестру.", "tj": "Не, шунидам, рафтааст хоҳари калониашро бинад."},
             ]
         },
     ], ensure_ascii=False),
@@ -90,7 +90,7 @@ LESSON = {
             "title_zh": "疑问代词“怎么”",
             "title_uz": "So'roq olmoshi 怎么",
             "title_ru": "Вопросительное местоимение 怎么",
-            "title_tj": "Исми саволии 怎么",
+            "title_tj": "Ҷонишини саволии 怎么",
             "rule_uz": (
                 "'怎么' so'roq olmoshi ikki xil ma'noda ishlatiladi:\n"
                 "1) 'Qanday qilib? Qanday yo'l bilan?' — usul yoki harakat tarzini so'rashda;\n"
@@ -104,10 +104,10 @@ LESSON = {
                 "Во втором значении часто встречается в отрицательных предложениях."
             ),
             "rule_tj": (
-                "Исми саволии '怎么' дар ду маъно истифода мешавад:\n"
+                "Ҷонишини саволии '怎么' дар ду маъно истифода мешавад:\n"
                 "1) 'Чӣ тавр? Бо кадом роҳ?' — барои пурсидани усул ё тарзи амал;\n"
-                "2) 'Чаро? Чи хел?' — барои ифодаи шигифт ё нофаҳмӣ.\n"
-                "Дар маъноии дуввум аксар вақт дар ҷумлаҳои инкорӣ истифода мешавад."
+                "2) 'Чаро? Чӣ хел?' — барои ифодаи шигифт ё нофаҳмӣ.\n"
+                "Дар маънои дуввум аксар вақт дар ҷумлаҳои инкорӣ истифода мешавад."
             ),
             "examples": [
                 {"zh": "你怎么知道他来了？", "pinyin": "Nǐ zěnme zhīdào tā lái le?", "uz": "U kelganini qanday bilding?", "ru": "Как ты узнал, что он пришёл?", "tj": "Ту чӣ тавр донистӣ, ки вай омад?"},
@@ -117,11 +117,11 @@ LESSON = {
         {
             "no": 2,
             "title_zh": "量词的重叠",
-            "title_uz": "Miqdor ko'makchilarining takrorlanishi",
+            "title_uz": "Sanoq so'zlarning takrorlanishi",
             "title_ru": "Удвоение счётных слов",
-            "title_tj": "Такрори калимаҳои шуморавӣ",
+            "title_tj": "Такрори воҳидҳои шумориш",
             "rule_uz": (
-                "Miqdor ko'makchilarini takrorlash orqali 'har bir, har qaysi' ma'nosi hosil qilinadi.\n"
+                "Sanoq so'zlarni takrorlash orqali 'har bir, har qaysi' ma'nosi hosil qilinadi.\n"
                 "Masalan, 天天 = har kuni, 年年 = har yili.\n"
                 "Bu qolip davomiylik va takrorlanuvchilikni ta'kidlaydi."
             ),
@@ -131,12 +131,12 @@ LESSON = {
                 "Эта конструкция подчёркивает постоянство и повторяемость."
             ),
             "rule_tj": (
-                "Такрори калимаҳои шуморавӣ маъноии 'ҳар, ҳар як'-ро месозад.\n"
+                "Такрори воҳидҳои шумориш маънои 'ҳар, ҳар як'-ро месозад.\n"
                 "Масалан, 天天 = ҳар рӯз, 年年 = ҳар сол.\n"
                 "Ин сохт давомнокӣ ва такрорпазириро таъкид мекунад."
             ),
             "examples": [
-                {"zh": "这个星期我天天都吃羊肉。", "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu.", "uz": "Bu hafta har kuni qo'y go'shti edim.", "ru": "На этой неделе я ел баранину каждый день.", "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам."},
+                {"zh": "这个星期我天天都吃羊肉。", "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu.", "uz": "Bu hafta har kuni qo'y go'shti yedim.", "ru": "На этой неделе я ел баранину каждый день.", "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам."},
                 {"zh": "这个月我天天都游泳。", "pinyin": "Zhège yuè wǒ tiāntiān dōu yóuyǒng.", "uz": "Bu oy har kuni suzaman.", "ru": "В этом месяце я плаваю каждый день.", "tj": "Ин моҳ ман ҳар рӯз шино мекунам."},
             ]
         },
@@ -161,11 +161,11 @@ LESSON = {
             "rule_tj": (
                 "Дар сохти '因为……所以……' сабаб ва натиҷа нишон дода мешавад.\n"
                 "因为 ҷумлаи сабабро, 所以 ҷумлаи натиҷаро мебарад.\n"
-                "Ба форсии тоҷикӣ 'зеро…, аз ин сабаб…' мувофиқат мекунад.\n"
+                "Ба забони тоҷикӣ 'зеро…, аз ин сабаб…' мувофиқат мекунад.\n"
                 "Ҳар ду қисм метавонанд якҷоя ё алоҳида истифода шаванд."
             ),
             "examples": [
-                {"zh": "因为昨天下雨，所以我们都没去。", "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù.", "uz": "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz bormadik.", "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли.", "tj": "Зеро дирӯз борон меборид, аз ин сабаб мо ҳама наравон."},
+                {"zh": "因为昨天下雨，所以我们都没去。", "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù.", "uz": "Chunki kecha yomg'ir yog'di, shuning uchun hech birimiz bormadik.", "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли.", "tj": "Зеро дирӯз борон меборид, аз ин сабаб ҳеҷ кадоми мо нарафтем."},
                 {"zh": "因为他很忙，所以没来。", "pinyin": "Yīnwèi tā hěn máng, suǒyǐ méi lái.", "uz": "Chunki u juda band edi, shuning uchun kelmadi.", "ru": "Потому что он был очень занят, поэтому не пришёл.", "tj": "Зеро вай бисёр машғул буд, аз ин сабаб наомад."},
             ]
         },
@@ -205,7 +205,7 @@ LESSON = {
             "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
                 {"prompt_uz": "因为昨天下雨，所以我们都没去打篮球。", "prompt_ru": "因为昨天下雨，所以我们都没去打篮球。", "prompt_tj": "因为昨天下雨，所以我们都没去打篮球。", "answer": "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz basketbol o'ynamaganga bormadik.", "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù dǎ lánqiú."},
-                {"prompt_uz": "这个星期我天天都吃羊肉，不想吃了。", "prompt_ru": "这个星期我天天都吃羊肉，不想吃了。", "prompt_tj": "这个星期我天天都吃羊肉，不想吃了。", "answer": "Bu hafta har kuni qo'y go'shti edim, endi yeygim kelmayapti.", "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu, bù xiǎng chī le."},
+                {"prompt_uz": "这个星期我天天都吃羊肉，不想吃了。", "prompt_ru": "这个星期我天天都吃羊肉，不想吃了。", "prompt_tj": "这个星期我天天都吃羊肉，不想吃了。", "answer": "Bu hafta har kuni qo'y go'shti yedim, endi yeygim kelmayapti.", "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu, bù xiǎng chī le."},
             ]
         },
     ], ensure_ascii=False),
@@ -214,7 +214,7 @@ LESSON = {
         {"no": 2, "answers": ["因为 / 所以", "怎么", "天天"]},
         {"no": 3, "answers": [
             "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz basketbol o'ynamaganga bormadik.",
-            "Bu hafta har kuni qo'y go'shti edim, endi yeygim kelmayapti.",
+            "Bu hafta har kuni qo'y go'shti yedim, endi yeygim kelmayapti.",
         ]},
     ], ensure_ascii=False),
     "homework_json": json.dumps([
@@ -231,7 +231,7 @@ LESSON = {
             "instruction_uz": "Sevimli ovqatingiz haqida 5-6 gapdan iborat kichik matn yozing. 天天, 经常, 怎么 so'zlarini ishlating.",
             "instruction_ru": "Напишите небольшой текст из 5–6 предложений о вашей любимой еде. Используйте слова 天天, 经常, 怎么.",
             "instruction_tj": "Дар бораи хӯроки дӯстдоштаи худ матни хурде аз 5-6 ҷумла нависед. Калимаҳои 天天, 经常, 怎么-ро истифода баред.",
-            "topic_uz": "Мening sevimli ovqatim",
+            "topic_uz": "Mening sevimli ovqatim",
             "topic_ru": "Моя любимая еда",
             "topic_tj": "Хӯроки дӯстдоштаи ман",
         },

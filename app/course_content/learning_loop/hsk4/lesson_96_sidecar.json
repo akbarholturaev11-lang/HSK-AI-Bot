@@ -51,7 +51,7 @@
       "tj": "Ба таъриф бо шарҳи маҳдудияти малака чӣ тавр ҷавоб медиҳед?",
       "uz": "Maqtovga ko‘nikma chegarasini aytib qanday javob berasiz?"
     },
-    "next_source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+    "next_source_sha": "3bb394cb0996b8d5ca8255cf574ae03d8ea2e260221ce0fea16b322f0d888bd3",
     "next_task_id": "hsk4.acknowledge_language_limits.v1.mission",
     "probe_task_ids": [
       "hsk4.acknowledge_language_limits.v1.probe.0",
@@ -63,7 +63,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "8c437d0f9247d8b4fea6baaf83ae7cef3dcb58851d7236e3a26a04533f933c8d",
+  "digest": "9d942359de977a815d8d7ab0e75c899eba1c828cfe8715c7906ddb38f0494255",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

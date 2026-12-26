@@ -70,9 +70,9 @@
       },
       "title_zh": "是……的（强调过去动作的方式/时间/地点）",
       "rule": {
-        "uz": "'是……的' tuzilmasi o'tgan vaqtda yuz bergan harakatning QANday (usul), QACHON (vaqt) yoki QAERDA (joy) bo'lganini ta'kidlash uchun ishlatiladi. Ob'ekt ko'pincha 的 bilan 是 o'rtasida keladi.",
+        "uz": "'是……的' tuzilmasi o'tgan vaqtda yuz bergan harakatning QANDAY (usul), QACHON (vaqt) yoki QAYERDA (joy) bo'lganini ta'kidlash uchun ishlatiladi. Obyekt ko'pincha 的 bilan 是 o'rtasida keladi.",
         "ru": "Конструкция '是……的' используется для акцентирования КАК (способ), КОГДА (время) или ГДЕ (место) произошло прошлое действие. Объект часто стоит между 的 и 是.",
-        "tj": "Сохти '是……的' барои таъкид бар ЧӢ ТАВРа (усул), КАЙ (вақт) ё ДАР КУҶо (ҷой) рух додани амали гузашта истифода мешавад. Объект аксаран байни 的 ва 是 меояд."
+        "tj": "Сохти '是……的' барои таъкид бар ЧӢ ТАВР (усул), КАЙ (вақт) ё ДАР КУҶО (ҷой) рух додани амали гузашта истифода мешавад. Объект аксаран байни 的 ва 是 меояд."
       },
       "examples": [
         {
@@ -141,7 +141,7 @@
           "text": {
             "uz": "Bu bobomga sovg'a, ertaga birga olib borib, bobo-buvimni ko'ramiz.",
             "ru": "Это подарок дедушке, завтра вместе отвезём и навестим бабушку с дедушкой.",
-            "tj": "Ин туҳфа барои бобо, пагоҳ якҷоя мебарем ва бобову бибиро мебинем."
+            "tj": "Ин тӯҳфа барои бобо, пагоҳ якҷоя мебарем ва бобову бибиро мебинем."
           }
         },
         {
@@ -151,7 +151,7 @@
           "text": {
             "uz": "Unda mening sovg'am-chi? Tez olib chiq, ko'ray.",
             "ru": "А мой подарок? Доставай скорее, дай посмотреть.",
-            "tj": "Пас туҳфаи ман чӣ? Зуд барор, бинам."
+            "tj": "Пас тӯҳфаи ман чӣ? Зуд барор, бинам."
           }
         },
         {
@@ -249,7 +249,7 @@
           "text": {
             "uz": "Xiaoli, dam olish kunlari odatda Xiaogang bilan kinoga chiqasanmi?",
             "ru": "Сяоли, по выходным ты обычно ходишь с Сяоганом в кино?",
-            "tj": "Сяоли, охири ҳафта одатан бо Сяоганг кино дидан меравӣ?"
+            "tj": "Сяоли, охири ҳафта одатан бо Сяоган кино дидан меравӣ?"
           }
         },
         {
@@ -269,7 +269,7 @@
           "text": {
             "uz": "Televizor ko'rishning nimasi qiziq?",
             "ru": "Что интересного в телевизоре?",
-            "tj": "Телевизор дидан чӣ ҷолиб дорад?"
+            "tj": "Дар телевизор чӣ чизи ҷолиб ҳаст?"
           }
         },
         {
@@ -503,7 +503,7 @@
             {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             }
           ],
           "correct_index": 1,
@@ -602,9 +602,9 @@
             },
             "title_zh": "是……的（强调过去动作的方式/时间/地点）",
             "rule": {
-              "uz": "'是……的' tuzilmasi o'tgan vaqtda yuz bergan harakatning QANday (usul), QACHON (vaqt) yoki QAERDA (joy) bo'lganini ta'kidlash uchun ishlatiladi. Ob'ekt ko'pincha 的 bilan 是 o'rtasida keladi.",
+              "uz": "'是……的' tuzilmasi o'tgan vaqtda yuz bergan harakatning QANDAY (usul), QACHON (vaqt) yoki QAYERDA (joy) bo'lganini ta'kidlash uchun ishlatiladi. Obyekt ko'pincha 的 bilan 是 o'rtasida keladi.",
               "ru": "Конструкция '是……的' используется для акцентирования КАК (способ), КОГДА (время) или ГДЕ (место) произошло прошлое действие. Объект часто стоит между 的 и 是.",
-              "tj": "Сохти '是……的' барои таъкид бар ЧӢ ТАВРа (усул), КАЙ (вақт) ё ДАР КУҶо (ҷой) рух додани амали гузашта истифода мешавад. Объект аксаран байни 的 ва 是 меояд."
+              "tj": "Сохти '是……的' барои таъкид бар ЧӢ ТАВР (усул), КАЙ (вақт) ё ДАР КУҶО (ҷой) рух додани амали гузашта истифода мешавад. Объект аксаран байни 的 ва 是 меояд."
             },
             "examples": [
               {
@@ -833,7 +833,7 @@
             {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             },
             {
               "uz": "odatda; umumiy",

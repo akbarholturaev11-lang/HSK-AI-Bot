@@ -8,9 +8,9 @@
   "checkpoint": false,
   "title": "你家离公司远吗",
   "subtitle": {
-    "uz": "Masofa, yo'l vaqti va joylashuv haqida gapira olish; 还 ravishining ikkinchi ma'nosini, 就 vaqt ravishinini, 离 old ko'makchisini va 呢 yuklamasini o'zlashtirish.",
+    "uz": "Masofa, yo'l vaqti va joylashuv haqida gapira olish; 还 ravishining ikkinchi ma'nosini, 就 vaqt ravishini, 离 old ko'makchisini va 呢 yuklamasini o'zlashtirish.",
     "ru": "Научиться говорить о расстоянии, времени в пути и местонахождении; освоить второе значение 还, наречие времени 就, предлог 离 и частицу 呢.",
-    "tj": "Омӯзиши гуфтан дар бораи масофа, вақти роҳ ва ҷой; аз бар кардани маъноии дуввуми 还, зарфи вақтии 就, пешояндии 离 ва ҷузъаи 呢."
+    "tj": "Омӯзиши гуфтан дар бораи масофа, вақти роҳ ва ҷой; аз бар кардани маънои дуввуми 还, зарфи вақтии 就, пешоянди 离 ва ҳиссачаи 呢."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -66,13 +66,13 @@
       "title": {
         "uz": "Ravish 还 — ikkinchi ma'nosi (hali, hanuz)",
         "ru": "Наречие 还 — второе значение (ещё, по-прежнему)",
-        "tj": "Зарф 还 — маъноии дуввум (ҳанӯз, то ҳол)"
+        "tj": "Зарфи 还 — маънои дуввум (ҳанӯз, то ҳол)"
       },
       "title_zh": "语气副词“还”（2）",
       "rule": {
         "uz": "'还' ravishining ikkinchi ma'nosi — 'hali, hanuz'.\nBiror holat davom etayotganini yoki biror narsa hali sodir bo'lmaganini bildiradi.\nKo'pincha 呢 yuklama bilan birga keladi.",
         "ru": "Второе значение наречия '还' — 'ещё, по-прежнему'.\nОбозначает продолжение какого-либо состояния или то, что что-то ещё не произошло.\nЧасто используется вместе с частицей 呢.",
-        "tj": "Маъноии дуввуми зарфи '还' — 'ҳанӯз, то ҳол'.\nНишон медиҳад, ки ягон ҳолат идома дорад ё ягон чиз ҳанӯз рӯй надодааст.\nАксар вақт бо ҷузъаи 呢 якҷоя истифода мешавад."
+        "tj": "Маънои дуввуми зарфи '还' — 'ҳанӯз, то ҳол'.\nНишон медиҳад, ки ягон ҳолат идома дорад ё ягон чиз ҳанӯз рӯй надодааст.\nАксар вақт бо ҳиссачаи 呢 якҷоя истифода мешавад."
       },
       "examples": [
         {
@@ -168,7 +168,7 @@
           "zh": "在去机场的路上。你已经到了吗？",
           "pinyin": "Zài qù jīchǎng de lùshang. Nǐ yǐjīng dào le ma?",
           "text": {
-            "uz": "Aeroportga ketayotgan yo'ldaman. Sen allaqachon yetib kelding mi?",
+            "uz": "Aeroportga ketayotgan yo'ldaman. Sen allaqachon yetib keldingmi?",
             "ru": "На пути в аэропорт. Ты уже добрался?",
             "tj": "Дар роҳ ба фурудгоҳам. Оё ту аллакай расидӣ?"
           }
@@ -229,7 +229,7 @@
           "text": {
             "uz": "Avtobus juda sekin, nega mashina haydamaysan?",
             "ru": "На автобусе слишком медленно, почему ты не едешь на машине?",
-            "tj": "Бо автобус хеле суст, чаро ту мошин намерони?"
+            "tj": "Бо автобус хеле суст, чаро ту мошин намеронӣ?"
           }
         },
         {
@@ -239,7 +239,7 @@
           "text": {
             "uz": "Mashina ham tez emas, yo'lda mashina juda ko'p!",
             "ru": "На машине тоже не быстро, на дороге слишком много машин!",
-            "tj": "Мошин ҳам тез нест, дар роҳ мошин бисёр зиёд!"
+            "tj": "Мошин ҳам тез нест, дар роҳ мошин хеле бисёр аст!"
           }
         }
       ]
@@ -256,7 +256,7 @@
           "zh": "今天晚上我们一起吃饭吧，给你过生日。",
           "pinyin": "Jīntiān wǎnshang wǒmen yìqǐ chīfàn ba, gěi nǐ guò shēngrì.",
           "text": {
-            "uz": "Bugun kechqurun birga ovqatlanaylik, senga tug'ilgan kunni nishonlaymiz.",
+            "uz": "Bugun kechqurun birga ovqatlanaylik, tug'ilgan kuningni nishonlaymiz.",
             "ru": "Давай сегодня вечером вместе поужинаем, отметим твой день рождения.",
             "tj": "Биёед имшаб якҷоя шом бихӯрем, таваллуди туро ҷашн мегирем."
           }
@@ -286,9 +286,9 @@
           "zh": "好吧，离这儿不远有一个中国饭馆，走几分钟就到了。",
           "pinyin": "Hǎo ba, lí zhèr bù yuǎn yǒu yí ge Zhōngguó fànguǎn, zǒu jǐ fēnzhōng jiù dào le.",
           "text": {
-            "uz": "Mayli, bu yerdan uzoq bo'lmagan yerda xitoy restoran bor, bir necha daqiqa yursak yetib boramiz.",
+            "uz": "Mayli, bu yerdan uzoq bo'lmagan yerda xitoy restorani bor, bir necha daqiqa yursak yetib boramiz.",
             "ru": "Хорошо, недалеко отсюда есть китайский ресторан, пешком несколько минут.",
-            "tj": "Хуб, аз ин ҷо дур нест як тарабхонаи чинӣ ҳаст, чанд дақиқа пиёда рафтем мерасем."
+            "tj": "Хуб, на он қадар дур аз ин ҷо як тарабхонаи чинӣ ҳаст, чанд дақиқа пиёда равем, мерасем."
           }
         }
       ]
@@ -568,13 +568,13 @@
             "title": {
               "uz": "Ravish 还 — ikkinchi ma'nosi (hali, hanuz)",
               "ru": "Наречие 还 — второе значение (ещё, по-прежнему)",
-              "tj": "Зарф 还 — маъноии дуввум (ҳанӯз, то ҳол)"
+              "tj": "Зарфи 还 — маънои дуввум (ҳанӯз, то ҳол)"
             },
             "title_zh": "语气副词“还”（2）",
             "rule": {
               "uz": "'还' ravishining ikkinchi ma'nosi — 'hali, hanuz'.\nBiror holat davom etayotganini yoki biror narsa hali sodir bo'lmaganini bildiradi.\nKo'pincha 呢 yuklama bilan birga keladi.",
               "ru": "Второе значение наречия '还' — 'ещё, по-прежнему'.\nОбозначает продолжение какого-либо состояния или то, что что-то ещё не произошло.\nЧасто используется вместе с частицей 呢.",
-              "tj": "Маъноии дуввуми зарфи '还' — 'ҳанӯз, то ҳол'.\nНишон медиҳад, ки ягон ҳолат идома дорад ё ягон чиз ҳанӯз рӯй надодааст.\nАксар вақт бо ҷузъаи 呢 якҷоя истифода мешавад."
+              "tj": "Маънои дуввуми зарфи '还' — 'ҳанӯз, то ҳол'.\nНишон медиҳад, ки ягон ҳолат идома дорад ё ягон чиз ҳанӯз рӯй надодааст.\nАксар вақт бо ҳиссачаи 呢 якҷоя истифода мешавад."
             },
             "examples": [
               {

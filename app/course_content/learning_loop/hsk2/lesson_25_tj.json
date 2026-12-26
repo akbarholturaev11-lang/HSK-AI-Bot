@@ -1,8 +1,8 @@
 {
-  "digest": "1cbafa4406a2c14a1496d6a573665a0b151cfcf849cf6525f3bf9053f046c697",
+  "digest": "3a29e76b30397ab5e6c47475787ddaeefe09a3c034da0f580b64c447fb29ec78",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
   "tasks": [
     {
       "exposure_id": "hsk2.prefer_eating_home.v1",
@@ -74,7 +74,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -147,7 +147,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -178,7 +178,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -209,7 +209,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -226,7 +226,7 @@
         "explanation": "",
         "options": [
           "маъно, мазмун",
-          "мумкин, қабул аст",
+          "мумкин, қобили қабул",
           "омода кардан, тайёр шудан",
           "дона (воҳиди шумориши либос)"
         ],
@@ -240,7 +240,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -257,7 +257,7 @@
         "explanation": "",
         "options": [
           "маъно, мазмун",
-          "мумкин, қабул аст",
+          "мумкин, қобили қабул",
           "омода кардан, тайёр шудан",
           "дона (воҳиди шумориши либос)"
         ],
@@ -271,7 +271,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -302,7 +302,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -333,7 +333,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -352,7 +352,7 @@
           "моҳӣ",
           "ҳанӯз, боз; қобили қабул",
           "дона (воҳиди шумориши либос)",
-          "зарраи савол ё пешниҳод"
+          "ҳиссачаи савол ё пешниҳод"
         ],
         "pinyin": "yú",
         "prompt": "鱼",
@@ -364,7 +364,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -383,7 +383,7 @@
           "моҳӣ",
           "ҳанӯз, боз; қобили қабул",
           "дона (воҳиди шумориши либос)",
-          "зарраи савол ё пешниҳод"
+          "ҳиссачаи савол ё пешниҳод"
         ],
         "pinyin": "yú",
         "prompt": "鱼",
@@ -395,7 +395,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     }
   ],

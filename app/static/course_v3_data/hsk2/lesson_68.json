@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "新年就要到了",
   "subtitle": {
-    "uz": "Yaqin kelajakda bo'ladigan voqeani bildiruvchi '要……了' / '快要……了' va '都……了' konstruktsiyalarini o'rganish.",
+    "uz": "Yaqin kelajakda bo'ladigan voqeani bildiruvchi '要……了' / '快要……了' va '都……了' konstruksiyalarini o'rganish.",
     "ru": "Изучение конструкций '要……了' / '快要……了' для выражения ближайшего будущего и конструкции '都……了'.",
     "tj": "Омӯзиши конструксияҳои '要……了' / '快要……了' барои ифодаи оянда ва '都……了'."
   },
@@ -45,7 +45,7 @@
       "meaning": {
         "uz": "chipta, bilet",
         "ru": "билет",
-        "tj": "чиптаи сафар"
+        "tj": "чипта"
       }
     },
     {
@@ -54,7 +54,7 @@
       "pinyin": "huǒchēzhàn",
       "pos": "n.",
       "meaning": {
-        "uz": "temir yo'l stantsiyasi, vokzal",
+        "uz": "temir yo'l stansiyasi, vokzal",
         "ru": "железнодорожная станция, вокзал",
         "tj": "истгоҳи роҳи оҳан, вокзал"
       }
@@ -64,15 +64,15 @@
     {
       "no": 1,
       "title": {
-        "uz": "'Yào……le' yaqin kelajak konstruktsiyasi",
+        "uz": "'Yào……le' yaqin kelajak konstruksiyasi",
         "ru": "Конструкция '要……了' ближайшего будущего",
         "tj": "Конструксияи '要……了' ояндаи наздик"
       },
       "title_zh": "动作的状态\"要……了\"",
       "rule": {
-        "uz": "'Yào……le' yoki 'jiù yào……le' yoki 'kuài yào……le' konstruktsiyasi yaqin kelajakda bo'ladigan voqeani bildiradi: 'tez orada …bo'ladi / …qilmoqchi'. 'Jiù yào' aniqroq vaqt bilan, 'kuài yào' esa umumiy 'tez orada' ma'nosida ishlatiladi. Gap oxiridagi 'le' o'zgarish yoki yangi holat yaqinligini ko'rsatadi.",
+        "uz": "'Yào……le' yoki 'jiù yào……le' yoki 'kuài yào……le' konstruksiyasi yaqin kelajakda bo'ladigan voqeani bildiradi: 'tez orada …bo'ladi / …qilmoqchi'. 'Jiù yào' aniqroq vaqt bilan, 'kuài yào' esa umumiy 'tez orada' ma'nosida ishlatiladi. Gap oxiridagi 'le' o'zgarish yoki yangi holat yaqinligini ko'rsatadi.",
         "ru": "Конструкции '要……了', '就要……了' или '快要……了' обозначают события ближайшего будущего: 'вот-вот произойдёт'. '就要' используется с более конкретным временем, '快要' — в общем смысле 'скоро'. Частица 'le' в конце указывает на близость изменения или нового состояния.",
-        "tj": "Конструксияҳои '要……了', '就要……了' ё '快要……了' рӯйдодҳои оянда наздикро нишон медиҳанд: 'зуд мешавад / қариб'. '就要' бо вақти мушаххастар, '快要' дар маъноии умумии 'зуд' истифода мешавад. Зарраи 'le' дар охири ҷумла наздикии тағйирот ё ҳолати навро нишон медиҳад."
+        "tj": "Конструксияҳои '要……了', '就要……了' ё '快要……了' рӯйдодҳои оянда наздикро нишон медиҳанд: 'зуд мешавад / қариб'. '就要' бо вақти мушаххастар, '快要' дар маънои умумии 'зуд' истифода мешавад. Ҳиссачаи 'le' дар охири ҷумла наздикии тағйирот ё ҳолати навро нишон медиҳад."
       },
       "examples": [
         {
@@ -141,7 +141,7 @@
           "text": {
             "uz": "Chipta oldingizmi?",
             "ru": "Ты уже купил(а) билет?",
-            "tj": "Оё шумо чиптаи сафар харидаед?"
+            "tj": "Оё шумо чипта харидаед?"
           }
         },
         {
@@ -197,7 +197,7 @@
     },
     {
       "scene": {
-        "uz": "Stantsiyada",
+        "uz": "Stansiyada",
         "ru": "На станции",
         "tj": "Дар истгоҳ"
       },
@@ -209,7 +209,7 @@
           "text": {
             "uz": "Singling nima uchun hali kelmadi? Soat sakkiz qirq bo'lib qoldi!",
             "ru": "Почему твоя сестра ещё не пришла? Уже восемь сорок!",
-            "tj": "Чаро хоҳари хурдиат ҳанӯз наомад? Дигар соати ҳашту чил шуд!"
+            "tj": "Чаро хоҳари хурдиат ҳанӯз наомад? Аллакай соат ҳашту чил шуд!"
           }
         },
         {
@@ -258,7 +258,7 @@
           "text": {
             "uz": "Osmon bulutlandi, ketishim kerak.",
             "ru": "Небо затянулось тучами, мне нужно идти.",
-            "tj": "Осмон абрнок шуд, бояд бираваm."
+            "tj": "Осмон абрнок шуд, ман бояд равам."
           }
         },
         {
@@ -278,7 +278,7 @@
           "text": {
             "uz": "Muammo yo'q, men avtobus bilan boraman.",
             "ru": "Ничего, я поеду на автобусе.",
-            "tj": "Мушкил нест, ман бо автобус мераваm."
+            "tj": "Мушкил нест, ман бо автобус меравам."
           }
         },
         {
@@ -392,7 +392,7 @@
             "meaning": {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             }
           }
         },
@@ -415,7 +415,7 @@
           "explanation": {
             "uz": "票 — chipta, bilet (piào)",
             "ru": "票 — билет (piào)",
-            "tj": "票 — чиптаи сафар (piào)"
+            "tj": "票 — чипта (piào)"
           }
         },
         {
@@ -426,7 +426,7 @@
             "pinyin": "huǒchēzhàn",
             "pos": "n.",
             "meaning": {
-              "uz": "temir yo'l stantsiyasi, vokzal",
+              "uz": "temir yo'l stansiyasi, vokzal",
               "ru": "железнодорожная станция, вокзал",
               "tj": "истгоҳи роҳи оҳан, вокзал"
             }
@@ -437,7 +437,7 @@
           "phrase": "火车站",
           "pinyin": "huǒchēzhàn",
           "translation": {
-            "uz": "temir yo'l stantsiyasi, vokzal",
+            "uz": "temir yo'l stansiyasi, vokzal",
             "ru": "железнодорожная станция, вокзал",
             "tj": "истгоҳи роҳи оҳан, вокзал"
           }
@@ -468,17 +468,17 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             },
             {
-              "uz": "temir yo'l stantsiyasi, vokzal",
+              "uz": "temir yo'l stansiyasi, vokzal",
               "ru": "железнодорожная станция, вокзал",
               "tj": "истгоҳи роҳи оҳан, вокзал"
             }
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "火车站 = temir yo'l stantsiyasi, vokzal (huǒchēzhàn)",
+            "uz": "火车站 = temir yo'l stansiyasi, vokzal (huǒchēzhàn)",
             "ru": "火车站 = железнодорожная станция, вокзал (huǒchēzhàn)",
             "tj": "火车站 = истгоҳи роҳи оҳан, вокзал (huǒchēzhàn)"
           }
@@ -532,13 +532,13 @@
               {
                 "uz": "chipta, bilet",
                 "ru": "билет",
-                "tj": "чиптаи сафар"
+                "tj": "чипта"
               }
             ],
             [
               "火车站",
               {
-                "uz": "temir yo'l stantsiyasi, vokzal",
+                "uz": "temir yo'l stansiyasi, vokzal",
                 "ru": "железнодорожная станция, вокзал",
                 "tj": "истгоҳи роҳи оҳан, вокзал"
               }
@@ -566,15 +566,15 @@
           "g": {
             "no": 1,
             "title": {
-              "uz": "'Yào……le' yaqin kelajak konstruktsiyasi",
+              "uz": "'Yào……le' yaqin kelajak konstruksiyasi",
               "ru": "Конструкция '要……了' ближайшего будущего",
               "tj": "Конструксияи '要……了' ояндаи наздик"
             },
             "title_zh": "动作的状态\"要……了\"",
             "rule": {
-              "uz": "'Yào……le' yoki 'jiù yào……le' yoki 'kuài yào……le' konstruktsiyasi yaqin kelajakda bo'ladigan voqeani bildiradi: 'tez orada …bo'ladi / …qilmoqchi'. 'Jiù yào' aniqroq vaqt bilan, 'kuài yào' esa umumiy 'tez orada' ma'nosida ishlatiladi. Gap oxiridagi 'le' o'zgarish yoki yangi holat yaqinligini ko'rsatadi.",
+              "uz": "'Yào……le' yoki 'jiù yào……le' yoki 'kuài yào……le' konstruksiyasi yaqin kelajakda bo'ladigan voqeani bildiradi: 'tez orada …bo'ladi / …qilmoqchi'. 'Jiù yào' aniqroq vaqt bilan, 'kuài yào' esa umumiy 'tez orada' ma'nosida ishlatiladi. Gap oxiridagi 'le' o'zgarish yoki yangi holat yaqinligini ko'rsatadi.",
               "ru": "Конструкции '要……了', '就要……了' или '快要……了' обозначают события ближайшего будущего: 'вот-вот произойдёт'. '就要' используется с более конкретным временем, '快要' — в общем смысле 'скоро'. Частица 'le' в конце указывает на близость изменения или нового состояния.",
-              "tj": "Конструксияҳои '要……了', '就要……了' ё '快要……了' рӯйдодҳои оянда наздикро нишон медиҳанд: 'зуд мешавад / қариб'. '就要' бо вақти мушаххастар, '快要' дар маъноии умумии 'зуд' истифода мешавад. Зарраи 'le' дар охири ҷумла наздикии тағйирот ё ҳолати навро нишон медиҳад."
+              "tj": "Конструксияҳои '要……了', '就要……了' ё '快要……了' рӯйдодҳои оянда наздикро нишон медиҳанд: 'зуд мешавад / қариб'. '就要' бо вақти мушаххастар, '快要' дар маънои умумии 'зуд' истифода мешавад. Ҳиссачаи 'le' дар охири ҷумла наздикии тағйирот ё ҳолати навро нишон медиҳад."
             },
             "examples": [
               {
@@ -645,7 +645,7 @@
           "translation": {
             "uz": "Chipta oldingizmi?",
             "ru": "Ты уже купил билет?",
-            "tj": "Оё шумо чиптаи сафар харидаед?"
+            "tj": "Оё шумо чипта харидаед?"
           },
           "tokens": {
             "uz": [
@@ -663,12 +663,11 @@
               "20"
             ],
             "tj": [
-              "сафар",
               "харидаед",
               "шумо",
               "20",
               "Имрӯз",
-              "чиптаи",
+              "чипта",
               "Оё"
             ]
           },
@@ -686,15 +685,14 @@
             "tj": [
               "Оё",
               "шумо",
-              "чиптаи",
-              "сафар",
+              "чипта",
               "харидаед"
             ]
           },
           "explanation": {
             "uz": "你买票了吗？ — Chipta oldingizmi?",
             "ru": "你买票了吗？ — Ты уже купил(а) билет?",
-            "tj": "你买票了吗？ — Оё шумо чиптаи сафар харидаед?"
+            "tj": "你买票了吗？ — Оё шумо чипта харидаед?"
           }
         },
         {
@@ -712,7 +710,7 @@
           "phrase": "火车站",
           "pinyin": "huǒchēzhàn",
           "translation": {
-            "uz": "temir yo'l stantsiyasi, vokzal",
+            "uz": "temir yo'l stansiyasi, vokzal",
             "ru": "железнодорожная станция, вокзал",
             "tj": "истгоҳи роҳи оҳан, вокзал"
           }
@@ -749,7 +747,7 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             },
             {
               "uz": "marta, safar (harakat o'lchovi)",
@@ -783,7 +781,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'temir yo'l stantsiyasi, vokzal' xitoycha qaysi?",
+            "uz": "'temir yo'l stansiyasi, vokzal' xitoycha qaysi?",
             "ru": "'железнодорожная станция, вокзал' по-китайски?",
             "tj": "'истгоҳи роҳи оҳан, вокзал' ба хитоӣ кадом аст?"
           },
@@ -800,7 +798,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "temir yo'l stantsiyasi, vokzal = 火车站 (huǒchēzhàn)",
+            "uz": "temir yo'l stansiyasi, vokzal = 火车站 (huǒchēzhàn)",
             "ru": "железнодорожная станция, вокзал = 火车站 (huǒchēzhàn)",
             "tj": "истгоҳи роҳи оҳан, вокзал = 火车站 (huǒchēzhàn)"
           },
@@ -810,7 +808,7 @@
             "zh": "火车站",
             "pinyin": "huǒchēzhàn",
             "meaning": {
-              "uz": "temir yo'l stantsiyasi, vokzal",
+              "uz": "temir yo'l stansiyasi, vokzal",
               "ru": "железнодорожная станция, вокзал",
               "tj": "истгоҳи роҳи оҳан, вокзал"
             }

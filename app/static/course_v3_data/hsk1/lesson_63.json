@@ -8,7 +8,7 @@
   "checkpoint": true,
   "title": "我是坐飞机来的",
   "subtitle": {
-    "uz": "是……的 konstruktsiyasi — vaqt, joy va usulni ta'kidlash",
+    "uz": "是……的 konstruksiyasi — vaqt, joy va usulni ta'kidlash",
     "ru": "Конструкция 是……的 — выделение времени, места и способа действия",
     "tj": "Сохти 是……的 — таъкиди вақт, ҷой ва усули амал"
   },
@@ -119,13 +119,13 @@
     {
       "no": 1,
       "title": {
-        "uz": "是……的 konstruktsiyasi — vaqt, joy va usulni ta'kidlash",
+        "uz": "是……的 konstruksiyasi — vaqt, joy va usulni ta'kidlash",
         "ru": "Конструкция 是……的 — выделение времени, места и способа",
         "tj": "Сохти 是……的 — таъкиди вақт, ҷой ва усул"
       },
       "title_zh": "是……的 — Vaqt, joy va usulni ta'kidlash",
       "rule": {
-        "uz": "是……的 konstruktsiyasi allaqachon sodir bo'lgan harakatning vaqti, joyi yoki usulini ta'kidlash uchun ishlatiladi.\n\nTuzilishi:\nEga + 是 + [Vaqt/Joy/Usul] + Fe'l + 的\n\nVaqtni ta'kidlash:\n我们是2011年认识的。— Biz 2011-yilda tanishdik.\n\nJoyni ta'kidlash:\n我们是在学校认识的。— Biz maktabda tanishdik.\n\nUsulni ta'kidlash:\n我是坐飞机来的。— Men samolyot bilan keldim.\n\nInkor: 不是……的\n我不是坐出租车来的。— Men taksi bilan kelmaganman.",
+        "uz": "是……的 konstruksiyasi allaqachon sodir bo'lgan harakatning vaqti, joyi yoki usulini ta'kidlash uchun ishlatiladi.\n\nTuzilishi:\nEga + 是 + [Vaqt/Joy/Usul] + Fe'l + 的\n\nVaqtni ta'kidlash:\n我们是2011年认识的。— Biz 2011-yilda tanishdik.\n\nJoyni ta'kidlash:\n我们是在学校认识的。— Biz maktabda tanishdik.\n\nUsulni ta'kidlash:\n我是坐飞机来的。— Men samolyot bilan keldim.\n\nInkor: 不是……的\n我不是坐出租车来的。— Men taksi bilan kelmaganman.",
         "ru": "Конструкция 是……的 используется для выделения времени, места или способа уже совершённого действия.\n\nСтруктура:\nПодлежащее + 是 + [Время/Место/Способ] + Глагол + 的\n\nВыделение времени:\n我们是2011年认识的。— Мы познакомились в 2011 году.\n\nВыделение места:\n我们是在学校认识的。— Мы познакомились в школе.\n\nВыделение способа:\n我是坐飞机来的。— Я прилетел на самолёте.\n\nОтрицание: 不是……的\n我不是坐出租车来的。— Я не приехал на такси.",
         "tj": "Сохти 是……的 барои таъкид кардани вақт, ҷой ё усули амали аллакай анҷомёфта истифода мешавад.\n\nСохт:\nМубтадо + 是 + [Вақт/Ҷой/Усул] + Феъл + 的\n\nТаъкиди вақт:\n我们是2011年认识的。— Мо дар соли 2011 шинос шудем.\n\nТаъкиди ҷой:\n我们是在学校认识的。— Мо дар мактаб шинос шудем.\n\nТаъкиди усул:\n我是坐飞机来的。— Ман бо ҳавопаймо омадам.\n\nИнкор: 不是……的\n我不是坐出租车来的。— Ман бо таксӣ наомадам."
       },

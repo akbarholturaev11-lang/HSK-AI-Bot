@@ -58,7 +58,7 @@ LESSON = {
             "title": {"uz": "Bir vaqtda ikki ish qilish", "ru": "Делать два дела одновременно", "tj": "Анҷом додани ду кор ҳамзамон"},
             "dialogue": [
                 {"speaker": "A", "zh": "你喜欢一边做什么一边学习？", "pinyin": "Nǐ xǐhuān yībiān zuò shénme yībiān xuéxí?", "uz": "Siz nima qila turib o'qishni yaxshi ko'rasiz?", "ru": "Что ты любишь делать одновременно с учёбой?", "tj": "Шумо чиро ҳамзамон бо таҳсил карданро дӯст доред?"},
-                {"speaker": "B", "zh": "我喜欢一边听音乐一边做作业。", "pinyin": "Wǒ xǐhuān yībiān tīng yīnyuè yībiān zuò zuòyè.", "uz": "Men musiqa tinglab uy vazifasini yaxshi ko'raman.", "ru": "Мне нравится слушать музыку и одновременно делать домашнюю работу.", "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."},
+                {"speaker": "B", "zh": "我喜欢一边听音乐一边做作业。", "pinyin": "Wǒ xǐhuān yībiān tīng yīnyuè yībiān zuò zuòyè.", "uz": "Men musiqa tinglab uy vazifasini qilishni yaxshi ko'raman.", "ru": "Мне нравится слушать музыку и одновременно делать домашнюю работу.", "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."},
                 {"speaker": "A", "zh": "我也是！我一边唱歌一边做家务。", "pinyin": "Wǒ yě shì! Wǒ yībiān chànggē yībiān zuò jiāwù.", "uz": "Men ham! Men qo'shiq aytib uy ishlarini qilaman.", "ru": "Я тоже! Я пою и одновременно делаю домашние дела.", "tj": "Ман ҳам! Ман суруд мехонам ва ҳамзамон кори хонаро мекунам."},
                 {"speaker": "B", "zh": "哈哈，我们一边跳舞一边收拾房间吧！", "pinyin": "Hāhā, wǒmen yībiān tiàowǔ yībiān shōushi fángjiān ba!", "uz": "Xaxa, biz raqsga tushib xonani tartibga solaylik!", "ru": "Хахаха, давай одновременно танцевать и убирать комнату!", "tj": "Ҳаҳаҳа, биё ҳамзамон рақс кунем ва хонаро тартиб диҳем!"}
             ]
@@ -96,11 +96,11 @@ LESSON = {
             "title_uz": "Bir vaqtda A qila turib B qilmoq",
             "title_ru": "Одновременно делать A и B",
             "title_tj": "Ҳамзамон A ва B кардан",
-            "rule_uz": "'一边…一边…' tuzilmasi ikki harakatning bir vaqtda bajarilishini bildiradi. Ikki fe'l ham bir xil sub'ektga tegishli bo'lishi kerak. Masalan: 一边听音乐一边看书 = musiqa tinglab kitob o'qimoq.",
+            "rule_uz": "'一边…一边…' tuzilmasi ikki harakatning bir vaqtda bajarilishini bildiradi. Ikki fe'l ham bir xil subyektga tegishli bo'lishi kerak. Masalan: 一边听音乐一边看书 = musiqa tinglab kitob o'qimoq.",
             "rule_ru": "Конструкция '一边…一边…' выражает два действия, выполняемых одновременно. Оба глагола относятся к одному подлежащему. Например: 一边听音乐一边看书 = слушать музыку и читать книгу одновременно.",
             "rule_tj": "Сохти '一边…一边…' ду амали ҳамзаманро ифода мекунад. Ҳарду феъл ба як мубтадо тааллуқ доранд. Масалан: 一边听音乐一边看书 = ҳамзамон мусиқӣ гӯш кардан ва китоб хондан.",
             "examples": [
-                {"zh": "我喜欢一边听音乐一边做作业。", "pinyin": "Wǒ xǐhuān yībiān tīng yīnyuè yībiān zuò zuòyè.", "uz": "Men musiqa tinglab uy vazifasini yaxshi ko'raman.", "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.", "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."},
+                {"zh": "我喜欢一边听音乐一边做作业。", "pinyin": "Wǒ xǐhuān yībiān tīng yīnyuè yībiān zuò zuòyè.", "uz": "Men musiqa tinglab uy vazifasini qilishni yaxshi ko'raman.", "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.", "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."},
                 {"zh": "他一边唱歌一边跳舞。", "pinyin": "Tā yībiān chànggē yībiān tiàowǔ.", "uz": "U qo'shiq ayta turib raqsga tushmoqda.", "ru": "Он поёт и одновременно танцует.", "tj": "Вай ҳамзамон суруд мехонад ва рақс мекунад."}
             ]
         },
@@ -110,9 +110,9 @@ LESSON = {
             "title_uz": "是……的 (o'tgan harakat usuli/vaqti/joyini ta'kidlash)",
             "title_ru": "是……的 (акцент на способ/время/место прошлого действия)",
             "title_tj": "是……的 (таъкид бар усул/вақт/ҷойи амали гузашта)",
-            "rule_uz": "'是……的' tuzilmasi o'tgan vaqtda yuz bergan harakatning QANday (usul), QACHON (vaqt) yoki QAERDA (joy) bo'lganini ta'kidlash uchun ishlatiladi. Ob'ekt ko'pincha 的 bilan 是 o'rtasida keladi.",
+            "rule_uz": "'是……的' tuzilmasi o'tgan vaqtda yuz bergan harakatning QANDAY (usul), QACHON (vaqt) yoki QAYERDA (joy) bo'lganini ta'kidlash uchun ishlatiladi. Obyekt ko'pincha 的 bilan 是 o'rtasida keladi.",
             "rule_ru": "Конструкция '是……的' используется для акцентирования КАК (способ), КОГДА (время) или ГДЕ (место) произошло прошлое действие. Объект часто стоит между 的 и 是.",
-            "rule_tj": "Сохти '是……的' барои таъкид бар ЧӢ ТАВРа (усул), КАЙ (вақт) ё ДАР КУҶо (ҷой) рух додани амали гузашта истифода мешавад. Объект аксаран байни 的 ва 是 меояд.",
+            "rule_tj": "Сохти '是……的' барои таъкид бар ЧӢ ТАВР (усул), КАЙ (вақт) ё ДАР КУҶО (ҷой) рух додани амали гузашта истифода мешавад. Объект аксаран байни 的 ва 是 меояд.",
             "examples": [
                 {"zh": "我是走回来的。", "pinyin": "Wǒ shì zǒu huílái de.", "uz": "Men piyoda qaytib keldim. (usul ta'kidlangan)", "ru": "Я вернулся пешком. (акцент на способ)", "tj": "Ман пиёда баргаштам. (таъкид бар усул)"},
                 {"zh": "你是什么时候到的？", "pinyin": "Nǐ shì shénme shíhou dào de?", "uz": "Siz qachon keldingiz? (vaqt ta'kidlangan)", "ru": "Когда ты прибыл? (акцент на время)", "tj": "Шумо кай расидед? (таъкид бар вақт)"}
@@ -125,7 +125,7 @@ LESSON = {
             "title": {"uz": "Xitoy tiliga tarjima qiling", "ru": "Переведите на китайский", "tj": "Ба забони чинӣ тарҷума кунед"},
             "items": [
                 {"no": 1, "uz": "Men piyoda qaytib keldim.", "ru": "Я вернулся пешком.", "tj": "Ман пиёда баргаштам."},
-                {"no": 2, "uz": "Men musiqa tinglab uy vazifasini yaxshi ko'raman.", "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.", "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."},
+                {"no": 2, "uz": "Men musiqa tinglab uy vazifasini qilishni yaxshi ko'raman.", "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.", "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."},
                 {"no": 3, "uz": "U yurib kirib keldi.", "ru": "Он вошёл пешком.", "tj": "Вай пиёда даромад."},
                 {"no": 4, "uz": "Siz qachon keldingiz?", "ru": "Когда ты прибыл?", "tj": "Шумо кай расидед?"},
                 {"no": 5, "uz": "U qo'shiq ayta turib raqsga tushmoqda.", "ru": "Он поёт и одновременно танцует.", "tj": "Вай ҳамзамон суруд мехонад ва рақс мекунад."}

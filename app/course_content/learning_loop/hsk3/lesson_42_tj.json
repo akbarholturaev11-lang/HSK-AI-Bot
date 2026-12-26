@@ -1,8 +1,8 @@
 {
-  "digest": "e6e0367fe3982ef468411e81291283a5987897488e6d3dabe19f5b78bbc578b0",
+  "digest": "08915f0c151ba458de4127c2836fad320480ba68d8733d424706989137bf9e4f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
   "tasks": [
     {
       "exposure_id": "hsk3.follow_seat_choice.v1",
@@ -28,7 +28,7 @@
             "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
             "source_ref": "dialogues.2.dialogue.1",
             "speaker": "B",
-            "translation": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+            "translation": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо менишинам.",
             "zh": "你坐哪儿我就坐哪儿。"
           }
         ]
@@ -66,7 +66,7 @@
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -93,7 +93,7 @@
             "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
             "source_ref": "dialogues.2.dialogue.1",
             "speaker": "B",
-            "translation": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+            "translation": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо менишинам.",
             "zh": "你坐哪儿我就坐哪儿。"
           }
         ]
@@ -131,7 +131,7 @@
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -162,7 +162,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -193,7 +193,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -224,7 +224,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -255,7 +255,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -286,7 +286,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     },
     {
@@ -317,7 +317,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
+      "source_sha": "aa0cdd32c34a4a62ec9e66c1515c98556e3af1c3f6bdf47d0b73c8e6ab2ec1c3",
       "version": 1
     }
   ],

@@ -13,7 +13,7 @@ LESSON = {
     "lesson_order": 8,
     "lesson_code": "HSK2-L08",
     "title": "让我想想再告诉你",
-    "goal": json.dumps({"uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishin, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.", "ru": "Научиться просить разрешения, откладывать действие; освоить вопросную конструкцию '……好吗', наречие 再, глагол-пивот 让 и удвоение глаголов.", "tj": "Омӯзиши хостани иҷозат, ба баъд гузоштани амал; аз бар кардани сохти саволии '……好吗', зарфи 再, феъли пивотии 让 ва такрори феълҳо."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishini, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.", "ru": "Научиться просить разрешения, откладывать действие; освоить вопросную конструкцию '……好吗', наречие 再, глагол-пивот 让 и удвоение глаголов.", "tj": "Омӯзиши хостани иҷозат, ба баъд гузоштани амал; аз бар кардани сохти саволии '……好吗', зарфи 再, феъли пивотии 让 ва такрори феълҳо."}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Bu darsda biror narsani so'rash, kutish va qaror qilishni kechiktirish kabi kundalik vaziyatlar o'rganiladi. Kinoga borish, do'stni ko'rish va mehmonxona muammolari mavzularida gapira olasiz. Asosiy grammatik mavzular: '……好吗' savol qolipi, 再 (yana, keyin) ravishi, 让 pivotal fe'li va fe'llarning takrorlanishi.", "ru": "В этом уроке изучаются повседневные ситуации: просьба, ожидание, откладывание решения. Вы сможете говорить о походе в кино, посещении друга и проблемах в гостинице. Основные грамматические темы: вопросная конструкция '……好吗', наречие 再 (снова, потом), глагол-пивот 让 и удвоение глаголов.", "tj": "Дар ин дарс вазъиятҳои рӯзмарра омӯхта мешаванд: дархост кардан, интизор мондан ва ба баъд гузоштани қарор. Шумо метавонед дар бораи рафтан ба кино, дидани дӯст ва мушкилоти меҳмонхона гап занед. Мавзӯҳои асосии грамматикӣ: сохти саволии '……好吗', зарфи 再 (боз, баъд), феъли пивотии 让 ва такрори феълҳо."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "再",    "pinyin": "zài",      "pos": "adv.", "uz": "yana, keyin, qayta (kelajak uchun)",        "ru": "снова, потом, опять (о будущем)",         "tj": "боз, баъд, дубора (барои оянда)"},
@@ -51,10 +51,10 @@ LESSON = {
             "scene_ru": "В общежитии",
             "scene_tj": "Дар хобгоҳ",
             "dialogue": [
-                {"speaker": "A", "zh": "外边天气很好，我们出去运动运动吧！", "pinyin": "Wàibian tiānqì hěn hǎo, wǒmen chūqù yùndòng yùndòng ba!", "uz": "Tashqarida havo juda yaxshi, chiqib sport qilaylik!", "ru": "На улице хорошая погода, выйдем позанимаемся спортом!", "tj": "Берун хаво хуб аст, биёем чоре варзиш кунем!"},
+                {"speaker": "A", "zh": "外边天气很好，我们出去运动运动吧！", "pinyin": "Wàibian tiānqì hěn hǎo, wǒmen chūqù yùndòng yùndòng ba!", "uz": "Tashqarida havo juda yaxshi, chiqib sport qilaylik!", "ru": "На улице хорошая погода, выйдем позанимаемся спортом!", "tj": "Берун ҳаво хуб аст, биёед баромада, каме варзиш кунем!"},
                 {"speaker": "B", "zh": "你等等我，好吗？王老师让我给大卫打个电话。", "pinyin": "Nǐ děngdeng wǒ, hǎo ma? Wáng lǎoshī ràng wǒ gěi Dàwèi dǎ ge diànhuà.", "uz": "Menga bir kuting, bo'ladimi? Vang o'qituvchi Devidga qo'ng'iroq qilishimni so'radi.", "ru": "Подожди меня, хорошо? Учитель Ван попросил меня позвонить Дэвиду.", "tj": "Маро каме интизор шав, хуб аст? Устод Ван аз ман хост, ки ба Дэвид занг занам."},
                 {"speaker": "A", "zh": "回来再打吧。找大卫有什么事情吗？", "pinyin": "Huílái zài dǎ ba. Zhǎo Dàwèi yǒu shénme shìqing ma?", "uz": "Qaytib kelgach qo'ng'iroq qilarsiz. Devidga nima ish bor?", "ru": "Позвони потом, когда вернёшься. Какое дело к Дэвиду?", "tj": "Баъди баргашт занг зан. Бо Дэвид чӣ кор дорӣ?"},
-                {"speaker": "B", "zh": "听说大卫病了，我想找时间去看看他。", "pinyin": "Tīngshuō Dàwèi bìng le, wǒ xiǎng zhǎo shíjiān qù kànkan tā.", "uz": "Eshitdim, Devid kasal, uни ko'rgani borishga vaqt topmoqchiman.", "ru": "Говорят, Дэвид заболел, хочу найти время навестить его.", "tj": "Шунидам, Дэвид бемор шуд, мехоҳам вақт ёбам ва ӯро бинам."},
+                {"speaker": "B", "zh": "听说大卫病了，我想找时间去看看他。", "pinyin": "Tīngshuō Dàwèi bìng le, wǒ xiǎng zhǎo shíjiān qù kànkan tā.", "uz": "Eshitishimcha, Devid kasal, uni ko'rgani borishga vaqt topmoqchiman.", "ru": "Говорят, Дэвид заболел, хочу найти время навестить его.", "tj": "Шунидам, Дэвид бемор шуд, мехоҳам вақт ёбам ва ӯро бинам."},
             ]
         },
         {
@@ -64,10 +64,10 @@ LESSON = {
             "scene_ru": "На стойке регистрации гостиницы",
             "scene_tj": "Дар қабулгоҳи меҳмонхона",
             "dialogue": [
-                {"speaker": "A", "zh": "服务员，我房间的门打不开了。", "pinyin": "Fúwùyuán, wǒ fángjiān de mén dǎ bù kāi le.", "uz": "Ofitsiant, xonamning eshigi ochmayapti.", "ru": "Сотрудник, дверь моего номера не открывается.", "tj": "Хизматрасон, дари хонаи ман намекушояд."},
+                {"speaker": "A", "zh": "服务员，我房间的门打不开了。", "pinyin": "Fúwùyuán, wǒ fángjiān de mén dǎ bù kāi le.", "uz": "Xizmatchi, xonamning eshigi ochilmayapti.", "ru": "Сотрудник, дверь моего номера не открывается.", "tj": "Хизматрасон, дари ҳуҷраи ман кушода намешавад."},
                 {"speaker": "B", "zh": "您住哪个房间？", "pinyin": "Nín zhù nǎ ge fángjiān?", "uz": "Siz qaysi xonada turasiz?", "ru": "В каком номере вы проживаете?", "tj": "Шумо дар кадом хона ҳастед?"},
                 {"speaker": "A", "zh": "317。", "pinyin": "Sān yāo qī.", "uz": "317-xona.", "ru": "317.", "tj": "317."},
-                {"speaker": "B", "zh": "好的，我叫人去看看。", "pinyin": "Hǎo de, wǒ jiào rén qù kànkan.", "uz": "Xop, birovni yuborib qarayman.", "ru": "Хорошо, пошлю кого-нибудь посмотреть.", "tj": "Хуб, касеро мефиристам бинад."},
+                {"speaker": "B", "zh": "好的，我叫人去看看。", "pinyin": "Hǎo de, wǒ jiào rén qù kànkan.", "uz": "Xo'p, qarab berishga birovni yuboraman.", "ru": "Хорошо, пошлю кого-нибудь посмотреть.", "tj": "Хуб, касеро мефиристам, ки бинад."},
             ]
         },
         {
@@ -78,8 +78,8 @@ LESSON = {
             "scene_tj": "Дар мағоза",
             "dialogue": [
                 {"speaker": "A", "zh": "你看看这几件衣服怎么样。", "pinyin": "Nǐ kànkan zhè jǐ jiàn yīfu zěnmeyàng.", "uz": "Bu bir nechta kiyimga bir qarab ber, qandayligini ayt.", "ru": "Посмотри на эти несколько вещей, как они?", "tj": "Ин чанд либосро каме бин, чӣ гуна?"},
-                {"speaker": "B", "zh": "这件白的有点儿长，那件黑的有点儿贵。", "pinyin": "Zhè jiàn bái de yǒudiǎnr cháng, nà jiàn hēi de yǒudiǎnr guì.", "uz": "Bu oqi biroz uzun, u qorasi biroz qimmat.", "ru": "Эта белая немного длинная, та чёрная немного дорогая.", "tj": "Ин сафеда каме дароз, он сиёҳа каме гарон."},
-                {"speaker": "A", "zh": "这件红的呢？这是今天新来的。", "pinyin": "Zhè jiàn hóng de ne? Zhè shì jīntiān xīn lái de.", "uz": "Bu qizilchi? Bu bugun yangi kelgan.", "ru": "А эта красная? Это новинка сегодняшнего дня.", "tj": "Ин сурхча чӣ? Ин имрӯз нав омадааст."},
+                {"speaker": "B", "zh": "这件白的有点儿长，那件黑的有点儿贵。", "pinyin": "Zhè jiàn bái de yǒudiǎnr cháng, nà jiàn hēi de yǒudiǎnr guì.", "uz": "Bu oqi biroz uzun, u qorasi biroz qimmat.", "ru": "Эта белая немного длинная, та чёрная немного дорогая.", "tj": "Ин сафедаш каме дароз, он сиёҳаш каме гарон."},
+                {"speaker": "A", "zh": "这件红的呢？这是今天新来的。", "pinyin": "Zhè jiàn hóng de ne? Zhè shì jīntiān xīn lái de.", "uz": "Bu qizili-chi? Bu bugun yangi kelgan.", "ru": "А эта красная? Это новинка сегодняшнего дня.", "tj": "Ин сурхаш чӣ? Ин имрӯз нав омадааст."},
                 {"speaker": "B", "zh": "让我再看看。", "pinyin": "Ràng wǒ zài kànkan.", "uz": "Yana bir qarayin.", "ru": "Дай посмотрю ещё раз.", "tj": "Бигзор боз бинам."},
             ]
         },
@@ -88,12 +88,12 @@ LESSON = {
         {
             "no": 1,
             "title_zh": "疑问句“……，好吗”",
-            "title_uz": "Savol qolipi '……，好吗' (bo'ladimi?, xopmi?)",
+            "title_uz": "Savol qolipi '……，好吗' (bo'ladimi?, xo'pmi?)",
             "title_ru": "Вопросная конструкция '……，好吗' (хорошо?, ладно?)",
             "title_tj": "Сохти саволии '……，好吗' (хуб аст?, розӣ?)",
             "rule_uz": (
                 "'……，好吗？' qolipida biror taklif yoki iltimos yumshoq tarzda bildiriladi.\n"
-                "Gap oxirida '好吗？' qo'shiladi va 'bo'ladimi?, xopmi?' ma'nosini beradi.\n"
+                "Gap oxirida '好吗？' qo'shiladi va 'bo'ladimi?, xo'pmi?' ma'nosini beradi.\n"
                 "O'zbek tilidagi 'qilamizmi?, bo'ladimi?' iborasiga to'g'ri keladi."
             ),
             "rule_ru": (
@@ -103,7 +103,7 @@ LESSON = {
             ),
             "rule_tj": (
                 "Сохти '……，好吗？' барои ба таври нарм пешниҳод ё илтимос кардан истифода мешавад.\n"
-                "Дар охири ҷумла '好吗？' илова мешавад бо маъноии 'хуб аст?, розӣ?'.\n"
+                "Дар охири ҷумла '好吗？' илова мешавад бо маънои 'хуб аст?, розӣ?'.\n"
                 "Ба тоҷикӣ 'мекунем?, розӣ?' мувофиқат мекунад."
             ),
             "examples": [
@@ -120,7 +120,7 @@ LESSON = {
             "rule_uz": (
                 "'再' ravishi 'yana, keyin, qayta' ma'nosini beradi.\n"
                 "Kelajakda takrorlanadigan yoki keyinga qoldirilgan harakatni bildiradi.\n"
-                "又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan uchun ishlatiladi."
+                "又 dan farqi shundaki, 再 kelajak uchun, 又 esa o'tgan zamon uchun ishlatiladi."
             ),
             "rule_ru": (
                 "Наречие '再' означает 'снова, потом, опять'.\n"
@@ -128,7 +128,7 @@ LESSON = {
                 "Отличие от 又: 再 — для будущего, 又 — для прошедшего."
             ),
             "rule_tj": (
-                "Зарфи '再' маъноии 'боз, баъд, дубора'-ро медиҳад.\n"
+                "Зарфи '再' маънои 'боз, баъд, дубора'-ро медиҳад.\n"
                 "Амалеро нишон медиҳад, ки дар оянда такрор мешавад ё ба баъд гузошта мешавад.\n"
                 "Фарқ аз 又: 再 — барои оянда, 又 — барои гузашта."
             ),
@@ -144,7 +144,7 @@ LESSON = {
             "title_ru": "Пивотальное предложение (让/叫 + человек + глагол)",
             "title_tj": "Ҷумлаи пивотӣ (让/叫 + шахс + феъл)",
             "rule_uz": (
-                "Pivotal gapda birinchi fe'lning to'ldiruvchisi ikkinchi fe'lning egaligini bajaradi.\n"
+                "Pivotal gapda birinchi fe'lning to'ldiruvchisi ikkinchi fe'lning egasi vazifasini bajaradi.\n"
                 "Masalan, '让 + kishi + fe'l' qolipida: 让 — ruxsat bermoq/buyurmoq,\n"
                 "keyin boshqa kishi va uning harakati keladi.\n"
                 "'叫 + kishi + fe'l' ham shu qolipga kiradi."
@@ -163,7 +163,7 @@ LESSON = {
             ),
             "examples": [
                 {"zh": "王老师让我给大卫打个电话。", "pinyin": "Wáng lǎoshī ràng wǒ gěi Dàwèi dǎ ge diànhuà.", "uz": "Vang o'qituvchi menga Devidga qo'ng'iroq qilishimni so'radi.", "ru": "Учитель Ван попросил меня позвонить Дэвиду.", "tj": "Устод Ван аз ман хост, ки ба Дэвид занг занам."},
-                {"zh": "我叫人去看看。", "pinyin": "Wǒ jiào rén qù kànkan.", "uz": "Birovni yuborib qarayman.", "ru": "Пошлю кого-нибудь посмотреть.", "tj": "Касеро мефиристам бинад."},
+                {"zh": "我叫人去看看。", "pinyin": "Wǒ jiào rén qù kànkan.", "uz": "Qarab berishga birovni yuboraman.", "ru": "Пошлю кого-нибудь посмотреть.", "tj": "Касеро мефиристам, ки бинад."},
             ]
         },
         {
@@ -173,26 +173,26 @@ LESSON = {
             "title_ru": "Удвоение глагола (смягчение действия)",
             "title_tj": "Такрори феъл (сабуктарини амал)",
             "rule_uz": (
-                "Fe'lni takrorlash harakatning qisqa yoki engil bajarilishini bildiradi.\n"
-                "Bir bo'g'inli fe'l AB shaklida (看看, 想想),\n"
+                "Fe'lni takrorlash harakatning qisqa yoki yengil bajarilishini bildiradi.\n"
+                "Bir bo'g'inli fe'l AA shaklida (看看, 想想),\n"
                 "ikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\n"
                 "Bu usul muloyim yoki noaniq ifodalar uchun ishlatiladi."
             ),
             "rule_ru": (
                 "Удвоение глагола означает краткое или лёгкое выполнение действия.\n"
-                "Односложный глагол удваивается по схеме AB (看看, 想想),\n"
+                "Односложный глагол удваивается по схеме AA (看看, 想想),\n"
                 "двусложный — по схеме ABAB (运动运动).\n"
                 "Используется для смягчённых или неопределённых выражений."
             ),
             "rule_tj": (
                 "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\n"
-                "Феъли яктаҳарфа бо схемаи AB такрор мешавад (看看, 想想),\n"
-                "феъли дутаҳарфа бо схемаи ABAB (运动运动).\n"
+                "Феъли якҳиҷоӣ бо схемаи AA такрор мешавад (看看, 想想),\n"
+                "феъли дуҳиҷоӣ бо схемаи ABAB (运动运动).\n"
                 "Барои ифодаҳои нарм ё ноаниқ истифода мешавад."
             ),
             "examples": [
                 {"zh": "让我想想再告诉你。", "pinyin": "Ràng wǒ xiǎngxiang zài gàosu nǐ.", "uz": "Bir o'ylab, keyin aytaman.", "ru": "Дай подумаю и потом скажу.", "tj": "Бигзор андеша кунам, баъд мегӯям."},
-                {"zh": "我们出去运动运动吧。", "pinyin": "Wǒmen chūqù yùndòng yùndòng ba.", "uz": "Chiqib sport qilaylik.", "ru": "Выйдем позанимаемся спортом.", "tj": "Биёем берун чоре варзиш кунем."},
+                {"zh": "我们出去运动运动吧。", "pinyin": "Wǒmen chūqù yùndòng yùndòng ba.", "uz": "Chiqib sport qilaylik.", "ru": "Выйдем позанимаемся спортом.", "tj": "Биёед берун баромада, каме варзиш кунем."},
             ]
         },
     ], ensure_ascii=False),

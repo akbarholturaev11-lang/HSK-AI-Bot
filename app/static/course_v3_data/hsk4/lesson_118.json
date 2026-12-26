@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "喝着茶看京剧",
   "subtitle": {
-    "uz": "Pekin operasi, an'anaviy madaniyat, chopstik va choy haqida gapirish; 大概, 偶尔, 由, 进行 va 随着 grammatikalarini ishlatish",
+    "uz": "Pekin operasi, an'anaviy madaniyat, cho'pcha va choy haqida gapirish; 大概, 偶尔, 由, 进行 va 随着 grammatikalarini ishlatish",
     "ru": "говорить о пекинской опере, традиционной культуре, палочках и чае; использовать 大概, 偶尔, 由, 进行 и 随着",
     "tj": "дар бораи операи Пекин, фарҳанги суннатӣ, чӯбчаҳои хӯрок ва чой гуфтугӯ кардан; истифодаи 大概, 偶尔, 由, 进行 ва 随着"
   },
@@ -53,7 +53,7 @@
   "dialogues": [
     {
       "scene": {
-        "uz": "Xiaoyu va Xiaxia bobosi Pekin operasi kuylashi haqida gaplashadi",
+        "uz": "Xiaoyu va Xiaoxia bobosi Pekin operasi kuylashi haqida gaplashadi",
         "ru": "Сяоюй и Сяося говорят о том, как дедушка Сяося поёт пекинскую оперу",
         "tj": "Сяоюй ва Сяося дар бораи операи Пекини бобои Сяося суҳбат мекунанд"
       },
@@ -63,7 +63,7 @@
           "zh": "小夏，你爷爷京剧唱得真专业，我还以为他是京剧演员呢。",
           "pinyin": "Xiǎo Xià, nǐ yéye jīngjù chàng de zhēn zhuānyè, wǒ hái yǐwéi tā shì jīngjù yǎnyuán ne.",
           "text": {
-            "uz": "Xiaxia, bobongiz Pekin operasini juda professional kuylarkan, uni aktyor deb o'ylabman.",
+            "uz": "Xiaoxia, bobongiz Pekin operasini juda professional kuylarkan, uni aktyor deb o'ylabman.",
             "ru": "Сяося, твой дедушка так профессионально поёт пекинскую оперу, я думал, он актёр.",
             "tj": "Сяося, бобоят операи Пекинро бисёр касбӣ месарояд, ман фикр кардам ӯ актёр аст."
           }
@@ -115,7 +115,7 @@
           "text": {
             "uz": "Bolaligimda uning chiqishlarini tez-tez ko'rgani borardim. Odatda u menga Pekin operasidagi ko'p tarixiy hikoyalarni aytib berib, ko'p bilim o'rgatgan.",
             "ru": "В детстве я часто ходил смотреть его выступления. Обычно он ещё рассказывал мне много исторических сюжетов из оперы, и я многое узнал.",
-            "tj": "Кӯдакӣ зуд-зуд намоишҳои ӯро медидaм. Одатан ба ман ҳикояҳои таърихии операи Пекинро мегуфт ва ман бисёр чиз омӯхтам."
+            "tj": "Кӯдакӣ зуд-зуд намоишҳои ӯро медидам. Одатан ба ман ҳикояҳои таърихии операи Пекинро мегуфт ва ман бисёр чиз омӯхтам."
           }
         }
       ]
@@ -260,7 +260,7 @@
     },
     {
       "scene": {
-        "uz": "Chopstikdan to'g'ri foydalanish haqida matn",
+        "uz": "Cho'pchadan to'g'ri foydalanish haqida matn",
         "ru": "Текст о правильном использовании палочек",
         "tj": "Матн дар бораи истифодаи дурусти чӯбчаҳо"
       },
@@ -270,7 +270,7 @@
           "zh": "筷子在中国大约已经有3000多年的历史了。对外国人来说，使用筷子吃饭并不容易，所以，国外的一些中国餐厅在放筷子的纸袋上会提供使用筷子的详细说明。",
           "pinyin": "Kuàizi zài Zhōngguó dàyuē yǐjīng yǒu sānqiān duō nián de lìshǐ le. Duì wàiguó rén lái shuō, shǐyòng kuàizi chīfàn bìng bù róngyì, suǒyǐ, guówài de yìxiē Zhōngguó cāntīng zài fàng kuàizi de zhǐdài shang huì tígōng shǐyòng kuàizi de xiángxì shuōmíng.",
           "text": {
-            "uz": "Chopstiklar Xitoyda taxminan 3000 yildan ortiq tarixga ega. Chet elliklar uchun chopstik bilan ovqatlanish oson emas, shuning uchun xorijdagi ba'zi xitoy restoranlari chopstik solingan qog'oz paketda batafsil ko'rsatma beradi.",
+            "uz": "Cho'pchalar Xitoyda taxminan 3000 yildan ortiq tarixga ega. Chet elliklar uchun cho'pcha bilan ovqatlanish oson emas, shuning uchun xorijdagi ba'zi xitoy restoranlari cho'pcha solingan qog'oz paketda batafsil ko'rsatma beradi.",
             "ru": "Палочки в Китае имеют историю примерно более 3000 лет. Иностранцам нелегко есть палочками, поэтому некоторые китайские рестораны за рубежом дают подробную инструкцию на бумажном пакете для палочек.",
             "tj": "Чӯбчаҳо дар Чин тақрибан зиёда аз 3000 сол таърих доранд. Барои хориҷиён бо чӯбча хӯрок хӯрдан осон нест, бинобар ин баъзе тарабхонаҳои чинӣ дар хориҷ дар халтаи коғазии чӯбчаҳо дастури муфассал медиҳанд."
           }
@@ -280,7 +280,7 @@
           "zh": "不过，如果你认为每个中国人都会正确使用筷子，那就错了。",
           "pinyin": "Búguò, rúguǒ nǐ rènwéi měi ge Zhōngguó rén dōu huì zhèngquè shǐyòng kuàizi, nà jiù cuò le.",
           "text": {
-            "uz": "Lekin har bir xitoylik chopstikdan to'g'ri foydalana oladi deb o'ylasangiz, adashasiz.",
+            "uz": "Lekin har bir xitoylik cho'pchadan to'g'ri foydalana oladi deb o'ylasangiz, adashasiz.",
             "ru": "Но если вы думаете, что каждый китаец правильно пользуется палочками, вы ошибаетесь.",
             "tj": "Аммо агар фикр кунед, ки ҳар чинӣ чӯбчаро дуруст истифода мебарад, хато мекунед."
           }
@@ -290,7 +290,7 @@
           "zh": "有人在互联网上专门进行过调查，结果发现每六个中国人中就有一个使用筷子的方法是错误的。",
           "pinyin": "Yǒu rén zài hùliánwǎng shang zhuānmén jìnxíng guo diàochá, jiéguǒ fāxiàn měi liù ge Zhōngguó rén zhōng jiù yǒu yí ge shǐyòng kuàizi de fāngfǎ shì cuòwù de.",
           "text": {
-            "uz": "Kimdir internetda maxsus so'rov o'tkazgan va natijada har olti xitoylikdan bittasi chopstikdan noto'g'ri foydalanishi aniqlangan.",
+            "uz": "Kimdir internetda maxsus so'rov o'tkazgan va natijada har olti xitoylikdan bittasi cho'pchadan noto'g'ri foydalanishi aniqlangan.",
             "ru": "Кто-то специально провёл опрос в интернете и выяснил, что один из шести китайцев пользуется палочками неправильно.",
             "tj": "Касе дар интернет махсус таҳқиқ гузаронидааст ва маълум шудааст, ки аз ҳар шаш чинӣ яке чӯбчаро нодуруст истифода мебарад."
           }
@@ -300,7 +300,7 @@
           "zh": "如果你想正确使用筷子，那就好好练习吧。",
           "pinyin": "Rúguǒ nǐ xiǎng zhèngquè shǐyòng kuàizi, nà jiù hǎohāo liànxí ba.",
           "text": {
-            "uz": "Agar chopstikdan to'g'ri foydalanmoqchi bo'lsangiz, yaxshilab mashq qiling.",
+            "uz": "Agar cho'pchadan to'g'ri foydalanmoqchi bo'lsangiz, yaxshilab mashq qiling.",
             "ru": "Если хотите правильно пользоваться палочками, хорошо потренируйтесь.",
             "tj": "Агар хоҳед чӯбчаро дуруст истифода баред, хуб машқ кунед."
           }

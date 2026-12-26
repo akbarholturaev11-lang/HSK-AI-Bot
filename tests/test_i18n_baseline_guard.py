@@ -8,8 +8,27 @@ import unittest
 
 from scripts.i18n_baseline_guard import (
     BASELINE_FILE, REVIEWED_WELCOME, REVIEWED_WELCOME_FILES, ROOT, VERIFIED_UPSTREAM_MAIN_COMMIT,
-    before_hsk1_corrections, before_welcome_correction, check_baseline, git_blob_sha1, hsk1_corrections,
+    before_course_corrections, before_hsk1_corrections, before_welcome_correction, check_baseline,
+    course_corrections, git_blob_sha1, hsk1_corrections,
 )
+
+
+def before_course(relative: str) -> bytes:
+    """A file as it was before the newest corrections (2026-12-26)."""
+    return before_course_corrections(relative, (ROOT / relative).read_bytes(), course_corrections(ROOT))
+
+
+def in_language(text: str, lang: str) -> list[str]:
+    """Every text of one language in a lesson, dictionary or phrase file."""
+    return [json.loads(found) for found in re.findall(
+        r'"(?:\w+_)?' + lang + r'"\s*:\s*("(?:[^"\\]|\\.)*")', text)]
+
+
+def whole_words(phrase: str) -> re.Pattern:
+    """A correction changes whole words; * at an end lifts that there."""
+    plain = phrase.strip("*")
+    return re.compile(("" if phrase.startswith("*") or not plain[0].isalnum() else r"(?<!\w)") + re.escape(plain)
+                      + ("" if phrase.endswith("*") or not plain[-1].isalnum() else r"(?!\w)"))
 
 
 def fixture(path: Path, payload: str, *, track: str = "hsk1") -> dict:
@@ -63,7 +82,7 @@ class BaselineGuardTests(unittest.TestCase):
             BASELINE_FILE.read_text(encoding="utf-8"))["sources"].values() for row in rows}
         for relative in sorted(REVIEWED_WELCOME_FILES):
             with self.subTest(file=relative):
-                raw = before_hsk1_corrections(relative, (ROOT / relative).read_bytes(), hsk1_corrections(ROOT))
+                raw = before_hsk1_corrections(relative, before_course(relative), hsk1_corrections(ROOT))
                 before = before_welcome_correction(relative, raw)
                 self.assertNotEqual(before, raw)
                 if not relative.endswith("lesson_05.json"):  # that one also has a reviewed Russian card
@@ -77,7 +96,7 @@ class BaselineGuardTests(unittest.TestCase):
         """Owner, 2026-12-25: wrong and misspelled translations of the old HSK 1 course."""
         review = hsk1_corrections(ROOT)
         lesson = "app/static/course_v3_data/hsk1/lesson_16.json"
-        raw = (ROOT / lesson).read_bytes()
+        raw = before_course(lesson)
         frozen = {row["path"]: row["git_blob_sha1"] for rows in json.loads(
             BASELINE_FILE.read_text(encoding="utf-8"))["sources"].values() for row in rows}
         ru_reviewed = json.loads((ROOT / "localization/baselines/reviewed_ru_reverse_builders.json").read_text(
@@ -92,7 +111,7 @@ class BaselineGuardTests(unittest.TestCase):
                 continue
             if relative in ru_reviewed or relative in REVIEWED_WELCOME_FILES:
                 continue  # check_baseline undoes those reviews after this one
-            now = (ROOT / relative).read_bytes()
+            now = before_course(relative)
             self.assertEqual(git_blob_sha1(before_hsk1_corrections(relative, now, review)), expected, relative)
             proven += 1
         self.assertGreater(proven, 50)
@@ -118,9 +137,78 @@ class BaselineGuardTests(unittest.TestCase):
                 with self.subTest(file=path.name, phrase=row["to"]):
                     self.assertNotIn(row["from"], text)
 
-    def test_hsk1_words_use_one_alphabet_and_tiles_spell_their_sentence(self):
+    def test_course_corrections_are_the_only_new_difference_of_the_lessons(self):
+        """Owner, 2026-12-26: wrong and misspelled translations of HSK 2-4 and what was left in HSK 1 and HSK 3.0."""
+        review = course_corrections(ROOT)
+        files = {name for course in review["courses"] for name in course["applied"]}
+        frozen = {row["path"]: row["git_blob_sha1"] for rows in json.loads(
+            BASELINE_FILE.read_text(encoding="utf-8"))["sources"].values() for row in rows}
+
+        def outside(value):
+            """Chinese, pinyin, ids, answer numbers: everything that is not a text in uz, ru or tj."""
+            if isinstance(value, dict):
+                return {key: outside(item) for key, item in value.items()
+                        if not re.fullmatch(r"(?:\w+_)?(?:uz|ru|tj)", key)}
+            return [outside(item) for item in value] if isinstance(value, list) else value
+
+        for relative in sorted(files):
+            now, before = (ROOT / relative).read_bytes(), before_course(relative)
+            self.assertNotEqual(now, before, relative)
+            self.assertEqual(outside(json.loads(now)), outside(json.loads(before)), relative)
+            if re.search(r"/hsk[34]", relative):  # the other courses have older reviews, undone after this one
+                self.assertEqual(git_blob_sha1(before), frozen[relative], relative)
+                # Any other edit is still a blocker, also inside a corrected file.
+                spoiled = json.loads(now)
+                spoiled["extra"] = {"tj": "x"}
+                layout = {"indent": 2} if now.startswith(b"{\n") else {"separators": (",", ":")}
+                stray = (json.dumps(spoiled, ensure_ascii=False, **layout) + "\n").encode()
+                self.assertNotEqual(git_blob_sha1(before_course_corrections(relative, stray, review)), frozen[relative])
+        self.assertGreater(len(files), 340)
+        untouched = "app/static/course_v3_data/hsk1/lesson_02.json"
+        self.assertNotIn(untouched, files)
+        self.assertEqual(before_course(untouched), (ROOT / untouched).read_bytes())
+
+    def test_no_mistake_corrected_in_a_course_is_left_where_learners_read_it(self):
+        review = course_corrections(ROOT)
+        content = ROOT / "app/static/course_v3_data"
+        read = lambda paths: [path.read_text(encoding="utf-8") for path in paths]
+        words = read(ROOT / name for name in (
+            "app/static/hsk-words.js", "app/static/hsk-data.js", "app/static/hsk-extra.js",
+            "app/static/course_v3_data/hsk30-words.js", "app/static/course_v3_data/hsk30-dictionary-examples.js",
+            "app/static/course_v3_data/ready-phrases-v1.json", "desktop/ui/data/vocabulary.js",
+            "android/app/src/main/assets/hsk-words.js", "scripts/ready_phrases/phrases.json"))
+        examples = (ROOT / "android/app/src/main/assets/hsk-examples.json").read_text(encoding="utf-8")
+        memory = (content / "memo.js").read_text(encoding="utf-8")
+        # Right in another scene: 对面 is «face to face», 越来越 is not.
+        only_there = {"рӯ ба рӯ", "Марк", "Марка"}
+        for course in review["courses"]:
+            name = course["course"]
+            lessons = read(path for folder in (("nhsk1", "nhsk2", "nhsk3") if name == "nhsk" else (name,))
+                           for path in sorted((content / folder).glob("lesson_*.json")))
+            seeds = [] if name == "nhsk" else read(sorted((ROOT / "scripts").glob(f"seed_{name}_*.py")))
+            for lang in ("uz", "ru", "tj"):
+                here = {text for source in (*lessons, *seeds) for text in in_language(source, lang)}
+                shared = {text for source in words for text in in_language(source, lang)}
+                for row in course["corrections"]:
+                    if row["lang"] != lang:
+                        continue
+                    wrong, plain = whole_words(row["from"]), row["from"].strip("*")
+                    texts = here if row["from"] in only_there else here | shared
+                    left = [text for text in texts if plain in text and wrong.search(text)]
+                    self.assertEqual(left, [], (name, lang, row["to"]))
+                    if len(plain) > 12 and row["from"] not in only_there:
+                        self.assertNotIn(plain, examples)
+                        self.assertNotIn(plain, memory)
+
+    def test_homework_asks_for_the_learners_own_language(self):
+        for path in sorted((ROOT / "scripts").glob("seed_hsk*_lesson_*.py")):
+            text = path.read_text(encoding="utf-8")
+            for lang, other in (("ru", "узбекск"), ("tj", "ӯзбекӣ"), ("tj", "ӯзбекии")):
+                self.assertEqual([line for line in in_language(text, lang) if other in line], [], path.name)
+
+    def test_course_words_use_one_alphabet_and_tiles_spell_their_sentence(self):
         mixed = re.compile("[\u0600-\u06ff]|[A-Za-z][\u0400-\u04ff]|[\u0400-\u04ff][A-Za-z]")
-        squeeze = lambda text: re.sub(r"[\s.,!?()—;:«»]", "", text)
+        squeeze = lambda text: re.sub(r"[\s.,!?()—;:«»“”]", "", text)
 
         def walk(value):
             if isinstance(value, dict):
@@ -132,7 +220,7 @@ class BaselineGuardTests(unittest.TestCase):
                 for item in value:
                     yield from walk(item)
 
-        for path in sorted((ROOT / "app/static/course_v3_data/hsk1").glob("lesson_*.json")):
+        for path in sorted((ROOT / "app/static/course_v3_data").glob("hsk[1-4]/lesson_*.json")):
             lesson = json.loads(path.read_text(encoding="utf-8"))
             for text in walk(lesson):
                 for lang in ("uz", "ru", "tj"):

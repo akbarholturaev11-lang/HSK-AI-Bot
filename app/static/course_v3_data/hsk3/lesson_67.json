@@ -70,7 +70,7 @@
       },
       "title_zh": "一边……一边……",
       "rule": {
-        "uz": "'一边…一边…' tuzilmasi ikki harakatning bir vaqtda bajarilishini bildiradi. Ikki fe'l ham bir xil sub'ektga tegishli bo'lishi kerak. Masalan: 一边听音乐一边看书 = musiqa tinglab kitob o'qimoq.",
+        "uz": "'一边…一边…' tuzilmasi ikki harakatning bir vaqtda bajarilishini bildiradi. Ikki fe'l ham bir xil subyektga tegishli bo'lishi kerak. Masalan: 一边听音乐一边看书 = musiqa tinglab kitob o'qimoq.",
         "ru": "Конструкция '一边…一边…' выражает два действия, выполняемых одновременно. Оба глагола относятся к одному подлежащему. Например: 一边听音乐一边看书 = слушать музыку и читать книгу одновременно.",
         "tj": "Сохти '一边…一边…' ду амали ҳамзаманро ифода мекунад. Ҳарду феъл ба як мубтадо тааллуқ доранд. Масалан: 一边听音乐一边看书 = ҳамзамон мусиқӣ гӯш кардан ва китоб хондан."
       },
@@ -79,7 +79,7 @@
           "zh": "我喜欢一边听音乐一边做作业。",
           "pinyin": "Wǒ xǐhuān yībiān tīng yīnyuè yībiān zuò zuòyè.",
           "translation": {
-            "uz": "Men musiqa tinglab uy vazifasini yaxshi ko'raman.",
+            "uz": "Men musiqa tinglab uy vazifasini qilishni yaxshi ko'raman.",
             "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.",
             "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."
           }
@@ -141,7 +141,7 @@
           "text": {
             "uz": "Bu bobomga sovg'a, ertaga birga olib borib, bobo-buvimni ko'ramiz.",
             "ru": "Это подарок дедушке, завтра вместе отвезём и навестим бабушку с дедушкой.",
-            "tj": "Ин туҳфа барои бобо, пагоҳ якҷоя мебарем ва бобову бибиро мебинем."
+            "tj": "Ин тӯҳфа барои бобо, пагоҳ якҷоя мебарем ва бобову бибиро мебинем."
           }
         },
         {
@@ -151,7 +151,7 @@
           "text": {
             "uz": "Unda mening sovg'am-chi? Tez olib chiq, ko'ray.",
             "ru": "А мой подарок? Доставай скорее, дай посмотреть.",
-            "tj": "Пас туҳфаи ман чӣ? Зуд барор, бинам."
+            "tj": "Пас тӯҳфаи ман чӣ? Зуд барор, бинам."
           }
         },
         {
@@ -249,7 +249,7 @@
           "text": {
             "uz": "Xiaoli, dam olish kunlari odatda Xiaogang bilan kinoga chiqasanmi?",
             "ru": "Сяоли, по выходным ты обычно ходишь с Сяоганом в кино?",
-            "tj": "Сяоли, охири ҳафта одатан бо Сяоганг кино дидан меравӣ?"
+            "tj": "Сяоли, охири ҳафта одатан бо Сяоган кино дидан меравӣ?"
           }
         },
         {
@@ -269,7 +269,7 @@
           "text": {
             "uz": "Televizor ko'rishning nimasi qiziq?",
             "ru": "Что интересного в телевизоре?",
-            "tj": "Телевизор дидан чӣ ҷолиб дорад?"
+            "tj": "Дар телевизор чӣ чизи ҷолиб ҳаст?"
           }
         },
         {
@@ -513,7 +513,7 @@
             {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             },
             {
               "uz": "nihoyat, oxiri",
@@ -602,7 +602,7 @@
             },
             "title_zh": "一边……一边……",
             "rule": {
-              "uz": "'一边…一边…' tuzilmasi ikki harakatning bir vaqtda bajarilishini bildiradi. Ikki fe'l ham bir xil sub'ektga tegishli bo'lishi kerak. Masalan: 一边听音乐一边看书 = musiqa tinglab kitob o'qimoq.",
+              "uz": "'一边…一边…' tuzilmasi ikki harakatning bir vaqtda bajarilishini bildiradi. Ikki fe'l ham bir xil subyektga tegishli bo'lishi kerak. Masalan: 一边听音乐一边看书 = musiqa tinglab kitob o'qimoq.",
               "ru": "Конструкция '一边…一边…' выражает два действия, выполняемых одновременно. Оба глагола относятся к одному подлежащему. Например: 一边听音乐一边看书 = слушать музыку и читать книгу одновременно.",
               "tj": "Сохти '一边…一边…' ду амали ҳамзаманро ифода мекунад. Ҳарду феъл ба як мубтадо тааллуқ доранд. Масалан: 一边听音乐一边看书 = ҳамзамон мусиқӣ гӯш кардан ва китоб хондан."
             },
@@ -611,7 +611,7 @@
                 "zh": "我喜欢一边听音乐一边做作业。",
                 "pinyin": "Wǒ xǐhuān yībiān tīng yīnyuè yībiān zuò zuòyè.",
                 "translation": {
-                  "uz": "Men musiqa tinglab uy vazifasini yaxshi ko'raman.",
+                  "uz": "Men musiqa tinglab uy vazifasini qilishni yaxshi ko'raman.",
                   "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.",
                   "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."
                 }
@@ -631,7 +631,7 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Men musiqa tinglab uy vazifasini yaxshi ko'raman.",
+            "uz": "Men musiqa tinglab uy vazifasini qilishni yaxshi ko'raman.",
             "ru": "Мне нравится слушать музыку и одновременно делать домашнее задание.",
             "tj": "Ман дӯст медорам ҳамзамон мусиқӣ гӯш кунам ва вазифаи хонагиро анҷом диҳам."
           },
@@ -708,7 +708,7 @@
               "ҳамзамон",
               "рақс",
               "ва",
-              "туҳфа",
+              "тӯҳфа",
               "мехонад",
               "Вай",
               "Ин",
@@ -804,7 +804,7 @@
             {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             },
             {
               "uz": "nihoyat, oxiri",
@@ -816,7 +816,7 @@
           "explanation": {
             "uz": "礼物 = sovg'a (lǐwù)",
             "ru": "礼物 = подарок (lǐwù)",
-            "tj": "礼物 = туҳфа (lǐwù)"
+            "tj": "礼物 = тӯҳфа (lǐwù)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -826,7 +826,7 @@
             "meaning": {
               "uz": "sovg'a",
               "ru": "подарок",
-              "tj": "туҳфа"
+              "tj": "тӯҳфа"
             }
           }
         },

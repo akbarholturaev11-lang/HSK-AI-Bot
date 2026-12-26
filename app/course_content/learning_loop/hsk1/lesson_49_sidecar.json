@@ -46,7 +46,7 @@
       "tj": "Чӣ тавр мегӯед, ки ҳоло чӣ кор мекунед?",
       "uz": "Hozir nima qilayotganingizni qanday aytasiz?"
     },
-    "next_source_sha": "d3e6f2567ac43f42095a1e78af19c693bcb873f93c05601b6bf522812adaa655",
+    "next_source_sha": "d4a242f176b84b38ce09af4b6b2afa6cc1661c52e0d29bb3a4349b0e5549b560",
     "next_task_id": "hsk1.state_reading_now.v1.mission",
     "probe_task_ids": [
       "hsk1.describe_heat.v1.probe.0",
@@ -58,7 +58,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "7d38fdb7f13cfecc121c98a550e18962899dff63a2eac84b1f0872464665989d",
+  "digest": "a683d7a60d9a0eb2b405f2e39c337dd7c3c0193a181113c1ef7a4a15d07f8633",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

@@ -91,6 +91,15 @@ def reviewed_target_matches(raw: bytes, frozen_sha: str, note: dict, examples: l
         return False
 
 
+def before_newer_corrections(root: Path, relative: str) -> bytes:
+    """The lesson without the translation corrections of 2026-12-26, which have their own review and proof."""
+    if __package__:
+        from .i18n_baseline_guard import before_course_corrections, course_corrections
+    else:
+        from i18n_baseline_guard import before_course_corrections, course_corrections
+    return before_course_corrections(relative, (root / relative).read_bytes(), course_corrections(root))
+
+
 @contextmanager
 def original_source_root(root: Path = ROOT):
     """A temporary checkout view with the nhsk2 lessons as the baseline froze them.
@@ -108,7 +117,8 @@ def original_source_root(root: Path = ROOT):
             if track.is_dir() and track.name != LESSONS.name:
                 (view / LESSONS.parent / track.name).symlink_to(track, target_is_directory=True)
         for path in (root / LESSONS).glob("lesson_*.json"):
-            relative, raw = path.relative_to(root), path.read_bytes()
+            relative = path.relative_to(root)
+            raw = before_newer_corrections(root, relative.as_posix())
             note = review["files"].get(relative.as_posix())
             if note:
                 if not reviewed_target_matches(raw, note["baseline_git_blob_sha1"], note, review["examples"]):
@@ -125,7 +135,8 @@ def build(root: Path) -> dict:
     frozen = {row["path"]: row["git_blob_sha1"] for row in sources["lessons"] + sources["generators"]}
     files = {}
     for path in sorted((root / LESSONS).glob("lesson_*.json")):
-        relative, raw = path.relative_to(root).as_posix(), path.read_bytes()
+        relative = path.relative_to(root).as_posix()
+        raw = before_newer_corrections(root, relative)
         if blob(raw) == frozen[relative]:
             continue
         note = {"baseline_git_blob_sha1": frozen[relative], "reviewed_git_blob_sha1": blob(raw)}

@@ -1,8 +1,8 @@
 {
-  "digest": "b6df337f7ebb2ebd0344e0d706a530b6ab6e4f71b0dfcdcf9772b80ae27160f1",
+  "digest": "00b6bcc9243362eb777b10ea3d4ddf405edd197206f66868d3a98e9961ef4a12",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
   "tasks": [
     {
       "exposure_id": "hsk2.identify_watch_owner.v1",
@@ -68,7 +68,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -135,7 +135,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -152,7 +152,7 @@
         "explanation": "",
         "options": [
           "тарафи чап",
-          "соати дасти",
+          "соати дастӣ",
           "ҳазор (1000)",
           "сурх"
         ],
@@ -166,7 +166,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -183,7 +183,7 @@
         "explanation": "",
         "options": [
           "тарафи чап",
-          "соати дасти",
+          "соати дастӣ",
           "ҳазор (1000)",
           "сурх"
         ],
@@ -197,7 +197,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -228,7 +228,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -259,7 +259,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -290,7 +290,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -321,7 +321,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -340,7 +340,7 @@
           "рӯзнома",
           "расондан, тӯҳфа кардан",
           "шавҳар",
-          "соати дасти"
+          "соати дастӣ"
         ],
         "pinyin": "sòng",
         "prompt": "送",
@@ -352,7 +352,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     },
     {
@@ -371,7 +371,7 @@
           "рӯзнома",
           "расондан, тӯҳфа кардан",
           "шавҳар",
-          "соати дасти"
+          "соати дастӣ"
         ],
         "pinyin": "sòng",
         "prompt": "送",
@@ -383,7 +383,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+      "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
       "version": 1
     }
   ],

@@ -50,11 +50,11 @@
       "hsk2.ask_new_year_plans.v1.probe.2",
       "hsk2.ask_new_year_plans.v1.probe.3"
     ],
-    "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+    "source_sha": "2c1d0b67a520ca072ccffef110ee50ce69198951f7211b0d17c5d736a285a321",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "653210b7d3f8b71b2fde9d8baf478613354f3572486428ecd90fbc40ff7eb0d5",
+  "digest": "d1763314b82c49845d674723eb9f161ed28157f62df0acd8637725e0e77b4245",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }
