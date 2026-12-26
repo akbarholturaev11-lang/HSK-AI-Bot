@@ -310,6 +310,7 @@
   }
   function rolling() {
     if (!here || sheet || !cur) { quiet(); return; }
+    if (el.video.paused) return; // told after the stop
     patient();
     el.le.classList.remove("le-paused");
     over(false);

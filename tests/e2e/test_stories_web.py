@@ -472,6 +472,18 @@ def test_leaving_and_coming_back(lenta):
     assert it.paused(), "and does not start what the learner has stopped"
 
 
+def test_a_late_event_does_not_hide_the_buttons_of_a_stopped_part(lenta):
+    it = lenta()
+    page = it.enter()
+    it.playing()
+    it.buttons()
+    page.locator(".le-pp").click()
+    page.mouse.move(5, 5)
+    page.evaluate("document.querySelector('.le video').dispatchEvent(new Event('playing'))")  # told after the stop
+    page.wait_for_timeout(NEVER)
+    assert it.paused() and page.locator(".le-paused .le-over.on .le-pp").is_visible()
+
+
 def test_swipes(lenta):
     it = lenta()
     page = it.enter()
@@ -728,6 +740,7 @@ def test_the_owners_own_film_names_nobody(lenta):
     it = lenta()
     it.credit = ""
     page = it.enter()
+    it.playing()
     it.buttons()
     page.locator(".le-dots").click()
     assert page.locator(".le-credit").inner_text() == ""
