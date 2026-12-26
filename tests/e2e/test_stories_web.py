@@ -45,6 +45,7 @@ class Lenta(Course):
         self.commands, self.fails, self.trials, self.sounds = [], {}, [], []
         self.ask_steps = ["processing", "done"]
         self.films, self.credit = [], "HSK AI · own drawing"  # the videos the page has asked for
+        self.blobs = []
         kwargs.setdefault("training", {"stories": stories, "recognition": 12})
         super().__init__(browser, host, **kwargs)
 
@@ -119,7 +120,10 @@ class Lenta(Course):
 
     def serve(self, route):
         url = urlsplit(route.request.url)
-        if url.netloc == "media.example.test":
+        if url.scheme == "blob":  # WebKit asks the test even for what is on the device
+            self.blobs.append(route.request.headers.get("range"))
+            route.continue_()
+        elif url.netloc == "media.example.test":
             self.media(route, url.path, route.request.resource_type == "fetch")
         elif "/stories/" in url.path and url.path.startswith("/api/v3/"):
             assert ("/pwa/" in url.path) == (self.host == "pwa")
@@ -647,9 +651,12 @@ def test_the_next_part_is_whole_on_the_device_before_it_is_opened(lenta):
     it.to_end()
     it.answer()
     it.movie = "never"  # the internet is gone
+    page.evaluate("""() => { window.broke = []; document.querySelector('.le video').addEventListener('error',
+        event => broke.push([event.target.error?.code, event.target.error?.message, event.target.currentSrc.slice(0, 5)])) }""")
     page.locator(".le-go").click()
+    page.wait_for_timeout(1500)
+    assert src(it).startswith("blob:") and it.films[2:] == [], (page.evaluate("broke"), it.blobs)
     it.playing()
-    assert src(it).startswith("blob:") and it.films[2:] == []
     it.movie = True
     # Its copy goes away with it: back in the first part the host is asked, and nothing is kept twice.
     it.buttons()
