@@ -21,6 +21,7 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [x] 1.7 Speed evidence: the same number of SQL statements for the map and the refused lesson with the door closed and open; the window opens with the network cut; the module's compressed size. A closed door adds no statement; an open one at most three, and only for a learner whose Trial is unused. The module is 3.9 KB and its styles 1.6 KB compressed.
 - [x] 1.8 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
 - [x] 1.9 The crown in the course header (owner, 2026-12-23): the daily goal ring and the two cards beside it go; the `lesson_icon` door, web and Android.
+- [x] 1.11 The Telegram message for Google Play (owner, 2026-12-26): `play_limit_note.py`, `tests/test_play_limit_note.py`.
 - [ ] 1.10 Evidence: both web hosts in Chromium and WebKit, UZ/RU/TJ, 390 and 320 px; switch off = today's window; Android JVM tests and lint for Direct and Play.
 
 ## 2. Last Trial days

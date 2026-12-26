@@ -31,6 +31,8 @@ xaridsiz, shu hisobdagi kirish holatini o‘qiydi. Limit oynasida server
 `pro_in_browser` bersa (alohida kalit `play_button` + TJ/UZ/RU/CN vaqt zonasi),
 `Kirishni tekshirish` o‘rnida `Pro olish` turadi va telefon brauzerida shu
 hisob bilan obuna oynasi ochiladi; kalit yopiq bo‘lsa ekran avvalgidek.
+Kunning oxirgi bepul darsidan keyin server Telegrami ulangan Play o‘quvchisiga 3 kunda ko‘pi bilan
+bitta xabar yuboradi (`play_limit_note.py`, kalit `play_telegram`); ilova bu haqda hech narsa bilmaydi.
 Direct’da shu limitda server `offer` bersa `ProOfferSheet` chiqadi, bermasa
 avvalgi to‘lov oynasi. Javobda `video` bo‘lsa, `Rolik ko‘rish: +1 dars` tugmasi `RestoreVideo` ni ochadi va
 server bitta darsni qaytaradi (faqat Direct). Qoida faqat serverda: `app/services/pro_offer.py`. Kurs sarlavhasidagi kunlik

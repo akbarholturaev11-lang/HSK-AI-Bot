@@ -55,6 +55,25 @@ For one door the server SHALL return one of: free Pro, the price, or nothing. It
 - **WHEN** the phone's time zone belongs to another country, or the switch is closed
 - **THEN** today's Play screen is shown unchanged
 
+### Requirement: Google Play learners get the offer in Telegram
+
+When a learner in the Google Play version finishes the last free lesson of the day, the server SHALL send one Telegram message with the offer of the same decision: free Pro while the Trial is unused, else the price. It SHALL send at most one in 3 days, only with its own switch open, and SHALL NOT name it to the app. No other client's lesson limit SHALL be repeated in Telegram.
+
+#### Scenario: The last free lesson
+
+- **WHEN** a Play learner with a linked Telegram finishes the day's last free lesson
+- **THEN** the message says that tomorrow is free again and carries one button to the Mini App
+
+#### Scenario: Who is left alone
+
+- **WHEN** the learner has Pro, has reminders off, blocked the bot, has no Telegram, was written to in the last 3 days, or the allowance does not return tomorrow
+- **THEN** no message is sent
+
+#### Scenario: Telegram does not answer
+
+- **WHEN** the message cannot be delivered
+- **THEN** the lesson is saved as usual, nothing is counted as shown, and the pause does not start
+
 ### Requirement: The discount appears only at a limit
 
 The one-time 20% offer SHALL appear only when a learner without an unused Trial leaves a limit window, or the plans opened from it, on a client that may sell. The server SHALL refuse it for any other place.
