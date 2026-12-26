@@ -1,0 +1,154 @@
+/* Practice, AI Voice, Rating and Profile on a wide screen (from 900px), both
+ * web hosts; loaded by course-v3.html next to course-landscape.css, whose --cl-*
+ * colours and side rail it uses. Only the look: every element, action, limit and
+ * loading state is the phone's own. The rail names the open tab, so the title is
+ * left to screen readers. Nothing is said twice.
+ */
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
+/* A window moves the focus to its heading for a screen reader; no frame around it. */
+/* ---- the Pro offer at a limit: a window in the middle ---- */
+body #hsk-pro-offer{align-items:center}
+#hsk-pro-offer .po-sheet{max-width:560px;padding:36px 28px 24px;border-radius:28px}
+#hsk-pro-offer .po-sheet h2{font-size:26px}
+/* ---- settings: a page of the stage, the rail stays ---- */
+html.hsk-web #s-settings.on{inset:0 0 0 var(--rail);max-width:none;margin:0;background:var(--cl-under)}
+html.hsk-web #s-settings.on~#nav.nav{display:flex}
+#s-settings>*{box-sizing:border-box;width:min(760px,100%);max-width:none;margin:0 auto}
+#s-settings .pwa-settings-head{padding-top:28px;background:var(--cl-under)}
+#s-settings .pwa-settings-head h1{font-size:34px;letter-spacing:-.6px}
+#s-settings .settings-section+.settings-section{margin-top:26px}
+#s-settings .srow{min-height:68px;font-size:18px;cursor:pointer}
+#s-settings .srow .sv{font-size:17px}
+#s-settings .social-row{justify-content:flex-start}
+.resourceov,.secov,.writeov{max-width:none}
+/* The page behind has its own wide layout: until it paints there are no phone bars to jump from. */
+.resource-cover .resource-cover-bars{display:none}
+.resource-cover .pc-wrap{max-width:none;padding:0}
+.resource-cover .pc-top{box-sizing:border-box;min-height:48px;padding:28px 44px 0}
+.resource-cover .pc-title{font-size:34px;letter-spacing:-.6px}
+#sheet [tabindex="-1"]:focus{outline:0}
+.scr:is(#s-mashq,#s-voice,#s-rating,#s-profile).on{--wt-lead:clamp(24px,2.4vw,40px);display:block;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:0;color:var(--cl-ink)}
+html.hsk-web #s-mashq.on :is(.htop,.phead,.sech),html.hsk-web #s-voice.on .htop,html.hsk-web #s-rating.on .rating-title,html.hsk-web #s-profile.on .profile-title{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:has(:is(#s-mashq,#s-voice,#s-rating,#s-profile).on).hsk-scene-page::before{display:none}
+
+/* ---------- Practice: six tiles, each with its own brush character ---------- */
+#s-mashq.on:not(:has(>.pwa-initial-shell)),#s-mashq.on>.pwa-initial-shell{box-sizing:border-box;display:grid;grid-template:repeat(3,minmax(170px,1fr))/1.75fr 1fr 1fr;gap:clamp(12px,1.2vw,18px);height:100vh;height:100dvh;min-height:600px;padding:clamp(16px,2vw,28px)}
+#s-mashq .mashq-group{display:contents}
+#s-mashq :is(.row-card,.pwa-practice-row){position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:auto;min-width:0;min-height:0;margin:0;padding:clamp(18px,1.8vw,28px);overflow:hidden;border:0;border-radius:24px;box-shadow:none;background:var(--tile,var(--cl-quiet));color:var(--on,#FFF8E8);cursor:pointer;-webkit-backdrop-filter:none;backdrop-filter:none}
+#s-mashq :is(#m-dict,.pwa-initial-shell>.mashq-group:has(>:nth-child(4))>:first-child){grid-area:1/1/4/2}
+#s-mashq #m-mist{grid-area:2/3}
+#s-mashq :is(#m-test,.pwa-initial-shell>.mashq-group>:nth-last-child(2):first-child){grid-area:3/2/4/4}
+#s-mashq .row-card>:is(.ti2,.ar){display:none}
+#s-mashq .row-card .rt{position:relative;z-index:1;display:block}
+#s-mashq .row-card .rt b{font-size:clamp(20px,1.75vw,27px);font-weight:700;line-height:1.2;letter-spacing:-.3px}
+#s-mashq .row-card .rt small{display:block;margin-top:6px;max-width:15em;font-size:clamp(14px,1.1vw,17px);line-height:1.35;color:inherit;opacity:.86}
+#s-mashq .row-card::after{content:var(--zi);position:absolute;right:-.04em;bottom:-.2em;font:400 min(27vh,15vw)/1 "HSK Brush",var(--hsk-font-cjk);color:var(--ghost,#fff);opacity:.2;transition:transform .3s cubic-bezier(.3,.7,.2,1),opacity .3s}
+#s-mashq .row-card:hover::after{transform:translate(-4%,-4%);opacity:.34}
+#s-mashq .row-card:active{transform:scale(.992)}
+#s-mashq .row-card:focus-visible{outline:3px solid var(--cl-ink);outline-offset:3px}
+#s-mashq #m-dict{--tile:#E9A916;--on:#2A1F06;--zi:"字";--g:min(56vh,33vw)}
+#s-mashq #m-mist{--tile:#B23530;--zi:"错"}
+#s-mashq #m-pron{--tile:#1F6B47;--zi:"声"}
+#s-mashq #m-ready-phrases{--tile:#17506F;--zi:"句"}
+#s-mashq #m-recog{--tile:#5A3829;--zi:"认"}
+#s-mashq #m-test{--tile:#211D17;--zi:"考"}
+:root[data-hsk-theme="dark"] #s-mashq #m-test{--tile:#001B2B}
+:root[data-hsk-theme="dark"] #s-mashq #m-ready-phrases{--tile:#0F6483}
+/* The dictionary: the character on its practice grid. */
+#s-mashq #m-dict .rt b{font-size:clamp(28px,2.9vw,44px)}
+#s-mashq #m-dict .rt small{max-width:none;font-size:clamp(16px,1.3vw,20px);opacity:.9}
+#s-mashq #m-dict::before,#s-mashq #m-dict::after{position:absolute;left:50%;right:auto;bottom:clamp(24px,5vh,60px);width:var(--g);height:var(--g);margin-left:calc(var(--g)/-2)}
+#s-mashq #m-dict::before{content:"";box-sizing:border-box;border:3px solid #C8453C;border-radius:6px;box-shadow:0 14px 34px rgba(90,58,0,.28);
+  background:#FFFDF7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0V100M0 50H100M0 0 100 100M100 0 0 100' fill='none' stroke='%23E7A79D' stroke-width='.5' stroke-dasharray='2.4 2.4'/%3E%3C/svg%3E") center/100% 100%}
+#s-mashq #m-dict::after{font-size:calc(var(--g)*.8);line-height:var(--g);text-align:center;color:#211D17;opacity:1}
+#s-mashq #m-dict:hover::after{transform:scale(1.03);opacity:1}
+#s-mashq #m-test .rt small{max-width:none}
+#s-mashq .new-section-badge{top:18px;right:18px;z-index:2;padding:5px 11px;font-size:12px}
+/* First paint: the same six places. */
+#s-mashq .pwa-practice-row>*{display:none}
+
+/* ---------- AI Voice: the whole screen is the stage ---------- */
+html.hsk-web #s-voice.on,html.hsk-web #s-voice.on .pwa-voice-shell{background:#000}
+html.hsk-web #s-voice .voicebox{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center;align-items:center;gap:0 6vw;min-height:100vh;min-height:100dvh;margin:0;padding:40px 6vw 40px 7vw;border:0;border-radius:0;text-align:left;background:radial-gradient(48vh 48vh at 27% 50%,rgba(214,63,54,.34),transparent 100%),#000}
+html.hsk-web #s-voice .voicebox .pd{grid-area:1/1/6/2;justify-self:center;width:min(48vh,32vw);height:min(48vh,32vw);margin:0}
+html.hsk-web #s-voice .voicebox>:not(.pd){grid-column:2}
+html.hsk-web #s-voice .voicebox h3{margin:0;font-size:clamp(36px,3.9vw,60px);font-weight:700;line-height:1.1;letter-spacing:-1.2px}
+html.hsk-web #s-voice .voicebox>p:not(.voice-quota){margin:18px 0 0;font-size:clamp(18px,1.6vw,24px);line-height:1.35;color:#CFC9C4}
+html.hsk-web #s-voice .voicebox .voice-quota{margin:8px 0 0;font-size:16px;line-height:1.4;min-height:1.4em;color:#A8A29E}
+html.hsk-web #s-voice .voicebox button:not(.voice-quota button){justify-self:start;width:auto;min-width:300px;max-width:none;min-height:64px;margin:34px 0 0;padding:0 38px;border-radius:32px;font-size:19px;cursor:pointer}
+html.hsk-web #s-voice .voicebox button:hover{filter:brightness(1.08)}
+html.hsk-web #s-voice .voicebox button:focus-visible{outline:3px solid #FFF8E8;outline-offset:3px}
+
+/* ---------- Rating: the leagues stand on the painting, the week below ---------- */
+#s-rating.on{background:var(--cl-under)}
+#s-rating .rating-podium{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;height:clamp(300px,42vh,430px);margin:0;padding:0;overflow:hidden;border-bottom:3px solid var(--cl-gold);background:var(--cl-sky) url("/assets/landscape/wall-day.svg?v=20261225-f4c43987982d") 50% 78%/max(100%,1100px) auto no-repeat}
+:root[data-hsk-theme="dark"] #s-rating .rating-podium{background-image:url("/assets/landscape/wall-night.svg?v=20261225-d33fc5c363bc")}
+#s-rating .rating-podium::before{display:none}
+#s-rating .rating-podium-list{gap:10px;width:min(620px,70%);max-width:none;margin:0 auto;padding:0}
+#s-rating .rating-cup{max-width:clamp(84px,13vh,124px)}
+#s-rating .rating-podium-item.main .rating-cup{max-width:clamp(104px,16.5vh,158px)}
+#s-rating .rating-pedestal{min-height:clamp(58px,8.4vh,84px);border-radius:16px 16px 0 0;border-bottom:0;background:var(--cl-plate);border-color:var(--cl-line)}
+#s-rating .rating-podium-item.main .rating-pedestal{min-height:clamp(78px,12vh,118px);background:#FBE7B4;border-color:var(--cl-gold)}
+:root[data-hsk-theme="dark"] #s-rating .rating-podium-item.main .rating-pedestal{background:#584819}
+#s-rating .rating-podium-item .rating-cup-label{font-size:17px;color:var(--cl-ink)}
+#s-rating .rating-podium-item.main .rating-cup-label{font-size:21px;font-weight:700}
+#s-rating .rating-podium-meta{position:absolute;left:var(--wt-lead);top:24px;min-height:44px;margin:0;padding:0 18px;border-radius:15px;background:var(--cl-plate);border:1px solid var(--cl-line);color:var(--cl-ink2);font-size:15px}
+#s-rating :is(.rating-podium-queue,.lr,.pwa-rating-empty,.pwa-rating-error,.rt-invite,.ref-stat){box-sizing:border-box;width:min(940px,100% - 2*var(--wt-lead));max-width:none;margin-left:auto;margin-right:auto}
+#s-rating .rating-podium-queue{margin-top:26px;margin-bottom:8px;font-size:17px;font-weight:700;color:var(--cl-ink)}
+#s-rating .rating-podium-queue .ti{font-size:20px;color:var(--cl-gold)}
+#s-rating .rating-podium-queue::after{display:none}
+#s-rating .lr{min-height:64px;padding:8px 18px;gap:18px;border-color:var(--cl-line)}
+#s-rating button.lr:hover:not(.me){background:var(--cl-quiet);border-radius:14px}
+#s-rating .lr .av{width:44px;height:44px;flex-basis:44px;border-radius:13px;font-size:17px}
+#s-rating .lr .nm{font-size:18px;font-weight:600}
+#s-rating .lr .rk{width:32px;font-size:17px}
+#s-rating .lr .med{width:32px;height:32px;font-size:16px}
+#s-rating .lr .xp{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cl-ink)}
+#s-rating .lr.me{padding:10px 18px;border-radius:16px;background:var(--cl-cta);color:var(--cl-on-cta)}
+#s-rating .lr.me :is(.nm,.rk,.xp){color:var(--cl-on-cta)}
+#s-rating .lr.me .av{background:var(--cl-on-cta);color:var(--cl-cta)}
+#s-rating .pwa-rating-error{width:min(520px,100% - 2*var(--wt-lead));margin-top:calc(50vh - 170px)}
+#s-rating .fr-head:has(.rating-title){position:absolute;right:var(--wt-lead);top:24px;z-index:4;padding:0;background:none}
+#s-rating .fr-head:has(.rating-title) .fr-ib{width:46px;height:46px;border:1px solid var(--cl-line);border-radius:15px;background:var(--cl-plate);color:var(--cl-ink)}
+#s-rating.on{position:relative}
+#s-rating .rating-friends-heading{box-sizing:border-box;width:min(940px,100% - 2*var(--wt-lead));margin:0 auto;padding:32px 0 14px;font-size:28px}
+
+/* ---------- Profile: the learner stands before the landscape ---------- */
+#s-profile.on:not(:has(>.pwa-initial-shell)),#s-profile.on>.pwa-initial-shell{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;align-content:start;gap:14px var(--wt-lead);padding:0 var(--wt-lead) 32px}
+#s-profile .profile-head{position:absolute;right:var(--wt-lead);top:22px;z-index:2;min-height:0;padding:0;background:none}
+#s-profile .profile-head-actions{gap:10px}
+html.hsk-web #s-profile .profile-head-actions :is(button,.pwa-profile-action){display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--cl-line);border-radius:15px;background:var(--cl-plate);color:var(--cl-ink);cursor:pointer}
+#s-profile .phero{grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-end;gap:28px;height:clamp(270px,40vh,400px);margin:0 calc(0px - var(--wt-lead)) 22px;padding:0 var(--wt-lead) 30px;text-align:left;border-bottom:3px solid var(--cl-gold);background:var(--cl-sky) url("/assets/landscape/lake-day.svg?v=20261225-68681d7e6799") 50% 62%/max(100%,1100px) auto no-repeat}
+:root[data-hsk-theme="dark"] #s-profile .phero{background-image:url("/assets/landscape/lake-night.svg?v=20261225-8dbc1edde623")}
+#s-profile .phero .pav{width:clamp(116px,17vh,160px);height:clamp(116px,17vh,160px);border-radius:34px;font-size:64px;border:4px solid var(--cl-plate);box-shadow:0 14px 30px var(--cl-shade)}
+#s-profile .phero .pav .ed{width:36px;height:36px;font-size:17px}
+#s-profile .profile-hero-content{flex:none;width:auto;max-width:60%;padding:18px 26px;border-radius:22px;background:var(--cl-plate);box-shadow:0 10px 26px var(--cl-shade)}
+#s-profile .profile-identity-row{justify-content:flex-start;gap:4px 16px}
+#s-profile .profile-display-name{font-size:clamp(26px,2.5vw,38px);letter-spacing:-.5px;line-height:1.15;color:var(--cl-ink)}
+#s-profile .profile-access-badge{font-size:16px}
+#s-profile :is(.sech,.card2,.profile-friends-link,.profile-compact-ach,.profile-pro-link){box-sizing:border-box;width:auto;margin:0}
+#s-profile>*{grid-column:1}
+#s-profile>:is(#hsk-profile-promo-root,#pomp-desktop-profile-root,.pwa-profile-promo-slot),#s-profile .pwa-initial-shell>.pwa-profile-promo-slot{grid-column:2;margin:0}
+#s-profile #hsk-profile-promo-root,#s-profile .pwa-profile-promo-slot{grid-row:2/span 3;min-height:220px}
+#s-profile #pomp-desktop-profile-root{grid-row:5/span 2}
+#s-profile #pomp-desktop-profile-root:empty{display:none}
+#s-profile>div:last-child:empty{display:none}
+#s-profile .sech{padding:0;font-size:19px;font-weight:700;color:var(--cl-ink)}
+#s-profile .p45-profile-streak-link{font-size:19px;cursor:pointer}
+#s-profile .card2{padding:20px}
+#s-profile .card2 .cal{gap:9px}
+#s-profile .profile-friends-link{min-height:60px;padding:10px 20px;border-radius:16px;font-size:17px}
+#s-profile .profile-friends-link:hover{border-color:var(--cl-gold)}
+#s-profile .profile-friends-link i{font-size:22px}
+#s-profile .profile-compact-ach{grid-template-columns:minmax(0,1fr)}
+#s-profile .profile-compact-ach .arow{padding:16px 20px;gap:16px;align-items:center;border-radius:16px}
+#s-profile .profile-compact-ach .aic{width:44px;height:44px;flex-basis:44px;border-radius:13px;font-size:22px}
+#s-profile .profile-compact-ach .at .ah{flex-direction:row;justify-content:space-between;min-height:0;font-size:17px}
+#s-profile .profile-compact-ach .at .ah small{font-size:15px}
+#s-profile .profile-compact-ach .abar{height:8px}
+#s-profile .hp-promo-copy strong{font-size:24px}
+#s-profile .hp-promo-copy p{font-size:16px}
+#s-profile .hp-promo{padding:26px}
+#s-profile .hp-promo-action{min-height:48px;padding:0 20px;font-size:15px}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){#s-mashq .row-card::after{transition:none}}

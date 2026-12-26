@@ -24,7 +24,7 @@ def test_dictionary_virtual_scroll_large_word_list_iPhone():
             script = r"""
               var listEl=document.getElementById('list'),searchEl={value:''},
                 countEl={textContent:'',setAttribute(){}},searchClear={classList:{toggle(){}}},
-                currentLang='uz',UI={uz:{
+                currentLang='uz',currentWord=null,UI={uz:{
                   emptyTitle:'No words',emptySub:'Try again',
                   countResults:n=>n+' results',countAll:n=>n+' words'}};
               function text(m){return m.uz}
