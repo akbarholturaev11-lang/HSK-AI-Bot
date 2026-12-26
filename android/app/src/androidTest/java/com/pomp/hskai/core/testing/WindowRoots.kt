@@ -2,7 +2,9 @@ package com.pomp.hskai.core.testing
 
 import android.app.ActivityManager
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.lifecycle.Lifecycle
 import androidx.test.espresso.Root
@@ -22,35 +24,38 @@ fun <R : TestRule, A : ComponentActivity> AndroidComposeTestRule<R, A>.bringActi
         .singleOrNull { it.id() == host.taskId }) {
         "The fixture Activity must still own its task"
     }
+    closeNotRespondingDialogOfAnotherApp()
     instrumentation.runOnMainSync { task.moveToFront() }
-    fun focused(): Boolean {
-        var focused = false
-        instrumentation.runOnMainSync {
-            focused = host.hasWindowFocus() && host.lifecycle.currentState == Lifecycle.State.RESUMED
+    try {
+        waitUntil(timeoutMillis = 5_000) {
+            var focused = false
+            instrumentation.runOnMainSync {
+                focused = host.hasWindowFocus() && host.lifecycle.currentState == Lifecycle.State.RESUMED
+            }
+            focused
         }
-        return focused
+    } catch (timeout: ComposeTimeoutException) {
+        throw AssertionError("The fixture Activity has no window focus: ${focusedWindow()}", timeout)
     }
-    val t0 = android.os.SystemClock.uptimeMillis()
-    if (runCatching { waitUntil(timeoutMillis = 5_000) { focused() } }.isSuccess) {
-        android.util.Log.i("SheetProbe", "focus ok after ${android.os.SystemClock.uptimeMillis() - t0}")
-        return
-    }
-    fun shell(command: String, keep: (String) -> Boolean) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
-        instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().readLines().filter(keep).map { it.trim() }
-    fun state(when_: String) {
-        android.util.Log.e("SheetProbe", "$when_ state=${host.lifecycle.currentState} host=$host task=${host.taskId}")
-        (shell("dumpsys window displays") { l -> listOf("mCurrentFocus", "mFocusedApp", "mFocusedWindow", "imeLayeringTarget", "mTopFocused").any { it in l } } +
-            shell("dumpsys window windows") { "Window #" in it }.take(16) +
-            shell("dumpsys activity activities") { l -> listOf("ResumedActivity", "topResumed", "* Task{", "* Hist").any { it in l } }.take(14))
-            .forEach { android.util.Log.e("SheetProbe", "  $it") }
-    }
-    state("NO FOCUS after 5 s")
-    shell("logcat -d -t 3000") { l -> listOf("ANR", "ActivityTaskManager", "InputDispatcher", "Focus", "WindowManager", "not responding").any { it in l } }
-        .takeLast(60).forEach { android.util.Log.e("SheetProbe", "  log ${it.take(260)}") }
-    val later = runCatching { waitUntil(timeoutMillis = 25_000) { focused() } }.isSuccess
-    state("later=$later after ${android.os.SystemClock.uptimeMillis() - t0}")
-    throw AssertionError("no window focus; later=$later")
 }
+
+/**
+ * "Pixel Launcher isn't responding": an emulator that boots slowly can show it above every app, and
+ * it keeps the input focus until somebody answers. Stopping its owner closes it. A dialog about the
+ * app under test is a real finding: it stays, and the test fails.
+ */
+private fun closeNotRespondingDialogOfAnotherApp() {
+    val owner = Regex("Application Not Responding: ([\\w.]+)").find(focusedWindow())?.groupValues?.get(1)
+    if (owner == null || owner == InstrumentationRegistry.getInstrumentation().targetContext.packageName) return
+    shell("am force-stop $owner")
+}
+
+private fun focusedWindow(): String =
+    shell("dumpsys window displays").lines().filter { "mCurrentFocus=" in it }.joinToString { it.trim() }
+
+private fun shell(command: String): String = ParcelFileDescriptor.AutoCloseInputStream(
+    InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command),
+).bufferedReader().use { it.readText() }
 
 /** `taskId` came with Android 10; before it the same number is in `id`. */
 @Suppress("DEPRECATION")

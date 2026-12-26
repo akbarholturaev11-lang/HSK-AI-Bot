@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [1, 2, 3, 4, 5, 6, 7, 8]
+        copy: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -33,6 +33,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           ORG_GRADLE_PROJECT_POMP_QA_API_ORIGIN: https://hsk-android-ci.invalid
+          COPY: ${{ matrix.copy }}
         with:
           api-level: 35
           target: google_apis
@@ -43,4 +44,4 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           working-directory: android
-          script: bash ../.github/sheet-probe.sh com.pomp.hskai.feature.course.Hsk30EntryFlowTest,com.pomp.hskai.feature.course.SkipTestOfferTest,com.pomp.hskai.feature.course.CourseQuestsScreenTest,com.pomp.hskai.feature.practice.PracticeImmersiveLayoutTest,com.pomp.hskai.feature.subscription.SubscriptionCheckoutHostTest
+          script: bash ../.github/sheet-probe.sh
