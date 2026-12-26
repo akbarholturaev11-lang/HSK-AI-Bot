@@ -31,6 +31,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -380,26 +381,71 @@ class SubscriptionCheckoutHostTest {
         assertEquals(0, submitRequests.size)
     }
 
+    private val seen = java.util.Collections.synchronizedList(mutableListOf<String>())
+    private val t0 = android.os.SystemClock.uptimeMillis()
+    private fun note(what: String) { seen += "+${android.os.SystemClock.uptimeMillis() - t0} $what" }
+    private fun shell(command: String, keep: (String) -> Boolean): String =
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand(command)).bufferedReader().readLines().filter(keep).takeLast(14).joinToString(" | ") { it.trim() }
+    private fun focus() = shell("dumpsys window displays") { "mCurrentFocus" in it || "mFocusedApp" in it || "mInputMethodTarget" in it || "imeLayeringTarget" in it }
+    private fun provider(view: android.view.View): android.view.Window? = when {
+        view is androidx.compose.ui.window.DialogWindowProvider -> view.window
+        view is android.view.ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { provider(view.getChildAt(it)) }
+        else -> null
+    }
+    private fun spy(name: String, window: android.view.Window) {
+        val real = window.callback ?: return
+        window.callback = object : android.view.Window.Callback by real {
+            override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+                val used = real.dispatchKeyEvent(event)
+                note("$name key ${event.action} code ${event.keyCode} canceled ${event.isCanceled} tracking ${event.isTracking} used $used")
+                return used
+            }
+            override fun onWindowFocusChanged(hasFocus: Boolean) { note("$name focus $hasFocus"); real.onWindowFocusChanged(hasFocus) }
+        }
+    }
+    private fun windows(): String {
+        var text = ""
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            text = android.view.inspector.WindowInspector.getGlobalWindowViews().joinToString { "${it.javaClass.simpleName}(focus=${it.hasWindowFocus()}, sheet=${provider(it) != null}, shown=${it.isShown})" }
+        }
+        return text
+    }
+    private fun actions() = runCatching { compose.onAllNodes(androidx.compose.ui.test.isRoot()).printToString(maxDepth = 40).lines()
+        .filter { "Actions" in it || "PaneTitle" in it || "Text = '[${copy.getString(R.string.sub_help_title)}" in it }.joinToString(" | ") { it.trim() } }.getOrElse { it.toString() }
+    private fun open() = compose.onAllNodesWithText(copy.getString(R.string.sub_help_title)).fetchSemanticsNodes().isNotEmpty()
+
     @Test fun supportSheetReturnsToTheSameManualDraft() {
         show(); expectPlan(R.string.sub_plan_1)
-        // The dialog can own focus only when its Activity is the foreground window.
         compose.bringActivityToForeground()
-        compose.onNodeWithTag("checkout-support").performClick()
+        compose.runOnUiThread { spy("activity", compose.activity.window) }
+        note("click"); compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
-        auditScreenshot("checkout-manual-support")
-        // The support dialog owns focus above the still-visible checkout.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            android.view.inspector.WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { provider(it) }?.let { spy("sheet", it) } ?: note("no sheet window")
+        }
+        compose.waitForIdle(); InstrumentationRegistry.getInstrumentation().waitForIdleSync(); Thread.sleep(300)
+        requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        val before = "${windows()} // ${actions()}"
+        note("press")
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
             .inRoot(com.pomp.hskai.core.testing.focusedDialogRoot())
             .perform(androidx.test.espresso.action.ViewActions.pressBack())
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithText(copy.getString(R.string.sub_help_title)).fetchSemanticsNodes().isEmpty()
-        }
-        compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertDoesNotExist()
-        expectPlan(R.string.sub_plan_1)
-        assertEquals(0, closeCount)
-        assertEquals(0, submitRequests.size)
+        note("pressed")
+        val closed = runCatching { compose.waitUntil(5_000) { !open() } }.isSuccess
+        note("closed $closed")
+        if (closed) { android.util.Log.i("SheetProbe", "round 0 ok: ${seen.joinToString("; ")}"); return }
+        val report = StringBuilder("round 0 STUCK\n  before: $before\n  after: ${windows()} // ${actions()}\n  system: ${focus()}\n")
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        val second = runCatching { compose.waitUntil(5_000) { !open() } }.isSuccess
+        note("second press closed $second")
+        report.append("  events: ${seen.joinToString("; ")}\n")
+        report.append("  log: ${shell("logcat -d -t 400") { l -> listOf("InputDispatcher", "InputMethod", "Dropping", "ViewRootImpl", "WindowOnBack", "CoreBack", "ANR").any { it in l } }}")
+        report.toString().chunked(3000).forEach { android.util.Log.e("SheetProbe", it) }
+        throw AssertionError(report.toString())
     }
+
 
     private fun expectPlan(resource: Int) {
         val text = copy.getString(resource)

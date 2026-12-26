@@ -10,6 +10,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -39,4 +43,4 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           working-directory: android
-          script: bash ../.github/sheet-probe.sh com.pomp.hskai.feature.subscription.SheetBackProbe
+          script: bash ../.github/sheet-probe.sh com.pomp.hskai.feature.course.Hsk30EntryFlowTest,com.pomp.hskai.feature.course.SkipTestOfferTest,com.pomp.hskai.feature.course.CourseQuestsScreenTest,com.pomp.hskai.feature.practice.PracticeImmersiveLayoutTest,com.pomp.hskai.feature.subscription.SubscriptionCheckoutHostTest
