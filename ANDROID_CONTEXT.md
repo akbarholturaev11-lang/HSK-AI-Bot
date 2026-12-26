@@ -88,7 +88,7 @@ build'da ekanini bilmay chaqiradi.
   bo‘lsa ko‘rsatadi; u Telegram `file_id`ning o‘zi bilan link yasamaydi va
   URL albatta R2 bo‘lishi shart emas. Backendning stable route’i
   `/downloads/android`; joriy release manbasi `ANDROID_RELEASE_CHECKLIST.md`da.
-- Yangi (PR #247, hali live emas) Android update policy: Admin PWA sozlamasidagi 1–4 tanlov haqiqatan **e’lon qilingan release** sonidir, `versionCode` farqi emas. Direct R2 `android/latest.json` ichidagi `published_version_codes` tarixidan oladi va avvalgi APK installerini saqlaydi. Play esa Google Play Developer API’ning production track ma’lumotidan faqat tasdiqlangan release’larni R2’dagi alohida `android/play-releases.json`ga mirror qiladi (`android-play-release-mirror.yml`, opt-in). Play Core faqat Google Play orqali hozirgi qurilmaga mavjud yangi versiyani tasdiqlasa Immediate Update ochiladi. Eski tarix yetarli bo‘lmasa yoki Play sync yoqilmagan bo‘lsa, noto‘g‘ri lock qilinmaydi. Yangi qoida faqat yangilangan Android binary’dagi mijozlarda ishlaydi.
+- Android update policy (PR #247; Direct'da jonli, Play tarixi mirror'i o‘chiq, 2026-12-26): Admin PWA sozlamasidagi 1–4 tanlov haqiqatan **e’lon qilingan release** sonidir, `versionCode` farqi emas. Direct R2 `android/latest.json` ichidagi `published_version_codes` tarixidan oladi va avvalgi APK installerini saqlaydi. Play esa Google Play Developer API’ning production track ma’lumotidan faqat tasdiqlangan release’larni R2’dagi alohida `android/play-releases.json`ga mirror qiladi (`android-play-release-mirror.yml`, opt-in). Play Core faqat Google Play orqali hozirgi qurilmaga mavjud yangi versiyani tasdiqlasa Immediate Update ochiladi. Eski tarix yetarli bo‘lmasa yoki Play sync yoqilmagan bo‘lsa, noto‘g‘ri lock qilinmaydi. Yangi qoida faqat yangilangan Android binary’dagi mijozlarda ishlaydi.
 - Yangi (Learning Loop, OpenSpec 3.4, hali release qilinmagan; production rejimi OFF):
   ilova xarita, dars va yakun so‘rovlarida `learning_loop_v1` capability’ni
   e’lon qiladi. Server `ab` rejimida darsga bitta sahna yoki missiya qo‘shadi;
@@ -109,9 +109,13 @@ build'da ekanini bilmay chaqiradi.
   va live holat uchun `ANDROID_RELEASE_CHECKLIST.md`ga qarang — eski Actions
   natijalari, signing secret’lar yoki production sozlamalari bu faylda
   current fact sifatida saqlanmaydi.
-- Play flavor va Play release contract kodi repoda bor. Play Console account,
-  listing va tarqatilgan release holati tashqi tizimda; source code buni
-  tasdiqlamaydi.
+- Google Play: ilova hammaga ochiq (production), 2026-12-26 da ochiq sahifada
+  1.7.35 turgan edi. Hozirgi versiyani sahifadan o‘qing:
+  `play.google.com/store/apps/details?id=com.pomp.hskai`. Chiqarish yo‘li
+  `ANDROID_RELEASE_CHECKLIST.md`da.
+- Android 8–11 da 1.7.36 gacha Direct ilova o‘zini yangilay olmaydi
+  (`UpdateDownload.mayExpedite`, 1.7.38 da tuzatilgan). Majburiy yangilash
+  bunday telefonni qulflaydi; chiqish yo‘li botdagi `/android` fayli.
 
 
 ## 3. Tarixiy ochiq masalalar — avval qayta tekshiring

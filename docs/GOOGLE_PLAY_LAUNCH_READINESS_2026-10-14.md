@@ -1,6 +1,8 @@
 # Google Play launch readiness — HSK AI (2026-10-14)
 
-Status: PREPARATION. Google identity-verification submission is under review;
+> **2026-12-26:** this is history. The app is public on Google Play; see `ANDROID_RELEASE_CHECKLIST.md`, section 4.
+
+Status (2026-10-14): PREPARATION. Google identity-verification submission is under review;
 this is not developer-account approval or app approval. No Play Console
 submission, signed production rollout, or billing change is performed by this
 document.
