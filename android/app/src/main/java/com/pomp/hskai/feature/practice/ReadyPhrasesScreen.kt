@@ -179,6 +179,7 @@ fun ReadyPhrasesScreen(
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.hsk_common_action_back),
+                    tint = PompColors.Ink,
                 )
             }
             HskSectionTitle(stringResource(R.string.hsk_course_ready_phrases), Modifier.weight(1f))

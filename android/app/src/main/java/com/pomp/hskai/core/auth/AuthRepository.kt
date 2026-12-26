@@ -18,6 +18,7 @@ import com.pomp.hskai.data.api.OAuthStartRequest
 import com.pomp.hskai.data.api.RefreshRequest
 import com.pomp.hskai.data.api.RevokeRequest
 import com.pomp.hskai.data.api.WebsiteHandoffRequest
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.net.URI
 
 /**
@@ -578,35 +580,42 @@ class AuthRepository(
                 return@withLock ApiResult.Failure(ApiError.SessionExpired)
             }
 
-            when (val result = apiCall(DiagTags.SESSION_RESTORE) { api.refresh(RefreshRequest(stored)) }) {
-                is ApiResult.Failure -> {
-                    if (result.error is ApiError.SessionExpired) {
-                        clearLocalSession()
-                    }
-                    result
-                }
+            // The server retires the stored token the moment it answers. A screen
+            // that closes meanwhile (or the update wall taking its place) must not
+            // take the new one with it: the retired token signs the learner out.
+            withContext(NonCancellable) { renewSession(stored) }
+        }
+    }
 
-                is ApiResult.Success -> {
-                    val body = result.value
-                    if (!body.ok || body.accessToken.isEmpty() || body.refreshToken.isEmpty()) {
-                        clearLocalSession()
-                        ApiResult.Failure(ApiError.SessionExpired)
-                    } else {
-                        // Atomic replace: the rotated token is durable before
-                        // the previous one is considered gone.
-                        store.saveRefreshToken(body.refreshToken)
-                        val token = AccessToken(
-                            value = body.accessToken,
-                            expiresAtMillis = now() + body.accessExpiresIn * 1_000L,
-                        )
-                        accessToken = token
-                        onDiagnosticSession(token.value)
-                        ApiResult.Success(token.value)
-                    }
+    /** Swaps [stored] for a new pair and keeps it. Runs under [refreshMutex], to the end once begun. */
+    private suspend fun renewSession(stored: String): ApiResult<String> =
+        when (val result = apiCall(DiagTags.SESSION_RESTORE) { api.refresh(RefreshRequest(stored)) }) {
+            is ApiResult.Failure -> {
+                if (result.error is ApiError.SessionExpired) {
+                    clearLocalSession()
+                }
+                result
+            }
+
+            is ApiResult.Success -> {
+                val body = result.value
+                if (!body.ok || body.accessToken.isEmpty() || body.refreshToken.isEmpty()) {
+                    clearLocalSession()
+                    ApiResult.Failure(ApiError.SessionExpired)
+                } else {
+                    // Atomic replace: the rotated token is durable before
+                    // the previous one is considered gone.
+                    store.saveRefreshToken(body.refreshToken)
+                    val token = AccessToken(
+                        value = body.accessToken,
+                        expiresAtMillis = now() + body.accessExpiresIn * 1_000L,
+                    )
+                    accessToken = token
+                    onDiagnosticSession(token.value)
+                    ApiResult.Success(token.value)
                 }
             }
         }
-    }
 
     /** Diagnostics must never refresh credentials or enter the learner's auth recovery path. */
     internal fun cachedDiagnosticToken(): String? = accessToken?.takeIf { it.isUsable(now()) }?.value

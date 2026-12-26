@@ -7,6 +7,7 @@
     courses: {tg:"/tj/hsk/", ru:"/ru/hsk/", uz:"/uz/hsk/"},
     features: {tg:"/tj/guide/features/", ru:"/ru/guide/features/", uz:"/uz/guide/features/"},
     guide: {tg:"/tj/guide/", ru:"/ru/guide/", uz:"/uz/guide/"},
+    download: {tg:"/tj/download/", ru:"/download?lang=ru", uz:"/uz/download/"},
     home: HOME
   };
   function normalize(value) {
@@ -31,7 +32,8 @@
     document.querySelectorAll("[data-site-nav]").forEach(function (link) {
       var key = link.getAttribute("data-site-nav");
       var dest = PAGES[key] && PAGES[key][lang];
-      if (key === "download") dest = "/download?lang=" + (lang === "tg" ? "tj" : lang);
+      var code = lang === "tg" ? "tj" : lang;
+      if (key === "start") dest = "/iphone-pwa?login=1&lang=" + code;
       if (!dest) return;
       var old = new URL(link.href, window.location.href);
       var next = new URL(dest, window.location.origin);

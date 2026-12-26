@@ -68,7 +68,7 @@ class ReadyPhrasesAndDownloadUIAdoptionTests(unittest.TestCase):
                        "function rank(phrase, terms)", "function searchableFields(phrase)",
                        "hsk_ai_ready_phrases:v1")),
             (download_js, ("function applyLanguage()", "function setPlatform(platform)",
-                           "function setLanguage(language)", "function loadRelease()",
+                           "function keepVisitDetails(link)", "function loadRelease()",
                            '"/api/v3/apps/public-status"')),
         ):
             for marker in markers:

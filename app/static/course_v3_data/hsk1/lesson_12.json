@@ -55,7 +55,7 @@
       "title": {
         "uz": "呢 — qaytarma savol yuklamasi",
         "ru": "呢 — уточняющая частица",
-        "tj": "呢 — ҳарфи савол бозгашт"
+        "tj": "呢 — ҳарфи саволи бозгашт"
       },
       "title_zh": "呢 — qaytarma savol yuklamasi",
       "rule": {
@@ -186,7 +186,7 @@
           "zh": "她呢？她是你同学吗？",
           "pinyin": "Tā ne? Tā shì nǐ tóngxué ma?",
           "text": {
-            "uz": "U-chi? U ham sening sinfdoshing?",
+            "uz": "U-chi? U ham sening sinfdoshingmi?",
             "ru": "А она? Она тоже твой одноклассник?",
             "tj": "Вай чӣ? Оё вай ҳам ҳамсинфи ту аст?"
           }
@@ -415,7 +415,7 @@
             "title": {
               "uz": "呢 — qaytarma savol yuklamasi",
               "ru": "呢 — уточняющая частица",
-              "tj": "呢 — ҳарфи савол бозгашт"
+              "tj": "呢 — ҳарфи саволи бозгашт"
             },
             "title_zh": "呢 — qaytarma savol yuklamasi",
             "rule": {
@@ -650,7 +650,7 @@
             {
               "uz": "xo'sh, -chi (qaytarma savol)",
               "ru": "а, ну а (уточняющий вопрос)",
-              "tj": "чӣ (савол бозгашт)"
+              "tj": "чӣ (саволи бозгашт)"
             },
             {
               "uz": "kim",
@@ -664,15 +664,15 @@
             },
             {
               "uz": "ning (egalik yuklamasi)",
-              "ru": "-'s (показатель принадлежности)",
-              "tj": "и, -и (ҳарфи соҳибӣ)"
+              "ru": "частица принадлежности",
+              "tj": "-и (ҳарфи соҳибӣ)"
             }
           ],
           "correct_index": 0,
           "explanation": {
             "uz": "呢 = xo'sh, -chi (qaytarma savol) (ne)",
             "ru": "呢 = а, ну а (уточняющий вопрос) (ne)",
-            "tj": "呢 = чӣ (савол бозгашт) (ne)"
+            "tj": "呢 = чӣ (саволи бозгашт) (ne)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -682,7 +682,7 @@
             "meaning": {
               "uz": "xo'sh, -chi (qaytarma savol)",
               "ru": "а, ну а (уточняющий вопрос)",
-              "tj": "чӣ (савол бозгашт)"
+              "tj": "чӣ (саволи бозгашт)"
             }
           }
         },

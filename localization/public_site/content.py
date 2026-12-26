@@ -529,9 +529,9 @@ for _path, _page in PAGES.items():
         _page["sections"].extend(PUBLIC_STANDARD_TERMS[_page["lang"]][2:5])
 
 NAV_LABELS = {
-    "tg": {"courses": "Курсҳои HSK", "features": "Имкониятҳо", "guide": "Роҳнамо", "download": "Боргирӣ", "language": "Забон", "more": "Меню", "home": "Саҳифаи асосӣ", "skip": "Гузаштан ба муҳтавои асосӣ"},
-    "ru": {"courses": "Курсы HSK", "features": "Возможности", "guide": "Руководство", "download": "Скачать", "language": "Язык", "more": "Меню", "home": "Главная", "skip": "Перейти к основному содержимому"},
-    "uz": {"courses": "HSK kurslari", "features": "Imkoniyatlar", "guide": "Qo‘llanma", "download": "Yuklab olish", "language": "Til", "more": "Menyu", "home": "Bosh sahifa", "skip": "Asosiy mazmunga o‘tish"},
+    "tg": {"courses": "Курсҳои HSK", "features": "Имкониятҳо", "guide": "Роҳнамо", "download": "Боргирӣ", "language": "Забон", "more": "Меню", "start": "Ройгон оғоз кардан", "home": "Саҳифаи асосӣ", "skip": "Гузаштан ба муҳтавои асосӣ"},
+    "ru": {"courses": "Курсы HSK", "features": "Возможности", "guide": "Руководство", "download": "Скачать", "language": "Язык", "more": "Меню", "start": "Начать бесплатно", "home": "Главная", "skip": "Перейти к основному содержимому"},
+    "uz": {"courses": "HSK kurslari", "features": "Imkoniyatlar", "guide": "Qo‘llanma", "download": "Yuklab olish", "language": "Til", "more": "Menyu", "start": "Bepul boshlash", "home": "Bosh sahifa", "skip": "Asosiy mazmunga o‘tish"},
 }
 
 RELATED_LINKS = {
@@ -577,12 +577,319 @@ RELATED_LINKS = {
     },
 }
 
+# Search articles (owner-approved pilot, 2026-12-25): three questions learners ask,
+# answered first, in three languages. A section may carry a table: a string of
+# course words (pinyin and translation come from the HSK 3.0 course itself), or
+# rows and, when the columns need names, a header.
+HSK1_TOPICS = (
+    (("Salomlashish va muomala", "Приветствие и вежливость", "Салом ва муошират"),
+     "你好 再见 谢谢 不客气 对不起 没关系 没事 请 请问 喂 认识"),
+    (("Odamlar", "Люди", "Одамон"),
+     "我 你 您 他 她 它 我们 你们 他们 她们 它们 们 大家 人 名字 叫 先生 女士 男 女 朋友 男朋友 女朋友 小朋友"),
+    (("Oila", "Семья", "Оила"),
+     "家 家人 爸爸 妈妈 哥哥 姐姐 弟弟 妹妹 孩子 儿子 女儿 爱 岁"),
+    (("Sonlar va o‘lchov so‘zlari", "Числа и счётные слова", "Ададҳо ва воҳидҳои ҳисоб"),
+     "零 一 二 两 三 四 五 六 七 八 九 十 百 千 半 一半 第 个 口 只 本 件 杯 块 元 些 一些 一点儿 有些 有的 一下"),
+    (("Vaqt va sana", "Время и даты", "Вақт ва сана"),
+     "今天 明天 昨天 今年 明年 去年 年 月 日 号 星期 星期日 星期天 早上 上午 中午 下午 晚上 白天 现在 点 分 分钟 小时 时候 时间 早 晚 前 后"),
+    (("So‘roq so‘zlar", "Вопросительные слова", "Калимаҳои саволӣ"),
+     "什么 谁 哪 哪个 哪些 哪儿 哪里 怎么 怎么样 几 多少 多 吗 呢"),
+    (("Bu, u va joy", "Этот, тот и место", "Ин, он ва ҷой"),
+     "这 那 这个 那个 这些 那些 这儿 那儿 这里 那里 这边 那边 上 下 里 外 边 前边 外边 在 国"),
+    (("Ovqat va ichimlik", "Еда и напитки", "Хӯрок ва нӯшокӣ"),
+     "吃 喝 饭 早饭 午饭 晚饭 米饭 面条儿 饺子 包子 面包 鸡蛋 菜 水果 苹果 水 茶 牛奶 杯子 好吃 做饭 饭店"),
+    (("O‘qish", "Учёба", "Таҳсил"),
+     "老师 学生 同学 学校 小学 中学 大学 小学生 中学生 大学生 上学 课 上课 下课 学 学习 书 读 读书 写 字 问 问题"),
+    (("Ish va sog‘liq", "Работа и здоровье", "Кор ва саломатӣ"),
+     "工作 公司 上班 下班 忙 休息 医院 医生 看病 生病 病"),
+    (("Xarid", "Покупки", "Харид"),
+     "商店 超市 书店 店 买 卖 钱 贵 便宜 东西 衣服 穿"),
+    (("Uy va buyumlar", "Дом и вещи", "Хона ва ашё"),
+     "房间 桌子 椅子 电视 电脑 手机 电话 打电话 猫 狗"),
+    (("Yo‘l va transport", "Дорога и транспорт", "Роҳ ва нақлиёт"),
+     "去 来 回 到 坐 开 开车 车 出租车 火车 飞机 住 找"),
+    (("Dam olish", "Отдых", "Истироҳат"),
+     "看 看见 听 听见 电影 电影院 唱 歌 玩 好玩儿 好看 好听 喜欢"),
+    (("Ob-havo", "Погода", "Обу ҳаво"),
+     "天气 天 下雨 雨 雪 冷 热"),
+    (("Kundalik fe’llar", "Повседневные глаголы", "Феълҳои ҳаррӯза"),
+     "是 有 没有 会 能 可以 想 要 不要 做 说 说话 见 给 知道 觉得 起床 睡觉 睡 事"),
+    (("Qanday?", "Какой?", "Чӣ хел?"),
+     "好 大 小 少 新 漂亮 高兴 对"),
+    (("Yordamchi so‘zlar", "Служебные слова", "Калимаҳои ёрирасон"),
+     "不 没 很 太 真 非常 也 都 还 再 正在 有点儿 和 的 了 吧"),
+)
+_OFFICIAL_SYLLABUS = "https://www.chinesetest.cn/syllabus?lang=cn"
+_OFFICIAL_LAUNCH = "https://admin.chinesetest.cn/gonewcontent.do?id=51336724"
+_OFFICIAL_OLD_HSK = "https://www.chinesetest.cn/userfiles/file/dagang/HSK1.pdf"
+
+
+def _article(lang, group, content_group, title, description, h1, intro, sections, sources=(), contents=""):
+    return {
+        "lang": lang, "translation_group": group, "content_group": content_group,
+        "title": title, "description": description, "h1": h1, "intro": intro,
+        "sections": sections, "sources": sources, "contents": contents,
+    }
+
+
+def _hsk1_topics(index):
+    return [(titles[index], "", words) for titles, words in HSK1_TOPICS]
+
+
+PAGE_TRANSLATIONS.update({
+    "hsk1-words": {"tg": "/tj/hsk-1-words/", "ru": "/ru/hsk-1-words/", "uz": "/uz/hsk-1-words/"},
+    "hsk-versions": {"tg": "/tj/hsk-3-0-vs-2-0/", "ru": "/ru/hsk-3-0-vs-2-0/", "uz": "/uz/hsk-3-0-vs-2-0/"},
+    "bu-mei": {"tg": "/tj/bu-vs-mei/", "ru": "/ru/bu-vs-mei/", "uz": "/uz/bu-vs-mei/"},
+})
+
+PAGES.update({
+    "/uz/hsk-1-words/": _article(
+        "uz", "hsk1-words", "hsk1-words",
+        "HSK 1 so‘zlari: pinyin va o‘zbekcha tarjima — HSK AI",
+        "HSK 1 so‘zlari ro‘yxati mavzular bo‘yicha: iyeroglif, pinyin va o‘zbekcha tarjima. Yangi HSK 3.0 da birinchi daraja uchun 300 so‘z kerak, eskisida 150 edi.",
+        "HSK 1 so‘zlari",
+        "Yangi HSK 3.0 da birinchi daraja uchun 300 so‘z kerak, eski HSK 2.0 da 150 ta edi. Quyida HSK AI kursidagi HSK 3.0 birinchi daraja so‘zlari: iyeroglif, pinyin va tarjima.",
+        [
+            *_hsk1_topics(0),
+            ("Qanday yodlash kerak", "Kuniga 10 ta yangi so‘z olsangiz, ro‘yxat bir oyda tugaydi. Bir mavzudan boshlang, so‘zni ovoz chiqarib ayting va u bilan bitta qisqa gap tuzing. Ertasi kuni avval kechagi so‘zlarni takrorlang."),
+        ],
+        sources=(("HSK rasmiy dasturi (chinesetest.cn)", _OFFICIAL_SYLLABUS),),
+        contents="Mavzular",
+    ),
+    "/ru/hsk-1-words/": _article(
+        "ru", "hsk1-words", "hsk1-words",
+        "Слова HSK 1 с пиньинем и переводом — HSK AI",
+        "Список слов HSK 1 по темам: иероглиф, пиньинь и перевод на русский. В новом HSK 3.0 для первого уровня нужно 300 слов, в старом было 150.",
+        "Слова HSK 1",
+        "В новом HSK 3.0 для первого уровня нужно 300 слов, в старом HSK 2.0 было 150. Ниже — слова первого уровня HSK 3.0 из курса HSK AI: иероглиф, пиньинь и перевод.",
+        [
+            *_hsk1_topics(1),
+            ("Как запомнить", "Если брать по 10 новых слов в день, список закончится за месяц. Начните с одной темы, произносите слово вслух и составьте с ним одно короткое предложение. На следующий день сначала повторите вчерашние слова."),
+        ],
+        sources=(("Официальная программа HSK (chinesetest.cn)", _OFFICIAL_SYLLABUS),),
+        contents="Темы",
+    ),
+    "/tj/hsk-1-words/": _article(
+        "tg", "hsk1-words", "hsk1-words",
+        "Калимаҳои HSK 1 бо пинйин ва тарҷума — HSK AI",
+        "Рӯйхати калимаҳои HSK 1 аз рӯйи мавзӯъ: иероглиф, пинйин ва тарҷумаи тоҷикӣ. Дар HSK 3.0-и нав барои сатҳи якум 300 калима лозим аст, пештар 150 буд.",
+        "Калимаҳои HSK 1",
+        "Дар HSK 3.0-и нав барои сатҳи якум 300 калима лозим аст, дар HSK 2.0-и кӯҳна 150 буд. Дар поён калимаҳои сатҳи якуми HSK 3.0 аз курси HSK AI: иероглиф, пинйин ва тарҷума.",
+        [
+            *_hsk1_topics(2),
+            ("Чӣ тавр аз ёд кардан", "Агар ҳар рӯз 10 калимаи нав гиред, рӯйхат дар як моҳ тамом мешавад. Аз як мавзӯъ сар кунед, калимаро бо овоз гӯед ва бо он як ҷумлаи кӯтоҳ созед. Рӯзи дигар аввал калимаҳои дирӯзаро такрор кунед."),
+        ],
+        sources=(("Барномаи расмии HSK (chinesetest.cn)", _OFFICIAL_SYLLABUS),),
+        contents="Мавзӯъҳо",
+    ),
+    "/uz/hsk-3-0-vs-2-0/": _article(
+        "uz", "hsk-versions", "hsk-versions",
+        "HSK 3.0 va HSK 2.0 farqi: so‘zlar va imtihon — HSK AI",
+        "Yangi HSK 3.0 eskisidan nimasi bilan farq qiladi: har bir daraja uchun nechta so‘z kerak, imtihonda nima o‘zgardi va qaysi biriga tayyorlanish kerak.",
+        "HSK 3.0 va HSK 2.0 farqi",
+        "HSK 3.0 — imtihonning yangi varianti: 6 ta emas, 9 ta daraja bor va boshlang‘ich darajalarda ko‘proq so‘z kerak. U 2026-yil 13-dekabrda birinchi marta butun dunyoda rasmiy o‘tkazildi. Endi tayyorlanayotgan bo‘lsangiz, yangisini tanlang.",
+        [
+            ("Har bir darajada nechta so‘z", "Son oldingi darajalarning so‘zlarini ham o‘z ichiga oladi.",
+             (("HSK 1", "150", "300"), ("HSK 2", "300", "500"), ("HSK 3", "600", "1000"), ("HSK 4", "1200", "2000"), ("HSK 5", "2500", "3600")),
+             ("Daraja", "HSK 2.0", "HSK 3.0")),
+            ("Imtihonda nima o‘zgardi", "HSK 2 da endi yozish bo‘limi bor. HSK 3 da savollar kamaydi.",
+             (("HSK 1", "40 savol, taxminan 40 daqiqa", "40 savol, taxminan 40 daqiqa"),
+              ("HSK 2", "60 savol, taxminan 55 daqiqa; yozish yo‘q", "60 savol, taxminan 60 daqiqa; 10 tasi yozish"),
+              ("HSK 3", "80 savol, taxminan 90 daqiqa", "70 savol, taxminan 83 daqiqa")),
+             ("Daraja", "HSK 2.0", "HSK 3.0")),
+            ("Og‘zaki imtihon", "HSK 1 va HSK 2 da og‘zaki qism yo‘q. HSK 3 dan boshlab har bir darajaning o‘z og‘zaki testi bor. 2026-yilgi sinov imtihonlarida unga yozma test bilan birga yozilish kerak edi. Ro‘yxatdan o‘tishdan oldin tartibni imtihon markazidan so‘rang."),
+            ("HSK 1 uchun 500 so‘zmi yoki 300?", "Imtihon uchun 300. Internetda uchraydigan 500 so‘z 2021-yilgi til standartiga tegishli. Imtihon dasturi 2025-yil noyabrda alohida chiqdi va unda boshlang‘ich darajalar yengilroq."),
+            ("Eski HSK bo‘yicha o‘qigan bo‘lsam-chi", "O‘rgangan so‘zlaringiz bekor ketmaydi. Eski HSK 2 dagi 300 so‘z hajm jihatdan yangi HSK 1 ga teng, lekin ro‘yxatlar bir xil emas: yangi darajaning so‘zlarini alohida ko‘rib chiqing. Eski sertifikat qabul qilinishini hujjat topshiradigan joydan so‘rang."),
+            ("HSK AI’da qaysi biri bor", "Ikkalasi ham: HSK 2.0 ning 1–4-darajalari va HSK 3.0 ning birinchi uch darajasi (N1–N3)."),
+        ],
+        sources=(("HSK 3.0 rasmiy dasturi", _OFFICIAL_SYLLABUS), ("13-dekabr imtihoni haqidagi e’lon", _OFFICIAL_LAUNCH), ("Eski HSK tavsifi", _OFFICIAL_OLD_HSK)),
+    ),
+    "/ru/hsk-3-0-vs-2-0/": _article(
+        "ru", "hsk-versions", "hsk-versions",
+        "HSK 3.0 и HSK 2.0: отличия и сколько слов — HSK AI",
+        "Чем новый HSK 3.0 отличается от старого: сколько слов нужно для каждого уровня, что изменилось на экзамене и к какому варианту готовиться.",
+        "Чем HSK 3.0 отличается от HSK 2.0",
+        "HSK 3.0 — новая версия экзамена: в ней 9 уровней вместо 6, а на начальных уровнях нужно больше слов. 13 декабря 2026 года её впервые официально провели по всему миру. Если вы готовитесь сейчас, выбирайте новую.",
+        [
+            ("Сколько слов на каждом уровне", "Число включает слова предыдущих уровней.",
+             (("HSK 1", "150", "300"), ("HSK 2", "300", "500"), ("HSK 3", "600", "1000"), ("HSK 4", "1200", "2000"), ("HSK 5", "2500", "3600")),
+             ("Уровень", "HSK 2.0", "HSK 3.0")),
+            ("Что изменилось на экзамене", "В HSK 2 появилось письмо. В HSK 3 стало меньше вопросов.",
+             (("HSK 1", "40 вопросов, около 40 минут", "40 вопросов, около 40 минут"),
+              ("HSK 2", "60 вопросов, около 55 минут; письма нет", "60 вопросов, около 60 минут; 10 из них — письмо"),
+              ("HSK 3", "80 вопросов, около 90 минут", "70 вопросов, около 83 минут")),
+             ("Уровень", "HSK 2.0", "HSK 3.0")),
+            ("Устный экзамен", "В HSK 1 и HSK 2 устной части нет. Начиная с HSK 3 у каждого уровня свой устный тест. На пробных экзаменах 2026 года на него нужно было записываться вместе с письменным. Перед регистрацией уточните порядок в экзаменационном центре."),
+            ("Для HSK 1 нужно 500 слов или 300?", "Для экзамена — 300. Число 500, которое встречается в интернете, относится к языковому стандарту 2021 года. Программа экзамена вышла отдельно, в ноябре 2025 года, и начальные уровни в ней легче."),
+            ("Если вы учились по старому HSK", "Выученные слова не пропадут. 300 слов старого HSK 2 по объёму равны новому HSK 1, но списки не совпадают: слова нового уровня просмотрите отдельно. Примут ли старый сертификат, спросите там, куда подаёте документы."),
+            ("Что есть в HSK AI", "Обе версии: уровни 1–4 HSK 2.0 и первые три уровня HSK 3.0 (N1–N3)."),
+        ],
+        sources=(("Официальная программа HSK 3.0", _OFFICIAL_SYLLABUS), ("Объявление об экзамене 13 декабря", _OFFICIAL_LAUNCH), ("Описание старого HSK", _OFFICIAL_OLD_HSK)),
+    ),
+    "/tj/hsk-3-0-vs-2-0/": _article(
+        "tg", "hsk-versions", "hsk-versions",
+        "Фарқи HSK 3.0 ва HSK 2.0: калимаҳо, имтиҳон — HSK AI",
+        "HSK 3.0-и нав аз кӯҳна чӣ фарқ дорад: барои ҳар сатҳ чанд калима лозим аст, дар имтиҳон чӣ тағйир ёфт ва ба кадомаш тайёрӣ дидан беҳтар аст.",
+        "Фарқи HSK 3.0 ва HSK 2.0",
+        "HSK 3.0 шакли нави имтиҳон аст: ба ҷойи 6 сатҳ 9 сатҳ дорад ва дар сатҳҳои аввал калимаи бештар лозим аст. Он 13 декабри 2026 бори аввал дар тамоми ҷаҳон расман гузаронида шуд. Агар ҳоло тайёрӣ бинед, шакли навро интихоб кунед.",
+        [
+            ("Дар ҳар сатҳ чанд калима", "Шумора калимаҳои сатҳҳои пешинаро ҳам дар бар мегирад.",
+             (("HSK 1", "150", "300"), ("HSK 2", "300", "500"), ("HSK 3", "600", "1000"), ("HSK 4", "1200", "2000"), ("HSK 5", "2500", "3600")),
+             ("Сатҳ", "HSK 2.0", "HSK 3.0")),
+            ("Дар имтиҳон чӣ тағйир ёфт", "Дар HSK 2 акнун қисми навиштан ҳаст. Дар HSK 3 саволҳо камтар шуданд.",
+             (("HSK 1", "40 савол, тақрибан 40 дақиқа", "40 савол, тақрибан 40 дақиқа"),
+              ("HSK 2", "60 савол, тақрибан 55 дақиқа; навиштан нест", "60 савол, тақрибан 60 дақиқа; 10-тоаш навиштан"),
+              ("HSK 3", "80 савол, тақрибан 90 дақиқа", "70 савол, тақрибан 83 дақиқа")),
+             ("Сатҳ", "HSK 2.0", "HSK 3.0")),
+            ("Имтиҳони шифоҳӣ", "Дар HSK 1 ва HSK 2 қисми шифоҳӣ нест. Аз HSK 3 сар карда ҳар сатҳ тести шифоҳии худро дорад. Дар имтиҳонҳои озмоишии соли 2026 ба он якҷоя бо тести хаттӣ номнавис шудан лозим буд. Пеш аз номнависӣ тартибро аз маркази имтиҳон пурсед."),
+            ("Барои HSK 1 500 калима лозим аст ё 300?", "Барои имтиҳон 300. Рақами 500, ки дар интернет вомехӯрад, ба стандарти забонии соли 2021 тааллуқ дорад. Барномаи имтиҳон моҳи ноябри 2025 алоҳида баромад ва дар он сатҳҳои аввал осонтаранд."),
+            ("Агар аз рӯйи HSK-и кӯҳна хонда бошам", "Калимаҳои омӯхтаатон бефоида намемонанд. 300 калимаи HSK 2-и кӯҳна аз рӯйи ҳаҷм ба HSK 1-и нав баробар аст, вале рӯйхатҳо як хел нестанд: калимаҳои сатҳи навро алоҳида аз назар гузаронед. Қабул шудани сертификати кӯҳнаро аз ҷойе, ки ҳуҷҷат месупоред, пурсед."),
+            ("Дар HSK AI кадомаш ҳаст", "Ҳардуяш: сатҳҳои 1–4-и HSK 2.0 ва се сатҳи аввали HSK 3.0 (N1–N3)."),
+        ],
+        sources=(("Барномаи расмии HSK 3.0", _OFFICIAL_SYLLABUS), ("Эълон дар бораи имтиҳони 13 декабр", _OFFICIAL_LAUNCH), ("Тавсифи HSK-и кӯҳна", _OFFICIAL_OLD_HSK)),
+    ),
+    "/uz/bu-vs-mei/": _article(
+        "uz", "bu-mei", "bu-mei",
+        "不 (bù) va 没 (méi) farqi: qoida va misollar — HSK AI",
+        "Xitoy tilida 不 va 没 qachon ishlatiladi: qisqa qoida, pinyin va tarjimali misollar, ko‘p uchraydigan xatolar va javobli mashq.",
+        "不 va 没 farqi",
+        "不 (bù) — «qilmayman, emas»: hozir, odatda yoki kelajakda. 没 (méi) — «qilmadim, yo‘q»: ish bo‘lmagan yoki narsa mavjud emas.",
+        [
+            ("Bitta gap, ikki ma’no", "",
+             (("我不吃。", "Wǒ bù chī.", "Yemayman."), ("我没吃。", "Wǒ méi chī.", "Yemadim."),
+              ("他不来。", "Tā bù lái.", "U kelmaydi."), ("他没来。", "Tā méi lái.", "U kelmadi."))),
+            ("Qachon 不", "Odat, xohish, kelajak va sifat bilan. 是 (bo‘lmoq) ham faqat 不 bilan inkor qilinadi.",
+             (("我不喝茶。", "Wǒ bù hē chá.", "Men choy ichmayman."), ("我不想去。", "Wǒ bù xiǎng qù.", "Borgim kelmaydi."),
+              ("他明天不来。", "Tā míngtiān bù lái.", "U ertaga kelmaydi."), ("我不忙。", "Wǒ bù máng.", "Band emasman."),
+              ("她不是老师。", "Tā bú shì lǎoshī.", "U o‘qituvchi emas."))),
+            ("Qachon 没", "Ish sodir bo‘lmagan bo‘lsa. 有 (bor) ham faqat 没 bilan inkor qilinadi.",
+             (("我昨天没去。", "Wǒ zuótiān méi qù.", "Kecha bormadim."), ("我没看见。", "Wǒ méi kànjiàn.", "Ko‘rmadim."),
+              ("他还没来。", "Tā hái méi lái.", "U hali kelmadi."), ("我没有哥哥。", "Wǒ méiyǒu gēge.", "Mening akam yo‘q."))),
+            ("Ko‘p uchraydigan xatolar", "没 bo‘lgan gapda tugallangan ish belgisi 了 qo‘yilmaydi. 知道 (bilmoq) va 想 (xohlamoq) kabi fe’llar o‘tgan zamonda ham 不 bilan keladi: 昨天我不知道 — kecha bilmasdim.",
+             (("我不有钱。", "我没有钱。", "Pulim yo‘q."), ("我昨天不去。", "我昨天没去。", "Kecha bormadim."), ("我没吃了。", "我没吃。", "Yemadim.")),
+             ("Xato", "To‘g‘ri", "Ma’nosi")),
+            ("不 ning ohangi", "不 to‘rtinchi ohangdagi bo‘g‘indan oldin ikkinchi ohangda o‘qiladi: bú shì, bú qù, bú kèqi. 没 ning ohangi o‘zgarmaydi."),
+            ("O‘zingizni tekshiring", "不 mi yoki 没?",
+             (("我＿是学生。", "不", "Men o‘quvchi emasman."), ("他昨天＿来。", "没", "U kecha kelmadi."), ("我＿有时间。", "没", "Vaqtim yo‘q."), ("明天我＿去。", "不", "Ertaga bormayman.")),
+             ("Gap", "Javob", "Ma’nosi")),
+        ],
+    ),
+    "/ru/bu-vs-mei/": _article(
+        "ru", "bu-mei", "bu-mei",
+        "不 (bù) и 没 (méi): разница, правило, примеры — HSK AI",
+        "Когда в китайском ставить 不, а когда 没: короткое правило, примеры с пиньинем и переводом, частые ошибки и упражнение с ответами.",
+        "Разница между 不 и 没",
+        "不 (bù) — «не делаю, не являюсь»: сейчас, обычно или в будущем. 没 (méi) — «не сделал, нет»: действия не было или чего-то нет в наличии.",
+        [
+            ("Одна фраза, два смысла", "",
+             (("我不吃。", "Wǒ bù chī.", "Я не ем / не буду есть."), ("我没吃。", "Wǒ méi chī.", "Я не ел."),
+              ("他不来。", "Tā bù lái.", "Он не придёт."), ("他没来。", "Tā méi lái.", "Он не пришёл."))),
+            ("Когда нужно 不", "Привычка, желание, будущее и прилагательные. 是 (быть) тоже отрицается только через 不.",
+             (("我不喝茶。", "Wǒ bù hē chá.", "Я не пью чай."), ("我不想去。", "Wǒ bù xiǎng qù.", "Я не хочу идти."),
+              ("他明天不来。", "Tā míngtiān bù lái.", "Завтра он не придёт."), ("我不忙。", "Wǒ bù máng.", "Я не занят."),
+              ("她不是老师。", "Tā bú shì lǎoshī.", "Она не учитель."))),
+            ("Когда нужно 没", "Действие не произошло. 有 (иметь) тоже отрицается только через 没.",
+             (("我昨天没去。", "Wǒ zuótiān méi qù.", "Вчера я не ходил."), ("我没看见。", "Wǒ méi kànjiàn.", "Я не видел."),
+              ("他还没来。", "Tā hái méi lái.", "Он ещё не пришёл."), ("我没有哥哥。", "Wǒ méiyǒu gēge.", "У меня нет старшего брата."))),
+            ("Частые ошибки", "Вместе с 没 не ставят 了 — показатель завершённого действия. Глаголы вроде 知道 (знать) и 想 (хотеть) и в прошлом отрицаются через 不: 昨天我不知道 — вчера я не знал.",
+             (("我不有钱。", "我没有钱。", "У меня нет денег."), ("我昨天不去。", "我昨天没去。", "Вчера я не ходил."), ("我没吃了。", "我没吃。", "Я не ел.")),
+             ("Неверно", "Верно", "Значение")),
+            ("Тон 不", "Перед слогом четвёртого тона 不 читается вторым тоном: bú shì, bú qù, bú kèqi. Тон 没 не меняется."),
+            ("Проверьте себя", "不 или 没?",
+             (("我＿是学生。", "不", "Я не ученик."), ("他昨天＿来。", "没", "Вчера он не пришёл."), ("我＿有时间。", "没", "У меня нет времени."), ("明天我＿去。", "不", "Завтра я не пойду.")),
+             ("Предложение", "Ответ", "Значение")),
+        ],
+    ),
+    "/tj/bu-vs-mei/": _article(
+        "tg", "bu-mei", "bu-mei",
+        "Фарқи 不 (bù) ва 没 (méi): қоида ва мисолҳо — HSK AI",
+        "Дар забони хитоӣ 不 ва 没 кай истифода мешаванд: қоидаи кӯтоҳ, мисолҳо бо пинйин ва тарҷума, хатоҳои маъмул ва машқ бо ҷавоб.",
+        "Фарқи 不 ва 没",
+        "不 (bù) — «намекунам, нестам»: ҳоло, одатан ё дар оянда. 没 (méi) — «накардам, нест»: кор нашудааст ё чиз мавҷуд нест.",
+        [
+            ("Як ҷумла, ду маъно", "",
+             (("我不吃。", "Wǒ bù chī.", "Намехӯрам."), ("我没吃。", "Wǒ méi chī.", "Нахӯрдам."),
+              ("他不来。", "Tā bù lái.", "Ӯ намеояд."), ("他没来。", "Tā méi lái.", "Ӯ наомад."))),
+            ("Кай 不 лозим аст", "Барои одат, хоҳиш, оянда ва сифат. 是 (будан) ҳам танҳо бо 不 инкор мешавад.",
+             (("我不喝茶。", "Wǒ bù hē chá.", "Ман чой наменӯшам."), ("我不想去。", "Wǒ bù xiǎng qù.", "Рафтан намехоҳам."),
+              ("他明天不来。", "Tā míngtiān bù lái.", "Ӯ фардо намеояд."), ("我不忙。", "Wǒ bù máng.", "Ман банд нестам."),
+              ("她不是老师。", "Tā bú shì lǎoshī.", "Ӯ омӯзгор нест."))),
+            ("Кай 没 лозим аст", "Вақте ки кор рух надодааст. 有 (доштан) ҳам танҳо бо 没 инкор мешавад.",
+             (("我昨天没去。", "Wǒ zuótiān méi qù.", "Дирӯз нарафтам."), ("我没看见。", "Wǒ méi kànjiàn.", "Надидам."),
+              ("他还没来。", "Tā hái méi lái.", "Ӯ ҳанӯз наомадааст."), ("我没有哥哥。", "Wǒ méiyǒu gēge.", "Ман бародари калонӣ надорам."))),
+            ("Хатоҳои маъмул", "Бо 没 аломати кори анҷомёфта 了 гузошта намешавад. Феълҳое мисли 知道 (донистан) ва 想 (хостан) дар замони гузашта ҳам бо 不 меоянд: 昨天我不知道 — дирӯз намедонистам.",
+             (("我不有钱。", "我没有钱。", "Пул надорам."), ("我昨天不去。", "我昨天没去。", "Дирӯз нарафтам."), ("我没吃了。", "我没吃。", "Нахӯрдам.")),
+             ("Нодуруст", "Дуруст", "Маъно")),
+            ("Оҳанги 不", "Пеш аз ҳиҷои оҳанги чорум 不 бо оҳанги дуюм хонда мешавад: bú shì, bú qù, bú kèqi. Оҳанги 没 тағйир намеёбад."),
+            ("Худро санҷед", "不 ё 没?",
+             (("我＿是学生。", "不", "Ман хонанда нестам."), ("他昨天＿来。", "没", "Ӯ дирӯз наомад."), ("我＿有时间。", "没", "Вақт надорам."), ("明天我＿去。", "不", "Фардо намеравам.")),
+             ("Ҷумла", "Ҷавоб", "Маъно")),
+        ],
+    ),
+})
+
+for _lang, _words, _versions, _bu_mei, _hsk in (
+    ("tg", "Калимаҳои HSK 1", "Фарқи HSK 3.0 ва 2.0", "Фарқи 不 ва 没", "Курсҳои HSK 1–4"),
+    ("ru", "Слова HSK 1", "HSK 3.0 и 2.0: отличия", "Разница между 不 и 没", "Курсы HSK 1–4"),
+    ("uz", "HSK 1 so‘zlari", "HSK 3.0 va 2.0 farqi", "不 va 没 farqi", "HSK 1–4 kurslari"),
+):
+    _links = {"hsk1-words": ("hsk1-words", _words, ""), "hsk-versions": ("hsk-versions", _versions, ""),
+              "bu-mei": ("bu-mei", _bu_mei, "")}
+    for _group in _links:
+        RELATED_LINKS.setdefault(_group, {})[_lang] = [
+            *(link for key, link in _links.items() if key != _group), ("hsk", _hsk, "")]
+    RELATED_LINKS["hsk"][_lang] += [_links["hsk1-words"], _links["hsk-versions"]]
+    RELATED_LINKS["learn-chinese"][_lang] += [_links["hsk1-words"], _links["bu-mei"]]
+
+
 HOME_PATHS = {"tg": "/tj/", "ru": "/ru/", "uz": "/uz/", "x-default": "/"}
 PAGE_PATHS = PAGE_TRANSLATIONS
 CTA = {"tg": "Ботро дар Telegram кушоед", "ru": "Открыть бота в Telegram", "uz": "Telegram botni ochish"}
 DOWNLOAD_CTA = {"tg": "Барномаҳои HSK AI-ро боргирӣ кунед",
                 "ru": "Скачать приложения HSK AI",
                 "uz": "HSK AI ilovalarini yuklab olish"}
+# The download page has one address per language; /download is the Russian one.
+# Its other words come from downloadPage.* of the course catalogue.
+DOWNLOAD_PAGES = {
+    "tg": {
+        "path": "/tj/download/",
+        "title": "Боргирии HSK AI — Android, iPhone, Windows ва macOS",
+        "description": "Барномаҳои расмии HSK AI барои Android, Windows ва macOS. Барои iPhone ва iPad — PWA, ки тавассути Safari ба экрани асосӣ илова мешавад.",
+        "h1": "Боргирии HSK AI",
+        # Before the script runs: the Android steps, as most visitors come by phone.
+        "steps": (
+            ("APK-ро боргирӣ кунед", "Тугмаи боло файлро ба телефони шумо мегузорад."),
+            ("Файлро кушоед ва насб кунед", "Файли боргиришударо пахш кунед → «Насб кардан»."),
+            ("Ба HSK AI ворид шавед", "Бо Google, Apple ё Telegram-и дастрас ворид шавед. Барои обуна ва пешрафти пешина роҳи ба ҳамон ҳисоби HSK AI пайвастшударо истифода баред."),
+        ),
+    },
+    "ru": {
+        "path": DOWNLOAD_PATH,
+        "title": "Скачать HSK AI — Android, macOS, Windows и PWA для iPhone",
+        "description": "Официальные приложения HSK AI для Android, macOS и Windows. Для iPhone и iPad — PWA с установкой через Safari на экран «Домой».",
+        "h1": "Скачать HSK AI",
+    },
+    "uz": {
+        "path": "/uz/download/",
+        "title": "HSK AI yuklab olish — Android, iPhone, Windows va macOS",
+        "description": "Android, Windows va macOS uchun rasmiy HSK AI ilovalari. iPhone va iPad uchun — Safari orqali bosh ekranga qo‘shiladigan PWA.",
+        "h1": "HSK AI’ni yuklab olish",
+        "steps": (
+            ("APK faylni yuklang", "Yuqoridagi tugma faylni telefoningizga saqlaydi."),
+            ("Faylni oching va o‘rnating", "Yuklangan faylni bosing → «O‘rnatish»."),
+            ("HSK AI hisobingizga kiring", "Ilovada mavjud Google, Apple yoki Telegram bilan kiring. Oldingi obuna va progress uchun o‘sha HSK AI hisobiga bog‘langan kirish usulidan foydalaning."),
+        ),
+    },
+}
+# Russian words of the page file that the course catalogue does not hold.
+DOWNLOAD_PAGE_WORDS = {
+    "Выбрать язык": {"tg": "Интихоби забон", "uz": "Tilni tanlash"},
+    "Меню": {"tg": "Меню", "uz": "Menyu"},
+    "Устройство": {"tg": "Дастгоҳ", "uz": "Qurilma"},
+    "Установка HSK AI PWA на iPhone": {"tg": "Насби HSK AI PWA дар iPhone", "uz": "HSK AI PWA’ni iPhone’ga o‘rnatish"},
+    "Официальные соцсети": {"tg": "Шабакаҳои расмӣ", "uz": "Rasmiy ijtimoiy tarmoqlar"},
+    "Поддержка и документы": {"tg": "Дастгирӣ ва маълумот", "uz": "Yordam va hujjatlar"},
+}
 
 
 # Public HSK sample headings; the actual examples use the existing safe course projection.
@@ -765,7 +1072,7 @@ def build_release_pages(records):
                 "release_id": slug, "version": release["version"],
                 "platform": release["platform"], "source_url": release["source_url"],
                 "sections": [("update", copy["title"], copy["body"])],
-                "links": [(NEWS_PATHS[lang], labels[0]), ("/download", "HSK AI")],
+                "links": [(NEWS_PATHS[lang], labels[0]), (DOWNLOAD_PAGES[lang]["path"], "HSK AI")],
                 "corrections": [(item["date"], item["copy"][lang]) for item in release.get("corrections", ())],
             }
     for lang, path in NEWS_PATHS.items():

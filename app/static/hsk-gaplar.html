@@ -299,7 +299,7 @@ html[data-hsk-design-screen="phrases"] .phrase-skeleton:nth-child(even) .phrase-
 /* NXT-019: one prepared phrases design on both web hosts; the class marks PWA chrome only. */
 if (location.pathname === "/iphone-pwa/phrases") document.documentElement.classList.add("hsk-pwa-browser");
 document.documentElement.dataset.hskDesignScreen = "phrases";
-</script>
+</script><link rel="stylesheet" media="(min-width:1000px),(min-width:900px) and (min-height:480px)" href="/course_v3_data/course-wide-practice.css?v=20261225-535ed98c4011">
 </head>
 <body>
   <main class="page">
@@ -834,7 +834,7 @@ document.documentElement.dataset.hskDesignScreen = "phrases";
       function loadCatalog() {
         elements.error.hidden = true;
         showPwaPhraseSkeleton();
-        fetch("/course_v3_data/ready-phrases-v1.json?v=20261225", { cache: "force-cache" })
+        fetch("/course_v3_data/ready-phrases-v1.json?v=20261226", { cache: "force-cache" })
           .then(function (response) { if (!response.ok) throw new Error("phrasebook unavailable"); return response.json(); })
           .then(function (data) {
             if (!data || !Array.isArray(data.categories) || !Array.isArray(data.phrases)) throw new Error("phrasebook has invalid data");

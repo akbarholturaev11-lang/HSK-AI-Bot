@@ -27,7 +27,7 @@ LESSON = {
         {"no": 1,  "zh": "桌子", "pinyin": "zhuōzi",   "pos": "n.",
          "uz": "stol, parta",
          "ru": "стол",
-         "tj": "мӣз"},
+         "tj": "миз"},
         {"no": 2,  "zh": "上",   "pinyin": "shàng",    "pos": "n.",
          "uz": "ustida, tepasida",
          "ru": "сверху, на",
@@ -49,7 +49,7 @@ LESSON = {
          "ru": "внутри, в",
          "tj": "дарун, дохили"},
         {"no": 7,  "zh": "前面", "pinyin": "qiánmiàn", "pos": "n.",
-         "uz": "oldinida, oldida",
+         "uz": "oldinda, oldida",
          "ru": "спереди, перед",
          "tj": "пеш, пешаш"},
         {"no": 8,  "zh": "后面", "pinyin": "hòumiàn",  "pos": "n.",
@@ -59,7 +59,7 @@ LESSON = {
         {"no": 9,  "zh": "这儿", "pinyin": "zhèr",     "pos": "pron.",
          "uz": "bu yerda, shu yerda",
          "ru": "здесь, тут",
-         "tj": "ин ҷо, ин ҷост"},
+         "tj": "ин ҷо, дар ин ҷо"},
         {"no": 10, "zh": "没有", "pinyin": "méiyǒu",   "pos": "adv.",
          "uz": "yo'q, mavjud emas",
          "ru": "нет, не имеется",
@@ -79,7 +79,7 @@ LESSON = {
         {"no": 14, "zh": "谢朋", "pinyin": "Xiè Péng", "pos": "pn.",
          "uz": "Xie Peng (ism)",
          "ru": "Се Пэн (имя)",
-         "tj": "Ше Пен (ном)"},
+         "tj": "Се Пэн (ном)"},
     ], ensure_ascii=False),
 
     "dialogue_json": json.dumps([
@@ -88,16 +88,16 @@ LESSON = {
             "section_label": "课文 1",
             "scene_uz": "Ofisda — stol ustida nima bor",
             "scene_ru": "В офисе — что на столе",
-            "scene_tj": "Дар идора — болои мӣз чӣ аст",
+            "scene_tj": "Дар идора — болои миз чӣ аст",
             "dialogue": [
                 {"speaker": "A", "zh": "桌子上有什么？",           "pinyin": "Zhuōzi shàng yǒu shénme?",
                  "uz": "Stol ustida nima bor?",
                  "ru": "Что на столе?",
-                 "tj": "Болои мӣз чӣ аст?"},
+                 "tj": "Болои миз чӣ аст?"},
                 {"speaker": "B", "zh": "桌子上有一个电脑和一本书。", "pinyin": "Zhuōzi shàng yǒu yī gè diànnǎo hé yī běn shū.",
                  "uz": "Stol ustida bitta kompyuter va bitta kitob bor.",
                  "ru": "На столе стоит компьютер и лежит книга.",
-                 "tj": "Болои мӣз як компютер ва як китоб аст."},
+                 "tj": "Болои миз як компютер ва як китоб аст."},
                 {"speaker": "A", "zh": "杯子在哪儿？",             "pinyin": "Bēizi zài nǎr?",
                  "uz": "Piyola qayerda?",
                  "ru": "Где стакан?",
@@ -105,7 +105,7 @@ LESSON = {
                 {"speaker": "B", "zh": "杯子在桌子里。",           "pinyin": "Bēizi zài zhuōzi lǐ.",
                  "uz": "Piyola stol ichida.",
                  "ru": "Стакан внутри стола.",
-                 "tj": "Пиёла дохили мӣз аст."},
+                 "tj": "Пиёла дохили миз аст."},
             ]
         },
         {
@@ -116,7 +116,7 @@ LESSON = {
             "scene_tj": "Дар варзишгоҳ — пеш ва қафо кӣ аст",
             "dialogue": [
                 {"speaker": "A", "zh": "前面那个人叫什么名字？",         "pinyin": "Qiánmiàn nàge rén jiào shénme míngzi?",
-                 "uz": "Oldidagi odam nomi nima?",
+                 "uz": "Oldindagi odamning ismi nima?",
                  "ru": "Как зовут человека спереди?",
                  "tj": "Номи одами пешаш чист?"},
                 {"speaker": "B", "zh": "她叫王方，在医院工作。",         "pinyin": "Tā jiào Wáng Fāng, zài yīyuàn gōngzuò.",
@@ -124,13 +124,13 @@ LESSON = {
                  "ru": "Её зовут Ван Фан — она работает в больнице.",
                  "tj": "Номаш Ван Фан аст, дар беморхона кор мекунад."},
                 {"speaker": "A", "zh": "后面那个人呢？他叫什么名字？",   "pinyin": "Hòumiàn nàge rén ne? Tā jiào shénme míngzi?",
-                 "uz": "Orqasidagi odam-chi? Uning ismi nima?",
+                 "uz": "Orqadagi odam-chi? Uning ismi nima?",
                  "ru": "А человек сзади? Как его зовут?",
-                 "tj": "Одами қафоаш чӣ? Номаш чист?"},
+                 "tj": "Одами қафояш чӣ? Номаш чист?"},
                 {"speaker": "B", "zh": "他叫谢朋，在商店工作。",         "pinyin": "Tā jiào Xiè Péng, zài shāngdiàn gōngzuò.",
-                 "uz": "Uning ismi She Pen, do'konda ishlaydi.",
+                 "uz": "Uning ismi Se Pen, do'konda ishlaydi.",
                  "ru": "Его зовут Се Пэн — он работает в магазине.",
-                 "tj": "Номаш Ше Пен аст, дар дӯкон кор мекунад."},
+                 "tj": "Номаш Се Пэн аст, дар дӯкон кор мекунад."},
             ]
         },
         {
@@ -155,7 +155,7 @@ LESSON = {
                 {"speaker": "B", "zh": "请坐。",         "pinyin": "Qǐng zuò.",
                  "uz": "Marhamat, o'tiring.",
                  "ru": "Пожалуйста, садитесь.",
-                 "tj": "Хоҳиш мекунам, биниш."},
+                 "tj": "Хоҳиш мекунам, шинед."},
             ]
         },
     ], ensure_ascii=False),
@@ -190,7 +190,7 @@ LESSON = {
             ),
             "examples": [
                 {"zh": "桌子上有一个电脑。",   "pinyin": "Zhuōzi shàng yǒu yī gè diànnǎo.",
-                 "uz": "Stol ustida bitta kompyuter bor.", "ru": "На столе стоит компьютер.", "tj": "Болои мӣз як компютер аст."},
+                 "uz": "Stol ustida bitta kompyuter bor.", "ru": "На столе стоит компьютер.", "tj": "Болои миз як компютер аст."},
                 {"zh": "学校里没有商店。",     "pinyin": "Xuéxiào lǐ méiyǒu shāngdiàn.",
                  "uz": "Maktabda do'kon yo'q.", "ru": "В школе нет магазина.", "tj": "Дар мактаб дӯкон нест."},
                 {"zh": "这儿有人吗？",         "pinyin": "Zhèr yǒu rén ma?",
@@ -219,7 +219,7 @@ LESSON = {
                 "和(hé) — ду исм ё ҷонишинро мепайвандад ('ва', 'бо').\n"
                 "Сохт: Исм1 + 和 + Исм2\n\n"
                 "Эзоҳ: 和 танҳо исмҳо ва ҷонишинҳоро мепайвандад —\n"
-                "феълҳо ва ҷумлаҳоро пайвандакӣ карда наметавонад."
+                "феълҳо ва ҷумлаҳоро пайваст карда наметавонад."
             ),
             "examples": [
                 {"zh": "电脑和书",               "pinyin": "diànnǎo hé shū",
@@ -276,11 +276,11 @@ LESSON = {
             "instruction_ru": "Напишите по-китайски:",
             "instruction_tj": "Ба хитоӣ нависед:",
             "items": [
-                {"prompt_uz": "Stol ustida nima bor?",             "prompt_ru": "Что на столе?",                       "prompt_tj": "Болои мӣз чӣ аст?",             "answer": "桌子上有什么？",             "pinyin": "Zhuōzi shàng yǒu shénme?"},
-                {"prompt_uz": "Stol ustida bitta kitob va bitta kompyuter bor.", "prompt_ru": "На столе книга и компьютер.", "prompt_tj": "Болои мӣз як китоб ва як компютер аст.", "answer": "桌子上有一本书和一个电脑。", "pinyin": "Zhuōzi shàng yǒu yī běn shū hé yī gè diànnǎo."},
+                {"prompt_uz": "Stol ustida nima bor?",             "prompt_ru": "Что на столе?",                       "prompt_tj": "Болои миз чӣ аст?",             "answer": "桌子上有什么？",             "pinyin": "Zhuōzi shàng yǒu shénme?"},
+                {"prompt_uz": "Stol ustida bitta kitob va bitta kompyuter bor.", "prompt_ru": "На столе книга и компьютер.", "prompt_tj": "Болои миз як китоб ва як компютер аст.", "answer": "桌子上有一本书和一个电脑。", "pinyin": "Zhuōzi shàng yǒu yī běn shū hé yī gè diànnǎo."},
                 {"prompt_uz": "Bu yerda kimdir o'tiribdimi?",       "prompt_ru": "Здесь кто-то сидит?",                 "prompt_tj": "Ин ҷо касе нишастаст?",          "answer": "这儿有人吗？",               "pinyin": "Zhèr yǒu rén ma?"},
                 {"prompt_uz": "Men bu yerga o'tirsam bo'ladimi?",   "prompt_ru": "Можно мне здесь сесть?",              "prompt_tj": "Ман метавонам ин ҷо нишинам?",   "answer": "我能坐这儿吗？",             "pinyin": "Wǒ néng zuò zhèr ma?"},
-                {"prompt_uz": "Marhamat, o'tiring.",                "prompt_ru": "Пожалуйста, садитесь.",               "prompt_tj": "Хоҳиш мекунам, биниш.",         "answer": "请坐。",                     "pinyin": "Qǐng zuò."},
+                {"prompt_uz": "Marhamat, o'tiring.",                "prompt_ru": "Пожалуйста, садитесь.",               "prompt_tj": "Хоҳиш мекунам, шинед.",         "answer": "请坐。",                     "pinyin": "Qǐng zuò."},
             ]
         },
         {
@@ -303,9 +303,9 @@ LESSON = {
             "instruction_ru": "Скажите, где это находится (上/里/下面/前面/后面):",
             "instruction_tj": "Бигӯед дар куҷост (上/里/下面/前面/后面):",
             "items": [
-                {"prompt_uz": "Kitob — stol ustida",        "prompt_ru": "Книга — на столе",           "prompt_tj": "Китоб — болои мӣз",          "answer": "书在桌子上。",     "pinyin": "Shū zài zhuōzi shàng."},
+                {"prompt_uz": "Kitob — stol ustida",        "prompt_ru": "Книга — на столе",           "prompt_tj": "Китоб — болои миз",          "answer": "书在桌子上。",     "pinyin": "Shū zài zhuōzi shàng."},
                 {"prompt_uz": "It — stul ostida",           "prompt_ru": "Собака — под стулом",        "prompt_tj": "Саг — зери курсӣ",           "answer": "狗在椅子下面。",  "pinyin": "Gǒu zài yǐzi xiàmian."},
-                {"prompt_uz": "Kompyuter — stol ichida",    "prompt_ru": "Компьютер — внутри стола",   "prompt_tj": "Компютер — дохили мӣз",      "answer": "电脑在桌子里。",  "pinyin": "Diànnǎo zài zhuōzi lǐ."},
+                {"prompt_uz": "Kompyuter — stol ichida",    "prompt_ru": "Компьютер — внутри стола",   "prompt_tj": "Компютер — дохили миз",      "answer": "电脑在桌子里。",  "pinyin": "Diànnǎo zài zhuōzi lǐ."},
             ]
         },
     ], ensure_ascii=False),

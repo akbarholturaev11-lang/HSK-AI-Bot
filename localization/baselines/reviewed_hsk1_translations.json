@@ -1,0 +1,552 @@
+{
+ "schema_version": 1,
+ "approved": "2026-12-25",
+ "purpose": "Owner-approved corrections of wrong or misspelled translations in the old HSK 1 course. Undoing them, last first, must give every frozen file back byte for byte.",
+ "files": [
+  "app/static/course_v3_data/hsk1/",
+  "app/static/course_content/hsk1/",
+  "app/static/course_data/hsk1.json",
+  "app/static/course_v3_data/hsk2/lesson_01.json"
+ ],
+ "corrections": [
+  {
+   "lang": "tj",
+   "zh": "今年",
+   "from": "امسол، ин сол",
+   "to": "имсол, ин сол",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "不太",
+   "from": "بدуни 了",
+   "to": "бидуни 了",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "想",
+   "from": "istаmoq",
+   "to": "istamoq",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "听",
+   "from": "tinglаmoq",
+   "to": "tinglamoq",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "你去学校吗？",
+   "from": "borасанmi",
+   "to": "borasanmi",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "我去学校。",
+   "from": "ба мактаб мераваm",
+   "to": "ба мактаб меравам",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "我去学校。 (token)",
+   "from": "\"мераваm\"",
+   "to": "\"меравам\"",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "桌子",
+   "from": "мӣз",
+   "to": "миз",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "二声",
+   "from": "Садои 2 (ˊ): боравандаи",
+   "to": "Садои 2 (ˊ): болораванда",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "三声",
+   "from": "Садои 3 (ˇ): поинравандаю боравандаи",
+   "to": "Садои 3 (ˇ): поёнраванда-болораванда",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "四声",
+   "from": "Садои 4 (ˋ): поинравандаи",
+   "to": "Садои 4 (ˋ): поёнраванда",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "认识",
+   "from": "Аз шиноси бо",
+   "to": "Аз шиносоӣ бо",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "认识 (token)",
+   "from": "\"шиноси\"",
+   "to": "\"шиносоӣ\"",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "后面",
+   "from": "Одами қафоаш",
+   "to": "Одами қафояш",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "李老师",
+   "from": "устод Лӣ",
+   "to": "устод Ли",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "谢朋",
+   "from": "Ше Пен (ном)",
+   "to": "Се Пэн (ном)",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "谢朋",
+   "from": "Номаш Ше Пен аст",
+   "to": "Номаш Се Пэн аст",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "谢朋",
+   "from": "She Pen",
+   "to": "Se Pen",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "张先生",
+   "from": "Janob Jan ",
+   "to": "Janob Jang ",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "美国人吗",
+   "from": "amerikalikmisiniz",
+   "to": "amerikalikmisiz",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "学生吗",
+   "from": "talabamisisz",
+   "to": "talabamisiz",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "你妈妈",
+   "from": "Onangi xitoycha",
+   "to": "Onangiz xitoycha",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "我在学校工作。",
+   "from": "ishlaymen",
+   "to": "ishlayman",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "在做什么",
+   "from": "qilyotgan",
+   "to": "qilayotgan",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "前面",
+   "from": "oldinida, oldida",
+   "to": "oldinda, oldida",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "在",
+   "from": "-da, -da (joy ko'rsatgich)",
+   "to": "-da (joy ko'rsatkichi)",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "uz",
+   "zh": "吧",
+   "from": "yumshatuvchi yukla",
+   "to": "yumshatuvchi yuklama",
+   "kind": "Alphabet or spelling"
+  },
+  {
+   "lang": "tj",
+   "zh": "爸爸: «бобо» is a grandfather",
+   "from": "бобо, падар",
+   "to": "падар, дада",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "uz",
+   "zh": "住: a verb, not a dwelling",
+   "from": "yashash, turar joy",
+   "to": "yashamoq, turmoq",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "uz",
+   "zh": "小姐",
+   "from": "xonim, mademoiselle",
+   "to": "xonim, oyimqiz",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "小姐: «мурофиа» is a court hearing",
+   "from": "духтар (мурофиа)",
+   "to": "духтар (муроҷиат)",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "uz",
+   "zh": "认识: to know, not to meet up",
+   "from": "tanish bo'lmoq, uchrashmoq",
+   "to": "tanimoq, tanishmoq",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "uz",
+   "zh": "哪 is «which», not «from where»",
+   "from": "qaysi, qayerdan",
+   "to": "qaysi, qaysi biri",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "ru",
+   "zh": "哪",
+   "from": "который, откуда",
+   "to": "который, какой",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "哪",
+   "from": "кадом, аз куҷо",
+   "to": "кадом, кадом як",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "ru",
+   "zh": "请 alone; the old text was 请问",
+   "from": "пожалуйста, разрешите спросить",
+   "to": "пожалуйста, прошу",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "请",
+   "from": "лутфан, иҷозат диҳед",
+   "to": "лутфан, марҳамат",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "这儿: a place, not «is here»",
+   "from": "ин ҷо, ин ҷост",
+   "to": "ин ҷо, дар ин ҷо",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "再见",
+   "from": "хайр, то дидан",
+   "to": "хайр, то дидор",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "喂: said on the phone",
+   "from": "алло (аз телефон)",
+   "to": "алло (дар телефон)",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "杯子",
+   "from": "косаи пиёла",
+   "to": "пиёла, стакан",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "那: the same word twice, a noun for a pronoun",
+   "from": "он, он (исми ишора)",
+   "to": "он, ҳамон (ҷонишини ишоратӣ)",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "这",
+   "from": "ин (исми ишора)",
+   "to": "ин (ҷонишини ишоратӣ)",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "ru",
+   "zh": "的: an English ending in a Russian gloss",
+   "from": "-'s (показатель принадлежности)",
+   "to": "частица принадлежности",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "的",
+   "from": "и, -и (ҳарфи соҳибӣ)",
+   "to": "-и (ҳарфи соҳибӣ)",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "呢",
+   "from": "чӣ (савол бозгашт)",
+   "to": "чӣ (саволи бозгашт)",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "tj",
+   "zh": "呢",
+   "from": "ҳарфи савол бозгашт",
+   "to": "ҳарфи саволи бозгашт",
+   "kind": "Meaning of a word"
+  },
+  {
+   "lang": "uz",
+   "zh": "连动句: the second action is the purpose of the first",
+   "from": "birinchi harakat ikkinchisining maqsadini bildiradi",
+   "to": "ikkinchi harakat birinchisining maqsadini bildiradi",
+   "kind": "Rules"
+  },
+  {
+   "lang": "ru",
+   "zh": "连动句",
+   "from": "первое действие выражает цель второго",
+   "to": "второе действие выражает цель первого",
+   "kind": "Rules"
+  },
+  {
+   "lang": "tj",
+   "zh": "连动句",
+   "from": "амали аввал мақсади дуввумро ифода мекунад",
+   "to": "амали дуюм мақсади амали аввалро ифода мекунад",
+   "kind": "Rules"
+  },
+  {
+   "lang": "uz",
+   "zh": "骂 is to scold, not to quarrel",
+   "from": "mà (so'kishmoq)",
+   "to": "mà (so'kmoq)",
+   "kind": "Rules"
+  },
+  {
+   "lang": "tj",
+   "zh": "和",
+   "from": "пайвандакӣ карда",
+   "to": "пайваст карда",
+   "kind": "Rules"
+  },
+  {
+   "lang": "uz",
+   "zh": "在……呢",
+   "from": "Hozirgi davom harakat",
+   "to": "Hozir sodir bo'layotgan harakat",
+   "kind": "Rules"
+  },
+  {
+   "lang": "uz",
+   "zh": "不谢！ answers «thank you»",
+   "from": "Iltimos!",
+   "to": "Rahmatga arzimaydi!",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "她是你同学吗？ is a question",
+   "from": "U ham sening sinfdoshing?",
+   "to": "U ham sening sinfdoshingmi?",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "ru",
+   "zh": "我妈妈的汉语不好。",
+   "from": "Китайский мамы нехороший",
+   "to": "Моя мама плохо говорит по-китайски",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "叫什么名字: a person has «ism»",
+   "from": "Oldidagi odam nomi nima?",
+   "to": "Oldindagi odamning ismi nima?",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "后面那个人呢？",
+   "from": "Orqasidagi odam-chi?",
+   "to": "Orqadagi odam-chi?",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "请坐: «биниш» is not an imperative",
+   "from": "мекунам, биниш",
+   "to": "мекунам, шинед",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "请坐 (token)",
+   "from": "\"биниш\"",
+   "to": "\"шинед\"",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "十点十分",
+   "from": "Hozir soat o'nda o'n daqiqa.",
+   "to": "Hozir soat o'ndan o'n daqiqa o'tdi.",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "下午三点十分",
+   "from": "Tushdan keyin soat uch o'nda.",
+   "to": "Tushdan keyin soat uchdan o'n daqiqa o'tdi.",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "能。 answers «can you be back»",
+   "from": "Ha, qila olaman.",
+   "to": "Ha, qayta olaman.",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "不太好",
+   "from": "зияд хуб",
+   "to": "чандон хуб",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "ru",
+   "zh": "我不太好。",
+   "from": "Я не очень хорошо",
+   "to": "Мне не очень хорошо",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "在宿舍: «Дар хоб» is «asleep»",
+   "from": "Дар хоб — дирӯз",
+   "to": "Дар хобгоҳ — дирӯз",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "ru",
+   "zh": "在宿舍",
+   "from": "В комнате — что делал вчера",
+   "to": "В общежитии — что делал вчера",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "李先生呢？",
+   "from": "Ҷаноб Ли чӣ",
+   "to": "Ҷаноби Ли чӣ",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "听张先生说",
+   "from": "Ҷаноб Чжан гуфт",
+   "to": "Ҷаноби Чжан гуфт",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "饭店 is a hotel in this scene",
+   "from": "Siz restoranga qanday keldingiz?",
+   "to": "Siz mehmonxonaga qanday keldingiz?",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "ru",
+   "zh": "饭店",
+   "from": "Как вы добрались до ресторана?",
+   "to": "Как вы добрались до гостиницы?",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "tj",
+   "zh": "饭店",
+   "from": "Шумо ба тарабхона чӣ гуна омадед?",
+   "to": "Шумо ба меҳмонхона чӣ гуна омадед?",
+   "kind": "Sentences and scenes"
+  },
+  {
+   "lang": "uz",
+   "zh": "不谢: the tiles kept «iltimos … yo'q»",
+   "from": "\"iltimos\",\n              \"yo'q\"",
+   "to": "\"arzimaydi\",\n              \"aytmang\"",
+   "kind": "Word tiles that must spell the sentence above"
+  },
+  {
+   "lang": "uz",
+   "zh": "不谢",
+   "from": "\"iltimos\",\n              \"so'zma-so'z\",\n              \"rahmat\",\n              \"yo'q\"",
+   "to": "\"arzimaydi\",\n              \"so'zma-so'z\",\n              \"rahmat\",\n              \"aytmang\"",
+   "kind": "Word tiles that must spell the sentence above"
+  },
+  {
+   "lang": "uz",
+   "zh": "饭店",
+   "from": "\"restoranga\"",
+   "to": "\"mehmonxonaga\"",
+   "kind": "Word tiles that must spell the sentence above"
+  },
+  {
+   "lang": "ru",
+   "zh": "饭店",
+   "from": "\"ресторана\"",
+   "to": "\"гостиницы\"",
+   "kind": "Word tiles that must spell the sentence above"
+  },
+  {
+   "lang": "tj",
+   "zh": "饭店",
+   "from": "\"тарабхона\"",
+   "to": "\"меҳмонхона\"",
+   "kind": "Word tiles that must spell the sentence above"
+  }
+ ]
+}

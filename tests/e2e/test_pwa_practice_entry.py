@@ -33,8 +33,8 @@ GATE = "/api/v3/pwa/practice/daily-gate"
 LIST = "/api/v3/pwa/mistakes"
 EXAM = "/api/v3/pwa/exams/start"
 REVIEW = "/api/v3/pwa/mistakes/review/start"
-# The first usable state of each page (the lab's PRACTICE_READY).
-# `child` returns before the page's own script ran, so a list may not be there yet when it is asked for.
+# The first usable state of each page (the lab's PRACTICE_READY). The frame can be
+# asked before its own script has run: an undeclared name is "not yet", not an error.
 READY = {
     "recognition": "typeof quiz !== 'undefined' && quiz.length > 0 && document.querySelectorAll('.tile').length === 4",
     "pronunciation": "typeof list !== 'undefined' && list.length > 0 && document.getElementById('ctrl').style.display === 'flex'",

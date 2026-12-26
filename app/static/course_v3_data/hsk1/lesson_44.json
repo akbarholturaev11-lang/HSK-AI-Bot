@@ -120,7 +120,7 @@
       "pinyin": "zhù",
       "pos": "v.",
       "meaning": {
-        "uz": "yashash, turar joy",
+        "uz": "yashamoq, turmoq",
         "ru": "жить, проживать",
         "tj": "зиндагӣ кардан, истиқомат кардан"
       }
@@ -176,7 +176,7 @@
           "zh": "下午三点十分。",
           "pinyin": "Xiàwǔ sān diǎn shí fēn.",
           "translation": {
-            "uz": "Tushdan keyin soat uch o'nda.",
+            "uz": "Tushdan keyin soat uchdan o'n daqiqa o'tdi.",
             "ru": "Десять минут четвёртого дня.",
             "tj": "Баъдазнисфирӯзӣ соати се ва даҳ дақиқа."
           }
@@ -302,7 +302,7 @@
           "zh": "现在十点十分。",
           "pinyin": "Xiànzài shí diǎn shí fēn.",
           "text": {
-            "uz": "Hozir soat o'nda o'n daqiqa.",
+            "uz": "Hozir soat o'ndan o'n daqiqa o'tdi.",
             "ru": "Сейчас десять минут одиннадцатого.",
             "tj": "Ҳоло соат даҳ ва даҳ дақиқа аст."
           }
@@ -430,7 +430,7 @@
           "zh": "能。",
           "pinyin": "Néng.",
           "text": {
-            "uz": "Ha, qila olaman.",
+            "uz": "Ha, qayta olaman.",
             "ru": "Да, смогу.",
             "tj": "Ҳа, метавонам."
           }
@@ -647,7 +647,7 @@
               "tj": "ҳоло, дар ин лаҳза"
             },
             {
-              "uz": "yashash, turar joy",
+              "uz": "yashamoq, turmoq",
               "ru": "жить, проживать",
               "tj": "зиндагӣ кардан, истиқомат кардан"
             },
@@ -659,7 +659,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "住 = yashash, turar joy (zhù)",
+            "uz": "住 = yashamoq, turmoq (zhù)",
             "ru": "住 = жить, проживать (zhù)",
             "tj": "住 = зиндагӣ кардан, истиқомат кардан (zhù)"
           }

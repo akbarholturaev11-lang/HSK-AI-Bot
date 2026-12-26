@@ -1,8 +1,8 @@
 {
-  "digest": "4f91b335b8bcde84c1bf753d67fb20fded50b1291c5d3bcbeb1e114fa509db18",
+  "digest": "6f9ac2d25d00db6573ddfd18fd59bbd14e0b3baf59409bc9c5d071649605a295",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
   "tasks": [
     {
       "exposure_id": "hsk1.respond_thanks.v1",
@@ -54,7 +54,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -107,7 +107,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -125,7 +125,7 @@
         "options": [
           "хоҳиш мекунам, мушкиле нест",
           "ташаккур гуфтан, раҳмат",
-          "хайр, то дидан",
+          "хайр, то дидор",
           "шумоён (ҷамъ)"
         ],
         "pinyin": "xièxie",
@@ -138,7 +138,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -156,7 +156,7 @@
         "options": [
           "хоҳиш мекунам, мушкиле нест",
           "ташаккур гуфтан, раҳмат",
-          "хайр, то дидан",
+          "хайр, то дидор",
           "шумоён (ҷамъ)"
         ],
         "pinyin": "xièxie",
@@ -169,7 +169,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -185,7 +185,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "хайр, то дидан",
+          "хайр, то дидор",
           "ташаккур гуфтан, раҳмат",
           "не, нест",
           "шумоён (ҷамъ)"
@@ -200,7 +200,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -216,7 +216,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "хайр, то дидан",
+          "хайр, то дидор",
           "ташаккур гуфтан, раҳмат",
           "не, нест",
           "шумоён (ҷамъ)"
@@ -231,7 +231,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -249,7 +249,7 @@
         "options": [
           "хоҳиш мекунам, мушкиле нест",
           "шумо (расмӣ/ҳурматнок)",
-          "хайр, то дидан",
+          "хайр, то дидор",
           "ташаккур гуфтан, раҳмат"
         ],
         "pinyin": "bú kèqi",
@@ -262,7 +262,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -280,7 +280,7 @@
         "options": [
           "хоҳиш мекунам, мушкиле нест",
           "шумо (расмӣ/ҳурматнок)",
-          "хайр, то дидан",
+          "хайр, то дидор",
           "ташаккур гуфтан, раҳмат"
         ],
         "pinyin": "bú kèqi",
@@ -293,7 +293,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -309,7 +309,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "хайр, то дидан",
+          "хайр, то дидор",
           "бубахшед, узр",
           "не, нест",
           "ташаккур гуфтан, раҳмат"
@@ -324,7 +324,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     },
     {
@@ -340,7 +340,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "хайр, то дидан",
+          "хайр, то дидор",
           "бубахшед, узр",
           "не, нест",
           "ташаккур гуфтан, раҳмат"
@@ -355,7 +355,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+      "source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
       "version": 1
     }
   ],

@@ -1,5 +1,8 @@
 package com.pomp.hskai.feature.lesson
 
+import androidx.compose.ui.unit.dp
+import com.pomp.hskai.core.design.components.ShellShort
+import com.pomp.hskai.core.design.components.shellHeight
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
 import java.io.File
@@ -16,6 +19,16 @@ import org.junit.Test
 
 /** The shared card shell's text rules, checked against every real lesson. */
 class LessonShellTest {
+    @Test
+    fun `a short phone is measured without its bars on every Android`() {
+        // The same 360 x 640 phone: Android 9 leaves the bars out of the number, Android 15 counts them in.
+        assertEquals(568.dp, shellHeight(screenHeightDp = 568, barsDp = 72f, sdk = 28))
+        assertEquals(568.dp, shellHeight(screenHeightDp = 640, barsDp = 72f, sdk = 35))
+        assertTrue(shellHeight(731, 72f, 35) < ShellShort)
+        assertFalse(shellHeight(914, 48f, 36) < ShellShort)
+        assertFalse(shellHeight(800, 72f, 36) < ShellShort)
+    }
+
     private val kinds = mapOf(
         "meaning_guess" to ChoiceKind.MEANING,
         "pinyin_choice" to ChoiceKind.PINYIN,

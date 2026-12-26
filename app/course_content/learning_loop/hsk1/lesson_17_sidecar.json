@@ -45,14 +45,14 @@
       "tj": "Ба чинӣ чӣ тавр мегӯед, ки кореро карда метавонед?",
       "uz": "Qila olishingizni xitoycha qanday aytasiz?"
     },
-    "next_source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+    "next_source_sha": "d1272d9f1ebe629bef617500dff370e64cbb1c730d2c376bc04ccb0760862d8e",
     "next_task_id": "hsk1.state_ability.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "ce61f1bab987f665191972998332827b275a09d3ed1f9179acd92c44edb86bc5",
+    "source_sha": "16614f2c74102ca7cb94370c8db9192eb9c575de7ca70293fd6859a2c81793c5",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "c77081b0390b8688ff1eb46e8477683e4424a33fd56707eec2a8b381430f69d6",
+  "digest": "d46d892ff534747b8626a53b1cdb49c45ec28822de045be60095188152efc5cc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "c7af2b7d265bf8d2b0542ffca5702a11f09b8e7eb924d3a2222e033c83b38b25"
+  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
 }

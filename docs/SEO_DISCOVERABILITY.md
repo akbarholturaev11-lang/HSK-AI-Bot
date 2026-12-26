@@ -54,7 +54,11 @@ Current repository default origin (configuration evidence, not a live deployment
 - `https://telegram-chinese-bot-production.up.railway.app/tj/learn-chinese/`
 - `https://telegram-chinese-bot-production.up.railway.app/tj/ai-chinese-teacher/`
 
-Root is a distinct Tajik product/language entry page with its own canonical and x-default alternate. `/tj/`, `/ru/`, `/uz/` are reciprocal home variants. `/download` is the existing HSK AI Apps / Download page itself, not a separate explanatory landing page. `/desktop-download?lang=uz` remains functional and points its canonical to `/download`. Tajik uses ISO language code `tg`, while URLs retain requested `/tj/`. Intent guides are unique Tajik articles with self hreflang only; unrelated pages are not falsely marked as translations. No RU intent duplicates were needed.
+Root is the Russian home page and the x-default alternate. `/tj/` and `/uz/` are its reciprocal variants. `/ru/` shows the same copy as the root and stays open because the language links need it (the root sends a visitor with a remembered language to that language), but its canonical, `hreflang="ru"` and `og:url` name the root, and it is not in the sitemap or IndexNow (2026-12-25). `/download` is the existing HSK AI Apps / Download page itself, not a separate explanatory landing page. Since 2026-12-25 it is the Russian version (and x-default) of three: `/uz/download/` and `/tj/download/` leave the server already translated by `app/public_site/download_page.py`, from the same page file, the `downloadPage.*` catalogue and `DOWNLOAD_PAGES` / `DOWNLOAD_PAGE_WORDS`. `/download?lang=uz|tj`, `/apps` and `/desktop-download` keep working for existing links, are served in the asked language and point their canonical to that language's address. Tajik uses ISO language code `tg`, while URLs retain requested `/tj/`. Intent guides are unique Tajik articles with self hreflang only; unrelated pages are not falsely marked as translations. No RU intent duplicates were needed.
+
+### Search articles (pilot, 2026-12-25)
+
+Three questions in three languages: `hsk-1-words`, `hsk-3-0-vs-2-0` and `bu-vs-mei` under `/uz/`, `/ru/` and `/tj/`. Copy lives in `localization/public_site/content.py` (`HSK1_TOPICS` and the `_article` pages). A section may carry a table: a string of course words, for which `render.py` takes pinyin and translation from `course_v3_data/hsk30-words.js`, or written rows with an optional header. `tests/test_public_site_articles.py` holds the word list to the course's first level (without the words the textbook marks as beyond the syllabus), the numbers to `research/hsk-3.0/`, and the three languages to one another. The date of the first worldwide HSK 3.0 exam (13 December 2026) is from the organiser's notice linked on the page; recheck that page before changing exam statements.
 
 ## D. Information-hub metadata — proposed, not yet deployed
 
@@ -89,15 +93,17 @@ indexing, Google/AI visibility or deployment from these proposed strings.
 
 - `Disallow: /` as the default.
 - Explicit exact-path allows for the public HTML pages and the real `/download` page, including their query variants.
-- Allow `/public-assets/`, `/assets/`, `/desktop-download`, `/desktop-download.html`, the desktop download page CSS/JS, `/robots.txt`, `/sitemap.xml` and the Google Search Console HTML file.
+- Allow `/public-assets/`, `/assets/`, `/desktop-download`, `/desktop-download.html`, `/robots.txt`, `/sitemap.xml` and the Google Search Console HTML file.
+- The CSS, JS and two translation files `/download` draws itself with (`DOWNLOAD_PAGE_ASSETS`), with and without `?v=`. An exact `$` rule does not match a versioned address: until 2026-12-25 it left the page without styles and translations for crawlers. The rest of `/course_v3_data/` stays closed. `tests/test_public_site.py` reads the files from the page itself.
+- Page addresses without the final slash (`/uz`, `/ru/hsk`): they answer 301 to the page and keep the query.
 - Allow only the configured IndexNow ownership key file when enabled.
 - `Sitemap: <PUBLIC_SITE_URL>/sitemap.xml`.
 
-This excludes admin, APIs, payments/subscription, internal course data, Mini App, uploads, docs, CTA redirect and future unlisted paths. The interactive `/desktop-download?lang=uz` installer page is crawlable so search engines can see its canonical pointer, but it is not in the sitemap; the existing `/download` app-download page is the indexed download page. These are crawl preferences, not access control: existing auth is unchanged. If a private URL is already indexed, handle removal/noindex separately; robots disallow alone does not guarantee removal.
+This excludes admin, APIs, payments/subscription, internal course data, Mini App, uploads, docs, CTA redirect and future unlisted paths. The interactive `/desktop-download?lang=uz` installer page is crawlable so search engines can see its canonical pointer, but it is not in the sitemap; `/download`, `/uz/download/` and `/tj/download/` are the indexed download pages. These are crawl preferences, not access control: existing auth is unchanged. If a private URL is already indexed, handle removal/noindex separately; robots disallow alone does not guarantee removal.
 
 ## F. sitemap.xml
 
-`<PUBLIC_SITE_URL>/sitemap.xml` contains the seven public product/article URLs plus the real `/download` app-download page, no query strings, redirects, keys, admin, APIs, payments or Mini App. No artificial lastmod: content dates are not currently maintained. Add lastmod only when real editorial dates are tracked.
+`<PUBLIC_SITE_URL>/sitemap.xml` is built from `SITEMAP_PATHS`: the public product, article and legal pages plus the three app-download pages (`/download`, `/uz/download/`, `/tj/download/`), no query strings, redirects, duplicate `/ru/`, keys, admin, APIs, payments or Mini App. No artificial lastmod: content dates are not currently maintained. Add lastmod only when real editorial dates are tracked.
 
 ## G. Structured data and social previews
 

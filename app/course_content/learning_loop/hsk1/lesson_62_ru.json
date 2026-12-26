@@ -1,8 +1,8 @@
 {
-  "digest": "f68199c6ea72536e849a3a2b98049faa1a01d20c50db1f866b537170c95903b0",
+  "digest": "501005354dad85df41c58f4d9826f53b441281e721cccc7f9e734b4cbfbc98ed",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
   "tasks": [
     {
       "exposure_id": "hsk1.state_arrival_transport.v1",
@@ -64,7 +64,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -127,7 +127,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -158,7 +158,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -189,7 +189,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -220,7 +220,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -251,7 +251,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -282,7 +282,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     },
     {
@@ -313,7 +313,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "source_sha": "d9b8b4f9a2837feb00fd3fda27b0415f1ed545e4d849063b47539bccb91821f5",
       "version": 1
     }
   ],

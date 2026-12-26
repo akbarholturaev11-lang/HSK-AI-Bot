@@ -62,6 +62,16 @@ a:hover { text-decoration-thickness:2px }
 .site-article h2,.legal-page h2 { font-size:24px }
 .site-article h3 { margin-top:24px; padding:20px 20px 0; background:var(--paper); border-radius:12px 12px 0 0 }
 .site-article ul { margin:0; background:var(--paper); padding:12px 20px 20px 40px; border-radius:0 0 12px 12px }
+.site-article table { width:100%; margin-top:12px; table-layout:fixed; border-collapse:collapse }
+.site-article :is(th,td) { padding:10px 12px 10px 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:baseline; font-weight:400; overflow-wrap:anywhere }
+.site-article th[scope="row"] { font-weight:700 }
+.site-article tbody tr:last-child > * { border-bottom:0 }
+.site-article thead th { color:var(--muted); font-size:14px }
+.site-article section p + table { margin-top:16px }
+.article-contents,.article-sources { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px }
+.article-contents { padding-bottom:16px }
+.article-contents a,.article-sources a { display:inline-flex; align-items:center; min-height:44px }
+.article-sources { margin-bottom:16px; padding-top:8px; border-top:1px solid var(--line); color:var(--muted); font-size:14px }
 [lang="zh-Hans"] { font-size:21px }
 .related-links,.legal-page .site-header,.legal-page .language-switch,.legal-page .site-footer,
 .footer-languages,.site-footer details div,.official-footer-links section div {
@@ -160,8 +170,17 @@ details .official-footer-links { display:block; margin-top:0 }
   content:""; position:absolute; inset:6% max(-32%, min(0px, 162px - 22vw)); z-index:-1;
   background:radial-gradient(closest-side, #ffffffad, transparent);
 }
+/* A faint Panda behind the hero takes a new pose with every colour change. */
+.home-hero { position:relative; isolation:isolate }
+.scene-pandas { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none }
+.scene-pandas span { position:absolute; top:3%; left:calc(50% - min(26vw,320px)); width:min(44vw,540px); rotate:4deg; opacity:0 }
+.scene-pandas span:nth-child(even) { top:0; left:calc(50% - min(48vw,600px)); rotate:-7deg }
+.scene-pandas svg { display:block; width:100%; height:auto }
+.scene-pandas .is-on { opacity:.055 }
 @media (prefers-reduced-motion:no-preference) {
   .home-page { transition:background-color 1.15s ease-in-out }
+  .scene-pandas span { transform:translateY(16px) scale(.97); transition:opacity 1.15s ease-in-out,transform 1.15s ease-in-out }
+  .scene-pandas .is-on { transform:none }
   .home-page[data-scene="path"],.home-page[data-scene="dialogue"] { --scene:color-mix(in srgb,var(--gold) 32%,var(--paper)) }
   .home-page[data-scene="word"] { --scene:color-mix(in srgb,var(--cinnabar) 24%,var(--paper)) }
   .home-page[data-scene="voice"] { --scene:color-mix(in srgb,var(--jade) 24%,var(--paper)) }
@@ -169,4 +188,6 @@ details .official-footer-links { display:block; margin-top:0 }
 }
 @media (max-width:850px) {
   .home-hero .product-proof::before { inset:0 -12% }
+  .scene-pandas span { top:0; left:22%; width:min(88vw,440px) }
+  .scene-pandas span:nth-child(even) { left:-12% }
 }

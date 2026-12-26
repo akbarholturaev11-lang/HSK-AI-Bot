@@ -54,7 +54,7 @@
       "pinyin": "zài",
       "pos": "prep.",
       "meaning": {
-        "uz": "-da, -da (joy ko'rsatgich)",
+        "uz": "-da (joy ko'rsatkichi)",
         "ru": "в, на (показатель места)",
         "tj": "дар (нишондиҳандаи ҷой)"
       }
@@ -177,7 +177,7 @@
           "zh": "我在学校工作。",
           "pinyin": "Wǒ zài xuéxiào gōngzuò.",
           "text": {
-            "uz": "Men maktabda ishlaymen.",
+            "uz": "Men maktabda ishlayman.",
             "ru": "Я работаю в школе.",
             "tj": "Ман дар мактаб кор мекунам."
           }
@@ -389,7 +389,7 @@
             "pinyin": "zài",
             "pos": "prep.",
             "meaning": {
-              "uz": "-da, -da (joy ko'rsatgich)",
+              "uz": "-da (joy ko'rsatkichi)",
               "ru": "в, на (показатель места)",
               "tj": "дар (нишондиҳандаи ҷой)"
             }
@@ -400,7 +400,7 @@
           "phrase": "在",
           "pinyin": "zài",
           "translation": {
-            "uz": "-da, -da (joy ko'rsatgich)",
+            "uz": "-da (joy ko'rsatkichi)",
             "ru": "в, на (показатель места)",
             "tj": "дар (нишондиҳандаи ҷой)"
           }
@@ -422,7 +422,7 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "在 — -da, -da (joy ko'rsatgich) (zài)",
+            "uz": "在 — -da (joy ko'rsatkichi) (zài)",
             "ru": "在 — в, на (показатель места) (zài)",
             "tj": "在 — дар (нишондиҳандаи ҷой) (zài)"
           }
@@ -451,7 +451,7 @@
               "tj": "саг"
             },
             {
-              "uz": "joylashmoq / -da, -da (joy ko'rsatgich)",
+              "uz": "joylashmoq / -da (joy ko'rsatkichi)",
               "ru": "находиться / в, на (показатель места)",
               "tj": "будан / дар (нишондиҳандаи ҷой)"
             },
@@ -498,7 +498,7 @@
             [
               "在",
               {
-                "uz": "-da, -da (joy ko'rsatgich)",
+                "uz": "-da (joy ko'rsatkichi)",
                 "ru": "в, на (показатель места)",
                 "tj": "дар (нишондиҳандаи ҷой)"
               }
@@ -693,7 +693,7 @@
           "phrase": "在",
           "pinyin": "zài",
           "translation": {
-            "uz": "-da, -da (joy ko'rsatgich)",
+            "uz": "-da (joy ko'rsatkichi)",
             "ru": "в, на (показатель места)",
             "tj": "дар (нишондиҳандаи ҷой)"
           }
@@ -733,7 +733,7 @@
               "tj": "хурд, майда"
             },
             {
-              "uz": "joylashmoq / -da, -da (joy ko'rsatgich)",
+              "uz": "joylashmoq / -da (joy ko'rsatkichi)",
               "ru": "находиться / в, на (показатель места)",
               "tj": "будан / дар (нишондиҳандаи ҷой)"
             },
@@ -764,7 +764,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'-da, -da (joy ko'rsatgich)' xitoycha qaysi?",
+            "uz": "'-da (joy ko'rsatkichi)' xitoycha qaysi?",
             "ru": "'в, на (показатель места)' по-китайски?",
             "tj": "'дар (нишондиҳандаи ҷой)' ба хитоӣ кадом аст?"
           },
@@ -781,7 +781,7 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "-da, -da (joy ko'rsatgich) = 在 (zài)",
+            "uz": "-da (joy ko'rsatkichi) = 在 (zài)",
             "ru": "в, на (показатель места) = 在 (zài)",
             "tj": "дар (нишондиҳандаи ҷой) = 在 (zài)"
           },
@@ -791,7 +791,7 @@
             "zh": "在",
             "pinyin": "zài",
             "meaning": {
-              "uz": "-da, -da (joy ko'rsatgich)",
+              "uz": "-da (joy ko'rsatkichi)",
               "ru": "в, на (показатель места)",
               "tj": "дар (нишондиҳандаи ҷой)"
             }

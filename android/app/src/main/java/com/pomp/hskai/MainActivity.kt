@@ -19,7 +19,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -79,6 +78,7 @@ import com.pomp.hskai.core.auth.AuthState
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.auth.authActivity
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.drawEdgeToEdge
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.navigation.DeepLinkRouter
@@ -227,6 +227,7 @@ import com.pomp.hskai.core.design.components.NewLabels
 import com.pomp.hskai.core.design.components.HskMoment
 import com.pomp.hskai.core.design.components.rememberHskCues
 import com.pomp.hskai.feature.course.QuestBeganDialog
+import com.pomp.hskai.feature.course.studySetupMayShow
 import kotlinx.coroutines.flow.first
 import com.pomp.hskai.widget.*
 import kotlinx.coroutines.delay
@@ -250,7 +251,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        drawEdgeToEdge()
 
         val app = application as HskAiApplication
         deliverEntry(intent?.data?.toString(), callsBack = callsBack(intent))
@@ -2535,7 +2536,7 @@ private fun AppRoot(
                             onInstalled = { finishWidgetPrompt(false) },
                             onPlaced = { finishWidgetPrompt(true) },
                         )
-                    } else if (studySetupState.visible) {
+                    } else if (studySetupState.visible && studySetupMayShow(pendingNextPart != null, courseState.chestOnScreen)) {
                         StudySetupSheet(
                             language = currentLanguage,
                             state = studySetupState,

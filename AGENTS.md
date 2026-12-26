@@ -248,7 +248,9 @@ Har taskdan keyin kunlik log yaratish shart emas.
 
 Website UI navigation is **mobile-only** at widths <= 850px: brand, globe-only
 language control, and a three-line menu. Desktop inline navigation must remain
-unchanged. The canonical UZ/RU/TJ public copy is in
+unchanged; beside it (owner, 2026-12-25) the language control has no card and the
+start button opens the browser app's sign-in window
+(`/iphone-pwa?login=1&lang=…`). The canonical UZ/RU/TJ public copy is in
 `localization/public_site/content.py` and must be regenerated into
 `app/public_site/content.py` without manual divergence.
 

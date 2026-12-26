@@ -20,7 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -315,6 +317,36 @@ class AuthRepositoryTest {
         clock += 880_000L
         assertEquals("access-2", repository.accessToken().success())
         assertEquals(2, issued.get())
+    }
+
+    /** The update wall replaced the course while its first refresh was in flight, and the learner was signed out. */
+    @Test
+    fun `a screen that closes during a refresh does not lose the new token`() = runTest {
+        val store = FakeCredentialStore(storedRefresh = "pomp_r1_first")
+        val api = object : FakeAuthApi() {
+            override suspend fun refresh(body: RefreshRequest): Response<RefreshResponse> {
+                assertEquals("pomp_r1_first", body.refreshToken)
+                delay(50)
+                return Response.success(
+                    RefreshResponse(
+                        ok = true,
+                        accessToken = "access-1",
+                        accessExpiresIn = 900,
+                        refreshToken = "pomp_r1_second",
+                        refreshExpiresIn = 2_592_000,
+                    )
+                )
+            }
+        }
+        val repository = repository(api, store)
+
+        val screen = launch { repository.accessToken() }
+        delay(10)
+        screen.cancelAndJoin()
+
+        assertEquals("pomp_r1_second", store.refreshToken())
+        // The next screen goes on with the kept pair instead of asking again.
+        assertEquals("access-1", repository.accessToken().success())
     }
 
     @Test

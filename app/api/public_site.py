@@ -11,10 +11,11 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from app.public_site.account_deletion_render import render_account_deletion
-from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, FRIENDS_DISCLOSURE, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
+from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PAGES, DOWNLOAD_PATH, FRIENDS_DISCLOSURE, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     BOT_URL,
     GOOGLE_SIGNIN_RU_ALIAS,
+    HOME_RU_ALIAS,
     attribution,
     public_origin,
     render_google_signin_privacy,
@@ -32,14 +33,29 @@ STATIC = Path(__file__).resolve().parents[1] / "static"
 GOOGLE_VERIFICATION_FILENAME = "google4575dc78c69e5824.html"
 GOOGLE_VERIFICATION_CONTENT = b"google-site-verification: google4575dc78c69e5824.html"
 PUBLIC_CONTENT_PATHS = tuple(PAGES) + tuple(REFERENCE_PAGES)
-SITEMAP_PATHS = tuple(PAGES) + tuple(path for path, page in REFERENCE_PAGES.items() if not page.get("noindex")) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
+# /download itself is Russian; the other languages have their own address.
+LOCALIZED_DOWNLOAD_PATHS = tuple(page["path"] for page in DOWNLOAD_PAGES.values() if page["path"] != DOWNLOAD_PATH)
+SITEMAP_PATHS = tuple(path for path in PAGES if path != HOME_RU_ALIAS) + tuple(path for path, page in REFERENCE_PAGES.items() if not page.get("noindex")) + (DOWNLOAD_PATH, *LOCALIZED_DOWNLOAD_PATHS, "/privacy", "/terms", "/account-deletion") + tuple(
     path for path in GOOGLE_SIGNIN_PRIVACY_PAGES if path != GOOGLE_SIGNIN_RU_ALIAS
+)
+
+# People type and share these without the final slash; they lead to the page.
+SLASHLESS_PATHS = {
+    path.rstrip("/"): path
+    for path in (*PUBLIC_CONTENT_PATHS, *LOCALIZED_DOWNLOAD_PATHS, *GOOGLE_SIGNIN_PRIVACY_PAGES)
+    if path != "/" and path.endswith("/")
+}
+
+# Files /download draws itself with. The rest of /course_v3_data/ stays closed.
+DOWNLOAD_PAGE_ASSETS = (
+    "/desktop-download-page.css", "/desktop-download-page.js",
+    "/course_v3_data/hsk-course-i18n.js", "/course_v3_data/hsk-miniapp-i18n.js",
 )
 
 # Keep the Railway-generated hostname for bot/webhook/API/OAuth traffic.
 # Only existing public marketing and legal GET URLs move to the official host.
 LEGACY_RAILWAY_PUBLIC_HOST = "telegram-chinese-bot-production.up.railway.app"
-PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, "/apps", "/desktop-download", "/desktop-download.html")
+PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, *LOCALIZED_DOWNLOAD_PATHS, "/apps", "/desktop-download", "/desktop-download.html")
 LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PUBLIC_CONTENT_PATHS) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset(PUBLIC_DOWNLOAD_PATHS) | frozenset({
     "/privacy", "/terms", "/account-deletion",
 })
@@ -150,6 +166,9 @@ def robots_text(origin):
             rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     for path in GOOGLE_SIGNIN_PRIVACY_PAGES:
         rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
+    # Without these a crawler never sees the redirect to the page.
+    for path in SLASHLESS_PATHS:
+        rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     # Download aliases must remain crawlable so crawlers can see their canonical.
     for path in PUBLIC_DOWNLOAD_PATHS:
         rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
@@ -157,11 +176,12 @@ def robots_text(origin):
     for path in SOCIAL_ACQUISITION_PATHS:
         for alias in (path, path + "/"):
             rules.extend([f"Allow: {alias}$", f"Allow: {alias}?*"])
+    # The page asks for these with a ?v= key, which "$" alone does not match.
+    for path in DOWNLOAD_PAGE_ASSETS:
+        rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     rules.extend([
         f"Allow: /{GOOGLE_VERIFICATION_FILENAME}$",
         "Allow: /public-assets/",
-        "Allow: /desktop-download-page.css$",
-        "Allow: /desktop-download-page.js$",
         "Allow: /assets/",
         "Allow: /privacy$",
         "Allow: /privacy?*",
@@ -237,6 +257,16 @@ def create_public_site_router(*, settings_obj, session_factory=None):
 
     for path in PUBLIC_CONTENT_PATHS:
         router.add_api_route(path, landing, methods=["GET", "HEAD"], name="public_" + path.replace("/", "_"))
+
+    async def add_final_slash(request: Request):
+        query = request.url.query
+        return RedirectResponse(
+            SLASHLESS_PATHS[request.url.path] + (f"?{query}" if query else ""),
+            status_code=301, headers={"Cache-Control": "public, max-age=300"},
+        )
+
+    for path in SLASHLESS_PATHS:
+        router.add_api_route(path, add_final_slash, methods=["GET", "HEAD"], name="slash_" + path.replace("/", "_"))
 
     @router.get("/privacy")
     @router.head("/privacy")
@@ -367,6 +397,7 @@ __FRIENDS_DISCLOSURE__<h2>Service providers and sharing</h2>
         # Use the existing localized canonical catalog rather than a Russian-only
         # hand-maintained directory that can omit new useful public content.
         page_links = "\n".join(f"- {page['title']}: {origin}{path}" for path, page in PAGES.items())
+        download_links = "\n".join(f"- {page['title']}: {origin}{page['path']}" for page in DOWNLOAD_PAGES.values())
         reference_links = "\n".join(
             f"- {page['title']}: {origin}{path}"
             for path, page in REFERENCE_PAGES.items() if not page.get("noindex")
@@ -401,7 +432,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 ## Официальные страницы
 {page_links}
 - Браузерная HSK AI PWA: {origin}/iphone-pwa
-- Скачать официальные приложения: {origin}/download
+{download_links}
 - Политика конфиденциальности: {origin}/privacy
 - Безопасность: {origin}/privacy#security
 - Удаление аккаунта: {origin}/account-deletion
@@ -461,6 +492,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
         "pro-panda.js": (STATIC / "assets/characters/hsk-pro-panda.js", "application/javascript"),
         # ALR-28: the one canonical Panda; pro-panda.js draws nothing without it.
         "character-pack.js": (STATIC / "assets/characters/hsk-character-pack.js", "application/javascript"),
+        "panda-scenes.js": (STATIC / "assets/characters/hsk-panda-scenes.js", "application/javascript"),
     })
     for locale in ("ru", "uz", "tg"):
         for suffix in ("hero.mp4", "hero.webp", "path.webp", "lesson.webp", "ai.webp"):

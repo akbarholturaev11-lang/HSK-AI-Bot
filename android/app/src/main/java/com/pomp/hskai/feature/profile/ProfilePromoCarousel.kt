@@ -51,6 +51,8 @@ import com.pomp.hskai.core.time.AppClock
 import com.pomp.hskai.core.time.serverInstant
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -305,12 +307,14 @@ private fun ProfilePromoCard(
                 Button(
                     enabled = actionEnabled,
                     onClick = { if (kind == ProfilePromoPage.PRO && canTrial) onStartTrial() else openCard() },
-                    modifier = Modifier.heightIn(min = 40.dp).testTag("profile-promo-action-${kind.key}"),
+                    // Room for two lines on every page, so the pages stay equally tall and one line sits in the middle.
+                    modifier = Modifier.heightIn(min = with(LocalDensity.current) { 32.sp.toDp() } + 16.dp)
+                        .testTag("profile-promo-action-${kind.key}"),
                     shape = RoundedCornerShape(11.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PromoGold, contentColor = PromoPaper),
                 ) {
                     Text(action, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold,
-                        minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

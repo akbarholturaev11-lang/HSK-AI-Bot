@@ -32,7 +32,7 @@
       "pinyin": "tīng",
       "pos": "v.",
       "meaning": {
-        "uz": "eshitmoq, tinglаmoq",
+        "uz": "eshitmoq, tinglamoq",
         "ru": "слушать, слышать",
         "tj": "шунидан, гӯш кардан"
       }
@@ -112,9 +112,9 @@
           "zh": "你们是怎么来饭店的？",
           "pinyin": "Nǐmen shì zěnme lái fàndiàn de?",
           "text": {
-            "uz": "Siz restoranga qanday keldingiz?",
-            "ru": "Как вы добрались до ресторана?",
-            "tj": "Шумо ба тарабхона чӣ гуна омадед?"
+            "uz": "Siz mehmonxonaga qanday keldingiz?",
+            "ru": "Как вы добрались до гостиницы?",
+            "tj": "Шумо ба меҳмонхона чӣ гуна омадед?"
           }
         },
         {
@@ -134,7 +134,7 @@
           "text": {
             "uz": "Janob Li-chi?",
             "ru": "А господин Ли?",
-            "tj": "Ҷаноб Ли чӣ?"
+            "tj": "Ҷаноби Ли чӣ?"
           }
         },
         {
@@ -163,7 +163,7 @@
           "text": {
             "uz": "Siz bilan tanishganimdan juda xursandman, Xonim Li!",
             "ru": "Очень рад познакомиться с вами, мисс Ли!",
-            "tj": "Аз шиноси бо шумо бисёр хурсандам, хонум Ли!"
+            "tj": "Аз шиносоӣ бо шумо бисёр хурсандам, хонум Ли!"
           }
         },
         {
@@ -173,7 +173,7 @@
           "text": {
             "uz": "Siz bilan tanishganimdan men ham juda xursandman!",
             "ru": "Мне тоже очень приятно познакомиться с вами!",
-            "tj": "Аз шиноси бо шумо ман ҳам бисёр хурсандам!"
+            "tj": "Аз шиносоӣ бо шумо ман ҳам бисёр хурсандам!"
           }
         },
         {
@@ -181,9 +181,9 @@
           "zh": "听张先生说，您是坐飞机来北京的？",
           "pinyin": "Tīng Zhāng xiānsheng shuō, nín shì zuò fēijī lái Běijīng de?",
           "text": {
-            "uz": "Janob Jan aytishicha, siz Pekinga samolyot bilan kelgansiz?",
+            "uz": "Janob Jang aytishicha, siz Pekinga samolyot bilan kelgansiz?",
             "ru": "Господин Чжан сказал, что вы прилетели в Пекин на самолёте?",
-            "tj": "Ҷаноб Чжан гуфт, ки шумо ба Пекин бо ҳавопаймо омадед?"
+            "tj": "Ҷаноби Чжан гуфт, ки шумо ба Пекин бо ҳавопаймо омадед?"
           }
         },
         {
@@ -256,7 +256,7 @@
             "pinyin": "tīng",
             "pos": "v.",
             "meaning": {
-              "uz": "eshitmoq, tinglаmoq",
+              "uz": "eshitmoq, tinglamoq",
               "ru": "слушать, слышать",
               "tj": "шунидан, гӯш кардан"
             }
@@ -267,7 +267,7 @@
           "phrase": "听",
           "pinyin": "tīng",
           "translation": {
-            "uz": "eshitmoq, tinglаmoq",
+            "uz": "eshitmoq, tinglamoq",
             "ru": "слушать, слышать",
             "tj": "шунидан, гӯш кардан"
           }
@@ -372,7 +372,7 @@
             [
               "听",
               {
-                "uz": "eshitmoq, tinglаmoq",
+                "uz": "eshitmoq, tinglamoq",
                 "ru": "слушать, слышать",
                 "tj": "шунидан, гӯш кардан"
               }
@@ -433,7 +433,7 @@
               "ҳавопаймо",
               "Ман",
               "Аз",
-              "шиноси",
+              "шиносоӣ",
               "омадам",
               "бо"
             ]
@@ -478,7 +478,7 @@
             [
               "听",
               {
-                "uz": "eshitmoq, tinglаmoq",
+                "uz": "eshitmoq, tinglamoq",
                 "ru": "слушать, слышать",
                 "tj": "шунидан, гӯш кардан"
               }
@@ -517,7 +517,7 @@
           "explanation": {
             "uz": "认识你我也很高兴！ — Siz bilan tanishganimdan men ham juda xursandman!",
             "ru": "认识你我也很高兴！ — Мне тоже очень приятно познакомиться с вами!",
-            "tj": "认识你我也很高兴！ — Аз шиноси бо шумо ман ҳам бисёр хурсандам!"
+            "tj": "认识你我也很高兴！ — Аз шиносоӣ бо шумо ман ҳам бисёр хурсандам!"
           }
         },
         {
@@ -525,7 +525,7 @@
           "phrase": "听",
           "pinyin": "tīng",
           "translation": {
-            "uz": "eshitmoq, tinglаmoq",
+            "uz": "eshitmoq, tinglamoq",
             "ru": "слушать, слышать",
             "tj": "шунидан, гӯш кардан"
           }
@@ -560,7 +560,7 @@
               "tj": "донишгоҳ"
             },
             {
-              "uz": "tanish bo'lmoq, uchrashmoq",
+              "uz": "tanimoq, tanishmoq",
               "ru": "знать, познакомиться",
               "tj": "шинохтан, шинос шудан"
             },
@@ -596,7 +596,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'eshitmoq, tinglаmoq' xitoycha qaysi?",
+            "uz": "'eshitmoq, tinglamoq' xitoycha qaysi?",
             "ru": "'слушать, слышать' по-китайски?",
             "tj": "'шунидан, гӯш кардан' ба хитоӣ кадом аст?"
           },
@@ -613,7 +613,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "eshitmoq, tinglаmoq = 听 (tīng)",
+            "uz": "eshitmoq, tinglamoq = 听 (tīng)",
             "ru": "слушать, слышать = 听 (tīng)",
             "tj": "шунидан, гӯш кардан = 听 (tīng)"
           },
@@ -623,7 +623,7 @@
             "zh": "听",
             "pinyin": "tīng",
             "meaning": {
-              "uz": "eshitmoq, tinglаmoq",
+              "uz": "eshitmoq, tinglamoq",
               "ru": "слушать, слышать",
               "tj": "шунидан, гӯш кардан"
             }

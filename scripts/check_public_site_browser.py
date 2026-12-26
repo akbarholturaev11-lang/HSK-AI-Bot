@@ -69,11 +69,11 @@ def main():
         page.goto("http://127.0.0.1:8765/uz/")
         page.locator('[data-site-nav="download"]').first.click()
         page.wait_for_load_state("networkidle")
-        assert "/download?lang=uz" in page.url
+        assert page.url.endswith("/uz/download/")
         assert page.locator("[data-site-selected-lang]").inner_text() == "O‘zbekcha"
         page.locator(".site-header details.language-switch summary").click()
         page.locator('[data-language="ru"]').click()
-        assert "lang=ru" in page.url
+        page.wait_for_url("**/download?lang=ru")
         assert page.locator("[data-site-selected-lang]").inner_text() == "Русский"
         page.locator('[data-site-nav="guide"]').first.click()
         page.wait_for_load_state("networkidle")

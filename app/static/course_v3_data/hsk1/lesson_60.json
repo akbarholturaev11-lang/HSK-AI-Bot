@@ -21,7 +21,7 @@
       "pinyin": "rènshi",
       "pos": "v.",
       "meaning": {
-        "uz": "tanish bo'lmoq, uchrashmoq",
+        "uz": "tanimoq, tanishmoq",
         "ru": "знать, познакомиться",
         "tj": "шинохтан, шинос шудан"
       }
@@ -165,9 +165,9 @@
           "zh": "你们是怎么来饭店的？",
           "pinyin": "Nǐmen shì zěnme lái fàndiàn de?",
           "text": {
-            "uz": "Siz restoranga qanday keldingiz?",
-            "ru": "Как вы добрались до ресторана?",
-            "tj": "Шумо ба тарабхона чӣ гуна омадед?"
+            "uz": "Siz mehmonxonaga qanday keldingiz?",
+            "ru": "Как вы добрались до гостиницы?",
+            "tj": "Шумо ба меҳмонхона чӣ гуна омадед?"
           }
         },
         {
@@ -187,7 +187,7 @@
           "text": {
             "uz": "Janob Li-chi?",
             "ru": "А господин Ли?",
-            "tj": "Ҷаноб Ли чӣ?"
+            "tj": "Ҷаноби Ли чӣ?"
           }
         },
         {
@@ -216,7 +216,7 @@
           "text": {
             "uz": "Siz bilan tanishganimdan juda xursandman, Xonim Li!",
             "ru": "Очень рад познакомиться с вами, мисс Ли!",
-            "tj": "Аз шиноси бо шумо бисёр хурсандам, хонум Ли!"
+            "tj": "Аз шиносоӣ бо шумо бисёр хурсандам, хонум Ли!"
           }
         },
         {
@@ -226,7 +226,7 @@
           "text": {
             "uz": "Siz bilan tanishganimdan men ham juda xursandman!",
             "ru": "Мне тоже очень приятно познакомиться с вами!",
-            "tj": "Аз шиноси бо шумо ман ҳам бисёр хурсандам!"
+            "tj": "Аз шиносоӣ бо шумо ман ҳам бисёр хурсандам!"
           }
         },
         {
@@ -234,9 +234,9 @@
           "zh": "听张先生说，您是坐飞机来北京的？",
           "pinyin": "Tīng Zhāng xiānsheng shuō, nín shì zuò fēijī lái Běijīng de?",
           "text": {
-            "uz": "Janob Jan aytishicha, siz Pekinga samolyot bilan kelgansiz?",
+            "uz": "Janob Jang aytishicha, siz Pekinga samolyot bilan kelgansiz?",
             "ru": "Господин Чжан сказал, что вы прилетели в Пекин на самолёте?",
-            "tj": "Ҷаноб Чжан гуфт, ки шумо ба Пекин бо ҳавопаймо омадед?"
+            "tj": "Ҷаноби Чжан гуфт, ки шумо ба Пекин бо ҳавопаймо омадед?"
           }
         },
         {
@@ -270,7 +270,7 @@
             "pinyin": "rènshi",
             "pos": "v.",
             "meaning": {
-              "uz": "tanish bo'lmoq, uchrashmoq",
+              "uz": "tanimoq, tanishmoq",
               "ru": "знать, познакомиться",
               "tj": "шинохтан, шинос шудан"
             }
@@ -293,7 +293,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "认识 — tanish bo'lmoq, uchrashmoq (rènshi)",
+            "uz": "认识 — tanimoq, tanishmoq (rènshi)",
             "ru": "认识 — знать, познакомиться (rènshi)",
             "tj": "认识 — шинохтан, шинос шудан (rènshi)"
           }
@@ -326,7 +326,7 @@
           },
           "options": [
             {
-              "uz": "tanish bo'lmoq, uchrashmoq",
+              "uz": "tanimoq, tanishmoq",
               "ru": "знать, познакомиться",
               "tj": "шинохтан, шинос шудан"
             },
@@ -433,7 +433,7 @@
             [
               "认识",
               {
-                "uz": "tanish bo'lmoq, uchrashmoq",
+                "uz": "tanimoq, tanishmoq",
                 "ru": "знать, познакомиться",
                 "tj": "шинохтан, шинос шудан"
               }
@@ -753,7 +753,7 @@
               "tj": "сол"
             },
             {
-              "uz": "tanish bo'lmoq, uchrashmoq",
+              "uz": "tanimoq, tanishmoq",
               "ru": "знать, познакомиться",
               "tj": "шинохтан, шинос шудан"
             },

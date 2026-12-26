@@ -1,10 +1,10 @@
 /* Shared public-site navigation; loaded after each page's existing stylesheet. */
-.site-header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:24px; width:min(1180px,calc(100% - 48px)); min-height:88px; margin:0 auto; border-bottom:1px solid var(--line); }
+.site-header { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:24px; width:min(1180px,calc(100% - 48px)); min-height:88px; margin:0 auto; border-bottom:1px solid var(--line); }
 .site-header .brand { display:inline-flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; white-space:nowrap; }
 .site-header .main-nav { display:flex; justify-content:center; align-items:center; gap:clamp(12px,2.6vw,32px); min-width:0; }
 .site-header .main-nav a { color:var(--muted); font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
 .site-header .main-nav a:hover, .site-header .main-nav a[aria-current="page"] { color:var(--ink); }
-.site-header details.language-switch { display:block; position:relative; justify-self:end; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.site-header details.language-switch { display:block; position:relative; justify-self:end; padding:0; border:1px solid transparent; border-radius:12px; background:transparent; }
 .site-header .language-switch summary { display:flex; align-items:center; justify-content:center; gap:8px; min-width:48px; min-height:42px; padding:8px 12px; color:var(--ink); cursor:pointer; list-style:none; font-size:13px; font-weight:750; }
 .site-header .language-switch summary::-webkit-details-marker { display:none; }
 .site-header .language-switch summary::after { content:"⌄"; font-size:15px; }
@@ -14,15 +14,28 @@
 .site-header .language-menu a:hover, .site-header .language-menu button:hover,
 .site-header .language-menu a[aria-current="page"], .site-header .language-menu button[aria-pressed="true"] { background:var(--paper-deep); color:var(--ink); }
 .site-header .language-switch a[aria-current="page"] { background:var(--paper-deep); color:var(--ink); }
+.site-header .start-link { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:10px 18px; border-radius:12px; background:var(--cinnabar); color:#fff; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.site-header .start-link:hover { background:#b23f35; }
+.site-header .start-link:active { background:#96342d; }
+.site-header .start-link:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .site-header details.mobile-nav { display:none; }
+@media (max-width:1023px) {
+  /* Room for the start button, also with a wide system font: the globe alone
+     stands for the language and the row is a little tighter. */
+  .site-header { gap:12px; }
+  .site-header .main-nav { gap:12px; }
+  .site-header .main-nav a { font-size:13px; }
+  .site-header .start-link { padding-inline:14px; }
+  .site-header .language-switch summary span { display:none; }
+}
 @media (max-width:850px) {
   /* Mobile-only change; full desktop header is preserved above 850px. */
   .site-header { position:relative; grid-template-columns:minmax(0,1fr) 44px 44px; gap:8px; padding:12px 0; }
-  .site-header .main-nav { display:none; }
+  .site-header .main-nav, .site-header .start-link { display:none; }
   .site-header .brand { min-width:0; }
-  .site-header details.language-switch { grid-column:2; grid-row:1; justify-self:stretch; border-color:transparent; background:transparent; }
+  .site-header details.language-switch { grid-column:2; grid-row:1; justify-self:stretch; }
   .site-header .language-switch summary { min-width:44px; min-height:44px; padding:0; gap:0; }
-  .site-header .language-switch summary span, .site-header .language-switch summary::after { display:none; }
+  .site-header .language-switch summary::after { display:none; }
   .site-header .language-switch summary svg { width:23px; height:23px; }
   .site-header details.mobile-nav { position:relative; display:block; grid-column:3; grid-row:1; border:1px solid transparent; border-radius:12px; background:transparent; }
   .site-header .mobile-nav summary { display:flex; min-height:44px; min-width:44px; align-items:center; justify-content:center; padding:0; list-style:none; color:var(--ink); cursor:pointer; }

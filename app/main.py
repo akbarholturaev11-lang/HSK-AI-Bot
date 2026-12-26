@@ -129,11 +129,7 @@ from app.services.smart_reminder_followup import SmartReminderFollowupShadow
 from app.services.smart_reminder_runtime import registered_runtime, android_delivery, build_rules_runtime
 from app.services.smart_reminder_analysis import SmartReminderAnalysisObserver
 from app.api.app_downloads import create_app_downloads_router
-from app.public_site.app_downloads_render import (
-    downloads_section,
-    download_pwa_href,
-    structured_data as app_downloads_structured_data,
-)
+from app.public_site.download_page import render_download_page
 from app.public_site.render import attribution, public_origin
 from app.services.app_downloads_service import app_download_status
 from app.api.desktop_voice import create_desktop_voice_router
@@ -2347,38 +2343,8 @@ async def miniapp_voice_live_worklet():
     return static_asset_response("app/static/voice-live-worklet.js", media_type="application/javascript")
 
 
-APP_DOWNLOADS_MARKER = "<!--APP-DOWNLOADS-->"
-
-
-def _absolute_download_seo_urls(html: str, origin: str) -> str:
-    """Make static download metadata canonical on the configured public origin."""
-
-    return (
-        html.replace(
-            '<link rel="canonical" href="/download">',
-            f'<link rel="canonical" href="{origin}/download">',
-        )
-        .replace(
-            '<link rel="alternate" hreflang="ru" href="/download">',
-            f'<link rel="alternate" hreflang="ru" href="{origin}/download">',
-        )
-        .replace(
-            '<meta property="og:url" content="/download">',
-            f'<meta property="og:url" content="{origin}/download">',
-        )
-        .replace(
-            '<meta property="og:image" content="/assets/hsk-ai-cover.webp">',
-            f'<meta property="og:image" content="{origin}/assets/hsk-ai-cover.webp">',
-        )
-        .replace(
-            '<meta name="twitter:image" content="/assets/hsk-ai-cover.webp">',
-            f'<meta name="twitter:image" content="{origin}/assets/hsk-ai-cover.webp">',
-        )
-    )
-
-
-async def _rendered_downloads_page(query_params=None) -> Response:
-    """The download page with the release facts already in the HTML.
+async def _rendered_downloads_page(page_path: str = "/download", query_params=None) -> Response:
+    """The download page in its language, with the release facts in the HTML.
 
     The page decides what to offer by fetching its status and rewriting the
     DOM. A search or AI crawler runs none of that, so it would read
@@ -2398,20 +2364,10 @@ async def _rendered_downloads_page(query_params=None) -> Response:
             session_factory=async_session_maker,
             settings_obj=settings,
         )
-        origin = public_origin(settings)
-        html = _absolute_download_seo_urls(html, origin)
-        # Existing static footer and no-JS platform list share one safe PWA
-        # handoff. Canonical and structured-data URLs remain query-free.
-        pwa_href = html_escape(download_pwa_href(query_params), quote=True)
-        html = html.replace('href="/iphone-pwa"', f'href="{pwa_href}"')
-        section = downloads_section(status, origin=origin, language="ru",
-                                    query_params=query_params)
-        schema = app_downloads_structured_data(
-            status, origin=origin, page_url="/download"
+        html = render_download_page(
+            html, status, path=page_path, origin=public_origin(settings),
+            query_params=query_params,
         )
-        html = html.replace(APP_DOWNLOADS_MARKER, section, 1)
-        if schema:
-            html = html.replace("</head>", schema + "</head>", 1)
         return HTMLResponse(content=html, headers=DESKTOP_DOWNLOAD_HTML_HEADERS)
     except Exception:
         logger.exception("Download page could not be rendered; serving it plain")
@@ -2419,6 +2375,8 @@ async def _rendered_downloads_page(query_params=None) -> Response:
 
 
 @app.api_route("/download", methods=["GET", "HEAD"])
+@app.api_route("/uz/download/", methods=["GET", "HEAD"])
+@app.api_route("/tj/download/", methods=["GET", "HEAD"])
 @app.api_route("/apps", methods=["GET", "HEAD"])
 @app.api_route("/desktop-download.html", methods=["GET", "HEAD"])
 @app.api_route("/desktop-download", methods=["GET", "HEAD"])
@@ -2430,7 +2388,7 @@ async def desktop_download_page(request: Request):
         tags = attribution(request.query_params)
         record_event("landing_view", request.url.path, tags)
         await record_attributed_source_visit(request, async_session_maker)
-    return await _rendered_downloads_page(request.query_params)
+    return await _rendered_downloads_page(request.url.path, request.query_params)
 
 
 @app.get("/desktop-download-page.css")
@@ -2570,6 +2528,17 @@ async def course_character_asset(filename: str):
     )
 
 
+@app.get("/assets/landscape/{filename}")
+async def course_landscape_asset(filename: str):
+    """The paintings and the title font of the wide course screen."""
+    import re
+    if re.fullmatch(r"(?:pagoda|lake|wall)-(?:day|ink|night|nightink)\.svg", filename):
+        return static_asset_response(f"app/static/assets/landscape/{filename}", "image/svg+xml")
+    if filename == "hsk-brush-titles.woff2":
+        return static_asset_response(f"app/static/assets/landscape/{filename}", "font/woff2")
+    return JSONResponse(status_code=404, content={"error": "not_found"})
+
+
 @app.get("/assets/startup/{filename}")
 async def pwa_startup_image(filename: str):
     """iOS Home Screen launch images (logo + HSK AI on paper)."""
@@ -2684,6 +2653,17 @@ async def course_v3_data_file(filename: str):
         # Quests: loaded by course-v3.html only for learners who have it.
         "course-quests.js": "application/javascript",
         "course-quests.css": "text/css",
+        # The wide course screen: loaded by course-v3.html only from 900px on.
+        "course-landscape.js": "application/javascript",
+        "course-landscape.css": "text/css",
+        "course-wide-tabs.css": "text/css",
+        "course-wide-practice.css": "text/css",
+        "course-wide-voice.css": "text/css",
+        "course-wide-lesson.js": "application/javascript",
+        "course-wide-lesson.css": "text/css",
+        # Sign-in and onboarding on a wide screen.
+        "course-wide-entry.js": "application/javascript",
+        "course-wide-entry.css": "text/css",
         # The Pro offer at a limit: loaded only when a refusal carries it.
         "hsk-pro-offer.js": "application/javascript",
         "hsk-pro-offer.css": "text/css",
