@@ -56,7 +56,7 @@ WAITING_SOURCES = {
     "practice_mock", "practice_mistakes", "recognition_limit", "pronunciation_limit",
 }
 # Changing the moment of a door is the owner's decision.
-MOMENTS = {"lesson_limit": "limit_reached", "lesson_icon": "locked_tap"}
+MOMENTS = {"lesson_limit": "limit_reached", "lesson_icon": "locked_tap", "story_part": "limit_reached"}
 
 
 def opened(**values):

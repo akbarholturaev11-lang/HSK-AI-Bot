@@ -316,6 +316,7 @@ BOT_MESSAGES = {
     "inline.services.entitlements.decision.limit_text.copy1.lesson": "уроков",
     "inline.services.entitlements.decision.limit_text.copy1.practice": "упражнений",
     "inline.services.entitlements.decision.limit_text.copy1.speaking": "разговоров",
+    "inline.services.entitlements.decision.limit_text.copy1.story": "частей",
     "inline.services.entitlements.decision.limit_text.copy1.study": "использований",
     "inline.services.entitlements.decision.limit_text.copy2.case1": "В пробном режиме",
     "inline.services.entitlements.decision.limit_text.copy2.case2": "В бесплатном режиме",
@@ -1012,6 +1013,7 @@ BOT_MESSAGES = {
     "inline.services.entitlements.decision.limit_text.copy1.lesson": "дарс",
     "inline.services.entitlements.decision.limit_text.copy1.practice": "машқ",
     "inline.services.entitlements.decision.limit_text.copy1.speaking": "суҳбат",
+    "inline.services.entitlements.decision.limit_text.copy1.story": "қисм",
     "inline.services.entitlements.decision.limit_text.copy1.study": "истифода",
     "inline.services.entitlements.decision.limit_text.copy2.case1": "Дар реҷаи санҷишӣ",
     "inline.services.entitlements.decision.limit_text.copy2.case2": "Дар реҷаи ройгон",
@@ -1708,6 +1710,7 @@ BOT_MESSAGES = {
     "inline.services.entitlements.decision.limit_text.copy1.lesson": "dars",
     "inline.services.entitlements.decision.limit_text.copy1.practice": "mashq",
     "inline.services.entitlements.decision.limit_text.copy1.speaking": "suhbat",
+    "inline.services.entitlements.decision.limit_text.copy1.story": "qism",
     "inline.services.entitlements.decision.limit_text.copy1.study": "foydalanish",
     "inline.services.entitlements.decision.limit_text.copy2.case1": "Trial rejimida",
     "inline.services.entitlements.decision.limit_text.copy2.case2": "Bepul rejimda",
@@ -4798,6 +4801,9 @@ BOT_MAP_LAYOUTS = {
         },
         "study": {
           "message": "inline.services.entitlements.decision.limit_text.copy1.study"
+        },
+        "story": {
+          "message": "inline.services.entitlements.decision.limit_text.copy1.story"
         }
       }
     }

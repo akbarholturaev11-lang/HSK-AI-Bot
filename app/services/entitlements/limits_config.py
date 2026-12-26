@@ -62,6 +62,7 @@ _DEFAULT_FREE = {
     A.STUDY_QUIZ: {"limit": 1, "window": WINDOW_DAILY},
     A.STUDY_AUDIO: {"limit": 5, "window": WINDOW_DAILY},
     A.STUDY_FLASHCARD_TRANSLATE: {"limit": 20, "window": WINDOW_DAILY},
+    A.STORY_PART: {"limit": 3, "window": WINDOW_DAILY},
 }
 
 _DEFAULT_TRIAL = {
@@ -74,6 +75,7 @@ _DEFAULT_TRIAL = {
     A.STUDY_QUIZ: {"limit": 10, "window": WINDOW_DAILY},
     A.STUDY_AUDIO: {"limit": 50, "window": WINDOW_DAILY},
     A.STUDY_FLASHCARD_TRANSLATE: {"limit": 100, "window": WINDOW_DAILY},
+    A.STORY_PART: {"limit": 10, "window": WINDOW_DAILY},
 }
 
 _DEFAULT_UNLIMITED = {WILDCARD: {"limit": None, "window": WINDOW_NONE}}
@@ -263,9 +265,13 @@ class LimitConfig:
         plans = {}
         for state in ENTITLEMENT_STATES:
             rules = self._plan_rules(state)
+            # An action newer than the saved plan has no rule in it and runs by
+            # its default: the panel shows that default, so it can be changed.
+            newer = {action: self.limit_for(state, action) for action in A.ACTIONS
+                     if not {action, f"{action.split('.', 1)[0]}.*", WILDCARD} & rules.keys()}
             plans[state] = {
                 key: (value if isinstance(value, str) else value.as_dict())
-                for key, value in rules.items()
+                for key, value in {**rules, **newer}.items()
             }
         return {
             "version": CONFIG_VERSION,

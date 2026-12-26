@@ -11,16 +11,16 @@ The only checklist of this change. A box means verified evidence. Stage 5 runs b
 
 ## 2. Lenta on the server (closed)
 
-- [ ] 2.1 Migration with two tables and the review source `story`; account deletion and reset. Verify: PostgreSQL upgrade and downgrade; a deleted account leaves no row.
-- [ ] 2.2 The part format, its check and the publish command. Verify: one test per refusal; the demo part passes.
-- [ ] 2.3 Feed, start, finish, save word; the order of the feed; the check through `apply_results`. Verify: ownership, replay, two finishes at once, bad input, closed switch; a lookup moves nothing.
-- [ ] 2.4 `story.part` and its door. Verify: free, trial, Pro, expired and Play; `tests/test_pro_offer_doors.py`.
-- [ ] 2.5 The assistant route for the two web hosts. Verify: ownership, limit, failure, replay.
-- [ ] 2.6 The Admin panel and failure reports. Verify: route-to-Admin and failure-to-Inbox tests; CI registry.
+- [x] 2.1 Migration with two tables and the review source `story`; account deletion. Verify: PostgreSQL upgrade and downgrade; a deleted account leaves no row. Done 2026-12-26: migration `0183_story_series`, `tests/test_story_series_postgres.py`. The app has no reset apart from deletion.
+- [x] 2.2 The part format, its check and the publish command. Verify: one test per refusal; the demo part passes. Done 2026-12-26: `tests/test_story_content.py`. The demo scene was drawn as a real 31-second MP4 (720×608, 1.3 MB) and passed; too large, quiet, silent, stereo and slow-start copies were refused. The upload itself waits for the bucket of 5.2.
+- [x] 2.3 Feed, start, finish, save word; the order of the feed; the check through `apply_results`. Verify: ownership, replay, two finishes at once, bad input, closed switch; a lookup moves nothing. Done 2026-12-26: `tests/test_story_series.py` on SQLite and PostgreSQL 16, through the sign-in of all three surfaces.
+- [x] 2.4 `story.part` and its door. Verify: free, trial, Pro, expired and Play; `tests/test_pro_offer_doors.py`. Done 2026-12-26: the door `story_part` is closed; the sentence of the offer in three languages comes with the screen (3.1).
+- [x] 2.5 The assistant route. Verify: ownership, limit, failure, replay. Done 2026-12-26: one route for the three surfaces; the AI itself is replaced in the tests.
+- [x] 2.6 The Admin panel and failure reports. Verify: route-to-Admin and failure-to-Inbox tests; CI registry. Done 2026-12-26: the panel «Лента» for all clients and for each one, `tests/test_monitoring_server_chain.py`, `tests/e2e/admin_pwa_browser.py`. The client reports and the section `stories` of `practice_section_opened` come with the screens (3.1, 4.2).
 
 ## 3. Lenta on the web, both hosts together
 
-- [ ] 3.1 The screen of the approved mock: feed, text, help sheet, settings, check, end, limit. Verify: browser tests on both hosts and engines, with Back, tab change and return from the background.
+- [ ] 3.1 The screen of the approved mock: feed, text, help sheet, settings, check, end, limit with the sentence of its Pro offer; the client reports and the opening of the section. Verify: browser tests on both hosts and engines, with Back, tab change and return from the background.
 - [ ] 3.2 Skeleton, empty, failed and offline states; reduced motion; names for a screen reader. Verify: geometry test, accessibility pass.
 - [ ] 3.3 «Saved» in the dictionary. Verify: two devices, account change, the limit.
 - [ ] 3.4 Budgets of `design.md` 6. Verify: `measure_pwa_lab.py` before and after; a CI check for sizes.

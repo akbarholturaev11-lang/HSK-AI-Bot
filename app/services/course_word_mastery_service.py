@@ -315,7 +315,7 @@ class CourseWordMasteryService:
         o'quvchi baribir o'z natijasini ko'radi.
 
         `source` — javobni kim baholagani (`practice`, `voice`,
-        `mistake_review`, `learning_loop`). U faqat takror dalillariga
+        `mistake_review`, `learning_loop`, `story`). U faqat takror dalillariga
         (`course_word_review_daily`) yoziladi va jadvalni o'zgartirmaydi.
         """
         skill = normalize_skill(skill)

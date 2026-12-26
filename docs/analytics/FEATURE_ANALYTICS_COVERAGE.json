@@ -3286,6 +3286,39 @@
           "reason": "Practice opens have no Desktop writer; Desktop remains frozen."
         }
       }
+    },
+    {
+      "section": "course",
+      "key": "stories",
+      "kind": "metric",
+      "filters": [
+        "overall",
+        "android",
+        "telegram",
+        "iphone_pwa"
+      ],
+      "platforms": {
+        "android": {
+          "status": "partial",
+          "reason": "The bearer route starts the part with platform android; no Android screen calls it before stage 4 of story-series-training-hub."
+        },
+        "telegram": {
+          "status": "partial",
+          "reason": "The signed Mini App route starts the part with platform telegram; no web screen calls it before stage 3 of story-series-training-hub."
+        },
+        "iphone_pwa": {
+          "status": "partial",
+          "reason": "The PWA session route starts the part with platform iphone_pwa; no web screen calls it before stage 3 of story-series-training-hub."
+        },
+        "macos": {
+          "status": "not_instrumented",
+          "reason": "Desktop is frozen and has no Lenta."
+        },
+        "windows": {
+          "status": "not_instrumented",
+          "reason": "Desktop is frozen and has no Lenta."
+        }
+      }
     }
   ],
   "flows": [
@@ -3989,15 +4022,15 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "R3: subscription_entry_events.client is set to android by the Android subscription routes only; Sources > Android reads those entries and attributes android payments to them. Paywall and limit funnel events stay as they were. PR #357: the Android provider overview returns the committed entry ID, and the manual overview reuses it only after the existing row is verified for the same owner, source, mode, client and provider. The separate manual funnel attempt, stage events, old clients and genuine new openings are unchanged. Course expiry openings use android_course_expired and keep the existing source and platform aggregation rules. Regression: test_android_lava_checkout.py and test_desktop_subscription_api.py. 2026-11-28: live Lava price projection runs after the existing entry transaction closes; no extra overview/entry/event is written, and route-owned client/source/attempt attribution is unchanged. Android checkout parity (2026-11-28): Direct limits now reuse the native checkout and its canonical provider/manual opening receipt; existing onPresented/onDismissed, owner/source and provider_entry_id authority remain. Visual changes and foreground status reads do not invent paywall or paid events. Android entry/funnel chain coverage remains partial. Pro offer doors (2026-12-23): the course header crown opens the checkout with its own source android_course_icon; the 20% question names the limit it follows, and the server refuses it anywhere else. Existing sources, entry and funnel rows are unchanged."
+          "reason": "R3: subscription_entry_events.client is set to android by the Android subscription routes only; Sources > Android reads those entries and attributes android payments to them. Paywall and limit funnel events stay as they were. PR #357: the Android provider overview returns the committed entry ID, and the manual overview reuses it only after the existing row is verified for the same owner, source, mode, client and provider. The separate manual funnel attempt, stage events, old clients and genuine new openings are unchanged. Course expiry openings use android_course_expired and keep the existing source and platform aggregation rules. Regression: test_android_lava_checkout.py and test_desktop_subscription_api.py. 2026-11-28: live Lava price projection runs after the existing entry transaction closes; no extra overview/entry/event is written, and route-owned client/source/attempt attribution is unchanged. Android checkout parity (2026-11-28): Direct limits now reuse the native checkout and its canonical provider/manual opening receipt; existing onPresented/onDismissed, owner/source and provider_entry_id authority remain. Visual changes and foreground status reads do not invent paywall or paid events. Android entry/funnel chain coverage remains partial. Pro offer doors (2026-12-23): the course header crown opens the checkout with its own source android_course_icon; the 20% question names the limit it follows, and the server refuses it anywhere else. Existing sources, entry and funnel rows are unchanged. Lenta (2026-12-26): the server accepts story_limit from Android Direct as android_story_limit; no Android screen sends it before stage 4 of story-series-training-hub."
         },
         "telegram": {
           "status": "partial",
-          "reason": "R3: the Mini App subscription overview route sets subscription_entry_events.client to telegram; the source text stays caller-chosen, but the platform is route-set. Sources > Telegram reads those entries. 2026-11-28: live Lava price projection runs after the existing entry transaction closes; no extra overview/entry/event is written, and route-owned client/source/attempt attribution is unchanged. NXT-019 (2026-12-13): the Telegram course opens the shared inline Pro sheet on limit-source CTAs; its overview read with inline_preview writes no entry, and the signed POST /api/subscription-miniapp/inline-opened records one entry with client telegram per verified source and attempt (deduped by attempt). Manual payment keeps the existing subscription page and its entry. Pro offer doors (2026-12-23): the course header crown opens the checkout with its own source v3_lesson_icon; the 20% question names the limit it follows, and the server refuses it anywhere else. Existing sources and entries are unchanged."
+          "reason": "R3: the Mini App subscription overview route sets subscription_entry_events.client to telegram; the source text stays caller-chosen, but the platform is route-set. Sources > Telegram reads those entries. 2026-11-28: live Lava price projection runs after the existing entry transaction closes; no extra overview/entry/event is written, and route-owned client/source/attempt attribution is unchanged. NXT-019 (2026-12-13): the Telegram course opens the shared inline Pro sheet on limit-source CTAs; its overview read with inline_preview writes no entry, and the signed POST /api/subscription-miniapp/inline-opened records one entry with client telegram per verified source and attempt (deduped by attempt). Manual payment keeps the existing subscription page and its entry. Pro offer doors (2026-12-23): the course header crown opens the checkout with its own source v3_lesson_icon; the 20% question names the limit it follows, and the server refuses it anywhere else. Existing sources and entries are unchanged. Lenta (2026-12-26): the spent daily limit of story parts opens the same checkout with its own source v3_story_limit; no web screen sends it before stage 3 of story-series-training-hub."
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "R3: the PWA subscription overview route sets subscription_entry_events.client to iphone_pwa; the source text stays caller-chosen, but the platform is route-set. Sources > iPhone PWA reads those entries. 2026-11-28: live Lava price projection runs after the existing entry transaction closes; no extra overview/entry/event is written, and route-owned client/source/attempt attribution is unchanged. Pro offer doors (2026-12-23): the course header crown opens the checkout with its own source v3_lesson_icon, by the same shared code as the Mini App; Google Play learners can reach this checkout through a one-use signed-in link, and their entry keeps its own source."
+          "reason": "R3: the PWA subscription overview route sets subscription_entry_events.client to iphone_pwa; the source text stays caller-chosen, but the platform is route-set. Sources > iPhone PWA reads those entries. 2026-11-28: live Lava price projection runs after the existing entry transaction closes; no extra overview/entry/event is written, and route-owned client/source/attempt attribution is unchanged. Pro offer doors (2026-12-23): the course header crown opens the checkout with its own source v3_lesson_icon, by the same shared code as the Mini App; Google Play learners can reach this checkout through a one-use signed-in link, and their entry keeps its own source. Lenta (2026-12-26): the spent daily limit of story parts opens the same checkout with its own source v3_story_limit; no web screen sends it before stage 3 of story-series-training-hub."
         },
         "macos": {
           "status": "not_instrumented",
@@ -4358,6 +4391,33 @@
         "windows": {
           "status": "not_instrumented",
           "reason": "Desktop remains frozen and shows no Pro offer door."
+        }
+      }
+    },
+    {
+      "id": "story_series",
+      "description": "Lenta: one story_part_progress row for each learner and part, written by the server when a part starts. The row is the only source; looking up and saving a word write no analytics row, and nothing here is XP, a lesson or a streak.",
+      "events": [],
+      "platforms": {
+        "android": {
+          "status": "partial",
+          "reason": "Read from story_part_progress by the Admin Course view: parts started and finished, the second part after the first, a new part on the next day and the first answer, on the client that started the part. Proven from the route to Admin by tests/test_story_series_postgres.py. No Android screen before stage 4."
+        },
+        "telegram": {
+          "status": "partial",
+          "reason": "Read from story_part_progress by the Admin Course view: parts started and finished, the second part after the first, a new part on the next day and the first answer, on the client that started the part. Proven from the route to Admin by tests/test_story_series_postgres.py. No web screen before stage 3."
+        },
+        "iphone_pwa": {
+          "status": "partial",
+          "reason": "Read from story_part_progress by the Admin Course view: parts started and finished, the second part after the first, a new part on the next day and the first answer, on the client that started the part. Proven from the route to Admin by tests/test_story_series_postgres.py. No web screen before stage 3."
+        },
+        "macos": {
+          "status": "not_applicable",
+          "reason": "Desktop is frozen and has no Lenta."
+        },
+        "windows": {
+          "status": "not_applicable",
+          "reason": "Desktop is frozen and has no Lenta."
         }
       }
     }
@@ -4824,6 +4884,24 @@
       "flows": [
         "course_ads"
       ]
+    },
+    {
+      "path": "app/api/story_series.py",
+      "flows": [
+        "story_series"
+      ]
+    },
+    {
+      "path": "app/services/story_series_service.py",
+      "flows": [
+        "story_series"
+      ]
+    },
+    {
+      "path": "app/services/story_content.py",
+      "flows": [
+        "story_series"
+      ]
     }
   ],
   "exemptions": [
@@ -4953,7 +5031,7 @@
     },
     {
       "path": "app/services/course_word_mastery_service.py",
-      "reason": "2026-12-13 (ALR-01): after the existing schedule flush, apply_results also adds per-learner daily review counts (skill, grading source, box before, timing; no word or answer) to course_word_review_daily in a savepoint. A failure there is reported as srs_review_evidence and never changes the schedule result or return value. No course_miniapp_events or conversion_funnel_events row, payload, attribution or KPI input changes; Course > Knowledge Retention (Overall only) reads the new table. tests/test_course_review_evidence.py and tests/test_course_review_evidence_postgres.py."
+      "reason": "2026-12-26 (Lenta): the set of server-graded sources gains story, the first answer to the question after a story part, so the existing daily review row can name it (migration 0183 extends the check). The schedule, the lesson and practice sources, events and payloads are unchanged; Course > Knowledge Retention shows the new source with its own label. tests/test_story_series.py and tests/test_story_series_postgres.py. Previous review. 2026-12-13 (ALR-01): after the existing schedule flush, apply_results also adds per-learner daily review counts (skill, grading source, box before, timing; no word or answer) to course_word_review_daily in a savepoint. A failure there is reported as srs_review_evidence and never changes the schedule result or return value. No course_miniapp_events or conversion_funnel_events row, payload, attribution or KPI input changes; Course > Knowledge Retention (Overall only) reads the new table. tests/test_course_review_evidence.py and tests/test_course_review_evidence_postgres.py."
     },
     {
       "path": "app/services/course_knowledge_collection_service.py",
@@ -5547,6 +5625,28 @@
             "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_course_friends_failures_reach_inbox_without_private_content"
           }
         }
+      },
+      {
+        "id": "story_series",
+        "platforms": {
+          "android": {
+            "status": "not_applicable",
+            "reason": "Closed in every client: no screen calls the Lenta routes before stage 4 of openspec/changes/story-series-training-hub, which brings the client reports and changes this entry to covered."
+          },
+          "iphone_pwa": {
+            "status": "not_applicable",
+            "reason": "Closed in every client: no screen calls the Lenta routes before stage 3 of openspec/changes/story-series-training-hub, which brings the client reports and changes this entry to covered."
+          },
+          "telegram": {
+            "status": "not_applicable",
+            "reason": "Closed in every client: no screen calls the Lenta routes before stage 3 of openspec/changes/story-series-training-hub, which brings the client reports and changes this entry to covered."
+          },
+          "server": {
+            "status": "covered",
+            "reporter": "app/services/monitoring/backend.py",
+            "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_story_series_failures_reach_inbox_without_private_content"
+          }
+        }
       }
     ],
     "android_packages": {
@@ -5848,6 +5948,15 @@
       ],
       "app/services/course_friends_service.py": [
         "friends:server"
+      ],
+      "app/api/story_series.py": [
+        "story_series:server"
+      ],
+      "app/services/story_series_service.py": [
+        "story_series:server"
+      ],
+      "app/services/story_content.py": [
+        "story_series:server"
       ]
     },
     "legacy_baseline": [

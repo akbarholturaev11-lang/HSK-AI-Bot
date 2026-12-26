@@ -22,8 +22,8 @@ from app.db.models.course_word_mastery import WORD_MASTERY_MAX_BOX, WORD_MASTERY
 # Who graded the answer. `practice` drills are graded on the client; the
 # others are graded by the server. `unspecified` is only for a writer that has
 # not declared one (a guard test keeps production writers explicit).
-REVIEW_SOURCES = ("practice", "voice", "mistake_review", "learning_loop", "unspecified")
-SERVER_GRADED_SOURCES = frozenset({"voice", "mistake_review", "learning_loop"})
+REVIEW_SOURCES = ("practice", "voice", "mistake_review", "learning_loop", "story", "unspecified")
+SERVER_GRADED_SOURCES = frozenset({"voice", "mistake_review", "learning_loop", "story"})
 
 # When the review happened against the schedule, in the learner's local days:
 # `new` — no schedule yet for this word and skill (first graded attempt);

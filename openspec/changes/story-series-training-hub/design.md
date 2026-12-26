@@ -38,14 +38,15 @@ They are not in the owner's layout, so Trenirovka has no card for them. Their fi
 ### 3. A part
 
 - **File:** MP4, H.264, 720×608, 30 fps, AAC mono 64 kbit/s, fast start, no text in the picture except the title of the film, at most 1.5 MB. Poster: WebP, at most 30 KB. The name contains the content hash.
-- **Layer:** lines with times; words with pinyin, meaning and their dictionary rows; three translations; one to three ready questions with answers per line; the check and the end question. It comes with the feed, so nothing on the screen needs another request.
+- **Layer:** lines with times; words with pinyin, meaning and their dictionary rows; the translation in the asked language; one to three ready questions with answers per line; the end question. It comes with the feed, about 5 KB compressed a part, so nothing on the screen needs another request. The check comes with Start: its word depends on what the learner looks up, and the right answer never travels before the learner has answered.
+- **Source:** one file per series in `app/course_content/stories`, checked and completed by `scripts/story_part.py`. `levels` names one level of a course, or the same level of both courses (HSK 1 and HSK 3.0 1). A series without a media host in the settings (`COURSE_STORIES_MEDIA_URL`) is not shown.
 - **Host:** a public R2 bucket on the existing zone, without egress fees. Cloudflare documents that Safari can refuse cached MP4 answers with weak ETags, so one file plays on a real iPhone from there before the player is built on it. Fallback: the application volume. Android's `MediaUrl` gets the host by name.
 
 *Rejected:* our web animation in the clients: lighter, but Android would need a second drawing engine. It stays the way a picture is made.
 
 ### 4. One help sheet
 
-The word and the line open the same sheet with the same parts: ready questions, answers, a field. Ready answers are data. A typed question goes to `AssistantService` with the series, the part and the line as context, under the existing limit `ai.text`; the two web hosts get a route on that service, Android has one.
+The word and the line open the same sheet with the same parts: ready questions, answers, a field. Ready answers are data. A typed question goes to `AssistantService` with the lines up to the current one as context, under the existing limit `ai.text`. All three surfaces use one Lenta route, so the context is written by the server and not by a client; the client repeats the same request until the answer is there, and one id is one question.
 
 The small question inside a word's answer is graded on the device and sent nowhere. Only the check at the end of a part counts, so there is one way for an answer to reach spaced repetition.
 
@@ -55,16 +56,17 @@ One router factory for the three surfaces (the `course_friends.py` pattern):
 
 | Request | Does |
 |---|---|
-| Feed | Up to 6 series, the full layer of the next 2 parts, what is left today |
-| Start | Checks the limit of a new part, writes the row |
+| Feed | Up to 6 series, the full layer of the next 2 parts, what is left today; a series and a part can be asked for by name |
+| Start | Checks the order and the limit of a new part, writes the row, gives the check |
 | Finish | First answer of the check and the looked-up words, once; safe to repeat |
-| Save word | Sets or clears it |
+| Words | The saved words; sets or clears one |
+| Ask | A typed question (section 4) |
 
 **Order of the feed,** a plain sort: the series in progress; then those of the learner's level with 85–95 % known words; among them more words due for review. A swipe takes the next one.
 
 **Tables:** `story_part_progress` (learner + series + part: platform, started, finished, first answer) and `user_words` (learner + word: saved time, number of lookups, last lookup). Both are bounded by the content and by 500 saved words, so no clean-up job is needed. Both go with the account on deletion and reset.
 
-**Learning:** the first answer goes to `CourseWordMasteryService.apply_results(source="story")`, which moves a word only when it is due. Three lookups of a word make it the word of a later check. Looking, tapping and saving move nothing. No XP and no streak: watching must not replace a lesson.
+**Learning:** the first answer goes to `CourseWordMasteryService.apply_results(source="story")`, which moves a word only when it is due. Three lookups of a word make it the word of a later check that has it among its answers; a right answer sets the count back. Looking, tapping and saving move nothing. No XP and no streak: watching must not replace a lesson.
 
 **Limit:** action `story.part` in the existing configuration, free 3 new parts a day, trial 10, Pro without a limit; watching again is free. One entry in `DOORS`, closed until the owner opens it.
 
@@ -74,10 +76,12 @@ One router factory for the three surfaces (the `course_friends.py` pattern):
 |---|---|
 | Course first paint | No new request; two indexed counts in the map, only for an open account |
 | Lenta module | Loaded on the first visit; 25 KB compressed |
-| Feed | 40 KB compressed, at most 4 SQL statements |
+| Feed | 40 KB compressed; at most 10 reads, the same number for any number of series |
 | First picture | The poster in reserved space, no layout shift |
 | Video start after a tap | p75 1.5 s in the lab, 2.5 s in the field |
 | Preloading | The next part only, after half of the current one, never with data saver |
+
+The first plan said 4 SQL statements for the feed. The rules it follows (who the learner is, the free policy, the limit, progress, level, due words, saved words) are each one short read of rows of one learner, and they stay in the services that own them. `tests/test_story_series.py` holds the number.
 
 One `<video>` element serves the whole feed: iPhone allows sound only for an element the learner has started.
 

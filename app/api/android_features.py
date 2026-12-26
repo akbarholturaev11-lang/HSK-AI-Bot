@@ -143,6 +143,7 @@ ANDROID_CHECKOUT_ORIGIN_SOURCES = {
     "recognition_limit": "android_recognition_limit",
     "pronunciation_limit": "android_pronunciation_limit",
     "voice_limit": "android_voice_limit",
+    "story_limit": "android_story_limit",
     "profile_subscription": "android_profile_subscription",
     "profile_renewal": "android_profile_renewal",
 }

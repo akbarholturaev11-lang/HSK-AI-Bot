@@ -292,7 +292,7 @@ class AssistantService:
                 history = [{"role": m.role, "content": m.content[:3000]} for m in reversed(history_rows)]
                 catalog = self.action_catalog(lang, sources)
                 system = (
-                    "You are HSK AI, a calm Chinese tutor inside the Android learning app. "
+                    "You are HSK AI, a calm Chinese tutor inside the HSK AI learning app. "
                     f"Reply in {ai._language_name(lang)}, at {user.level} level. Every Chinese example needs Hanzi, pinyin and translation. "
                     "Answer the actual question concisely. Explain the current visible item when the user says 'this'. "
                     f"{LEARNING_SAFETY_INSTRUCTION} "

@@ -644,6 +644,43 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                             sessions=sessions, reporter=reporter, trigger=trigger,
                             inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_story_series_failures_reach_inbox_without_private_content(self):
+        import tests.test_pwa_browser_auth as pwa
+        from app.api.story_series import create_story_series_router
+        from app.services.story_series_service import StorySeriesService
+
+        settings = pwa.settings(COURSE_STORIES_ENABLED=True, COURSE_STORIES_ALLOWLIST="",
+                                COURSE_STORIES_MEDIA_URL="https://media.test")
+        private = AsyncMock(side_effect=RuntimeError("private word and question"))
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.include_router(create_story_series_router(session_factory=sessions, settings_obj=settings))
+            app.add_middleware(DiagnosticMiddleware, reporter_obj=reporter)
+
+            def failure(command, method, body):
+                async def trigger():
+                    headers = {"X-Telegram-Init-Data": signed(settings.BOT_TOKEN)}
+                    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                        # An ordinary refusal is an answer, not a failure.
+                        missing = await client.post("/api/v3/stories/start", headers=headers,
+                                                    json={"series": "no-such-series", "part": 1})
+                        self.assertEqual(missing.status_code, 404, missing.text)
+                        with patch.object(StorySeriesService, method, private):
+                            response = await client.post(f"/api/v3/stories/{command}", headers=headers, json=body)
+                    self.assertEqual((response.status_code, response.json()),
+                                     (503, {"ok": False, "error": "stories_unavailable"}))
+                return trigger
+
+            with patch.object(backend, "reporter", reporter):
+                for site, trigger in (("v3_stories_feed", failure("feed", "_order", {})),
+                                      ("v3_stories_words", failure("words", "_lock", {"word": "热"}))):
+                    with self.subTest(site=site):
+                        await assert_monitoring_chain(
+                            self, platform="server", feature="story_series", failure="server_exception", site=site,
+                            sessions=sessions, reporter=reporter, trigger=trigger,
+                            inbox_route="/api/admin/v1/inbox/list")
+
     async def test_saturated_backend_writer_reports_its_drop_to_inbox(self):
         async with pg_sessions(PG_URL) as sessions:
             reporter = BackendReporter(session_factory=sessions, settings_obj=SimpleNamespace(MONITORING_MODE="all"),

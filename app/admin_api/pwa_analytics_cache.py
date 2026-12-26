@@ -16,6 +16,7 @@ from app.admin_api.pwa_analytics_android_pro import android_pro_attempt_funnel
 from app.admin_api.pwa_analytics_freshness import platform_freshness
 from app.admin_api.pwa_analytics_experiments import experiment_metrics
 from app.admin_api.pwa_analytics_states import has_legacy_filter, metric_states
+from app.admin_api.pwa_analytics_stories import stories_metrics
 from app.db.models.user import User
 from app.db.models.payment import Payment
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
@@ -66,9 +67,11 @@ async def _legacy_projection(db,query,*,section):
         result['scope']['period_filter_applied']=False
     elif section=='course' and query.platform!='overall':
         result['metrics']=await course_platform_metrics(db,platform=query.platform,since=since,now=now)
+        result['metrics']['stories']=await stories_metrics(db,since=since,now=now,platform=query.platform)
     elif section=='course':
         result['metrics']=await learning_metrics(db,period=query.period,since=since,now=now)
         result['metrics']['friends']=await friends_metrics(db,since=since,now=now)
+        result['metrics']['stories']=await stories_metrics(db,since=since,now=now)
     elif section=='funnel':
         result['metrics']=await funnel_metrics(db,since=since,now=now,platform=query.platform)
         if query.platform in ('overall','iphone_pwa'):

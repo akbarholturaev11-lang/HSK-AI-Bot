@@ -508,6 +508,12 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         asked=datetime.now(timezone.utc)-timedelta(days=2)
         db.add(CourseFriendship(user_low_id=1,user_high_id=2,status='friends',requested_by_id=1,requested_at=asked,
             source='rating',accepted_at=asked+timedelta(hours=1)))
+        # Lenta: one learner finished the first part and opened the second one, another only started.
+        from app.db.models.story_series import StoryPartProgress
+        for uid,part,client,ended in ((1,1,'android',True),(1,2,'android',False),(2,1,'telegram',False)):
+            db.add(StoryPartProgress(user_id=uid,series='fire-mountain',part=part,platform=client,day=asked.date(),check_word='热',
+                started_at=asked+timedelta(minutes=part),finished_at=asked+timedelta(minutes=3) if ended else None,
+                correct=True if ended else None))
         db.add(SubscriptionEntryEvent(user_id=1,telegram_id=1001,source='android_course_limit',client='android',
                                       created_at=datetime.now(timezone.utc)-timedelta(hours=2)))
         await db.execute(update(AdminPwaSession).values(revoked_at=__import__('datetime').datetime.now(__import__('datetime').timezone.utc)))
@@ -1174,6 +1180,12 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         friends=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsFriends']))
                         await expect(friends.locator('tbody tr').first.locator('td')).to_have_text([labels['analyticsFriendsSourcerating'],'1','1','100%'])
                         await expect(friends.locator('.stat-info-row',has_text=labels['analyticsFriendsPairs'])).to_contain_text('1')
+                        stories=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsStories']))
+                        await expect(stories.locator('table').first.locator('tbody tr').first.locator('td')).to_have_text([labels['analyticsTelegram'],'1','1','0%','—'])
+                        await expect(stories.locator('table').first.locator('tbody tr').nth(1).locator('td')).to_have_text([labels['analyticsAndroid'],'1','2','50%','100%'])
+                        await expect(stories.locator('.stat-info-row',has_text=labels['analyticsStoriesContinued'])).to_contain_text('100%')
+                        await expect(stories.locator('table').last.locator('tbody tr td').nth(2)).to_have_text('50%')
+                        await stories.screenshot(path=str(output/f'stories-{width}.png'))
                         practice=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsPracticeSections']))
                         await expect(practice.locator('tbody tr')).to_have_count(11)  # nine of Practice, Quests and Friends
                         await expect(practice.locator('tbody tr').nth(0).locator('td')).to_have_text([labels['analyticsPracticehub'],'2','2','0','—'])

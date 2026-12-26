@@ -222,6 +222,8 @@ class Settings(BaseSettings):
     # While off, only the listed comma-separated user IDs have them.
     COURSE_STORIES_ENABLED: bool = False
     COURSE_STORIES_ALLOWLIST: str = ""
+    # Where the videos of Lenta are, without the last slash. Empty = there is no series yet.
+    COURSE_STORIES_MEDIA_URL: str = ""
     # Pro offer doors (app/services/pro_offer.py), comma-separated names. Empty =
     # every client keeps its previous Pro windows. Listed comma-separated user
     # IDs have every door while it is still closed for the others.

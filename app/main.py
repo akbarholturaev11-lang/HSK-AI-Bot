@@ -115,6 +115,7 @@ from app.api.course_exercise_receipts import create_course_exercise_receipts_rou
 from app.api.course_friends import create_course_friends_router
 from app.api.course_quests import create_course_quests_router
 from app.api.friend_link import create_friend_link_router
+from app.api.story_series import create_story_series_router
 from app.services.course_friends_service import add_rating_refs, is_open as friends_open
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import challenge_ref, create_desktop_rating_router, rows_without_ids, visible_row
@@ -1093,6 +1094,10 @@ app.include_router(create_course_friends_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 app.include_router(create_friend_link_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+# Lenta: closed until COURSE_STORIES_ENABLED (or a tester's user id).
+app.include_router(create_story_series_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 # Bepul limit darvozalari. `app/main.py` dan ajratildi, chunki bu yerdagi
@@ -6727,7 +6732,7 @@ async def subscription_miniapp_overview(request: Request):
 _MINIAPP_INLINE_PRO_SOURCES = frozenset({
     "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
     "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
-    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon",
+    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon", "v3_story_limit",
 })
 
 
