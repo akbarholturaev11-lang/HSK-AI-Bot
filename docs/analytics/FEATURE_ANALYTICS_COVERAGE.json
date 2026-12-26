@@ -3659,11 +3659,11 @@
         },
         "telegram": {
           "status": "partial",
-          "reason": "Signed Mini App practice routes tag training starts and completions with the route-set client telegram; Course > Telegram features read them from attributed_since on. No route chain test."
+          "reason": "Signed Mini App practice routes tag training starts and completions with the route-set client telegram; Course > Telegram features read them from attributed_since on. No route chain test. With Trenirovka on (story-series-training-hub, closed by default) its tab is recorded as `hub` and each card, the voice call included, with the entry `hub`; quota, limit and checkout sources keep their names. Proven by tests/e2e/test_training_hub_web.py."
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "PWA practice training has no V10 writer; opened Practice sections (practice_section_opened) are written by the PWA event route since quests hub Stage 1, and opened Quests and Friends since 2026-12-25."
+          "reason": "PWA practice training has no V10 writer; opened Practice sections (practice_section_opened) are written by the PWA event route since quests hub Stage 1, and opened Quests and Friends since 2026-12-25. With Trenirovka on (story-series-training-hub, closed by default) its tab is recorded as `hub` and each card, the voice call included, with the entry `hub`; quota, limit and checkout sources keep their names. Proven by tests/e2e/test_training_hub_web.py."
         },
         "macos": {
           "status": "not_instrumented",

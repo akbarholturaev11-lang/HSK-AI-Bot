@@ -1731,7 +1731,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 <link href="/course_v3_data/profile-carousel.css?v=20261121-ae83ad0561d3" rel="stylesheet">
 <link href="/course_v3_data/rating-podium.css?v=20261105-1" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-4749860c54ef"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261224-9db0e6aeee25"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b"><script>/* Wide screens (both web hosts): the side rail, the course landscape and the wide look of every tab. A phone never asks for them, on its side either (up to 956 by 440); without them the map stays in its column. */(function(){var wide=window.matchMedia&&matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)"),asked=false;if(!wide)return;function load(){if(asked||!wide.matches)return;asked=true;["/course_v3_data/course-landscape.css?v=20261225-4004e70552f8","/course_v3_data/course-wide-tabs.css?v=20261225-09a19f931696","/course_v3_data/course-wide-lesson.css?v=20261225-5695ab5bd2b9"].forEach(function(href){var css=document.createElement("link");css.rel="stylesheet";css.setAttribute("blocking","render");css.href=href;document.head.appendChild(css)});["/course_v3_data/course-landscape.js?v=20261225-dc669133397b","/course_v3_data/course-wide-lesson.js?v=20261225-cb4cd6b3f7f1"].forEach(function(src){var js=document.createElement("script");js.async=false;js.src=src;document.head.appendChild(js)})}load();if(wide.addEventListener)wide.addEventListener("change",load)})();</script>
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-4749860c54ef"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261224-9db0e6aeee25"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b"><script>/* Wide screens (both web hosts): the side rail, the course landscape and the wide look of every tab. A phone never asks for them, on its side either (up to 956 by 440); without them the map stays in its column. */(function(){var wide=window.matchMedia&&matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)"),asked=false;if(!wide)return;function load(){if(asked||!wide.matches)return;asked=true;["/course_v3_data/course-landscape.css?v=20261226-a7491182249b","/course_v3_data/course-wide-tabs.css?v=20261225-09a19f931696","/course_v3_data/course-wide-lesson.css?v=20261225-5695ab5bd2b9"].forEach(function(href){var css=document.createElement("link");css.rel="stylesheet";css.setAttribute("blocking","render");css.href=href;document.head.appendChild(css)});["/course_v3_data/course-landscape.js?v=20261225-dc669133397b","/course_v3_data/course-wide-lesson.js?v=20261225-cb4cd6b3f7f1"].forEach(function(src){var js=document.createElement("script");js.async=false;js.src=src;document.head.appendChild(js)})}load();if(wide.addEventListener)wide.addEventListener("change",load)})();</script>
 </head>
 <body class="hsk-scene-page">
 <div id="hsk-launch-splash" class="is-playing" role="img" aria-label="HSK AI">
@@ -2018,7 +2018,7 @@ function startHsk30AccessMonitor(){
 function courseCheckoutReturnParams(){
   var q=new URLSearchParams();
   q.set("return_to","course");
-  q.set("return_tab",["course","mashq","voice","rating","profile"].indexOf(SCREEN)>=0?SCREEN:"course");
+  q.set("return_tab",["course","mashq","stories","voice","rating","profile"].indexOf(SCREEN)>=0?SCREEN:"course");
   var level=(MAP&&MAP.level)||getSelectedLevel();
   if(/^(?:hsk[1-4]|nhsk[1-3])$/.test(String(level)))q.set("return_level",level);
   return q;
@@ -3068,7 +3068,7 @@ function refreshCourseProgress(afterWrite){
     }
     if(!valid)return false;
     if(d.user)scheduleShortAccessRefresh(d.user);MAP.pro_expiry_notice=d.pro_expiry_notice||null;MAP.pro_expiry_title=d.pro_expiry_title||null;if(!MAP.pro_expiry_notice&&$("#sheet").classList.contains("pro-expiry-sheet"))App.closeSheet();
-    if(hasToday){MAP.today=d.today;MAP.todayRefreshFailed=false}MAP.quests=d.quests||null;
+    if(hasToday){MAP.today=d.today;MAP.todayRefreshFailed=false}MAP.quests=d.quests||null;if(MAP.training&&d.training){MAP.training=d.training;if(SCREEN==="voice")trainingScreen(SCREEN)} /* the numbers after a practice; the tabs themselves change on the next launch */
     if(d.progress)MAP.progress=d.progress;if(d.run)MAP.run=d.run;if(d.lesson_limit){MAP.lesson_limit=d.lesson_limit;proOfferSync(d)}
     if(d.foundation){var foundationChanged=foundationIsComplete()!==d.foundation.completed;MAP.foundation=d.foundation;if(foundationChanged)MAP.units=d.units;}
     if(d.study_setup)adoptStudySetup(d);
@@ -8408,7 +8408,7 @@ function ratingPodiumHtml(memberCount){
 /* Lenta and Trenirovka (course-training.js, openspec/changes/story-series-training-hub): the map field
    `training` is the switch of the two tabs and the numbers on their cards. Without it Practice and AI Voice
    are as before; `mashq` and `voice` both open Trenirovka. A page that cannot load gives the old tabs back. */
-var TRAINING_JS="/course_v3_data/course-training.js?v=20261225-a7fd68191c08",TRAINING_CSS="/course_v3_data/course-training.css?v=20261225-bc1a2242a57b",TRAINING_MODULE=null;
+var TRAINING_JS="/course_v3_data/course-training.js?v=20261226-ad4565ba121f",TRAINING_CSS="/course_v3_data/course-training.css?v=20261226-85127ed5208e",TRAINING_MODULE=null;
 function trainingOn(){return MAP?!!MAP.training:!!window.HSK_TABS_KEPT}
 function trainingModule(){
   if(!TRAINING_MODULE)TRAINING_MODULE=moduleAssets(TRAINING_CSS,TRAINING_JS).catch(function(error){TRAINING_MODULE=null;throw error});
@@ -11576,6 +11576,6 @@ window.addEventListener("pageshow",function(ev){
   HskPwaFeedback.openRelease({canOpen:function(){return SCREEN==="course"&&document.visibilityState==="visible"&&!NavBack.blocked()&&!NavBack.top()&&
     !document.querySelector("#hsk-launch-splash:not(.is-done),#hsk-pwa-notice-root:not([hidden]),#tour.on,#sheet.on,#flow.on")}});
 },6000)},{once:true});</script>
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261222-be6686a780a8";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261226-07cd6557f0e3"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261222-be6686a780a8";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
 </body>
 </html>

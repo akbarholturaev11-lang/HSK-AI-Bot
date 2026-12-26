@@ -60,8 +60,10 @@
   function screen(tab) {
     var box = root.document.getElementById("s-" + tab), html = tab === "stories" ? noSeries() : hub();
     if (!box || drawn[tab] === html && box.querySelector(".tn-hub,.tn-none")) return; // the same page keeps its focus
+    var held = box.contains(root.document.activeElement) && root.document.activeElement.id;
     drawn[tab] = html;
     box.innerHTML = html;
+    if (held && root.document.getElementById(held)) root.document.getElementById(held).focus({ preventScroll: true });
     box.onclick = function (event) {
       var button = event.target.closest && event.target.closest("[data-tool]");
       if (button) open(button.dataset.tool);

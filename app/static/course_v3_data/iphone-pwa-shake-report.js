@@ -291,8 +291,9 @@
     var screen = typeof SCREEN === "string" ? SCREEN : "";
     // Only the lesson and practice surfaces can be captured automatically;
     // profile, Settings, voice, rating, identity and payment pages may contain PII.
-    if (onCourse && (screen !== expectedScreen ||
-        (screen !== "course" && screen !== "mashq"))) return false;
+    // Trenirovka is Practice on the voice tab: its cards, no conversation.
+    var practice = screen === "mashq" || screen === "voice" && !!document.querySelector("#s-voice .tn-hub");
+    if (onCourse && (screen !== expectedScreen || (screen !== "course" && !practice))) return false;
     if (location.pathname === "/iphone-pwa/checkout" ||
         document.visibilityState === "hidden" ||
         // Reject checkout/receipt/auth/paywall overlays, including

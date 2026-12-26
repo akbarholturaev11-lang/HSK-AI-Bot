@@ -617,7 +617,7 @@ function courseReturnUrl(){
   const lang=PARAMS.get("lang");
   const requestedTab=PARAMS.get("return_tab");
   const level=PARAMS.get("return_level");
-  const tab=["course","mashq","voice","rating","profile"].includes(requestedTab)?requestedTab:"course";
+  const tab=["course","mashq","stories","voice","rating","profile"].includes(requestedTab)?requestedTab:"course";
   const query=new URLSearchParams({lang:["ru","uz","tj"].includes(lang)?lang:"uz",tab});
   if(/^(?:hsk[1-4]|nhsk[1-3])$/.test(level||""))query.set("level",level);
   const requestedPage=PARAMS.get("return_page");
@@ -2943,6 +2943,6 @@ $("#receiptInput").addEventListener("change",async event=>{
 render();
 loadOverview();
 </script>
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261226-07cd6557f0e3"></script>
 </body>
 </html>

@@ -126,6 +126,97 @@ def test_the_six_cards_fit_one_screen(course, width, theme):
     it.shot(f"lenta-{width}-{theme}")
 
 
+@pytest.mark.parametrize("size", [(900, 700), (1280, 720), (1440, 900)])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_a_wide_screen_gives_the_cards_the_stage_beside_the_rail(course, size, theme):
+    it = course(lang="ru", theme=theme)
+    page = it.page
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.wait_for_function("() => window.HskCourseLandscape && HskCourseLandscape.on()")
+    it.hub()
+    rail = page.locator("#nav").bounding_box()
+    assert rail["x"] == 0 and rail["height"] == size[1]
+    assert page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]") == list(size)
+    boxes = [page.locator(card).bounding_box() for card in CARDS]
+    voice = boxes[0]
+    assert all(box["x"] >= rail["width"] and box["x"] + box["width"] <= size[0] and box["y"] + box["height"] <= size[1] for box in boxes)
+    assert all(voice["x"] + voice["width"] < box["x"] for box in boxes[1:]) and voice["height"] > size[1] * .85
+    assert page.evaluate("""() => [...document.querySelectorAll('#s-voice .tn-hub strong,#s-voice .tn-row span')]
+        .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > t.closest('button').getBoundingClientRect().right)
+        .map(t => t.textContent)""") == []
+    assert page.evaluate("getComputedStyle(document.querySelector('#s-voice')).backgroundColor") != "rgb(0, 0, 0)"
+    # Its own sign in the rail, in the colour of its name, and the "New" label beside the rail.
+    sign, name = page.evaluate("""() => ['.fab svg', '.lbl'].map(q => { const e = document.querySelector('#nav .center ' + q);
+        return [getComputedStyle(e).color, e.getBoundingClientRect().width] })""")
+    assert sign[0] == name[0] and sign[1] >= 20
+    assert page.evaluate("[...document.querySelectorAll('#nav .hsk-ntag')].every(e => e.getBoundingClientRect().left >= document.querySelector('#nav').getBoundingClientRect().right - 8)")
+    it.shot(f"wide-{size[0]}-{theme}")
+    it.tab("stories")
+    box = page.locator("#s-stories .tn-none").bounding_box()
+    assert [box["x"], box["x"] + box["width"], box["height"]] == [rail["width"], size[0], size[1]]
+    it.shot(f"wide-lenta-{size[0]}-{theme}")
+    assert it.errors == []
+
+
+def test_the_numbers_follow_a_practice_without_a_new_launch(course):
+    it = course()
+    page = it.page
+    it.hub()
+    page.locator("#m-recog").focus()  # by keyboard: a tap gives a button no focus in Safari
+    page.keyboard.press("Enter")
+    page.wait_for_function("() => document.querySelector('#pwa-practice-layer iframe')")
+    it.training = {"recognition": 2, "pronunciation": 0, "mistakes": 140}
+    page.evaluate("RESOURCE.closePracticeFrame(document.querySelector('#pwa-practice-layer iframe').contentWindow)")
+    page.wait_for_function("() => document.querySelector('#m-recog span').textContent === \"2 so'z\"")
+    assert page.locator("#m-pron span").count() == 0
+    assert page.evaluate("document.activeElement.id") == "m-recog"  # the new numbers do not take the focus away
+    # The switch closed meanwhile: the tabs stay under the learner and change on the next launch.
+    it.training = None
+    page.evaluate("refreshCourseProgress(true)")
+    page.wait_for_function("() => !PROGRESS_REFRESH")
+    assert page.evaluate(NAV)[1] == "stories" and page.locator("#m-recog").is_visible()
+
+
+LIMITS = {"#m-voice": "v3_voice_limit", "#m-recog": "v3_recognition_limit", "#m-pron": "v3_pronunciation_limit",
+          "#m-test": "v3_test_limit", "#m-mist": "v3_mistake_review"}
+
+
+def test_a_spent_limit_leads_to_pro_with_the_same_source_and_back_to_the_page(course):
+    it = course()
+    page = it.page
+    page.evaluate("""() => { window.asked = []; window.HSKPwaInlinePro = {
+        open(options) { asked.push(options.source); this.close = options.onClose; return true }, isOpen: () => false } }""")
+    it.hub()
+    child = "document.querySelector('#pwa-practice-layer iframe').contentWindow"
+    for card, source in LIMITS.items():
+        page.locator(card).click()
+        page.wait_for_function("() => document.querySelector('#pwa-practice-layer iframe')")
+        assert page.evaluate(f"source => RESOURCE.openPracticeLimit({child}, source)", source) is True
+        assert page.evaluate("asked.pop()") == source
+        # A payment outside the page comes back to the same tab.
+        assert page.evaluate("courseCheckoutReturnParams().get('return_tab')") == "voice"
+        page.evaluate("HSKPwaInlinePro.close({paid: false})")
+        page.wait_for_function("() => !document.querySelector('#pwa-practice-layer')")
+        assert it.screen() == ["voice", "s-voice", "voice"] and page.locator(card).is_visible(), card
+    assert page.evaluate("asked") == []
+    it.tab("stories")
+    assert page.evaluate("courseCheckoutReturnParams().get('return_tab')") == "stories"
+
+
+def test_a_bug_report_can_show_the_page_but_not_the_old_voice_tab(course):
+    """The report takes its own picture of the course and of Practice; Trenirovka is Practice now."""
+    script = (STATIC / "course_v3_data/iphone-pwa-shake-report.js").read_text(encoding="utf-8")
+    start = script.index("  function safeReportCaptureSurface")
+    check = "() => { const onCourse = true; " + script[start:script.index("  async function captureViewport", start)] + " return safeReportCaptureSurface(SCREEN) }"
+    for training, allowed in ((NUMBERS, True), (None, False)):
+        it = course(training=training)
+        it.tab("voice")
+        it.page.locator("#s-voice .tn-hub, #s-voice .voicebox > button").wait_for()
+        assert it.page.evaluate(check) is allowed
+        it.tab("profile")
+        assert it.page.evaluate(check) is False
+
+
 def test_every_card_opens_its_tool_once_and_says_from_where(course):
     it = course()
     page = it.page
