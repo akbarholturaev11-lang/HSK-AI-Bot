@@ -54,6 +54,7 @@ def film(name=FIRE, *, parts=5, levels=("hsk2", "nhsk2"), without=()):
     first.words = {word: row for word, row in first.words.items() if word not in without}
     series.id, series.hidden, series.levels = name, False, list(levels)
     series.parts = [first.model_copy(update={"n": number, "video": f"{name}/{number}-0123456789ab.mp4",
+                                             "light": f"{name}/{number}-ba9876543210.mp4",
                                              "poster": f"{name}/{number}-0123456789ab.webp"}, deep=True)
                     for number in range(1, parts + 1)]
     return series

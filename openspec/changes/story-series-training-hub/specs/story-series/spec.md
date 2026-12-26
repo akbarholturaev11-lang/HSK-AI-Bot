@@ -96,12 +96,26 @@ Media SHALL be delivered from a separate media host. Watching, tapping words and
 
 ### Requirement: The feed does not slow the course
 
-Opening the course SHALL NOT download the code or the media of the feed. Only the next part SHALL be loaded ahead, and nothing SHALL be loaded ahead when the learner's device asks to save data.
+Opening the course SHALL NOT download the code or the media of the feed. Only the video of the next part SHALL be loaded ahead, only after the part on the screen has arrived, and none when the learner's device asks to save data.
 
 #### Scenario: A learner who never opens the tab
 
 - **WHEN** the course opens and the learner stays on it
 - **THEN** no request for the feed, its code or its media is made
+
+### Requirement: A slow connection still plays
+
+A video SHALL start with what has arrived and load on while it plays. Every part SHALL have a light copy; a video that stands still SHALL go on with it from the same second, and the next parts SHALL begin with it until the connection is good again. The next part SHALL wait whole on the device when the connection allows it. A video that still receives data SHALL NOT be reported as failed.
+
+#### Scenario: The connection gets weak in the middle of a part
+
+- **WHEN** the video stands still for more than two and a half seconds, or for the second time in the part
+- **THEN** its light copy goes on from that second without a question to the learner
+
+#### Scenario: The internet is gone between two parts
+
+- **WHEN** the next part has been loaded ahead and the learner opens it without a connection to the media host
+- **THEN** it plays
 
 ### Requirement: Use and failures are visible to the owner
 
@@ -109,26 +123,31 @@ Admin SHALL show reach, finish, continuation, return and first-answer results by
 
 #### Scenario: The media host is down
 
-- **WHEN** a part shows no picture for 10 seconds while the device is online
+- **WHEN** a part receives no data for 10 seconds while the device is online
 - **THEN** the learner can retry or go to another series, and one grouped failure appears in the Inbox
 
 ### Requirement: Only a complete part can be published
 
-Publishing SHALL refuse a part without all three translations, without the source, owner and licence of its clip, with a word that has neither a dictionary row nor its own pinyin and meanings, with wrong times, without sound, or over the size limit. A published part SHALL be hideable without a client release.
+Publishing SHALL refuse a part without all three translations, without its light copy, with a word that has neither a dictionary row nor its own pinyin and meanings, with wrong times, without sound, or over the size limit. A published part SHALL be hideable without a client release.
 
 #### Scenario: A missing Tajik line
 
 - **WHEN** one line has no Tajik translation
 - **THEN** the part is not published and the reason names the line
 
-#### Scenario: A clip of unknown origin
+#### Scenario: A film the owner gives
 
-- **WHEN** a part has no licence written down
-- **THEN** it is not published, whatever else is ready
+- **WHEN** the owner gives a video and names no maker
+- **THEN** the part can be published, and the learner sees no name
 
-### Requirement: The owner sees a new part before the learners
+#### Scenario: A maker who must be named
 
-A new part SHALL be hidden from learners until it is opened by its own command. The accounts that check Lenta SHALL see hidden parts that have their media, of any level.
+- **WHEN** the owner names a maker or a licence
+- **THEN** the settings of the part show them to the learner
+
+### Requirement: A part is opened by its own command
+
+A new part SHALL be hidden from learners until it is complete and opened by its own command. The accounts that check Lenta SHALL see hidden parts that have their media, of any level. A video given by the owner is the word to open its parts, unless the owner asks to see them first.
 
 #### Scenario: A part that waits for the owner
 

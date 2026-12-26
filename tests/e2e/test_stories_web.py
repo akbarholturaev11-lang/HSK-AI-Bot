@@ -44,6 +44,7 @@ class Lenta(Course):
         self.saved, self.asked, self.lookups, self.answers = [], [], {}, []
         self.commands, self.fails, self.trials, self.sounds = [], {}, [], []
         self.ask_steps = ["processing", "done"]
+        self.films, self.credit = [], "HSK AI · own drawing"  # the videos the page has asked for
         kwargs.setdefault("training", {"stories": stories, "recognition": 12})
         super().__init__(browser, host, **kwargs)
 
@@ -51,7 +52,8 @@ class Lenta(Course):
     def part(self, series, n):
         zh, title = NAMES.get(series, (DEMO.zh, DEMO.title.model_dump()))
         piece = DEMO.parts[0].model_copy(update={
-            "n": n, "hidden": False, "seconds": 31.0, "height": self.height, "video": f"{series}/{n}.mp4", "poster": f"{series}/{n}.webp"})
+            "n": n, "hidden": False, "seconds": 31.0, "height": self.height, "video": f"{series}/{n}.mp4",
+            "light": f"{series}/{n}-light.mp4", "poster": f"{series}/{n}.webp"})
         item = DEMO.model_copy(update={"id": series, "zh": zh, "title": story_content.Text(**title), "parts": [piece]})
         return item, piece
 
@@ -77,7 +79,7 @@ class Lenta(Course):
                     "series": one, "zh": self.part(one, 1)[0].zh, "title": getattr(self.part(one, 1)[0].title, body["language"]),
                     "next": self.next(one), "parts": list(range(1, self.parts[one] + 1)),
                     "poster": f"{MEDIA}/{one}/{self.next(one) or 1}.webp", "ratio": story_content.ratio(self.part(one, 1)[1]),
-                    "credit": "HSK AI · own drawing",
+                    "credit": self.credit,
                     "done": [n for n in range(1, self.parts[one] + 1) if (one, n) in self.finished]} for one in order]}
 
     def start(self, body):
@@ -89,7 +91,7 @@ class Lenta(Course):
             self.left = self.left and self.left - 1
         _, piece = self.part(*at)
         shown = [piece.check[1], piece.check[0], piece.check[2]]
-        return {"ok": True, "video": f"{MEDIA}/{piece.video}", "answered": at in self.finished, "remaining": self.left,
+        return {"ok": True, **story_content.films(piece, MEDIA), "answered": at in self.finished, "remaining": self.left,
                 "check": {"word": piece.check[0], "options": [getattr(piece.words[one].g, body["language"]) for one in shown]}}
 
     def finish(self, body):
@@ -118,7 +120,7 @@ class Lenta(Course):
     def serve(self, route):
         url = urlsplit(route.request.url)
         if url.netloc == "media.example.test":
-            self.media(route, url.path)
+            self.media(route, url.path, route.request.resource_type == "fetch")
         elif "/stories/" in url.path and url.path.startswith("/api/v3/"):
             assert ("/pwa/" in url.path) == (self.host == "pwa")
             command, body = url.path.rsplit("/", 1)[-1], json.loads(route.request.post_data)
@@ -147,11 +149,14 @@ class Lenta(Course):
         else:
             super().serve(route)
 
-    def media(self, route, path):
+    def media(self, route, path, whole=False):
+        name = path + (" whole" if whole else "")
+        if not path.endswith(".webp") and name not in self.films:
+            self.films.append(name)
         if path.endswith(".webp"):
             route.fulfill(content_type="image/webp", body=Path(
                 os.getenv("STORY_REVIEW_POSTER") or FIXTURES / "story_part.webp").read_bytes())
-        elif self.movie == "never":
+        elif self.movie == "never" or self.movie == "thin" and "-light" not in path:
             return  # the host takes the request and stays silent
         elif self.movie:
             real = os.getenv("STORY_REVIEW_VIDEO")
@@ -160,6 +165,7 @@ class Lenta(Course):
             start, end = int(start), min(int(end or len(body)), len(body) - 1)
             route.fulfill(status=206 if asked else 200, body=body[start:end + 1], headers={
                 "Content-Type": "video/mp4" if real else "video/webm", "Accept-Ranges": "bytes",
+                "Access-Control-Allow-Origin": "*",
                 **({"Content-Range": f"bytes {start}-{end}/{len(body)}"} if asked else {})})
         else:
             route.fulfill(status=404, body="")
@@ -277,7 +283,7 @@ def test_a_part_from_the_tab_to_the_next_one(lenta, lang):
     it.shot("end")
     page.locator(".le-go").click()
     it.playing()
-    assert page.evaluate("document.querySelector('.le video').src").endswith(f"/{FIRE}/2.mp4")
+    assert page.locator(".le video").get_attribute("aria-label").endswith(" · 2") and src(it).startswith("blob:")
     assert it.commands == ["feed", "start", "finish"], "the next part was already here"
 
 
@@ -612,6 +618,112 @@ def test_a_silent_media_host(lenta):
     assert it.page.locator(".le-slow").count() == 1 and it.told() == []
     it.page.locator(".le-retry").wait_for(timeout=12000)
     assert it.told() == [["story_series", "load_failed", "stories_media", "failed"]]
+
+
+def test_a_slow_line_is_not_a_failure(lenta):
+    it = lenta(movie="never")
+    it.spy()
+    it.enter()
+    it.page.evaluate("setInterval(() => document.querySelector('.le video').dispatchEvent(new Event('progress')), 900)")
+    it.page.wait_for_timeout(13500)
+    assert it.told() == [] and it.page.locator(".le-retry").count() == 0 and it.page.locator(".le-slow").count() == 1
+
+
+def src(it):
+    return it.page.evaluate("document.querySelector('.le video').currentSrc")
+
+
+def test_the_next_part_is_whole_on_the_device_before_it_is_opened(lenta):
+    it = lenta()
+    page = it.enter()
+    it.playing()
+    page.wait_for_timeout(NEVER)
+    assert it.films == [f"/{FIRE}/1.mp4"], "passing by costs only the part on the screen"
+    with page.expect_request(lambda request: request.url.endswith(f"{MOON}/1.webp")):  # and what a swipe brings
+        it.to(5.2)
+    it.wait("document.querySelector('.le-bar').style.getPropertyValue('--here') === '100%'")
+    page.wait_for_timeout(NEVER)
+    assert it.films == [f"/{FIRE}/1.mp4", f"/{FIRE}/2.mp4 whole"]
+    it.to_end()
+    it.answer()
+    it.movie = "never"  # the internet is gone
+    page.locator(".le-go").click()
+    it.playing()
+    assert src(it).startswith("blob:") and it.films[2:] == []
+    it.movie = True
+    # Its copy goes away with it: back in the first part the host is asked, and nothing is kept twice.
+    it.buttons()
+    page.locator(".le-dots").click()
+    page.locator(".le-parts [data-part='1']").click()
+    it.playing()
+    assert src(it) == f"{MEDIA}/{FIRE}/1.mp4"
+
+
+def test_a_part_that_stands_still_goes_on_with_its_light_copy(lenta):
+    it = lenta(movie="thin", left=5)
+    it.spy()
+    page = it.enter()
+    it.playing()
+    assert it.films == [f"/{FIRE}/1.mp4", f"/{FIRE}/1-light.mp4"] and it.told() == []
+    it.to(5.2)
+    page.wait_for_function("() => JSON.parse(localStorage.hsk_v3_lenta).light === 0")  # that one came quickly
+    assert it.films[2:] == [f"/{FIRE}/2-light.mp4 whole"]
+    it.movie = True
+    it.to_end()
+    it.answer()
+    page.locator(".le-go").click()
+    it.playing()
+    it.to(5.2)
+    page.wait_for_timeout(NEVER)
+    assert it.films[3:] == [f"/{FIRE}/3.mp4 whole"], "the full copy again"
+
+
+def test_a_stop_in_the_middle_goes_on_from_the_same_second(lenta):
+    it = lenta()
+    page = it.enter()
+    it.playing()
+    it.to(12)
+    page.wait_for_timeout(NEVER)  # the jump itself is over
+    page.evaluate("document.querySelector('.le video').dispatchEvent(new Event('waiting'))")
+    page.wait_for_function("() => document.querySelector('.le video').currentSrc.includes('-light')")
+    it.playing()
+    assert 11.9 <= page.evaluate("document.querySelector('.le video').currentTime") < 17
+    assert page.evaluate("JSON.parse(localStorage.hsk_v3_lenta).light") == 1
+
+
+def test_the_second_wait_is_enough(lenta):
+    it = lenta()
+    page = it.enter()
+    it.playing()
+    for light in (False, True):
+        assert ("-light" in src(it)) is False
+        page.evaluate("document.querySelector('.le video').dispatchEvent(new Event('waiting'))")
+        page.wait_for_timeout(700)
+        assert ("-light" in src(it)) is light
+        if not light:
+            page.evaluate("document.querySelector('.le video').dispatchEvent(new Event('playing'))")
+    it.playing()
+
+
+@pytest.mark.parametrize("link", ({"saveData": True}, {"effectiveType": "3g"}))
+def test_the_phone_says_that_the_line_is_thin(lenta, link):
+    it = lenta()
+    it.page.evaluate("link => Object.defineProperty(navigator, 'connection', {configurable: true, value: link})", link)
+    it.enter()
+    it.playing()
+    it.to(5.2)
+    it.page.wait_for_timeout(NEVER)
+    # With data saver no video is loaded ahead.
+    assert it.films == [f"/{FIRE}/1-light.mp4"] + ([] if "saveData" in link else [f"/{FIRE}/2-light.mp4 whole"])
+
+
+def test_the_owners_own_film_names_nobody(lenta):
+    it = lenta()
+    it.credit = ""
+    page = it.enter()
+    it.buttons()
+    page.locator(".le-dots").click()
+    assert page.locator(".le-credit").inner_text() == ""
 
 
 def test_a_start_that_did_not_arrive_is_sent_again_at_the_end(lenta):

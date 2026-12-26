@@ -11,7 +11,10 @@
   if (!root || root.HskStories) return;
   var doc = root.document, KEEP = "hsk_v3_lenta";
   /* A part is counted by the day's limit only after this many seconds: passing by costs nothing. */
-  var COUNTED_AFTER = 5, NO_PICTURE_MS = 10000, ASK_EVERY_MS = 1500, ASK_TRIES = 60;
+  var COUNTED_AFTER = 5, ASK_EVERY_MS = 1500, ASK_TRIES = 60;
+  /* The video: without a byte for so long, it has failed; standing for so long, or twice, its light copy goes on. The next part
+     is loaded when this many seconds are ready ahead; at this many bytes a millisecond the full copies come back. */
+  var NO_DATA_MS = 10000, STANDS_MS = 2500, ENOUGH_AHEAD = 12, FAST = 150;
   var ICON = {
     back: '<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>',
     dots: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></g>',
@@ -35,7 +38,8 @@
   var turn = 0;               // grows with every change of the part; an older answer is dropped
   var places = {};            // where a part was left
   var sheet = "", resume = false, returnTo = null, word = "", talk = 0;
-  var frame = 0, overTimer = 0, slowTimer = 0, waitTimer = 0, touchedAt = 0, spare = null, here = false;
+  var frame = 0, overTimer = 0, slowTimer = 0, lightTimer = 0, waitTimer = 0, touchedAt = 0, here = false;
+  var spare = null, held = ""; // the next part, whole on the device; the address of the one that plays from there
   var look = read();
 
   /* ---------- small helpers ---------- */
@@ -50,9 +54,11 @@
   function calm() { try { return root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
   function online() { return root.navigator.onLine !== false; }
   function saving() { var link = root.navigator.connection; return !!(link && link.saveData); }
+  /* The phone says so, or the last part stood still here. An iPhone never says. */
+  function thin() { var link = root.navigator.connection; return !!look.light || saving() || !!link && /2g|3g/.test(link.effectiveType || ""); }
   function read() {
-    try { return Object.assign({ pinyin: 1, gloss: 1, tr: 1, slow: 0 }, JSON.parse(root.localStorage.getItem(KEEP) || "{}")); }
-    catch (e) { return { pinyin: 1, gloss: 1, tr: 1, slow: 0 }; }
+    var plain = { pinyin: 1, gloss: 1, tr: 1, slow: 0, light: 0, host: "" };
+    try { return Object.assign(plain, JSON.parse(root.localStorage.getItem(KEEP) || "{}")); } catch (e) { return plain; }
   }
   function keep() { try { root.localStorage.setItem(KEEP, JSON.stringify(look)); } catch (e) {} }
   function id() {
@@ -138,6 +144,15 @@
     answer.new.forEach(function (one) { marks[one] = "new"; });
     answer.due.forEach(function (one) { marks[one] = "due"; });
     left = answer.limit.remaining;
+    var host = answer.series.length ? new URL(answer.series[0].poster, root.location.href).origin : look.host;
+    if (host !== look.host) { look.host = host; keep(); }
+  }
+  /* The way to the media host is made while the feed is asked for: on a slow line that is a second. */
+  function meet() {
+    if (!look.host) return;
+    var link = doc.createElement("link");
+    link.rel = "preconnect"; link.href = look.host;
+    doc.head.appendChild(link);
   }
   /* Opens a part: at once when it is already here, otherwise behind its picture and an empty text. */
   function open(series, part, playing) {
@@ -165,9 +180,8 @@
     quiet();
     close(true);
     panel("");
-    el.video.removeAttribute("src");
+    film(null);
     el.video.poster = card ? card.poster : "";
-    el.video.load();
     el.bar.style.width = "0";
     shape(card);
     el.le.classList.add("le-loading");
@@ -193,13 +207,12 @@
     el.le.classList.remove("le-loading");
     var card = cards[layer.series], place = places[key(layer.series, layer.part)] || 0;
     chosen = layer.series;
-    cur = { layer: layer, card: card, line: -1, lookups: {}, begun: null, check: null, ahead: false, at: place, until: 0 };
+    cur = { layer: layer, card: card, line: -1, lookups: {}, begun: null, check: null, ahead: false, at: place, until: 0, light: thin(), stood: 0 };
     el.le.classList.toggle("le-shut", !layer.video);
     shape(layer);
     el.video.setAttribute("aria-label", card.title + " · " + layer.part);
     el.video.poster = layer.poster;
-    if (layer.video) el.video.src = layer.video; else el.video.removeAttribute("src");
-    el.video.load();
+    film(layer);
     el.video.defaultPlaybackRate = el.video.playbackRate = look.slow ? 0.75 : 1;
     el.text.removeAttribute("aria-busy");
     el.text.innerHTML = layer.lines.map(function (line, n) {
@@ -213,6 +226,45 @@
     follow(place);
     over(true);
     if (!layer.video && here) spent();
+  }
+  /* Gives the player its video: the whole one that waits on the device, otherwise the copy that fits the connection.
+     Either starts with what has arrived and loads on while it plays. */
+  function film(layer) {
+    var old = held, whole = layer && spare && spare.key === key(layer.series, layer.part) ? spare.url : "";
+    held = whole;
+    if (whole) spare = null; else if (layer) drop();
+    if (layer && layer.video) el.video.src = whole || (cur.light ? layer.light : layer.video);
+    else el.video.removeAttribute("src");
+    el.video.load();
+    if (old) root.URL.revokeObjectURL(old);
+    loaded();
+  }
+  function drop() {
+    if (!spare) return;
+    if (spare.url) root.URL.revokeObjectURL(spare.url); else if (spare.stop) spare.stop.abort();
+    spare = null;
+  }
+  /* What is still on its way ahead gives the line back, and is asked for again later. */
+  function yield_line() { if (spare && !spare.url) { drop(); if (cur) cur.ahead = false; } }
+  /* The video stands still: its light copy goes on from the same second, and the next parts start with it. */
+  function lighter() {
+    if (!cur || held || cur.light || !cur.layer.light || !here || sheet) return;
+    cur.light = true;
+    look.light = 1; keep();
+    cur.at = el.video.currentTime || cur.at;
+    film(cur.layer);
+    play();
+  }
+  /* The second up to which the video is here without a gap. */
+  function ready_to() {
+    var parts = el.video.buffered, at = el.video.currentTime, to = 0;
+    for (var i = 0; i < parts.length; i++) if (parts.start(i) <= at + 0.3) to = Math.max(to, parts.end(i));
+    return to;
+  }
+  function loaded() {
+    var seconds = cur ? cur.layer.seconds : 0, to = seconds ? held ? seconds : ready_to() : 0;
+    el.bar.parentNode.style.setProperty("--here", Math.min(100, to / (seconds || 1) * 100) + "%");
+    return to >= seconds - 0.5 || to - el.video.currentTime > ENOUGH_AHEAD;
   }
   /* The picture is as high as its clip needs, so the text gets the rest of the screen. */
   function shape(one) { if (one) el.le.style.setProperty("--r", one.ratio); }
@@ -235,21 +287,31 @@
   /* Everything stops, with the buttons over the picture. */
   function quiet() {
     if (!el) return;
-    clearTimeout(slowTimer); clearTimeout(waitTimer); slowTimer = waitTimer = 0;
+    patient();
     root.cancelAnimationFrame(frame);
-    el.le.classList.remove("le-slow");
     el.le.classList.add("le-paused");
     if (!el.video.paused) el.video.pause();
   }
   function wait_for_picture() {
-    clearTimeout(slowTimer); clearTimeout(waitTimer);
-    slowTimer = setTimeout(function () { if (el) el.le.classList.add("le-slow"); }, 500);
-    waitTimer = setTimeout(broken, NO_PICTURE_MS);
+    patient();
+    slowTimer = setTimeout(function () {
+      if (!el || !cur) return;
+      el.le.classList.add("le-slow");
+      yield_line();
+      if ((cur.stood += 1) > 1) lighter(); // the second wait of this part is enough
+    }, 500);
+    lightTimer = setTimeout(lighter, STANDS_MS);
+    waitTimer = setTimeout(broken, NO_DATA_MS);
+  }
+  function patient() {
+    clearTimeout(slowTimer); clearTimeout(lightTimer); clearTimeout(waitTimer);
+    slowTimer = lightTimer = waitTimer = 0;
+    el.le.classList.remove("le-slow");
   }
   function rolling() {
     if (!here || sheet || !cur) { quiet(); return; }
-    clearTimeout(slowTimer); clearTimeout(waitTimer); slowTimer = waitTimer = 0;
-    el.le.classList.remove("le-slow", "le-paused");
+    patient();
+    el.le.classList.remove("le-paused");
     over(false);
     root.cancelAnimationFrame(frame);
     loop();
@@ -263,30 +325,40 @@
     var at = el.video.currentTime;
     follow(at);
     if (!cur.tried && at >= COUNTED_AFTER) { cur.tried = true; begin().catch(function () {}); }
-    if (!cur.ahead && at > cur.layer.seconds / 2) ahead();
+    if (!cur.ahead && at >= COUNTED_AFTER && loaded()) ahead();
   }
   function broken() {
     if (!cur || !here || !cur.layer.video) return;
+    cur.at = el.video.currentTime || cur.at;
+    if (held) { film(cur.layer); play(); return; } // the copy on the device is gone: from the host
     report("load_failed", "failed", "stories_media");
-    trouble(say("stories.videoFailed"), function () {
-      cur.at = el.video.currentTime || cur.at;
-      el.video.src = cur.layer.video;
-      el.video.load();
-      play();
-    });
+    trouble(say("stories.videoFailed"), function () { film(cur.layer); play(); });
   }
-  /* The part after this one: its text, and its video unless the learner saves data. */
+  /* This part is here, so the line is free: the text, the picture and the whole video of the next one, and the
+     picture a swipe brings. With data saver only the text and the pictures. */
   function ahead() {
     var card = cur.card, mine = turn, next = card.parts[card.parts.indexOf(cur.layer.part) + 1];
     cur.ahead = true;
+    if (order.length > 1) new root.Image().src = beside(1).poster;
     if (!next) return;
     var known = layers[key(card.series, next)];
     (known && known.video ? Promise.resolve() : post("feed", { series: card.series, part: cur.layer.part }).then(learn)).then(function () {
       var layer = layers[key(card.series, next)];
-      if (mine !== turn || !layer || !layer.video || saving()) return;
-      spare = doc.createElement("video");
-      spare.muted = true; spare.preload = "auto"; spare.src = layer.video;
+      if (mine !== turn || !layer || !layer.video) return;
+      new root.Image().src = layer.poster;
+      if (!saving()) bring(layer);
     }).catch(function () {}); // the next part is asked for again when it is opened
+  }
+  function bring(layer) {
+    drop();
+    var began = Date.now(), box = spare = { key: key(layer.series, layer.part), url: "", stop: typeof AbortController === "function" ? new AbortController() : null };
+    root.fetch(thin() ? layer.light : layer.video, Object.assign({ credentials: "omit" }, box.stop ? { signal: box.stop.signal } : {}))
+      .then(function (answer) { if (!answer.ok) throw answer; return answer.blob(); })
+      .then(function (blob) {
+        if (look.light && blob.size / (Date.now() - began) >= FAST) { look.light = 0; keep(); }
+        if (spare === box) box.url = root.URL.createObjectURL(blob);
+      })
+      .catch(function () { if (spare === box) spare = null; }); // it plays from the host then
   }
   /* Tells the server that the part has started, once. Its answer brings the question of the end. */
   function begin() {
@@ -294,7 +366,7 @@
     if (!part.begun) {
       part.begun = post("start", { series: part.layer.series, part: part.layer.part }).then(function (answer) {
         part.check = answer.check;
-        part.layer.video = part.layer.video || answer.video;
+        if (!part.layer.video) { part.layer.video = answer.video; part.layer.light = answer.light; }
         if (answer.remaining !== null) left = answer.remaining;
         return part;
       });
@@ -442,9 +514,10 @@
       return done.length ? [one, done[done.length - 1]] : null;
     }).filter(Boolean)[0] || null;
   }
+  function beside(step) { return cards[order[(order.indexOf(chosen) + step + order.length) % order.length]]; }
   function other(step) {
     if (order.length < 2) return;
-    var card = cards[order[(order.indexOf(chosen) + step + order.length) % order.length]];
+    var card = beside(step);
     if (!calm()) {
       el.next.src = card.poster;
       el.next.hidden = false;
@@ -683,7 +756,7 @@
     if (!card) return;
     el.set.querySelector("h2").textContent = card.title;
     el.set.querySelector(".le-other").hidden = order.length < 2;
-    el.set.querySelector(".le-credit").textContent = say("stories.source", { name: card.credit });
+    el.set.querySelector(".le-credit").textContent = card.credit ? say("stories.source", { name: card.credit }) : "";
     el.set.querySelector(".le-parts").innerHTML = card.parts.map(function (n) {
       var may = card.done.indexOf(n) >= 0 || n === card.next || cur && cur.layer.part === n;
       return '<button type="button" data-part="' + n + '" aria-pressed="' + !!(cur && cur.layer.part === n) + '"' + (may ? "" : " disabled") + ">" + n + "</button>";
@@ -696,6 +769,11 @@
     var video = el.video, press = null, dragged = false, mouse = false, wheeled = 0;
     video.addEventListener("playing", rolling);
     video.addEventListener("loadedmetadata", function () { if (cur && cur.at && cur.at < cur.layer.seconds - 0.5) video.currentTime = cur.at; });
+    video.addEventListener("progress", function () {
+      if (!cur) return;
+      loaded();
+      if (waitTimer) { clearTimeout(waitTimer); waitTimer = setTimeout(broken, NO_DATA_MS); } // slowly, but it comes
+    });
     video.addEventListener("waiting", function () { if (cur && !video.paused && !video.ended) wait_for_picture(); });
     // The event comes late: by then the part may be going again.
     video.addEventListener("pause", function () { if (cur && video.paused && !video.ended) quiet(); });
@@ -798,6 +876,8 @@
       if (el) quiet();
       drawnFor = who;
       cards = {}; order = []; layers = {}; marks = {}; saved = {}; places = {}; cur = null; chosen = sheet = ""; left = null;
+      drop();
+      meet();
       build(box);
       open("", 0, true);
     } else if (cur && !cur.layer.video && (el.end.hidden || root.serverNow() > cur.until)) spent();
@@ -810,6 +890,7 @@
     if (!el) return;
     close(true);
     quiet();
+    yield_line();
     over(true);
   }
 

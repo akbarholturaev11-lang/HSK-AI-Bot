@@ -8,19 +8,19 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from app.services import course_training_hub, story_content as content
 from scripts import story_part
 
-VIDEO, POSTER = "fire-mountain/1-0123456789ab.mp4", "fire-mountain/1-0123456789ab.webp"
+VIDEO, LIGHT, POSTER = (f"fire-mountain/1-{end}" for end in ("0123456789ab.mp4", "ba9876543210.mp4", "0123456789ab.webp"))
 
 
 def demo() -> content.Series:
     """The demo part with media, as `publish` would leave it."""
     series = content.load(content.ROOT / "fire-mountain.json")
     part = series.parts[0]
-    part.video, part.poster, part.seconds = VIDEO, POSTER, 31.0
+    part.video, part.light, part.poster, part.seconds = VIDEO, LIGHT, POSTER, 31.0
     return series
 
 
@@ -80,12 +80,11 @@ class PartTests(unittest.TestCase):
         with patch.object(content, "is_new", side_effect=lambda word, level: level == "hsk2"):
             self.assertEqual(self.refused("words: "), ["words: 100% are new for hsk2, at most 50%"])
 
-    def test_a_clip_without_its_source_is_never_published(self):
-        for field in ("url", "owner", "license"):
-            kept = getattr(self.series.source, field)
-            setattr(self.series.source, field, " ")
-            self.assertEqual(self.refused(f"source: no {field}"), [f"source: no {field}"])
-            setattr(self.series.source, field, kept)
+    def test_the_owners_film_needs_no_papers_and_a_maker_who_must_be_named_is(self):
+        self.series.source = content.Source()
+        self.assertEqual((content.problems(self.series, self.part), content.credit(self.series)), ([], ""))
+        self.series.source = content.Source(owner="Blender Foundation", license="CC BY 3.0")
+        self.assertEqual(content.credit(self.series), "Blender Foundation · CC BY 3.0")
 
     def test_the_length_and_the_shape_of_the_video(self):
         for seconds, height, said in ((8.0, 608, "video: 8.0 seconds"), (90.0, 608, "video: 90.0 seconds"),
@@ -120,8 +119,8 @@ class PartTests(unittest.TestCase):
     def test_no_media_or_a_name_without_the_hash(self):
         self.part.poster = "fire-mountain/poster.webp"
         self.refused("media: wrong name")
-        self.part.video = ""
-        self.refused(content.NO_MEDIA)
+        self.part.poster, self.part.light = POSTER, ""
+        self.assertEqual(self.refused(content.NO_MEDIA), [content.NO_MEDIA])  # a slow connection has nothing to play
 
 
 class PublishedTests(unittest.TestCase):
@@ -165,11 +164,14 @@ class PublishedTests(unittest.TestCase):
         self.assertEqual((shown["words"]["不行"]["say"], "say" in shown["words"]["热"]), (["不", "行"], False))
         self.assertEqual(shown["chars"]["热"]["parts"][1], ["灬", "huǒ", "оташ"])
         closed = content.layer(series, series.parts[0], "uz", "https://media.test", closed=True)
-        self.assertEqual((closed["video"], closed["poster"], closed["ratio"]), (None, f"https://media.test/{POSTER}", 1.184))
+        self.assertEqual((closed["video"], closed["light"], closed["poster"], closed["ratio"]),
+                         (None, None, f"https://media.test/{POSTER}", 1.184))
+        self.assertEqual(shown["light"], f"https://media.test/{LIGHT}")
 
 
-GOOD = {"codec": "h264", "size": (720, 608), "pixels": "yuv420p", "fps": 30.0, "sound": ("aac", 1), "loudness": -17.0,
-        "seconds": 31.0, "bytes": 1_200_000, "fast_start": True,
+FILM = {"codec": "h264", "size": (720, 608), "pixels": "yuv420p", "fps": 30.0, "sound": ("aac", 1), "loudness": -17.0,
+        "seconds": 31.0, "bytes": 1_200_000, "fast_start": True}
+GOOD = {**FILM, "light": {**FILM, "size": (480, 406), "bytes": 600_000},
         "poster": {"format": "WEBP", "size": (720, 608), "bytes": 20_000}}
 
 
@@ -177,29 +179,69 @@ class MediaTests(unittest.TestCase):
     def test_every_wrong_file_is_refused_with_its_reason(self):
         self.assertEqual(story_part.media_problems(GOOD), [])
         for change, reason in (
-            ({"sound": None, "loudness": None}, "sound: none"), ({"sound": ("aac", 2)}, "needs aac mono"),
+            ({"sound": None, "loudness": None}, "video: no sound"), ({"sound": ("aac", 2)}, "needs aac mono"),
             ({"loudness": -48.0}, "-48.0 LUFS"), ({"loudness": float("-inf")}, "LUFS"),
             ({"bytes": 3_000_000}, "at most 95000 a second"), ({"size": (540, 608), "poster": {**GOOD["poster"], "size": (540, 608)}}, "needs a width of 720"),
             ({"codec": "hevc"}, "needs h264"), ({"fps": 25.0}, "needs 30"), ({"fast_start": False}, "not fast start"),
             ({"poster": {**GOOD["poster"], "bytes": 40_001}}, "poster: "), ({"size": (720, 404)}, "the video's size"),
             ({"poster": {**GOOD["poster"], "format": "PNG"}}, "poster: PNG"),
+            ({"light": {**GOOD["light"], "bytes": 800_000}}, "light copy: 800000 bytes, at most 24000 a second"),
+            ({"light": {**GOOD["light"], "fast_start": False}}, "light copy: not fast start"),
+            ({"light": {**GOOD["light"], "seconds": 29.0}}, "light copy: 29.0 seconds, the video has 31.0"),
         ):
             with self.subTest(change=change):
                 found = story_part.media_problems({**GOOD, **change})
                 self.assertEqual(len(found), 1, found)
                 self.assertIn(reason, found[0])
 
-    def test_files_are_sent_once_with_a_name_that_never_changes_its_content(self):
-        client = Mock()
-        with tempfile.TemporaryDirectory() as folder:
+    def upload(self, **change):
+        """Cloudflare that takes a file and gives it back as a phone asks for it; `change` is what it does wrong."""
+        asked = []
+
+        def ask(method, url, body=None, **headers):
+            asked.append((method, url, headers))
+            if url.endswith("/accounts"):
+                return 200, {}, json.dumps({"result": [{"id": "acc"}] * change.get("accounts", 1)}).encode()
+            if method == "PUT":
+                return change.get("put", 200), {}, b"refused"
+            self.assertEqual(headers, {"Range": "bytes=100-199"})
+            return change.get("status", 206), {
+                "Content-Type": "video/mp4", "Cache-Control": story_part.CACHE, "ETag": '"abc"', "Content-Range": "bytes 100-199/300",
+                **change.get("headers", {})}, b"x" * 100
+
+        story_part._account.cache_clear()
+        self.addCleanup(story_part._account.cache_clear)
+        with tempfile.TemporaryDirectory() as folder, patch.object(story_part, "_ask", ask), patch.dict("os.environ") as env:
+            env.pop("STORY_MEDIA_TOKEN", None)
+            env.pop("STORY_MEDIA_ACCOUNT_ID", None)
             video = Path(folder) / "a.MP4"
-            video.write_bytes(b"film")
+            video.write_bytes(b"f" * 300)
             target = story_part.name("fire-mountain", 1, video)
             self.assertRegex(target, content.MEDIA_NAME)
-            story_part.upload({target: video}, "bucket", client)
-        client.put_object.assert_called_once_with(
-            Bucket="bucket", Key=target, Body=b"film", CacheControl="public, max-age=31536000, immutable",
-            ContentType="video/mp4")
+            return story_part.upload({target: video}), asked, target
+
+    def test_a_file_is_sent_once_and_read_back_from_the_public_address(self):
+        found, asked, target = self.upload()
+        self.assertEqual(found, [])
+        self.assertEqual([one[:2] for one in asked], [
+            ("GET", f"{story_part.API}/accounts"),
+            ("PUT", f"{story_part.API}/accounts/acc/r2/buckets/hsk-ai-lenta-media/objects/{target}"),
+            ("GET", f"https://media.hskai.app/{target}")])
+        self.assertEqual(asked[1][2], {"Authorization": "Bearer added-by-the-proxy", "Content_Type": "video/mp4",
+                                       "Cache_Control": "public, max-age=31536000, immutable"})
+        self.assertNotIn("Authorization", asked[2][2])  # the key goes nowhere else
+
+    def test_what_a_phone_could_not_play_is_said(self):
+        for change, reason in (({"put": 403}, "403 refused"), ({"status": 200}, "answers 200"),
+                               ({"headers": {"ETag": 'W/"abc"'}}, "Safari needs a strong one"),
+                               ({"headers": {"Content-Type": "application/octet-stream"}}, "is application/octet-stream"),
+                               ({"headers": {"Cache-Control": None}}, "is kept by")):
+            with self.subTest(change=change):
+                found, _, _ = self.upload(**change)
+                self.assertEqual(len(found), 1, found)
+                self.assertIn(reason, found[0])
+        with self.assertRaisesRegex(SystemExit, "the upload key is missing"):
+            self.upload(accounts=0)
 
 
 class ShapeTests(unittest.TestCase):
@@ -219,10 +261,49 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual([story_part._seconds(text) for text in ("12.4", "1:12.5", "1:00:02")], [12.4, 72.5, 3602.0])
 
 
+def heard(*rows):
+    """(start, text, mood) of lines that last two seconds."""
+    return [story_part.Heard(float(at), at + 2.0, text, mood) for at, text, mood in rows]
+
+
+class PlanTests(unittest.TestCase):
+    """How a long film becomes parts."""
+
+    TALK = heard(*((at, "他在哪儿呢？" if n % 3 == 2 else "今天很热。", "happy" if n % 2 else "neutral")
+                   for n, at in enumerate(range(20, 110, 5))))
+
+    def test_whole_lines_make_parts_of_the_right_length_and_silence_is_left_out(self):
+        chosen = story_part.plan(self.TALK, [], 200)
+        self.assertGreaterEqual(len(chosen), 2)
+        self.assertGreater(chosen[0]["from"], 15)  # nobody speaks before
+        self.assertLess(chosen[-1]["to"], 111)
+        for one, following in zip(chosen, [*chosen[1:], None]):
+            self.assertTrue(story_part.ALLOWED[0] <= one["to"] - one["from"] <= story_part.ALLOWED[1], one)
+            for line in self.TALK:
+                self.assertFalse(line.at < one["from"] < line.to or line.at < one["to"] < line.to, (one, line))
+            if following:
+                self.assertLessEqual(one["to"], following["from"])
+        self.assertTrue(chosen[0]["open_end"], "a part stops at a question when it can")
+        self.assertEqual(len([line for one in chosen for line in one["lines"]]), len(self.TALK), "no line of a good film is lost")
+
+    def test_a_part_begins_where_the_picture_changes(self):
+        chosen = story_part.plan(self.TALK, [18.7, 60.0], 200)
+        self.assertEqual(chosen[0]["from"], 18.7)
+
+    def test_a_dull_stretch_and_one_that_is_too_hard_are_left_out(self):
+        dull = heard(*((at, "嗯。", "neutral") for at in range(120, 240, 14)))
+        chosen = story_part.plan([*self.TALK, *dull], [], 260)
+        self.assertLess(chosen[-1]["to"], 125)
+        self.assertIn("left out", story_part.tell(chosen, [*self.TALK, *dull], 260))
+        with patch.object(content, "is_new", return_value=True):
+            self.assertEqual(story_part.plan(self.TALK, [], 200, ["hsk2"]), [])
+        self.assertEqual(story_part.plan([], [], 200), [])
+
+
 class DraftTests(unittest.TestCase):
     """What a machine writes of a new part, without the speech model."""
 
-    HEARD = [(0.8, 1.6, "太热了。"), (2.8, 4.5, "蘑菇来了！"), (5.0, 6.0, "我帮你。")]
+    HEARD = [story_part.Heard(*row) for row in ((0.8, 1.6, "太热了。"), (2.8, 4.5, "蘑菇来了！"), (5.0, 6.0, "我帮你。"))]
 
     def draft(self, path, number=1, levels=("hsk2",)):
         with patch.object(story_part, "hear", return_value=self.HEARD):
@@ -280,10 +361,10 @@ class CommandTests(unittest.TestCase):
                         "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-ac", "2", *options, str(path)], check=True)
         return str(path)
 
-    def run_it(self, command, *options, name="fire-mountain"):
+    def run_it(self, command, *options, part="1", name="fire-mountain"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = story_part.main(["--out", str(self.folder / "out"), command, name, "1", *options])
+            code = story_part.main(["--out", str(self.folder / "out"), command, name, *([part] if part else []), *options])
         return code, out.getvalue()
 
     def test_from_a_found_clip_to_the_learner(self):
@@ -291,14 +372,36 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(self.run_it("show")[0], 1)  # nothing to show yet
         code, said = self.run_it("cut", self.clip(), "--from", "0:02", "--to", "0:30")
         self.assertEqual((code, len(said.splitlines())), (0, 2), said)
-        self.assertIn("published, only for the accounts that check it", self.run_it("publish")[1])
+        self.assertIn("published, only for the accounts that check it", self.run_it("publish", "--local")[1])
         series = content.load(self.file)
         part = series.parts[0]
-        self.assertTrue((self.folder / "out" / part.video).is_file() and (self.folder / "out" / part.poster).is_file())
+        self.assertTrue(all((self.folder / "out" / one).is_file() for one in (part.video, part.light, part.poster)))
         self.assertAlmostEqual(part.seconds, 28, delta=0.2)
         self.assertEqual((part.height, series.shown), (404, []))
         self.assertEqual(self.run_it("show"), (0, "fire-mountain 1: open to learners\n"))
         self.assertEqual([one.n for one in content.load(self.file).shown], [1])
+
+    def test_a_part_that_did_not_arrive_is_not_written_down(self):
+        self.run_it("cut", self.clip(), "--from", "0:02", "--to", "0:30")
+        with patch.object(story_part, "upload", return_value=["https://media.hskai.app/x: answers 404"]) as sent:
+            code, said = self.run_it("publish")
+        self.assertEqual((code, len(sent.call_args.args[0])), (1, 3))
+        self.assertIn("answers 404", said)
+        self.assertEqual(content.load(self.file).parts[0].video, "")
+
+    def test_a_long_film_becomes_hidden_parts(self):
+        film = self.clip("640x360", "-t", "32")
+        lines = heard(*((at, "今天很热！", "happy") for at in range(3, 28, 4)))
+        with patch.object(story_part, "hear", return_value=lines):
+            code, said = self.run_it("split", film, part=None, name="long-film")
+            self.assertEqual((code, "1 parts, " in said), (0, True), said)
+            code, said = self.run_it("make", film, "--level", "hsk2", part=None, name="long-film")
+        self.assertEqual(code, 0, said)
+        series = content.load(self.folder / "stories/long-film.json")
+        self.assertEqual(([part.n for part in series.parts], series.shown, len(series.parts[0].lines)), ([1], [], 7))
+        work = self.folder / "out/work/long-film"
+        self.assertEqual(sorted(one.name for one in work.iterdir()), ["1-light.mp4", "1.mp4", "1.webp", "plan.json"])
+        self.assertEqual(self.run_it("check", part="all", name="long-film")[0], 1)  # the agent's texts are missing
 
     def test_a_clip_without_sound_is_refused(self):
         silent = self.clip("360x640", "-filter:a", "volume=0")

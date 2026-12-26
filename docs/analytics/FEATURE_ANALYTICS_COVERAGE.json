@@ -5065,6 +5065,14 @@
     {
       "path": "app/services/practice_section_opens.py",
       "reason": "2026-12-26 (Lenta on the web, closed by default): practice_section_opened knows one more section, `stories`, sent by the shared Mini App and PWA page when the tab is opened; the Android route accepts it before its screen comes. Name, writer, source, dedupe key and every existing count stay; a section outside Practice has no share of its visitors. tests/test_practice_section_opens.py proves the writer, both readers and that old numbers do not move."
+    },
+    {
+      "path": "app/services/story_content.py",
+      "reason": "2026-12-26 (Lenta, light copies and the owner's films, closed by default): the feed and Start give the address of a second, lighter copy of the same video, and a series without a named maker sends an empty credit. Which part is started, finished and answered, its rows, writers, the daily limit and every Admin number stay; the choice of the copy happens on the device and is not recorded. tests/test_story_series.py and tests/test_story_content.py prove it."
+    },
+    {
+      "path": "app/services/story_series_service.py",
+      "reason": "2026-12-26 (Lenta, light copies and the owner's films, closed by default): the feed and Start give the address of a second, lighter copy of the same video, and a series without a named maker sends an empty credit. Which part is started, finished and answered, its rows, writers, the daily limit and every Admin number stay; the choice of the copy happens on the device and is not recorded. tests/test_story_series.py and tests/test_story_content.py prove it."
     }
   ],
   "monitoring": {

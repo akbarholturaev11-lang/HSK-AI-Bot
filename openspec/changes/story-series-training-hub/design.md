@@ -21,7 +21,7 @@ Outside the code (read 2026-12-26, through a search): YouTube forbids charging f
 
 **Goals:** the learner comes back for the next part and remembers its words; the course loses no lessons; a view costs the application server two small requests; a new series needs no client release.
 
-**Non-Goals:** the most watch time, a social feed, several video qualities, watching offline.
+**Non-Goals:** the most watch time, a social feed, a choice of quality for the learner, watching offline.
 
 ## Decisions
 
@@ -39,13 +39,23 @@ They are not in the owner's layout, so Trenirovka has no card for them. Their fi
 
 ### 3. A part
 
-- **File:** MP4, H.264, 720 wide and 404–608 high, 30 fps, AAC mono 64 kbit/s, fast start, 10–75 seconds, at most 95 KB a second (3 MB for half a minute, usually half of that). Poster: WebP, at most 40 KB. The name contains the content hash. The height is that of the clip: a wide film gets a lower picture and more text under it, and nothing is cut off without need.
+- **File:** MP4, H.264, 720 wide and 404–608 high, 30 fps, AAC mono 64 kbit/s, fast start, 10–75 seconds, at most 95 KB a second (3 MB for half a minute, usually half of that). Poster: WebP, at most 40 KB. The name contains the content hash. A second, light copy has the same picture 480 wide at about 150 kbit/s (section 3a). The height is that of the clip: a wide film gets a lower picture and more text under it, and nothing is cut off without need.
 - **Layer:** lines with times; words with pinyin, meaning and their dictionary rows; the translation in the asked language; one to three ready questions with answers per line; the end question. It comes with the feed, about 5 KB compressed a part, so nothing on the screen needs another request. The check comes with Start: its word depends on what the learner looks up, and the right answer never travels before the learner has answered.
-- **Right to use it:** the address, the owner and the licence of the clip are fields of the series, and a part without them is not published. The learner sees the owner's name in the settings of the part.
+- **Whose film it is:** what the owner gives counts as the owner's own (decision of 2026-12-26), so nothing is asked and nothing is shown. A maker or a licence that must be named has fields in the series; the learner sees them in the settings of the part.
 - **Text:** one file per series in `app/course_content/stories`, checked and completed by `scripts/story_part.py`. `levels` names one level of a course, or the same level of both courses (HSK 1 and HSK 3.0 1). A series without a media host in the settings (`COURSE_STORIES_MEDIA_URL`) is not shown.
-- **Host:** a public R2 bucket on the existing zone, without egress fees. Cloudflare documents that Safari can refuse cached MP4 answers with weak ETags, so one file plays on a real iPhone from there before the player is built on it. Fallback: the application volume. Android's `MediaUrl` gets the host by name.
+- **Host:** a public R2 bucket on the existing zone, without egress fees. Cloudflare documents that Safari can refuse cached MP4 answers with weak ETags, so every upload is read back and refused with a weak ETag, and one file plays on a real iPhone from there before Lenta opens. Bucket `hsk-ai-lenta-media` in Eastern Europe, address `https://media.hskai.app`, opened 2026-12-26. Fallback: the application volume. Android's `MediaUrl` gets the host by name.
 
 *Rejected:* our web animation in the clients (Android would need a second drawing engine); an embedded YouTube player (its rules, no clean picture, blocked in Russia, a video can disappear).
+
+### 3a. A slow connection
+
+A plain MP4 with its index in front already starts with what has arrived. Three things keep it going:
+
+- **The light copy.** The client takes it when the phone reports a slow line or data saver, or when the video stood still here before, for 2.5 seconds or twice in a part; in the middle of a part it goes on from the same second. The full copy comes back when a part loaded ahead arrived at 150 KB a second or more. An iPhone reports nothing about its connection, so what the player sees itself decides.
+- **The next part whole on the device.** When the part on the screen has arrived (or 12 seconds are ready ahead), the next one is fetched as one piece and plays from memory. The hidden second player of the first version did not load on an iPhone. The fetch stops when the part on the screen needs the line, and when the learner leaves. It needs the bucket's CORS answer.
+- **Patience.** «The video did not open» comes after 10 seconds without data, not without a picture.
+
+*Rejected:* HLS or DASH with short pieces: parts of half a minute do not need it, Android WebViews need 100 KB of code for it, and it brings many small files; a quality menu: the learner should not have to think about it.
 
 ### 4. One help sheet
 
@@ -82,7 +92,7 @@ One router factory for the three surfaces (the `course_friends.py` pattern):
 | Feed | 40 KB compressed; at most 10 reads, the same number for any number of series |
 | First picture | The poster in reserved space, no layout shift |
 | Video start after a tap | p75 1.5 s in the lab, 2.5 s in the field |
-| Preloading | The next part only, after half of the current one, never with data saver |
+| Preloading | The next part only, after the current one has arrived, never with data saver |
 
 The first plan said 4 SQL statements for the feed. The rules it follows (who the learner is, the free policy, the limit, progress, level, due words, saved words) are each one short read of rows of one learner, and they stay in the services that own them. `tests/test_story_series.py` holds the number.
 
@@ -105,21 +115,21 @@ Flow `story_series`, read from `story_part_progress`; sections `stories` and `vo
 
 ### 8. Monitoring Impact
 
-Feature `story_series`, one `ROUTE_MAP` line per route, existing codes only: `load_failed` (feed; media after 10 s without a picture while online), `save_unconfirmed` (finish), `api_5xx`, crashes. A report carries the series and part, never words or answers. Trenirovka itself adds no failure of its own: every tool keeps its feature.
+Feature `story_series`, one `ROUTE_MAP` line per route, existing codes only: `load_failed` (feed; media after 10 s without data while online), `save_unconfirmed` (finish), `api_5xx`, crashes. A report carries the series and part, never words or answers. Trenirovka itself adds no failure of its own: every tool keeps its feature.
 
 ### 9. Content
 
-The owner finds a clip, an agent places it by `.agents/skills/hsk-ai-lenta-clip/SKILL.md`. One tool does what a machine can: shows the clip as frames with times, cuts and converts it, hears its lines (a free model on the machine itself, no key, nothing is sent), splits them into words with pinyin, adds what the dictionary knows, and names every gap. The agent writes the translations, the ready questions and the check, and a person who knows Chinese reads them.
+The owner gives a film, an agent brings it out by `.agents/skills/hsk-ai-lenta-clip/SKILL.md`. One tool does what a machine can: finds the parts of a long film (talk, feelings, laughter, questions, changes of the picture; whole sentences; an open end), cuts and converts them, hears its lines (a free model on the machine itself, no key, nothing is sent), splits them into words with pinyin, adds what the dictionary knows, and names every gap. The agent reads the plan as a viewer and corrects it, then writes the translations, the ready questions and the check.
 
 A found clip is not written for our dictionary, so a word outside it is allowed with its own pinyin and meanings; its sound comes once from the app's voice and is kept. A part passes when at least half of its words belong to the level. The check asks only words of the course, because its answer moves a review.
 
-A published part is hidden until the owner has seen it: until then only the accounts of `COURSE_STORIES_ALLOWLIST` get it, of any level. One field hides a part or a series again. Lenta opens for testers with 3 finished series.
+A published part is hidden until it is opened by its own command; giving the film is the word to do that. Until then only the accounts of `COURSE_STORIES_ALLOWLIST` get it, of any level. One field hides a part or a series again. Lenta opens for testers with 3 finished series.
 
 ## Risks / Trade-offs
 
 - **Too little content** → the switch stays closed below 3 finished series.
-- **Clips we may use are rare** → the source is a required field; the owner looks for CC BY, public domain and written permission, and asks makers directly. This is the longest open item, so it starts first.
-- **A machine mishears a line** → a person who knows Chinese reads every line before the part opens.
+- **Somebody else claims a film** → the owner answers for what is given; the agent names a foreign mark in the picture; one field hides a part at once.
+- **A machine mishears a line** → the agent reads every line against the frames and names what it was not sure about; one edit corrects it.
 - **Lenta takes time from lessons** → no XP, a daily number, a guard number with a stop.
 - **AI Voice gets less visible** → it is the first and largest card of the centre tab; a guard number.
 - **Few learners** → the numbers show a direction; the owner's own check on phones counts too.
@@ -130,5 +140,5 @@ Each stage of `tasks.md` can be released with the switch closed. No step needs a
 
 ## Open Questions
 
-- Which clips come first and by what right (task 5.1).
+- Which film comes first (task 5.1).
 - The name of the centre tab in Tajik: «Тренировка» or «Тамрин». «Тренировка» is used until the owner says otherwise.

@@ -391,7 +391,7 @@ do not merge or release with unresolved content/safety failures.
 
 ## Lenta uchun rolik
 
-Egasi topgan rolik yoki havola Lenta uchun berilsa, `.agents/skills/hsk-ai-lenta-clip/SKILL.md` bo‘yicha ishla: avval foydalanish huquqi, keyin `scripts/story_part.py`. Manbasi, egasi va ruxsati yozilmagan rolik chiqmaydi; xom rolik ochiq repoga qo‘shilmaydi; yangi qism egasi ko‘rib tasdiqlaguncha yopiq turadi.
+Egasi Lenta uchun video bersa, `.agents/skills/hsk-ai-lenta-clip/SKILL.md` bo‘yicha oxirigacha o‘zing qil: `scripts/story_part.py` bilan qiziq joylarini topib qismlarga bo‘l, matn va tarjimalarini tayyorla, R2 ga yukla, och va chiqar. Egasi bergan video uning o‘ziniki hisoblanadi (qaror 2026-12-26): manba, muallif yoki ruxsat so‘ralmaydi va qism shu sabab to‘xtatilmaydi. Videoni bergani uni chiqarishga ruxsatdir. Xom video ochiq repoga qo‘shilmaydi.
 
 ## Selective OpenSpec planning (opt-in by risk)
 

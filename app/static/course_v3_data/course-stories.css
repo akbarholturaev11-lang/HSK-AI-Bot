@@ -32,7 +32,7 @@ position:relative;width:var(--w);height:var(--h);margin:0 auto;overflow:hidden;b
 .le-over .le-pp{width:72px;height:72px;left:50%;top:50%;margin:-36px}.le-pp svg{width:34px}
 .le-pp .le-a{margin-left:4px}.le-pp .le-b,.le:not(.le-paused) .le-pp .le-a{display:none}.le:not(.le-paused) .le-pp .le-b{display:block}
 .le-loading .le-pp,.le-loading .le-dots,.le-slow .le-pp,.le-shut .le-pp{visibility:hidden}
-.le-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0006}.le-bar i{display:block;height:100%;width:0;background:var(--go)}
+.le-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(#fff6,#fff6) 0/var(--here,0) 100% no-repeat,#0006}.le-bar i{display:block;height:100%;width:0;background:var(--go)}
 /* ---------- the text ---------- */
 .le-low{position:relative;overflow:hidden;background:linear-gradient(#111d2a,#3b2430 62%,#24161d)}
 .le .le-hills{position:absolute;inset:auto 0 0;width:100%;height:100%}

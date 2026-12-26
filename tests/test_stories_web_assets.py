@@ -27,8 +27,7 @@ class StoriesAssetTests(unittest.TestCase):
     def test_one_video_element_serves_the_feed(self):
         # An iPhone allows sound only for the element a tap has started.
         script = (DATA / "course-stories.js").read_text(encoding="utf-8")
-        self.assertEqual(script.count("<video"), 1)
-        self.assertEqual(script.count('createElement("video")'), 1, "the next part, loaded ahead without sound")
+        self.assertEqual((script.count("<video"), script.count('createElement("video")')), (1, 0))
 
 
 if __name__ == "__main__":

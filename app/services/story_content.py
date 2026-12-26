@@ -1,10 +1,10 @@
 """What a series is made of, and what a part needs before a learner may see it.
 
-One file per series in ``app/course_content/stories``. The owner finds the clip;
-``scripts/story_part.py`` cuts it, hears its lines, adds what the dictionary
-knows, checks the part and names its media; the agent that runs it writes the
-translations, ready questions and the check. A published file is complete, so
-the feed asks no dictionary and no AI for anything.
+One file per series in ``app/course_content/stories``. The owner gives a film;
+``scripts/story_part.py`` finds its parts, cuts them, hears the lines, adds what
+the dictionary knows, checks the part and names its media; the agent that runs it
+writes the translations, ready questions and the check. A published file is
+complete, so the feed asks no dictionary and no AI for anything.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ READY_QUESTIONS = range(1, 4)
 CHECK_WORDS = range(3, 6)
 OPTIONS = 3
 PUNCTUATION = re.compile(r"[，。！？、：；…“”《》·—]+")
-NO_MEDIA = "media: no video or poster"
+NO_MEDIA = "media: no video, light copy or poster"
 MEDIA_NAME = re.compile(r"[a-z0-9-]+/\d+-[0-9a-f]{12}\.(mp4|webp)")
 
 
@@ -39,11 +39,11 @@ class _Model(BaseModel):
 
 
 class Source(_Model):
-    """Where the clip comes from and why we may show it. The owner's name is shown to the learner."""
+    """Empty for the owner's own film. A maker and a licence that must be named are shown to the learner."""
 
     url: str = ""
     owner: str = ""
-    license: str = ""  # «CC BY 4.0», «public domain», «written permission of the owner, 2026-12-26»
+    license: str = ""  # «CC BY 4.0»
 
 
 class Text(_Model):
@@ -105,6 +105,7 @@ class Part(_Model):
     seconds: float = 0
     height: int = HEIGHTS[1]  # of the picture, which is always 720 wide
     video: str = ""
+    light: str = ""  # the same video for a slow connection
     poster: str = ""
 
 
@@ -161,8 +162,6 @@ def problems(series: Series, part: Part) -> list[str]:
             found.append(f"{place}: no {', '.join(text.gaps())} translation")
 
     translated("title", series.title)
-    found.extend(f"source: no {field}" for field in ("url", "owner", "license")
-                 if not getattr(series.source, field).strip())
     if set(series.levels) - set(LEVELS) or len({level.startswith("n") for level in series.levels}) < len(series.levels):
         return [*found, f"levels: {series.levels} is not one level of a course, or the same level of both"]
     if len(part.lines) not in LINES:
@@ -222,10 +221,10 @@ def problems(series: Series, part: Part) -> list[str]:
         found.append(f"video: {part.seconds} seconds, a part has {SECONDS[0]}-{SECONDS[1]}")
     if part.height not in range(HEIGHTS[0], HEIGHTS[1] + 1, 2):
         found.append(f"video: {part.height} high, needs an even {HEIGHTS[0]}-{HEIGHTS[1]}")
-    for name in (part.video, part.poster):
+    for name in (part.video, part.light, part.poster):
         if name and not MEDIA_NAME.fullmatch(name):
             found.append(f"media: wrong name {name}")
-    if not (part.video and part.poster and part.seconds):
+    if not (part.video and part.light and part.poster and part.seconds):
         found.append(NO_MEDIA)
     return found
 
@@ -259,6 +258,16 @@ def ratio(part: Part) -> float:
     return round(WIDTH / part.height, 3)
 
 
+def credit(series: Series) -> str:
+    """The maker and the licence, when they have to be named."""
+    return " · ".join(filter(None, (series.source.owner.strip(), series.source.license.strip())))
+
+
+def films(part: Part, media: str) -> dict:
+    """The video and its copy for a slow connection. The client chooses."""
+    return {"video": f"{media}/{part.video}", "light": f"{media}/{part.light}"}
+
+
 def layer(series: Series, part: Part, lang: str, media: str, *, closed: bool = False) -> dict:
     """What a client needs to show the part, in one language. No answer of the check is in it.
 
@@ -270,7 +279,7 @@ def layer(series: Series, part: Part, lang: str, media: str, *, closed: bool = F
     return {
         "series": series.id, "part": part.n, "seconds": part.seconds, "end": say(part.end),
         "ratio": ratio(part),
-        "video": None if closed else f"{media}/{part.video}", "poster": f"{media}/{part.poster}",
+        **({"video": None, "light": None} if closed else films(part, media)), "poster": f"{media}/{part.poster}",
         "lines": [{"at": line.at, "to": line.to, "zh": line.zh, "words": line.words, "tr": say(line.tr),
                    "ask": [[say(ready.q), say(ready.a)] for ready in line.ask]} for line in part.lines],
         "words": {word: {"p": row.p, "m": say(row.m), "g": say(row.g),

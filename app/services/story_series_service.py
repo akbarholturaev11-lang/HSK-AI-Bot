@@ -149,7 +149,7 @@ class StorySeriesService:
         picture = next(part for part in series.shown if part.n == (upcoming or series.shown[0].n))
         return {"series": series.id, "zh": series.zh, "title": getattr(series.title, lang), "next": upcoming,
                 "parts": [part.n for part in series.shown], "poster": f"{self.media}/{picture.poster}",
-                "ratio": story_content.ratio(picture), "credit": f"{series.source.owner} · {series.source.license}",
+                "ratio": story_content.ratio(picture), "credit": story_content.credit(series),
                 "done": [part.n for part in series.shown if part.n in watched and watched[part.n].finished_at]}
 
     async def _knowledge(self, user) -> tuple[set[str], set[str]]:
@@ -222,7 +222,7 @@ class StorySeriesService:
             await self.session.flush()
             left = limit["remaining"] and limit["remaining"] - 1  # the decision was made before this row
         asked, words = self._question(user, item, piece, row)
-        return {"ok": True, "video": f"{self.media}/{piece.video}", "answered": row.correct is not None,
+        return {"ok": True, **story_content.films(piece, self.media), "answered": row.correct is not None,
                 "remaining": left,
                 "check": {"word": asked, "options": [getattr(piece.words[word].g, lang) for word in words]}}
 
