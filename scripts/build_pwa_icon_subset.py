@@ -80,6 +80,8 @@ CONTENT_ONLY = {
     "course_v3_data/course-streak.js",
     # The reminder asks draw inline SVG only; "point" is a Panda pose.
     "course_v3_data/iphone-pwa-optin.js",
+    # Lenta draws its own inline SVG icons; "star", "wheel"... are its keys and events.
+    "course_v3_data/course-stories.js",
 }
 SCRIPT_REF = re.compile(r"""["'(=](/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.js)""")
 ICON_CLASS = re.compile(r"\bti-([a-z0-9]+(?:-[a-z0-9]+)*)")

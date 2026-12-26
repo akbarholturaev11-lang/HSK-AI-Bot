@@ -1187,7 +1187,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(stories.locator('table').last.locator('tbody tr td').nth(2)).to_have_text('50%')
                         await stories.screenshot(path=str(output/f'stories-{width}.png'))
                         practice=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsPracticeSections']))
-                        await expect(practice.locator('tbody tr')).to_have_count(11)  # nine of Practice, Quests and Friends
+                        await expect(practice.locator('tbody tr')).to_have_count(12)  # nine of Practice, Quests, Friends and Lenta
                         await expect(practice.locator('tbody tr').nth(0).locator('td')).to_have_text([labels['analyticsPracticehub'],'2','2','0','—'])
                         await expect(practice.locator('tbody tr').nth(1).locator('td')).to_have_text([labels['analyticsPracticedictionary'],'1','2','1','50%'])
                         await expect(practice.locator('tbody tr').last.locator('td').last).to_have_text('—')

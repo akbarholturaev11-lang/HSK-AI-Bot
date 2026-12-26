@@ -205,6 +205,8 @@ async function main() {
     ["checkout_payments", "save_unconfirmed", "payment"],
     ["pwa_pro_checkout", "save_unconfirmed", "payment"],
     ["distribution_handoff", "restore_failed", "pwa_handoff"],
+    ["story_series", "load_failed", "stories"],
+    ["story_series", "save_unconfirmed", "stories"],
   ]) {
     assert.equal(signals.diag.report(feature, failure, site, 502), true);
     const event = signals.queue().events.at(-1).event;
@@ -223,6 +225,8 @@ async function main() {
   assert.equal(miniApp.posts[0].wire.events[0].site_code, "course_v3");
   assert.equal(miniApp.storage.has(KEY), false, "no Telegram owner or queue is persisted");
   assert.ok(!JSON.stringify(miniApp.posts[0].wire).includes("synthetic-auth-only"));
+  // A video without a picture: no status of an answer goes with it.
+  assert.equal(miniApp.diag.report("story_series", "load_failed", "stories_media", "failed"), true);
   miniApp.diag.report("voice_practice", "load_failed", "voice");
   miniApp.window.Telegram.WebApp.initData = "different-launch";
   miniApp.diag.flush();

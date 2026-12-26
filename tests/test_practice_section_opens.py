@@ -151,21 +151,21 @@ class PracticeUseSqliteTests(PracticeUseCases, unittest.IsolatedAsyncioTestCase)
         self.assertEqual((row.source, row.session_id, row.payload_json), ("practice_iphone_pwa", None, '{"section":"phrases","entry":"hub"}'))
         self.assertEqual(active.replace(tzinfo=timezone.utc), ago(days=5))
 
-    async def test_quests_and_friends_are_counted_beside_the_practice_sections(self):
+    async def test_quests_friends_and_lenta_are_counted_beside_the_practice_sections(self):
         await self.seed()
         async with self.sessions() as db:
             user = await db.get(User, 1)
             for client, section, entry in (("telegram", "quests", "course"), ("android", "quests", "course"),
-                                           ("iphone_pwa", "friends", "profile")):
+                                           ("iphone_pwa", "friends", "profile"), ("iphone_pwa", "stories", "tab")):
                 await record_practice_open(db, user=user, client=client, section=section, entry=entry,
                                            opening_id=f"{client}-{section}")
             await db.commit()
             found = await practice_section_use(db, since=ago(days=7), now=datetime.now(timezone.utc))
         rows = {row["key"]: row for row in found["sections"]}
-        self.assertEqual([(rows[key]["learners"], rows[key]["opens"]) for key in ("quests", "friends", "hub")],
-                         [(1, 2), (1, 1), (0, 0)])
+        self.assertEqual([(rows[key]["learners"], rows[key]["opens"]) for key in ("quests", "friends", "stories", "hub")],
+                         [(1, 2), (1, 1), (1, 1), (0, 0)])
         # They are not cards of the Practice screen, so they have no share of its visitors.
-        self.assertEqual([rows[key]["hub_percent"] for key in ("quests", "friends")], [None, None])
+        self.assertEqual([rows[key]["hub_percent"] for key in ("quests", "friends", "stories")], [None] * 3)
 
     async def test_writer_refuses_unknown_values(self):
         await self.seed()

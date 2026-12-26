@@ -14,7 +14,7 @@
 })();
 </script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
-<script src="/course_v3_data/hsk-course-i18n.js?v=20261224-f882e735b4c1"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-f1bc6deecc67"></script>
+<script src="/course_v3_data/hsk-course-i18n.js?v=20261224-9e2d5a8b18d3"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-f1bc6deecc67"></script>
 <script defer src="/audio/words/index.js?v=20261014-offline-1"></script>
 <script defer src="/audio/words/client.js?v=20261014-persist-1"></script>
 <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261005">
@@ -93,6 +93,7 @@ html.hsk-embedded .view{top:0}
 .history-list{display:flex;flex-wrap:wrap;gap:6px}
 .history-item{min-height:44px;min-width:44px;max-width:100%;padding:6px 11px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);color:var(--text);overflow-wrap:anywhere}
 :is(.history-clear,.history-item,.search-clear):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.keep-btn{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--text2)} .keep-btn[hidden],.lv:empty,.detail-level:empty{display:none} .keep-btn svg{width:23px;height:23px} .keep-btn[aria-pressed="true"]{color:#A86F00} .keep-btn[aria-pressed="true"] svg{fill:currentColor} html:not(.theme-light) .keep-btn[aria-pressed="true"]{color:#FFDB82} .keep-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .detail-header .detail-level{margin-left:auto} .detail-header .keep-btn{margin-left:6px}
 .count{flex-shrink:0;margin-left:10px;font-size:14px;color:var(--text2);font-weight:500}
 .list{flex:1;overflow-y:auto;padding:8px 16px 20px;display:flex;flex-direction:column;gap:0;overflow-anchor:none;-webkit-overflow-scrolling:touch}
 .row{display:flex;align-items:center;gap:14px;padding:12px 4px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;box-shadow:none;cursor:pointer;flex-shrink:0}
@@ -301,7 +302,7 @@ html.hsk-embedded .nb-scrim{position:absolute;inset:0;background:#000;opacity:0;
         <div class="hero-copy">
           <div class="hero-title" id="hero-title">Ierogliflar lug‘ati</div>
         </div>
-        <div class="count" id="count" aria-live="polite">0</div>
+        <button class="keep-btn" id="saved-only" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.8l-6.2 3.2 1.2-6.9-5-4.9 6.9-1L12 2l3.1 6.2 6.9 1-5 4.9 1.2 6.9z"></path></svg></button><div class="count" id="count" aria-live="polite">0</div>
       </div>
       <div class="lang-switch" id="lang-switch" role="group"></div>
       <div class="search-row" id="search-row">
@@ -327,7 +328,7 @@ html.hsk-embedded .nb-scrim{position:absolute;inset:0;background:#000;opacity:0;
   <div class="view hidden" id="view-detail">
     <div class="detail-header">
       <button class="back-btn hsk-native-back-duplicate" id="back-btn" aria-label="Orqaga">←</button>
-      <span class="detail-level" id="detail-level"></span>
+      <span class="detail-level" id="detail-level"></span><button class="keep-btn" id="keep-word" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.8l-6.2 3.2 1.2-6.9-5-4.9 6.9-1L12 2l3.1 6.2 6.9 1-5 4.9 1.2 6.9z"></path></svg></button>
     </div>
     <div class="detail-body">
       <div class="detail-secondary">
@@ -483,7 +484,10 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
       filter: "Filtr",
       historyTitle: "Oxirgi qidiruvlar",
       clearHistory: "Tozalash",
-      clearSearch: "Qidiruvni tozalash"
+      clearSearch: "Qidiruvni tozalash",
+      saved: "Saqlangan",
+      savedEmpty: "Hali saqlangan so'z yo'q",
+      savedEmptySub: "Lentada so'zni bosib, yulduzchani tanlang."
     },
     ru: {
       title: "Словарь иероглифов",
@@ -508,7 +512,10 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
       filter: "Фильтр",
       historyTitle: "Последние поиски",
       clearHistory: "Очистить",
-      clearSearch: "Очистить поиск"
+      clearSearch: "Очистить поиск",
+      saved: "Сохранённые",
+      savedEmpty: "Сохранённых слов пока нет",
+      savedEmptySub: "Нажмите слово в Ленте и выберите звёздочку."
     },
     tj: {
       title: "Луғати иероглифҳо",
@@ -533,7 +540,10 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
       filter: "Филтр",
       historyTitle: "Ҷустуҷӯҳои охир",
       clearHistory: "Тоза кардан",
-      clearSearch: "Пок кардани ҷустуҷӯ"
+      clearSearch: "Пок кардани ҷустуҷӯ",
+      saved: "Нигоҳдошта",
+      savedEmpty: "Ҳоло калимаи нигоҳдошта нест",
+      savedEmptySub: "Дар Лента калимаро пахш карда, ситорачаро интихоб кунед."
     }
   };var DICTIONARY_MAIN_UI=window.HSKAI_COURSE_I18N||{};["uz","ru","tj"].forEach(function(lang){var dict=DICTIONARY_MAIN_UI[lang]||{};Object.keys(UI[lang]).forEach(function(key){if(typeof UI[lang][key]!=="string")return;var value=dict["dictionaryPage."+key];if(typeof value==="string"&&value)UI[lang][key]=value})});
   var levelLabels = {
@@ -901,8 +911,11 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     w._p = normPinyin(w.p);
     w._m = allText(w.m).toLowerCase();
   });
+  /* Saved words (openspec/changes/story-series-training-hub): the star here and in Lenta. The list belongs to the account, so the course page asks for it each time the dictionary opens; without Lenta there is no star. */
+  var savedOnly = false, savedWords = null, savedOwner = '';
   function rebuildActiveWords(){
     var ordered;
+    if(savedOnly){ activeWords = savedWords.slice(); return; }
     // Show all words by default; active course level first, the rest follow source order.
     if(currentLevel === 'all'){
       ordered = DICTIONARY_WORDS.slice();
@@ -929,7 +942,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
   var heroTitle = document.getElementById('hero-title');
   var langSwitch = document.getElementById('lang-switch');
   var listBackBtn = document.getElementById('list-back-btn');
-  var viewList = document.getElementById('view-list');
+  var viewList = document.getElementById('view-list'), savedBtn = document.getElementById('saved-only'), keepBtn = document.getElementById('keep-word');
   var viewDetail = document.getElementById('view-detail');
   var sideBySide = window.matchMedia('(min-width:1000px),(min-width:900px) and (min-height:480px)'); /* course-wide-practice.css: the list stays beside the open word, one screen with one Back */ var detailHeader = viewDetail.querySelector('.detail-header');
   var detailBody = viewDetail.querySelector('.detail-body');
@@ -1192,7 +1205,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     var t = UI[currentLang] || UI.uz;
     document.documentElement.lang = currentLang === 'tj' ? 'tg' : currentLang;
     document.title = t.title;
-    heroTitle.textContent = t.title; backBtn.setAttribute('aria-label',dictionaryMessage('onboarding.back','Orqaga')); listBackBtn.setAttribute('aria-label',dictionaryMessage('onboarding.back','Orqaga')); [audioBtn,exampleAudioBtn,grammarAudioBtn].forEach(function(button){button.setAttribute('aria-label',dictionaryMessage('listen','Tinglash'))}); ctrlRestart.setAttribute('aria-label',dictionaryMessage('dictionaryFastWriter.previous','Bir chiziq orqaga')); ctrlSkip.setAttribute('aria-label',dictionaryMessage('dictionaryFastWriter.next','Bir chiziq oldinga')); setPlayIcon();
+    heroTitle.textContent = savedOnly ? t.saved : t.title; savedBtn.setAttribute('aria-label',t.saved); backBtn.setAttribute('aria-label',dictionaryMessage('onboarding.back','Orqaga')); listBackBtn.setAttribute('aria-label',dictionaryMessage('onboarding.back','Orqaga')); [audioBtn,exampleAudioBtn,grammarAudioBtn].forEach(function(button){button.setAttribute('aria-label',dictionaryMessage('listen','Tinglash'))}); ctrlRestart.setAttribute('aria-label',dictionaryMessage('dictionaryFastWriter.previous','Bir chiziq orqaga')); ctrlSkip.setAttribute('aria-label',dictionaryMessage('dictionaryFastWriter.next','Bir chiziq oldinga')); setPlayIcon();
     searchEl.placeholder = t.placeholder;
     searchClear.setAttribute('aria-label', t.clearSearch);
     var activeFilterCount = (currentVersionFilter === 'all' ? 0 : 1) + (currentFilterLevel === 'all' ? 0 : 1);
@@ -1282,7 +1295,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     countEl.setAttribute('aria-label',q?t.countResults(listResults.length):t.countAll(listResults.length,filterCountLabel(t)));
     searchClear.classList.toggle('visible',!!searchEl.value);
     virtualStart=-1;virtualEnd=-1;listEl.scrollTop=0;
-    if(!listResults.length){listEl.innerHTML='<div class="empty">'+escapeHtml(t.emptyTitle)+'<br>'+escapeHtml(t.emptySub)+'</div>';return}
+    if(!listResults.length){var none=savedOnly&&!q;listEl.innerHTML='<div class="empty">'+escapeHtml(none?t.savedEmpty:t.emptyTitle)+'<br>'+escapeHtml(none?t.savedEmptySub:t.emptySub)+'</div>';return}
     renderVisibleWindow(true);
   }
   listEl.addEventListener('scroll',function(){if(dictScrollFrame)return;dictScrollFrame=requestAnimationFrame(function(){dictScrollFrame=0;renderVisibleWindow(false)})},{passive:true});
@@ -1720,7 +1733,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
       setPlayIcon();
     }
 
-    renderMemo(word);
+    renderMemo(word); syncKeep();
     renderExample(word);
     renderGrammar(word);
     audioBtn.onclick = function(){ speak(word.h); };
@@ -1753,8 +1766,58 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     if(!row) return;
     saveSearchQuery(searchEl.value);
     setSearchHistoryVisible(false);
-    var idx = parseInt(row.dataset.idx, 10);
-    openDetail(DICTIONARY_WORDS[idx]);
+    openDetail(listResults.filter(function(w){ return String(w.id) === row.dataset.idx; })[0]);
+  });
+
+  function savedHost(){
+    try{ return params.get('embedded') === '1' && window.parent !== window && window.parent.savedWords ? window.parent : null; }catch(e){ return null; }
+  }
+  /* A word of a video that the dictionary does not have comes with its own description. */
+  function savedEntry(h, described){
+    var own = described && described[h];
+    return DICTIONARY_WORDS.filter(function(w){ return w.h === h; })[0] ||
+      (own ? {id:'own:' + h, h:h, p:own.p, m:own.m, lv:'', _p:normPinyin(own.p), _m:allText(own.m).toLowerCase()} : null);
+  }
+  function isSaved(word){ return savedWords.some(function(w){ return w.h === word.h; }); }
+  function syncKeep(){
+    keepBtn.hidden = !savedWords || !currentWord || String(currentWord.id).indexOf('deep:') === 0;
+    if(keepBtn.hidden) return;
+    keepBtn.setAttribute('aria-label', dictionaryMessage('stories.save', ''));
+    keepBtn.setAttribute('aria-pressed', String(isSaved(currentWord)));
+  }
+  function showSaved(words, only){
+    savedWords = words; savedOnly = !!(words && only);
+    savedBtn.hidden = !words;
+    savedBtn.setAttribute('aria-pressed', String(savedOnly));
+    syncKeep();
+  }
+  function relist(){
+    var at = listEl.scrollTop;
+    rebuildActiveWords(); applyStaticText(); renderList(searchEl.value);
+    listEl.scrollTop = at; renderVisibleWindow(true);
+  }
+  function takeSaved(answer){
+    showSaved(answer.saved.map(function(h){ return savedEntry(h, answer.described); }).filter(Boolean), savedOnly);
+    if(savedOnly) relist();
+  }
+  window.HSKSavedSync = function(){
+    var host = savedHost(), owner = host ? host.localUserScope() : '', asked = host && host.savedWords();
+    if(owner !== savedOwner || !asked){
+      var listed = savedOnly;
+      savedOwner = owner; showSaved(null);
+      if(listed) relist();
+    }
+    if(asked) asked.then(function(answer){ if(owner === savedOwner) takeSaved(answer); }, function(){});
+  };
+  savedBtn.addEventListener('click', function(){
+    showSaved(savedWords, !savedOnly);
+    rebuildActiveWords(); applyStaticText(); renderList(searchEl.value);
+  });
+  keepBtn.addEventListener('click', function(){
+    var word = currentWord, before = savedWords, wanted = !isSaved(word), owner = savedOwner, host = savedHost();
+    if(!host) return;
+    showSaved(wanted ? [word].concat(before) : before.filter(function(w){ return w.h !== word.h; }), savedOnly);
+    host.savedWords(word.h, wanted).then(function(answer){ if(owner === savedOwner) takeSaved(answer); }, function(){ if(owner === savedOwner){ showSaved(before, savedOnly); if(savedOnly) relist(); } });
   });
   listEl.addEventListener('keydown', function(e){
     var row = e.target.closest('.row[role="button"]');

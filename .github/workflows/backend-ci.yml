@@ -592,6 +592,28 @@ jobs:
       - name: Verify the Pro offer at a lesson limit and its video in Telegram and PWA
         run: python -m pytest -q tests/e2e/test_pro_offer_sheet.py tests/e2e/test_limit_restore_video.py
 
+  # Lenta plays a real video in both engines; the content rules it draws from are imported, so pydantic is here.
+  stories-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      PWA_E2E_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install pytest playwright pydantic
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify the size of Lenta and its screen in Telegram and PWA
+        run: python -m pytest -q tests/test_stories_web_assets.py tests/e2e/test_stories_web.py
+
   miniapp-ui:
     runs-on: ubuntu-24.04
     # A cold Ubuntu runner used almost 14 minutes before WebKit tests started.

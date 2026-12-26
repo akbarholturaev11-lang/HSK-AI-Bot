@@ -2654,6 +2654,8 @@ async def course_v3_data_file(filename: str):
         # Trenirovka: loaded by course-v3.html only for learners who have it.
         "course-training.js": "application/javascript",
         "course-training.css": "text/css",
+        "course-stories.js": "application/javascript",
+        "course-stories.css": "text/css",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
@@ -3029,8 +3031,8 @@ async def _course_v3_map_for_user(
     if friends_open(settings, user):
         data["friends"] = True
     if course_training_hub.is_open(settings, user):
-        data["training"] = await course_training_hub.payload(
-            session, user, local_date=gamification["local_date"], site="v3_course_map")
+        data["training"] = {"stories": course_training_hub.series(settings, user), **await course_training_hub.payload(
+            session, user, local_date=gamification["local_date"], site="v3_course_map")}
     data["admin_contact"] = admin_contact_url(await BotSettingRepository(session).get(ADMIN_CONTACT_KEY))
     access_policy = await CourseAccessPolicyService(session).get_policy()
     data["access_policy"] = access_policy.public_payload()

@@ -38,6 +38,19 @@ class SwitchTests(unittest.TestCase):
         self.assertTrue(hub.is_open(settings(enabled=True), learner()))
         self.assertFalse(hub.is_open(settings(enabled=True, allowlist="1"), learner(1, status="blocked")))
 
+    def test_how_many_series_there_are(self):
+        """Without one the clients say so and never load Lenta's code."""
+        def count(media="https://media.example.test", **switch):
+            closed = settings(**switch)
+            closed.COURSE_STORIES_MEDIA_URL = media
+            return hub.series(closed, learner(1))
+
+        with patch.object(hub.story_content, "published", side_effect=lambda hidden_too: ("a", "b") if hidden_too else ("a",)):
+            self.assertEqual(count(enabled=True), 1)
+            self.assertEqual(count(allowlist="1"), 2, "who checks a clip sees it before the learners")
+            self.assertEqual(count(media="", enabled=True), 0)
+        self.assertEqual(hub.series(settings(enabled=True), learner(1)), 0)
+
 
 class WaitingTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):

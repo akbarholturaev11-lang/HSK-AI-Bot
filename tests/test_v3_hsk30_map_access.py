@@ -152,7 +152,7 @@ class Hsk30MapAccessTests(unittest.IsolatedAsyncioTestCase):
                 await session.commit()
             answer = await client.get("/api/v3/map", headers=headers)
             self.assertEqual(answer.status_code, 200, answer.text)
-            self.assertEqual(answer.json()["training"], {"recognition": 0, "pronunciation": 0, "mistakes": 0})
+            self.assertEqual(answer.json()["training"], {"stories": 0, "recognition": 0, "pronunciation": 0, "mistakes": 0})
             self.assertNotIn("training", (await self.client.get("/api/v3/map", headers=headers)).json())
 
     async def test_expired_trial_on_locked_hsk30_map_keeps_content_denied_and_returns_notice(self):

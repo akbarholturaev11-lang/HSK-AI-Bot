@@ -114,12 +114,26 @@ Admin SHALL show reach, finish, continuation, return and first-answer results by
 
 ### Requirement: Only a complete part can be published
 
-Publishing SHALL refuse a part without all three translations, with a word unknown to the dictionary, with wrong times, without sound, or over the size limit. A published part SHALL be hideable without a client release.
+Publishing SHALL refuse a part without all three translations, without the source, owner and licence of its clip, with a word that has neither a dictionary row nor its own pinyin and meanings, with wrong times, without sound, or over the size limit. A published part SHALL be hideable without a client release.
 
 #### Scenario: A missing Tajik line
 
 - **WHEN** one line has no Tajik translation
 - **THEN** the part is not published and the reason names the line
+
+#### Scenario: A clip of unknown origin
+
+- **WHEN** a part has no licence written down
+- **THEN** it is not published, whatever else is ready
+
+### Requirement: The owner sees a new part before the learners
+
+A new part SHALL be hidden from learners until it is opened by its own command. The accounts that check Lenta SHALL see hidden parts that have their media, of any level.
+
+#### Scenario: A part that waits for the owner
+
+- **WHEN** a part is published and not yet opened
+- **THEN** a checking account can play it on a real phone, and no other account receives it
 
 ### Requirement: Saved words belong to the account
 

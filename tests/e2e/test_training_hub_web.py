@@ -351,7 +351,7 @@ def test_back_goes_through_the_two_tabs(course):
     assert it.screen() == ["stories", "s-stories", "stories"]
     page.evaluate("NavBack.goBack()")
     assert it.screen()[0] == "course"
-    assert ("hub", "tab") in it.opened_sections and len(it.opened_sections) == 1
+    assert it.opened_sections == [("stories", "tab"), ("hub", "tab")], "each tab once, and Back opens nothing"
 
 
 def test_the_tour_walks_the_cards_of_the_new_page(course):

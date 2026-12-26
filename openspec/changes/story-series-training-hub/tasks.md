@@ -20,10 +20,10 @@ The only checklist of this change. A box means verified evidence. Stage 5 runs b
 
 ## 3. Lenta on the web, both hosts together
 
-- [ ] 3.1 The screen of the approved mock: feed, text, help sheet, settings, check, end, limit with the sentence of its Pro offer; the client reports and the opening of the section. Verify: browser tests on both hosts and engines, with Back, tab change and return from the background.
-- [ ] 3.2 Skeleton, empty, failed and offline states; reduced motion; names for a screen reader. Verify: geometry test, accessibility pass.
-- [ ] 3.3 «Saved» in the dictionary. Verify: two devices, account change, the limit.
-- [ ] 3.4 Budgets of `design.md` 6. Verify: `measure_pwa_lab.py` before and after; a CI check for sizes.
+- [x] 3.1 The screen of the approved mock: feed, text, help sheet, settings, check, end, limit with the sentence of its Pro offer; the client reports and the opening of the section. Verify: browser tests on both hosts and engines, with Back, tab change and return from the background. Done 2026-12-26: `tests/e2e/test_stories_web.py` plays a small real video on both hosts; Chromium here, WebKit in `backend-ci` (`stories-ui`). A real iPhone and Telegram come with 6.1.
+- [x] 3.2 Skeleton, empty, failed and offline states; reduced motion; names for a screen reader. Verify: geometry test, accessibility pass. Done 2026-12-26: the same file: 320, 360 and 430 px, four wide windows, light and dark, every state; names, focus and the keyboard. A screen reader itself was not run.
+- [x] 3.3 «Saved» in the dictionary. Verify: two devices, account change, the limit. Done 2026-12-26: the star in the header and on the word card of `hsk-lugat.html`; two surfaces of one account in `tests/test_story_series.py`, the rest in the browser.
+- [x] 3.4 Budgets of `design.md` 6. Verify: `measure_pwa_lab.py` before and after; a CI check for sizes. Done 2026-12-26: 17 KB of 25 (`tests/test_stories_web_assets.py`). Course launch, Chromium, 390 px, slow link and processor, nine cold runs each: 4.40 s before, 4.47 s after, first paint 0.53 s both; the 3 KB more are texts and the hooks of the page. The start of a video is measured on the real media host (5.2).
 
 ## 4. Android, Direct and Play
 
@@ -32,9 +32,10 @@ The only checklist of this change. A box means verified evidence. Stage 5 runs b
 
 ## 5. Content and media (needs the owner)
 
-- [ ] 5.1 The voice of the narration. Verify: a sample per character approved by ear.
+- [ ] 5.1 Clips we may use, found by the owner (decision of 2026-12-26: we do not draw them). Verify: the source, the maker and the licence of each are written down.
 - [ ] 5.2 The media bucket and its host. Verify: one part with sound on a real iPhone (Safari, Home Screen, Telegram) and Android; seeking works.
-- [ ] 5.3 Three series of five parts, HSK 1 and 2, with ready questions in three languages and the 21 missing character notes. Verify: the check passes; a person who knows Chinese reads every line.
+- [x] 5.3 The way from a clip to a part: `scripts/story_part.py` and `.agents/skills/hsk-ai-lenta-clip`. Verify: a wide, a square and a tall clip become valid parts; the lines are heard. Done 2026-12-26: `tests/test_story_content.py`; seven of seven lines of the demo heard, times within 0.1 s.
+- [ ] 5.4 Three series, HSK 1 and 2, with ready questions in three languages and the 21 missing character notes. Verify: the check passes; a person who knows Chinese reads every line.
 
 ## 6. Opening
 

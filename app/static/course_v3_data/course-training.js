@@ -44,21 +44,24 @@
       + '<div class="tn-pair">' + card("dict", "tn-big", msg("training.dict"), "") + card("test", "tn-big", msg("training.test"), "") + "</div>"
       + '<div class="tn-rows">' + card("recog", "tn-row", msg("recog"), count("recognition", "words")) + card("pron", "tn-row", msg("training.pron"), count("pronunciation", "words")) + card("mist", "tn-row", msg("mistakes"), count("mistakes", "items")) + "</div></div>";
   }
-  /* Lenta without a series for the learner: said, with the way to practise. */
-  function noSeries() {
-    return head(msg("nav.stories")) + '<div class="tn-none"><i class="tn-reel">' + root.hskTabs.svg(root.hskTabs.reel) + "</i><p>" + root.esc(msg("stories.none")) + '</p><button type="button" data-tool="hub">' + root.esc(msg("nav.training")) + "</button></div>";
+  /* Lenta without a series for the learner, or with a module that did not load: said, with a way on.
+     Before the account is known nothing is claimed yet. */
+  function noSeries(failed) {
+    if (!root.MAP) return head(msg("nav.stories")) + '<div class="tn-none"><p role="status">' + root.esc(root.commonMessage("state.loading", "")) + "</p></div>";
+    return head(msg("nav.stories")) + '<div class="tn-none"><i class="tn-reel">' + root.hskTabs.svg(root.hskTabs.reel) + "</i><p>" + root.esc(msg(failed ? "stories.failed" : "stories.none")) + '</p><button type="button" data-tool="' + (failed ? "again" : "hub") + '">' + root.esc(msg(failed ? "courseLoadError.btn" : "nav.training")) + "</button></div>";
   }
 
   var TOOLS = { dict: "openDict", test: "openTest", recog: "openRecog", pron: "openPron", mist: "openMistakes" };
   function open(tool) {
     if (!root.MAP) return; // the first paint comes before the account is known
     if (tool === "hub") { root.App.show("voice"); return; }
+    if (tool === "again") { root.trainingScreen("stories"); return; }
     if (tool === "voice") { root.App.openVoiceCall(); return; }
     /* HSK 3.0 without access closes the tools, not the tab. */
     if (TOOLS[tool] && root.practiceAllowed(function () { open(tool); })) root.App[TOOLS[tool]]();
   }
-  function screen(tab) {
-    var box = root.document.getElementById("s-" + tab), html = tab === "stories" ? noSeries() : hub();
+  function screen(tab, failed) {
+    var box = root.document.getElementById("s-" + tab), html = tab === "stories" ? noSeries(failed) : hub();
     if (!box || drawn[tab] === html && box.querySelector(".tn-hub,.tn-none")) return; // the same page keeps its focus
     var held = box.contains(root.document.activeElement) && root.document.activeElement.id;
     drawn[tab] = html;

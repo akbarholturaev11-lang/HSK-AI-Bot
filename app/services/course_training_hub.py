@@ -12,6 +12,7 @@ from datetime import date
 from sqlalchemy import func, select
 
 from app.db.models.course_word_mastery import WORD_MASTERY_SKILLS, CourseWordMastery
+from app.services import story_content
 from app.services.course_mistake_service import CourseMistakeService
 from app.services.course_mistake_target_store import CourseMistakeTargetStore
 from app.services.monitoring.backend import report_server_failure
@@ -20,11 +21,20 @@ from app.services.user_access_state_service import UserAccessState, UserAccessSt
 logger = logging.getLogger(__name__)
 
 
+def is_listed(settings_obj, user) -> bool:
+    """The accounts that see Lenta before everybody, and its hidden parts too: they check them on a real phone."""
+    return str(user.id) in str(getattr(settings_obj, "COURSE_STORIES_ALLOWLIST", "") or "").replace(" ", "").split(",")
+
+
 def is_open(settings_obj, user) -> bool:
     """Opened for everybody, or this learner is on the list; never for a blocked account."""
-    listed = str(getattr(settings_obj, "COURSE_STORIES_ALLOWLIST", "") or "").replace(" ", "").split(",")
-    return ((getattr(settings_obj, "COURSE_STORIES_ENABLED", False) is True or str(user.id) in listed)
+    return ((getattr(settings_obj, "COURSE_STORIES_ENABLED", False) is True or is_listed(settings_obj, user))
             and UserAccessStateService.classify(user) != UserAccessState.BLOCKED)
+
+
+def series(settings_obj, user) -> int:
+    """How many series Lenta has at all. With none the clients say so without asking the feed."""
+    return len(story_content.published(is_listed(settings_obj, user))) if getattr(settings_obj, "COURSE_STORIES_MEDIA_URL", "") else 0
 
 
 async def waiting(session, user, *, today: date) -> dict[str, int]:

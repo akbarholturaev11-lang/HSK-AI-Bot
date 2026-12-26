@@ -154,6 +154,8 @@ CLIENT_SITES = frozenset({
     "recognition", "test", "voice", "pwa_handoff", "pwa_login", "pwa_voice", "checkout",
     # course friends: the web module and the native screens
     "friends",
+    # Lenta: its requests, and the video itself
+    "stories", "stories_media",
     # Mini App onboarding (mirrors the Inbox technical explanation codes)
     "onboarding_save", "onboarding_timeout", "onboarding_placement", "tts_fallback", "mic_unavailable",
     # live voice client-side reasons (server-sent codes are never reported)

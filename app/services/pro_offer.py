@@ -65,7 +65,7 @@ DOORS = {
     "story_part": Door(
         moment=LIMIT_REACHED,
         action=A.STORY_PART,
-        benefit="nav.stories",  # its own sentence comes with the screen (stage 3)
+        benefit="proOffer.story",
         free_path="wait",
         back_to="stories",
         clients=frozenset({TELEGRAM, PWA, ANDROID_DIRECT}),

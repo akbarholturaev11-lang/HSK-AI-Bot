@@ -142,8 +142,9 @@
     var owned = false;
     // NXT-019: the native swipe is off on every refreshable tab (as in the PWA)
     // and back on everywhere else, so other screens still swipe to minimize.
+    // On Lenta a vertical swipe is the next series, so it is off there too.
     function syncNativeSwipe() {
-      var desired = !!activeTab();
+      var desired = !!activeTab() || !!document.querySelector("#s-stories.on");
       try {
         if (desired && !owned && typeof telegram.disableVerticalSwipes === "function" && telegram.isVerticalSwipesEnabled !== false) {
           telegram.disableVerticalSwipes(); owned = true;
@@ -152,7 +153,7 @@
         }
       } catch (_) {}
     }
-    if (root.MutationObserver) Object.keys(TABS).forEach(function (tab) {
+    if (root.MutationObserver) Object.keys(TABS).concat("stories").forEach(function (tab) {
       var screen = document.getElementById("s-" + tab);
       if (screen) new MutationObserver(syncNativeSwipe).observe(screen, {attributes:true,attributeFilter:["class"]});
     });

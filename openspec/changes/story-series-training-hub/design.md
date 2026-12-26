@@ -15,6 +15,8 @@ Audited on `main` `8a6f4458` by reading the code; the dependency graph tool was 
 | `hanzi-parts.json` and `hsk-examples.json` explain all 1055 characters of HSK 1–4 in three languages, 643 of 664 of HSK 3.0 | Ready answers about a word need no AI |
 | Android has no WebView, but has Media3 | A part is a plain video file |
 
+Outside the code (read 2026-12-26, through a search): YouTube forbids charging for its embedded player and putting anything over it, and Russia has been blocking YouTube completely since February 2026. So a part is always our own file (section 3).
+
 ## Goals / Non-Goals
 
 **Goals:** the learner comes back for the next part and remembers its words; the course loses no lessons; a view costs the application server two small requests; a new series needs no client release.
@@ -37,12 +39,13 @@ They are not in the owner's layout, so Trenirovka has no card for them. Their fi
 
 ### 3. A part
 
-- **File:** MP4, H.264, 720×608, 30 fps, AAC mono 64 kbit/s, fast start, no text in the picture except the title of the film, at most 1.5 MB. Poster: WebP, at most 30 KB. The name contains the content hash.
+- **File:** MP4, H.264, 720 wide and 404–608 high, 30 fps, AAC mono 64 kbit/s, fast start, 10–75 seconds, at most 95 KB a second (3 MB for half a minute, usually half of that). Poster: WebP, at most 40 KB. The name contains the content hash. The height is that of the clip: a wide film gets a lower picture and more text under it, and nothing is cut off without need.
 - **Layer:** lines with times; words with pinyin, meaning and their dictionary rows; the translation in the asked language; one to three ready questions with answers per line; the end question. It comes with the feed, about 5 KB compressed a part, so nothing on the screen needs another request. The check comes with Start: its word depends on what the learner looks up, and the right answer never travels before the learner has answered.
-- **Source:** one file per series in `app/course_content/stories`, checked and completed by `scripts/story_part.py`. `levels` names one level of a course, or the same level of both courses (HSK 1 and HSK 3.0 1). A series without a media host in the settings (`COURSE_STORIES_MEDIA_URL`) is not shown.
+- **Right to use it:** the address, the owner and the licence of the clip are fields of the series, and a part without them is not published. The learner sees the owner's name in the settings of the part.
+- **Text:** one file per series in `app/course_content/stories`, checked and completed by `scripts/story_part.py`. `levels` names one level of a course, or the same level of both courses (HSK 1 and HSK 3.0 1). A series without a media host in the settings (`COURSE_STORIES_MEDIA_URL`) is not shown.
 - **Host:** a public R2 bucket on the existing zone, without egress fees. Cloudflare documents that Safari can refuse cached MP4 answers with weak ETags, so one file plays on a real iPhone from there before the player is built on it. Fallback: the application volume. Android's `MediaUrl` gets the host by name.
 
-*Rejected:* our web animation in the clients: lighter, but Android would need a second drawing engine. It stays the way a picture is made.
+*Rejected:* our web animation in the clients (Android would need a second drawing engine); an embedded YouTube player (its rules, no clean picture, blocked in Russia, a video can disappear).
 
 ### 4. One help sheet
 
@@ -56,10 +59,10 @@ One router factory for the three surfaces (the `course_friends.py` pattern):
 
 | Request | Does |
 |---|---|
-| Feed | Up to 6 series, the full layer of the next 2 parts, what is left today; a series and a part can be asked for by name |
+| Feed | Up to 40 series by name, the full layer of the next 2 parts, what is left today; a series and a part can be asked for by name |
 | Start | Checks the order and the limit of a new part, writes the row, gives the check |
 | Finish | First answer of the check and the looked-up words, once; safe to repeat |
-| Words | The saved words; sets or clears one |
+| Words | The saved words, with a description of those the dictionary does not have; sets or clears one |
 | Ask | A typed question (section 4) |
 
 **Order of the feed,** a plain sort: the series in progress; then those of the learner's level with 85–95 % known words; among them more words due for review. A swipe takes the next one.
@@ -106,12 +109,17 @@ Feature `story_series`, one `ROUTE_MAP` line per route, existing codes only: `lo
 
 ### 9. Content
 
-A series is 5 parts for one level, 6–9 lines a part, at most 3 new words, app characters, an own script. Lenta opens for testers with 3 finished series. One command checks a part (translations, dictionary words, times, sound, loudness, size), uploads it and writes the entry; one field hides it.
+The owner finds a clip, an agent places it by `.agents/skills/hsk-ai-lenta-clip/SKILL.md`. One tool does what a machine can: shows the clip as frames with times, cuts and converts it, hears its lines (a free model on the machine itself, no key, nothing is sent), splits them into words with pinyin, adds what the dictionary knows, and names every gap. The agent writes the translations, the ready questions and the check, and a person who knows Chinese reads them.
+
+A found clip is not written for our dictionary, so a word outside it is allowed with its own pinyin and meanings; its sound comes once from the app's voice and is kept. A part passes when at least half of its words belong to the level. The check asks only words of the course, because its answer moves a review.
+
+A published part is hidden until the owner has seen it: until then only the accounts of `COURSE_STORIES_ALLOWLIST` get it, of any level. One field hides a part or a series again. Lenta opens for testers with 3 finished series.
 
 ## Risks / Trade-offs
 
 - **Too little content** → the switch stays closed below 3 finished series.
-- **Voices** → narration needs a voice service or a recorded voice. This is the longest open item, so it starts first.
+- **Clips we may use are rare** → the source is a required field; the owner looks for CC BY, public domain and written permission, and asks makers directly. This is the longest open item, so it starts first.
+- **A machine mishears a line** → a person who knows Chinese reads every line before the part opens.
 - **Lenta takes time from lessons** → no XP, a daily number, a guard number with a stop.
 - **AI Voice gets less visible** → it is the first and largest card of the centre tab; a guard number.
 - **Few learners** → the numbers show a direction; the owner's own check on phones counts too.
@@ -122,5 +130,5 @@ Each stage of `tasks.md` can be released with the switch closed. No step needs a
 
 ## Open Questions
 
-- The voice of the narration (task 5.1).
+- Which clips come first and by what right (task 5.1).
 - The name of the centre tab in Tajik: «Тренировка» or «Тамрин». «Тренировка» is used until the owner says otherwise.

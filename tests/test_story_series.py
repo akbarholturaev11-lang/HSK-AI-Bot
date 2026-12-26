@@ -147,6 +147,32 @@ class StoryRules:
         await self.change(BEK, status="blocked")
         await self.refused("stories_closed", BEK, "feed", status=404)
 
+    async def test_the_accounts_that_check_a_clip_see_it_hidden_and_of_any_level(self):
+        with patch.object(story_content, "published", side_effect=lambda preview=False: (film(),) if preview else ()):
+            await self.change(BEK, level="hsk4")
+            for body in ({}, {"series": FIRE, "part": 1}):
+                self.assertEqual(len((await self.call(BEK, "feed", settings_obj=settings(COURSE_STORIES_ALLOWLIST=str(BEK)), **body))["parts"]), 2)
+            self.assertEqual((await self.call(BEK, "feed"))["series"], [])
+            await self.refused("story_not_found", BEK, "start", status=404, series=FIRE, part=1)
+
+    async def test_what_the_screen_draws_from(self):
+        """The states of the words, the poster of a closed part, what is left, and words outside the dictionary."""
+        async with self.sessions() as db, db.begin():
+            db.add(CourseWordMastery(user_id=ALI, skill="recognition", zh="今天", box=1, due_on=date(2020, 1, 1)))
+        with patch("app.services.story_series_service.taught_words", return_value=[
+                (word, 1) for word in film().parts[0].words if word not in ("担心", "不行")] + [("不", 1)]):
+            feed = await self.call(ALI, "feed")
+        self.assertEqual((feed["new"], feed["due"]), (["不行", "担心"], ["今天"]))  # 行 is not taught yet
+        self.assertEqual([(await self.call(ALI, "start", series=FIRE, part=1))["remaining"] for _ in range(2)], [2, None])
+        await self.setting(ENTITLEMENT_LIMITS_KEY, {"version": 1, "plans": {"FREE": {
+            "story.part": {"limit": 1, "window": "daily"}}}})
+        closed = (await self.call(ALI, "feed"))["parts"][1]
+        self.assertEqual((closed["video"], closed["poster"]), (None, f"{MEDIA}/{FIRE}/2-0123456789ab.webp"))
+        await self.call(ALI, "words", word="热")
+        own = await self.call(ALI, "words", word="不行")
+        self.assertEqual((own["saved"], list(own["described"])), (["不行", "热"], ["不行"]))
+        self.assertEqual(set(own["described"]["不行"]), {"p", "m"})
+
     async def test_nothing_is_shown_without_a_media_host_or_a_series_of_the_level(self):
         bare = settings(COURSE_STORIES_MEDIA_URL="")
         self.assertEqual((await self.call(ALI, "feed", settings_obj=bare))["series"], [])
@@ -160,7 +186,7 @@ class StoryRules:
     async def test_the_feed_opens_where_the_learner_stopped(self):
         first = await self.call(ALI, "feed", language="ru")
         self.assertEqual(first["series"], [{"series": FIRE, "zh": "火焰山", "title": "Огненная гора", "next": 1,
-                                            "parts": [1, 2, 3, 4, 5], "done": [],
+                                            "parts": [1, 2, 3, 4, 5], "done": [], "ratio": 1.184, "credit": "HSK AI · own drawing",
                                             "poster": f"{MEDIA}/{FIRE}/1-0123456789ab.webp"}])
         self.assertEqual([(part["part"], part["video"]) for part in first["parts"]],
                          [(number, f"{MEDIA}/{FIRE}/{number}-0123456789ab.mp4") for number in (1, 2)])
@@ -208,8 +234,8 @@ class StoryRules:
         swiped = await self.call(ALI, "feed", series="easy-words")
         self.assertEqual([swiped["series"][0]["series"], swiped["parts"][0]["series"]], ["easy-words"] * 2)
 
-    async def test_six_series_at_most_and_the_size_and_reads_of_a_feed(self):
-        self.show(*(film(f"series-{number}") for number in range(9)))
+    async def test_forty_series_at_most_and_the_size_and_reads_of_a_feed(self):
+        self.show(*(film(f"series-{number}") for number in range(45)))
         for number in (1, 2):
             await self.watch(ALI, number, series="series-3")
         reads = []
@@ -220,7 +246,7 @@ class StoryRules:
         event.listen(self.engine.sync_engine, "before_cursor_execute", seen)
         feed = await self.call(ALI, "feed", language="ru")
         event.remove(self.engine.sync_engine, "before_cursor_execute", seen)
-        self.assertEqual((len(feed["series"]), len(feed["parts"])), (6, 2))
+        self.assertEqual((len(feed["series"]), len(feed["parts"])), (40, 2))
         # The learner row of the sign-in is one of them; the number does not grow with the series.
         self.assertLessEqual(len([sql for sql in reads if sql.startswith("SELECT")]), 10, reads)
         self.assertLess(len(gzip.compress(json.dumps(feed, ensure_ascii=False).encode())), 40_000)
