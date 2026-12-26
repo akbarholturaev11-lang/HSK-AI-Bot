@@ -55,7 +55,7 @@ class TelegramBackDedupTests(unittest.TestCase):
         self.assertIn('back.show();', subscription)
         self.assertIn('window.location.replace(courseReturnUrl())', subscription)
         self.assertIn('return (PWA_CHECKOUT_HOST?"/iphone-pwa/course":"/course-v3.html")+"?"+query.toString()', subscription)
-        self.assertIn('const tab=["course","mashq","voice","rating","profile"].includes(requestedTab)?requestedTab:"course";', subscription)
+        self.assertIn('const tab=["course","mashq","stories","voice","rating","profile"].includes(requestedTab)?requestedTab:"course";', subscription)
         self.assertIn('if(/^(?:hsk[1-4]|nhsk[1-3])$/.test(level||""))query.set("level",level)', subscription)
         # The wizard's own step-back button remains independent of Telegram's Back.
         self.assertIn('$("#backBtn").addEventListener("click",()=>setStep(state.step-1))', subscription)
