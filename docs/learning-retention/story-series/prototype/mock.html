@@ -42,7 +42,6 @@ grid-template-rows:auto minmax(118px,calc(var(--k)*184)) minmax(90px,calc(var(--
 .orb::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 26%,#790d1c9e,transparent 44%),radial-gradient(circle at 78% 46%,#cd2b2e8c,transparent 44%),radial-gradient(circle at 38% 82%,#fffbead1,transparent 42%)}
 .va{position:absolute;right:0;top:0;height:100%;aspect-ratio:1.06}
 .va .orb{width:74%;aspect-ratio:1;right:4%;top:13%;animation:flt 3.6s ease-in-out infinite}
-.va svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 @keyframes flt{50%{transform:translateY(-5px)}}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--k)*12)}
 .big{position:relative;overflow:hidden;padding:calc(var(--k)*15) calc(var(--k)*16);display:flex;align-items:flex-start}
@@ -150,7 +149,7 @@ form button{flex:none;width:50px;height:50px;border-radius:50%;background:var(--
 <div id="ctl" aria-label="Maket boshqaruvi"></div>
 <main id="app">
 <section id="tren" class="scr"><h1>Trenirovka</h1>
-<button class="voice" id="call"><strong>AI bilan jonli suhbat</strong><span class="go"><!--i:phone-->Gaplashish</span><span class="va" aria-hidden="true"><span class="orb"></span><!--a:talk--></span></button>
+<button class="voice" id="call"><strong>AI bilan jonli suhbat</strong><span class="go"><!--i:phone-->Gaplashish</span><span class="va" aria-hidden="true"><span class="orb"></span></span></button>
 <div class="pair"><button class="big b1" id="dict"><strong>Lug‘at</strong><!--a:book--></button><button class="big b2" id="test"><strong>HSK Test</strong><!--a:test--></button></div>
 <div id="rows"><button class="row r1" id="recog"><!--a:recog--><strong>Ieroglif tanish</strong><span>12 so‘z</span></button><button class="row r2" id="pron"><!--a:mic--><strong>Talaffuz</strong><span>8 so‘z</span></button><button class="row r3" id="mist"><!--a:fix--><strong>Xatolarim</strong><span>5 ta</span></button></div>
 </section>

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Short serial videos teach Chinese through a story that a learner wants to continue, with every word open to a tap and one check in every part.
+Short serial videos teach Chinese through a story a learner wants to continue: every word opens with a tap, and one check ends every part.
 
 ## ADDED Requirements
 
@@ -38,28 +38,24 @@ The series screen SHALL cover the tab bar and SHALL NOT put text over the pictur
 - **WHEN** the learner swipes sideways over the text or the picture
 - **THEN** the part stops, its place is kept, and the previous screen with its tab bar is shown
 
-### Requirement: Help with a word needs no AI
+### Requirement: Help is ready before it is asked
 
-The word sheet SHALL offer to help remember the word and to explain its characters. Both answers SHALL be put together from checked dictionary data in the learner's language, without an AI call and without a limit.
+A word and the current line SHALL open the same help sheet: compact at first, risen when a question is asked, always with a strip of the picture on top. Ready questions SHALL be answered from checked data in the learner's language, without an AI call and without a limit. A typed question SHALL use the learner's existing AI text limit.
+
+#### Scenario: A ready question
+
+- **WHEN** the learner taps a ready question
+- **THEN** its answer appears at once, also when the AI limit of the day is spent
 
 #### Scenario: A word without data
 
 - **WHEN** the dictionary has no parts for the characters of a word
-- **THEN** the question it cannot answer is not offered, and the field for the AI stays
-
-### Requirement: A learner can ask about the line
-
-While a part is open, the client SHALL offer to ask the AI about the current line in a sheet that opens compact, rises when a question is asked and always leaves a strip of the picture on top. Prepared questions with checked answers SHALL come first and SHALL NOT be limited or call an AI provider. A typed question SHALL use the learner's existing AI text limit.
-
-#### Scenario: A prepared question
-
-- **WHEN** the learner taps a prepared question
-- **THEN** its answer appears at once, also when the AI limit of the day is spent
+- **THEN** the question it cannot answer is not offered, and the field stays
 
 #### Scenario: The AI does not answer
 
 - **WHEN** a typed question fails
-- **THEN** the sheet says so, keeps the question, and the part can go on
+- **THEN** the sheet says so and keeps the question, and the part can go on
 
 ### Requirement: Every part ends with one check
 
@@ -125,11 +121,16 @@ Publishing SHALL refuse a part without all three translations, with a word unkno
 - **WHEN** one line has no Tajik translation
 - **THEN** the part is not published and the reason names the line
 
-### Requirement: Closed means unchanged
+### Requirement: Saved words belong to the account
 
-While the feature is closed for an account, every client SHALL show today's tabs and pages, and the feed routes SHALL answer as closed.
+A saved word SHALL appear in the dictionary under «Saved» on every device of the account and SHALL be deleted with it. Saving SHALL NOT change the review schedule, XP or Mistakes. Reaching the limit of saved words SHALL be said.
 
-#### Scenario: The switch is turned off again
+#### Scenario: Two devices
 
-- **WHEN** the switch is turned off after a learner used the feed
-- **THEN** the next course opening shows the old tabs, and progress is kept
+- **WHEN** a learner saves a word in Lenta on Android and opens the dictionary in the PWA
+- **THEN** the word is under «Saved»
+
+#### Scenario: Another account on the same phone
+
+- **WHEN** a second account signs in
+- **THEN** the first account's saved words are not shown
