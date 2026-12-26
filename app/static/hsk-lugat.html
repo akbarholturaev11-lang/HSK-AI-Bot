@@ -289,7 +289,7 @@ html.hsk-embedded .nb-scrim{position:absolute;inset:0;background:#000;opacity:0;
   html.hsk-embedded .view.nb-snap,html.hsk-embedded .stroke-modal.nb-snap{transition:none!important}
 }
 </style>
-<link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261008-scene-1">
+<link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261008-scene-1"><link rel="stylesheet" media="(min-width:1000px),(min-width:900px) and (min-height:480px)" href="/course_v3_data/course-wide-practice.css?v=20261225-535ed98c4011">
 </head>
 <body class="hsk-scene-page">
 <div id="app">
@@ -931,7 +931,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
   var listBackBtn = document.getElementById('list-back-btn');
   var viewList = document.getElementById('view-list');
   var viewDetail = document.getElementById('view-detail');
-  var detailHeader = viewDetail.querySelector('.detail-header');
+  var sideBySide = window.matchMedia('(min-width:1000px),(min-width:900px) and (min-height:480px)'); /* course-wide-practice.css: the list stays beside the open word, one screen with one Back */ var detailHeader = viewDetail.querySelector('.detail-header');
   var detailBody = viewDetail.querySelector('.detail-body');
   var detailPinyin = document.getElementById('detail-pinyin');
   var detailHanzi = document.getElementById('detail-hanzi');
@@ -1260,7 +1260,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
   var DICT_ROW_HEIGHT=88,DICT_WINDOW_ROWS=90,DICT_WINDOW_STEP=18;
   var listResults=[],virtualStart=-1,virtualEnd=-1,dictScrollFrame=0;
   function dictRowHtml(w){
-    return '<div class="row" role="button" tabindex="0" data-idx="'+w.id+'"><div class="h">'+escapeHtml(w.h)+'</div>'+
+    return '<div class="row" role="button" tabindex="0" data-idx="'+w.id+'"'+(w===currentWord?' aria-current="true"':'')+'><div class="h">'+escapeHtml(w.h)+'</div>'+
       '<div class="info"><div class="p">'+escapeHtml(w.p)+'</div><div class="m">'+escapeHtml(text(w.m))+'</div></div>'+
       '<div class="lv">'+escapeHtml(formatDictionaryLevel(w.lv))+'</div></div>';
   }
@@ -1726,7 +1726,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     audioBtn.onclick = function(){ speak(word.h); };
 
     viewList.classList.add('hidden');
-    viewDetail.classList.remove('hidden');
+    viewDetail.classList.remove('hidden'); if(sideBySide.matches){ detailBody.scrollTop = 0; renderVisibleWindow(true); }
     speak(word.h);
   }
 
@@ -1772,7 +1772,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 
   function handleDictionaryBack(){
     if(!strokeModal.classList.contains('hidden')){ closeStrokeOrder(); return; }
-    if(!viewDetail.classList.contains('hidden')){ closeDetailView(); return; }
+    if(sideBySide.matches){ goBackToStudy(); return; } if(!viewDetail.classList.contains('hidden')){ closeDetailView(); return; }
     goBackToStudy();
   }
   backBtn.addEventListener('click', handleDictionaryBack);

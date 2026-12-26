@@ -1731,7 +1731,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 <link href="/course_v3_data/profile-carousel.css?v=20261121-ae83ad0561d3" rel="stylesheet">
 <link href="/course_v3_data/rating-podium.css?v=20261105-1" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-4749860c54ef"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261224-9db0e6aeee25"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b">
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261222-4749860c54ef"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261224-9db0e6aeee25"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b"><script>/* Wide screens (both web hosts): the side rail, the course landscape and the wide look of every tab. A phone never asks for them, on its side either (up to 956 by 440); without them the map stays in its column. */(function(){var wide=window.matchMedia&&matchMedia("(min-width:1000px),(min-width:900px) and (min-height:480px)"),asked=false;if(!wide)return;function load(){if(asked||!wide.matches)return;asked=true;["/course_v3_data/course-landscape.css?v=20261225-4004e70552f8","/course_v3_data/course-wide-tabs.css?v=20261225-09a19f931696","/course_v3_data/course-wide-lesson.css?v=20261225-5695ab5bd2b9"].forEach(function(href){var css=document.createElement("link");css.rel="stylesheet";css.setAttribute("blocking","render");css.href=href;document.head.appendChild(css)});["/course_v3_data/course-landscape.js?v=20261225-dc669133397b","/course_v3_data/course-wide-lesson.js?v=20261225-cb4cd6b3f7f1"].forEach(function(src){var js=document.createElement("script");js.async=false;js.src=src;document.head.appendChild(js)})}load();if(wide.addEventListener)wide.addEventListener("change",load)})();</script>
 </head>
 <body class="hsk-scene-page">
 <div id="hsk-launch-splash" class="is-playing" role="img" aria-label="HSK AI">
@@ -2776,7 +2776,7 @@ function loadTelegramInlinePro(){
     });
   }
   TG_INLINE_PRO_LOAD=Promise.all([
-    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261223-e9f4903c7c9e"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de"}),
+    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261225-04faa63ae741"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de"}),
     /* split URL: the PWA server injects this script only when its literal URL is absent */window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation"+".js?v=20261128-fb4f323eb5f7"})
   ]).then(function(){
     return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261223-e90b2ccd58a2"});
@@ -4622,9 +4622,9 @@ function startSheetPromo(rootSel){
   var slide=root.querySelector(".spromo-slide");if(!slide)return;
   SHEET_PROMO_STOP=mountPromoCarousel(slide,root.querySelector(".spromo-dots"),"spromo");
 }
-function lessonStatusNode(l){return l.status}
+function lessonStatusNode(l){return l.status} /* Keng ekran (course-landscape.js): dars butun holda ko'rinadi, so'qmoq ham, unga surish ham kerak emas. */ function landscapeOn(){return !!(window.HskCourseLandscape&&HskCourseLandscape.on())}
 /* kurs ochilganda user turgan (current) dars ekran o'rtasida ko'rinsin */
-function scrollToCurrentNode(){
+function scrollToCurrentNode(){ if(landscapeOn()){window.scrollTo(0,0);return}
   var n=document.querySelector("#s-course .node.current");
   if(!n){window.scrollTo(0,0);return}
   var y=n.getBoundingClientRect().top+window.pageYOffset-Math.round(window.innerHeight*0.42);
@@ -4632,7 +4632,7 @@ function scrollToCurrentNode(){
 }
 /* yo'lakcha ortidagi so'qmoq: node markazlarini yumshoq egri chiziq bilan bog'laydi
    (dekor — tosh, o't, panda — o'z joyida, ularga tegilmaydi) */
-function drawTrails(){
+function drawTrails(){ if(landscapeOn())return;
   document.querySelectorAll("#s-course .path").forEach(function(p){
     var old=p.querySelector("svg.trail");if(old)old.remove();
     var nodes=p.querySelectorAll(".node");if(nodes.length<2)return;
@@ -4803,7 +4803,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* Launch (both web hosts): the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
   /* ALR-30: the recap badge floats at the left under the sticky course header, like a side tile. */
-  var recapDock=courseRoot.querySelector(".qst-dock,.rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");paintQuests();paintOptin();paintStreak();
+  var recapDock=courseRoot.querySelector(".qst-dock,.rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");if(window.HskCourseLandscape)HskCourseLandscape.paint();paintQuests();paintOptin();paintStreak();
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
   countVerifiedChips();
 }
@@ -4928,7 +4928,7 @@ function openNextPartSheet(idx,firstCheckpoint,afterClose){
   var lv=MAP&&MAP.level;
   setTimeout(function(){
     var l=MAP&&MAP.level===lv?allLessons()[idx]:null;
-    if(!l||SCREEN!=="course"||(!firstCheckpoint&&(l.status!=="current"||isPremiumLocked(l)))){afterClose();return}
+    if(!l||SCREEN!=="course"||(!firstCheckpoint&&landscapeOn())||(!firstCheckpoint&&(l.status!=="current"||isPremiumLocked(l)))){afterClose();return}
     openLessonSheet(idx);
     if($("#sheet").classList.contains("on"))window._afterLessonSheetClose=afterClose;else afterClose();
   },80);
