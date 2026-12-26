@@ -154,7 +154,8 @@ private fun CupWithPedestal(
                 fontSize = if (isCenter) 12.sp else 10.sp,
                 lineHeight = if (isCenter) 15.sp else 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = PompColors.Ink,
+                // The plinth is light in both themes, so its words stay dark.
+                color = PompColors.paletteFor(darkTheme = false).ink,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

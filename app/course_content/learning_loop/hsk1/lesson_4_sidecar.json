@@ -54,7 +54,7 @@
       "tj": "Ба ташаккур бо забони чинӣ чӣ ҷавоб медиҳед?",
       "uz": "Rahmatga xitoycha qanday javob berasiz?"
     },
-    "next_source_sha": "156e1b324a6c8f5109bf81bd6fcc6b4bca57517d7d2eee977854d178cf30ed7c",
+    "next_source_sha": "4be94ead0d1252fe5831fda2c08f5e694ed0a4412b4f5a87a16e1fcd5faba4b5",
     "next_task_id": "hsk1.respond_thanks.v1.mission",
     "probe_task_ids": [
       "hsk1.respond_thanks.v1.probe.0",
@@ -62,11 +62,11 @@
       "hsk1.respond_thanks.v1.probe.2",
       "hsk1.respond_thanks.v1.probe.3"
     ],
-    "source_sha": "04a061cab8e273d9524903fc87ba05c42d6c80738e043b43b6da44df8711bd2f",
+    "source_sha": "77300b1147c3e22501af6fa3fcf79de26847518e1c880d1ca90db7dff62fba49",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "3eecad742ef717af94915043e827b876b2cd786d2487fc918f6704a2773f69fa",
+  "digest": "471ab4bdd5ef25f027ae860ca2234eb547accafc8e08d516c60c54711d42bbbe",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3"
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
 }

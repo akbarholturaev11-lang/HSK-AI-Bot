@@ -69,7 +69,8 @@ class WidgetLayoutTest {
                     val label = "$language $fontScale $size $access"
                     assertTrue("Panda has no usable width: $label", bounds.width() >= 40 * density)
                     assertTrue("Panda has no usable height: $label", bounds.height() >= 24 * density)
-                    assertTrue("Panda outside widget: $label $bounds", Rect(0, 0, width, height).contains(bounds))
+                    // One pixel of rounding: 110 dp is 288.75 px on a 420 dpi phone.
+                    assertTrue("Panda outside widget: $label $bounds", Rect(-1, -1, width + 1, height + 1).contains(bounds))
                     assertNotNull("Missing panda pixels: $label", panda.drawable)
                     val pixels = Bitmap.createBitmap(panda.width, panda.height, Bitmap.Config.ARGB_8888)
                     panda.draw(Canvas(pixels))

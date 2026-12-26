@@ -14,9 +14,9 @@ LESSON = {
     "lesson_code": "HSK1-L07",
     "title": "今天几号",
     "goal": json.dumps({"uz": "Sanalar, haftaning kunlari va ketma-ket fe'l gaplarini o'rganish", "ru": "Изучение дат, дней недели и предложений с последовательными глаголами", "tj": "Омӯзиши санаҳо, рӯзҳои ҳафта ва ҷумлаҳо бо феъли пайдарпай"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Ettinchi darsda bugungi sanani, haftaning kunlarini va 去+joy+harakat konstruktsiyasini o'rganasiz. 12 ta yangi so'z, 3 ta suhbat.", "ru": "В седьмом уроке вы научитесь называть сегодняшнюю дату, дни недели и конструкцию 去+место+действие. 12 новых слов, 3 диалога.", "tj": "Дар дарси ҳафтум шумо санаи имрӯзро, рӯзҳои ҳафтаро ва сохти 去+ҷой+амалро меомӯзед. 12 калимаи нав, 3 гуфтугӯ."}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Yettinchi darsda bugungi sanani, haftaning kunlarini va 去+joy+harakat konstruktsiyasini o'rganasiz. 12 ta yangi so'z, 3 ta suhbat.", "ru": "В седьмом уроке вы научитесь называть сегодняшнюю дату, дни недели и конструкцию 去+место+действие. 12 новых слов, 3 диалога.", "tj": "Дар дарси ҳафтум шумо санаи имрӯзро, рӯзҳои ҳафтаро ва сохти 去+ҷой+амалро меомӯзед. 12 калимаи нав, 3 гуфтугӯ."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
-        {"no": 1,  "zh": "请",   "pinyin": "qǐng",    "pos": "v.",   "uz": "iltimos, marhamat",         "ru": "пожалуйста, разрешите спросить", "tj": "лутфан, иҷозат диҳед"},
+        {"no": 1,  "zh": "请",   "pinyin": "qǐng",    "pos": "v.",   "uz": "iltimos, marhamat",         "ru": "пожалуйста, прошу", "tj": "лутфан, марҳамат"},
         {"no": 2,  "zh": "问",   "pinyin": "wèn",     "pos": "v.",   "uz": "so'ramoq",                  "ru": "спрашивать",                     "tj": "пурсидан"},
         {"no": 3,  "zh": "今天", "pinyin": "jīntiān", "pos": "n.",   "uz": "bugun",                     "ru": "сегодня",                        "tj": "имрӯз"},
         {"no": 4,  "zh": "号",   "pinyin": "hào",     "pos": "n.",   "uz": "oy kuni (sana)",            "ru": "число (день месяца)",            "tj": "рӯзи моҳ (сана)"},
@@ -64,8 +64,8 @@ LESSON = {
             "scene_ru": "В кафе — планы на завтра",
             "scene_tj": "Дар қаҳвахона — нақшаи фардо",
             "dialogue": [
-                {"speaker": "A", "zh": "明天星期六，你去学校吗？",  "pinyin": "Míngtiān xīngqī liù, nǐ qù xuéxiào ma?", "uz": "Ertaga shanba — maktabga borасанmi?",   "ru": "Завтра суббота — ты идёшь в школу?",       "tj": "Фардо шанбе — ту ба мактаб меравӣ?"},
-                {"speaker": "B", "zh": "我去学校。",               "pinyin": "Wǒ qù xuéxiào.",                        "uz": "Men maktabga boraman.",                  "ru": "Я иду в школу.",                           "tj": "Ман ба мактаб мераваm."},
+                {"speaker": "A", "zh": "明天星期六，你去学校吗？",  "pinyin": "Míngtiān xīngqī liù, nǐ qù xuéxiào ma?", "uz": "Ertaga shanba — maktabga borasanmi?",   "ru": "Завтра суббота — ты идёшь в школу?",       "tj": "Фардо шанбе — ту ба мактаб меравӣ?"},
+                {"speaker": "B", "zh": "我去学校。",               "pinyin": "Wǒ qù xuéxiào.",                        "uz": "Men maktabga boraman.",                  "ru": "Я иду в школу.",                           "tj": "Ман ба мактаб меравам."},
                 {"speaker": "A", "zh": "你去学校做什么？",          "pinyin": "Nǐ qù xuéxiào zuò shénme?",            "uz": "Maktabga nima qilgani borasan?",         "ru": "Зачем ты идёшь в школу?",                  "tj": "Ту ба мактаб барои чӣ меравӣ?"},
                 {"speaker": "B", "zh": "我去学校看书。",            "pinyin": "Wǒ qù xuéxiào kàn shū.",               "uz": "Men maktabga kitob o'qigani boraman.",  "ru": "Я иду в школу читать книги.",              "tj": "Ман ба мактаб рафта китоб мехонам."},
             ]
@@ -173,7 +173,7 @@ LESSON = {
             "title_ru": "Последовательный глагольный оборот: 去+место+действие",
             "title_tj": "Ҷумлаи пайдарпайи феълӣ: 去+ҷой+амал",
             "rule_uz": (
-                "Ketma-ket fe'l gap: birinchi harakat ikkinchisining maqsadini bildiradi.\n"
+                "Ketma-ket fe'l gap: ikkinchi harakat birinchisining maqsadini bildiradi.\n"
                 "Tuzilishi: Ega + 去 + Joy + Fe'l + To'ldiruvchi\n\n"
                 "Misol:\n"
                 "我去学校看书。— Men maktabga kitob o'qigani boraman.\n"
@@ -181,7 +181,7 @@ LESSON = {
                 "Savol: 你去哪儿做什么？— Qayerga va nima qilgani borasan?"
             ),
             "rule_ru": (
-                "Последовательный глагольный оборот: первое действие выражает цель второго.\n"
+                "Последовательный глагольный оборот: второе действие выражает цель первого.\n"
                 "Структура: Подлежащее + 去 + Место + Глагол + Дополнение\n\n"
                 "Пример:\n"
                 "我去学校看书。— Я иду в школу читать.\n"
@@ -189,7 +189,7 @@ LESSON = {
                 "Вопрос: 你去哪儿做什么？— Куда ты идёшь и что будешь делать?"
             ),
             "rule_tj": (
-                "Ҷумлаи пайдарпайи феълӣ: амали аввал мақсади дуввумро ифода мекунад.\n"
+                "Ҷумлаи пайдарпайи феълӣ: амали дуюм мақсади амали аввалро ифода мекунад.\n"
                 "Сохт: Мубтадо + 去 + Ҷой + Феъл + Пуркунанда\n\n"
                 "Мисол:\n"
                 "我去学校看书。— Ман ба мактаб рафта китоб мехонам.\n"

@@ -128,7 +128,7 @@
           "zh": "现在十点十分。",
           "pinyin": "Xiànzài shí diǎn shí fēn.",
           "text": {
-            "uz": "Hozir soat o'nda o'n daqiqa.",
+            "uz": "Hozir soat o'ndan o'n daqiqa o'tdi.",
             "ru": "Сейчас десять минут одиннадцатого.",
             "tj": "Ҳоло соат даҳ ва даҳ дақиқа аст."
           }
@@ -256,7 +256,7 @@
           "zh": "能。",
           "pinyin": "Néng.",
           "text": {
-            "uz": "Ha, qila olaman.",
+            "uz": "Ha, qayta olaman.",
             "ru": "Да, смогу.",
             "tj": "Ҳа, метавонам."
           }

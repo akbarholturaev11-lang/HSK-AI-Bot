@@ -1,8 +1,8 @@
 {
-  "digest": "177e1b13a0dd120e43aabee926cb5a5cc6f60933676ebb1fa06a3d6e7b782950",
+  "digest": "475a632f891f0ee71e68d9ce1b874a4b166ae4e38719f1913a5a8d82e9c5fa77",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
   "tasks": [
     {
       "exposure_id": "hsk1.state_arrival_transport.v1",
@@ -64,7 +64,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -127,7 +127,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -144,8 +144,8 @@
         "explanation": "",
         "options": [
           "xursand, shod",
-          "tanish bo'lmoq, uchrashmoq",
-          "eshitmoq, tinglаmoq",
+          "tanimoq, tanishmoq",
+          "eshitmoq, tinglamoq",
           "taksi"
         ],
         "pinyin": "rènshi",
@@ -158,7 +158,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -175,8 +175,8 @@
         "explanation": "",
         "options": [
           "xursand, shod",
-          "tanish bo'lmoq, uchrashmoq",
-          "eshitmoq, tinglаmoq",
+          "tanimoq, tanishmoq",
+          "eshitmoq, tinglamoq",
           "taksi"
         ],
         "pinyin": "rènshi",
@@ -189,7 +189,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -207,7 +207,7 @@
         "options": [
           "taksi",
           "universitet, oliy ta'lim muassasasi",
-          "eshitmoq, tinglаmoq",
+          "eshitmoq, tinglamoq",
           "yil"
         ],
         "pinyin": "nián",
@@ -220,7 +220,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -238,7 +238,7 @@
         "options": [
           "taksi",
           "universitet, oliy ta'lim muassasasi",
-          "eshitmoq, tinglаmoq",
+          "eshitmoq, tinglamoq",
           "yil"
         ],
         "pinyin": "nián",
@@ -251,7 +251,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -282,7 +282,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -313,7 +313,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -330,7 +330,7 @@
         "explanation": "",
         "options": [
           "birga",
-          "tanish bo'lmoq, uchrashmoq",
+          "tanimoq, tanishmoq",
           "restoran, mehmonxona",
           "taksi"
         ],
@@ -344,7 +344,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     },
     {
@@ -361,7 +361,7 @@
         "explanation": "",
         "options": [
           "birga",
-          "tanish bo'lmoq, uchrashmoq",
+          "tanimoq, tanishmoq",
           "restoran, mehmonxona",
           "taksi"
         ],
@@ -375,7 +375,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
       "version": 1
     }
   ],

@@ -287,6 +287,30 @@ class LessonUiContractTest {
         assertEquals(listOf("Nothing", "to worry about"), submitted)
     }
 
+    /** 360 x 640: the bank once began under the button, so the word that was needed could not be seen. */
+    @Test fun aShortPhoneShowsEveryTileAboveTheButton() {
+        shell = true; width = 360; height = 640
+        ui = state(choice()); render(); waitForEntry()
+        val check = base.getString(R.string.hsk_course_check).uppercase()
+        val words = listOf("Hech", "salom", "Kechirasiz", "Hammangizga")
+        val hanzi = listOf("喜欢", "我", "中文", "学习")
+        val laying = scenarios("uz").toMap()
+        val cards = listOf(
+            words to state(ReverseBuilderCard("reverse", "你们好！", "Nǐmen hǎo!", "", words, listOf("Hammangizga", "salom"), "")),
+            hanzi to laying.getValue("adaptive-sentence_builder"),
+            hanzi to laying.getValue("adaptive-listen_builder"),
+        )
+        for ((tiles, next) in cards) {
+            compose.runOnIdle { ui = next }
+            compose.waitForIdle()
+            val top = compose.onNodeWithText(check).getUnclippedBoundsInRoot().top
+            for (tile in tiles) {
+                val bottom = compose.onNodeWithText(tile).getUnclippedBoundsInRoot().bottom
+                assertTrue("$tile ends at $bottom, the button begins at $top", bottom <= top)
+            }
+        }
+    }
+
     @Test fun aSwitchChangedOnTheServerWaitsForTheNextLesson() {
         ui = state(choice()); render(); waitForEntry()
         val plain = base.getString(R.string.hsk_course_check)

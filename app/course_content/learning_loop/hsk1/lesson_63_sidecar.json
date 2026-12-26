@@ -50,11 +50,11 @@
       "hsk1.state_arrival_transport.v1.probe.2",
       "hsk1.state_arrival_transport.v1.probe.3"
     ],
-    "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+    "source_sha": "115ded7db4b4ded48b7bedc3a62e4a4d419186ea2d844c2e978b7ae5d929e587",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "ba1c3695032ec28126320d43a55f916cc1bc06a0ab656c2136136cce435470de",
+  "digest": "fb456e83faf40592f6d73490b5350ce34daefd6a19dee9fe8bc73c120a4e3dc8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3"
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
 }

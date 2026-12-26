@@ -337,8 +337,8 @@ class LearningLoopContentTests(unittest.TestCase):
 
     def test_display_corrections_reject_drift_foreign_fields_and_unreviewed_copy(self):
         row = next(v for v in json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
-                   if v["id"] == "hsk1.state_workplace.v1")
-        lines = loadjson(load_seed_lesson("hsk1", 9)["dialogue_json"], [])[1]["dialogue"][:2]
+                   if v["id"] == "hsk1.describe_table.v1")
+        lines = loadjson(load_seed_lesson("hsk1", 10)["dialogue_json"], [])[0]["dialogue"][:2]
         changes = [lambda v: v["display_overrides"][0].update(original_digest="0"*64),
                    lambda v: v["display_overrides"][0].update(source_line=3),
                    lambda v: v["display_overrides"][0].update(zh="changed"),

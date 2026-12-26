@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -1815,7 +1816,7 @@ private fun ChestGlyph(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PathPanda(
+internal fun PathPanda(
     text: String,
     leftBubble: Boolean,
     animationDelayMillis: Int,
@@ -1834,7 +1835,9 @@ private fun PathPanda(
         Box(
             modifier = Modifier
                 .align(if (leftBubble) Alignment.TopStart else Alignment.TopEnd)
-                .offset(y = (-28).dp),
+                .offset(y = (-28).dp)
+                // The line is as wide as its words, not as the Panda under it.
+                .wrapContentWidth(if (leftBubble) Alignment.Start else Alignment.End, unbounded = true),
         ) {
             HskGlassSurface(
                 shape = RoundedCornerShape(14.dp),
