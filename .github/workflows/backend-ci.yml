@@ -286,7 +286,7 @@ jobs:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
           DATABASE_URL: "postgresql+asyncpg://qa:qa@127.0.0.1:1/qa"
           REDIS_URL: "redis://127.0.0.1:1/0"
-        run: python -m unittest tests.test_pro_offer_doors tests.test_limit_restore tests.test_limit_restore_admin
+        run: python -m unittest tests.test_pro_offer_doors tests.test_limit_restore tests.test_limit_restore_admin tests.test_play_limit_note
       - name: Verify in-lesson adaptive review never changes official lesson results
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"

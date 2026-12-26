@@ -37,7 +37,10 @@ class BotCatalogTests(unittest.TestCase):
         # Approved app (iPhone PWA) feedback variants for current features.
         app_feedback_keys = {"feedback_like_voice", "feedback_like_pronunciation",
                              "feedback_like_dictionary", "feedback_sub_pronunciation"}
-        extensions = {partner_rejected_key} | app_feedback_keys
+        # The Telegram message for Google Play learners (owner, 2026-12-26).
+        play_note_keys = {"play_limit_note", "play_limit_note_button",
+                          "play_limit_note_trial", "play_limit_note_trial_button"}
+        extensions = {partner_rejected_key} | app_feedback_keys | play_note_keys
         for name, value in tables.items():
             frozen = ({"uz": {key: text for key, text in value["uz"].items()
                               if key not in extensions},
@@ -50,9 +53,9 @@ class BotCatalogTests(unittest.TestCase):
                                     separators=(",", ":")).encode()
             self.assertEqual(hashlib.sha256(serialized).hexdigest(), expected[name])
         self.assertTrue(all(partner_rejected_key in texts for texts in TEXTS.values()))
-        self.assertTrue(all(app_feedback_keys <= set(texts) for texts in TEXTS.values()))
+        self.assertTrue(all(app_feedback_keys | play_note_keys <= set(texts) for texts in TEXTS.values()))
         self.assertEqual({locale: len(values) for locale, values in TEXTS.items()},
-                         {"uz": 281, "ru": 281, "tj": 281})
+                         {"uz": 285, "ru": 285, "tj": 285})
         self.assertEqual({locale: len(values) for locale, values in COURSE_I18N.items()},
                          {"uz": 92, "ru": 92, "tj": 92})
 

@@ -140,7 +140,7 @@ class AndroidCourseService(DesktopCourseService):
         timezone_offset_minutes: int | None = None,
         widget_request: WidgetContextRequest | None = None,
         learning_loop_capability: str | None = None,
-        offer_client: str | None = None,
+        offer_client: tuple[str, str] | None = None,
         country: str | None = None,
     ) -> dict:
         """Return Course v3 plus the same server-owned Starter 0 state as Mini App."""
@@ -160,9 +160,11 @@ class AndroidCourseService(DesktopCourseService):
         foundation = await self._foundation_status(context.user)
         result["foundation"] = foundation
         if offer_client is not None:
+            if pro_offer.play_opens_browser(self.settings, context.user, *offer_client):
+                result["pro_in_browser"] = True
             await pro_offer.attach_lessons(
                 self.session, self.settings, context.user, result["lesson_limit"],
-                client=offer_client, practice_open=self.practice_open, country=country)
+                client=offer_client[0], practice_open=self.practice_open, country=country)
         from app.services.subscription_expiry_notice import subscription_expiry_payload
         result.update(await subscription_expiry_payload(self.session, context.user))
         from app.services.course_friends_service import is_open as friends_open
@@ -302,7 +304,7 @@ class AndroidCourseService(DesktopCourseService):
         lesson_order: int,
         access_ref: str = "",
         learning_loop_capability: str | None = None,
-        offer_client: str | None = None,
+        offer_client: tuple[str, str] | None = None,
         country: str | None = None,
     ) -> dict[str, Any]:
         context = await self._require_foundation_complete(access_token)
@@ -318,7 +320,7 @@ class AndroidCourseService(DesktopCourseService):
             if offer_client is not None:
                 await pro_offer.attach(
                     self.session, self.settings, context.user, exc.detail, "lesson_limit",
-                    client=offer_client, country=country)
+                    client=offer_client[0], country=country)
             raise
         await self._record_lesson_start(user_id=user_id, telegram_id=telegram_id, result=result)
         result = with_android_card_count(result)
@@ -481,6 +483,7 @@ class AndroidCourseService(DesktopCourseService):
     ) -> dict[str, Any]:
         await self._require_foundation_complete(access_token)
         context = await self._context(access_token)
+        user_id = int(context.user.id)
         result_level = self._level(context.user)
         rank_before = await self._safe_rank(context.user)
         result = await super().complete(
@@ -497,6 +500,7 @@ class AndroidCourseService(DesktopCourseService):
         else:
             after_context = await self._context(access_token)
             rank_after = await self._safe_rank(after_context.user)
+            self.finished_by = user_id
         result["rank_before"] = rank_before
         result["rank_after"] = rank_after
         # Outside the stored answer: a repeated completion is asked again now.

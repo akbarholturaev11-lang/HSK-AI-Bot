@@ -74,12 +74,14 @@ class CourseMapperTest {
     }
 
     @Test
-    fun `the Pro offer comes only from the server`() {
+    fun `the Pro offer and the browser button come only from the server`() {
         val json = Json { ignoreUnknownKeys = true }
-        val offered = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,
+        val offered = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"pro_in_browser":true,
             "lesson_limit":{"allowed":false,"offer":{"door":"lesson_limit","offer":"trial","practice":true,"back_to":"lesson"}}}"""))
+        assertTrue(offered.proInBrowser)
         assertTrue(offered.lessonLimit!!.offer!!.isTrial && offered.lessonLimit!!.offer!!.practice)
         val today = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":false}}"""))
+        assertFalse(today.proInBrowser)
         assertNull(today.lessonLimit!!.offer)
         assertFalse(today.lessonLimit!!.icon)
         val crown = CourseMapper.toDomain(json.decodeFromString<CourseMapDto>("""{"ok":true,"lesson_limit":{"allowed":true,
