@@ -33,6 +33,7 @@ from app.services.monitoring.backend import report_server_failure
 from app.services.identity_link_service import IdentityLinkError
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.pwa_auth_service import (
+    PWA_CHECKOUT_PATH,
     PWA_HANDOFF_INIT_DATA_MAX_AGE_SECONDS,
     PWA_HANDOFF_TTL_SECONDS,
     PWA_OAUTH_AGE_SECONDS,
@@ -788,7 +789,7 @@ def _error(exc: PwaAuthError) -> JSONResponse:
 _PURPOSE_COOKIE = "__Host-hskai-pwa-purpose"
 _SUBSCRIPTION_PATHS = {
     "trial": "/iphone-pwa/onboarding/li?offer=trial",
-    "pro": "/iphone-pwa/checkout",
+    "pro": PWA_CHECKOUT_PATH,
 }
 
 
@@ -2766,6 +2767,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             # Inspect the purpose only after successful one-time redemption.
             match = re.fullmatch(r"(trial|pro)_[A-Za-z0-9_-]{43}", payload.token)
             intent = match[1] if match else None
+            if website_path == PWA_CHECKOUT_PATH:
+                # Android at a limit: the same resume as the Mini App's Pro transfer.
+                website_path, intent = None, "pro"
             result = {"ok": True, "status": "complete"}
             if website_path is not None:
                 result["website_path"] = website_path

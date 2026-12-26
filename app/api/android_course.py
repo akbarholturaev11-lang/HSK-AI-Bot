@@ -240,7 +240,8 @@ def _offer_client(request: Request, settings_obj) -> dict:
     channel = request.headers.get("X-HSK-Android-Channel")
     if channel is None:
         return {}
-    return {"offer_client": pro_offer.android_client(channel), "country": phone_place(request, settings_obj)}
+    zone = (request.headers.get("X-HSK-Time-Zone") or "")[:64]
+    return {"offer_client": (pro_offer.android_client(channel), zone), "country": phone_place(request, settings_obj)}
 
 
 def _widget_request(request: Request) -> WidgetContextRequest | None:

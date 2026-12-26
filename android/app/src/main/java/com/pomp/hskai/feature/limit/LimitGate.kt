@@ -50,6 +50,12 @@ data class LimitGateState(
      * differ — a screen must never ask which build it is running in.
      */
     val canSubscribe: Boolean = false,
+    /**
+     * Google Play build only, and only when the server says so for this
+     * learner: the window's one button opens the subscription window in the
+     * phone's browser instead of checking access. The rest of it is unchanged.
+     */
+    val proInBrowser: Boolean = false,
     /** Pro or the free Pro is on, and until when. A learner who gets it at a limit goes on from there. */
     val accessActive: Boolean = false,
     val accessUntil: String? = null,
@@ -68,7 +74,7 @@ data class LimitGateActions(
     val onPresented: () -> Unit = {},
     /** Reports that the visible limit screen left the composition. */
     val onDismissed: () -> Unit = {},
-    /** Opens the subscription flow. Only the `direct` channel has one. */
+    /** Opens the subscription flow: the native one in `direct`, the browser in Play when allowed. */
     val onUnlock: (String) -> Unit = {},
     /** Re-reads access and limits from the server. Nothing is unlocked locally. */
     val onRecheck: () -> Unit = {},

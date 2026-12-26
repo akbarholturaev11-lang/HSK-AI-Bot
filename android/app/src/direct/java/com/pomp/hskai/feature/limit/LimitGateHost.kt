@@ -30,6 +30,9 @@ fun rememberLimitGate(
     onLimitDismissed: () -> Unit = {},
     accessActive: Boolean = false,
     accessUntil: String? = null,
+    // Google Play only; this build has its own checkout.
+    proInBrowser: Boolean = false,
+    onOpenProInBrowser: () -> Unit = {},
 ): LimitGate {
     val context = LocalContext.current
     var recheckAsked by remember { mutableStateOf(false) }

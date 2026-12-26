@@ -500,10 +500,8 @@ private fun AppRoot(
             }
             val sessionOwner = rememberSessionViewModelStoreOwner()
             var websiteOpening by remember(sessionOwner) { mutableStateOf(false) }
-            val openSignedInExternal: (String) -> Unit = { url ->
-                if (com.pomp.hskai.core.auth.websiteDestination(url) == null) {
-                    openExternal(localeHost, url)
-                } else if (!websiteOpening) {
+            val openWithAccount: (String) -> Unit = { url ->
+                if (!websiteOpening) {
                     websiteOpening = true
                     scope.launch {
                         try {
@@ -516,6 +514,10 @@ private fun AppRoot(
                         } finally { websiteOpening = false }
                     }
                 }
+            }
+            val openSignedInExternal: (String) -> Unit = { url ->
+                if (com.pomp.hskai.core.auth.websiteDestination(url) == null) openExternal(localeHost, url)
+                else openWithAccount(url)
             }
             val onboardingViewModel: OnboardingViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
@@ -936,7 +938,7 @@ private fun AppRoot(
                 repository = app.featureRepository,
                 viewModelStoreOwner = sessionOwner,
                 supportUrl = profileState.profile?.supportUrl.orEmpty(),
-                isRefreshing = courseState.isLoading || profileState.isLoading,
+                isRefreshing = courseState.isLoading || profileState.isLoading || websiteOpening,
                 onRefreshAccess = {
                     courseViewModel.load()
                     profileViewModel.load()
@@ -956,6 +958,8 @@ private fun AppRoot(
                 onStartTrial = { door -> profileViewModel.startTrial(door) },
                 accessActive = accessActive,
                 accessUntil = profileState.trial?.takeIf { it.active }?.endsAt,
+                proInBrowser = courseState.map?.proInBrowser == true,
+                onOpenProInBrowser = { openWithAccount(com.pomp.hskai.core.auth.PRO_IN_BROWSER_URL) },
                 onLimitPresented = {
                     limitOverlayVisible = true
                     if (!adsUnlockedAfterLimit) {

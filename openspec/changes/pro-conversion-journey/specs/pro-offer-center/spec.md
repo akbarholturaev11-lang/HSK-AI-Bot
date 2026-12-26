@@ -44,10 +44,16 @@ For one door the server SHALL return one of: free Pro, the price, or nothing. It
 - **WHEN** a learner with active Pro opens the same place
 - **THEN** no offer is shown
 
-#### Scenario: Google Play
+#### Scenario: Google Play in the four countries
 
-- **WHEN** a learner without Pro meets a limit in the Play version
-- **THEN** today's Play screen is shown unchanged, with no offer, price or payment form
+- **WHEN** a learner without Pro meets a limit in the Play version and the phone's time zone is in Tajikistan, Uzbekistan, Russia or China
+- **THEN** today's screen is shown, its button says «Get Pro» and opens the subscription window in the browser, signed in to the same account
+- **AND** no price, plan or payment form is shown inside the app
+
+#### Scenario: Google Play elsewhere
+
+- **WHEN** the phone's time zone belongs to another country, or the switch is closed
+- **THEN** today's Play screen is shown unchanged
 
 ### Requirement: The discount appears only at a limit
 

@@ -16,7 +16,7 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 - [x] 1.2 `offer` in the course map's `lesson_limit` and in the refused lesson start; the report field on the preferences calls of Telegram, PWA and Android.
 - [x] 1.3 The door as the Trial source on every start route, checked against `DOORS`.
 - [x] 1.4 Web limit sheet: three cards, free second button, return to the lesson. The three tests that forbid the Trial change here. `tests/e2e/test_pro_offer_sheet.py`.
-- [x] 1.5 The same sheet in Android Direct. In Play today's screen. The 20% offer only on leaving a limit, on every client, with the owner's words and today's 24-hour rule. JVM tests, and the real Compose screens drawn on the JVM at 390 and 320 dp.
+- [x] 1.5 The same sheet in Android Direct. In Play today's screen, with the browser button in the four countries. The 20% offer only on leaving a limit, on every client, with the owner's words and today's 24-hour rule. JVM tests, and the real Compose screens drawn on the JVM at 390 and 320 dp.
 - [x] 1.6 The hand-written «7 kun» goes from the existing web, bot and Android texts; a test stops a new one.
 - [x] 1.7 Speed evidence: the same number of SQL statements for the map and the refused lesson with the door closed and open; the window opens with the network cut; the module's compressed size. A closed door adds no statement; an open one at most three, and only for a learner whose Trial is unused. The module is 3.9 KB and its styles 1.6 KB compressed.
 - [x] 1.8 `tests/test_pro_offer_doors.py`, the `AGENTS.md` text, analytics and monitoring registry.
