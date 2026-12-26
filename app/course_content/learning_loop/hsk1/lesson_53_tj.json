@@ -1,8 +1,8 @@
 {
-  "digest": "4e3b325482ccad1c48520a15da6a35af37f6e358fd086f1ed6393253a2618480",
+  "digest": "965c8a7a519a51f2a5922685243c05a3443c0151943b74c23e5fd2b846296f99",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
   "tasks": [
     {
       "exposure_id": "hsk1.state_reading_now.v1",
@@ -62,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -140,7 +140,7 @@
         "explanation": "",
         "options": [
           "зарраи мулоим (барои пешниҳод ё маслиҳат)",
-          "алло (аз телефон)",
+          "алло (дар телефон)",
           "хобидан, хоб кардан",
           "субҳ (то нисфирӯзӣ)"
         ],
@@ -154,7 +154,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -171,7 +171,7 @@
         "explanation": "",
         "options": [
           "зарраи мулоим (барои пешниҳод ё маслиҳат)",
-          "алло (аз телефон)",
+          "алло (дар телефон)",
           "хобидан, хоб кардан",
           "субҳ (то нисфирӯзӣ)"
         ],
@@ -185,7 +185,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -216,7 +216,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -247,7 +247,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -265,7 +265,7 @@
         "options": [
           "ҳам, инчунин",
           "телевизор",
-          "алло (аз телефон)",
+          "алло (дар телефон)",
           "хондан, омӯхтан"
         ],
         "pinyin": "xuéxí",
@@ -278,7 +278,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -296,7 +296,7 @@
         "options": [
           "ҳам, инчунин",
           "телевизор",
-          "алло (аз телефон)",
+          "алло (дар телефон)",
           "хондан, омӯхтан"
         ],
         "pinyin": "xuéxí",
@@ -309,7 +309,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -340,7 +340,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     },
     {
@@ -371,7 +371,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "source_sha": "359d607b70535048d194399f335f536e651b09d2b9ff47cc9f124f6b52b441f5",
       "version": 1
     }
   ],

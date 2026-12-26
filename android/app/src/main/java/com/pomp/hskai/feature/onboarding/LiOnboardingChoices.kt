@@ -271,7 +271,9 @@ private fun LiCourseBooks(state: OnboardingUiState) {
         contentScale = ContentScale.Fit,
         // Same light-paper blend as the PWA's book image; retain readable
         // original artwork in the native dark theme instead of tinting it blue.
-        colorFilter = if (PompColors.IsDark) null else ColorFilter.tint(PompColors.Paper, BlendMode.Multiply),
+        // Modulate, not Multiply: the same result on opaque colours, and Android 8
+        // and 9 do not know Multiply: they painted the paper over the whole picture.
+        colorFilter = if (PompColors.IsDark) null else ColorFilter.tint(PompColors.Paper, BlendMode.Modulate),
         modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).aspectRatio(4f / 3f))
 }
 

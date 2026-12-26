@@ -54,7 +54,7 @@
       "tj": "Ба чинӣ чӣ тавр мегӯед, ки кореро карда метавонед?",
       "uz": "Qila olishingizni xitoycha qanday aytasiz?"
     },
-    "next_source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+    "next_source_sha": "1e9eba3b2498c544ba0109098b5e77e17f5d4977c1c6997ff324d785abaae647",
     "next_task_id": "hsk1.state_ability.v1.mission",
     "probe_task_ids": [
       "hsk1.state_ability.v1.probe.0",
@@ -62,11 +62,11 @@
       "hsk1.state_ability.v1.probe.2",
       "hsk1.state_ability.v1.probe.3"
     ],
-    "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+    "source_sha": "d1272d9f1ebe629bef617500dff370e64cbb1c730d2c376bc04ccb0760862d8e",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "ac8c614870a06014ac726eb624b9506fd216792315285912efb405b6ba7b8161",
+  "digest": "27aa7bfa58e668a615c1de15f417c0564dfbac4956e4dffb7e4945ed6c9b778b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3"
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
 }

@@ -437,3 +437,23 @@ this narrow fix does not make publicly served lesson JSON private.
   `scripts/course_nhsk2_example_review.py` proves that removing the text gives
   back the frozen lesson bytes. When a sentence also appears in a dialogue, read
   the dialogue before translating it.
+
+## Old HSK 1 course: 77 corrections (2026-12-25, owner's request)
+
+- **Method:** the agent read every UZ/RU/TJ text of the 15 seed lessons against the Chinese, all 170 words, the exercise templates and
+  the list of every Uzbek and Tajik word used. Not a native-speaker certification.
+- **Root causes:** letters of another alphabet inside a word (Arabic in `имсол`, Cyrillic in `istamoq`); a gloss of another word
+  (爸爸 «бобо» grandfather, 请 with the meaning of 请问, 哪 as «from where», 住 as a dwelling); a false friend (`мурофиа` court hearing for
+  `муроҷиат` form of address, `биниш` for `шинед`, `Дар хоб` asleep for `Дар хобгоҳ` in the dormitory); and one rule reversed in all
+  three languages (连动句: the **second** action is the purpose of the first).
+- **Word tiles:** a corrected `translation` of a `reverse_builder` card needs its `tokens` and `answer_tokens` corrected too. 不谢 in
+  lesson 5 kept the tiles «iltimos … yo'q» after its sentence became «arzimaydi».
+- **Where the list lives:** `localization/baselines/reviewed_hsk1_translations.json`. `i18n_baseline_guard.py` undoes it and must get every
+  frozen file back byte for byte. `tests/test_i18n_baseline_guard.py` refuses a returned mistake, a word of two alphabets and tiles that
+  do not spell their sentence.
+- **After such a change:** seeds, `hsk-words.js`, `hsk-data.js`, ready phrases (`build_ready_phrases.py`), the Android and Desktop copies,
+  the Learning Loop review records and compiler, `android/tools/build_local_grading_fixture.py`,
+  `android/tools/build_dictionary_insights.py` (it builds `hsk-examples.json`, never edit that by hand), and the `?v=` keys of the
+  changed files.
+- **Known and not changed:** HSK 2-4 have the same kinds of mistakes (for example Latin letters in `бираваm`, `медидaм`, and 三块五 read as
+  five fen in HSK 2 lesson 11).

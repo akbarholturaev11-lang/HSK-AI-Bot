@@ -25,6 +25,13 @@ data class StudySetupUiState(
 )
 
 /** Mini App's post-first-lesson goal -> time -> focus flow. */
+/**
+ * The plan's questions wait for what a finished lesson brings: its earned chest
+ * opens first, as on the web. Covering an open chest would hide the reward.
+ */
+internal fun studySetupMayShow(lessonEnding: Boolean, chestOnScreen: Boolean): Boolean =
+    !lessonEnding && !chestOnScreen
+
 class StudySetupViewModel(
     private val repository: StudyPreferencesRepository,
 ) : ViewModel() {

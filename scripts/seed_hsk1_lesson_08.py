@@ -16,7 +16,7 @@ LESSON = {
     "goal": json.dumps({"uz": "Istak bildirish, narx so'rash va o'lchov so'zlarini o'rganish", "ru": "Выражение желаний, спрашивание цены и изучение счётных слов", "tj": "Ифодаи орзуҳо, пурсидани нарх ва омӯзиши калимаҳои шуморавӣ"}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Sakkizinchi darsda 想 modal fe'li yordamida istak bildirish, narx so'rash (多少钱?) va 个/口 o'lchov so'zlarini o'rganasiz. 15 ta yangi so'z, 3 ta suhbat.", "ru": "В восьмом уроке вы научитесь выражать желания с помощью модального глагола 想, спрашивать о цене (多少钱?) и использовать счётные слова 个/口. 15 новых слов, 3 диалога.", "tj": "Дар дарси ҳаштум шумо бо ёрии феъли модалии 想 орзуро ифода мекунед, нархро мепурсед (多少钱?) ва калимаҳои шуморавии 个/口-ро меомӯзед. 15 калимаи нав, 3 гуфтугӯ."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
-        {"no": 1,  "zh": "想",   "pinyin": "xiǎng",    "pos": "mod.", "uz": "xohlamoq, istаmoq",              "ru": "хотеть, желать",                       "tj": "хостан, орзу доштан"},
+        {"no": 1,  "zh": "想",   "pinyin": "xiǎng",    "pos": "mod.", "uz": "xohlamoq, istamoq",              "ru": "хотеть, желать",                       "tj": "хостан, орзу доштан"},
         {"no": 2,  "zh": "喝",   "pinyin": "hē",       "pos": "v.",   "uz": "ichmoq",                         "ru": "пить",                                 "tj": "нӯшидан"},
         {"no": 3,  "zh": "茶",   "pinyin": "chá",      "pos": "n.",   "uz": "choy",                           "ru": "чай",                                  "tj": "чой"},
         {"no": 4,  "zh": "吃",   "pinyin": "chī",      "pos": "v.",   "uz": "yemoq",                          "ru": "есть, кушать",                         "tj": "хӯрдан"},
@@ -25,12 +25,12 @@ LESSON = {
         {"no": 7,  "zh": "商店", "pinyin": "shāngdiàn","pos": "n.",   "uz": "do'kon, magazin",                "ru": "магазин",                              "tj": "мағоза, дӯкон"},
         {"no": 8,  "zh": "买",   "pinyin": "mǎi",      "pos": "v.",   "uz": "sotib olmoq",                    "ru": "покупать",                             "tj": "харидан"},
         {"no": 9,  "zh": "个",   "pinyin": "gè",       "pos": "m.",   "uz": "umumiy o'lchov so'z (dona/birlik)","ru": "общее счётное слово (штука/единица)",  "tj": "калимаи шуморавии умумӣ (дона/воҳид)"},
-        {"no": 10, "zh": "杯子", "pinyin": "bēizi",    "pos": "n.",   "uz": "stakan, piyola",                 "ru": "стакан, кружка",                       "tj": "косаи пиёла"},
-        {"no": 11, "zh": "这",   "pinyin": "zhè",      "pos": "pron.","uz": "bu (ko'rsatish olmoshi)",         "ru": "этот, это (указательное местоимение)", "tj": "ин (исми ишора)"},
+        {"no": 10, "zh": "杯子", "pinyin": "bēizi",    "pos": "n.",   "uz": "stakan, piyola",                 "ru": "стакан, кружка",                       "tj": "пиёла, стакан"},
+        {"no": 11, "zh": "这",   "pinyin": "zhè",      "pos": "pron.","uz": "bu (ko'rsatish olmoshi)",         "ru": "этот, это (указательное местоимение)", "tj": "ин (ҷонишини ишоратӣ)"},
         {"no": 12, "zh": "多少", "pinyin": "duōshao",  "pos": "pron.","uz": "qancha, nechta (10 dan ortiq)",  "ru": "сколько (больше 10)",                  "tj": "чанд (аз 10 зиёд)"},
         {"no": 13, "zh": "钱",   "pinyin": "qián",     "pos": "n.",   "uz": "pul",                            "ru": "деньги",                               "tj": "пул"},
         {"no": 14, "zh": "块",   "pinyin": "kuài",     "pos": "m.",   "uz": "yuan (so'zlashuv)",              "ru": "юань (разговорный)",                   "tj": "юан (забони гуфтугӯӣ)"},
-        {"no": 15, "zh": "那",   "pinyin": "nà",       "pos": "pron.","uz": "u, o'sha (ko'rsatish olmoshi)",   "ru": "тот, та (указательное местоимение)",   "tj": "он, он (исми ишора)"},
+        {"no": 15, "zh": "那",   "pinyin": "nà",       "pos": "pron.","uz": "u, o'sha (ko'rsatish olmoshi)",   "ru": "тот, та (указательное местоимение)",   "tj": "он, ҳамон (ҷонишини ишоратӣ)"},
     ], ensure_ascii=False),
 
     "dialogue_json": json.dumps([
@@ -275,7 +275,7 @@ LESSON = {
             "instruction_ru": "Спросите о цене и ответьте:",
             "instruction_tj": "Дар бораи нарх бипурсед ва ҷавоб диҳед:",
             "items": [
-                {"prompt_uz": "苹果(olma) — 5块/та",  "prompt_ru": "苹果(яблоко) — 5块/шт",  "prompt_tj": "苹果(себ) — 5块/дона",  "answer": "五块钱。"},
+                {"prompt_uz": "苹果(olma) — 5块/ta",  "prompt_ru": "苹果(яблоко) — 5块/шт",  "prompt_tj": "苹果(себ) — 5块/дона",  "answer": "五块钱。"},
                 {"prompt_uz": "书(kitob) — 35块",      "prompt_ru": "书(книга) — 35块",        "prompt_tj": "书(китоб) — 35块",      "answer": "三十五块钱。"},
                 {"prompt_uz": "茶(choy) — 18块",       "prompt_ru": "茶(чай) — 18块",          "prompt_tj": "茶(чой) — 18块",        "answer": "十八块钱。"},
             ]

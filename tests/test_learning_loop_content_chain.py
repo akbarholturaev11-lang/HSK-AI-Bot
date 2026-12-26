@@ -134,7 +134,7 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
     async def test_reviewed_display_reaches_all_locales_without_renewing_cross_locale_evidence(self):
         source = Path(__file__).resolve().parents[1] / "app/static/course_v3_data/hsk1/lesson_33.json"
         frozen = source.read_bytes()
-        self.assertIn("ishlaymen", frozen.decode())
+        self.assertNotIn("ishlaymen", frozen.decode())  # corrected in the lesson itself, 2026-12-25
         async with self.sessions() as db:
             for uid in (1, 2, 3):
                 progress = await db.scalar(select(CourseProgress).where(CourseProgress.user_id == uid))

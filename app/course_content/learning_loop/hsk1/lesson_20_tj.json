@@ -1,8 +1,8 @@
 {
-  "digest": "abe0681a3a5a8cff3c14b91b810f4bf18cd9a6a8457a98d33b5f90ad46b25a26",
+  "digest": "5a04d517e9a8f56922e811d8b8bb654bd57e450770cbf8a650661431307cf22f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "2c66a032aafe08e8564b5e23f7dc1f1d47738a855e410f878888d24cf0944aa3",
-  "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
+  "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
   "tasks": [
     {
       "exposure_id": "hsk1.state_ability.v1",
@@ -60,7 +60,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -119,7 +119,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -150,7 +150,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -181,7 +181,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -198,7 +198,7 @@
         "explanation": "",
         "options": [
           "аломат, ҳарф, иероглиф",
-          "хайр, то дидан",
+          "хайр, то дидор",
           "чӣ тавр, ба кадом роҳ",
           "хондан (баланд)"
         ],
@@ -212,7 +212,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -229,7 +229,7 @@
         "explanation": "",
         "options": [
           "аломат, ҳарф, иероглиф",
-          "хайр, то дидан",
+          "хайр, то дидор",
           "чӣ тавр, ба кадом роҳ",
           "хондан (баланд)"
         ],
@@ -243,7 +243,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -274,7 +274,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -305,7 +305,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -336,7 +336,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     },
     {
@@ -367,7 +367,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
+      "source_sha": "a3176fe5d425f846214e06c677070766c7ce027f703f3238dcb46c36c226d859",
       "version": 1
     }
   ],

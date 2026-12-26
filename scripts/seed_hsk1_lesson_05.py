@@ -55,7 +55,7 @@ LESSON = {
         {"no": 8,  "zh": "今年", "pinyin": "jīnnián", "pos": "n.",
          "uz": "bu yil",
          "ru": "в этом году",
-         "tj": "امسол، ин сол"},
+         "tj": "имсол, ин сол"},
         {"no": 9,  "zh": "多",   "pinyin": "duō",     "pos": "adv.",
          "uz": "ko'p, qancha (daraja)",
          "ru": "много, как (степень)",

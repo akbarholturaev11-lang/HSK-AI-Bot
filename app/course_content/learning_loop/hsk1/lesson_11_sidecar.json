@@ -51,14 +51,14 @@
       "tj": "Ҳамсинфатонро ба чинӣ чӣ тавр муаррифӣ мекунед?",
       "uz": "Sinfdoshingizni xitoycha qanday tanishtirasiz?"
     },
-    "next_source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+    "next_source_sha": "5f64ab0c9a46cb41cfc1f267e0ccf6335ed801e6881c9d8dcfdee62bae294069",
     "next_task_id": "hsk1.introduce_classmate.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "74e55663cc0e392d02a37a5707b563ec1cab2e006b2a00009b00727abc3225d9",
+    "source_sha": "d1bb6fbed7747958b4f956ef2940627df519352682f02c777937ceed1549a60a",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "a3bf9d220fc83e0e60ef3d91292435c3b00f5f44ec4baa9dd48b82453b238c24",
+  "digest": "eb328daa332d8105b2856a657f269ba0b3c6170d563af32a31ea965f2fbd2863",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "c7af2b7d265bf8d2b0542ffca5702a11f09b8e7eb924d3a2222e033c83b38b25"
+  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
 }

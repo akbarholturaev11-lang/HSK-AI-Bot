@@ -1,16 +1,21 @@
 package com.pomp.hskai.core.design
 
+import android.app.Activity
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.settings.AppThemeMode
 
@@ -33,6 +38,18 @@ fun PompHskAiTheme(content: @Composable () -> Unit) {
     val palette = PompColors.paletteFor(darkTheme)
 
     SideEffect { PompColors.useDarkTheme(darkTheme) }
+
+    // The clock and battery follow the app's own theme, which may differ from the
+    // phone's. A screen with a coloured top sets its own and gives this one back.
+    val view = LocalView.current
+    LaunchedEffect(view, darkTheme) {
+        val window = generateSequence(context) { (it as? ContextWrapper)?.baseContext }
+            .filterIsInstance<Activity>().firstOrNull()?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
 
     MaterialTheme(
         colorScheme = pompColorScheme(darkTheme = darkTheme, palette = palette),

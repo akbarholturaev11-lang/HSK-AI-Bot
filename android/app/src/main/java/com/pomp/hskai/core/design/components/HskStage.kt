@@ -1,5 +1,6 @@
 package com.pomp.hskai.core.design.components
 
+import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,6 +47,7 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -86,6 +91,28 @@ internal fun HoldCardShell(session: Any?, content: @Composable () -> Unit) {
     val live = LocalCardShell.current
     val held = remember(session) { live }
     CompositionLocalProvider(LocalCardShell provides held, content = content)
+}
+
+/** The web's `max-height` steps: under the first a card's Panda, lines and answers give up height, under the second its sound buttons do too. */
+internal val ShellShort = 700.dp
+internal val ShellShortest = 640.dp
+
+/**
+ * What the web calls the viewport's height: the window without the system bars.
+ * From Android 15 on [screenHeightDp] counts the bars as well, so they come off here.
+ */
+internal fun shellHeight(screenHeightDp: Int, barsDp: Float, sdk: Int): Dp =
+    (if (sdk >= Build.VERSION_CODES.VANILLA_ICE_CREAM) screenHeightDp - barsDp else screenHeightDp.toFloat()).dp
+
+/** The height a card has on this phone, for the steps above. */
+@Composable
+internal fun shellHeight(): Dp {
+    val bars = WindowInsets.systemBars.asPaddingValues()
+    return shellHeight(
+        LocalConfiguration.current.screenHeightDp,
+        (bars.calculateTopPadding() + bars.calculateBottomPadding()).value,
+        Build.VERSION.SDK_INT,
+    )
 }
 
 /** Jade under white text: 4.6:1, where the brand jade gives 3.3:1. */
@@ -384,7 +411,7 @@ internal fun HskAnswerOption(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    minHeight: Dp = 58.dp,
+    minHeight: Dp = if (LocalCardShell.current && shellHeight() < ShellShort) 50.dp else 58.dp,
     hanziSize: TextUnit = 24.sp,
 ) {
     val border = when (state) {

@@ -56,7 +56,7 @@
       "meaning": {
         "uz": "xayr, ko'rishguncha",
         "ru": "до свидания, пока",
-        "tj": "хайр, то дидан"
+        "tj": "хайр, то дидор"
       }
     }
   ],
@@ -180,7 +180,7 @@
           "zh": "不谢！",
           "pinyin": "Bú xiè!",
           "text": {
-            "uz": "Iltimos!",
+            "uz": "Rahmatga arzimaydi!",
             "ru": "Пожалуйста!",
             "tj": "Хоҳиш мекунам!"
           }
@@ -318,8 +318,8 @@
           "tokens": {
             "uz": [
               "so'zma-so'z",
-              "iltimos",
-              "yo'q",
+              "arzimaydi",
+              "aytmang",
               "Rahmat",
               "Iltimos",
               "rahmat"
@@ -340,10 +340,10 @@
           },
           "answer_tokens": {
             "uz": [
-              "iltimos",
+              "arzimaydi",
               "so'zma-so'z",
               "rahmat",
-              "yo'q"
+              "aytmang"
             ],
             "ru": [
               "Не",
@@ -382,7 +382,7 @@
             {
               "uz": "xayr, ko'rishguncha",
               "ru": "до свидания, пока",
-              "tj": "хайр, то дидан"
+              "tj": "хайр, то дидор"
             },
             {
               "uz": "rahmat aytmoq, rahmat",
@@ -459,7 +459,7 @@
               {
                 "uz": "xayr, ko'rishguncha",
                 "ru": "до свидания, пока",
-                "tj": "хайр, то дидан"
+                "tj": "хайр, то дидор"
               }
             ]
           ],

@@ -10,7 +10,6 @@ import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,7 @@ import com.pomp.hskai.AppActivity
 import com.pomp.hskai.core.design.components.LocalCardShell
 import com.pomp.hskai.core.auth.AuthState
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.drawEdgeToEdge
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.i18n.AppLocale
 import com.pomp.hskai.core.navigation.AppDestination
@@ -53,7 +53,7 @@ class FoundationActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        drawEdgeToEdge()
         val app = application as HskAiApplication
         val streakMoments = app.streakMoments()
         setContent {
