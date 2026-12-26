@@ -477,6 +477,6 @@ this narrow fix does not make publicly served lesson JSON private.
   `tests/test_grammar_heading_language.py`.
 - **More places than in the HSK 1 list:** `memo.js` (memory texts built from the dictionary; `i18n_build_all_catalogs.py --write` renews its
   key), `android/tools/dictionary_insights/`, `scripts/hsk30/translations/`, `learning_overlays/` and `dictionary_examples_manual.json`,
-  and `display_overrides` of `learning_loop_objectives.json`, which repeat lesson lines.
+  `display_overrides` of `learning_loop_objectives.json` and `localization/baselines/lesson_locale_samples.json`, which repeat lesson lines.
 - **Known and not changed (Chinese, needs the owner):** 不心了 in HSK 2 seed lesson 12 (probably 不少了; it has a recording) and the
   traditional 看來 for 看来 in HSK 4 seed lesson 11.

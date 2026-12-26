@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.i18n_lesson_samples import check_samples, source_sample
+from scripts.i18n_lesson_samples import BASELINE, ROOT, check_samples, source_sample
 
 
 def seed(root: Path, level: str = "hsk1") -> Path:
@@ -26,6 +26,11 @@ def seed(root: Path, level: str = "hsk1") -> Path:
 
 
 class LocaleSamplesTests(unittest.TestCase):
+    def test_the_samples_are_the_published_lessons(self):
+        """A corrected translation of a first lesson has to be corrected in the samples too."""
+        report = check_samples(ROOT, json.loads(BASELINE.read_text(encoding="utf-8")))
+        self.assertEqual(report["issues"], [])
+
     def test_exact_source_locale_values_and_metadata(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

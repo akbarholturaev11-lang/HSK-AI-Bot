@@ -6,7 +6,7 @@ import sys
 import unittest
 
 from scripts.course_ru_builder_review import (
-    before_later_corrections, blob, encode, entries, replace, reviewed_target_matches,
+    before_later_corrections, blob, encode, entries, replace, reviewed, reviewed_target_matches,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +51,20 @@ class RussianBuilderReviewTests(unittest.TestCase):
                               capture_output=True, text=True)
         self.assertEqual((done.returncode, done.stdout), (0, "Verified Russian reverse builders: 15; applied: 0\n"),
                          done.stderr)
+
+    def test_a_lesson_fresh_from_the_generator_gets_its_edit_back(self):
+        """HSK 3.0 is regenerated in CI: the seed already has the newer corrections, the tiles do not."""
+        for filename, review in entries(ROOT).items():
+            if review["level"] != "nhsk1":
+                continue
+            with self.subTest(filename=filename):
+                published = (ROOT / filename).read_bytes()
+                fresh = replace(published, filename, review, backwards=True)
+                self.assertEqual(reviewed(filename, fresh, review, apply=True), published)
+                with self.assertRaises(ValueError):
+                    reviewed(filename, fresh, review, apply=False)
+                with self.assertRaises(ValueError):
+                    reviewed(filename, fresh.replace(b'"uz": "', b'"uz": "x', 1), review, apply=True)
 
     def test_no_inline_editorial_parentheses_remain_in_russian_builder_answers(self):
         for path in (ROOT / "app/static/course_v3_data").glob("*/lesson_*.json"):

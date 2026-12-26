@@ -84,6 +84,20 @@ def before_later_corrections(path: str, raw: bytes) -> bytes:
     return guard.before_welcome_correction(path, raw) or raw
 
 
+def reviewed(path: str, now: bytes, review: dict, *, apply: bool) -> bytes:
+    """The lesson with its reviewed edit, proven; a lesson fresh from the generator gets the edit with `apply`."""
+    expected = review["baseline_git_blob_sha1"]
+    old = before_later_corrections(path, now)
+    if reviewed_target_matches(path, old, expected, review):
+        return now
+    if not apply or blob(old) != expected:
+        raise ValueError(f"Russian builder review proof failed: {path}")
+    new = replace(now, path, review)
+    if not reviewed_target_matches(path, before_later_corrections(path, new), expected, review):
+        raise ValueError(f"Russian builder review reversibility failed: {path}")
+    return new
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
@@ -99,14 +113,8 @@ def main() -> int:
             continue
         path = ROOT / relative
         now = path.read_bytes()
-        old = before_later_corrections(relative, now)
-        expected = review["baseline_git_blob_sha1"]
-        if not reviewed_target_matches(relative, old, expected, review):
-            if not args.apply or blob(now) != expected:
-                raise ValueError(f"Russian builder review proof failed: {relative}")
-            new = replace(old, relative, review)
-            if not reviewed_target_matches(relative, new, expected, review):
-                raise ValueError(f"Russian builder review reversibility failed: {relative}")
+        new = reviewed(relative, now, review, apply=args.apply)
+        if new != now:
             pending.append((path, new))
         checked += 1
     for path, new in pending:
