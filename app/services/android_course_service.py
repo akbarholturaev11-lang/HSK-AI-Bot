@@ -483,6 +483,7 @@ class AndroidCourseService(DesktopCourseService):
     ) -> dict[str, Any]:
         await self._require_foundation_complete(access_token)
         context = await self._context(access_token)
+        user_id = int(context.user.id)
         result_level = self._level(context.user)
         rank_before = await self._safe_rank(context.user)
         result = await super().complete(
@@ -499,6 +500,7 @@ class AndroidCourseService(DesktopCourseService):
         else:
             after_context = await self._context(access_token)
             rank_after = await self._safe_rank(after_context.user)
+            self.finished_by = user_id
         result["rank_before"] = rank_before
         result["rank_after"] = rank_after
         # Outside the stored answer: a repeated completion is asked again now.

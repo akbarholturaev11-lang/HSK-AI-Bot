@@ -79,6 +79,8 @@ LIMIT_SOURCES = frozenset({
 # its language does not, because Russian is common in Dushanbe. It has its own
 # name in PRO_OFFER_DOORS, so opening the limit window elsewhere does not open it.
 PLAY_BUTTON = "play_button"
+# The Telegram message of `play_limit_note.py`, also with a name of its own.
+PLAY_NOTE = "play_telegram"
 PLAY_PRO_ZONES = frozenset({
     "Asia/Dushanbe", "Asia/Tashkent", "Asia/Samarkand",
     "Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing", "Asia/Harbin", "Asia/Kashgar", "PRC",
@@ -99,7 +101,7 @@ def _listed(settings_obj, name: str) -> list[str]:
 
 def is_open(settings_obj, user_id: int, door_key: str = "lesson_limit") -> bool:
     """Whether this learner has the door; False behaves exactly as before it."""
-    if door_key not in DOORS and door_key != PLAY_BUTTON:
+    if door_key not in DOORS and door_key not in (PLAY_BUTTON, PLAY_NOTE):
         return False
     return (door_key in _listed(settings_obj, "PRO_OFFER_DOORS")
             or str(int(user_id)) in _listed(settings_obj, "PRO_OFFER_ALLOWLIST"))

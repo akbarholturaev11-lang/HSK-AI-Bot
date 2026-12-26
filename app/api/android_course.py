@@ -23,6 +23,7 @@ from typing import Annotated, Callable, Literal
 
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.background import BackgroundTask
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.api.desktop_course import (
@@ -34,7 +35,7 @@ from app.api.desktop_course import (
     validated_course_payload,
 )
 from app.api.miniapp_preferences import MomentAck
-from app.services import pro_offer
+from app.services import play_limit_note, pro_offer
 from app.services.limit_restore import phone_place
 from app.services import course_optin
 from app.services.android_course_service import AndroidCourseService, with_android_card_count
@@ -692,7 +693,11 @@ def create_android_course_router(
                     expected_level=payload.expected_level,
                     **optional,
                 )
-            return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
+            learner = getattr(service, "finished_by", None)
+            note = (BackgroundTask(play_limit_note.send, session_factory, settings_obj, bot, learner)
+                    if bot is not None and play_limit_note.wanted(
+                        settings_obj, learner, request.headers.get("X-HSK-Android-Channel")) else None)
+            return JSONResponse(content=result, headers={"Cache-Control": "no-store"}, background=note)
         except (DesktopAuthError, DesktopCourseError) as exc:
             return course_error_response(exc)
         except Exception:
