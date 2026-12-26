@@ -205,6 +205,16 @@ def test_a_word_is_never_broken_on_a_small_phone(course):
     assert max(lines) <= 0, lines
 
 
+def test_a_wide_window_shows_the_offer_in_its_middle(course):
+    host = course(offered("trial"))
+    host.tap()
+    host.page.set_viewport_size({"width": 1280, "height": 720})
+    host.page.wait_for_function("""() => { const box = document.querySelector('#hsk-pro-offer .po-sheet').getBoundingClientRect();
+        return box.width === 560 && Math.abs(box.left + box.right - innerWidth) < 2 && Math.abs(box.top + box.bottom - innerHeight) < 2 && box.top > 0; }""")
+    shot(host, "wide-offer")
+    assert host.errors == []
+
+
 def test_buying_opens_the_existing_pro_window(course):
     host = course(offered("price"))
     host.tap().locator(".po-go").click()

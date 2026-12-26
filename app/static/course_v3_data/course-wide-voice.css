@@ -1,0 +1,40 @@
+/* The AI Voice call on a wide screen (from 900px), both web hosts. The call takes
+ * the whole window instead of a phone frame: the partner waits in the middle, and
+ * in a conversation it stands on the left with the words on the right.
+ * iphone-pwa-voice.html links it last with media="(min-width:1000px),(min-width:900px) and (min-height:480px)".
+ */
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
+body{display:block;background:#000}
+#app{--drawer:400px;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}
+.top{top:24px;padding:0 32px}
+.circle:hover:not(:disabled){background:#ffffff14}
+#orb{--orb-w:min(300px,38vh);top:43%}
+#orbStatus{top:calc(100% + 30px);max-width:520px;font-size:20px}
+#app .footer{left:50%;right:auto;bottom:36px;width:min(680px,100vw - 80px);height:60px;gap:12px;transform:translateX(-50%)}
+#app .composer{height:60px;padding:0 14px}
+#app #plus{width:42px;flex-basis:42px;height:44px}#app #plus svg{width:25px;height:25px}
+#app #prompt{font-size:18px}
+#app :is(.footbtn,#send){width:60px;height:60px;flex:0 0 60px}
+#app .footbtn svg{width:26px;height:26px}
+#app:is(.chat,.typing) #orb{--orb-w:min(280px,24vw,38vh);left:25vw;top:43%;opacity:1}
+#app:is(.chat,.typing) #orbStatus{top:calc(100% + 30px);max-width:36vw;font-size:18px}
+#app:is(.chat,.typing) .footer{left:auto;right:7vw;width:min(640px,46vw);transform:none}
+#app:is(.chat,.typing) #dialogue{inset:96px 7vw 124px auto;box-sizing:border-box;width:min(640px,46vw);padding:12px 0 20px}
+#app.ended #dialogue{inset:96px 0 190px;width:min(720px,100vw - 80px);margin:0 auto}
+.msg{font-size:22px}.msg.user{padding:15px 22px}
+.msg .sub{font-size:17px}
+#topicsLayer .topicsSheet{width:var(--drawer)}
+#app.drawerOpen #voiceScreen{transform:translateX(calc(var(--drawer)/2)) scale(.98)}
+.topicsHeader{padding:12px 28px 16px}
+.topicScroll{padding:0 20px 18px}
+.topicHeadline{font-size:26px}.topicCaption{font-size:12px}
+.topicPhoto{width:84px;height:72px;flex-basis:84px}
+.currentCopy strong,.topicChoice .topicTitle{font-size:17px}
+.currentCopy p,.topicChoice .topicSub{font-size:14px}
+:is(#settingsLayer,#plusLayer) .sheet{inset:auto;left:50%;top:50%;box-sizing:border-box;width:min(520px,100vw - 80px);max-height:80vh;padding:22px 30px 30px;border-bottom:1px solid #383839;border-radius:28px;box-shadow:0 30px 90px #000c;translate:-50% -50%}
+:is(#settingsLayer,#plusLayer) .grip{display:none}
+.rowSet{font-size:18px}.sheetHead h3{font-size:24px}
+.hintZh{font-size:22px}.hintPy,.hintTr{font-size:15px}.hintGroup{font-size:13px}.addOptions button{font-size:16px}
+.endCard{width:min(440px,100%);padding:32px}
+#app .restart{left:50%;right:auto;width:min(480px,100vw - 80px);transform:translateX(-50%)}
+}

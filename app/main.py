@@ -2528,6 +2528,17 @@ async def course_character_asset(filename: str):
     )
 
 
+@app.get("/assets/landscape/{filename}")
+async def course_landscape_asset(filename: str):
+    """The paintings and the title font of the wide course screen."""
+    import re
+    if re.fullmatch(r"(?:pagoda|lake|wall)-(?:day|ink|night|nightink)\.svg", filename):
+        return static_asset_response(f"app/static/assets/landscape/{filename}", "image/svg+xml")
+    if filename == "hsk-brush-titles.woff2":
+        return static_asset_response(f"app/static/assets/landscape/{filename}", "font/woff2")
+    return JSONResponse(status_code=404, content={"error": "not_found"})
+
+
 @app.get("/assets/startup/{filename}")
 async def pwa_startup_image(filename: str):
     """iOS Home Screen launch images (logo + HSK AI on paper)."""
@@ -2645,6 +2656,17 @@ async def course_v3_data_file(filename: str):
         # Quests: loaded by course-v3.html only for learners who have it.
         "course-quests.js": "application/javascript",
         "course-quests.css": "text/css",
+        # The wide course screen: loaded by course-v3.html only from 900px on.
+        "course-landscape.js": "application/javascript",
+        "course-landscape.css": "text/css",
+        "course-wide-tabs.css": "text/css",
+        "course-wide-practice.css": "text/css",
+        "course-wide-voice.css": "text/css",
+        "course-wide-lesson.js": "application/javascript",
+        "course-wide-lesson.css": "text/css",
+        # Sign-in and onboarding on a wide screen.
+        "course-wide-entry.js": "application/javascript",
+        "course-wide-entry.css": "text/css",
         # The Pro offer at a limit: loaded only when a refusal carries it.
         "hsk-pro-offer.js": "application/javascript",
         "hsk-pro-offer.css": "text/css",

@@ -129,7 +129,7 @@ button:disabled{cursor:default}
 @keyframes checkPop{0%{transform:scale(.65)}65%{transform:scale(1.14)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.pd-blink{transform:scaleY(0)}}
 </style>
-<link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
+<link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1"><link rel="stylesheet" media="(min-width:900px) and (min-height:560px)" href="/course_v3_data/course-wide-entry.css?v=20261225-0411f5cb6085">
 </head>
 <body class="hsk-scene-page">
 <div class="wrap">
@@ -478,7 +478,7 @@ function optionRow(key,title,subtitle,glyph,selected,handler){
 }
 function render(animateStage){
   var st=document.getElementById("stage"),cta=document.getElementById("cta"),backButton=document.getElementById("back");
-  st.dataset.step=String(step);
+  st.dataset.step=String(step);document.body.dataset.screen="step"+step;
   // Always restore actionable CTA after an async shell finishes. Previously
   // the loading screen disabled it and the success render forgot to enable it.
   if(!submitting && ONB_TRACK_REMOTE==="ready")cta.disabled=false;
@@ -755,5 +755,6 @@ if(INIT_DATA||PWA_ONBOARDING_HOST)refreshOnboardingTracks();
 else ONB_TRACK_REMOTE="ready";
 render();
 </script>
+<script>/* Wide screens only: Li walks between the steps. */if(window.matchMedia&&matchMedia("(min-width:900px) and (min-height:560px)").matches){var walk=document.createElement("script");walk.src="/course_v3_data/course-wide-entry.js?v=20261225-07ccf38e48bf";document.head.appendChild(walk)}</script>
 </body>
 </html>

@@ -1,0 +1,222 @@
+/* Practice pages on a wide screen (from 900px), both web hosts: recognition,
+ * pronunciation, memorize, tests, mistakes, dictionary and ready phrases. Each
+ * page links it last with media="(min-width:1000px),(min-width:900px) and (min-height:480px)"; colours are the page's own.
+ * A list opens beside its dark plate with one brush character; a drill stands in
+ * the middle with its answers in a row, like a lesson (course-wide-lesson.css).
+ * body:not(#_) only lifts these rules above the page's and the card shell's.
+ */
+@font-face{font-family:"HSK Brush";src:url("/assets/landscape/hsk-brush-titles.woff2?v=20261225-a73c13e69160") format("woff2");font-display:swap}
+@media (min-width:1000px),(min-width:900px) and (min-height:480px){
+body:not(#_){--edge:44px;--col:min(1000px,100vw - 2*var(--edge))}
+body:not(#_).hsk-scene-page::before,body:not(#_).hsk-scene-page .rv::before,body:not(#_).hsk-scene-page .done::before{display:none}
+body:not(#_)>.wrap{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;max-height:none;margin:0;padding:0;overflow:hidden}
+body:not(#_) button{cursor:pointer}
+
+/* ---- a drill ---- */
+body:not(#_)>.wrap:has(>:is(.body,.stage)){justify-content:center;padding:92px 0 32px}
+body:not(#_)>.wrap:has(>:is(.body,.stage))>.top,body:not(#_) :is(.pl>.ptop,.rv>.rv-top){position:absolute;inset:0 0 auto;z-index:3;box-sizing:border-box;display:flex;gap:20px;width:auto;min-height:0;margin:0;padding:22px var(--edge) 0}
+body:not(#_) :is(.top,.ptop,.rv-top) :is(.ix,.ix2){width:48px;height:48px;flex:0 0 48px;font-size:25px}
+body:not(#_) :is(.pbar,.rv-bar){height:14px;border-radius:9px}
+body:not(#_) :is(.pbar>i,.rv-bar>span){border-radius:9px}
+body:not(#_) :is(.pill,.lvtag){font-size:16px;font-weight:700}
+body:not(#_) .sh-ttl{width:var(--col);margin:0 auto 20px;padding:0;font-size:36px;letter-spacing:-.6px;text-align:center}
+body:not(#_) .pcoach-dock.on{flex:none;justify-content:center;gap:22px;width:var(--col);margin:0 auto 20px;padding:0;border:0}
+body:not(#_) .pcoach-dock::after{display:none}
+body:not(#_) .pcoach-dock .pcoach{width:138px;height:152px;min-height:0;flex:0 0 138px}
+body:not(#_) .pcoach-dock .pcoach-col{flex:0 1 auto;max-width:680px;gap:14px}
+body:not(#_) .pcoach-dock .pcoach-bubble{flex:none;padding:16px 24px;border-radius:6px 24px 24px 24px;font-size:24px;font-weight:700;line-height:1.3;letter-spacing:-.3px;color:var(--ink)}
+body:not(#_)>.wrap>.body{box-sizing:border-box;flex:0 1 auto;width:calc(var(--col) + 24px);margin:0 auto;padding:12px;overflow-y:auto}
+body:not(#_) .target{min-width:340px;padding:20px 32px}
+body:not(#_) .target .py{font-size:40px;font-weight:700}
+body:not(#_) .target .mn{font-size:20px}
+html:not(.hsk-shell) body:not(#_) .target .au{font-size:17px;min-height:48px;padding:0 24px;border-radius:14px}
+body:not(#_) .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0}
+body:not(#_) .grid .tile{justify-content:center;gap:12px;min-height:clamp(170px,28vh,240px);margin:0;padding:12px;border-width:2px 2px 9px;border-radius:24px}
+body:not(#_) .grid .tile .h{font-size:clamp(64px,7vw,96px)}
+body:not(#_) .grid .tile .p{font-size:20px}
+body:not(#_) :is(.tile,.opt,.rv-opt):not(.ok,.bad,.no,.sel,[disabled]):hover{border-color:var(--gold)}
+body:not(#_) :is(.tile,.opt,.rv-opt,.cont,.cta button,.place button,.mic,.listen,.skip):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* pronunciation */
+body:not(#_)>.wrap>.stage{flex:0 1 auto;justify-content:safe center;padding:0 22px}
+body:not(#_) .stage .word{font-size:clamp(96px,calc(44vh - 200px),220px)}
+body:not(#_) .stage .py{font-size:40px;font-weight:700}
+body:not(#_) .stage .mn{font-size:22px}
+body:not(#_) .stage :is(.fb,.heard){max-width:none;font-size:17px}
+body:not(#_) .stage .listen{min-height:48px;padding:0 24px;border-radius:14px;font-size:17px}
+body:not(#_) .ctrl{padding:20px 0 0}
+body:not(#_) .ctrl .skip{font-size:16px}
+
+/* memorize */
+body:not(#_)>.wrap>.body:has(>:is(.hooklist,.card,.opts,.parts,.bigchar,.info-card,.slots)){width:min(844px,100vw - 2*var(--edge))}
+body:not(#_) .body>.q{margin:0 0 22px;font-size:32px;font-weight:700;letter-spacing:-.4px}
+body:not(#_) .body>.lead{font-size:18px;margin:16px 0}
+body:not(#_) .bigchar{font-size:clamp(110px,20vh,180px)}
+body:not(#_) .body>.card{padding:28px}
+body:not(#_) .card .py{font-size:36px}body:not(#_) .card .mn{font-size:22px}body:not(#_) .card .nt{font-size:17px}
+body:not(#_) .hooklist{gap:12px}
+body:not(#_) .hk{padding:18px 20px;border-radius:18px;background:var(--card)}
+body:not(#_) .hk .ic{font-size:24px}body:not(#_) .hk .tx{font-size:19px}
+body:not(#_) .part{min-width:130px;padding:20px}
+body:not(#_) .part .h{font-size:56px}body:not(#_) .part :is(.p,.m){font-size:16px}
+body:not(#_) .body .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+body:not(#_) .body .opts>.opt{justify-content:center;min-height:84px;padding:14px 24px;border-width:2px 2px 6px;border-radius:20px;font-size:20px;font-weight:600}
+body:not(#_) .body>.fb{font-size:18px}
+body:not(#_) .body .cont{min-height:60px;border-radius:16px;font-size:18px;font-weight:700}
+body:not(#_) .body>.cont,body:not(#_) #ct>.cont{width:320px;margin-left:auto;margin-right:auto}
+
+/* a test: question and answers */
+body:not(#_) .wrap>.pl.on{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 auto;align-content:safe center;gap:16px;width:100%;padding:92px calc((100vw - var(--col))/2) 32px;overflow-y:auto}
+body:not(#_) .pl>:not(.opt){grid-column:1/-1}
+body:not(#_) .pl .qlead{margin:0;text-align:center;font-size:22px;color:var(--ink)}
+body:not(#_) .pl .qcard{width:max-content;min-width:min(420px,100%);max-width:100%;margin:0 auto 10px;padding:22px 44px}
+body:not(#_) .pl .qcard .h{font-size:76px}body:not(#_) .pl .qcard .py{font-size:22px}
+body:not(#_) .pl .qzh{font-size:36px}
+body:not(#_) .pl .opt{min-height:88px;margin:0;padding:14px 26px;gap:18px;border-width:2px 2px 6px;border-radius:20px;font-size:20px;font-weight:600}
+body:not(#_) .pl .opt .k{width:30px;height:30px;border:0;border-radius:9px;background:var(--line);color:var(--ink2);font-size:15px;font-weight:700}
+body:not(#_) .pl .opt small{font-size:16px}
+body:not(#_) .pl>.res{width:min(560px,100%);margin:0 auto}
+body:not(#_) .pl .res h3{font-size:30px;font-weight:700}body:not(#_) .pl .res p{font-size:18px}
+body:not(#_) .pl .mrow :is(.ml,.mv){width:90px;font-size:16px}
+
+/* the mistakes review */
+body:not(#_)>.rv{box-sizing:border-box;max-width:none;padding-top:92px}
+body:not(#_)>.rv>.rv-top+*{margin-top:auto}
+body:not(#_)>.rv>.rv-body{box-sizing:border-box;flex:0 1 auto;width:min(844px,100vw - 2*var(--edge));margin:0 auto auto;padding:12px 0 20px}
+body:not(#_)>.rv>.rv-top+.rv-body{margin-top:auto}
+body:not(#_) .rv-prompt{font-size:34px;text-align:center}
+body:not(#_) .rv-material{margin:0 0 22px;padding:22px}
+body:not(#_) .rv-material .han{font-size:36px}body:not(#_) .rv-material .py{font-size:20px}
+body:not(#_) .rv-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+body:not(#_) .rv-opt{min-height:88px;margin:0;padding:14px 26px;gap:18px;border-width:2px 2px 6px;border-radius:20px;font-size:20px;font-weight:600}
+body:not(#_) .rv-token{min-height:60px;padding:0 24px;font-size:24px}
+body:not(#_) .rv-builder-answer{min-height:92px}
+body:not(#_) .rv-fb{font-size:18px}
+/* The coach's bubble already says that the answer is right. */
+html:not(.hsk-shell) .pcoach-dock.on~.rv-body .rv-fb.ok:not(:has(.ex)){display:none}
+body:not(#_) .rv-foot{box-sizing:border-box;display:flex;justify-content:flex-end;min-height:108px;padding:24px var(--edge);border-top:1px solid var(--line);background:var(--card)}
+body:not(#_) .rv-foot:not(:has(button)){visibility:hidden}
+body:not(#_) .rv-foot button{width:auto;min-width:280px;min-height:60px;padding:0 34px;border-radius:16px;font-size:18px;font-weight:700}
+
+/* ---- the end of a drill ---- */
+body:not(#_)>.wrap:has(>.done.on)>.pcoach-dock.hero{position:relative;z-index:9}
+body:not(#_)>.wrap:has(>.done.on)>.pcoach-dock.hero .pcoach-bubble{display:none}
+body:not(#_) .done h3{font-size:34px;font-weight:700}body:not(#_) .done p{font-size:19px}
+body:not(#_) .done button{min-height:60px;font-size:18px;font-weight:700}
+body:not(#_) .rs-page{--half:46vw;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100vw;max-width:none;height:100vh;margin:0;padding:56px 64px 132px calc(var(--half) + 64px);background:#fff}
+body:not(#_) .rs-page>.rs-scroll{flex:0 1 auto;width:min(560px,100%);margin:0;padding:0}
+body:not(#_) .rs-page .rs-top{position:fixed;left:0;top:0;width:var(--half);height:100vh;margin:0;background:linear-gradient(180deg,var(--rs-a),var(--rs-m) 78%,var(--rs-p))}
+body:not(#_) .rs-page .rs-ped{bottom:15vh;width:400px;height:92px;margin-left:-200px}
+body:not(#_) .rs-page .rs-ped::after{inset:-11px 0 14px}
+body:not(#_) .rs-page .rs-sn{bottom:calc(15vh + 12px);height:min(48vh,34vw)}
+body:not(#_) .rs-page .rs-glow{width:640px;height:640px;margin:-320px}
+body:not(#_) .rs-page .rs-rays{width:2200px;height:2200px;margin:-1100px 0 0 -1100px}
+body:not(#_) .rs-page .rs-h{margin:0;font-size:clamp(34px,3.4vw,46px);letter-spacing:-.8px}
+body:not(#_) .rs-page .rs-p{max-width:460px;font-size:20px}
+body:not(#_) .rs-page .rs-cards{max-width:none;margin-top:30px;padding:0}
+body:not(#_) .rs-page .rs-c b{min-height:112px;font-size:32px}
+body:not(#_) .rs-page .rs-c small{font-size:16px}
+body:not(#_) .rs-page .rs-foot{position:absolute;right:64px;bottom:36px;display:flex;flex-direction:row-reverse;gap:14px;width:auto;margin:0;padding:0}
+body:not(#_) .rs-page .rs-foot button{width:auto;min-width:240px;min-height:60px;margin:0;padding:0 30px}
+
+/* ---- a list beside its plate ---- */
+body:not(#_) .wrap>#hub:not([style*="none"]){box-sizing:border-box;display:grid!important;grid-template-columns:min(400px,32vw) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:36px;flex:1 1 auto;padding:28px var(--edge) 32px;overflow-y:auto}
+body:not(#_) #hub>:is(.top,.sub),body:not(#_) .wrap:has(>#content)>:is(.top,.sub){grid-column:1/-1}
+body:not(#_) .wrap:has(>#content)>.top{padding:28px var(--edge) 0}
+body:not(#_) .wrap:has(>#content)>.sub{padding:0 var(--edge)}
+body:not(#_) :is(#hub,.wrap)>.top{min-height:48px;margin:0}
+body:not(#_) :is(#hub,.wrap)>.top h1{font-size:34px;letter-spacing:-.6px}
+body:not(#_) :is(#hub,.wrap)>.sub{margin:4px 0 24px;font-size:17px}
+body:not(#_) #hub>.place,body:not(#_) #content .cta{position:sticky;top:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;height:min(640px,100vh - 190px);min-height:360px;margin:0;padding:30px;border-radius:28px;background:#231F19;overflow:hidden}
+body:not(#_) #hub>.place{grid-area:3/1/5/2}
+body:not(#_) :is(.place,.cta) .gw{position:absolute;inset:0 0 34%;display:grid;place-items:center;font:400 min(38vh,20vw)/1 "HSK Brush",var(--hsk-font-cjk,serif);color:var(--cin);opacity:1}
+body:not(#_) :is(.place,.cta) b{font-size:26px;font-weight:700;line-height:1.2;letter-spacing:-.4px}
+body:not(#_) :is(.place,.cta) p{margin:10px 0 22px;font-size:16px;line-height:1.45}
+body:not(#_) :is(.place,.cta) button{justify-content:center;width:100%;min-height:58px;border-radius:16px;font-size:18px;font-weight:700}
+body:not(#_) #hub>.sech{margin:0 0 14px;font-size:20px;font-weight:700;color:var(--ink)}
+body:not(#_) #ex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-content:start;gap:16px}
+body:not(#_) #ex-list .ex{margin:0;padding:22px;border-radius:22px}
+body:not(#_) .ex .lvl{width:66px;height:66px;border-radius:18px}
+body:not(#_) .ex .lvl b{font-size:13px}body:not(#_) .ex .lvl span{font-size:27px}
+body:not(#_) .ex .et b{font-size:20px;font-weight:700}body:not(#_) .ex .et small{font-size:15px}
+body:not(#_) .ex .et .tags span{font-size:13px;padding:3px 9px}
+body:not(#_) .ex .go{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;font-size:16px;font-weight:700}
+body:not(#_) .wrap>#content{box-sizing:border-box;flex:1 1 auto;width:100%;padding:0 var(--edge) 32px;overflow-y:auto}
+body:not(#_) #content:has(>.cta),body:not(#_) #content>.mk-skel{display:grid;grid-template-columns:min(400px,32vw) repeat(2,minmax(0,1fr));align-content:start;column-gap:16px}
+body:not(#_) #content :is(.cta,.mk-cta){grid-area:1/1/1000/2;margin-right:20px}
+body:not(#_) #content :is(.chips,.mk-chips,.more){grid-column:2/-1}
+body:not(#_) #content .chips{flex-wrap:wrap;overflow:visible;margin-bottom:18px}
+body:not(#_) #content .chips button{min-height:44px;padding:0 18px;border-radius:14px;font-size:16px}
+body:not(#_) #content .item{margin-bottom:16px;padding:20px;border-radius:22px}
+body:not(#_) #content .item .mid .w b.han{font-size:30px}
+body:not(#_) #content .item .mid :is(.py,.tr,.err){font-size:16px}
+body:not(#_) #content .item .mid .meta span{font-size:13px}
+
+/* ---- the dictionary: the list on the left, the chosen word on the right ---- */
+html:not(.fast-writer-sheet) body:not(#_)>#app{--list:clamp(380px,36vw,540px);width:100%;max-width:none;height:100vh;height:100dvh;border:0;box-shadow:none;background:var(--hsk-paper)}
+html:not(.fast-writer-sheet) #app>#view-list{right:auto;display:flex;width:var(--list);border-right:1px solid var(--border);background:var(--hsk-paper)}
+html:not(.fast-writer-sheet) #app>#view-detail{left:var(--list);width:auto;background:var(--hsk-paper)}
+html:not(.fast-writer-sheet) #app::before{content:"";position:absolute;inset:0 0 0 var(--list);background:url("/assets/landscape/lake-day.svg?v=20261225-68681d7e6799") 50% 100%/cover no-repeat}
+:root[data-hsk-theme="dark"]:not(.fast-writer-sheet) #app::before{background-image:url("/assets/landscape/lake-night.svg?v=20261225-8dbc1edde623")}
+#app>#view-list .hero{width:100%;margin:0;padding:24px 24px 14px}
+#app>#view-list .hero-title{margin:0;font-size:26px}
+#app>#view-list .list{width:100%;margin:0;padding:0 24px 24px}
+#app>#view-list .row{padding-inline:10px;cursor:pointer}
+#app>#view-list .row:hover{background:var(--bg2)}
+#app>#view-list .row[aria-current]{border-color:transparent;border-radius:16px;background:var(--accent-dim)}
+#app>#view-list .row .h{font-size:28px;min-width:72px}
+#app>#view-list .row .p{font-size:16px}#app>#view-list .row .m{font-size:15px}
+#app>#view-detail .detail-header{position:absolute;right:0;top:0;z-index:1;width:auto;margin:0;padding:28px 40px}
+#app>#view-detail .detail-header .back-btn{display:none!important}
+#app>#view-detail .detail-level{font-size:14px;padding:7px 14px}
+#app>#view-detail .detail-body{box-sizing:border-box;justify-content:flex-start;width:100%;max-width:none;margin:0;padding:40px 48px}
+#app>#view-detail .detail-secondary{box-sizing:border-box;width:min(100%,720px);gap:18px}
+#app>#view-detail .detail-hanzi{margin:0;font-size:clamp(96px,17vh,150px);font-weight:600;line-height:1.1;text-align:left}
+#app>#view-detail .pinyin{font-size:38px}
+#app>#view-detail .meaning{font-size:22px}
+#app>#view-detail .order-open-btn{min-height:50px;padding:0 22px;font-size:17px}
+#app>#view-detail :is(.example-zh,.grammar-title){font-size:26px}
+#app>#view-detail :is(.example-pinyin,.example-uz,.grammar-formula,.grammar-rule,.memo-signal,.memo-word .mw-m,.memo-role .mr-v,.memo-hook,.memo-conf-row .mc-d){font-size:17px}
+#app>#view-detail :is(.memo-word .mw-w){font-size:24px}#app>#view-detail :is(.memo-word .mw-p,.memo-conf-row .mc-p,.memo-part .mp-p,.memo-part .mp-m){font-size:15px}
+#app>#view-detail .memo-part .mp-h{font-size:42px}
+#app>#view-detail :is(.memo-sec .ms-h,.pb-head,.usage-pos,.memo-role .mr-k){font-size:13px}
+#app>#view-detail .practice-btn{min-height:72px}
+#app>#view-detail .practice-btn .pb-t{font-size:18px}#app>#view-detail .practice-btn .pb-s{font-size:15px}
+#app .stroke-modal{position:fixed;align-items:center;justify-content:center}
+#app .stroke-sheet{width:min(520px,100%);border:0;border-radius:28px}
+:is(#app .stroke-handle,.fw-handle){display:none}
+.fw-overlay{align-items:center}
+.fw-sheet{border:0;border-radius:28px;padding-top:20px}
+
+/* ---- ready phrases: cards in columns ---- */
+html[data-hsk-design-screen="phrases"] body:not(#_) .page{width:min(1320px,100%);padding:20px var(--edge) 40px}
+html[data-hsk-design-screen="phrases"] body:not(#_) .phrase-header{display:grid;grid-template-columns:auto minmax(320px,460px);align-items:center;justify-content:space-between;column-gap:32px}
+html[data-hsk-design-screen="phrases"] body:not(#_) .phrase-heading{margin:0}
+html[data-hsk-design-screen="phrases"] body:not(#_) .phrase-heading h1{font-size:34px;line-height:1.2;letter-spacing:-.6px}
+html[data-hsk-design-screen="phrases"] body:not(#_) .filters{grid-column:1/-1;flex-wrap:wrap;overflow:visible}
+html[data-hsk-design-screen="phrases"] body:not(#_) .chip{padding:0 18px;font-size:15px}
+html[data-hsk-design-screen="phrases"] body:not(#_) .list{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start;gap:16px}
+html[data-hsk-design-screen="phrases"] body:not(#_) .phrase{padding:18px 20px;border-radius:22px}
+html[data-hsk-design-screen="phrases"] body:not(#_) .hanzi{font-size:30px}
+
+/* ---- a question over the page is a window in the middle ---- */
+body:not(#_) :is(.lim,.xc,.hsk-pwa-exit){align-items:center}
+body:not(#_) :is(.lim>.sh,.xc>.sh,.hsk-pwa-exit-sh){max-width:460px;padding:32px;border-radius:28px;animation:none}
+
+/* ---- a laptop's low window: the coach is smaller, the word stands beside its meaning ---- */
+@media (max-height:800px){
+body:not(#_) .pcoach-dock.on{margin-bottom:14px}
+body:not(#_) .pcoach-dock .pcoach{width:96px;height:106px;flex-basis:96px}
+body:not(#_) .pcoach-dock .pcoach-bubble{padding:12px 20px;font-size:21px}
+body:not(#_) .body .opts:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+body:not(#_) .bigchar{font-size:clamp(84px,16vh,130px)}
+body:not(#_)>.wrap:has(>.done.on)>.pcoach-dock.hero{margin-top:0}
+html:not(.hsk-shell) body:not(#_) .done.on{padding-top:150px}
+body:not(#_) :is(.place,.cta) .gw{inset:14px 0 calc(100% - 38vh);font-size:min(30vh,18vw)}
+html:not(.hsk-shell) body:not(#_) .stage:has(>.word){display:grid;grid-template-columns:auto auto;align-content:safe center;justify-content:center;column-gap:32px}
+html:not(.hsk-shell) body:not(#_) .stage>.word{grid-row:1/4;font-size:clamp(120px,21vh,160px)}
+html:not(.hsk-shell) body:not(#_) .stage>:is(.py,.mn){margin:0;text-align:left}
+html:not(.hsk-shell) body:not(#_) .stage>.listen{grid-area:3/2;justify-self:start;margin:10px 0 0}
+html:not(.hsk-shell) body:not(#_) .stage>:is(.fb,.heard){grid-column:1/-1;text-align:center}
+}
+}
