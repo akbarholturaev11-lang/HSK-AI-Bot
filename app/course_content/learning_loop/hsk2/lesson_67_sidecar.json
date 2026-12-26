@@ -45,14 +45,14 @@
       "tj": "Нақшаҳои ҷашни наздикро чӣ тавр мепурсед?",
       "uz": "Yaqinlashayotgan bayram rejasini qanday so‘raysiz?"
     },
-    "next_source_sha": "92784cf9b235fe78020c9d83edaa7133c529468ff11acc33ba2ee919420a2b70",
+    "next_source_sha": "148c48d929aad4960891bb4f4b335a7cc6df4f24f6e501d814bf14b083401b7b",
     "next_task_id": "hsk2.ask_new_year_plans.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "0c2b2b9ab36a6cc9a8b8ea13213cd5d05ffe505a49c9acb11a1eb442f4c5d0e7",
+    "source_sha": "ba5d11d06f8491a60d2408abb487c58dee3533ba998a3aba27056c6abf9e441b",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "5d565ed8afc5042e74400b53e1e27a71aba20b006614de7132f81785bb3d36ff",
+  "digest": "6dea238b0be3d68c81d82064471c8b5ecf1e807357849878cac2fd9fb9b55720",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }

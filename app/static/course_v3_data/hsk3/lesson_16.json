@@ -59,7 +59,7 @@
       },
       "title_zh": "存在句：处所+V着+数量+N",
       "rule": {
-        "uz": "Bu qolip biror joyda nima borligini tasvirlaydi.\nQolip: Joy + V + 着 + son + ot\n着 — holatning davomiyligini bildiradi (qo'yilgan, turgan, osilib turgan).\nMasalan:\n  桌子上放着很多饮料。(Stol ustida ko'p ichimlik turadi.)\n  床上躺着一个人。(Ko'rpada bir kishi yotibdi.)\n  墙上挂着一幅画。(Devorga bir rasm osilgan.)",
+        "uz": "Bu qolip biror joyda nima borligini tasvirlaydi.\nQolip: Joy + V + 着 + son + ot\n着 — holatning davomiyligini bildiradi (qo'yilgan, turgan, osilib turgan).\nMasalan:\n  桌子上放着很多饮料。(Stol ustida ko'p ichimlik turadi.)\n  床上躺着一个人。(Karavotda bir kishi yotibdi.)\n  墙上挂着一幅画。(Devorga bir rasm osilgan.)",
         "ru": "Конструкция описывает наличие чего-либо в каком-то месте.\nСтруктура: Место + V + 着 + числит. + сущ.\n着 — состояние, в котором находится объект (лежит, висит, стоит).\nНапример:\n  桌子上放着很多饮料。(На столе стоит много напитков.)\n  床上躺着一个人。(На кровати лежит человек.)\n  墙上挂着一幅画。(На стене висит картина.)",
         "tj": "Ин сохт мавҷудияти чизеро дар ҷое тасвир мекунад.\nСохт: Ҷой + V + 着 + шумор + исм\n着 — ҳолати давомандаро нишон медиҳад (гузошта, хобида, овехта).\nМасалан:\n  桌子上放着很多饮料。(Рӯйи миз нӯшокиҳои зиёд гузошта шудааст.)\n  床上躺着一个人。(Рӯйи кат як одам хобида аст.)\n  墙上挂着一幅画。(Ба девор як расм овехта шудааст.)"
       },
@@ -77,7 +77,7 @@
           "zh": "房间里放着空调、电视和冰箱。",
           "pinyin": "Fángjiān lǐ fàng zhe kōngtiáo, diànshì hé bīngxiāng.",
           "translation": {
-            "uz": "Xonada konditsioner, televizor va muzlatgich o'rnatilgan.",
+            "uz": "Xonada konditsioner, televizor va muzlatkich o'rnatilgan.",
             "ru": "В комнате есть кондиционер, телевизор и холодильник.",
             "tj": "Дар хона кондитсионер, телевизор ва яхдон гузошта шудааст."
           }
@@ -346,8 +346,8 @@
           "pinyin": "Huāchá, lǜchá, hóngchá, wǒ dōu xǐhuan.",
           "text": {
             "uz": "Gul choyi, ko'k choy, qora choy — hammasini yaxshi ko'raman.",
-            "ru": "Цветочный, зелёный, красный чай — всё люблю.",
-            "tj": "Чойи гул, чойи сабз, чойи сурх — ҳамаро дӯст медорам."
+            "ru": "Цветочный, зелёный, чёрный чай — всё люблю.",
+            "tj": "Чойи гул, чойи сабз, чойи сиёҳ — ҳамаро дӯст медорам."
           }
         }
       ]
@@ -587,7 +587,7 @@
             },
             "title_zh": "存在句：处所+V着+数量+N",
             "rule": {
-              "uz": "Bu qolip biror joyda nima borligini tasvirlaydi.\nQolip: Joy + V + 着 + son + ot\n着 — holatning davomiyligini bildiradi (qo'yilgan, turgan, osilib turgan).\nMasalan:\n  桌子上放着很多饮料。(Stol ustida ko'p ichimlik turadi.)\n  床上躺着一个人。(Ko'rpada bir kishi yotibdi.)\n  墙上挂着一幅画。(Devorga bir rasm osilgan.)",
+              "uz": "Bu qolip biror joyda nima borligini tasvirlaydi.\nQolip: Joy + V + 着 + son + ot\n着 — holatning davomiyligini bildiradi (qo'yilgan, turgan, osilib turgan).\nMasalan:\n  桌子上放着很多饮料。(Stol ustida ko'p ichimlik turadi.)\n  床上躺着一个人。(Karavotda bir kishi yotibdi.)\n  墙上挂着一幅画。(Devorga bir rasm osilgan.)",
               "ru": "Конструкция описывает наличие чего-либо в каком-то месте.\nСтруктура: Место + V + 着 + числит. + сущ.\n着 — состояние, в котором находится объект (лежит, висит, стоит).\nНапример:\n  桌子上放着很多饮料。(На столе стоит много напитков.)\n  床上躺着一个人。(На кровати лежит человек.)\n  墙上挂着一幅画。(На стене висит картина.)",
               "tj": "Ин сохт мавҷудияти чизеро дар ҷое тасвир мекунад.\nСохт: Ҷой + V + 着 + шумор + исм\n着 — ҳолати давомандаро нишон медиҳад (гузошта, хобида, овехта).\nМасалан:\n  桌子上放着很多饮料。(Рӯйи миз нӯшокиҳои зиёд гузошта шудааст.)\n  床上躺着一个人。(Рӯйи кат як одам хобида аст.)\n  墙上挂着一幅画。(Ба девор як расм овехта шудааст.)"
             },
@@ -605,7 +605,7 @@
                 "zh": "房间里放着空调、电视和冰箱。",
                 "pinyin": "Fángjiān lǐ fàng zhe kōngtiáo, diànshì hé bīngxiāng.",
                 "translation": {
-                  "uz": "Xonada konditsioner, televizor va muzlatgich o'rnatilgan.",
+                  "uz": "Xonada konditsioner, televizor va muzlatkich o'rnatilgan.",
                   "ru": "В комнате есть кондиционер, телевизор и холодильник.",
                   "tj": "Дар хона кондитсионер, телевизор ва яхдон гузошта шудааст."
                 }

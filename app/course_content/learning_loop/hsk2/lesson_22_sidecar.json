@@ -53,7 +53,7 @@
       "tj": "Хоҳиши дар хона хӯрок хӯрданро чӣ тавр баён мекунед?",
       "uz": "Uyda ovqatlanish istagini qanday bildirasiz?"
     },
-    "next_source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+    "next_source_sha": "7f1d0dd0a58304b71a684df5b62d22bccb05b498e219bf65f40762ff91021bc3",
     "next_task_id": "hsk2.prefer_eating_home.v1.mission",
     "probe_task_ids": [
       "hsk2.prefer_eating_home.v1.probe.0",
@@ -61,11 +61,11 @@
       "hsk2.prefer_eating_home.v1.probe.2",
       "hsk2.prefer_eating_home.v1.probe.3"
     ],
-    "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+    "source_sha": "364012531fa70837868e5b69f2a617c67e0ce3e493428b05f54e7146c0530c39",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "bb71edb1170f460b2a113fca65c7fdfa44f1e0d2533f43f8e067997863752563",
+  "digest": "3639630a33e831883391890341e1682d8230c5ed727f24d882beb6bc872876c9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

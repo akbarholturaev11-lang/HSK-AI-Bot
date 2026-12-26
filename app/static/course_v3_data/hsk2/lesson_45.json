@@ -70,18 +70,18 @@
       },
       "title_zh": "祈使句：不要……了；别……了",
       "rule": {
-        "uz": "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\nBu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n'Bié' so'zlashuv tilida ko'proq qo'llanadi.\nGap oxiridagi 'le' holatning o'zgarganligini yoki da'vatni kuchaytiradi.",
+        "uz": "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\nBu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n'Bié' so'zlashuv tilida ko'proq qo'llanadi.\nGap oxiridagi 'le' holat o'zgarganini bildiradi yoki da'vatni kuchaytiradi.",
         "ru": "Для приказания прекратить действие используется 'bié……le' или 'búyào……le'.\nОба означают 'больше не делай, хватит'.\n'Bié' чаще используется в разговорной речи.\nЧастица 'le' в конце предложения усиливает призыв или сигнализирует об изменении ситуации.",
-        "tj": "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\nҲар ду маъноии 'дигар накун' доранд.\n'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\nҶузъаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
+        "tj": "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\nҲар ду маънои 'дигар накун' доранд.\n'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\nҲиссачаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
       },
       "examples": [
         {
           "zh": "别看电视了，去睡觉吧。",
           "pinyin": "Bié kàn diànshì le, qù shuìjiào ba.",
           "translation": {
-            "uz": "Endi televizor ko'rma, uxlash vaqti.",
+            "uz": "Televizor ko'rishni bas qil, borib uxla.",
             "ru": "Хватит смотреть телевизор, иди спать.",
-            "tj": "Дигар телевизор нагард, барав бихоб."
+            "tj": "Дигар телевизор тамошо накун, рав, хоб кун."
           }
         },
         {
@@ -111,7 +111,7 @@
           "text": {
             "uz": "Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.",
             "ru": "Хватит смотреть телевизор, завтра утром ещё есть урок китайского.",
-            "tj": "Дигар телевизор нагард, фардо субҳ боз дарси чинӣ аст."
+            "tj": "Дигар телевизор тамошо накун, фардо субҳ боз дарси чинӣ ҳаст."
           }
         },
         {
@@ -170,7 +170,7 @@
           "text": {
             "uz": "Yaxshi, o'qimayman. Menga bir piyola choy bering.",
             "ru": "Хорошо, не буду читать. Дайте мне чашку чая.",
-            "tj": "Хуб, нахонам. Ба ман як коса чой диҳед."
+            "tj": "Хуб, нахонам. Ба ман як пиёла чой диҳед."
           }
         },
         {
@@ -180,7 +180,7 @@
           "text": {
             "uz": "Shifokor dori ichganidan keyin ikki soat choy ichmaslik kerak dedi.",
             "ru": "Доктор сказал, что два часа после приёма лекарства нельзя пить чай.",
-            "tj": "Духтур гуфт, ки ду соат баъд аз доруи хӯрдан чой нӯшидан мумкин нест."
+            "tj": "Духтур гуфт, ки ду соат баъд аз хӯрдани дору чой нӯшидан мумкин нест."
           }
         },
         {
@@ -198,9 +198,9 @@
           "zh": "医生让你听我的。",
           "pinyin": "Yīshēng ràng nǐ tīng wǒ de.",
           "text": {
-            "uz": "Shifokor menga quloq soling dedi.",
+            "uz": "Shifokor gapimga quloq solishingizni aytdi.",
             "ru": "Доктор сказал слушаться меня.",
-            "tj": "Духтур гуфт, ки ба ман гӯш кун."
+            "tj": "Духтур гуфт, ки ба гапи ман гӯш кунӣ."
           }
         }
       ]
@@ -227,9 +227,9 @@
           "zh": "哥哥今天中午回来吃饭。",
           "pinyin": "Gēge jīntiān zhōngwǔ huílái chīfàn.",
           "text": {
-            "uz": "Aka bugun tushlikka keladi.",
+            "uz": "Akam bugun tushlikka keladi.",
             "ru": "Старший брат сегодня придёт на обед.",
-            "tj": "Бародари калонӣ имрӯз барои нисфирӯзӣ меояд."
+            "tj": "Бародари калониам имрӯз барои хӯроки нисфирӯзӣ меояд."
           }
         },
         {
@@ -237,7 +237,7 @@
           "zh": "我看看买什么了。羊肉，鸡蛋，面条，西瓜……真不少！妈妈呢？",
           "pinyin": "Wǒ kànkan mǎi shénme le. Yángròu，jīdàn，miàntiáo，xīguā…… zhēn bù shǎo! Māma ne?",
           "text": {
-            "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Ona-chi?",
+            "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Oyim-chi?",
             "ru": "Дай посмотрю, что купил. Баранина, яйца, лапша, арбуз… действительно много! А мама?",
             "tj": "Биё бинам чӣ харидӣ. Гӯшти гӯсфанд, тухм, лоғмон, тарбуз… воқеан зиёд! Модар чӣ?"
           }
@@ -249,7 +249,7 @@
           "text": {
             "uz": "Hozir tushlikni tayyorlayapti!",
             "ru": "Сейчас готовит обед!",
-            "tj": "Ҳоло нисфирӯзиро тайёр мекунад!"
+            "tj": "Ҳоло хӯроки нисфирӯзиро тайёр мекунад!"
           }
         }
       ]
@@ -276,9 +276,9 @@
           "zh": "你看见我的手机了吗？白色的。",
           "pinyin": "Nǐ kànjian wǒ de shǒujī le ma? Báisè de.",
           "text": {
-            "uz": "Mening telefonim ko'rdingizmi? Oq rangli.",
+            "uz": "Mening telefonimni ko'rdingizmi? Oq rangli.",
             "ru": "Ты видел мой телефон? Белый.",
-            "tj": "Ту телефони маро дидӣ? Сафеди."
+            "tj": "Ту телефони маро дидӣ? Рангаш сафед."
           }
         },
         {
@@ -288,7 +288,7 @@
           "text": {
             "uz": "Qidirishni bas qil, telefon stol ustida, kompyuter yonida.",
             "ru": "Хватит искать, телефон на столе, рядом с компьютером.",
-            "tj": "Дигар накоб, телефон рӯи мизи аст, паҳлӯи компютер."
+            "tj": "Дигар накоб, телефон рӯи миз аст, дар паҳлӯи компютер."
           }
         },
         {
@@ -592,18 +592,18 @@
             },
             "title_zh": "祈使句：不要……了；别……了",
             "rule": {
-              "uz": "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\nBu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n'Bié' so'zlashuv tilida ko'proq qo'llanadi.\nGap oxiridagi 'le' holatning o'zgarganligini yoki da'vatni kuchaytiradi.",
+              "uz": "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\nBu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n'Bié' so'zlashuv tilida ko'proq qo'llanadi.\nGap oxiridagi 'le' holat o'zgarganini bildiradi yoki da'vatni kuchaytiradi.",
               "ru": "Для приказания прекратить действие используется 'bié……le' или 'búyào……le'.\nОба означают 'больше не делай, хватит'.\n'Bié' чаще используется в разговорной речи.\nЧастица 'le' в конце предложения усиливает призыв или сигнализирует об изменении ситуации.",
-              "tj": "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\nҲар ду маъноии 'дигар накун' доранд.\n'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\nҶузъаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
+              "tj": "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\nҲар ду маънои 'дигар накун' доранд.\n'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\nҲиссачаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
             },
             "examples": [
               {
                 "zh": "别看电视了，去睡觉吧。",
                 "pinyin": "Bié kàn diànshì le, qù shuìjiào ba.",
                 "translation": {
-                  "uz": "Endi televizor ko'rma, uxlash vaqti.",
+                  "uz": "Televizor ko'rishni bas qil, borib uxla.",
                   "ru": "Хватит смотреть телевизор, иди спать.",
-                  "tj": "Дигар телевизор нагард, барав бихоб."
+                  "tj": "Дигар телевизор тамошо накун, рав, хоб кун."
                 }
               },
               {
@@ -621,9 +621,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Endi televizor ko'rma, uxlash vaqti.",
+            "uz": "Televizor ko'rishni bas qil, borib uxla.",
             "ru": "Хватит смотреть телевизор, иди спать.",
-            "tj": "Дигар телевизор нагард, барав бихоб."
+            "tj": "Дигар телевизор тамошо накун, рав, хоб кун."
           },
           "tokens": [
             "了",
@@ -707,9 +707,9 @@
         {
           "type": "sentence_builder",
           "sentence": {
-            "uz": "Endi televizor ko'rma, uxlash vaqti.",
+            "uz": "Televizor ko'rishni bas qil, borib uxla.",
             "ru": "Хватит смотреть телевизор, иди спать.",
-            "tj": "Дигар телевизор нагард, барав бихоб."
+            "tj": "Дигар телевизор тамошо накун, рав, хоб кун."
           },
           "tokens": [
             "帮助",

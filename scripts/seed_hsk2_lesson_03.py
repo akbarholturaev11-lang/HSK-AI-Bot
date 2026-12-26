@@ -19,12 +19,12 @@ LESSON = {
         "tj": "Тасвири соҳиб, ранг ва ҷои ашё; азхудкунии ибораҳои исмӣ бо 的, воҳиди 一下 ва зарфи тақвиятии 真.",
     }, ensure_ascii=False),
     "intro_text": json.dumps({
-        "uz": "Bu darsda narsalar haqida gapirish: ularning egasi kim, qanday rang, qayerda turishi o'rganiladi. Siz uy, xona va idora muhitida narsalarni tavsiflashni mashq qilasiz. Asosiy grammatik mavzular: '的' qo'shimchasi bilan ot-so'z birikmasi, 一下 miqdor yuklamasi va 真 kuchaytiruvchi ravishi.",
-        "ru": "На этом уроке изучается описание предметов: кому принадлежат, какого цвета, где находятся. Вы будете практиковать описание предметов в домашней, комнатной и офисной обстановке. Основные грамматические темы: именное словосочетание с 的, частица количества 一下 и усилительное наречие 真.",
-        "tj": "Дар ин дарс гапидан дар бораи ашё омӯхта мешавад: соҳиби онҳо кист, чӣ ранг доранд, дар куҷо қарор доранд. Шумо тавсифи ашёро дар муҳити хона, хона ва идора машқ мекунед. Мавзӯҳои асосии грамматикӣ: ибораи исмӣ бо 的, воҳиди 一下 ва зарфи тақвиятии 真.",
+        "uz": "Bu darsda narsalar haqida gapirish: ularning egasi kim, qanday rang, qayerda turishi o'rganiladi. Siz uy, xona va idora muhitida narsalarni tavsiflashni mashq qilasiz. Asosiy grammatik mavzular: '的' qo'shimchasi bilan ot-so'z birikmasi, 一下 miqdor so'zi va 真 kuchaytiruvchi ravishi.",
+        "ru": "На этом уроке изучается описание предметов: кому принадлежат, какого цвета, где находятся. Вы будете практиковать описание предметов в домашней, комнатной и офисной обстановке. Основные грамматические темы: именное словосочетание с 的, счётное слово 一下 и усилительное наречие 真.",
+        "tj": "Дар ин дарс гапидан дар бораи ашё омӯхта мешавад: соҳиби онҳо кист, чӣ ранг доранд, дар куҷо қарор доранд. Шумо тавсифи ашёро дар муҳити хона, утоқ ва идора машқ мекунед. Мавзӯҳои асосии грамматикӣ: ибораи исмӣ бо 的, воҳиди 一下 ва зарфи тақвиятии 真.",
     }, ensure_ascii=False),
     "vocabulary_json": json.dumps([
-        {"no": 1,  "zh": "手表",  "pinyin": "shǒubiǎo", "pos": "n.",    "uz": "qo'l soati",                              "ru": "наручные часы",                    "tj": "соати дасти"},
+        {"no": 1,  "zh": "手表",  "pinyin": "shǒubiǎo", "pos": "n.",    "uz": "qo'l soati",                              "ru": "наручные часы",                    "tj": "соати дастӣ"},
         {"no": 2,  "zh": "千",    "pinyin": "qiān",      "pos": "num.", "uz": "ming (1000)",                             "ru": "тысяча (1000)",                    "tj": "ҳазор (1000)"},
         {"no": 3,  "zh": "报纸",  "pinyin": "bàozhǐ",   "pos": "n.",    "uz": "gazeta",                                  "ru": "газета",                           "tj": "рӯзнома"},
         {"no": 4,  "zh": "送",    "pinyin": "sòng",      "pos": "v.",    "uz": "yetkazib bermoq, sovg'a qilmoq",         "ru": "доставлять, дарить",               "tj": "расондан, тӯҳфа кардан"},
@@ -49,7 +49,7 @@ LESSON = {
             "scene_ru": "В комнате",
             "scene_tj": "Дар хона",
             "dialogue": [
-                {"speaker": "A", "zh": "这块手表是你的吗？", "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?", "uz": "Bu qo'l soati seniki ekanmi?", "ru": "Эти часы твои?", "tj": "Ин соати дасти аз они туст?"},
+                {"speaker": "A", "zh": "这块手表是你的吗？", "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?", "uz": "Bu qo'l soati senikimi?", "ru": "Эти часы твои?", "tj": "Ин соати дастӣ аз они туст?"},
                 {"speaker": "B", "zh": "不是我的。是我爸爸的。", "pinyin": "Bú shì wǒ de. Shì wǒ bàba de.", "uz": "Meniki emas. Bu dadasimniki.", "ru": "Не мои. Это папины.", "tj": "На, аз они ман нест. Аз они падарам аст."},
                 {"speaker": "A", "zh": "多少钱买的？", "pinyin": "Duōshao qián mǎi de?", "uz": "Uni qancha pulga sotib oldingiz?", "ru": "За сколько купили?", "tj": "Ба чанд харидаанд?"},
                 {"speaker": "B", "zh": "三千多块。", "pinyin": "Sānqiān duō kuài.", "uz": "Uch mingdan ortiq yuan.", "ru": "Больше трёх тысяч юаней.", "tj": "Зиёда аз се ҳазор юань."},
@@ -64,8 +64,8 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "这是今天早上的报纸吗？", "pinyin": "Zhè shì jīntiān zǎoshang de bàozhǐ ma?", "uz": "Bu bugungi ertalabki gazetami?", "ru": "Это сегодняшняя утренняя газета?", "tj": "Ин рӯзномаи субҳи имрӯз аст?"},
                 {"speaker": "B", "zh": "不是，是昨天的。", "pinyin": "Bú shì, shì zuótiān de.", "uz": "Yo'q, bu kechagi.", "ru": "Нет, вчерашняя.", "tj": "На, аз дирӯз аст."},
-                {"speaker": "A", "zh": "你听，是不是送报纸的来了？", "pinyin": "Nǐ tīng, shì bú shì sòng bàozhǐ de lái le?", "uz": "Eshit, gazeta olib keladiganmi keldi?", "ru": "Слышишь, это не газетчик пришёл?", "tj": "Гӯш кун, оё рӯзнома оварандаи омад?"},
-                {"speaker": "B", "zh": "我看一下。不是，是送牛奶的。", "pinyin": "Wǒ kàn yíxià. Bú shì, shì sòng niúnǎi de.", "uz": "Bir qarayayin. Yo'q, sut olib keladigan.", "ru": "Посмотрю. Нет, это молочник.", "tj": "Як нигоҳ мекунам. На, шир оварандаи аст."},
+                {"speaker": "A", "zh": "你听，是不是送报纸的来了？", "pinyin": "Nǐ tīng, shì bú shì sòng bàozhǐ de lái le?", "uz": "Eshit, gazeta olib keladiganmi keldi?", "ru": "Слышишь, это не газетчик пришёл?", "tj": "Гӯш кун, оё рӯзномарасон омад?"},
+                {"speaker": "B", "zh": "我看一下。不是，是送牛奶的。", "pinyin": "Wǒ kàn yíxià. Bú shì, shì sòng niúnǎi de.", "uz": "Bir qarayin. Yo'q, sut olib keladigan.", "ru": "Посмотрю. Нет, это молочник.", "tj": "Як нигоҳ мекунам. На, ин ширрасон аст."},
             ]
         },
         {
@@ -88,10 +88,10 @@ LESSON = {
             "scene_ru": "В офисе",
             "scene_tj": "Дар идора",
             "dialogue": [
-                {"speaker": "A", "zh": "你看见我的杯子了吗？", "pinyin": "Nǐ kànjian wǒ de bēizi le ma?", "uz": "Mening stakanimni ko'rdingmi?", "ru": "Ты видел мою кружку?", "tj": "Оё косачаи маро дидӣ?"},
-                {"speaker": "B", "zh": "这里有几个杯子，哪个是你的？", "pinyin": "Zhèlǐ yǒu jǐ ge bēizi, nǎge shì nǐ de?", "uz": "Bu yerda bir nechta stakan bor, qaysi biri seniki?", "ru": "Здесь есть несколько кружек, которая твоя?", "tj": "Инҷо чанд косача ҳаст, кадомаш аз они туст?"},
-                {"speaker": "A", "zh": "左边那个红色的是我的。", "pinyin": "Zuǒbian nàge hóngsè de shì wǒ de.", "uz": "Chap tomondagi qizil rangi meniki.", "ru": "Вон та красная, слева — моя.", "tj": "Он сурхе, ки тарафи чап аст, аз они ман аст."},
-                {"speaker": "B", "zh": "给你。", "pinyin": "Gěi nǐ.", "uz": "Ol, shunga.", "ru": "Держи.", "tj": "Бигир."},
+                {"speaker": "A", "zh": "你看见我的杯子了吗？", "pinyin": "Nǐ kànjian wǒ de bēizi le ma?", "uz": "Mening stakanimni ko'rdingmi?", "ru": "Ты видел мою кружку?", "tj": "Оё пиёлаи маро дидӣ?"},
+                {"speaker": "B", "zh": "这里有几个杯子，哪个是你的？", "pinyin": "Zhèlǐ yǒu jǐ ge bēizi, nǎge shì nǐ de?", "uz": "Bu yerda bir nechta stakan bor, qaysi biri seniki?", "ru": "Здесь есть несколько кружек, которая твоя?", "tj": "Дар ин ҷо чанд пиёла ҳаст, кадомаш аз они туст?"},
+                {"speaker": "A", "zh": "左边那个红色的是我的。", "pinyin": "Zuǒbian nàge hóngsè de shì wǒ de.", "uz": "Chap tomondagi qizili meniki.", "ru": "Вон та красная, слева — моя.", "tj": "Он сурхе, ки тарафи чап аст, аз они ман аст."},
+                {"speaker": "B", "zh": "给你。", "pinyin": "Gěi nǐ.", "uz": "Mana, ol.", "ru": "Держи.", "tj": "Бигир."},
             ]
         },
     ], ensure_ascii=False),
@@ -102,25 +102,25 @@ LESSON = {
             "title_uz": "'的' qo'shimchasi bilan ibora",
             "title_ru": "Именное словосочетание с 的",
             "title_tj": "Ибора бо 的",
-            "rule_uz": "'的' qo'shimchasi ot o'rnida ishlatilganda '的' bilan tugagan birikma ot vazifasini bajaradi. Masalan, '红色的' = 'qizil rangli narsa', '送报纸的' = 'gazeta olib keladigan odam'. Bu usul takrorni oldini olish uchun ishlatiladi.",
+            "rule_uz": "'的' qo'shimchasi ot o'rnida ishlatilganda '的' bilan tugagan birikma ot vazifasini bajaradi. Masalan, '红色的' = 'qizil rangli narsa', '送报纸的' = 'gazeta olib keladigan odam'. Bu usul takrorning oldini olish uchun ishlatiladi.",
             "rule_ru": "Когда частица 的 используется вместо существительного, словосочетание, заканчивающееся на 的, выполняет функцию существительного. Например, '红色的' = 'красная вещь', '送报纸的' = 'человек, доставляющий газеты'. Используется для избегания повторений.",
-            "rule_tj": "Вақте ки 的 ба ҷои исм истифода мешавад, ибораи хотимаёфта бо 的 нақши исмро мебозад. Масалан, '红色的' = 'чизи сурх', '送报纸的' = 'одами рӯзнома оваранда'. Барои пешгирии такрор истифода мешавад.",
+            "rule_tj": "Вақте ки 的 ба ҷои исм истифода мешавад, ибораи хотимаёфта бо 的 вазифаи исмро иҷро мекунад. Масалан, '红色的' = 'чизи сурх', '送报纸的' = 'касе, ки рӯзнома меорад'. Барои пешгирии такрор истифода мешавад.",
             "examples": [
                 {"zh": "左边那个红色的是我的。", "pinyin": "Zuǒbian nàge hóngsè de shì wǒ de.", "uz": "Chap tomondagi qizili meniki.", "ru": "Вон та красная слева — моя.", "tj": "Он сурхе, ки тарафи чап аст, аз они ман аст."},
-                {"zh": "是送牛奶的来了。", "pinyin": "Shì sòng niúnǎi de lái le.", "uz": "Sut olib keladigan odam keldi.", "ru": "Пришёл молочник.", "tj": "Шир оварандаи омад."},
+                {"zh": "是送牛奶的来了。", "pinyin": "Shì sòng niúnǎi de lái le.", "uz": "Sut olib keladigan odam keldi.", "ru": "Пришёл молочник.", "tj": "Ширрасон омад."},
             ]
         },
         {
             "no": 2,
             "title_zh": "量词“一下”",
-            "title_uz": "Miqdor ko'makchisi '一下'",
+            "title_uz": "Miqdor so'zi '一下'",
             "title_ru": "Счётное слово 一下",
             "title_tj": "Воҳиди 一下",
-            "rule_uz": "'一下' fe'ldan keyin kelib harakatning qisqa yoki engil bajarilishini bildiradi. U fe'lni muloyim yoki noaniq qiladi. O'zbek tilidagi 'bir oz, bir qarayin' kabi.",
+            "rule_uz": "'一下' fe'ldan keyin kelib harakatning qisqa yoki yengil bajarilishini bildiradi. U fe'lni muloyim yoki noaniq qiladi. O'zbek tilidagi 'bir oz, bir qarayin' kabi.",
             "rule_ru": "一下 ставится после глагола и указывает на краткое или лёгкое выполнение действия. Смягчает глагол или делает его неопределённым. Аналог русского «разок, немного».",
-            "rule_tj": "一下 баъд аз феъл меояд ва ифодаи кӯтоҳ ё сабуки амалро нишон медиҳад. Феълро нарм ё номуайян мекунад. Ба монанди 'як дафъа, каме' дар забони ӯзбекӣ.",
+            "rule_tj": "一下 баъд аз феъл меояд ва ифодаи кӯтоҳ ё сабуки амалро нишон медиҳад. Феълро нарм ё номуайян мекунад. Ба монанди 'як дафъа, каме' дар забони тоҷикӣ.",
             "examples": [
-                {"zh": "我看一下。", "pinyin": "Wǒ kàn yíxià.", "uz": "Bir qarayayin.", "ru": "Посмотрю.", "tj": "Як нигоҳ мекунам."},
+                {"zh": "我看一下。", "pinyin": "Wǒ kàn yíxià.", "uz": "Bir qarayin.", "ru": "Посмотрю.", "tj": "Як нигоҳ мекунам."},
                 {"zh": "你等一下。", "pinyin": "Nǐ děng yíxià.", "uz": "Bir oz kutib tur.", "ru": "Подожди немного.", "tj": "Каме интизор шав."},
             ]
         },
@@ -147,7 +147,7 @@ LESSON = {
             "instruction_ru": "Напишите китайский эквивалент следующих слов:",
             "instruction_tj": "Калимаҳои зеринро ба хитоӣ нависед:",
             "items": [
-                {"prompt_uz": "qo'l soati", "prompt_ru": "наручные часы", "prompt_tj": "соати дасти", "answer": "手表", "pinyin": "shǒubiǎo"},
+                {"prompt_uz": "qo'l soati", "prompt_ru": "наручные часы", "prompt_tj": "соати дастӣ", "answer": "手表", "pinyin": "shǒubiǎo"},
                 {"prompt_uz": "gazeta", "prompt_ru": "газета", "prompt_tj": "рӯзнома", "answer": "报纸", "pinyin": "bàozhǐ"},
                 {"prompt_uz": "rang", "prompt_ru": "цвет", "prompt_tj": "ранг", "answer": "颜色", "pinyin": "yánsè"},
                 {"prompt_uz": "chap tomon", "prompt_ru": "левая сторона", "prompt_tj": "тарафи чап", "answer": "左边", "pinyin": "zuǒbian"},
@@ -170,8 +170,8 @@ LESSON = {
             "no": 3,
             "type": "translate_to_uzbek",
             "instruction_uz": "Quyidagi gaplarni o'zbek tiliga tarjima qiling:",
-            "instruction_ru": "Переведите следующие предложения на узбекский язык:",
-            "instruction_tj": "Ҷумлаҳои зеринро ба забони ӯзбекӣ тарҷума кунед:",
+            "instruction_ru": "Переведите следующие предложения на русский язык:",
+            "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
                 {"prompt_uz": "这块手表是我爸爸的。", "answer": "Bu qo'l soati dadasimniki.", "pinyin": "Zhè kuài shǒubiǎo shì wǒ bàba de."},
                 {"prompt_uz": "粉色是我女儿最喜欢的颜色。", "answer": "Pushti rang qizimning eng sevimli rangi.", "pinyin": "Fěnsè shì wǒ nǚ'ér zuì xǐhuan de yánsè."},

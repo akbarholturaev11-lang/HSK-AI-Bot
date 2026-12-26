@@ -102,9 +102,12 @@ class Nhsk1LearningContractTests(unittest.TestCase):
         self.assertIn("Здравствуйте, преподаватель!", card["explanation"]["ru"])
 
     def test_russian_teacher_greeting_is_the_only_frozen_content_edit(self):
-        from scripts.i18n_baseline_guard import REVIEWED_N1_TEACHER_GREETING, git_blob_sha1
+        from scripts.i18n_baseline_guard import (
+            REVIEWED_N1_TEACHER_GREETING, before_course_corrections, course_corrections, git_blob_sha1,
+        )
         filename, baseline_sha, reviewed_sha = REVIEWED_N1_TEACHER_GREETING
-        raw = Path(filename).read_bytes()
+        # The translation corrections of 2026-12-26 are newer and have their own proof.
+        raw = before_course_corrections(filename, Path(filename).read_bytes(), course_corrections(Path(".").resolve()))
         self.assertEqual(git_blob_sha1(raw), reviewed_sha)
         lesson = json.loads(raw)
         card = next(section for section in lesson["sections"] if section["section_no"] == 1)["cards"][4]

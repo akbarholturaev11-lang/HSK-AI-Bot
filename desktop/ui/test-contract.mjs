@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { previewInvoke } from "./js/preview-mock.js";
-import { SUPPORTED_CARD_TYPES } from "./js/lesson.js";
+import { SUPPORTED_CARD_TYPES, grammarHanzi } from "./js/lesson.js";
 
 const uiRoot = path.dirname(fileURLToPath(import.meta.url));
 const desktopRoot = path.dirname(uiRoot);
@@ -424,6 +424,17 @@ test("updater checks automatically but installs only after a user action", async
   assert.doesNotMatch(app, /scheduleAutomaticUpdate/);
   assert.doesNotMatch(app, /installUpdate\(\{ automatic: true \}\)/);
   assert.doesNotMatch(app, /setInterval\([^)]*installUpdate/);
+});
+
+test("a grammar heading shows only its Chinese part beside the learner's own title", async () => {
+  // In HSK 1 title_zh also has Uzbek words after the dash.
+  assert.equal(grammarHanzi("日期的表达 — Sana ifodalash", "Выражение даты"), "日期的表达");
+  assert.equal(grammarHanzi("了 — holat o'zgarishi yuklamasi", "了 — частица изменения состояния"), "");
+  assert.equal(grammarHanzi("100 gacha raqamlar", "Числа до 100"), "");
+  assert.equal(grammarHanzi("存在句：处所+V着+数量+N", "Предложение существования"), "存在句：处所+V着+数量+N");
+  assert.equal(grammarHanzi("四声", ""), "四声");
+  const lesson = await source("desktop/ui/js/lesson.js");
+  assert.equal(lesson.match(/title_zh/g).length, lesson.match(/grammarHanzi\(grammar\.title_zh/g).length + 1);
 });
 
 test("local AI is explicit, bounded and never replaced with preview answers", async () => {

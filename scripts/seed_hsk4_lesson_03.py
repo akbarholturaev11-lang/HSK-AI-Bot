@@ -185,7 +185,7 @@ LESSON = {
                 "title_tj": "новобаста аз..., боз ҳам...",
                 "rule_uz": "'Qanday bo'lmasin, baribir...' ma'nosini beradi. Har qanday holatda ham natija o'zgarmasligini bildiradi.",
                 "rule_ru": "Означает 'независимо от..., всё равно...'. Указывает, что результат не меняется ни при каких условиях.",
-                "rule_tj": "Маънои 'новобаста аз..., боз ҳам...' дорад. Нишон медиҳад, ки натиҷа дар ҳеч ҳолат тағйир намеёбад.",
+                "rule_tj": "Маънои 'новобаста аз..., боз ҳам...' дорад. Нишон медиҳад, ки натиҷа дар ҳеҷ ҳолат тағйир намеёбад.",
                 "examples": [
                     {"zh": "不管多忙，他都会按时完成工作。", "pinyin": "",
                      "uz": "Qancha band bo'lmasin, u ishni o'z vaqtida tugatadi.",
@@ -220,8 +220,8 @@ LESSON = {
                 "no": 2,
                 "type": "translate_to_uzbek",
                 "instruction_uz": "Quyidagi so'zlarning o'zbekchasini yozing:",
-                "instruction_ru": "Напишите узбекский эквивалент следующих слов:",
-                "instruction_tj": "Муодили ӯзбекии калимаҳои зеринро нависед:",
+                "instruction_ru": "Напишите русский эквивалент следующих слов:",
+                "instruction_tj": "Муодили тоҷикии калимаҳои зеринро нависед:",
                 "items": [
                     {"prompt_uz": "招聘", "prompt_ru": "招聘", "prompt_tj": "招聘", "answer": "ishchi yollash", "pinyin": "zhāopìn"},
                     {"prompt_uz": "负责", "prompt_ru": "负责", "prompt_tj": "负责", "answer": "mas'ul bo'lmoq", "pinyin": "fùzé"},

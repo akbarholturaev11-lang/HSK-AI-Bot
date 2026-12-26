@@ -16,7 +16,7 @@ LESSON = {
     "goal": json.dumps({
         "uz": "Tugallangan harakatlar uchun 了 yuklamasi, vaqt ko'rsatkichi sifatida 后 va ravish 都",
         "ru": "Частица 了 для завершённых действий, 后 как временной маркер и наречие 都",
-        "tj": "Зарраи 了 барои амалҳои анҷомшуда, 后 ҳамчун нишонаи вақт ва зарфи 都",
+        "tj": "Ҳиссачаи 了 барои амалҳои анҷомшуда, 后 ҳамчун нишонаи вақт ва зарфи 都",
     }, ensure_ascii=False),
     "intro_text": json.dumps({
         "uz": "O'n to'rtinchi darsda siz 了 bilan tugallangan harakatlarni, 后 bilan kelajak vaqtni ifodalashni va 都 ravishini o'rganasiz. 17 ta yangi so'z, 3 ta dialog.",
@@ -75,7 +75,7 @@ LESSON = {
         {"no": 13, "zh": "啊",    "pinyin": "a",         "pos": "part.",
          "uz": "ha, voy (undov yuklamasi)",
          "ru": "ах, да (восклицательная частица)",
-         "tj": "оҳ, ҳа (зарраи ҳайҷонӣ)"},
+         "tj": "оҳ, ҳа (ҳиссачаи ҳайҷонӣ)"},
         {"no": 14, "zh": "少",    "pinyin": "shǎo",      "pos": "adj.",
          "uz": "kam, oz",
          "ru": "мало, немного",

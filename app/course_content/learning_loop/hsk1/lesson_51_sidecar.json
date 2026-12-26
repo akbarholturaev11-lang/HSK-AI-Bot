@@ -54,7 +54,7 @@
       "tj": "Чӣ тавр мегӯед, ки ҳоло чӣ кор мекунед?",
       "uz": "Hozir nima qilayotganingizni qanday aytasiz?"
     },
-    "next_source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+    "next_source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
     "next_task_id": "hsk1.state_reading_now.v1.mission",
     "probe_task_ids": [
       "hsk1.state_reading_now.v1.probe.0",
@@ -62,11 +62,11 @@
       "hsk1.state_reading_now.v1.probe.2",
       "hsk1.state_reading_now.v1.probe.3"
     ],
-    "source_sha": "aa9b95c675793dba524656a4e6138c791a80b5c436d55cf7254bdd440c8b7aa9",
+    "source_sha": "7817cfad3405020285380a90401ecddca9d5c1fe944ce7e7256f5fb7ed28538e",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "f1f380147053b4620ede6541a99c432d258dc0529a606ba8deb5ee5f8eae86f4",
+  "digest": "9da865a2531efb40e807910703936f73940bb82967f8287d88a3da40351bb7de",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

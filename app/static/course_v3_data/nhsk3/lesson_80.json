@@ -76,7 +76,7 @@
       "pinyin": "bǎ",
       "pos": "prep.",
       "meaning": {
-        "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+        "uz": "“把” konstruksiyasi ko‘rsatkichi",
         "ru": "показатель конструкции “把”",
         "tj": "нишондиҳандаи сохтори “把”"
       }
@@ -334,7 +334,7 @@
       },
       "title_zh": "“把”字句（1）",
       "rule": {
-        "uz": "“把 + obyekt + fe’l + joy/natija” konstruktsiyasi obyekt ustida amal bajarilib, uning joyi yoki holati o‘zgarganini ta’kidlaydi. Obyekt odatda aniq bo‘ladi.",
+        "uz": "“把 + obyekt + fe’l + joy/natija” konstruksiyasi obyekt ustida amal bajarilib, uning joyi yoki holati o‘zgarganini ta’kidlaydi. Obyekt odatda aniq bo‘ladi.",
         "ru": "Конструкция “把 + объект + глагол + место/результат” подчёркивает воздействие на определённый объект и изменение его положения или состояния.",
         "tj": "Сохтори “把 + объект + феъл + ҷой/натиҷа” амалро ба объекти муайян таъкид карда, тағйири ҷой ё ҳолати онро нишон медиҳад."
       },
@@ -837,7 +837,7 @@
             [
               "把",
               {
-                "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+                "uz": "“把” konstruksiyasi ko‘rsatkichi",
                 "ru": "показатель конструкции “把”",
                 "tj": "нишондиҳандаи сохтори “把”"
               }

@@ -89,7 +89,7 @@
       "meaning": {
         "uz": "hozir …qilmoqda (davom etayotgan harakat)",
         "ru": "сейчас … (продолжающееся действие)",
-        "tj": "ҳоло …қилмоқда (амали ҷорӣ)"
+        "tj": "ҳоло, айни ҳол (амали ҷорӣ)"
       }
     },
     {
@@ -169,18 +169,18 @@
       },
       "title_zh": "祈使句：不要……了；别……了",
       "rule": {
-        "uz": "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\nBu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n'Bié' so'zlashuv tilida ko'proq qo'llanadi.\nGap oxiridagi 'le' holatning o'zgarganligini yoki da'vatni kuchaytiradi.",
+        "uz": "Biror harakatni to'xtatishni buyurish uchun 'bié……le' yoki 'búyào……le' ishlatiladi.\nBu ikkalasi ham 'endi …qilma' ma'nosini beradi.\n'Bié' so'zlashuv tilida ko'proq qo'llanadi.\nGap oxiridagi 'le' holat o'zgarganini bildiradi yoki da'vatni kuchaytiradi.",
         "ru": "Для приказания прекратить действие используется 'bié……le' или 'búyào……le'.\nОба означают 'больше не делай, хватит'.\n'Bié' чаще используется в разговорной речи.\nЧастица 'le' в конце предложения усиливает призыв или сигнализирует об изменении ситуации.",
-        "tj": "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\nҲар ду маъноии 'дигар накун' доранд.\n'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\nҶузъаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
+        "tj": "Барои дастур додан ба қатъи амал 'bié……le' ё 'búyào……le' истифода мешавад.\nҲар ду маънои 'дигар накун' доранд.\n'Bié' дар забони гуфтугӯӣ бештар истифода мешавад.\nҲиссачаи 'le' дар охири ҷумла даъватро тақвият медиҳад ё тағйири вазъиятро нишон медиҳад."
       },
       "examples": [
         {
           "zh": "别看电视了，去睡觉吧。",
           "pinyin": "Bié kàn diànshì le, qù shuìjiào ba.",
           "translation": {
-            "uz": "Endi televizor ko'rma, uxlash vaqti.",
+            "uz": "Televizor ko'rishni bas qil, borib uxla.",
             "ru": "Хватит смотреть телевизор, иди спать.",
-            "tj": "Дигар телевизор нагард, барав бихоб."
+            "tj": "Дигар телевизор тамошо накун, рав, хоб кун."
           }
         },
         {
@@ -205,7 +205,7 @@
       "rule": {
         "uz": "'Duì' old ko'makchisi 'uchun, bo'yicha, nisbatan' ma'nolarini beradi.\n'A duì B (yǒu) C' ko'rinishida: A B uchun C (ta'sirga ega/yaxshi/yomon).\nMasalan: 看电视对眼睛不好 (televizor ko'rish ko'z uchun yaxshi emas).",
         "ru": "Предлог '对' означает 'для, по отношению к, относительно'.\nВ конструкции 'A 对 B (有) C': A для B (имеет влияние/хорошо/плохо).\nНапример: 看电视对眼睛不好 (смотреть телевизор вредно для глаз).",
-        "tj": "Пешоянди '对' маъноии 'барои, нисбат ба'-ро медиҳад.\nДар сохти 'A 对 B (有) C': A барои B (таъсир дорад/хуб аст/бад аст).\nМасалан: 看电视对眼睛不好 (тамошои телевизор барои чашм зиёновар аст)."
+        "tj": "Пешоянди '对' маънои 'барои, нисбат ба'-ро медиҳад.\nДар сохти 'A 对 B (有) C': A барои B (таъсир дорад/хуб аст/бад аст).\nМасалан: 看电视对眼睛不好 (тамошои телевизор барои чашм зиёновар аст)."
       },
       "examples": [
         {
@@ -231,24 +231,24 @@
     {
       "no": 3,
       "title": {
-        "uz": "'Zhèngzài' ravishi va 'ne' yuklama (davom etayotgan harakat)",
+        "uz": "'Zhèngzài' ravishi va 'ne' yuklamasi (davom etayotgan harakat)",
         "ru": "Наречие 'zhèngzài' и частица 'ne' (продолжающееся действие)",
-        "tj": "Зарфи 'zhèngzài' ва зарраи 'ne' (амали ҷорӣ)"
+        "tj": "Зарфи 'zhèngzài' ва ҳиссачаи 'ne' (амали ҷорӣ)"
       },
       "title_zh": "副词\"正在\"和语气助词\"呢\"",
       "rule": {
         "uz": "'正在' ravishi fe'l oldidan kelib, harakatning aynan hozir davom etayotganini bildiradi.\nIngliz tilidagi 'am/is/are …-ing' ga o'xshaydi.\nGap oxiriga '呢' yuklama qo'shilsa, davom etayotgan holat yanada ta'kidlanadi.\nTuzilish: 正在 + fe'l (+呢). Shuningdek, faqat '在 + fe'l' yoki 'fe'l + 着 + 呢' ham ishlatiladi.",
         "ru": "Наречие '正在' стоит перед глаголом и указывает, что действие происходит прямо сейчас.\nАналог английского 'am/is/are …-ing'.\nЕсли в конце добавляется частица '呢', продолжение состояния подчёркивается.\nСтруктура: 正在 + глагол (+呢). Также используется: 在 + глагол или глагол + 着 + 呢.",
-        "tj": "Зарфи '正在' пеш аз феъл меояд ва нишон медиҳад амал айни ҳол ҷараён дорад.\nБа 'am/is/are …-ing' дар забони англисӣ монанд аст.\nАгар дар охири ҷумла зарраи '呢' илова шавад, ҷараёни ҳолат бештар таъкид мешавад.\nСохт: 正在 + феъл (+呢). Инчунин: 在 + феъл ё феъл + 着 + 呢 истифода мешавад."
+        "tj": "Зарфи '正在' пеш аз феъл меояд ва нишон медиҳад амал айни ҳол ҷараён дорад.\nБа 'am/is/are …-ing' дар забони англисӣ монанд аст.\nАгар дар охири ҷумла ҳиссачаи '呢' илова шавад, ҷараёни ҳолат бештар таъкид мешавад.\nСохт: 正在 + феъл (+呢). Инчунин: 在 + феъл ё феъл + 着 + 呢 истифода мешавад."
       },
       "examples": [
         {
           "zh": "妈妈正在准备午饭呢！",
           "pinyin": "Māma zhèngzài zhǔnbèi wǔfàn ne!",
           "translation": {
-            "uz": "Ona hozir tushlikni tayyorlayapti!",
+            "uz": "Oyim hozir tushlikni tayyorlayapti!",
             "ru": "Мама сейчас готовит обед!",
-            "tj": "Модар ҳоло нисфирӯзиро тайёр мекунад!"
+            "tj": "Модар ҳоло хӯроки нисфирӯзиро тайёр мекунад!"
           }
         },
         {
@@ -278,7 +278,7 @@
           "text": {
             "uz": "Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.",
             "ru": "Хватит смотреть телевизор, завтра утром ещё есть урок китайского.",
-            "tj": "Дигар телевизор нагард, фардо субҳ боз дарси чинӣ аст."
+            "tj": "Дигар телевизор тамошо накун, фардо субҳ боз дарси чинӣ ҳаст."
           }
         },
         {
@@ -337,7 +337,7 @@
           "text": {
             "uz": "Yaxshi, o'qimayman. Menga bir piyola choy bering.",
             "ru": "Хорошо, не буду читать. Дайте мне чашку чая.",
-            "tj": "Хуб, нахонам. Ба ман як коса чой диҳед."
+            "tj": "Хуб, нахонам. Ба ман як пиёла чой диҳед."
           }
         },
         {
@@ -347,7 +347,7 @@
           "text": {
             "uz": "Shifokor dori ichganidan keyin ikki soat choy ichmaslik kerak dedi.",
             "ru": "Доктор сказал, что два часа после приёма лекарства нельзя пить чай.",
-            "tj": "Духтур гуфт, ки ду соат баъд аз доруи хӯрдан чой нӯшидан мумкин нест."
+            "tj": "Духтур гуфт, ки ду соат баъд аз хӯрдани дору чой нӯшидан мумкин нест."
           }
         },
         {
@@ -365,9 +365,9 @@
           "zh": "医生让你听我的。",
           "pinyin": "Yīshēng ràng nǐ tīng wǒ de.",
           "text": {
-            "uz": "Shifokor menga quloq soling dedi.",
+            "uz": "Shifokor gapimga quloq solishingizni aytdi.",
             "ru": "Доктор сказал слушаться меня.",
-            "tj": "Духтур гуфт, ки ба ман гӯш кун."
+            "tj": "Духтур гуфт, ки ба гапи ман гӯш кунӣ."
           }
         }
       ]
@@ -394,9 +394,9 @@
           "zh": "哥哥今天中午回来吃饭。",
           "pinyin": "Gēge jīntiān zhōngwǔ huílái chīfàn.",
           "text": {
-            "uz": "Aka bugun tushlikka keladi.",
+            "uz": "Akam bugun tushlikka keladi.",
             "ru": "Старший брат сегодня придёт на обед.",
-            "tj": "Бародари калонӣ имрӯз барои нисфирӯзӣ меояд."
+            "tj": "Бародари калониам имрӯз барои хӯроки нисфирӯзӣ меояд."
           }
         },
         {
@@ -404,7 +404,7 @@
           "zh": "我看看买什么了。羊肉，鸡蛋，面条，西瓜……真不少！妈妈呢？",
           "pinyin": "Wǒ kànkan mǎi shénme le. Yángròu，jīdàn，miàntiáo，xīguā…… zhēn bù shǎo! Māma ne?",
           "text": {
-            "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Ona-chi?",
+            "uz": "Ko'ray-chi nima olibsiz. Qo'y go'shti, tuxum, erishta, tarvuz… juda ko'p! Oyim-chi?",
             "ru": "Дай посмотрю, что купил. Баранина, яйца, лапша, арбуз… действительно много! А мама?",
             "tj": "Биё бинам чӣ харидӣ. Гӯшти гӯсфанд, тухм, лоғмон, тарбуз… воқеан зиёд! Модар чӣ?"
           }
@@ -416,7 +416,7 @@
           "text": {
             "uz": "Hozir tushlikni tayyorlayapti!",
             "ru": "Сейчас готовит обед!",
-            "tj": "Ҳоло нисфирӯзиро тайёр мекунад!"
+            "tj": "Ҳоло хӯроки нисфирӯзиро тайёр мекунад!"
           }
         }
       ]
@@ -443,9 +443,9 @@
           "zh": "你看见我的手机了吗？白色的。",
           "pinyin": "Nǐ kànjian wǒ de shǒujī le ma? Báisè de.",
           "text": {
-            "uz": "Mening telefonim ko'rdingizmi? Oq rangli.",
+            "uz": "Mening telefonimni ko'rdingizmi? Oq rangli.",
             "ru": "Ты видел мой телефон? Белый.",
-            "tj": "Ту телефони маро дидӣ? Сафеди."
+            "tj": "Ту телефони маро дидӣ? Рангаш сафед."
           }
         },
         {
@@ -455,7 +455,7 @@
           "text": {
             "uz": "Qidirishni bas qil, telefon stol ustida, kompyuter yonida.",
             "ru": "Хватит искать, телефон на столе, рядом с компьютером.",
-            "tj": "Дигар накоб, телефон рӯи мизи аст, паҳлӯи компютер."
+            "tj": "Дигар накоб, телефон рӯи миз аст, дар паҳлӯи компютер."
           }
         },
         {
@@ -516,9 +516,9 @@
         {
           "type": "quick_quiz",
           "prompt": {
-            "uz": "«Endi televizor ko'rma, uxlash vaqti.» — xitoychada qaysi biri?",
+            "uz": "«Televizor ko'rishni bas qil, borib uxla.» — xitoychada qaysi biri?",
             "ru": "«Хватит смотреть телевизор, иди спать.» — какое предложение по-китайски?",
-            "tj": "«Дигар телевизор нагард, барав бихоб.» — кадом ҷумла ба хитоӣ аст?"
+            "tj": "«Дигар телевизор тамошо накун, рав, хоб кун.» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",
@@ -722,7 +722,7 @@
               {
                 "uz": "hozir …qilmoqda (davom etayotgan harakat)",
                 "ru": "сейчас … (продолжающееся действие)",
-                "tj": "ҳоло …қилмоқда (амали ҷорӣ)"
+                "tj": "ҳоло, айни ҳол (амали ҷорӣ)"
               }
             ],
             [
@@ -795,7 +795,7 @@
           "explanation": {
             "uz": "别看电视了，明天上午还有汉语课呢。 — Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.",
             "ru": "别看电视了，明天上午还有汉语课呢。 — Хватит смотреть телевизор, завтра утром ещё есть урок китайского.",
-            "tj": "别看电视了，明天上午还有汉语课呢。 — Дигар телевизор нагард, фардо субҳ боз дарси чинӣ аст."
+            "tj": "别看电视了，明天上午还有汉语课呢。 — Дигар телевизор тамошо накун, фардо субҳ боз дарси чинӣ ҳаст."
           }
         },
         {
@@ -816,7 +816,7 @@
           "explanation": {
             "uz": "To'g'ri: 别 — 别看电视了，明天上午还有汉语课呢。 (Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.)",
             "ru": "Верно: 别 — 别看电视了，明天上午还有汉语课呢。 (Хватит смотреть телевизор, завтра утром ещё есть урок китайского.)",
-            "tj": "Дуруст: 别 — 别看电视了，明天上午还有汉语课呢。 (Дигар телевизор нагард, фардо субҳ боз дарси чинӣ аст.)"
+            "tj": "Дуруст: 别 — 别看电视了，明天上午还有汉语课呢。 (Дигар телевизор тамошо накун, фардо субҳ боз дарси чинӣ ҳаст.)"
           }
         },
         {
@@ -918,7 +918,7 @@
           "translation": {
             "uz": "Hozir tushlikni tayyorlayapti!",
             "ru": "Сейчас готовит обед!",
-            "tj": "Ҳоло нисфирӯзиро тайёр мекунад!"
+            "tj": "Ҳоло хӯроки нисфирӯзиро тайёр мекунад!"
           }
         }
       ]

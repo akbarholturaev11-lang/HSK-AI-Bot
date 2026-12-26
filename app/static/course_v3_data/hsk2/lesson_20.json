@@ -65,7 +65,7 @@
       "pinyin": "wǎnshang",
       "pos": "n.",
       "meaning": {
-        "uz": "kecha, kechqurun",
+        "uz": "kechqurun, oqshom",
         "ru": "вечер, вечером",
         "tj": "шом, шабонгоҳ"
       }
@@ -131,7 +131,7 @@
       "pinyin": "liǎng",
       "pos": "num.",
       "meaning": {
-        "uz": "ikki (ko'makchi bilan birga ishlatiladi)",
+        "uz": "ikki (sanoq so'z bilan ishlatiladi)",
         "ru": "два (используется со счётным словом)",
         "tj": "ду (бо воҳид истифода мешавад)"
       }
@@ -325,7 +325,7 @@
           "zh": "早上有你一个电话。",
           "pinyin": "Zǎoshang yǒu nǐ yí ge diànhuà.",
           "text": {
-            "uz": "Ertalab seni bir kishi qo'ng'iroq qildi.",
+            "uz": "Ertalab senga kimdir qo'ng'iroq qildi.",
             "ru": "Утром тебе звонили.",
             "tj": "Субҳ ба ту як нафар занг зад."
           }
@@ -376,7 +376,7 @@
           "text": {
             "uz": "Futbol o'ynashni yaxshi ko'rasanmi?",
             "ru": "Тебе нравится играть в футбол?",
-            "tj": "Оё ту футбол бозӣ кардан ро дӯст медорӣ?"
+            "tj": "Оё ту футбол бозӣ карданро дӯст медорӣ?"
           }
         },
         {
@@ -425,7 +425,7 @@
           "text": {
             "uz": "Bu yerda qancha vaqtdan beri ishlayapsan?",
             "ru": "Сколько времени ты здесь работаешь?",
-            "tj": "Ту аз кай инҷо кор мекунӣ?"
+            "tj": "Ту аз кай дар ин ҷо кор мекунӣ?"
           }
         },
         {
@@ -443,9 +443,9 @@
           "zh": "你认识谢先生吗？",
           "pinyin": "Nǐ rènshi Xiè xiānsheng ma?",
           "text": {
-            "uz": "Xie janobini tanaysanmi?",
+            "uz": "Janob Xieni tanaysanmi?",
             "ru": "Вы знакомы с господином Се?",
-            "tj": "Оё шумо ҷаноби Ксиеро мешиносед?"
+            "tj": "Оё шумо ҷаноби Серо мешиносед?"
           }
         },
         {
@@ -614,7 +614,7 @@
             [
               "晚上",
               {
-                "uz": "kecha, kechqurun",
+                "uz": "kechqurun, oqshom",
                 "ru": "вечер, вечером",
                 "tj": "шом, шабонгоҳ"
               }
@@ -694,7 +694,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'ikki (ko'makchi bilan birga ishlatiladi)' xitoycha qaysi?",
+            "uz": "'ikki (sanoq so'z bilan ishlatiladi)' xitoycha qaysi?",
             "ru": "'два (используется со счётным словом)' по-китайски?",
             "tj": "'ду (бо воҳид истифода мешавад)' ба хитоӣ кадом аст?"
           },
@@ -711,7 +711,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "ikki (ko'makchi bilan birga ishlatiladi) = 两 (liǎng)",
+            "uz": "ikki (sanoq so'z bilan ishlatiladi) = 两 (liǎng)",
             "ru": "два (используется со счётным словом) = 两 (liǎng)",
             "tj": "ду (бо воҳид истифода мешавад) = 两 (liǎng)"
           }

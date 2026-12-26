@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "让我想想再告诉你",
   "subtitle": {
-    "uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishin, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.",
+    "uz": "Taklif so'rash, ruxsat berish va harakatni keyinga qoldirish haqida gapira olish; '……好吗' savol qolipini, 再 ravishini, 让 pivotal fe'lni va fe'llarning takrorlanishini o'zlashtirish.",
     "ru": "Научиться просить разрешения, откладывать действие; освоить вопросную конструкцию '……好吗', наречие 再, глагол-пивот 让 и удвоение глаголов.",
     "tj": "Омӯзиши хостани иҷозат, ба баъд гузоштани амал; аз бар кардани сохти саволии '……好吗', зарфи 再, феъли пивотии 让 ва такрори феълҳо."
   },
@@ -59,9 +59,9 @@
       },
       "title_zh": "动词的重叠",
       "rule": {
-        "uz": "Fe'lni takrorlash harakatning qisqa yoki engil bajarilishini bildiradi.\nBir bo'g'inli fe'l AB shaklida (看看, 想想),\nikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\nBu usul muloyim yoki noaniq ifodalar uchun ishlatiladi.",
-        "ru": "Удвоение глагола означает краткое или лёгкое выполнение действия.\nОдносложный глагол удваивается по схеме AB (看看, 想想),\nдвусложный — по схеме ABAB (运动运动).\nИспользуется для смягчённых или неопределённых выражений.",
-        "tj": "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\nФеъли яктаҳарфа бо схемаи AB такрор мешавад (看看, 想想),\nфеъли дутаҳарфа бо схемаи ABAB (运动运动).\nБарои ифодаҳои нарм ё ноаниқ истифода мешавад."
+        "uz": "Fe'lni takrorlash harakatning qisqa yoki yengil bajarilishini bildiradi.\nBir bo'g'inli fe'l AA shaklida (看看, 想想),\nikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\nBu usul muloyim yoki noaniq ifodalar uchun ishlatiladi.",
+        "ru": "Удвоение глагола означает краткое или лёгкое выполнение действия.\nОдносложный глагол удваивается по схеме AA (看看, 想想),\nдвусложный — по схеме ABAB (运动运动).\nИспользуется для смягчённых или неопределённых выражений.",
+        "tj": "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\nФеъли якҳиҷоӣ бо схемаи AA такрор мешавад (看看, 想想),\nфеъли дуҳиҷоӣ бо схемаи ABAB (运动运动).\nБарои ифодаҳои нарм ё ноаниқ истифода мешавад."
       },
       "examples": [
         {
@@ -79,7 +79,7 @@
           "translation": {
             "uz": "Chiqib sport qilaylik.",
             "ru": "Выйдем позанимаемся спортом.",
-            "tj": "Биёем берун чоре варзиш кунем."
+            "tj": "Биёед берун баромада, каме варзиш кунем."
           }
         }
       ]
@@ -149,7 +149,7 @@
           "text": {
             "uz": "Tashqarida havo juda yaxshi, chiqib sport qilaylik!",
             "ru": "На улице хорошая погода, выйдем позанимаемся спортом!",
-            "tj": "Берун хаво хуб аст, биёем чоре варзиш кунем!"
+            "tj": "Берун ҳаво хуб аст, биёед баромада, каме варзиш кунем!"
           }
         },
         {
@@ -177,7 +177,7 @@
           "zh": "听说大卫病了，我想找时间去看看他。",
           "pinyin": "Tīngshuō Dàwèi bìng le, wǒ xiǎng zhǎo shíjiān qù kànkan tā.",
           "text": {
-            "uz": "Eshitdim, Devid kasal, uни ko'rgani borishga vaqt topmoqchiman.",
+            "uz": "Eshitishimcha, Devid kasal, uni ko'rgani borishga vaqt topmoqchiman.",
             "ru": "Говорят, Дэвид заболел, хочу найти время навестить его.",
             "tj": "Шунидам, Дэвид бемор шуд, мехоҳам вақт ёбам ва ӯро бинам."
           }
@@ -196,9 +196,9 @@
           "zh": "服务员，我房间的门打不开了。",
           "pinyin": "Fúwùyuán, wǒ fángjiān de mén dǎ bù kāi le.",
           "text": {
-            "uz": "Ofitsiant, xonamning eshigi ochmayapti.",
+            "uz": "Xizmatchi, xonamning eshigi ochilmayapti.",
             "ru": "Сотрудник, дверь моего номера не открывается.",
-            "tj": "Хизматрасон, дари хонаи ман намекушояд."
+            "tj": "Хизматрасон, дари ҳуҷраи ман кушода намешавад."
           }
         },
         {
@@ -226,9 +226,9 @@
           "zh": "好的，我叫人去看看。",
           "pinyin": "Hǎo de, wǒ jiào rén qù kànkan.",
           "text": {
-            "uz": "Xop, birovni yuborib qarayman.",
+            "uz": "Xo'p, qarab berishga birovni yuboraman.",
             "ru": "Хорошо, пошлю кого-нибудь посмотреть.",
-            "tj": "Хуб, касеро мефиристам бинад."
+            "tj": "Хуб, касеро мефиристам, ки бинад."
           }
         }
       ]
@@ -257,7 +257,7 @@
           "text": {
             "uz": "Bu oqi biroz uzun, u qorasi biroz qimmat.",
             "ru": "Эта белая немного длинная, та чёрная немного дорогая.",
-            "tj": "Ин сафеда каме дароз, он сиёҳа каме гарон."
+            "tj": "Ин сафедаш каме дароз, он сиёҳаш каме гарон."
           }
         },
         {
@@ -265,9 +265,9 @@
           "zh": "这件红的呢？这是今天新来的。",
           "pinyin": "Zhè jiàn hóng de ne? Zhè shì jīntiān xīn lái de.",
           "text": {
-            "uz": "Bu qizilchi? Bu bugun yangi kelgan.",
+            "uz": "Bu qizili-chi? Bu bugun yangi kelgan.",
             "ru": "А эта красная? Это новинка сегодняшнего дня.",
-            "tj": "Ин сурхча чӣ? Ин имрӯз нав омадааст."
+            "tj": "Ин сурхаш чӣ? Ин имрӯз нав омадааст."
           }
         },
         {
@@ -514,9 +514,9 @@
             },
             "title_zh": "动词的重叠",
             "rule": {
-              "uz": "Fe'lni takrorlash harakatning qisqa yoki engil bajarilishini bildiradi.\nBir bo'g'inli fe'l AB shaklida (看看, 想想),\nikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\nBu usul muloyim yoki noaniq ifodalar uchun ishlatiladi.",
-              "ru": "Удвоение глагола означает краткое или лёгкое выполнение действия.\nОдносложный глагол удваивается по схеме AB (看看, 想想),\nдвусложный — по схеме ABAB (运动运动).\nИспользуется для смягчённых или неопределённых выражений.",
-              "tj": "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\nФеъли яктаҳарфа бо схемаи AB такрор мешавад (看看, 想想),\nфеъли дутаҳарфа бо схемаи ABAB (运动运动).\nБарои ифодаҳои нарм ё ноаниқ истифода мешавад."
+              "uz": "Fe'lni takrorlash harakatning qisqa yoki yengil bajarilishini bildiradi.\nBir bo'g'inli fe'l AA shaklida (看看, 想想),\nikki bo'g'inli fe'l ABAB shaklida (运动运动) takrorlanadi.\nBu usul muloyim yoki noaniq ifodalar uchun ishlatiladi.",
+              "ru": "Удвоение глагола означает краткое или лёгкое выполнение действия.\nОдносложный глагол удваивается по схеме AA (看看, 想想),\nдвусложный — по схеме ABAB (运动运动).\nИспользуется для смягчённых или неопределённых выражений.",
+              "tj": "Такрори феъл нишон медиҳад, ки амал кӯтоҳ ё сабук иҷро мешавад.\nФеъли якҳиҷоӣ бо схемаи AA такрор мешавад (看看, 想想),\nфеъли дуҳиҷоӣ бо схемаи ABAB (运动运动).\nБарои ифодаҳои нарм ё ноаниқ истифода мешавад."
             },
             "examples": [
               {
@@ -534,7 +534,7 @@
                 "translation": {
                   "uz": "Chiqib sport qilaylik.",
                   "ru": "Выйдем позанимаемся спортом.",
-                  "tj": "Биёем берун чоре варзиш кунем."
+                  "tj": "Биёед берун баромада, каме варзиш кунем."
                 }
               }
             ]
@@ -601,7 +601,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "听说大卫病了，我想找时间去看看他。 — Eshitdim, Devid kasal, uни ko'rgani borishga vaqt topmoqchiman.",
+            "uz": "听说大卫病了，我想找时间去看看他。 — Eshitishimcha, Devid kasal, uni ko'rgani borishga vaqt topmoqchiman.",
             "ru": "听说大卫病了，我想找时间去看看他。 — Говорят, Дэвид заболел, хочу найти время навестить его.",
             "tj": "听说大卫病了，我想找时间去看看他。 — Шунидам, Дэвид бемор шуд, мехоҳам вақт ёбам ва ӯро бинам."
           }
@@ -613,7 +613,7 @@
           "translation": {
             "uz": "Chiqib sport qilaylik.",
             "ru": "Выйдем позанимаемся спортом.",
-            "tj": "Биёем берун чоре варзиш кунем."
+            "tj": "Биёед берун баромада, каме варзиш кунем."
           },
           "tokens": {
             "uz": [
@@ -634,10 +634,11 @@
               "варзиш",
               "Дэвид",
               "кунем",
-              "чоре",
+              "каме",
+              "баромада",
               "берун",
               "Шунидам",
-              "Биёем"
+              "Биёед"
             ]
           },
           "answer_tokens": {
@@ -652,9 +653,10 @@
               "спортом"
             ],
             "tj": [
-              "Биёем",
+              "Биёед",
               "берун",
-              "чоре",
+              "баромада",
+              "каме",
               "варзиш",
               "кунем"
             ]
@@ -662,7 +664,7 @@
           "explanation": {
             "uz": "我们出去运动运动吧。 — Chiqib sport qilaylik.",
             "ru": "我们出去运动运动吧。 — Выйдем позанимаемся спортом.",
-            "tj": "我们出去运动运动吧。 — Биёем берун чоре варзиш кунем."
+            "tj": "我们出去运动运动吧。 — Биёед берун баромада, каме варзиш кунем."
           }
         },
         {

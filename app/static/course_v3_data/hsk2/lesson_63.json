@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "O'tgan tajribani bildiruvchi '过' yuklamasini, 'suīrán……dànshì' bog'lovchi juftligini va '次' harakat miqdori to'ldiruvchisini o'rganish.",
     "ru": "Изучение частицы '过', обозначающей прошлый опыт, союзного сочетания 'suīrán……dànshì' и счётного слова '次' для количества действий.",
-    "tj": "Омӯзиши зарраи '过' ифодакунандаи таҷрибаи гузашта, ҷуфти пайвандии 'suīrán……dànshì' ва калимаи шуморавии '次' барои миқдори амал."
+    "tj": "Омӯзиши ҳиссачаи '过' ифодакунандаи таҷрибаи гузашта, ҷуфти пайвандии 'suīrán……dànshì' ва калимаи шуморавии '次' барои миқдори амал."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -23,7 +23,7 @@
       "meaning": {
         "uz": "qiziqarli, maroqli",
         "ru": "интересный, занимательный",
-        "tj": "ҷолиб, хонанданӣ"
+        "tj": "ҷолиб, шавқовар"
       }
     },
     {
@@ -66,13 +66,13 @@
       "title": {
         "uz": "'Guo' harakat yuklamasi",
         "ru": "Динамическая частица '过'",
-        "tj": "Зарраи динамикии '过'"
+        "tj": "Ҳиссачаи динамикии '过'"
       },
       "title_zh": "动态助词“过”",
       "rule": {
         "uz": "'Guo' yuklamasi fe'ldan keyin kelib, hayotiy tajribani bildiradi: 'bir vaqtlar …qilganman'. Bu faqat shaxsiy o'tmish tajribasini ifodalaydi. Inkor: '没' + fe'l + '过' (hech qachon …qilmaganman). Savol: fe'l + '过' + '没有?'",
         "ru": "Частица '过' ставится после глагола и обозначает жизненный опыт: 'когда-то делал(а)'. Выражает только личный прошлый опыт. Отрицание: '没' + глагол + '过' (никогда не делал(а)). Вопрос: глагол + '过' + '没有?'",
-        "tj": "Зарраи '过' баъд аз феъл меояд ва таҷрибаи зиндагиро ифода мекунад: 'вақте кардаам'. Танҳо таҷрибаи шахсии гузаштаро ифода мекунад. Инкор: '没' + феъл + '过' (ҳеҷгоҳ накардаам). Пурсиш: феъл + '过' + '没有?'"
+        "tj": "Ҳиссачаи '过' баъд аз феъл меояд ва таҷрибаи зиндагиро ифода мекунад: 'вақте кардаам'. Танҳо таҷрибаи шахсии гузаштаро ифода мекунад. Инкор: '没' + феъл + '过' (ҳеҷгоҳ накардаам). Пурсиш: феъл + '过' + '没有?'"
       },
       "examples": [
         {
@@ -88,7 +88,7 @@
           "zh": "我去过北京两次。",
           "pinyin": "Wǒ qùguo Běijīng liǎng cì.",
           "translation": {
-            "uz": "Men Pekinga ikki marta borgan.",
+            "uz": "Men Pekinga ikki marta borganman.",
             "ru": "Я бывал(а) в Пекине два раза.",
             "tj": "Ман ба Пекин ду маротиба рафтаам."
           }
@@ -129,7 +129,7 @@
           "zh": "那我们下个星期一一起去看吧？",
           "pinyin": "Nà wǒmen xià ge xīngqīyī yìqǐ qù kàn ba?",
           "text": {
-            "uz": "Unda biz kelasi dushanbada birga ko'rishga borsakchi?",
+            "uz": "Unda biz kelasi dushanbada birga ko'rishga borsak-chi?",
             "ru": "Тогда давай в следующий понедельник вместе сходим?",
             "tj": "Пас биёед душанбаи оянда якҷоя биравем тамошо кунем?"
           }
@@ -158,7 +158,7 @@
           "zh": "听说你去过中国，还想去吗？",
           "pinyin": "Tīngshuō nǐ qùguo Zhōngguó, hái xiǎng qù ma?",
           "text": {
-            "uz": "Eshitdimki siz Xitoyga borgansiz, yana bormoqchimisiz?",
+            "uz": "Eshitishimcha, siz Xitoyga borgansiz, yana bormoqchimisiz?",
             "ru": "Говорят, ты бывал(а) в Китае, хочешь съездить снова?",
             "tj": "Шунидам ки шумо ба Чин рафтаед, боз рафтанӣ ҳастед?"
           }
@@ -188,7 +188,7 @@
           "zh": "好啊，到时候我给你打电话。",
           "pinyin": "Hǎo a, dào shíhou wǒ gěi nǐ dǎ diànhuà.",
           "text": {
-            "uz": "Yaxshi, o'sha vaqt kelganda telefon qilaman.",
+            "uz": "Yaxshi, vaqti kelganda telefon qilaman.",
             "ru": "Хорошо, когда придёт время, позвоню тебе.",
             "tj": "Хуб, вақташ расид занг мезанам."
           }
@@ -266,7 +266,7 @@
           "zh": "买过一次，这儿的东西还可以，就是有点儿贵。",
           "pinyin": "Mǎiguo yí cì, zhèr de dōngxi hái kěyǐ, jiùshì yǒudiǎnr guì.",
           "text": {
-            "uz": "Bir marta olganman, bu yerdagi narsalar yomonmas, faqat biroz qimmat.",
+            "uz": "Bir marta olganman, bu yerdagi narsalar yomon emas, faqat biroz qimmat.",
             "ru": "Покупал(а) один раз, товары здесь неплохие, только немного дорогие.",
             "tj": "Як маротиба харидаам, молҳои ин ҷо бад нест, фақат каме гарон."
           }
@@ -286,7 +286,7 @@
           "zh": "两百块还可以，喜欢就买吧。",
           "pinyin": "Liǎng bǎi kuài hái kěyǐ, xǐhuan jiù mǎi ba.",
           "text": {
-            "uz": "Ikki yuz yuan yomonmas, yoqsa olavering.",
+            "uz": "Ikki yuz yuan yomon emas, yoqsa olavering.",
             "ru": "Двести юаней — нормально, если нравится, покупай.",
             "tj": "Дусад юан бад нест, агар дӯст дорӣ бихар."
           }
@@ -314,7 +314,7 @@
             "meaning": {
               "uz": "qiziqarli, maroqli",
               "ru": "интересный, занимательный",
-              "tj": "ҷолиб, хонанданӣ"
+              "tj": "ҷолиб, шавқовар"
             }
           }
         },
@@ -468,7 +468,7 @@
             {
               "uz": "qiziqarli, maroqli",
               "ru": "интересный, занимательный",
-              "tj": "ҷолиб, хонанданӣ"
+              "tj": "ҷолиб, шавқовар"
             },
             {
               "uz": "garchi, garchanda",
@@ -505,7 +505,7 @@
           "explanation": {
             "uz": "有意思 = qiziqarli, maroqli (yǒu yìsi)",
             "ru": "有意思 = интересный, занимательный (yǒu yìsi)",
-            "tj": "有意思 = ҷолиб, хонанданӣ (yǒu yìsi)"
+            "tj": "有意思 = ҷолиб, шавқовар (yǒu yìsi)"
           }
         },
         {
@@ -516,7 +516,7 @@
               {
                 "uz": "qiziqarli, maroqli",
                 "ru": "интересный, занимательный",
-                "tj": "ҷолиб, хонанданӣ"
+                "tj": "ҷолиб, шавқовар"
               }
             ],
             [
@@ -568,13 +568,13 @@
             "title": {
               "uz": "'Guo' harakat yuklamasi",
               "ru": "Динамическая частица '过'",
-              "tj": "Зарраи динамикии '过'"
+              "tj": "Ҳиссачаи динамикии '过'"
             },
             "title_zh": "动态助词“过”",
             "rule": {
               "uz": "'Guo' yuklamasi fe'ldan keyin kelib, hayotiy tajribani bildiradi: 'bir vaqtlar …qilganman'. Bu faqat shaxsiy o'tmish tajribasini ifodalaydi. Inkor: '没' + fe'l + '过' (hech qachon …qilmaganman). Savol: fe'l + '过' + '没有?'",
               "ru": "Частица '过' ставится после глагола и обозначает жизненный опыт: 'когда-то делал(а)'. Выражает только личный прошлый опыт. Отрицание: '没' + глагол + '过' (никогда не делал(а)). Вопрос: глагол + '过' + '没有?'",
-              "tj": "Зарраи '过' баъд аз феъл меояд ва таҷрибаи зиндагиро ифода мекунад: 'вақте кардаам'. Танҳо таҷрибаи шахсии гузаштаро ифода мекунад. Инкор: '没' + феъл + '过' (ҳеҷгоҳ накардаам). Пурсиш: феъл + '过' + '没有?'"
+              "tj": "Ҳиссачаи '过' баъд аз феъл меояд ва таҷрибаи зиндагиро ифода мекунад: 'вақте кардаам'. Танҳо таҷрибаи шахсии гузаштаро ифода мекунад. Инкор: '没' + феъл + '过' (ҳеҷгоҳ накардаам). Пурсиш: феъл + '过' + '没有?'"
             },
             "examples": [
               {
@@ -590,7 +590,7 @@
                 "zh": "我去过北京两次。",
                 "pinyin": "Wǒ qùguo Běijīng liǎng cì.",
                 "translation": {
-                  "uz": "Men Pekinga ikki marta borgan.",
+                  "uz": "Men Pekinga ikki marta borganman.",
                   "ru": "Я бывал(а) в Пекине два раза.",
                   "tj": "Ман ба Пекин ду маротиба рафтаам."
                 }
@@ -682,14 +682,14 @@
           "zh": "我去过中国好几次。",
           "pinyin": "Wǒ qùguo Zhōngguó hǎo jǐ cì.",
           "translation": {
-            "uz": "Men Xitoyga bir necha marta borgan.",
+            "uz": "Men Xitoyga bir necha marta borganman.",
             "ru": "Мне доводилось бывать в Китае несколько раз.",
             "tj": "Ман ба Чин чанд маротиба рафтаам."
           },
           "tokens": {
             "uz": [
               "Xitoyga",
-              "borgan",
+              "borganman",
               "Men",
               "marta",
               "bir",
@@ -726,7 +726,7 @@
               "bir",
               "necha",
               "marta",
-              "borgan"
+              "borganman"
             ],
             "ru": [
               "Мне",
@@ -747,7 +747,7 @@
             ]
           },
           "explanation": {
-            "uz": "我去过中国好几次。 — Men Xitoyga bir necha marta borgan.",
+            "uz": "我去过中国好几次。 — Men Xitoyga bir necha marta borganman.",
             "ru": "我去过中国好几次。 — Я бывал(а) в Китае несколько раз.",
             "tj": "我去过中国好几次。 — Ман ба Чин чанд маротиба рафтаам."
           }
@@ -804,7 +804,7 @@
             {
               "uz": "qiziqarli, maroqli",
               "ru": "интересный, занимательный",
-              "tj": "ҷолиб, хонанданӣ"
+              "tj": "ҷолиб, шавқовар"
             }
           ],
           "correct_index": 2,

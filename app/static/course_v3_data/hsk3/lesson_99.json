@@ -8,9 +8,9 @@
   "checkpoint": true,
   "title": "我相信他们会同意的",
   "subtitle": {
-    "uz": "'Faqat…bo'lsa ham…' shartli gap, '关于' predlogi va 'nafaqat…balki…' biriktiruv bog'lovchisi",
-    "ru": "Условное 'только если…то…', предлог '关于' и союз 'не только…но и…'",
-    "tj": "Шартии 'танҳо агар…пас…', пешоянди '关于' ва пайвандаки 'на танҳо…балки ҳам…'"
+    "uz": "'…bo'lsa bas, …' shartli gapi, '关于' predlogi va 'nafaqat…balki…' biriktiruv bog'lovchisi",
+    "ru": "Условное 'достаточно…, и…', предлог '关于' и союз 'не только…но и…'",
+    "tj": "Шартии 'кифоя аст, ки…', пешоянди '关于' ва пайвандаки 'на танҳо…балки ҳам…'"
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -207,9 +207,9 @@
     {
       "no": 1,
       "title": {
-        "uz": "Faqat……bo'lsa/qilsa……",
-        "ru": "Только если……то……",
-        "tj": "Танҳо агар……пас……"
+        "uz": "……bo'lsa/qilsa bas, ……",
+        "ru": "Достаточно……, и……",
+        "tj": "Кифоя аст, ки……"
       },
       "title_zh": "只要……就……",
       "rule": {
@@ -232,7 +232,7 @@
           "pinyin": "Zhǐyào dàjiā cānjiā, huódòng jiù huì chénggōng!",
           "translation": {
             "uz": "Faqat hamma qatnashsa, tadbir muvaffaqiyatli bo'ladi!",
-            "ru": "Только бы все участвовали, мероприятие будет успешным!",
+            "ru": "Если все будут участвовать, мероприятие пройдёт успешно!",
             "tj": "Танҳо ҳама иштирок кунанд, тадбир муваффақ мешавад!"
           }
         }
@@ -247,7 +247,7 @@
       },
       "title_zh": "介词\"关于\"（关于 + N + ……）",
       "rule": {
-        "uz": "'关于' = haqida, to'g'risida. Tuzilma: 关于 + mavzu + gapning qolgan qismi. Gap boshida yoki sub'ektdan keyin kelishi mumkin. Ingilizcha 'about / regarding' ga o'xshaydi.",
+        "uz": "'关于' = haqida, to'g'risida. Tuzilma: 关于 + mavzu + gapning qolgan qismi. Gap boshida yoki subyektdan keyin kelishi mumkin. Ingilizcha 'about / regarding' ga o'xshaydi.",
         "ru": "'关于' = о, насчёт, относительно. Структура: 关于 + тема + остаток предложения. Может стоять в начале предложения или после подлежащего. Похоже на английское 'about / regarding'.",
         "tj": "'关于' = дар бораи, оид ба. Сохт: 关于 + мавзӯ + қисми боқии ҷумла. Дар аввали ҷумла ё баъди мубтадо омада метавонад. Ба 'about / regarding'-и инглисӣ монанд аст."
       },

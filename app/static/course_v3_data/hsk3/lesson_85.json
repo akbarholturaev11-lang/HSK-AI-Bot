@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "'Agar…u holda…' shartli gap, murakkab holat to'ldiruvchisi va bir bo'g'inli sifat takrori o'rganish",
     "ru": "Условные предложения 'если…то…', сложное дополнение состояния и удвоение односложных прилагательных",
-    "tj": "Ҷумлаҳои шартии 'агар…пас…', пуркунандаи мураккаби ҳол ва такрори сифатҳои яктарафа"
+    "tj": "Ҷумлаҳои шартии 'агар…пас…', пуркунандаи мураккаби ҳол ва такрори сифатҳои якҳиҷоӣ"
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -64,13 +64,13 @@
     {
       "no": 2,
       "title": {
-        "uz": "Murakkab holat to'ldiruvchisi: charchashdan……",
+        "uz": "Murakkab holat to'ldiruvchisi: shunchalik charchaganmanki……",
         "ru": "Сложное дополнение состояния: устал настолько, что……",
-        "tj": "Пуркунандаи мураккаби ҳол: хаста аз……"
+        "tj": "Пуркунандаи мураккаби ҳол: ончунон хаста, ки……"
       },
       "title_zh": "复杂状态补语：累得……（极端状态）",
       "rule": {
-        "uz": "'F+得+gap/murakkab ifoda' tuzilmasi harakatning natijasidagi holatni ifodalaydi. Oddiy holatdan farqli ravishda, bu yerda bir butun gap kelishi mumkin. Masalan: 累得睡不着 = charchashdan uxlolmayman.",
+        "uz": "'F+得+gap/murakkab ifoda' tuzilmasi harakatning natijasidagi holatni ifodalaydi. Oddiy holatdan farqli ravishda, bu yerda bir butun gap kelishi mumkin. Masalan: 累得睡不着 = charchaganimdan uxlolmayman.",
         "ru": "Конструкция 'Гл+得+предложение/сложное выражение' описывает состояние в результате действия. В отличие от простого дополнения, здесь может быть целое предложение. Например: 累得睡不着 = так устал, что не могу спать.",
         "tj": "Сохти 'Ф+得+ҷумла/ибораи мураккаб' ҳолати натиҷаи амалро тасвир мекунад. Баръакси пуркунандаи оддӣ, ин ҷо ҷумлаи пурра омада метавонад. Масалан: 累得睡不着 = ончунон хастаам, ки хобам намебарад."
       },
@@ -88,7 +88,7 @@
           "zh": "他高兴得跳起来了！",
           "pinyin": "Tā gāoxìng de tiào qǐlái le!",
           "translation": {
-            "uz": "U shu qadar xurshandki, sakrab ketdi!",
+            "uz": "U shu qadar xursandki, sakrab ketdi!",
             "ru": "Он так обрадовался, что подпрыгнул!",
             "tj": "Вай ончунон хурсанд шуд, ки ҷаҳид!"
           }
@@ -190,7 +190,7 @@
           "text": {
             "uz": "Arzimaydi, qizingiz oppoq, dumaloqqina bo'lib o'syapti, juda yoqimli! Hozir bo'yi qancha?",
             "ru": "Не за что, ваша дочь такая беленькая и пухленькая, очень милая! Какого она сейчас роста?",
-            "tj": "Марҳамат, духтаратон сафедча ва фарбеҳча калон мешавад, хеле дилрабо! Ҳоло қаддаш чанд аст?"
+            "tj": "Намеарзад, духтаратон сафедча ва фарбеҳча калон мешавад, хеле дилрабо! Ҳоло қаддаш чанд аст?"
           }
         },
         {
@@ -576,13 +576,13 @@
           "g": {
             "no": 2,
             "title": {
-              "uz": "Murakkab holat to'ldiruvchisi: charchashdan……",
+              "uz": "Murakkab holat to'ldiruvchisi: shunchalik charchaganmanki……",
               "ru": "Сложное дополнение состояния: устал настолько, что……",
-              "tj": "Пуркунандаи мураккаби ҳол: хаста аз……"
+              "tj": "Пуркунандаи мураккаби ҳол: ончунон хаста, ки……"
             },
             "title_zh": "复杂状态补语：累得……（极端状态）",
             "rule": {
-              "uz": "'F+得+gap/murakkab ifoda' tuzilmasi harakatning natijasidagi holatni ifodalaydi. Oddiy holatdan farqli ravishda, bu yerda bir butun gap kelishi mumkin. Masalan: 累得睡不着 = charchashdan uxlolmayman.",
+              "uz": "'F+得+gap/murakkab ifoda' tuzilmasi harakatning natijasidagi holatni ifodalaydi. Oddiy holatdan farqli ravishda, bu yerda bir butun gap kelishi mumkin. Masalan: 累得睡不着 = charchaganimdan uxlolmayman.",
               "ru": "Конструкция 'Гл+得+предложение/сложное выражение' описывает состояние в результате действия. В отличие от простого дополнения, здесь может быть целое предложение. Например: 累得睡不着 = так устал, что не могу спать.",
               "tj": "Сохти 'Ф+得+ҷумла/ибораи мураккаб' ҳолати натиҷаи амалро тасвир мекунад. Баръакси пуркунандаи оддӣ, ин ҷо ҷумлаи пурра омада метавонад. Масалан: 累得睡不着 = ончунон хастаам, ки хобам намебарад."
             },
@@ -600,7 +600,7 @@
                 "zh": "他高兴得跳起来了！",
                 "pinyin": "Tā gāoxìng de tiào qǐlái le!",
                 "translation": {
-                  "uz": "U shu qadar xurshandki, sakrab ketdi!",
+                  "uz": "U shu qadar xursandki, sakrab ketdi!",
                   "ru": "Он так обрадовался, что подпрыгнул!",
                   "tj": "Вай ончунон хурсанд шуд, ки ҷаҳид!"
                 }

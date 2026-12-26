@@ -147,7 +147,7 @@
       },
       "title_zh": "结果补语",
       "rule": {
-        "uz": "Natija to'ldiruvchisi (结果补语) fe'ldan keyin qo'shilib, harakatning natijasini bildiradi.\nMasalan: 听懂 (eshitib tushunmoq), 做完 (tamomlamoq), 找到 (topmoq).\nInkor shaklida 没 yoki 没有 ishlatiladi: 没做完 (tamomlaolmadim).",
+        "uz": "Natija to'ldiruvchisi (结果补语) fe'ldan keyin qo'shilib, harakatning natijasini bildiradi.\nMasalan: 听懂 (eshitib tushunmoq), 做完 (tamomlamoq), 找到 (topmoq).\nInkor shaklida 没 yoki 没有 ishlatiladi: 没做完 (tamomlay olmadim).",
         "ru": "Результативное дополнение (结果补语) добавляется после глагола и выражает результат действия.\nНапример: 听懂 (услышать и понять), 做完 (закончить), 找到 (найти).\nВ отрицании используется 没 или 没有: 没做完 (не успел закончить).",
         "tj": "Пуркунандаи натиҷавӣ (结果补语) баъд аз феъл илова мешавад ва натиҷаи амалро нишон медиҳад.\nМасалан: 听懂 (шунида фаҳмидан), 做完 (тамом кардан), 找到 (ёфтан).\nДар инкор 没 ё 没有 истифода мешавад: 没做完 (нарасидам тамом кунам)."
       },
@@ -165,7 +165,7 @@
           "zh": "题太多，我没做完。",
           "pinyin": "Tí tài duō, wǒ méi zuòwán.",
           "translation": {
-            "uz": "Savollar ko'p edi, men tamomlaolmadim.",
+            "uz": "Savollar ko'p edi, men tamomlay olmadim.",
             "ru": "Заданий было много, я не успел закончить.",
             "tj": "Саволҳо зиёд буданд, ман нарасидам тамом кунам."
           }
@@ -183,15 +183,15 @@
       "rule": {
         "uz": "'从' old ko'makchisi joy yoki vaqtni bildiradi va 'dan/boshlab' ma'nosini beradi.\nOdatda 'cóng … kāishǐ' (…dan boshlab) yoki 'cóng … dào …' (…dan …gacha) ko'rinishida ishlatiladi.",
         "ru": "Предлог '从' обозначает место или время и означает 'от/с/начиная с'.\nОбычно используется в форме 'cóng … kāishǐ' (начиная с …) или 'cóng … dào …' (от … до …).",
-        "tj": "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маъноии 'аз/аз ибтидои'-ро медиҳад.\nОдатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
+        "tj": "Пешоянди '从' ҷой ё вақтро нишон медиҳад ва маънои 'аз/аз ибтидои'-ро медиҳад.\nОдатан дар шакли 'cóng … kāishǐ' (аз … оғоз) ё 'cóng … dào …' (аз … то …) истифода мешавад."
       },
       "examples": [
         {
           "zh": "他从下个星期一开始上班。",
           "pinyin": "Tā cóng xià ge xīngqīyī kāishǐ shàngbān.",
           "translation": {
-            "uz": "U kelasi dushanba kundan boshlab ishga chiqadi.",
-            "ru": "Он начнёт работать с ближайшего понедельника.",
+            "uz": "U kelasi dushanbadan boshlab ishga chiqadi.",
+            "ru": "Он начнёт работать со следующего понедельника.",
             "tj": "Вай аз душанбаи оянда кор мекунад."
           }
         },
@@ -215,9 +215,9 @@
       },
       "title_zh": "\"第\"表示顺序",
       "rule": {
-        "uz": "'第' prefiksi raqamlardan oldin qo'yilib tartib sonlarini hosil qiladi:\n第一 (birinchi), 第二 (ikkinchi) va h.k.\nBu inglizcha '-th' qo'shimchasiga o'xshaydi.\nOdiy sanoq sonlardan farqli ravishda narsa-predmetning tartibini bildiradi.",
+        "uz": "'第' prefiksi raqamlardan oldin qo'yilib tartib sonlarini hosil qiladi:\n第一 (birinchi), 第二 (ikkinchi) va h.k.\nBu inglizcha '-th' qo'shimchasiga o'xshaydi.\nOddiy sanoq sonlardan farqli ravishda narsa-predmetning tartibini bildiradi.",
         "ru": "Префикс '第' перед числами образует порядковые числительные:\n第一 (первый), 第二 (второй) и т.д.\nАналог английского суффикса '-th'.\nВ отличие от количественных числительных, обозначает порядок предметов.",
-        "tj": "Пешванди '第' пеш аз ададҳо ададҳои тартибиро месозад:\n第一 (якум/аввалин), 第二 (дуввум) ва ғ.\nБа суффикси '-um' дар тоҷикӣ монанд аст.\nДар фарқ аз ададҳои шуморавӣ, тартиби ашёро нишон медиҳад."
+        "tj": "Пешванди '第' пеш аз ададҳо ададҳои тартибиро месозад:\n第一 (якум/аввалин), 第二 (дуввум) ва ғ.\nБа суффикси '-ум' дар тоҷикӣ монанд аст.\nБар фарқ аз ададҳои шуморавӣ, тартиби ашёро нишон медиҳад."
       },
       "examples": [
         {
@@ -233,7 +233,7 @@
           "zh": "我第一次跳舞是在七岁的时候。",
           "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.",
           "translation": {
-            "uz": "Men birinchi marta etti yoshimda raqs tushganman.",
+            "uz": "Men birinchi marta yetti yoshimda raqs tushganman.",
             "ru": "Я впервые танцевал в семь лет.",
             "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."
           }
@@ -244,7 +244,7 @@
   "dialogues": [
     {
       "scene": {
-        "uz": "Telefon qo'ng'iroqi",
+        "uz": "Telefon qo'ng'irog'i",
         "ru": "Телефонный разговор",
         "tj": "Занги телефон"
       },
@@ -254,9 +254,9 @@
           "zh": "你好！请问张欢在吗？",
           "pinyin": "Nǐ hǎo! Qǐngwèn Zhāng Huān zài ma?",
           "text": {
-            "uz": "Salom! Iltimos, Chjan Xuan bormi?",
+            "uz": "Salom! Kechirasiz, Chjan Xuan bormi?",
             "ru": "Здравствуйте! Скажите, Чжан Хуань здесь?",
-            "tj": "Салом! Лутфан, Чжан Хуан ҳаст?"
+            "tj": "Салом! Мебахшед, Чжан Хуан ҳаст?"
           }
         },
         {
@@ -266,7 +266,7 @@
           "text": {
             "uz": "Siz xato raqamga terdingiz, bizda Chjan Xuan ismli odam yo'q.",
             "ru": "Вы набрали неправильный номер, у нас нет человека по имени Чжан Хуань.",
-            "tj": "Шумо рақами хато зададед, дар ин ҷо Чжан Хуан нест."
+            "tj": "Шумо рақами нодуруст гирифтед, дар ин ҷо касе бо номи Чжан Хуан нест."
           }
         },
         {
@@ -303,7 +303,7 @@
           "zh": "我第一次跳舞是在七岁的时候。",
           "pinyin": "Wǒ dì yī cì tiàowǔ shì zài qī suì de shíhou.",
           "text": {
-            "uz": "Men birinchi marta etti yoshimda raqs tushganman.",
+            "uz": "Men birinchi marta yetti yoshimda raqs tushganman.",
             "ru": "Я впервые станцевал в семь лет.",
             "tj": "Ман бори аввал дар ҳафт солагӣ рақс кардам."
           }
@@ -313,7 +313,7 @@
           "zh": "我女儿今年七岁了。我希望她能跟您学跳舞，可以吗？",
           "pinyin": "Wǒ nǚ'ér jīnnián qī suì le. Wǒ xīwàng tā néng gēn nín xué tiàowǔ, kěyǐ ma?",
           "text": {
-            "uz": "Mening qizim bu yil etti yoshga kirdi. Umid qilamanki u sizdan raqs o'rgansa bo'ladimi?",
+            "uz": "Mening qizim bu yil yetti yoshga kirdi. U sizdan raqs o'rgansa, degan umiddaman, bo'ladimi?",
             "ru": "Моей дочери в этом году исполнилось семь лет. Я надеюсь, она сможет учиться танцевать у вас, можно?",
             "tj": "Духтарам имсол ҳафт сола шуд. Умедворам, ки вай метавонад назди шумо рақс ёд гирад, мумкин?"
           }
@@ -362,8 +362,8 @@
           "zh": "从下个星期一开始。",
           "pinyin": "Cóng xià ge xīngqīyī kāishǐ.",
           "text": {
-            "uz": "Kelasi dushanba kundan boshlab.",
-            "ru": "С ближайшего понедельника.",
+            "uz": "Kelasi dushanbadan boshlab.",
+            "ru": "Со следующего понедельника.",
             "tj": "Аз душанбаи оянда."
           }
         },
@@ -743,9 +743,9 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "你好！请问张欢在吗？ — Salom! Iltimos, Chjan Xuan bormi?",
+            "uz": "你好！请问张欢在吗？ — Salom! Kechirasiz, Chjan Xuan bormi?",
             "ru": "你好！请问张欢在吗？ — Здравствуйте! Скажите, Чжан Хуань здесь?",
-            "tj": "你好！请问张欢在吗？ — Салом! Лутфан, Чжан Хуан ҳаст?"
+            "tj": "你好！请问张欢在吗？ — Салом! Мебахшед, Чжан Хуан ҳаст?"
           }
         },
         {
@@ -814,9 +814,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "To'g'ri: 你 — 你好！请问张欢在吗？ (Salom! Iltimos, Chjan Xuan bormi?)",
+            "uz": "To'g'ri: 你 — 你好！请问张欢在吗？ (Salom! Kechirasiz, Chjan Xuan bormi?)",
             "ru": "Верно: 你 — 你好！请问张欢在吗？ (Здравствуйте! Скажите, Чжан Хуань здесь?)",
-            "tj": "Дуруст: 你 — 你好！请问张欢在吗？ (Салом! Лутфан, Чжан Хуан ҳаст?)"
+            "tj": "Дуруст: 你 — 你好！请问张欢在吗？ (Салом! Мебахшед, Чжан Хуан ҳаст?)"
           }
         },
         {

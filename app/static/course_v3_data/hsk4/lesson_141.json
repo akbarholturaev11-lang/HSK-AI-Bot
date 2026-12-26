@@ -54,7 +54,7 @@
       "pinyin": "ya",
       "pos": "part.",
       "meaning": {
-        "uz": "savol ohangini yumshatuvchi zarra",
+        "uz": "savol ohangini yumshatuvchi yuklama",
         "ru": "частица для смягчения вопроса",
         "tj": "ҳиссача барои нарм кардани савол"
       }
@@ -90,7 +90,7 @@
   "dialogues": [
     {
       "scene": {
-        "uz": "Xiaxia chet elda doktoranturada o'qish hujjatlarini tayyorlaydi",
+        "uz": "Xiaoxia chet elda doktoranturada o'qish hujjatlarini tayyorlaydi",
         "ru": "Сяося готовит документы для докторантуры за рубежом",
         "tj": "Сяося ҳуҷҷатҳои таҳсил дар докторантураи хориҷро омода мекунад"
       },
@@ -199,7 +199,7 @@
           "zh": "您从大学毕业开始工作，到现在才十年时间，怎么给公司赚了这么多钱？这让我非常吃惊。我想向您学习一下成功的经验。",
           "pinyin": "Nín cóng dàxué bìyè kāishǐ gōngzuò, dào xiànzài cái shí nián shíjiān, zěnme gěi gōngsī zhuànle zhème duō qián? Zhè ràng wǒ fēicháng chījīng. Wǒ xiǎng xiàng nín xuéxí yíxià chénggōng de jīngyàn.",
           "text": {
-            "uz": "Universitetni bitirib ishlay boshlaganingizga endi o'n yil bo'libdi, kompaniyaga bunchalik ko'p pulni qanday ishlatdingiz? Bu meni juda hayron qoldirdi. Sizdan muvaffaqiyat tajribasini o'rganmoqchiman.",
+            "uz": "Universitetni bitirib ishlay boshlaganingizga endi o'n yil bo'libdi, kompaniyaga bunchalik ko'p pulni qanday ishlab topdingiz? Bu meni juda hayron qoldirdi. Sizdan muvaffaqiyat tajribasini o'rganmoqchiman.",
             "ru": "Вы работаете всего десять лет после университета, как вы заработали для компании столько денег? Это меня очень удивило. Я хочу поучиться у вас опыту успеха.",
             "tj": "Аз хатми донишгоҳ то ҳоло ҳамагӣ даҳ сол шудааст, чӣ тавр барои ширкат ин қадар пул кор кардед? Ин маро хеле ҳайрон кард. Мехоҳам аз таҷрибаи муваффақияти шумо омӯзам."
           }
@@ -575,7 +575,7 @@
             "pinyin": "ya",
             "pos": "part.",
             "meaning": {
-              "uz": "savol ohangini yumshatuvchi zarra",
+              "uz": "savol ohangini yumshatuvchi yuklama",
               "ru": "частица для смягчения вопроса",
               "tj": "ҳиссача барои нарм кардани савол"
             }
@@ -584,7 +584,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'savol ohangini yumshatuvchi zarra' xitoycha qaysi?",
+            "uz": "'savol ohangini yumshatuvchi yuklama' xitoycha qaysi?",
             "ru": "'частица для смягчения вопроса' по-китайски?",
             "tj": "'ҳиссача барои нарм кардани савол' ба хитоӣ кадом аст?"
           },
@@ -601,7 +601,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "savol ohangini yumshatuvchi zarra = 呀 (ya)",
+            "uz": "savol ohangini yumshatuvchi yuklama = 呀 (ya)",
             "ru": "частица для смягчения вопроса = 呀 (ya)",
             "tj": "ҳиссача барои нарм кардани савол = 呀 (ya)"
           }
@@ -658,7 +658,7 @@
             [
               "呀",
               {
-                "uz": "savol ohangini yumshatuvchi zarra",
+                "uz": "savol ohangini yumshatuvchi yuklama",
                 "ru": "частица для смягчения вопроса",
                 "tj": "ҳиссача барои нарм кардани савол"
               }
@@ -842,7 +842,7 @@
             [
               "呀",
               {
-                "uz": "savol ohangini yumshatuvchi zarra",
+                "uz": "savol ohangini yumshatuvchi yuklama",
                 "ru": "частица для смягчения вопроса",
                 "tj": "ҳиссача барои нарм кардани савол"
               }

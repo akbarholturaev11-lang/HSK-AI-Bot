@@ -30,9 +30,9 @@ LESSON = {
             "Изучается 13 новых слов и 4 живых диалога."
         ),
         "tj": (
-            "Дар ин дарс шумо ёд мегиред, ки дар бораи нақшаҳои сафар, варзиш ва ҳаёти рӯзмарра сӯҳбат кунед. "
+            "Дар ин дарс шумо ёд мегиред, ки дар бораи нақшаҳои сафар, варзиш ва ҳаёти рӯзмарра суҳбат кунед. "
             "Мавзӯҳои асосии грамматикӣ: феъли ёрдамии 要, зарфи дараҷаи 最 ва рақамҳои тахминӣ (几, 多). "
-            "13 калимаи нав ва 4 мукотиба омӯхта мешавад."
+            "13 калимаи нав ва 4 гуфтугӯ омӯхта мешавад."
         ),
     }, ensure_ascii=False),
     "vocabulary_json": json.dumps([
@@ -60,20 +60,20 @@ LESSON = {
             "scene_tj": "Дар мактаб",
             "dialogue": [
                 {"speaker": "A", "zh": "我想去北京旅游，你觉得什么时候去最好？", "pinyin": "Wǒ xiǎng qù Běijīng lǚyóu, nǐ juéde shénme shíhou qù zuì hǎo?", "uz": "Men Pekinga sayohat qilmoqchiman, sen qachon borish eng yaxshi deb o'ylaysan?", "ru": "Я хочу поехать в Пекин, как ты думаешь, когда лучше всего ехать?", "tj": "Ман мехоҳам ба Пекин сафар кунам, ба назари ту кай рафтан беҳтар аст?"},
-                {"speaker": "B", "zh": "九月去北京旅游最好。",                     "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.",                              "uz": "Sent'abrda Pekinga sayohat qilish eng yaxshi.", "ru": "Лучше всего ехать в Пекин в сентябре.", "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."},
+                {"speaker": "B", "zh": "九月去北京旅游最好。",                     "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.",                              "uz": "Sentabrda Pekinga sayohat qilish eng yaxshi.", "ru": "Лучше всего ехать в Пекин в сентябре.", "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."},
                 {"speaker": "A", "zh": "为什么？",                               "pinyin": "Wèi shénme?",                                                      "uz": "Nega?", "ru": "Почему?", "tj": "Чаро?"},
-                {"speaker": "B", "zh": "九月的北京天气不冷也不热。",               "pinyin": "Jiǔ yuè de Běijīng tiānqì bù lěng yě bú rè.",                     "uz": "Sent'abrda Pekingning ob-havosi sovuq ham emas, issiq ham emas.", "ru": "В сентябре в Пекине погода ни холодная, ни жаркая.", "tj": "Дар моҳи сентябр ҳавои Пекин на сард аст ва на гарм."},
+                {"speaker": "B", "zh": "九月的北京天气不冷也不热。",               "pinyin": "Jiǔ yuè de Běijīng tiānqì bù lěng yě bú rè.",                     "uz": "Sentabrda Pekingning ob-havosi sovuq ham emas, issiq ham emas.", "ru": "В сентябре в Пекине погода ни холодная, ни жаркая.", "tj": "Дар моҳи сентябр ҳавои Пекин на сард аст ва на гарм."},
             ]
         },
         {
             "block_no": 2,
             "section_label": "课文 2",
-            "scene_uz": "Suratlarni ko'rib",
+            "scene_uz": "Suratlarni ko'rayotganda",
             "scene_ru": "Рассматривая фотографии",
-            "scene_tj": "Дар хонандани аксҳо",
+            "scene_tj": "Ҳангоми дидани суратҳо",
             "dialogue": [
                 {"speaker": "A", "zh": "你喜欢什么运动？",           "pinyin": "Nǐ xǐhuan shénme yùndòng?",            "uz": "Sen qanday sportni yaxshi ko'rasan?", "ru": "Какой спорт ты любишь?", "tj": "Ту кадом варзишро дӯст медорӣ?"},
-                {"speaker": "B", "zh": "我最喜欢踢足球。",           "pinyin": "Wǒ zuì xǐhuan tī zúqiú.",              "uz": "Men futbol o'ynashni eng ko'p yaxshi ko'raman.", "ru": "Больше всего я люблю играть в футбол.", "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."},
+                {"speaker": "B", "zh": "我最喜欢踢足球。",           "pinyin": "Wǒ zuì xǐhuan tī zúqiú.",              "uz": "Men futbol o'ynashni eng ko'p yaxshi ko'raman.", "ru": "Больше всего я люблю играть в футбол.", "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."},
                 {"speaker": "A", "zh": "下午我们一起去踢足球吧。",   "pinyin": "Xiàwǔ wǒmen yìqǐ qù tī zúqiú ba.",    "uz": "Tushdan keyin birga futbol o'ynamizmi?", "ru": "Давай после обеда вместе поиграем в футбол.", "tj": "Баъд аз нисфирӯзӣ биёед якҷо футбол бозем."},
                 {"speaker": "B", "zh": "好啊！",                     "pinyin": "Hǎo a!",                               "uz": "Ha, albatta!", "ru": "Конечно!", "tj": "Хуб, бале!"},
             ]
@@ -86,10 +86,10 @@ LESSON = {
             "scene_tj": "Дар хона",
             "dialogue": [
                 {"speaker": "A", "zh": "我们要不要买几个新的椅子？",  "pinyin": "Wǒmen yào bú yào mǎi jǐ ge xīn de yǐzi?", "uz": "Bir nechta yangi stul sotib olishimiz kerakmi?", "ru": "Нам купить несколько новых стульев?", "tj": "Мо бояд чанд курсии нав харем?"},
-                {"speaker": "B", "zh": "好啊。什么时候去买？",        "pinyin": "Hǎo a. Shénme shíhou qù mǎi?",            "uz": "Ha. Qachon boramiz?", "ru": "Хорошо. Когда пойдём покупать?", "tj": "Хуб. Кай меравем харидан?"},
+                {"speaker": "B", "zh": "好啊。什么时候去买？",        "pinyin": "Hǎo a. Shénme shíhou qù mǎi?",            "uz": "Ha. Qachon boramiz?", "ru": "Хорошо. Когда пойдём покупать?", "tj": "Хуб. Кай барои харидан меравем?"},
                 {"speaker": "A", "zh": "明天下午怎么样？",            "pinyin": "Míngtiān xiàwǔ zěnmeyàng?",              "uz": "Ertaga tushdan keyin qanday?", "ru": "Как насчёт завтра после обеда?", "tj": "Фардо баъд аз нисфирӯзӣ чӣ тавр?"},
-                {"speaker": "A", "zh": "你明天几点能回来？",          "pinyin": "Nǐ míngtiān jǐ diǎn néng huílái?",        "uz": "Ertaga sen necha da qaytib kelolasan?", "ru": "В котором часу ты завтра сможешь вернуться?", "tj": "Ту фардо соати чанд метавонӣ баргардӣ?"},
-                {"speaker": "B", "zh": "三点多。",                   "pinyin": "Sān diǎn duō.",                           "uz": "Uchdan keyin (taxminan).", "ru": "Около трёх (чуть после).", "tj": "Каме баъд аз соати се."},
+                {"speaker": "A", "zh": "你明天几点能回来？",          "pinyin": "Nǐ míngtiān jǐ diǎn néng huílái?",        "uz": "Ertaga soat nechada qaytib kela olasan?", "ru": "В котором часу ты завтра сможешь вернуться?", "tj": "Ту фардо соати чанд метавонӣ баргардӣ?"},
+                {"speaker": "B", "zh": "三点多。",                   "pinyin": "Sān diǎn duō.",                           "uz": "Uchdan keyin (taxminan).", "ru": "Чуть позже трёх.", "tj": "Каме баъд аз соати се."},
             ]
         },
         {
@@ -99,7 +99,7 @@ LESSON = {
             "scene_ru": "Дома",
             "scene_tj": "Дар хона",
             "dialogue": [
-                {"speaker": "A", "zh": "桌子下面有个猫。",                 "pinyin": "Zhuōzi xiàmiàn yǒu ge māo.",                             "uz": "Stol ostida mushuk bor.", "ru": "Под столом есть кошка.", "tj": "Зери мӯия як гурба аст."},
+                {"speaker": "A", "zh": "桌子下面有个猫。",                 "pinyin": "Zhuōzi xiàmiàn yǒu ge māo.",                             "uz": "Stol ostida mushuk bor.", "ru": "Под столом есть кошка.", "tj": "Зери миз як гурба ҳаст."},
                 {"speaker": "B", "zh": "那是我的猫，它叫花花。",           "pinyin": "Nà shì wǒ de māo, tā jiào Huāhua.",                     "uz": "Bu mening mushugim, u Huahua deb ataladi.", "ru": "Это моя кошка, её зовут Хуахуа.", "tj": "Ин гурбаи ман аст, номаш Хуахуа аст."},
                 {"speaker": "A", "zh": "它很漂亮。",                       "pinyin": "Tā hěn piàoliang.",                                      "uz": "U juda chiroyli.", "ru": "Она очень красивая.", "tj": "Вай хеле зебо аст."},
                 {"speaker": "B", "zh": "是啊，我觉得它的眼睛最漂亮。",     "pinyin": "Shì a, wǒ juéde tā de yǎnjing zuì piàoliang.",           "uz": "Ha, menimcha uning ko'zlari eng chiroyli.", "ru": "Да, я думаю, что её глаза самые красивые.", "tj": "Бале, ба назари ман чашмонаш аз ҳама зеботаранд."},
@@ -155,8 +155,8 @@ LESSON = {
                 "Пеш аз сифат ё феъл меояд ва дараҷаи аълоро ифода мекунад."
             ),
             "examples": [
-                {"zh": "九月去北京旅游最好。",   "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.", "uz": "Pekinga sent'abrda borish eng yaxshi.", "ru": "Лучше всего ехать в Пекин в сентябре.", "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."},
-                {"zh": "我最喜欢踢足球。",       "pinyin": "Wǒ zuì xǐhuan tī zúqiú.",           "uz": "Men eng ko'p futbol o'ynashni yaxshi ko'raman.", "ru": "Больше всего я люблю играть в футбол.", "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."},
+                {"zh": "九月去北京旅游最好。",   "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.", "uz": "Pekinga sentabrda borish eng yaxshi.", "ru": "Лучше всего ехать в Пекин в сентябре.", "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."},
+                {"zh": "我最喜欢踢足球。",       "pinyin": "Wǒ zuì xǐhuan tī zúqiú.",           "uz": "Men eng ko'p futbol o'ynashni yaxshi ko'raman.", "ru": "Больше всего я люблю играть в футбол.", "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."},
             ]
         },
         {
@@ -181,7 +181,7 @@ LESSON = {
                 "• 多 (duō) — баъд аз рақам + воҳид маънои 'зиёда аз, бештар' дорад."
             ),
             "examples": [
-                {"zh": "这里有几个杯子。",   "pinyin": "Zhèlǐ yǒu jǐ ge bēizi.",  "uz": "Bu yerda bir nechta qadah bor.", "ru": "Здесь есть несколько стаканов.", "tj": "Инҷо чанд косача вуҷуд дорад."},
+                {"zh": "这里有几个杯子。",   "pinyin": "Zhèlǐ yǒu jǐ ge bēizi.",  "uz": "Bu yerda bir nechta stakan bor.", "ru": "Здесь есть несколько стаканов.", "tj": "Дар ин ҷо чанд пиёла ҳаст."},
                 {"zh": "它六个多月了。",     "pinyin": "Tā liù ge duō yuè le.",    "uz": "U olti oydan ziyod bo'ldi.", "ru": "Ей уже больше шести месяцев.", "tj": "Вай зиёда аз шаш моҳ шудааст."},
             ]
         },
@@ -206,8 +206,8 @@ LESSON = {
             "no": 2,
             "type": "translate_to_uzbek",
             "instruction_uz": "Quyidagi so'zlarning o'zbekchasini yozing:",
-            "instruction_ru": "Напишите узбекский эквивалент следующих слов:",
-            "instruction_tj": "Маъноро ба забони ӯзбекӣ нависед:",
+            "instruction_ru": "Напишите русский эквивалент следующих слов:",
+            "instruction_tj": "Маъноро ба забони тоҷикӣ нависед:",
             "items": [
                 {"prompt_uz": "觉得",   "answer": "deb o'ylash, his qilish", "pinyin": "juéde"},
                 {"prompt_uz": "运动",   "answer": "sport; sport qilmoq",     "pinyin": "yùndòng"},

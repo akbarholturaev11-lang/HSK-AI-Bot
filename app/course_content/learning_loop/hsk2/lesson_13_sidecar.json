@@ -53,7 +53,7 @@
       "tj": "Чӣ тавр мегӯед, ки ашё аз они кист?",
       "uz": "Buyum kimniki ekanini qanday aytasiz?"
     },
-    "next_source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
+    "next_source_sha": "50e3b2489e8f84f501342b5ce1897232493460e37bca342a97759b0b936bd3de",
     "next_task_id": "hsk2.identify_watch_owner.v1.mission",
     "probe_task_ids": [
       "hsk2.identify_watch_owner.v1.probe.0",
@@ -61,11 +61,11 @@
       "hsk2.identify_watch_owner.v1.probe.2",
       "hsk2.identify_watch_owner.v1.probe.3"
     ],
-    "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+    "source_sha": "4295448f2026c5cff22d31a4aba10255900a0d102a0c90de368e3b13750ba566",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "6a9ca0f290bec47f464557f5e3a5de5cc5b5e2c1a1f4720154760d0ef4fe4a9f",
+  "digest": "cc071f93115055021e0d403dceb109245b4c572606cdfb35b793e6e52e7c985d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

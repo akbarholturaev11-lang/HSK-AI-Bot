@@ -13,7 +13,7 @@ LESSON = {
     "lesson_order": 1,
     "lesson_code": "HSK3-L01",
     "title": "周末你有什么打算",
-    "goal": json.dumps({"uz": "Dam olish kunlari rejalari haqida gaplashish; 结果补语'好', '一……也/都+不/没……' va 那 bog'lovchisini o'zlashtirish.", "ru": "Говорить о планах на выходные; освоить результативное дополнение '好', конструкцию '一……也/都+不/没……' и союз 那.", "tj": "Сӯҳбат дар бораи нақшаҳои охири ҳафта; азхудкунии иловаи натиҷавии '好', сохти '一……也/都+不/没……' ва пайвандаки 那."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Dam olish kunlari rejalari haqida gaplashish; 结果补语'好', '一……也/都+不/没……' va 那 bog'lovchisini o'zlashtirish.", "ru": "Говорить о планах на выходные; освоить результативное дополнение '好', конструкцию '一……也/都+不/没……' и союз 那.", "tj": "Суҳбат дар бораи нақшаҳои охири ҳафта; азхудкунии иловаи натиҷавии '好', сохти '一……也/都+不/没……' ва пайвандаки 那."}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Bu darsda dam olish kunlari rejalari muhokama qilinadi. Maktab, uy, park va kafedagi suhbatlar orqali reja qilish, takliflar berish va inkor ifodalash ko'nikmasi shakllanadi. Asosiy grammatik mavzular: natija to'ldiruvchisi '好', '一……也/都+不/没……' inkor qolipi va 那 bog'lovchisi.", "ru": "В этом уроке обсуждаются планы на выходные дни. Навыки планирования, предложений и выражения отрицания формируются через диалоги в школе, дома, в парке и кафе. Основные грамматические темы: результативное дополнение '好', конструкция '一……也/都+不/没……' и союз 那.", "tj": "Дар ин дарс нақшаҳои охири ҳафта муҳокима карда мешавад. Малакаҳои нақша кашидан, пешниҳод кардан ва ифодаи инкор бо ёрии гуфтугӯҳо дар мактаб, хона, боғ ва қаҳвахона ташаккул меёбанд. Мавзӯҳои асосии грамматикӣ: иловаи натиҷавии '好', сохти '一……也/都+不/没……' ва пайвандаки 那."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "周末",  "pinyin": "zhōumò",   "pos": "n.",    "uz": "dam olish kuni, hafta oxiri",     "ru": "выходные дни, конец недели",       "tj": "охири ҳафта, рӯзҳои истироҳат"},
@@ -65,7 +65,7 @@ LESSON = {
             "scene_tj": "Дар қаҳвахона, ду дӯст",
             "dialogue": [
                 {"speaker": "A", "zh": "你为什么着急？发生什么事了吗？", "pinyin": "Nǐ wèishénme zháojí? Fāshēng shénme shì le ma?", "uz": "Nima uchun tashvishlanayapsan? Nimadur bo'ldimi?", "ru": "Почему ты нервничаешь? Что-то случилось?", "tj": "Чаро ташвиш мекашӣ? Оё чизе шуд?"},
-                {"speaker": "B", "zh": "我约了朋友在这儿见面，他一个电话也没打。", "pinyin": "Wǒ yuē le péngyou zài zhèr jiànmiàn, tā yī ge diànhuà yě méi dǎ.", "uz": "Do'stimni bu yerda uchrashishga chaqirgan edim, u bitta ham qo'ng'iroq qilmadi.", "ru": "Я договорился встретиться с другом здесь, он не позвонил ни разу.", "tj": "Ман бо дӯстам қарор гузоштам, ки инҷо вохӯрем, вай як занг ҳам назад."},
+                {"speaker": "B", "zh": "我约了朋友在这儿见面，他一个电话也没打。", "pinyin": "Wǒ yuē le péngyou zài zhèr jiànmiàn, tā yī ge diànhuà yě méi dǎ.", "uz": "Do'stimni bu yerda uchrashishga chaqirgan edim, u bitta ham qo'ng'iroq qilmadi.", "ru": "Я договорился встретиться с другом здесь, он не позвонил ни разу.", "tj": "Ман бо дӯстам қарор гузоштам, ки ин ҷо вохӯрем, вай як занг ҳам назад."},
                 {"speaker": "A", "zh": "别着急，他也许在路上。要不要我帮你准备面包？", "pinyin": "Bié zháojí, tā yěxǔ zài lùshang. Yào bú yào wǒ bāng nǐ zhǔnbèi miànbāo?", "uz": "Xavotir olma, u yo'lda bo'lsa kerak. Non tayyorlashga yordam beraymi?", "ru": "Не нервничай, он, наверное, в дороге. Хочешь, я помогу приготовить хлеб?", "tj": "Ташвиш накаш, вай шояд дар роҳ бошад. Оё мехоҳӣ ман ба тайёр кардани нон кӯмак кунам?"},
                 {"speaker": "B", "zh": "谢谢，不用了。他来了！你看，他从南方来的。", "pinyin": "Xièxie, bú yòng le. Tā lái le! Nǐ kàn, tā cóng nánfāng lái de.", "uz": "Rahmat, kerak emas. U keldi! Qara, u janubdan kelgan.", "ru": "Спасибо, не нужно. Он пришёл! Смотри, он приехал с юга.", "tj": "Раҳмат, лозим нест. Вай омад! Бубин, вай аз ҷануб омадааст."},
             ]
@@ -104,7 +104,7 @@ LESSON = {
                 "Отрицание: 没+做好 (не сделал/не завершил)."
             ),
             "rule_tj": (
-                "Зарраи '好' пас аз феъл нишон медиҳад, ки амал бомуваффақият ё пурра иҷро шудааст.\n"
+                "Ҳиссачаи '好' пас аз феъл нишон медиҳад, ки амал бомуваффақият ё пурра иҷро шудааст.\n"
                 "Сохт: Феъл + 好 + 了\n"
                 "Масалан: 做好了 (иҷро кард), 准备好了 (тайёр кард), 写好了 (навишт).\n"
                 "Инкор: 没+做好 (иҷро накард/тамом накард)."
@@ -243,7 +243,7 @@ LESSON = {
             "instruction_uz": "Dam olish kunlari rejangiz haqida 5-6 gapdan iborat qisqa matn yozing. 打算, 准备好, 那 so'zlarini ishlating.",
             "instruction_ru": "Напишите небольшой текст из 5–6 предложений о своих планах на выходные. Используйте слова 打算, 准备好, 那.",
             "instruction_tj": "Дар бораи нақшаҳои охири ҳафтаи худ матни хурде аз 5-6 ҷумла нависед. Калимаҳои 打算, 准备好, 那-ро истифода баред.",
-            "topic_uz": "Mening dam olish kuni rejasi",
+            "topic_uz": "Mening dam olish kuni rejam",
             "topic_ru": "Мои планы на выходные",
             "topic_tj": "Нақшаи охири ҳафтаи ман",
         },

@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "新年就要到了",
   "subtitle": {
-    "uz": "Yaqin kelajakda bo'ladigan voqeani bildiruvchi '要……了' / '快要……了' va '都……了' konstruktsiyalarini o'rganish.",
+    "uz": "Yaqin kelajakda bo'ladigan voqeani bildiruvchi '要……了' / '快要……了' va '都……了' konstruksiyalarini o'rganish.",
     "ru": "Изучение конструкций '要……了' / '快要……了' для выражения ближайшего будущего и конструкции '都……了'.",
     "tj": "Омӯзиши конструксияҳои '要……了' / '快要……了' барои ифодаи оянда ва '都……了'."
   },
@@ -21,9 +21,9 @@
       "pinyin": "dàjiā",
       "pos": "pron.",
       "meaning": {
-        "uz": "hamma, barchalar",
+        "uz": "hamma, barcha",
         "ru": "все, каждый",
-        "tj": "ҳама, тамоми"
+        "tj": "ҳама, ҳамагон"
       }
     },
     {
@@ -53,13 +53,13 @@
     {
       "no": 2,
       "title": {
-        "uz": "'Dōu……le' ta'kid konstruktsiyasi",
+        "uz": "'Dōu……le' ta'kid konstruksiyasi",
         "ru": "Конструкция '都……了' для выражения удивления",
         "tj": "Конструксияи '都……了' барои таъкид"
       },
       "title_zh": "\"都……了\"",
       "rule": {
-        "uz": "'Dōu……le' konstruktsiyasi ta'kid bildiradi: vaqt yoki miqdor allaqachon ancha ko'p yoki kutilgandan ortiq bo'lib qoldi. O'zbek tilidagi '…bo'lib ketdi!' yoki '…bo'lib qoldi-ku!' iborasiga o'xshaydi. Ko'pincha hayrat yoki norozilik ifodalamoqda qo'llanadi.",
+        "uz": "'Dōu……le' konstruksiyasi ta'kid bildiradi: vaqt yoki miqdor allaqachon ancha ko'p yoki kutilgandan ortiq bo'lib qoldi. O'zbek tilidagi '…bo'lib ketdi!' yoki '…bo'lib qoldi-ku!' iborasiga o'xshaydi. Ko'pincha hayrat yoki norozilik ifodalamoqda qo'llanadi.",
         "ru": "Конструкция '都……了' выражает акцент: время или количество уже достигло неожиданного или чрезмерного уровня. Аналог русского 'уже … же!' или 'ну и…!'. Часто выражает удивление или недовольство.",
         "tj": "Конструксияи '都……了' таъкид мекунад: вақт ё миқдор аллакай ба сатҳи ғайричашмдошт ё аз ҳад зиёд расидааст. Ба ибораҳои '…шуду рафт!' ё '…шуд-ку!' дар тоҷикӣ монанд аст. Аксар вақт ҳайрат ё норозигиро ифода мекунад."
       },
@@ -70,7 +70,7 @@
           "translation": {
             "uz": "Soat sakkiz qirq bo'lib qoldi!",
             "ru": "Уже восемь сорок!",
-            "tj": "Дигар соати ҳашту чил шуд!"
+            "tj": "Аллакай соат ҳашту чил шуд!"
           }
         },
         {
@@ -130,7 +130,7 @@
           "text": {
             "uz": "Chipta oldingizmi?",
             "ru": "Ты уже купил(а) билет?",
-            "tj": "Оё шумо чиптаи сафар харидаед?"
+            "tj": "Оё шумо чипта харидаед?"
           }
         },
         {
@@ -186,7 +186,7 @@
     },
     {
       "scene": {
-        "uz": "Stantsiyada",
+        "uz": "Stansiyada",
         "ru": "На станции",
         "tj": "Дар истгоҳ"
       },
@@ -198,7 +198,7 @@
           "text": {
             "uz": "Singling nima uchun hali kelmadi? Soat sakkiz qirq bo'lib qoldi!",
             "ru": "Почему твоя сестра ещё не пришла? Уже восемь сорок!",
-            "tj": "Чаро хоҳари хурдиат ҳанӯз наомад? Дигар соати ҳашту чил шуд!"
+            "tj": "Чаро хоҳари хурдиат ҳанӯз наомад? Аллакай соат ҳашту чил шуд!"
           }
         },
         {
@@ -247,7 +247,7 @@
           "text": {
             "uz": "Osmon bulutlandi, ketishim kerak.",
             "ru": "Небо затянулось тучами, мне нужно идти.",
-            "tj": "Осмон абрнок шуд, бояд бираваm."
+            "tj": "Осмон абрнок шуд, ман бояд равам."
           }
         },
         {
@@ -267,7 +267,7 @@
           "text": {
             "uz": "Muammo yo'q, men avtobus bilan boraman.",
             "ru": "Ничего, я поеду на автобусе.",
-            "tj": "Мушкил нест, ман бо автобус мераваm."
+            "tj": "Мушкил нест, ман бо автобус меравам."
           }
         },
         {
@@ -301,18 +301,18 @@
             "pinyin": "dàjiā",
             "pos": "pron.",
             "meaning": {
-              "uz": "hamma, barchalar",
+              "uz": "hamma, barcha",
               "ru": "все, каждый",
-              "tj": "ҳама, тамоми"
+              "tj": "ҳама, ҳамагон"
             }
           }
         },
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'hamma, barchalar' xitoycha qaysi?",
+            "uz": "'hamma, barcha' xitoycha qaysi?",
             "ru": "'все, каждый' по-китайски?",
-            "tj": "'ҳама, тамоми' ба хитоӣ кадом аст?"
+            "tj": "'ҳама, ҳамагон' ба хитоӣ кадом аст?"
           },
           "title": {
             "uz": "Xitoycha qanday?",
@@ -327,9 +327,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "hamma, barchalar = 大家 (dàjiā)",
+            "uz": "hamma, barcha = 大家 (dàjiā)",
             "ru": "все, каждый = 大家 (dàjiā)",
-            "tj": "ҳама, тамоми = 大家 (dàjiā)"
+            "tj": "ҳама, ҳамагон = 大家 (dàjiā)"
           }
         },
         {
@@ -423,7 +423,7 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             }
           ],
           "correct_index": 0,
@@ -453,9 +453,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "大家 = hamma, barchalar (dàjiā)",
+            "uz": "大家 = hamma, barcha (dàjiā)",
             "ru": "大家 = все, каждый (dàjiā)",
-            "tj": "大家 = ҳама, тамоми (dàjiā)"
+            "tj": "大家 = ҳама, ҳамагон (dàjiā)"
           }
         },
         {
@@ -464,9 +464,9 @@
             [
               "大家",
               {
-                "uz": "hamma, barchalar",
+                "uz": "hamma, barcha",
                 "ru": "все, каждый",
-                "tj": "ҳама, тамоми"
+                "tj": "ҳама, ҳамагон"
               }
             ],
             [
@@ -508,13 +508,13 @@
           "g": {
             "no": 2,
             "title": {
-              "uz": "'Dōu……le' ta'kid konstruktsiyasi",
+              "uz": "'Dōu……le' ta'kid konstruksiyasi",
               "ru": "Конструкция '都……了' для выражения удивления",
               "tj": "Конструксияи '都……了' барои таъкид"
             },
             "title_zh": "\"都……了\"",
             "rule": {
-              "uz": "'Dōu……le' konstruktsiyasi ta'kid bildiradi: vaqt yoki miqdor allaqachon ancha ko'p yoki kutilgandan ortiq bo'lib qoldi. O'zbek tilidagi '…bo'lib ketdi!' yoki '…bo'lib qoldi-ku!' iborasiga o'xshaydi. Ko'pincha hayrat yoki norozilik ifodalamoqda qo'llanadi.",
+              "uz": "'Dōu……le' konstruksiyasi ta'kid bildiradi: vaqt yoki miqdor allaqachon ancha ko'p yoki kutilgandan ortiq bo'lib qoldi. O'zbek tilidagi '…bo'lib ketdi!' yoki '…bo'lib qoldi-ku!' iborasiga o'xshaydi. Ko'pincha hayrat yoki norozilik ifodalamoqda qo'llanadi.",
               "ru": "Конструкция '都……了' выражает акцент: время или количество уже достигло неожиданного или чрезмерного уровня. Аналог русского 'уже … же!' или 'ну и…!'. Часто выражает удивление или недовольство.",
               "tj": "Конструксияи '都……了' таъкид мекунад: вақт ё миқдор аллакай ба сатҳи ғайричашмдошт ё аз ҳад зиёд расидааст. Ба ибораҳои '…шуду рафт!' ё '…шуд-ку!' дар тоҷикӣ монанд аст. Аксар вақт ҳайрат ё норозигиро ифода мекунад."
             },
@@ -525,7 +525,7 @@
                 "translation": {
                   "uz": "Soat sakkiz qirq bo'lib qoldi!",
                   "ru": "Уже восемь сорок!",
-                  "tj": "Дигар соати ҳашту чил шуд!"
+                  "tj": "Аллакай соат ҳашту чил шуд!"
                 }
               },
               {
@@ -679,9 +679,9 @@
             [
               "大家",
               {
-                "uz": "hamma, barchalar",
+                "uz": "hamma, barcha",
                 "ru": "все, каждый",
-                "tj": "ҳама, тамоми"
+                "tj": "ҳама, ҳамагон"
               }
             ],
             [
@@ -744,7 +744,7 @@
             {
               "uz": "chipta, bilet",
               "ru": "билет",
-              "tj": "чиптаи сафар"
+              "tj": "чипта"
             },
             {
               "uz": "kun, sana",
@@ -752,7 +752,7 @@
               "tj": "рӯз, сана"
             },
             {
-              "uz": "temir yo'l stantsiyasi, vokzal",
+              "uz": "temir yo'l stansiyasi, vokzal",
               "ru": "железнодорожная станция, вокзал",
               "tj": "истгоҳи роҳи оҳан, вокзал"
             },

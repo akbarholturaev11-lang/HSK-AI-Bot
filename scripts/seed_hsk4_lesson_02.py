@@ -237,8 +237,8 @@ LESSON = {
                 "no": 2,
                 "type": "translate_to_uzbek",
                 "instruction_uz": "Quyidagi so'zlarning o'zbekchasini yozing:",
-                "instruction_ru": "Напишите узбекский эквивалент следующих слов:",
-                "instruction_tj": "Муодили ӯзбекии калимаҳои зеринро нависед:",
+                "instruction_ru": "Напишите русский эквивалент следующих слов:",
+                "instruction_tj": "Муодили тоҷикии калимаҳои зеринро нависед:",
                 "items": [
                     {"prompt_uz": "正好", "prompt_ru": "正好", "prompt_tj": "正好", "answer": "aynan, to'g'ri keldi", "pinyin": "zhènghǎo"},
                     {"prompt_uz": "差不多", "prompt_ru": "差不多", "prompt_tj": "差不多", "answer": "deyarli, taxminan", "pinyin": "chàbuduō"},

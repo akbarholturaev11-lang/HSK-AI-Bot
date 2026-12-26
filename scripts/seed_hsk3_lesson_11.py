@@ -12,8 +12,8 @@ LESSON = {
     "lesson_order": 11,
     "lesson_code": "HSK3-L11",
     "title": json.dumps({"zh": "别忘了把空调关了", "uz": "Konditsionerni o'chirishni unutma", "ru": "Не забудь выключить кондиционер", "tj": "Фаромӯш накун ки кондитсионерро хомӯш кунӣ"}, ensure_ascii=False),
-    "goal": json.dumps({"uz": "把-konstruktsiyasi (1-qism), taxminiy sonlar '左右' va fe'l+了+ob'ekt+了 o'rganish", "ru": "Изучить конструкцию 把 (часть 1), приблизительные числа '左右' и Гл+了+объект+了", "tj": "Омӯхтани сохти 把 (қисми 1), рақамҳои тахминии '左右' ва Ф+了+объект+了"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda '把'-konstruktsiyasining asosiy qo'llanishini, '左右' taxminiy ko'rsatkichini va 'F+了+OB+了' iborasini o'rganamiz.", "ru": "В этом уроке мы изучим основное использование конструкции '把', показатель приблизительности '左右' и выражение 'Гл+了+объект+了'.", "tj": "Дар ин дарс мо истифодаи асосии сохти '把', нишондиҳандаи тахминии '左右' ва ибораи 'Ф+了+объект+了'-ро меомӯзем."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "把-konstruksiyasi (1-qism), taxminiy sonlar '左右' va fe'l+了+obyekt+了 o'rganish", "ru": "Изучить конструкцию 把 (часть 1), приблизительные числа '左右' и Гл+了+объект+了", "tj": "Омӯхтани сохти 把 (қисми 1), рақамҳои тахминии '左右' ва Ф+了+объект+了"}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda '把'-konstruksiyasining asosiy qo'llanishini, '左右' taxminiy ko'rsatkichini va 'F+了+OB+了' iborasini o'rganamiz.", "ru": "В этом уроке мы изучим основное использование конструкции '把', показатель приблизительности '左右' и выражение 'Гл+了+объект+了'.", "tj": "Дар ин дарс мо истифодаи асосии сохти '把', нишондиҳандаи тахминии '左右' ва ибораи 'Ф+了+объект+了'-ро меомӯзем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "空调", "pinyin": "kōngtiáo", "pos": "n", "uz": "konditsioner", "ru": "кондиционер", "tj": "кондитсионер"},
         {"no": 2, "zh": "关", "pinyin": "guān", "pos": "v", "uz": "o'chirmoq, yopmoq", "ru": "выключать, закрывать", "tj": "хомӯш кардан, бастан"},
@@ -46,9 +46,9 @@ LESSON = {
             "section_label": "课文 2",
             "title": {"uz": "Xonani tartibga solish", "ru": "Уборка комнаты", "tj": "Тартиб додани хона"},
             "dialogue": [
-                {"speaker": "A", "zh": "你把房间收拾一下吧，太乱了！", "pinyin": "Nǐ bǎ fángjiān shōushi yīxià ba, tài luàn le!", "uz": "Xonangni bir tartibga sol, juda tarqoq!", "ru": "Убери комнату, слишком беспорядок!", "tj": "Хонаатро тартиб деҳ, хеле барҳам хӯрда!"},
+                {"speaker": "A", "zh": "你把房间收拾一下吧，太乱了！", "pinyin": "Nǐ bǎ fángjiān shōushi yīxià ba, tài luàn le!", "uz": "Xonangni bir tartibga sol, juda tartibsiz!", "ru": "Убери комнату, слишком беспорядок!", "tj": "Хонаатро тартиб деҳ, хеле бетартиб аст!"},
                 {"speaker": "B", "zh": "好，我大概需要一个小时左右。", "pinyin": "Hǎo, wǒ dàgài xūyào yī gè xiǎoshí zuǒyòu.", "uz": "Yaxshi, menga taxminan bir soat kerak bo'ladi.", "ru": "Хорошо, мне нужно примерно около часа.", "tj": "Хуб, ба ман тахминан як соат лозим мешавад."},
-                {"speaker": "A", "zh": "先把东西都放到原来的地方。", "pinyin": "Xiān bǎ dōngxi dōu fàng dào yuánlái de dìfāng.", "uz": "Avval hamma narsani o'z joyiga qo'y.", "ru": "Сначала положи все вещи на место.", "tj": "Аввал ҳама чизро ба ҷои аслиаш монд."},
+                {"speaker": "A", "zh": "先把东西都放到原来的地方。", "pinyin": "Xiān bǎ dōngxi dōu fàng dào yuánlái de dìfāng.", "uz": "Avval hamma narsani o'z joyiga qo'y.", "ru": "Сначала положи все вещи на место.", "tj": "Аввал ҳама чизро ба ҷояш мон."},
                 {"speaker": "B", "zh": "明白了，我把灯也打开，看得清楚些。", "pinyin": "Míngbái le, wǒ bǎ dēng yě dǎkāi, kàn de qīngchu xiē.", "uz": "Tushundim, chiroqni ham yoqaman, aniqroq ko'rinsin.", "ru": "Понял, включу и свет, чтобы было лучше видно.", "tj": "Фаҳмидам, чароғро ҳам меафрӯзам, равшантар шавад."}
             ]
         },
@@ -79,10 +79,10 @@ LESSON = {
         {
             "no": 1,
             "title_zh": "把字句①：把 + O + V + 结果/趋向补语",
-            "title_uz": "把-konstruktsiyasi①: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
+            "title_uz": "把-konstruksiyasi①: 把 + OB + F + natija/yo'nalish to'ldiruvchisi",
             "title_ru": "Конструкция 把①: 把 + объект + Гл + результатное/направленное дополнение",
             "title_tj": "Сохти 把①: 把 + объект + Ф + пуркунандаи натиҷа/самт",
-            "rule_uz": "'把'-konstruktsiyasi ob'ektga nisbatan harakatning natijasini ta'kidlaydi. Tuzilma: Subekt + 把 + ob'ekt + fe'l + natija. Fe'l yolg'iz kelmaydi, oldida yoki keyin qo'shimcha element bo'lishi kerak.",
+            "rule_uz": "'把'-konstruksiyasi obyektga nisbatan harakatning natijasini ta'kidlaydi. Tuzilma: Subyekt + 把 + obyekt + fe'l + natija. Fe'l yolg'iz kelmaydi, oldida yoki keyin qo'shimcha element bo'lishi kerak.",
             "rule_ru": "Конструкция '把' подчёркивает результат действия над объектом. Структура: Подлежащее + 把 + объект + глагол + результат. Глагол не стоит один, нужен дополнительный элемент.",
             "rule_tj": "Сохти '把' натиҷаи амал нисбат ба объектро таъкид мекунад. Сохт: Мубтадо + 把 + объект + феъл + натиҷа. Феъл танҳо намеояд, унсури иловагӣ лозим аст.",
             "examples": [
@@ -107,7 +107,7 @@ LESSON = {
         {
             "no": 3,
             "title_zh": "动词 + 了 + 宾语 + 了",
-            "title_uz": "Fe'l + le + ob'ekt + le (harakat tugallangan)",
+            "title_uz": "Fe'l + le + obyekt + le (harakat tugallangan)",
             "title_ru": "Глагол + 了 + объект + 了 (действие завершено)",
             "title_tj": "Феъл + 了 + объект + 了 (амал тамом шудааст)",
             "rule_uz": "Bu tuzilma harakatning allaqachon tugallanganini yoki o'zgarish yuz berganini bildiradi. Birinchi 了 fe'ldan keyin, ikkinchisi gap oxirida keladi. Masalan: 关了门了 = eshikni allaqachon yopdim.",
@@ -127,7 +127,7 @@ LESSON = {
                 {"no": 1, "uz": "Konditsionerni o'chirishni unutma!", "ru": "Не забудь выключить кондиционер!", "tj": "Фаромӯш накун ки кондитсионерро хомӯш кунӣ!"},
                 {"no": 2, "uz": "U kitobni stolga qo'ydi.", "ru": "Он положил книгу на стол.", "tj": "Вай китобро ба болои миз монд."},
                 {"no": 3, "uz": "Menga taxminan bir soat kerak bo'ladi.", "ru": "Мне нужно примерно около часа.", "tj": "Ба ман тахминан як соат лозим мешавад."},
-                {"no": 4, "uz": "Avval hamma narsani o'z joyiga qo'y.", "ru": "Сначала положи все вещи на место.", "tj": "Аввал ҳама чизро ба ҷои аслиаш монд."},
+                {"no": 4, "uz": "Avval hamma narsani o'z joyiga qo'y.", "ru": "Сначала положи все вещи на место.", "tj": "Аввал ҳама чизро ба ҷояш мон."},
                 {"no": 5, "uz": "U ovqat yedi, endi och emas.", "ru": "Он уже поел, больше не голоден.", "tj": "Вай хӯрок хӯрд, дигар гурусна нест."}
             ]
         },
@@ -173,13 +173,13 @@ LESSON = {
         {
             "type": "translate_to_native",
             "answers": [
-                {"no": 1, "uz": "Xonangni tartibga sol, juda tarqoq!", "ru": "Убери комнату, слишком беспорядок!", "tj": "Хонаатро тартиб деҳ, хеле барҳам хӯрда!"},
+                {"no": 1, "uz": "Xonangni tartibga sol, juda tartibsiz!", "ru": "Убери комнату, слишком беспорядок!", "tj": "Хонаатро тартиб деҳ, хеле бетартиб аст!"},
                 {"no": 2, "uz": "Chiqayotganda eshikni qulflashni unutma.", "ru": "Когда выходишь, не забудь запереть дверь.", "tj": "Вақти баромадан фаромӯш накун ки дарро қулф занӣ."}
             ]
         }
     ], ensure_ascii=False),
     "homework_json": json.dumps([
-        {"task_no": 1, "uz": "'把'-konstruktsiyasidan foydalanib, uyda bajariladigan 5 ta ish haqida jumla tuzing (masalan: eshikni yopish, chiroqni o'chirish).", "ru": "Составьте 5 предложений о домашних делах, используя конструкцию '把' (например: закрыть дверь, выключить свет).", "tj": "5 ҷумла дар бораи корҳои хонагӣ бо сохти '把' тартиб диҳед (масалан: бастани дар, хомӯш кардани чароғ)."},
+        {"task_no": 1, "uz": "'把'-konstruksiyasidan foydalanib, uyda bajariladigan 5 ta ish haqida jumla tuzing (masalan: eshikni yopish, chiroqni o'chirish).", "ru": "Составьте 5 предложений о домашних делах, используя конструкцию '把' (например: закрыть дверь, выключить свет).", "tj": "5 ҷумла дар бораи корҳои хонагӣ бо сохти '把' тартиб диҳед (масалан: бастани дар, хомӯш кардани чароғ)."},
         {"task_no": 2, "uz": "'左右' ishlatib, 3 ta jumla yozing: qancha vaqt, qancha masofa yoki qancha narsangiz borligini aytib bering.", "ru": "Напишите 3 предложения с '左右' о времени, расстоянии или количестве чего-либо.", "tj": "3 ҷумла бо '左右' нависед: дар бораи вақт, масофа ё миқдори чизе."}
     ], ensure_ascii=False),
     "is_active": True

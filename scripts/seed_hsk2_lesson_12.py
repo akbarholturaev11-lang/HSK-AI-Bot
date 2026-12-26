@@ -13,10 +13,10 @@ LESSON = {
     "lesson_order": 12,
     "lesson_code": "HSK2-L12",
     "title": "你穿得太少了",
-    "goal": json.dumps({"uz": "Holat to'ldiruvchisi ('de' yuklamasi bilan) va 'bǐ' qiyoslash gapining kengaytirilgan shaklini o'rganish.", "ru": "Изучение дополнения состояния (с частицей 'de') и расширенной формы конструкции сравнения 'bǐ'.", "tj": "Омӯзиши илова ба ҳолат (бо зарраи 'de') ва шакли васеъшудаи конструксияи муқоисавии 'bǐ'."}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda kundalik hayotdagi harakatlarni qanday bajarilganligini tasvirlashni o'rganamiz. 'De' yuklamasi yordamida holat to'ldiruvchisi hosil qilib, uyqu, ovqatlanish, kiyinish kabi harakatlarni baholashni mashq qilamiz. Shuningdek, 'bǐ' qiyoslovini fe'l birikmalariga tatbiq qilishni o'rganamiz.", "ru": "На этом уроке мы учимся описывать, как выполняются действия в повседневной жизни. Отрабатываем образование дополнения состояния с помощью частицы 'de' для оценки таких действий, как сон, еда, одевание. Также учимся применять сравнение 'bǐ' к глагольным конструкциям.", "tj": "Дар ин дарс ёд мегирем тавсиф кунем амалҳои ҳаррӯзаро чӣ тавр иҷро мешаванд. Бо ёрии зарраи 'de' иловаи ҳолат сохта, амалҳои хобидан, хӯрдан ва пӯшидан ро баҳо медиҳем. Инчунин истифодаи 'bǐ'-ро барои сохтҳои феълӣ меомӯзем."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Holat to'ldiruvchisi ('de' yuklamasi bilan) va 'bǐ' qiyoslash gapining kengaytirilgan shaklini o'rganish.", "ru": "Изучение дополнения состояния (с частицей 'de') и расширенной формы конструкции сравнения 'bǐ'.", "tj": "Омӯзиши илова ба ҳолат (бо ҳиссачаи 'de') ва шакли васеъшудаи конструксияи муқоисавии 'bǐ'."}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda kundalik hayotdagi harakatlarni qanday bajarilganligini tasvirlashni o'rganamiz. 'De' yuklamasi yordamida holat to'ldiruvchisi hosil qilib, uyqu, ovqatlanish, kiyinish kabi harakatlarni baholashni mashq qilamiz. Shuningdek, 'bǐ' qiyoslovini fe'l birikmalariga tatbiq qilishni o'rganamiz.", "ru": "На этом уроке мы учимся описывать, как выполняются действия в повседневной жизни. Отрабатываем образование дополнения состояния с помощью частицы 'de' для оценки таких действий, как сон, еда, одевание. Также учимся применять сравнение 'bǐ' к глагольным конструкциям.", "tj": "Дар ин дарс ёд мегирем тавсиф кунем амалҳои ҳаррӯзаро чӣ тавр иҷро мешаванд. Бо ёрии ҳиссачаи 'de' иловаи ҳолат сохта, амалҳои хобидан, хӯрдан ва пӯшиданро баҳо медиҳем. Инчунин истифодаи 'bǐ'-ро барои сохтҳои феълӣ меомӯзем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
-        {"no": 1, "zh": "得", "pinyin": "de", "pos": "part.", "uz": "holat to'ldiruvchisi yuklamasi (fe'ldan keyin)", "ru": "частица дополнения состояния (после глагола)", "tj": "зарраи иловаи ҳолат (баъд аз феъл)"},
+        {"no": 1, "zh": "得", "pinyin": "de", "pos": "part.", "uz": "holat to'ldiruvchisi yuklamasi (fe'ldan keyin)", "ru": "частица дополнения состояния (после глагола)", "tj": "ҳиссачаи иловаи ҳолат (баъд аз феъл)"},
         {"no": 2, "zh": "妻子", "pinyin": "qīzi", "pos": "n.", "uz": "xotin, turmush o'rtoq (ayol)", "ru": "жена, супруга", "tj": "зан, ҳамсар (зан)"},
         {"no": 3, "zh": "雪", "pinyin": "xuě", "pos": "n.", "uz": "qor", "ru": "снег", "tj": "барф"},
         {"no": 4, "zh": "零", "pinyin": "líng", "pos": "num.", "uz": "nol", "ru": "ноль", "tj": "сифр"},
@@ -39,9 +39,9 @@ LESSON = {
             "scene_tj": "Дар синфхона",
             "dialogue": [
                 {"speaker": "A", "zh": "你每天早上几点起床？", "pinyin": "Nǐ měitiān zǎoshang jǐ diǎn qǐchuáng?", "uz": "Siz har kuni ertalab soat nechada turasiz?", "ru": "В котором часу ты встаёшь каждое утро?", "tj": "Ҳар рӯз субҳ шумо соати чанд бармехезед?"},
-                {"speaker": "B", "zh": "六点多。", "pinyin": "Liù diǎn duō.", "uz": "Oltidan o'tganda.", "ru": "Чуть больше шести.", "tj": "Каме аз соати шаш гузашта."},
+                {"speaker": "B", "zh": "六点多。", "pinyin": "Liù diǎn duō.", "uz": "Oltidan o'tganda.", "ru": "В начале седьмого.", "tj": "Каме аз соати шаш гузашта."},
                 {"speaker": "A", "zh": "你比我早起一个小时。", "pinyin": "Nǐ bǐ wǒ zǎo qǐ yí ge xiǎoshí.", "uz": "Siz mendan bir soat oldin turasiz.", "ru": "Ты встаёшь на час раньше меня.", "tj": "Шумо аз ман як соат зудтар бармехезед."},
-                {"speaker": "B", "zh": "我睡得也早，我每天晚上十点就睡觉。早睡早起对身体好。", "pinyin": "Wǒ shuì de yě zǎo, wǒ měitiān wǎnshang shí diǎn jiù shuìjiào. Zǎo shuì zǎo qǐ duì shēntǐ hǎo.", "uz": "Men ham erta yotaman, har kuni kechqurun o'n da yotaman. Erta yotib erta turish sog'liq uchun foydali.", "ru": "Я тоже ложусь рано, каждый вечер в десять. Рано ложиться и рано вставать полезно для здоровья.", "tj": "Ман ҳам барвақт мехобам, ҳар шаб соати даҳ мехобам. Барвақт хобидан ва барвақт бархестан барои саломатӣ муфид аст."}
+                {"speaker": "B", "zh": "我睡得也早，我每天晚上十点就睡觉。早睡早起对身体好。", "pinyin": "Wǒ shuì de yě zǎo, wǒ měitiān wǎnshang shí diǎn jiù shuìjiào. Zǎo shuì zǎo qǐ duì shēntǐ hǎo.", "uz": "Men ham erta yotaman, har kuni kechqurun o'nda yotaman. Erta yotib erta turish sog'liq uchun foydali.", "ru": "Я тоже ложусь рано, каждый вечер в десять. Рано ложиться и рано вставать полезно для здоровья.", "tj": "Ман ҳам барвақт мехобам, ҳар шаб соати даҳ мехобам. Барвақт хобидан ва барвақт бархестан барои саломатӣ муфид аст."}
             ]
         },
         {
@@ -65,8 +65,8 @@ LESSON = {
             "scene_tj": "Дар пеши дари хона",
             "dialogue": [
                 {"speaker": "A", "zh": "下雪了，今天真冷。", "pinyin": "Xià xuě le, jīntiān zhēn lěng.", "uz": "Qor yog'yapti, bugun juda sovuq.", "ru": "Пошёл снег, сегодня очень холодно.", "tj": "Барф борид, имрӯз хеле сард аст."},
-                {"speaker": "B", "zh": "有零下10度吧？", "pinyin": "Yǒu líng xià shí dù ba?", "uz": "Minus o'n daraja bo'lsa kerak?", "ru": "Наверное, минус десять градусов?", "tj": "Эҳтимол даҳ дараҷа зер аз сифр бошад?"},
-                {"speaker": "A", "zh": "是啊，你穿得太少了，我们进房间吧。", "pinyin": "Shì a, nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba.", "uz": "Ha, siz juda kam kiyingiz, xonaga kiraylik.", "ru": "Да, ты слишком мало надел(а), давай зайдём в комнату.", "tj": "Бале, шумо хеле кам пӯшидед, биёед ба хона дарем."},
+                {"speaker": "B", "zh": "有零下10度吧？", "pinyin": "Yǒu líng xià shí dù ba?", "uz": "Minus o'n daraja bo'lsa kerak?", "ru": "Наверное, минус десять градусов?", "tj": "Эҳтимол даҳ дараҷа зери сифр бошад?"},
+                {"speaker": "A", "zh": "是啊，你穿得太少了，我们进房间吧。", "pinyin": "Shì a, nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba.", "uz": "Ha, siz juda yengil kiyinibsiz, xonaga kiraylik.", "ru": "Да, ты слишком мало надел(а), давай зайдём в комнату.", "tj": "Бале, шумо хеле кам пӯшидед, биёед ба хона дароем."},
                 {"speaker": "B", "zh": "好吧。", "pinyin": "Hǎo ba.", "uz": "Xo'p bo'lmasa.", "ru": "Ладно.", "tj": "Хуб."}
             ]
         },
@@ -79,7 +79,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "你在忙什么呢？", "pinyin": "Nǐ zài máng shénme ne?", "uz": "Siz nima bilan bandsiniz?", "ru": "Чем ты сейчас занят(а)?", "tj": "Шумо ба чӣ машғул ҳастед?"},
                 {"speaker": "B", "zh": "我弟弟让我帮他找个房子，现在他离公司有点儿远。", "pinyin": "Wǒ dìdi ràng wǒ bāng tā zhǎo ge fángzi, xiànzài tā lí gōngsī yǒudiǎnr yuǎn.", "uz": "Ukam menga unga uy topishda yordam berishimni so'radi, hozir u kompaniyadan biroz uzoqda turadi.", "ru": "Мой младший брат попросил помочь найти ему жильё, сейчас он живёт немного далеко от компании.", "tj": "Бародари хурдиам хоҳиш кард ба ӯ хона ёбам, ҳоло ӯ аз ширкат каме дур зиндагӣ мекунад."},
-                {"speaker": "A", "zh": "住得远真的很累！", "pinyin": "Zhù de yuǎn zhēn de hěn lèi!", "uz": "Uzoqda yashash chindan ham charchatadi!", "ru": "Жить далеко действительно очень утомительно!", "tj": "Дур зиндагӣ кардан воқеан хеле монандакор аст!"},
+                {"speaker": "A", "zh": "住得远真的很累！", "pinyin": "Zhù de yuǎn zhēn de hěn lèi!", "uz": "Uzoqda yashash chindan ham charchatadi!", "ru": "Жить далеко действительно очень утомительно!", "tj": "Дур зиндагӣ кардан воқеан хеле хастакунанда аст!"},
                 {"speaker": "B", "zh": "是啊，他也希望能住得近一点儿。", "pinyin": "Shì a, tā yě xīwàng néng zhù de jìn yìdiǎnr.", "uz": "Ha, u ham biroz yaqinroqda yashashni xohlaydi.", "ru": "Да, он тоже хочет жить немного ближе.", "tj": "Бале, ӯ ҳам мехоҳад каме наздиктар зиндагӣ кунад."}
             ]
         }
@@ -93,9 +93,9 @@ LESSON = {
             "title_tj": "Иловаи ҳолат",
             "rule_uz": "Holat to'ldiruvchisi fe'ldan keyin '得(de)' yuklamasi qo'shilib, harakatning qanday bajarilganligini yoki natijani bildiradi. Tuzilish: Fe'l + 得 + sifat/holat. Agar fe'lning to'ldiruvchisi bo'lsa, fe'l takrorlanadi: 做饭做得好. Inkor: 得 dan keyin '不' qo'yiladi: 做得不好.",
             "rule_ru": "Дополнение состояния образуется после глагола с частицей '得(de)' и описывает, как выполняется действие или каков его результат. Структура: Глагол + 得 + прилагательное/состояние. Если у глагола есть дополнение, глагол повторяется: 做饭做得好. Отрицание: после '得' ставится '不': 做得不好.",
-            "rule_tj": "Иловаи ҳолат баъд аз феъл бо зарраи '得(de)' омада, тавсиф мекунад амал чӣ тавр иҷро мешавад ё натиҷааш чист. Сохт: Феъл + 得 + сифат/ҳолат. Агар феъл иловаи хос дошта бошад, феъл такрор мешавад: 做饭做得好. Инкор: баъд аз '得' '不' гузошта мешавад: 做得不好.",
+            "rule_tj": "Иловаи ҳолат баъд аз феъл бо ҳиссачаи '得(de)' омада, тавсиф мекунад амал чӣ тавр иҷро мешавад ё натиҷааш чист. Сохт: Феъл + 得 + сифат/ҳолат. Агар феъл иловаи хос дошта бошад, феъл такрор мешавад: 做饭做得好. Инкор: баъд аз '得' '不' гузошта мешавад: 做得不好.",
             "examples": [
-                {"zh": "你穿得太少了。", "pinyin": "Nǐ chuān de tài shǎo le.", "uz": "Siz juda kam kiyingiz.", "ru": "Ты надел(а) слишком мало.", "tj": "Шумо хеле кам пӯшидед."},
+                {"zh": "你穿得太少了。", "pinyin": "Nǐ chuān de tài shǎo le.", "uz": "Siz juda yengil kiyinibsiz.", "ru": "Ты надел(а) слишком мало.", "tj": "Шумо хеле кам пӯшидед."},
                 {"zh": "她睡得很早。", "pinyin": "Tā shuì de hěn zǎo.", "uz": "U juda erta yotadi.", "ru": "Она ложится спать очень рано.", "tj": "Ӯ хеле барвақт мехобад."}
             ]
         },
@@ -138,7 +138,7 @@ LESSON = {
                 "Масалан: 进来 (дароед — наздик), 进去 (дароед — дур), 出来/出去 (берун шавед)."
             ),
             "examples": [
-                {"zh": "外边冷，我们进房间吧。", "pinyin": "Wàibian lěng, wǒmen jìn fángjiān ba.", "uz": "Tashqari sovuq, xonaga kiraylik.", "ru": "На улице холодно, давай зайдём в комнату.", "tj": "Берун сард аст, биёем ба хона дарем."},
+                {"zh": "外边冷，我们进房间吧。", "pinyin": "Wàibian lěng, wǒmen jìn fángjiān ba.", "uz": "Tashqari sovuq, xonaga kiraylik.", "ru": "На улице холодно, давай зайдём в комнату.", "tj": "Берун сард аст, биёед ба хона дароем."},
                 {"zh": "她弟弟走进来了。", "pinyin": "Tā dìdi zǒu jìn lái le.", "uz": "Uning ukasi kirib keldi.", "ru": "Её младший брат вошёл (сюда).", "tj": "Бародари хурдиаш даромад."},
             ]
         }
@@ -178,7 +178,7 @@ LESSON = {
             "instruction_ru": "Переведите следующие предложения на русский язык:",
             "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
-                {"prompt_uz": "你穿得太少了，我们进房间吧。", "prompt_ru": "你穿得太少了，我们进房间吧。", "prompt_tj": "你穿得太少了，我们进房间吧。", "answer": "Siz juda kam kiyingiz, xonaga kiraylik.", "pinyin": "Nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba."},
+                {"prompt_uz": "你穿得太少了，我们进房间吧。", "prompt_ru": "你穿得太少了，我们进房间吧。", "prompt_tj": "你穿得太少了，我们进房间吧。", "answer": "Siz juda yengil kiyinibsiz, xonaga kiraylik.", "pinyin": "Nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba."},
                 {"prompt_uz": "我妻子比我做饭做得好。", "prompt_ru": "我妻子比我做饭做得好。", "prompt_tj": "我妻子比我做饭做得好。", "answer": "Xotinim mendan yaxshiroq ovqat pishiradi.", "pinyin": "Wǒ qīzi bǐ wǒ zuò fàn zuò de hǎo."},
             ]
         }
@@ -187,7 +187,7 @@ LESSON = {
         {"no": 1, "answers": ["雪", "穿", "弟弟", "妻子", "近"]},
         {"no": 2, "answers": ["得", "得", "零", "得"]},
         {"no": 3, "answers": [
-            "Siz juda kam kiyingiz, xonaga kiraylik.",
+            "Siz juda yengil kiyinibsiz, xonaga kiraylik.",
             "Xotinim mendan yaxshiroq ovqat pishiradi.",
         ]}
     ], ensure_ascii=False),

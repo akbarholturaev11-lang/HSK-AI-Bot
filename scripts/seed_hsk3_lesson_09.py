@@ -38,7 +38,7 @@ LESSON = {
                 {"speaker": "A", "zh": "你的普通话说得真流利！", "pinyin": "Nǐ de pǔtōnghuà shuō de zhēn liúlì!", "uz": "Sizning mandarin tiligizdagi gapirish juda ravon!", "ru": "Ты говоришь на путунхуа очень свободно!", "tj": "Шумо ба забони путунхуа хеле равон ҳарф мезанед!"},
                 {"speaker": "B", "zh": "哪里，她的汉语说得跟中国人一样好。", "pinyin": "Nǎlǐ, tā de Hànyǔ shuō de gēn Zhōngguórén yīyàng hǎo.", "uz": "Nima deyaysiz, uning xitoycha gapirishi xitoyliklarnikidek yaxshi.", "ru": "Что вы, она говорит по-китайски так же хорошо, как китайцы.", "tj": "Чӣ мегӯед, вай ба монанди чиниҳо хуб чинӣ ҳарф мезанад."},
                 {"speaker": "A", "zh": "真的吗？你学了多长时间汉语了？", "pinyin": "Zhēn de ma? Nǐ xué le duō cháng shíjiān Hànyǔ le?", "uz": "Chinmi? Siz qancha vaqt xitoy tili o'rgandingiz?", "ru": "Правда? Как долго ты учила китайский?", "tj": "Ростан? Шумо чанд вақт забони чинӣ омӯхтед?"},
-                {"speaker": "B", "zh": "她学了三年，越学越觉得有意思。", "pinyin": "Tā xué le sān nián, yuè xué yuè juéde yǒu yìsi.", "uz": "U uch yil o'rgandi, o'rganган sari qiziqarliroq bo'lmoqda.", "ru": "Она учила три года, чем больше учишь, тем интереснее.", "tj": "Вай се сол омӯхт, ҳар чӣ бештар омӯзӣ, ҳамон қадар ҷолибтар мешавад."}
+                {"speaker": "B", "zh": "她学了三年，越学越觉得有意思。", "pinyin": "Tā xué le sān nián, yuè xué yuè juéde yǒu yìsi.", "uz": "U uch yil o'rgandi, o'rgangan sari qiziqarliroq bo'lmoqda.", "ru": "Она учила три года, чем больше учишь, тем интереснее.", "tj": "Вай се сол омӯхт, ҳар чӣ бештар омӯзӣ, ҳамон қадар ҷолибтар мешавад."}
             ]
         },
         {
@@ -49,7 +49,7 @@ LESSON = {
                 {"speaker": "A", "zh": "汉语语法难不难？", "pinyin": "Hànyǔ yǔfǎ nán bu nán?", "uz": "Xitoy tili grammatikasi qiyinmi?", "ru": "Китайская грамматика сложная?", "tj": "Грамматикаи забони чинӣ душвор аст?"},
                 {"speaker": "B", "zh": "汉语语法没有英语语法那么复杂。", "pinyin": "Hànyǔ yǔfǎ méiyǒu Yīngyǔ yǔfǎ nàme fùzá.", "uz": "Xitoy tili grammatikasi ingliz tili grammatikasi kadar murakkab emas.", "ru": "Китайская грамматика не такая сложная, как английская.", "tj": "Грамматикаи забони чинӣ ба монанди грамматикаи забони англисӣ мураккаб нест."},
                 {"speaker": "A", "zh": "那词汇呢？", "pinyin": "Nà cíhuì ne?", "uz": "Xo'sh, lug'at boyligichi?", "ru": "А словарный запас?", "tj": "Луғатдон чӣ?"},
-                {"speaker": "B", "zh": "词汇很多，但越学越简单，只要坚持！", "pinyin": "Cíhuì hěn duō, dàn yuè xué yuè jiǎndān, zhǐyào jiānchí!", "uz": "So'z boyligi ko'p, lekin o'rganган sari soddalashadi, faqat davom eting!", "ru": "Слов много, но чем больше учишь, тем проще, главное — не сдаваться!", "tj": "Луғат зиёд аст, аммо ҳар чӣ бештар омӯзӣ, содда мешавад, фақат давом диҳ!"}
+                {"speaker": "B", "zh": "词汇很多，但越学越简单，只要坚持！", "pinyin": "Cíhuì hěn duō, dàn yuè xué yuè jiǎndān, zhǐyào jiānchí!", "uz": "So'z boyligi ko'p, lekin o'rgangan sari soddalashadi, faqat davom eting!", "ru": "Слов много, но чем больше учишь, тем проще, главное — не сдаваться!", "tj": "Луғат зиёд аст, аммо ҳар чӣ бештар омӯзӣ, содда мешавад, фақат давом диҳ!"}
             ]
         },
         {
@@ -71,7 +71,7 @@ LESSON = {
                 {"speaker": "A", "zh": "你有什么学习汉语的好方法？", "pinyin": "Nǐ yǒu shénme xuéxí Hànyǔ de hǎo fāngfǎ?", "uz": "Xitoy tilini o'rganishning qanday yaxshi usullarini bilasiz?", "ru": "Есть ли у тебя хорошие методы изучения китайского?", "tj": "Оё усулҳои хуби омӯзиши забони чинӣ доред?"},
                 {"speaker": "B", "zh": "每天都跟中国人练习，越练越地道！", "pinyin": "Měitiān dōu gēn Zhōngguórén liànxí, yuè liàn yuè dìdao!", "uz": "Har kuni xitoyliklar bilan mashq qiling, qanchalik mashq qilsangiz, shunchalik natural bo'ladi!", "ru": "Каждый день практикуйся с китайцами, чем больше практики, тем естественнее!", "tj": "Ҳар рӯз бо чиниҳо машқ кунед, ҳар чӣ бештар машқ кунӣ, ҳамон қадар табиӣтар мешавад!"},
                 {"speaker": "A", "zh": "我的汉语没有你那么流利，怎么办？", "pinyin": "Wǒ de Hànyǔ méiyǒu nǐ nàme liúlì, zěnme bàn?", "uz": "Mening xitoyim siznikidek ravon emas, nima qilishim kerak?", "ru": "Мой китайский не такой свободный, как твой, что делать?", "tj": "Забони чинии ман ба монанди шумо равон нест, чӣ кор кунам?"},
-                {"speaker": "B", "zh": "别担心，坚持学，越学越好！", "pinyin": "Bié dānxīn, jiānchí xué, yuè xué yuè hǎo!", "uz": "Xavotir olmang, davom eting, o'rganган sari yaxshilashadi!", "ru": "Не беспокойся, продолжай учить, чем больше учишь, тем лучше!", "tj": "Нигарон набошед, давом диҳед, ҳар чӣ бештар омӯзед, беҳтар мешавад!"}
+                {"speaker": "B", "zh": "别担心，坚持学，越学越好！", "pinyin": "Bié dānxīn, jiānchí xué, yuè xué yuè hǎo!", "uz": "Xavotir olmang, davom eting, o'rgangan sari yaxshilashadi!", "ru": "Не беспокойся, продолжай учить, чем больше учишь, тем лучше!", "tj": "Нигарон набошед, давом диҳед, ҳар чӣ бештар омӯзед, беҳтар мешавад!"}
             ]
         }
     ], ensure_ascii=False),
@@ -82,11 +82,11 @@ LESSON = {
             "title_uz": "Qanchalik A bo'lsa, shunchalik B bo'ladi",
             "title_ru": "Чем больше A, тем больше B",
             "title_tj": "Ҳар чӣ бештар A, ҳамон қадар B",
-            "rule_uz": "'越A越B' tuzilmasi ikki hodisaning bir vaqtda o'sishini bildiradi. A - shart, B - natija. Masalan: 越学越好 = o'rganган sari yaxshilashadi.",
+            "rule_uz": "'越A越B' tuzilmasi ikki hodisaning bir vaqtda o'sishini bildiradi. A - shart, B - natija. Masalan: 越学越好 = o'rgangan sari yaxshilashadi.",
             "rule_ru": "Конструкция '越A越B' выражает параллельное усиление двух явлений. A — условие, B — результат. Например: 越学越好 = чем больше учишь, тем лучше.",
             "rule_tj": "Сохти '越A越B' афзоиши якҷояи ду ҳодисаро ифода мекунад. A — шарт, B — натиҷа. Масалан: 越学越好 = ҳар чӣ бештар омӯзӣ, беҳтар мешавад.",
             "examples": [
-                {"zh": "她越学越觉得有意思。", "pinyin": "Tā yuè xué yuè juéde yǒu yìsi.", "uz": "U o'rganган sari qiziqarliroq deb hisoblaydi.", "ru": "Чем больше она учит, тем интереснее ей кажется.", "tj": "Ҳар чӣ бештар омӯзад, ҳамон қадар ҷолибтар ба назараш мерасад."},
+                {"zh": "她越学越觉得有意思。", "pinyin": "Tā yuè xué yuè juéde yǒu yìsi.", "uz": "U o'rgangan sari qiziqarliroq deb hisoblaydi.", "ru": "Чем больше она учит, тем интереснее ей кажется.", "tj": "Ҳар чӣ бештар омӯзад, ҳамон қадар ҷолибтар ба назараш мерасад."},
                 {"zh": "天气越来越冷了。", "pinyin": "Tiānqì yuè lái yuè lěng le.", "uz": "Havo tobora sovuqlashmoqda.", "ru": "Погода становится всё холоднее.", "tj": "Ҳаво рӯз ба рӯз сардтар мешавад."}
             ]
         },
@@ -96,7 +96,7 @@ LESSON = {
             "title_uz": "A xuddi B kabi + sifat",
             "title_ru": "A такой же, как B + прилагательное",
             "title_tj": "A монанди B + сифат",
-            "rule_uz": "'A跟B一样+Adj' tuzilmasi A va B ning bir xil xususiyatga ega ekanini bildiradi. Inkor shaklida: 'A跟B不一样'. Sifat oldida 'ba'zan' 那么 qo'yiladi.",
+            "rule_uz": "'A跟B一样+Adj' tuzilmasi A va B ning bir xil xususiyatga ega ekanini bildiradi. Inkor shaklida: 'A跟B不一样'. Sifat oldida ba'zan 那么 qo'yiladi.",
             "rule_ru": "Конструкция 'A跟B一样+Adj' означает, что A и B имеют одинаковое свойство. Отрицательная форма: 'A跟B不一样'. Перед прилагательным иногда ставится 那么.",
             "rule_tj": "Сохти 'A跟B一样+Adj' маъно медиҳад, ки A ва B хусусияти якхела доранд. Шакли манфӣ: 'A跟B不一样'. Пеш аз сифат гоҳо 那么 мегузорад.",
             "examples": [
@@ -128,7 +128,7 @@ LESSON = {
                 {"no": 2, "uz": "Uning rivojlanishi u qiznikidek tez emas.", "ru": "Его прогресс не такой быстрый, как у неё.", "tj": "Пешрафти вай ба монанди ӯ тез нест."},
                 {"no": 3, "uz": "Havo tobora sovuqlashmoqda.", "ru": "Погода становится всё холоднее.", "tj": "Ҳаво рӯз ба рӯз сардтар мешавад."},
                 {"no": 4, "uz": "Bu xuddi u kabi qimmat.", "ru": "Это такое же дорогое, как то.", "tj": "Ин монанди он қимат аст."},
-                {"no": 5, "uz": "U o'rganган sari qiziqarliroq deb hisoblaydi.", "ru": "Чем больше она учит, тем интереснее ей.", "tj": "Ҳар чӣ бештар омӯзад, ҳамон қадар ҷолибтар ба назараш мерасад."}
+                {"no": 5, "uz": "U o'rgangan sari qiziqarliroq deb hisoblaydi.", "ru": "Чем больше она учит, тем интереснее ей.", "tj": "Ҳар чӣ бештар омӯзад, ҳамон қадар ҷолибтар ба назараш мерасад."}
             ]
         },
         {
@@ -137,7 +137,7 @@ LESSON = {
             "items": [
                 {"no": 1, "sentence_zh": "她的汉语说得___中国人一样好。", "sentence_uz": "Uning xitoycha gapirishi xitoyliklarniki___ yaxshi.", "sentence_ru": "Она говорит ___ хорошо, как китайцы.", "sentence_tj": "Вай ба монанди чиниҳо ___ хуб чинӣ ҳарф мезанад.", "hint": "跟"},
                 {"no": 2, "sentence_zh": "他的进步___有她那么快。", "sentence_uz": "Uning rivojlanishi u qiznikidek tez ___.", "sentence_ru": "Его прогресс ___ такой быстрый, как у неё.", "sentence_tj": "Пешрафти вай ба монанди ӯ тез ___.", "hint": "没"},
-                {"no": 3, "sentence_zh": "越学___觉得有意思。", "sentence_uz": "O'rganган sari ___ qiziqarliroq bo'ladi.", "sentence_ru": "Чем больше учишь, ___ интереснее.", "sentence_tj": "Ҳар чӣ бештар омӯзед, ___ ҷолибтар мешавад.", "hint": "越"},
+                {"no": 3, "sentence_zh": "越学___觉得有意思。", "sentence_uz": "O'rgangan sari ___ qiziqarliroq bo'ladi.", "sentence_ru": "Чем больше учишь, ___ интереснее.", "sentence_tj": "Ҳар чӣ бештар омӯзед, ___ ҷолибтар мешавад.", "hint": "越"},
                 {"no": 4, "sentence_zh": "今天没有昨天___冷。", "sentence_uz": "Bugun kecha kabi ___ sovuq emas.", "sentence_ru": "Сегодня не ___ холодно, как вчера.", "sentence_tj": "Имрӯз ба монанди дирӯз ___ сард нест.", "hint": "那么"}
             ]
         },

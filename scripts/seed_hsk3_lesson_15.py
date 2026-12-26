@@ -11,9 +11,9 @@ LESSON = {
     "level": "hsk3",
     "lesson_order": 15,
     "lesson_code": "HSK3-L15",
-    "title": json.dumps({"zh": "其他都没什么问题", "uz": "Boshqa hamma narsa muammosiz", "ru": "Всё остальное без проблем", "tj": "Ҳама чизи дигар мушкиле нест"}, ensure_ascii=False),
-    "goal": json.dumps({"uz": "'Bundan tashqari ham/yana' iboralari, so'roq olmoshlarining umumlashtiruvchi qo'llanishi va 'juda' ifodalovchi '极了' o'rganish", "ru": "Выражения 'помимо/кроме', обобщающее использование вопросительных местоимений и '极了' (очень)", "tj": "Ибораҳои 'ғайр аз/ба ҷуз', истифодаи умумикунандаи зомирҳои саволӣ ва '极了' (хеле)"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda '除了…以外，都/还/也' tuzilmasini, so'roq olmoshlarining umumlashtiruvchi ikkinchi qo'llanishini va '极了' so'zini o'rganamiz.", "ru": "В этом уроке мы изучим конструкцию '除了…以外，都/还/也', второе обобщающее использование вопросительных местоимений и '极了'.", "tj": "Дар ин дарс мо сохти '除了…以外，都/还/也', истифодаи дуввуми умумикунандаи зомирҳои саволӣ ва '极了'-ро меомӯзем."}, ensure_ascii=False),
+    "title": json.dumps({"zh": "其他都没什么问题", "uz": "Boshqa hamma narsa muammosiz", "ru": "Всё остальное без проблем", "tj": "Дар чизҳои дигар мушкиле нест"}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "'Bundan tashqari ham/yana' iboralari, so'roq olmoshlarining umumlashtiruvchi qo'llanishi va 'juda' ifodalovchi '极了' o'rganish", "ru": "Выражения 'помимо/кроме', обобщающее использование вопросительных местоимений и '极了' (очень)", "tj": "Ибораҳои 'ғайр аз/ба ҷуз', истифодаи умумикунандаи ҷонишинҳои саволӣ ва '极了' (хеле)"}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda '除了…以外，都/还/也' tuzilmasini, so'roq olmoshlarining umumlashtiruvchi ikkinchi qo'llanishini va '极了' so'zini o'rganamiz.", "ru": "В этом уроке мы изучим конструкцию '除了…以外，都/还/也', второе обобщающее использование вопросительных местоимений и '极了'.", "tj": "Дар ин дарс мо сохти '除了…以外，都/还/也', истифодаи дуввуми умумикунандаи ҷонишинҳои саволӣ ва '极了'-ро меомӯзем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "其他", "pinyin": "qítā", "pos": "pron/adj", "uz": "boshqa, qolgan", "ru": "другой, остальной", "tj": "дигар, боқӣ"},
         {"no": 2, "zh": "除了", "pinyin": "chúle", "pos": "prep", "uz": "bundan tashqari, ...dan boshqa", "ru": "кроме, помимо", "tj": "ғайр аз, ба ҷуз"},
@@ -36,7 +36,7 @@ LESSON = {
             "title": {"uz": "Tibbiy tekshiruv natijalari", "ru": "Результаты медицинского осмотра", "tj": "Натиҷаҳои муоинаи тиббӣ"},
             "dialogue": [
                 {"speaker": "A", "zh": "医生，检查结果怎么样？", "pinyin": "Yīshēng, jiǎnchá jiéguǒ zěnme yàng?", "uz": "Doktor, tekshiruv natijalari qanday?", "ru": "Доктор, каковы результаты осмотра?", "tj": "Духтур, натиҷаҳои муоина чӣ тавр аст?"},
-                {"speaker": "B", "zh": "除了血压以外，其他都没什么问题！", "pinyin": "Chúle xuèyā yǐwài, qítā dōu méi shénme wèntí!", "uz": "Qon bosimdan tashqari, boshqa hamma narsa muammosiz!", "ru": "Кроме давления крови, всё остальное без проблем!", "tj": "Ба ғайр аз фишори хун, ҳама чизи дигар мушкиле нест!"},
+                {"speaker": "B", "zh": "除了血压以外，其他都没什么问题！", "pinyin": "Chúle xuèyā yǐwài, qítā dōu méi shénme wèntí!", "uz": "Qon bosimidan tashqari, boshqa hamma narsa muammosiz!", "ru": "Кроме давления крови, всё остальное без проблем!", "tj": "Ба ғайр аз фишори хун, дар чизҳои дигар мушкиле нест!"},
                 {"speaker": "A", "zh": "太好了！血压有什么问题？", "pinyin": "Tài hǎo le! Xuèyā yǒu shénme wèntí?", "uz": "Juda yaxshi! Qon bosimida qanday muammo bor?", "ru": "Отлично! Что с давлением?", "tj": "Олӣ! Фишори хун чӣ мушкилӣ дорад?"},
                 {"speaker": "B", "zh": "血压高了一点儿，但不严重，注意饮食就好了。", "pinyin": "Xuèyā gāo le yīdiǎnr, dàn bù yánzhòng, zhùyì yǐnshí jiù hǎo le.", "uz": "Qon bosimi biroz baland, lekin jiddiy emas, ovqatlanishga e'tibor bersangiz bo'ladi.", "ru": "Давление чуть повышено, но не серьёзно, следите за питанием и всё наладится.", "tj": "Фишори хун каме баланд аст, аммо ҷиддӣ нест, ба хӯрок диққат диҳед, хуб мешавад."}
             ]
@@ -46,7 +46,7 @@ LESSON = {
             "section_label": "课文 2",
             "title": {"uz": "Sog'liq haqida muloqot", "ru": "Разговор о здоровье", "tj": "Гуфтугӯ дар бораи саломатӣ"},
             "dialogue": [
-                {"speaker": "A", "zh": "你最近身体怎么样？", "pinyin": "Nǐ zuìjìn shēntǐ zěnme yàng?", "uz": "Yaqinda sog'ligingiz qanday?", "ru": "Как у тебя здоровье последнее время?", "tj": "Охирон саломатиатон чӣ тавр?"},
+                {"speaker": "A", "zh": "你最近身体怎么样？", "pinyin": "Nǐ zuìjìn shēntǐ zěnme yàng?", "uz": "Yaqinda sog'lig'ingiz qanday?", "ru": "Как у тебя здоровье последнее время?", "tj": "Вақтҳои охир саломатиатон чӣ тавр?"},
                 {"speaker": "B", "zh": "除了有点儿累以外，其他都正常，极满意了！", "pinyin": "Chúle yǒudiǎnr lèi yǐwài, qítā dōu zhèngcháng, jí mǎnyì le!", "uz": "Biroz charchashdan tashqari, boshqa hammasi normal, juda mamnunam!", "ru": "Кроме небольшой усталости, всё нормально, очень доволен!", "tj": "Ба ғайр аз каме хасташавӣ, ҳама муқаррарӣ, ниҳоят қаноатмандам!"},
                 {"speaker": "A", "zh": "真好！健康是最重要的！", "pinyin": "Zhēn hǎo! Jiànkāng shì zuì zhòngyào de!", "uz": "Juda yaxshi! Sog'liq eng muhim narsa!", "ru": "Отлично! Здоровье — это самое важное!", "tj": "Хуб! Саломатӣ муҳимтарин чиз аст!"},
                 {"speaker": "B", "zh": "是的，什么都不如健康重要！", "pinyin": "Shì de, shénme dōu bùrú jiànkāng zhòngyào!", "uz": "Ha, hech narsa sog'liqdan muhim emas!", "ru": "Да, ничто не важнее здоровья!", "tj": "Ҳа, ҳеҷ чиз аз саломатӣ муҳимтар нест!"}
@@ -68,7 +68,7 @@ LESSON = {
             "section_label": "课文 4",
             "title": {"uz": "Kurs natijalarini muhokama qilish", "ru": "Обсуждение итогов курса", "tj": "Муҳокимаи натиҷаҳои курс"},
             "dialogue": [
-                {"speaker": "A", "zh": "这次课除了语法以外，其他都完全没问题。", "pinyin": "Zhè cì kè chúle yǔfǎ yǐwài, qítā dōu wánquán méi wèntí.", "uz": "Bu kurs grammatikadan tashqari, boshqa hamma narsa mutlaqo muammosiz.", "ru": "На этом курсе, кроме грамматики, всё остальное совершенно без проблем.", "tj": "Дар ин курс, ба ғайр аз грамматика, ҳама чизи дигар пурра мушкиле нест."},
+                {"speaker": "A", "zh": "这次课除了语法以外，其他都完全没问题。", "pinyin": "Zhè cì kè chúle yǔfǎ yǐwài, qítā dōu wánquán méi wèntí.", "uz": "Bu kurs grammatikadan tashqari, boshqa hamma narsa mutlaqo muammosiz.", "ru": "На этом курсе, кроме грамматики, всё остальное совершенно без проблем.", "tj": "Дар ин курс, ба ғайр аз грамматика, дар чизҳои дигар тамоман мушкиле нест."},
                 {"speaker": "B", "zh": "哪里哪里，你的语法也好极了！", "pinyin": "Nǎlǐ nǎlǐ, nǐ de yǔfǎ yě hǎo jí le!", "uz": "Yo'q yo'q, sizning grammatikangiz ham juda zo'r!", "ru": "Что вы, ваша грамматика тоже очень хороша!", "tj": "Не не, грамматикаи шумо ҳам ниҳоят олӣ аст!"},
                 {"speaker": "A", "zh": "谢谢老师，我觉得哪儿都还需要努力！", "pinyin": "Xièxie lǎoshī, wǒ juéde nǎr dōu hái xūyào nǔlì!", "uz": "Rahmat, o'qituvchi, menimcha hamma joyda hali harakat kerak!", "ru": "Спасибо, учитель, я думаю, везде ещё нужно стараться!", "tj": "Раҳмат, муаллим, ба фикрам ҳама ҷо ҳанӯз кӯшиш лозим аст!"},
                 {"speaker": "B", "zh": "好，继续加油！", "pinyin": "Hǎo, jìxù jiāyóu!", "uz": "Yaxshi, davom eting!", "ru": "Отлично, продолжай в том же духе!", "tj": "Хуб, идома диҳед!"}
@@ -86,7 +86,7 @@ LESSON = {
             "rule_ru": "Конструкция '除了A以外，都/还/也+B' имеет два значения: (1) Кроме A всё является B (都) — исключение; (2) Кроме A, B тоже (还/也) — добавление. Разницу нужно понять через '都' и '还/也'.",
             "rule_tj": "Сохти '除了A以外，都/还/也+B' ду маъно дорад: (1) Ба ғайр аз A ҳама B аст (都) — истисно; (2) Ба ғайр аз A, B ҳам (还/也) — илова. Фарқро бо ёрии '都' ва '还/也' фаҳмидан лозим аст.",
             "examples": [
-                {"zh": "除了血压以外，其他都没问题。", "pinyin": "Chúle xuèyā yǐwài, qítā dōu méi wèntí.", "uz": "Qon bosimdan tashqari, boshqa hamma narsa muammosiz.", "ru": "Кроме давления, всё остальное без проблем.", "tj": "Ба ғайр аз фишори хун, ҳама чизи дигар мушкиле нест."},
+                {"zh": "除了血压以外，其他都没问题。", "pinyin": "Chúle xuèyā yǐwài, qítā dōu méi wèntí.", "uz": "Qon bosimidan tashqari, boshqa hamma narsa muammosiz.", "ru": "Кроме давления, всё остальное без проблем.", "tj": "Ба ғайр аз фишори хун, дар чизҳои дигар мушкиле нест."},
                 {"zh": "除了汉语，她还会说日语。", "pinyin": "Chúle Hànyǔ, tā hái huì shuō Rìyǔ.", "uz": "Xitoy tilidan tashqari, u yapon tilini ham biladi.", "ru": "Кроме китайского, она ещё умеет говорить по-японски.", "tj": "Ба ғайр аз чинӣ, вай ҳам ба ҷопонӣ ҳарф мезанад."}
             ]
         },
@@ -95,10 +95,10 @@ LESSON = {
             "title_zh": "疑问代词活用②：哪儿都/什么都（否定）",
             "title_uz": "So'roq olmoshlarining maxsus qo'llanishi②: hech qayerda/hech narsa (inkor)",
             "title_ru": "Особое употребление вопросительных местоимений②: нигде/ничего (отрицание)",
-            "title_tj": "Истифодаи хоси зомирҳои саволӣ②: ҳеҷ куҷо/ҳеҷ чиз (манфӣ)",
+            "title_tj": "Истифодаи хоси ҷонишинҳои саволӣ②: ҳеҷ куҷо/ҳеҷ чиз (манфӣ)",
             "rule_uz": "So'roq olmoshlari + 都 + inkor fe'l = mutlaq inkor. Masalan: 什么都不 = hech narsani emas; 哪儿都不 = hech qayerda emas; 谁都不 = hech kim emas. Bular kuchli umumlashtiruvchi inkorlar.",
             "rule_ru": "Вопросительное местоимение + 都 + отрицательный глагол = абсолютное отрицание. Например: 什么都不 = ничего не; 哪儿都不 = нигде не; 谁都不 = никто не. Это сильные обобщающие отрицания.",
-            "rule_tj": "Зомири саволӣ + 都 + феъли манфӣ = инкори мутлақ. Масалан: 什么都不 = ҳеҷ чизро не; 哪儿都不 = ҳеҷ куҷо не; 谁都不 = ҳеҷ кас не. Инҳо инкорҳои умумикунандаи қавӣ ҳастанд.",
+            "rule_tj": "Ҷонишини саволӣ + 都 + феъли манфӣ = инкори мутлақ. Масалан: 什么都不 = ҳеҷ чизро не; 哪儿都不 = ҳеҷ куҷо не; 谁都不 = ҳеҷ кас не. Инҳо инкорҳои умумикунандаи қавӣ ҳастанд.",
             "examples": [
                 {"zh": "什么都不如健康重要！", "pinyin": "Shénme dōu bùrú jiànkāng zhòngyào!", "uz": "Hech narsa sog'liqdan muhim emas!", "ru": "Ничто не важнее здоровья!", "tj": "Ҳеҷ чиз аз саломатӣ муҳимтар нест!"},
                 {"zh": "他哪儿都不想去。", "pinyin": "Tā nǎr dōu bù xiǎng qù.", "uz": "U hech qayerga bormoqchi emas.", "ru": "Он никуда не хочет идти.", "tj": "Вай ҳеҷ куҷо рафтан намехоҳад."}
@@ -124,7 +124,7 @@ LESSON = {
             "type": "translate_to_chinese",
             "title": {"uz": "Xitoy tiliga tarjima qiling", "ru": "Переведите на китайский", "tj": "Ба забони чинӣ тарҷума кунед"},
             "items": [
-                {"no": 1, "uz": "Qon bosimdan tashqari, boshqa hamma narsa muammosiz!", "ru": "Кроме давления, всё остальное без проблем!", "tj": "Ба ғайр аз фишори хун, ҳама чизи дигар мушкиле нест!"},
+                {"no": 1, "uz": "Qon bosimidan tashqari, boshqa hamma narsa muammosiz!", "ru": "Кроме давления, всё остальное без проблем!", "tj": "Ба ғайр аз фишори хун, дар чизҳои дигар мушкиле нест!"},
                 {"no": 2, "uz": "Xitoy tilidan tashqari, u yapon tilini ham biladi.", "ru": "Кроме китайского, она ещё умеет говорить по-японски.", "tj": "Ба ғайр аз чинӣ, вай ҳам ба ҷопонӣ ҳарф мезанад."},
                 {"no": 3, "uz": "Hech narsa sog'liqdan muhim emas!", "ru": "Ничто не важнее здоровья!", "tj": "Ҳеҷ чиз аз саломатӣ муҳимтар нест!"},
                 {"no": 4, "uz": "Zo'r! Xuddi shunday qiling!", "ru": "Отлично! Именно так и делайте!", "tj": "Олӣ! Маҳз ҳамин тавр кунед!"},
@@ -135,7 +135,7 @@ LESSON = {
             "type": "fill_blank",
             "title": {"uz": "Bo'sh joyni to'ldiring", "ru": "Заполните пропуск", "tj": "Ҷойи холиро пур кунед"},
             "items": [
-                {"no": 1, "sentence_zh": "除了血压___外，其他都没问题！", "sentence_uz": "Qon bosim___ tashqari, boshqa hammasi muammosiz!", "sentence_ru": "Кроме давления ___, всё без проблем!", "sentence_tj": "Ба ғайр аз фишори хун ___, ҳама мушкиле нест!", "hint": "以"},
+                {"no": 1, "sentence_zh": "除了血压___外，其他都没问题！", "sentence_uz": "Qon bosimi___ tashqari, boshqa hammasi muammosiz!", "sentence_ru": "Кроме давления ___, всё без проблем!", "sentence_tj": "Ба ғайр аз фишори хун ___, дар чизҳои дигар мушкиле нест!", "hint": "以"},
                 {"no": 2, "sentence_zh": "什么___不如健康重要！", "sentence_uz": "Hech narsa sog'liqdan muhim ___!", "sentence_ru": "Ничто ___ важнее здоровья!", "sentence_tj": "Ҳеҷ чиз аз саломатӣ муҳимтар ___!", "hint": "都"},
                 {"no": 3, "sentence_zh": "好___了！就这样做！", "sentence_uz": "Zo'r ___! Xuddi shunday qiling!", "sentence_ru": "___ хорошо! Именно так делайте!", "sentence_tj": "Олӣ ___! Маҳз ҳамин тавр кунед!", "hint": "极"},
                 {"no": 4, "sentence_zh": "除了汉语，她___会说日语。", "sentence_uz": "Xitoy tilidan tashqari, u yapon tilini ___ biladi.", "sentence_ru": "Кроме китайского, она ___ умеет по-японски.", "sentence_tj": "Ба ғайр аз чинӣ, вай ба ҷопонӣ ___.", "hint": "还"}
@@ -173,7 +173,7 @@ LESSON = {
         {
             "type": "translate_to_native",
             "answers": [
-                {"no": 1, "uz": "Bu kurs grammatikadan tashqari, boshqa hamma narsa mutlaqo muammosiz.", "ru": "На этом курсе, кроме грамматики, всё остальное совершенно без проблем.", "tj": "Дар ин курс, ба ғайр аз грамматика, ҳама чизи дигар пурра мушкиле нест."},
+                {"no": 1, "uz": "Bu kurs grammatikadan tashqari, boshqa hamma narsa mutlaqo muammosiz.", "ru": "На этом курсе, кроме грамматики, всё остальное совершенно без проблем.", "tj": "Дар ин курс, ба ғайр аз грамматика, дар чизҳои дигар тамоман мушкиле нест."},
                 {"no": 2, "uz": "Siz juda puxta yozdingiz, juda mamnunam!", "ru": "Вы написали крайне добросовестно, я очень доволен!", "tj": "Шумо ниҳоят масъулиятшиносона навиштед, ман хеле қаноатмандам!"}
             ]
         }

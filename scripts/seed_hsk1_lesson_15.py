@@ -13,8 +13,8 @@ LESSON = {
     "lesson_order": 15,
     "lesson_code": "HSK1-L15",
     "title": "我是坐飞机来的",
-    "goal": json.dumps({"uz": "是……的 konstruktsiyasi — vaqt, joy va usulni ta'kidlash", "ru": "Конструкция 是……的 — выделение времени, места и способа действия", "tj": "Сохти 是……的 — таъкиди вақт, ҷой ва усули амал"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "O'n beshinchi — oxirgi darsda 是……的 konstruktsiyasini ishlatib, biror harakatning qachon, qayerda va qanday bajarilganini ta'kidlashni o'rganasiz. 9 ta yangi so'z, 3 ta suhbat.", "ru": "В пятнадцатом — финальном — уроке вы научитесь использовать конструкцию 是……的, чтобы подчеркнуть, когда, где и как было совершено действие. 9 новых слов, 3 диалога.", "tj": "Дар дарси понздаҳум — дарси охирӣ — шумо ёд мегиред, ки чӣ гуна сохти 是……的-ро барои таъкид кардани вақт, ҷой ва усули амал истифода баред. 9 калимаи нав, 3 гуфтугӯ."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "是……的 konstruksiyasi — vaqt, joy va usulni ta'kidlash", "ru": "Конструкция 是……的 — выделение времени, места и способа действия", "tj": "Сохти 是……的 — таъкиди вақт, ҷой ва усули амал"}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "O'n beshinchi — oxirgi darsda 是……的 konstruksiyasini ishlatib, biror harakatning qachon, qayerda va qanday bajarilganini ta'kidlashni o'rganasiz. 9 ta yangi so'z, 3 ta suhbat.", "ru": "В пятнадцатом — финальном — уроке вы научитесь использовать конструкцию 是……的, чтобы подчеркнуть, когда, где и как было совершено действие. 9 новых слов, 3 диалога.", "tj": "Дар дарси понздаҳум — дарси охирӣ — шумо ёд мегиред, ки чӣ гуна сохти 是……的-ро барои таъкид кардани вақт, ҷой ва усули амал истифода баред. 9 калимаи нав, 3 гуфтугӯ."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "认识",  "pinyin": "rènshi",   "pos": "v.",   "uz": "tanimoq, tanishmoq",     "ru": "знать, познакомиться",          "tj": "шинохтан, шинос шудан"},
         {"no": 2, "zh": "年",    "pinyin": "nián",     "pos": "n.",   "uz": "yil",                            "ru": "год",                           "tj": "сол"},
@@ -73,11 +73,11 @@ LESSON = {
         {
             "no": 1,
             "title_zh": "是……的 — Vaqt, joy va usulni ta'kidlash",
-            "title_uz": "是……的 konstruktsiyasi — vaqt, joy va usulni ta'kidlash",
+            "title_uz": "是……的 konstruksiyasi — vaqt, joy va usulni ta'kidlash",
             "title_ru": "Конструкция 是……的 — выделение времени, места и способа",
             "title_tj": "Сохти 是……的 — таъкиди вақт, ҷой ва усул",
             "rule_uz": (
-                "是……的 konstruktsiyasi allaqachon sodir bo'lgan harakatning "
+                "是……的 konstruksiyasi allaqachon sodir bo'lgan harakatning "
                 "vaqti, joyi yoki usulini ta'kidlash uchun ishlatiladi.\n\n"
                 "Tuzilishi:\n"
                 "Ega + 是 + [Vaqt/Joy/Usul] + Fe'l + 的\n\n"

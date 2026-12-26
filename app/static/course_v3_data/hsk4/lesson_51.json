@@ -84,7 +84,7 @@
           "zh": "昨天妻子让我陪她去超市买果汁。我把手机忘在家里了。",
           "pinyin": "Zuótiān qīzi ràng wǒ péi tā qù chāoshì mǎi guǒzhī. Wǒ bǎ shǒujī wàng zài jiālǐ le.",
           "text": {
-            "uz": "Kecha xotinim meni supermarketga sharbat olishga birga borishga majbur qildi. Telefonimni uyda unutibman.",
+            "uz": "Kecha xotinim meni supermarketga sharbat olgani birga borishga chaqirdi. Telefonimni uyda unutibman.",
             "ru": "Вчера жена попросила меня сходить с ней в супермаркет купить сок. Я забыл телефон дома.",
             "tj": "Дирӯз занам гуфт бо ӯ ба супермаркет барои харидани шарбат равам. Телефонамро дар хона фаромӯш кардаам."
           }
@@ -173,7 +173,7 @@
           "zh": "您问的这种是“绿色”的。一分钱一分货。每天吃一两个这种新鲜的西红柿，对皮肤有好处。",
           "pinyin": "Nín wèn de zhè zhǒng shì “lǜsè” de. Yì fēn qián yì fēn huò. Měi tiān chī yì liǎng ge zhè zhǒng xīnxiān de xīhóngshì, duì pífū yǒu hǎochu.",
           "text": {
-            "uz": "Siz so'ragan bu turi 'yashil' mahsulot. Bir tiyin - bir tiyinlik sifat. Har kuni bunday yangi pomidordan bir-ikkita yeyish teriga foydali.",
+            "uz": "Siz so'ragan bu turi 'yashil' mahsulot. Qancha pul - shuncha mol. Har kuni bunday yangi pomidordan bir-ikkita yeyish teriga foydali.",
             "ru": "Этот вид, о котором вы спрашиваете, 'зелёный'. За что платишь, то и получаешь. Если каждый день есть один-два таких свежих помидора, это полезно для кожи.",
             "tj": "Ин навъе ки мепурсед, 'сабз' аст. Ҳар қадар пул, ҳамон қадар мол. Ҳар рӯз як-дуто чунин помидори тару тоза хӯрдан барои пӯст фоида дорад."
           }
@@ -214,7 +214,7 @@
           "text": {
             "uz": "Janob, do'konimizdagi barcha chamadonlar shu yerda, siz qandayini xohlaysiz?",
             "ru": "Господин, все чемоданы нашего магазина здесь. Какой вам нужен?",
-            "tj": "Ҷаноб, ҳама ҷомадонҳои мағозаи мо инҷоянд. Шумо чӣ гуна мехоҳед?"
+            "tj": "Ҷаноб, ҳама ҷомадонҳои мағозаи мо ин ҷоянд. Шумо чӣ гуна мехоҳед?"
           }
         },
         {
@@ -252,7 +252,7 @@
           "zh": "现在我们商场正好有打折活动，打完折是999。另外，一年内我们都负责免费修理。",
           "pinyin": "Xiànzài wǒmen shāngchǎng zhènghǎo yǒu dǎ zhé huódòng, dǎ wán zhé shì jiǔjiǔjiǔ. Lìngwài, yì nián nèi wǒmen dōu fùzé miǎnfèi xiūlǐ.",
           "text": {
-            "uz": "Hozir savdo markazimizda aynan chegirma aksiyasi bor, chegirmadan keyin 999. Bundan tashqari bir yil ichida bepul ta'mirlashga biz javobgarmiz.",
+            "uz": "Hozir savdo markazimizda ayni vaqtda chegirma aksiyasi bor, chegirmadan keyin 999. Bundan tashqari bir yil ichida bepul ta'mirlashga biz javobgarmiz.",
             "ru": "Сейчас в нашем торговом центре как раз акция со скидкой, после скидки - 999. Кроме того, в течение года мы отвечаем за бесплатный ремонт.",
             "tj": "Ҳоло дар маркази савдои мо айни вақт аксияи тахфиф аст, баъди тахфиф 999. Ғайр аз ин, дар давоми як сол мо таъмири ройгонро ба ӯҳда мегирем."
           }
