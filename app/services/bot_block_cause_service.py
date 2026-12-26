@@ -63,6 +63,7 @@ class BotBlockCauseService:
         "referral_bonus": "referral bonus xabari",
         "referral_trial_unlocked": "referral orqali ochilgan trial xabari",
         "limit_notice": "limit haqida xabar",
+        "play_limit_note": "Google Play o'quvchisiga limit xabari",
     }
 
     FRICTION_LABELS = {
