@@ -787,7 +787,7 @@ private fun CourseVersionChoiceStep(
                 ),
                 contentDescription = if (isHsk30) copy.hsk30BooksDescription else copy.hsk20BooksDescription,
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(PompColors.Paper, BlendMode.Multiply),
+                colorFilter = ColorFilter.tint(PompColors.Paper, BlendMode.Modulate),
                 modifier = Modifier
                     .widthIn(max = 360.dp)
                     .heightIn(max = maxHeight)

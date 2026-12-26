@@ -1,6 +1,7 @@
 package com.pomp.hskai.feature.update
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import com.pomp.hskai.BuildConfig
 import androidx.annotation.Keep
@@ -10,6 +11,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
@@ -72,12 +74,19 @@ internal object UpdateDownload {
         }
     }
 
-    fun enqueue(context: Context, release: UpdateRelease) {
-        if (BuildConfig.QA_BUILD) return
+    /**
+     * Before Android 12 WorkManager runs an expedited worker as a foreground
+     * service and asks it for a notification. This one has none, so on Android
+     * 8 to 11 every download ended before it began. There the work is ordinary:
+     * the learner has the app open, so it starts at once anyway.
+     */
+    internal fun mayExpedite(sdk: Int): Boolean = sdk >= Build.VERSION_CODES.S
+
+    internal fun request(release: UpdateRelease, sdk: Int = Build.VERSION.SDK_INT): OneTimeWorkRequest {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
-        val request = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+        return OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
             .setInputData(
                 workDataOf(
                     INPUT_VERSION_NAME to release.versionName,
@@ -87,14 +96,17 @@ internal object UpdateDownload {
                 )
             )
             .setConstraints(constraints)
-            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .apply { if (mayExpedite(sdk)) setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST) }
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
             .build()
+    }
 
+    fun enqueue(context: Context, release: UpdateRelease) {
+        if (BuildConfig.QA_BUILD) return
         WorkManager.getInstance(context).enqueueUniqueWork(
             uniqueWorkName(release.versionCode),
             ExistingWorkPolicy.KEEP,
-            request,
+            request(release),
         )
     }
 }

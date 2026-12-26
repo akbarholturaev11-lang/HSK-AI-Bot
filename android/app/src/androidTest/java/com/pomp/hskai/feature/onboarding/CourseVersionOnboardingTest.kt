@@ -80,6 +80,7 @@ class CourseVersionOnboardingTest {
         val books = compose.onNodeWithContentDescription(copy.hsk30BooksDescription)
             .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertEquals(4f / 3f, books.width / books.height, 0.01f)
+        assertBooksArePainted(copy.hsk30BooksDescription)
         val selector = compose.onNodeWithText(copy.hsk30).assertIsDisplayed()
             .fetchSemanticsNode().boundsInRoot
         val continueButton = compose.onNodeWithText(copy.continueLabel).assertIsDisplayed()
@@ -99,8 +100,16 @@ class CourseVersionOnboardingTest {
         compose.onNodeWithText(copy.hsk20).performClick()
         compose.onNodeWithContentDescription(copy.hsk20BooksDescription).assertIsDisplayed()
         compose.onNodeWithContentDescription(copy.hsk30BooksDescription).assertDoesNotExist()
+        assertBooksArePainted(copy.hsk20BooksDescription)
         val after = compose.onNodeWithText(copy.hsk30).fetchSemanticsNode().boundsInRoot
         assertEquals("Track switching must keep controls stable", selector.top, after.top, 1f)
+    }
+
+    /** Android 8 and 9 once painted the paper over the whole picture: the node was there, the books were not. */
+    private fun assertBooksArePainted(description: String) {
+        val image = compose.onNodeWithContentDescription(description).captureToImage().asAndroidBitmap()
+        val colours = (0 until image.height step 9).flatMap { y -> (0 until image.width step 9).map { x -> image.getPixel(x, y) } }.toSet()
+        assertTrue("The book picture has only ${colours.size} colours", colours.size > 100)
     }
 
     @Test

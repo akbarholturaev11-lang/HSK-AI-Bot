@@ -37,6 +37,13 @@ class StudySetupViewModelTest {
     }
 
     @Test
+    fun thePlanQuestionsWaitForTheChestOfTheLesson() {
+        assertFalse(studySetupMayShow(lessonEnding = true, chestOnScreen = false))
+        assertFalse(studySetupMayShow(lessonEnding = false, chestOnScreen = true))
+        assertTrue(studySetupMayShow(lessonEnding = false, chestOnScreen = false))
+    }
+
+    @Test
     fun refreshAfterTimeSaveKeepsFocusStage() = runTest(dispatcher) {
         val api = fakeApi()
         val repository = StudyPreferencesRepository(
