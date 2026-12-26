@@ -19,9 +19,10 @@ from app.services.course_miniapp_analytics_service import AnalyticsClient, Cours
 EVENT_NAME = "practice_section_opened"
 SECTIONS = ("hub", "dictionary", "phrases", "recognition", "pronunciation",
             "memorize", "tests", "mistakes", "voice",
-            # Not Practice, but the same question: who opens Quests and Friends at all.
-            "quests", "friends")
-# AI Voice is its own tab, memorize has no card and the last two are elsewhere, so a share of Practice
+            # Not Practice, but the same question: who opens Quests, Friends and Lenta at all.
+            "quests", "friends", "stories")
+# AI Voice is its own tab until Trenirovka gives it a card (the Admin reader sees that from an opening
+# with the entry "hub"), memorize has no card and the last three are elsewhere, so a share of Practice
 # visitors would always read 0 % for them.
 HUB_CARDS = frozenset({"dictionary", "phrases", "recognition", "pronunciation", "tests", "mistakes"})
 ENTRIES = ("tab", "hub", "course", "profile", "link", "other")

@@ -389,6 +389,10 @@ do not merge or release with unresolved content/safety failures.
 
 **Pro taklifi faqat markazdan.** Yangi Pro yoki limitli funksiya: (1) limitni `entitlements/limits_config.py` ga yoz; (2) `pro_offer.py` dagi `DOORS` ga bitta yozuv qo'sh: moment, foyda (UZ/RU/TJ), bepul yo'l, qaytish joyi, platformalar; (3) klientda faqat serverdagi `offer` javobini ko'rsat, sotuv sharti yozma; (4) eshik `PRO_OFFER_DOORS` da yopiq qoladi, ochish va momentni o'zgartirish egasining ruxsati bilan. `tests/test_pro_offer_doors.py` ro'yxatdan tashqari joyni to'xtatadi. Google Play o‘z limit ekranida qoladi: faqat server `pro_in_browser` bergan joyda (alohida kalit `play_button`) tugma brauzerdagi obuna oynasini ochadi; kunning oxirgi bepul darsidan keyingi Telegram xabari (`play_limit_note.py`, alohida kalit `play_telegram`) ilovadan tashqarida ketadi, boshqa klientlarda limit Telegram’da takrorlanmaydi. Rolik uchun bitta dars (`limit_restore.py`) ham shu markazdan chiqadi: rolikni, vaqtni va kunlik sonni faqat server tasdiqlaydi, sozlamasi admin panelda; eski reklama joylari hech narsa ochmaydi.
 
+## Lenta uchun rolik
+
+Egasi Lenta uchun video bersa, `.agents/skills/hsk-ai-lenta-clip/SKILL.md` bo‘yicha oxirigacha o‘zing qil: `scripts/story_part.py` bilan qiziq joylarini topib qismlarga bo‘l, matn va tarjimalarini tayyorla, R2 ga yukla, och va chiqar. Egasi bergan video uning o‘ziniki hisoblanadi (qaror 2026-12-26): manba, muallif yoki ruxsat so‘ralmaydi va qism shu sabab to‘xtatilmaydi. Videoni bergani uni chiqarishga ruxsatdir. Xom video ochiq repoga qo‘shilmaydi.
+
 ## Selective OpenSpec planning (opt-in by risk)
 
 For high-risk/cross-platform features, auth, payments, entitlements, database schema changes, or substantial new modules, use the HSK AI planning skill at `.agents/skills/hsk-ai-openspec-planning/SKILL.md` and the project configuration `openspec/config.yaml` **before implementation**. Start from current source, tests, and authoritative scoped handoff documents. OpenSpec records a **proposed delta**, not a replacement for `AGENTS.md`, `AI_RULES.md`, `PROJECT_MEMORY.md`, localization policy, or existing product contracts.

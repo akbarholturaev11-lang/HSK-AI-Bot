@@ -13,9 +13,9 @@ class CourseUICatalogGuardTests(unittest.TestCase):
     def test_existing_three_locale_1019_key_contract(self):
         result = review_sources(ROOT)
         self.assertEqual(result["status"], "SOURCE_CONTRACT_VALID_RUNTIME_NOT_TESTED")
-        self.assertEqual(result["message_keys"], 1385)
+        self.assertEqual(result["message_keys"], 1435)
         self.assertEqual(result["locales"], list(LOCALES))
-        self.assertEqual(result["placeholder_keys"], 78)
+        self.assertEqual(result["placeholder_keys"], 86)
         self.assertEqual(len(result["sources"]), 3)
         for locale in LOCALES:
             source = json.loads(
@@ -26,6 +26,9 @@ class CourseUICatalogGuardTests(unittest.TestCase):
             self.assertEqual(actual, {
                 "streakJourney.lessonsLeft", "streakJourney.daysLeft", "streakJourney.card",
                 "streakJourney.more",
+                "stories.yourself", "stories.left", "stories.source",
+                "training.words.one", "training.words.few", "training.words.many", "training.words.other",
+                "training.items.other",
                 "streakJourney.keep", "streakJourney.boost", "streakJourney.clock",
                 "trialLeft", "trialLeftHours", "levelUp.cpH", "proOffer.until", "proOffer.left",
                 "proOffer.watchLeft",

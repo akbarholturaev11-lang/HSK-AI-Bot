@@ -615,7 +615,7 @@ class PwaProUiEvent(BaseModel):
     source: Literal[
         "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
         "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
-        "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon",
+        "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon", "v3_story_limit",
     ]
     attempt_id: str = Field(min_length=5, max_length=80, pattern=r"^[A-Za-z0-9:.-]+$")
     event_id: str = Field(min_length=5, max_length=80, pattern=r"^[A-Za-z0-9:.-]+$")

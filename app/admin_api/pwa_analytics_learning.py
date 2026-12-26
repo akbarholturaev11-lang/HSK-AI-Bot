@@ -364,13 +364,18 @@ async def practice_section_use(db, *, since, now, platform=None):
     `returned` counts learners who opened the section on two or more UTC days.
     `from_hub` counts learners who reached it from the Practice screen, so its
     share of `hub` learners is comparable between the Practice cards. `platform` narrows
-    to that route's own `source`. None before the first record: a client that
+    to that route's own `source`. `training_since` is the first voice call opened from a
+    card: from then on Practice and AI Voice are one tab, Trenirovka, for some learners,
+    so the voice row has a share and `hub` counts both. None before the first record: a client that
     does not report yet must not read as zero use."""
     sources=[PRACTICE_SOURCES[platform]] if platform else list(PRACTICE_SOURCES.values())
     recorded=(Event.event_name==PRACTICE_OPEN_EVENT,Event.source.in_(sources))
     first=await db.scalar(select(func.min(Event.created_at)).where(*recorded,Event.created_at<=now))
     if first is None:
         return None
+    training_since=await db.scalar(select(func.min(Event.created_at)).where(*recorded,Event.created_at<=now,
+        Event.payload_json=='{"section":"voice","entry":"hub"}'))
+    cards=HUB_CARDS|({'voice'} if training_since else set())
     # The writer sets `user_id` and builds the payload with `section` first.
     section=case(*[(Event.payload_json.startswith(f'{{"section":"{key}",',autoescape=True),key)
                    for key in PRACTICE_SECTIONS],else_=None)
@@ -388,9 +393,9 @@ async def practice_section_use(db, *, since, now, platform=None):
     for key in PRACTICE_SECTIONS:
         learners,opens,returned,from_hub=(int(value or 0) for value in found.get(key,(0,0,0,0)))
         sections.append({'key':key,'learners':learners,'opens':opens,'returned':returned,
-            'from_hub':from_hub if key in HUB_CARDS else None,
-            'hub_percent':ratio(from_hub,visitors) if key in HUB_CARDS else None})
-    return {'sections':sections,'collected_since':_iso(first)}
+            'from_hub':from_hub if key in cards else None,
+            'hub_percent':ratio(from_hub,visitors) if key in cards else None})
+    return {'sections':sections,'collected_since':_iso(first),'training_since':_iso(training_since)}
 
 
 def foundation_summary(rows, *, now):

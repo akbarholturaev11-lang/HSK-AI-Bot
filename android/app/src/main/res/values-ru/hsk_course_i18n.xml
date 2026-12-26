@@ -137,6 +137,9 @@
     <string name="hsk_course_dictionary_page_level_filter" formatted="false">Уровень</string>
     <string name="hsk_course_dictionary_page_order" formatted="false">Порядок черт</string>
     <string name="hsk_course_dictionary_page_placeholder" formatted="false">Поиск по значению, пиньиню или иероглифу…</string>
+    <string name="hsk_course_dictionary_page_saved" formatted="false">Сохранённые</string>
+    <string name="hsk_course_dictionary_page_saved_empty" formatted="false">Сохранённых слов пока нет</string>
+    <string name="hsk_course_dictionary_page_saved_empty_sub" formatted="false">Нажмите слово в Ленте и выберите звёздочку.</string>
     <string name="hsk_course_dictionary_page_show_filters" formatted="false">Показать фильтры</string>
     <string name="hsk_course_dictionary_page_stroke_count_few" formatted="false">{count} черты</string>
     <string name="hsk_course_dictionary_page_stroke_count_many" formatted="false">{count} черт</string>
@@ -528,6 +531,8 @@
     <string name="hsk_course_nav_mashq" formatted="false">Практика</string>
     <string name="hsk_course_nav_profile" formatted="false">Профиль</string>
     <string name="hsk_course_nav_rating" formatted="false">Рейтинг</string>
+    <string name="hsk_course_nav_stories" formatted="false">Лента</string>
+    <string name="hsk_course_nav_training" formatted="false">Тренировка</string>
     <string name="hsk_course_nav_voice" formatted="false">AI Voice</string>
     <string name="hsk_course_new_label" formatted="false">Новое</string>
     <string name="hsk_course_new_section_badge" formatted="false">НОВОЕ</string>
@@ -671,6 +676,7 @@
     <string name="hsk_course_pro_offer_opened" formatted="false">Pro открыт</string>
     <string name="hsk_course_pro_offer_practice" formatted="false">Практика</string>
     <string name="hsk_course_pro_offer_start" formatted="false">Получить бесплатно</string>
+    <string name="hsk_course_pro_offer_story" formatted="false">Больше частей</string>
     <string name="hsk_course_pro_offer_title" formatted="false">Бесплатные уроки на сегодня закончились</string>
     <string name="hsk_course_pro_offer_tomorrow" formatted="false">Завтра</string>
     <string name="hsk_course_pro_offer_until" formatted="false">Ваш до {day} {month}</string>
@@ -890,6 +896,40 @@
     <string name="hsk_course_sheet_close_label" formatted="false">Закрыть</string>
     <string name="hsk_course_sheet_dialog_label" formatted="false">Диалог HSK AI</string>
     <string name="hsk_course_stage" formatted="false">этап</string>
+    <string name="hsk_course_stories_again" formatted="false">Пересмотреть прошлые части</string>
+    <string name="hsk_course_stories_ai_failed" formatted="false">AI не ответил. Отправьте вопрос ещё раз.</string>
+    <string name="hsk_course_stories_ai_limit" formatted="false">Вопросы к AI на сегодня закончились. Готовые вопросы работают.</string>
+    <string name="hsk_course_stories_answer_failed" formatted="false">Ответ не отправлен. Нажмите ещё раз.</string>
+    <string name="hsk_course_stories_ask" formatted="false">Спросите AI…</string>
+    <string name="hsk_course_stories_due" formatted="false">пора повторить</string>
+    <string name="hsk_course_stories_explain" formatted="false">Объясни иероглиф</string>
+    <string name="hsk_course_stories_failed" formatted="false">Лента не открылась</string>
+    <string name="hsk_course_stories_finished" formatted="false">Сериал закончился</string>
+    <string name="hsk_course_stories_full" formatted="false">Сохранено слишком много слов. Сначала уберите ненужные.</string>
+    <string name="hsk_course_stories_gloss" formatted="false">Значение слов</string>
+    <string name="hsk_course_stories_known" formatted="false">знакомое слово</string>
+    <string name="hsk_course_stories_left" formatted="false">Новых частей на сегодня: {n}</string>
+    <string name="hsk_course_stories_limit" formatted="false">Новые части на сегодня закончились</string>
+    <string name="hsk_course_stories_new" formatted="false">новое слово</string>
+    <string name="hsk_course_stories_next" formatted="false">Смотреть дальше</string>
+    <string name="hsk_course_stories_none" formatted="false">Готовим первый сериал</string>
+    <string name="hsk_course_stories_other" formatted="false">Другое видео</string>
+    <string name="hsk_course_stories_part" formatted="false">Часть</string>
+    <string name="hsk_course_stories_pinyin" formatted="false">Пиньинь</string>
+    <string name="hsk_course_stories_play" formatted="false">Пуск или пауза</string>
+    <string name="hsk_course_stories_pro" formatted="false">Смотреть сейчас с Pro</string>
+    <string name="hsk_course_stories_remember" formatted="false">Помоги запомнить</string>
+    <string name="hsk_course_stories_removed" formatted="false">Убрано из словаря</string>
+    <string name="hsk_course_stories_save" formatted="false">Сохранить в словарь</string>
+    <string name="hsk_course_stories_save_failed" formatted="false">Слово не сохранено. Нажмите ещё раз.</string>
+    <string name="hsk_course_stories_saved" formatted="false">Сохранено в словарь</string>
+    <string name="hsk_course_stories_source" formatted="false">Источник: {name}</string>
+    <string name="hsk_course_stories_speed" formatted="false">Скорость</string>
+    <string name="hsk_course_stories_tomorrow" formatted="false">Новая часть откроется завтра</string>
+    <string name="hsk_course_stories_translation" formatted="false">Перевод</string>
+    <string name="hsk_course_stories_video_failed" formatted="false">Видео не открылось</string>
+    <string name="hsk_course_stories_which" formatted="false">Что значит это слово?</string>
+    <string name="hsk_course_stories_yourself" formatted="false">Теперь сами: что значит {word}?</string>
     <string name="hsk_course_streak" formatted="false">дней</string>
     <string name="hsk_course_streak_display_cont" formatted="false">Продолжить</string>
     <string name="hsk_course_streak_display_few" formatted="false">дня в ударе!</string>
@@ -1209,6 +1249,16 @@
     <string name="hsk_course_track_test_soon_body" formatted="false">Новый формат экзаменов HSK 3.0 ещё готовится.</string>
     <string name="hsk_course_track_test_soon_title" formatted="false">Тесты HSK 3.0</string>
     <string name="hsk_course_track_try_again" formatted="false">Попробовать снова</string>
+    <string name="hsk_course_training_dict" formatted="false">Словарь</string>
+    <string name="hsk_course_training_items_other" formatted="false">{n}</string>
+    <string name="hsk_course_training_pron" formatted="false">Произношение</string>
+    <string name="hsk_course_training_talk" formatted="false">Поговорить</string>
+    <string name="hsk_course_training_test" formatted="false">Тест HSK</string>
+    <string name="hsk_course_training_voice" formatted="false">Живой разговор с AI</string>
+    <string name="hsk_course_training_words_few" formatted="false">{n} слова</string>
+    <string name="hsk_course_training_words_many" formatted="false">{n} слов</string>
+    <string name="hsk_course_training_words_one" formatted="false">{n} слово</string>
+    <string name="hsk_course_training_words_other" formatted="false">{n} слова</string>
     <string name="hsk_course_trial_active" formatted="false">HSK AI Pro активен</string>
     <string name="hsk_course_trial_body" formatted="false">Попробуете все основные возможности. Деньги автоматически не спишутся.</string>
     <string name="hsk_course_trial_cta" formatted="false">Получить бесплатно</string>

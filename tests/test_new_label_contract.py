@@ -19,6 +19,9 @@ ENTRIES = {
     "quests": {"web", "android"},
     "friends": {"web", "android"},
     "study-time": {"web", "android"},
+    # The two new tabs, web first (openspec/changes/story-series-training-hub, stage 4 is Android).
+    "stories": {"web"},
+    "training": {"web"},
     # Home screen widgets exist only on Android.
     "widgets": {"android"},
 }

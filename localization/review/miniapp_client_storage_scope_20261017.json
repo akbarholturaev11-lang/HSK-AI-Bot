@@ -138,6 +138,18 @@
       ],
       "category": "one_time_friend_invite_code_from_install_page",
       "account_data_review": false
+    },
+    {
+      "source": "course",
+      "storage": "localStorage",
+      "key": "hsk_v3_tabs",
+      "expected_operations": [
+        "getItem",
+        "setItem",
+        "removeItem"
+      ],
+      "category": "device_memory_of_the_last_tab_set_and_its_two_labels",
+      "account_data_review": false
     }
   ],
   "dynamic_key_contracts": [

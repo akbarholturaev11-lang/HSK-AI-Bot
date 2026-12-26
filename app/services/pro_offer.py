@@ -62,15 +62,25 @@ DOORS = {
         clients=frozenset({TELEGRAM, PWA, ANDROID_DIRECT}),
         sources=frozenset({"v3_lesson_icon", "course_icon"}),
     ),
+    # Lenta: the day's new parts are watched. Earlier parts stay open meanwhile.
+    "story_part": Door(
+        moment=LIMIT_REACHED,
+        action=A.STORY_PART,
+        benefit="proOffer.story",
+        free_path="wait",
+        back_to="stories",
+        clients=frozenset({TELEGRAM, PWA, ANDROID_DIRECT}),
+        sources=frozenset({"v3_story_limit", "story_limit"}),
+    ),
 }
 
 # Every place that stops a learner at a limit. The 20% offer belongs to these
 # places only (owner, 2026-12-23).
 LIMIT_SOURCES = frozenset({
     "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit", "v3_memorize_limit",
-    "v3_test_limit", "v3_mistake_review", "v3_voice_limit", "v3_qa_limit",
+    "v3_test_limit", "v3_mistake_review", "v3_voice_limit", "v3_qa_limit", "v3_story_limit",
     "course_limit", "course_lesson_limit", "practice_limit", "practice_placement", "practice_mock",
-    "practice_mistakes", "recognition_limit", "pronunciation_limit", "voice_limit",
+    "practice_mistakes", "recognition_limit", "pronunciation_limit", "voice_limit", "story_limit",
 })
 
 # In these places (TJ, UZ, RU, CN) the Google Play build turns its "check access"
@@ -160,7 +170,7 @@ async def attach(session, settings_obj, user, status: dict, door_key: str, *, cl
     try:
         code = decide(state=status.get("state"), trial_unused=await trial_unused(session, user))
         video = (await limit_restore.offer(session, user, settings_obj, client=AD_CLIENTS[client], country=country)
-                 if door.moment == LIMIT_REACHED else None)
+                 if door.moment == LIMIT_REACHED and door.action == A.LESSON_START else None)
     except Exception:  # noqa: BLE001 - the refusal itself never waits for an offer
         logger.exception("pro offer decision failed")
         from app.services.monitoring.backend import report_server_failure

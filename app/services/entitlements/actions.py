@@ -40,6 +40,9 @@ STUDY_QUIZ = "study.quiz"
 STUDY_AUDIO = "study.audio"
 STUDY_FLASHCARD_TRANSLATE = "study.flashcard_translate"
 
+# --- Lenta: a series' part the learner has not watched yet ------------------
+STORY_PART = "story.part"
+
 
 ACTIONS = (
     LESSON_START,
@@ -56,6 +59,7 @@ ACTIONS = (
     STUDY_QUIZ,
     STUDY_AUDIO,
     STUDY_FLASHCARD_TRANSLATE,
+    STORY_PART,
 )
 
 ACTION_SET = frozenset(ACTIONS)
@@ -77,6 +81,7 @@ _PREFIX_SURFACE = {
     "speaking": SURFACE_SPEAKING,
     "practice": SURFACE_PRACTICE,
     "study": SURFACE_STUDY,
+    "story": SURFACE_STUDY,
 }
 
 #: Prefiks qoidasidan istisnolar: bot ovozining o'z matni bor.

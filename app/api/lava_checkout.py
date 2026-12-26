@@ -35,12 +35,12 @@ _ANDROID_EVENT_WRITE_TIMEOUT = 2.0
 _PWA_INLINE_SOURCES = frozenset({
     "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
     "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
-    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon",
+    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon", "v3_story_limit",
 })
 _ANDROID_INLINE_SOURCES = frozenset({
     "course_expired", "course_icon", "course_limit", "course_lesson_limit", "practice_limit",
     "practice_placement", "practice_mock", "practice_mistakes",
-    "recognition_limit", "pronunciation_limit", "voice_limit",
+    "recognition_limit", "pronunciation_limit", "voice_limit", "story_limit",
 })
 
 

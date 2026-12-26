@@ -30,6 +30,10 @@
 #nav.nav .center .fab{width:28px;height:28px;border:0;box-shadow:none;background:radial-gradient(circle at 34% 28%,#FFE9C2,#F0614C 46%,#8E2620)}
 #nav.nav .center .fab::before,#nav.nav .center .fab i{display:none}
 #nav.nav .center .lbl{margin:0;font-size:13px;color:inherit}
+/* Trenirovka has its own sign in the place of the call's orb; a "New" label stands beside the rail, not on the tab above. */
+#nav.nav .center .fab:has(svg){background:none!important;color:inherit}
+#nav.nav .center .fab:has(svg) i{display:block}
+#nav.nav button>.hsk-ntag{top:50%;bottom:auto;left:calc(100% + 4px);right:auto;margin:-12px 0 0;transform:none}
 :root[data-hsk-theme="dark"] #nav.nav{background:#001B2B}
 :root[data-hsk-theme="dark"] #nav.nav button{color:#B8CDDA}
 :root[data-hsk-theme="dark"] #nav.nav button:hover{background:#073B55}

@@ -54,9 +54,10 @@ WAITING_SOURCES = {
     "v3_pronunciation_limit", "v3_recognition_limit", "v3_memorize_limit", "v3_test_limit",
     "v3_mistake_review", "v3_voice_limit", "voice_limit", "practice_limit", "practice_placement",
     "practice_mock", "practice_mistakes", "recognition_limit", "pronunciation_limit",
+    "v3_qa_limit",  # ai.text, asked about a line of Lenta
 }
 # Changing the moment of a door is the owner's decision.
-MOMENTS = {"lesson_limit": "limit_reached", "lesson_icon": "locked_tap"}
+MOMENTS = {"lesson_limit": "limit_reached", "lesson_icon": "locked_tap", "story_part": "limit_reached"}
 
 
 def opened(**values):
@@ -83,7 +84,7 @@ class RegistryTests(unittest.TestCase):
         self.assertGreater(len(found), 8)
         self.assertEqual(found - doors - WAITING_SOURCES - {"v3_voice", "v3_locked_lesson"}, set())
         self.assertFalse(doors & WAITING_SOURCES)
-        self.assertLessEqual(WAITING_SOURCES - {"v3_qa_limit"}, pro_offer.LIMIT_SOURCES)
+        self.assertLessEqual(WAITING_SOURCES, pro_offer.LIMIT_SOURCES)
         for key, door in pro_offer.DOORS.items():
             # The 20% offer belongs to a reached limit; every name is known to the Pro windows.
             at_limit = door.moment == pro_offer.LIMIT_REACHED

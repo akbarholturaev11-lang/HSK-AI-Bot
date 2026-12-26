@@ -72,12 +72,16 @@ CONTENT_ONLY = {
     "course_v3_data/course-moments.js",
     # Friends draws the icons the font lacks as inline SVG; "code" and "search" are its actions.
     "course_v3_data/course-friends.js",
+    # Trenirovka draws its signs as inline SVG; "mist" is the card of mistakes.
+    "course_v3_data/course-training.js",
     # Its one icon is the speaker's class; "blocks" is a kind of card.
     "assets/characters/hsk-writing-card.js",
     # The streak journey draws inline SVG only; "share" and "calendar" are its buttons and lines.
     "course_v3_data/course-streak.js",
     # The reminder asks draw inline SVG only; "point" is a Panda pose.
     "course_v3_data/iphone-pwa-optin.js",
+    # Lenta draws its own inline SVG icons; "star", "wheel"... are its keys and events.
+    "course_v3_data/course-stories.js",
 }
 SCRIPT_REF = re.compile(r"""["'(=](/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.js)""")
 ICON_CLASS = re.compile(r"\bti-([a-z0-9]+(?:-[a-z0-9]+)*)")

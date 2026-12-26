@@ -27,7 +27,7 @@ from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.user_repo import UserRepository
-from app.services import learner_zone
+from app.services import course_training_hub, learner_zone
 from app.services.course_lesson_plan_service import card_shell_fields
 from app.services.course_moments import run_view
 from app.services.course_access_policy_service import CourseAccessPolicyService
@@ -74,7 +74,7 @@ def map_handler(session_factory, **flags):
     moment = next(node for node in tree
                   if isinstance(node, ast.AsyncFunctionDef) and node.name == "_course_year_review_home_state")
     handler.decorator_list = []
-    snapshot = {"xp": 0, "streak": 0, "weekly_xp": 0, "league": "bronze"}
+    snapshot = {"xp": 0, "streak": 0, "weekly_xp": 0, "league": "bronze", "local_date": "2026-12-25"}
     namespace = dict(globals())
     namespace.update({
         "async_session_maker": session_factory,
@@ -137,6 +137,23 @@ class Hsk30MapAccessTests(unittest.IsolatedAsyncioTestCase):
             material = await LessonAccessService(session).status(user, level="nhsk1", lesson_order=1, consume=True)
         self.assertFalse(material["allowed"])
         self.assertEqual("hsk30_unlock_required", material["error"])
+
+    async def test_the_refused_and_the_open_map_say_who_has_the_new_tabs(self):
+        """Lenta and Trenirovka: the lock is on the tools, so the refused map names the tabs too."""
+        headers = {"X-Telegram-Init-Data": signed_init_data()}
+        opened = FastAPI()
+        opened.get("/api/v3/map")(map_handler(self.sessions, COURSE_STORIES_ENABLED=False, COURSE_STORIES_ALLOWLIST="1"))
+        async with AsyncClient(transport=ASGITransport(app=opened), base_url="https://map.test") as client:
+            refused = await client.get("/api/v3/map", headers=headers)
+            self.assertEqual((refused.status_code, refused.json()["training"]), (403, {}))
+            self.assertNotIn("training", (await self.client.get("/api/v3/map", headers=headers)).json())
+            async with self.sessions() as session:
+                (await session.get(User, 1)).level = "hsk1"
+                await session.commit()
+            answer = await client.get("/api/v3/map", headers=headers)
+            self.assertEqual(answer.status_code, 200, answer.text)
+            self.assertEqual(answer.json()["training"], {"stories": 0, "recognition": 0, "pronunciation": 0, "mistakes": 0})
+            self.assertNotIn("training", (await self.client.get("/api/v3/map", headers=headers)).json())
 
     async def test_expired_trial_on_locked_hsk30_map_keeps_content_denied_and_returns_notice(self):
         async with self.sessions() as session:

@@ -26,7 +26,7 @@ FEATURES = frozenset({
     "course_track_selection", "distribution_handoff", "feedback", "foundation", "friends",
     "learning_rewards", "lessons", "mistake_review", "notifications",
     "onboarding_activation", "practice", "pwa_pro_checkout", "referrals",
-    "subscription_entries", "voice_practice",
+    "story_series", "subscription_entries", "voice_practice",
     *MONITORING_ONLY_FEATURES,
 })
 
@@ -154,6 +154,8 @@ CLIENT_SITES = frozenset({
     "recognition", "test", "voice", "pwa_handoff", "pwa_login", "pwa_voice", "checkout",
     # course friends: the web module and the native screens
     "friends",
+    # Lenta: its requests, and the video itself
+    "stories", "stories_media",
     # Mini App onboarding (mirrors the Inbox technical explanation codes)
     "onboarding_save", "onboarding_timeout", "onboarding_placement", "tts_fallback", "mic_unavailable",
     # live voice client-side reasons (server-sent codes are never reported)
@@ -210,6 +212,21 @@ ROUTE_MAP = {
     "/api/v3/android/friends/person": ("friends", "v3_friends_person"),
     "/api/v3/android/friends/action": ("friends", "v3_friends_action"),
     "/api/v3/android/friends/settings": ("friends", "v3_friends_settings"),
+    "/api/v3/stories/feed": ("story_series", "v3_stories_feed"),
+    "/api/v3/stories/start": ("story_series", "v3_stories_start"),
+    "/api/v3/stories/finish": ("story_series", "v3_stories_finish"),
+    "/api/v3/stories/words": ("story_series", "v3_stories_words"),
+    "/api/v3/stories/ask": ("story_series", "v3_stories_ask"),
+    "/api/v3/pwa/stories/feed": ("story_series", "v3_stories_feed"),
+    "/api/v3/pwa/stories/start": ("story_series", "v3_stories_start"),
+    "/api/v3/pwa/stories/finish": ("story_series", "v3_stories_finish"),
+    "/api/v3/pwa/stories/words": ("story_series", "v3_stories_words"),
+    "/api/v3/pwa/stories/ask": ("story_series", "v3_stories_ask"),
+    "/api/v3/android/stories/feed": ("story_series", "v3_stories_feed"),
+    "/api/v3/android/stories/start": ("story_series", "v3_stories_start"),
+    "/api/v3/android/stories/finish": ("story_series", "v3_stories_finish"),
+    "/api/v3/android/stories/words": ("story_series", "v3_stories_words"),
+    "/api/v3/android/stories/ask": ("story_series", "v3_stories_ask"),
 
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),

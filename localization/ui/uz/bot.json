@@ -675,6 +675,7 @@
     "inline.services.entitlements.decision.limit_text.copy1.speaking": "suhbat",
     "inline.services.entitlements.decision.limit_text.copy1.practice": "mashq",
     "inline.services.entitlements.decision.limit_text.copy1.study": "foydalanish",
+    "inline.services.entitlements.decision.limit_text.copy1.story": "qism",
     "inline.services.entitlements.decision.limit_text.copy2.case1": "Trial rejimida",
     "inline.services.entitlements.decision.limit_text.copy2.case2": "Bepul rejimda",
     "inline.services.entitlements.decision.limit_text.copy3.case1": "{value1}: cheksiz.",
@@ -3409,6 +3410,9 @@
           },
           "study": {
             "message": "inline.services.entitlements.decision.limit_text.copy1.study"
+          },
+          "story": {
+            "message": "inline.services.entitlements.decision.limit_text.copy1.story"
           }
         }
       }

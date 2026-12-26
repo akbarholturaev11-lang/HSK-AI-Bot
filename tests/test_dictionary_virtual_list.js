@@ -22,7 +22,7 @@ const words = Array.from({length:2400}, (_, i) => ({
   _m:i===1377?"o'rganmoq":"so'z"+i,
 }));
 const ctx = {
-  listEl:fake, listResults:[],activeWords:words,searchEl,countEl,searchClear:clear,
+  listEl:fake, savedOnly:false, listResults:[],activeWords:words,searchEl,countEl,searchClear:clear,
   currentLang:"uz",currentWord:null,UI:{uz:{emptyTitle:"No words",emptySub:"Try again",countResults:n=>n+" results",countAll:n=>n+" words"}},
   filterCountLabel:()=>"All", text:m=>m.uz,formatDictionaryLevel:lv=>lv,
   normPinyin:v=>v.toLowerCase(),escapeHtml:v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;"),
@@ -53,8 +53,14 @@ assert.equal(countEl.textContent,"1","translation search unchanged");
 searchEl.value="not-a-word";ctx.renderList(searchEl.value);
 assert.equal(countEl.textContent,"0");
 assert(fake.innerHTML.includes("No words"));
-// NXT-001 resource follow-up: the late examples handler adds eight lines.
-assert.equal(source.split("\n").length,1957,"frozen source line anchors preserved");
+// The list of saved words, still empty: its own sentence, and the usual one for a search in it.
+ctx.savedOnly=true;ctx.activeWords=[];Object.assign(ctx.UI.uz,{savedEmpty:"Nothing saved",savedEmptySub:"Tap the star"});
+searchEl.value="";ctx.renderList("");
+assert(fake.innerHTML.includes("Nothing saved")&&fake.innerHTML.includes("Tap the star"));
+searchEl.value="x";ctx.renderList("x");
+assert(fake.innerHTML.includes("No words"));
+// 2026-12-26: the saved words add 63 lines.
+assert.equal(source.split("\n").length,2020,"frozen source line anchors preserved");
 assert(source.includes("overflow-anchor:none"),"scroll anchoring cannot fight viewport replacement");
 assert(source.includes("listEl.scrollTop = scrollPos; renderVisibleWindow(true);"),"detail return repaints original position");
 console.log("Dictionary virtual list: 2400 words, bounded DOM, tail scroll, Chinese/pinyin/translation queries, empty results and back position PASS.");

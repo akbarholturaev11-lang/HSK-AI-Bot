@@ -39,6 +39,7 @@ from app.services.account_identity import owner_clause
 from app.db.models.message import Message
 from app.db.models.assistant import AssistantRequest
 from app.db.models.course_feature_usage import CourseFeatureUsage
+from app.db.models.story_series import StoryPartProgress
 from app.db.models.voice_practice_session import VoicePracticeSession
 
 from app.repositories.message_repo import MessageRepository
@@ -192,6 +193,11 @@ class EntitlementEngine:
             if lifetime:
                 used = max(used, await self._lifetime_feature_used(user, "voice"))
             return used
+        if action == A.STORY_PART:
+            query = select(func.count()).select_from(StoryPartProgress).where(StoryPartProgress.user_id == user.id)
+            if since is not None:
+                query = query.where(StoryPartProgress.started_at >= since)
+            return int((await self.session.execute(query)).scalar() or 0)
         legacy_key = A.LEGACY_FEATURE_KEYS.get(action, action)
         used = await self._access._daily_used_today(
             user, legacy_key, lifetime=lifetime, offset_minutes=offset
@@ -343,6 +349,11 @@ class EntitlementEngine:
 
         used = await self.used_for(user, action, rule)
         rule = await self._with_restored(user, action, rule, used, snap.offset_minutes)
+        if action == A.STORY_PART:
+            # The caller holds the user's row lock and writes the counted row itself.
+            if used >= rule.limit:
+                await self._record_limit_hit(user, action, in_transaction=limit_hit_in_transaction)
+            return self._decide(action=action, snapshot=snap, rule=rule, used=used, checkout_allowed=checkout_allowed)
         legacy_key = A.LEGACY_FEATURE_KEYS.get(action, action)
         result = await self._access.consume_daily_use(
             user,

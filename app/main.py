@@ -115,6 +115,7 @@ from app.api.course_exercise_receipts import create_course_exercise_receipts_rou
 from app.api.course_friends import create_course_friends_router
 from app.api.course_quests import create_course_quests_router
 from app.api.friend_link import create_friend_link_router
+from app.api.story_series import create_story_series_router
 from app.services.course_friends_service import add_rating_refs, is_open as friends_open
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import challenge_ref, create_desktop_rating_router, rows_without_ids, visible_row
@@ -333,7 +334,7 @@ from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.repositories.course_pilot_event_repo import CoursePilotEventRepository
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
-from app.services import course_optin
+from app.services import course_optin, course_training_hub
 from app.services.course_quests_service import CourseQuestsService
 from app.services.course_today_service import CourseTodayService
 from app.services.course_lesson_plan_service import card_shell_fields
@@ -1093,6 +1094,10 @@ app.include_router(create_course_friends_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 app.include_router(create_friend_link_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
+# Lenta: closed until COURSE_STORIES_ENABLED (or a tester's user id).
+app.include_router(create_story_series_router(
     session_factory=async_session_maker, settings_obj=settings,
 ))
 # Bepul limit darvozalari. `app/main.py` dan ajratildi, chunki bu yerdagi
@@ -2646,6 +2651,11 @@ async def course_v3_data_file(filename: str):
         # Course friends: loaded by course-v3.html only for learners who have it.
         "course-friends.js": "application/javascript",
         "course-friends.css": "text/css",
+        # Trenirovka: loaded by course-v3.html only for learners who have it.
+        "course-training.js": "application/javascript",
+        "course-training.css": "text/css",
+        "course-stories.js": "application/javascript",
+        "course-stories.css": "text/css",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
@@ -2879,6 +2889,8 @@ async def _course_v3_map_for_user(
                     "error": hsk30_access.reason,
                     "level": target_band,
                     "hsk30_access": hsk30_access.payload(),
+                    # Which tabs to draw; the lock is on the tools, not on the tab.
+                    **({"training": {}} if course_training_hub.is_open(settings, user) else {}),
                     **expiry,
                     **({"user": {"language": resolved_lang}} if expiry.get("pro_expiry_notice") else {}),
                 },
@@ -3018,6 +3030,9 @@ async def _course_v3_map_for_user(
     data["notifications"] = await CourseNotificationService(session).list_for_user(user)
     if friends_open(settings, user):
         data["friends"] = True
+    if course_training_hub.is_open(settings, user):
+        data["training"] = {"stories": course_training_hub.series(settings, user), **await course_training_hub.payload(
+            session, user, local_date=gamification["local_date"], site="v3_course_map")}
     data["admin_contact"] = admin_contact_url(await BotSettingRepository(session).get(ADMIN_CONTACT_KEY))
     access_policy = await CourseAccessPolicyService(session).get_policy()
     data["access_policy"] = access_policy.public_payload()
@@ -6719,7 +6734,7 @@ async def subscription_miniapp_overview(request: Request):
 _MINIAPP_INLINE_PRO_SOURCES = frozenset({
     "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
     "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
-    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon",
+    "v3_voice_limit", "v3_qa_limit", "v3_lesson_icon", "v3_story_limit",
 })
 
 

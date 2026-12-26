@@ -117,7 +117,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         result=await self.get('/admin/assets/catalog.js')
         copy=json.loads(result.content.split(b"window.HSKAI_ADMIN_I18N=",1)[1].rstrip().removesuffix(b";"))["uz"]
         self.assertEqual([f for f in sorted(FEATURES) if not copy.get("diagFeature_"+f,"").strip()],[])
-        self.assertEqual(copy["diagFeature_friends"],"Дўстлар")
+        self.assertEqual((copy["diagFeature_friends"],copy["diagFeature_story_series"]),("Дўстлар","Лента"))
 
     async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):
         script=(await self.get('/admin/assets/app.js')).text

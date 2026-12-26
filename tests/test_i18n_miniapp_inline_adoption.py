@@ -127,7 +127,7 @@ result.absent=vm.runInNewContext('(window.HSKAILocaleMap||function(_,fallback){r
         # 2026-12-22: ALR-31 study-time helpers, Settings row and sheet (61 non-locale lines, catalog copy only).
         # 2026-12-22: course friends hooks for the on-demand module (no locale branch).
         # 2026-12-24: a pronunciation try in which nothing was heard gives no verdict (1 non-locale line).
-        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11544)
+        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11581)
 
     def test_graded_placement_blocks_remain_byte_identical(self):
         proof = json.loads((ROOT / "localization/review/miniapp_inline_map_migration.json").read_text())

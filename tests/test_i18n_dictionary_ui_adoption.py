@@ -1,4 +1,4 @@
-"""Dictionary main UI, quick stroke writer and writer errors: 29 exact labels × 3."""
+"""Dictionary main UI, quick stroke writer and writer errors: 32 exact labels × 3."""
 import json
 import re
 import shutil
@@ -8,14 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("uz", "ru", "tj")
-EXPECTED = {"dictionaryPage": 20, "dictionaryFastWriter": 7,
+EXPECTED = {"dictionaryPage": 23, "dictionaryFastWriter": 7,
             "dictionaryWriterStatus": 2}
 PLURAL_KEYS = [
     f"dictionaryPage.{name}.{category}"
     for name in ("countAll", "countResults", "strokeCount")
     for category in ("one", "few", "many")
 ]
-VERSION = "hsk-course-i18n.js?v=20261224-4cb5f03786c6"
+VERSION = "hsk-course-i18n.js?v=20261224-9e2d5a8b18d3"
 
 
 def source():
@@ -53,14 +53,14 @@ def labels(html):
 
 
 class DictionaryUIAdoptionTests(unittest.TestCase):
-    def test_exact_29_labels_in_three_locales(self):
+    def test_exact_32_labels_in_three_locales(self):
         original = labels(source())
         for locale in LOCALES:
             catalog = json.loads(
                 (ROOT / f"localization/ui/{locale}/course.json").read_text(encoding="utf-8")
             )["messages"]
             with self.subTest(locale=locale):
-                self.assertEqual(len(catalog), 1385)
+                self.assertEqual(len(catalog), 1435)
                 for namespace, required in EXPECTED.items():
                     data = original[locale][namespace]
                     self.assertEqual(len(data), required)
@@ -87,7 +87,8 @@ class DictionaryUIAdoptionTests(unittest.TestCase):
         # 2026-11-05: non-blocking strokes/examples loader (+6 lines).
         # 2026-11-22: opaque dragged word page for swipe-back (+11 CSS lines).
         # The late examples handler (NXT-001 resource follow-up) adds lines without moving locale ownership.
-        self.assertEqual(len(html.split("\n")), 1957)
+        # 2026-12-26: the saved words of Lenta (story-series-training-hub).
+        self.assertEqual(len(html.split("\n")), 2020)
         for marker in (
             "function initFastWriter(fastParams){",
             "function normalizeLevel(value){",

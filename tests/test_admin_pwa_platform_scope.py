@@ -299,8 +299,9 @@ class CoursePlatformScopeTests(unittest.IsolatedAsyncioTestCase):
             keys = {"features", "completed_user_lessons", "attributed_since", "detail_since", "return_retention"}
             keys |= {"detail_limited"}
             # Quests hub Stage 1: read by the route-owned source; no row here, so no value.
-            keys |= {"practice_sections"}
+            keys |= {"practice_sections", "stories"}
             self.assertEqual(response["metric_states"]["practice_sections"], {"state": "unavailable", "reason": "no_data"})
+            self.assertEqual(response["metric_states"]["stories"], {"state": "unavailable", "reason": "no_data"})
             if platform != "android":
                 keys |= {"foundation"}
             if platform in ("iphone_pwa", "android"):

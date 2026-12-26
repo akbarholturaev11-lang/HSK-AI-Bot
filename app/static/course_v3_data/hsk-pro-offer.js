@@ -9,7 +9,7 @@
 (function (root) {
   "use strict";
   if (!root || root.HskProOffer) return;
-  var doc = root.document, SOURCES = { lesson_limit: "v3_locked_lesson", lesson_icon: "v3_lesson_icon" };
+  var doc = root.document, SOURCES = { lesson_limit: "v3_locked_lesson", lesson_icon: "v3_lesson_icon", story_part: "v3_story_limit" };
   var sheet = null, view = null, returnFocus = null;
 
   function msg(key, values) {
@@ -17,14 +17,16 @@
     Object.keys(values || {}).forEach(function (name) { text = text.split("{" + name + "}").join(values[name]); });
     return root.esc(text);
   }
-  function current(icon) {
-    var limit = root.MAP && root.MAP.lesson_limit, offer = limit && limit.offer;
+  /* The lessons' limit is in the map; another place hands over the refusal it got (`ctx.limit`). */
+  function current(ctx) {
+    var limit = ctx.limit || root.MAP && root.MAP.lesson_limit, offer = limit && limit.offer, icon = ctx.icon;
     var css = doc.querySelector('link[href*="/hsk-pro-offer.css"]');
     if (!css || !css.sheet) return null; // never a sheet without its look
     if (!offer || !SOURCES[offer.door] || offer.door === "lesson_icon" && !icon || offer.offer !== "trial" && offer.offer !== "price") return null;
     if (offer.left > 0) return offer; // the learner tapped the crown while lessons are left
     return Date.parse(offer.opens_at) > root.serverNow() ? offer : null; // already open again: the map is old
   }
+  function part() { return view.offer.door === "story_part"; } // Lenta: the day's parts instead of the day's lessons
   function lesson(idx) { return typeof idx === "number" ? root.allLessons()[idx] : null; }
 
   /* ---------- drawings ---------- */
@@ -60,10 +62,10 @@
     var trial = view.offer.offer === "trial", left = view.offer.left > 0 ? view.offer.left : 0;
     var when = left ? { text: String(left) } : opens(view.offer.opens_at);
     sheet.innerHTML = '<div class="po-dim"></div><div class="po-sheet" role="dialog" aria-modal="true" aria-labelledby="po-title" tabindex="-1">'
-      + '<h2 id="po-title">' + msg(left ? "left" : "title", { count: left }) + '</h2><div class="po-cards' + (view.offer.practice ? "" : " po-two") + '">'
-      + card("div", "po-pro", CROWN, msg("lesson"), msg(trial ? "free" : "get")).replace("<i", '<em class="po-tick" aria-hidden="true">' + TICK + "</em><i")
+      + '<h2 id="po-title">' + (part() ? root.esc(root.courseMessage("stories.limit", "")) : msg(left ? "left" : "title", { count: left })) + '</h2><div class="po-cards' + (view.offer.practice ? "" : " po-two") + '">'
+      + card("div", "po-pro", CROWN, msg(part() ? "story" : "lesson"), msg(trial ? "free" : "get")).replace("<i", '<em class="po-tick" aria-hidden="true">' + TICK + "</em><i")
       + (view.offer.practice ? card('button type="button"', "po-practice", CARDS, msg("practice"), msg("free")) : "")
-      + card("div", "po-wait", CLOCK, msg("lessons"), when.text) + "</div>"
+      + card("div", "po-wait", CLOCK, part() ? root.esc(root.courseMessage("stories.part", "")) : msg("lessons"), when.text) + "</div>"
       + (error ? '<p class="po-fine po-err" role="alert">' + (error === "video" ? msg("watchFail") : root.esc(root.courseMessage("trialFail", ""))) + "</p>"
         : trial ? '<p class="po-fine">' + msg("fine") + "</p>" : "")
       + '<button type="button" class="po-go">' + msg(trial ? "start" : "buy") + "</button>"
@@ -75,11 +77,11 @@
     if (view.offer.practice) sheet.querySelector(".po-practice").onclick = function () { hide(); root.App.show("mashq"); };
   }
   function open(ctx) {
-    var offer = current(ctx && ctx.icon);
+    var offer = current(ctx || {});
     if (!offer || sheet) return !!sheet;
     if (doc.querySelector("#sheet.on")) root.App.closeSheet();
     returnFocus = doc.activeElement;
-    view = { offer: offer, idx: ctx && ctx.lessonIdx, busy: false };
+    view = { offer: offer, idx: ctx && ctx.lessonIdx, done: ctx && ctx.done, busy: false };
     sheet = doc.createElement("section");
     sheet.id = "hsk-pro-offer";
     sheet.dataset.offer = offer.offer;
@@ -111,13 +113,13 @@
   function later() {
     if (!sheet || view.busy) return;
     // The 20% offer belongs to a limit only.
-    var price = view.offer.offer === "price" && view.offer.door === "lesson_limit", source = SOURCES[view.offer.door];
+    var price = view.offer.offer === "price" && view.offer.door !== "lesson_icon", source = SOURCES[view.offer.door], place = part() ? "stories" : "course";
     report("later");
     hide();
-    // The discount belongs to leaving a limit. It comes only if the learner is still on the course.
+    // The discount belongs to leaving a limit. It comes only if the learner is still there.
     if (price) root.CHECKOUT_LAYER_HOST.sheet().then(function (pro) {
       return pro.discount({ source: source, lang: root.LANG, onClose: paidOrStay(view.idx), still: function () {
-        return root.SCREEN === "course" && !root.NavBack.top() && !root.NavBack.blocked();
+        return root.SCREEN === place && !root.NavBack.top() && !root.NavBack.blocked();
       } });
     }).catch(function () {});
   }
@@ -279,6 +281,7 @@
   function back(idx) {
     var stopped = lesson(idx), limit = root.MAP && root.MAP.lesson_limit;
     if (limit) { limit.allowed = true; delete limit.offer; }
+    if (view.done) { root.refreshPwaCheckoutMap().catch(function () {}); view.done(); return; }
     if (!stopped) { root.refreshPwaCheckoutMap().catch(function () {}); return; }
     stopped.locked_premium = false;
     stopped.completion_allowed = true;

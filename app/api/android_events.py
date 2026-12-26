@@ -37,7 +37,7 @@ class AndroidEventRequest(BaseModel):
     ]
     event_id: LinkRequestId
     section: Literal["hub", "dictionary", "phrases", "recognition", "pronunciation",
-                     "tests", "mistakes", "voice", "quests", "friends"] | None = None
+                     "tests", "mistakes", "voice", "quests", "friends", "stories"] | None = None
     entry: Literal["tab", "hub", "course", "profile", "link", "other"] | None = None
 
     @model_validator(mode="after")
