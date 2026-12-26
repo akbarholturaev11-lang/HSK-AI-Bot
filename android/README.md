@@ -323,10 +323,9 @@ matching version or fetches the artifact once and caches the returned ID.
 
 `/downloads/android` redirects to the artifact only when the resolved release
 has a direct download URL. A bot-only release can still be delivered in chat
-without a public download link. Whether a Play Store listing or any live
-release is currently available cannot be established from repository source;
-check Play Console and deployed release settings before describing live
-availability.
+without a public download link. The app is public on Google Play (checked
+2026-12-26). Repository source does not say which version is live: read the
+Play listing and the deployed manifest before describing it.
 
 ```bash
 cd android && ./gradlew assembleDirectRelease
@@ -452,8 +451,8 @@ How it works:
    API verification. The installed Play app also requires Play Core to report
    a real available update and then uses Immediate Update/Play Store, **never**
    an APK URL. The mirror requires the Play API service-account secret and an
-   explicit enabled repository variable; Play Preflight merely builds an AAB,
-   and publishing that AAB in Play Console is a separate decision.
+   explicit enabled repository variable; Play Preflight in its default mode only
+   builds an AAB, and its `production` mode submits it after the owner's approval.
 7. An already installed older Android binary cannot learn this new gate
    until that binary itself has been updated. Runtime network failure is
    fail-open, to prevent making an unreachable app unrepairable.
