@@ -60,7 +60,7 @@ jobs:
     if: ${{ inputs.mode != 'auth-check' && inputs.source_run_id == '' }}
     name: Verify signed Play and direct packages
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Validate release authorization before building
         env:
@@ -113,7 +113,8 @@ jobs:
       # does not publish either artifact before all checks pass.
       - name: Emulator regression suite for Play and direct
         uses: ./.github/actions/android-flow-regressions
-        timeout-minutes: 25
+        # The same joint budget as Android CI and the release: two emulators take about 46 minutes.
+        timeout-minutes: 60
 
       - name: Restore the EXISTING release signing key
         env:

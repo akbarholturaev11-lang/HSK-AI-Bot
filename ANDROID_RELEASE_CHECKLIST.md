@@ -152,11 +152,12 @@ Ikkalasini ham parol menejerida zaxiralang. Bugun.
 
 ---
 
-## 4. Google Play — 2026-10-14 tayyorgarlik
+## 4. Google Play — hammaga ochiq (production)
 
-Google tekshiruvi boshlangan, ammo akkaunt va ilova hali tasdiqlangan deb
-hisoblanmaydi. Eskirgan qisqa checklist o‘rniga quyidagi hujjatdagi aniq
-release va policy talablarini tekshiring:
+2026-12-26 da tekshirildi: ilova Play Market'da hammaga ochiq turibdi, ochiq
+sahifada 1.7.35. Yopiq sinov bosqichi o‘tgan. Hozirgi versiyani taxmin qilmang,
+sahifadan o‘qing: `https://play.google.com/store/apps/details?id=com.pomp.hskai`.
+Policy talablari quyidagi hujjatda, uning «Status» qatori esa tarixiy:
 
 **[Google Play launch readiness](docs/GOOGLE_PLAY_LAUNCH_READINESS_2026-10-14.md)**
 
@@ -166,8 +167,7 @@ Muhim:
   **app signing key** sifatida import qilish kerak. Bu upload key bilan bir
   xil tushuncha emas; Google yangi app signing key yaratsa, eski APK
   o‘rnatmalari ustiga Play yangilanishi ishlamasligi mumkin.
-- Play Console ruxsatisiz chiqarishni boshlamang. Yangi personal developer
-  akkauntlarda 12 tester / 14 kun closed testing talabi bo‘lishi mumkin.
+- Har Play relizi egasining alohida ruxsati bilan chiqadi.
 - Play kanalida hali Google Play Billing yo‘q: hozircha consumption-only.
 - Google/Apple orqali kirgan, Telegramga ulanmagan foydalanuvchi uchun
   account deletion oqimini tekshirish va to‘ldirish kerak.
@@ -184,7 +184,9 @@ to'lov yo'li ham, yangilanish kodi ham **umuman yo'q** (Google ikkalasini ham
 taqiqlaydi). Bu farq kodda emas, alohida papkalarda — ya'ni Play build'da u
 kodning o'zi yo'q, yashirilgan emas.
 
-**Admin update policy (PR #247; not live):** `BotSetting.android_update_allowed_versions` defaults to 4; Admin PWA 1/2/3/4 represent *actually published releases*, not versionCode gaps. Direct appends confirmed R2 publications to `android/latest.json` history without changing its APK download and installer. Play's opt-in `.github/workflows/android-play-release-mirror.yml` reads **production** published releases using read-only Google Play Developer API `applications.tracks.releases.list` (never opens a conflicting Play edit) and writes an independent R2 `android/play-releases.json` list (inProgress/completed only; never drafts or halted releases). The Play app checks actual per-user Google Play Core availability before requesting Immediate Update. Enable Play mirror only after setting GitHub var `ANDROID_PLAY_RELEASE_SYNC_ENABLED=true`, secret `ANDROID_PLAY_SERVICE_ACCOUNT_JSON` with Android Publisher API production access and existing R2 credentials. Existing unknown history is never fabricated from code gaps or R2 APK objects: lockout remains OFF when fewer than N verified published releases are available. Releasing an Android update with this feature is required for installed clients to obey it; CI and device QA are mandatory before merge or rollout.
+**Admin update policy (live for Direct; Play history mirror still off, checked 2026-12-26):** `BotSetting.android_update_allowed_versions` defaults to 4; Admin PWA 1/2/3/4 represent *actually published releases*, not versionCode gaps. Direct appends confirmed R2 publications to `android/latest.json` history without changing its APK download and installer. Play's opt-in `.github/workflows/android-play-release-mirror.yml` reads **production** published releases using read-only Google Play Developer API `applications.tracks.releases.list` (never opens a conflicting Play edit) and writes an independent R2 `android/play-releases.json` list (inProgress/completed only; never drafts or halted releases). The Play app checks actual per-user Google Play Core availability before requesting Immediate Update. Enable Play mirror only after setting GitHub var `ANDROID_PLAY_RELEASE_SYNC_ENABLED=true`, secret `ANDROID_PLAY_SERVICE_ACCOUNT_JSON` with Android Publisher API production access and existing R2 credentials. Existing unknown history is never fabricated from code gaps or R2 APK objects: lockout remains OFF when fewer than N verified published releases are available. Releasing an Android update with this feature is required for installed clients to obey it; CI and device QA are mandatory before merge or rollout.
+
+**Android 8–11 da eski Direct ilova o‘zini yangilay olmaydi.** 1.7.36 gacha hamma versiyada APK yuklovchi u yerda boshlanmasdan yiqiladi; 1.7.38 da tuzatilgan. Majburiy yangilash bunday telefonni qulflaydi, shuning uchun `android_update_allowed_versions` ni shu versiyalar chegaradan tashqarida qolmaydigan qilib tanlang. Chiqish yo‘li: botda `/android`, kelgan faylni ustidan o‘rnatish.
 
 **Yangilanish jim emas.** Android sideload qilingan ilovada har doim o'z
 o'rnatish dialogini ko'rsatadi. Bir bosish + dialog. Foydalanuvchiga «avtomatik
@@ -194,9 +196,15 @@ yangilanadi» deb aytmang. Jim yangilanishni faqat Play Market beradi.
 
 ## Google Play API submission (manual opt-in)
 
+Qisqa yo‘l (production):
+
+1. `Android Play preflight` ni `build-only` bilan `main` dan ishga tushiring va yashil bo‘lishini kuting (~70 daqiqa).
+2. `main` dan `production`: `expected_version_code`, `source_run_id`, `source_commit_sha` (1-qadamdagi run) va `PUBLISH production`.
+3. Google ko‘rib chiqadi; ochiq sahifadagi versiya almashganda reliz chiqqan bo‘ladi.
+
 - `Android Play preflight` → `auth-check` uses only the live alpha GET endpoint; it does not open an edit or change the closed test. Requires `ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON`. Successful read is not proof of write permission or production access.
 - `build-only` remains the default; signed AAB and readiness report remain in Actions artifacts. Direct/R2 publishing continues through the existing separate Android release workflow.
-- For an explicitly approved closed-test update, review Play Console Publishing overview: no pending/review/draft changes; keep the existing tester enrollment and active track; do not make concurrent Console edits. Only then enable repository variable `ANDROID_PLAY_UPLOAD_ENABLED=true`. Production additionally requires completed closed-test eligibility, Google production access and explicit `ANDROID_PLAY_PRODUCTION_ENABLED=true`.
-- Run from `main`, choose `closed-testing` or `production`, provide the exact approved versionCode and type `PUBLISH alpha` or `PUBLISH production`. This authorizes submission of that release. Build, regression tests, signatures and artifact hash must pass before any edit. A successful upload/commit is not a public release; Google review and managed publishing are separate. Do not retry an uncertain commit before checking the Console. An already uploaded matching AAB can be reused; if rebuilt bytes differ, the workflow rejects the same versionCode rather than replacing it. To submit an earlier verified AAB without rebuilding, set `source_run_id` and `source_commit_sha` to its exact successful same-repository manual Play preflight run and commit. Source must be main or a release/play-closed-testing-X.Y.Z branch. The workflow rechecks provenance, the readiness-report hash and versionCode, and the pinned signing certificate; it never executes artifact content. Leave both source fields empty to build from current main. An expired artifact cannot be reused. For the verified 1.7.31 / 62 candidate, source run `46433526071`, source commit `0c4faeebd1c23713ef832efc9cb9c45c6f69a543`. The current closed test must remain active with its existing testers; the owner explicitly approves any test update. Check Publishing overview for pending changes before the first API submission.
-- The existing production history mirror remains separate and disabled until explicitly configured. It expects `ANDROID_PLAY_SERVICE_ACCOUNT_JSON` (prefer separate read-only account) and `ANDROID_PLAY_RELEASE_SYNC_ENABLED=true`; submission never writes the published release ledger. Do not enable until first actual production publication. Verify R2 mirror and live Play Core availability before claiming force-update acceptance.
+- For an explicitly approved closed-test update, review Play Console Publishing overview: no pending/review/draft changes; keep the existing tester enrollment and active track; do not make concurrent Console edits. Only then enable repository variable `ANDROID_PLAY_UPLOAD_ENABLED=true`. Production additionally requires explicit `ANDROID_PLAY_PRODUCTION_ENABLED=true`; Google production access is already there.
+- Run from `main`, choose `closed-testing` or `production`, provide the exact approved versionCode and type `PUBLISH alpha` or `PUBLISH production`. This authorizes submission of that release. Build, regression tests, signatures and artifact hash must pass before any edit. A successful upload/commit is not a public release; Google review and managed publishing are separate. Do not retry an uncertain commit before checking the Console. An already uploaded matching AAB can be reused; if rebuilt bytes differ, the workflow rejects the same versionCode rather than replacing it. To submit an earlier verified AAB without rebuilding, set `source_run_id` and `source_commit_sha` to its exact successful same-repository manual Play preflight run and commit. Source must be main or a release/play-closed-testing-X.Y.Z branch. The workflow rechecks provenance, the readiness-report hash and versionCode, and the pinned signing certificate; it never executes artifact content. Leave both source fields empty to build from current main. An expired artifact cannot be reused. The owner explicitly approves every update. Check Publishing overview for pending changes before the first API submission.
+- The existing production history mirror remains separate and disabled until explicitly configured. It expects `ANDROID_PLAY_SERVICE_ACCOUNT_JSON` (prefer separate read-only account) and `ANDROID_PLAY_RELEASE_SYNC_ENABLED=true`; submission never writes the published release ledger. The app has been published in production, so the owner may now decide to enable it; it changes when Play learners are asked to update. Verify R2 mirror and live Play Core availability before claiming force-update acceptance.
 - Google API reference: https://developers.google.com/android-publisher/concurrency-considerations and https://developers.google.com/android-publisher/api-ref/rest/v3/edits/commit. The script commits with `ERROR_IF_IN_REVIEW` and does not automatically retry writes.
