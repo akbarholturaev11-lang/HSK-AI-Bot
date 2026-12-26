@@ -349,7 +349,7 @@
         "tj"
       ],
       "qa_note": "想 expresses desire, not learned ability 会. The source asks about drinking and the reply specifies tea; no completed purchase or order delivery is implied.",
-      "context_sha": "210a3379c0559b27bf2fa7ea8c5a9c0d7cce16d24d5b4c2e8466f12bc2437d47",
+      "context_sha": "9e4dbdf2d82909ca773ac722ae921d8969266c87d73da4939009564d5a6a0446",
       "tokens": [
         "我",
         "想",
@@ -604,7 +604,7 @@
         "tj"
       ],
       "qa_note": "在...呢 marks ongoing reading in the telephone exchange. All locales keep first person and current activity; no completed reading or speaking assessment.",
-      "context_sha": "4b1c052e4118f1d4cef9641a5121cb9cdb06bc976bd8272f98a665f333b93f7f",
+      "context_sha": "e78e053c17b49669c727c1b75f3c6dbf8c53cd6aee6ebb698af551100eace034",
       "tokens": [
         "我",
         "在",
@@ -650,7 +650,7 @@
         "tj"
       ],
       "qa_note": "后 expresses elapsed delay, not clock time or weekday. Keep original Arabic 40 and original pinyin; use choice rather than a Han-only tokenizer that would discard digits. Naturalize Tajik modal word order in the cue.",
-      "context_sha": "e8430253fa413c3d7ac073a01cb25df39b7e4ce58496907cc7061c3fbebb0943",
+      "context_sha": "62a8f9af3f3bb36ac74e0f82b702ad550ba0cc2e583713ad83c22a5e2a51b8b8",
       "distractors": [
         "现在十点十分。",
         "星期三。"
@@ -705,7 +705,7 @@
         "tj"
       ],
       "qa_note": "是...的 highlights transport in an already completed arrival, not a future plan. All three source scene labels locate the speakers outside a hotel; resolve ambiguous 饭店 as hotel in the cue, not restaurant. Keep plural we and no broader transport ability claim.",
-      "context_sha": "4cc62a8da97696cc35ec54f64ec13376378c9d47a513f7a6423023deb2089fb5",
+      "context_sha": "9cd170511da096318580668d9d81456cc3cf0860375fe8f0b247b6766b550f0d",
       "tokens": [
         "我们",
         "是",
@@ -752,7 +752,7 @@
         "tj"
       ],
       "qa_note": "最 expresses the dialogue opinion about the best month; this is not current travel advice or a weather guarantee. Correct the Uzbek month spelling. Initial month fixes otherwise legal time-fronting alternatives.",
-      "context_sha": "8bbfee97d5cdbf4c7182ee339ede9a0aaf721debcbecaef3fdeac56daa223596",
+      "context_sha": "2cb6a4f7c7448c2ea5a401e3e6b43c13258657774448577a5794420c9470f585",
       "tokens": [
         "九",
         "月",
@@ -761,18 +761,6 @@
         "旅游",
         "最",
         "好"
-      ],
-      "display_overrides": [
-        {
-          "source_line": 1,
-          "original_digest": "941a607eedc8ce2fd2d719319ecc7c941e6ebb3680ca5dba063235ed0f71c34b",
-          "values": {
-            "uz": "Sentabrda Pekinga sayohat qilish eng yaxshi.",
-            "ru": "Лучше всего ехать в Пекин в сентябре.",
-            "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."
-          },
-          "reason": "Use standard Uzbek Sentabr, preserving September and the superlative."
-        }
       ]
     },
     {
@@ -858,7 +846,7 @@
         "tj"
       ],
       "qa_note": "Possessive 的 replaces the watch noun. Correct Uzbek dadasimniki and Tajik wristwatch spelling/negative response. Ownership is a supplied role fact, not account data; clause order is explicit.",
-      "context_sha": "296f015dd40a205962bc4f016c88345675041bc6c3d2913f6a9bf43431272670",
+      "context_sha": "e20b174de5b98c6550c78d05b667e60deda4de76400d9763259f74e2aa709168",
       "tokens": [
         "不",
         "是",
@@ -870,16 +858,6 @@
         "的"
       ],
       "display_overrides": [
-        {
-          "source_line": 0,
-          "original_digest": "acc61d71ca4607433c1b2e677195f57abfaced5d24be45bc8c135ba6d931f144",
-          "values": {
-            "uz": "Bu qo'l soati seniki ekanmi?",
-            "ru": "Эти часы твои?",
-            "tj": "Ин соати дастӣ аз они туст?"
-          },
-          "reason": "Use the adjective дастӣ for wristwatch."
-        },
         {
           "source_line": 1,
           "original_digest": "df92817f35718bb1dbd53cb0e4c331dc5d29e8e8c313d11e5ac96b5ae0a22e03",
@@ -929,7 +907,7 @@
         "tj"
       ],
       "qa_note": "是...的 focuses the caller of an already received call; it does not ask who owns a phone. Correct Uzbek indirect-object marking in the cue, preserving morning and unknown caller.",
-      "context_sha": "26a71fb5d49abc0ad119e8d5f27cfaca7d9e5bae09be6949883ddef2b5fa4dac",
+      "context_sha": "d9d1265ac651d53457ed4ef102af55eb502ab536d4d304b486a2151d41b0657c",
       "tokens": [
         "电话",
         "是",
@@ -940,7 +918,7 @@
       "display_overrides": [
         {
           "source_line": 0,
-          "original_digest": "82e172d56d40b7c1a27316659e33c4d338a91219dc1a860661bd42133fe0f76f",
+          "original_digest": "92950db04319b31715a85df551cdb59154cb46397040bc986d9758d49e14c384",
           "values": {
             "uz": "Ertalab senga qo‘ng‘iroq qilishdi.",
             "ru": "Утром тебе звонили.",
@@ -987,7 +965,7 @@
         "tj"
       ],
       "qa_note": "The prior restaurant invitation resolves 外面 as eating out, not on the street. Preserve refusal then preference; explicit clause order avoids marking the reversed valid discourse order wrong.",
-      "context_sha": "6aaad01f0841f0e199385668da292b90b5968a56f1efe2e511d7ad7e250365e5",
+      "context_sha": "b8d855f0b97bff7757d11abb5dd2ec5f287ac6d3cbdbfb6e7d54dc81f6864387",
       "tokens": [
         "我",
         "不",
@@ -1051,7 +1029,7 @@
         "tj"
       ],
       "qa_note": "天天都 gives repeated eating this week; 不想吃了 is a changed present desire, not permanent prohibition. Correct Uzbek edim and use gender-neutral Russian habitual present within the still-current week. Keep sheep meat, not beef or chicken.",
-      "context_sha": "b91bfd5e0e6a601654c83071d3a91a760b3c443f6a84a135e01fb73f669dcb2f",
+      "context_sha": "9be5b0a2e6964fa3a8e96f0fc21d0f1fe40ad6adc7f3f16c0ad6999ceb2ac788",
       "tokens": [
         "这个",
         "星期",
@@ -1068,7 +1046,7 @@
       "display_overrides": [
         {
           "source_line": 1,
-          "original_digest": "42ecb3a74039dd9cfc07896f6c5dac2b183a7ad77abf4bd35b668fa4b97834c8",
+          "original_digest": "902221d96345c4beecb903e765cdbf38dfe67d15d3056a71bfefa3b80a1e7086",
           "values": {
             "uz": "Bu hafta har kuni qo‘y go‘shti yeyapman, endi yegim kelmayapti.",
             "ru": "На этой неделе я каждый день ем баранину, больше не хочется.",
@@ -1115,7 +1093,7 @@
         "tj"
       ],
       "qa_note": "还 and 呢 retain ongoing study; 没有 answers the prior return question. Chinese 他 supplies male reference, not inferred from a name. No completed study or real learner schedule is asserted.",
-      "context_sha": "ef9eb71509fd285ac8c24fb0814abd1e21da6543ce63ccb8204384d5b8deffed",
+      "context_sha": "1626a74e535cfbe19c316ee2ccaab7a2bd6e022f4a8abc509903f2b85137b7cd",
       "tokens": [
         "没有",
         "他",
@@ -1163,7 +1141,7 @@
         "tj"
       ],
       "qa_note": "再...吧 postpones the invitation as a suggestion. Both today afternoon and tomorrow afternoon are explicit; RU/TJ omitted the latter and UZ sounded like a settled decision.",
-      "context_sha": "11d500dee85b34f47bc0daed46ee68918b06d7b2a8c7b559c58478260a83e9f5",
+      "context_sha": "075c00e802ba2ebaeb7c2112ea228a1c146e5b9cc7ceb5522a2c642ca322dcca",
       "tokens": [
         "今天",
         "下午",
@@ -1296,7 +1274,7 @@
         "tj"
       ],
       "qa_note": "对...有帮助 expresses the fictional speaker’s argument, not measured learning efficacy. Correct the Tajik cue to stopping TV viewing, not an unrelated verb; keep tomorrow morning’s Chinese class.",
-      "context_sha": "490ae8e0433016a5a1ba543241a044c6b126709f03b44f4f4435b84a2e5880dc",
+      "context_sha": "8d4196b0d9c3c206cfaefd6196e816e34d9b461af68ee2699693640ccb856e7e",
       "tokens": [
         "看",
         "电视",
@@ -1309,7 +1287,7 @@
       "display_overrides": [
         {
           "source_line": 0,
-          "original_digest": "fc871f8bf61f1edf8907297ad8716d86bfefdc1eddd0d18650add973713d331f",
+          "original_digest": "98f9e5b8119af4f2740624fac9d5020fe568a99a0436097d81973736eb80d691",
           "values": {
             "uz": "Televizor ko'rishni bas qil, ertaga ertalab yana xitoy tili darsi bor.",
             "ru": "Хватит смотреть телевизор, завтра утром ещё есть урок китайского.",
@@ -1356,7 +1334,7 @@
         "tj"
       ],
       "qa_note": "比...便宜一些 keeps the direction and small difference; 也 adds apples and 您来点儿吧 is a polite offer. Select only the later comparison pair: the earlier 三块五 price has a frozen UZ/TJ currency-unit defect and is not approved or emitted by this task.",
-      "context_sha": "4d794e026f156f6a655c1615e8911a225009e2c9c1ee06d169f38cd423a51a15",
+      "context_sha": "4001814ceb9ce712e28ab3b61ce42e02624227c2494bd3b09289233a73aa1fb8",
       "tokens": [
         "是",
         "苹果",
@@ -1408,7 +1386,7 @@
         "tj"
       ],
       "qa_note": "六点多 gives an approximate time after six, not six o’clock exactly or a specified minute. Naturalize Russian clock wording; the routine is hypothetical.",
-      "context_sha": "65151560e91283e796aa3b83a9c194a2bdcda46d3e5220bd27e417135bbe869a",
+      "context_sha": "78631307b6cb787b6ddc354a7bc53661feb342b244d7c1a23a19c46a04d942a1",
       "tokens": [
         "六",
         "点",
@@ -1417,7 +1395,7 @@
       "display_overrides": [
         {
           "source_line": 1,
-          "original_digest": "8c20868ee06cb8612a435c7c02555fa3f1c0cbf3a7da3068fbbf951ae4d73d1e",
+          "original_digest": "f16fae909de1d0e54db8a552b78a3e851e0a38b91792c2519a9d1b44e6496e51",
           "values": {
             "uz": "Oltidan o'tganda.",
             "ru": "В шесть с небольшим.",
@@ -1464,7 +1442,7 @@
         "tj"
       ],
       "qa_note": "The open-door cue uses 着 for an ongoing state and invites entry. Correct Tajik даред to дароед; target is a polite presence question, not proof someone is present.",
-      "context_sha": "0ba715228d5c11d29c7cd7f571d21358c0e8a83b9af82fac092f248b92840567",
+      "context_sha": "728f7584a034a7696df9016ff897a4b9a3165a0fc5ed75b6b5c2f0d8686e0d81",
       "tokens": [
         "请问",
         "张",
@@ -1475,7 +1453,7 @@
       "display_overrides": [
         {
           "source_line": 0,
-          "original_digest": "eeeadf7d23f2b6d216fffc9dfe65870d5dad99f53e09a09a5f4471fa3668be0a",
+          "original_digest": "4567557f354286e944e224d4989399868df4f163c7e8f18ef75da777a3deacb2",
           "values": {
             "uz": "Eshik ochiq turibdi, marhamat kiring.",
             "ru": "Дверь открыта, пожалуйста, входите.",
@@ -1522,7 +1500,7 @@
         "tj"
       ],
       "qa_note": "没看过 denies viewing experience; 听说 remains hearsay, not verified quality. Remove Russian gender placeholders using polite Вы and contextual ellipsis; the source itself omits the reply subject.",
-      "context_sha": "b44c0aed641856c2e0d8c4c4ee97d2ccb5adeac54e0b754f845ca4ef5ee1deed",
+      "context_sha": "5f07e504a0d39e3873e5be07fb72a9737d3207b9823c2fb1167471a686af6df6",
       "tokens": [
         "没",
         "看",
@@ -1591,7 +1569,7 @@
         "tj"
       ],
       "qa_note": "The source December 20 is a fictional dialogue date, not the current day. 准备 asks an open action-plan question, not a yes/no question about whether a plan exists; the initial time phrase is specified.",
-      "context_sha": "0bf153e4ceb1b224b15e1376050d0e5825b0353bbe23f284cc489106dc9b8668",
+      "context_sha": "fc3b00775a8fa860545e8f09d83c4d4ecc8a87ac6674e476e002a2cd8d5bcc44",
       "tokens": [
         "新年",
         "你",
@@ -1649,7 +1627,7 @@
         "tj"
       ],
       "qa_note": "想好了 is completed planning, not completed eating or movie viewing. Retain all three invitations and original named actors. Russian У меня preserves the first-person experiencer without deriving gender from 小刚.",
-      "context_sha": "ed4ebd9722a6922de87ecf46ea9d391b499777a35e82ee83622353320278e5b9",
+      "context_sha": "42b27cdbc9c24ad41ef952e2476cdcdfa57714ad3f74911f1532903de4316b6a",
       "distractors": [
         "我还没想好呢。",
         "我一点儿也不想去。"
@@ -1754,7 +1732,7 @@
         "tj"
       ],
       "qa_note": "或者 appears in a statement; 都可以 accepts either drink, not a simultaneous mixture. Retain the reciprocal questions. Only this two-turn window is approved, not later tea-category translations.",
-      "context_sha": "82fa67819468ff75466e3705e22d463af496a30f2c7b11f9b24609db8c366b23",
+      "context_sha": "fb65edd3b44d7cc262a4ad3fcaa0ea80e83a6f95b706ec15ca0f50ee17ebe3b3",
       "distractors": [
         "茶可以，咖啡不可以。",
         "茶和咖啡都不可以。"
@@ -1797,7 +1775,7 @@
         "tj"
       ],
       "qa_note": "又...又 lists intelligence and warm friendliness; 也 adds effort. Source 她 supplies female reference. Do not equate 热情 only with honesty, infer unseen appearance or assess the real learner’s traits. Prompt fixes adjective order.",
-      "context_sha": "db0defc19ff22b45fefaea9ca5fc014d9effeeff49c74857abd11decf40df7c5",
+      "context_sha": "f46aaf5f184a596c5a444b76c5764c0b90c3d349df1b6f086d826803dd84a62d",
       "tokens": [
         "她",
         "又",
@@ -1858,7 +1836,7 @@
         "tj"
       ],
       "qa_note": "现在好多了 marks improvement relative to recent mild fever, not a full cure or medical recommendation. The cue’s 我听说 retains its first-person news recipient in gender-neutral Russian; illness belongs to the fictional source character.",
-      "context_sha": "d267ad47a3024979749debbb620d5da85a002e0f3cfc035d57f0f96033b7ab12",
+      "context_sha": "6803a156420aca843c909cf7dc0f61408c795d42e16e358b0a5619573ff2b045",
       "tokens": [
         "前几天",
         "有点儿",
@@ -1918,7 +1896,7 @@
         "tj"
       ],
       "qa_note": "没看见 denies having seen the glasses, not inability to see or loss of the glasses. Russian feminine is grounded in the explicit source role 周太太; it is not the learner’s gender. Keep the two source actors distinct.",
-      "context_sha": "ea79096a269372ec5ee47b60c8850e84ebc3a0b21c5f0ff329c196d93dc94d79",
+      "context_sha": "6eceef8573c43c9219388a0bb8d5e9d77f9bbd5ed41e8dc2dc99465740a2aa0c",
       "tokens": [
         "我",
         "没",
@@ -1963,7 +1941,7 @@
         "tj"
       ],
       "qa_note": "在北京工作三年了 continues through now, unlike the later completed two-year bank job. Correct UZ/TJ perfect wording to explicit continuing duration; source 她 supports the Russian female reference.",
-      "context_sha": "2e5c0baacb2770c590205fba5d943b923744faee6ac3ac133ab515b7d17e3567",
+      "context_sha": "17ece26aee1659ec8f2f1694d6bf95ce808d86e9c1dfbd72ed781e9cba4aaf4c",
       "tokens": [
         "不",
         "她",
@@ -1977,7 +1955,7 @@
       "display_overrides": [
         {
           "source_line": 3,
-          "original_digest": "2426452a7b92edd5cb4ef1cd298597e88f373412de5049bae8a936ef3e1c55c5",
+          "original_digest": "2a4a66f3b90a7f6635c19c573c2528951128db36df206e5a490e2387d31ce7c5",
           "values": {
             "uz": "Yo‘q, u Pekinda uch yildan beri ishlaydi.",
             "ru": "Нет, она уже три года работает в Пекине.",
@@ -2024,7 +2002,7 @@
         "tj"
       ],
       "qa_note": "Repeated 哪儿 with 就 gives corresponding seat choice, not a request for a specific unknown seat. Correct mixed Latin/Cyrillic spelling in the original Tajik name while keeping the supplied Chinese/pinyin untouched.",
-      "context_sha": "f9c272c677a5edaa5617465c43b2cd2af80f11c476da6bc4e87b945e15cf10ce",
+      "context_sha": "052148b56757ae3d7e5637b359f0da354dab84b85d8a5cf9a068f7c8b4abb5af",
       "tokens": [
         "你",
         "坐",
@@ -2033,18 +2011,6 @@
         "就",
         "坐",
         "哪儿"
-      ],
-      "display_overrides": [
-        {
-          "source_line": 0,
-          "original_digest": "6f65ceddecc67a6bfa9eb6c23eb98593e07b1631cdb6767b9413784fda1cb670",
-          "values": {
-            "uz": "Xiaogang, qayerga o'tiramiz?",
-            "ru": "Сяоган, где сядем?",
-            "tj": "Сяоган, куҷо менишинем?"
-          },
-          "reason": "Use one Cyrillic spelling for the source name; do not retain the mixed Сяогang word."
-        }
       ]
     },
     {
@@ -2084,7 +2050,7 @@
         "tj"
       ],
       "qa_note": "跟...一样好 preserves equality, not superiority or inferiority. This is the character’s comparison about a third person; building it cannot establish the learner’s oral fluency or a nationality.",
-      "context_sha": "9ce1a59df4e9b7beb192e18560014003755454744cb3b5a7894e5852c76868eb",
+      "context_sha": "ea5096ba838f56050eba6cc3fb4df58214633134e83467102553bdc9c1a7e5b7",
       "tokens": [
         "她",
         "的",
@@ -2189,7 +2155,7 @@
         "tj"
       ],
       "qa_note": "帮我 asks the library-bound speaker to return this dictionary as a favour. 还 is huán/return, not hái/still; 了吧 does not claim the requested return already happened. Clarify library borrowing in the cue, not buying.",
-      "context_sha": "832c16fb9fc271b6063fe6b1d1c03d7f15fe77fe71d7d5ef03b6a9efe2ce82fc",
+      "context_sha": "9ef16bcc234c07e8f1ce840a16d7e4270fd2ad25ab9c8d4153b76eb610d41e75",
       "tokens": [
         "帮",
         "我",
@@ -2261,7 +2227,7 @@
         "tj"
       ],
       "qa_note": "The prior late-bedtime contrast grounds 就 as early/already by eight. Keep tomorrow rather than today, the original Arabic 8 and pinyin. This is a fictional work deadline, not a real appointment or instruction.",
-      "context_sha": "93afa01ec9909a823ab820e0f83bd17f5864aeaf16565269c5edfa0e8ab80036",
+      "context_sha": "8bdaf17ce238d9015b7f5e669dbd4b6d0cd48acf4daaeea2f7b0ead4e459bf12",
       "distractors": [
         "我明天12点才到公司。",
         "我今天8点就要到公司。"
@@ -2316,7 +2282,7 @@
         "tj"
       ],
       "qa_note": "买回来 includes both purchase and return toward the current home setting. Russian omitted bringing back; use a passive reply because the Chinese reply has no explicit personal subject. Preserve the many-item question, the distant store and all-items scope.",
-      "context_sha": "5a50c3bf6f8fbc807788b73d7faea7c8f55b38403d566af11e6099c1e218cdef",
+      "context_sha": "09c5f3792d0be4afaedce689725dd3d41435308add1f6a9f29219a58d6e4fd4f",
       "tokens": [
         "都",
         "是",
@@ -2389,7 +2355,7 @@
         "tj"
       ],
       "qa_note": "先...然后 preserves first arranging tea/cups, then taking the watermelon out of the refrigerator. 放好 is arranging ready, not brewing; 拿出来 is extraction toward here, not leaving it inside. No real household action is performed by the app.",
-      "context_sha": "7c77bb6c829d6ef2351ebff9cbdf3ac0067cc522ecf93d9dc9fe1a94602ae2ea",
+      "context_sha": "26083c82309aed4abfd23ca67c6f006800527af3180e9c6e2b4b7a604139e904",
       "tokens": [
         "先",
         "把",
@@ -2457,7 +2423,7 @@
         "tj"
       ],
       "qa_note": "除了...还 is addition, not exclusion of the news activity or an all/only restriction. Preserve the three possible activities; this is a language task, not a purchase, external link or actual engagement event. Naturalize Uzbek possibility and make Tajik 可以 explicit.",
-      "context_sha": "71121f7fa4c86b207e01a968d076244cd316039d22a19da036ddfde11f8c232b",
+      "context_sha": "f2c4681c393734aedb5c79a083a9c0a14d0c81bb782aadbf3951bffa7cba0256",
       "distractors": [
         "除了看新闻，人们什么都不能做。",
         "人们可以看新闻，但是不能听歌、看电影、买东西。"
@@ -2512,7 +2478,7 @@
         "tj"
       ],
       "qa_note": "不是问题了 marks a changed situation: money is no longer the constraint, time is. Preserve negation and the main/secondary distinction; these are the fictional traveller’s circumstances, not financial advice or account facts.",
-      "context_sha": "9fd1ff1cdafeea5bd042e55d7a73ffc37eceaf8a3b6a2f7407b3e941cdbb6a0f",
+      "context_sha": "ba5dd039133e8fe63e1d37c33cb18f40ad76adddff13da61869236eacbdbd787",
       "tokens": [
         "现在",
         "钱",
@@ -2575,7 +2541,7 @@
         "tj"
       ],
       "qa_note": "一共 asks the total requested duration, not a calendar date or approval. No real leave, paid status or employment entitlement is granted. Start phrase constrains the valid alternative adverb order; source friendship duration remains two years.",
-      "context_sha": "0ef671a1f49acb8d201ebbaba79a712097207e10fe2ec8758cf825abf88733f1",
+      "context_sha": "156ec3a5bc3c6d17ef8384b5a5ecfc833c71941e189df23a7aa469ca50773efb",
       "tokens": [
         "你",
         "一共",
@@ -2623,7 +2589,7 @@
         "tj"
       ],
       "qa_note": "不但...而且 adds a second positive reason. 贵公司 is respectful your company, not an expensive company; keep reputation then work environment. This is a role-play statement, not an employer recommendation or hiring event.",
-      "context_sha": "03913e920b02b5550b9176e17d24ebd8236820bd8eae7f9bae14cfb13b680120",
+      "context_sha": "b2909ab20aead50c0ff3a1661bef3d158e3b96ce19f39ea282cd329441d182ba",
       "tokens": [
         "贵公司",
         "不但",
@@ -2672,7 +2638,7 @@
         "tj"
       ],
       "qa_note": "可以使...看上去...一些 is a possible small effect on appearance, not an actual change to a face or a recommendation about the learner’s looks. Both source actors are explicitly parents, and 她 refers to their daughter. Restore the modal in all locales.",
-      "context_sha": "c5b1662848bce7fb0e8a04ef33578ef7ac599d37c8c219ede88b1597f380fc6e",
+      "context_sha": "dbf685dd0d48fa1b45d6df8df540e886c79b375ed06c632003287ae6a5599e86",
       "tokens": [
         "这样",
         "可以",
@@ -2734,7 +2700,7 @@
         "tj"
       ],
       "qa_note": "被别人认错 is mistaken identity, not confessing an error. Preserve frequent other-agent action and the older brother in the cue, with no twins or actual image assertion. Tajik correction uses пиндоштан in its dictionary sense of taking/considering; the contextual phrase is agent-authored, not native certification.",
-      "context_sha": "0f334ad7bedccce115190f5d859b16826c3c78388c9dcd7d3346cfcc8fbd7524",
+      "context_sha": "19618effad016c51b843a4419f37db706f2d6b164da464bad675f2d5122448e7",
       "tokens": [
         "我们",
         "经常",
@@ -2852,7 +2818,7 @@
         "tj"
       ],
       "qa_note": "The first reply contrasts initial discomfort, gradual adaptation and an additional recent friend. Chinese/pinyin retain the exact three clauses; no actual learner residence or friendship is inferred.",
-      "context_sha": "ea32b76e8b5e380961b3328fd1033f4a69e95c5ee84463af21366c7285e8d8f4",
+      "context_sha": "5d3383705f74403e00596e036d6af1f96084eec75dda504af64249061b505b22",
       "distractors": [
         "我一直不习惯这儿的生活。",
         "我还没有中国朋友。"
@@ -2962,7 +2928,7 @@
         "tj"
       ],
       "qa_note": "以为 contrasts a former mistaken expectation with actual negative comparison 没有以前好 (worse than before, not merely not better). This is fictional experience, not a job recommendation.",
-      "context_sha": "17a6caffdc57c982f98964154fa5bb20067a7b5401d284f5926e679e9feedf54",
+      "context_sha": "6a1cf583bb7e9f3d806b929da8ed1c413485fdd82c7844fe0c416984d70f7e32",
       "distractors": [
         "新工作比以前的好多了。",
         "我一直知道新工作没有以前好。"
@@ -3089,7 +3055,7 @@
         "tj"
       ],
       "qa_note": "让 in this domestic errand is a request, not evidenced coercion. Target says wife asked for company and phone was forgotten at home; later context says juice was not actually bought. Do not claim a completed juice purchase.",
-      "context_sha": "7508dd06987e93b6f83f68221c88f63934cd2f3f4bd25f9b71fbac2325b0952f",
+      "context_sha": "d23ddb41a4c880da7105481791e156060b48b38f7f8058d1e05ed6e252012588",
       "distractors": [
         "我的手机在超市丢了。",
         "我一直在家等你的电话。"
@@ -3097,7 +3063,7 @@
       "display_overrides": [
         {
           "source_line": 1,
-          "original_digest": "8d381f4830cdd84f66569c6843f7c755de4d4bc495fffc713d7d4f355f638e7e",
+          "original_digest": "b128608a55fcad28d4d4d3f10fb547ae7b51ee51473e95ac64b7abaebdbc2a15",
           "values": {
             "uz": "Kecha xotinim supermarketga sharbat olishga birga borishimni so‘radi. Telefonimni uyda unutib qoldiribman.",
             "ru": "Вчера жена попросила меня сходить с ней в супермаркет купить сок. Я забыл телефон дома.",
@@ -3182,7 +3148,7 @@
       "statement": {
         "uz": "Sovg‘a qayerdan kelganini aytish",
         "ru": "Объяснить происхождение подарка",
-        "tj": "Аз куҷо омадани туҳфаро гуфтан"
+        "tj": "Аз куҷо омадани тӯҳфаро гуфтан"
       },
       "scene": {
         "uz": "Chet eldan kelgan shokolad",
@@ -3193,12 +3159,12 @@
       "mission": {
         "uz": "Shokoladni o‘zingiz sotib olmaganingizni, qizingiz chet eldan sovg‘a qilib olib kelganini ayting.",
         "ru": "Скажите, что шоколад не ваша покупка, а подарок, который дочь привезла вам из-за границы.",
-        "tj": "Гӯед, ки шоколадро худатон нахаридаед, онро духтаратон аз хориҷ ба шумо туҳфа овардааст."
+        "tj": "Гӯед, ки шоколадро худатон нахаридаед, онро духтаратон аз хориҷ ба шумо тӯҳфа овардааст."
       },
       "next_question": {
         "uz": "Sovg‘ani kim olib kelganini qanday aytasiz?",
         "ru": "Как сказать, кто привёз подарок?",
-        "tj": "Кӣ туҳфаро овардааст, чӣ тавр мегӯед?"
+        "tj": "Кӣ тӯҳфаро овардааст, чӣ тавр мегӯед?"
       },
       "mode": "tiles",
       "status": "agent_reviewed",
@@ -3208,7 +3174,7 @@
         "tj"
       ],
       "qa_note": "不是...是 corrects who bought the chocolate; 带回来 preserves bringing back toward the speaker. Do not include later gender stereotypes or mood/health claims. Source does not establish parent gender in selected pair.",
-      "context_sha": "928b5269863fd7749749eeb36843e110c181a98b6434ad05c1a363b6f7726c4f",
+      "context_sha": "f1d54590492c5af773d7d4590edf70bebbf4acab184ae8c677ced618b31f8fb9",
       "tokens": [
         "不是",
         "我",
@@ -3228,11 +3194,11 @@
       "display_overrides": [
         {
           "source_line": 1,
-          "original_digest": "3282d066b3d21b727c81b444e937f5615b22fb722be7ef3d680c3a80babe165d",
+          "original_digest": "3f351c29eb9da7de379abb55f8fb3a4540d613cf477cfd620598802d861be6ce",
           "values": {
             "uz": "Men olmaganman, qizim chet eldan olib kelgan sovg'a.",
             "ru": "Это не моя покупка, а подарок, который дочь привезла мне из-за границы.",
-            "tj": "Ман нахаридаам, ин туҳфаест, ки духтарам аз хориҷ ба ман овардааст."
+            "tj": "Ман нахаридаам, ин тӯҳфаест, ки духтарам аз хориҷ ба ман овардааст."
           },
           "reason": "Remove unestablished Russian maternal gender and restore Tajik 给我/to me."
         }
@@ -3318,7 +3284,7 @@
         "tj"
       ],
       "qa_note": "可能 + potential negative 去不了 is uncertain inability, not unwillingness or a definite refusal. Source invitation is Sunday shopping for a husband’s birthday; no real date or shopping transaction.",
-      "context_sha": "a9b12ab126495252e61b22b3a31c2a7db95a5326e141332f598e15c6e29ad6cb",
+      "context_sha": "17d600e304cfecbf0f2be807f34922c00476d7a29717e73e94ab09744c513c39",
       "tokens": [
         "我",
         "可能",
@@ -3331,11 +3297,11 @@
       "display_overrides": [
         {
           "source_line": 0,
-          "original_digest": "5328d76e48a2a1ad414eb94858f37479627331a00fe713d48c12acf00080b69e",
+          "original_digest": "42d46e1c899297347a03cc8e99417034c534fb40edeca8a2c24ed30e54fb829c",
           "values": {
             "uz": "Yakshanba bo‘sh vaqting bormi? Men bilan do‘kon aylanishga borsang-chi? Erimga tug‘ilgan kun sovg‘asi olmoqchiman.",
             "ru": "В воскресенье есть время? Как насчёт сходить со мной по магазинам? Хочу купить мужу подарок на день рождения.",
-            "tj": "Якшанбе вақти холӣ дорӣ? Бо ман ба дӯконгардӣ равӣ чӣ? Ба шавҳарам туҳфаи зодрӯз харидан мехоҳам."
+            "tj": "Якшанбе вақти холӣ дорӣ? Бо ман ба дӯконгардӣ равӣ чӣ? Ба шавҳарам тӯҳфаи зодрӯз харидан мехоҳам."
           },
           "reason": "逛街 is shopping in this gift context, not merely strolling down a street."
         }
@@ -3488,7 +3454,7 @@
         "tj"
       ],
       "qa_note": "本来就是 confirms an already true profession, not a career change; 年轻时 qualifies local fame and audience affection. No retirement or national fame is asserted. Preserve source named actors and pinyin.",
-      "context_sha": "cc30f341f9186a08542c5970370d5f2ec9f364f394234ef0fb27c2165a69b5ef",
+      "context_sha": "fe7796ca8ddae75333d41662c90cb777f8092a9551ea87067ab837aacf8cbf55",
       "distractors": [
         "他从来不是京剧演员。",
         "他年轻时不喜欢京剧。"
@@ -3543,7 +3509,7 @@
         "tj"
       ],
       "qa_note": "再说 adds the suitcase argument to 不用. Free hotel supplies are the fictional speaker’s assertion, not a verified hotel policy or price promise. Cue identifies tomorrow’s business trip, not an unspecified trip.",
-      "context_sha": "39bd4e16a47f8aaaeb3c3c5200d53f908edb2fcd5e27390e8ab89fc74387dd18",
+      "context_sha": "a0df21485a4dbaf2d4da037ad6ec2d6c3c8c4bc342db435c824b5b568f8fdfa7",
       "distractors": [
         "宾馆不会免费提供这些东西。",
         "箱子一点儿也不重。"
@@ -3551,11 +3517,11 @@
       "display_overrides": [
         {
           "source_line": 0,
-          "original_digest": "5907780f2825042b6d3973fa8b51c490d259a93c6d3a62b41b4221fa6510b0d1",
+          "original_digest": "ff1e48ff922cb273346fda3694bc2edb4830ab0d16b55e1f4ea0edbcbeedbc6d",
           "values": {
             "uz": "Bular ertaga xizmat safariga olib ketadigan sochiq, tish pastasi va tish cho'tkang, chamadonga solib qo'y.",
             "ru": "Это полотенце, паста и щётка, которые ты завтра берёшь в командировку. Положи их в чемодан.",
-            "tj": "Инҳо дастмол, хамираи дандон ва чӯткаи дандонанд, ки пагоҳ ба сафари корӣ мебарӣ. Онҳоро ба ҷомадон гузор."
+            "tj": "Инҳо сачоқ, хамираи дандон ва чӯткаи дандонанд, ки пагоҳ ба сафари корӣ мебарӣ. Онҳоро ба ҷомадон гузор."
           },
           "reason": "Restore business-trip purpose and standard Tajik чӯтка spelling."
         },
@@ -3663,7 +3629,7 @@
         "tj"
       ],
       "qa_note": "想 is intention; 一直在 is continuing preparation, not admission, completed documents or visa approval. This is a fictional study plan, not legal/immigration guidance.",
-      "context_sha": "72789ca2d93bde88786822b975d5278b3cbe6922a8cece274ceeb4eacc2b4ec5",
+      "context_sha": "b43ab2229ba48f58be93fb5be857258940d16df1d21703f624e6da31c63d6223",
       "tokens": [
         "我",
         "想",
@@ -3884,7 +3850,7 @@
         "tj"
       ],
       "qa_note": "记得 and 大概 preserve recalled approximate location, after crossing the named Yangtze bridge then right. 四五 is four or five, not forty-five. No live route, fuel, map or flight information is asserted.",
-      "context_sha": "a0c15d85ffef6162905437ec847c76c34d407adae6bdfb796ef6826bd83254b6",
+      "context_sha": "2f84f560e6188e284edb8ef39b72b4996f9533ebff31557590f300fbbd2e2e38",
       "distractors": [
         "过了桥往左拐就有一个。",
         "加油站大概有四十五公里远。"
@@ -4934,7 +4900,7 @@
       "next_question": {
         "uz": "Sifatni kuchaytirib sovg‘ani qanday tasvirlaysiz?",
         "ru": "Как усиленно описать размер подарка?",
-        "tj": "Андозаи туҳфаро бо таъкид чӣ тавр тасвир мекунед?"
+        "tj": "Андозаи тӯҳфаро бо таъкид чӣ тавр тасвир мекунед?"
       },
       "mode": "tiles",
       "status": "agent_reviewed",
@@ -5320,7 +5286,7 @@
       "statement": {
         "uz": "Ustozga gul sovg‘a qilishni taklif etish",
         "ru": "Предложить подарить учителю цветы",
-        "tj": "Ба устод гул туҳфа карданро пешниҳод кардан"
+        "tj": "Ба устод гул тӯҳфа карданро пешниҳод кардан"
       },
       "scene": {
         "uz": "Ustoz uchun gullar",
@@ -5331,12 +5297,12 @@
       "mission": {
         "uz": "Ustoz Wang gullarni yoqtirishini aytib, unga gul sovg‘a qilishni taklif qiling.",
         "ru": "Скажите, что преподаватель Ван любит цветы, и предложите подарить ей цветы.",
-        "tj": "Гӯед, ки устод Ван гулро дӯст медорад ва пешниҳод кунед барояш гул туҳфа кунед."
+        "tj": "Гӯед, ки устод Ван гулро дӯст медорад ва пешниҳод кунед барояш гул тӯҳфа кунед."
       },
       "next_question": {
         "uz": "Sovg‘a taklifini sabab bilan qanday aytasiz?",
         "ru": "Как предложить подарок и назвать причину?",
-        "tj": "Пешниҳоди туҳфаро бо сабаб чӣ тавр мегӯед?"
+        "tj": "Пешниҳоди тӯҳфаро бо сабаб чӣ тавр мегӯед?"
       },
       "mode": "tiles",
       "status": "agent_reviewed",

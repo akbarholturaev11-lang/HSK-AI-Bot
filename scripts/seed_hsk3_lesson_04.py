@@ -13,7 +13,7 @@ LESSON = {
     "lesson_order": 4,
     "lesson_code": "HSK3-L04",
     "title": "她总是笑着跟客人说话",
-    "goal": json.dumps({"uz": "'又……又……', V₁着+V₂ hamroh harakat qolipini va '总是' ravishi bilan doim takrorlanadigan harakatlarni o'zlashtirish.", "ru": "Освоить конструкцию 又……又……, сопутствующее действие V₁着+V₂ и привычные действия с наречием 总是.", "tj": "Азхудкунии сохти 又……又……, амали ҳамроҳ V₁着+V₂ ва амалҳои одатии бо қайди 总是."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "'又……又……', V₁着+V₂ hamroh harakat qolipini va '总是' ravishi bilan doim takrorlanadigan harakatlarni o'zlashtirish.", "ru": "Освоить конструкцию 又……又……, сопутствующее действие V₁着+V₂ и привычные действия с наречием 总是.", "tj": "Азхудкунии сохти 又……又……, амали ҳамроҳ V₁着+V₂ ва амалҳои одатии бо зарфи 总是."}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Bu darsda bir vaqtning o'zida ikki sifatga ega bo'lish, bir harakat davomida ikkinchi harakat qilish va odatiy takrorlanuvchi harakatlar haqida gaplashish o'rganiladi. Sinfxona, supermarket, musobaqa va mehmonxona muhitidagi suhbatlar orqali ko'nikmalar shakllanadi.", "ru": "В этом уроке изучается выражение двух качеств одновременно, совершение одного действия во время другого и привычные повторяющиеся действия. Навыки формируются через диалоги в классе, супермаркете, на соревновании и в гостинице.", "tj": "Дар ин дарс ифодаи ду сифат дар як вақт, иҷрои як амал ҳангоми амали дигар ва амалҳои одатии такроршаванда омӯхта мешавад. Малакаҳо бо ёрии гуфтугӯҳо дар синф, супермаркет, мусобақа ва меҳмонхона ташаккул меёбанд."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "比赛",  "pinyin": "bǐsài",    "pos": "n./v.", "uz": "musobaqa; musobaqalashmoq",        "ru": "соревнование; соревноваться",      "tj": "мусобақа; мусобақа кардан"},
@@ -37,7 +37,7 @@ LESSON = {
             "scene_uz": "Sinfxonada talabalar haqida suhbat", "scene_ru": "Разговор о студентах в классе", "scene_tj": "Суҳбат дар бораи донишҷӯён дар синф",
             "dialogue": [
                 {"speaker": "A", "zh": "你们班有没有又聪明又努力的学生？", "pinyin": "Nǐmen bān yǒu méiyǒu yòu cōngmíng yòu nǔlì de xuésheng?", "uz": "Sizlarda ham aqlli ham g'ayratli talaba bormi?", "ru": "Есть ли у вас в классе студент, который и умный, и старательный?", "tj": "Дар синфи шумо оё донишҷӯе ҳаст, ки ҳам зирак ҳам кӯшишкор бошад?"},
-                {"speaker": "B", "zh": "有！小丽又聪明又认真，总是第一个回答问题。", "pinyin": "Yǒu! Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí.", "uz": "Bor! Kichik Li ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.", "ru": "Есть! Маленькая Ли и умная, и ответственная — всегда первой отвечает на вопросы.", "tj": "Ҳаст! Сяо Ли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."},
+                {"speaker": "B", "zh": "有！小丽又聪明又认真，总是第一个回答问题。", "pinyin": "Yǒu! Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí.", "uz": "Bor! Xiaoli ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.", "ru": "Есть! Сяоли и умная, и ответственная — всегда первой отвечает на вопросы.", "tj": "Ҳаст! Сяоли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."},
                 {"speaker": "A", "zh": "她是几年级的？", "pinyin": "Tā shì jǐ niánjí de?", "uz": "U nechanchi sinfda?", "ru": "Она в каком классе?", "tj": "Вай дар синфи чанд аст?"},
                 {"speaker": "B", "zh": "她是二年级的，但是学习比三年级的学生还好！", "pinyin": "Tā shì èr niánjí de, dànshì xuéxí bǐ sān niánjí de xuésheng hái hǎo!", "uz": "U ikkinchi sinfda, lekin o'qishi uchinchi sinfliklar bilan ham yaxshiroq!", "ru": "Она во втором классе, но учится лучше, чем третьеклассники!", "tj": "Вай дар синфи дуюм аст, аммо аз донишҷӯёни синфи сеюм беҳтар мехонад!"},
             ]
@@ -47,7 +47,7 @@ LESSON = {
             "section_label": "课文 2",
             "scene_uz": "Supermarketda savdo xodimi haqida", "scene_ru": "О продавце в супермаркете", "scene_tj": "Дар бораи фурӯшанда дар супермаркет",
             "dialogue": [
-                {"speaker": "A", "zh": "你看那个售货员，她总是笑着跟客人说话。", "pinyin": "Nǐ kàn nàge shòuhuòyuán, tā zǒngshì xiào zhe gēn kèrén shuōhuà.", "uz": "O'sha sotuvchiga qara, u doim kulib mehmonlar bilan gaplashadi.", "ru": "Посмотри на ту продавщицу — она всегда разговаривает с покупателями с улыбкой.", "tj": "Ба он фурӯшанда нигоҳ кун, вай ҳамеша бо табассум бо харидорон сӯҳбат мекунад."},
+                {"speaker": "A", "zh": "你看那个售货员，她总是笑着跟客人说话。", "pinyin": "Nǐ kàn nàge shòuhuòyuán, tā zǒngshì xiào zhe gēn kèrén shuōhuà.", "uz": "O'sha sotuvchiga qara, u doim kulib mehmonlar bilan gaplashadi.", "ru": "Посмотри на ту продавщицу — она всегда разговаривает с покупателями с улыбкой.", "tj": "Ба он фурӯшанда нигоҳ кун, вай ҳамеша бо табассум бо харидорон суҳбат мекунад."},
                 {"speaker": "B", "zh": "是啊，她又热情又认真，客人都很喜欢她。", "pinyin": "Shì a, tā yòu rèqíng yòu rènzhēn, kèrén dōu hěn xǐhuan tā.", "uz": "Ha, u ham iliq ham mas'uliyatli, barcha mehmonlar uni yaxshi ko'rishadi.", "ru": "Точно — она и приветливая, и ответственная, все покупатели её любят.", "tj": "Бале, вай ҳам гармсер ҳам масъулиятшинос аст, ҳама харидорон ӯро дӯст медоранд."},
                 {"speaker": "A", "zh": "她站着工作了这么多小时，不累吗？", "pinyin": "Tā zhàn zhe gōngzuò le zhème duō xiǎoshí, bù lèi ma?", "uz": "U shu qadar ko'p soat tik turib ishladi, charchamadimi?", "ru": "Она столько часов работала стоя — разве не устала?", "tj": "Вай ин қадар соатҳо истода кор кард, оё хаста нашуд?"},
                 {"speaker": "B", "zh": "她说喜欢这个工作，所以不觉得累！", "pinyin": "Tā shuō xǐhuan zhège gōngzuò, suǒyǐ bù juéde lèi!", "uz": "U bu ishni yaxshi ko'rishini aytdi, shuning uchun charchoqni sezmaydi!", "ru": "Она говорит, что любит эту работу, поэтому не чувствует усталости!", "tj": "Вай гуфт, ки ин корро дӯст дорад, аз ин сабаб хастагӣ ҳис намекунад!"},
@@ -70,7 +70,7 @@ LESSON = {
             "scene_uz": "Supermarketda tort sotib olish", "scene_ru": "Покупка торта в супермаркете", "scene_tj": "Харидани торт дар супермаркет",
             "dialogue": [
                 {"speaker": "A", "zh": "我今天饿极了，我们去超市买点儿吃的吧。", "pinyin": "Wǒ jīntiān è jí le, wǒmen qù chāoshì mǎi diǎnr chī de ba.", "uz": "Men bugun juda ochinchman, supermarketga borib biroz yegulik sotib olaylik.", "ru": "Я сегодня страшно голоден — пойдём в супермаркет купим что-нибудь поесть.", "tj": "Ман имрӯз хеле гурусна ҳастам, биёед ба супермаркет равем каме хӯрокӣ харем."},
-                {"speaker": "B", "zh": "好啊！你想吃什么？超市里有很多又好吃又新鲜的东西。", "pinyin": "Hǎo a! Nǐ xiǎng chī shénme? Chāoshì lǐ yǒu hěn duō yòu hǎochī yòu xīnxiān de dōngxi.", "uz": "Yaxshi! Nima yemoqchisiz? Supermarketda juda ko'p ham mazali ham yangi narsalar bor.", "ru": "Хорошо! Что хочешь есть? В супермаркете много вкусного и свежего.", "tj": "Хуб! Чӣ хӯрдан мехоҳед? Дар супермаркет чизҳои ҳам хӯрданӣ ҳам тозаи зиёде ҳаст."},
+                {"speaker": "B", "zh": "好啊！你想吃什么？超市里有很多又好吃又新鲜的东西。", "pinyin": "Hǎo a! Nǐ xiǎng chī shénme? Chāoshì lǐ yǒu hěn duō yòu hǎochī yòu xīnxiān de dōngxi.", "uz": "Yaxshi! Nima yemoqchisiz? Supermarketda juda ko'p ham mazali ham yangi narsalar bor.", "ru": "Хорошо! Что хочешь есть? В супермаркете много вкусного и свежего.", "tj": "Хуб! Чӣ хӯрдан мехоҳед? Дар супермаркет чизҳои ҳам болаззат ҳам тозаи зиёде ҳаст."},
                 {"speaker": "A", "zh": "我看到那边有蛋糕，又甜又好看！", "pinyin": "Wǒ kàndào nàbiān yǒu dàngāo, yòu tián yòu hǎokàn!", "uz": "U tomonda tort borini ko'rdim, ham shirin ham chiroyli!", "ru": "Я вижу там торт — и сладкий, и красивый!", "tj": "Он тараф торт мебинам, ҳам ширин ҳам зебо!"},
                 {"speaker": "B", "zh": "那就买蛋糕吧！售货员总是笑着给客人推荐最好的。", "pinyin": "Nà jiù mǎi dàngāo ba! Shòuhuòyuán zǒngshì xiào zhe gěi kèrén tuījiàn zuì hǎo de.", "uz": "Unday bo'lsa tort sotib olaylik! Sotuvchi doim kulib mehmonlarga eng yaxshisini tavsiya qiladi.", "ru": "Тогда возьмём торт! Продавец всегда улыбается и рекомендует лучшее покупателям.", "tj": "Пас торт харем! Фурӯшанда ҳамеша бо табассум ба харидорон беҳтаринашро тавсия медиҳад."},
             ]
@@ -108,8 +108,8 @@ LESSON = {
                 "  又便宜又好看 (ҳам арзон ҳам зебо)"
             ),
             "examples": [
-                {"zh": "小丽又聪明又认真，总是第一个回答问题。", "pinyin": "Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí.", "uz": "Kichik Li ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.", "ru": "Маленькая Ли и умная, и ответственная — всегда первой отвечает на вопросы.", "tj": "Сяо Ли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."},
-                {"zh": "超市里有很多又好吃又新鲜的东西。", "pinyin": "Chāoshì lǐ yǒu hěn duō yòu hǎochī yòu xīnxiān de dōngxi.", "uz": "Supermarketda juda ko'p ham mazali ham yangi narsalar bor.", "ru": "В супермаркете много вкусного и свежего.", "tj": "Дар супермаркет чизҳои ҳам хӯрданӣ ҳам тозаи зиёде ҳаст."},
+                {"zh": "小丽又聪明又认真，总是第一个回答问题。", "pinyin": "Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí.", "uz": "Xiaoli ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.", "ru": "Сяоли и умная, и ответственная — всегда первой отвечает на вопросы.", "tj": "Сяоли ҳам зирак ҳам масъулиятшинос аст, ҳамеша аввалин ҷавоб медиҳад."},
+                {"zh": "超市里有很多又好吃又新鲜的东西。", "pinyin": "Chāoshì lǐ yǒu hěn duō yòu hǎochī yòu xīnxiān de dōngxi.", "uz": "Supermarketda juda ko'p ham mazali ham yangi narsalar bor.", "ru": "В супермаркете много вкусного и свежего.", "tj": "Дар супермаркет чизҳои ҳам болаззат ҳам тозаи зиёде ҳаст."},
             ]
         },
         {
@@ -141,12 +141,12 @@ LESSON = {
                 "Сохт: V₁ + 着 + (O₁) + V₂ + (O₂)\n"
                 "着 — ҳолати давомандаи амали аввалро нишон медиҳад.\n"
                 "Масалан:\n"
-                "  笑着说话 (бо табассум сӯҳбат кардан)\n"
+                "  笑着说话 (бо табассум суҳбат кардан)\n"
                 "  站着工作 (истода кор кардан)\n"
                 "  听着音乐学习 (бо мусиқа омӯхтан)"
             ),
             "examples": [
-                {"zh": "她总是笑着跟客人说话。", "pinyin": "Tā zǒngshì xiào zhe gēn kèrén shuōhuà.", "uz": "U doim kulib mehmonlar bilan gaplashadi.", "ru": "Она всегда разговаривает с покупателями с улыбкой.", "tj": "Вай ҳамеша бо табассум бо харидорон сӯҳбат мекунад."},
+                {"zh": "她总是笑着跟客人说话。", "pinyin": "Tā zǒngshì xiào zhe gēn kèrén shuōhuà.", "uz": "U doim kulib mehmonlar bilan gaplashadi.", "ru": "Она всегда разговаривает с покупателями с улыбкой.", "tj": "Вай ҳамеша бо табассум бо харидорон суҳбат мекунад."},
                 {"zh": "他站着工作了这么多小时，真不容易！", "pinyin": "Tā zhàn zhe gōngzuò le zhème duō xiǎoshí, zhēn bù róngyì!", "uz": "U shu qadar ko'p soat tik turib ishladi, bu rostdan ham oson emas!", "ru": "Он столько часов проработал стоя — это действительно нелегко!", "tj": "Вай ин қадар соатҳо истода кор кард, ин воқеан осон нест!"},
             ]
         },
@@ -175,16 +175,16 @@ LESSON = {
                 "  我总是喝热茶。(Я всегда пью горячий чай.)"
             ),
             "rule_tj": (
-                "Қайди '总是' пеш аз феъл меояд ва амали доимӣ ё такроршавандаро ифода мекунад.\n"
+                "Зарфи '总是' пеш аз феъл меояд ва амали доимӣ ё такроршавандаро ифода мекунад.\n"
                 "Маъно: ҳамеша, доимо\n"
                 "Сохт: Мубтадо + 总是 + Феъл + (Иловаи феълӣ)\n"
                 "Масалан:\n"
                 "  她总是第一个回答问题。(Вай ҳамеша аввалин ҷавоб медиҳад.)\n"
                 "  他总是迟到。(Вай ҳамеша дер меояд.)\n"
-                "  我总是喝热茶。(Ман ҳамеша чои гарм менӯшам.)"
+                "  我总是喝热茶。(Ман ҳамеша чойи гарм менӯшам.)"
             ),
             "examples": [
-                {"zh": "她总是笑着跟客人说话，客人都很喜欢她。", "pinyin": "Tā zǒngshì xiào zhe gēn kèrén shuōhuà, kèrén dōu hěn xǐhuan tā.", "uz": "U doim kulib mehmonlar bilan gaplashadi, barcha mehmonlar uni yaxshi ko'rishadi.", "ru": "Она всегда разговаривает с покупателями с улыбкой — все её любят.", "tj": "Вай ҳамеша бо табассум бо харидорон сӯҳбат мекунад, ҳама харидорон ӯро дӯст медоранд."},
+                {"zh": "她总是笑着跟客人说话，客人都很喜欢她。", "pinyin": "Tā zǒngshì xiào zhe gēn kèrén shuōhuà, kèrén dōu hěn xǐhuan tā.", "uz": "U doim kulib mehmonlar bilan gaplashadi, barcha mehmonlar uni yaxshi ko'rishadi.", "ru": "Она всегда разговаривает с покупателями с улыбкой — все её любят.", "tj": "Вай ҳамеша бо табассум бо харидорон суҳбат мекунад, ҳама харидорон ӯро дӯст медоранд."},
                 {"zh": "我的老师总是鼓励我，非常感谢他。", "pinyin": "Wǒ de lǎoshī zǒngshì gǔlì wǒ, fēicháng gǎnxiè tā.", "uz": "Mening o'qituvchim doim meni rag'batlantiradi, unga juda minnatdorman.", "ru": "Мой учитель всегда меня поддерживает — очень ему благодарен.", "tj": "Омӯзгорам ҳамеша маро ҳавасманд мекунад, хеле миннатдорам."},
             ]
         },
@@ -212,7 +212,7 @@ LESSON = {
             "instruction_tj": "Калимаи мувофиқро дар ҷойи холӣ нависед (又……又、总是、笑着、认真):",
             "items": [
                 {"prompt_uz": "她______聪明______努力，学习很好。", "prompt_ru": "Она ______умная ______старательная, учится хорошо.", "prompt_tj": "Вай ______зирак ______кӯшишкор аст, хуб мехонад.", "answer": "又 / 又", "pinyin": "yòu / yòu"},
-                {"prompt_uz": "售货员______跟客人说话，很受欢迎。", "prompt_ru": "Продавец ______разговаривает с покупателями — очень популярен.", "prompt_tj": "Фурӯшанда ______бо харидорон сӯҳбат мекунад, хеле маъруф аст.", "answer": "笑着", "pinyin": "xiào zhe"},
+                {"prompt_uz": "售货员______跟客人说话，很受欢迎。", "prompt_ru": "Продавец ______разговаривает с покупателями — очень популярен.", "prompt_tj": "Фурӯшанда ______бо харидорон суҳбат мекунад, хеле маъруф аст.", "answer": "笑着", "pinyin": "xiào zhe"},
                 {"prompt_uz": "他______迟到，老师很不高兴。", "prompt_ru": "Он ______опаздывает, учитель очень недоволен.", "prompt_tj": "Вай ______дер меояд, омӯзгор хеле норозӣ аст.", "answer": "总是", "pinyin": "zǒngshì"},
             ]
         },
@@ -224,7 +224,7 @@ LESSON = {
             "instruction_tj": "Ҷумлаҳои зеринро ба забони тоҷикӣ тарҷума кунед:",
             "items": [
                 {"prompt_uz": "她总是笑着跟客人说话，客人都很喜欢她。", "prompt_ru": "她总是笑着跟客人说话，客人都很喜欢她。", "prompt_tj": "她总是笑着跟客人说话，客人都很喜欢她。", "answer": "U doim kulib mehmonlar bilan gaplashadi, barcha mehmonlar uni yaxshi ko'rishadi.", "pinyin": "Tā zǒngshì xiào zhe gēn kèrén shuōhuà, kèrén dōu hěn xǐhuan tā."},
-                {"prompt_uz": "小丽又聪明又认真，总是第一个回答问题。", "prompt_ru": "小丽又聪明又认真，总是第一个回答问题。", "prompt_tj": "小丽又聪明又认真，总是第一个回答问题。", "answer": "Kichik Li ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.", "pinyin": "Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí."},
+                {"prompt_uz": "小丽又聪明又认真，总是第一个回答问题。", "prompt_ru": "小丽又聪明又认真，总是第一个回答问题。", "prompt_tj": "小丽又聪明又认真，总是第一个回答问题。", "answer": "Xiaoli ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.", "pinyin": "Xiǎo Lì yòu cōngmíng yòu rènzhēn, zǒngshì dì yī ge huídá wèntí."},
             ]
         },
     ], ensure_ascii=False),
@@ -233,7 +233,7 @@ LESSON = {
         {"no": 2, "answers": ["又 / 又", "笑着", "总是"]},
         {"no": 3, "answers": [
             "U doim kulib mehmonlar bilan gaplashadi, barcha mehmonlar uni yaxshi ko'rishadi.",
-            "Kichik Li ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.",
+            "Xiaoli ham aqlli ham mas'uliyatli, doim birinchi bo'lib savollarga javob beradi.",
         ]},
     ], ensure_ascii=False),
     "homework_json": json.dumps([

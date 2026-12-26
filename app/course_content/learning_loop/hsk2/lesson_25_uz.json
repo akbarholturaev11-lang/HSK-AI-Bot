@@ -1,8 +1,8 @@
 {
-  "digest": "79fad347803e78c676db50251632f05ea9e6c30688f6b52ce7d99f57466f107e",
+  "digest": "a22821a5f418ee777f248782cb1f524307b00493fc4bab628da50ad39d3940da",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
   "tasks": [
     {
       "exposure_id": "hsk2.prefer_eating_home.v1",
@@ -74,7 +74,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -147,7 +147,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -178,7 +178,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -209,7 +209,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -226,9 +226,9 @@
         "explanation": "",
         "options": [
           "ma'no, mazmun",
-          "mumkin, yaxshi, qabul qilarli",
+          "mumkin, yaxshi, yomon emas",
           "tayyorlamoq, tayyorgarlik ko'rmoq",
-          "dona (kiyim uchun ko'makchi)"
+          "dona (kiyim uchun sanoq so'zi)"
         ],
         "pinyin": "zhǔnbèi",
         "prompt": "准备",
@@ -240,7 +240,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -257,9 +257,9 @@
         "explanation": "",
         "options": [
           "ma'no, mazmun",
-          "mumkin, yaxshi, qabul qilarli",
+          "mumkin, yaxshi, yomon emas",
           "tayyorlamoq, tayyorgarlik ko'rmoq",
-          "dona (kiyim uchun ko'makchi)"
+          "dona (kiyim uchun sanoq so'zi)"
         ],
         "pinyin": "zhǔnbèi",
         "prompt": "准备",
@@ -271,7 +271,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -287,7 +287,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "hali, yana; qabul qilarli, yaxshi",
+          "hali, yana; yomon emas, yaxshi",
           "imtihon",
           "aynan, shu, xuddi shunday; darhol",
           "tashqarida, tashqi tomon"
@@ -302,7 +302,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -318,7 +318,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "hali, yana; qabul qilarli, yaxshi",
+          "hali, yana; yomon emas, yaxshi",
           "imtihon",
           "aynan, shu, xuddi shunday; darhol",
           "tashqarida, tashqi tomon"
@@ -333,7 +333,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -350,8 +350,8 @@
         "explanation": "",
         "options": [
           "baliq",
-          "hali, yana; qabul qilarli, yaxshi",
-          "dona (kiyim uchun ko'makchi)",
+          "hali, yana; yomon emas, yaxshi",
+          "dona (kiyim uchun sanoq so'zi)",
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)"
         ],
         "pinyin": "yú",
@@ -364,7 +364,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     },
     {
@@ -381,8 +381,8 @@
         "explanation": "",
         "options": [
           "baliq",
-          "hali, yana; qabul qilarli, yaxshi",
-          "dona (kiyim uchun ko'makchi)",
+          "hali, yana; yomon emas, yaxshi",
+          "dona (kiyim uchun sanoq so'zi)",
           "so'roq yoki taklif yuklamasi (shunday emasmi, keling)"
         ],
         "pinyin": "yú",
@@ -395,7 +395,7 @@
       "source_refs": [
         "active_words.3"
       ],
-      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "source_sha": "5262fbea6f5b259399a269cb4d08cf246dd9fa40cd6488fecf1670278a90d879",
       "version": 1
     }
   ],

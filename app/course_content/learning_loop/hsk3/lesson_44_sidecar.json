@@ -9,7 +9,7 @@
       "model": {
         "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
         "ru": "Где ты сядешь, там и я сяду.",
-        "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+        "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо менишинам.",
         "uz": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.",
         "zh": "你坐哪儿我就坐哪儿。"
       },
@@ -50,11 +50,11 @@
       "hsk3.follow_seat_choice.v1.probe.2",
       "hsk3.follow_seat_choice.v1.probe.3"
     ],
-    "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+    "source_sha": "87fcfcc9cbe71b2a91af94d58877dfd4fa0ed1efa9454ac9434ebcae748d9d93",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2e51e9a3ab0a2b26cf0be615d78eec9562eea57a5824f8b6f5c524280780e0af",
+  "digest": "485ed44e6735af2fc457da56d2226d2fd7b115971661fcd9c3e76c9cb4f4114e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

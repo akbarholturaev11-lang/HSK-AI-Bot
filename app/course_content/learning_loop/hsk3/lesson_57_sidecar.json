@@ -53,7 +53,7 @@
       "tj": "Баргардондани китобро аз касе чӣ тавр хоҳиш мекунед?",
       "uz": "Birovdan kitobni qaytarishni qanday iltimos qilasiz?"
     },
-    "next_source_sha": "44fb2ca0e1fb5492fc386c740c2a16480ab9e24333273701d83756e9f3ac6437",
+    "next_source_sha": "bb9988cf337e723a1e48337b1820202c36032e473280cca9c0ced52cbd536ac1",
     "next_task_id": "hsk3.request_dictionary_return.v1.mission",
     "probe_task_ids": [
       "hsk3.request_dictionary_return.v1.probe.0",
@@ -61,11 +61,11 @@
       "hsk3.request_dictionary_return.v1.probe.2",
       "hsk3.request_dictionary_return.v1.probe.3"
     ],
-    "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+    "source_sha": "bf55f6ff0e0defc402bbc8fcf24e31c5a9196694134501a5f8eefc881b2e1273",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "ac2c0233cae46a2ec4abcf0aeb53697e336cb94d638ff8cb922f5daf17435215",
+  "digest": "549f735c69a6e501b9e1c76910a6bf00faa66a0362ba5e650d46c1baf009bfeb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

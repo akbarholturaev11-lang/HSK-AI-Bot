@@ -21,9 +21,9 @@
       "pinyin": "zhī",
       "pos": "part.",
       "meaning": {
-        "uz": "otlarni bog'lovchi zarracha",
+        "uz": "otlarni bog'lovchi yordamchi so'z",
         "ru": "книжная частица связи",
-        "tj": "зарраи пайвандӣ"
+        "tj": "ҳиссачаи пайвандӣ"
       }
     },
     {
@@ -432,9 +432,9 @@
             "pinyin": "zhī",
             "pos": "part.",
             "meaning": {
-              "uz": "otlarni bog'lovchi zarracha",
+              "uz": "otlarni bog'lovchi yordamchi so'z",
               "ru": "книжная частица связи",
-              "tj": "зарраи пайвандӣ"
+              "tj": "ҳиссачаи пайвандӣ"
             }
           }
         },
@@ -443,9 +443,9 @@
           "phrase": "之",
           "pinyin": "zhī",
           "translation": {
-            "uz": "otlarni bog'lovchi zarracha",
+            "uz": "otlarni bog'lovchi yordamchi so'z",
             "ru": "книжная частица связи",
-            "tj": "зарраи пайвандӣ"
+            "tj": "ҳиссачаи пайвандӣ"
           }
         },
         {
@@ -468,9 +468,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "之 = otlarni bog'lovchi zarracha (zhī)",
+            "uz": "之 = otlarni bog'lovchi yordamchi so'z (zhī)",
             "ru": "之 = книжная частица связи (zhī)",
-            "tj": "之 = зарраи пайвандӣ (zhī)"
+            "tj": "之 = ҳиссачаи пайвандӣ (zhī)"
           }
         },
         {
@@ -606,9 +606,9 @@
               "tj": "зӯр, қавӣ"
             },
             {
-              "uz": "otlarni bog'lovchi zarracha",
+              "uz": "otlarni bog'lovchi yordamchi so'z",
               "ru": "книжная частица связи",
-              "tj": "зарраи пайвандӣ"
+              "tj": "ҳиссачаи пайвандӣ"
             },
             {
               "uz": "ravon",
@@ -623,9 +623,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "之 = otlarni bog'lovchi zarracha (zhī)",
+            "uz": "之 = otlarni bog'lovchi yordamchi so'z (zhī)",
             "ru": "之 = книжная частица связи (zhī)",
-            "tj": "之 = зарраи пайвандӣ (zhī)"
+            "tj": "之 = ҳиссачаи пайвандӣ (zhī)"
           }
         },
         {
@@ -634,9 +634,9 @@
             [
               "之",
               {
-                "uz": "otlarni bog'lovchi zarracha",
+                "uz": "otlarni bog'lovchi yordamchi so'z",
                 "ru": "книжная частица связи",
-                "tj": "зарраи пайвандӣ"
+                "tj": "ҳиссачаи пайвандӣ"
               }
             ],
             [
@@ -747,9 +747,9 @@
             [
               "之",
               {
-                "uz": "otlarni bog'lovchi zarracha",
+                "uz": "otlarni bog'lovchi yordamchi so'z",
                 "ru": "книжная частица связи",
-                "tj": "зарраи пайвандӣ"
+                "tj": "ҳиссачаи пайвандӣ"
               }
             ],
             [
@@ -800,9 +800,9 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "之 — otlarni bog'lovchi zarracha (zhī)",
+            "uz": "之 — otlarni bog'lovchi yordamchi so'z (zhī)",
             "ru": "之 — книжная частица связи (zhī)",
-            "tj": "之 — зарраи пайвандӣ (zhī)"
+            "tj": "之 — ҳиссачаи пайвандӣ (zhī)"
           }
         },
         {
@@ -810,9 +810,9 @@
           "phrase": "之",
           "pinyin": "zhī",
           "translation": {
-            "uz": "otlarni bog'lovchi zarracha",
+            "uz": "otlarni bog'lovchi yordamchi so'z",
             "ru": "книжная частица связи",
-            "tj": "зарраи пайвандӣ"
+            "tj": "ҳиссачаи пайвандӣ"
           }
         }
       ]
@@ -881,9 +881,9 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'otlarni bog'lovchi zarracha' xitoycha qaysi?",
+            "uz": "'otlarni bog'lovchi yordamchi so'z' xitoycha qaysi?",
             "ru": "'книжная частица связи' по-китайски?",
-            "tj": "'зарраи пайвандӣ' ба хитоӣ кадом аст?"
+            "tj": "'ҳиссачаи пайвандӣ' ба хитоӣ кадом аст?"
           },
           "title": {
             "uz": "Xitoycha qanday?",
@@ -898,9 +898,9 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "otlarni bog'lovchi zarracha = 之 (zhī)",
+            "uz": "otlarni bog'lovchi yordamchi so'z = 之 (zhī)",
             "ru": "книжная частица связи = 之 (zhī)",
-            "tj": "зарраи пайвандӣ = 之 (zhī)"
+            "tj": "ҳиссачаи пайвандӣ = 之 (zhī)"
           },
           "review_mix": true,
           "review_origin": "current",
@@ -908,9 +908,9 @@
             "zh": "之",
             "pinyin": "zhī",
             "meaning": {
-              "uz": "otlarni bog'lovchi zarracha",
+              "uz": "otlarni bog'lovchi yordamchi so'z",
               "ru": "книжная частица связи",
-              "tj": "зарраи пайвандӣ"
+              "tj": "ҳиссачаи пайвандӣ"
             }
           }
         }

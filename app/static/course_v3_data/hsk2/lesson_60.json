@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "Davom etayotgan holatni bildiruvchi '着' yuklamasini, 'wǎng' yo'nalish ko'makchisini va '不是……吗' ritorik savol shaklini o'rganish.",
     "ru": "Изучение частицы '着', обозначающей продолжающееся состояние, предлога направления 'wǎng' и риторической конструкции '不是……吗'.",
-    "tj": "Омӯзиши зарраи '着' ифодакунандаи ҳолати давомдор, пешоянди самт 'wǎng' ва шакли пурсиши риторикии '不是……吗'."
+    "tj": "Омӯзиши ҳиссачаи '着' ифодакунандаи ҳолати давомдор, пешоянди самт 'wǎng' ва шакли пурсиши риторикии '不是……吗'."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -70,7 +70,7 @@
       },
       "title_zh": "反问句“不是……吗”",
       "rule": {
-        "uz": "'Bú shì……ma' konstruktsiyasi ritorik savol hosil qiladi: siz allaqachon bilib turib, tasdiqlash uchun savol qo'yasiz. O'zbek tilidagi '…-ku?' yoki '…emasmi?' ma'nosini beradi. Bu ma'lumotni eslatish yoki hayrat bildirish uchun ishlatiladi.",
+        "uz": "'Bú shì……ma' konstruksiyasi ritorik savol hosil qiladi: siz allaqachon bilib turib, tasdiqlash uchun savol qo'yasiz. O'zbek tilidagi '…-ku?' yoki '…emasmi?' ma'nosini beradi. Bu ma'lumotni eslatish yoki hayrat bildirish uchun ishlatiladi.",
         "ru": "Конструкция '不是……吗' образует риторический вопрос: вы уже знаете ответ и задаёте вопрос для подтверждения. Аналог русского '…же?' или '…разве нет?'. Используется для напоминания информации или выражения удивления.",
         "tj": "Конструксияи '不是……吗' пурсиши риторикӣ месозад: шумо аллакай медонед ва барои тасдиқ мепурсед. Ба '…-ку?' ё '…нест?' дар забони тоҷикӣ монанд аст. Барои ёдоварии маълумот ё ифодаи ҳайрат истифода мешавад."
       },
@@ -111,7 +111,7 @@
           "text": {
             "uz": "Eshik ochiq turibdi, marhamat kiring.",
             "ru": "Дверь открыта, пожалуйста, входите.",
-            "tj": "Дар кушода истодааст, марҳамат даред."
+            "tj": "Дар кушода истодааст, марҳамат, дароед."
           }
         },
         {
@@ -119,7 +119,7 @@
           "zh": "请问，张先生在吗？",
           "pinyin": "Qǐngwèn, Zhāng xiānsheng zài ma?",
           "text": {
-            "uz": "Iltimos, Chjan janob bormi?",
+            "uz": "Kechirasiz, janob Chjan bormi?",
             "ru": "Скажите, пожалуйста, господин Чжан здесь?",
             "tj": "Бубахшед, ҷаноби Чжан ҳастанд?"
           }
@@ -158,7 +158,7 @@
           "zh": "那个正在说话的女孩子是谁？",
           "pinyin": "Nàge zhèngzài shuōhuà de nǚ háizi shì shéi?",
           "text": {
-            "uz": "O'sha hozir gapiriyotgan qiz kim?",
+            "uz": "O'sha hozir gapirayotgan qiz kim?",
             "ru": "Кто та девушка, которая сейчас разговаривает?",
             "tj": "Он духтаре ки ҳоло гап мезанад кист?"
           }
@@ -188,7 +188,7 @@
           "zh": "我不认识。",
           "pinyin": "Wǒ bù rènshi.",
           "text": {
-            "uz": "Men uni tanimas.",
+            "uz": "Men uni tanimayman.",
             "ru": "Не знаю его.",
             "tj": "Ман ӯро намешиносам."
           }
@@ -207,7 +207,7 @@
           "zh": "听说你有女朋友了？我认识她吗？",
           "pinyin": "Tīngshuō nǐ yǒu nǚpéngyou le? Wǒ rènshi tā ma?",
           "text": {
-            "uz": "Eshitdimki, sizda qiz do'st bor? Men uni tanisam?",
+            "uz": "Eshitishimcha, qiz do'stingiz bor ekan? Men uni taniymanmi?",
             "ru": "Говорят, у тебя есть девушка? Я её знаю?",
             "tj": "Шунидам, ту дӯстдухтар дорӣ? Ман ӯро мешиносам?"
           }
@@ -256,7 +256,7 @@
           "zh": "请问，这儿离新京宾馆远吗？",
           "pinyin": "Qǐngwèn, zhèr lí Xīnjīng Bīnguǎn yuǎn ma?",
           "text": {
-            "uz": "Iltimos, bu yerdan Syanjin mehmonxonasigacha uzoqmi?",
+            "uz": "Kechirasiz, bu yerdan Sinszin mehmonxonasigacha uzoqmi?",
             "ru": "Скажите, пожалуйста, отсюда до гостиницы Синьцзин далеко?",
             "tj": "Бубахшед, аз ин ҷо то меҳмонхонаи Синьцзин дур аст?"
           }
@@ -268,7 +268,7 @@
           "text": {
             "uz": "Uzoq emas, yigirma daqiqa yursangiz yetib olasiz.",
             "ru": "Недалеко, двадцать минут пешком — и вы на месте.",
-            "tj": "Дур нест, бист дақиқа рафтед мерасед."
+            "tj": "Дур нест, бист дақиқа роҳ равед, мерасед."
           }
         },
         {
@@ -288,7 +288,7 @@
           "text": {
             "uz": "Bu yerdan to'g'ri oldinga boring, oldindagi chorrahaga yetgach o'ngga buriling.",
             "ru": "Идите прямо отсюда, а на ближайшем перекрёстке поверните направо.",
-            "tj": "Аз ин ҷо рост пеш равед, ба чорраҳаи пеш расидед ба тарафи рост гардед."
+            "tj": "Аз ин ҷо рост пеш равед, вақте ба чорраҳаи пеш расидед, ба тарафи рост гардед."
           }
         }
       ]
@@ -380,7 +380,7 @@
             {
               "uz": "davom etayotgan holatni bildiruvchi yuklama",
               "ru": "частица продолжающегося состояния",
-              "tj": "зарраи ҳолати давомдор"
+              "tj": "ҳиссачаи ҳолати давомдор"
             },
             {
               "uz": "o'smoq; uzun",
@@ -572,7 +572,7 @@
             },
             "title_zh": "反问句“不是……吗”",
             "rule": {
-              "uz": "'Bú shì……ma' konstruktsiyasi ritorik savol hosil qiladi: siz allaqachon bilib turib, tasdiqlash uchun savol qo'yasiz. O'zbek tilidagi '…-ku?' yoki '…emasmi?' ma'nosini beradi. Bu ma'lumotni eslatish yoki hayrat bildirish uchun ishlatiladi.",
+              "uz": "'Bú shì……ma' konstruksiyasi ritorik savol hosil qiladi: siz allaqachon bilib turib, tasdiqlash uchun savol qo'yasiz. O'zbek tilidagi '…-ku?' yoki '…emasmi?' ma'nosini beradi. Bu ma'lumotni eslatish yoki hayrat bildirish uchun ishlatiladi.",
               "ru": "Конструкция '不是……吗' образует риторический вопрос: вы уже знаете ответ и задаёте вопрос для подтверждения. Аналог русского '…же?' или '…разве нет?'. Используется для напоминания информации или выражения удивления.",
               "tj": "Конструксияи '不是……吗' пурсиши риторикӣ месозад: шумо аллакай медонед ва барои тасдиқ мепурсед. Ба '…-ку?' ё '…нест?' дар забони тоҷикӣ монанд аст. Барои ёдоварии маълумот ё ифодаи ҳайрат истифода мешавад."
             },
@@ -711,7 +711,7 @@
           },
           "options": [
             {
-              "uz": "qo'rg'oshin qalam",
+              "uz": "oddiy qalam",
               "ru": "карандаш",
               "tj": "қалами оддӣ"
             },
@@ -723,7 +723,7 @@
             {
               "uz": "davom etayotgan holatni bildiruvchi yuklama",
               "ru": "частица продолжающегося состояния",
-              "tj": "зарраи ҳолати давомдор"
+              "tj": "ҳиссачаи ҳолати давомдор"
             },
             {
               "uz": "ushlamoq, ko'tarmoq",
@@ -733,7 +733,7 @@
           ],
           "correct_index": 0,
           "explanation": {
-            "uz": "铅笔 = qo'rg'oshin qalam (qiānbǐ)",
+            "uz": "铅笔 = oddiy qalam (qiānbǐ)",
             "ru": "铅笔 = карандаш (qiānbǐ)",
             "tj": "铅笔 = қалами оддӣ (qiānbǐ)"
           },
@@ -743,7 +743,7 @@
             "zh": "铅笔",
             "pinyin": "qiānbǐ",
             "meaning": {
-              "uz": "qo'rg'oshin qalam",
+              "uz": "oddiy qalam",
               "ru": "карандаш",
               "tj": "қалами оддӣ"
             }

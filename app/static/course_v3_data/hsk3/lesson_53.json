@@ -63,9 +63,9 @@
           "zh": "大山，你和马可谁个子高？",
           "pinyin": "Dàshān, nǐ hé Mǎkě shéi gèzi gāo?",
           "text": {
-            "uz": "Dashan, sen bilan Make, kimning bo'yi balandroq?",
-            "ru": "Дашань, кто выше ростом, ты или Марк?",
-            "tj": "Дашан, ту ё Маке, қади кӣ баландтар аст?"
+            "uz": "Dashan, sen bilan Marco, kimning bo'yi balandroq?",
+            "ru": "Дашань, кто выше ростом, ты или Марко?",
+            "tj": "Дашан, ту ё Марко, қади кӣ баландтар аст?"
           }
         },
         {
@@ -73,9 +73,9 @@
           "zh": "马可比我高，我比马可矮一点儿。",
           "pinyin": "Mǎkě bǐ wǒ gāo, wǒ bǐ Mǎkě ǎi yìdiǎnr.",
           "text": {
-            "uz": "Make mendan baland, men Makedan biroz pastroqman.",
-            "ru": "Марк выше меня, я немного ниже Марка.",
-            "tj": "Маке аз ман баландтар аст, ман аз Маке каме пасттарам."
+            "uz": "Marco mendan baland, men Marcodan biroz pastroqman.",
+            "ru": "Марко выше меня, я немного ниже Марко.",
+            "tj": "Марко аз ман баландтар аст, ман аз Марко каме пасттарам."
           }
         },
         {
@@ -93,9 +93,9 @@
           "zh": "我比马可大两岁。",
           "pinyin": "Wǒ bǐ Mǎkě dà liǎng suì.",
           "text": {
-            "uz": "Men Makedan ikki yosh kattaman.",
-            "ru": "Я старше Марка на два года.",
-            "tj": "Ман аз Маке ду сол калонтарам."
+            "uz": "Men Marcodan ikki yosh kattaman.",
+            "ru": "Я старше Марко на два года.",
+            "tj": "Ман аз Марко ду сол калонтарам."
           }
         },
         {
@@ -113,9 +113,9 @@
           "zh": "马可比我说得好一些，我的汉语没有他好。",
           "pinyin": "Mǎkě bǐ wǒ shuō de hǎo yìxiē, wǒ de Hànyǔ méiyǒu tā hǎo.",
           "text": {
-            "uz": "Make mendan biroz yaxshiroq gapiradi, mening xitoycham unikidek yaxshi emas.",
-            "ru": "Марк говорит немного лучше меня, мой китайский не так хорош, как его.",
-            "tj": "Маке аз ман каме беҳтар ҳарф мезанад, забони чинии ман мисли ӯ хуб нест."
+            "uz": "Marco mendan biroz yaxshiroq gapiradi, mening xitoycham unikidek yaxshi emas.",
+            "ru": "Марко говорит немного лучше меня, мой китайский не так хорош, как его.",
+            "tj": "Марко аз ман каме беҳтар ҳарф мезанад, забони чинии ман мисли ӯ хуб нест."
           }
         }
       ]

@@ -58,7 +58,7 @@ LESSON = {
             "title": {"uz": "Bozorda xarid qilish", "ru": "Покупки на рынке", "tj": "Харид дар бозор"},
             "dialogue": [
                 {"speaker": "A", "zh": "这件衣服怎么样？随便看看吧。", "pinyin": "Zhè jiàn yīfu zěnme yàng? Suíbiàn kànkan ba.", "uz": "Bu kiyim qanday? Bemalol qarang.", "ru": "Как тебе эта одежда? Смотри свободно.", "tj": "Ин либос чӣ тавр аст? Озодона бинед."},
-                {"speaker": "B", "zh": "什么都行，你买哪件我就买哪件。", "pinyin": "Shénme dōu xíng, nǐ mǎi nǎ jiàn wǒ jiù mǎi nǎ jiàn.", "uz": "Hammasi bo'ladi, siz qaysi birini olsangiz, men ham o'shani olaman.", "ru": "Всё подходит, какую ты купишь, такую же и я куплю.", "tj": "Ҳама мешавад, кадомро шумо харед, манҳам ҳамонро мехарам."},
+                {"speaker": "B", "zh": "什么都行，你买哪件我就买哪件。", "pinyin": "Shénme dōu xíng, nǐ mǎi nǎ jiàn wǒ jiù mǎi nǎ jiàn.", "uz": "Hammasi bo'ladi, siz qaysi birini olsangiz, men ham o'shani olaman.", "ru": "Всё подходит, какую ты купишь, такую же и я куплю.", "tj": "Ҳама мешавад, кадомро шумо харед, ман ҳам ҳамонро мехарам."},
                 {"speaker": "A", "zh": "这件打折吗？", "pinyin": "Zhè jiàn dǎzhé ma?", "uz": "Bu chegirmami?", "ru": "На это есть скидка?", "tj": "Ин тахфиф дорад?"},
                 {"speaker": "B", "zh": "打八折，买两件更便宜！", "pinyin": "Dǎ bā zhé, mǎi liǎng jiàn gèng piányí!", "uz": "20% chegirma, ikkita olsangiz yanada arzonroq!", "ru": "Скидка 20%, если купите два — ещё дешевле!", "tj": "Тахфифи 20%, ду адад харед — арзонтар мешавад!"}
             ]
@@ -68,7 +68,7 @@ LESSON = {
             "section_label": "课文 4",
             "title": {"uz": "Yo'l so'rash", "ru": "Уточнение дороги", "tj": "Пурсидани роҳ"},
             "dialogue": [
-                {"speaker": "A", "zh": "请问，附近有地铁站吗？", "pinyin": "Qǐngwèn, fùjìn yǒu dìtiě zhàn ma?", "uz": "Kechirasiz, yaqin atrofda metro stantsiyasi bormi?", "ru": "Извините, есть ли поблизости станция метро?", "tj": "Бубахшед, дар наздикӣ истгоҳи метро ҳаст?"},
+                {"speaker": "A", "zh": "请问，附近有地铁站吗？", "pinyin": "Qǐngwèn, fùjìn yǒu dìtiě zhàn ma?", "uz": "Kechirasiz, yaqin atrofda metro stansiyasi bormi?", "ru": "Извините, есть ли поблизости станция метро?", "tj": "Бубахшед, дар наздикӣ истгоҳи метро ҳаст?"},
                 {"speaker": "B", "zh": "有，谁都知道那个地方，很方便。", "pinyin": "Yǒu, shéi dōu zhīdào nà ge dìfāng, hěn fāngbiàn.", "uz": "Bor, u joyni hamma biladi, juda qulay.", "ru": "Есть, это место знают все, очень удобно.", "tj": "Ҳаст, ҳама он ҷоро медонад, хеле қулай."},
                 {"speaker": "A", "zh": "怎么走比较方便？", "pinyin": "Zěnme zǒu bǐjiào fāngbiàn?", "uz": "Qanday yo'l borish qulayroq?", "ru": "Как удобнее добраться?", "tj": "Кадом роҳ қулайтар аст?"},
                 {"speaker": "B", "zh": "直接往前走，五分钟就到了。", "pinyin": "Zhíjiē wǎng qián zǒu, wǔ fēnzhōng jiù dào le.", "uz": "To'g'ri oldinga yuring, besh daqiqada yetasiz.", "ru": "Идите прямо, через пять минут будете на месте.", "tj": "Мустақиман пеш равед, дар панҷ дақиқа мерасед."}
@@ -95,10 +95,10 @@ LESSON = {
             "title_zh": "疑问代词活用①：谁/什么+都/也+V",
             "title_uz": "So'roq olmoshlarining maxsus qo'llanishi: kim/nima + ham + F",
             "title_ru": "Особое употребление вопросительных местоимений: кто/что + тоже/все + Гл",
-            "title_tj": "Истифодаи хоси зомирҳои саволӣ: кӣ/чӣ + ҳам + Ф",
-            "rule_uz": "So'roq olmoshlari (谁、什么、哪儿) umumlashtiruvchi ma'noda ishlatilganda '都' yoki '也' bilan keladi va 'hamma / hech kim emas' ma'nosini bildiradi.",
+            "title_tj": "Истифодаи хоси ҷонишинҳои саволӣ: кӣ/чӣ + ҳам + Ф",
+            "rule_uz": "So'roq olmoshlari (谁、什么、哪儿) umumlashtiruvchi ma'noda ishlatilganda '都' yoki '也' bilan keladi va 'hamma / hech kim' ma'nosini bildiradi.",
             "rule_ru": "Вопросительные местоимения (谁、什么、哪儿) в обобщающем значении используются с '都' или '也' и означают 'все / никто'.",
-            "rule_tj": "Зомирҳои саволӣ (谁、什么、哪儿) дар маънои умумикунанда бо '都' ё '也' меоянд ва маънои 'ҳама / ҳеҷ кас нест'-ро доранд.",
+            "rule_tj": "Ҷонишинҳои саволӣ (谁、什么、哪儿) дар маънои умумикунанда бо '都' ё '也' меоянд ва маънои 'ҳама / ҳеҷ кас'-ро доранд.",
             "examples": [
                 {"zh": "谁都知道这件事。", "pinyin": "Shéi dōu zhīdào zhè jiàn shì.", "uz": "Bu hodisani hamma biladi.", "ru": "Все знают об этом.", "tj": "Ҳама ин корро медонад."},
                 {"zh": "什么都可以，随便吃吧。", "pinyin": "Shénme dōu kěyǐ, suíbiàn chī ba.", "uz": "Hamma narsa bo'ladi, bemalol yeng.", "ru": "Можно всё, ешь как хочешь.", "tj": "Ҳама чиз мешавад, ба хоҳиш бихӯред."}
@@ -115,7 +115,7 @@ LESSON = {
             "rule_tj": "Сохти '……就……' шартро ифода мекунад: қисми шартӣ + 就 + натиҷа. Дар қисми шартӣ '如果'、'要是'、'只要' зиёд истифода мешаванд, аммо гоҳо ҳазф мешаванд.",
             "examples": [
                 {"zh": "你去哪儿我就去哪儿。", "pinyin": "Nǐ qù nǎr wǒ jiù qù nǎr.", "uz": "Siz qayerga borsangiz, men ham boraman.", "ru": "Куда ты, туда и я.", "tj": "Шумо ба куҷо равед, ман ҳам меравам."},
-                {"zh": "你买哪件我就买哪件。", "pinyin": "Nǐ mǎi nǎ jiàn wǒ jiù mǎi nǎ jiàn.", "uz": "Siz qaysi birini olsangiz, men ham o'shani olaman.", "ru": "Какую ты купишь, такую же и я.", "tj": "Кадомро шумо харед, манҳам ҳамонро мехарам."}
+                {"zh": "你买哪件我就买哪件。", "pinyin": "Nǐ mǎi nǎ jiàn wǒ jiù mǎi nǎ jiàn.", "uz": "Siz qaysi birini olsangiz, men ham o'shani olaman.", "ru": "Какую ты купишь, такую же и я.", "tj": "Кадомро шумо харед, ман ҳам ҳамонро мехарам."}
             ]
         }
     ], ensure_ascii=False),
@@ -173,7 +173,7 @@ LESSON = {
         {
             "type": "translate_to_native",
             "answers": [
-                {"no": 1, "uz": "Siz nima olsangiz, men ham o'shani olaman.", "ru": "Что ты купишь, то и я куплю.", "tj": "Шумо чӣ харед, манҳам ҳамонро мехарам."},
+                {"no": 1, "uz": "Siz nima olsangiz, men ham o'shani olaman.", "ru": "Что ты купишь, то и я куплю.", "tj": "Шумо чӣ харед, ман ҳам ҳамонро мехарам."},
                 {"no": 2, "uz": "U qayerga ketganini hech kim bilmaydi.", "ru": "Никто не знает, куда он ушёл.", "tj": "Ҳеҷ кас намедонад ки вай ба куҷо рафт."}
             ]
         }

@@ -13,7 +13,7 @@ LESSON = {
     "lesson_order": 6,
     "lesson_code": "HSK3-L06",
     "title": "怎么突然找不到了",
-    "goal": json.dumps({"uz": "Mumkinlik to'ldiruvchisi V得/不+natija, '呢' so'roqchi so'zi va 'just now' ma'nosidagi 刚/刚才 farqini o'zlashtirish.", "ru": "Освоить потенциальное дополнение V得/不+результат, вопросительную частицу 呢 и разницу 刚/刚才.", "tj": "Азхудкунии иловаи потенсиалии V得/不+натиҷа, зарраи саволии 呢 ва фарқи 刚/刚才."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Mumkinlik to'ldiruvchisi V得/不+natija, '呢' so'roq yuklamasi va 'just now' ma'nosidagi 刚/刚才 farqini o'zlashtirish.", "ru": "Освоить потенциальное дополнение V得/不+результат, вопросительную частицу 呢 и разницу 刚/刚才.", "tj": "Азхудкунии иловаи потенсиалии V得/不+натиҷа, ҳиссачаи саволии 呢 ва фарқи 刚/刚才."}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Bu darsda narsalarni topa olish/ololmaslik, joylashuvni so'rash va hozirgina bo'lgan voqealarni tasvirlash o'rganiladi. Uy, idora, park va xiyobondagi suhbatlar orqali ko'nikmalar shakllanadi.", "ru": "В этом уроке изучается возможность/невозможность найти что-то, вопросы о местонахождении и описание недавно произошедшего. Навыки формируются через диалоги дома, в офисе, в парке и на бульваре.", "tj": "Дар ин дарс имконияти ёфтан/наёфтани чизе, пурсидани ҷой ва тасвири рӯйдодҳои наздик омӯхта мешавад. Малакаҳо бо ёрии гуфтугӯҳо дар хона, идора, боғ ва хиёбон ташаккул меёбанд."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "眼镜",  "pinyin": "yǎnjìng",  "pos": "n.",   "uz": "ko'zoynak",                          "ru": "очки",                           "tj": "айнак"},
@@ -60,7 +60,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "你在公园里找什么？", "pinyin": "Nǐ zài gōngyuán lǐ zhǎo shénme?", "uz": "Parkda nima qidirayapsiz?", "ru": "Что ты ищешь в парке?", "tj": "Дар боғ чӣ меҷӯед?"},
                 {"speaker": "B", "zh": "我的钥匙突然找不到了！刚才还在口袋里的。", "pinyin": "Wǒ de yàoshi tūrán zhǎo bu dào le! Gāngcái hái zài kǒudài lǐ de.", "uz": "Kalitim to'satdan yo'qolib qoldi! Hozirgina cho'ntakda edi.", "ru": "Мои ключи вдруг исчезли! Только что были в кармане.", "tj": "Калидам ногаҳон гум шуд! Як лаҳза пеш дар ҷайб буд."},
-                {"speaker": "A", "zh": "你刚才在这里聊天了吗？也许在长椅上。", "pinyin": "Nǐ gāngcái zài zhèlǐ liáotiān le ma? Yěxǔ zài cháng yǐ shàng.", "uz": "Hozirgina bu yerda gaplashayotgan edingizmi? Ehtimol uzun o'rindiqda.", "ru": "Только что разговаривал здесь? Может быть, на скамейке.", "tj": "Як лаҳза пеш инҷо суҳбат мекардед? Шояд рӯйи нимкат."},
+                {"speaker": "A", "zh": "你刚才在这里聊天了吗？也许在长椅上。", "pinyin": "Nǐ gāngcái zài zhèlǐ liáotiān le ma? Yěxǔ zài cháng yǐ shàng.", "uz": "Hozirgina bu yerda gaplashayotgan edingizmi? Ehtimol uzun o'rindiqda.", "ru": "Только что разговаривал здесь? Может быть, на скамейке.", "tj": "Як лаҳза пеш ин ҷо суҳбат мекардед? Шояд рӯйи нимкат."},
                 {"speaker": "B", "zh": "找到了！在长椅底下。太感谢你了，更感谢你帮忙！", "pinyin": "Zhǎo dào le! Zài cháng yǐ dǐxia. Tài gǎnxiè nǐ le, gèng gǎnxiè nǐ bāngmáng!", "uz": "Topdim! Uzun o'rindiq ostida ekan. Juda rahmat, yordam berganing uchun bundan ham ko'proq rahmat!", "ru": "Нашёл! Под скамейкой. Большое спасибо — и ещё больше за помощь!", "tj": "Ёфтам! Зери нимкат аст. Хеле раҳмат, боз ҳам зиёдтар раҳмат барои кӯмак!"},
             ]
         },
@@ -122,7 +122,7 @@ LESSON = {
             "title_ru": "«N+呢？» — вопрос о местонахождении",
             "title_tj": "«N+呢？» — пурсидани ҷой",
             "rule_uz": (
-                "'N+呢？' — juda qisqa so'roq qolipи. Biror narsa yoki odamning qayerda ekanligini so'raydi.\n"
+                "'N+呢？' — juda qisqa so'roq qolipi. Biror narsa yoki odamning qayerda ekanligini so'raydi.\n"
                 "Ma'nosi: '...qani? ...qayerda?'\n"
                 "Masalan:\n"
                 "  你的眼镜呢？(Ko'zoynaging qani?)\n"
@@ -169,7 +169,7 @@ LESSON = {
             ),
             "rule_ru": (
                 "Оба означают 'только что', но различаются по употреблению:\n"
-                "刚才 — слово времени: стоит в начале предложения или как подлежащее темы\n"
+                "刚才 — слово времени: стоит в начале предложения или в роли темы\n"
                 "       Например: 刚才他在这里。(Только что он был здесь.)\n"
                 "刚 — наречие: стоит перед глаголом, описывает действие напрямую\n"
                 "     Например: 他刚到。(Он только что пришёл.)\n"
@@ -178,14 +178,14 @@ LESSON = {
             "rule_tj": (
                 "Ҳарду маънои 'як лаҳза пеш, ҳозир' доранд, аммо фарқ мекунанд:\n"
                 "刚才 — калимаи вақт: дар аввали ҷумла ё ҳамчун мавзӯ меояд\n"
-                "       Масалан: 刚才他在这里。(Як лаҳза пеш вай инҷо буд.)\n"
+                "       Масалан: 刚才他在这里。(Як лаҳза пеш вай ин ҷо буд.)\n"
                 "刚 — қайд: пеш аз феъл меояд ва амалро бевосита тасвир мекунад\n"
                 "     Масалан: 他刚到。(Вай ҳозир расид.)\n"
                 "              经理刚拿走了文件。(Мудир ҳозир ҳуҷҷатро бурд.)"
             ),
             "examples": [
                 {"zh": "经理刚拿走了一个文件，会不会是你的？", "pinyin": "Jīnglǐ gāng ná zǒu le yī ge wénjiàn, huì bu huì shì nǐ de?", "uz": "Menejer hozirgina bir hujjat olib ketdi, siznikimas?", "ru": "Менеджер только что унёс документ — не твой ли?", "tj": "Мудир ҳозир як ҳуҷҷат бурд, оё ин ҳуҷҷати шумо нест?"},
-                {"zh": "刚才他还在这里，怎么突然不见了？", "pinyin": "Gāngcái tā hái zài zhèlǐ, zěnme tūrán bú jiàn le?", "uz": "U hozirgina shu yerda edi, qanday qilib to'satdan ko'rinmay qoldi?", "ru": "Только что он был здесь — как вдруг исчез?", "tj": "Як лаҳза пеш вай инҷо буд, чӣ тавр ногаҳон нопадид шуд?"},
+                {"zh": "刚才他还在这里，怎么突然不见了？", "pinyin": "Gāngcái tā hái zài zhèlǐ, zěnme tūrán bú jiàn le?", "uz": "U hozirgina shu yerda edi, qanday qilib to'satdan ko'rinmay qoldi?", "ru": "Только что он был здесь — как вдруг исчез?", "tj": "Як лаҳза пеш вай ин ҷо буд, чӣ тавр ногаҳон нопадид шуд?"},
             ]
         },
     ], ensure_ascii=False),

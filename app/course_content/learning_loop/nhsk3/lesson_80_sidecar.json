@@ -48,11 +48,11 @@
     "next_source_sha": "f8d06d62240e60cd3b0e0a54afe5708d247120018c07683c2831ea4a9da1bc4f",
     "next_task_id": "nhsk3.report_cancelled_afternoon_meeting.v1.mission",
     "probe_task_ids": [],
-    "source_sha": "dbf07bd25a3aa71d5532ab4c2a70977ae044ac6a00c6e832c85c3333cec050d0",
+    "source_sha": "dbf168f4881ae3009ab69c9e34853b8b8303ceb87ea03d56531a29522b8971b8",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "2abc9c37a7b8b7974ed33d1c59fe7c211027c54c2ee642f70c117a4a1d6419e8",
+  "digest": "3cc0afbb965966ccf7f880669631741f249df8c5c1ee559f42b12acc85ab9cad",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }

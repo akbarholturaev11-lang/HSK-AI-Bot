@@ -8,9 +8,9 @@
   "checkpoint": false,
   "title": "你怎么不吃了",
   "subtitle": {
-    "uz": "Sabab va oqibat haqida gapira olish, 怎么 so'roq olmoshi, miqdor ko'makchilarining takrorlanishi va 因为……所以…… bog'lovchi qolipini o'zlashtirish.",
+    "uz": "Sabab va oqibat haqida gapira olish, 怎么 so'roq olmoshi, sanoq so'zlarning takrorlanishi va 因为……所以…… bog'lovchi qolipini o'zlashtirish.",
     "ru": "Научиться говорить о причине и следствии, вопросительное местоимение 怎么, удвоение счётных слов и союзная конструкция 因为……所以……",
-    "tj": "Омӯзиши гуфтан дар бораи сабаб ва натиҷа, исми саволии 怎么, такрори калимаҳои шуморавӣ ва сохти пайвандакии 因为……所以……"
+    "tj": "Омӯзиши гуфтан дар бораи сабаб ва натиҷа, ҷонишини саволии 怎么, такрори воҳидҳои шумориш ва сохти пайвандакии 因为……所以……"
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -43,7 +43,7 @@
       "pinyin": "jiějie",
       "pos": "n.",
       "meaning": {
-        "uz": "katta singl (aka-ukaniki), opa",
+        "uz": "opa",
         "ru": "старшая сестра",
         "tj": "хоҳари калонӣ"
       }
@@ -63,8 +63,8 @@
           "zh": "你知道小王今天什么时候来学校吗？",
           "pinyin": "Nǐ zhīdào Xiǎo Wáng jīntiān shénme shíhou lái xuéxiào ma?",
           "text": {
-            "uz": "Kichik Vang bugun qachon maktabga kelishini bilasanmi?",
-            "ru": "Ты знаешь, когда Маленький Ван придёт в школу сегодня?",
+            "uz": "Syao Vang bugun qachon maktabga kelishini bilasanmi?",
+            "ru": "Ты знаешь, когда Сяо Ван придёт в школу сегодня?",
             "tj": "Оё медонӣ, ки Сяо Ван имрӯз кай ба мактаб меояд?"
           }
         },
@@ -122,7 +122,7 @@
           "zh": "这个星期我天天都吃羊肉，不想吃了。",
           "pinyin": "Zhège xīngqī wǒ tiāntiān dōu chī yángròu, bù xiǎng chī le.",
           "text": {
-            "uz": "Bu hafta har kuni qo'y go'shti edim, endi yeygim kelmayapti.",
+            "uz": "Bu hafta har kuni qo'y go'shti yedim, endi yeygim kelmayapti.",
             "ru": "На этой неделе я ел баранину каждый день, больше не хочу.",
             "tj": "Ин ҳафта ман ҳар рӯз гӯшти гӯсфанд хӯрдам, дигар намехоҳам."
           }
@@ -142,9 +142,9 @@
           "zh": "来一点儿面条吧。",
           "pinyin": "Lái yìdiǎnr miàntiáo ba.",
           "text": {
-            "uz": "Bir oz lag'mon gapirtiraylik.",
+            "uz": "Ozroq lag'mon buyuraylik.",
             "ru": "Давай закажем немного лапши.",
-            "tj": "Каме лоғмон оварем."
+            "tj": "Каме лоғмон фармоиш диҳем."
           }
         }
       ]
@@ -161,9 +161,9 @@
           "zh": "昨天你们怎么都没去打篮球？",
           "pinyin": "Zuótiān nǐmen zěnme dōu méi qù dǎ lánqiú?",
           "text": {
-            "uz": "Kecha nega barchang basketbol o'ynamaganga bormadinglar?",
+            "uz": "Kecha nega hech biringiz basketbol o'ynagani bormadingiz?",
             "ru": "Почему вы все вчера не пошли играть в баскетбол?",
-            "tj": "Дирӯз шумо чаро ҳама наравон бозии баскетбол накардед?"
+            "tj": "Дирӯз чаро ҳеҷ кадоми шумо барои баскетбол бозӣ кардан нарафтед?"
           }
         },
         {
@@ -171,9 +171,9 @@
           "zh": "因为昨天下雨，所以我们都没去。我去游泳了。",
           "pinyin": "Yīnwèi zuótiān xiàyǔ, suǒyǐ wǒmen dōu méi qù. Wǒ qù yóuyǒng le.",
           "text": {
-            "uz": "Chunki kecha yomg'ir yog'di, shuning uchun barchimiz bormadik. Men suzgani bordim.",
+            "uz": "Chunki kecha yomg'ir yog'di, shuning uchun hech birimiz bormadik. Men suzgani bordim.",
             "ru": "Потому что вчера шёл дождь, поэтому мы все не пошли. Я пошёл плавать.",
-            "tj": "Зеро дирӯз борон меборид, аз ин сабаб мо ҳама наравон. Ман рафтам шино кардам."
+            "tj": "Зеро дирӯз борон меборид, аз ин сабаб ҳеҷ кадоми мо нарафтем. Ман ба шиноварӣ рафтам."
           }
         },
         {
@@ -210,8 +210,8 @@
           "zh": "这两天怎么没看见小张？",
           "pinyin": "Zhè liǎng tiān zěnme méi kànjian Xiǎo Zhāng?",
           "text": {
-            "uz": "Bu ikki kunda nega Kichik Jangni ko'rmadim?",
-            "ru": "Почему я не видел Маленького Чжана эти два дня?",
+            "uz": "Nega shu kunlarda Syao Jang ko'rinmayapti?",
+            "ru": "Почему я не видел Сяо Чжана эти два дня?",
             "tj": "Ин ду рӯз чаро Сяо Чжанро надидам?"
           }
         },
@@ -240,7 +240,7 @@
           "zh": "不是，听说是去看他姐姐。",
           "pinyin": "Bú shì, tīngshuō shì qù kàn tā jiějie.",
           "text": {
-            "uz": "Yo'q, eshitdim, opasini ko'rgani ketgan.",
+            "uz": "Yo'q, eshitishimcha, opasini ko'rgani ketgan.",
             "ru": "Нет, говорят, поехал навестить старшую сестру.",
             "tj": "Не, шунидам, рафтааст хоҳари калониашро бинад."
           }
@@ -351,7 +351,7 @@
             "pinyin": "jiějie",
             "pos": "n.",
             "meaning": {
-              "uz": "katta singl (aka-ukaniki), opa",
+              "uz": "opa",
               "ru": "старшая сестра",
               "tj": "хоҳари калонӣ"
             }
@@ -376,7 +376,7 @@
               "tj": "велосипед"
             },
             {
-              "uz": "katta singl (aka-ukaniki), opa",
+              "uz": "opa",
               "ru": "старшая сестра",
               "tj": "хоҳари калонӣ"
             },
@@ -393,7 +393,7 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "姐姐 = katta singl (aka-ukaniki), opa (jiějie)",
+            "uz": "姐姐 = opa (jiějie)",
             "ru": "姐姐 = старшая сестра (jiějie)",
             "tj": "姐姐 = хоҳари калонӣ (jiějie)"
           }
@@ -445,7 +445,7 @@
             [
               "姐姐",
               {
-                "uz": "katta singl (aka-ukaniki), opa",
+                "uz": "opa",
                 "ru": "старшая сестра",
                 "tj": "хоҳари калонӣ"
               }
@@ -490,7 +490,7 @@
             [
               "姐姐",
               {
-                "uz": "katta singl (aka-ukaniki), opa",
+                "uz": "opa",
                 "ru": "старшая сестра",
                 "tj": "хоҳари калонӣ"
               }
@@ -546,7 +546,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "不是，听说是去看他姐姐。 — Yo'q, eshitdim, opasini ko'rgani ketgan.",
+            "uz": "不是，听说是去看他姐姐。 — Yo'q, eshitishimcha, opasini ko'rgani ketgan.",
             "ru": "不是，听说是去看他姐姐。 — Нет, говорят, поехал навестить старшую сестру.",
             "tj": "不是，听说是去看他姐姐。 — Не, шунидам, рафтааст хоҳари калониашро бинад."
           }

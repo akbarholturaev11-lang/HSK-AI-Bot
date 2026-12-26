@@ -48,14 +48,14 @@
       "tj": "Тахминро чӣ тавр тасдиқ мекунед?",
       "uz": "Taxminni qanday tasdiqlatib olasiz?"
     },
-    "next_source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
+    "next_source_sha": "33043a7884c93511184f22345d4ded3b9fdba3c98845e2b6954e61a909558e74",
     "next_task_id": "nhsk2.confirm_and_check_student_identity.v1.mission",
     "probe_task_ids": [],
     "source_sha": "bc9ce6f0f111a0addab59a651eb9cb61d5150fdd6a6655287ad81e8e4674db3f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "0611e6798c19369f1f3e0187864818c55e7455ad47e038ef67e02fa567728e68",
+  "digest": "6ce640cf2c5d1f1fe92b1cb4c7d9d5a0071b32dbb8ed01be43bcbb3ca59fbff9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }

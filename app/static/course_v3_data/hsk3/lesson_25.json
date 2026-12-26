@@ -8,7 +8,7 @@
   "checkpoint": false,
   "title": "我最近越来越胖了",
   "subtitle": {
-    "uz": "'了' o'zgarishni bildirishi, '越来越+Adj' va 'для (了)' maqsad qolipini o'zlashtirish.",
+    "uz": "'了' o'zgarishni bildirishi, '越来越+Adj' va '为(了)' maqsad qolipini o'zlashtirish.",
     "ru": "Освоить 了 как изменение состояния, 越来越+Adj и конструкцию 为(了) для цели.",
     "tj": "Азхудкунии 了 ҳамчун ифодаи тағйирот, 越来越+Adj ва сохти мақсади 为(了)."
   },
@@ -94,7 +94,7 @@
           "zh": "喝杯茶吧，这是我为你买的绿茶，很不错。",
           "pinyin": "Hē bēi chá ba, zhè shì wǒ wèi nǐ mǎi de lǜchá, hěn búcuò.",
           "text": {
-            "uz": "Bir piyola choy ich, bu men sen uchun olgan yashil choy, juda yaxshi.",
+            "uz": "Bir piyola choy ich, bu men sen uchun olgan ko'k choy, juda yaxshi.",
             "ru": "Выпей чашку чая, это зелёный чай, который я купил для тебя, очень неплохой.",
             "tj": "Як пиёла чой нӯш, ин чойи сабзест, ки барои ту харидам, хеле хуб аст."
           }
@@ -204,7 +204,7 @@
       "scene": {
         "uz": "Xiaogangning uyida",
         "ru": "У Сяогана дома",
-        "tj": "Дар хонаи Сяогang"
+        "tj": "Дар хонаи Сяоган"
       },
       "dialogue": [
         {
@@ -224,7 +224,7 @@
           "text": {
             "uz": "Albatta bahor, havo endi unchalik sovuq emas, o'tlar va daraxtlar yashillandi, gullar ham ochildi.",
             "ru": "Конечно весну: погода уже не такая холодная, трава и деревья стали зелёными, цветы тоже раскрылись.",
-            "tj": "Албатта баҳорро: ҳаво дигар он қадар сард нест, алафу дарахтон сабз шуданд, гулҳо ҳам кушоданд."
+            "tj": "Албатта баҳорро: ҳаво дигар он қадар сард нест, алафу дарахтон сабз шуданд, гулҳо ҳам шукуфтанд."
           }
         },
         {
@@ -273,7 +273,7 @@
       "scene": {
         "uz": "Xiaogangning uyida",
         "ru": "У Сяогана дома",
-        "tj": "Дар хонаи Сяогang"
+        "tj": "Дар хонаи Сяоган"
       },
       "dialogue": [
         {

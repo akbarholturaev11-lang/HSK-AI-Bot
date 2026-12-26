@@ -353,11 +353,13 @@ class LearningLoopContentTests(unittest.TestCase):
             compiler.checked_locale_copy(dict(uz="borаman", ru="Работа", tj="Кор"))
 
     def test_legacy_price_unit_error_is_excluded_from_the_reviewed_fruit_task(self):
-        # 三块五 means 3.5 yuan (five jiao), while the frozen UZ/TJ line
-        # incorrectly says five fen. Its legacy graded fields need their own
-        # source-bound migration; display QA must not silently approve it.
+        # 三块五 means 3.5 yuan (five jiao). UZ/TJ said five fen until the
+        # 2026-12-26 correction of the lesson. The line still has no review of
+        # its own, so display QA must not silently approve it.
         block = loadjson(load_seed_lesson("hsk2", 11)["dialogue_json"], [])[2]
         self.assertEqual(block["dialogue"][1]["zh"], "三块五一斤。")
+        self.assertEqual(block["dialogue"][1]["uz"], "Bir jini uch yarim yuan.")
+        self.assertEqual(block["dialogue"][1]["tj"], "Як ҷин сею ним юан.")
         reviewed = json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
         rows = [row for row in reviewed if (row["level"], row["source_lesson"]) == ("hsk2", 11)]
         self.assertTrue(rows)

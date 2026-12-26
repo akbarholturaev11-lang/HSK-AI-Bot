@@ -68,7 +68,7 @@
           "zh": "九月去北京旅游最好。",
           "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.",
           "translation": {
-            "uz": "Pekinga sent'abrda borish eng yaxshi.",
+            "uz": "Pekinga sentabrda borish eng yaxshi.",
             "ru": "Лучше всего ехать в Пекин в сентябре.",
             "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."
           }
@@ -79,7 +79,7 @@
           "translation": {
             "uz": "Men eng ko'p futbol o'ynashni yaxshi ko'raman.",
             "ru": "Больше всего я люблю играть в футбол.",
-            "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."
+            "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."
           }
         }
       ]
@@ -108,7 +108,7 @@
           "zh": "九月去北京旅游最好。",
           "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.",
           "text": {
-            "uz": "Sent'abrda Pekinga sayohat qilish eng yaxshi.",
+            "uz": "Sentabrda Pekinga sayohat qilish eng yaxshi.",
             "ru": "Лучше всего ехать в Пекин в сентябре.",
             "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."
           }
@@ -128,7 +128,7 @@
           "zh": "九月的北京天气不冷也不热。",
           "pinyin": "Jiǔ yuè de Běijīng tiānqì bù lěng yě bú rè.",
           "text": {
-            "uz": "Sent'abrda Pekingning ob-havosi sovuq ham emas, issiq ham emas.",
+            "uz": "Sentabrda Pekingning ob-havosi sovuq ham emas, issiq ham emas.",
             "ru": "В сентябре в Пекине погода ни холодная, ни жаркая.",
             "tj": "Дар моҳи сентябр ҳавои Пекин на сард аст ва на гарм."
           }
@@ -137,9 +137,9 @@
     },
     {
       "scene": {
-        "uz": "Suratlarni ko'rib",
+        "uz": "Suratlarni ko'rayotganda",
         "ru": "Рассматривая фотографии",
-        "tj": "Дар хонандани аксҳо"
+        "tj": "Ҳангоми дидани суратҳо"
       },
       "dialogue": [
         {
@@ -159,7 +159,7 @@
           "text": {
             "uz": "Men futbol o'ynashni eng ko'p yaxshi ko'raman.",
             "ru": "Больше всего я люблю играть в футбол.",
-            "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."
+            "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."
           }
         },
         {
@@ -208,7 +208,7 @@
           "text": {
             "uz": "Ha. Qachon boramiz?",
             "ru": "Хорошо. Когда пойдём покупать?",
-            "tj": "Хуб. Кай меравем харидан?"
+            "tj": "Хуб. Кай барои харидан меравем?"
           }
         },
         {
@@ -226,7 +226,7 @@
           "zh": "你明天几点能回来？",
           "pinyin": "Nǐ míngtiān jǐ diǎn néng huílái?",
           "text": {
-            "uz": "Ertaga sen necha da qaytib kelolasan?",
+            "uz": "Ertaga soat nechada qaytib kela olasan?",
             "ru": "В котором часу ты завтра сможешь вернуться?",
             "tj": "Ту фардо соати чанд метавонӣ баргардӣ?"
           }
@@ -237,7 +237,7 @@
           "pinyin": "Sān diǎn duō.",
           "text": {
             "uz": "Uchdan keyin (taxminan).",
-            "ru": "Около трёх (чуть после).",
+            "ru": "Чуть позже трёх.",
             "tj": "Каме баъд аз соати се."
           }
         }
@@ -257,7 +257,7 @@
           "text": {
             "uz": "Stol ostida mushuk bor.",
             "ru": "Под столом есть кошка.",
-            "tj": "Зери мӯия як гурба аст."
+            "tj": "Зери миз як гурба ҳаст."
           }
         },
         {
@@ -537,7 +537,7 @@
                 "zh": "九月去北京旅游最好。",
                 "pinyin": "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.",
                 "translation": {
-                  "uz": "Pekinga sent'abrda borish eng yaxshi.",
+                  "uz": "Pekinga sentabrda borish eng yaxshi.",
                   "ru": "Лучше всего ехать в Пекин в сентябре.",
                   "tj": "Дар моҳи сентябр сафар ба Пекин аз ҳама беҳтар аст."
                 }
@@ -548,7 +548,7 @@
                 "translation": {
                   "uz": "Men eng ko'p futbol o'ynashni yaxshi ko'raman.",
                   "ru": "Больше всего я люблю играть в футбол.",
-                  "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."
+                  "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."
                 }
               }
             ]
@@ -559,7 +559,7 @@
           "sentence": {
             "uz": "Men eng ko'p futbol o'ynashni yaxshi ko'raman.",
             "ru": "Больше всего я люблю играть в футбол.",
-            "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."
+            "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."
           },
           "tokens": [
             "喜欢",
@@ -641,7 +641,7 @@
           "sentence": {
             "uz": "Men futbol o'ynashni eng ko'p yaxshi ko'raman.",
             "ru": "Больше всего я люблю играть в футбол.",
-            "tj": "Ман аз ҳама бештар футбол бозӣ кардан ро дӯст медорам."
+            "tj": "Ман аз ҳама бештар футбол бозӣ карданро дӯст медорам."
           },
           "tokens": [
             "觉得",

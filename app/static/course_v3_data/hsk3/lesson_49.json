@@ -177,7 +177,7 @@
       "meaning": {
         "uz": "Li Jing (ism)",
         "ru": "Ли Цзин (имя)",
-        "tj": "Ли Ҷинг (ном)"
+        "tj": "Ли Цзин (ном)"
       }
     }
   ],
@@ -191,7 +191,7 @@
       },
       "title_zh": "越A越B",
       "rule": {
-        "uz": "'越A越B' tuzilmasi ikki hodisaning bir vaqtda o'sishini bildiradi. A - shart, B - natija. Masalan: 越学越好 = o'rganган sari yaxshilashadi.",
+        "uz": "'越A越B' tuzilmasi ikki hodisaning bir vaqtda o'sishini bildiradi. A - shart, B - natija. Masalan: 越学越好 = o'rgangan sari yaxshilashadi.",
         "ru": "Конструкция '越A越B' выражает параллельное усиление двух явлений. A — условие, B — результат. Например: 越学越好 = чем больше учишь, тем лучше.",
         "tj": "Сохти '越A越B' афзоиши якҷояи ду ҳодисаро ифода мекунад. A — шарт, B — натиҷа. Масалан: 越学越好 = ҳар чӣ бештар омӯзӣ, беҳтар мешавад."
       },
@@ -200,7 +200,7 @@
           "zh": "她越学越觉得有意思。",
           "pinyin": "Tā yuè xué yuè juéde yǒu yìsi.",
           "translation": {
-            "uz": "U o'rganган sari qiziqarliroq deb hisoblaydi.",
+            "uz": "U o'rgangan sari qiziqarliroq deb hisoblaydi.",
             "ru": "Чем больше она учит, тем интереснее ей кажется.",
             "tj": "Ҳар чӣ бештар омӯзад, ҳамон қадар ҷолибтар ба назараш мерасад."
           }
@@ -225,7 +225,7 @@
       },
       "title_zh": "A跟B一样 + 形容词",
       "rule": {
-        "uz": "'A跟B一样+Adj' tuzilmasi A va B ning bir xil xususiyatga ega ekanini bildiradi. Inkor shaklida: 'A跟B不一样'. Sifat oldida 'ba'zan' 那么 qo'yiladi.",
+        "uz": "'A跟B一样+Adj' tuzilmasi A va B ning bir xil xususiyatga ega ekanini bildiradi. Inkor shaklida: 'A跟B不一样'. Sifat oldida ba'zan 那么 qo'yiladi.",
         "ru": "Конструкция 'A跟B一样+Adj' означает, что A и B имеют одинаковое свойство. Отрицательная форма: 'A跟B不一样'. Перед прилагательным иногда ставится 那么.",
         "tj": "Сохти 'A跟B一样+Adj' маъно медиҳад, ки A ва B хусусияти якхела доранд. Шакли манфӣ: 'A跟B不一样'. Пеш аз сифат гоҳо 那么 мегузорад."
       },
@@ -298,9 +298,9 @@
           "zh": "马可，你的中文越说越好了！",
           "pinyin": "Mǎkě, nǐ de Zhōngwén yuè shuō yuè hǎo le!",
           "text": {
-            "uz": "Make, xitoychang tobora yaxshilanib boryapti!",
-            "ru": "Марк, ты говоришь по-китайски всё лучше!",
-            "tj": "Маке, забони чиниат торафт беҳтар мешавад!"
+            "uz": "Marco, xitoychang tobora yaxshilanib boryapti!",
+            "ru": "Марко, ты говоришь по-китайски всё лучше!",
+            "tj": "Марко, забони чиниат торафт беҳтар мешавад!"
           }
         },
         {
@@ -310,7 +310,7 @@
           "text": {
             "uz": "Yo'g'e, bizning sinfdagi Li Jing yanada yaxshiroq gapiradi.",
             "ru": "Да что ты, Ли Цзин из нашего класса говорит ещё лучше.",
-            "tj": "Не, Ли Ҷинг аз синфи мо боз беҳтар ҳарф мезанад."
+            "tj": "Не, Ли Цзин аз синфи мо боз беҳтар ҳарф мезанад."
           }
         },
         {
@@ -340,7 +340,7 @@
           "text": {
             "uz": "Li Jing? Nega bu ismni eshitmaganman?",
             "ru": "Ли Цзин? Почему я не слышал это имя?",
-            "tj": "Ли Ҷинг? Чаро ин номро нашунидаам?"
+            "tj": "Ли Цзин? Чаро ин номро нашунидаам?"
           }
         },
         {
@@ -497,7 +497,7 @@
       "scene": {
         "uz": "Xiaomingning uyida",
         "ru": "У Сяомина дома",
-        "tj": "Дар хонаи Сяоминг"
+        "tj": "Дар хонаи Сяомин"
       },
       "dialogue": [
         {
@@ -507,7 +507,7 @@
           "text": {
             "uz": "Xiaoming, ko'zlaring nega katta pandanikiga o'xshab qolgan?",
             "ru": "Сяомин, почему твои глаза стали как у большой панды?",
-            "tj": "Сяоминг, чаро чашмонат мисли пандаи калон шудаанд?"
+            "tj": "Сяомин, чаро чашмонат мисли пандаи калон шудаанд?"
           }
         },
         {
@@ -685,7 +685,7 @@
           "translation": {
             "uz": "Xiaoming, ko'zlaring nega katta pandanikiga o'xshab qolgan?",
             "ru": "Сяомин, почему твои глаза стали как у большой панды?",
-            "tj": "Сяоминг, чаро чашмонат мисли пандаи калон шудаанд?"
+            "tj": "Сяомин, чаро чашмонат мисли пандаи калон шудаанд?"
           },
           "tokens": {
             "uz": [
@@ -693,7 +693,7 @@
               "o'xshab",
               "katta",
               "nega",
-              "Make",
+              "Marco",
               "pandanikiga",
               "qolgan",
               "xitoychang",
@@ -710,12 +710,12 @@
               "почему",
               "большой",
               "как",
-              "Марк"
+              "Марко"
             ],
             "tj": [
               "чашмонат",
-              "Сяоминг",
-              "Маке",
+              "Сяомин",
+              "Марко",
               "забони",
               "чаро",
               "шудаанд",
@@ -746,7 +746,7 @@
               "панды"
             ],
             "tj": [
-              "Сяоминг",
+              "Сяомин",
               "чаро",
               "чашмонат",
               "мисли",
@@ -758,7 +758,7 @@
           "explanation": {
             "uz": "小明，你的眼睛怎么跟大熊猫一样了？ — Xiaoming, ko'zlaring nega katta pandanikiga o'xshab qolgan?",
             "ru": "小明，你的眼睛怎么跟大熊猫一样了？ — Сяомин, почему твои глаза стали как у большой панды?",
-            "tj": "小明，你的眼睛怎么跟大熊猫一样了？ — Сяоминг, чаро чашмонат мисли пандаи калон шудаанд?"
+            "tj": "小明，你的眼睛怎么跟大熊猫一样了？ — Сяомин, чаро чашмонат мисли пандаи калон шудаанд?"
           }
         },
         {
@@ -881,9 +881,9 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "马可，你的中文越说越好了！ — Make, xitoychang tobora yaxshilanib boryapti!",
-            "ru": "马可，你的中文越说越好了！ — Марк, ты говоришь по-китайски всё лучше!",
-            "tj": "马可，你的中文越说越好了！ — Маке, забони чиниат торафт беҳтар мешавад!"
+            "uz": "马可，你的中文越说越好了！ — Marco, xitoychang tobora yaxshilanib boryapti!",
+            "ru": "马可，你的中文越说越好了！ — Марко, ты говоришь по-китайски всё лучше!",
+            "tj": "马可，你的中文越说越好了！ — Марко, забони чиниат торафт беҳтар мешавад!"
           }
         },
         {
@@ -927,9 +927,9 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "To'g'ri: 马 — 马可，你的中文越说越好了！ (Make, xitoychang tobora yaxshilanib boryapti!)",
-            "ru": "Верно: 马 — 马可，你的中文越说越好了！ (Марк, ты говоришь по-китайски всё лучше!)",
-            "tj": "Дуруст: 马 — 马可，你的中文越说越好了！ (Маке, забони чиниат торафт беҳтар мешавад!)"
+            "uz": "To'g'ri: 马 — 马可，你的中文越说越好了！ (Marco, xitoychang tobora yaxshilanib boryapti!)",
+            "ru": "Верно: 马 — 马可，你的中文越说越好了！ (Марко, ты говоришь по-китайски всё лучше!)",
+            "tj": "Дуруст: 马 — 马可，你的中文越说越好了！ (Марко, забони чиниат торафт беҳтар мешавад!)"
           }
         },
         {

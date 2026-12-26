@@ -8,9 +8,9 @@
   "checkpoint": false,
   "title": "怎么突然找不到了",
   "subtitle": {
-    "uz": "Mumkinlik to'ldiruvchisi V得/不+natija, '呢' so'roqchi so'zi va 'just now' ma'nosidagi 刚/刚才 farqini o'zlashtirish.",
+    "uz": "Mumkinlik to'ldiruvchisi V得/不+natija, '呢' so'roq yuklamasi va 'just now' ma'nosidagi 刚/刚才 farqini o'zlashtirish.",
     "ru": "Освоить потенциальное дополнение V得/不+результат, вопросительную частицу 呢 и разницу 刚/刚才.",
-    "tj": "Азхудкунии иловаи потенсиалии V得/不+натиҷа, зарраи саволии 呢 ва фарқи 刚/刚才."
+    "tj": "Азхудкунии иловаи потенсиалии V得/不+натиҷа, ҳиссачаи саволии 呢 ва фарқи 刚/刚才."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,

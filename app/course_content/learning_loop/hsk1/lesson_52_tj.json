@@ -1,8 +1,8 @@
 {
-  "digest": "937a63cf2bbe3d8f84f694c38c34787262a0f727a98fb676456127a09d281207",
+  "digest": "c099c57d6927103a4e9113df67fd0e4ca2b5225bcafe7b47d2d6c431a3058d37",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
   "tasks": [
     {
       "exposure_id": "hsk1.state_reading_now.v1",
@@ -62,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+      "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+      "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
       "version": 1
     },
     {
@@ -141,7 +141,7 @@
         "options": [
           "занг задан, телефон кардан",
           "биринҷ, биринҷи пухта",
-          "зарраи мулоим (барои пешниҳод ё маслиҳат)",
+          "ҳиссачаи мулоим (барои пешниҳод ё маслиҳат)",
           "юан (забони гуфтугӯӣ)"
         ],
         "pinyin": "dǎ diànhuà",
@@ -154,7 +154,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+      "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
       "version": 1
     },
     {
@@ -172,7 +172,7 @@
         "options": [
           "занг задан, телефон кардан",
           "биринҷ, биринҷи пухта",
-          "зарраи мулоим (барои пешниҳод ё маслиҳат)",
+          "ҳиссачаи мулоим (барои пешниҳод ё маслиҳат)",
           "юан (забони гуфтугӯӣ)"
         ],
         "pinyin": "dǎ diànhuà",
@@ -185,7 +185,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+      "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
       "version": 1
     },
     {
@@ -204,7 +204,7 @@
           "занг задан, телефон кардан",
           "гарм, гармо",
           "хостан, орзу доштан",
-          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+          "ҳиссачаи мулоим (барои пешниҳод ё маслиҳат)"
         ],
         "pinyin": "ba",
         "prompt": "吧",
@@ -216,7 +216,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+      "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
       "version": 1
     },
     {
@@ -235,7 +235,7 @@
           "занг задан, телефон кардан",
           "гарм, гармо",
           "хостан, орзу доштан",
-          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+          "ҳиссачаи мулоим (барои пешниҳод ё маслиҳат)"
         ],
         "pinyin": "ba",
         "prompt": "吧",
@@ -247,7 +247,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "5644b75e72ae7023eadae6e39888bc7515a21a48fcffd5a05fd391663bf5bf38",
+      "source_sha": "af60f053704d2800fb084ea7cadbcd8c6c3e4e6960409f8fd5eace2c6bb044cd",
       "version": 1
     }
   ],

@@ -155,7 +155,7 @@
       "meaning": {
         "uz": "aks holda",
         "ru": "иначе",
-        "tj": "акс ҳол"
+        "tj": "дар акси ҳол"
       }
     },
     {
@@ -241,9 +241,9 @@
       "pinyin": "zhī",
       "pos": "part.",
       "meaning": {
-        "uz": "otlarni bog'lovchi zarracha",
+        "uz": "otlarni bog'lovchi yordamchi so'z",
         "ru": "книжная частица связи",
-        "tj": "зарраи пайвандӣ"
+        "tj": "ҳиссачаи пайвандӣ"
       }
     },
     {
@@ -377,7 +377,7 @@
       "title": {
         "uz": "aks holda",
         "ru": "иначе",
-        "tj": "акс ҳол"
+        "tj": "дар акси ҳол"
       },
       "title_zh": "否则",
       "rule": {

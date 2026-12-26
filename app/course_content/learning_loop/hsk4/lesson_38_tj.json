@@ -1,8 +1,8 @@
 {
-  "digest": "4e2738419160759c42a0528eb6a1719f6fc96618411f72ef9a165872359ac8ba",
+  "digest": "4bde4b2e6b98b3e5a50582d0d4651d2a75f5bbf80160e727351ed9e01186327c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2",
-  "source_sha": "e021f41778a846a8c32433b1054602048fbd27da07ba805494bea5bcce167277",
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690",
+  "source_sha": "15d89ca395f5adfa697ef7ee48dfd1e1393b70ce4d3ed400f66a5611ea02ef32",
   "tasks": [
     {
       "exposure_id": "word.ea1deaa5838f7d2da02e824c42687420fd5d783c81dc92a9b593df9c85f99cc7",
@@ -47,7 +47,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "e021f41778a846a8c32433b1054602048fbd27da07ba805494bea5bcce167277",
+      "source_sha": "15d89ca395f5adfa697ef7ee48dfd1e1393b70ce4d3ed400f66a5611ea02ef32",
       "version": 1
     }
   ],

@@ -46,7 +46,7 @@
       "tj": "Ба рӯзи дигар гузарондани вохӯриро чӣ тавр пешниҳод мекунед?",
       "uz": "Taklifni boshqa kunga qanday ko‘chirasiz?"
     },
-    "next_source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+    "next_source_sha": "7735a41876fc53003acb0e289409933e924b674d7448da84eadddca06b7b374d",
     "next_task_id": "hsk2.postpone_cinema.v1.mission",
     "probe_task_ids": [
       "hsk2.report_still_studying.v1.probe.0",
@@ -54,11 +54,11 @@
       "hsk2.report_still_studying.v1.probe.2",
       "hsk2.report_still_studying.v1.probe.3"
     ],
-    "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+    "source_sha": "9a58cf530c62594ca66a769d56b1525436f0f883ac7faeb7f9146664a699aa74",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "0fc82aa384b90811b6c06dd41b73ce3dca2f44f5aa8ea75e715a91d689950632",
+  "digest": "ca310979ce3da2aa981eddfce072c413df48ae504a3e8cae01ad4565cb2e8b51",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

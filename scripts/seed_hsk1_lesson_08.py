@@ -13,7 +13,7 @@ LESSON = {
     "lesson_order": 8,
     "lesson_code": "HSK1-L08",
     "title": "我想喝茶",
-    "goal": json.dumps({"uz": "Istak bildirish, narx so'rash va o'lchov so'zlarini o'rganish", "ru": "Выражение желаний, спрашивание цены и изучение счётных слов", "tj": "Ифодаи орзуҳо, пурсидани нарх ва омӯзиши калимаҳои шуморавӣ"}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "Istak bildirish, narx so'rash va o'lchov so'zlarini o'rganish", "ru": "Выражение желаний, спрашивание цены и изучение счётных слов", "tj": "Ифодаи орзуҳо, пурсидани нарх ва омӯзиши воҳидҳои шумориш"}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Sakkizinchi darsda 想 modal fe'li yordamida istak bildirish, narx so'rash (多少钱?) va 个/口 o'lchov so'zlarini o'rganasiz. 15 ta yangi so'z, 3 ta suhbat.", "ru": "В восьмом уроке вы научитесь выражать желания с помощью модального глагола 想, спрашивать о цене (多少钱?) и использовать счётные слова 个/口. 15 новых слов, 3 диалога.", "tj": "Дар дарси ҳаштум шумо бо ёрии феъли модалии 想 орзуро ифода мекунед, нархро мепурсед (多少钱?) ва калимаҳои шуморавии 个/口-ро меомӯзед. 15 калимаи нав, 3 гуфтугӯ."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1,  "zh": "想",   "pinyin": "xiǎng",    "pos": "mod.", "uz": "xohlamoq, istamoq",              "ru": "хотеть, желать",                       "tj": "хостан, орзу доштан"},

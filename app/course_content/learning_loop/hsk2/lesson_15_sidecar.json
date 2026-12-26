@@ -50,11 +50,11 @@
       "hsk2.identify_watch_owner.v1.probe.2",
       "hsk2.identify_watch_owner.v1.probe.3"
     ],
-    "source_sha": "704d45fac4ca077a0b47bcdd6e3659ba4f4584fdfabccb6024e768cbaf5e51f6",
+    "source_sha": "14b194067ab60281a8de3c7ed048357c240127ac67b456078d94642f0c027b3d",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "24f8cfced55467864ab65e7359fc8918441b274ce71edcb6f4e2da8b2002280e",
+  "digest": "9b226c7542cf3ce12131f47515bb67fd48428bb98b76591925b86e1ed367117e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

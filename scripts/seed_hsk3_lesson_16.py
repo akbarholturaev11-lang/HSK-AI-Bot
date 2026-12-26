@@ -12,8 +12,8 @@ LESSON = {
     "lesson_order": 16,
     "lesson_code": "HSK3-L16",
     "title": json.dumps({"zh": "我现在累得下了班就想睡觉", "uz": "Hozir shu qadar charchaganmanki, ishdan chiqqanimdan so'ng uxlashni xohlayman", "ru": "Сейчас я так устал, что после работы сразу хочу спать", "tj": "Ҳоло ман ончунон хастаам, ки баъд аз кор фавран хоб кардан мехоҳам"}, ensure_ascii=False),
-    "goal": json.dumps({"uz": "'Agar…u holda…' shartli gap, murakkab holat to'ldiruvchisi va bir bo'g'inli sifat takrori o'rganish", "ru": "Условные предложения 'если…то…', сложное дополнение состояния и удвоение односложных прилагательных", "tj": "Ҷумлаҳои шартии 'агар…пас…', пуркунандаи мураккаби ҳол ва такрори сифатҳои яктарафа"}, ensure_ascii=False),
-    "intro_text": json.dumps({"uz": "Bu darsda '如果…就…' shartli iborasi, 'F + 得 + murakkab holat' va bir bo'g'inli sifatlarning takrorini (好好 → yaxshilab) o'rganamiz.", "ru": "В этом уроке мы изучим условное выражение '如果…就…', 'Гл + 得 + сложное состояние' и удвоение односложных прилагательных (好好 → хорошенько).", "tj": "Дар ин дарс мо ибораи шартии '如果…就…', 'Ф + 得 + ҳоли мураккаб' ва такрори сифатҳои яктаяко (好好 → хуб-хуб)-ро меомӯзем."}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "'Agar…u holda…' shartli gap, murakkab holat to'ldiruvchisi va bir bo'g'inli sifat takrori o'rganish", "ru": "Условные предложения 'если…то…', сложное дополнение состояния и удвоение односложных прилагательных", "tj": "Ҷумлаҳои шартии 'агар…пас…', пуркунандаи мураккаби ҳол ва такрори сифатҳои якҳиҷоӣ"}, ensure_ascii=False),
+    "intro_text": json.dumps({"uz": "Bu darsda '如果…就…' shartli iborasi, 'F + 得 + murakkab holat' va bir bo'g'inli sifatlarning takrorini (好好 → yaxshilab) o'rganamiz.", "ru": "В этом уроке мы изучим условное выражение '如果…就…', 'Гл + 得 + сложное состояние' и удвоение односложных прилагательных (好好 → хорошенько).", "tj": "Дар ин дарс мо ибораи шартии '如果…就…', 'Ф + 得 + ҳоли мураккаб' ва такрори сифатҳои якҳиҷоӣ (好好 → хуб-хуб)-ро меомӯзем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "下班", "pinyin": "xià bān", "pos": "v", "uz": "ishdan chiqmoq", "ru": "заканчивать работу", "tj": "аз кор баромадан"},
         {"no": 2, "zh": "累", "pinyin": "lèi", "pos": "adj", "uz": "charchagan", "ru": "устал, утомлён", "tj": "хаста"},
@@ -38,7 +38,7 @@ LESSON = {
                 {"speaker": "A", "zh": "你看起来很累，怎么了？", "pinyin": "Nǐ kàn qǐlái hěn lèi, zěnme le?", "uz": "Siz juda charchagan ko'rinasiz, nima bo'ldi?", "ru": "Ты выглядишь очень уставшим, что случилось?", "tj": "Шумо хеле хаста менамоед, чӣ шуд?"},
                 {"speaker": "B", "zh": "我现在累得下了班就想睡觉！", "pinyin": "Wǒ xiànzài lèi de xià le bān jiù xiǎng shuìjiào!", "uz": "Hozir shu qadar charchaganmanki, ishdan chiqqanimdan so'ng darhol uxlashni xohlayman!", "ru": "Сейчас я так устал, что после работы сразу хочу спать!", "tj": "Ҳоло ман ончунон хастаам, ки баъд аз кор фавран хоб кардан мехоҳам!"},
                 {"speaker": "A", "zh": "如果每天都这么累，你要好好休息！", "pinyin": "Rúguǒ měitiān dōu zhème lèi, nǐ yào hǎohǎo xiūxi!", "uz": "Agar har kuni bu qadar charchangan bo'lsangiz, yaxshilab dam olishingiz kerak!", "ru": "Если каждый день так устаёшь, тебе нужно хорошенько отдохнуть!", "tj": "Агар ҳар рӯз ин қадар хаста шавед, бояд хуб-хуб истироҳат кунед!"},
-                {"speaker": "B", "zh": "是，如果压力不减少，我就受不了了！", "pinyin": "Shì, rúguǒ yālì bù jiǎnshǎo, wǒ jiù shòu bù liǎo le!", "uz": "Ha, agar bosim kamaymasа, men bardosh bera olmayman!", "ru": "Да, если стресс не уменьшится, я не выдержу!", "tj": "Ҳа, агар фишор кам нашавад, ман тоқат карда наметавонам!"}
+                {"speaker": "B", "zh": "是，如果压力不减少，我就受不了了！", "pinyin": "Shì, rúguǒ yālì bù jiǎnshǎo, wǒ jiù shòu bù liǎo le!", "uz": "Ha, agar bosim kamaymasa, men bardosh bera olmayman!", "ru": "Да, если стресс не уменьшится, я не выдержу!", "tj": "Ҳа, агар фишор кам нашавад, ман тоқат карда наметавонам!"}
             ]
         },
         {
@@ -46,7 +46,7 @@ LESSON = {
             "section_label": "课文 2",
             "title": {"uz": "Ortiqcha ish haqida", "ru": "О сверхурочной работе", "tj": "Дар бораи изофа кор"},
             "dialogue": [
-                {"speaker": "A", "zh": "你最近经常加班吗？", "pinyin": "Nǐ zuìjìn jīngcháng jiābān ma?", "uz": "Yaqinda tez-tez ortiqcha ishlamoqdasizmi?", "ru": "Ты в последнее время часто работаешь сверхурочно?", "tj": "Охирон шумо зиёд изофа кор мекунед?"},
+                {"speaker": "A", "zh": "你最近经常加班吗？", "pinyin": "Nǐ zuìjìn jīngcháng jiābān ma?", "uz": "Yaqinda tez-tez ortiqcha ishlamoqdasizmi?", "ru": "Ты в последнее время часто работаешь сверхурочно?", "tj": "Вақтҳои охир шумо зиёд изофа кор мекунед?"},
                 {"speaker": "B", "zh": "是的，累得连饭都吃不下去了！", "pinyin": "Shì de, lèi de lián fàn dōu chī bù xiàqù le!", "uz": "Ha, shu qadar charchaganmanki hatto ovqat ham yutolmayapman!", "ru": "Да, так устал, что даже есть не могу!", "tj": "Ҳа, ончунон хастаам, ки ҳатто хӯрок хӯрда наметавонам!"},
                 {"speaker": "A", "zh": "如果你慢慢减少加班，身体会好很多。", "pinyin": "Rúguǒ nǐ mànmàn jiǎnshǎo jiābān, shēntǐ huì hǎo hěn duō.", "uz": "Agar sekin-sekin ortiqcha ishni kamaytirsangiz, salomatligingiz ancha yaxshilanadi.", "ru": "Если постепенно сокращать сверхурочную работу, здоровье намного улучшится.", "tj": "Агар оҳиста-оҳиста изофа корро кам кунед, саломатиатон хеле беҳтар мешавад."},
                 {"speaker": "B", "zh": "你说得对，我要注意健康！", "pinyin": "Nǐ shuō de duì, wǒ yào zhùyì jiànkāng!", "uz": "Siz to'g'ri aytdingiz, salomatligimga e'tibor bermoqchiman!", "ru": "Ты прав, буду следить за здоровьем!", "tj": "Шумо дуруст гуфтед, ман ба саломатиам диққат медиҳам!"}
@@ -59,7 +59,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "如果你好好放松，压力就会减少。", "pinyin": "Rúguǒ nǐ hǎohǎo fàngsōng, yālì jiù huì jiǎnshǎo.", "uz": "Agar yaxshilab dam olsangiz, bosim kamayadi.", "ru": "Если хорошенько расслабиться, стресс уменьшится.", "tj": "Агар хуб-хуб истироҳат кунед, фишор кам мешавад."},
                 {"speaker": "B", "zh": "我打算早早回家，好好睡一觉。", "pinyin": "Wǒ dǎsuàn zǎozǎo huí jiā, hǎohǎo shuì yī jiào.", "uz": "Men ertaroq uyga qaytib, yaxshilab uxlamoqchi.", "ru": "Я собираюсь пораньше вернуться домой и хорошенько поспать.", "tj": "Ман барвақт ба хона баргашта, хуб-хуб хобидан мехоҳам."},
-                {"speaker": "A", "zh": "对，如果你坚持早睡早起，精神会好很多！", "pinyin": "Duì, rúguǒ nǐ jiānchí zǎo shuì zǎo qǐ, jīngshén huì hǎo hěn duō!", "uz": "Ha, agar erta uxlab erta turish odatini saqlab qolsangiz, ruhingiz ancha yaxshi bo'ladi!", "ru": "Да, если привыкнуть рано ложиться и рано вставать, самочувствие намного улучшится!", "tj": "Ҳа, агар одати барвақт хобидан ва барвақт хестанро нигоҳ доред, ҳисси бошед хеле беҳтар мешавад!"},
+                {"speaker": "A", "zh": "对，如果你坚持早睡早起，精神会好很多！", "pinyin": "Duì, rúguǒ nǐ jiānchí zǎo shuì zǎo qǐ, jīngshén huì hǎo hěn duō!", "uz": "Ha, agar erta uxlab erta turish odatini saqlab qolsangiz, ruhingiz ancha yaxshi bo'ladi!", "ru": "Да, если привыкнуть рано ложиться и рано вставать, самочувствие намного улучшится!", "tj": "Ҳа, агар одати барвақт хобидан ва барвақт хестанро нигоҳ доред, ҳолатон хеле беҳтар мешавад!"},
                 {"speaker": "B", "zh": "好，我慢慢改变生活习惯吧！", "pinyin": "Hǎo, wǒ mànmàn gǎibiàn shēnghuó xíguàn ba!", "uz": "Yaxshi, sekin-sekin hayot odatlarimi o'zgartiraman!", "ru": "Хорошо, буду постепенно менять привычки жизни!", "tj": "Хуб, ман оҳиста-оҳиста одатҳои ҳаётиамро тағйир медиҳам!"}
             ]
         },
@@ -93,15 +93,15 @@ LESSON = {
         {
             "no": 2,
             "title_zh": "复杂状态补语：累得……（极端状态）",
-            "title_uz": "Murakkab holat to'ldiruvchisi: charchashdan……",
+            "title_uz": "Murakkab holat to'ldiruvchisi: shunchalik charchaganmanki……",
             "title_ru": "Сложное дополнение состояния: устал настолько, что……",
-            "title_tj": "Пуркунандаи мураккаби ҳол: хаста аз……",
-            "rule_uz": "'F+得+gap/murakkab ifoda' tuzilmasi harakatning natijasidagi holatni ifodalaydi. Oddiy holatdan farqli ravishda, bu yerda bir butun gap kelishi mumkin. Masalan: 累得睡不着 = charchashdan uxlolmayman.",
+            "title_tj": "Пуркунандаи мураккаби ҳол: ончунон хаста, ки……",
+            "rule_uz": "'F+得+gap/murakkab ifoda' tuzilmasi harakatning natijasidagi holatni ifodalaydi. Oddiy holatdan farqli ravishda, bu yerda bir butun gap kelishi mumkin. Masalan: 累得睡不着 = charchaganimdan uxlolmayman.",
             "rule_ru": "Конструкция 'Гл+得+предложение/сложное выражение' описывает состояние в результате действия. В отличие от простого дополнения, здесь может быть целое предложение. Например: 累得睡不着 = так устал, что не могу спать.",
             "rule_tj": "Сохти 'Ф+得+ҷумла/ибораи мураккаб' ҳолати натиҷаи амалро тасвир мекунад. Баръакси пуркунандаи оддӣ, ин ҷо ҷумлаи пурра омада метавонад. Масалан: 累得睡不着 = ончунон хастаам, ки хобам намебарад.",
             "examples": [
                 {"zh": "我累得下了班就想睡觉。", "pinyin": "Wǒ lèi de xià le bān jiù xiǎng shuìjiào.", "uz": "Shu qadar charchaganmanki, ishdan chiqqanimdan so'ng uxlashni xohlayman.", "ru": "Я так устал, что после работы сразу хочу спать.", "tj": "Ман ончунон хастаам, ки баъд аз кор фавран хоб кардан мехоҳам."},
-                {"zh": "他高兴得跳起来了！", "pinyin": "Tā gāoxìng de tiào qǐlái le!", "uz": "U shu qadar xurshandki, sakrab ketdi!", "ru": "Он так обрадовался, что подпрыгнул!", "tj": "Вай ончунон хурсанд шуд, ки ҷаҳид!"}
+                {"zh": "他高兴得跳起来了！", "pinyin": "Tā gāoxìng de tiào qǐlái le!", "uz": "U shu qadar xursandki, sakrab ketdi!", "ru": "Он так обрадовался, что подпрыгнул!", "tj": "Вай ончунон хурсанд шуд, ки ҷаҳид!"}
             ]
         },
         {
@@ -109,10 +109,10 @@ LESSON = {
             "title_zh": "单音节形容词重叠：AA式（好好、慢慢……）",
             "title_uz": "Bir bo'g'inli sifat takrori: AA shakli (yaxshi-yaxshi, sekin-sekin...)",
             "title_ru": "Удвоение односложных прилагательных: форма AA (хорошенько, медленно-медленно...)",
-            "title_tj": "Такрори сифатҳои яктаяко: шакли AA (хуб-хуб, оҳиста-оҳиста...)",
+            "title_tj": "Такрори сифатҳои якҳиҷоӣ: шакли AA (хуб-хуб, оҳиста-оҳиста...)",
             "rule_uz": "Bir bo'g'inli sifat takrorlanib ravish sifatida ishlatilsa, kuchaytiruvchi ma'no beradi: 好好 = yaxshilab, 慢慢 = sekin-sekin, 早早 = ertaroq, 快快 = tezroq. Bu shakl ko'pincha fe'ldan oldin keladi.",
             "rule_ru": "Если односложное прилагательное удваивается и используется как наречие, оно приобретает усилительное значение: 好好 = хорошенько, 慢慢 = медленно-медленно, 早早 = пораньше, 快快 = побыстрее. Эта форма обычно стоит перед глаголом.",
-            "rule_tj": "Агар сифати яктаяко такрор шуда ба сифати зарф истифода шавад, маънои тақвияткунанда пайдо мекунад: 好好 = хуб-хуб, 慢慢 = оҳиста-оҳиста, 早早 = барвақт-барвақт, 快快 = зуд-зуд. Ин шакл одатан пеш аз феъл меояд.",
+            "rule_tj": "Агар сифати якҳиҷоӣ такрор шуда ба сифати зарф истифода шавад, маънои тақвияткунанда пайдо мекунад: 好好 = хуб-хуб, 慢慢 = оҳиста-оҳиста, 早早 = барвақт-барвақт, 快快 = зуд-зуд. Ин шакл одатан пеш аз феъл меояд.",
             "examples": [
                 {"zh": "你要好好休息！", "pinyin": "Nǐ yào hǎohǎo xiūxi!", "uz": "Yaxshilab dam oling!", "ru": "Вам нужно хорошенько отдохнуть!", "tj": "Шумо бояд хуб-хуб истироҳат кунед!"},
                 {"zh": "慢慢走，别着急！", "pinyin": "Mànmàn zǒu, bié zháojí!", "uz": "Sekin-sekin yuring, shoshilmang!", "ru": "Идите медленно, не торопитесь!", "tj": "Оҳиста-оҳиста равед, шитоб накунед!"}
@@ -127,7 +127,7 @@ LESSON = {
                 {"no": 1, "uz": "Agar har kuni mashq qilsangiz, juda sog'lom bo'lasiz!", "ru": "Если будешь заниматься каждый день, будешь очень здоровым!", "tj": "Агар ҳар рӯз варзиш кунед, хеле солим мешавед!"},
                 {"no": 2, "uz": "Yaxshilab dam oling!", "ru": "Хорошенько отдохните!", "tj": "Хуб-хуб истироҳат кунед!"},
                 {"no": 3, "uz": "Sekin-sekin yuring, shoshilmang!", "ru": "Идите медленно, не торопитесь!", "tj": "Оҳиста-оҳиста равед, шитоб накунед!"},
-                {"no": 4, "uz": "U shu qadar xurshandki, sakrab ketdi!", "ru": "Он так обрадовался, что подпрыгнул!", "tj": "Вай ончунон хурсанд шуд, ки ҷаҳид!"},
+                {"no": 4, "uz": "U shu qadar xursandki, sakrab ketdi!", "ru": "Он так обрадовался, что подпрыгнул!", "tj": "Вай ончунон хурсанд шуд, ки ҷаҳид!"},
                 {"no": 5, "uz": "Agar havo yaxshi bo'lsa, parkka boraman.", "ru": "Если погода будет хорошей, пойду в парк.", "tj": "Агар ҳаво хуб бошад, ба боғ меравам."}
             ]
         },
@@ -136,7 +136,7 @@ LESSON = {
             "title": {"uz": "Bo'sh joyni to'ldiring", "ru": "Заполните пропуск", "tj": "Ҷойи холиро пур кунед"},
             "items": [
                 {"no": 1, "sentence_zh": "___你每天锻炼，___会很健康！", "sentence_uz": "___ har kuni mashq qilsangiz, juda sog'lom ___!", "sentence_ru": "___ будешь заниматься каждый день, ___ будешь здоровым!", "sentence_tj": "___ ҳар рӯз варзиш кунед, ___ хеле солим мешавед!", "hint": "如果…就"},
-                {"no": 2, "sentence_zh": "我累___下了班就想睡觉。", "sentence_uz": "Men charchashdan ishdan chiqqanimdan so'ng uxlashni ___.", "sentence_ru": "Я устал ___ что после работы сразу хочу спать.", "sentence_tj": "Ман ончунон хастаам, ___ баъд аз кор фавран хоб кардан мехоҳам.", "hint": "得"},
+                {"no": 2, "sentence_zh": "我累___下了班就想睡觉。", "sentence_uz": "Men charchaganimdan ishdan chiqqanimdan so'ng uxlashni ___.", "sentence_ru": "Я устал ___ что после работы сразу хочу спать.", "sentence_tj": "Ман ончунон хастаам, ___ баъд аз кор фавран хоб кардан мехоҳам.", "hint": "得"},
                 {"no": 3, "sentence_zh": "你要___休息！", "sentence_uz": "Siz yaxshi___ dam olishingiz kerak!", "sentence_ru": "Вам нужно ___ отдохнуть!", "sentence_tj": "Шумо бояд ___ истироҳат кунед!", "hint": "好好"},
                 {"no": 4, "sentence_zh": "___走，别着急！", "sentence_uz": "Sekin-___ yuring, shoshilmang!", "sentence_ru": "___ идите, не торопитесь!", "sentence_tj": "___ равед, шитоб накунед!", "hint": "慢慢"}
             ]
@@ -173,8 +173,8 @@ LESSON = {
         {
             "type": "translate_to_native",
             "answers": [
-                {"no": 1, "uz": "Agar bosim kamaymasа, men bardosh bera olmayman!", "ru": "Если стресс не уменьшится, я не выдержу!", "tj": "Агар фишор кам нашавад, ман тоқат карда наметавонам!"},
-                {"no": 2, "uz": "Agar erta uxlab erta turish odatini saqlab qolsangiz, ruhingiz ancha yaxshi bo'ladi!", "ru": "Если привыкнуть рано ложиться и рано вставать, самочувствие намного улучшится!", "tj": "Агар одати барвақт хобидан ва барвақт хестанро нигоҳ доред, ҳисси бошед хеле беҳтар мешавад!"}
+                {"no": 1, "uz": "Agar bosim kamaymasa, men bardosh bera olmayman!", "ru": "Если стресс не уменьшится, я не выдержу!", "tj": "Агар фишор кам нашавад, ман тоқат карда наметавонам!"},
+                {"no": 2, "uz": "Agar erta uxlab erta turish odatini saqlab qolsangiz, ruhingiz ancha yaxshi bo'ladi!", "ru": "Если привыкнуть рано ложиться и рано вставать, самочувствие намного улучшится!", "tj": "Агар одати барвақт хобидан ва барвақт хестанро нигоҳ доред, ҳолатон хеле беҳтар мешавад!"}
             ]
         }
     ], ensure_ascii=False),

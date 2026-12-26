@@ -12,7 +12,7 @@ LESSON = {
     "lesson_order": 18,
     "lesson_code": "HSK3-L18",
     "title": json.dumps({"zh": "我相信他们会同意的", "uz": "Ularning rozi bo'lishiga ishonaman", "ru": "Я верю, что они согласятся", "tj": "Ман боварам дорам, ки онҳо розӣ мешаванд"}, ensure_ascii=False),
-    "goal": json.dumps({"uz": "'Faqat…bo'lsa ham…' shartli gap, '关于' predlogi va 'nafaqat…balki…' biriktiruv bog'lovchisi", "ru": "Условное 'только если…то…', предлог '关于' и союз 'не только…но и…'", "tj": "Шартии 'танҳо агар…пас…', пешоянди '关于' ва пайвандаки 'на танҳо…балки ҳам…'"}, ensure_ascii=False),
+    "goal": json.dumps({"uz": "'…bo'lsa bas, …' shartli gapi, '关于' predlogi va 'nafaqat…balki…' biriktiruv bog'lovchisi", "ru": "Условное 'достаточно…, и…', предлог '关于' и союз 'не только…но и…'", "tj": "Шартии 'кифоя аст, ки…', пешоянди '关于' ва пайвандаки 'на танҳо…балки ҳам…'"}, ensure_ascii=False),
     "intro_text": json.dumps({"uz": "Bu darsda '只要…就…' shartli iborasini, '关于' (haqida, to'g'risida) predlogini va '不但…而且…' (nafaqat…balki ham…) bog'lovchisini o'rganamiz.", "ru": "В этом уроке мы изучим условное выражение '只要…就…', предлог '关于' (о, насчёт) и союз '不但…而且…' (не только…но и…).", "tj": "Дар ин дарс мо ибораи шартии '只要…就…', пешоянди '关于' (дар бораи, оид ба) ва пайвандаки '不但…而且…' (на танҳо…балки ҳам…)-ро меомӯзем."}, ensure_ascii=False),
     "vocabulary_json": json.dumps([
         {"no": 1, "zh": "相信", "pinyin": "xiāngxìn", "pos": "v", "uz": "ishonmoq", "ru": "верить, доверять", "tj": "бовар кардан"},
@@ -48,7 +48,7 @@ LESSON = {
             "dialogue": [
                 {"speaker": "A", "zh": "关于这次活动，你有什么想法？", "pinyin": "Guānyú zhè cì huódòng, nǐ yǒu shénme xiǎngfǎ?", "uz": "Bu tadbir haqida qanday fikrlaringiz bor?", "ru": "Насчёт этого мероприятия, какие у тебя мысли?", "tj": "Дар бораи ин тадбир, чӣ фикр доред?"},
                 {"speaker": "B", "zh": "我觉得不但要邀请同学，而且还要邀请老师！", "pinyin": "Wǒ juéde búdàn yào yāoqǐng tóngxué, érqiě hái yào yāoqǐng lǎoshī!", "uz": "Menimcha, nafaqat sinfdoshlarni, balki o'qituvchilarni ham taklif qilish kerak!", "ru": "Я думаю, нужно пригласить не только одноклассников, но и учителей!", "tj": "Ба фикрам, на танҳо ҳамсинфонро, балки муаллимонро ҳам даъват кардан лозим аст!"},
-                {"speaker": "A", "zh": "好主意！只要大家参加，活动就会成功！", "pinyin": "Hǎo zhǔyì! Zhǐyào dàjiā cānjiā, huódòng jiù huì chénggōng!", "uz": "Zo'r fikr! Faqat hamma qatnashsa, tadbir muvaffaqiyatli bo'ladi!", "ru": "Отличная идея! Только бы все участвовали, мероприятие будет успешным!", "tj": "Ғояи олӣ! Танҳо ҳама иштирок кунанд, тадбир муваффақ мешавад!"},
+                {"speaker": "A", "zh": "好主意！只要大家参加，活动就会成功！", "pinyin": "Hǎo zhǔyì! Zhǐyào dàjiā cānjiā, huódòng jiù huì chénggōng!", "uz": "Zo'r fikr! Faqat hamma qatnashsa, tadbir muvaffaqiyatli bo'ladi!", "ru": "Отличная идея! Если все будут участвовать, мероприятие пройдёт успешно!", "tj": "Ғояи олӣ! Танҳо ҳама иштирок кунанд, тадбир муваффақ мешавад!"},
                 {"speaker": "B", "zh": "不但要成功，而且要让大家都开心！", "pinyin": "Búdàn yào chénggōng, érqiě yào ràng dàjiā dōu kāixīn!", "uz": "Nafaqat muvaffaqiyatli, balki hammani xursand qilish kerak!", "ru": "Нужно не только добиться успеха, но и сделать всех счастливыми!", "tj": "На танҳо бояд муваффақ шавем, балки ҳамаро хурсанд кунем!"}
             ]
         },
@@ -79,15 +79,15 @@ LESSON = {
         {
             "no": 1,
             "title_zh": "只要……就……",
-            "title_uz": "Faqat……bo'lsa/qilsa……",
-            "title_ru": "Только если……то……",
-            "title_tj": "Танҳо агар……пас……",
+            "title_uz": "……bo'lsa/qilsa bas, ……",
+            "title_ru": "Достаточно……, и……",
+            "title_tj": "Кифоя аст, ки……",
             "rule_uz": "'只要…就…' tuzilmasi shartni ifodalaydi, lekin '如果' dan farqli ravishda '只要' = 'faqat shu shart bajarilsa bo'ladi, boshqa narsa kerak emas' ma'nosini bildiradi. Yengilroq va optimistik shart.",
             "rule_ru": "Конструкция '只要…就…' выражает условие, но в отличие от '如果', '只要' = 'достаточно выполнить только это условие, ничего другого не нужно'. Более лёгкое и оптимистичное условие.",
             "rule_tj": "Сохти '只要…就…' шартро ифода мекунад, аммо баръакси '如果', '只要' = 'танҳо ин шарт иҷро шавад, дигар ҳеҷ чиз лозим нест' маъно медиҳад. Шарти осонтар ва хушбинонатар.",
             "examples": [
                 {"zh": "只要你努力，就能成功！", "pinyin": "Zhǐyào nǐ nǔlì, jiù néng chénggōng!", "uz": "Faqat harakat qilsangiz, muvaffaqiyat qozonasiz!", "ru": "Только старайся, и добьёшься успеха!", "tj": "Танҳо кӯшиш кунед, муваффақ мешавед!"},
-                {"zh": "只要大家参加，活动就会成功！", "pinyin": "Zhǐyào dàjiā cānjiā, huódòng jiù huì chénggōng!", "uz": "Faqat hamma qatnashsa, tadbir muvaffaqiyatli bo'ladi!", "ru": "Только бы все участвовали, мероприятие будет успешным!", "tj": "Танҳо ҳама иштирок кунанд, тадбир муваффақ мешавад!"}
+                {"zh": "只要大家参加，活动就会成功！", "pinyin": "Zhǐyào dàjiā cānjiā, huódòng jiù huì chénggōng!", "uz": "Faqat hamma qatnashsa, tadbir muvaffaqiyatli bo'ladi!", "ru": "Если все будут участвовать, мероприятие пройдёт успешно!", "tj": "Танҳо ҳама иштирок кунанд, тадбир муваффақ мешавад!"}
             ]
         },
         {
@@ -96,7 +96,7 @@ LESSON = {
             "title_uz": "'关于' predlogi (关于 + ot + ...)",
             "title_ru": "Предлог '关于' (关于 + сущ. + ...)",
             "title_tj": "Пешоянди '关于' (关于 + исм + ...)",
-            "rule_uz": "'关于' = haqida, to'g'risida. Tuzilma: 关于 + mavzu + gapning qolgan qismi. Gap boshida yoki sub'ektdan keyin kelishi mumkin. Ingilizcha 'about / regarding' ga o'xshaydi.",
+            "rule_uz": "'关于' = haqida, to'g'risida. Tuzilma: 关于 + mavzu + gapning qolgan qismi. Gap boshida yoki subyektdan keyin kelishi mumkin. Ingilizcha 'about / regarding' ga o'xshaydi.",
             "rule_ru": "'关于' = о, насчёт, относительно. Структура: 关于 + тема + остаток предложения. Может стоять в начале предложения или после подлежащего. Похоже на английское 'about / regarding'.",
             "rule_tj": "'关于' = дар бораи, оид ба. Сохт: 关于 + мавзӯ + қисми боқии ҷумла. Дар аввали ҷумла ё баъди мубтадо омада метавонад. Ба 'about / regarding'-и инглисӣ монанд аст.",
             "examples": [

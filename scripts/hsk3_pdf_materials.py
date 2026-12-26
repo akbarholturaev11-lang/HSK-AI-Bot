@@ -6,7 +6,7 @@ from scripts.block_context_grammar import normalize_block_grammar
 _LESSON_1_VOCABULARY = [
     {"no": 1, "zh": "周末", "pinyin": "zhōumò", "pos": "n.", "uz": "hafta oxiri, dam olish kuni", "ru": "выходные, конец недели", "tj": "охири ҳафта, рӯзи истироҳат"},
     {"no": 2, "zh": "打算", "pinyin": "dǎsuàn", "pos": "n./v.", "uz": "reja; rejalamoq, niyat qilmoq", "ru": "план; планировать, намереваться", "tj": "нақша; нақша кардан"},
-    {"no": 3, "zh": "啊", "pinyin": "a", "pos": "part.", "uz": "gap oxirida tasdiq yoki himoya ohangini bildiruvchi yuklama", "ru": "частица в конце предложения для подтверждения или пояснения", "tj": "зарра дар охири ҷумла барои тасдиқ ё шарҳ"},
+    {"no": 3, "zh": "啊", "pinyin": "a", "pos": "part.", "uz": "gap oxirida tasdiq yoki himoya ohangini bildiruvchi yuklama", "ru": "частица в конце предложения для подтверждения или пояснения", "tj": "ҳиссача дар охири ҷумла барои тасдиқ ё шарҳ"},
     {"no": 4, "zh": "跟", "pinyin": "gēn", "pos": "prep.", "uz": "bilan", "ru": "с, вместе с", "tj": "бо"},
     {"no": 5, "zh": "一直", "pinyin": "yìzhí", "pos": "adv.", "uz": "doimo, tinmay, davomli", "ru": "всё время, постоянно", "tj": "ҳамеша, пайваста"},
     {"no": 6, "zh": "游戏", "pinyin": "yóuxì", "pos": "n.", "uz": "o'yin", "ru": "игра", "tj": "бозӣ"},
@@ -54,7 +54,7 @@ _LESSON_1_DIALOGUES = [
             {"speaker": "儿子", "zh": "都写完了。", "pinyin": "Dōu xiě wán le.", "uz": "Hammasini yozib tugatdim.", "ru": "Всё написал.", "tj": "Ҳамаро навишта тамом кардам."},
             {"speaker": "妈妈", "zh": "明天不是有考试吗？你怎么一点儿也不着急？", "pinyin": "Míngtiān bú shì yǒu kǎoshì ma? Nǐ zěnme yìdiǎnr yě bù zháojí?", "uz": "Ertaga imtihon bor-ku? Nega umuman xavotir olmaysan?", "ru": "Разве завтра нет экзамена? Почему ты совсем не волнуешься?", "tj": "Магар пагоҳ имтиҳон нест? Чаро тамоман ташвиш намекашӣ?"},
             {"speaker": "儿子", "zh": "我早就复习好了。", "pinyin": "Wǒ zǎo jiù fùxí hǎo le.", "uz": "Men allaqachon takrorlab bo'lganman.", "ru": "Я давно всё повторил.", "tj": "Ман кайҳо такрор кардаам."},
-            {"speaker": "妈妈", "zh": "那也不能一直玩儿啊。", "pinyin": "Nà yě bù néng yìzhí wánr a.", "uz": "Unda ham tinmay o'ynayverish mumkin emas-ku.", "ru": "Но всё равно нельзя постоянно играть.", "tj": "Пас ҳам намешавад ҳамеша бозӣ кард."},
+            {"speaker": "妈妈", "zh": "那也不能一直玩儿啊。", "pinyin": "Nà yě bù néng yìzhí wánr a.", "uz": "Baribir tinmay o'ynayverish mumkin emas-ku.", "ru": "Но всё равно нельзя постоянно играть.", "tj": "Бо вуҷуди ин доим бозӣ кардан мумкин нест."},
         ],
     },
     {
@@ -165,7 +165,7 @@ _LESSON_2_DIALOGUES = [
         "word_nos": [7, 8, 9, 10, 19, 20],
         "grammar_nos": [1, 2],
         "dialogue": [
-            {"speaker": "周太太", "zh": "喂，你好，请问周明在吗？", "pinyin": "Wèi, nǐ hǎo, qǐngwèn Zhōu Míng zài ma?", "uz": "Alo, salom, Zhou Ming bormi?", "ru": "Алло, здравствуйте, скажите, Чжоу Мин на месте?", "tj": "Алло, салом, Zhou Ming ҳаст?"},
+            {"speaker": "周太太", "zh": "喂，你好，请问周明在吗？", "pinyin": "Wèi, nǐ hǎo, qǐngwèn Zhōu Míng zài ma?", "uz": "Alo, salom, Zhou Ming bormi?", "ru": "Алло, здравствуйте, скажите, Чжоу Мин на месте?", "tj": "Алло, салом, Чжоу Мин ҳаст?"},
             {"speaker": "秘书", "zh": "周经理出去了，不在办公室。", "pinyin": "Zhōu jīnglǐ chūqu le, bú zài bàngōngshì.", "uz": "Menejer Zhou chiqib ketdi, ofisda emas.", "ru": "Менеджер Чжоу вышел, его нет в офисе.", "tj": "Мудир Чжоу баромадааст, дар идора нест."},
             {"speaker": "周太太", "zh": "他去哪儿了？什么时候回来？", "pinyin": "Tā qù nǎr le? Shénme shíhou huílai?", "uz": "U qayerga ketdi? Qachon qaytadi?", "ru": "Куда он ушёл? Когда вернётся?", "tj": "Ӯ ба куҷо рафт? Кай бармегардад?"},
             {"speaker": "秘书", "zh": "他出去办事了，下午回来。", "pinyin": "Tā chūqu bàn shì le, xiàwǔ huílai.", "uz": "U ish bilan chiqib ketdi, tushdan keyin qaytadi.", "ru": "Он вышел по делам, вернётся после обеда.", "tj": "Ӯ барои кор баромад, баъд аз нисфирӯзӣ бармегардад."},
@@ -293,7 +293,7 @@ _LESSON_3_DIALOGUES = [
             {"speaker": "小刚", "zh": "茶或者咖啡都可以。你呢？你喝什么？", "pinyin": "Chá huòzhě kāfēi dōu kěyǐ. Nǐ ne? Nǐ hē shénme?", "uz": "Choy yoki qahva, ikkalasi ham bo'ladi. Sen-chi? Nima ichasan?", "ru": "Чай или кофе, всё подойдёт. А ты? Что будешь пить?", "tj": "Чой ё қаҳва, ҳарду мешавад. Ту чӣ? Чӣ менӯшӣ?"},
             {"speaker": "小丽", "zh": "我喝茶，茶是我的最爱。天冷了或者工作累了的时候，喝杯热茶会很舒服。", "pinyin": "Wǒ hē chá, chá shì wǒ de zuì ài. Tiān lěng le huòzhě gōngzuò lèi le de shíhou, hē bēi rè chá huì hěn shūfu.", "uz": "Men choy ichaman, choy eng yoqtirganim. Havo sovuq bo'lganda yoki ishda charchaganda bir piyola issiq choy ichish juda rohat.", "ru": "Я буду чай, чай — моё любимое. Когда холодно или устал на работе, чашка горячего чая очень приятна.", "tj": "Ман чой менӯшам, чой дӯстдоштаи ман аст. Вақте ҳаво сард аст ё аз кор хаста мешавӣ, як пиёла чойи гарм хеле роҳат аст."},
             {"speaker": "小刚", "zh": "你喜欢喝什么茶？", "pinyin": "Nǐ xǐhuan hē shénme chá?", "uz": "Qanday choy ichishni yoqtirasan?", "ru": "Какой чай ты любишь пить?", "tj": "Кадом чойро нӯшидан дӯст медорӣ?"},
-            {"speaker": "小丽", "zh": "花茶、绿茶、红茶，我都喜欢。", "pinyin": "Huāchá, lǜchá, hóngchá, wǒ dōu xǐhuan.", "uz": "Gul choyi, ko'k choy, qora choy — hammasini yaxshi ko'raman.", "ru": "Цветочный, зелёный, красный чай — всё люблю.", "tj": "Чойи гул, чойи сабз, чойи сурх — ҳамаро дӯст медорам."},
+            {"speaker": "小丽", "zh": "花茶、绿茶、红茶，我都喜欢。", "pinyin": "Huāchá, lǜchá, hóngchá, wǒ dōu xǐhuan.", "uz": "Gul choyi, ko'k choy, qora choy — hammasini yaxshi ko'raman.", "ru": "Цветочный, зелёный, чёрный чай — всё люблю.", "tj": "Чойи гул, чойи сабз, чойи сиёҳ — ҳамаро дӯст медорам."},
         ],
     },
 ]
@@ -423,7 +423,7 @@ _LESSON_5_DIALOGUES = [
         "dialogue": [
             {"speaker": "朋友", "zh": "我听说你身体不舒服，怎么了？", "pinyin": "Wǒ tīngshuō nǐ shēntǐ bù shūfu, zěnme le?", "uz": "Eshitishimcha, mazang yo'q ekan, nima bo'ldi?", "ru": "Я слышал, ты плохо себя чувствуешь, что случилось?", "tj": "Шунидам, ки худро хуб ҳис намекунӣ, чӣ шуд?"},
             {"speaker": "小丽", "zh": "前几天有点儿发烧，现在好多了。", "pinyin": "Qián jǐ tiān yǒudiǎnr fāshāo, xiànzài hǎoduō le.", "uz": "Bir necha kun oldin biroz isitmam bor edi, hozir ancha yaxshi.", "ru": "Несколько дней назад была небольшая температура, сейчас намного лучше.", "tj": "Чанд рӯз пеш каме таб доштам, ҳоло хеле беҳтар аст."},
-            {"speaker": "朋友", "zh": "喝杯茶吧，这是我为你买的绿茶，很不错。", "pinyin": "Hē bēi chá ba, zhè shì wǒ wèi nǐ mǎi de lǜchá, hěn búcuò.", "uz": "Bir piyola choy ich, bu men sen uchun olgan yashil choy, juda yaxshi.", "ru": "Выпей чашку чая, это зелёный чай, который я купил для тебя, очень неплохой.", "tj": "Як пиёла чой нӯш, ин чойи сабзест, ки барои ту харидам, хеле хуб аст."},
+            {"speaker": "朋友", "zh": "喝杯茶吧，这是我为你买的绿茶，很不错。", "pinyin": "Hē bēi chá ba, zhè shì wǒ wèi nǐ mǎi de lǜchá, hěn búcuò.", "uz": "Bir piyola choy ich, bu men sen uchun olgan ko'k choy, juda yaxshi.", "ru": "Выпей чашку чая, это зелёный чай, который я купил для тебя, очень неплохой.", "tj": "Як пиёла чой нӯш, ин чойи сабзест, ки барои ту харидам, хеле хуб аст."},
             {"speaker": "小丽", "zh": "谢谢，我要吃药，不喝茶了。", "pinyin": "Xièxie, wǒ yào chī yào, bù hē chá le.", "uz": "Rahmat, dori ichishim kerak, endi choy ichmayman.", "ru": "Спасибо, мне нужно принять лекарство, чай уже не буду пить.", "tj": "Ташаккур, бояд дору хӯрам, дигар чой намехӯрам."},
             {"speaker": "朋友", "zh": "那喝杯水吧。", "pinyin": "Nà hē bēi shuǐ ba.", "uz": "Unda bir piyola suv ich.", "ru": "Тогда выпей стакан воды.", "tj": "Пас як пиёла об нӯш."},
             {"speaker": "小丽", "zh": "好的。", "pinyin": "Hǎo de.", "uz": "Xo'p.", "ru": "Хорошо.", "tj": "Хуб."},
@@ -451,12 +451,12 @@ _LESSON_5_DIALOGUES = [
         "section_label": "课文 3",
         "scene_uz": "Xiaogangning uyida",
         "scene_ru": "У Сяогана дома",
-        "scene_tj": "Дар хонаи Сяогang",
+        "scene_tj": "Дар хонаи Сяоган",
         "word_nos": [6, 7, 8, 9, 10, 11],
         "grammar_nos": [1],
         "dialogue": [
             {"speaker": "小丽", "zh": "你最喜欢哪个季节？", "pinyin": "Nǐ zuì xǐhuan nǎ ge jìjié?", "uz": "Qaysi faslni eng yaxshi ko'rasan?", "ru": "Какое время года тебе нравится больше всего?", "tj": "Кадом фаслро аз ҳама бештар дӯст медорӣ?"},
-            {"speaker": "小刚", "zh": "当然是春天，天气不那么冷了，草和树都绿了，花也开了。", "pinyin": "Dāngrán shì chūntiān, tiānqì bù nàme lěng le, cǎo hé shù dōu lǜ le, huā yě kāi le.", "uz": "Albatta bahor, havo endi unchalik sovuq emas, o'tlar va daraxtlar yashillandi, gullar ham ochildi.", "ru": "Конечно весну: погода уже не такая холодная, трава и деревья стали зелёными, цветы тоже раскрылись.", "tj": "Албатта баҳорро: ҳаво дигар он қадар сард нест, алафу дарахтон сабз шуданд, гулҳо ҳам кушоданд."},
+            {"speaker": "小刚", "zh": "当然是春天，天气不那么冷了，草和树都绿了，花也开了。", "pinyin": "Dāngrán shì chūntiān, tiānqì bù nàme lěng le, cǎo hé shù dōu lǜ le, huā yě kāi le.", "uz": "Albatta bahor, havo endi unchalik sovuq emas, o'tlar va daraxtlar yashillandi, gullar ham ochildi.", "ru": "Конечно весну: погода уже не такая холодная, трава и деревья стали зелёными, цветы тоже раскрылись.", "tj": "Албатта баҳорро: ҳаво дигар он қадар сард нест, алафу дарахтон сабз шуданд, гулҳо ҳам шукуфтанд."},
             {"speaker": "小丽", "zh": "我最喜欢夏天，因为我可以穿漂亮的裙子了。", "pinyin": "Wǒ zuì xǐhuan xiàtiān, yīnwèi wǒ kěyǐ chuān piàoliang de qúnzi le.", "uz": "Men yozni eng yaxshi ko'raman, chunki chiroyli ko'ylak kiyishim mumkin bo'ladi.", "ru": "Мне больше всего нравится лето, потому что можно носить красивое платье.", "tj": "Ман тобистонро аз ҳама бештар дӯст медорам, чунки метавонам куртаи зебо пӯшам."},
             {"speaker": "小刚", "zh": "那我也喜欢夏天了。", "pinyin": "Nà wǒ yě xǐhuan xiàtiān le.", "uz": "Unda men ham yozni yaxshi ko'rib qoldim.", "ru": "Тогда мне тоже стало нравиться лето.", "tj": "Пас ман ҳам тобистонро дӯст медорам."},
             {"speaker": "小丽", "zh": "怎么？你也有漂亮的裙子？", "pinyin": "Zěnme? Nǐ yě yǒu piàoliang de qúnzi?", "uz": "Nima? Senda ham chiroyli ko'ylak bormi?", "ru": "Что? У тебя тоже есть красивое платье?", "tj": "Чӣ? Ту ҳам куртаи зебо дорӣ?"},
@@ -468,7 +468,7 @@ _LESSON_5_DIALOGUES = [
         "section_label": "课文 4",
         "scene_uz": "Xiaogangning uyida",
         "scene_ru": "У Сяогана дома",
-        "scene_tj": "Дар хонаи Сяогang",
+        "scene_tj": "Дар хонаи Сяоган",
         "word_nos": [12, 13],
         "grammar_nos": [1, 2],
         "dialogue": [
@@ -601,8 +601,8 @@ _LESSON_7_DIALOGUES = [
         "dialogue": [
             {"speaker": "同事", "zh": "那个漂亮的新同事是谁？", "pinyin": "Nà ge piàoliang de xīn tóngshì shì shéi?", "uz": "Anavi chiroyli yangi hamkasb kim?", "ru": "Кто эта красивая новая коллега?", "tj": "Он ҳамкори нави зебо кист?"},
             {"speaker": "小刚", "zh": "那是小丽。", "pinyin": "Nà shì Xiǎolì.", "uz": "U Xiaoli.", "ru": "Это Сяоли.", "tj": "Ин Сяоли аст."},
-            {"speaker": "同事", "zh": "她刚来北京吗？", "pinyin": "Tā gāng lái Běijīng ma?", "uz": "U Pekinga hozirgina keldimi?", "ru": "Она только что приехала в Пекин?", "tj": "Ӯ нав ба Пекин омад?"},
-            {"speaker": "小刚", "zh": "不，她在北京工作三年了。", "pinyin": "Bù, tā zài Běijīng gōngzuò sān nián le.", "uz": "Yo'q, u Pekinda uch yil ishlagan.", "ru": "Нет, она уже три года работает в Пекине.", "tj": "Не, ӯ дар Пекин се сол кор кардааст."},
+            {"speaker": "同事", "zh": "她刚来北京吗？", "pinyin": "Tā gāng lái Běijīng ma?", "uz": "U Pekinga yaqinda keldimi?", "ru": "Она только что приехала в Пекин?", "tj": "Ӯ нав ба Пекин омад?"},
+            {"speaker": "小刚", "zh": "不，她在北京工作三年了。", "pinyin": "Bù, tā zài Běijīng gōngzuò sān nián le.", "uz": "Yo'q, u uch yildan beri Pekinda ishlaydi.", "ru": "Нет, она уже три года работает в Пекине.", "tj": "Не, ӯ се сол боз дар Пекин кор мекунад."},
             {"speaker": "同事", "zh": "以前她在哪儿工作？", "pinyin": "Yǐqián tā zài nǎr gōngzuò?", "uz": "Oldin u qayerda ishlagan?", "ru": "Где она работала раньше?", "tj": "Пештар ӯ дар куҷо кор мекард?"},
             {"speaker": "小刚", "zh": "她在银行工作了两年以后来的我们公司。", "pinyin": "Tā zài yínháng gōngzuò le liǎng nián yǐhòu lái de wǒmen gōngsī.", "uz": "U bankda ikki yil ishlab, keyin bizning kompaniyaga kelgan.", "ru": "Она проработала в банке два года, потом пришла в нашу компанию.", "tj": "Ӯ дар бонк ду сол кор карда, баъд ба ширкати мо омад."},
         ],
@@ -633,10 +633,10 @@ _LESSON_7_DIALOGUES = [
         "word_nos": [6, 7],
         "grammar_nos": [1],
         "dialogue": [
-            {"speaker": "小刚", "zh": "我跟小丽下个月结婚，到时候欢迎你来。", "pinyin": "Wǒ gēn Xiǎolì xià ge yuè jié hūn, dào shíhou huānyíng nǐ lái.", "uz": "Men Xiaoli bilan keyingi oy turmush quraman, o'shanda kelishingdan xursand bo'lamiz.", "ru": "Мы с Сяоли в следующем месяце женимся, будем рады, если придёшь.", "tj": "Ман бо Сяоли моҳи дигар оиладор мешавам, он вақт хуш омадед."},
+            {"speaker": "小刚", "zh": "我跟小丽下个月结婚，到时候欢迎你来。", "pinyin": "Wǒ gēn Xiǎolì xià ge yuè jié hūn, dào shíhou huānyíng nǐ lái.", "uz": "Men Xiaoli bilan keyingi oy turmush quraman, o'shanda kelishingdan xursand bo'lamiz.", "ru": "Мы с Сяоли в следующем месяце женимся, будем рады, если придёшь.", "tj": "Ман бо Сяоли моҳи дигар оиладор мешавам, он вақт омаданатро интизорем."},
             {"speaker": "同事", "zh": "什么？结婚？", "pinyin": "Shénme? Jié hūn?", "uz": "Nima? Turmush qurasizlar?", "ru": "Что? Женитесь?", "tj": "Чӣ? Оиладор мешавед?"},
             {"speaker": "小刚", "zh": "对啊，突然吗？", "pinyin": "Duì a, tūrán ma?", "uz": "Ha, to'satdanmi?", "ru": "Да, неожиданно?", "tj": "Ҳа, ногаҳонӣ аст?"},
-            {"speaker": "同事", "zh": "你们不是刚认识吗？", "pinyin": "Nǐmen bú shì gāng rènshi ma?", "uz": "Sizlar endigina tanishmaganmidilaring?", "ru": "Разве вы не только что познакомились?", "tj": "Магар шумо нав шинос нашуда будед?"},
+            {"speaker": "同事", "zh": "你们不是刚认识吗？", "pinyin": "Nǐmen bú shì gāng rènshi ma?", "uz": "Sizlar endigina tanishmaganmidinglar?", "ru": "Разве вы не только что познакомились?", "tj": "Магар шумо нав шинос нашуда будед?"},
             {"speaker": "小刚", "zh": "我跟她都认识五年了。", "pinyin": "Wǒ gēn tā dōu rènshi wǔ nián le.", "uz": "Men u bilan besh yildan beri tanishman.", "ru": "Мы знакомы уже пять лет.", "tj": "Ман бо ӯ панҷ сол боз шиносам."},
             {"speaker": "同事", "zh": "你跟她结婚，那我怎么办啊？", "pinyin": "Nǐ gēn tā jié hūn, nà wǒ zěnme bàn a?", "uz": "Sen u bilan turmush qursang, men nima qilaman?", "ru": "Если ты женишься на ней, что мне делать?", "tj": "Агар ту бо ӯ оиладор шавӣ, ман чӣ кор мекунам?"},
         ],
@@ -713,7 +713,7 @@ _LESSON_8_DIALOGUES = [
             {"speaker": "马可", "zh": "是啊，真不想离开北京。", "pinyin": "Shì a, zhēn bù xiǎng líkāi Běijīng.", "uz": "Ha, Pekinni tark etgim kelmayapti.", "ru": "Да, совсем не хочется покидать Пекин.", "tj": "Ҳа, аслан намехоҳам Пекинро тарк кунам."},
             {"speaker": "小明", "zh": "我下星期不在北京，不能去机场送你了。", "pinyin": "Wǒ xià xīngqī bú zài Běijīng, bù néng qù jīchǎng sòng nǐ le.", "uz": "Keyingi hafta Pekinda bo'lmayman, aeroportga kuzatgani bora olmayman.", "ru": "На следующей неделе меня не будет в Пекине, я не смогу проводить тебя в аэропорт.", "tj": "Ҳафтаи дигар дар Пекин нестам, ба фурудгоҳ гусел карда наметавонам."},
             {"speaker": "马可", "zh": "没关系，你忙吧。", "pinyin": "Méi guānxi, nǐ máng ba.", "uz": "Hechqisi yo'q, ishing bilan bo'laver.", "ru": "Ничего, занимайся своими делами.", "tj": "Ҳеҷ гап не, ба корат машғул шав."},
-            {"speaker": "小明", "zh": "这个小熊猫送给你，欢迎你以后再到中国来。", "pinyin": "Zhè ge xiǎo xióngmāo sòng gěi nǐ, huānyíng nǐ yǐhòu zài dào Zhōngguó lái.", "uz": "Bu kichkina pandani senga sovg'a qilaman, kelajakda yana Xitoyga kelishingni kutamiz.", "ru": "Дарю тебе эту маленькую панду, будем рады, если потом снова приедешь в Китай.", "tj": "Ин пандаи хурдро ба ту тӯҳфа мекунам, хуш меоем, ки баъд боз ба Чин биёӣ."},
+            {"speaker": "小明", "zh": "这个小熊猫送给你，欢迎你以后再到中国来。", "pinyin": "Zhè ge xiǎo xióngmāo sòng gěi nǐ, huānyíng nǐ yǐhòu zài dào Zhōngguó lái.", "uz": "Bu kichkina pandani senga sovg'a qilaman, kelajakda yana Xitoyga kelishingni kutamiz.", "ru": "Дарю тебе эту маленькую панду, будем рады, если потом снова приедешь в Китай.", "tj": "Ин пандаи хурдро ба ту тӯҳфа мекунам, хурсанд мешавем, агар баъдтар боз ба Чин биёӣ."},
             {"speaker": "马可", "zh": "谢谢。希望以后能再见面。", "pinyin": "Xièxie. Xīwàng yǐhòu néng zài jiàn miàn.", "uz": "Rahmat. Kelajakda yana uchrashamiz degan umiddaman.", "ru": "Спасибо. Надеюсь, в будущем сможем снова встретиться.", "tj": "Ташаккур. Умедворам, ки баъд боз вохӯрем."},
         ],
     },
@@ -726,8 +726,8 @@ _LESSON_8_DIALOGUES = [
         "word_nos": [8, 9, 10, 11, 12],
         "grammar_nos": [2, 3],
         "dialogue": [
-            {"speaker": "小丽", "zh": "小刚，我们坐哪儿？", "pinyin": "Xiǎogāng, wǒmen zuò nǎr?", "uz": "Xiaogang, qayerga o'tiramiz?", "ru": "Сяоган, где сядем?", "tj": "Сяогang, куҷо менишинем?"},
-            {"speaker": "小刚", "zh": "你坐哪儿我就坐哪儿。", "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.", "uz": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.", "ru": "Где ты сядешь, там и я сяду.", "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам."},
+            {"speaker": "小丽", "zh": "小刚，我们坐哪儿？", "pinyin": "Xiǎogāng, wǒmen zuò nǎr?", "uz": "Xiaogang, qayerga o'tiramiz?", "ru": "Сяоган, где сядем?", "tj": "Сяоган, куҷо менишинем?"},
+            {"speaker": "小刚", "zh": "你坐哪儿我就坐哪儿。", "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.", "uz": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.", "ru": "Где ты сядешь, там и я сяду.", "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо менишинам."},
             {"speaker": "小丽", "zh": "坐这儿吧，这儿安静。你想喝什么饮料？", "pinyin": "Zuò zhèr ba, zhèr ānjìng. Nǐ xiǎng hē shénme yǐnliào?", "uz": "Shu yerga o'tiraylik, bu yer tinch. Qanday ichimlik ichmoqchisan?", "ru": "Сядем здесь, тут тихо. Что хочешь выпить?", "tj": "Ин ҷо менишинем, ин ҷо ором аст. Чӣ нӯшидан мехоҳӣ?"},
             {"speaker": "小刚", "zh": "你喝什么我就喝什么。", "pinyin": "Nǐ hē shénme wǒ jiù hē shénme.", "uz": "Sen nima ichsang, men ham shuni ichaman.", "ru": "Что ты выпьешь, то и я выпью.", "tj": "Ту чӣ нӯшӣ, ман ҳам ҳамонро менӯшам."},
             {"speaker": "小丽", "zh": "喝可乐吧。你等我一会儿，我马上回来。", "pinyin": "Hē kělè ba. Nǐ děng wǒ yíhuìr, wǒ mǎshàng huílai.", "uz": "Kola ichaylik. Meni biroz kut, darhol qaytaman.", "ru": "Давай колу. Подожди меня немного, я сразу вернусь.", "tj": "Кола менӯшем. Маро каме интизор шав, фавран бармегардам."},
@@ -770,7 +770,7 @@ _LESSON_9_VOCABULARY = [
     {"no": 12, "zh": "参加", "pinyin": "cānjiā", "pos": "v.", "uz": "qatnashmoq, ishtirok etmoq", "ru": "участвовать", "tj": "иштирок кардан"},
     {"no": 13, "zh": "影响", "pinyin": "yǐngxiǎng", "pos": "n./v.", "uz": "ta'sir; ta'sir qilmoq", "ru": "влияние; влиять", "tj": "таъсир; таъсир кардан"},
     {"no": 14, "zh": "大山", "pinyin": "Dàshān", "pos": "proper noun", "uz": "Dashan (ism)", "ru": "Дашань (имя)", "tj": "Дашан (ном)"},
-    {"no": 15, "zh": "李静", "pinyin": "Lǐ Jìng", "pos": "proper noun", "uz": "Li Jing (ism)", "ru": "Ли Цзин (имя)", "tj": "Ли Ҷинг (ном)"},
+    {"no": 15, "zh": "李静", "pinyin": "Lǐ Jìng", "pos": "proper noun", "uz": "Li Jing (ism)", "ru": "Ли Цзин (имя)", "tj": "Ли Цзин (ном)"},
 ]
 
 
@@ -784,11 +784,11 @@ _LESSON_9_DIALOGUES = [
         "word_nos": [1, 2, 3, 14, 15],
         "grammar_nos": [1, 2],
         "dialogue": [
-            {"speaker": "大山", "zh": "马可，你的中文越说越好了！", "pinyin": "Mǎkě, nǐ de Zhōngwén yuè shuō yuè hǎo le!", "uz": "Make, xitoychang tobora yaxshilanib boryapti!", "ru": "Марк, ты говоришь по-китайски всё лучше!", "tj": "Маке, забони чиниат торафт беҳтар мешавад!"},
-            {"speaker": "马可", "zh": "哪里哪里，我们班李静说得更好。", "pinyin": "Nǎli nǎli, wǒmen bān Lǐ Jìng shuō de gèng hǎo.", "uz": "Yo'g'e, bizning sinfdagi Li Jing yanada yaxshiroq gapiradi.", "ru": "Да что ты, Ли Цзин из нашего класса говорит ещё лучше.", "tj": "Не, Ли Ҷинг аз синфи мо боз беҳтар ҳарф мезанад."},
+            {"speaker": "大山", "zh": "马可，你的中文越说越好了！", "pinyin": "Mǎkě, nǐ de Zhōngwén yuè shuō yuè hǎo le!", "uz": "Marco, xitoychang tobora yaxshilanib boryapti!", "ru": "Марко, ты говоришь по-китайски всё лучше!", "tj": "Марко, забони чиниат торафт беҳтар мешавад!"},
+            {"speaker": "马可", "zh": "哪里哪里，我们班李静说得更好。", "pinyin": "Nǎli nǎli, wǒmen bān Lǐ Jìng shuō de gèng hǎo.", "uz": "Yo'g'e, bizning sinfdagi Li Jing yanada yaxshiroq gapiradi.", "ru": "Да что ты, Ли Цзин из нашего класса говорит ещё лучше.", "tj": "Не, Ли Цзин аз синфи мо боз беҳтар ҳарф мезанад."},
             {"speaker": "大山", "zh": "怎么好？", "pinyin": "Zěnme hǎo?", "uz": "Qanchalik yaxshi?", "ru": "Насколько хорошо?", "tj": "Чӣ гуна хуб?"},
             {"speaker": "马可", "zh": "她的汉语说得跟中国人一样好。", "pinyin": "Tā de Hànyǔ shuō de gēn Zhōngguórén yíyàng hǎo.", "uz": "U xitoychani xitoyliklar kabi yaxshi gapiradi.", "ru": "Она говорит по-китайски так же хорошо, как китайцы.", "tj": "Ӯ забони чиниро мисли чиниҳо хуб ҳарф мезанад."},
-            {"speaker": "大山", "zh": "李静？我怎么没听说过这个名字？", "pinyin": "Lǐ Jìng? Wǒ zěnme méi tīngshuō guo zhè ge míngzi?", "uz": "Li Jing? Nega bu ismni eshitmaganman?", "ru": "Ли Цзин? Почему я не слышал это имя?", "tj": "Ли Ҷинг? Чаро ин номро нашунидаам?"},
+            {"speaker": "大山", "zh": "李静？我怎么没听说过这个名字？", "pinyin": "Lǐ Jìng? Wǒ zěnme méi tīngshuō guo zhè ge míngzi?", "uz": "Li Jing? Nega bu ismni eshitmaganman?", "ru": "Ли Цзин? Почему я не слышал это имя?", "tj": "Ли Цзин? Чаро ин номро нашунидаам?"},
             {"speaker": "马可", "zh": "她是我们的汉语老师。", "pinyin": "Tā shì wǒmen de Hànyǔ lǎoshī.", "uz": "U bizning xitoy tili o'qituvchimiz.", "ru": "Она наша учительница китайского.", "tj": "Ӯ омӯзгори забони чинии мост."},
         ],
     },
@@ -831,11 +831,11 @@ _LESSON_9_DIALOGUES = [
         "section_label": "课文 4",
         "scene_uz": "Xiaomingning uyida",
         "scene_ru": "У Сяомина дома",
-        "scene_tj": "Дар хонаи Сяоминг",
+        "scene_tj": "Дар хонаи Сяомин",
         "word_nos": [12, 13],
         "grammar_nos": [1, 2],
         "dialogue": [
-            {"speaker": "同学", "zh": "小明，你的眼睛怎么跟大熊猫一样了？", "pinyin": "Xiǎomíng, nǐ de yǎnjing zěnme gēn dà xióngmāo yíyàng le?", "uz": "Xiaoming, ko'zlaring nega katta pandanikiga o'xshab qolgan?", "ru": "Сяомин, почему твои глаза стали как у большой панды?", "tj": "Сяоминг, чаро чашмонат мисли пандаи калон шудаанд?"},
+            {"speaker": "同学", "zh": "小明，你的眼睛怎么跟大熊猫一样了？", "pinyin": "Xiǎomíng, nǐ de yǎnjing zěnme gēn dà xióngmāo yíyàng le?", "uz": "Xiaoming, ko'zlaring nega katta pandanikiga o'xshab qolgan?", "ru": "Сяомин, почему твои глаза стали как у большой панды?", "tj": "Сяомин, чаро чашмонат мисли пандаи калон шудаанд?"},
             {"speaker": "小明", "zh": "我这几天脚疼，没休息好。", "pinyin": "Wǒ zhè jǐ tiān jiǎo téng, méi xiūxi hǎo.", "uz": "Shu kunlarda oyog'im og'riyapti, yaxshi dam ololmadim.", "ru": "В эти дни у меня болят ноги, я плохо отдыхал.", "tj": "Ин чанд рӯз поям дард мекунад, хуб истироҳат накардам."},
             {"speaker": "同学", "zh": "去医院了吗？医生说什么？", "pinyin": "Qù yīyuàn le ma? Yīshēng shuō shénme?", "uz": "Kasalxonaga bordingmi? Shifokor nima dedi?", "ru": "Ходил в больницу? Что сказал врач?", "tj": "Ба беморхона рафтӣ? Духтур чӣ гуфт?"},
             {"speaker": "小明", "zh": "他让我多休息。休息得越多，好得越快。", "pinyin": "Tā ràng wǒ duō xiūxi. Xiūxi de yuè duō, hǎo de yuè kuài.", "uz": "U menga ko'proq dam olishni aytdi. Qancha ko'p dam olsam, shuncha tez tuzalaman.", "ru": "Он сказал мне больше отдыхать. Чем больше отдыхаю, тем быстрее поправляюсь.", "tj": "Ӯ гуфт, ки бештар истироҳат кунам. Ҳар қадар бештар истироҳат кунам, ҳамон қадар зудтар хуб мешавам."},
@@ -875,12 +875,12 @@ _LESSON_10_DIALOGUES = [
         "word_nos": [1, 2],
         "grammar_nos": [1],
         "dialogue": [
-            {"speaker": "朋友", "zh": "大山，你和马可谁个子高？", "pinyin": "Dàshān, nǐ hé Mǎkě shéi gèzi gāo?", "uz": "Dashan, sen bilan Make, kimning bo'yi balandroq?", "ru": "Дашань, кто выше ростом, ты или Марк?", "tj": "Дашан, ту ё Маке, қади кӣ баландтар аст?"},
-            {"speaker": "大山", "zh": "马可比我高，我比马可矮一点儿。", "pinyin": "Mǎkě bǐ wǒ gāo, wǒ bǐ Mǎkě ǎi yìdiǎnr.", "uz": "Make mendan baland, men Makedan biroz pastroqman.", "ru": "Марк выше меня, я немного ниже Марка.", "tj": "Маке аз ман баландтар аст, ман аз Маке каме пасттарам."},
+            {"speaker": "朋友", "zh": "大山，你和马可谁个子高？", "pinyin": "Dàshān, nǐ hé Mǎkě shéi gèzi gāo?", "uz": "Dashan, sen bilan Marco, kimning bo'yi balandroq?", "ru": "Дашань, кто выше ростом, ты или Марко?", "tj": "Дашан, ту ё Марко, қади кӣ баландтар аст?"},
+            {"speaker": "大山", "zh": "马可比我高，我比马可矮一点儿。", "pinyin": "Mǎkě bǐ wǒ gāo, wǒ bǐ Mǎkě ǎi yìdiǎnr.", "uz": "Marco mendan baland, men Marcodan biroz pastroqman.", "ru": "Марко выше меня, я немного ниже Марко.", "tj": "Марко аз ман баландтар аст, ман аз Марко каме пасттарам."},
             {"speaker": "朋友", "zh": "那你们谁大？", "pinyin": "Nà nǐmen shéi dà?", "uz": "Unda sizlardan kim kattaroq?", "ru": "Тогда кто из вас старше?", "tj": "Пас кадоматон калонтар аст?"},
-            {"speaker": "大山", "zh": "我比马可大两岁。", "pinyin": "Wǒ bǐ Mǎkě dà liǎng suì.", "uz": "Men Makedan ikki yosh kattaman.", "ru": "Я старше Марка на два года.", "tj": "Ман аз Маке ду сол калонтарам."},
+            {"speaker": "大山", "zh": "我比马可大两岁。", "pinyin": "Wǒ bǐ Mǎkě dà liǎng suì.", "uz": "Men Marcodan ikki yosh kattaman.", "ru": "Я старше Марко на два года.", "tj": "Ман аз Марко ду сол калонтарам."},
             {"speaker": "朋友", "zh": "你们谁的汉语说得更好？", "pinyin": "Nǐmen shéi de Hànyǔ shuō de gèng hǎo?", "uz": "Sizlardan kim xitoychani yaxshiroq gapiradi?", "ru": "Кто из вас лучше говорит по-китайски?", "tj": "Кадоматон забони чиниро беҳтар ҳарф мезанед?"},
-            {"speaker": "大山", "zh": "马可比我说得好一些，我的汉语没有他好。", "pinyin": "Mǎkě bǐ wǒ shuō de hǎo yìxiē, wǒ de Hànyǔ méiyǒu tā hǎo.", "uz": "Make mendan biroz yaxshiroq gapiradi, mening xitoycham unikidek yaxshi emas.", "ru": "Марк говорит немного лучше меня, мой китайский не так хорош, как его.", "tj": "Маке аз ман каме беҳтар ҳарф мезанад, забони чинии ман мисли ӯ хуб нест."},
+            {"speaker": "大山", "zh": "马可比我说得好一些，我的汉语没有他好。", "pinyin": "Mǎkě bǐ wǒ shuō de hǎo yìxiē, wǒ de Hànyǔ méiyǒu tā hǎo.", "uz": "Marco mendan biroz yaxshiroq gapiradi, mening xitoycham unikidek yaxshi emas.", "ru": "Марко говорит немного лучше меня, мой китайский не так хорош, как его.", "tj": "Марко аз ман каме беҳтар ҳарф мезанад, забони чинии ман мисли ӯ хуб нест."},
         ],
     },
     {
@@ -988,7 +988,7 @@ _LESSON_11_DIALOGUES = [
         "grammar_nos": [1, 2],
         "dialogue": [
             {"speaker": "周明", "zh": "会议结束后，别忘记把空调关了。", "pinyin": "Huìyì jiéshù hòu, bié wàngjì bǎ kōngtiáo guān le.", "uz": "Majlis tugagach, konditsionerni o'chirishni unutma.", "ru": "После окончания совещания не забудь выключить кондиционер.", "tj": "Баъд аз анҷоми маҷлис хомӯш кардани кондитсионерро фаромӯш накун."},
-            {"speaker": "小丽", "zh": "好的。王经理两点左右来了个电话。", "pinyin": "Hǎo de. Wáng jīnglǐ liǎng diǎn zuǒyòu lái le ge diànhuà.", "uz": "Xo'p. Menejer Wang soat ikki atrofida qo'ng'iroq qildi.", "ru": "Хорошо. Менеджер Ван около двух позвонил.", "tj": "Хуб. Мудир Ванг тахминан соати ду занг зад."},
+            {"speaker": "小丽", "zh": "好的。王经理两点左右来了个电话。", "pinyin": "Hǎo de. Wáng jīnglǐ liǎng diǎn zuǒyòu lái le ge diànhuà.", "uz": "Xo'p. Menejer Wang soat ikki atrofida qo'ng'iroq qildi.", "ru": "Хорошо. Менеджер Ван около двух позвонил.", "tj": "Хуб. Мудир Ван тахминан соати ду занг зад."},
             {"speaker": "周明", "zh": "他已经到北京了？", "pinyin": "Tā yǐjīng dào Běijīng le?", "uz": "U allaqachon Pekinga yetibdimi?", "ru": "Он уже прибыл в Пекин?", "tj": "Ӯ аллакай ба Пекин расидааст?"},
             {"speaker": "小丽", "zh": "是的，他正坐地铁来我们公司呢。", "pinyin": "Shì de, tā zhèng zuò dìtiě lái wǒmen gōngsī ne.", "uz": "Ha, u hozir metroda kompaniyamizga kelyapti.", "ru": "Да, он сейчас едет в нашу компанию на метро.", "tj": "Ҳа, ӯ ҳоло бо метро ба ширкати мо меояд."},
             {"speaker": "周明", "zh": "等他到了就告诉我。", "pinyin": "Děng tā dào le jiù gàosu wǒ.", "uz": "U yetib kelgach, menga ayt.", "ru": "Когда он приедет, скажи мне.", "tj": "Вақте расид, ба ман гӯй."},
@@ -1062,7 +1062,7 @@ _LESSON_12_DIALOGUES = [
             {"speaker": "小丽", "zh": "你怎么这么早就要睡觉了？以前都要12点以后才睡觉。", "pinyin": "Nǐ zěnme zhème zǎo jiù yào shuìjiào le? Yǐqián dōu yào shí'èr diǎn yǐhòu cái shuìjiào.", "uz": "Nega bunchalik erta uxlashga yotyapsan? Oldin doim soat 12 dan keyin uxlar eding.", "ru": "Почему ты так рано собираешься спать? Раньше ты всегда ложился после 12.", "tj": "Чаро ин қадар барвақт хоб карданӣ ҳастӣ? Пештар ҳамеша баъд аз соати 12 мехобидӣ."},
             {"speaker": "小刚", "zh": "我明天8点就要到公司。", "pinyin": "Wǒ míngtiān bā diǎn jiù yào dào gōngsī.", "uz": "Men ertaga soat 8 dayoq kompaniyaga yetib borishim kerak.", "ru": "Завтра мне уже в 8 нужно быть в компании.", "tj": "Ман пагоҳ соати 8 бояд ба ширкат расам."},
             {"speaker": "小丽", "zh": "有事吗？", "pinyin": "Yǒu shì ma?", "uz": "Biror ish bormi?", "ru": "Есть дела?", "tj": "Коре ҳаст?"},
-            {"speaker": "小刚", "zh": "经理生气了，他告诉我，明天8点不到，以后就别来了。", "pinyin": "Jīnglǐ shēng qì le, tā gàosu wǒ, míngtiān bā diǎn bú dào, yǐhòu jiù bié lái le.", "uz": "Menejer jahli chiqdi, u menga: ertaga soat 8 da kelmasang, keyin umuman kelma, dedi.", "ru": "Менеджер рассердился и сказал мне: если завтра к 8 не придёшь, больше не приходи.", "tj": "Мудир хашмгин шуд, гуфт: агар пагоҳ соати 8 нарасӣ, дигар наё."},
+            {"speaker": "小刚", "zh": "经理生气了，他告诉我，明天8点不到，以后就别来了。", "pinyin": "Jīnglǐ shēng qì le, tā gàosu wǒ, míngtiān bā diǎn bú dào, yǐhòu jiù bié lái le.", "uz": "Menejerning jahli chiqdi, u menga: ertaga soat 8 da kelmasang, keyin umuman kelma, dedi.", "ru": "Менеджер рассердился и сказал мне: если завтра к 8 не придёшь, больше не приходи.", "tj": "Мудир хашмгин шуд, гуфт: агар пагоҳ соати 8 нарасӣ, дигар наё."},
         ],
     },
     {
@@ -1117,7 +1117,7 @@ _LESSON_12_DIALOGUES = [
 _LESSON_13_VOCABULARY = [
     {"no": 1, "zh": "终于", "pinyin": "zhōngyú", "pos": "adv.", "uz": "nihoyat, oxiri", "ru": "наконец", "tj": "ниҳоят"},
     {"no": 2, "zh": "爷爷", "pinyin": "yéye", "pos": "n.", "uz": "bobo", "ru": "дедушка", "tj": "бобо"},
-    {"no": 3, "zh": "礼物", "pinyin": "lǐwù", "pos": "n.", "uz": "sovg'a", "ru": "подарок", "tj": "туҳфа"},
+    {"no": 3, "zh": "礼物", "pinyin": "lǐwù", "pos": "n.", "uz": "sovg'a", "ru": "подарок", "tj": "тӯҳфа"},
     {"no": 4, "zh": "奶奶", "pinyin": "nǎinai", "pos": "n.", "uz": "buvi", "ru": "бабушка", "tj": "биби"},
     {"no": 5, "zh": "遇到", "pinyin": "yùdào", "pos": "v.", "uz": "duch kelmoq, uchratmoq", "ru": "встретить, столкнуться", "tj": "дучор шудан, вохӯрдан"},
     {"no": 6, "zh": "一边", "pinyin": "yìbiān", "pos": "adv.", "uz": "bir vaqtda, bir tarafdan", "ru": "одновременно", "tj": "ҳамзамон"},
@@ -1146,8 +1146,8 @@ _LESSON_13_DIALOGUES = [
             {"speaker": "小丽", "zh": "你终于回来了！从哪儿买回来这么多东西啊？", "pinyin": "Nǐ zhōngyú huílai le! Cóng nǎr mǎi huílai zhème duō dōngxi a?", "uz": "Nihoyat qaytding! Shuncha narsani qayerdan sotib olib kelding?", "ru": "Наконец-то ты вернулся! Откуда ты купил столько вещей?", "tj": "Ниҳоят баргаштӣ! Ин қадар чизро аз куҷо харида овардӣ?"},
             {"speaker": "小刚", "zh": "都是从那边的商店买回来的。", "pinyin": "Dōu shì cóng nàbiān de shāngdiàn mǎi huílai de.", "uz": "Hammasini u yerdagi do'kondan sotib olib keldim.", "ru": "Всё купил в магазине там.", "tj": "Ҳамаро аз мағозаи он тараф харида овардам."},
             {"speaker": "小丽", "zh": "怎么还买红酒回来了？谁喝啊？", "pinyin": "Zěnme hái mǎi hóngjiǔ huílai le? Shéi hē a?", "uz": "Nega vino ham sotib olib kelding? Kim ichadi?", "ru": "Зачем ещё купил вино? Кто будет пить?", "tj": "Чаро боз шароб харида овардӣ? Кӣ менӯшад?"},
-            {"speaker": "小刚", "zh": "这是给爷爷的礼物，明天我们一起送过去，看看爷爷奶奶。", "pinyin": "Zhè shì gěi yéye de lǐwù, míngtiān wǒmen yìqǐ sòng guòqu, kànkan yéye nǎinai.", "uz": "Bu bobomga sovg'a, ertaga birga olib borib, bobo-buvimni ko'ramiz.", "ru": "Это подарок дедушке, завтра вместе отвезём и навестим бабушку с дедушкой.", "tj": "Ин туҳфа барои бобо, пагоҳ якҷоя мебарем ва бобову бибиро мебинем."},
-            {"speaker": "小丽", "zh": "那我的礼物呢？快拿出来让我看看。", "pinyin": "Nà wǒ de lǐwù ne? Kuài ná chūlai ràng wǒ kànkan.", "uz": "Unda mening sovg'am-chi? Tez olib chiq, ko'ray.", "ru": "А мой подарок? Доставай скорее, дай посмотреть.", "tj": "Пас туҳфаи ман чӣ? Зуд барор, бинам."},
+            {"speaker": "小刚", "zh": "这是给爷爷的礼物，明天我们一起送过去，看看爷爷奶奶。", "pinyin": "Zhè shì gěi yéye de lǐwù, míngtiān wǒmen yìqǐ sòng guòqu, kànkan yéye nǎinai.", "uz": "Bu bobomga sovg'a, ertaga birga olib borib, bobo-buvimni ko'ramiz.", "ru": "Это подарок дедушке, завтра вместе отвезём и навестим бабушку с дедушкой.", "tj": "Ин тӯҳфа барои бобо, пагоҳ якҷоя мебарем ва бобову бибиро мебинем."},
+            {"speaker": "小丽", "zh": "那我的礼物呢？快拿出来让我看看。", "pinyin": "Nà wǒ de lǐwù ne? Kuài ná chūlai ràng wǒ kànkan.", "uz": "Unda mening sovg'am-chi? Tez olib chiq, ko'ray.", "ru": "А мой подарок? Доставай скорее, дай посмотреть.", "tj": "Пас тӯҳфаи ман чӣ? Зуд барор, бинам."},
             {"speaker": "小刚", "zh": "我不是已经回来了吗？", "pinyin": "Wǒ bú shì yǐjīng huílai le ma?", "uz": "Men allaqachon qaytib keldim-ku?", "ru": "Разве я уже не вернулся?", "tj": "Магар ман аллакай барнагаштам?"},
         ],
     },
@@ -1177,9 +1177,9 @@ _LESSON_13_DIALOGUES = [
         "word_nos": [8, 9, 10, 11, 12],
         "grammar_nos": [2],
         "dialogue": [
-            {"speaker": "同事", "zh": "小丽，周末你一般跟小刚出去看电影吗？", "pinyin": "Xiǎolì, zhōumò nǐ yìbān gēn Xiǎogāng chūqu kàn diànyǐng ma?", "uz": "Xiaoli, dam olish kunlari odatda Xiaogang bilan kinoga chiqasanmi?", "ru": "Сяоли, по выходным ты обычно ходишь с Сяоганом в кино?", "tj": "Сяоли, охири ҳафта одатан бо Сяоганг кино дидан меравӣ?"},
+            {"speaker": "同事", "zh": "小丽，周末你一般跟小刚出去看电影吗？", "pinyin": "Xiǎolì, zhōumò nǐ yìbān gēn Xiǎogāng chūqu kàn diànyǐng ma?", "uz": "Xiaoli, dam olish kunlari odatda Xiaogang bilan kinoga chiqasanmi?", "ru": "Сяоли, по выходным ты обычно ходишь с Сяоганом в кино?", "tj": "Сяоли, охири ҳафта одатан бо Сяоган кино дидан меравӣ?"},
             {"speaker": "小丽", "zh": "我很少去电影院看电影，我更愿意在家看电视。", "pinyin": "Wǒ hěn shǎo qù diànyǐngyuàn kàn diànyǐng, wǒ gèng yuànyì zài jiā kàn diànshì.", "uz": "Men kinoteatrga juda kam boraman, uyda televizor ko'rishni ko'proq xohlayman.", "ru": "Я редко хожу в кинотеатр, больше предпочитаю смотреть телевизор дома.", "tj": "Ман ба кинотеатр кам меравам, бештар дар хона телевизор диданро мехоҳам."},
-            {"speaker": "同事", "zh": "看电视有什么意思啊？", "pinyin": "Kàn diànshì yǒu shénme yìsi a?", "uz": "Televizor ko'rishning nimasi qiziq?", "ru": "Что интересного в телевизоре?", "tj": "Телевизор дидан чӣ ҷолиб дорад?"},
+            {"speaker": "同事", "zh": "看电视有什么意思啊？", "pinyin": "Kàn diànshì yǒu shénme yìsi a?", "uz": "Televizor ko'rishning nimasi qiziq?", "ru": "Что интересного в телевизоре?", "tj": "Дар телевизор чӣ чизи ҷолиб ҳаст?"},
             {"speaker": "小丽", "zh": "可以一边吃一边看，坐久了还可以站起来休息一会儿。", "pinyin": "Kěyǐ yìbiān chī yìbiān kàn, zuò jiǔ le hái kěyǐ zhàn qǐlai xiūxi yíhuìr.", "uz": "Yeb turib ko'rsa bo'ladi, uzoq o'tirsang turib biroz dam olsa bo'ladi.", "ru": "Можно есть и смотреть одновременно, а если долго сидишь, можно встать и отдохнуть.", "tj": "Метавонӣ ҳамзамон хӯрӣ ва бинӣ, дер нишинӣ, бархеста каме истироҳат мекунӣ."},
             {"speaker": "同事", "zh": "你应该多出去走走，这样你们的生活会更有意思。", "pinyin": "Nǐ yīnggāi duō chūqu zǒuzou, zhèyàng nǐmen de shēnghuó huì gèng yǒu yìsi.", "uz": "Ko'proq tashqariga chiqib sayr qilishing kerak, shunda hayotingiz qiziqroq bo'ladi.", "ru": "Тебе надо чаще выходить гулять, так ваша жизнь будет интереснее.", "tj": "Бояд бештар берун баромада сайр кунӣ, ҳамин тавр зиндагиятон ҷолибтар мешавад."},
             {"speaker": "小丽", "zh": "有他在，我的生活已经很有意思了。", "pinyin": "Yǒu tā zài, wǒ de shēnghuó yǐjīng hěn yǒu yìsi le.", "uz": "U bor ekan, hayotim allaqachon juda qiziq.", "ru": "Когда он рядом, моя жизнь уже очень интересная.", "tj": "Ӯ бошад, зиндагиям аллакай хеле ҷолиб аст."},
@@ -1260,7 +1260,7 @@ _LESSON_14_DIALOGUES = [
         "section_label": "课文 3",
         "scene_uz": "Xiaomingning uyida",
         "scene_ru": "У Сяомина дома",
-        "scene_tj": "Дар хонаи Сяоминг",
+        "scene_tj": "Дар хонаи Сяомин",
         "word_nos": [7, 8, 9, 10, 11, 12, 13, 14],
         "grammar_nos": [1, 2, 3],
         "dialogue": [
@@ -1426,7 +1426,7 @@ _LESSON_16_DIALOGUES = [
         "grammar_nos": [2, 3],
         "dialogue": [
             {"speaker": "同事", "zh": "谢谢你们来看我女儿。你送的小皮鞋和小帽子真漂亮！", "pinyin": "Xièxie nǐmen lái kàn wǒ nǚ'ér. Nǐ sòng de xiǎo píxié hé xiǎo màozi zhēn piàoliang!", "uz": "Qizimni ko'rgani kelganingiz uchun rahmat. Siz sovg'a qilgan kichik charm tufli va kichik shlyapa juda chiroyli!", "ru": "Спасибо, что пришли посмотреть мою дочь. Маленькие кожаные туфельки и шапочка, которые ты подарила, очень красивые!", "tj": "Ташаккур, ки духтарамро дидан омадед. Пойафзоли чармии хурд ва кулоҳи хурде, ки ту додӣ, хеле зебо аст!"},
-            {"speaker": "小丽", "zh": "别客气，你女儿长得白白的、胖胖的，真可爱！现在多高了？", "pinyin": "Bié kèqi, nǐ nǚ'ér zhǎng de báibái de, pàngpàng de, zhēn kě'ài! Xiànzài duō gāo le?", "uz": "Arzimaydi, qizingiz oppoq, dumaloqqina bo'lib o'syapti, juda yoqimli! Hozir bo'yi qancha?", "ru": "Не за что, ваша дочь такая беленькая и пухленькая, очень милая! Какого она сейчас роста?", "tj": "Марҳамат, духтаратон сафедча ва фарбеҳча калон мешавад, хеле дилрабо! Ҳоло қаддаш чанд аст?"},
+            {"speaker": "小丽", "zh": "别客气，你女儿长得白白的、胖胖的，真可爱！现在多高了？", "pinyin": "Bié kèqi, nǐ nǚ'ér zhǎng de báibái de, pàngpàng de, zhēn kě'ài! Xiànzài duō gāo le?", "uz": "Arzimaydi, qizingiz oppoq, dumaloqqina bo'lib o'syapti, juda yoqimli! Hozir bo'yi qancha?", "ru": "Не за что, ваша дочь такая беленькая и пухленькая, очень милая! Какого она сейчас роста?", "tj": "Намеарзад, духтаратон сафедча ва фарбеҳча калон мешавад, хеле дилрабо! Ҳоло қаддаш чанд аст?"},
             {"speaker": "同事", "zh": "快1米了，25公斤。", "pinyin": "Kuài yì mǐ le, èrshíwǔ gōngjīn.", "uz": "Deyarli bir metr, 25 kilogramm.", "ru": "Почти один метр, 25 килограммов.", "tj": "Қариб як метр, 25 килограмм."},
             {"speaker": "小丽", "zh": "你看她鼻子小小的，头发黑黑的，长得像谁？", "pinyin": "Nǐ kàn tā bízi xiǎoxiǎo de, tóufa hēihēi de, zhǎng de xiàng shéi?", "uz": "Qarang, burni kichkinagina, sochi qop-qora, kimga o'xshab o'syapti?", "ru": "Посмотри, у неё маленький носик, чёрные волосы, на кого она похожа?", "tj": "Бин, биниаш хурдча, мӯяш сиёҳча, ба кӣ монанд калон мешавад?"},
             {"speaker": "同事", "zh": "像她爸爸，刚出生时她爸爸高兴得一个晚上都没睡着。", "pinyin": "Xiàng tā bàba, gāng chūshēng shí tā bàba gāoxìng de yí ge wǎnshang dōu méi shuì zháo.", "uz": "Dadasiga o'xshaydi, endi tug'ilganida dadasi xursandligidan butun kecha uxlay olmagan.", "ru": "На её папу. Когда она только родилась, её папа так радовался, что всю ночь не мог уснуть.", "tj": "Ба падараш монанд. Вақте нав таваллуд шуд, падараш аз хурсандӣ тамоми шаб хоб карда натавонист."},
@@ -1542,7 +1542,7 @@ _LESSON_17_DIALOGUES = [
         "word_nos": [10, 11, 12, 13, 14, 15, 16],
         "grammar_nos": [3],
         "dialogue": [
-            {"speaker": "旁白", "zh": "“运动很重要”这句话谁都懂。但是你知道怎么运动吗？第一，要选择“对”的时间。一般来说，早上9点是最好的时间，冬天要再晚一些。第二，要选择“对”的地点，公园、山上、游泳馆，这些地方都可以运动。第三，必须要根据自己的健康情况运动。如果你很久没爬山或者游泳了，运动一会儿就一定要休息休息。还要记得刚运动完口渴的时候，不要马上喝水。", "pinyin": "“Yùndòng hěn zhòngyào” zhè jù huà shéi dōu dǒng. Dànshì nǐ zhīdào zěnme yùndòng ma? Dì yī, yào xuǎnzé “duì” de shíjiān. Yìbān lái shuō, zǎoshang jiǔ diǎn shì zuì hǎo de shíjiān, dōngtiān yào zài wǎn yìxiē. Dì èr, yào xuǎnzé “duì” de dìdiǎn, gōngyuán, shānshang, yóuyǒngguǎn, zhèxiē dìfang dōu kěyǐ yùndòng. Dì sān, bìxū yào gēnjù zìjǐ de jiànkāng qíngkuàng yùndòng. Rúguǒ nǐ hěn jiǔ méi pá shān huòzhě yóuyǒng le, yùndòng yíhuìr jiù yídìng yào xiūxi xiūxi. Hái yào jìde gāng yùndòng wán kǒu kě de shíhou, bú yào mǎshàng hē shuǐ.", "uz": "“Sport juda muhim” degan gapni hamma tushunadi. Lekin qanday sport qilishni bilasizmi? Birinchidan, “to'g'ri” vaqtni tanlash kerak. Odatda ertalab soat 9 eng yaxshi vaqt, qishda esa biroz kechroq bo'lgani yaxshi. Ikkinchidan, “to'g'ri” joyni tanlash kerak: park, tog', suzish havzasi kabi joylarda sport qilish mumkin. Uchinchidan, o'z sog'lig'ingiz holatiga ko'ra sport qilish shart. Agar uzoq vaqt toqqa chiqmagan yoki suzmagan bo'lsangiz, bir oz harakat qilgach albatta dam olish kerak. Yana sportdan keyin og'iz quriganda darhol suv ichmaslikni esda tuting.", "ru": "Фразу “спорт очень важен” понимают все. Но знаете ли вы, как заниматься спортом? Во-первых, нужно выбрать “правильное” время. Обычно лучшее время - 9 утра, зимой лучше немного позже. Во-вторых, нужно выбрать “правильное” место: парк, горы, бассейн - все эти места подходят для занятий. В-третьих, обязательно занимайтесь спортом с учетом состояния здоровья. Если вы давно не ходили в горы или не плавали, после небольшой нагрузки обязательно отдохните. И помните: если после спорта хочется пить, не пейте воду сразу.", "tj": "Ҷумлаи “варзиш хеле муҳим аст”-ро ҳама мефаҳманд. Аммо медонед чӣ гуна варзиш кардан лозим? Аввал, вақти “дуруст”-ро интихоб кардан лозим. Одатан соати 9-и саҳар беҳтарин вақт аст, зимистон бошад каме дертар беҳтар. Дуюм, ҷои “дуруст”-ро интихоб кардан лозим: боғ, кӯҳ, ҳавзи шиноварӣ - ин ҷойҳо барои варзиш мувофиқанд. Сеюм, ҳатман мувофиқи ҳолати саломатии худ варзиш кунед. Агар муддати дароз ба кӯҳ нарафта ё шиноварӣ накарда бошед, баъди каме ҳаракат ҳатман дам гиред. Ҳамчунин вақте баъди варзиш ташна мешавед, фавран об нӯшиданро фаромӯш накунед."},
+            {"speaker": "旁白", "zh": "“运动很重要”这句话谁都懂。但是你知道怎么运动吗？第一，要选择“对”的时间。一般来说，早上9点是最好的时间，冬天要再晚一些。第二，要选择“对”的地点，公园、山上、游泳馆，这些地方都可以运动。第三，必须要根据自己的健康情况运动。如果你很久没爬山或者游泳了，运动一会儿就一定要休息休息。还要记得刚运动完口渴的时候，不要马上喝水。", "pinyin": "“Yùndòng hěn zhòngyào” zhè jù huà shéi dōu dǒng. Dànshì nǐ zhīdào zěnme yùndòng ma? Dì yī, yào xuǎnzé “duì” de shíjiān. Yìbān lái shuō, zǎoshang jiǔ diǎn shì zuì hǎo de shíjiān, dōngtiān yào zài wǎn yìxiē. Dì èr, yào xuǎnzé “duì” de dìdiǎn, gōngyuán, shānshang, yóuyǒngguǎn, zhèxiē dìfang dōu kěyǐ yùndòng. Dì sān, bìxū yào gēnjù zìjǐ de jiànkāng qíngkuàng yùndòng. Rúguǒ nǐ hěn jiǔ méi pá shān huòzhě yóuyǒng le, yùndòng yíhuìr jiù yídìng yào xiūxi xiūxi. Hái yào jìde gāng yùndòng wán kǒu kě de shíhou, bú yào mǎshàng hē shuǐ.", "uz": "“Sport juda muhim” degan gapni hamma tushunadi. Lekin qanday sport qilishni bilasizmi? Birinchidan, “to'g'ri” vaqtni tanlash kerak. Odatda ertalab soat 9 eng yaxshi vaqt, qishda esa biroz kechroq bo'lgani yaxshi. Ikkinchidan, “to'g'ri” joyni tanlash kerak: park, tog', suzish havzasi kabi joylarda sport qilish mumkin. Uchinchidan, o'z sog'lig'ingiz holatiga ko'ra sport qilish shart. Agar uzoq vaqt toqqa chiqmagan yoki suzmagan bo'lsangiz, bir oz harakat qilgach albatta dam olish kerak. Yana sportdan keyin og'iz quriganda darhol suv ichmaslikni esda tuting.", "ru": "Фразу “спорт очень важен” понимают все. Но знаете ли вы, как заниматься спортом? Во-первых, нужно выбрать “правильное” время. Обычно лучшее время - 9 утра, зимой лучше немного позже. Во-вторых, нужно выбрать “правильное” место: парк, горы, бассейн - все эти места подходят для занятий. В-третьих, обязательно занимайтесь спортом с учетом состояния здоровья. Если вы давно не ходили в горы или не плавали, после небольшой нагрузки обязательно отдохните. И помните: если после спорта хочется пить, не пейте воду сразу.", "tj": "Ҷумлаи “варзиш хеле муҳим аст”-ро ҳама мефаҳманд. Аммо медонед чӣ гуна варзиш кардан лозим? Аввал, вақти “дуруст”-ро интихоб кардан лозим. Одатан соати 9-и саҳар беҳтарин вақт аст, зимистон бошад каме дертар беҳтар. Дуюм, ҷои “дуруст”-ро интихоб кардан лозим: боғ, кӯҳ, ҳавзи шиноварӣ - ин ҷойҳо барои варзиш мувофиқанд. Сеюм, ҳатман мувофиқи ҳолати саломатии худ варзиш кунед. Агар муддати дароз ба кӯҳ нарафта ё шиноварӣ накарда бошед, баъди каме ҳаракат ҳатман дам гиред. Ҳамчунин вақте баъди варзиш ташна мешавед, фавран об нанӯшед."},
         ],
     },
 ]
@@ -1647,7 +1647,7 @@ _LESSON_19_VOCABULARY = [
     {"no": 9, "zh": "过", "pinyin": "guò", "pos": "v.", "uz": "o'tkazmoq, o'tmoq", "ru": "проводить, проходить", "tj": "гузаронидан, гузаштан"},
     {"no": 10, "zh": "鸟", "pinyin": "niǎo", "pos": "n.", "uz": "qush", "ru": "птица", "tj": "парранда"},
     {"no": 11, "zh": "哭", "pinyin": "kū", "pos": "v.", "uz": "yig'lamoq", "ru": "плакать", "tj": "гиря кардан"},
-    {"no": 12, "zh": "黄河", "pinyin": "Huáng Hé", "pos": "n.", "uz": "Huanghe, Sariq daryo", "ru": "Хуанхэ, Желтая река", "tj": "Ҳуанхэ, Дарёи Зард"},
+    {"no": 12, "zh": "黄河", "pinyin": "Huáng Hé", "pos": "n.", "uz": "Huanghe, Sariq daryo", "ru": "Хуанхэ, Желтая река", "tj": "Хуанхэ, Дарёи Зард"},
     {"no": 13, "zh": "船", "pinyin": "chuán", "pos": "n.", "uz": "qayiq, kema", "ru": "лодка, корабль", "tj": "қаиқ, киштӣ"},
     {"no": 14, "zh": "经过", "pinyin": "jīngguò", "pos": "v.", "uz": "yonidan o'tmoq, boshdan kechirmoq", "ru": "проходить мимо, переживать", "tj": "аз назди чизе гузаштан, аз сар гузаронидан"},
 ]
@@ -1681,7 +1681,7 @@ _LESSON_19_DIALOGUES = [
         "dialogue": [
             {"speaker": "小丽", "zh": "上次我们参加骑马比赛的照片，我选了几张洗出来了。", "pinyin": "Shàng cì wǒmen cānjiā qí mǎ bǐsài de zhàopiàn, wǒ xuǎn le jǐ zhāng xǐ chūlai le.", "uz": "O'tgan safar ot minish musobaqasida tushgan suratlarimizdan bir nechtasini tanlab chiqardim.", "ru": "Я выбрала и распечатала несколько фотографий с прошлых соревнований по верховой езде.", "tj": "Аз аксҳои мусобиқаи аспсавории дафъаи гузашта чандтоашро интихоб карда чоп кардам."},
             {"speaker": "同事", "zh": "快给我看看。骑得最快的这位是谁？", "pinyin": "Kuài gěi wǒ kànkan. Qí de zuì kuài de zhè wèi shì shéi?", "uz": "Tezroq ko'rsat. Eng tez mingan bu kishi kim?", "ru": "Скорее покажи. Кто этот человек, который ехал быстрее всех?", "tj": "Зуд ба ман нишон деҳ. Ин шахсе, ки аз ҳама тез савор шудааст, кист?"},
-            {"speaker": "小丽", "zh": "你没看出来吗？他是小刚啊。", "pinyin": "Nǐ méi kàn chūlai ma? Tā shì Xiǎogāng a.", "uz": "Tanimadingmi? Bu Xiaogang-ku.", "ru": "Ты не узнал? Это Сяоган.", "tj": "Нашинохтӣ? Ин Сяогang аст."},
+            {"speaker": "小丽", "zh": "你没看出来吗？他是小刚啊。", "pinyin": "Nǐ méi kàn chūlai ma? Tā shì Xiǎogāng a.", "uz": "Tanimadingmi? Bu Xiaogang-ku.", "ru": "Ты не узнал? Это Сяоган.", "tj": "Нашинохтӣ? Ин Сяоган аст."},
             {"speaker": "同事", "zh": "怎么看上去跟现在不太一样？", "pinyin": "Zěnme kàn shangqu gēn xiànzài bú tài yíyàng?", "uz": "Nega hozirgidan boshqacharoq ko'rinadi?", "ru": "Почему он выглядит не совсем так, как сейчас?", "tj": "Чаро аз ҳозирааш каме дигар менамояд?"},
             {"speaker": "小丽", "zh": "他上班穿西服、衬衫，比赛的时候穿的是运动服。", "pinyin": "Tā shàng bān chuān xīfú, chènshān, bǐsài de shíhou chuān de shì yùndòngfú.", "uz": "Ishda u kostyum va ko'ylak kiyadi, musobaqada esa sport kiyimi kiygan.", "ru": "На работе он носит костюм и рубашку, а на соревнованиях был в спортивной форме.", "tj": "Дар кор костюм ва курта мепӯшад, дар мусобиқа бошад либоси варзишӣ пӯшидааст."},
             {"speaker": "同事", "zh": "他今天穿蓝西服，看上去像40多岁，还是穿运动服让他更年轻。", "pinyin": "Tā jīntiān chuān lán xīfú, kàn shangqu xiàng sìshí duō suì, háishi chuān yùndòngfú ràng tā gèng niánqīng.", "uz": "U bugun ko'k kostyum kiygan, 40 yoshdan oshgandek ko'rinadi, sport kiyimi uni baribir yoshroq ko'rsatadi.", "ru": "Сегодня он в синем костюме и выглядит за сорок, спортивная форма все-таки делает его моложе.", "tj": "Ӯ имрӯз костюми кабуд пӯшидааст, мисли аз 40 гузашта менамояд, либоси варзишӣ ӯро ҷавонтар нишон медиҳад."},
@@ -1692,7 +1692,7 @@ _LESSON_19_DIALOGUES = [
         "section_label": "课文 3",
         "scene_uz": "Xiaolining uyida sovg'a haqida",
         "scene_ru": "У Сяоли дома о подарке",
-        "scene_tj": "Дар хонаи Сяоли дар бораи туҳфа",
+        "scene_tj": "Дар хонаи Сяоли дар бораи тӯҳфа",
         "word_nos": [8, 9, 10, 11],
         "grammar_nos": [2],
         "dialogue": [
@@ -1700,8 +1700,8 @@ _LESSON_19_DIALOGUES = [
             {"speaker": "小丽", "zh": "听说你都有女儿了？她多大了？", "pinyin": "Tīngshuō nǐ dōu yǒu nǚ'ér le? Tā duō dà le?", "uz": "Eshitishimcha, hatto qizing ham bor ekan? U nechida?", "ru": "Слышала, у тебя уже дочь? Сколько ей лет?", "tj": "Шунидам, ки аллакай духтардор шудаӣ? Чандсола аст?"},
             {"speaker": "朋友", "zh": "她去年秋天出生的，刚过完一岁生日。", "pinyin": "Tā qùnián qiūtiān chūshēng de, gāng guò wán yì suì shēngrì.", "uz": "U o'tgan kuzda tug'ilgan, hozirgina bir yoshini o'tkazdi.", "ru": "Она родилась прошлой осенью, только что отметила первый день рождения.", "tj": "Ӯ тирамоҳи гузашта таваллуд шудааст, навакак яксолагиашро гузаронд."},
             {"speaker": "小丽", "zh": "她喜欢什么？我送给她。", "pinyin": "Tā xǐhuan shénme? Wǒ sòng gěi tā.", "uz": "U nimani yoqtiradi? Men unga sovg'a qilaman.", "ru": "Что она любит? Я подарю ей.", "tj": "Ӯ чиро дӯст медорад? Ман ба ӯ медиҳам."},
-            {"speaker": "朋友", "zh": "她就喜欢听她爸爸学鸟叫。哭的时候，只要她爸爸学小鸟叫，她马上就安静下来了。", "pinyin": "Tā jiù xǐhuan tīng tā bàba xué niǎo jiào. Kū de shíhou, zhǐyào tā bàba xué xiǎo niǎo jiào, tā mǎshàng jiù ānjìng xiàlai le.", "uz": "U faqat dadasining qush ovozini taqlid qilishini eshitishni yoqtiradi. Yig'laganda dadasi qushcha ovozini qilsa, darhol tinchlanadi.", "ru": "Она любит слушать, как папа изображает птичку. Когда плачет, стоит папе изобразить птичку, она сразу успокаивается.", "tj": "Ӯ танҳо шунидани садои парандаи падарашро дӯст медорад. Вақте гиря мекунад, агар падараш садои паранда кунад, фавран ором мешавад."},
-            {"speaker": "小丽", "zh": "啊？这个礼物我没办法送。", "pinyin": "A? Zhège lǐwù wǒ méi bànfǎ sòng.", "uz": "A? Bunday sovg'ani men bera olmayman.", "ru": "А? Такой подарок я не смогу подарить.", "tj": "А? Ин гуна туҳфаро ман дода наметавонам."},
+            {"speaker": "朋友", "zh": "她就喜欢听她爸爸学鸟叫。哭的时候，只要她爸爸学小鸟叫，她马上就安静下来了。", "pinyin": "Tā jiù xǐhuan tīng tā bàba xué niǎo jiào. Kū de shíhou, zhǐyào tā bàba xué xiǎo niǎo jiào, tā mǎshàng jiù ānjìng xiàlai le.", "uz": "U faqat dadasining qush ovozini taqlid qilishini eshitishni yoqtiradi. Yig'laganda dadasi qushcha ovozini qilsa, darhol tinchlanadi.", "ru": "Она любит слушать, как папа изображает птичку. Когда плачет, стоит папе изобразить птичку, она сразу успокаивается.", "tj": "Ӯ танҳо шунидани садои паррандаи падарашро дӯст медорад. Вақте гиря мекунад, агар падараш садои парранда кунад, фавран ором мешавад."},
+            {"speaker": "小丽", "zh": "啊？这个礼物我没办法送。", "pinyin": "A? Zhège lǐwù wǒ méi bànfǎ sòng.", "uz": "A? Bunday sovg'ani men bera olmayman.", "ru": "А? Такой подарок я не смогу подарить.", "tj": "А? Ин гуна тӯҳфаро ман дода наметавонам."},
         ],
     },
     {
@@ -1713,7 +1713,7 @@ _LESSON_19_DIALOGUES = [
         "word_nos": [12, 13, 14],
         "grammar_nos": [3],
         "dialogue": [
-            {"speaker": "旁白", "zh": "这次旅游，我去了不少地方，每个地方都让我非常难忘。我先去看了黄河，黄河是中国有名的大河，我坐在船上，一边看一边照相。一路上经过了很多地方，每个地方都不一样。我想快点儿把照片发给大家，叫朋友们也高兴高兴。", "pinyin": "Zhè cì lǚyóu, wǒ qù le bù shǎo dìfang, měi ge dìfang dōu ràng wǒ fēicháng nánwàng. Wǒ xiān qù kàn le Huáng Hé, Huáng Hé shì Zhōngguó yǒumíng de dà hé, wǒ zuò zài chuán shang, yìbiān kàn yìbiān zhàoxiàng. Yí lù shang jīngguò le hěn duō dìfang, měi ge dìfang dōu bù yíyàng. Wǒ xiǎng kuài diǎnr bǎ zhàopiàn fā gěi dàjiā, jiào péngyoumen yě gāoxìng gāoxìng.", "uz": "Bu sayohatda ko'p joylarga bordim, har bir joy menda unutilmas taassurot qoldirdi. Avval Huanghe daryosini ko'rdim. Huanghe Xitoydagi mashhur katta daryo. Men kemada o'tirib, bir tomondan tomosha qildim, bir tomondan suratga oldim. Yo'l davomida ko'p joylardan o'tdik, har bir joy har xil edi. Suratlarni tezroq hammaga yuborib, do'stlarimni ham xursand qilmoqchiman.", "ru": "В этой поездке я побывал во многих местах, каждое место оставило незабываемое впечатление. Сначала я посмотрел Хуанхэ. Хуанхэ - известная большая река Китая. Я сидел на лодке, смотрел и фотографировал. По дороге мы прошли через много мест, каждое было другим. Хочу поскорее отправить фотографии всем, чтобы друзья тоже порадовались.", "tj": "Дар ин сафар ба ҷойҳои зиёд рафтам, ҳар ҷой барои ман фаромӯшнашаванда буд. Аввал Ҳуанхэро дидам. Ҳуанхэ дарёи бузурги машҳури Чин аст. Ман дар киштӣ нишаста, ҳам тамошо мекардам, ҳам акс мегирифтам. Дар роҳ аз ҷойҳои зиёд гузаштем, ҳар ҷой гуногун буд. Мехоҳам зудтар аксҳоро ба ҳама фиристам, то дӯстонам ҳам хурсанд шаванд."},
+            {"speaker": "旁白", "zh": "这次旅游，我去了不少地方，每个地方都让我非常难忘。我先去看了黄河，黄河是中国有名的大河，我坐在船上，一边看一边照相。一路上经过了很多地方，每个地方都不一样。我想快点儿把照片发给大家，叫朋友们也高兴高兴。", "pinyin": "Zhè cì lǚyóu, wǒ qù le bù shǎo dìfang, měi ge dìfang dōu ràng wǒ fēicháng nánwàng. Wǒ xiān qù kàn le Huáng Hé, Huáng Hé shì Zhōngguó yǒumíng de dà hé, wǒ zuò zài chuán shang, yìbiān kàn yìbiān zhàoxiàng. Yí lù shang jīngguò le hěn duō dìfang, měi ge dìfang dōu bù yíyàng. Wǒ xiǎng kuài diǎnr bǎ zhàopiàn fā gěi dàjiā, jiào péngyoumen yě gāoxìng gāoxìng.", "uz": "Bu sayohatda ko'p joylarga bordim, har bir joy menda unutilmas taassurot qoldirdi. Avval Huanghe daryosini ko'rdim. Huanghe Xitoydagi mashhur katta daryo. Men kemada o'tirib, bir tomondan tomosha qildim, bir tomondan suratga oldim. Yo'l davomida ko'p joylardan o'tdik, har bir joy har xil edi. Suratlarni tezroq hammaga yuborib, do'stlarimni ham xursand qilmoqchiman.", "ru": "В этой поездке я побывал во многих местах, каждое место оставило незабываемое впечатление. Сначала я посмотрел Хуанхэ. Хуанхэ - известная большая река Китая. Я сидел на лодке, смотрел и фотографировал. По дороге мы прошли через много мест, каждое было другим. Хочу поскорее отправить фотографии всем, чтобы друзья тоже порадовались.", "tj": "Дар ин сафар ба ҷойҳои зиёд рафтам, ҳар ҷой барои ман фаромӯшнашаванда буд. Аввал Хуанхэро дидам. Хуанхэ дарёи бузурги машҳури Чин аст. Ман дар киштӣ нишаста, ҳам тамошо мекардам, ҳам акс мегирифтам. Дар роҳ аз ҷойҳои зиёд гузаштем, ҳар ҷой гуногун буд. Мехоҳам зудтар аксҳоро ба ҳама фиристам, то дӯстонам ҳам хурсанд шаванд."},
         ],
     },
 ]
@@ -1797,7 +1797,7 @@ _LESSON_20_DIALOGUES = [
         "word_nos": [11, 12, 13, 14],
         "grammar_nos": [1, 3],
         "dialogue": [
-            {"speaker": "旁白", "zh": "年轻人遇到难题，常常很着急，不知道怎么办。其实，不同的问题有不同的解决办法。有些问题看上去很难，但是做起来非常简单，所以得试着做做。有些问题看上去虽然简单，但是解决起来难极了。所以只有真正做事情的时候，才能了解有多难。不过，我们一定要相信：多么难的问题，都会被解决的。", "pinyin": "Niánqīng rén yùdào nántí, chángcháng hěn zháojí, bù zhīdào zěnme bàn. Qíshí, bùtóng de wèntí yǒu bùtóng de jiějué bànfǎ. Yǒuxiē wèntí kàn shangqu hěn nán, dànshì zuò qǐlai fēicháng jiǎndān, suǒyǐ děi shìzhe zuòzuo. Yǒuxiē wèntí kàn shangqu suīrán jiǎndān, dànshì jiějué qǐlai nán jí le. Suǒyǐ zhǐyǒu zhēnzhèng zuò shìqing de shíhou, cái néng liǎojiě yǒu duō nán. Búguò, wǒmen yídìng yào xiāngxìn: duōme nán de wèntí, dōu huì bèi jiějué de.", "uz": "Yoshlar qiyin masalaga duch kelganda ko'pincha shoshilib, nima qilishni bilmay qoladi. Aslida turli muammolarning turli yechimlari bor. Ba'zi muammolar qiyin ko'rinadi, lekin bajarish juda oson, shuning uchun sinab ko'rish kerak. Ba'zi muammolar oddiy ko'rinsa ham, hal qilish nihoyatda qiyin. Shuning uchun faqat ishni haqiqatan qilganda uning qanchalik qiyinligini tushunish mumkin. Ammo ishonishimiz kerak: muammo qanchalik qiyin bo'lmasin, hal qilinadi.", "ru": "Когда молодые люди сталкиваются с трудностями, они часто сильно переживают и не знают, что делать. На самом деле у разных проблем разные способы решения. Некоторые проблемы выглядят сложными, но делать их очень просто, поэтому нужно попробовать. Некоторые проблемы выглядят простыми, но решать их крайне трудно. Поэтому только когда действительно делаешь дело, можно понять, насколько оно сложное. Однако мы обязательно должны верить: какой бы трудной ни была проблема, она будет решена.", "tj": "Ҷавонон вақте ба мушкил рӯ ба рӯ мешаванд, бисёр вақт саросема мешаванд ва намедонанд чӣ кор кунанд. Дар асл, барои мушкилҳои гуногун роҳҳои гуногуни ҳал ҳаст. Баъзе мушкилҳо душвор менамоянд, аммо иҷрояшон хеле осон аст, бинобар ин бояд санҷида дид. Баъзе мушкилҳо одӣ менамоянд, аммо ҳал карданашон бисёр душвор аст. Аз ин рӯ танҳо вақте воқеан кор мекунӣ, мефаҳмӣ чӣ қадар душвор аст. Аммо мо бояд бовар кунем: ҳар қадар мушкил душвор бошад ҳам, ҳал мешавад."},
+            {"speaker": "旁白", "zh": "年轻人遇到难题，常常很着急，不知道怎么办。其实，不同的问题有不同的解决办法。有些问题看上去很难，但是做起来非常简单，所以得试着做做。有些问题看上去虽然简单，但是解决起来难极了。所以只有真正做事情的时候，才能了解有多难。不过，我们一定要相信：多么难的问题，都会被解决的。", "pinyin": "Niánqīng rén yùdào nántí, chángcháng hěn zháojí, bù zhīdào zěnme bàn. Qíshí, bùtóng de wèntí yǒu bùtóng de jiějué bànfǎ. Yǒuxiē wèntí kàn shangqu hěn nán, dànshì zuò qǐlai fēicháng jiǎndān, suǒyǐ děi shìzhe zuòzuo. Yǒuxiē wèntí kàn shangqu suīrán jiǎndān, dànshì jiějué qǐlai nán jí le. Suǒyǐ zhǐyǒu zhēnzhèng zuò shìqing de shíhou, cái néng liǎojiě yǒu duō nán. Búguò, wǒmen yídìng yào xiāngxìn: duōme nán de wèntí, dōu huì bèi jiějué de.", "uz": "Yoshlar qiyin masalaga duch kelganda ko'pincha shoshilib, nima qilishni bilmay qoladi. Aslida turli muammolarning turli yechimlari bor. Ba'zi muammolar qiyin ko'rinadi, lekin bajarish juda oson, shuning uchun sinab ko'rish kerak. Ba'zi muammolar oddiy ko'rinsa ham, hal qilish nihoyatda qiyin. Shuning uchun faqat ishni haqiqatan qilganda uning qanchalik qiyinligini tushunish mumkin. Ammo ishonishimiz kerak: muammo qanchalik qiyin bo'lmasin, hal qilinadi.", "ru": "Когда молодые люди сталкиваются с трудностями, они часто сильно переживают и не знают, что делать. На самом деле у разных проблем разные способы решения. Некоторые проблемы выглядят сложными, но делать их очень просто, поэтому нужно попробовать. Некоторые проблемы выглядят простыми, но решать их крайне трудно. Поэтому только когда действительно делаешь дело, можно понять, насколько оно сложное. Однако мы обязательно должны верить: какой бы трудной ни была проблема, она будет решена.", "tj": "Ҷавонон вақте ба мушкил рӯз ба рӯз мешаванд, бисёр вақт саросема мешаванд ва намедонанд чӣ кор кунанд. Дар асл, барои мушкилҳои гуногун роҳҳои гуногуни ҳал ҳаст. Баъзе мушкилҳо душвор менамоянд, аммо иҷрояшон хеле осон аст, бинобар ин бояд санҷида дид. Баъзе мушкилҳо одӣ менамоянд, аммо ҳал карданашон бисёр душвор аст. Аз ин рӯ танҳо вақте воқеан кор мекунӣ, мефаҳмӣ чӣ қадар душвор аст. Аммо мо бояд бовар кунем: ҳар қадар мушкил душвор бошад ҳам, ҳал мешавад."},
         ],
     },
 ]

@@ -1,8 +1,8 @@
 {
-  "digest": "542a15ebd291297cc5ec420f46c9d42b19065fcdc41883267721e707a724718c",
+  "digest": "9bb73f736669975a05de905cb6644caebe9ac8a5c71fb5e9829cce8d4ce4cf65",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
   "tasks": [
     {
       "exposure_id": "hsk2.ask_new_year_plans.v1",
@@ -62,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -141,7 +141,7 @@
         "options": [
           "sayohat qilmoq",
           "bulutli, quyosh ko'rinmaydi",
-          "soyabon, qoʻldagi yomg'irdan saqlash",
+          "soyabon, zontik",
           "yomon emas, yaxshi"
         ],
         "pinyin": "yīn",
@@ -154,7 +154,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -172,7 +172,7 @@
         "options": [
           "sayohat qilmoq",
           "bulutli, quyosh ko'rinmaydi",
-          "soyabon, qoʻldagi yomg'irdan saqlash",
+          "soyabon, zontik",
           "yomon emas, yaxshi"
         ],
         "pinyin": "yīn",
@@ -185,7 +185,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -203,7 +203,7 @@
         "options": [
           "bulutli, quyosh ko'rinmaydi",
           "mazali (ovqat haqida)",
-          "soyabon, qoʻldagi yomg'irdan saqlash",
+          "soyabon, zontik",
           "sayohat qilmoq"
         ],
         "pinyin": "lǚyóu",
@@ -216,7 +216,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -234,7 +234,7 @@
         "options": [
           "bulutli, quyosh ko'rinmaydi",
           "mazali (ovqat haqida)",
-          "soyabon, qoʻldagi yomg'irdan saqlash",
+          "soyabon, zontik",
           "sayohat qilmoq"
         ],
         "pinyin": "lǚyóu",
@@ -247,7 +247,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -265,7 +265,7 @@
         "options": [
           "bulutli, quyosh ko'rinmaydi",
           "birga, birgalikda",
-          "soyabon, qoʻldagi yomg'irdan saqlash",
+          "soyabon, zontik",
           "sayohat qilmoq"
         ],
         "pinyin": "sǎn",
@@ -278,7 +278,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     },
     {
@@ -296,7 +296,7 @@
         "options": [
           "bulutli, quyosh ko'rinmaydi",
           "birga, birgalikda",
-          "soyabon, qoʻldagi yomg'irdan saqlash",
+          "soyabon, zontik",
           "sayohat qilmoq"
         ],
         "pinyin": "sǎn",
@@ -309,7 +309,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "source_sha": "9576a88a8125815e0da668056240e421ead5f947fb3f0b5ad9ef9d43ebbd6179",
       "version": 1
     }
   ],

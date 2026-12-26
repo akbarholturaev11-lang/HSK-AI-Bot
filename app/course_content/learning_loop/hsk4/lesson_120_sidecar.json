@@ -8,7 +8,7 @@
       "model": {
         "pinyin": "máojīn",
         "ru": "полотенце",
-        "tj": "дастмол",
+        "tj": "сачоқ",
         "uz": "sochiq",
         "zh": "毛巾"
       },
@@ -35,7 +35,7 @@
       },
       "statement": {
         "ru": "Я узнаю китайское слово со значением «полотенце».",
-        "tj": "Калимаи чиниро бо маънои «дастмол» мешиносам.",
+        "tj": "Калимаи чиниро бо маънои «сачоқ» мешиносам.",
         "uz": "«sochiq» ma’nosidagi xitoycha so‘zni taniyman."
       },
       "task_ids": [
@@ -50,11 +50,11 @@
     "next_source_sha": null,
     "next_task_id": null,
     "probe_task_ids": [],
-    "source_sha": "d13ee53dae991952c4957d377902de1a86e5e4f5a0d4a681f110ac274338aac9",
+    "source_sha": "500a3bcd004ceb06667bc2beadff9a4147d8993bc22b170e5979c4ab74c2351c",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "e8b37582628cc33663be8373536b84231757c1f2dfd35cfd85c1b851a39845fe",
+  "digest": "49a719f074b452717edef3a0101928cbe4d513689053308c11df6d525f2fcd8e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }

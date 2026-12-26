@@ -79,7 +79,7 @@
           "zh": "生活的态度要自己选择，因此，遇到烦恼时，你应该想一些办法让自己从不高兴的心情中走出来。",
           "pinyin": "Shēnghuó de tàidu yào zìjǐ xuǎnzé, yīncǐ, yùdào fánnǎo shí, nǐ yīnggāi xiǎng yìxiē bànfǎ.",
           "translation": {
-            "uz": "Hayotga munosabatni o'zing tanlaysan, shuning uchun tashvishga duch kelsang, kayfiyatni chiqarish yo'lini topish kerak.",
+            "uz": "Hayotga munosabatni o'zing tanlaysan, shuning uchun tashvishga duch kelsang, yomon kayfiyatdan chiqish yo'lini topishing kerak.",
             "ru": "Отношение к жизни выбираешь сам, поэтому при тревогах нужно найти способ выйти из плохого настроения.",
             "tj": "Муносибат ба зиндагиро худ интихоб мекунӣ, бинобар ин ҳангоми ташвиш бояд роҳи баромадан аз кайфияти бадро ёфт."
           }
@@ -112,7 +112,7 @@
           "text": {
             "uz": "Men olmaganman, qizim chet eldan olib kelgan sovg'a.",
             "ru": "Это не я купила, это подарок, который дочь привезла мне из-за границы.",
-            "tj": "Ман нахаридаам, ин туҳфаест, ки духтарам аз хориҷ овардааст."
+            "tj": "Ман нахаридаам, ин тӯҳфаест, ки духтарам аз хориҷ овардааст."
           }
         },
         {
@@ -122,7 +122,7 @@
           "text": {
             "uz": "Ko'p odamlar chet elga chiqqach xorijiy shokolad olib, qaytgach qarindosh-do'stlarga sovg'a qiladi.",
             "ru": "Многие после поездки за границу покупают иностранный шоколад и дарят родственникам и друзьям.",
-            "tj": "Бисёриҳо баъди хориҷ рафтан шоколади хориҷӣ харида, ба хешу дӯстҳо туҳфа мекунанд."
+            "tj": "Бисёриҳо баъди хориҷ рафтан шоколади хориҷӣ харида, ба хешу дӯстҳо тӯҳфа мекунанд."
           }
         },
         {
@@ -179,7 +179,7 @@
           "zh": "怎么样，心情好些了吗？",
           "pinyin": "Zěnmeyàng, xīnqíng hǎo xiē le ma?",
           "text": {
-            "uz": "Qalay, kayfiyating yaxshilandi-mi?",
+            "uz": "Qalay, kayfiyating yaxshilandimi?",
             "ru": "Ну как, настроение стало лучше?",
             "tj": "Чӣ хел, кайфиятат беҳтар шуд?"
           }
@@ -199,7 +199,7 @@
           "zh": "你不要有压力，好好儿准备下次比赛就好了。",
           "pinyin": "Nǐ búyào yǒu yālì, hǎohāor zhǔnbèi xià cì bǐsài jiù hǎo le.",
           "text": {
-            "uz": "Bosim qilma, keyingi o'yinga yaxshi tayyorlansang bo'ldi.",
+            "uz": "O'zingga bosim o'tkazma, keyingi o'yinga yaxshi tayyorlansang bo'ldi.",
             "ru": "Не дави на себя, просто хорошо подготовься к следующему матчу.",
             "tj": "Фишор нагир, танҳо ба бозии навбатӣ хуб тайёр шав."
           }
@@ -288,9 +288,9 @@
           "zh": "我们改变不了堵车，但是可以试着改变自己的心情。堵车时正好可以休息一下，还可以听听自己喜欢的音乐。",
           "pinyin": "Wǒmen gǎibiàn bùliǎo dǔchē, dànshì kěyǐ shì zhe gǎibiàn zìjǐ de xīnqíng. Dǔchē shí zhènghǎo kěyǐ xiūxi yíxià, hái kěyǐ tīng ting zìjǐ xǐhuan de yīnyuè.",
           "text": {
-            "uz": "Tirbandlikni o'zgartira olmaymiz, lekin o'z kayfiyatimizni o'zgartirib ko'rishimiz mumkin. Tirbandlik paytida aynan dam olish, yoqtirgan musiqani tinglash mumkin.",
+            "uz": "Tirbandlikni o'zgartira olmaymiz, lekin o'z kayfiyatimizni o'zgartirib ko'rishimiz mumkin. Tirbandlik paytida biroz dam olish, yoqtirgan musiqani tinglash mumkin.",
             "ru": "Пробку мы изменить не можем, но можем попробовать изменить своё настроение. Во время пробки как раз можно отдохнуть и послушать любимую музыку.",
-            "tj": "Мо роҳбандиро тағйир дода наметавонем, вале кайфияти худро тағйир додан мумкин. Ҳангоми роҳбандӣ маҳз дам гирифтан ва мусиқии дӯстдоштаро шунидан мумкин."
+            "tj": "Мо роҳбандиро тағйир дода наметавонем, вале кайфияти худро тағйир додан мумкин. Ҳангоми роҳбандӣ каме дам гирифтан ва мусиқии дӯстдоштаро шунидан мумкин."
           }
         }
       ]
@@ -309,7 +309,7 @@
           "text": {
             "uz": "Maysa yashillansa, bu hayot rangi; gul ochilsa, bu tabiat sovg'asi. Hayotda go'zallik kam emas, kam narsa - go'zallikni ko'ra oladigan ko'z. Ko'ngil bo'lsa, hayotdagi go'zallik hamma joyda. Hayotga munosabatni o'zing tanlaysan, shuning uchun tashvishga duch kelsang, yomon kayfiyatdan chiqish yo'lini topishing kerak. Deraza tashqarisi qandayligini o'zgartira olmaymiz, lekin qaysi deraza oldida turishni tanlay olamiz. Bizga quvonch olib keladigan derazani tanlasak, kayfiyat va hayotga munosabatni to'g'ri tanlagan bo'lamiz.",
             "ru": "Трава зеленеет - это цвет жизни; цветы распускаются - это подарок природы. В жизни хватает красоты, не хватает глаз, которые её находят. Если есть желание, красота повсюду. Отношение к жизни выбираешь сам, поэтому при тревогах нужно найти способ выйти из плохого настроения. Мы не можем изменить то, что за окном, но можем выбрать, у какого окна стоять. Выбрав окно, которое приносит радость, мы выбираем правильное настроение и отношение к жизни.",
-            "tj": "Сабза сабз мешавад - ин ранги ҳаёт аст; гул мешукуфад - ин туҳфаи табиат аст. Дар зиндагӣ зебоӣ кам нест, чашме кам аст, ки онро ёбад. Агар дил бошад, зебоӣ ҳама ҷо ҳаст. Муносибат ба зиндагиро худ интихоб мекунӣ, бинобар ин ҳангоми ташвиш бояд роҳи баромадан аз кайфияти бадро ёбӣ. Мо намуди беруни тирезаро дигар карда наметавонем, вале метавонем интихоб кунем назди кадом тиреза истем. Тирезаеро интихоб кунем, ки хурсандӣ меорад, пас кайфият ва муносибати зиндагиро дуруст интихоб мекунем."
+            "tj": "Сабза сабз мешавад - ин ранги ҳаёт аст; гул мешукуфад - ин тӯҳфаи табиат аст. Дар зиндагӣ зебоӣ кам нест, чашме кам аст, ки онро ёбад. Агар дил бошад, зебоӣ ҳама ҷо ҳаст. Муносибат ба зиндагиро худ интихоб мекунӣ, бинобар ин ҳангоми ташвиш бояд роҳи баромадан аз кайфияти бадро ёбӣ. Мо намуди беруни тирезаро дигар карда наметавонем, вале метавонем интихоб кунем назди кадом тиреза истем. Тирезаеро интихоб кунем, ки хурсандӣ меорад, пас кайфият ва муносибати зиндагиро дуруст интихоб мекунем."
           }
         }
       ]
@@ -621,7 +621,7 @@
                 "zh": "生活的态度要自己选择，因此，遇到烦恼时，你应该想一些办法让自己从不高兴的心情中走出来。",
                 "pinyin": "Shēnghuó de tàidu yào zìjǐ xuǎnzé, yīncǐ, yùdào fánnǎo shí, nǐ yīnggāi xiǎng yìxiē bànfǎ.",
                 "translation": {
-                  "uz": "Hayotga munosabatni o'zing tanlaysan, shuning uchun tashvishga duch kelsang, kayfiyatni chiqarish yo'lini topish kerak.",
+                  "uz": "Hayotga munosabatni o'zing tanlaysan, shuning uchun tashvishga duch kelsang, yomon kayfiyatdan chiqish yo'lini topishing kerak.",
                   "ru": "Отношение к жизни выбираешь сам, поэтому при тревогах нужно найти способ выйти из плохого настроения.",
                   "tj": "Муносибат ба зиндагиро худ интихоб мекунӣ, бинобар ин ҳангоми ташвиш бояд роҳи баромадан аз кайфияти бадро ёфт."
                 }

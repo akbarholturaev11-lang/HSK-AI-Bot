@@ -158,7 +158,7 @@
           "zh": "吃药了吗？现在身体怎么样？",
           "pinyin": "Chī yào le ma? Xiànzài shēntǐ zěnmeyàng?",
           "text": {
-            "uz": "Dori ichdingmi? Hozir sog'liqing qanday?",
+            "uz": "Dori ichdingmi? Hozir sog'lig'ing qanday?",
             "ru": "Ты принял лекарство? Как сейчас самочувствие?",
             "tj": "Оё дору хӯрдӣ? Ҳоло саломатиат чӣ тавр аст?"
           }
@@ -237,7 +237,7 @@
           "zh": "一米八几。",
           "pinyin": "Yì mǐ bā jǐ.",
           "text": {
-            "uz": "Bir metr saksoni bir necha santimetr.",
+            "uz": "Bir metr saksondan oshadi.",
             "ru": "Метр восемьдесят с чем-то.",
             "tj": "Як метру ҳаштоду чанд."
           }
@@ -247,9 +247,9 @@
           "zh": "你怎么知道这么多啊？",
           "pinyin": "Nǐ zěnme zhīdào zhème duō a?",
           "text": {
-            "uz": "Sen bularni qanday bilasan?",
+            "uz": "Sen buncha ko'p narsani qayerdan bilasan?",
             "ru": "Откуда ты так много знаешь?",
-            "tj": "Чӣ тавр ин қадар медонӣ?"
+            "tj": "Аз куҷо ин қадар бисёр медонӣ?"
           }
         },
         {
@@ -257,7 +257,7 @@
           "zh": "他是我同学。",
           "pinyin": "Tā shì wǒ tóngxué.",
           "text": {
-            "uz": "U mening sinfдошim.",
+            "uz": "U mening sinfdoshim.",
             "ru": "Он мой однокурсник.",
             "tj": "Ӯ ҳамсинфи ман аст."
           }
@@ -286,7 +286,7 @@
           "zh": "是啊，他这几天很忙，没有时间休息。",
           "pinyin": "Shì a, tā zhè jǐ tiān hěn máng, méiyǒu shíjiān xiūxi.",
           "text": {
-            "uz": "Ha, u bu bir necha kunda juda band, dam olishga vaqti yo'q.",
+            "uz": "Ha, u shu kunlarda juda band, dam olishga vaqti yo'q.",
             "ru": "Да, он эти несколько дней очень занят, нет времени отдыхать.",
             "tj": "Бале, ӯ ин чанд рӯз хеле банд аст, вақт барои истироҳат надорад."
           }
@@ -298,7 +298,7 @@
           "text": {
             "uz": "U holda juda charchagan bo'lsa kerak?",
             "ru": "Наверное, он очень устаёт?",
-            "tj": "Пас ӯ хеле хаста мешавад?"
+            "tj": "Пас, шояд ӯ хеле хаста мешавад?"
           }
         },
         {

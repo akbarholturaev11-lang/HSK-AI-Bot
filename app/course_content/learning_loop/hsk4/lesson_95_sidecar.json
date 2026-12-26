@@ -61,11 +61,11 @@
       "hsk4.acknowledge_language_limits.v1.probe.2",
       "hsk4.acknowledge_language_limits.v1.probe.3"
     ],
-    "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+    "source_sha": "028a654ac451376f58c97f69c1b7b44cd9f70552b6b85b403376f09bf711c912",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "15269aca44175b5a82f40fccc238b9f79c36c6a62a58a867b4f706ac0bd0d868",
+  "digest": "16d1e5f92fba8ca71d5078a21bb54966948f50ef75cb6902fb30c6806fff8751",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2"
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f"
 }

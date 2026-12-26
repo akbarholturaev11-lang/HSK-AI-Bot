@@ -8,9 +8,9 @@
   "checkpoint": true,
   "title": "怎么突然找不到了",
   "subtitle": {
-    "uz": "Mumkinlik to'ldiruvchisi V得/不+natija, '呢' so'roqchi so'zi va 'just now' ma'nosidagi 刚/刚才 farqini o'zlashtirish.",
+    "uz": "Mumkinlik to'ldiruvchisi V得/不+natija, '呢' so'roq yuklamasi va 'just now' ma'nosidagi 刚/刚才 farqini o'zlashtirish.",
     "ru": "Освоить потенциальное дополнение V得/不+результат, вопросительную частицу 呢 и разницу 刚/刚才.",
-    "tj": "Азхудкунии иловаи потенсиалии V得/不+натиҷа, зарраи саволии 呢 ва фарқи 刚/刚才."
+    "tj": "Азхудкунии иловаи потенсиалии V得/不+натиҷа, ҳиссачаи саволии 呢 ва фарқи 刚/刚才."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -225,7 +225,7 @@
       },
       "title_zh": "\"N+呢？\"询问处所",
       "rule": {
-        "uz": "'N+呢？' — juda qisqa so'roq qolipи. Biror narsa yoki odamning qayerda ekanligini so'raydi.\nMa'nosi: '...qani? ...qayerda?'\nMasalan:\n  你的眼镜呢？(Ko'zoynaging qani?)\n  他呢？(U qani?)\n  书呢？(Kitob qani?)\nSuhbat kontekstida yaxshi ma'lum narsaning joylashuvini so'raganda ishlatiladi.",
+        "uz": "'N+呢？' — juda qisqa so'roq qolipi. Biror narsa yoki odamning qayerda ekanligini so'raydi.\nMa'nosi: '...qani? ...qayerda?'\nMasalan:\n  你的眼镜呢？(Ko'zoynaging qani?)\n  他呢？(U qani?)\n  书呢？(Kitob qani?)\nSuhbat kontekstida yaxshi ma'lum narsaning joylashuvini so'raganda ishlatiladi.",
         "ru": "'N+呢？' — очень краткая вопросительная конструкция, спрашивает о местонахождении.\nЗначение: 'а...? где...?'\nНапример:\n  你的眼镜呢？(А твои очки?)\n  他呢？(А где он?)\n  书呢？(А книга где?)\nИспользуется, когда местонахождение уже известного предмета неизвестно.",
         "tj": "'N+呢？' — сохти саволии хеле кӯтоҳ, дар бораи ҷой мепурсад.\nМаъно: '...куҷост? ...чист?'\nМасалан:\n  你的眼镜呢？(Айнакат куҷост?)\n  他呢？(Вай куҷост?)\n  书呢？(Китоб куҷост?)\nВақте истифода мешавад, ки ҷои чизи аллакай маълум номаълум аст."
       },
@@ -260,8 +260,8 @@
       "title_zh": "\"刚\"和\"刚才\"的比较",
       "rule": {
         "uz": "Ikkalasi ham 'hozirgina, bir oz avval' ma'nosida, lekin farqli:\n刚才 — payt so'zi (time word): gap boshida yoki mavzu sifatida turadi\n       Masalan: 刚才他在这里。(U hozirgina bu yerda edi.)\n刚 — ravish: fe'l oldidan keladi va to'g'ridan-to'g'ri harakatni ta'riflaydi\n     Masalan: 他刚到。(U hozirgina keldi.)\n              经理刚拿走了文件。(Menejer hozirgina hujjatni olib ketdi.)",
-        "ru": "Оба означают 'только что', но различаются по употреблению:\n刚才 — слово времени: стоит в начале предложения или как подлежащее темы\n       Например: 刚才他在这里。(Только что он был здесь.)\n刚 — наречие: стоит перед глаголом, описывает действие напрямую\n     Например: 他刚到。(Он только что пришёл.)\n              经理刚拿走了文件。(Менеджер только что унёс документ.)",
-        "tj": "Ҳарду маънои 'як лаҳза пеш, ҳозир' доранд, аммо фарқ мекунанд:\n刚才 — калимаи вақт: дар аввали ҷумла ё ҳамчун мавзӯ меояд\n       Масалан: 刚才他在这里。(Як лаҳза пеш вай инҷо буд.)\n刚 — қайд: пеш аз феъл меояд ва амалро бевосита тасвир мекунад\n     Масалан: 他刚到。(Вай ҳозир расид.)\n              经理刚拿走了文件。(Мудир ҳозир ҳуҷҷатро бурд.)"
+        "ru": "Оба означают 'только что', но различаются по употреблению:\n刚才 — слово времени: стоит в начале предложения или в роли темы\n       Например: 刚才他在这里。(Только что он был здесь.)\n刚 — наречие: стоит перед глаголом, описывает действие напрямую\n     Например: 他刚到。(Он только что пришёл.)\n              经理刚拿走了文件。(Менеджер только что унёс документ.)",
+        "tj": "Ҳарду маънои 'як лаҳза пеш, ҳозир' доранд, аммо фарқ мекунанд:\n刚才 — калимаи вақт: дар аввали ҷумла ё ҳамчун мавзӯ меояд\n       Масалан: 刚才他在这里。(Як лаҳза пеш вай ин ҷо буд.)\n刚 — қайд: пеш аз феъл меояд ва амалро бевосита тасвир мекунад\n     Масалан: 他刚到。(Вай ҳозир расид.)\n              经理刚拿走了文件。(Мудир ҳозир ҳуҷҷатро бурд.)"
       },
       "examples": [
         {
@@ -279,7 +279,7 @@
           "translation": {
             "uz": "U hozirgina shu yerda edi, qanday qilib to'satdan ko'rinmay qoldi?",
             "ru": "Только что он был здесь — как вдруг исчез?",
-            "tj": "Як лаҳза пеш вай инҷо буд, чӣ тавр ногаҳон нопадид шуд?"
+            "tj": "Як лаҳза пеш вай ин ҷо буд, чӣ тавр ногаҳон нопадид шуд?"
           }
         }
       ]
@@ -791,7 +791,7 @@
           "prompt": {
             "uz": "«U hozirgina shu yerda edi, qanday qilib to'satdan ko'rinmay qoldi?» — xitoychada qaysi biri?",
             "ru": "«Только что он был здесь — как вдруг исчез?» — какое предложение по-китайски?",
-            "tj": "«Як лаҳза пеш вай инҷо буд, чӣ тавр ногаҳон нопадид шуд?» — кадом ҷумла ба хитоӣ аст?"
+            "tj": "«Як лаҳза пеш вай ин ҷо буд, чӣ тавр ногаҳон нопадид шуд?» — кадом ҷумла ба хитоӣ аст?"
           },
           "title": {
             "uz": "To'g'ri gapni tanlang",

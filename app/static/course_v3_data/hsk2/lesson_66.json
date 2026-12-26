@@ -10,7 +10,7 @@
   "subtitle": {
     "uz": "O'tgan tajribani bildiruvchi '过' yuklamasini, 'suīrán……dànshì' bog'lovchi juftligini va '次' harakat miqdori to'ldiruvchisini o'rganish.",
     "ru": "Изучение частицы '过', обозначающей прошлый опыт, союзного сочетания 'suīrán……dànshì' и счётного слова '次' для количества действий.",
-    "tj": "Омӯзиши зарраи '过' ифодакунандаи таҷрибаи гузашта, ҷуфти пайвандии 'suīrán……dànshì' ва калимаи шуморавии '次' барои миқдори амал."
+    "tj": "Омӯзиши ҳиссачаи '过' ифодакунандаи таҷрибаи гузашта, ҷуфти пайвандии 'suīrán……dànshì' ва калимаи шуморавии '次' барои миқдори амал."
   },
   "intro_prebuilt": true,
   "grammar_prebuilt": true,
@@ -32,7 +32,7 @@
       "pinyin": "biǎoyǎn",
       "pos": "v./n.",
       "meaning": {
-        "uz": "sahna ko'rsatmoq; tamosha, spektakl",
+        "uz": "sahnada chiqish qilmoq; chiqish, tomosha",
         "ru": "выступать; выступление, спектакль",
         "tj": "намоиш додан; намоиш, спектакл"
       }
@@ -83,7 +83,7 @@
           "zh": "那我们下个星期一一起去看吧？",
           "pinyin": "Nà wǒmen xià ge xīngqīyī yìqǐ qù kàn ba?",
           "text": {
-            "uz": "Unda biz kelasi dushanbada birga ko'rishga borsakchi?",
+            "uz": "Unda biz kelasi dushanbada birga ko'rishga borsak-chi?",
             "ru": "Тогда давай в следующий понедельник вместе сходим?",
             "tj": "Пас биёед душанбаи оянда якҷоя биравем тамошо кунем?"
           }
@@ -112,7 +112,7 @@
           "zh": "听说你去过中国，还想去吗？",
           "pinyin": "Tīngshuō nǐ qùguo Zhōngguó, hái xiǎng qù ma?",
           "text": {
-            "uz": "Eshitdimki siz Xitoyga borgansiz, yana bormoqchimisiz?",
+            "uz": "Eshitishimcha, siz Xitoyga borgansiz, yana bormoqchimisiz?",
             "ru": "Говорят, ты бывал(а) в Китае, хочешь съездить снова?",
             "tj": "Шунидам ки шумо ба Чин рафтаед, боз рафтанӣ ҳастед?"
           }
@@ -142,7 +142,7 @@
           "zh": "好啊，到时候我给你打电话。",
           "pinyin": "Hǎo a, dào shíhou wǒ gěi nǐ dǎ diànhuà.",
           "text": {
-            "uz": "Yaxshi, o'sha vaqt kelganda telefon qilaman.",
+            "uz": "Yaxshi, vaqti kelganda telefon qilaman.",
             "ru": "Хорошо, когда придёт время, позвоню тебе.",
             "tj": "Хуб, вақташ расид занг мезанам."
           }
@@ -220,7 +220,7 @@
           "zh": "买过一次，这儿的东西还可以，就是有点儿贵。",
           "pinyin": "Mǎiguo yí cì, zhèr de dōngxi hái kěyǐ, jiùshì yǒudiǎnr guì.",
           "text": {
-            "uz": "Bir marta olganman, bu yerdagi narsalar yomonmas, faqat biroz qimmat.",
+            "uz": "Bir marta olganman, bu yerdagi narsalar yomon emas, faqat biroz qimmat.",
             "ru": "Покупал(а) один раз, товары здесь неплохие, только немного дорогие.",
             "tj": "Як маротиба харидаам, молҳои ин ҷо бад нест, фақат каме гарон."
           }
@@ -240,7 +240,7 @@
           "zh": "两百块还可以，喜欢就买吧。",
           "pinyin": "Liǎng bǎi kuài hái kěyǐ, xǐhuan jiù mǎi ba.",
           "text": {
-            "uz": "Ikki yuz yuan yomonmas, yoqsa olavering.",
+            "uz": "Ikki yuz yuan yomon emas, yoqsa olavering.",
             "ru": "Двести юаней — нормально, если нравится, покупай.",
             "tj": "Дусад юан бад нест, агар дӯст дорӣ бихар."
           }
@@ -298,7 +298,7 @@
             {
               "uz": "qiziqarli, maroqli",
               "ru": "интересный, занимательный",
-              "tj": "ҷолиб, хонанданӣ"
+              "tj": "ҷолиб, шавқовар"
             },
             {
               "uz": "lekin, ammo",
@@ -321,7 +321,7 @@
             "pinyin": "biǎoyǎn",
             "pos": "v./n.",
             "meaning": {
-              "uz": "sahna ko'rsatmoq; tamosha, spektakl",
+              "uz": "sahnada chiqish qilmoq; chiqish, tomosha",
               "ru": "выступать; выступление, спектакль",
               "tj": "намоиш додан; намоиш, спектакл"
             }
@@ -347,7 +347,7 @@
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "表演 = sahna ko'rsatmoq; tamosha, spektakl (biǎoyǎn)",
+            "uz": "表演 = sahnada chiqish qilmoq; chiqish, tomosha (biǎoyǎn)",
             "ru": "表演 = выступать; выступление, спектакль (biǎoyǎn)",
             "tj": "表演 = намоиш додан; намоиш, спектакл (biǎoyǎn)"
           }
@@ -440,7 +440,7 @@
             [
               "表演",
               {
-                "uz": "sahna ko'rsatmoq; tamosha, spektakl",
+                "uz": "sahnada chiqish qilmoq; chiqish, tomosha",
                 "ru": "выступать; выступление, спектакль",
                 "tj": "намоиш додан; намоиш, спектакл"
               }
@@ -604,10 +604,10 @@
             {
               "uz": "qiziqarli, maroqli",
               "ru": "интересный, занимательный",
-              "tj": "ҷолиб, хонанданӣ"
+              "tj": "ҷолиб, шавқовар"
             },
             {
-              "uz": "sahna ko'rsatmoq; tamosha, spektakl",
+              "uz": "sahnada chiqish qilmoq; chiqish, tomosha",
               "ru": "выступать; выступление, спектакль",
               "tj": "намоиш додан; намоиш, спектакл"
             },
@@ -624,7 +624,7 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "表演 = sahna ko'rsatmoq; tamosha, spektakl (biǎoyǎn)",
+            "uz": "表演 = sahnada chiqish qilmoq; chiqish, tomosha (biǎoyǎn)",
             "ru": "表演 = выступать; выступление, спектакль (biǎoyǎn)",
             "tj": "表演 = намоиш додан; намоиш, спектакл (biǎoyǎn)"
           }
@@ -674,21 +674,21 @@
               "tj": "гарчи, ҳарчанд"
             },
             {
-              "uz": "yugurmoq, estafeta yugurishi",
+              "uz": "yugurmoq, chopmoq",
               "ru": "бегать, делать пробежку",
-              "tj": "давидан, ҷиқ задан"
+              "tj": "давидан, тохтан"
             },
             {
               "uz": "qiziqarli, maroqli",
               "ru": "интересный, занимательный",
-              "tj": "ҷолиб, хонанданӣ"
+              "tj": "ҷолиб, шавқовар"
             }
           ],
           "correct_index": 2,
           "explanation": {
-            "uz": "跑步 = yugurmoq, estafeta yugurishi (pǎobù)",
+            "uz": "跑步 = yugurmoq, chopmoq (pǎobù)",
             "ru": "跑步 = бегать, делать пробежку (pǎobù)",
-            "tj": "跑步 = давидан, ҷиқ задан (pǎobù)"
+            "tj": "跑步 = давидан, тохтан (pǎobù)"
           },
           "review_mix": true,
           "review_origin": "previous",
@@ -696,9 +696,9 @@
             "zh": "跑步",
             "pinyin": "pǎobù",
             "meaning": {
-              "uz": "yugurmoq, estafeta yugurishi",
+              "uz": "yugurmoq, chopmoq",
               "ru": "бегать, делать пробежку",
-              "tj": "давидан, ҷиқ задан"
+              "tj": "давидан, тохтан"
             }
           }
         },

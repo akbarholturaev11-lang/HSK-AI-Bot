@@ -1,8 +1,8 @@
 {
-  "digest": "c03ff008d47d9d0ddc2a87563cde975d1bcc550ac68dc02f0fd515b09de0165e",
+  "digest": "9a5c683f129eb2b6bc69faddb3de2da42d197791f6c0152cf9a010ff8d234d6a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "83354313ee0b007d6be83e1e1b3c8d1a18f86393a003d0274d376c54a26463d2",
-  "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+  "review_sha": "7210caa8c990d8a1307cda2da51f9831181897c60880e0dae0a752b185f6dc6f",
+  "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
   "tasks": [
     {
       "exposure_id": "hsk2.ask_new_year_plans.v1",
@@ -62,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -139,7 +139,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "hamma, barchalar",
+          "hamma, barcha",
           "singil",
           "yomon emas, yaxshi",
           "yanada, bundan ham ko'proq"
@@ -154,7 +154,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -170,7 +170,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "hamma, barchalar",
+          "hamma, barcha",
           "singil",
           "yomon emas, yaxshi",
           "yanada, bundan ham ko'proq"
@@ -185,7 +185,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -202,7 +202,7 @@
         "explanation": "",
         "options": [
           "yanada, bundan ham ko'proq",
-          "hamma, barchalar",
+          "hamma, barcha",
           "mazali (ovqat haqida)",
           "singil"
         ],
@@ -216,7 +216,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -233,7 +233,7 @@
         "explanation": "",
         "options": [
           "yanada, bundan ham ko'proq",
-          "hamma, barchalar",
+          "hamma, barcha",
           "mazali (ovqat haqida)",
           "singil"
         ],
@@ -247,7 +247,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -263,7 +263,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "hamma, barchalar",
+          "hamma, barcha",
           "birga, birgalikda",
           "yanada, bundan ham ko'proq",
           "singil"
@@ -278,7 +278,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     },
     {
@@ -294,7 +294,7 @@
         "answer_tokens": null,
         "explanation": "",
         "options": [
-          "hamma, barchalar",
+          "hamma, barcha",
           "birga, birgalikda",
           "yanada, bundan ham ko'proq",
           "singil"
@@ -309,7 +309,7 @@
       "source_refs": [
         "active_words.2"
       ],
-      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "source_sha": "ef7ad58867948e820c79442aca6d9367a71fe05c05acb118528b75a8e56340f7",
       "version": 1
     }
   ],

@@ -32,7 +32,7 @@
       "pinyin": "bǎ",
       "pos": "prep.",
       "meaning": {
-        "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+        "uz": "“把” konstruksiyasi ko‘rsatkichi",
         "ru": "показатель конструкции “把”",
         "tj": "нишондиҳандаи сохтори “把”"
       }
@@ -70,7 +70,7 @@
       },
       "title_zh": "“把”字句（1）",
       "rule": {
-        "uz": "“把 + obyekt + fe’l + joy/natija” konstruktsiyasi obyekt ustida amal bajarilib, uning joyi yoki holati o‘zgarganini ta’kidlaydi. Obyekt odatda aniq bo‘ladi.",
+        "uz": "“把 + obyekt + fe’l + joy/natija” konstruksiyasi obyekt ustida amal bajarilib, uning joyi yoki holati o‘zgarganini ta’kidlaydi. Obyekt odatda aniq bo‘ladi.",
         "ru": "Конструкция “把 + объект + глагол + место/результат” подчёркивает воздействие на определённый объект и изменение его положения или состояния.",
         "tj": "Сохтори “把 + объект + феъл + ҷой/натиҷа” амалро ба объекти муайян таъкид карда, тағйири ҷой ё ҳолати онро нишон медиҳад."
       },
@@ -281,7 +281,7 @@
             "pinyin": "bǎ",
             "pos": "prep.",
             "meaning": {
-              "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+              "uz": "“把” konstruksiyasi ko‘rsatkichi",
               "ru": "показатель конструкции “把”",
               "tj": "нишондиҳандаи сохтори “把”"
             }
@@ -292,7 +292,7 @@
           "phrase": "把",
           "pinyin": "bǎ",
           "translation": {
-            "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+            "uz": "“把” konstruksiyasi ko‘rsatkichi",
             "ru": "показатель конструкции “把”",
             "tj": "нишондиҳандаи сохтори “把”"
           }
@@ -314,7 +314,7 @@
           ],
           "correct_index": 3,
           "explanation": {
-            "uz": "把 — “把” konstruktsiyasi ko‘rsatkichi (bǎ)",
+            "uz": "把 — “把” konstruksiyasi ko‘rsatkichi (bǎ)",
             "ru": "把 — показатель конструкции “把” (bǎ)",
             "tj": "把 — нишондиҳандаи сохтори “把” (bǎ)"
           }
@@ -452,7 +452,7 @@
             [
               "把",
               {
-                "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+                "uz": "“把” konstruksiyasi ko‘rsatkichi",
                 "ru": "показатель конструкции “把”",
                 "tj": "нишондиҳандаи сохтори “把”"
               }
@@ -502,7 +502,7 @@
             },
             "title_zh": "“把”字句（1）",
             "rule": {
-              "uz": "“把 + obyekt + fe’l + joy/natija” konstruktsiyasi obyekt ustida amal bajarilib, uning joyi yoki holati o‘zgarganini ta’kidlaydi. Obyekt odatda aniq bo‘ladi.",
+              "uz": "“把 + obyekt + fe’l + joy/natija” konstruksiyasi obyekt ustida amal bajarilib, uning joyi yoki holati o‘zgarganini ta’kidlaydi. Obyekt odatda aniq bo‘ladi.",
               "ru": "Конструкция “把 + объект + глагол + место/результат” подчёркивает воздействие на определённый объект и изменение его положения или состояния.",
               "tj": "Сохтори “把 + объект + феъл + ҷой/натиҷа” амалро ба объекти муайян таъкид карда, тағйири ҷой ё ҳолати онро нишон медиҳад."
             },
@@ -633,7 +633,7 @@
           "phrase": "把",
           "pinyin": "bǎ",
           "translation": {
-            "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+            "uz": "“把” konstruksiyasi ko‘rsatkichi",
             "ru": "показатель конструкции “把”",
             "tj": "нишондиҳандаи сохтори “把”"
           }
@@ -704,7 +704,7 @@
         {
           "type": "translation_choice",
           "prompt": {
-            "uz": "'“把” konstruktsiyasi ko‘rsatkichi' xitoycha qaysi?",
+            "uz": "'“把” konstruksiyasi ko‘rsatkichi' xitoycha qaysi?",
             "ru": "'показатель конструкции “把”' по-китайски?",
             "tj": "'нишондиҳандаи сохтори “把”' ба хитоӣ кадом аст?"
           },
@@ -721,7 +721,7 @@
           ],
           "correct_index": 1,
           "explanation": {
-            "uz": "“把” konstruktsiyasi ko‘rsatkichi = 把 (bǎ)",
+            "uz": "“把” konstruksiyasi ko‘rsatkichi = 把 (bǎ)",
             "ru": "показатель конструкции “把” = 把 (bǎ)",
             "tj": "нишондиҳандаи сохтори “把” = 把 (bǎ)"
           },
@@ -731,7 +731,7 @@
             "zh": "把",
             "pinyin": "bǎ",
             "meaning": {
-              "uz": "“把” konstruktsiyasi ko‘rsatkichi",
+              "uz": "“把” konstruksiyasi ko‘rsatkichi",
               "ru": "показатель конструкции “把”",
               "tj": "нишондиҳандаи сохтори “把”"
             }

@@ -8,7 +8,7 @@
       "model": {
         "pinyin": "Huáng Hé",
         "ru": "Хуанхэ, Желтая река",
-        "tj": "Ҳуанхэ, Дарёи Зард",
+        "tj": "Хуанхэ, Дарёи Зард",
         "uz": "Huanghe, Sariq daryo",
         "zh": "黄河"
       },
@@ -34,7 +34,7 @@
       },
       "statement": {
         "ru": "Я узнаю китайское слово со значением «Хуанхэ, Желтая река».",
-        "tj": "Калимаи чиниро бо маънои «Ҳуанхэ, Дарёи Зард» мешиносам.",
+        "tj": "Калимаи чиниро бо маънои «Хуанхэ, Дарёи Зард» мешиносам.",
         "uz": "«Huanghe, Sariq daryo» ma’nosidagi xitoycha so‘zni taniyman."
       },
       "task_ids": [
@@ -49,11 +49,11 @@
     "next_source_sha": null,
     "next_task_id": null,
     "probe_task_ids": [],
-    "source_sha": "414696e884729bdf2bce96ca21279c900ad0cf98a1123f732f6e1cc3f7c4c94f",
+    "source_sha": "87f873945765cbeaa39876dab948135abb2397542ed9fadfa67e2aeaa405e53c",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "02ef06df43063dab365590d2f3075588f4bc0fd8f04608b079436e5cd0b0846e",
+  "digest": "24d51da6adab3ec6b6cff54afd2dfbe7c1c3978fc5ad839f0b7986a567d522ed",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f2ab69d69c9edf7169af72f54b30c5cad918a12e3427966f3e2fea10ddb69fc2"
+  "review_sha": "00ba5061248cf0b3336f89856ccf9bb0ec15c647e3c86ccf3d8653cc9fd67690"
 }
