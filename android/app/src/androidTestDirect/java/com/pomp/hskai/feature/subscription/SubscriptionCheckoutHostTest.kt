@@ -425,9 +425,8 @@ class SubscriptionCheckoutHostTest {
             android.view.inspector.WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { provider(it) }?.let { spy("sheet", it) } ?: note("no sheet window")
         }
         compose.waitForIdle(); InstrumentationRegistry.getInstrumentation().waitForIdleSync(); Thread.sleep(300)
-        requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()).let { shot -> File(context.getExternalFilesDir(null), "checkout-manual-support.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) } }
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        val before = "${windows()} // ${actions()}"
         note("press")
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
             .inRoot(com.pomp.hskai.core.testing.focusedDialogRoot())
@@ -436,7 +435,7 @@ class SubscriptionCheckoutHostTest {
         val closed = runCatching { compose.waitUntil(5_000) { !open() } }.isSuccess
         note("closed $closed")
         if (closed) { android.util.Log.i("SheetProbe", "round 0 ok: ${seen.joinToString("; ")}"); return }
-        val report = StringBuilder("round 0 STUCK\n  before: $before\n  after: ${windows()} // ${actions()}\n  system: ${focus()}\n")
+        val report = StringBuilder("round 0 STUCK\n  after: ${windows()} // ${actions()}\n  system: ${focus()}\n")
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         val second = runCatching { compose.waitUntil(5_000) { !open() } }.isSuccess
         note("second press closed $second")

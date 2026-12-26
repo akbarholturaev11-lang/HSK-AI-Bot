@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [1, 2, 3, 4]
+        copy: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -33,6 +33,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           ORG_GRADLE_PROJECT_POMP_QA_API_ORIGIN: https://hsk-android-ci.invalid
+          BUSY: ${{ matrix.copy }}
         with:
           api-level: 35
           target: google_apis
