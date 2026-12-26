@@ -35,23 +35,7 @@ fun <R : TestRule, A : ComponentActivity> AndroidComposeTestRule<R, A>.bringActi
             focused
         }
     } catch (timeout: ComposeTimeoutException) {
-        // PROBE-START
-        fun look(name: String) {
-            var own = ""
-            instrumentation.runOnMainSync { own = "state=${host.lifecycle.currentState} focus=${host.hasWindowFocus()} shown=${host.window.decorView.isShown}" }
-            android.util.Log.e("SheetProbe", "$name $own ${focusedWindow()}")
-            val input = shell("dumpsys input").lines()
-            val at = input.indexOfFirst { "FocusedApplications" in it }
-            input.drop(maxOf(at, 0)).take(24).forEach { android.util.Log.e("SheetProbe", "   $it") }
-            shell("dumpsys activity service SystemUIService WMShell").lines().filter { l -> listOf("Transition", "Track", "Active", "Pending").any { it in l } }.take(20)
-                .forEach { android.util.Log.e("SheetProbe", "   shell $it") }
-            shell("dumpsys window transitions").lines().take(20).forEach { android.util.Log.e("SheetProbe", "   wm $it") }
-        }
-        look("AT TIMEOUT")
-        val later = runCatching { waitUntil(20_000) { var f = false; instrumentation.runOnMainSync { f = host.hasWindowFocus() && host.lifecycle.currentState == Lifecycle.State.RESUMED }; f } }.isSuccess
-        look("LATER $later")
-        // PROBE-END
-        throw AssertionError("The fixture Activity has no window focus: ${focusedWindow()}", timeout)
+        throw IllegalStateException("The fixture Activity has no window focus: ${focusedWindow()}", timeout)
     }
 }
 
