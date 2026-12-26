@@ -193,11 +193,12 @@ class Lenta(Course):
         """One finger, as touch and pointer events of the page."""
         self.page.evaluate("""([where, x0, y0, x1, y1]) => {
             const node = document.querySelector(where), steps = 6;
-            const touch = (x, y) => new Touch({identifier: 7, target: node, clientX: x, clientY: y});
+            const touch = (x, y) => ({identifier: 7, target: node, clientX: x, clientY: y});
             const fire = (kind, pointer, x, y) => {
                 node.dispatchEvent(new PointerEvent(pointer, {bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: y}));
-                if (window.Touch && window.TouchEvent) node.dispatchEvent(new TouchEvent(kind, {bubbles: true, cancelable: true,
-                    touches: kind === 'touchend' ? [] : [touch(x, y)], changedTouches: [touch(x, y)]}));
+                // A plain event with the fields of a touch: WebKit on a computer cannot construct a real one.
+                node.dispatchEvent(Object.assign(new Event(kind, {bubbles: true, cancelable: true}),
+                    {touches: kind === 'touchend' ? [] : [touch(x, y)], changedTouches: [touch(x, y)]}));
             };
             fire('touchstart', 'pointerdown', x0, y0);
             for (let i = 1; i <= steps; i++) fire('touchmove', 'pointermove', x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps);
@@ -323,6 +324,16 @@ def test_a_word_stops_the_part_and_explains_itself(lenta):
     page.evaluate("NavBack.goBack()")
     it.playing()
     assert 0 <= page.evaluate("document.querySelector('.le video').currentTime") - DEMO.parts[0].lines[4].at < 1.5
+
+
+def test_a_word_closed_at_once_does_not_leave_the_part_standing(lenta):
+    it = lenta()
+    page = it.enter()
+    it.playing()
+    # The browser reports the pause later than the part goes on.
+    page.evaluate("() => { document.querySelector('.le-ln.on [data-word]').click(); NavBack.goBack() }")
+    page.wait_for_timeout(NEVER)
+    assert not it.paused() and not page.locator(".le-paused").count()
 
 
 def test_a_question_about_the_line(lenta):

@@ -697,7 +697,8 @@
     video.addEventListener("playing", rolling);
     video.addEventListener("loadedmetadata", function () { if (cur && cur.at && cur.at < cur.layer.seconds - 0.5) video.currentTime = cur.at; });
     video.addEventListener("waiting", function () { if (cur && !video.paused && !video.ended) wait_for_picture(); });
-    video.addEventListener("pause", function () { if (cur && !video.ended) quiet(); });
+    // The event comes late: by then the part may be going again.
+    video.addEventListener("pause", function () { if (cur && video.paused && !video.ended) quiet(); });
     video.addEventListener("ended", function () { if (cur) over_end(); });
     video.addEventListener("error", function () { if (cur && video.getAttribute("src")) broken(); });
     q(".le-pp").onclick = function () { if (video.paused) play(); else { quiet(); over(true); } };
