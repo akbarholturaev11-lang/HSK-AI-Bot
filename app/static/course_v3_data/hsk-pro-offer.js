@@ -66,7 +66,7 @@
       + card("div", "po-pro", CROWN, msg(part() ? "story" : "lesson"), msg(trial ? "free" : "get")).replace("<i", '<em class="po-tick" aria-hidden="true">' + TICK + "</em><i")
       + (view.offer.practice ? card('button type="button"', "po-practice", CARDS, msg("practice"), msg("free")) : "")
       + card("div", "po-wait", CLOCK, part() ? root.esc(root.courseMessage("stories.part", "")) : msg("lessons"), when.text) + "</div>"
-      + (error ? '<p class="po-fine po-err" role="alert">' + (error === "video" ? msg("watchFail") : root.esc(root.courseMessage("trialFail", ""))) + "</p>"
+      + (error ? '<p class="po-fine po-err" role="alert">' + (error === "video" ? msg("watchFail") : root.esc(root.courseMessage(error==="plans"?"courseLoadError.body":"trialFail", ""))) + "</p>"
         : trial ? '<p class="po-fine">' + msg("fine") + "</p>" : "")
       + '<button type="button" class="po-go">' + msg(trial ? "start" : "buy") + "</button>"
       + (view.offer.video ? '<button type="button" class="po-watch">' + PLAY + msg("watch") + "</button>" : "")
@@ -97,12 +97,13 @@
     if (offer.offer === "price") root.CHECKOUT_LAYER_HOST.sheet().then(function (pro) { pro.prefetch({ source: SOURCES[offer.door], maxAge: 600000 }); }).catch(function () {});
     return true;
   }
-  function hide() {
+  function hide(restoreFocus) {
     if (!sheet) return;
+    if(view.cancelBuy)view.cancelBuy();
     stop();
     sheet.remove(); sheet = null;
     doc.documentElement.classList.remove("po-open");
-    if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
+    if (restoreFocus!==false && returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
     root.NavBack.sync();
   }
   function report(action) {
@@ -111,7 +112,9 @@
 
   /* ---------- the three ways on ---------- */
   function later() {
-    if (!sheet || view.busy) return;
+    if (!sheet) return;
+    if (view.cancelBuy) { view.cancelBuy(); hide(); return; }
+    if (view.busy) return;
     // The 20% offer belongs to a limit only.
     var price = view.offer.offer === "price" && view.offer.door !== "lesson_icon", source = SOURCES[view.offer.door], place = part() ? "stories" : "course";
     report("later");
@@ -124,11 +127,32 @@
     }).catch(function () {});
   }
   function buy() {
-    if (!sheet) return;
+    if (!sheet||view.busy) return;
     var idx = view.idx, source = SOURCES[view.offer.door];
     report("accept");
-    hide();
-    root.openLimitPro(source, null, function () { back(idx); });
+    // Keep this sheet on screen until the plans module is available; never
+    // uncover the course or the fallback subscription page while it loads.
+    var currentSheet=sheet, previous=returnFocus, active=true, timeout;
+    function show() {
+      if(!active||sheet!==currentSheet)return;
+      active=false;clearTimeout(timeout);view.busy=false;view.cancelBuy=null;
+      if(root.openLimitPro(source,function(){if(previous&&previous.isConnected)previous.focus({preventScroll:true})},
+        function(){back(idx)},true))hide(false);
+      else draw("plans");
+    }
+    if(root.HSKPwaInlinePro){show();return;}
+    view.busy=true;
+    var button=sheet.querySelector(".po-go");
+    button.setAttribute("aria-busy","true");
+    button.disabled=true;
+    button.textContent=root.courseMessage("subscriptionPage.pricesLoading",button.textContent);
+    view.cancelBuy=function(){active=false;clearTimeout(timeout);view.cancelBuy=null;view.busy=false;};
+    function failed(){
+      if(!active||sheet!==currentSheet)return;
+      view.cancelBuy();draw("plans");
+    }
+    timeout=setTimeout(failed,10000);
+    root.CHECKOUT_LAYER_HOST.sheet().then(show,failed);
   }
   function paidOrStay(idx) { return function (result) { if (result && result.paid) back(idx); }; }
   function start() {

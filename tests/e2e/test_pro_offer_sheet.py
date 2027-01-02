@@ -223,6 +223,65 @@ def test_buying_opens_the_existing_pro_window(course):
     assert host.discounts == [] and host.errors == []
 
 
+@pytest.mark.parametrize("width,lang",[(320,"uz"),(390,"ru"),(430,"tj")])
+def test_price_offer_first_frame_joins_pending_preview_and_never_paints_old_plans(course,width,lang):
+    host=course(offered("price"),lang,width)
+    page=host.page
+    page.set_viewport_size({"width":width,"height":568 if width==320 else 844})
+    pending=[]
+    opens=[]
+    def record(route):
+        payload=route.request.post_data_json
+        if route.request.url.endswith("/inline-opened") or payload.get("event")=="pwa_pro_opened":
+            opens.append(payload)
+        route.fulfill(json={"ok":True})
+    page.route(re.compile(r".*/(?:inline-opened|inline-event)$"),record)
+    page.route(re.compile(r".*/(?:subscription-miniapp|pwa/subscription)/overview$"),lambda r:pending.append(r))
+    sheet=host.tap()
+    for _ in range(100):
+        if pending: break
+        page.wait_for_timeout(20)
+    assert len(pending)==1 and pending[0].request.post_data_json["inline_preview"]
+    # Sample the actual click task before any network response or timer.
+    first=sheet.locator(".po-go").evaluate("""btn=>{const start=performance.now();btn.click();
+      const root=document.querySelector("#hsk-inline-pro"), css=getComputedStyle(root);
+      return {dark:root.classList.contains("hip-pricing"),opaque:css.opacity,
+        loading:root.dataset.screen,covered:!document.querySelector("#hsk-pro-offer"),
+        images:root.querySelector(".hip-panda").getBoundingClientRect().width,
+        payDisabled:root.querySelector(".hip-primary").disabled,ms:performance.now()-start}}""")
+    assert first["dark"] and first["opaque"]=="1" and first["loading"]=="loading"
+    assert first["covered"] and first["images"]==0 and first["payDisabled"]
+    root=page.locator("#hsk-inline-pro")
+    page.wait_for_timeout(300)
+    assert len(pending)==1, "the tap must join the verified same-source preview"
+    assert root.locator("button.hip-plan").count()==0
+    from tests.e2e.test_pwa_pro_sheet import overview
+    data=overview()
+    data["prices"]={"visa":{t:{"currency":"TJS","base_amount":p,"final_amount":p}
+                             for t,p in [("10_days",19),("1_month",49),("3_months",99)]}}
+    pending[0].fulfill(json=data)
+    real=root.locator("button.hip-plan")
+    real.first.wait_for()
+    assert real.first.get_attribute("data-plan")=="12_months"
+    assert root.locator('[data-plan="1_month"]').get_attribute("aria-pressed")=="true"
+    assert len(opens)==1 and opens[0]["source"]=="v3_locked_lesson" and opens[0]["attempt_id"]
+    assert len(pending)==1 and not root.locator(".hip-primary").is_disabled()
+    region=root.locator(".hip-region")
+    region.select_option("tj")
+    assert real.first.get_attribute("data-plan")=="3_months"
+    real.first.click()
+    assert root.locator('[data-plan="3_months"]').get_attribute("aria-pressed")=="true"
+    assert "99.00 TJS" in real.first.inner_text()
+    region.select_option("other")
+    assert real.first.get_attribute("data-plan")=="12_months" and len(pending)==1
+    assert root.locator(".hip-actions > .hip-region + .hip-primary").count()==1
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert root.locator(".hip-actions").bounding_box()["y"]>=0
+    assert host.discounts==[] and host.errors==[]
+    print(f"{host.name} {width}: click-to-shell {first['ms']:.1f}ms; overview=1")
+    shot(host,f"limit-prices-{lang}-{width}")
+
+
 def test_the_practice_card_opens_practice(course):
     host = course(offered("trial"))
     host.tap().locator(".po-practice").click()
@@ -373,3 +432,27 @@ def test_the_window_opens_without_a_network(course):
     host.page.context.set_offline(True)
     host.page.unroute_all(behavior="ignoreErrors")
     assert host.tap().locator(".po-card").count() == 3
+
+
+def test_pending_price_module_keeps_back_and_cannot_open_after_cancellation(course):
+    host=course(offered("price"))
+    sheet=host.tap()
+    page=host.page
+    # An offered price is already on screen; hold the module needed by Buy.
+    # Telegram starts installing its real lazy script as soon as the offer is
+    # shown. Settle that install before we hold the Buy loader; otherwise the
+    # untouched script can restore the global between setup and the user's tap.
+    page.evaluate("""async () => { const pro=await CHECKOUT_LAYER_HOST.sheet();window.HSKPwaInlinePro=null;
+      window.__heldBuyLoads=0;
+      const loading=new Promise(resolve=>window.__releasePro=()=>{window.HSKPwaInlinePro=pro;resolve(pro)});
+      CHECKOUT_LAYER_HOST.sheet=()=>{window.__heldBuyLoads++;return loading}; }""")
+    sheet.locator(".po-go").click()
+    assert page.evaluate("window.__heldBuyLoads")==1
+    assert sheet.locator(".po-go").is_disabled()
+    assert sheet.locator(".po-go").text_content()==words("uz")["subscriptionPage.pricesLoading"]
+    sheet.locator(".po-later").click()
+    sheet.wait_for(state="detached")
+    page.evaluate("window.__releasePro()")
+    page.wait_for_timeout(150)
+    assert not page.locator("#hsk-inline-pro:visible").count()
+    assert not host.discounts

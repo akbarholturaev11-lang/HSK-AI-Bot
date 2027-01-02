@@ -358,3 +358,33 @@
   #hsk-inline-pro .hip-plan{min-height:92px;padding:12px 16px}
   #hsk-inline-pro .hip-primary{min-height:54px}
 }
+
+
+/* The limit offer's next step (pro-conversion-journey, Stage 3):
+   one opaque surface from the first loading frame through real plans.
+   Other limit entries keep their section-specific explanations. */
+#hsk-inline-pro.hip-pricing{
+  --hip-paper:#451918;--hip-surface:#53201e;--hip-ink:#fff8ea;--hip-muted:#ffebe3;
+  --hip-line:#ad7470;--hip-cin-soft:#fff8ea;--hip-cin:#ffe4ad;
+  background:#451918;animation:none;color-scheme:dark
+}
+#hsk-inline-pro.hip-pricing .hip-sheet{background:linear-gradient(158deg,#361817,#662525 50%,#a3382c);padding-inline:0}
+#hsk-inline-pro.hip-pricing .hip-sheet::before,#hsk-inline-pro.hip-pricing .hip-panda{display:none}
+#hsk-inline-pro.hip-pricing .hip-header{margin:0 auto;padding:0 24px 18px}
+#hsk-inline-pro.hip-pricing .hip-body{margin:0 auto auto;padding-top:0}
+#hsk-inline-pro.hip-pricing .hip-plans{grid-template-columns:1fr;gap:10px}
+#hsk-inline-pro.hip-pricing .hip-plan{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:62px;gap:8px}
+#hsk-inline-pro.hip-pricing .hip-price-line{margin:0;text-align:right}
+#hsk-inline-pro.hip-pricing .hip-plan[aria-pressed="true"]{background:#fff8ea;color:#301c16;border-color:#f7bf58;box-shadow:none}
+#hsk-inline-pro.hip-pricing .hip-plan[aria-pressed="true"] .term,#hsk-inline-pro.hip-pricing .hip-plan[aria-pressed="true"] .price{color:#301c16}
+#hsk-inline-pro.hip-pricing .hip-plan[aria-pressed="true"]::after{display:none}
+#hsk-inline-pro.hip-pricing .badge{color:#53330b;background:#ffda89}
+#hsk-inline-pro.hip-pricing .hip-primary{color:#5d2721;background:#fff8ea;box-shadow:none}
+#hsk-inline-pro.hip-pricing .hip-region{max-width:100%;margin:0 auto 4px;color:#fff8ea;background:#632924}
+#hsk-inline-pro.hip-pricing .hip-region option{background:#451918;color:#fff8ea}
+#hsk-inline-pro.hip-pricing .hip-skeleton::before,#hsk-inline-pro.hip-pricing .hip-skeleton::after{background:#98635d}
+#hsk-inline-pro .hip-manual-cover{position:absolute;inset:0;background:var(--hip-paper);color:var(--hip-ink);display:grid;place-content:center;gap:12px;padding:16px;text-align:center}
+
+#hsk-inline-pro .hip-manual-cover:has(.hip-manual-placeholder){place-content:start center;padding-top:var(--hip-safe-t)}
+#hsk-inline-pro .hip-manual-placeholder{width:min(85vw,450px);display:grid;gap:12px}
+#hsk-inline-pro .hip-manual-placeholder i{height:58px;border:1px solid var(--hip-line);border-radius:14px;background:var(--hip-surface)}

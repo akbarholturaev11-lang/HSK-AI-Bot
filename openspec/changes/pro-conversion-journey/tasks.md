@@ -60,3 +60,19 @@ Nothing here starts before the owner's «ha». Each stage is its own draft PR, c
 
 - [ ] 8.1 Real devices for each opened stage: Telegram, iPhone PWA, Android Direct and Play.
 - [ ] 8.2 Per door and client after 14 days: seen, Trial, payment; and that next-day return and finished lessons did not fall.
+
+### Web handoff from a limit (2027-01-02)
+
+- Implement the approved Stage 3 layout for the limit offer’s web CTA: the first painted loading
+  frame and the populated frame use the same opaque dark layout. Show available
+  terms longest first, existing regional prices and the existing CTA. Preserve
+  the default selected term, all-plans access and Back. Other entries keep their section copy.
+- Reuse an in-flight preview only for its verified owner, request shape and
+  source; record one real open, keep previews silent. Bound slow reads, keep
+  Retry local, never start a payment on failure or from a stale response.
+- On manual receipt entry keep the same authenticated document and actual
+  overview/quote. Hide that document's provisional markup until it settles.
+- Verify cold/warm, failure/retry, owner switch, country and manual/provider
+  routes on mobile Chromium/WebKit. PWA and Telegram share the plans sheet;
+  Android and Desktop, flags, entitlements, prices and deployments are unchanged.
+  Real-device and production acceptance remains separate from this draft.

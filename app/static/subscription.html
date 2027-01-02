@@ -703,7 +703,14 @@ let resumeReceiptPending=PWA_RESUME_RECEIPT;
 const MODE_ORDER=["subscription","referral_discount","admin_discount","feedback_discount","hsk30_unlock"];
 const CHECKOUT_ATTEMPT_ID=(function(){
   const key="hsk_subscription_attempt_v1",now=Date.now();
-  if(PWA_CHECKOUT_HOST)return "sub-"+now+"-"+Math.random().toString(36).slice(2,10);
+  if(PWA_CHECKOUT_HOST){
+    // Only our currently mounted same-origin manual frame may continue its real visit.
+    if(PARAMS.get("inline_manual")==="1"&&window.parent!==window){
+      try{const id=window.parent.HSKPwaInlinePro?.manualAttempt?.(window);
+        if(typeof id==="string"&&/^inline-\d{10,16}-\d{1,6}$/.test(id))return id;}catch(_){}
+    }
+    return "sub-"+now+"-"+Math.random().toString(36).slice(2,10);
+  }
   try{
     const saved=JSON.parse(sessionStorage.getItem(key)||"null");
     if(saved&&saved.id&&now-Number(saved.at||0)<2*60*60*1000)return String(saved.id);
@@ -1923,6 +1930,11 @@ async function loadOverview(){
     setBusy(false);
     render();
     document.documentElement.classList.remove("hsk-checkout-pending");
+    // The inline manual frame is covered until the canonical page has painted
+    // the verified method (or its own error), never the default plans markup.
+    if(PARAMS.get("inline_manual")==="1"&&window.parent!==window){
+      try{window.parent.HSKPwaInlinePro?.manualReady?.(window)}catch(_){}
+    }
     resumeRejectedReceipt();
   }
 }

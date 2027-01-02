@@ -101,7 +101,7 @@
   // NXT-001 2.12. The last overview per source for the verified owner: memory
   // only (it holds the email), dropped when the owner changes. Only the plan
   // count is stored, so the skeleton has as many plans as the server last sent.
-  var kept = {}, keptOwner = null, prefetching = false, SLOTS_KEY = "hsk_pwa_pro_plan_slots_v1", PREFETCH_FRESH_MS = 600000;
+  var kept = {}, keptOwner = null, previews = new Map(), SLOTS_KEY = "hsk_pwa_pro_plan_slots_v1", PREFETCH_FRESH_MS = 600000;
   // An open reuses the course's verified actor; an owner recheck fetches its own.
   var useHost = true;
   function txt(key) {
@@ -164,7 +164,7 @@
   }
   function noteOwner(id) {
     id=Number(id);
-    if (keptOwner!==null&&keptOwner!==id) kept={};
+    if (keptOwner!==null&&keptOwner!==id) {kept={};previews.clear();}
     keptOwner=id;
   }
   function session() {
@@ -204,12 +204,12 @@
       return actor;
     });
   }
-  function send(a,path,payload) {
+  function send(a,path,payload,signal) {
     noteOwner(a.user_id);
     var headers=TG_HOST ? {"Content-Type":"application/json","X-Telegram-Init-Data":TG.initData}
       : {"Content-Type":"application/json","X-HSK-PWA-CSRF":a.csrf};
     return fetch(path,{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",
-      headers:headers,body:JSON.stringify(payload||{})});
+      headers:headers,signal:signal,body:JSON.stringify(payload||{})});
   }
   function request(path,payload) {
     var checkout=state;
@@ -365,6 +365,11 @@
     var rows=available(), path=displayPath();
     var plans=all?rows:(path==="manual"?rows.slice(0,2):rows.filter(function(p){return p.plan_type==="1_month"||p.plan_type==="12_months"}));
     if(!plans.length)plans=rows.slice(0,2);
+    // Presentation only: do not change the selected term, server amount or quote.
+    if(state.fromOffer&&state.mode==="subscription")plans=(path==="manual"?rows:plans).slice().sort(function(a,b){
+      var terms=["10_days","1_month","3_months","6_months","12_months"];
+      return terms.indexOf(b.plan_type)-terms.indexOf(a.plan_type);
+    });
     var grid=el("div","hip-plans");
     grid.dataset.planCount=String(plans.length);
     plans.forEach(function(plan) {
@@ -382,6 +387,12 @@
       priceLine.appendChild(el("span","price",money(plan.amount,plan.currency)));
       if (discounted) {
         priceLine.appendChild(el("span","comparison",Number(plan.base_amount).toFixed(2)));
+      } else if(state.fromOffer&&state.mode==="subscription"){
+        // Compare only actual same-currency terms. No invented original price.
+        var months=({"3_months":3,"6_months":6,"12_months":12})[plan.plan_type];
+        var month=rows.find(function(p){return p.plan_type==="1_month"&&p.currency===plan.currency});
+        var saving=month&&months?Math.floor(100*(1-Number(plan.amount)/(months*Number(month.amount)))):0;
+        if(saving>0&&saving<100)term.appendChild(el("span","badge","−"+saving+"%"));
       } else {
         var reference=relativePrice(plan.amount);
         if (reference) {
@@ -419,7 +430,7 @@
   }
   function planSlots() {
     var n=2;
-    try { var v=localStorage.getItem(SLOTS_KEY); if (v!==null&&/^[0-2]$/.test(v)) n=Number(v); } catch (_) {}
+    try { var v=localStorage.getItem(state.fromOffer?SLOTS_KEY+":offer":SLOTS_KEY); if (v!==null&&/^[0-3]$/.test(v)) n=Number(v); } catch (_) {}
     return n;
   }
   // A skeleton plan holds a real card's lines, hidden, so it has the card's
@@ -432,7 +443,7 @@
     card.appendChild(line);
     return card;
   }
-  function rememberSlots(n) { try { localStorage.setItem(SLOTS_KEY,String(n)); } catch (_) {} }
+  function rememberSlots(n) { try { localStorage.setItem(state.fromOffer?SLOTS_KEY+":offer":SLOTS_KEY,String(n)); } catch (_) {} }
   function header(pose,title,summary) {
     setPanda(pose);
     heading.textContent=title||"";
@@ -445,6 +456,8 @@
     var status=(s==="main"||s==="more"||s==="email")?statusKind():"";
     var view=status?"status":s;
     root.dataset.screen=view;
+    root.classList.toggle("hip-pricing",state.fromOffer&&state.mode==="subscription"&&["main","loading","more"].includes(view));
+    root.setAttribute("aria-busy",String(view==="loading"));
     closeButton.setAttribute("aria-label",txt("close"));
     back.setAttribute("aria-label",txt("back"));
     var first=(view==="main"||view==="loading")&&state.mode==="subscription"&&!state.paying&&!state.checkoutId;
@@ -454,10 +467,15 @@
     body.replaceChildren();actions.replaceChildren();
     if (state.error && view!=="exit") body.appendChild(el("p","hip-error",state.error));
     if (view==="main"||view==="loading") {
-      var words=sectionWords(), benefits=el("ul","hip-benefits");
-      header("pro",words.title,words.subtitle);
-      words.benefits.forEach(function(value){benefits.appendChild(el("li","hip-benefit",value))});
-      body.appendChild(benefits);
+      if(state.fromOffer&&state.mode==="subscription"){
+        var labels=window.HSKAI_COURSE_I18N?.[state.lang];
+        header("",labels&&labels["subscriptionPage.heroTitle"]||txt("pay"),"");
+      }else{
+        var words=sectionWords(), benefits=el("ul","hip-benefits");
+        header("pro",words.title,words.subtitle);
+        words.benefits.forEach(function(value){benefits.appendChild(el("li","hip-benefit",value))});
+        body.appendChild(benefits);
+      }
     }
     if (view==="loading") {
       var loadingPlans=el("div","hip-plans");
@@ -470,7 +488,7 @@
         var regionSlot=el("select","hip-region");
         regionSlot.disabled=true;regionSlot.tabIndex=-1;
         regionSlot.setAttribute("aria-hidden","true");regionSlot.style.visibility="hidden";
-        body.appendChild(regionSlot);
+        (state.fromOffer?actions:body).appendChild(regionSlot);
       }
       var loadingCta=btn(txt("pay"),"hip-primary",function(){});
       loadingCta.disabled=true;
@@ -543,7 +561,21 @@
       if(regionOrder.includes(state.region))q.set("country",state.region);
       if(state.manualPlan)q.set("plan",state.manualPlan);
       iframe.src="/iphone-pwa/checkout?"+q.toString();
-      body.appendChild(iframe);
+      iframe.style.visibility="hidden";
+      var cover=el("div","hip-manual-cover");
+      cover.setAttribute("role","status");
+      var placeholders=el("div","hip-manual-placeholder");
+      placeholders.setAttribute("aria-hidden","true");
+      placeholders.append(el("i"),el("i"),el("i"));
+      cover.append(el("span","hip-sr",txt("loading")),btn(txt("back"),"hip-secondary",goBack),placeholders);
+      var timer=setTimeout(function(){
+        if(!iframe.isConnected||iframe.style.visibility!=="hidden")return;
+        cover.replaceChildren(el("p","hip-error",txt("error")),btn(txt("retry"),"hip-primary",render),btn(txt("back"),"hip-secondary",goBack));
+      },12000);
+      iframe._showVerifiedManual=function(){
+        clearTimeout(timer);iframe.style.visibility="";cover.remove();
+      };
+      body.append(iframe,cover);
       return;
     }
     if (view==="email") {
@@ -565,7 +597,7 @@
       if (plans.length) {
         if (!selectedPlan()) state.plan=plans[0].plan_type;
         body.appendChild(elementPlans(true));
-        if(state.mode==="subscription")body.appendChild(regionSelector());
+        if(state.mode==="subscription")(state.fromOffer?actions:body).appendChild(regionSelector());
         if(state.mode==="exit_discount")body.appendChild(el("p","hip-small hip-center",txt("saving")));
         actions.appendChild(payButton());
       } else body.appendChild(el("p","hip-small hip-center",txt("unavailable")));
@@ -581,17 +613,17 @@
       }
       // Card checkout is switched off: the regular method is the only path.
       if (state.fresh===true&&state.mode==="subscription") rememberSlots(0);
-      if(state.mode==="subscription")body.appendChild(regionSelector());
+      if(state.mode==="subscription")(state.fromOffer?actions:body).appendChild(regionSelector());
       actions.appendChild(btn(txt("pay"),"hip-primary",function(){openManual("")}));
       return;
     }
-    var primary=displayPath()==="manual"?plans.slice(0,2):plans.filter(p=>p.plan_type==="1_month"||p.plan_type==="12_months");
+    var primary=displayPath()==="manual"?(state.fromOffer?plans:plans.slice(0,2)):plans.filter(p=>p.plan_type==="1_month"||p.plan_type==="12_months");
     if(!primary.length)primary=plans.slice(0,2);
     if(!primary.some(p=>p.plan_type===state.plan))state.plan=primary[0].plan_type;
     var shown=elementPlans(false);
     if (state.fresh===true&&state.mode==="subscription") rememberSlots(shown.childNodes.length);
     body.appendChild(shown);
-    if(state.mode==="subscription")body.appendChild(regionSelector());
+    if(state.mode==="subscription")(state.fromOffer?actions:body).appendChild(regionSelector());
     if (state.mode==="exit_discount") body.appendChild(el("p","hip-small hip-center",txt("saving")));
     actions.appendChild(payButton());
     actions.appendChild(btn(txt("more"),"hip-secondary",function(){emit("pwa_pro_more_opened");state.screen="more";state.error="";render()}));
@@ -608,12 +640,19 @@
   // quiet="revalidate" refreshes a remembered overview in place (2.12).
   function load(quiet) {
     if (!state) return;
+    state.fresh=false;
     var revalidate=quiet==="revalidate", current=quiet===true?run:++run;
     if (quiet!==true&&!revalidate) {state.screen="loading";state.error="";render();}
     var source=state.source, mode=state.mode;
-    request(API.overview,{source:source,mode:mode,plan:state.plan,
-      supports_lava:true,inline_preview:true,attempt_id:state.attempt}).then(function(data) {
-      if (!state||current!==run) return;
+    var checkout=state;
+    var owner=verifiedOwner(), key=previewKey(owner,source,state.plan), pending=mode==="subscription"&&previews.get(key);
+    var read=pending ? boundOverview(Promise.all([sessionFor(checkout),pending]).then(function(pair){
+      if (Number(pair[0].user_id)!==owner) throw Error("checkout_owner_changed");
+      return pair[1];
+    })) : readOverview(function(){return sessionFor(checkout)},source,mode,state.plan,state.attempt);
+    read.then(function(data) {
+      if (!state||current!==run||checkout!==state) return;
+      if (owner!==null&&verifiedOwner()!==owner) {close();return;}
       adopt(data);state.fresh=true;
       state.email=(data.lava&&data.lava.email)||state.email||"";
       if (mode==="subscription") keep(source,data,false);
@@ -625,7 +664,7 @@
     }).catch(function() {
       if (!state||current!==run||quiet===true) return;
       // A remembered overview is never paid from: a failed refresh is a failed load.
-      state.data={};state.screen="main";state.error=txt("error");render();
+      state.fresh=false;state.data={};state.screen="main";state.error=txt("error");render();
     });
   }
   function keep(source,data,prefetched) {
@@ -635,7 +674,7 @@
   // The overview kept for this owner and source, if it can show at once.
   function keptFor(source) {
     var owner=verifiedOwner(), row=kept[source];
-    if (!row||owner===null||owner!==keptOwner) return null;
+    if (!row||owner===null||owner!==keptOwner||Date.now()-row.at>=PREFETCH_FRESH_MS) return null;
     var d=row.data;
     // Only plans: never a paid, pending or blocked state from memory.
     if (!d.lava||!Array.isArray(d.lava.plans)||d.access&&d.access.is_paid||d.pending_payment||d.lava.blocked_reason) return null;
@@ -645,22 +684,51 @@
   // lesson start, quietly. inline_preview records no analytics entry.
   // Profile does the same for its checkout (owner, 2026-11-30); maxAge skips
   // a fetch while this source's last overview is younger than that.
+  function previewKey(owner,source,plan) { return JSON.stringify([owner,source,plan]); }
+  // Only bound reads time out. Never automatically retry an invoice or a payment.
+  function boundOverview(read,controller) {
+    var timer;
+    var deadline=new Promise(function(_,reject){
+      timer=setTimeout(function(){if(controller)controller.abort();reject(Error("overview_timeout"));},10000);
+    });
+    return Promise.race([read,deadline]).finally(function(){clearTimeout(timer)});
+  }
+  function readOverview(getActor,source,mode,plan,attempt) {
+    var controller=new AbortController();
+    var read=getActor().then(function(a){
+      if (controller.signal.aborted) throw Error("overview_timeout");
+      return send(a,API.overview,{source:source,mode:mode,plan:plan,supports_lava:true,
+        inline_preview:true,attempt_id:attempt},controller.signal);
+    }).then(function(r){
+      return r.json().catch(function(){return null}).then(function(data){
+        if (!r.ok||!data||data.ok===false){
+          if(state&&(r.status===401||data&&data.error==="pwa_csrf_invalid"))recheckOwner();
+          throw Error("overview_failed");
+        }
+        return data;
+      });
+    });
+    return boundOverview(read,controller);
+  }
   function prefetch(opts) {
     opts=opts||{};
-    var source=String(opts.source||"").slice(0,80);
-    if (!source||prefetching||(root&&!root.hidden)||!courseHost()||verifiedOwner()===null) return false;
-    if (opts.maxAge>0&&kept[source]&&keptOwner===verifiedOwner()&&Date.now()-kept[source].at<opts.maxAge) return false;
-    prefetching=true;
-    session().then(function(a) {
-      // Only the course's verified owner; never a checkout of another account.
-      if (Number(a.user_id)!==verifiedOwner()) throw Error("owner_changed");
-      return send(a,API.overview,{source:source,mode:"subscription",plan:"1_month",supports_lava:true,inline_preview:true,
-        attempt_id:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000)});
-    }).then(function(r) {
-      return r.ok ? r.json() : null;
-    }).then(function(data) {
-      if (data&&data.ok!==false&&(!root||root.hidden)) keep(source,data,true);
-    }).catch(function(){}).then(function(){prefetching=false});
+    var source=String(opts.source||"").slice(0,80), owner=verifiedOwner();
+    if (!source||(root&&!root.hidden)||!courseHost()||owner===null) return false;
+    noteOwner(owner);
+    var key=previewKey(owner,source,"1_month");
+    if(previews.has(key))return false;
+    if(opts.maxAge>0&&keptFor(source)&&Date.now()-kept[source].at<opts.maxAge)return false;
+    var read=readOverview(function(){return session().then(function(a){
+      if(Number(a.user_id)!==owner||verifiedOwner()!==owner)throw Error("owner_changed");
+      return a;
+    })},source,"subscription","1_month","inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000)).then(function(data){
+      if(verifiedOwner()!==owner||keptOwner!==owner||previews.get(key)!==read)throw Error("owner_changed");
+      if(!root||root.hidden)keep(source,data,true);
+      return data;
+    });
+    previews.set(key,read);
+    function forget(){if(previews.get(key)===read)previews.delete(key);}
+    read.then(forget,forget);
     return true;
   }
   // The embedded checkout shows this at once (plans only, this owner, at most
@@ -778,7 +846,7 @@
   function navigateBack(){
     if(state&&state.screen==="manual"){
       var frame=body.querySelector("iframe");
-      try{if(frame&&typeof frame.contentWindow.hskPwaCheckoutBack==="function"){
+      try{if(frame&&frame.style.visibility!=="hidden"&&typeof frame.contentWindow.hskPwaCheckoutBack==="function"){
         frame.contentWindow.hskPwaCheckoutBack();return;
       }}catch(_){}
     }
@@ -867,7 +935,7 @@
     if(!WORDS[lang])lang="ru";
     actorPromise=null;useHost=true;
     state={lang:lang,source:String(opts.source||"v3_paywall").slice(0,80),
-      mode:"subscription",screen:"loading",plan:"1_month",email:"",region:"",path:"",lavaCurrency:"",ownerId:opts.resume?.ownerId||0,attempt:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000),eventSeq:0,
+      mode:"subscription",fromOffer:opts.fromOffer===true,screen:"loading",plan:"1_month",email:"",region:"",path:"",lavaCurrency:"",ownerId:opts.resume?.ownerId||0,attempt:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000),eventSeq:0,
       data:null,fresh:false,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",exitAsked:false,onClose:opts.onClose,onManual:opts.onManual,
       previousOverflow:document.documentElement.style.overflow};
     root.hidden=false;
@@ -933,7 +1001,13 @@
     if(document.visibilityState==="visible")recheckOwner(true);
   });
   window.addEventListener("pageshow",function(e){if(e.persisted)recheckOwner(true);});
-  window.HSKPwaInlinePro={open:open,close:close,discount:discount,prefetch:prefetch,prefetched:prefetched,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
+  window.HSKPwaInlinePro={open:open,close:close,discount:discount,prefetch:prefetch,prefetched:prefetched,closeEmbeddedCheckout:closeEmbeddedCheckout,manualAttempt:function(child){
+    var frame=state&&state.screen==="manual"&&body.querySelector(".hip-checkout");
+    return frame&&frame.contentWindow===child?state.attempt:null;
+  },manualReady:function(child){
+    var frame=state&&state.screen==="manual"&&body.querySelector(".hip-checkout");
+    if(frame&&frame.contentWindow===child&&frame._showVerifiedManual)frame._showVerifiedManual();
+  },safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
   // The provider returns to /iphone-pwa/course?pro_checkout=<id>&pro_return=…
   (function resumeFromProvider() {
     if (location.pathname!=="/iphone-pwa/course") return;

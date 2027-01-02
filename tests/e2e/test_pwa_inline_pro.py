@@ -310,7 +310,7 @@ def test_inline_pro_manual_only_and_blocked_states_are_honest(lava, expected):
             assert page.get_by_role("button", name="Другие тарифы").count() == 0
             cta.click()
             frame = page.locator("#hsk-inline-pro iframe")
-            frame.wait_for()
+            frame.wait_for(state='attached')
             assert "inline_manual=1" in frame.get_attribute("src")
             assert page.locator("#hsk-inline-pro .hip-back").is_hidden()
             page.evaluate("HSKPwaInlinePro.closeEmbeddedCheckout(document.querySelector('#hsk-inline-pro iframe').contentWindow)")
@@ -471,7 +471,7 @@ def test_inline_region_changes_use_verified_prices_without_overview_reload():
         assert "Получить Pro" in cta.inner_text(), cta.inner_text()
         cta.click()
         frame = page.locator("#hsk-inline-pro iframe")
-        frame.wait_for()
+        frame.wait_for(state='attached')
         assert "country=cn" in frame.get_attribute("src")
         assert "plan=1_month" in frame.get_attribute("src")
         page.evaluate("HSKPwaInlinePro.closeEmbeddedCheckout(document.querySelector('#hsk-inline-pro iframe').contentWindow)")

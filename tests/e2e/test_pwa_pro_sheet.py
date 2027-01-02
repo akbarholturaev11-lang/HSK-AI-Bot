@@ -281,3 +281,72 @@ def test_course_prefetches_only_at_a_preview_lesson_start_on_profile_and_before_
     # the server sent an offer, its small sheet comes first (pro-conversion-journey).
     assert 'var source=ctx==="pronLimit"?"v3_pronunciation_limit":"v3_locked_lesson";' in source
     assert 'if(ctx!=="pronLimit"&&window.HskProOffer&&HskProOffer.open(ctx)||openLimitPro(source))return;' in source
+
+
+def wait_for_reads(page,fixture,count):
+    for _ in range(250):
+        if len(fixture.held)>=count:return
+        page.wait_for_timeout(20)
+    raise AssertionError(f"waiting for {count} requests: {fixture.payloads}")
+
+
+def test_pending_preview_does_not_cross_owner_or_source(browser):
+    fixture=ProPage("ru")
+    page=fixture.open(browser)
+    fixture.hold=True
+    assert page.evaluate("HSKPwaInlinePro.prefetch({source:'v3_locked_lesson'})")
+    wait_for_reads(page,fixture,1)
+    assert len(fixture.held)==1
+    page.evaluate("HSKPwaInlinePro.open({source:'v3_story_limit',fromOffer:true})")
+    wait_for_reads(page,fixture,2)
+    assert len(fixture.held)==2, "sources use distinct overview reads"
+    fixture.release(overview("666.00"))
+    assert page.locator("#hsk-inline-pro button.hip-plan").count()==0
+    # Inspect the cache in the same task as the owner change. The course's
+    # independent identity fence may navigate to sign-in immediately afterwards.
+    assert page.evaluate("""() => { window.PWA_COURSE_USER_ID=912;
+        return HSKPwaInlinePro.prefetched('v3_locked_lesson'); }""") is None
+    fixture.release()
+    page.locator("#hsk-inline-pro").wait_for(state="hidden")
+    assert page.locator("#hsk-inline-pro button.hip-plan:visible").count()==0
+
+
+def test_pending_preview_times_out_with_local_retry(browser):
+    fixture=ProPage("ru")
+    page=fixture.open(browser)
+    fixture.hold=True
+    page.clock.install()
+    page.evaluate("HSKPwaInlinePro.prefetch({source:'v3_locked_lesson'})")
+    page.wait_for_timeout(100)
+    page.evaluate("HSKPwaInlinePro.open({source:'v3_locked_lesson',fromOffer:true})")
+    wait_for_reads(page,fixture,1)
+    assert len(fixture.held)==1
+    page.clock.fast_forward(10001)
+    root=page.locator("#hsk-inline-pro")
+    root.get_by_role("button",name="Повторить",exact=True).wait_for()
+    assert not root.locator("button.hip-plan").count()
+    fixture.hold=False
+    root.get_by_role("button",name="Повторить",exact=True).click()
+    root.locator("button.hip-plan").first.wait_for()
+    assert len(fixture.payloads)==2
+
+
+def test_joined_preview_deadline_includes_rechecking_the_actor(browser):
+    fixture=ProPage("ru")
+    page=fixture.open(browser)
+    fixture.hold=True
+    page.clock.install()
+    page.evaluate("HSKPwaInlinePro.prefetch({source:'v3_locked_lesson'})")
+    wait_for_reads(page,fixture,1)
+    page.evaluate("""() => { const actor=pwaCourseActor; window.__useActor=()=>{pwaCourseActor=actor};
+        pwaCourseActor=()=>new Promise(()=>{}); HSKPwaInlinePro.open({source:'v3_locked_lesson',fromOffer:true}); }""")
+    fixture.release()
+    page.clock.fast_forward(10001)
+    root=page.locator("#hsk-inline-pro")
+    root.get_by_role("button",name="Повторить",exact=True).wait_for()
+    assert not root.locator("button.hip-plan").count()
+    page.evaluate("window.__useActor()")
+    fixture.hold=False
+    root.get_by_role("button",name="Повторить",exact=True).click()
+    root.locator("button.hip-plan").first.wait_for()
+    assert len(fixture.payloads)==2
