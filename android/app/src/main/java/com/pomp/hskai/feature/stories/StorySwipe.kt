@@ -90,7 +90,12 @@ internal class StorySwipe(
     private suspend fun settle(to: Float, millis: Int) = animate(at, to, animationSpec = tween(millis)) { now, _ -> at = now }
 
     /** Turns the page; the old one leaves the screen only when the new one is there. */
-    fun go(step: Int) {
+    fun go(step: Int) = turn(step, TURN_MILLIS)
+
+    /** The film is over: the same turn without a finger, and slower. */
+    fun goOn() = turn(1, ITSELF_MILLIS)
+
+    private fun turn(step: Int, millis: Int) {
         if (turning || !may(step)) return
         held = beside(step)
         turning = true
@@ -98,7 +103,7 @@ internal class StorySwipe(
         scope.launch {
             try {
                 val before = shown()
-                settle(-step * page, TURN_MILLIS)
+                settle(-step * page, millis)
                 other(step)
                 withTimeoutOrNull(WAITS_MILLIS) { snapshotFlow(shown).first { it != before } }
             } finally {
@@ -160,6 +165,7 @@ internal class StorySwipe(
     private companion object {
         const val TURNS_AT = 0.16f
         const val TURN_MILLIS = 230
+        const val ITSELF_MILLIS = 420
         const val BACK_MILLIS = 180
         const val WAITS_MILLIS = 600L
         val NEAR = 24.dp

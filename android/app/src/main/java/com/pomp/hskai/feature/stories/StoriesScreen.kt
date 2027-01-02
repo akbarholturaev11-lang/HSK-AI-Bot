@@ -199,6 +199,7 @@ fun StoriesScreen(
     BackHandler(enabled = state.sheet != null, onBack = actions::closeSheet)
     val back by rememberUpdatedState(onBack)
     val swipe = rememberStorySwipe(state, actions::other)
+    LaunchedEffect(state.turns) { if (state.turns) swipe.goOn() }
     // The picture a swipe brings is on the phone before the finger moves.
     LaunchedEffect(state.picture, state.card?.series) {
         if (state.picture) MediaUrl.story(state.beside(1)?.poster)?.let {

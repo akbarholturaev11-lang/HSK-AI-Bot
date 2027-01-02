@@ -61,8 +61,11 @@ data class StoriesUiState(
     val closed: Boolean = false,
     /** Nothing new is left: the place of the film says so. */
     val none: Boolean = false,
-    /** The round of the watched films. */
+    /** The round of the watched films, and the one that also brings what was swiped away. */
     val again: Boolean = false,
+    val rest: Boolean = false,
+    /** The film and its question are over and nothing of the series is left: the page turns by itself. */
+    val turns: Boolean = false,
     /** What this round has shown. */
     val seen: Set<Pair<String, Int>> = emptySet(),
     /** The parts in the order they were shown, and the one on the screen. */
@@ -74,11 +77,12 @@ data class StoriesUiState(
 
     /**
      * What comes after a series in the order of the feed: another one at its own next part, so parts come in
-     * their order and a watched one does not come back; in the round of the watched ones, each from its first.
+     * their order and what was watched or swiped away does not come back; in the round of the watched ones,
+     * each from its first.
      */
     fun pick(after: Int): StoryStop? = (1..series.size).firstNotNullOfOrNull { step ->
         val card = series[Math.floorMod(after + step, series.size)]
-        val part = if (again) card.done.firstOrNull() else card.next
+        val part = if (again) card.done.firstOrNull() else card.next.takeIf { rest || !card.left }
         part?.takeIf { (card.series to it) !in seen }?.let { stop(card, it) }
     }
 

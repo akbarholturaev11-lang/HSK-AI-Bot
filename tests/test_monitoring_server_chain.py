@@ -674,6 +674,8 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
 
             with patch.object(backend, "reporter", reporter):
                 for site, trigger in (("v3_stories_feed", failure("feed", "_order", {})),
+                                      ("v3_stories_seen", failure("seen", "_lock", {"parts": [
+                                          {"series": "fire", "part": 1, "seconds": 5}]})),
                                       ("v3_stories_words", failure("words", "_lock", {"word": "热"}))):
                     with self.subTest(site=site):
                         await assert_monitoring_chain(

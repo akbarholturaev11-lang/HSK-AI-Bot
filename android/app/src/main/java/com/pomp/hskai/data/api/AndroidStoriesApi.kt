@@ -27,6 +27,12 @@ interface AndroidStoriesApi {
         @Body body: StoryFinishRequest,
     ): Response<StoryFinishDto>
 
+    @POST("api/v3/android/stories/seen")
+    suspend fun seen(
+        @Header("Authorization") authorization: String,
+        @Body body: StoriesSeenRequest,
+    ): Response<StoriesSeenDto>
+
     @POST("api/v3/android/stories/words")
     suspend fun words(
         @Header("Authorization") authorization: String,
@@ -77,6 +83,8 @@ data class StoryCardDto(
     @SerialName("next") val next: Int? = null,
     @SerialName("parts") val parts: List<Int> = emptyList(),
     @SerialName("done") val done: List<Int> = emptyList(),
+    /** Its next part was swiped away: it does not come by itself any more. */
+    @SerialName("left") val left: Boolean = false,
     @SerialName("poster") val poster: String = "",
     @SerialName("ratio") val ratio: Float = 0f,
     /** Who made the film, only when the owner has named somebody. */
@@ -95,6 +103,8 @@ data class StoryPartDto(
     @SerialName("light") val light: String? = null,
     @SerialName("poster") val poster: String = "",
     @SerialName("end") val end: String = "",
+    /** The second Lenta was closed at in the middle of this part; it goes on from there. */
+    @SerialName("place") val place: Int? = null,
     @SerialName("lines") val lines: List<StoryLineDto> = emptyList(),
     @SerialName("words") val words: Map<String, StoryWordDto> = emptyMap(),
     @SerialName("chars") val chars: Map<String, StoryCharDto> = emptyMap(),
@@ -171,6 +181,27 @@ data class StoryFinishDto(
     @SerialName("correct") val correct: Boolean? = null,
     @SerialName("right") val right: Int? = null,
     @SerialName("next") val next: Int? = null,
+)
+
+/** What became of films that are not over. */
+@Serializable
+data class StoriesSeenRequest(
+    @SerialName("parts") val parts: List<StorySeenDto>,
+)
+
+@Serializable
+data class StorySeenDto(
+    @SerialName("series") val series: String,
+    @SerialName("part") val part: Int,
+    /** How many of its seconds were played. */
+    @SerialName("seconds") val seconds: Int,
+    /** Where Lenta was closed in it. Null: it was swiped away. */
+    @SerialName("place") val place: Int? = null,
+)
+
+@Serializable
+data class StoriesSeenDto(
+    @SerialName("ok") val ok: Boolean = false,
 )
 
 /** Without a [word]: the list. With one: save it, or take it out. */

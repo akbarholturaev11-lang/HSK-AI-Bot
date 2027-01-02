@@ -1,7 +1,7 @@
 """Lenta on both learner web hosts: the real page and module, a mocked server that answers in the
 shapes of app/services/story_series_service.py, and a small real video.
 
-`QUESTS_REVIEW_DIR` keeps the screenshots; `STORY_REVIEW_VIDEO` and `STORY_REVIEW_POSTER` show them with
+`QUESTS_REVIEW_DIR` keeps the screenshots and a film of the feed that goes on by itself; `STORY_REVIEW_VIDEO` and `STORY_REVIEW_POSTER` show them with
 a real part. No account data, no production request."""
 import json
 import os
@@ -76,6 +76,7 @@ class Lenta(Course):
         self.films, self.credit = [], "HSK AI · own drawing"  # the videos the page has asked for
         self.blobs, self.flow, self.pieces = [], in_pieces() if flow else b"", []  # what the page has asked for in pieces
         self.feedback, self.asks, self.silent, self.prices = [], False, False, []
+        self.gone, self.places, self.glances = set(), {}, []  # swiped away; closed in the middle; what the page has told of them
         kwargs.setdefault("training", {"stories": stories, "recognition": 12})
         super().__init__(browser, host, **kwargs)
 
@@ -92,16 +93,21 @@ class Lenta(Course):
     def next(self, series):
         return next((n for n in range(1, self.parts[series] + 1) if (series, n) not in self.finished), None)
 
+    def away(self, series):
+        """Swiped away before its end: it waits behind everything and does not come by itself."""
+        return (series, self.next(series)) in self.gone
+
     def feed(self, body):
         order = [body["series"]] if body.get("series") else []
-        order += [one for one in self.parts if one not in order]
+        order += sorted((one for one in self.parts if one not in order), key=self.away)
         layers, left, words = [], self.left, set()
         if order:
             first = body.get("part") or self.next(order[0]) or 1
             for n in range(first, min(first + 1, self.parts[order[0]]) + 1):
                 known = (order[0], n) in self.started
-                layers.append(story_content.layer(
-                    *self.part(order[0], n), body["language"], MEDIA, closed=not known and left == 0))
+                place = self.places.get((order[0], n))
+                layers.append({**story_content.layer(
+                    *self.part(order[0], n), body["language"], MEDIA, closed=not known and left == 0), **({"place": place} if place else {})})
                 words |= set(layers[-1]["words"])
                 if not known and left:
                     left -= 1
@@ -111,7 +117,7 @@ class Lenta(Course):
                     "series": one, "zh": self.part(one, 1)[0].zh, "title": getattr(self.part(one, 1)[0].title, body["language"]),
                     "next": self.next(one), "parts": list(range(1, self.parts[one] + 1)),
                     "poster": f"{MEDIA}/{one}/{self.next(one) or 1}.webp", "ratio": story_content.ratio(self.part(one, 1)[1]),
-                    "credit": self.credit,
+                    "credit": self.credit, "left": self.away(one),
                     "done": [n for n in range(1, self.parts[one] + 1) if (one, n) in self.finished]} for one in order]}
 
     def spent(self):
@@ -137,6 +143,17 @@ class Lenta(Course):
         self.lookups = body.get("lookups")
         n = body["part"] + 1
         return {"ok": True, "correct": body.get("answer") == 1, "right": 1, "next": n if n <= self.parts[body["series"]] else None}
+
+    def seen(self, body):
+        for one in body["parts"]:
+            at = (one["series"], one["part"])
+            self.glances.append((*at, one["seconds"], one.get("place")))
+            if at not in self.finished and "place" in one:
+                self.places[at] = one["place"]
+            elif at not in self.finished:
+                self.places.pop(at, None)
+                self.gone.update({at} & self.started)
+        return {"ok": True}
 
     #: A word of a video that the dictionary does not have.
     MONSTER = {"p": "yāoguài", "m": {"uz": "yovuz ruh", "ru": "чудище", "tj": "аҷина"}}
@@ -165,7 +182,8 @@ class Lenta(Course):
             assert ("/pwa/" in url.path) == (self.host == "pwa")
             command, body = url.path.rsplit("/", 1)[-1], json.loads(route.request.post_data)
             assert "initData" not in body and body.pop("language", self.lang) == self.lang
-            self.commands.append(command)
+            if command != "seen":  # nobody waits for it, so it comes at any moment
+                self.commands.append(command)
             if self.fails.get(command):
                 status = self.fails[command].pop(0)
                 if status is None:
@@ -887,6 +905,173 @@ def test_a_late_answer_of_the_server_does_not_bring_a_watched_part_back(lenta):
     up(it)
     it.series(FIRE, 2)
     page.locator(".le-ln").first.wait_for()
+
+
+# ---------------------------------------------------------------- it goes on by itself, and nothing comes back (the owner, 2027-01-02)
+
+#: Where the page and the one that comes stand, in every frame.
+WATCH_THE_TURN = """() => { window.turns = []; (function look() {
+    const top = one => document.querySelector(one).getBoundingClientRect().top;
+    turns.push([top('.le-main'), document.querySelector('.le-come').hidden ? null : top('.le-come')]); requestAnimationFrame(look) })() }"""
+HIDE = """() => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => true}); document.dispatchEvent(new Event('visibilitychange')) }"""
+SHOW = "() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')) }"
+
+
+@pytest.mark.parametrize("answer", ("right", "wrong"))
+def test_after_the_question_of_a_last_part_the_next_video_comes_by_itself(lenta, answer):
+    it = lenta(left=None, parts=((FIRE, 1), (MOON, 2)), motion="no-preference",
+               film=os.getenv("QUESTS_REVIEW_DIR") if answer == "right" else None)
+    page = it.enter()
+    it.to_end()
+    page.evaluate(WATCH_THE_TURN)
+    it.answer(1 if answer == "right" else 0)
+    page.wait_for_timeout(NEVER)
+    assert it.page_at() == [0, True] and page.locator(".le-opts .ok").count() == 1, "first the answer can be read"
+    it.series(MOON)
+    it.playing()
+    turns, height = page.evaluate("turns"), page.viewport_size["height"]
+    way = [(top, come) for top, come in turns if come is not None and -height < top < 0]
+    # WebKit reads the running clock anew for each of the two, and a pixel takes a quarter of a millisecond here.
+    assert way and all(abs(come - top - height) < 24 for top, come in way), "the look of a swipe: it comes from below, right behind"
+    assert [top for top, _ in way] == sorted((top for top, _ in way), reverse=True)
+    assert it.answers == [1 if answer == "right" else 0] and it.page_at() == [0, True]
+    it.shot(f"by-itself-{answer}")
+    # A film with a next part stays and offers it, as before.
+    it.to_end()
+    it.answer()
+    page.locator(".le-go").wait_for()
+    page.wait_for_timeout(1200)
+    assert page.locator(".le-go").is_visible() and it.page_at() == [0, True]
+
+
+def test_it_does_not_turn_to_a_watched_one_by_itself(lenta):
+    it = lenta(left=None, parts=((FIRE, 1), (MOON, 1), ("easy-tea", 1)))
+    it.enter()
+    it.playing()
+    up(it)
+    it.series(MOON)
+    it.to_end()
+    down(it)  # back to the first one, with the second watched behind it
+    it.series(FIRE)
+    it.to_end()
+    it.answer()
+    it.series("easy-tea")
+    assert it.finished == {(FIRE, 1), (MOON, 1)}
+
+
+def test_the_feed_does_not_run_into_the_limit_by_itself(lenta):
+    it = lenta(left=1, parts=((FIRE, 1), (MOON, 2)))
+    it.page.evaluate(PRO_SPY)
+    page = it.enter()
+    it.to_end()
+    it.answer()
+    page.locator(".le-to-other").wait_for()
+    page.wait_for_timeout(1200)
+    assert page.evaluate("pro.length") == 0 and src(it).endswith(f"/{FIRE}/1.mp4")
+    it.shot("by-itself-not-into-the-limit")
+    page.locator(".le-to-other").click()
+    it.wait("window.pro.length")
+
+
+def test_a_video_begun_before_takes_nothing_of_the_day(lenta):
+    it = lenta(left=1, parts=((FIRE, 1), (MOON, 1)))
+    it.started, it.places = {(MOON, 1)}, {(MOON, 1): 9}
+    page = it.enter()
+    it.to_end()
+    it.answer()
+    it.series(MOON)
+    it.playing()
+    assert it.left == 0 and 9 <= page.evaluate("document.querySelector('.le video').currentTime") < 14
+
+
+def test_nothing_moves_where_nobody_looks(lenta):
+    it = lenta(left=None, parts=((FIRE, 1), (MOON, 1)))
+    page = it.enter()
+    it.to_end()
+    it.answer()
+    page.evaluate(HIDE)
+    page.locator(".le-to-other").wait_for()
+    page.evaluate(SHOW)
+    page.wait_for_timeout(1200)
+    assert it.page_at() == [0, True] and it.paused() and src(it).endswith(f"/{FIRE}/1.mp4")
+    page.locator(".le-to-other").click()
+    it.series(MOON)
+    it.playing()
+
+
+def test_a_video_that_was_swiped_away_does_not_come_back(lenta):
+    it = lenta(left=None, parts=((FIRE, 2), (MOON, 1)))
+    it.fails["seen"] = [(503, "stories_unavailable")]
+    it.spy()
+    page = it.enter()
+    it.playing()
+    it.to(6)
+    page.wait_for_function("() => document.querySelector('.le video').currentTime > 7.1")
+    up(it)
+    it.series(MOON)
+    it.playing()
+    page.wait_for_timeout(2200)
+    assert (FIRE, 1) in it.started and it.glances == [], "the server was down, and nobody hears of it"
+    up(it)
+    assert last(it) == [text("uz", "stories.next")], "the first one does not come again by itself"
+    page.wait_for_timeout(1800)
+    assert [one[:2] + one[3:] for one in it.glances] == [(FIRE, 1, None), (MOON, 1, None)] and it.told() == []
+    assert 2 <= it.glances[0][2] <= 4
+    # And not on the next day either: another one is there first, and behind it there is nothing new.
+    it.go("again=1")
+    it.enter()
+    it.series(MOON)
+    up(it)
+    last(it)
+    page.locator(".le-last .le-go").click()  # «go on watching» brings what was left
+    it.series(MOON)
+    up(it)
+    it.series(FIRE)
+    it.playing()
+    it.to_end()
+    it.answer()
+    page.locator(".le-go").click()
+    it.series(FIRE, 2)
+
+
+def test_lenta_closed_in_the_middle_goes_on_from_there_once(lenta):
+    it = lenta(parts=((FIRE, 2), (MOON, 1)))
+    page = it.enter()
+    it.playing()
+    it.to(12)
+    page.wait_for_function("() => document.querySelector('.le video').currentTime > 13.1")
+    it.buttons()
+    page.locator(".le-back").click()
+    page.wait_for_timeout(NEVER)
+    (series, part, seconds, place), = it.glances
+    assert (series, part) == (FIRE, 1) and seconds < 8 and 13 <= place < 19
+    it.go("again=1")
+    it.enter()
+    it.series(FIRE)
+    it.playing()
+    assert page.evaluate("document.querySelector('.le video').currentTime") >= place - 0.5
+    # Opened once more and closed at once: it is not wanted.
+    page.wait_for_timeout(1500)
+    page.evaluate("NavBack.goBack()")
+    page.wait_for_timeout(NEVER)
+    assert it.glances[-1][:2] == (FIRE, 1) and it.glances[-1][3] is None
+    it.go("again=2")
+    it.enter()
+    it.series(MOON)
+
+
+def test_a_video_without_its_last_seconds_is_watched(lenta):
+    it = lenta(left=None, parts=((FIRE, 2), (MOON, 1)))
+    page = it.enter()
+    it.playing()
+    page.evaluate("document.querySelector('.le video').playbackRate = 4")
+    page.wait_for_function("() => { const v = document.querySelector('.le video'); return v.currentTime > 29 && (v.pause(), true) }")
+    up(it)
+    it.series(MOON)
+    page.wait_for_timeout(2000)
+    assert (FIRE, 1) in it.finished and it.answers == [None] and not [one for one in it.glances if one[0] == FIRE]
+    up(it)
+    it.series(FIRE, 2)
 
 
 def test_the_settings_stay_on_the_device(lenta):

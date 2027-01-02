@@ -50,6 +50,20 @@ class FinishRequest(_PartRequest):
     lookups: dict[Hanzi, Annotated[int, Field(ge=1, le=99)]] = Field(default_factory=dict, max_length=60)
 
 
+class SeenPart(BaseModel):
+    """A video that was on the screen and is not over: the seconds that were played, and where Lenta was closed in it."""
+
+    model_config = ConfigDict(extra="forbid")
+    series: SeriesId
+    part: int = Field(ge=1, le=99)
+    seconds: int = Field(ge=0, le=999)
+    place: int | None = Field(default=None, ge=0, le=999)
+
+
+class SeenRequest(_Request):
+    parts: list[SeenPart] = Field(min_length=1, max_length=20)
+
+
 class WordsRequest(_Request):
     """Without a word: the list. With one: save it, or take it out."""
 
@@ -68,14 +82,14 @@ def create_story_series_router(*, session_factory, settings_obj, service_factory
     router = APIRouter(tags=["story-series"])
     make_service = service_factory or (lambda session, surface: StorySeriesService(
         session, settings_obj, surface=surface, session_factory=session_factory))
-    bodies = {"feed": FeedRequest, "start": StartRequest, "finish": FinishRequest, "words": WordsRequest,
-              "ask": AskRequest}
+    bodies = {"feed": FeedRequest, "start": StartRequest, "finish": FinishRequest, "seen": SeenRequest,
+              "words": WordsRequest, "ask": AskRequest}
 
     def endpoint(command, surface):
         async def handle(request: Request):
             try:
                 payload = (await _payload(request, bodies[command])).model_dump()
-                if command in ("finish", "words"):
+                if command in ("finish", "seen", "words"):
                     payload.pop("language")
                 async with session_factory() as session:
                     user = await authenticated_course_user(session, request, surface, settings_obj)
@@ -102,16 +116,19 @@ def create_story_series_router(*, session_factory, settings_obj, service_factory
     router.add_api_route("/api/v3/stories/feed", endpoint("feed", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/stories/start", endpoint("start", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/stories/finish", endpoint("finish", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/stories/seen", endpoint("seen", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/stories/words", endpoint("words", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/stories/ask", endpoint("ask", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/stories/feed", endpoint("feed", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/stories/start", endpoint("start", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/stories/finish", endpoint("finish", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/stories/seen", endpoint("seen", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/stories/words", endpoint("words", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/stories/ask", endpoint("ask", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/android/stories/feed", endpoint("feed", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/stories/start", endpoint("start", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/stories/finish", endpoint("finish", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/android/stories/seen", endpoint("seen", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/stories/words", endpoint("words", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/stories/ask", endpoint("ask", "android"), methods=["POST"])
     return router

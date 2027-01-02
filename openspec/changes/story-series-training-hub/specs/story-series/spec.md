@@ -132,6 +132,48 @@ The parts of a series SHALL come in their order. A part watched to its end SHALL
 - **WHEN** the learner turns the page down
 - **THEN** the part that was there before comes back, and nothing moves before the first one
 
+### Requirement: A video that was left does not come back by itself
+
+A video that was started and swiped away SHALL NOT come by itself again, on this visit or a later one; only «go on watching» on the page without new videos SHALL bring it. A video in the middle of which Lenta was closed SHALL come first at the next opening and go on from the same second, once. A video that was on the screen for less than five seconds SHALL come after everything that was not shown yet, and after the second visit not by itself. A part with 90 % of its seconds played SHALL count as watched, and so SHALL a part whose scenes were watched in an older edition of the film.
+
+#### Scenario: A film that did not please
+
+- **WHEN** the learner swipes a video away after ten seconds and opens Lenta the next day
+- **THEN** another video is there, and the first one does not come while the learner swipes
+
+#### Scenario: The phone rang
+
+- **WHEN** Lenta is closed in the middle of a video and opened again
+- **THEN** the same video goes on from that second
+
+### Requirement: A film that is over goes on with the next video by itself
+
+When the question of a part is answered and its series has no next part, the page SHALL turn to the next video by itself, with the look of a swipe, after the answer could be read; with nothing new left it SHALL turn to the place that says so. It SHALL NOT turn when the series has a next part, when the next video would meet the daily limit, while the app is in the background, or while a sheet, a window or a finger is on the screen; then the way on SHALL stand there to be pressed. For a learner with reduced motion the next video SHALL come without the movement.
+
+#### Scenario: The last part of a film
+
+- **WHEN** the learner answers the question of a film's last part
+- **THEN** the answer stays long enough to be read, and the next video comes from below and plays
+
+#### Scenario: The day's parts are spent
+
+- **WHEN** that answer was for the last new part of the day
+- **THEN** the page stays, with «another video», and no limit window opens by itself
+
+### Requirement: What people stay with comes first
+
+Inside a level the feed SHALL put the series first of which learners watch a larger share, and the boring ones last; a learner SHALL be one voice for a series, and the accounts that check Lenta SHALL have none. A series with fewer than five voices SHALL NOT be judged and SHALL get every third place. The learner's own level SHALL stay before the level beside it. A level with more than 40 series SHALL lose its most boring ones from the feed, no more than are too many and only with ten voices or more; nothing SHALL be deleted, a learner who has begun such a series SHALL keep it, and it SHALL come back by itself when the reason is gone. Admin SHALL show the number and the state of every series.
+
+#### Scenario: A new film
+
+- **WHEN** one series has just been published and the others of its level are judged
+- **THEN** it stands among the first three that are new to a learner of that level, until five learners have met it
+
+#### Scenario: A boring film in a small library
+
+- **WHEN** learners leave a series early and its level has 15 series
+- **THEN** it stands last and stays in the feed
+
 ### Requirement: Every part ends with one check
 
 A finished part SHALL show one question about its words before the way to the next part. The answers SHALL stand one under another with their text in the middle. The client SHALL say at once whether an answer is right, without waiting for the server, and SHALL send it behind, again until it has arrived; the start of the next part SHALL wait for it. The server SHALL grade the answer itself and SHALL count only the first one. Only that answer SHALL be able to change the review schedule of a word.

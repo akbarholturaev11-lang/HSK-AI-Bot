@@ -19,6 +19,7 @@ import com.pomp.hskai.data.api.StoryCardDto
 import com.pomp.hskai.data.api.StoryCheckDto
 import com.pomp.hskai.data.api.StoryLineDto
 import com.pomp.hskai.data.api.StoryPartDto
+import com.pomp.hskai.data.api.StorySeenDto
 import com.pomp.hskai.data.repository.StoriesSource
 import java.util.UUID
 import kotlin.math.min
@@ -68,9 +69,18 @@ class StoriesViewModel(
 ) : ViewModel(), StoriesActions, StoryPlayer.Listener {
 
     /** The part on the screen and what has happened to it. */
-    private class Playing(val part: StoryPartDto, var at: Float, var light: Boolean) {
+    private class Playing(val part: StoryPartDto, var at: Float, var light: Boolean, val known: Boolean) {
         val key = key(part.series, part.part)
         val lookups = mutableMapOf<String, Int>()
+
+        /** The seconds that were played; one that is repeated counts once. */
+        val played = mutableSetOf<Int>()
+
+        /** The server has opened it. */
+        var started = false
+
+        /** It was swiped away. */
+        var turned = false
         var video = part.video
         var lightVideo = part.light
         var begun: Deferred<ApiResult<StoryCheckDto>>? = null
@@ -110,6 +120,13 @@ class StoriesViewModel(
 
     /** What was watched to its end here, also before the server has heard of it. */
     private val behind = mutableSetOf<String>()
+
+    /** What was started here and swiped away before its end: it does not come by itself any more. */
+    private val gone = mutableSetOf<String>()
+
+    /** What became of the films that are not over, on its way to the server. */
+    private val news = linkedMapOf<String, StorySeenDto>()
+    private var telling: Job? = null
     private var left: Int? = null
 
     /** The refusal of the next new part, which came with the last free one, and when. */
@@ -173,6 +190,7 @@ class StoriesViewModel(
         parts.clear()
         places.clear()
         behind.clear()
+        gone.clear()
         _state.update { StoriesUiState(look = it.look) }
     }
 
@@ -193,6 +211,7 @@ class StoriesViewModel(
     fun hide() {
         if (!here) return
         settle()
+        tell()
         resume = false
         quiet()
         buttons(true)
@@ -200,6 +219,7 @@ class StoriesViewModel(
 
     fun online() {
         if (unsent.isNotEmpty()) sendAnswers()
+        scope.launch { passOn() }
         val panel = _state.value.panel
         if (here && panel is StoryPanel.Trouble) again(panel)
     }
@@ -230,11 +250,12 @@ class StoriesViewModel(
         }
     }
 
-    /** What is watched and which part comes next, with what the server has not heard yet. */
+    /** What is watched, which part comes next and whether it was left, with what the server has not heard yet. */
     private fun StoriesUiState.reckoned(): StoriesUiState {
         fun StoryCardDto.now(): StoryCardDto {
             val watched = parts.filter { it in done || key(series, it) in behind }
-            return copy(done = watched, next = parts.firstOrNull { it !in watched })
+            val to = parts.firstOrNull { it !in watched }
+            return copy(done = watched, next = to, left = to != null && (left && to == next || key(series, to) in gone))
         }
         return copy(series = series.map { it.now() }, card = card?.now())
     }
@@ -254,7 +275,7 @@ class StoriesViewModel(
             if (mine != turn) return@launch
             when (result) {
                 is ApiResult.Success -> {
-                    if (series == null) _state.update { it.copy(series = emptyList(), seen = emptySet(), again = false) }
+                    if (series == null) _state.update { it.copy(series = emptyList(), seen = emptySet(), again = false, rest = false) }
                     learn(result.value)
                     val first = result.value.parts.firstOrNull()
                     val to = _state.value.pick(-1)
@@ -293,7 +314,7 @@ class StoriesViewModel(
         player?.open(null, 0f)
         _at.value = 0f
         _loadedTo.value = 0f
-        _state.update { it.copy(card = card ?: it.card, part = null, loading = true, none = false, picture = false, ended = false, panel = null, buttons = true) }
+        _state.update { it.copy(card = card ?: it.card, part = null, loading = true, none = false, picture = false, ended = false, panel = null, buttons = true, turns = false) }
         return turn
     }
 
@@ -305,7 +326,7 @@ class StoriesViewModel(
 
     /** Goes on with the series that was there; the watched ones begin with the next one, so the last film is not the first again. */
     override fun round(again: Boolean) {
-        _state.update { it.copy(seen = emptySet(), again = again) }
+        _state.update { it.copy(seen = emptySet(), again = again, rest = !again) }
         val to = _state.value.let { it.pick(if (again) it.at else it.at - 1) } ?: return
         open(to.card.series, to.part)
     }
@@ -317,11 +338,12 @@ class StoriesViewModel(
         turn += 1
         closeSheet(silent = true)
         quiet()
-        val place = places[key(part.series, part.part)] ?: 0f
-        val playing = Playing(part, place, thin())
+        // Here it stood when it was left, or on an earlier visit.
+        val place = places[key(part.series, part.part)] ?: part.place?.toFloat() ?: 0f
+        val playing = Playing(part, place, thin(), known = part.part in card(part.series)?.done.orEmpty())
         cur = playing
         _state.update {
-            it.shown(part.series to part.part).copy(card = card(part.series), part = part, loading = false, none = false, picture = false, ended = false, panel = null, line = 0, word = -1, empty = false)
+            it.shown(part.series to part.part).copy(card = card(part.series), part = part, loading = false, none = false, picture = false, ended = false, panel = null, line = 0, word = -1, empty = false, turns = false)
         }
         show(playing)
         buttons(true)
@@ -352,6 +374,7 @@ class StoriesViewModel(
     private fun keepPlace() {
         val part = cur ?: return
         settle()
+        tell()
         if (player != null) places[part.key] = if (part.ended) 0f else part.at
     }
 
@@ -435,6 +458,7 @@ class StoriesViewModel(
         val part = cur ?: return
         val now = player?.at ?: return
         part.at = now
+        part.played += now.toInt()
         follow(now)
         val free = loaded()
         if (now < COUNTED_AFTER) return
@@ -470,10 +494,12 @@ class StoriesViewModel(
         val state = _state.value
         val card = state.card ?: return
         val swiped = state.beside(1)?.takeIf { it.card.series != card.series }
-        val next = card.parts.getOrNull(card.parts.indexOf(part.part.part) + 1)
+        val next = following(part)
+        // Asked for with the part on the screen, the server counts that one first.
+        val from = if (next == card.parts.getOrNull(card.parts.indexOf(part.part.part) + 1)) part.part.part else next
         bringing = scope.launch {
             if (swiped != null) coming(swiped.card.series, swiped.part, swiped.part)?.let { tools.store.bring(it, BEGINNING) }
-            val url = next?.let { coming(card.series, it, part.part.part) } ?: return@launch
+            val url = next?.let { coming(card.series, it, from ?: it) } ?: return@launch
             val speed = tools.store.bring(url) ?: return@launch
             if (_state.value.look.light && speed >= FAST) look { it.copy(light = false) }
         }
@@ -504,6 +530,7 @@ class StoriesViewModel(
         when (val result = deliver()?.let { ApiResult.Failure(it) } ?: source.start(language, part.part.series, part.part.part)) {
             is ApiResult.Success -> {
                 val answer = result.value
+                part.started = true
                 if (part.video == null) {
                     part.video = answer.video
                     part.lightVideo = answer.light
@@ -661,7 +688,7 @@ class StoriesViewModel(
             if (part !== cur) return@launch
             when (result) {
                 is ApiResult.Success -> {
-                    part.owed = part.part.part !in card(part.part.series)?.done.orEmpty()
+                    part.owed = part.owed || !over(part)
                     behind += part.key
                     _state.update { it.reckoned().copy(panel = StoryPanel.Check(result.value.word, result.value.options, result.value.right)) }
                 }
@@ -685,18 +712,75 @@ class StoriesViewModel(
             // The right answer stays long enough to be read after a mistake.
             delay(if (check.right == option) RIGHT_MILLIS else WRONG_MILLIS)
             if (part !== cur) return@launch
-            val state = _state.value
-            val next = state.card?.parts?.let { it.getOrNull(it.indexOf(part.part.part) + 1) }
-            if (next == null && !state.another) none() else _state.update { it.copy(panel = StoryPanel.More(next, left)) }
+            val next = following(part)
+            val spot = if (next == null) turnsFrom() else null
+            _state.update { if (spot != null) it.copy(turns = true, spot = spot) else it.copy(panel = StoryPanel.More(next, left)) }
         }
     }
 
-    /** A part watched to its end is watched, also when its question is left without an answer. */
+    /**
+     * A film that is over goes on by itself with the next one (the owner, 2027-01-02), or to the page that nothing new is left.
+     * Never into the limit: its window is for those who ask for one more. What was there after this part already can be
+     * watched or left by now: it is passed over. The place in the trail it turns from, or null when it stays.
+     */
+    private fun turnsFrom(): Int? {
+        val state = _state.value
+        if (!here || state.sheet != null) return null
+        fun old(one: Pair<String, Int>) = card(one.first).let { it == null || it.next != one.second || it.left && !state.rest }
+        var spot = state.spot
+        while (!state.again && state.trail.getOrNull(spot + 1)?.let(::old) == true) spot += 1
+        val to = state.copy(spot = spot).beside(1)
+        return spot.takeIf { to == null || left != 0 || state.again || parts[key(to.card.series, to.part)]?.place != null }
+    }
+
+    private fun over(part: Playing) = part.part.part in card(part.part.series)?.done.orEmpty()
+
+    /** The part after this one: the next that is not watched, or simply the next when this one is watched again. */
+    private fun following(part: Playing): Int? = card(part.part.series)?.run {
+        parts.drop(parts.indexOf(part.part.part) + 1).firstOrNull { part.known || it !in done }
+    }
+
+    /** A part watched to its end is watched, also when its question is left without an answer or its last seconds are missing. */
     private fun settle() {
-        val part = cur?.takeIf { it.owed } ?: return
+        val part = cur ?: return
+        if (part.started && !over(part) && part.played.size >= part.part.seconds * WATCHED) {
+            behind += part.key
+            _state.update { it.reckoned() }
+            part.owed = true
+        }
+        if (!part.owed) return
         part.owed = false
         unsent += Answer(part.part.series, part.part.part, null, part.lookups.toMap())
         sendAnswers()
+    }
+
+    /**
+     * Tells the server of a film that is not over: how many of its seconds were played, and where it stands. Swiped away,
+     * or opened once more and closed at once, it has no place to go on from. Nobody waits for this.
+     */
+    private fun tell() {
+        val part = cur ?: return
+        if (part.played.size < 2 || over(part)) return
+        val left = part.turned || part.part.place != null && part.played.size < COUNTED_AFTER
+        news[part.key] = StorySeenDto(part.part.series, part.part.part, part.played.size, part.at.toInt().takeUnless { left })
+        if (left && part.started) {
+            gone += part.key
+            _state.update { it.reckoned() }
+        }
+        telling?.cancel()
+        telling = scope.launch {
+            if (part.turned) delay(TELL_MILLIS) // the next ones go with it
+            scope.launch { passOn() }
+        }
+    }
+
+    private suspend fun passOn() {
+        val mine = news.entries.toList().takeLast(MAX_NEWS).associate { it.key to it.value }
+        if (mine.isEmpty()) return
+        news.clear()
+        val error = (source.seen(mine.values.toList()) as? ApiResult.Failure)?.error
+        // Without a connection it goes with the next one.
+        if (error is ApiError.Offline || error is ApiError.Timeout) mine.forEach { (key, one) -> news.putIfAbsent(key, one) }
     }
 
     private class Answer(val series: String, val part: Int, val option: Int?, val lookups: Map<String, Int>) {
@@ -740,6 +824,7 @@ class StoriesViewModel(
         if (!state.may(step)) return
         val to = state.beside(step)
         closeSheet(silent = true)
+        if (step > 0) cur?.turned = true
         if (state.trail.getOrNull(state.spot + step) != null) _state.update { it.copy(spot = it.spot + step) }
         if (to != null) open(to.card.series, to.part) else none()
     }
@@ -758,7 +843,7 @@ class StoriesViewModel(
     /** The watched parts stay free. */
     override fun watchAgain() {
         val (series, part) = (_state.value.panel as? StoryPanel.Limit)?.watched ?: return
-        places.remove(key(series, part))
+        places[key(series, part)] = 0f
         open(series, part)
     }
 
@@ -899,7 +984,7 @@ class StoriesViewModel(
         val series = _state.value.card?.series ?: return
         closeSheet(silent = true)
         keepPlace()
-        places.remove(key(series, part))
+        places[key(series, part)] = 0f
         cur = null
         open(series, part)
     }
@@ -1038,6 +1123,13 @@ class StoriesViewModel(
         /** A jump on ends here, so the end of a part is always played. */
         const val LAST_MOMENT = 0.6f
         const val RIGHT_MILLIS = 800L
+
+        /** With this share of its seconds played a film is watched. */
+        const val WATCHED = 0.9f
+
+        /** What became of the other films is told together, after this time. */
+        const val TELL_MILLIS = 1_500L
+        const val MAX_NEWS = 20
         const val RESEND_MILLIS = 8_000L
         const val RESENDS = 40
 

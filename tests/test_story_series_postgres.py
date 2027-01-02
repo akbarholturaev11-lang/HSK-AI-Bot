@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from app.api.story_series import create_story_series_router
 from app.db.models.course_word_mastery import CourseWordMastery
 from app.db.models.course_word_review_daily import REVIEW_SOURCES
-from app.db.models.story_series import StoryPartProgress, UserWord
+from app.db.models.story_series import StoryPartProgress, StoryPartView, UserWord
 from app.db.models.user import User
 from app.services import story_content
 from app.services.entitlements.limits_config import ENTITLEMENT_LIMITS_KEY
@@ -78,6 +78,11 @@ class StoryPostgresTests(rules.StoryRules, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sum(one == "saved_words_full" for one in found), 1)
         self.assertEqual(len(await self.rows(UserWord)), 2)
 
+    async def test_what_is_told_at_one_moment_makes_one_row(self):
+        await self.together(*(self.left(ALI, seconds=seconds) for seconds in (3, 9, 6)), self.call(ALI, "start", series=FIRE, part=1))
+        view, = await self.rows(StoryPartView)
+        self.assertEqual((view.passed, view.share), (1, round(900 / film().parts[0].seconds)))
+
     async def test_one_question_sent_twice_at_one_moment_asks_the_ai_once(self):
         ai = self.ai("Javob.", "Ikkinchi javob.")
         await self.call(ALI, "start", series=FIRE, part=1)
@@ -123,6 +128,43 @@ class StoryPostgresTests(rules.StoryRules, unittest.IsolatedAsyncioTestCase):
                 migration.upgrade()
             self.assertEqual((shape(), checks()), (before, all_checks))
             review("story")
+
+        async with self.engine.connect() as connection:
+            await connection.run_sync(run)
+            await connection.rollback()
+
+
+    async def test_the_migration_starts_with_what_was_watched_before(self):
+        spec = importlib.util.spec_from_file_location("story_part_views_0187", MIGRATION.with_name("0187_story_part_views.py"))
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        await self.watch(ALI, 1)
+        await self.call(ALI, "start", series=FIRE, part=2)
+        await self.left(ALI, 2, place=12)
+
+        def run(connection):
+            def shape():
+                found = inspect(connection)
+                return found.has_table("story_part_views") and (
+                    {(column["name"], str(column["type"]), column["nullable"]) for column in found.get_columns("story_part_views")},
+                    found.get_pk_constraint("story_part_views")["constrained_columns"],
+                    {check["name"] for check in found.get_check_constraints("story_part_views")},
+                    {(key["referred_table"], key["options"].get("ondelete")) for key in found.get_foreign_keys("story_part_views")})
+
+            def rows():
+                return connection.execute(text("SELECT part, share, place, passed FROM story_part_views ORDER BY part")).all()
+
+            before, known = shape(), rows()
+            self.assertEqual([tuple(row) for row in known], [(1, 100, None, 0), (2, round(1000 / film().parts[0].seconds), 12, 0)])
+            with Operations.context(MigrationContext.configure(connection)):
+                migration.upgrade()  # a QA runner that created the latest metadata first: nothing is written over
+                self.assertEqual(rows(), known)
+                migration.downgrade()
+                self.assertFalse(shape())
+                migration.upgrade()
+            self.assertEqual(shape(), before)
+            self.assertEqual([tuple(row) for row in rows()], [(1, 100, None, 0), (2, 0, None, 0)])
+            self.assertEqual(connection.execute(text("SELECT count(*) FROM story_part_progress")).scalar(), 2)
 
         async with self.engine.connect() as connection:
             await connection.run_sync(run)
@@ -211,6 +253,8 @@ class StorySurfacesTests(unittest.IsolatedAsyncioTestCase):
                 done = await self.send(uid, "finish", series=FIRE, part=1, lookups={"热": 1},
                                        answer=started.json()["check"]["options"].index("issiq"))
                 self.assertEqual(done.json(), {"ok": True, "correct": True, "right": done.json()["right"], "next": 2})
+                told = await self.send(uid, "seen", parts=[{"series": FIRE, "part": 2, "seconds": 4, "place": 4}])
+                self.assertEqual((told.status_code, told.json()), (200, {"ok": True}))
                 saved = await self.send(uid, "words", word="热")
                 self.assertEqual(saved.json()["saved"], ["热"])
                 seen = (await self.admin_read(platform))["metrics"]["stories"]
@@ -224,7 +268,8 @@ class StorySurfacesTests(unittest.IsolatedAsyncioTestCase):
                              {1: "telegram", 2: "iphone_pwa", 3: "android"})
 
     async def test_without_a_sign_in_or_with_a_wrong_body_nothing_happens(self):
-        bodies = {"feed": {}, "start": {"series": FIRE, "part": 1}, "finish": {"series": FIRE, "part": 1}, "words": {},
+        seen = {"series": FIRE, "part": 1, "seconds": 9}
+        bodies = {"feed": {}, "start": {"series": FIRE, "part": 1}, "finish": {"series": FIRE, "part": 1}, "seen": {"parts": [seen]}, "words": {},
                   "ask": {"series": FIRE, "part": 1, "line": 0, "id": str(uuid4()), "text": "?"}}
         for uid in self.surfaces:
             for command, body in bodies.items():
@@ -233,12 +278,14 @@ class StorySurfacesTests(unittest.IsolatedAsyncioTestCase):
             for command, wrong in (("feed", {"part": 1}), ("feed", {"user_id": 1}), ("start", {"series": "../x", "part": 1}),
                                    ("start", {"series": FIRE, "part": 0}), ("finish", {**bodies["finish"], "answer": -1}),
                                    ("finish", {**bodies["finish"], "lookups": {"热": 0}}), ("words", {"word": ""}),
+                                   ("seen", {"parts": []}), ("seen", {"parts": [seen] * 21}), ("seen", {"parts": [{**seen, "seconds": -1}]}),
+                                   ("seen", {"parts": [{**seen, "user_id": 1}]}),
                                    ("ask", {**bodies["ask"], "text": "  "}), ("ask", {**bodies["ask"], "id": "1"})):
                 self.assertEqual((await self.send(uid, command, **wrong)).status_code, 422, (uid, command, wrong))
             big = await self.send(uid, "ask", **{**bodies["ask"], "text": "x" * 5000})
             self.assertEqual((big.status_code, big.json()["error"]), (413, "story_request_too_large"))
         async with self.sessions() as db:
-            self.assertEqual(list(await db.scalars(select(StoryPartProgress))), [])
+            self.assertEqual([list(await db.scalars(select(model))) for model in (StoryPartProgress, StoryPartView)], [[], []])
 
     async def test_the_limit_answers_with_403_and_a_closed_switch_with_404(self):
         async with self.sessions() as db, db.begin():

@@ -9,10 +9,13 @@ import com.pomp.hskai.data.api.SavedWordsDto
 import com.pomp.hskai.data.api.SavedWordsRequest
 import com.pomp.hskai.data.api.StoriesFeedDto
 import com.pomp.hskai.data.api.StoriesFeedRequest
+import com.pomp.hskai.data.api.StoriesSeenDto
+import com.pomp.hskai.data.api.StoriesSeenRequest
 import com.pomp.hskai.data.api.StoryAskDto
 import com.pomp.hskai.data.api.StoryAskRequest
 import com.pomp.hskai.data.api.StoryFinishDto
 import com.pomp.hskai.data.api.StoryFinishRequest
+import com.pomp.hskai.data.api.StorySeenDto
 import com.pomp.hskai.data.api.StoryStartDto
 import com.pomp.hskai.data.api.StoryStartRequest
 import retrofit2.Response
@@ -22,6 +25,7 @@ interface StoriesSource {
     suspend fun feed(language: String, series: String? = null, part: Int? = null): ApiResult<StoriesFeedDto>
     suspend fun start(language: String, series: String, part: Int): ApiResult<StoryStartDto>
     suspend fun finish(series: String, part: Int, answer: Int?, lookups: Map<String, Int>): ApiResult<StoryFinishDto>
+    suspend fun seen(parts: List<StorySeenDto>): ApiResult<StoriesSeenDto>
     suspend fun save(word: String, saved: Boolean): ApiResult<SavedWordsDto>
     suspend fun ask(question: StoryAskRequest): ApiResult<StoryAskDto>
 }
@@ -48,6 +52,9 @@ class StoriesRepository(
 
     override suspend fun finish(series: String, part: Int, answer: Int?, lookups: Map<String, Int>) =
         signedIn({ it.ok }) { api.finish(it, StoryFinishRequest(series, part, answer, lookups)) }
+
+    override suspend fun seen(parts: List<StorySeenDto>) =
+        signedIn({ it.ok }) { api.seen(it, StoriesSeenRequest(parts)) }
 
     override suspend fun savedWords() = signedIn({ it.ok }) { api.words(it, SavedWordsRequest()) }
 

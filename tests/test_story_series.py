@@ -15,7 +15,7 @@ import app.db.models  # noqa: F401  (register every table)
 from app.admin_api.pwa_analytics_cache import AnalyticsRequest, section_projection
 from app.admin_api.pwa_analytics_stories import new_look_metrics
 from app.admin_api.pwa_feedback_analytics import FeedbackAnalyticsRequest, feedback_analytics
-from app.api.story_series import AskRequest, FeedRequest, FinishRequest, StartRequest, WordsRequest
+from app.api.story_series import AskRequest, FeedRequest, FinishRequest, SeenRequest, StartRequest, WordsRequest
 from app.db.base import Base
 from app.db.models.assistant import AssistantConversation, AssistantRequest
 from app.db.models.bot_feedback import BotFeedback
@@ -27,11 +27,11 @@ from app.db.models.course_word_mastery import CourseWordMastery
 from app.db.models.course_word_review_daily import CourseWordReviewDaily
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.message import Message
-from app.db.models.story_series import StoryPartProgress, UserWord
+from app.db.models.story_series import StoryPartProgress, StoryPartView, UserWord
 from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.user_repo import UserRepository
-from app.services import course_training_hub, story_content
+from app.services import course_training_hub, story_content, story_interest
 from app.services.assistant_service import AssistantError
 from app.services.course_access_policy_service import COURSE_ACCESS_POLICY_KEY
 from app.services.course_word_mastery_service import local_today
@@ -78,6 +78,7 @@ class StoryRules:
                 db.add(CourseProgress(user_id=uid, level="hsk2", completed_lessons_count=80, current_step="intro",
                                       waiting_for="none", homework_status="none"))
         self.show(film())
+        story_interest._kept.clear()  # an engine of the test before can stand at the same address
 
     def show(self, *series):
         """The published series of this test."""
@@ -87,10 +88,10 @@ class StoryRules:
 
     async def call(self, uid, command, *, surface="telegram", settings_obj=None, **body):
         """One request, through the body the route accepts, as the route runs it."""
-        model = {"feed": FeedRequest, "start": StartRequest, "finish": FinishRequest, "words": WordsRequest,
-                 "ask": AskRequest}[command]
+        model = {"feed": FeedRequest, "start": StartRequest, "finish": FinishRequest, "seen": SeenRequest,
+                 "words": WordsRequest, "ask": AskRequest}[command]
         payload = model.model_validate(body).model_dump()
-        if command in ("finish", "words"):
+        if command in ("finish", "seen", "words"):
             payload.pop("language")
         async with self.sessions() as db:
             service = StorySeriesService(db, settings_obj or settings(), surface=surface, session_factory=self.sessions)
@@ -111,6 +112,16 @@ class StoryRules:
         started = await self.call(uid, "start", series=series, part=part)
         self.assertTrue(started["ok"], started)
         return await self.call(uid, "finish", series=series, part=part, answer=answer, **body)
+
+    async def left(self, uid, part=1, *, series=FIRE, seconds=10, place=None):
+        """The learner leaves a video before its end: swiped away, or with ``place`` Lenta was closed in it."""
+        return await self.call(uid, "seen", parts=[{"series": series, "part": part, "seconds": seconds,
+                                                    **({} if place is None else {"place": place})}])
+
+    async def order(self, uid=ALI):
+        """The series of the feed, and behind the bar those that do not come by themselves."""
+        cards = (await self.call(uid, "feed"))["series"]
+        return [[card["series"] for card in cards if (card["left"] or card["next"] is None) == behind] for behind in (False, True)]
 
     async def answer_index(self, uid, part, *, right, series=FIRE):
         check = (await self.call(uid, "start", series=series, part=part))["check"]
@@ -147,7 +158,7 @@ class StoryRules:
     async def test_closed_for_everybody_but_the_list_and_never_for_a_blocked_account(self):
         closed = settings(COURSE_STORIES_ENABLED=False, COURSE_STORIES_ALLOWLIST=str(BEK))
         for command, body in (("feed", {}), ("start", dict(series=FIRE, part=1)), ("finish", dict(series=FIRE, part=1)),
-                              ("words", {}), ("ask", dict(series=FIRE, part=1, line=0, id=str(uuid4()), text="?"))):
+                              ("seen", dict(parts=[dict(series=FIRE, part=1, seconds=3)])), ("words", {}), ("ask", dict(series=FIRE, part=1, line=0, id=str(uuid4()), text="?"))):
             await self.refused("stories_closed", ALI, command, status=404, settings_obj=closed, **body)
         self.assertEqual(len((await self.call(BEK, "feed", settings_obj=closed))["series"]), 1)
         await self.change(BEK, status="blocked")
@@ -192,7 +203,7 @@ class StoryRules:
     async def test_the_feed_opens_where_the_learner_stopped(self):
         first = await self.call(ALI, "feed", language="ru")
         self.assertEqual(first["series"], [{"series": FIRE, "zh": "火焰山", "title": "Огненная гора", "next": 1,
-                                            "parts": [1, 2, 3, 4, 5], "done": [], "ratio": 1.184, "credit": "HSK AI · own drawing",
+                                            "parts": [1, 2, 3, 4, 5], "done": [], "left": False, "ratio": 1.184, "credit": "HSK AI · own drawing",
                                             "poster": f"{MEDIA}/{FIRE}/1-0123456789ab.webp"}])
         self.assertEqual([(part["part"], part["video"]) for part in first["parts"]],
                          [(number, f"{MEDIA}/{FIRE}/{number}-0123456789ab.mp4") for number in (1, 2)])
@@ -231,6 +242,7 @@ class StoryRules:
         self.assertEqual(len(with_due.parts[0].words), 25)
         await self.watch(ALI, 1, series="watched-all")
         await self.call(ALI, "start", series="in-progress", part=1)
+        await self.left(ALI, series="in-progress", place=10)
         async with self.sessions() as db, db.begin():
             db.add(CourseWordMastery(user_id=ALI, skill="recognition", zh="今天", box=1, due_on=date(2020, 1, 1)))
         feed = await self.call(ALI, "feed")
@@ -272,8 +284,149 @@ class StoryRules:
         event.remove(self.engine.sync_engine, "before_cursor_execute", seen)
         self.assertEqual((len(feed["series"]), len(feed["parts"])), (40, 2))
         # The learner row of the sign-in is one of them; the number does not grow with the series.
-        self.assertLessEqual(len([sql for sql in reads if sql.startswith("SELECT")]), 10, reads)
+        # One of them, what people stay with, is read once in ten minutes for everybody.
+        self.assertLessEqual(len([sql for sql in reads if sql.startswith("SELECT")]), 12, reads)
         self.assertLess(len(gzip.compress(json.dumps(feed, ensure_ascii=False).encode())), 40_000)
+
+    # ------------------------------------------------------------ nothing comes back (the owner, 2027-01-02)
+
+    async def test_a_video_that_was_swiped_away_does_not_come_back(self):
+        self.show(film("film-a"), film("film-b"), film("film-c"))
+        self.assertEqual(await self.order(), [["film-a", "film-b", "film-c"], []])
+        await self.call(ALI, "start", series="film-a", part=1)
+        self.assertEqual(await self.order(), [["film-b", "film-c"], ["film-a"]], "also when an older app does not tell how it was left")
+        await self.left(ALI, series="film-a", seconds=12)
+        self.assertEqual(await self.order(), [["film-b", "film-c"], ["film-a"]])
+        # It can still be asked for, and watched to its end it is a series in progress like any other.
+        self.assertEqual((await self.call(ALI, "feed", series="film-a"))["parts"][0]["part"], 1)
+        await self.watch(ALI, 1, series="film-a")
+        self.assertEqual(await self.order(), [["film-a", "film-b", "film-c"], []])
+        self.assertEqual((await self.call(ALI, "feed"))["parts"][0]["part"], 2)
+        self.assertEqual(await self.order(BEK), [["film-a", "film-b", "film-c"], []])
+
+    async def test_a_video_lenta_was_closed_in_goes_on_from_its_second(self):
+        self.show(film("film-a"), film("film-b"), film("film-c"))
+        await self.call(ALI, "start", series="film-b", part=1)
+        await self.left(ALI, series="film-b", seconds=14, place=17)
+        feed = await self.call(ALI, "feed")
+        self.assertEqual(([card["series"] for card in feed["series"]], [part.get("place") for part in feed["parts"]]),
+                         (["film-b", "film-a", "film-c"], [17, None]))
+        await self.left(ALI, series="film-b", seconds=3)  # opened once more and closed at once
+        self.assertEqual(await self.order(), [["film-a", "film-c"], ["film-b"]])
+        self.assertNotIn("place", (await self.call(ALI, "feed", series="film-b"))["parts"][0])
+
+    async def test_a_video_passed_by_waits_behind_the_new_ones_and_is_not_offered_a_third_time(self):
+        self.show(film("film-a"), film("film-b"), film("film-c"))
+        for _ in range(2):  # the same visit, told twice
+            await self.left(ALI, series="film-a", seconds=3)
+        self.assertEqual(await self.order(), [["film-b", "film-c", "film-a"], []])
+        self.assertEqual(await self.count(StoryPartProgress), 0, "it is no started part and takes nothing of the limit")
+        self.assertEqual((await self.call(ALI, "feed"))["limit"]["remaining"], 3)
+        async with self.sessions() as db, db.begin():
+            view = await db.get(StoryPartView, (ALI, "film-a", 1))
+            view.seen_at -= timedelta(days=1)
+        await self.left(ALI, series="film-a", seconds=2)
+        self.assertEqual(await self.order(), [["film-b", "film-c"], ["film-a"]])
+        view, = await self.rows(StoryPartView)
+        self.assertEqual((view.passed, view.place, view.share), (2, None, round(300 / film().parts[0].seconds)))
+
+    async def test_the_end_of_a_part_wins_over_what_is_told_late(self):
+        await self.watch(ALI, 1)
+        await self.left(ALI, 1, seconds=5)
+        await self.left(ALI, 1, seconds=5, place=5)
+        view, = await self.rows(StoryPartView)
+        self.assertEqual((view.share, view.place, view.passed), (100, None, 0))
+        self.assertEqual((await self.call(ALI, "feed"))["series"][0]["done"], [1])
+        # A part that is hidden by now is passed over, the others are kept.
+        await self.call(ALI, "seen", parts=[{"series": "gone", "part": 1, "seconds": 9}, {"series": FIRE, "part": 2, "seconds": 400}])
+        self.assertEqual({(row.series, row.part): row.share for row in await self.rows(StoryPartView)}, {(FIRE, 1): 100, (FIRE, 2): 100})
+
+    async def test_scenes_watched_in_an_older_edition_do_not_come_back(self):
+        """The films got longer parts under new names on 2026-12-27."""
+        editions = {"film": {1: {("short", 1): 0.45, ("short", 2): 0.55}, 2: {("short", 3): 1.0}}}
+        self.show(film("film", parts=3), film("new"))
+        async with self.sessions() as db, db.begin():
+            db.add_all([StoryPartProgress(user_id=ALI, series="short", part=part, platform="telegram", day=date(2026, 12, 26), check_word="热",
+                                          started_at=datetime(2026, 12, 26, tzinfo=timezone.utc), finished_at=finished)
+                        for part, finished in ((1, datetime(2026, 12, 26, tzinfo=timezone.utc)), (2, None), (3, datetime(2026, 12, 26, tzinfo=timezone.utc)))])
+        with patch.object(story_content, "editions", side_effect=lambda name: editions.get(name, {})):
+            card = next(card for card in (await self.call(ALI, "feed"))["series"] if card["series"] == "film")
+            self.assertEqual((card["done"], card["next"]), ([2], 1), "half of the scenes is not the part")
+            async with self.sessions() as db, db.begin():
+                (await db.get(StoryPartProgress, (ALI, "short", 2))).finished_at = datetime(2026, 12, 26, tzinfo=timezone.utc)
+            feed = await self.call(ALI, "feed")
+            self.assertEqual((feed["series"][0]["series"], feed["series"][0]["done"], feed["parts"][0]["part"]), ("film", [1, 2], 3))
+            self.assertTrue((await self.call(ALI, "start", series="film", part=3))["ok"], "the parts before it are known")
+            # Watching again is free, also when this edition has no record yet and the day's parts are spent.
+            for part in (1, 2):
+                await self.call(ALI, "start", series="new", part=part)
+                await self.call(ALI, "finish", series="new", part=part)
+            again = await self.call(ALI, "feed", series="film", part=1)
+            self.assertEqual((again["limit"]["remaining"], [part["video"] is None for part in again["parts"]]), (0, [False, False]))
+            self.assertEqual((await self.call(ALI, "start", series="film", part=1))["remaining"], None)
+            self.assertTrue((await self.call(ALI, "finish", series="film", part=1, answer=0))["ok"])
+            async with self.sessions() as db:
+                row = await db.get(StoryPartProgress, (ALI, "film", 1))
+                self.assertEqual((row.day, row.correct is None, (await db.get(StoryPartView, (ALI, "film", 1))).share), (date(2026, 12, 26), False, 100))
+
+    # ------------------------------------------------------------ what people stay with
+
+    async def voices(self, **shares):
+        """Learners who watched so many per cent of a series, one after another."""
+        async with self.sessions() as db, db.begin():
+            people = max(len(found) for found in shares.values())
+            known = set(await db.scalars(select(User.id)))
+            db.add_all([User(id=uid, telegram_id=5000 + uid, status="free", language="uz", level="hsk2", learning_mode="course")
+                        for uid in range(100, 100 + people) if uid not in known])
+            await db.flush()
+            db.add_all([StoryPartView(user_id=100 + n, series=series, part=1, share=share, passed=0)
+                        for series, found in shares.items() for n, share in enumerate(found)])
+        story_interest._kept.clear()
+
+    async def test_the_series_people_stay_with_come_first_and_the_boring_ones_last(self):
+        self.show(*(film(name) for name in ("bad", "good", "new-one", "new-two", "ok", "so-so")))
+        await self.voices(good=[100] * 9, ok=[90] * 9, bad=[5] * 9, **{"so-so": [50] * 9, "new-one": [10] * 2})
+        self.assertEqual((await self.order())[0], ["good", "ok", "new-two", "so-so", "new-one", "bad"])
+        # The learner's own level goes before every interest.
+        self.show(film("good"), film("own", levels=("hsk1", "nhsk1")))
+        await self.change(ALI, level="hsk1")
+        self.assertEqual((await self.order())[0], ["own", "good"])
+
+    async def test_one_learner_is_one_voice_and_a_checking_account_is_none(self):
+        await self.watch(ALI, 1)
+        await self.call(ALI, "start", series=FIRE, part=2)
+        await self.call(BEK, "start", series=FIRE, part=1)
+        async with self.sessions() as db:
+            found = await story_interest.read(db, settings())
+            self.assertEqual((found.of(FIRE).voices, found.of(FIRE).share, found.average), (2, 0.25, 0.25))
+            self.assertEqual((found.of("unknown").voices, found.of("unknown").score), (0, 0.25))
+            alone = await story_interest.read(db, settings(COURSE_STORIES_ALLOWLIST=f"{BEK}, 77"))
+            self.assertEqual((alone.of(FIRE).voices, alone.of(FIRE).share), (1, 0.5))
+
+    async def test_the_numbers_are_read_once_for_many_feeds(self):
+        with patch.object(story_interest, "read", wraps=story_interest.read) as read:
+            for uid in (ALI, BEK, ALI):
+                await self.call(uid, "feed")
+            self.assertEqual(read.await_count, 1)
+            with patch.object(story_interest, "REMEMBERED", -1):
+                await self.call(ALI, "feed")
+            self.assertEqual(read.await_count, 2)
+
+    async def test_a_boring_series_leaves_only_a_full_level(self):
+        self.show(*(film(name) for name in ("bad", "good", "worse", "young")))
+        await self.voices(good=[100] * 12, bad=[20] * 12, worse=[5] * 12, young=[0] * 9)
+        await self.call(BEK, "start", series="worse", part=1)
+        self.assertIn("worse", (await self.order())[0])
+        for many, gone in ((3, {"worse"}), (2, {"worse", "bad"}), (1, {"worse", "bad"})):
+            with patch.object(story_interest, "MANY", many):
+                story_interest._kept.clear()
+                self.assertEqual(set((await self.order())[0]), {"bad", "good", "worse", "young"} - gone, many)
+        with patch.object(story_interest, "MANY", 3):
+            self.assertEqual((await self.order(BEK))[1], ["worse"], "who has begun it keeps it")
+            kept = [film(name) for name in ("bad", "good", "worse", "young")]
+            kept[2].keep = True
+            self.show(*kept)
+            self.assertEqual(set((await self.order())[0]), {"good", "worse", "young"}, "the owner can keep one")
 
     # ------------------------------------------------------------ the daily limit
 
@@ -478,7 +631,7 @@ class StoryRules:
         async with self.sessions() as db:
             await UserRepository(db).delete_by_user_id(ALI)
             await db.commit()
-        for model in (StoryPartProgress, UserWord):
+        for model in (StoryPartProgress, StoryPartView, UserWord):
             self.assertEqual({row.user_id for row in await self.rows(model)}, {BEK})
 
     # ------------------------------------------------------------ a typed question
@@ -633,6 +786,21 @@ class StoryRules:
         async with self.sessions() as db:
             found = await feedback_analytics(db, FeedbackAnalyticsRequest(source="bot"), now=now + timedelta(minutes=1))
         self.assertEqual(found["sources"][0]["categories"], [{"category": "price", "count": 1}])
+
+    async def test_admin_sees_which_series_hold_people(self):
+        self.show(*(film(name) for name in ("bad", "good", "nobody", "so-so", "young")))
+        await self.voices(good=[100] * 12, bad=[5] * 12, young=[100] * 2, **{"so-so": [50] * 12})
+        await self.watch(ALI, 1, series="good")
+
+        async def shown():
+            async with self.sessions() as db:
+                view = await section_projection(db, AnalyticsRequest(section="course", period="weekly", platform="overall"), section="course")
+            return [(row["title"], row["learners"], row["watched_percent"], row["state"]) for row in view["metrics"]["stories_interest"]]
+
+        rows = [("good", 13, 100.0, "good"), ("so-so", 12, 50.0, "fair"), ("bad", 12, 5.0, "dull"), ("young", 2, 100.0, "new"), ("nobody", 0, None, "new")]
+        self.assertEqual(await shown(), rows)
+        with patch.object(story_interest, "MANY", 4):
+            self.assertEqual(await shown(), [(*row[:3], "out") if row[0] == "bad" else row for row in rows])
 
     async def test_admin_compares_equal_days_before_and_after_the_opening(self):
         now = datetime(2027, 1, 20, 9, tzinfo=timezone.utc)

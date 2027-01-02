@@ -1207,6 +1207,11 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(stories.locator('table').nth(1).locator('tbody td')).to_have_text([labels['analyticsStories_liked_story'],'1'])
                         await expect(stories.locator('table').nth(2).locator('tbody td')).to_have_text([labels['analyticsStories_disliked_fast'],'1'])
                         await stories.screenshot(path=str(output/f'stories-{width}.png'))
+                        held=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsStoriesHeld']))
+                        rows=held.locator('tbody tr')
+                        assert await rows.count()>=20  # every series that is shown, also one that nobody has met
+                        await expect(rows.first.locator('td').last).to_have_text(labels['analyticsStoriesState_new'])
+                        await held.screenshot(path=str(output/f'stories-interest-{width}.png'))
                         look=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsNewLook']))
                         await expect(look.locator('.stat-info-row',has_text=labels['analyticsNewLookCompared'])).to_contain_text('7')
                         await expect(look.locator('table').first.locator('tbody tr')).to_have_count(7)

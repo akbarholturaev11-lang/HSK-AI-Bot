@@ -1,4 +1,4 @@
-"""Lenta: which part comes next, who may start it, and what its end tells the word schedule.
+"""Lenta: which video comes next, who may start it, and what its end tells the word schedule.
 
 Plan: ``openspec/changes/story-series-training-hub``. Content is in ``story_content``.
 Watching, looking a word up and saving it move nothing in the course: only the
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from random import Random
 from uuid import NAMESPACE_URL, uuid5
 
@@ -18,9 +18,9 @@ from starlette.background import BackgroundTask
 
 from app.db.models.assistant import AssistantConversation
 from app.db.models.course_word_mastery import CourseWordMastery
-from app.db.models.story_series import StoryPartProgress, UserWord
+from app.db.models.story_series import StoryPartProgress, StoryPartView, UserWord
 from app.db.models.user import User
-from app.services import course_training_hub, pro_offer, story_content
+from app.services import course_training_hub, pro_offer, story_content, story_interest
 from app.services.assistant_service import AssistantInput, AssistantService, ScreenContext, process_request
 from app.services.course_access_policy_service import CourseAccessPolicyService
 from app.services.course_v3_word_index import normalize_level, taught_words
@@ -35,6 +35,11 @@ COMFORTABLE = (0.85, 0.95)  # the share of known words a learner can follow
 MAX_SAVED = 500
 ASK_AGAIN_AFTER = 3  # lookups of a word that make it the word of a later check
 MAX_LOOKUPS = 99
+PASSED_BY = 2  # a video swiped away on so many visits does not come by itself any more, even if it never counted as started
+ONE_VISIT = timedelta(minutes=10)  # what is told twice within it is one time
+MAX_PASSED = 99
+# The turns of the feed. What a learner has met moves behind what is new to them, and the last two never come by themselves.
+GOES_ON, UNSEEN, GLANCED, LEFT, WATCHED = range(5)
 HANZI = re.compile(r"[\u3400-\u9fff]{1,16}")
 
 
@@ -51,6 +56,60 @@ def _now() -> datetime:
 def _language(user, language: str | None) -> str:
     chosen = language or getattr(user, "language", None)
     return chosen if chosen in LANGUAGES else "ru"
+
+
+def _moment(value: datetime | None) -> float:
+    """SQLite gives the time back without its zone."""
+    return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).timestamp() if value else 0.0
+
+
+class _History:
+    """What a learner has done with the videos, and which of them may still come by itself (the owner, 2027-01-02:
+    a watched video never comes back)."""
+
+    def __init__(self, rows, views):
+        self.rows: dict[str, dict[int, StoryPartProgress]] = {}
+        self.views = {(view.series, view.part): view for view in views}
+        for row in rows:
+            self.rows.setdefault(row.series, {})[row.part] = row
+        self.finished = {(row.series, row.part) for mine in self.rows.values() for row in mine.values() if row.finished_at}
+
+    def of(self, series: Series) -> dict[int, StoryPartProgress]:
+        return self.rows.get(series.id, {})
+
+    def older(self, series: Series, part: int) -> StoryPartProgress | None:
+        """The last record of an older edition of the film, under another name, when the scenes of this part were watched in it."""
+        found = {one: share for one, share in story_content.editions(series.id).get(part, {}).items() if one in self.finished}
+        if not found or sum(found.values()) < story_content.SAME_SCENES:
+            return None
+        return max((self.rows[name][number] for name, number in found), key=lambda row: _moment(row.finished_at))
+
+    def done(self, series: Series) -> list[int]:
+        """The parts watched to their end, in this edition or an older one."""
+        return [part.n for part in series.shown if (series.id, part.n) in self.finished or self.older(series, part.n)]
+
+    def next(self, series: Series) -> int | None:
+        done = self.done(series)
+        return next((part.n for part in series.shown if part.n not in done), None)
+
+    def place(self, series_id: str, part: int) -> int | None:
+        """The second to go on from: Lenta was closed in the middle of this video."""
+        view = self.views.get((series_id, part))
+        return view.place if view and (series_id, part) not in self.finished else None
+
+    def turn(self, series: Series) -> int:
+        upcoming = self.next(series)
+        if upcoming is None:
+            return WATCHED
+        view = self.views.get((series.id, upcoming))
+        if upcoming in self.of(series):  # started and not finished: closed in the middle, or swiped away
+            return GOES_ON if self.place(series.id, upcoming) is not None else LEFT
+        if view is not None:  # it was on the screen for a moment
+            return LEFT if view.passed >= PASSED_BY else GLANCED
+        return GOES_ON if self.done(series) else UNSEEN
+
+    def latest(self, series: Series) -> float:
+        return max((_moment(one) for row in self.of(series).values() for one in (row.finished_at, row.started_at)), default=0.0)
 
 
 class StorySeriesService:
@@ -88,6 +147,18 @@ class StorySeriesService:
     async def _row(self, user, series: Series, part: Part) -> StoryPartProgress | None:
         return await self.session.get(StoryPartProgress, (user.id, series.id, part.n), populate_existing=True)
 
+    async def _view(self, user, series: Series, part: Part) -> StoryPartView:
+        """The learner's one row about this video. The caller holds the learner's lock."""
+        view = await self.session.get(StoryPartView, (user.id, series.id, part.n), populate_existing=True)
+        if view is None:
+            view = StoryPartView(user_id=user.id, series=series.id, part=part.n, share=0, passed=0)
+            self.session.add(view)
+        return view
+
+    async def _history(self, user) -> _History:
+        return _History(*[list(await self.session.scalars(select(model).where(model.user_id == user.id)))
+                          for model in (StoryPartProgress, StoryPartView)])
+
     async def _limit(self, user, channel: str | None, lang: str, *, start: bool = False) -> dict:
         """The daily limit of new parts, in the shape every other limit has."""
         if (await CourseAccessPolicyService(self.session).get_policy()).free_active:
@@ -118,9 +189,7 @@ class StorySeriesService:
         """
         self._require_open(user)
         lang = _language(user, language)
-        mine: dict[str, dict[int, StoryPartProgress]] = {}
-        for row in await self.session.scalars(select(StoryPartProgress).where(StoryPartProgress.user_id == user.id)):
-            mine.setdefault(row.series, {})[row.part] = row
+        mine = await self._history(user)
         order = await self._order(user, mine)
         if series is not None:
             chosen, _ = self._find(series, part or next((one.n for item in self._series() if item.id == series
@@ -133,34 +202,31 @@ class StorySeriesService:
 
         layers = []
         if order:
-            first, watched = order[0], mine.get(order[0].id, {})
-            start = part or self._next(first, watched) or first.shown[0].n
+            first, started = order[0], {*mine.of(order[0]), *mine.done(order[0])}
+            start = part or mine.next(first) or first.shown[0].n
             for one in [one for one in first.shown if one.n >= start][:SHOWN_PARTS]:
-                allowed = one.n in watched or left is None or left > 0
-                if one.n not in watched and left:
+                allowed = one.n in started or left is None or left > 0
+                if one.n not in started and left:
                     left -= 1
-                layers.append(story_content.layer(first, one, lang, self.media, closed=not allowed))
+                place = mine.place(first.id, one.n)
+                layers.append({**story_content.layer(first, one, lang, self.media, closed=not allowed),
+                               **({"place": place} if place else {})})
         words = {word for one in layers for word in one["words"]}
         new, due = await self._states(user, order[0], layers) if order else ([], [])
         saved = set(await self.session.scalars(select(UserWord.word).where(
             UserWord.user_id == user.id, UserWord.word.in_(words), UserWord.saved_at.is_not(None)))) if words else set()
         return {
             "ok": True, "limit": limit, "saved": sorted(saved), "new": new, "due": due, "parts": layers,
-            "series": [self._card(one, mine.get(one.id, {}), lang) for one in order[:SHOWN_SERIES]],
+            "series": [self._card(one, mine, lang) for one in order[:SHOWN_SERIES]],
         }
 
-    @staticmethod
-    def _next(series: Series, watched: dict[int, StoryPartProgress]) -> int | None:
-        return next((part.n for part in series.shown
-                     if part.n not in watched or watched[part.n].finished_at is None), None)
-
-    def _card(self, series: Series, watched: dict[int, StoryPartProgress], lang: str) -> dict:
-        upcoming = self._next(series, watched)
+    def _card(self, series: Series, mine: _History, lang: str) -> dict:
+        upcoming = mine.next(series)
         picture = next(part for part in series.shown if part.n == (upcoming or series.shown[0].n))
         return {"series": series.id, "zh": series.zh, "title": getattr(series.title, lang), "next": upcoming,
                 "parts": [part.n for part in series.shown], "poster": f"{self.media}/{picture.poster}",
                 "ratio": story_content.ratio(picture), "credit": story_content.credit(series),
-                "done": [part.n for part in series.shown if part.n in watched and watched[part.n].finished_at]}
+                "done": mine.done(series), "left": mine.turn(series) == LEFT}
 
     async def _knowledge(self, user) -> tuple[set[str], set[str]]:
         """The words the course has taught this learner so far, and those that wait for a review."""
@@ -180,45 +246,56 @@ class StorySeriesService:
         waiting = sorted(word for word, rows in words.items() if rows & due)
         return sorted(word for word, rows in words.items() if not rows <= known and word not in waiting), waiting
 
-    async def _order(self, user, mine) -> list[Series]:
-        """The series in progress, then those of the learner's level, then the others, then what is watched to the end."""
+    async def _order(self, user, mine: _History) -> list[Series]:
+        """What the learner goes on with, then what is new to them, then what they only glanced at; behind it what they
+        left and what is watched to the end, which a client shows only when it is asked to."""
         level = normalize_level(getattr(user, "level", None))
-        available = [one for one in self._series() if self._preview or one.id in mine or story_content.fits(one, level)]
+        interests = await story_interest.recent(self.session, self.settings)
+        gone = story_interest.taken_out(self._series(), interests)
+        available = [one for one in self._series() if self._preview or one.id in mine.rows
+                     or story_content.fits(one, level) and one.id not in gone]
         if len(available) < 2:
             return available
         known, due = await self._knowledge(user)
 
-        def place(series: Series) -> tuple:
-            watched = mine.get(series.id, {})
-            upcoming = self._next(series, watched)
-            if watched:
-                latest = max(row.finished_at or row.started_at for row in watched.values())
-                return (2 if upcoming is None else 0, False, -latest.timestamp(), 0, series.id)
-            part = next(one for one in series.shown if one.n == upcoming)
+        def fit(series: Series) -> tuple:
+            part = next(one for one in series.shown if one.n == mine.next(series))
             words = [story_content.rows(part, word) for word in part.words]
             share = sum(known.issuperset(rows) for rows in words) / len(words)
             low, high = COMFORTABLE
-            return (1, level not in series.levels, max(low - share, share - high, 0),
-                    -sum(not due.isdisjoint(rows) for rows in words), series.id)
+            return max(low - share, share - high, 0), -sum(not due.isdisjoint(rows) for rows in words)
 
-        return sorted(available, key=place)
+        turns: dict[int, list[Series]] = {turn: [] for turn in (GOES_ON, UNSEEN, GLANCED, LEFT, WATCHED)}
+        for one in sorted(available, key=lambda one: (-mine.latest(one), one.id)):
+            turns[mine.turn(one)].append(one)
+        for turn in (UNSEEN, GLANCED):
+            turns[turn] = [one for beside in (False, True) for one in story_interest.arranged(
+                (one for one in turns[turn] if (level not in one.levels) == beside), interests, fit)]
+        return [one for some in turns.values() for one in some]
 
     # ---------- one part ----------
 
     async def start(self, user, *, series: str, part: int, language: str | None = None,
                     channel: str | None = None) -> dict:
-        """Opens a part. A new one is counted by the day's limit; a started one is free for good."""
+        """Opens a part. A new one is counted by the day's limit; a started one is free for good, and so is one that was
+        watched in an older edition: it takes over the days of that record."""
         self._require_open(user)
         item, piece = self._find(series, part)
         lang = _language(user, language)
         await self._lock(user)
         row, left, last = await self._row(user, item, piece), None, {}
+        mine = await self._history(user) if row is None else None
+        if mine and (older := mine.older(item, piece.n)):
+            row = StoryPartProgress(
+                user_id=user.id, series=item.id, part=piece.n, platform=older.platform, day=older.day,
+                started_at=older.started_at, finished_at=older.finished_at, check_word=await self._check_word(user, piece))
+            self.session.add(row)
+            (await self._view(user, item, piece)).share = 100
+            await self.session.flush()
         if row is None:
-            before = [one for one in item.shown if one.n < piece.n]
-            if before:
-                previous = await self._row(user, item, before[-1])
-                if previous is None or previous.finished_at is None:
-                    raise StoryError("story_part_order")
+            before = [one.n for one in item.shown if one.n < piece.n]
+            if before and before[-1] not in mine.done(item):
+                raise StoryError("story_part_order")
             limit = await self._limit(user, channel, lang, start=True)
             if not limit["allowed"]:
                 return await self._spent(user, channel, limit)
@@ -227,6 +304,7 @@ class StorySeriesService:
                 user_id=user.id, series=item.id, part=piece.n, platform=self.surface, day=local_today(offset),
                 started_at=_now(), check_word=await self._check_word(user, piece))
             self.session.add(row)
+            (await self._view(user, item, piece)).seen_at = _now()
             await self.session.flush()
             left = limit["remaining"] and limit["remaining"] - 1  # the decision was made before this row
             if left == 0:
@@ -264,6 +342,8 @@ class StorySeriesService:
             raise StoryError("story_not_started")
         if row.finished_at is None:
             row.finished_at = _now()
+            view = await self._view(user, item, piece)
+            view.share, view.place, view.seen_at = 100, None, row.finished_at
             await self._count_lookups(user, {
                 word: times for word, times in (lookups or {}).items() if word in piece.words})
         asked, words = self._question(user, item, piece, row)
@@ -275,6 +355,31 @@ class StorySeriesService:
         await self.session.flush()
         following = next((one.n for one in item.shown if one.n > piece.n), None)
         return {"ok": True, "correct": correct, "right": right if answer is not None else None, "next": following}
+
+    async def seen(self, user, *, parts: list[dict]) -> dict:
+        """What became of videos that are not watched to their end: how much was played, and how each was left.
+
+        ``place`` is the second Lenta was closed at; without it the video was swiped away. It is told behind
+        the learner's back and may come twice or late, so the end of a part, told by ``finish``, always wins.
+        """
+        self._require_open(user)
+        await self._lock(user)
+        for one in parts:
+            try:
+                item, piece = self._find(one["series"], one["part"])
+            except StoryError:  # hidden in the meantime
+                continue
+            row = await self._row(user, item, piece)
+            if row is not None and row.finished_at is not None:
+                continue
+            view, now = await self._view(user, item, piece), _now()
+            view.share = max(view.share, min(100, round(100 * one["seconds"] / piece.seconds)))
+            view.place = one["place"]
+            if one["place"] is None and (not view.passed or now.timestamp() - _moment(view.seen_at) > ONE_VISIT.total_seconds()):
+                view.passed = min(view.passed + 1, MAX_PASSED)
+            view.seen_at = now
+            await self.session.flush()
+        return {"ok": True}
 
     async def _count_lookups(self, user, lookups: dict[str, int]) -> None:
         rows = {row.word: row for row in await self.session.scalars(select(UserWord).where(
