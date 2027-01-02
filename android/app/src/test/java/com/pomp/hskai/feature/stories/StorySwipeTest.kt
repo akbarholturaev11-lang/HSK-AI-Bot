@@ -17,7 +17,7 @@ class StorySwipeTest {
     private val parts = listOf("a", "b", "c").map { StoryStop(StoryCardDto(it, it, 1, listOf(1), emptyList()), 1, null) }
 
     /** What was drawn beside the page in all frames of a turn. */
-    private fun turn(from: Int, step: Int): Set<StoryStop?> {
+    private fun turn(from: Int, step: Int, begin: StorySwipe.() -> Unit = { go(step) }): Set<StoryStop?> {
         val drawn = mutableSetOf<StoryStop?>()
         runTest {
             val clock = BroadcastFrameClock()
@@ -26,7 +26,7 @@ class StorySwipeTest {
             fun beside(way: Int) = parts.getOrNull(spot + way)
             val swipe = StorySwipe(CoroutineScope(coroutineContext + clock), { screen.intValue }, { true }, ::beside) { spot += it }
             swipe.page = 1_000f
-            swipe.go(step)
+            swipe.begin()
             runCurrent()
             var late = 0
             for (frame in 1L..60L) {
@@ -54,4 +54,7 @@ class StorySwipeTest {
 
     @Test
     fun `up brings the next part and not the one behind it`() = assertEquals(setOf(parts[1]), turn(from = 0, step = 1))
+
+    @Test
+    fun `a film that is over turns the page without a finger`() = assertEquals(setOf(parts[1]), turn(from = 0, step = 1) { goOn() })
 }

@@ -248,6 +248,16 @@ class StoriesScreenTest {
         assertEquals("round:false", asked.last())
     }
 
+    /** The owner, 2027-01-02: a film that is over goes on with the next one by itself. */
+    @Test fun aFilmThatIsOverTurnsThePageByItself() {
+        show()
+        val stands = compose.onNodeWithTag("stories-picture").getUnclippedBoundsInRoot().top
+        state = state.copy(turns = true)
+        compose.waitForIdle()
+        assertEquals(listOf("other:1"), asked)
+        assertEquals("the new page has taken the place", stands, compose.onNodeWithTag("stories-picture").getUnclippedBoundsInRoot().top)
+    }
+
     @Test fun thePartsStayBehindTheirDotsAndOnlyTheOpenOnesAnswer() {
         state = state.copy(rolling = false, sheet = StorySheet.Settings)
         show()

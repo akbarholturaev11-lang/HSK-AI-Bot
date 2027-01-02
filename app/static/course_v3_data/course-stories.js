@@ -19,8 +19,11 @@
      most a second takes. A phone that takes no pieces gets files. */
   var Source = root.ManagedMediaSource || root.MediaSource, KIND = 'video/mp4; codecs="avc1.4D401F,mp4a.40.2"';
   var BEGINNING = 480000, LIGHT_BEGINNING = 170000, STEP = 500000, NEAR = 6, FAR_AHEAD = 40, MOST = 95000, KEPT = 4, FRESH_MS = 300000;
-  /* An answer that did not arrive is sent again after this time. A page turns after this share of the screen, or when it is thrown. */
-  var RESEND_MS = 8000, TURNS_AT = 0.16, TURN_MS = 240;
+  /* An answer that did not arrive is sent again after this time. A page turns after this share of the screen, or when it is
+     thrown; slower when it turns by itself. */
+  var RESEND_MS = 8000, TURNS_AT = 0.16, TURN_MS = 240, ITSELF_MS = 420;
+  /* With this share of its seconds played a video is watched. What became of the others is told together, after this time. */
+  var WATCHED = 0.9, TELL_MS = 1500;
   var ICON = {
     back: '<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>',
     play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
@@ -49,11 +52,13 @@
   var turn = 0;               // grows with every change of the part; an older answer is dropped
   var places = {};            // where a part was left
   var ended = {};             // what was watched to its end here, also before the server has heard of it
-  var seen = {}, again = false; // what this round has shown; the round of the watched parts
+  var gone = {};              // what was started here and swiped away before its end: it does not come by itself any more
+  var seen = {}, round = "";  // what this round has shown; «rest»: also what was swiped away, «again»: the watched parts
   var trail = [], spot = -1;  // the parts in the order they were shown, and the one on the screen
   var sheet = "", resume = false, returnTo = null, word = "", talk = 0;
   var frame = 0, overTimer = 0, slowTimer = 0, lightTimer = 0, waitTimer = 0, touchedAt = 0, here = false;
   var unsent = [], sending = null, resend = 0; // answers on their way to the server
+  var news = {}, telling = 0;                  // what became of the videos that are not over, on its way too
   var pull = null, turning = false;            // the finger that turns the page
   var boxes = {}, line = null; // the videos on this device, whole or their beginnings, and the one that is loading now
   var held = "", early = null, fled = false; // the address of the file that plays from the device; the feed asked for before the tab
@@ -88,10 +93,10 @@
   function report(failure, error, site) {
     if (root.HskDiag) root.HskDiag.report("story_series", failure, site || "stories", error && error.status >= 400 ? error.status : error);
   }
-  function post(command, body) {
+  function post(command, body, leaving) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var request = root._apiPost("/api/v3/stories/" + command, Object.assign({ language: root.LANG }, body),
-      Object.assign({ headers: root.placeHeaders() }, controller ? { signal: controller.signal } : {}))
+      Object.assign({ headers: root.placeHeaders(), keepalive: !!leaving }, controller ? { signal: controller.signal } : {}))
       .then(function (response) {
         return response.json().then(function (answer) {
           if (response.ok && answer && answer.ok) return answer;
@@ -187,10 +192,12 @@
     gate.ready = true;
     root.storyLimitReady(gate.limit);
   }
-  /* What is watched and which part comes next, with what the server has not heard yet. */
+  /* What is watched, which part comes next and whether it was left, with what the server has not heard yet. */
   function reckon(card) {
+    var before = card.next;
     card.done = card.parts.filter(function (n) { return card.done.indexOf(n) >= 0 || ended[key(card.series, n)]; });
     card.next = card.parts.filter(function (n) { return card.done.indexOf(n) < 0; })[0] || null;
+    card.left = !!card.next && (!!card.left && card.next === before || !!gone[key(card.series, card.next)]);
   }
   /* The way to the media host is made while the feed is asked for: on a slow line that is a second. */
   function meet() {
@@ -207,7 +214,7 @@
     mine.answer.then(function (answer) {
       var layer = answer.parts[0];
       if (answer.limit.allowed === false) root.storyLimitReady(answer.limit);
-      if (!layer || !layer.video || saving()) return;
+      if (!layer || !layer.video || answer.series[0].left || saving()) return;
       new root.Image().src = layer.poster;
       if (flows(layer)) carry(box_of(layer, thin()), beginning());
     }).catch(function () { if (early === mine) early = null; });
@@ -227,7 +234,7 @@
     var mine = clear(card);
     (series ? post("feed", Object.assign({ series: series }, part ? { part: part } : {})) : first_feed()).then(function (answer) {
       if (mine !== turn) return;
-      if (!series) { order = []; seen = {}; again = false; }
+      if (!series) { order = []; seen = {}; round = ""; }
       learn(answer);
       if (!answer.parts.length) { empty(); return; }
       var first = answer.parts[0], to = series ? { card: cards[first.series], part: first.part } : pick(-1);
@@ -280,9 +287,11 @@
     panel("");
     state("");
     shown(layer);
-    var card = cards[layer.series], place = places[key(layer.series, layer.part)] || 0;
+    // Here it stood when it was left, or on an earlier visit.
+    var card = cards[layer.series], name = key(layer.series, layer.part), place = (name in places ? places[name] : layer.place) || 0;
     chosen = layer.series;
-    cur = { layer: layer, card: card, line: -1, lookups: {}, begun: null, check: null, ahead: false, asks: 0, same: null, swiped: null, box: null, at: place, until: 0, light: thin(), stood: 0 };
+    cur = { layer: layer, card: card, line: -1, lookups: {}, begun: null, check: null, ahead: false, asks: 0, same: null, swiped: null, box: null, at: place, until: 0, light: thin(), stood: 0,
+      played: {}, seconds: 0, known: card.done.indexOf(layer.part) >= 0 };
     el.le.classList.toggle("le-shut", !layer.video);
     shape(layer);
     el.video.setAttribute("aria-label", card.title + " · " + layer.part);
@@ -496,11 +505,32 @@
   function leavePlace() {
     if (!cur || !el) return;
     settle();
-    var at = el.video.ended ? 0 : el.video.currentTime || cur.at;
-    places[key(cur.layer.series, cur.layer.part)] = at;
+    tell();
+    places[key(cur.layer.series, cur.layer.part)] = stands();
+  }
+  function stands() { return el.video.ended ? 0 : el.video.currentTime || cur.at; }
+  function over_with() { return cur.card.done.indexOf(cur.layer.part) >= 0; }
+  /* Tells the server of a video that is not over: how many of its seconds were played, and where it stands. Swiped away
+     (`cur.turned`), or opened once more and closed at once, it has no place to go on from. Nobody waits for this. */
+  function tell() {
+    if (!cur || cur.seconds < 2 || over_with()) return;
+    var name = key(cur.layer.series, cur.layer.part), left = cur.turned || cur.layer.place && cur.seconds < COUNTED_AFTER;
+    news[name] = Object.assign({ series: cur.layer.series, part: cur.layer.part, seconds: cur.seconds }, left ? {} : { place: Math.floor(stands()) });
+    if (left && cur.check) { gone[name] = true; reckon(cur.card); }
+    clearTimeout(telling);
+    if (cur.turned) telling = setTimeout(pass_on, TELL_MS); else pass_on();
+  }
+  function pass_on() {
+    var mine = news, names = Object.keys(mine).slice(-20);
+    clearTimeout(telling);
+    if (!names.length) return;
+    news = {};
+    post("seen", { parts: names.map(function (name) { return mine[name]; }) }, doc.hidden).catch(function (error) {
+      if (!(error.status >= 400 && error.status < 500)) news = Object.assign(mine, news); // it goes with the next one
+    });
   }
   function play() {
-    if (!cur || !here || sheet || !cur.layer.video || !el.video.paused) return;
+    if (!cur || !here || doc.hidden || sheet || !cur.layer.video || !el.video.paused) return;
     panel("");
     if (el.video.ended) jump(0);
     replay(false);
@@ -557,8 +587,9 @@
     frame = root.requestAnimationFrame(loop);
   }
   function tick() {
-    var at = el.video.currentTime;
+    var at = el.video.currentTime, second = Math.floor(at);
     follow(at);
+    if (!cur.played[second]) { cur.played[second] = true; cur.seconds += 1; } // one that is repeated counts once
     if (!cur.tried && at >= COUNTED_AFTER) { cur.tried = true; begin().catch(function () {}); }
   }
   function broken() {
@@ -572,7 +603,7 @@
   /* The line is free, so what can come next is prepared: the texts and pictures of the next part of the series and of the part
      that a swipe brings. `supply` loads their videos; with data saver there are none. */
   function next_ones() {
-    var card = cur.card, mine = cur, same = card.parts[card.parts.indexOf(cur.layer.part) + 1], to = beside(1);
+    var card = cur.card, mine = cur, same = following(), to = beside(1);
     mine.ahead = true;
     if (to) new root.Image().src = poster(to);
     function text(series, part, body, name) {
@@ -590,7 +621,8 @@
       });
     }
     if (to && to.card !== card) text(to.card.series, to.part, { series: to.card.series, part: to.part }, "swiped");
-    text(card.series, same, { series: card.series, part: mine.layer.part }, "same");
+    // Asked for with the part on the screen, the server counts that one first.
+    text(card.series, same, { series: card.series, part: same === card.parts[card.parts.indexOf(mine.layer.part) + 1] ? mine.layer.part : same }, "same");
   }
   /* Sends the answers, one after another. Without a connection they wait here and are sent again. */
   function deliver() {
@@ -614,16 +646,21 @@
   }
   function send_again() { deliver().catch(function () {}); }
   /* The part is behind: known here before the server has heard of it. */
-  function behind(body) {
-    var card = cards[body.series];
-    ended[key(body.series, body.part)] = true;
-    if (!card) return null;
-    reckon(card);
-    return card.parts[card.parts.indexOf(body.part) + 1] || null;
+  function behind() {
+    ended[key(cur.layer.series, cur.layer.part)] = true;
+    reckon(cur.card);
   }
-  /* A part watched to its end is watched, also when its question is left without an answer. */
+  /* The part after this one: the next that is not watched, or simply the next when this one is watched again. */
+  function following() {
+    return cur.card.parts.slice(cur.card.parts.indexOf(cur.layer.part) + 1).filter(function (n) {
+      return cur.known || cur.card.done.indexOf(n) < 0;
+    })[0] || null;
+  }
+  /* A part watched to its end is watched, also when its question is left without an answer or its last seconds are missing. */
   function settle() {
-    if (!cur || !cur.owed) return;
+    if (!cur) return;
+    if (cur.check && !over_with() && cur.seconds >= cur.layer.seconds * WATCHED) { behind(); cur.owed = true; }
+    if (!cur.owed) return;
     cur.owed = false;
     unsent.push({ body: { series: cur.layer.series, part: cur.layer.part, lookups: cur.lookups } });
     send_again();
@@ -737,8 +774,8 @@
     panel('<i class="le-spin" aria-hidden="true"></i>');
     begin().then(function () {
       if (part !== cur) return;
-      part.owed = part.card.done.indexOf(part.layer.part) < 0;
-      behind({ series: part.layer.series, part: part.layer.part });
+      part.owed = part.owed || !over_with();
+      behind();
       quiz();
     }).catch(function (error) {
       if (part === cur && !refused(error)) trouble(say("subscriptionPage.networkError"), over_end);
@@ -759,16 +796,29 @@
       box.children[check.right].classList.add("ok");
       root.haptic(right ? "ok" : "no");
       if (right) root.momentCue("set");
-      var next = behind(body);
       part.owed = false;
       unsent.push({ body: body });
       send_again();
       // The right answer stays long enough to be read after a mistake.
-      setTimeout(function () { if (part === cur && el) more(next); }, right ? 800 : 2000);
+      setTimeout(function () {
+        if (part !== cur || !el) return;
+        if (!following() && moves()) other(1, true); else more();
+      }, right ? 800 : 2000);
     };
   }
-  function more(next) {
-    var part = cur, others = another();
+  /* A film that is over goes on by itself with the next one (the owner, 2027-01-02): only under the eyes of the learner, and
+     never into the limit, whose window is for those who ask for one more. What was there after this part already can be
+     watched or left by now: it is passed over. */
+  function moves() {
+    var was = spot, one = trail[spot + 1];
+    while (one && round !== "again" && (cards[one[0]].next !== one[1] || cards[one[0]].left && !round)) { spot += 1; one = trail[spot + 1]; }
+    var to = beside(1), layer = to && layers[key(to.card.series, to.part)], yes = here && !doc.hidden && !sheet && !pull && !turning
+      && !root.NavBack.top() && (!to || left !== 0 || round === "again" || !!(layer && layer.place));
+    if (!yes) spot = was;
+    return yes;
+  }
+  function more() {
+    var part = cur, next = following(), others = another();
     if (!next && !others) { none(); return; }
     panel("<h2>" + esc(next ? part.layer.end : part.card.parts.length > 1 ? say("stories.finished") : part.card.title) + "</h2>"
       + (next ? act("le-go", say("stories.next")) : "") + others
@@ -789,7 +839,7 @@
     quiet();
     panel("<h2>" + esc(say("stories.limit")) + "</h2>" + (answer.reset_at ? "<p>" + esc(say("stories.tomorrow")) + "</p>" : "")
       + (seen ? act("le-alt le-again", say("stories.again")) : ""));
-    on(".le-again", function () { delete places[key(seen[0], seen[1])]; open(seen[0], seen[1], true); });
+    on(".le-again", function () { places[key(seen[0], seen[1])] = 0; open(seen[0], seen[1], true); });
     focus_end();
     gate.ready = true;
     root.storyLimitPro(answer, function () { gate = null; layers = {}; if (part === cur) open(part.layer.series, part.layer.part, true); });
@@ -804,10 +854,10 @@
 
   /* ---------- up and down turn the page to another series, under the finger, as in a feed of short films ---------- */
   /* What comes after a series in the order of the feed: another one at its own next part, so parts come in their
-     order and a watched one does not come back; in the round of the watched ones, each from its first. */
+     order and what was watched or swiped away does not come back; in the round of the watched ones, each from its first. */
   function pick(at) {
     for (var i = 1; i <= order.length; i++) {
-      var card = cards[order[(at + i) % order.length]], part = again ? card.done[0] : card.next;
+      var card = cards[order[(at + i) % order.length]], part = round === "again" ? card.done[0] : card.left && !round ? null : card.next;
       if (part && !seen[key(card.series, part)]) return { card: card, part: part };
     }
     return null;
@@ -847,19 +897,19 @@
     state("le-none");
     el.text.removeAttribute("aria-busy");
     el.text.innerHTML = "";
-    [[".le-go", false], [".le-again", true]].forEach(function (one) {
+    [[".le-go", "rest"], [".le-again", "again"]].forEach(function (one) {
       var button = el.last.querySelector(one[0]);
       if (button) button.onclick = function () {
-        seen = {}; again = one[1];
+        seen = {}; round = one[1];
         // The watched ones begin with the next series, so the film seen last is not the first again.
-        var to = pick(order.indexOf(chosen) - (again ? 0 : 1));
+        var to = pick(order.indexOf(chosen) - (round === "again" ? 0 : 1));
         open(to.card.series, to.part, true);
       };
     });
     if (here) el.last.firstChild.focus({ preventScroll: true });
   }
-  function shift(by, slowly) {
-    el.main.style.transition = el.come.style.transition = slowly ? "transform " + TURN_MS + "ms ease-out" : "none";
+  function shift(by, ms) {
+    el.main.style.transition = el.come.style.transition = ms ? "transform " + ms + "ms ease-out" : "none";
     el.main.style.transform = "translateY(" + by + "px)";
     el.come.style.transform = "translateY(calc(" + el.side * 100 + "% + " + by + "px))";
   }
@@ -879,25 +929,26 @@
     el.come.innerHTML = "";
     el.main.style.transition = el.main.style.transform = "";
   }
-  function other(step) {
+  function other(step, itself) {
     if (!order.length || turning || !may(step)) return;
-    var mine = el;
+    var mine = el, ms = itself ? ITSELF_MS : TURN_MS;
     function go() {
       var to = beside(step);
+      if (cur && step > 0) cur.turned = true;
       if (trail[spot + step]) spot += step;
       if (to) open(to.card.series, to.part, true); else none();
     }
     if (calm()) { go(); return; }
     turning = true;
     if (el.come.hidden || el.side !== step) { coming(step); shift(0); void el.main.offsetWidth; }
-    shift(-step * el.le.offsetHeight, true);
+    shift(-step * el.le.offsetHeight, ms);
     setTimeout(function () {
       if (el !== mine) return;
-      if (here) go();
+      if (here) go(); else if (itself) more(); // the tab was left meanwhile: the way on waits here
       el.main.style.transition = "none";
       el.main.style.transform = "";
       setTimeout(function () { if (el === mine) still(); }, 80); // the page under it is drawn by then
-    }, TURN_MS);
+    }, ms);
   }
   function grab(event) {
     var one = event.touches[0], in_end = !el.end.hidden && el.end.contains(event.target);
@@ -933,7 +984,7 @@
     if (thrown || far > el.le.offsetHeight * TURNS_AT) { other(one.by < 0 ? 1 : -1); return; }
     if (el.come.hidden) return;
     turning = true;
-    shift(0, true);
+    shift(0, TURN_MS);
     var mine = el;
     setTimeout(function () { if (el === mine) still(); }, TURN_MS);
   }
@@ -1263,11 +1314,11 @@
       if (!one) return;
       if (one.dataset.look) { look[one.dataset.look] = look[one.dataset.look] ? 0 : 1; keep(); show_look(); }
       else if ("slow" in one.dataset) { look.slow = +one.dataset.slow; keep(); show_look(); }
-      else if (one.dataset.part) { close(true); delete places[key(chosen, one.dataset.part)]; open(chosen, Number(one.dataset.part), true); }
+      else if (one.dataset.part) { close(true); places[key(chosen, one.dataset.part)] = 0; open(chosen, Number(one.dataset.part), true); }
       else if (one.classList.contains("le-all") && !el.set.querySelector(".le-more").hidden) all_parts(el.set.querySelector(".le-parts").hidden);
     });
   }
-  doc.addEventListener("visibilitychange", function () { if (here && el && doc.hidden) { settle(); resume = false; quiet(); over(true); } });
+  doc.addEventListener("visibilitychange", function () { if (here && el && doc.hidden) { settle(); tell(); resume = false; quiet(); over(true); } });
   doc.addEventListener("keydown", function (event) {
     if (!here || !el || root.NavBack.blocked()) return;
     var top = root.NavBack.top(), free = !top && !event.target.closest("button,input,.le-text");
@@ -1277,7 +1328,7 @@
     else return;
     event.preventDefault();
   });
-  root.addEventListener("online", function () { send_again(); var again = here && el && el.end.querySelector(".le-retry"); if (again) again.click(); });
+  root.addEventListener("online", function () { send_again(); pass_on(); var again = here && el && el.end.querySelector(".le-retry"); if (again) again.click(); });
   /* The phone's keyboard. An iPhone moves the page up behind it; Telegram makes the page lower, and innerHeight hears of
      that later than the page. So only two things are measured: where this screen stands and which part of it is seen. */
   var tallest = 0, widest = 0;
@@ -1313,7 +1364,7 @@
       drawnFor = who;
       clearTimeout(resend);
       unsent = []; pull = null; turning = false;
-      cards = {}; order = []; layers = {}; marks = {}; saved = {}; places = {}; ended = {}; seen = {}; trail = []; spot = -1; cur = null; chosen = sheet = ""; left = gate = null;
+      cards = {}; order = []; layers = {}; marks = {}; saved = {}; places = {}; ended = {}; gone = {}; news = {}; seen = {}; trail = []; spot = -1; cur = null; chosen = sheet = ""; left = gate = null;
       meet();
       build(box);
       open("", 0, true);
@@ -1327,6 +1378,7 @@
     around(false);
     if (!el) return;
     settle();
+    tell();
     close(true);
     quiet();
     cut();

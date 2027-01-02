@@ -8,7 +8,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).resolve().parents[1] / "app/static"
 DATA = STATIC / "course_v3_data"
-BUDGET = 25 * 1024
+BUDGET = 27 * 1024
 
 
 class StoriesAssetTests(unittest.TestCase):

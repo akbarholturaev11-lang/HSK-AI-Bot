@@ -1,5 +1,5 @@
 """Lenta for the owner, from `story_part_progress` itself: do learners finish, continue and come back, what do
-they say about it, and what changed for everybody when the new tabs opened."""
+they say about it, which series hold people, and what changed for everybody when the new tabs opened."""
 from datetime import datetime, time, timedelta, timezone
 
 from sqlalchemy import and_, case, func, select
@@ -7,6 +7,7 @@ from sqlalchemy.orm import aliased
 
 from app.admin_api.pwa_analytics_learning import _verified_use, owner, ratio
 from app.admin_api.pwa_metrics import _window
+from app.config import settings
 from app.db.models.bot_feedback import BotFeedback
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.payment import Payment
@@ -14,7 +15,7 @@ from app.db.models.story_series import StoryPartProgress as Row
 from app.db.models.user import User
 from app.db.models.voice_practice_session import VoicePracticeSession as Voice
 from app.repositories.bot_setting_repo import BotSettingRepository
-from app.services import course_training_hub, story_content, story_feedback
+from app.services import course_training_hub, story_content, story_feedback, story_interest
 from app.services.admin_miniapp_service import _payment_user_join
 from app.services.miniapp_hint_service import CHANGE_HINT_STORIES, HINT_DEDUPE_PREFIX, HINT_EVENT_NAME
 from app.services.practice_section_opens import EVENT_NAME as OPENED, SOURCES as OPENED_FROM
@@ -118,6 +119,21 @@ async def stories_metrics(db, *, since, now, platform=None):
                        'finish_percent': ratio(ended, begun), 'continue_percent': None if series in whole else ratio(onward, ended)}
                       for series, begun, ended, onward in first[:SERIES_LIMIT]],
     }
+
+
+async def interest_metrics(db):
+    """How much of each series people watch: the numbers the feed is ordered by, over every client and all time.
+
+    The series people stay with come first; those with too few learners to judge come last.
+    """
+    shown, titles = story_content.published(), story_content.names()
+    interests = await story_interest.read(db, settings)
+    gone = story_interest.taken_out(shown, interests)
+    found = sorted(((one, interests.of(one.id)) for one in shown),
+                   key=lambda row: (row[1].state == story_interest.NEW, -row[1].score, -row[1].voices, row[0].id))
+    return [{'title': titles.get(one.id, one.id), 'learners': interest.voices,
+             'watched_percent': round(100 * interest.share, 1) if interest.voices else None,
+             'state': 'out' if one.id in gone else interest.state} for one, interest in found]
 
 
 async def _habits(db, low, high):

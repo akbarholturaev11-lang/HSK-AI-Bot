@@ -88,6 +88,8 @@ Texts follow the language rules of `AGENTS.md`: human Uzbek (Latin, o‘ g‘ �
   parts together under a new id, keeps every frame, line and translation, and writes `replaced_by` into the old file.
   Correct the words it names, read the `check` of every part, then `check`, `publish` and `show` as above.
 - Hide at once: `"hidden": true` on the part or the series. Do this first when somebody complains, then ask.
+- The feed orders the series by what people stay with (`design.md` 5a), so no file has a place number. A level with more than
+  40 series loses its most boring ones from the feed by itself; nothing is deleted. `"keep": true` on a series holds it there.
 - The number of a part and the id of a series never change: learners' progress is kept under them.
 
 ## 4. Report

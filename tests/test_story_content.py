@@ -180,12 +180,13 @@ class PublishedTests(unittest.TestCase):
         # Even the canary must not expose retired credits; progress IDs 1..19 remain unchanged.
         self.assertEqual([part.n for part in series.parts], list(range(1, 20)))
 
-    def test_the_three_clips_of_the_owner_are_whole_and_separate(self):
+    def test_the_four_clips_of_the_owner_are_whole_and_separate(self):
         """2027-01-02: «each whole, one clip, not cut into parts». The seconds are those of the clips the owner gave."""
         for name, level, seconds, first, last in (
                 ("mama-zuofan", "2", 85.775, "今天妈妈给你们做饭吃。", "那就都吃完，一点都不许剩！"),
                 ("zuoye-mei-xiewan", "2", 125.594, "我作业没写完。", "那你先松开我的手啊！"),
-                ("chidao-yi-miao", "3", 127.034, "送我上学吧！", "老师，下次早点起床。")):
+                ("chidao-yi-miao", "3", 127.034, "送我上学吧！", "老师，下次早点起床。"),
+                ("yao-chidao-le", "2", 78.694, "要迟到了！", "还是这个管用。")):
             series = content.load(content.ROOT / f"{name}.json")
             self.assertEqual((series.levels, len(series.parts), len(series.shown)), ([f"hsk{level}", f"nhsk{level}"], 1, 1))
             part = series.parts[0]
@@ -306,6 +307,23 @@ class PublishedTests(unittest.TestCase):
         self.assertEqual(content.names()[short.id], "新邻居")  # its records keep their name in Admin
         for one in content.everything():
             self.assertTrue(not one.replaced_by or one.replaced_by in content.names(), one.id)
+
+    def test_what_was_watched_in_an_older_edition_is_known(self):
+        """The films came back under new names on 2026-12-27, and their scenes are not new to whoever saw them before."""
+        replaced = {one.replaced_by for one in content.everything() if one.replaced_by}
+        for one in content.published():
+            older = content.editions(one.id)
+            self.assertEqual(bool(older), one.id in replaced, one.id)
+            for part in one.parts if older else ():
+                with self.subTest(series=one.id, part=part.n):  # whoever finished the old parts finished this one
+                    self.assertGreaterEqual(sum(older[part.n].values()), content.SAME_SCENES)
+                    self.assertLessEqual(max(older[part.n].values()), 1)
+        self.assertEqual(content.editions("no-such-film"), {})
+        film = demo()
+        copies = [content._Name.model_validate({"id": "old", "zh": "旧", "parts": [
+            {"n": 1, "lines": [{"zh": line.zh} for line in film.parts[0].lines[:1]] * 2}, {"n": 2, "lines": [{"zh": "别的"}]}]})]
+        # A line counts as often as the part says it, and a scene with other words is not there at all.
+        self.assertEqual(content._same_scenes(film, copies), {1: {("old", 1): 1 / len(film.parts[0].lines)}})
 
     def test_longer_parts_say_everything_the_short_ones_said(self):
         """The owner, 2026-12-27: a part takes one to one and a half minutes. Nothing of the film or its texts is lost."""

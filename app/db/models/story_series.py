@@ -1,8 +1,8 @@
-"""Lenta: how far a learner is in a series, and the words they opened or saved.
+"""Lenta: how far a learner is in a series, how much of each video they watched, and the words they opened or saved.
 
-One row per learner and part, and one per learner and word. Both stay small: the
-first is bounded by the published parts, the second by their words and by the
-limit of saved words, so no clean-up job is needed. Plan:
+One row per learner and part in each of the first two tables, and one per learner and word.
+All stay small: the first two are bounded by the published parts, the third by their words
+and by the limit of saved words, so no clean-up job is needed. Plan:
 ``openspec/changes/story-series-training-hub``.
 """
 from datetime import date, datetime, timezone
@@ -40,6 +40,33 @@ class StoryPartProgress(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # The first answer only; NULL while the check is unanswered.
     correct: Mapped[bool | None] = mapped_column(nullable=True)
+
+
+class StoryPartView(Base):
+    """What a learner did with a video that was on the screen, also with one passed by before it counted as started.
+
+    It is kept up to date and never grows by a view. The feed reads from it what may not come back, and the
+    interest of a series (`story_interest`) how much of its videos people watch.
+    """
+
+    __tablename__ = "story_part_views"
+    __table_args__ = (
+        CheckConstraint("part > 0", name="part"),
+        CheckConstraint("share BETWEEN 0 AND 100", name="share"),
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, autoincrement=False)
+    series: Mapped[str] = mapped_column(String(32), primary_key=True)
+    part: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    # Per cent of its seconds that were played, the most of all visits; 100 is «to the end».
+    share: Mapped[int] = mapped_column(SmallInteger, default=0, nullable=False)
+    # The second Lenta was closed at in the middle of the video, so that it goes on from there.
+    # NULL: it was swiped away, it is over, or the app is too old to tell.
+    place: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    # On how many visits it was swiped away before its end.
+    passed: Mapped[int] = mapped_column(SmallInteger, default=0, nullable=False)
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
 
 
 class UserWord(Base):

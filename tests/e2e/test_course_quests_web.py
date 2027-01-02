@@ -34,7 +34,7 @@ class Web:
 
     def __init__(self, browser, host, *, lang="uz", width=390, open_=True, badge=False, plan=PLAN, chest=FIRST,
                  week="locked", opened=12, month="2026-12", full=False, locked=(), theme=None, asset=True,
-                 week_seconds=5 * 86400 + 3600, foundation=None, motion="reduce"):
+                 week_seconds=5 * 86400 + 3600, foundation=None, motion="reduce", film=None):
         self.host, self.lang, self.open, self.badge, self.plan = host, lang, open_, badge, plan
         self.chest, self.opened, self.full, self.locked, self.asset = chest, opened, full, locked, asset
         self.month, self.foundation, self.week_seconds, self.xp = month, foundation, week_seconds, 20
@@ -43,7 +43,7 @@ class Web:
         self.reply, self.map_fails, self.calls, self.maps, self.errors, self.assets = None, False, [], 0, [], []
         self.page = page = browser.new_page(
             viewport={"width": width, "height": 568 if width == 320 else 844}, is_mobile=True, has_touch=True,
-            reduced_motion=motion, device_scale_factor=int(os.getenv("QUESTS_REVIEW_SCALE", "1")))
+            reduced_motion=motion, device_scale_factor=int(os.getenv("QUESTS_REVIEW_SCALE", "1")), record_video_dir=film)
         page.set_default_timeout(15000)
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.route("**/*", self.serve)

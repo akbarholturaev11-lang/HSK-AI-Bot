@@ -42,7 +42,7 @@ from .course_word_review_daily import CourseWordReviewDaily
 from .course_challenge import CourseChallenge
 from .course_friend_quest import CourseFriendQuest
 from .course_friendship import CourseFriendship
-from .story_series import StoryPartProgress, UserWord
+from .story_series import StoryPartProgress, StoryPartView, UserWord
 from .course_user_notification import CourseUserNotification
 from .subscription_entry_event import SubscriptionEntryEvent
 from .course_ad import CourseAdCreative, CourseAdView

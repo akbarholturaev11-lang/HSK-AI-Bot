@@ -546,7 +546,7 @@ class UserRepository:
             ReleaseFeedbackDelivery,
             ReleaseFeedbackResponse,
         )
-        from app.db.models.story_series import StoryPartProgress, UserWord
+        from app.db.models.story_series import StoryPartProgress, StoryPartView, UserWord
         from app.db.models.subscription_entry_event import SubscriptionEntryEvent
         from app.db.models.trial_risk_event import TrialRiskEvent
         from app.db.models.user_client_presence import AppPromoState, UserClientPresence
@@ -735,6 +735,7 @@ class UserRepository:
             (CourseTrackState, CourseTrackState.user_id),
             (CourseWordMastery, CourseWordMastery.user_id),
             (StoryPartProgress, StoryPartProgress.user_id),
+            (StoryPartView, StoryPartView.user_id),
             (UserWord, UserWord.user_id),
             (CourseXpEvent, CourseXpEvent.user_id),
             (Message, Message.user_id),

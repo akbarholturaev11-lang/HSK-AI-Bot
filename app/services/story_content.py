@@ -9,6 +9,7 @@ complete, so the feed asks no dictionary and no AI for anything.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -25,6 +26,7 @@ LANGUAGES = ("uz", "ru", "tj")
 LEVELS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
 BESIDE = {"hsk1": "hsk2", "nhsk1": "nhsk2", "hsk4": "hsk3"}  # also gets the series of this level (the owner, 2026-12-27)
 PARTS = 60
+SAME_SCENES = 0.8  # a part whose lines were heard to this share in an older edition of the film is known already
 SECONDS = (10, 100)  # usually 60-90 (the owner, 2026-12-27)
 WIDTH, HEIGHTS = 720, (404, 608)  # from 16:9 to almost square, so the text always has its half of a phone
 LINES = range(2, 41)
@@ -123,6 +125,7 @@ class Series(_Model):
     source: Source = Source()
     hidden: bool = False
     replaced_by: str = ""  # the whole film under another name: nobody gets this shorter copy, its records stay
+    keep: bool = False  # stays in the feed however few people like it (`story_interest.taken_out`)
     parts: list[Part]
 
     @property
@@ -251,32 +254,61 @@ def everything() -> list[Series]:
     return [load(path) for path in sorted(ROOT.glob("*.json"))]
 
 
+class _OldLine(BaseModel):
+    zh: str
+
+
+class _OldPart(BaseModel):
+    n: int
+    lines: list[_OldLine]
+
+
 class _Name(BaseModel):
     """The few fields that stay known of a file nobody gets any more. The rest of it is never built."""
 
     id: str
     zh: str
     replaced_by: str = ""
+    parts: list[_OldPart] = []
+
+
+# The parts of a series -> the parts of its older editions with the same scenes, and the share of its lines each has.
+Editions = dict[int, dict[tuple[str, int], float]]
 
 
 class _Library(NamedTuple):
     names: dict[str, str]
     learners: tuple[Series, ...]
     testers: tuple[Series, ...]
+    editions: dict[str, Editions]
+
+
+def _same_scenes(series: Series, copies: list[_Name]) -> Editions:
+    """Found by the lines themselves, because an older edition can be cut in other places or hold only some scenes."""
+    found: Editions = {}
+    for part in series.parts:
+        said = Counter(line.zh for line in part.lines)
+        shares = {(copy.id, old.n): (said & Counter(line.zh for line in old.lines)).total() / said.total()
+                  for copy in copies for old in copy.parts}
+        found[part.n] = {key: share for key, share in shares.items() if share}
+    return found
 
 
 @lru_cache(maxsize=1)
 def _library(folder: Path) -> _Library:
     """All files, read once for everybody who asks: this is the only copy in memory, and the only cache of it."""
-    names, series = {}, []
+    names, series, copies = {}, [], {}
     for path in sorted(folder.glob("*.json")):
         name = _Name.model_validate_json(path.read_text(encoding="utf-8"))
         names[name.id] = name.zh
-        if not name.replaced_by:
+        if name.replaced_by:
+            copies.setdefault(name.replaced_by, []).append(name)
+        else:
             series.append(load(path))
     checked = [one.model_copy(update={"hidden": False, "parts": [
         part.model_copy(update={"hidden": not part.video}) for part in one.parts]}) for one in series]
-    return _Library(names, tuple(one for one in series if one.shown), tuple(one for one in checked if one.shown))
+    return _Library(names, tuple(one for one in series if one.shown), tuple(one for one in checked if one.shown),
+                    {one.id: _same_scenes(one, copies[one.id]) for one in series if one.id in copies})
 
 
 def _read() -> _Library:
@@ -296,6 +328,11 @@ def published(preview: bool = False) -> tuple[Series, ...]:
     Both lists hold the same lines and words, which take megabytes: read them, never change them in place.
     """
     return _read().testers if preview else _read().learners
+
+
+def editions(series_id: str) -> Editions:
+    """Which watched parts of an older edition make a part of this series known; empty for a film with one edition."""
+    return _read().editions.get(series_id, {})
 
 
 def spoken(part: Part, word: str) -> list[str]:

@@ -5,6 +5,7 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.AndroidStoriesApi
 import com.pomp.hskai.data.api.StoryAskRequest
+import com.pomp.hskai.data.api.StorySeenDto
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -73,6 +74,14 @@ class StoriesRepositoryTest {
     fun `the end of a part goes with the words that were opened`() {
         answered("""{"ok":true,"correct":false,"right":2,"next":null}""") { stories.finish("cafe", 6, 0, mapOf("想" to 3)) }
         assertEquals(setOf("series=\"cafe\"", "part=6", "answer=0", "lookups={\"想\":3}"), sent("finish"))
+    }
+
+    @Test
+    fun `what became of the films that are not over`() {
+        answered("""{"ok":true}""") { stories.seen(listOf(StorySeenDto("cafe", 1, 14), StorySeenDto("tea", 2, 9, place = 21))) }
+        assertEquals(setOf("parts=[{\"series\":\"cafe\",\"part\":1,\"seconds\":14},{\"series\":\"tea\",\"part\":2,\"seconds\":9,\"place\":21}]"), sent("seen"))
+        val feed = answered("""{"ok":true,"series":[{"series":"cafe","left":true}],"parts":[{"series":"tea","part":2,"place":21}]}""") { stories.feed("uz") }
+        assertEquals(true to 21, (feed as ApiResult.Success).value.run { series.single().left to parts.single().place })
     }
 
     @Test
